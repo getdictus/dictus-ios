@@ -448,7 +448,30 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
     // only while the switch is on.
     var retroPrevious: RetroactiveCorrection.CommittedWord?
 
+    // On a letter, the suggestion work `SuggestionState.updateAsync` does.
+    func letterWork() -> Int {
+        let context = field.text
+        let engine = corrector.typingEngine
+        return microseconds {
+            guard let (_, partial) = AutocorrectRejectionMemory.wordAtCursor(context: context) else { return }
+            let previous = words(context).dropLast().last
+            if memory.previewsCorrection(context: context) {
+                corrector.preview(partial, previous: previous,
+                                  isAtSentenceStart: ProperNounGuard.isAtSentenceStart(context: context, word: partial),
+                                  context: context)
+            }
+            _ = engine.suggestions(for: partial)
+        }
+    }
+
     for tap in taps {
+        // A character typed from the symbols page (`sym:'`, #996): the letter page has no key for it.
+        if tap.key.hasPrefix("sym:") {
+            field.insertText(String(tap.key.dropFirst(4)))
+            if tokenWords.last != wordIndex { tokenWords.append(wordIndex) }
+            tapRow(tap, tap.key, .zero, letterWork(), PickCost(plain: tap.key, ns: 0, visited: 0), 0)
+            continue
+        }
         let aim = target(of: tap.key, in: cells)
         let point = CGPoint(x: aim.center.x + tap.dx * aim.unitWidth, y: aim.center.y + tap.dy * aim.rowHeight)
         // The word being typed and the one before it. The keyboard tracks these as it
@@ -512,18 +535,7 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
                     }
                 }
             }
-            let context = field.text
-            let engine = corrector.typingEngine
-            cost = microseconds {
-                guard let (_, partial) = AutocorrectRejectionMemory.wordAtCursor(context: context) else { return }
-                let previous = words(context).dropLast().last
-                if memory.previewsCorrection(context: context) {
-                    corrector.preview(partial, previous: previous,
-                                      isAtSentenceStart: ProperNounGuard.isAtSentenceStart(context: context, word: partial),
-                                      context: context)
-                }
-                _ = engine.suggestions(for: partial)
-            }
+            cost = letterWork()
         case .spacebar?:
             var typed = ""
             var final = ""
