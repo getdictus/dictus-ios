@@ -52,6 +52,10 @@ class TextPredictionEngine {
     private var supplementaryLexicon = SupplementaryLexicon.empty
     private let lexiconLock = NSLock()
 
+    /// The local language model that reranks the trie's correction and proposes next words
+    /// (#996). Empty, as it stays unless a Debug build turns the model on.
+    let languageModelSlot = LanguageModelSlot()
+
     /// Not private: the bilingual bench (`tools/keyboard-bench --pair`, #1009) holds one
     /// engine per language. The keyboard itself only uses `shared`.
     init(language: String = "fr") {
@@ -367,12 +371,15 @@ class TextPredictionEngine {
     /// the trie pass and the accent pass, which rank their candidates with it (#993).
     /// `appleDictionary`: see `appleDictionaryVerdict` (#1102); `knownToApple` is called when
     /// that rule decided the word, so the spatial decoder treats it as a known word.
+    /// `textBefore` is the text before the word the language model reads (#996); only the
+    /// trie pass reads it.
     func checkWord(
         _ word: String,
         isAtSentenceStart: Bool,
         previousWord: String?,
         appleDictionary: AppleDictionaryWords.Conditions = .off,
-        knownToApple: (() -> Void)? = nil
+        knownToApple: (() -> Void)? = nil,
+        textBefore: String? = nil
     ) -> CheckedWord? {
         guard !word.isEmpty else { return nil }
 
@@ -599,7 +606,8 @@ class TextPredictionEngine {
 
         // Pass 5: the trie's candidates, ranked with the previous word (#993).
         return trieCorrection(of: word, wordToCheck: wordToCheck, apostrophePrefix: apostrophePrefix,
-                              previousWord: previousWord, frenchEverydayWords: appleDictionary.frenchEverydayWords)
+                              previousWord: previousWord, frenchEverydayWords: appleDictionary.frenchEverydayWords,
+                              textBefore: textBefore)
     }
 
     /// Whether a split found only through a key next to the space bar, with no bigram
@@ -633,32 +641,42 @@ class TextPredictionEngine {
     /// candidates are equally good, rather than letting whichever the trie listed
     /// first win (#993). In English, when the n-grams know none of the candidates after
     /// the previous word, the typing model's word pairs rank them (#1106, `pairEvidence`).
+    /// With the language model on (#996), it reranks a correction from `textBefore`.
     private func trieCorrection(
         of word: String,
         wordToCheck: String,
         apostrophePrefix: String?,
         previousWord: String?,
-        frenchEverydayWords: Bool = false
+        frenchEverydayWords: Bool = false,
+        textBefore: String? = nil
     ) -> CheckedWord? {
+        let isCapitalized = word.first?.isUppercase == true
+        let written = { (candidate: String) -> String in
+            let full = (apostrophePrefix ?? "") + candidate
+            return isCapitalized ? full.capitalized : full
+        }
         // French never elides before a consonant: `d'cirre` is not `d'votre`. With
         // every candidate dropped, the decision keeps the typed word.
-        let candidates = rankedCandidates(for: wordToCheck, previousWord: previousWord)
+        var candidates = rankedCandidates(for: wordToCheck, previousWord: previousWord)
             .filter { allowsElided($0.word, after: apostrophePrefix) }
-        let decision = decided(candidates, word: wordToCheck, frenchEverydayWords: frenchEverydayWords,
-                               evidence: pairEvidence(for: candidates, previousWord: previousWord))
+        let evidence = pairEvidence(for: candidates, previousWord: previousWord)
+        var decision = decided(candidates, word: wordToCheck, frenchEverydayWords: frenchEverydayWords,
+                               evidence: evidence)
+        if let modelled = languageModelVerdict(on: candidates, decision: decision, textBefore: textBefore,
+                                               written: written) {
+            candidates = modelled.candidates
+            decision = decided(candidates, word: wordToCheck, frenchEverydayWords: frenchEverydayWords,
+                               evidence: evidence, languageModelWeight: modelled.weight)
+        }
         #if DEBUG
         AutocorrectDebugLog.trieCandidates(word: word, candidates: candidates, decision: decision)
         #endif
-        let isCapitalized = word.first?.isUppercase == true
         // The corrected word gets the accents a typed one would (#1006): `est zrrive`
         // is corrected to `arrive`, and after `est` that is `arrivé`.
         let accented = decision.proposal.map {
             CorrectedWordAccents.restored($0) { aospTrieEngine.accentRestoration($0, previousWord: previousWord) }
         }
-        guard let proposal = accented?.mapWords({ candidate in
-            let full = (apostrophePrefix ?? "") + candidate
-            return isCapitalized ? full.capitalized : full
-        }) else {
+        guard let proposal = accented?.mapWords(written) else {
             #if DEBUG
             AutocorrectDebugLog.autocorrectSkipped(word: word, reason: "no-trie-candidate")
             #endif
@@ -741,6 +759,9 @@ class TextPredictionEngine {
     /// the word as typed. The decoder then treats it as a known word, which it changes
     /// only on its larger margin, as Hex does: without this, the English decoder read
     /// French words typed right as typos (study of 2026-11-21, section 7).
+    ///
+    /// `textBefore`: the text before the word, which the language model reads to rerank the
+    /// trie's correction (#996, `LanguageModelContext`); nil leaves the model out.
     func correctionProposal(
         for word: String,
         previousWord: String?,
@@ -748,7 +769,8 @@ class TextPredictionEngine {
         spatial: SpatialCorrection.Input? = nil,
         otherLanguageKnowsWord: Bool = false,
         context: String? = nil,
-        appleDictionary: AppleDictionaryWords.Conditions = .off
+        appleDictionary: AppleDictionaryWords.Conditions = .off,
+        textBefore: String? = nil
     ) -> CorrectionProposal? {
         // The space bar replaces both words with the elision (#1006). A correction of
         // this word alone would be wrong: `ce st` made `s't`.
@@ -768,7 +790,7 @@ class TextPredictionEngine {
         // place every dictionary branch returns through: `whatsap` -> "WhatsApp".
         return dictionaryProposal(
             for: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart, spatial: spatial,
-            otherLanguageKnowsWord: otherLanguageKnowsWord, appleDictionary: appleDictionary
+            otherLanguageKnowsWord: otherLanguageKnowsWord, appleDictionary: appleDictionary, textBefore: textBefore
         )?.inCuratedCasing
     }
 
@@ -777,13 +799,14 @@ class TextPredictionEngine {
     /// decoder can be weighed against it.
     private func trieProposal(
         for word: String, previousWord: String?, isAtSentenceStart: Bool,
-        appleDictionary: AppleDictionaryWords.Conditions, knownToApple: @escaping () -> Void
+        appleDictionary: AppleDictionaryWords.Conditions, knownToApple: @escaping () -> Void,
+        textBefore: String? = nil
     ) -> CorrectionProposal? {
         let applied = { (result: (correction: String, alternatives: [String])?) -> CorrectionProposal? in
             result.map { .autocorrect($0.correction, alternatives: $0.alternatives) }
         }
         let checked = checkWord(word, isAtSentenceStart: isAtSentenceStart, previousWord: previousWord,
-                                appleDictionary: appleDictionary, knownToApple: knownToApple)
+                                appleDictionary: appleDictionary, knownToApple: knownToApple, textBefore: textBefore)
         let result = checked?.proposal.autocorrection
 
         // If no previous word context or n-grams not loaded, return standard result.
@@ -1171,7 +1194,7 @@ extension TextPredictionEngine {
     /// answered: a language override, a contextual contraction, or the trie and the
     /// spatial decoder.
     ///
-    /// Six parameters, over SwiftLint's five: they are `correctionProposal`'s own, passed on
+    /// Seven parameters, over SwiftLint's five: they are `correctionProposal`'s own, passed on
     /// one to one from its only caller; a struct built for this one private call would only
     /// rename them.
     fileprivate func dictionaryProposal( // swiftlint:disable:this function_parameter_count
@@ -1180,7 +1203,8 @@ extension TextPredictionEngine {
         isAtSentenceStart: Bool,
         spatial: SpatialCorrection.Input?,
         otherLanguageKnowsWord: Bool,
-        appleDictionary: AppleDictionaryWords.Conditions
+        appleDictionary: AppleDictionaryWords.Conditions,
+        textBefore: String?
     ) -> CorrectionProposal? {
         let applied = { (result: (correction: String, alternatives: [String])?) -> CorrectionProposal? in
             result.map { .autocorrect($0.correction, alternatives: $0.alternatives) }
@@ -1224,7 +1248,8 @@ extension TextPredictionEngine {
         // `UITextChecker` accepts (`AutocorrectEngine.swift:1215-1217`).
         var knownToApple = false
         let trie = trieProposal(for: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
-                                appleDictionary: appleDictionary, knownToApple: { knownToApple = true })
+                                appleDictionary: appleDictionary, knownToApple: { knownToApple = true },
+                                textBefore: textBefore)
         guard let spatial else { return trie }
         return spatialProposal(for: word, previousWord: previousWord, spatial: spatial,
                                otherLanguageKnowsWord: otherLanguageKnowsWord || knownToApple, trie: trie)
@@ -1323,11 +1348,15 @@ extension TextPredictionEngine {
     /// The trie's decision for `candidates`, after `FrenchEverydayWords` (#1078): with the
     /// switch on, in French, a correction costing `maximumCost` or more of an unknown word
     /// of `minimumLength` letters or more is only offered (`kiffe` → `livre`, cost 1.26).
+    /// `languageModelWeight` above 0 reranks a correction by the candidates' language-model
+    /// verdict (#996, `CorrectionRanking.rerank`); at 0 this is `CorrectionRanking.decide`.
     private func decided(
-        _ candidates: [CorrectionCandidate], word: String, frenchEverydayWords: Bool, evidence: [String: Double]? = nil
+        _ candidates: [CorrectionCandidate], word: String, frenchEverydayWords: Bool, evidence: [String: Double]? = nil,
+        languageModelWeight: Double = 0
     ) -> CorrectionRanking.Decision {
         FrenchEverydayWords.applied(
-            to: CorrectionRanking.decide(candidates, evidence: evidence), candidates: candidates, word: word,
+            to: CorrectionRanking.rerank(candidates, evidence: evidence, languageModelWeight: languageModelWeight),
+            candidates: candidates, word: word,
             language: SupportedLanguage(rawValue: language), switchOn: frenchEverydayWords
         )
     }
@@ -1379,13 +1408,14 @@ extension TextPredictionEngine {
         spatial: SpatialCorrection.Input? = nil,
         context: String?,
         appleDictionary: AppleDictionaryWords.Conditions = .off,
-        capitalI: EnglishCapitalI.Conditions
+        capitalI: EnglishCapitalI.Conditions,
+        textBefore: String? = nil
     ) -> CorrectionProposal? {
         // Apple's dictionary (#1102) decides inside the engine; the capital is then given to
         // the word the space bar is about to write.
         let proposal = correctionProposal(
             for: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart, spatial: spatial,
-            context: context, appleDictionary: appleDictionary
+            context: context, appleDictionary: appleDictionary, textBefore: textBefore
         )
         let capitalized = EnglishCapitalI.applied(
             to: proposal, typed: word, language: SupportedLanguage(rawValue: language), conditions: capitalI
@@ -1432,4 +1462,87 @@ extension TextPredictionEngine {
         #endif
         return evidence
     }
+}
+
+// MARK: - Local language model (#996)
+
+// WHY an extension: the class body is at SwiftLint's 650-line budget. The model's state is
+// the class's one `languageModelSlot`; the switch that fills it is Debug-only.
+extension TextPredictionEngine {
+    /// What one nat of the model's log-probability is worth in `CorrectionRanking`'s score.
+    /// The largest weight with no new miscorrection on the #954 runs, with a margin: es
+    /// breaks at 0.0175 (docs/research/996-llm-rerank/).
+    static let languageModelWeight = 0.01
+    /// How many of the trie's candidates the model scores. Each reading of more than one
+    /// token costs a pass over the model's output layer.
+    static let languageModelCandidates = 5
+    /// How many of the model's likeliest next tokens the bar looks through for words.
+    static let languageModelNextWords = 24
+
+    /// Turns the language model on with `model`, or off with nil. The bench's entry; the
+    /// keyboard goes through `refreshLanguageModel`.
+    func setLanguageModel(_ model: KeyboardLanguageModel?, weight: Double = languageModelWeight) {
+        languageModelSlot.set(model, weight: weight)
+    }
+
+    /// `candidates` with the model's verdict on the best of `decision`, each scored as the
+    /// space bar would write it (`written`: casing and `j'` included), and the weight to
+    /// rerank them by. A candidate it does not score counts as its worst. nil, which keeps
+    /// `decision`, when there is no model, no replacement to rerank (the model never turns
+    /// a kept word into a correction), no text to read, or no answer within the budget.
+    fileprivate func languageModelVerdict(
+        on candidates: [CorrectionCandidate], decision: CorrectionRanking.Decision, textBefore: String?,
+        written: (String) -> String
+    ) -> (candidates: [CorrectionCandidate], weight: Double)? {
+        guard decision.replacement != nil, let textBefore, let (model, weight) = languageModelSlot.current else {
+            return nil
+        }
+        let best = Array(decision.ranked.prefix(Self.languageModelCandidates))
+        guard let scores = model.logProbabilities(of: best.map(written), after: textBefore),
+              let top = scores.max(), let bottom = scores.min() else { return nil }
+        let verdict = Dictionary(zip(best, scores.map { $0 - top }), uniquingKeysWith: { first, _ in first })
+        return (candidates.map { $0.scored(byLanguageModel: verdict[$0.word] ?? bottom - top) }, weight)
+    }
+
+    /// `predictNextWords(after:)`, with the language model's words first when it is on:
+    /// those of its likeliest next words the dictionary or the user knows, then the n-gram
+    /// predictions. The model does not read the dictionary (another thread may be swapping
+    /// it), so the filter runs here, on the caller's thread.
+    /// - Parameter textBefore: the text the language model reads, nil to leave it out.
+    func predictNextWords(after words: [String], textBefore: String?) -> [String] {
+        let ngram = predictNextWords(after: words)
+        guard let textBefore, let (model, _) = languageModelSlot.current,
+              let modelled = model.nextWords(after: textBefore, limit: Self.languageModelNextWords) else { return ngram }
+        let known = modelled.filter {
+            let lowered = $0.lowercased()
+            return aospTrieEngine.wordExists(lowered) || UserDictionary.shared.isLearned(lowered)
+        }
+        var seen = Set<String>()
+        return (known.prefix(3) + ngram).filter { seen.insert($0.lowercased()).inserted }.prefix(3).map { $0 }
+    }
+
+    #if DEBUG
+    /// Loads or drops the model to match `KeyboardLanguageModelSwitch`. Cheap when nothing
+    /// changed, so the keyboard calls it at every appearance. The load runs on the model's
+    /// queue, off the main thread; until it is in, the keyboard decides as without it.
+    func refreshLanguageModel() {
+        let name = KeyboardLanguageModelSwitch.selectedFile
+        guard name != languageModelSlot.file else { return }
+        guard !name.isEmpty, let url = KeyboardLanguageModelSwitch.url(of: name) else {
+            languageModelSlot.set(nil, weight: Self.languageModelWeight)
+            return
+        }
+        let model = KeyboardLanguageModel()
+        model.load {
+            let start = Date()
+            let opened = LocalLanguageModel.open(path: url.path)
+            // The debug log says why a model that was asked for is not there.
+            let outcome = opened != nil ? "loaded in \(Int(Date().timeIntervalSince(start) * 1000)) ms"
+                : LocalLanguageModel.isAvailable ? "cannot open \(url.path)" : "this build has no llama.cpp"
+            AutocorrectDebugLog.note("language model \(name): \(outcome)")
+            return opened
+        }
+        languageModelSlot.set(model, weight: Self.languageModelWeight, file: name)
+    }
+    #endif
 }

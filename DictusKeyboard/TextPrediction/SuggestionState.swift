@@ -104,7 +104,12 @@ class SuggestionState: ObservableObject {
 
     /// The correction the bar previews for `partial`: what the space bar will do, in the
     /// bar's language and, on a bilingual keyboard, with the other language's check.
-    private func previewProposal(_ partial: String, previousWord: String?, context: String) -> CorrectionProposal? {
+    /// `policy` is the host field's, read on the main thread: it says whether the language
+    /// model may read `context` (#996). On the suggestion queue, the model runs here at every
+    /// keystroke, so by the space the finished word's answer is usually cached.
+    private func previewProposal(
+        _ partial: String, previousWord: String?, context: String, policy: HostFieldPolicy
+    ) -> CorrectionProposal? {
         let atStart = ProperNounGuard.isAtSentenceStart(context: context, word: partial)
         let appleDictionary = AppleDictionaryAutocorrect.conditions
         let capitalI = englishCapitalI
@@ -113,7 +118,8 @@ class SuggestionState: ObservableObject {
                                      appleDictionary: appleDictionary, capitalI: capitalI)
         }
         return engine.correctionProposal(for: partial, previousWord: previousWord, isAtSentenceStart: atStart,
-                                         context: context, appleDictionary: appleDictionary, capitalI: capitalI)
+                                         context: context, appleDictionary: appleDictionary, capitalI: capitalI,
+                                         textBefore: LanguageModelContext.text(before: partial, in: context, policy: policy))
     }
 
     private init() {}
@@ -234,7 +240,7 @@ class SuggestionState: ObservableObject {
 
         // Check spell correction first (mirrors what handleSpace will do)
         let proposal = autocorrectEnabled && rejectionMemory.previewsCorrection(context: context)
-            ? previewProposal(partial, previousWord: previousWord, context: context)
+            ? previewProposal(partial, previousWord: previousWord, context: context, policy: hostPolicy)
             : nil
         if let result = proposal?.autocorrection,
            isVisibleCorrection(result.correction, of: partial) {
@@ -308,6 +314,7 @@ class SuggestionState: ObservableObject {
 
         // Read on the main thread, like the context: the memory is not thread-safe.
         let previewsCorrection = rejectionMemory.previewsCorrection(context: context)
+        let policy = hostPolicy
 
         publication += 1
         let ticket = publication
@@ -343,7 +350,7 @@ class SuggestionState: ObservableObject {
             // Check spell correction first (mirrors what handleSpace will do)
             let proposal: CorrectionProposal?
             if self.autocorrectEnabled, previewsCorrection {
-                proposal = self.previewProposal(partial, previousWord: previousWord, context: context)
+                proposal = self.previewProposal(partial, previousWord: previousWord, context: context, policy: policy)
             } else {
                 proposal = nil
             }
@@ -439,7 +446,8 @@ class SuggestionState: ObservableObject {
     ///
     /// On a bilingual keyboard (#1015) this is the word's commit: it votes and moves the
     /// language window, so call it once per committed word. `context` is the document
-    /// before the cursor, which the check reads the words before from.
+    /// before the cursor, which the check reads the words before from. On a monolingual
+    /// keyboard the language model reads it too, where the host field allows it (#996).
     func correctionProposal(
         _ word: String,
         previousWord: String?,
@@ -455,7 +463,8 @@ class SuggestionState: ObservableObject {
         }
         return engine.correctionProposal(
             for: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart, spatial: spatial,
-            context: context, appleDictionary: appleDictionary, capitalI: englishCapitalI
+            context: context, appleDictionary: appleDictionary, capitalI: englishCapitalI,
+            textBefore: LanguageModelContext.text(before: word, in: context, policy: hostPolicy)
         )
     }
 
@@ -601,6 +610,7 @@ class SuggestionState: ObservableObject {
         BilingualAutocorrect.follow(primary: lang, engine: engine)
         #if DEBUG
         AutocorrectDebugLog.switches(BilingualAutocorrect.debugSwitches(.forKeyboard()))
+        engine.refreshLanguageModel()
         #endif
     }
 
@@ -639,6 +649,8 @@ class SuggestionState: ObservableObject {
 
         // Cancel any in-flight completion work
         currentSuggestionWork?.cancel()
+        // What the language model may read (#996), decided on the main thread.
+        let modelText = LanguageModelContext.text(beforeCursor: context, policy: hostPolicy)
 
         publication += 1
         let ticket = publication
@@ -652,7 +664,7 @@ class SuggestionState: ObservableObject {
                 return
             }
 
-            let predictions = self.typingEngine.predictNextWords(after: words)
+            let predictions = self.typingEngine.predictNextWords(after: words, textBefore: modelText)
             print("[SuggestionState] updatePredictions context=\(words) results=\(predictions)")
 
             DispatchQueue.main.async { [weak self] in
