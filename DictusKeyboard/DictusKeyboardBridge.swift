@@ -92,6 +92,8 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             refreshReturnKey()
             // A new view starts without swipe typing; it gets it back here when it acts (#948).
             refreshSwipeTyping(trigger: "newView")
+            // And without key targets (#949), until the same check gives them back.
+            refreshKeyTargets(trigger: "newView")
         }
     }
 

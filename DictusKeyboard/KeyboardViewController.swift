@@ -4,7 +4,10 @@ import SwiftUI
 import Combine
 import DictusCore
 
-class KeyboardViewController: UIInputViewController {
+// type_body_length: the class is the extension's one UIInputViewController, so every
+// lifecycle callback lands in its body; key targets' appearance refresh (#949) took it from
+// 650 to 651 lines, a one-line call into the bridge.
+class KeyboardViewController: UIInputViewController { // swiftlint:disable:this type_body_length
     let controllerID = String(UUID().uuidString.prefix(8))
 
     private var hostingController: UIHostingController<KeyboardRootView>?
@@ -487,6 +490,8 @@ class KeyboardViewController: UIInputViewController {
         // Swipe typing (#948): its switches live in the app, so an appearance is the first
         // moment a change can be seen. Off, this leaves the view with no swipe controller.
         bridge?.refreshSwipeTyping(trigger: "viewWillAppear")
+        // Key targets (#949), by the same rule: the switch is read here, never per tap.
+        bridge?.refreshKeyTargets(trigger: "viewWillAppear")
 
         // (Re)subscribe to the keyboard area mode here, not in viewDidLoad.
         // WHY: iOS caches UIInputViewController instances across app-switches and

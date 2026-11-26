@@ -1125,6 +1125,29 @@
         }
       }
     },
+    "A tap on the edge between two letters types the one the word needs, as the iPhone keyboard does. The keys you see do not move. French, English, Spanish and German only." : {
+      "comment" : "Settings › Keyboard › Experiments: footer under Predictive key targets.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Tipp an der Grenze zwischen zwei Buchstaben schreibt den, den das Wort braucht, wie die iPhone-Tastatur. Die sichtbaren Tasten bewegen sich nicht. Nur Französisch, Englisch, Spanisch und Deutsch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un toque en el borde entre dos letras escribe la que necesita la palabra, como el teclado del iPhone. Las teclas que ves no se mueven. Solo francés, inglés, español y alemán."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une frappe à la limite entre deux lettres tape celle dont le mot a besoin, comme le clavier de l’iPhone. Les touches affichées ne bougent pas. Français, anglais, espagnol et allemand uniquement."
+          }
+        }
+      }
+    },
     "Accept" : {
       "comment" : "Vocabulary suggestion row button: review, then add the variant to the term (#512 step 2).",
       "localizations" : {
@@ -4970,6 +4993,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Désactivées par défaut. Ces fonctions peuvent changer ou disparaître."
+          }
+        }
+      }
+    },
+    "Predictive key targets" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for choosing the letter of a tap between two keys from the word being typed (#949).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorausschauende Tastenzonen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zonas de tecla predictivas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zones de touche prédictives"
           }
         }
       }

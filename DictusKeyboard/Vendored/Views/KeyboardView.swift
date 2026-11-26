@@ -730,6 +730,64 @@ final internal class GiellaKeyboardView: UIView,
         return keys
     }
 
+    // MARK: - Key targets (#949)
+
+    /// Set by the bridge only while key-target resizing acts (its Experiments switch, a test
+    /// build, a language with a dictionary). Nil otherwise, which is every install that never
+    /// switched it on: `hitIndexPath` is then `indexPathForItem(at:)` and nothing else.
+    var keyTargetPicker: KeyTargetPicker? {
+        didSet { keyTargetsCache = nil }
+    }
+
+    private var keyTargetsCache: (size: CGSize, page: KeyboardPage, rows: Int, targets: KeyTargetPicker.Targets)?
+
+    /// The letter keys of the letter page, at their keycap centres, in the units the bench's
+    /// runs and the typing journal use (`recordJournalTap`). Nil off the letter pages, where
+    /// the hit test stays today's.
+    private func keyTargets() -> KeyTargetPicker.Targets? {
+        guard page == .normal || page == .shifted || page == .capslock else { return nil }
+        let size = collectionView.bounds.size
+        if let cache = keyTargetsCache, cache.size == size, cache.page == page, cache.rows == currentPage.count {
+            return cache.targets
+        }
+        var targets: [KeyTarget] = []
+        var paths: [IndexPath] = []
+        for (section, row) in currentPage.enumerated() {
+            for (item, key) in row.enumerated() {
+                guard case .input(let label, let alternate) = key.type, KeyTarget.isLetter(label, alternate: alternate),
+                      let letter = label.first else { continue }
+                let indexPath = IndexPath(item: item, section: section)
+                let units = max(key.size.width, 0.01)
+                if let geometry = planeGeometry, let slots = planeSlots, section < slots.count, item < slots[section].count {
+                    let cap = slots[section][item].cap
+                    targets.append(KeyTarget(letter: letter, centre: CGPoint(x: cap.midX, y: cap.midY),
+                                             unitWidth: (cap.width + geometry.keyGap) / units, rowHeight: geometry.rowPitch))
+                } else if let frame = collectionView.layoutAttributesForItem(at: indexPath)?.frame,
+                          frame.width > 0, frame.height > 0 {
+                    targets.append(KeyTarget(letter: letter, centre: CGPoint(x: frame.midX, y: frame.midY),
+                                             unitWidth: frame.width / units, rowHeight: frame.height))
+                } else {
+                    continue
+                }
+                paths.append(indexPath)
+            }
+        }
+        guard !targets.isEmpty else { return nil }
+        let built = KeyTargetPicker.Targets(targets: targets, paths: paths)
+        keyTargetsCache = (size, page, currentPage.count, built)
+        return built
+    }
+
+    /// The key a touch at `point` (its own location in the collection view, not clamped)
+    /// types: the cell under the clamped point, as always, and with key targets on, the
+    /// model's choice from it for a letter or a gap. `newTouch` is false for a finger that
+    /// moved, which reuses the word read when it went down.
+    private func hitIndexPath(raw point: CGPoint, newTouch: Bool) -> IndexPath? {
+        let plain = collectionView.indexPathForItem(at: clampedPoint(point))
+        guard let picker = keyTargetPicker, let targets = keyTargets() else { return plain }
+        return picker.resolve(point, plain: plain, in: targets, newTouch: newTouch)
+    }
+
     // MARK: - Swipe typing (#948)
 
     /// Swipe typing's touch side, set by the bridge only while it acts
@@ -939,7 +997,7 @@ final internal class GiellaKeyboardView: UIView,
     private func handleTouches(_ touches: Set<UITouch>) {
         for touch in touches {
             let touchPoint = clampedPoint(touch.location(in: collectionView))
-            if let indexPath = collectionView.indexPathForItem(at: touchPoint) {
+            if let indexPath = hitIndexPath(raw: touch.location(in: collectionView), newTouch: true) {
                 let key = currentPage[indexPath.section][indexPath.row]
                 #if DEBUG
                 recordJournalTap(touch, key: key, at: indexPath)
@@ -1109,7 +1167,7 @@ final internal class GiellaKeyboardView: UIView,
         if activeKey != nil {
             for touch in touches {
                 let movePoint = clampedPoint(touch.location(in: collectionView))
-                if let indexPath = collectionView.indexPathForItem(at: movePoint) {
+                if let indexPath = hitIndexPath(raw: touch.location(in: collectionView), newTouch: false) {
                     let key = currentPage[indexPath.section][indexPath.row]
                     activeKey = ActiveKey(key: key, indexPath: indexPath, point: movePoint)
                 } else {

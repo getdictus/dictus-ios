@@ -30,6 +30,9 @@ struct KeyboardExperimentsView: View {
     @AppStorage(SharedKeys.keyboardSwipeTrail, store: UserDefaults(suiteName: AppGroup.identifier))
     private var swipeTrail = KeyboardFeatureSettings.Defaults.swipeTrail
 
+    @AppStorage(SharedKeys.keyboardKeyTargets, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var keyTargets = KeyboardFeatureSettings.Defaults.keyTargets
+
     /// Bumped when the partner picker writes. The partner is read through
     /// `KeyboardFeatureSettings.partnerLanguage(for:)`, which resolves a missing or
     /// colliding value to a default, so it is not an `@AppStorage` and redraws nothing by
@@ -77,6 +80,7 @@ struct KeyboardExperimentsView: View {
             adaptiveTouchSection
             bilingualSection
             swipeTypingSection
+            keyTargetsSection
         }
         .scrollContentBackground(.hidden)
         .background(Color.dictusBackground.ignoresSafeArea())
@@ -142,6 +146,16 @@ struct KeyboardExperimentsView: View {
                 .accessibilityIdentifier("settings.keyboard.experiments.swipeTrail")
         } footer: {
             Text("Slide your finger from letter to letter to type a word, then lift it. The trail draws the path under your finger.")
+        }
+    }
+
+    /// #949: the letter of a tap on the edge between two keys, from the word being typed.
+    private var keyTargetsSection: some View {
+        Section {
+            Toggle("Predictive key targets", isOn: $keyTargets)
+                .accessibilityIdentifier("settings.keyboard.experiments.keyTargets")
+        } footer: {
+            Text("A tap on the edge between two letters types the one the word needs, as the iPhone keyboard does. The keys you see do not move. French, English, Spanish and German only.")
         }
     }
 }
