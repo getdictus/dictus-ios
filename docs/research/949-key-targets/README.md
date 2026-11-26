@@ -186,6 +186,29 @@ established: the replay's own gaps between cells are 1/9 pt, the measured bands 
 4. Replay with `tools/keyboard-bench/key_targets.sh` before and after, then a device run
    typed by hand, Apple's keyboard and Dictus back to back.
 
+## Step 2: in the keyboard (2026-11-26)
+
+The model now lives in DictusCore (`KeyTargets/KeyTargetModel.swift`,
+`KeyTargets/NextLetterPrior.swift`) and runs in the keyboard's hit test behind the
+Experiments switch « Zones de touche prédictives » (off by default, test builds only).
+`run.sh --hit model` replays that code; the spike's copy is in `df3b1dcf`.
+
+- **Same letters as the spike.** Replayed on the four run sets above (fr, en), the port
+  typed the same letters, words and commits as the spike, tap for tap.
+- **Off is today's keyboard.** `--hit plain` on the branch gives `taps.tsv`, `texts.tsv`,
+  `commits.tsv` and `register.tsv` identical to develop's (timings aside), on every set.
+- **One- and two-letter tables at load.** The two-letter masses are summed in the same
+  load-time walk as the first-letter ones (a few hundred numbers): the second letter of a
+  word, the slowest tap of the spike, now visits no node. Worst case 4 827 → 2 970 nodes;
+  the tables equal a walk bit for bit (`KeyTargetModelTests`) and the replays are unchanged.
+- **Time per tap**, simulator on an Apple-silicon Mac, all 84 188 replayed taps (fr, en, es,
+  de, spatial decoder on and off): p50 1.0 µs, p95 9.4 µs, p99 14.2 µs, max 77 µs; today's
+  hit test p50 0.5 µs. In the Debug app (DictusCore unoptimised) on the simulator: about
+  110 µs for a three-letter prefix, 20 µs of it reading the host's text.
+- **es and de** behave like fr and en: held-out wrong letters 177 → 96 (es) and 185 → 86 (de).
+
+The device run typed by hand is still owed (`docs/keyboard-measurement.md`).
+
 ## Reproduce
 
 ```bash
