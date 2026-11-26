@@ -81,6 +81,9 @@ public enum SharedKeys {
     public static let keyboardSwipeTyping = "dictus.keyboard.swipeTyping"
     /// Bool, default true: draws the finger's trail while swipe typing.
     public static let keyboardSwipeTrail = "dictus.keyboard.swipeTrail"
+    /// Bool, default false: a tap near the edge between two letters types the one the word
+    /// being typed needs next (#949). Read through `KeyboardFeatureSettings.isKeyTargetsEffective`.
+    public static let keyboardKeyTargets = "dictus.keyboard.keyTargets"
     /// String, an `AppDistribution` raw value (`debug`, `testFlight`, `appStore`): where the
     /// app says it was installed from, written by the app at each activation. The keyboard
     /// reads it to know whether the Experiments page exists, which its own receipt cannot

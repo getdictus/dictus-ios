@@ -37,6 +37,7 @@ public struct KeyboardFeatureSettings {
         public static let swipeTyping = false
         /// On: the trail only shows while swipe typing, which is off by default.
         public static let swipeTrail = true
+        public static let keyTargets = false
     }
 
     private let store: UserDefaults
@@ -86,6 +87,11 @@ public struct KeyboardFeatureSettings {
     public var swipeTrail: Bool {
         get { bool(SharedKeys.keyboardSwipeTrail, default: Defaults.swipeTrail) }
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardSwipeTrail) }
+    }
+
+    public var keyTargets: Bool {
+        get { bool(SharedKeys.keyboardKeyTargets, default: Defaults.keyTargets) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardKeyTargets) }
     }
 
     // MARK: - Rules
@@ -139,6 +145,12 @@ public struct KeyboardFeatureSettings {
     /// The trail, by the same rule. Meaningful only while `isSwipeTypingEffective`.
     public var isSwipeTrailEffective: Bool {
         Self.experiment(swipeTrail, default: Defaults.swipeTrail, on: channel)
+    }
+
+    /// Key-target resizing (#949) as it acts, by the same rule: the stored switch on a test
+    /// build, off in the App Store build. The keyboard reads it at each appearance, never per tap.
+    public var isKeyTargetsEffective: Bool {
+        Self.experiment(keyTargets, default: Defaults.keyTargets, on: channel)
     }
 
     /// An Experiments switch as it acts: `stored` where the page exists, `fallback` where it
