@@ -75,7 +75,10 @@ struct VoiceNoteSettingsSections: View {
                 }
             }
         } footer: {
-            Text("Automatic detection transcribes each voice note in the language it was spoken in.")
+            // A downloaded model reads every voice note when there is one (#1084); without
+            // one, Apple's recognizer, which takes one language, gets the dictation language.
+            // A fixed language is given to whichever engine reads the note.
+            Text("With a downloaded model (Parakeet or Whisper), automatic detection transcribes each voice note in the language it was spoken in. Without one, Apple's model transcribes voice notes set to automatic detection in your dictation language.")
         }
         .proFeatureContent(isAvailable: isAvailable)
 
