@@ -134,8 +134,14 @@ final class CheckingCorrector: Corrector {
                                       spatial: spatial, context: context, appleDictionary: benchAppleDictionary)
         // #1104: on a word the check decided English, as the keyboard's space bar.
         guard ContractionChoice.isOn else { return decided }
-        return keyboard.contractionChoice(applyingTo: decided, for: word, context: context,
-                                          isAtSentenceStart: isAtSentenceStart, hostAddsCapitals: true)
+        let chosen = keyboard.contractionChoice(applyingTo: decided, for: word, context: context,
+                                                isAtSentenceStart: isAtSentenceStart, hostAddsCapitals: true)
+        // `onCommit` traced the check's decision; a choice that changes it gets its own line.
+        if chosen != decided, ProcessInfo.processInfo.environment["KB_TRACE"] == "1" {
+            let written = chosen?.autocorrection?.correction ?? word
+            FileHandle.standardError.write(Data("TRACE en contraction-choice \(word) -> \(written)\n".utf8))
+        }
+        return chosen
     }
 
     func revision(context: String, word: String, anchor: String?) -> EnglishContextChoice.Revision? {

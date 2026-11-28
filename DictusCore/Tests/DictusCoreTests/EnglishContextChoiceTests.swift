@@ -224,15 +224,24 @@ final class EnglishContextChoiceTests: XCTestCase {
         ), "the context does not end with the word")
     }
 
-    /// The anchor is matched on the end both readings share: the host's context window may
-    /// start at another place from one reading to the next. That end must hold the word before.
-    func testTheAnchorIsMatchedOnItsEnd() throws {
-        let long = String(repeating: "x", count: 60) + ". Well "
-        XCTAssertEqual(try revised("Well see", anchor: long), "We'll see", "a window that starts later")
-        let earlier = String(repeating: "y", count: 60) + ". "
-        XCTAssertEqual(try revised(earlier + "Well see", anchor: "Well "), earlier + "We'll see",
-                       "an anchor read in a shorter window")
-        XCTAssertEqual(try revised("Well see", anchor: "ll "), "Well see", "too short to hold the word before")
+    /// Two long readings are matched on their last `anchorLength` characters: the host's
+    /// context window may start at another place from one reading to the next.
+    func testALongAnchorIsMatchedOnItsEnd() throws {
+        let tail = String(repeating: "x", count: 40) + ". Well "
+        XCTAssertEqual(try revised("abc " + tail + "see", anchor: "zzz " + tail), "abc " + tail.replacingOccurrences(of: "Well", with: "We'll") + "see",
+                       "a window that starts elsewhere")
+        XCTAssertEqual(try revised(tail + "see", anchor: tail.replacingOccurrences(of: ". Well", with: "! Well")),
+                       tail + "see", "the last characters differ")
+    }
+
+    /// A short reading is the whole text before the caret, so it must match outright: "Well "
+    /// typed at a field's start says nothing about a caret moved after another "Well " (review
+    /// of #1114).
+    func testAShortAnchorMustMatchOutright() throws {
+        XCTAssertEqual(try revised("Well see", anchor: "Well "), "We'll see")
+        XCTAssertEqual(try revised("Oh. Well see", anchor: "Well "), "Oh. Well see", "caret moved after another Well")
+        XCTAssertEqual(try revised("Well see", anchor: "Oh. Well "), "Well see")
+        XCTAssertEqual(try revised("Well see", anchor: "ll "), "Well see")
     }
 
     /// The revision keeps the spaces typed, and replaces exactly the two words.

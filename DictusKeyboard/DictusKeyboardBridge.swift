@@ -400,6 +400,8 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         // Moving the caret is what the undo check tests for, so drop the offer
         // here rather than wait for the host to report the selection change (#266).
         KeyboardState.shared.invalidateDictationUndo(reason: "cursor-moved")
+        // The text before the caret is no longer what the last space left (#1104).
+        contractionAnchor = nil
 
         // Spacebar trackpad cursor movement, in UTF-16 units. No haptic per move: Apple's
         // keyboard asks for no feedback after the space bar's own (Hex's reading of iOS 27.2's

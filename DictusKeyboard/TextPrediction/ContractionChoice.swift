@@ -76,7 +76,8 @@ extension TextPredictionEngine {
     func contractionRevision(
         context: String, word: String, anchor: String?, hostAddsCapitals: Bool
     ) -> EnglishContextChoice.Revision? {
-        guard ContractionChoice.isOn else { return nil }
+        // In this engine's language first: a French keyboard never maps the English model.
+        guard ContractionChoice.isOn, SupportedLanguage(rawValue: languageCode) == .english else { return nil }
         return EnglishContextChoice.revision(
             context: context, word: word, anchor: anchor, scope: contractionScope(hostAddsCapitals: hostAddsCapitals)
         )

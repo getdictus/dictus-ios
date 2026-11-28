@@ -263,9 +263,9 @@ public enum EnglishContextChoice {
     ///   - context: the document before the cursor, ending with `word`.
     ///   - word: the word being committed, as typed, which the space bar keeps.
     ///   - anchor: the document before the cursor right after the space bar committed the
-    ///     word before. The revision is refused unless the text before `word` and the anchor
-    ///     end the same way, over up to `anchorLength` characters and at least the word
-    ///     before and its spaces: a caret moved elsewhere, a host that changed the text or a
+    ///     word before. The revision is refused unless the text before `word` is that text:
+    ///     equal outright when either is shorter than `anchorLength`, else the same last
+    ///     `anchorLength` characters. A caret moved elsewhere, a host that changed the text or a
     ///     word that was not committed by this keyboard's space bar all fail it, and nothing
     ///     is deleted.
     ///   - scope: the language both words were decided in, the switch and the field, the
@@ -281,10 +281,16 @@ public enum EnglishContextChoice {
     ) -> Revision? {
         guard let model = scope.englishModel, !word.isEmpty, context.hasSuffix(word), let anchor else { return nil }
         let before = context.dropLast(word.count)
-        // The two readings may be windows that start at different places: compare the end
-        // they share, which must hold the word before and its spaces (checked below).
+        // Two long readings may be windows that start at different places: their last
+        // `anchorLength` characters must agree. A short one is the whole text before the caret
+        // (a field's start), and must be equal outright: "Well " typed at the start of a field
+        // says nothing about a caret moved after another "Well ".
         let shared = min(anchorLength, anchor.count, before.count)
-        guard shared > 0, before.suffix(shared) == anchor.suffix(shared) else { return nil }
+        if anchor.count < anchorLength || before.count < anchorLength {
+            guard before == Substring(anchor) else { return nil }
+        } else {
+            guard before.suffix(shared) == anchor.suffix(shared) else { return nil }
+        }
         // The spaces between the two words, then the word before.
         var head = before
         while head.last == " " { head = head.dropLast() }
