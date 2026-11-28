@@ -388,6 +388,7 @@ struct DictusApp: App {
         Self.applyKeyboardDebugArgument("DictusDebugPasteTranscription") { KeyboardFeatureSettings().pasteTranscription = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugAppleDictionary") { KeyboardFeatureSettings().appleDictionary = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugEnglishCapitalI") { KeyboardFeatureSettings().englishCapitalI = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugFrenchEverydayWords") { KeyboardFeatureSettings().frenchEverydayWords = $0 }
         DictationCoordinator.shared.applyInjectedFailureArgument()
         #endif
     }

@@ -4928,6 +4928,52 @@
         }
       }
     },
+    "Everyday words in French" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for keeping everyday French slang and not replacing a long unknown French word by a far-fetched correction (#1078).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umgangssprache auf Französisch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palabras coloquiales en francés"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mots familiers en français"
+          }
+        }
+      }
+    },
+    "In French, keeps everyday words the dictionary lacks (kiffe, chelou, relou, wesh) instead of correcting them, and no longer replaces an unknown word of five letters or more with a word several keys away: it is offered in the bar instead." : {
+      "comment" : "Settings › Keyboard › Experiments: footer of the « Everyday words in French » toggle (#1078). Keep the French example words as they are.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behält auf Französisch umgangssprachliche Wörter, die das Wörterbuch nicht kennt (kiffe, chelou, relou, wesh), statt sie zu korrigieren, und ersetzt ein unbekanntes Wort ab fünf Buchstaben nicht mehr durch ein Wort mehrere Tasten weiter: Es wird stattdessen in der Leiste vorgeschlagen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En francés, mantiene las palabras coloquiales que el diccionario no tiene (kiffe, chelou, relou, wesh) en lugar de corregirlas, y ya no sustituye una palabra desconocida de cinco letras o más por una palabra a varias teclas de distancia: se propone en la barra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En français, garde les mots familiers que le dictionnaire n’a pas (kiffe, chelou, relou, wesh) au lieu de les corriger, et ne remplace plus un mot inconnu de cinq lettres ou plus par un mot à plusieurs touches de là : il est proposé dans la barre."
+          }
+        }
+      }
+    },
     "Inactive: turn on spatial autocorrect for adaptive touch to work." : {
       "comment" : "Settings › Keyboard › Experiments: adaptive touch is on but has no effect because spatial autocorrect is off.",
       "localizations" : {

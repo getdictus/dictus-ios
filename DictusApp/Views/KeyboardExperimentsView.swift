@@ -40,6 +40,8 @@ struct KeyboardExperimentsView: View {
     private var appleDictionary = KeyboardFeatureSettings.Defaults.appleDictionary
     @AppStorage(SharedKeys.keyboardEnglishCapitalI, store: UserDefaults(suiteName: AppGroup.identifier))
     private var englishCapitalI = KeyboardFeatureSettings.Defaults.englishCapitalI
+    @AppStorage(SharedKeys.keyboardFrenchEverydayWords, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var frenchEverydayWords = KeyboardFeatureSettings.Defaults.frenchEverydayWords
 
     /// Bumped when the partner picker writes. The partner is read through
     /// `KeyboardFeatureSettings.partnerLanguage(for:)`, which resolves a missing or
@@ -89,6 +91,7 @@ struct KeyboardExperimentsView: View {
             bilingualSection
             appleDictionarySection
             englishCapitalISection
+            frenchEverydayWordsSection
             suggestionBarSection
             swipeTypingSection
             pasteTranscriptionSection
@@ -163,6 +166,16 @@ struct KeyboardExperimentsView: View {
                 .accessibilityIdentifier("settings.keyboard.experiments.englishCapitalI")
         } footer: {
             Text("In English, writes i as I, and im, i'm, i'll, i've and i'd as I'm, I'll, I've and I'd, in the middle of a sentence too. Never in a field that does not capitalise.")
+        }
+    }
+
+    /// #1078: everyday French slang kept, and no far-fetched correction of a long unknown word.
+    private var frenchEverydayWordsSection: some View {
+        Section {
+            Toggle("Everyday words in French", isOn: $frenchEverydayWords)
+                .accessibilityIdentifier("settings.keyboard.experiments.frenchEverydayWords")
+        } footer: {
+            Text("In French, keeps everyday words the dictionary lacks (kiffe, chelou, relou, wesh) instead of correcting them, and no longer replaces an unknown word of five letters or more with a word several keys away: it is offered in the bar instead.")
         }
     }
 

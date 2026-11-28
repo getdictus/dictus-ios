@@ -94,6 +94,13 @@ The report also counts, per run and keyboard, the words typed right (the letters
 reached the field are the intended word) that the keyboard changed, by the word's language:
 French words broken by the English keyboard, and English words by the French one.
 
+`--french-everyday` turns on everyday French words (#1078: slang the French list lacks is kept,
+`kiffe` stays `kiffe`, and an unknown word of 5 letters or more is not replaced by a trie
+correction costing 1.2 or more), as its Experiments switch does, in every replay. The
+`fr-slang` run (`corpus/fr-slang.txt`, 14 sentences around the issue's words plus `livre` as a
+control, typed on the key centres with `make_runs.py --langs fr-slang --sigma-x 0 --sigma-y 0`)
+is not in the default runs: `run.sh --french-everyday --langs fr-slang`.
+
 `--capital-i` turns on the English pronoun's capital (#1103: `i` -> `I`, `im` -> `I'm`), as
 its Experiments switch does, in every replay. The report's « Capital I mid-sentence » section
 counts it case-sensitively; the rest of the report ignores case.

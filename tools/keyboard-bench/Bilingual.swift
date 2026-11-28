@@ -106,8 +106,11 @@ final class DetectingCorrector: Corrector {
 /// in English, as its Experiments switch does. The replay's field capitalises (it types a
 /// sentence's first letter as a capital), so the host adds capitals. A global of this file,
 /// not of main.swift, so it is initialised on first use whichever replay reads it first.
+/// #1078: `KB_FRENCH_EVERYDAY=1` (`run.sh --french-everyday`) turns on everyday French words,
+/// which travel in the same conditions.
 let benchAppleDictionary = AppleDictionaryWords.Conditions(
-    switchOn: ProcessInfo.processInfo.environment["KB_APPLE_DICTIONARY"] == "1", hostAddsCapitals: true
+    switchOn: ProcessInfo.processInfo.environment["KB_APPLE_DICTIONARY"] == "1", hostAddsCapitals: true,
+    frenchEverydayWords: ProcessInfo.processInfo.environment["KB_FRENCH_EVERYDAY"] == "1"
 )
 
 /// #1103: `KB_CAPITAL_I=1` (`run.sh --capital-i`) turns on the English pronoun's capital, as

@@ -95,6 +95,10 @@ public enum SharedKeys {
     /// Bool, default false: in English, the pronoun written with its capital mid-sentence,
     /// `i` → `I`, `im` → `I'm` (#1103). See `KeyboardFeatureSettings.isEnglishCapitalIEffective`.
     public static let keyboardEnglishCapitalI = "dictus.keyboard.englishCapitalI"
+    /// Bool, default false: in French, everyday slang the list lacks (`kiffe`, `chelou`) is
+    /// kept, and an unknown word of five letters or more is not replaced by a far-fetched
+    /// correction, `kiffe` → `livre` (#1078). See `KeyboardFeatureSettings.isFrenchEverydayWordsEffective`.
+    public static let keyboardFrenchEverydayWords = "dictus.keyboard.frenchEverydayWords"
     /// String, an `AppDistribution` raw value (`debug`, `testFlight`, `appStore`): where the
     /// app says it was installed from, written by the app at each activation. The keyboard
     /// reads it to know whether the Experiments page exists, which its own receipt cannot

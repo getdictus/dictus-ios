@@ -549,6 +549,7 @@ class TextPredictionEngine {
         }
 
         // #1102: an English word Apple's dictionary knows, before the fuzzy passes below.
+        // #1078: French slang the list lacks (`kiffe`), by the same verdict.
         if let verdict = appleDictionaryVerdict(for: word, conditions: appleDictionary) {
             knownToApple?()
             return appleDictionaryCheck(verdict, for: word, previousWord: previousWord)
@@ -605,7 +606,7 @@ class TextPredictionEngine {
 
         // Pass 5: the trie's candidates, ranked with the previous word (#993).
         return trieCorrection(of: word, wordToCheck: wordToCheck, apostrophePrefix: apostrophePrefix,
-                              previousWord: previousWord)
+                              previousWord: previousWord, frenchEverydayWords: appleDictionary.frenchEverydayWords)
     }
 
     /// Whether a split found only through a key next to the space bar, with no bigram
@@ -642,13 +643,14 @@ class TextPredictionEngine {
         of word: String,
         wordToCheck: String,
         apostrophePrefix: String?,
-        previousWord: String?
+        previousWord: String?,
+        frenchEverydayWords: Bool = false
     ) -> CheckedWord? {
         // French never elides before a consonant: `d'cirre` is not `d'votre`. With
         // every candidate dropped, the decision keeps the typed word.
         let candidates = rankedCandidates(for: wordToCheck, previousWord: previousWord)
             .filter { allowsElided($0.word, after: apostrophePrefix) }
-        let decision = CorrectionRanking.decide(candidates)
+        let decision = decided(candidates, word: wordToCheck, frenchEverydayWords: frenchEverydayWords)
         #if DEBUG
         AutocorrectDebugLog.trieCandidates(word: word, candidates: candidates, decision: decision)
         #endif
@@ -1303,13 +1305,33 @@ extension TextPredictionEngine {
     /// check of `UITextChecker`, two for a word it rejects (then the word capitalised), at
     /// the space and in the bar's preview (one check p50 7 µs, p95 91 µs on the #1101 run's
     /// partial words; never its guesses, see `SystemSpellChecking`).
+    ///
+    /// #1078: with « Everyday words in French » on, a French word of `FrenchEverydayWords.slang`
+    /// is kept too, by the same verdict, so the spatial decoder treats it as known as well.
     private func appleDictionaryVerdict(
         for word: String, conditions: AppleDictionaryWords.Conditions
     ) -> AppleDictionaryWords.Verdict? {
+        if FrenchEverydayWords.keeps(word, language: SupportedLanguage(rawValue: language),
+                                     switchOn: conditions.frenchEverydayWords) {
+            #if DEBUG
+            AutocorrectDebugLog.note("french-everyday-word \"\(word)\"")
+            #endif
+            return .keep
+        }
         guard conditions.switchOn, !aospTrieEngine.hasWord(word.lowercased()) else { return nil }
         return AppleDictionaryWords.verdict(
             for: word, language: SupportedLanguage(rawValue: language), conditions: conditions,
             checker: UITextCheckerSpelling(checker: textChecker, lock: textCheckerLock)
+        )
+    }
+
+    /// The trie's decision for `candidates`, after `FrenchEverydayWords` (#1078): with the
+    /// switch on, in French, a correction costing `maximumCost` or more of an unknown word
+    /// of `minimumLength` letters or more is only offered (`kiffe` → `livre`, cost 1.26).
+    private func decided(_ candidates: [CorrectionCandidate], word: String, frenchEverydayWords: Bool) -> CorrectionRanking.Decision {
+        FrenchEverydayWords.applied(
+            to: CorrectionRanking.decide(candidates), candidates: candidates, word: word,
+            language: SupportedLanguage(rawValue: language), switchOn: frenchEverydayWords
         )
     }
 
