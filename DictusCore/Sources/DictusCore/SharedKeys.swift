@@ -100,6 +100,10 @@ public enum SharedKeys {
     /// `c'est`), and a missing apostrophe competes with the typos (`dair`) (#1079). See
     /// `KeyboardFeatureSettings.isElisionLetterEffective`.
     public static let keyboardElisionLetter = "dictus.keyboard.elisionLetter"
+    /// Bool, default false: in English, `its`/`it's`, `id`/`I'd`, `well`/`we'll`... chosen
+    /// from the word pairs, and `wont` written `won't` (#1104). See
+    /// `KeyboardFeatureSettings.isEnglishContractionsEffective`.
+    public static let keyboardEnglishContractions = "dictus.keyboard.englishContractions"
     /// String, an `AppDistribution` raw value (`debug`, `testFlight`, `appStore`): where the
     /// app says it was installed from, written by the app at each activation. The keyboard
     /// reads it to know whether the Experiments page exists, which its own receipt cannot

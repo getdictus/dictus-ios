@@ -150,6 +150,10 @@ final class BilingualKeyboard {
     let engines: [SupportedLanguage: TextPredictionEngine]
     private let lock = NSLock()
     private var window: LanguageWindow
+    /// The last two words `commit` decided, as typed (lowercase), and whether each was
+    /// decided English: the window in English and the English engine's own decision. Read by
+    /// the English context choice (#1104), which acts on English words only.
+    private var decidedEnglish: [(word: String, english: Bool)] = []
     /// Each commit's language and decision, for the bench's trace; nil in the keyboard.
     var onCommit: ((String, SupportedLanguage, BilingualCheck.Decision) -> Void)?
 
@@ -206,10 +210,56 @@ final class BilingualKeyboard {
         let query = Query(word: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
                           spatial: spatial, context: context, appleDictionary: appleDictionary)
         var decision = decide(query, active: active, asksOther: true, logs: true)
+        // #1104: what the check decided, before the capital below, which changes no rule.
+        let english = active == .english && (decision.rule == .active || decision.rule == .alone)
+        lock.lock()
+        decidedEnglish = Array((decidedEnglish + [(word.lowercased(), english)]).suffix(2))
+        lock.unlock()
         decision.proposal = EnglishCapitalI.applied(to: decision.proposal, typed: word, language: active,
                                                     conditions: capitalI)
         onCommit?(word, active, decision)
         return decision.proposal
+    }
+
+    /// The English context choice (#1104, `TextPredictionEngine.contractionChoice`) on the
+    /// proposal `commit` just returned for `word`, when `commit` decided it English. A French
+    /// window's `well` or `its` stays the check's decision, unchanged.
+    func contractionChoice(
+        applyingTo proposal: CorrectionProposal?, for word: String, context: String,
+        isAtSentenceStart: Bool, hostAddsCapitals: Bool
+    ) -> CorrectionProposal? {
+        guard ContractionChoice.isOn, pair.primary == .english || pair.secondary == .english,
+              lastDecided(word)?.english == true else { return proposal }
+        return engine(.english).contractionChoice(
+            applyingTo: proposal, for: word, context: context, isAtSentenceStart: isAtSentenceStart,
+            hostAddsCapitals: hostAddsCapitals
+        )
+    }
+
+    /// The English revision of the word before `word` (#1104), when `commit` decided both
+    /// words English: the word before as typed, then `word`.
+    func contractionRevision(
+        context: String, word: String, anchor: String?, hostAddsCapitals: Bool
+    ) -> EnglishContextChoice.Revision? {
+        guard ContractionChoice.isOn, pair.primary == .english || pair.secondary == .english else { return nil }
+        lock.lock()
+        let decided = decidedEnglish
+        lock.unlock()
+        guard decided.count == 2, decided[1].word == word.lowercased(), decided[0].english, decided[1].english,
+              let revision = engine(.english).contractionRevision(
+                context: context, word: word, anchor: anchor, hostAddsCapitals: hostAddsCapitals
+              ),
+              revision.span.lowercased().hasPrefix(decided[0].word + " ")
+        else { return nil }
+        return revision
+    }
+
+    /// What `commit` last decided, when it was for `word`.
+    private func lastDecided(_ word: String) -> (word: String, english: Bool)? {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let last = decidedEnglish.last, last.word == word.lowercased() else { return nil }
+        return last
     }
 
     /// The contraction the previous word was, now that `word` follows it, with `word`

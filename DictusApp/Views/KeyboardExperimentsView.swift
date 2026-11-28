@@ -40,6 +40,8 @@ struct KeyboardExperimentsView: View {
     private var appleDictionary = KeyboardFeatureSettings.Defaults.appleDictionary
     @AppStorage(SharedKeys.keyboardEnglishCapitalI, store: UserDefaults(suiteName: AppGroup.identifier))
     private var englishCapitalI = KeyboardFeatureSettings.Defaults.englishCapitalI
+    @AppStorage(SharedKeys.keyboardEnglishContractions, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var englishContractions = KeyboardFeatureSettings.Defaults.englishContractions
 
     @AppStorage(SharedKeys.keyboardElisionLetter, store: UserDefaults(suiteName: AppGroup.identifier))
     private var elisionLetter = KeyboardFeatureSettings.Defaults.elisionLetter
@@ -93,6 +95,7 @@ struct KeyboardExperimentsView: View {
             appleDictionarySection
             englishCapitalISection
             elisionLetterSection
+            englishContractionsSection
             suggestionBarSection
             swipeTypingSection
             pasteTranscriptionSection
@@ -177,6 +180,17 @@ struct KeyboardExperimentsView: View {
                 .accessibilityIdentifier("settings.keyboard.experiments.elisionLetter")
         } footer: {
             Text("In French, corrects the letter typed before an apostrophe (k'experiéce becomes l'expérience), removes a doubled elision (c'c'est becomes c'est), and weighs a missing apostrophe against a typo (dair).")
+        }
+    }
+
+    /// #1104: `its` or `it's`, `id` or `I'd`, `well` or `we'll` chosen from the words around
+    /// them, as Apple's keyboard does, and `wont` written `won't`.
+    private var englishContractionsSection: some View {
+        Section {
+            Toggle("English contractions from context", isOn: $englishContractions)
+                .accessibilityIdentifier("settings.keyboard.experiments.englishContractions")
+        } footer: {
+            Text("In English, chooses its or it's, id or I'd, ill or I'll, lets or let's, well or we'll from the words around them, and writes wont as won't. The word before may change once you type the next one: well see becomes we'll see.")
         }
     }
 

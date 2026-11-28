@@ -23,9 +23,9 @@ import Foundation
 /// default later reaches every install that never touched the switch.
 ///
 /// The keyboard reads swipe typing, spatial autocorrect, the bilingual check (with its
-/// partner language), Apple's dictionary in English, the English capital I and the delete
-/// swipe from here. Adaptive touch has no keyboard code reading its switch on this branch
-/// (#1018 adds it).
+/// partner language), Apple's dictionary in English, the English capital I, the English
+/// context choice and the delete swipe from here. Adaptive touch has no keyboard code reading
+/// its switch on this branch (#1018 adds it).
 public struct KeyboardFeatureSettings {
 
     /// The value of each switch on an install that never touched it. The single source of
@@ -44,6 +44,7 @@ public struct KeyboardFeatureSettings {
         public static let appleDictionary = false
         public static let englishCapitalI = false
         public static let elisionLetter = false
+        public static let englishContractions = false
     }
 
     private let store: UserDefaults
@@ -118,6 +119,11 @@ public struct KeyboardFeatureSettings {
     public var elisionLetter: Bool {
         get { bool(SharedKeys.keyboardElisionLetter, default: Defaults.elisionLetter) }
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardElisionLetter) }
+    }
+
+    public var englishContractions: Bool {
+        get { bool(SharedKeys.keyboardEnglishContractions, default: Defaults.englishContractions) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardEnglishContractions) }
     }
 
     // MARK: - Rules
@@ -226,6 +232,13 @@ public struct KeyboardFeatureSettings {
     /// The keyboard reads it at each appearance (`ElisionLetterAutocorrect`).
     public var isElisionLetterEffective: Bool {
         Self.experiment(elisionLetter, default: Defaults.elisionLetter, on: channel)
+    }
+
+    /// The English context choice (#1104: `its`/`it's`, `id`/`I'd`, `well`/`we'll` from the
+    /// word pairs, `wont` -> `won't`) as it acts, by the same rule. The keyboard reads it at
+    /// each appearance (`DictusKeyboardBridge.refreshExperiments`).
+    public var isEnglishContractionsEffective: Bool {
+        Self.experiment(englishContractions, default: Defaults.englishContractions, on: channel)
     }
 
     /// An Experiments switch as it acts: `stored` where the page exists, `fallback` where it

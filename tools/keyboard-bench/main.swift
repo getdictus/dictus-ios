@@ -290,12 +290,19 @@ protocol Corrector: AnyObject {
     /// What the space bar writes in place of the previous word and `word`, as the keyboard's
     /// `replaceElisionAcrossSpace` does, or nil.
     func acrossSpace(previous: String, word: String) -> String?
+    /// #1104: the English revision of the word before `word`, which the space bar keeps, as
+    /// the keyboard's `reviseContractionBeforeCursor` asks it. `anchor` is the field's text
+    /// right after the previous space.
+    func revision(context: String, word: String, anchor: String?) -> EnglishContextChoice.Revision?
 }
 
 extension Corrector {
     /// None: the replay never had #1006's elisions across a space, and keeps its numbers.
     /// The bilingual check replays its own (`its a` -> `it's a`, #1015).
     func acrossSpace(previous: String, word: String) -> String? { nil }
+
+    /// None: #1010's detection policy never had the English context choice.
+    func revision(context: String, word: String, anchor: String?) -> EnglishContextChoice.Revision? { nil }
 
     /// The bench's preview since #954: the engine's spell check of the partial word, with
     /// Apple's dictionary in English as the keyboard's bar asks it (#1102).
@@ -315,11 +322,22 @@ final class SingleEngine: Corrector {
         self.language = language
     }
 
+    /// The engine's decision, then the English context choice (#1104), as the keyboard's
+    /// `SuggestionState.contractionChoice` runs it. The replay's field capitalises (it types a
+    /// sentence's first letter as a capital). Its switch off, the decision itself.
     func proposal(for word: String, previous: String?, isAtSentenceStart: Bool,
                   spatial: SpatialCorrection.Input?, context: String) -> CorrectionProposal? {
-        typingEngine.correctionProposal(for: word, previousWord: previous, isAtSentenceStart: isAtSentenceStart,
-                                        spatial: spatial, context: context, appleDictionary: benchAppleDictionary,
-                                        capitalI: benchCapitalI)
+        let decided = typingEngine.correctionProposal(for: word, previousWord: previous,
+                                                      isAtSentenceStart: isAtSentenceStart, spatial: spatial,
+                                                      context: context, appleDictionary: benchAppleDictionary,
+                                                      capitalI: benchCapitalI)
+        guard ContractionChoice.isOn else { return decided }
+        return typingEngine.contractionChoice(applyingTo: decided, for: word, context: context,
+                                              isAtSentenceStart: isAtSentenceStart, hostAddsCapitals: true)
+    }
+
+    func revision(context: String, word: String, anchor: String?) -> EnglishContextChoice.Revision? {
+        typingEngine.contractionRevision(context: context, word: word, anchor: anchor, hostAddsCapitals: true)
     }
 }
 
@@ -353,11 +371,16 @@ func commitWord(in field: Field, memory: AutocorrectRejectionMemory,
     var final = word
     let ws = words(field.text)
     let previous = ws.count >= 2 ? ws[ws.count - 2] : nil
-    let proposal = engine.correctionProposal(
-        for: word, previousWord: previous,
-        isAtSentenceStart: ProperNounGuard.isAtSentenceStart(context: field.text, word: word),
-        context: field.text, appleDictionary: benchAppleDictionary, capitalI: benchCapitalI
-    )?.autocorrection?.correction
+    let isAtSentenceStart = ProperNounGuard.isAtSentenceStart(context: field.text, word: word)
+    var checked = engine.correctionProposal(for: word, previousWord: previous, isAtSentenceStart: isAtSentenceStart,
+                                            context: field.text, appleDictionary: benchAppleDictionary,
+                                            capitalI: benchCapitalI)
+    // #1104: as the keyboard's space bar, after the engine.
+    if ContractionChoice.isOn {
+        checked = engine.contractionChoice(applyingTo: checked, for: word, context: field.text,
+                                           isAtSentenceStart: isAtSentenceStart, hostAddsCapitals: true)
+    }
+    let proposal = checked?.autocorrection?.correction
     var applied = false
     if memory.commit(prefix: prefix, word: word, proposedCorrection: proposal,
                      allowsCasingChange: proposal != nil && (engine.lexiconDecision(for: word) != nil
@@ -403,6 +426,8 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
     var commits: [Commit] = []
     var wordIndex = 0
     var tokenWords: [Int] = []
+    // #1104: the field's text right after the last space, as the keyboard's `contractionAnchor`.
+    var anchor: String?
 
     for tap in taps {
         let aim = target(of: tap.key, in: cells)
@@ -511,10 +536,11 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
                 // The keyboard lets the English pronoun's capital (#1103) and Apple's capital
                 // (#1102) through as a casing change (`SuggestionState.allowsCasingChange`), the
                 // latter asked of the engine that decided.
-                if memory.commit(prefix: prefix, word: word, proposedCorrection: proposal,
-                                 allowsCasingChange: benchCapitalI.allowsCasingChange(proposal, of: word)
-                                     || benchAllowsAppleCapital(proposal, of: word,
-                                                                engine: corrector.typingEngine)) == .correct,
+                let decision = memory.commit(prefix: prefix, word: word, proposedCorrection: proposal,
+                                             allowsCasingChange: benchCapitalI.allowsCasingChange(proposal, of: word)
+                                                 || benchAllowsAppleCapital(proposal, of: word,
+                                                                            engine: corrector.typingEngine))
+                if decision == .correct,
                    let correction = proposal,
                    case .applied = AutocorrectCountingSite.apply(editor: field, word: word, correction: correction,
                                                                  trailing: " ", previousWord: previous, mirror: mirror) {
@@ -522,9 +548,25 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
                     final = correction
                     applied = true
                 }
+                // #1104: the kept word may revise the one before, as `reviseContractionBeforeCursor`.
+                if !applied, ContractionChoice.isOn, case .keep = decision,
+                   let revision = corrector.revision(context: field.text, word: word, anchor: anchor),
+                   field.text.hasSuffix(revision.span) {
+                    let spanPrefix = field.text.dropLast(revision.span.count)
+                    if memory.commit(prefix: spanPrefix, word: revision.span, proposedCorrection: revision.replacement,
+                                     countable: false) == .correct,
+                       case .applied = AutocorrectCountingSite.apply(editor: field, word: revision.span,
+                                                                     correction: revision.replacement, trailing: " ",
+                                                                     previousWord: nil, mirror: mirror) {
+                        memory.correctionApplied(prefix: spanPrefix, corrected: revision.replacement)
+                        revisedPrevious = revision.revisedWord
+                        applied = true
+                    }
+                }
                 if !applied { field.insertText(" ") }
                 predicted = corrector.typingEngine.predictNextWords(after: Array(words(field.text).suffix(2)))
             }
+            if ContractionChoice.isOn { anchor = field.text }
             if let revisedPrevious, !commits.isEmpty { commits[commits.count - 1].final = revisedPrevious }
             if !typed.isEmpty {
                 commits.append(Commit(intendedWords: tokenWords, typed: typed, final: final, language: corrector.language,
@@ -574,6 +616,8 @@ let spatialOn = env["KB_SPATIAL"] == "1"
 ElisionLetterAutocorrect.isOn = env["KB_ELISION_LETTER"] == "1"
 // #1015: the bilingual check on the monolingual runs, as its Debug switch turns it on.
 let bilingualOn = env["KB_BILINGUAL"] == "1"
+// #1104: English contractions from the word pairs, as its Experiments switch turns it on.
+ContractionChoice.isOn = env["KB_CONTRACTIONS"] == "1"
 if let tune = env["KB_SPATIAL_TUNE"], !tune.isEmpty {
     let pairs = tune.components(separatedBy: ",").map { $0.components(separatedBy: "=") }
     SpatialAutocorrect.tuning = { p in

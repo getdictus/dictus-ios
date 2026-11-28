@@ -445,6 +445,37 @@ class SuggestionState: ObservableObject {
         )
     }
 
+    /// `proposal`, what `correctionProposal` just decided for `word`, with the English
+    /// context choice applied (#1104, `TextPredictionEngine.contractionChoice`): on the
+    /// bilingual check, only when it decided the word English. Unchanged with its switch off.
+    func contractionChoice(
+        applyingTo proposal: CorrectionProposal?, for word: String, context: String,
+        isAtSentenceStart: Bool, hostAddsCapitals: Bool
+    ) -> CorrectionProposal? {
+        guard ContractionChoice.isOn else { return proposal }
+        if let bilingual = BilingualAutocorrect.current {
+            return bilingual.contractionChoice(applyingTo: proposal, for: word, context: context,
+                                               isAtSentenceStart: isAtSentenceStart, hostAddsCapitals: hostAddsCapitals)
+        }
+        return engine.contractionChoice(applyingTo: proposal, for: word, context: context,
+                                        isAtSentenceStart: isAtSentenceStart, hostAddsCapitals: hostAddsCapitals)
+    }
+
+    /// The English revision of the word before `word` (#1104): `well see` -> `we'll see`.
+    /// Nil with the switch off, outside English, or unless the text before `word` still ends
+    /// as the space bar left it (`anchor`).
+    func contractionRevision(
+        context: String, word: String, anchor: String?, hostAddsCapitals: Bool
+    ) -> EnglishContextChoice.Revision? {
+        guard ContractionChoice.isOn else { return nil }
+        if let bilingual = BilingualAutocorrect.current {
+            return bilingual.contractionRevision(context: context, word: word, anchor: anchor,
+                                                 hostAddsCapitals: hostAddsCapitals)
+        }
+        return engine.contractionRevision(context: context, word: word, anchor: anchor,
+                                          hostAddsCapitals: hostAddsCapitals)
+    }
+
     /// Reads the contacts + text replacements lexicon (#873) and hands it to the
     /// engine. `requestSupplementaryLexicon` needs neither Contacts permission nor
     /// Full Access.
