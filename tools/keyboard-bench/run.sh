@@ -11,7 +11,7 @@
 #       [--langs fr,en] [--width 402] [--height 216]
 #       [--corpus <dir>] [--runs <dir>] [--hit plain|model] [--model <spec>] [--no-build]
 #       [--debug] [--journal] [--spatial] [--spatial-tune <k=v,...>] [--layout azerty|qwerty|qwertz]
-#       [--pair fr,en [--probe <word,previous|word,...>]] [--bilingual] [--lexicon a,ma]
+#       [--pair fr,en [--probe <word,previous|word,...>]] [--bilingual] [--lexicon a,ma] [--contractions]
 #
 # --lexicon loads those words as contacts / text replacements (#873), the way an iPhone
 # hands its lexicon to the keyboard. The default is none, as on a fresh simulator.
@@ -49,6 +49,10 @@
 # #1015: --pair also replays the bilingual check (policy `check`), and with --spatial
 # `mono-*` and `check` read the taps (`detect` reads the letters only). --bilingual types the monolingual runs on the bilingual
 # check, the run's language primary and the other of French and English its partner.
+#
+# #1104: --contractions turns on English contractions from the word pairs (`its` -> `it's`,
+# `well see` -> `we'll see`, `wont` -> `won't`), as its Experiments switch does, in every
+# replay (monolingual, --bilingual and --pair).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -71,6 +75,7 @@ PAIR=""
 PROBE=""
 BILINGUAL=0
 LEXICON=""
+CONTRACTIONS=0
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --udid) UDID="$2"; shift 2 ;;
@@ -92,6 +97,7 @@ while [[ $# -gt 0 ]]; do
         --probe) PROBE="$2"; shift 2 ;;
         --bilingual) BILINGUAL=1; shift ;;
         --lexicon) LEXICON="$2"; shift 2 ;;
+        --contractions) CONTRACTIONS=1; shift ;;
         *) echo "unknown argument: $1" >&2; exit 2 ;;
     esac
 done
@@ -136,6 +142,7 @@ if [[ $BUILD_BENCH == 1 ]]; then
         "$ROOT/DictusKeyboard/TextPrediction/TextPredictionEngine.swift" \
         "$ROOT/DictusKeyboard/TextPrediction/AOSPTrieEngine.swift" \
         "$ROOT/DictusKeyboard/TextPrediction/SpatialAutocorrect.swift" \
+        "$ROOT/DictusKeyboard/TextPrediction/ContractionChoice.swift" \
         "$ROOT/DictusKeyboard/TextPrediction/BilingualAutocorrect.swift" \
         "$ROOT/DictusKeyboard/TextPrediction/TrieLanguageEvidence.swift" \
         "$ROOT/DictusKeyboard/KeyboardLayouts.swift" \
@@ -167,7 +174,8 @@ echo "== replay on $UDID" >&2
 if [[ -n "$PAIR" ]]; then
     export SIMCTL_CHILD_SWIFT_DETERMINISTIC_HASHING=1 SIMCTL_CHILD_KB_CORPUS="$CORPUS" SIMCTL_CHILD_KB_RUNS="$RUNS" \
         SIMCTL_CHILD_KB_PAIR="$PAIR" SIMCTL_CHILD_KB_SPATIAL="$SPATIAL" SIMCTL_CHILD_KB_LAYOUT="$LAYOUT" \
-        SIMCTL_CHILD_KB_SPATIAL_TUNE="$SPATIAL_TUNE" SIMCTL_CHILD_KB_TRACE="${KB_TRACE:-0}"
+        SIMCTL_CHILD_KB_SPATIAL_TUNE="$SPATIAL_TUNE" SIMCTL_CHILD_KB_TRACE="${KB_TRACE:-0}" \
+        SIMCTL_CHILD_KB_CONTRACTIONS="$CONTRACTIONS"
     if [[ -n "$PROBE" ]]; then
         # The probe's table is the output: only the engine's messages start with "[".
         SIMCTL_CHILD_KB_PROBE="$PROBE" xcrun simctl spawn "$UDID" "$BIN/keyboard-bench" "$BENCH" "$LANGS" "$OUT" \
@@ -183,9 +191,9 @@ SIMCTL_CHILD_SWIFT_DETERMINISTIC_HASHING=1 SIMCTL_CHILD_KB_JOURNAL="$JOURNAL" \
 SIMCTL_CHILD_KB_SPATIAL="$SPATIAL" SIMCTL_CHILD_KB_LAYOUT="$LAYOUT" SIMCTL_CHILD_KB_SPATIAL_TUNE="$SPATIAL_TUNE" \
 SIMCTL_CHILD_KB_BILINGUAL="$BILINGUAL" SIMCTL_CHILD_KB_TRACE="${KB_TRACE:-0}" \
 SIMCTL_CHILD_KB_CORPUS="$CORPUS" SIMCTL_CHILD_KB_RUNS="$RUNS" SIMCTL_CHILD_KB_HIT="$HIT" SIMCTL_CHILD_KB_MODEL="$MODEL" \
-SIMCTL_CHILD_BENCH_LEXICON="$LEXICON" \
+SIMCTL_CHILD_BENCH_LEXICON="$LEXICON" SIMCTL_CHILD_KB_CONTRACTIONS="$CONTRACTIONS" \
     xcrun simctl spawn "$UDID" "$BIN/keyboard-bench" "$BENCH" "$LANGS" "$OUT" "$WIDTH" "$HEIGHT" \
     2> >(grep -v "Lexicon creation for" >&2) >&2
 
 python3 -I "$BENCH/score.py" --commit "$(git -C "$ROOT" rev-parse HEAD)" \
-    --keyboard "Dictus (replay, ${WIDTH}x${HEIGHT} pt grid, hit test: $HIT${MODEL:+ $MODEL}$([[ $SPATIAL == 1 ]] && echo ", spatial decoder${SPATIAL_TUNE:+ $SPATIAL_TUNE}" || true)$([[ $BILINGUAL == 1 ]] && echo ", bilingual check" || true)$([[ $DEBUG == 1 ]] && echo ", DEBUG, journal $([[ $JOURNAL == 1 ]] && echo on || echo off)" || true))" --dir "$OUT"
+    --keyboard "Dictus (replay, ${WIDTH}x${HEIGHT} pt grid, hit test: $HIT${MODEL:+ $MODEL}$([[ $SPATIAL == 1 ]] && echo ", spatial decoder${SPATIAL_TUNE:+ $SPATIAL_TUNE}" || true)$([[ $BILINGUAL == 1 ]] && echo ", bilingual check" || true)$([[ $CONTRACTIONS == 1 ]] && echo ", English contractions" || true)$([[ $DEBUG == 1 ]] && echo ", DEBUG, journal $([[ $JOURNAL == 1 ]] && echo on || echo off)" || true))" --dir "$OUT"

@@ -122,8 +122,16 @@ final class CheckingCorrector: Corrector {
 
     func proposal(for word: String, previous: String?, isAtSentenceStart: Bool,
                   spatial: SpatialCorrection.Input?, context: String) -> CorrectionProposal? {
-        keyboard.commit(word, previousWord: previous, isAtSentenceStart: isAtSentenceStart, spatial: spatial,
-                        context: context)
+        let decided = keyboard.commit(word, previousWord: previous, isAtSentenceStart: isAtSentenceStart,
+                                      spatial: spatial, context: context)
+        // #1104: on a word the check decided English, as the keyboard's space bar.
+        guard ContractionChoice.isOn else { return decided }
+        return keyboard.contractionChoice(applyingTo: decided, for: word, context: context,
+                                          isAtSentenceStart: isAtSentenceStart, hostAddsCapitals: true)
+    }
+
+    func revision(context: String, word: String, anchor: String?) -> EnglishContextChoice.Revision? {
+        keyboard.contractionRevision(context: context, word: word, anchor: anchor, hostAddsCapitals: true)
     }
 
     func preview(_ partial: String, previous: String?, isAtSentenceStart: Bool, context: String) {
