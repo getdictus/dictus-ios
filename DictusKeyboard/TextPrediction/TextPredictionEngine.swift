@@ -25,6 +25,9 @@ class TextPredictionEngine {
     static let shared = TextPredictionEngine()
 
     private let textChecker = UITextChecker()
+    /// The space bar (main thread) asks `textChecker` too since #1102, while completions run
+    /// on the suggestion queue; `UITextChecker` is not documented as thread-safe.
+    private let textCheckerLock = NSLock()
     private var frequencyDict = FrequencyDictionary()
     private let aospTrieEngine = AOSPTrieEngine()
     private var language: String = "fr"
@@ -298,11 +301,13 @@ class TextPredictionEngine {
 
         // `?? []` and not an early return: a prefix the system checker has
         // nothing to say about is exactly the case a learned word exists for.
+        textCheckerLock.lock()
         let completions = textChecker.completions(
             forPartialWordRange: range,
             in: partialWord,
             language: language
         ) ?? []
+        textCheckerLock.unlock()
 
         let ranked = frequencyDict.sortedMostCommonFirst(completions)
         return LearnedWordCompletions.merge(
@@ -359,10 +364,14 @@ class TextPredictionEngine {
 
     /// The body of `spellCheck(_:isAtSentenceStart:)`. `previousWord` is only read by
     /// the trie pass and the accent pass, which rank their candidates with it (#993).
+    /// `appleDictionary`: see `appleDictionaryVerdict` (#1102); `knownToApple` is called when
+    /// that rule decided the word, so the spatial decoder treats it as a known word.
     private func checkWord(
         _ word: String,
         isAtSentenceStart: Bool,
-        previousWord: String?
+        previousWord: String?,
+        appleDictionary: AppleDictionaryWords.Conditions = .off,
+        knownToApple: (() -> Void)? = nil
     ) -> CheckedWord? {
         guard !word.isEmpty else { return nil }
 
@@ -537,6 +546,12 @@ class TextPredictionEngine {
         // must not swap it for a neighbour.
         if let name = curatedNameCorrection(for: word, wordToCheck: wordToCheck, apostrophePrefix: apostrophePrefix) {
             return CheckedWord(.autocorrect(name, alternatives: []))
+        }
+
+        // #1102: an English word Apple's dictionary knows, before the fuzzy passes below.
+        if let verdict = appleDictionaryVerdict(for: word, conditions: appleDictionary) {
+            knownToApple?()
+            return appleDictionaryCheck(verdict, for: word, previousWord: previousWord)
         }
 
         // Word splitting + single-word correction comparison.
@@ -735,7 +750,8 @@ class TextPredictionEngine {
         isAtSentenceStart: Bool = true,
         spatial: SpatialCorrection.Input? = nil,
         otherLanguageKnowsWord: Bool = false,
-        context: String? = nil
+        context: String? = nil,
+        appleDictionary: AppleDictionaryWords.Conditions = .off
     ) -> CorrectionProposal? {
         // The space bar replaces both words with the elision (#1006). A correction of
         // this word alone would be wrong: `ce st` made `s't`.
@@ -755,18 +771,22 @@ class TextPredictionEngine {
         // place every dictionary branch returns through: `whatsap` -> "WhatsApp".
         return dictionaryProposal(
             for: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart, spatial: spatial,
-            otherLanguageKnowsWord: otherLanguageKnowsWord
+            otherLanguageKnowsWord: otherLanguageKnowsWord, appleDictionary: appleDictionary
         )?.inCuratedCasing
     }
 
     /// What the trie proposes for `word` from its letters: the spell check, then the
     /// bigram rerank. The tail of `correctionProposal`, apart since #1011 so the spatial
     /// decoder can be weighed against it.
-    private func trieProposal(for word: String, previousWord: String?, isAtSentenceStart: Bool) -> CorrectionProposal? {
+    private func trieProposal(
+        for word: String, previousWord: String?, isAtSentenceStart: Bool,
+        appleDictionary: AppleDictionaryWords.Conditions, knownToApple: @escaping () -> Void
+    ) -> CorrectionProposal? {
         let applied = { (result: (correction: String, alternatives: [String])?) -> CorrectionProposal? in
             result.map { .autocorrect($0.correction, alternatives: $0.alternatives) }
         }
-        let checked = checkWord(word, isAtSentenceStart: isAtSentenceStart, previousWord: previousWord)
+        let checked = checkWord(word, isAtSentenceStart: isAtSentenceStart, previousWord: previousWord,
+                                appleDictionary: appleDictionary, knownToApple: knownToApple)
         let result = checked?.proposal.autocorrection
 
         // If no previous word context or n-grams not loaded, return standard result.
@@ -1153,12 +1173,17 @@ extension TextPredictionEngine {
     /// What `correctionProposal` proposes once neither the lexicon nor a context rule
     /// answered: a language override, a contextual contraction, or the trie and the
     /// spatial decoder.
-    fileprivate func dictionaryProposal(
+    ///
+    /// Six parameters, over SwiftLint's five: they are `correctionProposal`'s own, passed on
+    /// one to one from its only caller; a struct built for this one private call would only
+    /// rename them.
+    fileprivate func dictionaryProposal( // swiftlint:disable:this function_parameter_count
         for word: String,
         previousWord: String?,
         isAtSentenceStart: Bool,
         spatial: SpatialCorrection.Input?,
-        otherLanguageKnowsWord: Bool
+        otherLanguageKnowsWord: Bool,
+        appleDictionary: AppleDictionaryWords.Conditions
     ) -> CorrectionProposal? {
         let applied = { (result: (correction: String, alternatives: [String])?) -> CorrectionProposal? in
             result.map { .autocorrect($0.correction, alternatives: $0.alternatives) }
@@ -1197,10 +1222,15 @@ extension TextPredictionEngine {
         // #1011: the taps, read by the spatial decoder. It comes after every authoritative
         // branch above (lexicon, overrides, contractions) and is weighed against the trie,
         // which only has the letters. When it keeps the word, the trie decides.
-        let trie = trieProposal(for: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart)
+        // A word Apple's dictionary decided (#1102) is a known word to the decoder, which
+        // then changes it only on its larger margin, as Hex's decoder treats a word
+        // `UITextChecker` accepts (`AutocorrectEngine.swift:1215-1217`).
+        var knownToApple = false
+        let trie = trieProposal(for: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
+                                appleDictionary: appleDictionary, knownToApple: { knownToApple = true })
         guard let spatial else { return trie }
         return spatialProposal(for: word, previousWord: previousWord, spatial: spatial,
-                               otherLanguageKnowsWord: otherLanguageKnowsWord, trie: trie)
+                               otherLanguageKnowsWord: otherLanguageKnowsWord || knownToApple, trie: trie)
     }
 }
 
@@ -1261,11 +1291,65 @@ extension TextPredictionEngine {
     }
 }
 
+// MARK: - Apple's dictionary in English (#1102)
+
+// WHY an extension: the class body is at SwiftLint's 650-line budget. In the same file, it
+// still reads the engine's private checker, language and trie.
+extension TextPredictionEngine {
+    /// `AppleDictionaryWords`' verdict on `word`, asked of this engine's `UITextChecker`, or
+    /// nil: the switch off, another language than English, a word the list holds (the
+    /// trie's `already-valid` keeps it), or a word Apple does not know either. Costs no
+    /// lookup with the switch off. On, for an English word the list lacks, one validity
+    /// check of `UITextChecker`, two for a word it rejects (then the word capitalised), at
+    /// the space and in the bar's preview (one check p50 7 µs, p95 91 µs on the #1101 run's
+    /// partial words; never its guesses, see `SystemSpellChecking`).
+    private func appleDictionaryVerdict(
+        for word: String, conditions: AppleDictionaryWords.Conditions
+    ) -> AppleDictionaryWords.Verdict? {
+        guard conditions.switchOn, !aospTrieEngine.hasWord(word.lowercased()) else { return nil }
+        return AppleDictionaryWords.verdict(
+            for: word, language: SupportedLanguage(rawValue: language), conditions: conditions,
+            checker: UITextCheckerSpelling(checker: textChecker, lock: textCheckerLock)
+        )
+    }
+
+    /// The verdict as `checkWord` returns it: nil keeps the word, and Apple's capital is
+    /// a correction already decided, which the bigram rerank must leave alone.
+    private func appleDictionaryCheck(
+        _ verdict: AppleDictionaryWords.Verdict, for word: String, previousWord: String?
+    ) -> CheckedWord? {
+        switch verdict {
+        case .keep:
+            #if DEBUG
+            AutocorrectDebugLog.autocorrectSkipped(word: word, reason: "apple-dictionary")
+            #endif
+            return nil
+        case .spelling(let spelling):
+            #if DEBUG
+            AutocorrectDebugLog.autocorrectDecision(
+                original: word, corrected: spelling, branch: "apple-dictionary", prevWord: previousWord
+            )
+            #endif
+            return CheckedWord(.autocorrect(spelling, alternatives: []))
+        }
+    }
+
+    /// Apple's spelling of `word` when the rule writes one (`venmo` → "Venmo"), else nil.
+    /// The space bar's memory refuses a change of case alone unless told it is one
+    /// (`AutocorrectRejectionMemory.commit`, `allowsCasingChange`); this is how it is told.
+    func appleDictionarySpelling(of word: String, conditions: AppleDictionaryWords.Conditions) -> String? {
+        guard case .spelling(let spelling)? = appleDictionaryVerdict(for: word, conditions: conditions) else {
+            return nil
+        }
+        return spelling
+    }
+}
+
 // MARK: - English capital I (#1103)
 
 // WHY an extension: the class body is at SwiftLint's 650-line budget.
 extension TextPredictionEngine {
-    /// `correctionProposal`, then the English pronoun's capital (`EnglishCapitalI`) on the
+    /// `correctionProposal` (with Apple's dictionary, #1102), then the English pronoun's capital (`EnglishCapitalI`) on the
     /// word it writes, in this engine's language. The monolingual keyboard's space bar and
     /// preview; the bilingual check applies the capital itself, on the language it decided
     /// for the word (`BilingualKeyboard.commit`), and asks each engine without it.
@@ -1275,11 +1359,14 @@ extension TextPredictionEngine {
         isAtSentenceStart: Bool,
         spatial: SpatialCorrection.Input? = nil,
         context: String?,
+        appleDictionary: AppleDictionaryWords.Conditions = .off,
         capitalI: EnglishCapitalI.Conditions
     ) -> CorrectionProposal? {
+        // Apple's dictionary (#1102) decides inside the engine; the capital is then given to
+        // the word the space bar is about to write.
         let proposal = correctionProposal(
             for: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart, spatial: spatial,
-            context: context
+            context: context, appleDictionary: appleDictionary
         )
         let capitalized = EnglishCapitalI.applied(
             to: proposal, typed: word, language: SupportedLanguage(rawValue: language), conditions: capitalI

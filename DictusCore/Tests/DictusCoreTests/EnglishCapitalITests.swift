@@ -120,6 +120,65 @@ final class EnglishCapitalITests: XCTestCase {
         XCTAssertFalse(on.allowsCasingChange(nil, of: "i"))
     }
 
+    // MARK: - With Apple's dictionary in English (#1102)
+
+    /// What `UITextChecker` answered on the #1101 run for these words (the table
+    /// `AppleDictionaryWordsTests` uses): `venmo` only capitalised, `texted` and `coworker` as typed.
+    private struct AppleAnswers: SystemSpellChecking {
+        let words: Set<String> = ["texted", "coworker", "Venmo"]
+        func isWord(_ word: String) -> Bool { words.contains(word) }
+    }
+
+    /// The words of these sentences the keyboard's list holds; the list lacks `texted`,
+    /// `coworker` and `venmo` (the #1101 run's broken words).
+    private let listWords: Set<String> = ["i", "my", "on", "so", "home", "think"]
+
+    /// The space bar's order with both switches on: the override (`im` -> `i'm`), the list's
+    /// `already-valid`, Apple's dictionary for a word the list lacks (inside the engine's
+    /// `checkWord`), and then, on the word about to be written, the pronoun's capital.
+    private func bothOn(_ sentence: String, hostAddsCapitals: Bool = true) -> String {
+        let apple = AppleDictionaryWords.Conditions(switchOn: true, hostAddsCapitals: hostAddsCapitals)
+        let capital = EnglishCapitalI.Conditions(switchOn: true, hostAddsCapitals: hostAddsCapitals)
+        return sentence.split(separator: " ").map { token -> String in
+            let typed = String(token)
+            let engine: CorrectionProposal?
+            if let forced = applyOverride(profile: englishProfile, word: typed) {
+                engine = .autocorrect(forced, alternatives: [])
+            } else if listWords.contains(typed.lowercased()) {
+                engine = nil
+            } else {
+                engine = AppleDictionaryWords.verdict(for: typed, language: .english, conditions: apple,
+                                                      checker: AppleAnswers())
+                    .map { .autocorrect($0.written(for: typed), alternatives: []) }
+            }
+            let written = EnglishCapitalI.applied(to: engine, typed: typed, language: .english, conditions: capital)
+            return written?.autocorrection?.correction ?? typed
+        }.joined(separator: " ")
+    }
+
+    func testBothSwitchesOnWriteTheNameAndThePronounWithTheirCapitals() {
+        XCTAssertEqual(bothOn("i texted my coworker on venmo"), "I texted my coworker on Venmo")
+        XCTAssertEqual(bothOn("so im home"), "so I'm home")
+    }
+
+    /// Apple's dictionary never sees the pronoun: a one-letter word and a word with an
+    /// apostrophe are not its, and the override answers `im` before it. So it cannot write
+    /// it back lowercase, nor capitalise anything this rule leaves alone.
+    func testAppleDictionaryLeavesThePronounToThisRule() {
+        let apple = AppleDictionaryWords.Conditions(switchOn: true, hostAddsCapitals: true)
+        for word in ["i", "i'm", "i'll", "I", "I'm"] {
+            XCTAssertNil(AppleDictionaryWords.verdict(for: word, language: .english, conditions: apple,
+                                                      checker: AppleAnswers()), word)
+        }
+    }
+
+    /// With the field not capitalising, neither adds a capital: Apple keeps `venmo`, `i` stays.
+    func testBothSwitchesOnAddNoCapitalInAFieldThatDoesNotCapitalise() {
+        XCTAssertEqual(bothOn("i texted my coworker on venmo", hostAddsCapitals: false),
+                       "i texted my coworker on venmo")
+        XCTAssertEqual(bothOn("so im home", hostAddsCapitals: false), "so i'm home")
+    }
+
     // MARK: - The switch
 
     private let suiteName = "dictus.tests.englishCapitalI"

@@ -84,6 +84,12 @@ switch does: `run.sh --spatial --bilingual --langs fr,en` against `run.sh --spat
 is the check's monolingual guard, with `score.py`'s report. `KB_TRACE=1` before `run.sh`
 prints each word the check commits on stderr: `TRACE <language> <rule> <typed> -> <written>`.
 
+`--apple-dictionary` turns on Apple's dictionary in English (#1102: an English word the list
+lacks is kept when `UITextChecker` knows it, `venmo` -> `Venmo`), as its Experiments switch
+does, in every replay (monolingual, `--bilingual` and `--pair`). The checker is the
+simulator runtime's: its answers can differ on a device. The report ignores case, so a
+capital it adds counts as the same word.
+
 The report also counts, per run and keyboard, the words typed right (the letters that
 reached the field are the intended word) that the keyboard changed, by the word's language:
 French words broken by the English keyboard, and English words by the French one.
