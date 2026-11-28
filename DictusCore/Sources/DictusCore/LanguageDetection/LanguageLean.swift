@@ -74,6 +74,13 @@ public enum LanguageLean {
         return lean
     }
 
+    /// Whether `word` is the first word of its sentence: nothing with a letter comes before
+    /// it since the sentence began (`sentence(before:)`), the same text `lean` reads (#1077).
+    public static func startsSentence(_ word: String, before: String) -> Bool {
+        let text = sentence(before: before.hasSuffix(word) ? String(before.dropLast(word.count)) : before)
+        return !text.contains(where: \.isLetter)
+    }
+
     /// The part of `text` after its last full stop, question or exclamation mark, or line
     /// break: the sentence being typed.
     ///

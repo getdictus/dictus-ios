@@ -148,6 +148,10 @@ final class CheckingCorrector: Corrector {
     func acrossSpace(previous: String, word: String) -> String? {
         keyboard.contractionAcrossSpace(previousWord: previous, word: word)
     }
+
+    func committedAcrossSpace(_ repaired: String) {
+        keyboard.commitAcrossSpace(repaired)
+    }
 }
 
 /// Runs `body`, then puts back the active language and the layouts it set in the

@@ -218,6 +218,25 @@ final class BilingualKeyboard {
         pair.contractionAcrossSpace(previousWord: previousWord, word: word, isLearned: UserDictionary.shared.isLearned)
     }
 
+    /// The space bar wrote `repaired` in place of the previous word and the one just typed
+    /// (`contractionAcrossSpace`, or the engine's elision across a space): its last word is
+    /// committed, so it votes and moves the window as a word `commit` decides does.
+    ///
+    /// WHY (#1077): the repair skips `commit`. Once `Its` starting a sentence stays as typed,
+    /// `Its raining` becomes `It's raining` and `raining` never voted, so the French window
+    /// stayed French and changed the sentence's next `its` into `ils`.
+    func commitAcrossSpace(_ repaired: String) {
+        let words = repaired.split(separator: " ").map(String.init)
+        guard let word = words.last else { return }
+        let vote = WordLanguageVote.vote(
+            for: word, after: words.dropLast().last,
+            primary: votingEvidence(pair.primary), secondary: votingEvidence(pair.secondary)
+        )
+        lock.lock()
+        window.push(vote)
+        lock.unlock()
+    }
+
     /// What the bar previews for the word being typed: the bar's language's correction,
     /// with the keep rules, without moving the window and without taps (the preview never
     /// had them).

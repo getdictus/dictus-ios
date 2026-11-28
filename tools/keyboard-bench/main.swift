@@ -290,12 +290,16 @@ protocol Corrector: AnyObject {
     /// What the space bar writes in place of the previous word and `word`, as the keyboard's
     /// `replaceElisionAcrossSpace` does, or nil.
     func acrossSpace(previous: String, word: String) -> String?
+    /// The space bar wrote `repaired` across the space: the bilingual window hears its last
+    /// word (`BilingualKeyboard.commitAcrossSpace`, #1077).
+    func committedAcrossSpace(_ repaired: String)
 }
 
 extension Corrector {
     /// None: the replay never had #1006's elisions across a space, and keeps its numbers.
     /// The bilingual check replays its own (`its a` -> `it's a`, #1015).
     func acrossSpace(previous: String, word: String) -> String? { nil }
+    func committedAcrossSpace(_ repaired: String) {}
 
     /// The bench's preview since #954: the engine's spell check of the partial word, with
     /// Apple's dictionary in English as the keyboard's bar asks it (#1102).
@@ -492,6 +496,7 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
                        case .applied = AutocorrectCountingSite.apply(editor: field, word: span, correction: joined,
                                                                      trailing: " ", previousWord: nil, mirror: mirror) {
                         memory.correctionApplied(prefix: spanPrefix, corrected: joined)
+                        corrector.committedAcrossSpace(joined)
                         revisedPrevious = String(joined.dropLast(word.count + 1))
                         predicted = corrector.typingEngine.predictNextWords(after: Array(words(field.text).suffix(2)))
                         return

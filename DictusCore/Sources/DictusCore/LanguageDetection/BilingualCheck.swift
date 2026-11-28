@@ -24,6 +24,7 @@ import Foundation
 /// | `teh` | nothing | English alone fixes it (Hex's fallback) | `the` |
 /// | `wprk` | `porc` | both fix it; the words before are English (Hex's lean) | `work` |
 /// | `tonight`, after `je sors` | `to light` | a split of a word English has (#1071) | `tonight` |
+/// | `its`, starting a sentence | `Ils` | an English word with no words before (Hex, #1077) | `Its` |
 ///
 /// WHY two keep rules. Hex keeps every word the other language knows. Measured on the
 /// mixed bench of #1010 with both spatial decoders (study of 2026-11-21, section 7), that
@@ -61,6 +62,10 @@ public enum BilingualCheck {
         /// The typed word stays: the active language would split a word the other language
         /// has (#1071: `franchement` after English words is no `fra cement`).
         case keptUnsplit
+        /// The typed word stays: it starts its sentence, so no words before tell the
+        /// languages apart, and it is more the other language's than the active one's (#1077:
+        /// a French window wrote `Ils` for `Its`, an English one `Agreement` for `Autrement`).
+        case keptAtSentenceStart
         /// Only the other language fixes the word.
         case otherFixes
         /// Both fix it differently; the words before lean the other language.
@@ -142,6 +147,20 @@ public enum BilingualCheck {
             if !accentsOnly, lean > 0, prefersOther(word, active: active, other: other) {
                 return Decision(proposal: nil, rule: .keptOtherWord)
             }
+            // #1077: at a sentence's start nothing before says which language the word is in,
+            // so the frequencies above favour whichever language has the commoner neighbour
+            // (French `ils` over English `its`, English `agreement` over French `autrement`).
+            // Hex keeps a word its partner knows wherever the lean is not the active
+            // language's (`AutocorrectEngine.swift:893-913`, dev `974092ef`); the rule here is
+            // that, at a sentence's start only. Three letters at least: a two-letter word of
+            // the other dictionary is mostly an abbreviation or a slip (`Ul` for `Il`), the
+            // exception above. Never a fix that keeps the typed letters, accents or an
+            // apostrophe put back: `telephone` is `téléphone`, `cest` is `c'est`, as Hex's sure
+            // fixes (`isSureFix`, "dont" -> "don't").
+            if !sameLetters(fix, word), word.count >= 3, LanguageLean.startsSentence(word, before: before),
+               prefersOther(word, active: active, other: other) {
+                return Decision(proposal: nil, rule: .keptAtSentenceStart)
+            }
         }
         // The lean first: it reads tries only, the partner's correction is a second engine.
         guard mayAskOther, lean > 0, let theirProposal = theirs(),
@@ -203,6 +222,11 @@ public enum BilingualCheck {
     /// missed space (`GluedWordSplit`). An elision is no split: `j'ai` has no space.
     private static func isSplit(_ fix: String, of word: String) -> Bool {
         fix.contains(" ") && !word.contains(" ")
+    }
+
+    /// Whether `fix` writes the typed `word`'s letters, only with accents or apostrophes added.
+    private static func sameLetters(_ fix: String, _ word: String) -> Bool {
+        accentless(fix).filter { $0 != "'" } == accentless(word).filter { $0 != "'" }
     }
 
     /// Whether `proposal` offers `word` in the bar, accents and case aside.
