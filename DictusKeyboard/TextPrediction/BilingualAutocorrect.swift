@@ -181,12 +181,17 @@ final class BilingualKeyboard {
 
     /// What the space bar does with `word`: the word votes, the window moves, and both
     /// languages decide it. `context` is the document before the cursor.
+    ///
+    /// `appleDictionary` (#1102): Apple's dictionary in English, asked by the window's
+    /// language only, so only for a word the window decided English. Never through the
+    /// partner: a French window's `venmo` is decided as before.
     func commit(
         _ word: String,
         previousWord: String?,
         isAtSentenceStart: Bool,
         spatial: SpatialCorrection.Input?,
-        context: String
+        context: String,
+        appleDictionary: AppleDictionaryWords.Conditions = .off
     ) -> CorrectionProposal? {
         let vote = WordLanguageVote.vote(
             for: word, after: previousWord,
@@ -197,7 +202,7 @@ final class BilingualKeyboard {
         let active = window.language
         lock.unlock()
         let query = Query(word: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
-                          spatial: spatial, context: context)
+                          spatial: spatial, context: context, appleDictionary: appleDictionary)
         let decision = decide(query, active: active, asksOther: true, logs: true)
         let english = active == .english && (decision.rule == .active || decision.rule == .alone)
         lock.lock()
@@ -263,9 +268,14 @@ final class BilingualKeyboard {
     /// the bench (0.80 to 1.74 ms, French run). The keep rules only read the partner's
     /// trie, which costs nothing measurable. The bar therefore does not preview a fix only
     /// the partner makes (`teh` -> `the` in French); the space bar still applies it.
-    func preview(_ partial: String, previousWord: String?, isAtSentenceStart: Bool, context: String) -> CorrectionProposal? {
+    ///
+    /// `appleDictionary`: as `commit`, in the bar's language.
+    func preview(
+        _ partial: String, previousWord: String?, isAtSentenceStart: Bool, context: String,
+        appleDictionary: AppleDictionaryWords.Conditions = .off
+    ) -> CorrectionProposal? {
         let query = Query(word: partial, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
-                          spatial: nil, context: context)
+                          spatial: nil, context: context, appleDictionary: appleDictionary)
         return decide(query, active: language, asksOther: false, logs: false).proposal
     }
 
@@ -277,6 +287,8 @@ final class BilingualKeyboard {
         let isAtSentenceStart: Bool
         let spatial: SpatialCorrection.Input?
         let context: String
+        /// For the active language's engine only (#1102).
+        let appleDictionary: AppleDictionaryWords.Conditions
     }
 
     private func decide(_ query: Query, active: SupportedLanguage, asksOther: Bool, logs: Bool) -> BilingualCheck.Decision {
@@ -287,7 +299,7 @@ final class BilingualKeyboard {
         guard let activeEvidence = evidence(active) else {
             let proposal = own.correctionProposal(for: word, previousWord: previousWord,
                                                   isAtSentenceStart: isAtSentenceStart, spatial: spatial,
-                                                  context: query.context)
+                                                  context: query.context, appleDictionary: query.appleDictionary)
             return BilingualCheck.Decision(proposal: proposal, rule: .alone)
         }
         // A partner still loading, or one whose dictionary takes any letters, is none.
@@ -296,7 +308,8 @@ final class BilingualKeyboard {
             word, before: query.context, active: activeEvidence, other: otherEvidence,
             own: { otherKnows in
                 own.correctionProposal(for: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
-                                       spatial: spatial, otherLanguageKnowsWord: otherKnows, context: query.context)
+                                       spatial: spatial, otherLanguageKnowsWord: otherKnows, context: query.context,
+                                       appleDictionary: query.appleDictionary)
             },
             theirs: {
                 guard asksOther else { return nil }

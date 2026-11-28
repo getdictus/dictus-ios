@@ -439,6 +439,9 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         // Same moments as the field's return key type: focus, text and selection changes.
         refreshReturnKey()
         guard let proxy = controller?.textDocumentProxy, let state = suggestionState else { return }
+        // Not part of the policy: whether the field capitalises only decides whether Apple's
+        // capital may be added to an English word (#1102), never whether autocorrect runs.
+        AppleDictionaryAutocorrect.readHostField(proxy.autocapitalizationType)
         let policy = state.readHostPolicy(from: proxy, fieldFocused: fieldFocused)
         guard policy != state.hostPolicy else { return }
 
@@ -1112,7 +1115,7 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             prefix: prefix, word: freshWord, proposedCorrection: proposal,
             offersCorrections: offersCorrections,
             countable: wordWasEvaluated,
-            allowsCasingChange: proposal != nil && state.isInSupplementaryLexicon(freshWord),
+            allowsCasingChange: state.allowsCasingChange(proposal, of: freshWord),
             isTextReplacement: expansion != nil
         ) {
         case .correct:
@@ -1613,12 +1616,14 @@ extension DictusKeyboardBridge {
     }
 
     /// Reads the Experiments switches the app may have changed while the keyboard was away:
-    /// the suggestion bar's look, spatial autocorrect and the bilingual check here, from the
-    /// same settings, then swipe typing. Called for every new keyboard view and at every
-    /// appearance.
+    /// the suggestion bar's look, Apple's dictionary in English, spatial autocorrect and the
+    /// bilingual check here, from the same settings, then swipe typing. Called for every new
+    /// keyboard view and at every appearance.
     func refreshExperiments(trigger: String) {
         let settings = KeyboardFeatureSettings.forKeyboard()
         SuggestionBarLook.shared.refresh(settings)
+        // Holds from the next word (#1102).
+        AppleDictionaryAutocorrect.refresh(settings)
         let wasOn = SpatialAutocorrect.isOn
         let isOn = SpatialAutocorrect.refresh(settings)
         // #1104: read here, it holds from the next word.

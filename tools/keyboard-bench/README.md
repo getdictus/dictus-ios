@@ -84,6 +84,12 @@ switch does: `run.sh --spatial --bilingual --langs fr,en` against `run.sh --spat
 is the check's monolingual guard, with `score.py`'s report. `KB_TRACE=1` before `run.sh`
 prints each word the check commits on stderr: `TRACE <language> <rule> <typed> -> <written>`.
 
+`--apple-dictionary` turns on Apple's dictionary in English (#1102: an English word the list
+lacks is kept when `UITextChecker` knows it, `venmo` -> `Venmo`), as its Experiments switch
+does, in every replay (monolingual, `--bilingual` and `--pair`). The checker is the
+simulator runtime's: its answers can differ on a device. The report ignores case, so a
+capital it adds counts as the same word.
+
 `--contractions` turns on English contractions from the word pairs (#1104), as its
 Experiments switch does, in every replay (monolingual, `--bilingual` and `--pair`): after the
 engine, a word it keeps may take its contraction from the word before (`I think its` ->

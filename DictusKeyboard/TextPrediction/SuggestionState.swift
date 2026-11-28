@@ -92,11 +92,13 @@ class SuggestionState: ObservableObject {
     /// bar's language and, on a bilingual keyboard, with the other language's check.
     private func previewProposal(_ partial: String, previousWord: String?, context: String) -> CorrectionProposal? {
         let atStart = ProperNounGuard.isAtSentenceStart(context: context, word: partial)
+        let appleDictionary = AppleDictionaryAutocorrect.conditions
         if let bilingual = BilingualAutocorrect.current {
-            return bilingual.preview(partial, previousWord: previousWord, isAtSentenceStart: atStart, context: context)
+            return bilingual.preview(partial, previousWord: previousWord, isAtSentenceStart: atStart, context: context,
+                                     appleDictionary: appleDictionary)
         }
         return engine.correctionProposal(for: partial, previousWord: previousWord, isAtSentenceStart: atStart,
-                                         context: context)
+                                         context: context, appleDictionary: appleDictionary)
     }
 
     private init() {}
@@ -416,13 +418,14 @@ class SuggestionState: ObservableObject {
         spatial: SpatialCorrection.Input? = nil,
         context: String
     ) -> CorrectionProposal? {
+        let appleDictionary = AppleDictionaryAutocorrect.conditions
         if let bilingual = BilingualAutocorrect.current {
             return bilingual.commit(word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
-                                    spatial: spatial, context: context)
+                                    spatial: spatial, context: context, appleDictionary: appleDictionary)
         }
         return engine.correctionProposal(
             for: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart, spatial: spatial,
-            context: context
+            context: context, appleDictionary: appleDictionary
         )
     }
 
@@ -475,10 +478,22 @@ class SuggestionState: ObservableObject {
     }
 
     /// Whether the bar previews `correction` for `word`. A casing-only change is
-    /// shown for a lexicon word alone (#873), as the space bar applies it there.
+    /// shown where the space bar applies it (`allowsCasingChange`).
     private func isVisibleCorrection(_ correction: String, of word: String) -> Bool {
         correction != word
-            && (correction.lowercased() != word.lowercased() || isInSupplementaryLexicon(word))
+            && (correction.lowercased() != word.lowercased() || allowsCasingChange(correction, of: word))
+    }
+
+    /// Whether the space bar may write `proposal` for `word` when it only changes the case,
+    /// which `AutocorrectRejectionMemory.commit` otherwise refuses: a lexicon word (#873,
+    /// `zofiak` -> "Zofiak"), or Apple's capital for an English word (#1102, `venmo` ->
+    /// "Venmo"), asked of the bar's engine, which after a commit is the language decided.
+    func allowsCasingChange(_ proposal: String?, of word: String) -> Bool {
+        guard let proposal else { return false }
+        if isInSupplementaryLexicon(word) { return true }
+        let appleDictionary = AppleDictionaryAutocorrect.conditions
+        guard appleDictionary.switchOn else { return false }
+        return typingEngine.appleDictionarySpelling(of: word, conditions: appleDictionary) == proposal
     }
 
     /// The phrase that replaces `word` when it is one of the user's text replacement

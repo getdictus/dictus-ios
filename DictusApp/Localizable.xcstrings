@@ -1904,6 +1904,29 @@
         }
       }
     },
+    "Apple's dictionary in English" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for keeping English words Apple's dictionary knows and taking its capital for names (#1102).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apples Wörterbuch auf Englisch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diccionario de Apple en inglés"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictionnaire d’Apple en anglais"
+          }
+        }
+      }
+    },
     "Apple's model could not be installed. Tap to try again." : {
       "comment" : "Apple engine card: iOS failed to install Apple's speech model.",
       "localizations" : {
@@ -4878,6 +4901,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gardez le doigt sur le micro, glissez jusqu’au mode, relâchez. Dictus écrit dans ce mode."
+          }
+        }
+      }
+    },
+    "In English, keeps the words Apple's dictionary knows (coworker, texted, idk) instead of correcting them, and writes names with their capital (venmo becomes Venmo, hulu becomes Hulu). Never adds a capital in a field that does not capitalise." : {
+      "comment" : "Settings › Keyboard › Experiments: footer of the « Apple's dictionary in English » toggle (#1102). Keep the English example words as they are.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behält auf Englisch die Wörter, die Apples Wörterbuch kennt (coworker, texted, idk), statt sie zu korrigieren, und schreibt Namen mit ihrem Großbuchstaben (aus venmo wird Venmo, aus hulu wird Hulu). Setzt nie einen Großbuchstaben in einem Feld, das keine setzt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En inglés, mantiene las palabras que conoce el diccionario de Apple (coworker, texted, idk) en lugar de corregirlas, y escribe los nombres con su mayúscula (venmo pasa a Venmo, hulu pasa a Hulu). Nunca añade una mayúscula en un campo que no las pone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En anglais, garde les mots que connaît le dictionnaire d’Apple (coworker, texted, idk) au lieu de les corriger, et écrit les noms avec leur majuscule (venmo devient Venmo, hulu devient Hulu). N’ajoute jamais de majuscule dans un champ qui n’en met pas."
           }
         }
       }

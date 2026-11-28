@@ -36,6 +36,8 @@ struct KeyboardExperimentsView: View {
     @AppStorage(SharedKeys.keyboardPasteTranscription, store: UserDefaults(suiteName: AppGroup.identifier))
     private var pasteTranscription = KeyboardFeatureSettings.Defaults.pasteTranscription
 
+    @AppStorage(SharedKeys.keyboardAppleDictionary, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var appleDictionary = KeyboardFeatureSettings.Defaults.appleDictionary
     @AppStorage(SharedKeys.keyboardEnglishContractions, store: UserDefaults(suiteName: AppGroup.identifier))
     private var englishContractions = KeyboardFeatureSettings.Defaults.englishContractions
 
@@ -85,6 +87,7 @@ struct KeyboardExperimentsView: View {
 
             adaptiveTouchSection
             bilingualSection
+            appleDictionarySection
             englishContractionsSection
             suggestionBarSection
             swipeTypingSection
@@ -140,6 +143,16 @@ struct KeyboardExperimentsView: View {
             .accessibilityIdentifier("settings.keyboard.experiments.partnerLanguage")
         } footer: {
             Text("Corrects and suggests in your keyboard language and a second one at the same time, without switching keyboards. French and English only for now.")
+        }
+    }
+
+    /// #1102: English words Apple's dictionary knows are kept, and names take its capital.
+    private var appleDictionarySection: some View {
+        Section {
+            Toggle("Apple's dictionary in English", isOn: $appleDictionary)
+                .accessibilityIdentifier("settings.keyboard.experiments.appleDictionary")
+        } footer: {
+            Text("In English, keeps the words Apple's dictionary knows (coworker, texted, idk) instead of correcting them, and writes names with their capital (venmo becomes Venmo, hulu becomes Hulu). Never adds a capital in a field that does not capitalise.")
         }
     }
 
