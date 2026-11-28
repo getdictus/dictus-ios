@@ -154,6 +154,24 @@ public final class SpatialDecoderModel: @unchecked Sendable {
     /// Whether the model knows `word` (lowercase).
     public func contains(_ word: String) -> Bool { index(of: word) != nil }
 
+    /// Whether the model has `second` following `first` as a pair (both lowercase). Ported
+    /// from Hex's `TypingDecoderModel.hasPair` (`ios/HEXShared/FullKeyboard/TypingDecoder.swift:146-149`
+    /// at `dev` 2f8c3b70) for the English context choice (#1104, `EnglishContextChoice`).
+    public func hasPair(_ first: String, _ second: String) -> Bool {
+        guard let a = index(of: first), let b = index(of: second) else { return false }
+        return bigramCost(a, b) != nil
+    }
+
+    /// -ln P(`word` | `previous`) in nats, with the decoder's backoff to the unigram (0.92
+    /// nats), or nil when the model lacks `word`. Both lowercase. Ported from Hex's
+    /// `TypingDecoderModel.cost(of:after:)` (`TypingDecoder.swift:151-158` at 2f8c3b70).
+    public func cost(of word: String, after previous: String?) -> Double? {
+        guard let i = index(of: word) else { return nil }
+        let backoff = 0.92 + unigramCost(i)
+        guard let previous, let a = index(of: previous), let pair = bigramCost(a, i) else { return backoff }
+        return min(pair, backoff)
+    }
+
     func index(ofCodes bytes: [UInt8]) -> Int? {
         var lo = 0, hi = wordCount
         for (depth, b) in bytes.enumerated() {

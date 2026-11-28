@@ -23,9 +23,9 @@ import Foundation
 /// default later reaches every install that never touched the switch.
 ///
 /// The keyboard reads swipe typing, spatial autocorrect, the bilingual check (with its
-/// partner language), Apple's dictionary in English, the English capital I and the delete
-/// swipe from here. Adaptive touch has no keyboard code reading its switch on this branch
-/// (#1018 adds it).
+/// partner language), Apple's dictionary in English, the English capital I, the English
+/// context choice and the delete swipe from here. Adaptive touch has no keyboard code reading
+/// its switch on this branch (#1018 adds it).
 public struct KeyboardFeatureSettings {
 
     /// The value of each switch on an install that never touched it. The single source of
@@ -43,6 +43,7 @@ public struct KeyboardFeatureSettings {
         public static let pasteTranscription = false
         public static let appleDictionary = false
         public static let englishCapitalI = false
+        public static let englishContractions = false
         public static let frenchEverydayWords = false
     }
 
@@ -113,6 +114,11 @@ public struct KeyboardFeatureSettings {
     public var englishCapitalI: Bool {
         get { bool(SharedKeys.keyboardEnglishCapitalI, default: Defaults.englishCapitalI) }
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardEnglishCapitalI) }
+    }
+
+    public var englishContractions: Bool {
+        get { bool(SharedKeys.keyboardEnglishContractions, default: Defaults.englishContractions) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardEnglishContractions) }
     }
 
     public var frenchEverydayWords: Bool {
@@ -220,6 +226,13 @@ public struct KeyboardFeatureSettings {
     /// The keyboard reads it at each appearance (`DictusKeyboardBridge.refreshExperiments`).
     public var isEnglishCapitalIEffective: Bool {
         Self.experiment(englishCapitalI, default: Defaults.englishCapitalI, on: channel)
+    }
+
+    /// The English context choice (#1104: `its`/`it's`, `id`/`I'd`, `well`/`we'll` from the
+    /// word pairs, `wont` -> `won't`) as it acts, by the same rule. The keyboard reads it at
+    /// each appearance (`DictusKeyboardBridge.refreshExperiments`).
+    public var isEnglishContractionsEffective: Bool {
+        Self.experiment(englishContractions, default: Defaults.englishContractions, on: channel)
     }
 
     /// Everyday French words (#1078, `FrenchEverydayWords`) as it acts, by the same rule.

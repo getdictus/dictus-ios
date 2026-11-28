@@ -40,6 +40,8 @@ struct KeyboardExperimentsView: View {
     private var appleDictionary = KeyboardFeatureSettings.Defaults.appleDictionary
     @AppStorage(SharedKeys.keyboardEnglishCapitalI, store: UserDefaults(suiteName: AppGroup.identifier))
     private var englishCapitalI = KeyboardFeatureSettings.Defaults.englishCapitalI
+    @AppStorage(SharedKeys.keyboardEnglishContractions, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var englishContractions = KeyboardFeatureSettings.Defaults.englishContractions
     @AppStorage(SharedKeys.keyboardFrenchEverydayWords, store: UserDefaults(suiteName: AppGroup.identifier))
     private var frenchEverydayWords = KeyboardFeatureSettings.Defaults.frenchEverydayWords
 
@@ -91,6 +93,7 @@ struct KeyboardExperimentsView: View {
             bilingualSection
             appleDictionarySection
             englishCapitalISection
+            englishContractionsSection
             frenchEverydayWordsSection
             suggestionBarSection
             swipeTypingSection
@@ -166,6 +169,17 @@ struct KeyboardExperimentsView: View {
                 .accessibilityIdentifier("settings.keyboard.experiments.englishCapitalI")
         } footer: {
             Text("In English, writes i as I, and im, i'm, i'll, i've and i'd as I'm, I'll, I've and I'd, in the middle of a sentence too. Never in a field that does not capitalise.")
+        }
+    }
+
+    /// #1104: `its` or `it's`, `id` or `I'd`, `well` or `we'll` chosen from the words around
+    /// them, as Apple's keyboard does, and `wont` written `won't`.
+    private var englishContractionsSection: some View {
+        Section {
+            Toggle("English contractions from context", isOn: $englishContractions)
+                .accessibilityIdentifier("settings.keyboard.experiments.englishContractions")
+        } footer: {
+            Text("In English, chooses its or it's, id or I'd, ill or I'll, lets or let's, well or we'll from the words around them, and writes wont as won't. The word before may change once you type the next one: well see becomes we'll see.")
         }
     }
 
