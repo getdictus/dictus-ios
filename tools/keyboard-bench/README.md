@@ -91,6 +91,13 @@ does, in every replay (monolingual, `--bilingual` and `--pair`). The checker is 
 simulator runtime's: its answers can differ on a device. The report ignores case, so a
 capital it adds counts as the same word.
 
+`--contractions` turns on English contractions from the word pairs (#1104), as its
+Experiments switch does, in every replay (monolingual, `--bilingual` and `--pair`): after the
+engine, a word it keeps may take its contraction from the word before (`I think its` ->
+`it's`), `wont` becomes `won't`, and the next word may revise the word before (`well see` ->
+`we'll see`), in which case `commits.tsv` shows the revised word as that word's final text.
+Without the flag the replay is develop's.
+
 The report also counts, per run and keyboard, the words typed right (the letters that
 reached the field are the intended word) that the keyboard changed, by the word's language:
 French words broken by the English keyboard, and English words by the French one.
