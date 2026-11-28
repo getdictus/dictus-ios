@@ -4928,6 +4928,29 @@
         }
       }
     },
+    "In French, corrects the letter typed before an apostrophe (k'experiéce becomes l'expérience), removes a doubled elision (c'c'est becomes c'est), and weighs a missing apostrophe against a typo (dair)." : {
+      "comment" : "Settings › Keyboard › Experiments: footer explaining the French letter before the apostrophe (#1079). Keep k'experiéce, l'expérience, c'c'est, c'est, dair untranslated: they are the French words typed and written.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korrigiert im Französischen den Buchstaben vor einem Apostroph (k'experiéce wird zu l'expérience), entfernt eine doppelte Elision (c'c'est wird zu c'est) und wägt einen fehlenden Apostroph gegen einen Tippfehler ab (dair)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En francés, corrige la letra escrita antes de un apóstrofo (k'experiéce pasa a l'expérience), quita una elisión doble (c'c'est pasa a c'est) y compara un apóstrofo olvidado con una errata (dair)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En français, corrige la lettre tapée avant une apostrophe (k'experiéce devient l'expérience), supprime une élision doublée (c'c'est devient c'est), et met en balance une apostrophe oubliée et une faute de frappe (dair)."
+          }
+        }
+      }
+    },
     "Inactive: turn on spatial autocorrect for adaptive touch to work." : {
       "comment" : "Settings › Keyboard › Experiments: adaptive touch is on but has no effect because spatial autocorrect is off.",
       "localizations" : {
@@ -5016,6 +5039,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apprend où vous touchez réellement chaque touche, et lit vos frappes avec ces positions. Reste sur cet %@."
+          }
+        }
+      }
+    },
+    "Letter before the apostrophe" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for the French letter before an apostrophe corrected like any other, k'experiéce → l'expérience (#1079).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buchstabe vor dem Apostroph"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letra antes del apóstrofo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lettre avant l'apostrophe"
           }
         }
       }

@@ -570,6 +570,8 @@ let journal = Journal.start(toggle: env["KB_JOURNAL"] == "1")
 // #1011: the spatial decoder, as its Debug switch turns it on in the keyboard. KB_SPATIAL_TUNE
 // changes Hex's parameters for a sweep: `validMargin=inf,accentMargin=7`.
 let spatialOn = env["KB_SPATIAL"] == "1"
+// #1079: `run.sh --elision-letter`, the « Lettre avant l'apostrophe » switch, before any engine runs.
+ElisionLetterAutocorrect.isOn = env["KB_ELISION_LETTER"] == "1"
 // #1015: the bilingual check on the monolingual runs, as its Debug switch turns it on.
 let bilingualOn = env["KB_BILINGUAL"] == "1"
 if let tune = env["KB_SPATIAL_TUNE"], !tune.isEmpty {

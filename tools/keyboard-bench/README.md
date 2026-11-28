@@ -98,6 +98,12 @@ French words broken by the English keyboard, and English words by the French one
 its Experiments switch does, in every replay. The report's « Capital I mid-sentence » section
 counts it case-sensitively; the rest of the report ignores case.
 
+`--elision-letter` turns on « Lettre avant l'apostrophe » (#1079: `k'experiéce` -> `l'expérience`,
+`c'c'est` -> `c'est`, a glued contraction against the typos), as its Experiments switch does, in
+every replay. `corpus/fr-elision-typos.txt` / `.keys` and `runs/fr-elision-typos.tsv` hold the
+issue's cases and the elisions that must stay, typed on the key centres (not in the default runs:
+`run.sh --elision-letter --langs fr-elision-typos`).
+
 `--probe "word,previous|word"` prints what both dictionaries answer for single words
 (log-frequency, expansions, correction, bigram) and the vote, without replaying. The
 detection tests' dictionaries (`DictusCore/Tests/DictusCoreTests/LanguageDetectionStubs.swift`)

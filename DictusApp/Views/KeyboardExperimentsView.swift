@@ -41,6 +41,9 @@ struct KeyboardExperimentsView: View {
     @AppStorage(SharedKeys.keyboardEnglishCapitalI, store: UserDefaults(suiteName: AppGroup.identifier))
     private var englishCapitalI = KeyboardFeatureSettings.Defaults.englishCapitalI
 
+    @AppStorage(SharedKeys.keyboardElisionLetter, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var elisionLetter = KeyboardFeatureSettings.Defaults.elisionLetter
+
     /// Bumped when the partner picker writes. The partner is read through
     /// `KeyboardFeatureSettings.partnerLanguage(for:)`, which resolves a missing or
     /// colliding value to a default, so it is not an `@AppStorage` and redraws nothing by
@@ -89,6 +92,7 @@ struct KeyboardExperimentsView: View {
             bilingualSection
             appleDictionarySection
             englishCapitalISection
+            elisionLetterSection
             suggestionBarSection
             swipeTypingSection
             pasteTranscriptionSection
@@ -163,6 +167,16 @@ struct KeyboardExperimentsView: View {
                 .accessibilityIdentifier("settings.keyboard.experiments.englishCapitalI")
         } footer: {
             Text("In English, writes i as I, and im, i'm, i'll, i've and i'd as I'm, I'll, I've and I'd, in the middle of a sentence too. Never in a field that does not capitalise.")
+        }
+    }
+
+    /// #1079: the letter before an apostrophe is corrected like any other, in French.
+    private var elisionLetterSection: some View {
+        Section {
+            Toggle("Letter before the apostrophe", isOn: $elisionLetter)
+                .accessibilityIdentifier("settings.keyboard.experiments.elisionLetter")
+        } footer: {
+            Text("In French, corrects the letter typed before an apostrophe (k'experiéce becomes l'expérience), removes a doubled elision (c'c'est becomes c'est), and weighs a missing apostrophe against a typo (dair).")
         }
     }
 
