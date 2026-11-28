@@ -88,6 +88,10 @@ public enum SharedKeys {
     /// "Paste transcription" pill, and a hand-off nobody claimed in time is never typed on
     /// its own (#881). See `KeyboardFeatureSettings.isPasteTranscriptionEffective`.
     public static let keyboardPasteTranscription = "dictus.keyboard.pasteTranscription"
+    /// Bool, default false: in English, a word the keyboard's list lacks is kept when Apple's
+    /// dictionary knows it, and takes Apple's capital when it knows it only capitalised,
+    /// `venmo` → `Venmo` (#1102). See `KeyboardFeatureSettings.isAppleDictionaryEffective`.
+    public static let keyboardAppleDictionary = "dictus.keyboard.appleDictionary"
     /// String, an `AppDistribution` raw value (`debug`, `testFlight`, `appStore`): where the
     /// app says it was installed from, written by the app at each activation. The keyboard
     /// reads it to know whether the Experiments page exists, which its own receipt cannot

@@ -23,8 +23,8 @@ import Foundation
 /// default later reaches every install that never touched the switch.
 ///
 /// The keyboard reads swipe typing, spatial autocorrect, the bilingual check (with its
-/// partner language) and the delete swipe from here. Adaptive touch has no keyboard code
-/// reading its switch on this branch (#1018 adds it).
+/// partner language), Apple's dictionary in English and the delete swipe from here.
+/// Adaptive touch has no keyboard code reading its switch on this branch (#1018 adds it).
 public struct KeyboardFeatureSettings {
 
     /// The value of each switch on an install that never touched it. The single source of
@@ -40,6 +40,7 @@ public struct KeyboardFeatureSettings {
         /// On: the trail only shows while swipe typing, which is off by default.
         public static let swipeTrail = true
         public static let pasteTranscription = false
+        public static let appleDictionary = false
     }
 
     private let store: UserDefaults
@@ -99,6 +100,11 @@ public struct KeyboardFeatureSettings {
     public var pasteTranscription: Bool {
         get { bool(SharedKeys.keyboardPasteTranscription, default: Defaults.pasteTranscription) }
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardPasteTranscription) }
+    }
+
+    public var appleDictionary: Bool {
+        get { bool(SharedKeys.keyboardAppleDictionary, default: Defaults.appleDictionary) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardAppleDictionary) }
     }
 
     // MARK: - Rules
@@ -189,6 +195,12 @@ public struct KeyboardFeatureSettings {
     /// its watchdog gives up on (`UnclaimedHandoff`). Off is the #860 banner, unchanged.
     public var isPasteTranscriptionEffective: Bool {
         Self.experiment(pasteTranscription, default: Defaults.pasteTranscription, on: channel)
+    }
+
+    /// Apple's dictionary in English (#1102, `AppleDictionaryWords`) as it acts, by the same
+    /// rule. The keyboard reads it at each appearance (`AppleDictionaryAutocorrect`).
+    public var isAppleDictionaryEffective: Bool {
+        Self.experiment(appleDictionary, default: Defaults.appleDictionary, on: channel)
     }
 
     /// An Experiments switch as it acts: `stored` where the page exists, `fallback` where it
