@@ -386,6 +386,7 @@ struct DictusApp: App {
         Self.applyKeyboardDebugArgument("DictusDebugSpatialAutocorrect") { KeyboardFeatureSettings().spatialAutocorrect = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugBilingualAutocorrect") { KeyboardFeatureSettings().bilingualAutocorrect = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugPasteTranscription") { KeyboardFeatureSettings().pasteTranscription = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugAppleDictionary") { KeyboardFeatureSettings().appleDictionary = $0 }
         DictationCoordinator.shared.applyInjectedFailureArgument()
         #endif
     }
@@ -408,7 +409,8 @@ struct DictusApp: App {
     ///
     /// - `DictusDebugSpatialAutocorrect`: the spatial decoder (#1011);
     /// - `DictusDebugBilingualAutocorrect`: the bilingual check (#1015);
-    /// - `DictusDebugPasteTranscription`: the paste pill (#881).
+    /// - `DictusDebugPasteTranscription`: the paste pill (#881);
+    /// - `DictusDebugAppleDictionary`: Apple's dictionary in English (#1102).
     ///
     /// It writes the Experiments page's own switch (`KeyboardFeatureSettings`), so the page
     /// shows what the argument set and the keyboard reads it at its next appearance, like a
