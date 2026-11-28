@@ -173,6 +173,11 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     /// text before the next word still ends this way (`EnglishContextChoice.revision`).
     fileprivate var contractionAnchor: String?
 
+    /// The space bar's commit just wrote a text replacement's phrase (#1022): the space records
+    /// no anchor, so the user's own shortcut output (`zz` -> "well") is never revised by the
+    /// word after it (review of #1114).
+    fileprivate var lastCommitWasTextReplacement = false
+
     /// The document, behind the seam the counting sites are tested through (#530).
     /// Rebuilt on demand because `controller` is weak and may be swapped out.
     var documentEditor: TextDocumentEditing { ProxyDocumentEditor(controller: controller) }
@@ -1144,6 +1149,8 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             ) {
             case .applied:
                 memory.correctionApplied(prefix: prefix, corrected: correction)
+                // #1104: a shortcut's phrase is the user's own text; no revision after it.
+                lastCommitWasTextReplacement = expansion != nil && trailing == " "
                 #if DEBUG
                 journalFinal = correction
                 #endif
@@ -1558,8 +1565,13 @@ extension DictusKeyboardBridge {
 
     /// Records what the space bar left before the cursor, for the next word's revision
     /// (#1104). Nothing while the switch is off.
+    /// No anchor after a space that wrote a text replacement's phrase: the word before the
+    /// next one is then the user's shortcut output, which no revision may change.
     fileprivate func noteContractionAnchor() {
-        contractionAnchor = ContractionChoice.isOn ? controller?.textDocumentProxy.documentContextBeforeInput : nil
+        let afterShortcut = lastCommitWasTextReplacement
+        lastCommitWasTextReplacement = false
+        contractionAnchor = ContractionChoice.isOn && !afterShortcut
+            ? controller?.textDocumentProxy.documentContextBeforeInput : nil
     }
 
     /// Whether the focused field capitalises, by the English capital I's own rule
