@@ -36,6 +36,9 @@ struct KeyboardExperimentsView: View {
     @AppStorage(SharedKeys.keyboardPasteTranscription, store: UserDefaults(suiteName: AppGroup.identifier))
     private var pasteTranscription = KeyboardFeatureSettings.Defaults.pasteTranscription
 
+    @AppStorage(SharedKeys.keyboardEnglishContractions, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var englishContractions = KeyboardFeatureSettings.Defaults.englishContractions
+
     /// Bumped when the partner picker writes. The partner is read through
     /// `KeyboardFeatureSettings.partnerLanguage(for:)`, which resolves a missing or
     /// colliding value to a default, so it is not an `@AppStorage` and redraws nothing by
@@ -82,6 +85,7 @@ struct KeyboardExperimentsView: View {
 
             adaptiveTouchSection
             bilingualSection
+            englishContractionsSection
             suggestionBarSection
             swipeTypingSection
             pasteTranscriptionSection
@@ -136,6 +140,17 @@ struct KeyboardExperimentsView: View {
             .accessibilityIdentifier("settings.keyboard.experiments.partnerLanguage")
         } footer: {
             Text("Corrects and suggests in your keyboard language and a second one at the same time, without switching keyboards. French and English only for now.")
+        }
+    }
+
+    /// #1104: `its` or `it's`, `id` or `I'd`, `well` or `we'll` chosen from the words around
+    /// them, as Apple's keyboard does, and `wont` written `won't`.
+    private var englishContractionsSection: some View {
+        Section {
+            Toggle("English contractions from context", isOn: $englishContractions)
+                .accessibilityIdentifier("settings.keyboard.experiments.englishContractions")
+        } footer: {
+            Text("In English, chooses its or it's, id or I'd, ill or I'll, lets or let's, well or we'll from the words around them, and writes wont as won't. The word before may change once you type the next one: well see becomes we'll see.")
         }
     }
 

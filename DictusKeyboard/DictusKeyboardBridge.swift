@@ -168,6 +168,11 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     /// spatial decoder (#1011). Filled only while its Debug switch is on.
     fileprivate var spatialTouches = SpatialTouchBuffer()
 
+    /// The document before the cursor right after the last space bar press, while the English
+    /// context choice is on (#1104): a revision of the word before is made only while the
+    /// text before the next word still ends this way (`EnglishContextChoice.revision`).
+    fileprivate var contractionAnchor: String?
+
     /// The document, behind the seam the counting sites are tested through (#530).
     /// Rebuilt on demand because `controller` is weak and may be swapped out.
     var documentEditor: TextDocumentEditing { ProxyDocumentEditor(controller: controller) }
@@ -645,6 +650,8 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     /// behavior -- corrections appear only when the user finishes the word (space/return).
     /// Correcting mid-word would be disorienting as the text changes while typing.
     private func handleSpace() {
+        // #1104: what the space bar left, whichever path below writes the space.
+        defer { noteContractionAnchor() }
         secondToLastInsertedCharacter = lastInsertedCharacter
         learnWordMovedPast()
         closeUndoWindowAtSpace()
@@ -1077,12 +1084,18 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             return true
         }
 
-        let checked = autocorrectRuns
+        let decided = autocorrectRuns
             ? state.correctionProposal(
                 freshWord, previousWord: previousWord, isAtSentenceStart: atSentenceStart,
                 spatial: spatialInput(for: freshWord), context: context
             )
             : nil
+        // #1104: the English context choice, on a word the engine keeps. Its switch off,
+        // `decided` itself.
+        let checked = autocorrectRuns && ContractionChoice.isOn
+            ? state.contractionChoice(applyingTo: decided, for: freshWord, context: context,
+                                      isAtSentenceStart: atSentenceStart, hostAddsCapitals: hostAddsCapitals())
+            : decided
         let proposal = expansion ?? checked?.autocorrection?.correction
         let offersCorrections = checked?.suggestionRow(typedWord: freshWord) != nil
         #if DEBUG
@@ -1177,6 +1190,12 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             // site must NOT be subject to it — see `UserDictionary.recordUsage`.
             if countUsage, wordWasEvaluated, state.isUnknownToDictionary(freshWord) {
                 UserDictionary.shared.recordUsage(freshWord)
+            }
+            // #1104: the word stays, and it may decide the one before ("well see" ->
+            // "we'll see"). Its switch off, nothing.
+            if autocorrectRuns, ContractionChoice.isOn,
+               reviseContractionBeforeCursor(context: context, word: freshWord, trailing: trailing) {
+                return true
             }
             return false
         }
@@ -1493,6 +1512,57 @@ extension DictusKeyboardBridge {
         }
     }
 
+    /// `well see` -> `we'll see` (#1104): the word the space bar keeps decides the one before
+    /// it, which is replaced with both, with the usual undo chip (it restores both words).
+    /// The same guards as `replaceElisionAcrossSpace`: the context must end with the two
+    /// words, the rejection memory must not hold a refusal at the word before, and the
+    /// counting site re-reads the live document before it deletes. On top, the text before
+    /// the word must still end as the last space left it (`contractionAnchor`): a caret moved
+    /// or a host's edit leaves the word before alone. Returns whether the two were replaced.
+    fileprivate func reviseContractionBeforeCursor(context: String, word: String, trailing: String) -> Bool {
+        guard let state = suggestionState, let memory = rejectionMemory,
+              let revision = state.contractionRevision(context: context, word: word, anchor: contractionAnchor,
+                                                       hostAddsCapitals: hostAddsCapitals()),
+              context.hasSuffix(revision.span) else { return false }
+        let prefix = context.dropLast(revision.span.count)
+        // Not countable: the two words are never learned as one.
+        guard case .correct = memory.commit(prefix: prefix, word: revision.span,
+                                            proposedCorrection: revision.replacement, countable: false)
+        else { return false }
+        #if DEBUG
+        AutocorrectDebugLog.autocorrectDecision(original: revision.span, corrected: revision.replacement,
+                                                branch: "context-revision", prevWord: nil)
+        #endif
+        switch applyAutocorrect(state: state, freshWord: revision.span, correction: revision.replacement,
+                                trailing: trailing, previousWord: nil) {
+        case .applied:
+            memory.correctionApplied(prefix: prefix, corrected: revision.replacement)
+            return true
+        case .refused(let reason):
+            #if DEBUG
+            AutocorrectDebugLog.replacementAborted(
+                word: revision.span, reason: reason,
+                contextTail: Self.contextTail(controller?.textDocumentProxy.documentContextBeforeInput)
+            )
+            #endif
+            return false
+        }
+    }
+
+    /// Records what the space bar left before the cursor, for the next word's revision
+    /// (#1104). Nothing while the switch is off.
+    fileprivate func noteContractionAnchor() {
+        contractionAnchor = ContractionChoice.isOn ? controller?.textDocumentProxy.documentContextBeforeInput : nil
+    }
+
+    /// Whether the focused field capitalises: anything but `.none`, a host that says nothing
+    /// counting as one that does, as `updateCapitalization` reads it. Where it does not, the
+    /// context choice writes `i'd`, not `I'd` (#1104, Hex's `withoutAddedCapitals`).
+    fileprivate func hostAddsCapitals() -> Bool {
+        guard let type = controller?.textDocumentProxy.autocapitalizationType else { return true }
+        return type != .none
+    }
+
     /// Last ~30 characters of a context string, for DEBUG replacement logs.
     /// Keeps log lines short while showing the text around the replacement site.
     static func contextTail(_ context: String?) -> String {
@@ -1551,6 +1621,8 @@ extension DictusKeyboardBridge {
         SuggestionBarLook.shared.refresh(settings)
         let wasOn = SpatialAutocorrect.isOn
         let isOn = SpatialAutocorrect.refresh(settings)
+        // #1104: read here, it holds from the next word.
+        ContractionChoice.refresh(settings)
         // The partner engine follows at the next `SuggestionState.setLanguage` (#1015).
         BilingualAutocorrect.refresh(settings)
         // Taps recorded under the other answer belong to no decode now.
