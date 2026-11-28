@@ -110,6 +110,12 @@ let benchAppleDictionary = AppleDictionaryWords.Conditions(
     switchOn: ProcessInfo.processInfo.environment["KB_APPLE_DICTIONARY"] == "1", hostAddsCapitals: true
 )
 
+/// #1103: `KB_CAPITAL_I=1` (`run.sh --capital-i`) turns on the English pronoun's capital, as
+/// its Experiments switch does, by the same reasoning as `benchAppleDictionary`.
+let benchCapitalI = EnglishCapitalI.Conditions(
+    switchOn: ProcessInfo.processInfo.environment["KB_CAPITAL_I"] == "1", hostAddsCapitals: true
+)
+
 final class CheckingCorrector: Corrector {
     let keyboard: BilingualKeyboard
 
@@ -131,7 +137,7 @@ final class CheckingCorrector: Corrector {
     func proposal(for word: String, previous: String?, isAtSentenceStart: Bool,
                   spatial: SpatialCorrection.Input?, context: String) -> CorrectionProposal? {
         keyboard.commit(word, previousWord: previous, isAtSentenceStart: isAtSentenceStart, spatial: spatial,
-                        context: context, appleDictionary: benchAppleDictionary)
+                        context: context, appleDictionary: benchAppleDictionary, capitalI: benchCapitalI)
     }
 
     func preview(_ partial: String, previous: String?, isAtSentenceStart: Bool, context: String) {

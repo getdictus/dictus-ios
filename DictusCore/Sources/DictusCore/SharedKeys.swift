@@ -92,6 +92,9 @@ public enum SharedKeys {
     /// dictionary knows it, and takes Apple's capital when it knows it only capitalised,
     /// `venmo` → `Venmo` (#1102). See `KeyboardFeatureSettings.isAppleDictionaryEffective`.
     public static let keyboardAppleDictionary = "dictus.keyboard.appleDictionary"
+    /// Bool, default false: in English, the pronoun written with its capital mid-sentence,
+    /// `i` → `I`, `im` → `I'm` (#1103). See `KeyboardFeatureSettings.isEnglishCapitalIEffective`.
+    public static let keyboardEnglishCapitalI = "dictus.keyboard.englishCapitalI"
     /// String, an `AppDistribution` raw value (`debug`, `testFlight`, `appStore`): where the
     /// app says it was installed from, written by the app at each activation. The keyboard
     /// reads it to know whether the Experiments page exists, which its own receipt cannot

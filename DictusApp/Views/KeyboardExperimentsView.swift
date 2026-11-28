@@ -38,6 +38,8 @@ struct KeyboardExperimentsView: View {
 
     @AppStorage(SharedKeys.keyboardAppleDictionary, store: UserDefaults(suiteName: AppGroup.identifier))
     private var appleDictionary = KeyboardFeatureSettings.Defaults.appleDictionary
+    @AppStorage(SharedKeys.keyboardEnglishCapitalI, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var englishCapitalI = KeyboardFeatureSettings.Defaults.englishCapitalI
 
     /// Bumped when the partner picker writes. The partner is read through
     /// `KeyboardFeatureSettings.partnerLanguage(for:)`, which resolves a missing or
@@ -86,6 +88,7 @@ struct KeyboardExperimentsView: View {
             adaptiveTouchSection
             bilingualSection
             appleDictionarySection
+            englishCapitalISection
             suggestionBarSection
             swipeTypingSection
             pasteTranscriptionSection
@@ -150,6 +153,16 @@ struct KeyboardExperimentsView: View {
                 .accessibilityIdentifier("settings.keyboard.experiments.appleDictionary")
         } footer: {
             Text("In English, keeps the words Apple's dictionary knows (coworker, texted, idk) instead of correcting them, and writes names with their capital (venmo becomes Venmo, hulu becomes Hulu). Never adds a capital in a field that does not capitalise.")
+        }
+    }
+
+    /// #1103: `i` and `im` written `I` and `I'm` in English, as Apple's keyboard does.
+    private var englishCapitalISection: some View {
+        Section {
+            Toggle("Capital I in English", isOn: $englishCapitalI)
+                .accessibilityIdentifier("settings.keyboard.experiments.englishCapitalI")
+        } footer: {
+            Text("In English, writes i as I, and im, i'm, i'll, i've and i'd as I'm, I'll, I've and I'd, in the middle of a sentence too. Never in a field that does not capitalise.")
         }
     }
 

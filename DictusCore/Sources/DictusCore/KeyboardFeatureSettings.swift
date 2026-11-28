@@ -23,8 +23,9 @@ import Foundation
 /// default later reaches every install that never touched the switch.
 ///
 /// The keyboard reads swipe typing, spatial autocorrect, the bilingual check (with its
-/// partner language), Apple's dictionary in English and the delete swipe from here.
-/// Adaptive touch has no keyboard code reading its switch on this branch (#1018 adds it).
+/// partner language), Apple's dictionary in English, the English capital I and the delete
+/// swipe from here. Adaptive touch has no keyboard code reading its switch on this branch
+/// (#1018 adds it).
 public struct KeyboardFeatureSettings {
 
     /// The value of each switch on an install that never touched it. The single source of
@@ -41,6 +42,7 @@ public struct KeyboardFeatureSettings {
         public static let swipeTrail = true
         public static let pasteTranscription = false
         public static let appleDictionary = false
+        public static let englishCapitalI = false
     }
 
     private let store: UserDefaults
@@ -105,6 +107,11 @@ public struct KeyboardFeatureSettings {
     public var appleDictionary: Bool {
         get { bool(SharedKeys.keyboardAppleDictionary, default: Defaults.appleDictionary) }
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardAppleDictionary) }
+    }
+
+    public var englishCapitalI: Bool {
+        get { bool(SharedKeys.keyboardEnglishCapitalI, default: Defaults.englishCapitalI) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardEnglishCapitalI) }
     }
 
     // MARK: - Rules
@@ -201,6 +208,12 @@ public struct KeyboardFeatureSettings {
     /// rule. The keyboard reads it at each appearance (`AppleDictionaryAutocorrect`).
     public var isAppleDictionaryEffective: Bool {
         Self.experiment(appleDictionary, default: Defaults.appleDictionary, on: channel)
+    }
+
+    /// The English pronoun's capital (#1103, `EnglishCapitalI`) as it acts, by the same rule.
+    /// The keyboard reads it at each appearance (`DictusKeyboardBridge.refreshExperiments`).
+    public var isEnglishCapitalIEffective: Bool {
+        Self.experiment(englishCapitalI, default: Defaults.englishCapitalI, on: channel)
     }
 
     /// An Experiments switch as it acts: `stored` where the page exists, `fallback` where it
