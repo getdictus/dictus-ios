@@ -323,6 +323,68 @@ final class EnglishContextChoiceTests: XCTestCase {
         }
     }
 
+    // MARK: - With Apple's dictionary (#1113) and the capital I (#1112)
+
+    private final class AppleTable: SystemSpellChecking {
+        let words: Set<String>
+        init(_ words: Set<String>) { self.words = words }
+        func isWord(_ word: String) -> Bool { words.contains(word) }
+    }
+
+    /// The space bar's order with the three English switches on, for the last word of
+    /// `context`: Apple's dictionary on a word the list lacks, the engine's override, the
+    /// capital I on the word decided, then the context choice on a word still kept.
+    private func allThree(_ context: String, listLacks: Bool = false, hostAddsCapitals: Bool = true) throws -> String {
+        let word = try XCTUnwrap(AutocorrectRejectionMemory.wordAtCursor(context: context)?.word)
+        var proposal: CorrectionProposal?
+        if listLacks, let verdict = AppleDictionaryWords.verdict(
+            for: word, language: .english,
+            conditions: .init(switchOn: true, hostAddsCapitals: hostAddsCapitals),
+            checker: AppleTable(["Venmo", "texted"])
+        ) {
+            proposal = verdict.written(for: word) == word ? nil : .autocorrect(verdict.written(for: word), alternatives: [])
+        } else if let override = englishProfile.overrides[word.lowercased()] {
+            proposal = .autocorrect(override, alternatives: [])
+        }
+        let capitalI = EnglishCapitalI.Conditions(switchOn: true, hostAddsCapitals: hostAddsCapitals)
+        proposal = EnglishCapitalI.applied(to: proposal, typed: word, language: .english, conditions: capitalI)
+        let chosen = EnglishContextChoice.applied(
+            to: proposal, typed: word, context: context,
+            isAtSentenceStart: ProperNounGuard.isAtSentenceStart(context: context, word: word),
+            scope: .init(language: .english, conditions: .init(switchOn: true, hostAddsCapitals: hostAddsCapitals),
+                         model: try model(), mayChange: { _ in true })
+        )
+        // The capital I applied after the choice instead changes nothing: the order is free.
+        XCTAssertEqual(EnglishCapitalI.applied(to: chosen, typed: word, language: .english, conditions: capitalI),
+                       chosen, "order with the capital I, \(context)")
+        return chosen?.autocorrection?.correction ?? word
+    }
+
+    /// The three English switches on together: each word is decided by one of them, and the
+    /// `I'd` / `I'll` this choice writes is the capital I's own spelling of `i'd` / `i'll`.
+    func testTheThreeEnglishSwitchesTogether() throws {
+        XCTAssertEqual(try allThree("so i"), "I", "the capital I")
+        XCTAssertEqual(try allThree("so im"), "I'm", "the override, then the capital I")
+        XCTAssertEqual(try allThree("I think its"), "it's", "the context choice")
+        XCTAssertEqual(try allThree("I wont"), "won't", "the context choice's sure fix")
+        XCTAssertEqual(try allThree("pay me on venmo", listLacks: true), "Venmo", "Apple's dictionary")
+        XCTAssertEqual(try allThree("she texted", listLacks: true), "texted", "Apple's dictionary keeps it")
+        XCTAssertEqual(try allThree("she is very ill"), "ill", "nobody changes it")
+
+        // `I'd` and `I'll`: what this choice writes is what the capital I writes for the pronoun.
+        let id = try allThree("id")
+        let ill = try allThree("I think ill")
+        XCTAssertEqual(id, "I'd")
+        XCTAssertEqual(ill, "I'll")
+        XCTAssertEqual(EnglishCapitalI.capitalized("i'd"), id)
+        XCTAssertEqual(EnglishCapitalI.capitalized("i'll"), ill)
+
+        // A field that does not capitalise: neither adds a capital.
+        XCTAssertEqual(try allThree("id", hostAddsCapitals: false), "i'd")
+        XCTAssertEqual(try allThree("I think ill", hostAddsCapitals: false), "i'll")
+        XCTAssertEqual(try allThree("so i", hostAddsCapitals: false), "i")
+    }
+
     // MARK: - The switch
 
     func testTheSwitchIsOffByDefaultAndOnlyActsOnATestBuild() throws {

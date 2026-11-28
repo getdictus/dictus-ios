@@ -329,7 +329,8 @@ final class SingleEngine: Corrector {
                   spatial: SpatialCorrection.Input?, context: String) -> CorrectionProposal? {
         let decided = typingEngine.correctionProposal(for: word, previousWord: previous,
                                                       isAtSentenceStart: isAtSentenceStart, spatial: spatial,
-                                                      context: context, appleDictionary: benchAppleDictionary)
+                                                      context: context, appleDictionary: benchAppleDictionary,
+                                                      capitalI: benchCapitalI)
         guard ContractionChoice.isOn else { return decided }
         return typingEngine.contractionChoice(applyingTo: decided, for: word, context: context,
                                               isAtSentenceStart: isAtSentenceStart, hostAddsCapitals: true)
@@ -372,7 +373,8 @@ func commitWord(in field: Field, memory: AutocorrectRejectionMemory,
     let previous = ws.count >= 2 ? ws[ws.count - 2] : nil
     let isAtSentenceStart = ProperNounGuard.isAtSentenceStart(context: field.text, word: word)
     var checked = engine.correctionProposal(for: word, previousWord: previous, isAtSentenceStart: isAtSentenceStart,
-                                            context: field.text, appleDictionary: benchAppleDictionary)
+                                            context: field.text, appleDictionary: benchAppleDictionary,
+                                            capitalI: benchCapitalI)
     // #1104: as the keyboard's space bar, after the engine.
     if ContractionChoice.isOn {
         checked = engine.contractionChoice(applyingTo: checked, for: word, context: field.text,
@@ -382,6 +384,7 @@ func commitWord(in field: Field, memory: AutocorrectRejectionMemory,
     var applied = false
     if memory.commit(prefix: prefix, word: word, proposedCorrection: proposal,
                      allowsCasingChange: proposal != nil && (engine.lexiconDecision(for: word) != nil
+                         || benchCapitalI.allowsCasingChange(proposal, of: word)
                          || benchAllowsAppleCapital(proposal, of: word, engine: engine))) == .correct,
        let correction = proposal,
        case .applied = AutocorrectCountingSite.apply(editor: field, word: word, correction: correction,
@@ -530,11 +533,13 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
                 let proposal = checked?.autocorrection?.correction
                 offered = checked?.suggestionRow(typedWord: word) != nil
                 var applied = false
-                // The keyboard lets Apple's capital through as a casing change (#1102,
-                // `SuggestionState.allowsCasingChange`), asked of the engine that decided.
+                // The keyboard lets the English pronoun's capital (#1103) and Apple's capital
+                // (#1102) through as a casing change (`SuggestionState.allowsCasingChange`), the
+                // latter asked of the engine that decided.
                 let decision = memory.commit(prefix: prefix, word: word, proposedCorrection: proposal,
-                                             allowsCasingChange: benchAllowsAppleCapital(proposal, of: word,
-                                                                                         engine: corrector.typingEngine))
+                                             allowsCasingChange: benchCapitalI.allowsCasingChange(proposal, of: word)
+                                                 || benchAllowsAppleCapital(proposal, of: word,
+                                                                            engine: corrector.typingEngine))
                 if decision == .correct,
                    let correction = proposal,
                    case .applied = AutocorrectCountingSite.apply(editor: field, word: word, correction: correction,

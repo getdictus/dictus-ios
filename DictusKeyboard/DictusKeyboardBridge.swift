@@ -442,8 +442,10 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         refreshReturnKey()
         guard let proxy = controller?.textDocumentProxy, let state = suggestionState else { return }
         // Not part of the policy: whether the field capitalises only decides whether Apple's
-        // capital may be added to an English word (#1102), never whether autocorrect runs.
+        // capital may be added to an English word (#1102), or the English pronoun's (#1103),
+        // never whether autocorrect runs.
         AppleDictionaryAutocorrect.readHostField(proxy.autocapitalizationType)
+        state.englishCapitalI.hostAddsCapitals = SuggestionState.addsCapitals(proxy)
         let policy = state.readHostPolicy(from: proxy, fieldFocused: fieldFocused)
         guard policy != state.hostPolicy else { return }
 
@@ -1560,12 +1562,13 @@ extension DictusKeyboardBridge {
         contractionAnchor = ContractionChoice.isOn ? controller?.textDocumentProxy.documentContextBeforeInput : nil
     }
 
-    /// Whether the focused field capitalises: anything but `.none`, a host that says nothing
-    /// counting as one that does, as `updateCapitalization` reads it. Where it does not, the
-    /// context choice writes `i'd`, not `I'd` (#1104, Hex's `withoutAddedCapitals`).
+    /// Whether the focused field capitalises, by the English capital I's own rule
+    /// (`SuggestionState.addsCapitals`, #1103), read now. Where it does not, the context choice
+    /// writes `i'd`, not `I'd` (#1104, Hex's `withoutAddedCapitals`), as the capital I leaves
+    /// `i'd` there: the two switches agree on every field.
     fileprivate func hostAddsCapitals() -> Bool {
-        guard let type = controller?.textDocumentProxy.autocapitalizationType else { return true }
-        return type != .none
+        guard let proxy = controller?.textDocumentProxy else { return true }
+        return SuggestionState.addsCapitals(proxy)
     }
 
     /// Last ~30 characters of a context string, for DEBUG replacement logs.
@@ -1618,14 +1621,15 @@ extension DictusKeyboardBridge {
     }
 
     /// Reads the Experiments switches the app may have changed while the keyboard was away:
-    /// the suggestion bar's look, Apple's dictionary in English, spatial autocorrect and the
-    /// bilingual check here, from the same settings, then swipe typing. Called for every new
-    /// keyboard view and at every appearance.
+    /// the suggestion bar's look, Apple's dictionary in English, the English capital I,
+    /// spatial autocorrect and the bilingual check here, from the same settings, then swipe
+    /// typing. Called for every new keyboard view and at every appearance.
     func refreshExperiments(trigger: String) {
         let settings = KeyboardFeatureSettings.forKeyboard()
         SuggestionBarLook.shared.refresh(settings)
-        // Holds from the next word (#1102).
+        // Both hold from the next word (#1102, #1103). The state is the shared one.
         AppleDictionaryAutocorrect.refresh(settings)
+        SuggestionState.shared.englishCapitalI.switchOn = settings.isEnglishCapitalIEffective
         let wasOn = SpatialAutocorrect.isOn
         let isOn = SpatialAutocorrect.refresh(settings)
         // #1104: read here, it holds from the next word.

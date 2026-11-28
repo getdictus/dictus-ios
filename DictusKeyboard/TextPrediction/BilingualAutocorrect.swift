@@ -185,13 +185,19 @@ final class BilingualKeyboard {
     /// `appleDictionary` (#1102): Apple's dictionary in English, asked by the window's
     /// language only, so only for a word the window decided English. Never through the
     /// partner: a French window's `venmo` is decided as before.
+    ///
+    /// `capitalI` (#1103): the English pronoun's capital, on the word decided (after Apple's
+    /// dictionary, inside the engine), when the window decided English. Never through the
+    /// partner: a French window's `i` stays `i`, as in Hex (`AutocorrectEngine.swift:894-896`),
+    /// and the check itself decides as before.
     func commit(
         _ word: String,
         previousWord: String?,
         isAtSentenceStart: Bool,
         spatial: SpatialCorrection.Input?,
         context: String,
-        appleDictionary: AppleDictionaryWords.Conditions = .off
+        appleDictionary: AppleDictionaryWords.Conditions = .off,
+        capitalI: EnglishCapitalI.Conditions = .off
     ) -> CorrectionProposal? {
         let vote = WordLanguageVote.vote(
             for: word, after: previousWord,
@@ -203,11 +209,14 @@ final class BilingualKeyboard {
         lock.unlock()
         let query = Query(word: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
                           spatial: spatial, context: context, appleDictionary: appleDictionary)
-        let decision = decide(query, active: active, asksOther: true, logs: true)
+        var decision = decide(query, active: active, asksOther: true, logs: true)
+        // #1104: what the check decided, before the capital below, which changes no rule.
         let english = active == .english && (decision.rule == .active || decision.rule == .alone)
         lock.lock()
         decidedEnglish = Array((decidedEnglish + [(word.lowercased(), english)]).suffix(2))
         lock.unlock()
+        decision.proposal = EnglishCapitalI.applied(to: decision.proposal, typed: word, language: active,
+                                                    conditions: capitalI)
         onCommit?(word, active, decision)
         return decision.proposal
     }
@@ -269,14 +278,18 @@ final class BilingualKeyboard {
     /// trie, which costs nothing measurable. The bar therefore does not preview a fix only
     /// the partner makes (`teh` -> `the` in French); the space bar still applies it.
     ///
-    /// `appleDictionary`: as `commit`, in the bar's language.
+    /// `appleDictionary` and `capitalI`: as `commit`, in the bar's language, so the bar
+    /// previews `I'm` for `im`.
     func preview(
         _ partial: String, previousWord: String?, isAtSentenceStart: Bool, context: String,
-        appleDictionary: AppleDictionaryWords.Conditions = .off
+        appleDictionary: AppleDictionaryWords.Conditions = .off,
+        capitalI: EnglishCapitalI.Conditions = .off
     ) -> CorrectionProposal? {
         let query = Query(word: partial, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
                           spatial: nil, context: context, appleDictionary: appleDictionary)
-        return decide(query, active: language, asksOther: false, logs: false).proposal
+        let active = language
+        return EnglishCapitalI.applied(to: decide(query, active: active, asksOther: false, logs: false).proposal,
+                                       typed: partial, language: active, conditions: capitalI)
     }
 
     /// One word to decide, as an engine's `correctionProposal` takes it, and the document

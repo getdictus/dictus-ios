@@ -73,6 +73,19 @@ class SuggestionState: ObservableObject {
     /// a background queue and cannot read UITextDocumentProxy themselves.
     var hostPolicy: HostFieldPolicy = .allowed
 
+    /// When the English pronoun takes its capital (#1103, `EnglishCapitalI`): the
+    /// Experiments switch, set at each appearance (`DictusKeyboardBridge.refreshExperiments`),
+    /// and whether the host field capitalises, read with `hostPolicy` and cached here for
+    /// the same reason: the preview runs on the background queue.
+    var englishCapitalI = EnglishCapitalI.Conditions.off
+
+    /// Whether `proxy`'s field capitalises: anything but `.none`. A host that says nothing
+    /// capitalises sentences, as `DictusKeyboardBridge.updateCapitalization` assumes.
+    static func addsCapitals(_ proxy: UITextDocumentProxy) -> Bool {
+        guard let type = proxy.autocapitalizationType else { return true }
+        return type != .none
+    }
+
     /// Decides `hostPolicy` across the readings of one field, so a host that turns
     /// autocorrection off after an @ mention does not turn Dictus's off (#1004).
     /// Main thread only, like the proxy it reads.
@@ -93,12 +106,13 @@ class SuggestionState: ObservableObject {
     private func previewProposal(_ partial: String, previousWord: String?, context: String) -> CorrectionProposal? {
         let atStart = ProperNounGuard.isAtSentenceStart(context: context, word: partial)
         let appleDictionary = AppleDictionaryAutocorrect.conditions
+        let capitalI = englishCapitalI
         if let bilingual = BilingualAutocorrect.current {
             return bilingual.preview(partial, previousWord: previousWord, isAtSentenceStart: atStart, context: context,
-                                     appleDictionary: appleDictionary)
+                                     appleDictionary: appleDictionary, capitalI: capitalI)
         }
         return engine.correctionProposal(for: partial, previousWord: previousWord, isAtSentenceStart: atStart,
-                                         context: context, appleDictionary: appleDictionary)
+                                         context: context, appleDictionary: appleDictionary, capitalI: capitalI)
     }
 
     private init() {}
@@ -160,6 +174,7 @@ class SuggestionState: ObservableObject {
     func update(proxy: UITextDocumentProxy) {
         // Host field traits gate (#200): search/URL/email fields get no suggestions.
         hostPolicy = readHostPolicy(from: proxy)
+        englishCapitalI.hostAddsCapitals = Self.addsCapitals(proxy)
         guard hostPolicy.suggestionsAllowed else {
             clear()
             return
@@ -421,11 +436,12 @@ class SuggestionState: ObservableObject {
         let appleDictionary = AppleDictionaryAutocorrect.conditions
         if let bilingual = BilingualAutocorrect.current {
             return bilingual.commit(word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
-                                    spatial: spatial, context: context, appleDictionary: appleDictionary)
+                                    spatial: spatial, context: context, appleDictionary: appleDictionary,
+                                    capitalI: englishCapitalI)
         }
         return engine.correctionProposal(
             for: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart, spatial: spatial,
-            context: context, appleDictionary: appleDictionary
+            context: context, appleDictionary: appleDictionary, capitalI: englishCapitalI
         )
     }
 
@@ -487,10 +503,12 @@ class SuggestionState: ObservableObject {
     /// Whether the space bar may write `proposal` for `word` when it only changes the case,
     /// which `AutocorrectRejectionMemory.commit` otherwise refuses: a lexicon word (#873,
     /// `zofiak` -> "Zofiak"), or Apple's capital for an English word (#1102, `venmo` ->
-    /// "Venmo"), asked of the bar's engine, which after a commit is the language decided.
+    /// "Venmo"), asked of the bar's engine, which after a commit is the language decided,
+    /// or the English pronoun's capital (#1103, `i` -> "I"), only while that rule acts.
     func allowsCasingChange(_ proposal: String?, of word: String) -> Bool {
         guard let proposal else { return false }
         if isInSupplementaryLexicon(word) { return true }
+        if englishCapitalI.allowsCasingChange(proposal, of: word) { return true }
         let appleDictionary = AppleDictionaryAutocorrect.conditions
         guard appleDictionary.switchOn else { return false }
         return typingEngine.appleDictionarySpelling(of: word, conditions: appleDictionary) == proposal

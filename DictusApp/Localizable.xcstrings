@@ -3045,6 +3045,29 @@
         }
       }
     },
+    "Capital I in English" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for the English pronoun written with its capital, i → I, im → I'm (#1103).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Großes I im Englischen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I mayúscula en inglés"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Majuscule à I en anglais"
+          }
+        }
+      }
+    },
     "Change" : {
       "comment" : "Onboarding language screen: opens the menu of languages (#675).",
       "localizations" : {
@@ -4924,6 +4947,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En anglais, garde les mots que connaît le dictionnaire d’Apple (coworker, texted, idk) au lieu de les corriger, et écrit les noms avec leur majuscule (venmo devient Venmo, hulu devient Hulu). N’ajoute jamais de majuscule dans un champ qui n’en met pas."
+          }
+        }
+      }
+    },
+    "In English, writes i as I, and im, i'm, i'll, i've and i'd as I'm, I'll, I've and I'd, in the middle of a sentence too. Never in a field that does not capitalise." : {
+      "comment" : "Settings › Keyboard › Experiments: footer explaining the English capital I (#1103). Keep i, im, i'm, i'll, i've, i'd, I, I'm, I'll, I've, I'd untranslated: they are the English words typed and written.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreibt im Englischen i als I und im, i'm, i'll, i've und i'd als I'm, I'll, I've und I'd, auch mitten im Satz. Nie in einem Feld ohne automatische Großschreibung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En inglés, escribe i como I, e im, i'm, i'll, i've e i'd como I'm, I'll, I've e I'd, también en mitad de una frase. Nunca en un campo sin mayúsculas automáticas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En anglais, écrit i en I, et im, i'm, i'll, i've et i'd en I'm, I'll, I've et I'd, en milieu de phrase aussi. Jamais dans un champ sans majuscules automatiques."
           }
         }
       }
