@@ -36,6 +36,9 @@ struct KeyboardExperimentsView: View {
     @AppStorage(SharedKeys.keyboardPasteTranscription, store: UserDefaults(suiteName: AppGroup.identifier))
     private var pasteTranscription = KeyboardFeatureSettings.Defaults.pasteTranscription
 
+    @AppStorage(SharedKeys.keyboardEnglishCapitalI, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var englishCapitalI = KeyboardFeatureSettings.Defaults.englishCapitalI
+
     /// Bumped when the partner picker writes. The partner is read through
     /// `KeyboardFeatureSettings.partnerLanguage(for:)`, which resolves a missing or
     /// colliding value to a default, so it is not an `@AppStorage` and redraws nothing by
@@ -82,6 +85,7 @@ struct KeyboardExperimentsView: View {
 
             adaptiveTouchSection
             bilingualSection
+            englishCapitalISection
             suggestionBarSection
             swipeTypingSection
             pasteTranscriptionSection
@@ -136,6 +140,16 @@ struct KeyboardExperimentsView: View {
             .accessibilityIdentifier("settings.keyboard.experiments.partnerLanguage")
         } footer: {
             Text("Corrects and suggests in your keyboard language and a second one at the same time, without switching keyboards. French and English only for now.")
+        }
+    }
+
+    /// #1103: `i` and `im` written `I` and `I'm` in English, as Apple's keyboard does.
+    private var englishCapitalISection: some View {
+        Section {
+            Toggle("Capital I in English", isOn: $englishCapitalI)
+                .accessibilityIdentifier("settings.keyboard.experiments.englishCapitalI")
+        } footer: {
+            Text("In English, writes i as I, and im, i'm, i'll, i've and i'd as I'm, I'll, I've and I'd, in the middle of a sentence too. Never in a field that does not capitalise.")
         }
     }
 

@@ -73,6 +73,27 @@ class SuggestionState: ObservableObject {
     /// a background queue and cannot read UITextDocumentProxy themselves.
     var hostPolicy: HostFieldPolicy = .allowed
 
+    /// When the English pronoun takes its capital (#1103, `EnglishCapitalI`): the
+    /// Experiments switch, set at each appearance (`DictusKeyboardBridge.refreshExperiments`),
+    /// and whether the host field capitalises, read with `hostPolicy` and cached here for
+    /// the same reason: the preview runs on the background queue.
+    var englishCapitalI = EnglishCapitalI.Conditions.off
+
+    /// Whether the space bar may write `correction` for `word` when the two differ in case
+    /// only, which `AutocorrectRejectionMemory.commit` otherwise takes for no correction: a
+    /// contact's casing (#873), or the English pronoun's capital, `i` -> `I` (#1103).
+    func allowsCasingChange(_ correction: String?, of word: String) -> Bool {
+        correction != nil
+            && (isInSupplementaryLexicon(word) || englishCapitalI.allowsCasingChange(correction, of: word))
+    }
+
+    /// Whether `proxy`'s field capitalises: anything but `.none`. A host that says nothing
+    /// capitalises sentences, as `DictusKeyboardBridge.updateCapitalization` assumes.
+    static func addsCapitals(_ proxy: UITextDocumentProxy) -> Bool {
+        guard let type = proxy.autocapitalizationType else { return true }
+        return type != .none
+    }
+
     /// Decides `hostPolicy` across the readings of one field, so a host that turns
     /// autocorrection off after an @ mention does not turn Dictus's off (#1004).
     /// Main thread only, like the proxy it reads.
@@ -92,11 +113,13 @@ class SuggestionState: ObservableObject {
     /// bar's language and, on a bilingual keyboard, with the other language's check.
     private func previewProposal(_ partial: String, previousWord: String?, context: String) -> CorrectionProposal? {
         let atStart = ProperNounGuard.isAtSentenceStart(context: context, word: partial)
+        let capitalI = englishCapitalI
         if let bilingual = BilingualAutocorrect.current {
-            return bilingual.preview(partial, previousWord: previousWord, isAtSentenceStart: atStart, context: context)
+            return bilingual.preview(partial, previousWord: previousWord, isAtSentenceStart: atStart, context: context,
+                                     capitalI: capitalI)
         }
         return engine.correctionProposal(for: partial, previousWord: previousWord, isAtSentenceStart: atStart,
-                                         context: context)
+                                         context: context, capitalI: capitalI)
     }
 
     private init() {}
@@ -158,6 +181,7 @@ class SuggestionState: ObservableObject {
     func update(proxy: UITextDocumentProxy) {
         // Host field traits gate (#200): search/URL/email fields get no suggestions.
         hostPolicy = readHostPolicy(from: proxy)
+        englishCapitalI.hostAddsCapitals = Self.addsCapitals(proxy)
         guard hostPolicy.suggestionsAllowed else {
             clear()
             return
@@ -418,11 +442,11 @@ class SuggestionState: ObservableObject {
     ) -> CorrectionProposal? {
         if let bilingual = BilingualAutocorrect.current {
             return bilingual.commit(word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
-                                    spatial: spatial, context: context)
+                                    spatial: spatial, context: context, capitalI: englishCapitalI)
         }
         return engine.correctionProposal(
             for: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart, spatial: spatial,
-            context: context
+            context: context, capitalI: englishCapitalI
         )
     }
 

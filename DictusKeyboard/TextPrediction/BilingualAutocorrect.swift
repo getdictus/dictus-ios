@@ -177,12 +177,17 @@ final class BilingualKeyboard {
 
     /// What the space bar does with `word`: the word votes, the window moves, and both
     /// languages decide it. `context` is the document before the cursor.
+    ///
+    /// `capitalI` (#1103): the English pronoun's capital, on the word decided, when the
+    /// window decided English. Never through the partner: a French window's `i` stays `i`,
+    /// as in Hex (`AutocorrectEngine.swift:894-896`), and the check itself decides as before.
     func commit(
         _ word: String,
         previousWord: String?,
         isAtSentenceStart: Bool,
         spatial: SpatialCorrection.Input?,
-        context: String
+        context: String,
+        capitalI: EnglishCapitalI.Conditions = .off
     ) -> CorrectionProposal? {
         let vote = WordLanguageVote.vote(
             for: word, after: previousWord,
@@ -194,7 +199,9 @@ final class BilingualKeyboard {
         lock.unlock()
         let query = Query(word: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
                           spatial: spatial, context: context)
-        let decision = decide(query, active: active, asksOther: true, logs: true)
+        var decision = decide(query, active: active, asksOther: true, logs: true)
+        decision.proposal = EnglishCapitalI.applied(to: decision.proposal, typed: word, language: active,
+                                                    conditions: capitalI)
         onCommit?(word, active, decision)
         return decision.proposal
     }
@@ -214,10 +221,17 @@ final class BilingualKeyboard {
     /// the bench (0.80 to 1.74 ms, French run). The keep rules only read the partner's
     /// trie, which costs nothing measurable. The bar therefore does not preview a fix only
     /// the partner makes (`teh` -> `the` in French); the space bar still applies it.
-    func preview(_ partial: String, previousWord: String?, isAtSentenceStart: Bool, context: String) -> CorrectionProposal? {
+    ///
+    /// `capitalI`: as `commit`, in the bar's language, so the bar previews `I'm` for `im`.
+    func preview(
+        _ partial: String, previousWord: String?, isAtSentenceStart: Bool, context: String,
+        capitalI: EnglishCapitalI.Conditions = .off
+    ) -> CorrectionProposal? {
         let query = Query(word: partial, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
                           spatial: nil, context: context)
-        return decide(query, active: language, asksOther: false, logs: false).proposal
+        let active = language
+        return EnglishCapitalI.applied(to: decide(query, active: active, asksOther: false, logs: false).proposal,
+                                       typed: partial, language: active, conditions: capitalI)
     }
 
     /// One word to decide, as an engine's `correctionProposal` takes it, and the document

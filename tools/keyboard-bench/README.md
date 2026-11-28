@@ -88,6 +88,10 @@ The report also counts, per run and keyboard, the words typed right (the letters
 reached the field are the intended word) that the keyboard changed, by the word's language:
 French words broken by the English keyboard, and English words by the French one.
 
+`--capital-i` turns on the English pronoun's capital (#1103: `i` -> `I`, `im` -> `I'm`), as
+its Experiments switch does, in every replay. The report's « Capital I mid-sentence » section
+counts it case-sensitively; the rest of the report ignores case.
+
 `--probe "word,previous|word"` prints what both dictionaries answer for single words
 (log-frequency, expansions, correction, bigram) and the vote, without replaying. The
 detection tests' dictionaries (`DictusCore/Tests/DictusCoreTests/LanguageDetectionStubs.swift`)

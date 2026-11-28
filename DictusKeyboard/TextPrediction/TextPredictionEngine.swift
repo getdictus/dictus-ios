@@ -1260,3 +1260,37 @@ extension TextPredictionEngine {
         return .autocorrect(read.correction, alternatives: read.alternatives)
     }
 }
+
+// MARK: - English capital I (#1103)
+
+// WHY an extension: the class body is at SwiftLint's 650-line budget.
+extension TextPredictionEngine {
+    /// `correctionProposal`, then the English pronoun's capital (`EnglishCapitalI`) on the
+    /// word it writes, in this engine's language. The monolingual keyboard's space bar and
+    /// preview; the bilingual check applies the capital itself, on the language it decided
+    /// for the word (`BilingualKeyboard.commit`), and asks each engine without it.
+    func correctionProposal(
+        for word: String,
+        previousWord: String?,
+        isAtSentenceStart: Bool,
+        spatial: SpatialCorrection.Input? = nil,
+        context: String?,
+        capitalI: EnglishCapitalI.Conditions
+    ) -> CorrectionProposal? {
+        let proposal = correctionProposal(
+            for: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart, spatial: spatial,
+            context: context
+        )
+        let capitalized = EnglishCapitalI.applied(
+            to: proposal, typed: word, language: SupportedLanguage(rawValue: language), conditions: capitalI
+        )
+        #if DEBUG
+        if capitalized != proposal, let written = capitalized?.autocorrection?.correction {
+            AutocorrectDebugLog.autocorrectDecision(
+                original: word, corrected: written, branch: "english-capital-i", prevWord: previousWord
+            )
+        }
+        #endif
+        return capitalized
+    }
+}

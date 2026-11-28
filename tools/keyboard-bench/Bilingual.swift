@@ -102,6 +102,14 @@ final class DetectingCorrector: Corrector {
 /// #1015's bilingual check, as the keyboard runs it: `BilingualKeyboard` from
 /// DictusKeyboard/TextPrediction/BilingualAutocorrect.swift, on both engines. The window,
 /// the keep rule, Hex's partner fallback and lean, and both engines on the same taps.
+/// #1103: `KB_CAPITAL_I=1` (`run.sh --capital-i`) turns on the English pronoun's capital, as
+/// its Experiments switch does. The replay's field capitalises (it types a sentence's first
+/// letter as a capital), so the host adds capitals. A global of this file, not of
+/// main.swift, so it is initialised on first use whichever replay reads it first.
+let benchCapitalI = EnglishCapitalI.Conditions(
+    switchOn: ProcessInfo.processInfo.environment["KB_CAPITAL_I"] == "1", hostAddsCapitals: true
+)
+
 final class CheckingCorrector: Corrector {
     let keyboard: BilingualKeyboard
 
@@ -123,7 +131,7 @@ final class CheckingCorrector: Corrector {
     func proposal(for word: String, previous: String?, isAtSentenceStart: Bool,
                   spatial: SpatialCorrection.Input?, context: String) -> CorrectionProposal? {
         keyboard.commit(word, previousWord: previous, isAtSentenceStart: isAtSentenceStart, spatial: spatial,
-                        context: context)
+                        context: context, capitalI: benchCapitalI)
     }
 
     func preview(_ partial: String, previous: String?, isAtSentenceStart: Bool, context: String) {

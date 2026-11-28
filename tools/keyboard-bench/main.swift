@@ -305,7 +305,7 @@ final class SingleEngine: Corrector {
     func proposal(for word: String, previous: String?, isAtSentenceStart: Bool,
                   spatial: SpatialCorrection.Input?, context: String) -> CorrectionProposal? {
         typingEngine.correctionProposal(for: word, previousWord: previous, isAtSentenceStart: isAtSentenceStart,
-                                        spatial: spatial, context: context)
+                                        spatial: spatial, context: context, capitalI: benchCapitalI)
     }
 }
 
@@ -331,12 +331,15 @@ func commitWord(in field: Field, memory: AutocorrectRejectionMemory,
     var final = word
     let ws = words(field.text)
     let previous = ws.count >= 2 ? ws[ws.count - 2] : nil
-    let proposal = engine.spellCheck(word, previousWord: previous,
-                                     isAtSentenceStart: ProperNounGuard.isAtSentenceStart(context: field.text, word: word),
-                                     context: field.text)?.correction
+    let proposal = engine.correctionProposal(
+        for: word, previousWord: previous,
+        isAtSentenceStart: ProperNounGuard.isAtSentenceStart(context: field.text, word: word),
+        context: field.text, capitalI: benchCapitalI
+    )?.autocorrection?.correction
     var applied = false
     if memory.commit(prefix: prefix, word: word, proposedCorrection: proposal,
-                     allowsCasingChange: proposal != nil && engine.lexiconDecision(for: word) != nil) == .correct,
+                     allowsCasingChange: proposal != nil && (engine.lexiconDecision(for: word) != nil
+                         || benchCapitalI.allowsCasingChange(proposal, of: word))) == .correct,
        let correction = proposal,
        case .applied = AutocorrectCountingSite.apply(editor: field, word: word, correction: correction,
                                                      trailing: " ", previousWord: previous, mirror: mirror) {
@@ -482,7 +485,9 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
                 let proposal = checked?.autocorrection?.correction
                 offered = checked?.suggestionRow(typedWord: word) != nil
                 var applied = false
-                if memory.commit(prefix: prefix, word: word, proposedCorrection: proposal) == .correct,
+                // The keyboard lets the English pronoun's capital through as a casing change (#1103).
+                if memory.commit(prefix: prefix, word: word, proposedCorrection: proposal,
+                                 allowsCasingChange: benchCapitalI.allowsCasingChange(proposal, of: word)) == .correct,
                    let correction = proposal,
                    case .applied = AutocorrectCountingSite.apply(editor: field, word: word, correction: correction,
                                                                  trailing: " ", previousWord: previous, mirror: mirror) {
