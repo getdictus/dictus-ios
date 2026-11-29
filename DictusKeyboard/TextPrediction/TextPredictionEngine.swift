@@ -505,7 +505,9 @@ class TextPredictionEngine {
         // and contraction expansion) but BEFORE the fuzzy ones (split, trie).
         // The preserved word is then learned via handleSpace's recordUsage path,
         // protecting future occurrences even at sentence start.
-        if ProperNounGuard.isLikelyProperNoun(word: word, isAtSentenceStart: isAtSentenceStart) {
+        // #1108, behind « Lettre avant l'apostrophe »: an acronym after an elision too (`L'IA`).
+        if ProperNounGuard.isLikelyProperNoun(word: word, isAtSentenceStart: isAtSentenceStart,
+                                              acronymAfterElision: ElisionLetterAutocorrect.isOn) {
             #if DEBUG
             AutocorrectDebugLog.autocorrectSkipped(word: word, reason: "likely-proper-noun")
             #endif
