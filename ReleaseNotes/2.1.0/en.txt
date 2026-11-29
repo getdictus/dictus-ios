@@ -1,0 +1,59 @@
+What's new in 2.1.0
+
+## Highlights
+
+Swipe to type
+Slide your finger from letter to letter to type a word.
+
+French and English together
+The keyboard corrects in both languages, without switching keyboards.
+
+Apple-style suggestions
+The word about to be corrected sits in a light capsule.
+
+## All changes
+
+Swipe to type
+Slide your finger from letter to letter to type a word, in English, French, Spanish and German.
+
+French and English together
+The keyboard corrects and suggests words in both languages at once, without switching keyboards.
+
+Apple-style suggestions
+The word about to be corrected sits in a light capsule, and undo is a blue capsule.
+
+Corrections that follow your fingers
+The keyboard corrects a word from where your fingers landed on the keys.
+
+The letter before the apostrophe
+In French, « k'expérience » becomes « l'expérience » and « c'c'est » becomes « c'est ».
+
+Better English
+A capital I, won't and we'll in the right place, and brand names with their capital.
+
+Paste transcription
+If a dictation could not be typed, a pill offers to paste it for 10 minutes.
+
+Dictate right away
+On a supported iPhone, Apple's model dictates at once, with no download.
+
+Voice notes with Apple
+Apple's model also transcribes voice notes shared with Dictus (Dictus Pro).
+
+Swipe to delete words
+Slide left from the delete key to erase word by word.
+
+Every accent
+Long-press for œ, æ and each language's accents, in Apple's order.
+
+The last word kept
+Stopping a dictation right at the end of your sentence no longer cuts the last word.
+
+A Keyboard page
+Settings > Keyboard groups layout, typing, haptics and learned words.
+
+Steadier typing
+Fewer doubled letters with two thumbs, and the apostrophe no longer hits the Return key.
+
+An error that stays
+If a dictation fails, the message stays on screen until you act.
