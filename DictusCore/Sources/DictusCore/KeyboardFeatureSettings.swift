@@ -43,6 +43,7 @@ public struct KeyboardFeatureSettings {
         public static let pasteTranscription = false
         public static let appleDictionary = false
         public static let englishCapitalI = false
+        public static let elisionLetter = false
         public static let englishContractions = false
     }
 
@@ -113,6 +114,11 @@ public struct KeyboardFeatureSettings {
     public var englishCapitalI: Bool {
         get { bool(SharedKeys.keyboardEnglishCapitalI, default: Defaults.englishCapitalI) }
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardEnglishCapitalI) }
+    }
+
+    public var elisionLetter: Bool {
+        get { bool(SharedKeys.keyboardElisionLetter, default: Defaults.elisionLetter) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardElisionLetter) }
     }
 
     public var englishContractions: Bool {
@@ -220,6 +226,12 @@ public struct KeyboardFeatureSettings {
     /// The keyboard reads it at each appearance (`DictusKeyboardBridge.refreshExperiments`).
     public var isEnglishCapitalIEffective: Bool {
         Self.experiment(englishCapitalI, default: Defaults.englishCapitalI, on: channel)
+    }
+
+    /// The letter before the apostrophe (#1079, `ElisionLetter`) as it acts, by the same rule.
+    /// The keyboard reads it at each appearance (`ElisionLetterAutocorrect`).
+    public var isElisionLetterEffective: Bool {
+        Self.experiment(elisionLetter, default: Defaults.elisionLetter, on: channel)
     }
 
     /// The English context choice (#1104: `its`/`it's`, `id`/`I'd`, `well`/`we'll` from the

@@ -95,6 +95,11 @@ public enum SharedKeys {
     /// Bool, default false: in English, the pronoun written with its capital mid-sentence,
     /// `i` → `I`, `im` → `I'm` (#1103). See `KeyboardFeatureSettings.isEnglishCapitalIEffective`.
     public static let keyboardEnglishCapitalI = "dictus.keyboard.englishCapitalI"
+    /// Bool, default false: in French, the letter before an apostrophe is corrected like any
+    /// other (`k'experiéce` → `l'expérience`), a doubled elision is undone (`c'c'est` →
+    /// `c'est`), and a missing apostrophe competes with the typos (`dair`) (#1079). See
+    /// `KeyboardFeatureSettings.isElisionLetterEffective`.
+    public static let keyboardElisionLetter = "dictus.keyboard.elisionLetter"
     /// Bool, default false: in English, `its`/`it's`, `id`/`I'd`, `well`/`we'll`... chosen
     /// from the word pairs, and `wont` written `won't` (#1104). See
     /// `KeyboardFeatureSettings.isEnglishContractionsEffective`.
