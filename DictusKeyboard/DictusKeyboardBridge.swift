@@ -1514,6 +1514,7 @@ extension DictusKeyboardBridge {
         switch applyAutocorrect(state: state, freshWord: span, correction: elision, trailing: trailing, previousWord: nil) {
         case .applied:
             memory.correctionApplied(prefix: prefix, corrected: elision)
+            BilingualAutocorrect.current?.commitAcrossSpace(elision)
             return elision
         case .refused(let reason):
             #if DEBUG
