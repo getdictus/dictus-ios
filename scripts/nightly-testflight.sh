@@ -698,7 +698,11 @@ BI_BRANCH=$($PB -c "Print :GitBranch" "$RUN_DIR/tmp/ipa/$APP/DictusBuildInfo.pli
 BUILD_INFO_STATE="app $BI_APP, keyboard $BI_KB, branch $BI_BRANCH (detached), IPA build $IPA_BUILD"
 log "9. $BUILD_INFO_STATE"
 [ "$IPA_BUILD" = "$NN" ] || fail "the IPA says build $IPA_BUILD, expected $NN"
-[ "$BI_APP" = "$SHORT" ] && [ "$BI_KB" = "$SHORT" ] || fail "DictusBuildInfo does not name $SHORT"
+# DictusBuildInfo is an abbreviated sha whose length git picks per checkout (8 in the
+# build worktree, 9 in the main repo on 2026-11-29), so compare full shas, not strings.
+full_sha() { git -C "$REPO" rev-parse -q --verify "$1^{commit}" 2>/dev/null; }
+[ "$(full_sha "$BI_APP")" = "$SHA" ] && [ "$(full_sha "$BI_KB")" = "$SHA" ] \
+  || fail "DictusBuildInfo does not name $SHORT"
 
 # Keep tonight's IPA; drop the earlier ones this script made, by exact name only.
 mv "$IPA" "$KEEP_DIR/"
