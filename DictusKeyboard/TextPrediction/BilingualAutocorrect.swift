@@ -12,10 +12,10 @@ import Foundation
 
 /// Whether the bilingual check runs, and the partner engine it holds.
 enum BilingualAutocorrect {
-    /// Whether the check runs: the Experiments page's "Bilingual autocorrect" switch
-    /// (`SharedKeys.keyboardBilingualAutocorrect`) as it acts,
-    /// `KeyboardFeatureSettings.isBilingualAutocorrectEffective` — the switch on a test build
-    /// (Debug, TestFlight), off in the App Store build whatever the store holds.
+    /// Whether the check runs: the Keyboard page's "Bilingual autocorrect" switch
+    /// (`SharedKeys.keyboardBilingualAutocorrect`, on by default since 2.1) as it acts,
+    /// `KeyboardFeatureSettings.isBilingualAutocorrectEffective`. A Spanish or German
+    /// keyboard has no pair (`pairs`), so it stays monolingual with the switch on.
     ///
     /// WHY a value set at each appearance (`refresh`) rather than a read of the store on
     /// every tap: as for `SpatialAutocorrect.isOn`, the switch lives in the app, where the
@@ -29,7 +29,7 @@ enum BilingualAutocorrect {
     /// Main thread only: set by the bridge's refresh, read by the keystroke handlers.
     private(set) static var isOn = KeyboardFeatureSettings.Defaults.bilingualAutocorrect
 
-    /// The partner of each keyboard language, from the Experiments page's "Second language"
+    /// The partner of each keyboard language
     /// (`KeyboardFeatureSettings.bilingualPair(for:)`), read with the switch. Empty while
     /// the switch is off.
     private static var pairs: [SupportedLanguage: KeyboardLanguagePair] = [:]

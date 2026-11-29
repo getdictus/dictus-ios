@@ -2855,6 +2855,52 @@
         }
       }
     },
+    "Corrections" : {
+      "comment" : "Settings › Keyboard: section header for how autocorrect reads a word (spatial, letter before the apostrophe, bilingual).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korrekturen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correcciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrections"
+          }
+        }
+      }
+    },
+    "English" : {
+      "comment" : "Settings › Keyboard: section header for the English keyboard's rules (Apple's dictionary, capital I, contractions).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Englisch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inglés"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anglais"
+          }
+        }
+      }
+    },
     "English contractions from context" : {
       "comment" : "Settings › Keyboard › Experiments: toggle for English contractions chosen from the words around them, its → it's, well → we'll, and wont → won't (#1104).",
       "localizations" : {
@@ -4997,25 +5043,25 @@
         }
       }
     },
-    "Inactive: turn on spatial autocorrect for adaptive touch to work." : {
-      "comment" : "Settings › Keyboard › Experiments: adaptive touch is on but has no effect because spatial autocorrect is off.",
+    "Inactive: turn on spatial autocorrect (Keyboard settings) for adaptive touch to work." : {
+      "comment" : "Settings › Keyboard › Experiments: adaptive touch is on but has no effect because spatial autocorrect, on the Keyboard page, is off.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inaktiv: Schalte die räumliche Autokorrektur ein, damit die adaptive Berührung wirkt."
+            "value" : "Inaktiv: Schalte die räumliche Autokorrektur ein (Tastatur-Einstellungen), damit die adaptive Berührung wirkt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inactivo: activa la autocorrección espacial para que funcione el toque adaptativo."
+            "value" : "Inactivo: activa la autocorrección espacial (ajustes del teclado) para que funcione el toque adaptativo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inactif : activez la correction spatiale pour que le toucher adaptatif fonctionne."
+            "value" : "Inactif : activez la correction spatiale (réglages du clavier) pour que le toucher adaptatif fonctionne."
           }
         }
       }
@@ -5503,25 +5549,25 @@
         }
       }
     },
-    "Turn on spatial autocorrect first." : {
-      "comment" : "Settings › Keyboard › Experiments: why Adaptive touch is greyed out.",
+    "Turn on spatial autocorrect first, in Keyboard settings." : {
+      "comment" : "Settings › Keyboard › Experiments: why Adaptive touch is greyed out; the spatial switch is on the Keyboard page.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schalte zuerst die räumliche Autokorrektur ein."
+            "value" : "Schalte zuerst die räumliche Autokorrektur in den Tastatur-Einstellungen ein."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activa primero la autocorrección espacial."
+            "value" : "Activa primero la autocorrección espacial en los ajustes del teclado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activez d’abord la correction spatiale."
+            "value" : "Activez d’abord la correction spatiale dans les réglages du clavier."
           }
         }
       }

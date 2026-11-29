@@ -27,11 +27,13 @@ final class BilingualAutocorrectSwitchTests: XCTestCase {
 
     private func neverLearned(_ word: String) -> Bool { false }
 
-    func testOffByDefaultTheKeyboardIsMonolingual() {
-        XCTAssertFalse(settings().isBilingualAutocorrectEffective)
-        for language in SupportedLanguage.allCases {
-            XCTAssertNil(settings().bilingualPair(for: language), "\(language): no partner engine, no other language")
-        }
+    /// On by default since 2.1, on a French or English keyboard only.
+    func testOnByDefaultFrenchAndEnglishAreBilingualSpanishAndGermanAreNot() {
+        XCTAssertTrue(settings().isBilingualAutocorrectEffective)
+        XCTAssertEqual(settings().bilingualPair(for: .french), KeyboardLanguagePair(primary: .french, secondary: .english))
+        XCTAssertEqual(settings().bilingualPair(for: .english), KeyboardLanguagePair(primary: .english, secondary: .french))
+        XCTAssertNil(settings().bilingualPair(for: .spanish), "no partner engine, no other language")
+        XCTAssertNil(settings().bilingualPair(for: .german), "no partner engine, no other language")
     }
 
     func testSwitchedOffTheOtherLanguageIsNeverConsulted() {
@@ -49,22 +51,26 @@ final class BilingualAutocorrectSwitchTests: XCTestCase {
         XCTAssertFalse(consulted)
     }
 
-    func testTheAppStoreBuildIgnoresAStoredTrue() {
-        settings().bilingualAutocorrect = true
-        XCTAssertTrue(settings(.appStore).bilingualAutocorrect, "the stored choice is kept")
-        XCTAssertFalse(settings(.appStore).isBilingualAutocorrectEffective)
+    /// Since 2.1 a Keyboard page setting: the stored value acts on every build.
+    func testTheAppStoreBuildActsOnTheStoredSwitch() {
+        settings().bilingualAutocorrect = false
         XCTAssertNil(settings(.appStore).bilingualPair(for: .french))
-        XCTAssertNil(settings(.appStore).bilingualPair(for: .english))
+        settings().bilingualAutocorrect = true
+        XCTAssertTrue(settings(.appStore).isBilingualAutocorrectEffective)
+        XCTAssertNotNil(settings(.appStore).bilingualPair(for: .french))
+        XCTAssertNotNil(settings(.appStore).bilingualPair(for: .english))
+        XCTAssertNil(settings(.appStore).bilingualPair(for: .spanish))
     }
 
-    func testTheKeyboardReadsTheChannelTheAppRecorded() {
+    /// Whatever channel the app recorded (or none), the keyboard acts on the switch.
+    func testTheKeyboardActsOnTheSwitchWhateverTheRecordedChannel() {
         settings().bilingualAutocorrect = true
-        XCTAssertFalse(KeyboardFeatureSettings.forKeyboard(store: defaults).isBilingualAutocorrectEffective,
-                       "nothing recorded reads as the App Store")
-        AppDistribution.record(.testFlight, in: defaults)
-        XCTAssertTrue(KeyboardFeatureSettings.forKeyboard(store: defaults).isBilingualAutocorrectEffective)
-        AppDistribution.record(.appStore, in: defaults)
-        XCTAssertFalse(KeyboardFeatureSettings.forKeyboard(store: defaults).isBilingualAutocorrectEffective)
+        XCTAssertTrue(KeyboardFeatureSettings.forKeyboard(store: defaults).isBilingualAutocorrectEffective,
+                      "nothing recorded")
+        for distribution in AppDistribution.allCases {
+            AppDistribution.record(distribution, in: defaults)
+            XCTAssertTrue(KeyboardFeatureSettings.forKeyboard(store: defaults).isBilingualAutocorrectEffective)
+        }
     }
 
     func testOnWithEnglishPartnerItsRainingBecomesItsContraction() throws {

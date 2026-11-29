@@ -202,11 +202,11 @@ final class EnglishCapitalITests: XCTestCase {
         XCTAssertEqual(SharedKeys.keyboardEnglishCapitalI, "dictus.keyboard.englishCapitalI")
     }
 
-    func testAnUntouchedInstallReadsOffAndWritesNothing() {
-        XCTAssertFalse(KeyboardFeatureSettings.Defaults.englishCapitalI)
+    func testAnUntouchedInstallReadsOnAndWritesNothing() {
+        XCTAssertTrue(KeyboardFeatureSettings.Defaults.englishCapitalI)
         AppDistribution.record(.testFlight, in: defaults)
-        XCTAssertFalse(keyboard().englishCapitalI)
-        XCTAssertFalse(keyboard().isEnglishCapitalIEffective)
+        XCTAssertTrue(keyboard().englishCapitalI)
+        XCTAssertTrue(keyboard().isEnglishCapitalIEffective)
         XCTAssertNil(defaults.object(forKey: SharedKeys.keyboardEnglishCapitalI))
     }
 
@@ -218,11 +218,12 @@ final class EnglishCapitalITests: XCTestCase {
         }
     }
 
-    /// Switched on in TestFlight, then the App Store build: the default (off) acts.
-    func testTheAppStoreBuildIgnoresTheSwitch() {
-        keyboard().englishCapitalI = true
+    /// Since 2.1 a Keyboard page setting: switched off, it stays off in the App Store build.
+    func testTheAppStoreBuildActsOnTheSwitch() {
+        keyboard().englishCapitalI = false
         AppDistribution.record(.appStore, in: defaults)
-        XCTAssertTrue(keyboard().englishCapitalI, "the choice is kept")
         XCTAssertFalse(keyboard().isEnglishCapitalIEffective)
+        keyboard().englishCapitalI = true
+        XCTAssertTrue(keyboard().isEnglishCapitalIEffective)
     }
 }

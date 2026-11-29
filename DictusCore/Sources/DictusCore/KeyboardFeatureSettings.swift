@@ -2,8 +2,9 @@
 // The on/off of every keyboard feature, its default, and the rules that combine them.
 import Foundation
 
-/// The keyboard features the app's "Clavier" and "Expériences" screens switch on and off,
-/// read by the keyboard extension through the App Group.
+/// The keyboard features the app's "Clavier" page (and, for those still under test, its
+/// "Expériences" page) switch on and off, read by the keyboard extension through the App
+/// Group.
 ///
 /// WHY one type in DictusCore rather than a default in each place that reads a key:
 /// the app's screen and the keyboard are two processes reading the same key, and a key
@@ -24,27 +25,45 @@ import Foundation
 ///
 /// The keyboard reads swipe typing, spatial autocorrect, the bilingual check (with its
 /// partner language), Apple's dictionary in English, the English capital I, the English
-/// context choice and the delete swipe from here. Adaptive touch has no keyboard code reading
+/// context choice, the letter before the apostrophe, the paste pill, the suggestion bar's
+/// look and the delete swipe from here.
+///
+/// WHY "absent means default" is also what keeps a user's choice when a default changes
+/// (2.1 turned nine of them on): a switch the user flipped is stored, true or false, and a
+/// stored value always wins; only a key that was never written follows the new default.
+/// Nothing writes these keys but the switches themselves (`@AppStorage` writes on a flip,
+/// never on a read) and the Debug launch arguments. Adaptive touch has no keyboard code reading
 /// its switch on this branch (#1018 adds it).
 public struct KeyboardFeatureSettings {
 
     /// The value of each switch on an install that never touched it. The single source of
     /// truth: neither the app's screen nor the keyboard writes a default of its own.
     public enum Defaults {
-        public static let spatialAutocorrect = false
+        /// On for everyone since 2.1 (Pierre, 2026-11-29, validated on build 51), like every
+        /// default below marked "2.1": the switch moved from Experiments to the Keyboard page.
+        public static let spatialAutocorrect = true
+        /// Still an experiment: off, and on the Experiments page only.
         public static let adaptiveTouch = false
-        public static let bilingualAutocorrect = false
+        /// 2.1. Acts on a French or English keyboard only (`bilingualPair(for:)`).
+        public static let bilingualAutocorrect = true
         /// On: Pierre's decision, 2026-11-24 (#609).
         public static let deleteWordSwipe = true
-        public static let suggestionCapsules = false
-        public static let swipeTyping = false
-        /// On: the trail only shows while swipe typing, which is off by default.
+        /// 2.1.
+        public static let suggestionCapsules = true
+        /// 2.1.
+        public static let swipeTyping = true
+        /// On: the trail only shows while swipe typing is on.
         public static let swipeTrail = true
-        public static let pasteTranscription = false
-        public static let appleDictionary = false
-        public static let englishCapitalI = false
-        public static let elisionLetter = false
-        public static let englishContractions = false
+        /// 2.1.
+        public static let pasteTranscription = true
+        /// 2.1.
+        public static let appleDictionary = true
+        /// 2.1.
+        public static let englishCapitalI = true
+        /// 2.1.
+        public static let elisionLetter = true
+        /// 2.1.
+        public static let englishContractions = true
     }
 
     private let store: UserDefaults
@@ -166,83 +185,66 @@ public struct KeyboardFeatureSettings {
         KeyboardFeatureSettings(store: store, channel: AppDistribution.recordedChannel(in: store))
     }
 
-    /// The capsule suggestion bar (#502), by the rule of `isSwipeTypingEffective` below. It changes how the bar draws its
-    /// words, never which words it offers or what space applies.
-    public var isSuggestionCapsulesEffective: Bool {
-        Self.experiment(suggestionCapsules, default: Defaults.suggestionCapsules, on: channel)
-    }
+    // Since 2.1 (Pierre, 2026-11-29) the features below are on the Keyboard page, on every
+    // build, App Store included: each acts on its switch alone. Before 2.1 the App Store
+    // build ignored the stored value and acted on the default (then off), because the
+    // Experiments page that set it did not exist there. The `is…Effective` names stay so
+    // the callers in both targets read the same API.
 
-    /// Swipe typing as it acts: the stored switch on a test build, its default in the App
-    /// Store build, where the Experiments page that set it does not exist (Pierre,
-    /// 2026-11-24). A tester who switched it on in TestFlight and then installs the App
-    /// Store build gets the App Store's behaviour.
-    public var isSwipeTypingEffective: Bool {
-        Self.experiment(swipeTyping, default: Defaults.swipeTyping, on: channel)
-    }
+    /// The capsule suggestion bar (#502). It changes how the bar draws its words, never
+    /// which words it offers or what space applies.
+    public var isSuggestionCapsulesEffective: Bool { suggestionCapsules }
 
-    /// Spatial autocorrect as it acts, by the same rule: the Experiments switch on a test
-    /// build (Debug, TestFlight), its default (off) in the App Store build, whatever the
-    /// store holds there. The keyboard reads it at each appearance (`SpatialAutocorrect`).
-    public var isSpatialAutocorrectEffective: Bool {
-        Self.experiment(spatialAutocorrect, default: Defaults.spatialAutocorrect, on: channel)
-    }
+    /// Swipe typing (#1013).
+    public var isSwipeTypingEffective: Bool { swipeTyping }
 
-    /// The bilingual check (#1015) as it acts, by the same rule: the Experiments switch on a
-    /// test build (Debug, TestFlight), its default (off) in the App Store build, whatever
-    /// the store holds there. The keyboard reads it at each appearance (`BilingualAutocorrect`).
-    public var isBilingualAutocorrectEffective: Bool {
-        Self.experiment(bilingualAutocorrect, default: Defaults.bilingualAutocorrect, on: channel)
-    }
+    /// Spatial autocorrect (#1011, #1105). The keyboard reads it at each appearance
+    /// (`SpatialAutocorrect`).
+    public var isSpatialAutocorrectEffective: Bool { spatialAutocorrect }
+
+    /// The bilingual check (#1015). The keyboard reads it at each appearance
+    /// (`BilingualAutocorrect`); it types two languages only where `bilingualPair(for:)`
+    /// gives a pair, a French or English keyboard.
+    public var isBilingualAutocorrectEffective: Bool { bilingualAutocorrect }
 
     /// The pair the bilingual check types on a `keyboard` keyboard: the keyboard's language
-    /// and `partnerLanguage(for:)`. Nil — the monolingual keyboard — while the check does
-    /// not act (`isBilingualAutocorrectEffective`), or when that partner has no engine
-    /// pair with the keyboard's language yet (`KeyboardLanguagePair`: French and English
-    /// only), so a Spanish partner picked on the Experiments page changes nothing.
+    /// and `partnerLanguage(for:)`. Nil — the monolingual keyboard — while the switch is
+    /// off, or when that partner has no engine pair with the keyboard's language
+    /// (`KeyboardLanguagePair`: French and English only), so a Spanish or German keyboard
+    /// never types bilingually, whatever the switch says.
     public func bilingualPair(for keyboard: SupportedLanguage) -> KeyboardLanguagePair? {
         guard isBilingualAutocorrectEffective else { return nil }
         return KeyboardLanguagePair(primary: keyboard, secondary: partnerLanguage(for: keyboard))
     }
 
-    /// The trail, by the same rule. Meaningful only while `isSwipeTypingEffective`.
-    public var isSwipeTrailEffective: Bool {
-        Self.experiment(swipeTrail, default: Defaults.swipeTrail, on: channel)
-    }
+    /// The trail. Meaningful only while `isSwipeTypingEffective`.
+    public var isSwipeTrailEffective: Bool { swipeTrail }
 
-    /// The paste pill (#881) as it acts, by the same rule. Read by both processes: the
-    /// keyboard for the pill and for an unclaimed hand-off it finds, DictusApp for the one
-    /// its watchdog gives up on (`UnclaimedHandoff`). Off is the #860 banner, unchanged.
-    public var isPasteTranscriptionEffective: Bool {
-        Self.experiment(pasteTranscription, default: Defaults.pasteTranscription, on: channel)
-    }
+    /// The paste pill (#881). Read by both processes: the keyboard for the pill and for an
+    /// unclaimed hand-off it finds, DictusApp for the one its watchdog gives up on
+    /// (`UnclaimedHandoff`). Off is the #860 banner, unchanged.
+    public var isPasteTranscriptionEffective: Bool { pasteTranscription }
 
-    /// Apple's dictionary in English (#1102, `AppleDictionaryWords`) as it acts, by the same
-    /// rule. The keyboard reads it at each appearance (`AppleDictionaryAutocorrect`).
-    public var isAppleDictionaryEffective: Bool {
-        Self.experiment(appleDictionary, default: Defaults.appleDictionary, on: channel)
-    }
+    /// Apple's dictionary in English (#1102, `AppleDictionaryWords`). The keyboard reads it
+    /// at each appearance (`AppleDictionaryAutocorrect`).
+    public var isAppleDictionaryEffective: Bool { appleDictionary }
 
-    /// The English pronoun's capital (#1103, `EnglishCapitalI`) as it acts, by the same rule.
-    /// The keyboard reads it at each appearance (`DictusKeyboardBridge.refreshExperiments`).
-    public var isEnglishCapitalIEffective: Bool {
-        Self.experiment(englishCapitalI, default: Defaults.englishCapitalI, on: channel)
-    }
+    /// The English pronoun's capital (#1103, `EnglishCapitalI`). The keyboard reads it at
+    /// each appearance (`DictusKeyboardBridge.refreshExperiments`).
+    public var isEnglishCapitalIEffective: Bool { englishCapitalI }
 
-    /// The letter before the apostrophe (#1079, `ElisionLetter`) as it acts, by the same rule.
-    /// The keyboard reads it at each appearance (`ElisionLetterAutocorrect`).
-    public var isElisionLetterEffective: Bool {
-        Self.experiment(elisionLetter, default: Defaults.elisionLetter, on: channel)
-    }
+    /// The letter before the apostrophe (#1079, `ElisionLetter`). The keyboard reads it at
+    /// each appearance (`ElisionLetterAutocorrect`).
+    public var isElisionLetterEffective: Bool { elisionLetter }
 
     /// The English context choice (#1104: `its`/`it's`, `id`/`I'd`, `well`/`we'll` from the
-    /// word pairs, `wont` -> `won't`) as it acts, by the same rule. The keyboard reads it at
-    /// each appearance (`DictusKeyboardBridge.refreshExperiments`).
-    public var isEnglishContractionsEffective: Bool {
-        Self.experiment(englishContractions, default: Defaults.englishContractions, on: channel)
-    }
+    /// word pairs, `wont` -> `won't`). The keyboard reads it at each appearance
+    /// (`DictusKeyboardBridge.refreshExperiments`).
+    public var isEnglishContractionsEffective: Bool { englishContractions }
 
     /// An Experiments switch as it acts: `stored` where the page exists, `fallback` where it
-    /// does not.
+    /// does not. For a feature still on the Experiments page; none of the 2.1 features
+    /// goes through it any more.
     public static func experiment(_ stored: Bool, default fallback: Bool, on channel: BuildChannel) -> Bool {
         isExperimentsPageVisible(on: channel) ? stored : fallback
     }

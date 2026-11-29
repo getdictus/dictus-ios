@@ -29,10 +29,9 @@ enum AppleDictionaryAutocorrect {
         return current
     }
 
-    /// Reads the Experiments switch "Apple's dictionary in English"
-    /// (`SharedKeys.keyboardAppleDictionary`) as it acts,
-    /// `KeyboardFeatureSettings.isAppleDictionaryEffective`: on a test build (Debug,
-    /// TestFlight) the switch, in the App Store build off whatever the store holds. At the
+    /// Reads the Keyboard page's switch "Apple's dictionary in English"
+    /// (`SharedKeys.keyboardAppleDictionary`, on by default since 2.1) as it acts,
+    /// `KeyboardFeatureSettings.isAppleDictionaryEffective`. At the
     /// same moments as the spatial switch (`DictusKeyboardBridge.refreshExperiments`), for
     /// the same reason: the switch lives in the app, so an appearance is the first moment a
     /// change can be seen. Returns the value now in force.

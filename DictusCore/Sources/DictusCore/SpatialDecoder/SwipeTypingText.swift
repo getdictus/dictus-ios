@@ -47,11 +47,8 @@ public enum SwipeTypingText {
     /// leaves the keyboard exactly as it is without swipe typing: no controller, no stroke
     /// kept, a drag stays a slide to another key.
     public enum Availability: String, Sendable {
-        /// The switch is off (its default).
+        /// The switch is off (on by default since 2.1, so the user turned it off).
         case off
-        /// The switch is on, but this is the App Store build, or the app recorded no
-        /// distribution: the Experiments page that set it does not exist here.
-        case appStore
         /// No swipe model for the keyboard's language: en, fr, es and de ship one (#1013; es
         /// from Hex unmodified, de is Dictus's, #948).
         case language
@@ -68,8 +65,7 @@ public enum SwipeTypingText {
     /// Whether swipe typing acts, from the switches as the keyboard reads them and the
     /// keyboard's language.
     public static func availability(_ settings: KeyboardFeatureSettings, language: SupportedLanguage) -> Availability {
-        guard settings.swipeTyping else { return .off }
-        guard settings.isSwipeTypingEffective else { return .appStore }
+        guard settings.isSwipeTypingEffective else { return .off }
         guard languages.contains(language) else { return .language }
         return .on
     }
