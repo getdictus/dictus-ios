@@ -60,6 +60,27 @@ public enum FrenchEverydayWords {
         return slang.contains(part)
     }
 
+    /// Whether the bilingual check must take `word` as French and keep it (#1078): the switch
+    /// on, French one of the pair, and a word of `slang`. Without this, the French list lacks
+    /// it, the window votes English, and English rewrites it (`kiffez` → `coffee`, `relou` →
+    /// `reply`, `wesh` → `west`). Hex's own lists count as words of their language the same
+    /// way, so its partner fallback leaves them alone (`knowsAsTyped`,
+    /// `ios/HEXShared/FullKeyboard/Autocorrect/AutocorrectEngine.swift:980-985`, `dev` at 974092ef).
+    public static func keepsInPair(
+        _ word: String, primary: SupportedLanguage, secondary: SupportedLanguage, switchOn: Bool
+    ) -> Bool {
+        (primary == .french || secondary == .french) && keeps(word, language: .french, switchOn: switchOn)
+    }
+
+    /// The window vote of a word `keepsInPair` takes as French: the most one word may vote
+    /// (`WordLanguageVote.clip`), toward French. nil for any other word, which votes as before.
+    public static func bilingualVote(
+        for word: String, primary: SupportedLanguage, secondary: SupportedLanguage, switchOn: Bool
+    ) -> Double? {
+        guard keepsInPair(word, primary: primary, secondary: secondary, switchOn: switchOn) else { return nil }
+        return primary == .french ? WordLanguageVote.clip : -WordLanguageVote.clip
+    }
+
     /// Whether the trie may replace the unknown `word` (lowercase, no apostrophe prefix) by a
     /// candidate costing `cost`: always with the switch off or outside French, otherwise
     /// only when the word is shorter than `minimumLength` or the cost below `maximumCost`.

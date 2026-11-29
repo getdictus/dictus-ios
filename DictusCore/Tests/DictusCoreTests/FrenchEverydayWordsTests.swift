@@ -49,6 +49,36 @@ final class FrenchEverydayWordsTests: XCTestCase {
                        "`kif` is in the French list already")
     }
 
+    // MARK: - Bilingual check
+
+    /// Slang + bilingual on: the words the bilingual check rewrote into English on #1122's
+    /// bench (`kiffez` → `coffee`, `relou` → `reply`, `Wesh` → `West`) are French and kept, in
+    /// both orders of the pair, and vote French as much as one word may.
+    func testSlangIsFrenchForTheBilingualCheck() {
+        for word in ["kiffez", "relou", "Wesh"] {
+            XCTAssertTrue(FrenchEverydayWords.keepsInPair(word, primary: .french, secondary: .english, switchOn: true), word)
+            XCTAssertTrue(FrenchEverydayWords.keepsInPair(word, primary: .english, secondary: .french, switchOn: true), word)
+            XCTAssertEqual(FrenchEverydayWords.bilingualVote(for: word, primary: .french, secondary: .english,
+                                                             switchOn: true), WordLanguageVote.clip, word)
+            XCTAssertEqual(FrenchEverydayWords.bilingualVote(for: word, primary: .english, secondary: .french,
+                                                             switchOn: true), -WordLanguageVote.clip, word)
+        }
+    }
+
+    /// Switch off: the bilingual check votes and decides as develop.
+    func testTheBilingualCheckIsDevelopsWithTheSwitchOff() {
+        for word in ["kiffez", "relou", "Wesh"] {
+            XCTAssertFalse(FrenchEverydayWords.keepsInPair(word, primary: .french, secondary: .english, switchOn: false))
+            XCTAssertNil(FrenchEverydayWords.bilingualVote(for: word, primary: .french, secondary: .english, switchOn: false))
+        }
+    }
+
+    /// Only slang, and only in a pair with French: an English word keeps its vote.
+    func testOtherWordsAndPairsVoteAsBefore() {
+        XCTAssertNil(FrenchEverydayWords.bilingualVote(for: "coffee", primary: .french, secondary: .english, switchOn: true))
+        XCTAssertFalse(FrenchEverydayWords.keepsInPair("kiffez", primary: .english, secondary: .spanish, switchOn: true))
+    }
+
     // MARK: - Cost threshold
 
     /// `kiffe` on develop (cost 1.26): the decision replaces it with `livre`.
