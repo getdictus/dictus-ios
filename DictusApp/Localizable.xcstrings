@@ -5181,6 +5181,29 @@
         }
       }
     },
+    "Not available for this keyboard language: switch the keyboard to French or English to use it." : {
+      "comment" : "Settings › Keyboard › Experiments: footer line under Bilingual autocorrect on a Spanish or German keyboard, where the switch is greyed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Tastatursprache nicht verfügbar: Stelle die Tastatur auf Französisch oder Englisch um, um sie zu nutzen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No disponible para el idioma de este teclado: cambia el teclado a francés o inglés para usarla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indisponible pour la langue de ce clavier : passez le clavier en français ou en anglais pour l’utiliser."
+          }
+        }
+      }
+    },
     "Not available on this %@ or for this dictation language." : {
       "comment" : "Greyed Apple engine card: Apple's SpeechTranscriber is not available on this iPhone.",
       "localizations" : {

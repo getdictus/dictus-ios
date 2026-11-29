@@ -196,9 +196,8 @@ public struct KeyboardFeatureSettings {
 
     /// The pair the bilingual check types on a `keyboard` keyboard: the keyboard's language
     /// and `partnerLanguage(for:)`. Nil — the monolingual keyboard — while the check does
-    /// not act (`isBilingualAutocorrectEffective`), or when that partner has no engine
-    /// pair with the keyboard's language yet (`KeyboardLanguagePair`: French and English
-    /// only), so a Spanish partner picked on the Experiments page changes nothing.
+    /// not act (`isBilingualAutocorrectEffective`), or on a keyboard with no engine pair
+    /// yet (`KeyboardLanguagePair`: French and English only, so Spanish and German).
     public func bilingualPair(for keyboard: SupportedLanguage) -> KeyboardLanguagePair? {
         guard isBilingualAutocorrectEffective else { return nil }
         return KeyboardLanguagePair(primary: keyboard, secondary: partnerLanguage(for: keyboard))
@@ -250,15 +249,18 @@ public struct KeyboardFeatureSettings {
     // MARK: - Partner language
 
     /// The second language the bilingual check types alongside `keyboard`: the user's
-    /// choice when there is one, otherwise `defaultPartnerLanguage(for:)`.
+    /// choice when the engine pairs it with `keyboard`, otherwise
+    /// `defaultPartnerLanguage(for:)`. Nil on a keyboard the engine pairs with nothing.
     ///
-    /// A stored partner equal to `keyboard` reads as the default: the key is one global
-    /// value, so a user who picked English for their French keyboard and then switched the
-    /// keyboard to English would otherwise be paired with English itself.
-    public func partnerLanguage(for keyboard: SupportedLanguage) -> SupportedLanguage {
+    /// The stored value is one global key, so it is checked against `keyboard` at each
+    /// read: a partner equal to `keyboard` (English picked for French, then the keyboard
+    /// switched to English), or one with no engine (Spanish or German, offered on the
+    /// Experiments page before French and English were the only pair), reads as the
+    /// default. Nothing is rewritten in the store.
+    public func partnerLanguage(for keyboard: SupportedLanguage) -> SupportedLanguage? {
         if let raw = store.string(forKey: SharedKeys.keyboardPartnerLanguage),
            let chosen = SupportedLanguage(rawValue: raw),
-           chosen != keyboard {
+           KeyboardLanguagePair.secondaries(for: keyboard).contains(chosen) {
             return chosen
         }
         return Self.defaultPartnerLanguage(for: keyboard)
@@ -268,20 +270,17 @@ public struct KeyboardFeatureSettings {
         store.set(language.rawValue, forKey: SharedKeys.keyboardPartnerLanguage)
     }
 
-    /// The partner of each keyboard language before the user picks one.
-    ///
-    /// English for every non-English keyboard: it is the language French, Spanish and
-    /// German typists mix in (tech words, brands, messages). French for the English
-    /// keyboard, Dictus's first language and the other half of the only pair the
-    /// bilingual engine builds today (fr + en, #1015): a Spanish or German partner is
-    /// stored and returned, but has no engine yet.
+    /// The partner of each keyboard language before the user picks one: the other half of
+    /// the only pair the bilingual engine builds (fr + en, #1015). Nil for Spanish and
+    /// German, which have no engine pair yet, so the bilingual check is not offered there.
     ///
     /// A `switch` with no `default:` on purpose: adding a language to `SupportedLanguage`
     /// stops the build here until someone decides its partner.
-    public static func defaultPartnerLanguage(for keyboard: SupportedLanguage) -> SupportedLanguage {
+    public static func defaultPartnerLanguage(for keyboard: SupportedLanguage) -> SupportedLanguage? {
         switch keyboard {
-        case .french, .spanish, .german: return .english
+        case .french: return .english
         case .english: return .french
+        case .spanish, .german: return nil
         }
     }
 

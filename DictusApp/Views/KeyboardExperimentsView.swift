@@ -56,14 +56,16 @@ struct KeyboardExperimentsView: View {
         SupportedLanguage(rawValue: language) ?? .french
     }
 
-    /// The bilingual partner, among the languages other than the keyboard's own. The type
-    /// already reads a stored partner equal to the keyboard language as the default one.
+    /// The bilingual partner, among the languages the engine pairs with the keyboard's. The
+    /// type already reads a stored partner it cannot pair (the keyboard's own language, or
+    /// Spanish and German) as the default one. Only read while `partnerChoices` is not
+    /// empty, so the fallback to the keyboard language is never shown.
     private var partnerLanguage: Binding<SupportedLanguage> {
         let primary = keyboardLanguage
         return Binding(
             get: {
                 _ = partnerRevision
-                return KeyboardFeatureSettings().partnerLanguage(for: primary)
+                return KeyboardFeatureSettings().partnerLanguage(for: primary) ?? primary
             },
             set: { newValue in
                 KeyboardFeatureSettings().setPartnerLanguage(newValue)
@@ -72,8 +74,10 @@ struct KeyboardExperimentsView: View {
         )
     }
 
+    /// English on a French keyboard, French on an English one, nothing on a Spanish or
+    /// German one: the pairs the bilingual engine builds (`KeyboardLanguagePair`).
     private var partnerChoices: [SupportedLanguage] {
-        SupportedLanguage.allCases.filter { $0 != keyboardLanguage }
+        KeyboardLanguagePair.secondaries(for: keyboardLanguage)
     }
 
     // MARK: - Body
@@ -136,20 +140,32 @@ struct KeyboardExperimentsView: View {
         }
     }
 
+    /// On a Spanish or German keyboard, which the engine pairs with nothing, the switch is
+    /// shown off and greyed, the picker is hidden, and the footer says why. The stored
+    /// choice is kept for when the keyboard goes back to French or English.
     private var bilingualSection: some View {
-        Section {
-            Toggle("Bilingual autocorrect", isOn: $bilingualAutocorrect)
+        let isOffered = !partnerChoices.isEmpty
+        return Section {
+            Toggle("Bilingual autocorrect", isOn: isOffered ? $bilingualAutocorrect : .constant(false))
+                .disabled(!isOffered)
                 .accessibilityIdentifier("settings.keyboard.experiments.bilingualAutocorrect")
 
-            Picker("Second language", selection: partnerLanguage) {
-                ForEach(partnerChoices, id: \.self) { lang in
-                    Text(lang.displayName).tag(lang)
+            if isOffered {
+                Picker("Second language", selection: partnerLanguage) {
+                    ForEach(partnerChoices, id: \.self) { lang in
+                        Text(lang.displayName).tag(lang)
+                    }
                 }
+                .disabled(!bilingualAutocorrect)
+                .accessibilityIdentifier("settings.keyboard.experiments.partnerLanguage")
             }
-            .disabled(!bilingualAutocorrect)
-            .accessibilityIdentifier("settings.keyboard.experiments.partnerLanguage")
         } footer: {
-            Text("Corrects and suggests in your keyboard language and a second one at the same time, without switching keyboards. French and English only for now.")
+            VStack(alignment: .leading, spacing: 4) {
+                if !isOffered {
+                    Text("Not available for this keyboard language: switch the keyboard to French or English to use it.")
+                }
+                Text("Corrects and suggests in your keyboard language and a second one at the same time, without switching keyboards. French and English only for now.")
+            }
         }
     }
 
