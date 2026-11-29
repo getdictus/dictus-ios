@@ -45,6 +45,8 @@ public struct KeyboardFeatureSettings {
         public static let englishCapitalI = false
         public static let elisionLetter = false
         public static let englishContractions = false
+        /// Off: the stats ship in 2.1.1 at the earliest (#728).
+        public static let dictationStats = false
     }
 
     private let store: UserDefaults
@@ -124,6 +126,14 @@ public struct KeyboardFeatureSettings {
     public var englishContractions: Bool {
         get { bool(SharedKeys.keyboardEnglishContractions, default: Defaults.englishContractions) }
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardEnglishContractions) }
+    }
+
+    /// Not a keyboard feature: the dictation stats on Home (#728). Here because this type
+    /// owns the Experiments page's switches and the rule that turns them off outside a
+    /// test build; a second type would be a second copy of that rule.
+    public var dictationStats: Bool {
+        get { bool(SharedKeys.experimentDictationStats, default: Defaults.dictationStats) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.experimentDictationStats) }
     }
 
     // MARK: - Rules
@@ -239,6 +249,11 @@ public struct KeyboardFeatureSettings {
     /// each appearance (`DictusKeyboardBridge.refreshExperiments`).
     public var isEnglishContractionsEffective: Bool {
         Self.experiment(englishContractions, default: Defaults.englishContractions, on: channel)
+    }
+
+    /// The dictation stats (#728) as they act, by the same rule. Read by the app only.
+    public var isDictationStatsEffective: Bool {
+        Self.experiment(dictationStats, default: Defaults.dictationStats, on: channel)
     }
 
     /// An Experiments switch as it acts: `stored` where the page exists, `fallback` where it

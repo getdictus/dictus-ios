@@ -46,6 +46,9 @@ struct KeyboardExperimentsView: View {
     @AppStorage(SharedKeys.keyboardElisionLetter, store: UserDefaults(suiteName: AppGroup.identifier))
     private var elisionLetter = KeyboardFeatureSettings.Defaults.elisionLetter
 
+    @AppStorage(SharedKeys.experimentDictationStats, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var dictationStats = KeyboardFeatureSettings.Defaults.dictationStats
+
     /// Bumped when the partner picker writes. The partner is read through
     /// `KeyboardFeatureSettings.partnerLanguage(for:)`, which resolves a missing or
     /// colliding value to a default, so it is not an `@AppStorage` and redraws nothing by
@@ -99,6 +102,7 @@ struct KeyboardExperimentsView: View {
             suggestionBarSection
             swipeTypingSection
             pasteTranscriptionSection
+            dictationStatsSection
         }
         .scrollContentBackground(.hidden)
         .background(Color.dictusBackground.ignoresSafeArea())
@@ -215,6 +219,19 @@ struct KeyboardExperimentsView: View {
                 .accessibilityIdentifier("settings.keyboard.experiments.swipeTrail")
         } footer: {
             Text("Slide your finger from letter to letter to type a word, then lift it. The trail draws the path under your finger.")
+        }
+    }
+
+    /// #728: not a keyboard feature, but an app one under test, switched here like the rest.
+    private var dictationStatsSection: some View {
+        Section {
+            Toggle(String(localized: "Dictation stats on Home",
+                          comment: "Settings › Keyboard › Experiments: toggle for the dictation figure on Home (#728)."),
+                   isOn: $dictationStats)
+                .accessibilityIdentifier("settings.keyboard.experiments.dictationStats")
+        } footer: {
+            Text("Shows the words you dictated over the last 7 days on Home, with the time saved, a detailed stats screen in Dictus Pro, and an image to share. Computed on this \(DeviceNoun.current) only.",
+                 comment: "Settings › Keyboard › Experiments: footer of the dictation stats toggle (#728). The argument is « iPhone » or « iPad ».")
         }
     }
 

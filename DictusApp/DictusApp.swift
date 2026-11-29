@@ -389,6 +389,9 @@ struct DictusApp: App {
         Self.applyKeyboardDebugArgument("DictusDebugAppleDictionary") { KeyboardFeatureSettings().appleDictionary = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugEnglishCapitalI") { KeyboardFeatureSettings().englishCapitalI = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugEnglishContractions") { KeyboardFeatureSettings().englishContractions = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugDictationStats") { KeyboardFeatureSettings().dictationStats = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugForcePro") { PremiumFlags.debugProEntitlementForced = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugSeedDictationStats") { if $0 { Self.seedDictationStats() } }
         DictationCoordinator.shared.applyInjectedFailureArgument()
         #endif
     }
@@ -415,12 +418,39 @@ struct DictusApp: App {
     /// - `DictusDebugAppleDictionary`: Apple's dictionary in English (#1102).
     /// - `DictusDebugEnglishCapitalI`: the English pronoun's capital (#1103).
     /// - `DictusDebugEnglishContractions`: English contractions from the word pairs (#1104).
+    /// - `DictusDebugDictationStats`: the dictation stats on Home (#728);
+    /// - `DictusDebugForcePro`: Settings' forced Pro entitlement (#460), for the stats screen;
+    /// - `DictusDebugSeedDictationStats`: `YES` replaces the dictation tally with 21 made-up
+    ///   days and, when the History is entitled and empty, adds a few dictations to it
+    ///   (`seedDictationStats`). Overwrites the real counts: Debug only, for screenshots.
     ///
     /// It writes the Experiments page's own switch (`KeyboardFeatureSettings`), so the page
     /// shows what the argument set and the keyboard reads it at its next appearance, like a
     /// tap on the switch. WHY keep an argument at all: a script reaches the switch without
     /// driving the Experiments page. Written with the launch's other App Group writes, once
     /// protected data is available.
+    /// The seeded history behind #728's screenshots. The tally is replaced whole; the
+    /// History only filled when it is empty, so relaunching with the argument does not
+    /// stack copies, and only when entitled, since `append` refuses otherwise.
+    private static func seedDictationStats() {
+        let now = Date()
+        DictationTally.replaceForDebug(DictationStats.debugSeedDays(now: now, calendar: .current))
+        let history = TranscriptionHistoryStore.shared
+        guard history.isEmpty, HistoryAvailability.isEntitled else { return }
+        let samples: [(String, String)] = [
+            ("fr", "Bonjour à tous, la réunion de demain est décalée à quinze heures, pensez à apporter vos notes."),
+            ("fr", "Penser à acheter du pain, des tomates et du fromage en rentrant ce soir."),
+            ("en", "Thanks for the update, I will review the draft tonight and send my comments tomorrow morning."),
+            ("fr", "Je serai en retard de dix minutes, commencez sans moi."),
+            ("en", "Can we move our call to Thursday afternoon?")
+        ]
+        for (index, sample) in samples.enumerated() {
+            history.append(TranscriptionRecord(text: sample.1, language: sample.0, durationSeconds: 6,
+                                               createdAt: now.addingTimeInterval(-Double(index) * 3_600),
+                                               sttProvider: SpeechEngine.parakeet.rawValue))
+        }
+    }
+
     private static func applyKeyboardDebugArgument(_ argument: String, write: (Bool) -> Void) {
         guard ProcessInfo.processInfo.arguments.contains("-\(argument)") else { return }
         write(UserDefaults.standard.bool(forKey: argument))
