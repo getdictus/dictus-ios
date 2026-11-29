@@ -1514,6 +1514,7 @@ extension DictusKeyboardBridge {
         switch applyAutocorrect(state: state, freshWord: span, correction: elision, trailing: trailing, previousWord: nil) {
         case .applied:
             memory.correctionApplied(prefix: prefix, corrected: elision)
+            BilingualAutocorrect.current?.commitAcrossSpace(elision)
             return elision
         case .refused(let reason):
             #if DEBUG
@@ -1642,6 +1643,8 @@ extension DictusKeyboardBridge {
         // Both hold from the next word (#1102, #1103). The state is the shared one.
         AppleDictionaryAutocorrect.refresh(settings)
         SuggestionState.shared.englishCapitalI.switchOn = settings.isEnglishCapitalIEffective
+        // #1079: read by every engine, the bilingual partner included, from the next word.
+        ElisionLetterAutocorrect.isOn = settings.isElisionLetterEffective
         let wasOn = SpatialAutocorrect.isOn
         let isOn = SpatialAutocorrect.refresh(settings)
         // #1104: read here, it holds from the next word.

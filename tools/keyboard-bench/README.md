@@ -35,6 +35,7 @@ file says what each piece is.
 | `corpus/mixed-device.txt`, `corpus/mixed-device.lang`, `runs/mixed-device.tsv` | Words Pierre typed on his iPhone on 2026-11-23 that the bilingual keyboard got wrong, replayed from the keys and offsets of the session's `TJ TAP` lines (times evened to 170 ms): `test bug`, which flipped a fresh French window to English, then `j'ai hâte` typed `jaihate`, `j'aihate` and `j'ainhate`, and `oui` typed `oji`; then `its` as a possessive and before a verb, typed on the key centres. Not in the default runs: `run.sh --pair fr,en --langs mixed-device`. |
 | `corpus/en-its.txt`, `runs/en-its.tsv` | 8 English sentences with `its`, typed on the key centres: possessive ("the dog wagged its tail") and the contraction typed without its apostrophe before a word no possessive takes ("its raining", "its a good idea"), #1015. Not in the default runs: `run.sh --spatial --bilingual --langs en-its`. |
 | `corpus/mixed-1071.txt`, `corpus/mixed-1071.lang`, `runs/mixed-1071.tsv` | 9 sentences for #1071, typed on the key centres (`its` for `it's`, no accent typed): a French word after English words that the English window split (`franchement` to `fra cement`, `probablement`, `magnifique`, `sinon`), English words after French words that the French window split (`notebook` to `note moi`, `rainbow`, `tonight`), and `its` at a sentence's start in a French window (`Ils`, not fixed by #1071). Not in the default runs: `run.sh --pair fr,en --langs mixed-1071`. |
+| `corpus/mixed-1077.txt`, `corpus/mixed-1077.lang`, `runs/mixed-1077.tsv` | 13 sentences for #1077, typed on the key centres: a word of one language starting a sentence while the window is in the other (`its`, `letter`, `monday` after French sentences, `autrement`, `doucement`, `samedi` after English ones), which the window's language replaced by a commoner word of its own (`Ils`, `Lettre`, `Monde`, `Agreement`, `Document`, `Sales`). Not in the default runs: `run.sh --pair fr,en --langs mixed-1077`, and `--pair en,fr`. |
 | `Bilingual.swift` + `score_pair.py` | The bilingual replay (`run.sh --pair fr,en`): the same taps through one engine per language and the DictusCore language detection, then its report. |
 
 ## Run
@@ -111,6 +112,12 @@ is not in the default runs: `run.sh --french-everyday --langs fr-slang`.
 `--capital-i` turns on the English pronoun's capital (#1103: `i` -> `I`, `im` -> `I'm`), as
 its Experiments switch does, in every replay. The report's « Capital I mid-sentence » section
 counts it case-sensitively; the rest of the report ignores case.
+
+`--elision-letter` turns on « Lettre avant l'apostrophe » (#1079: `k'experiéce` -> `l'expérience`,
+`c'c'est` -> `c'est`, a glued contraction against the typos), as its Experiments switch does, in
+every replay. `corpus/fr-elision-typos.txt` / `.keys` and `runs/fr-elision-typos.tsv` hold the
+issue's cases and the elisions that must stay, typed on the key centres (not in the default runs:
+`run.sh --elision-letter --langs fr-elision-typos`).
 
 `--probe "word,previous|word"` prints what both dictionaries answer for single words
 (log-frequency, expansions, correction, bigram) and the vote, without replaying. The

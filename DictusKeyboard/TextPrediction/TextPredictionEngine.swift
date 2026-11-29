@@ -29,15 +29,16 @@ class TextPredictionEngine {
     /// on the suggestion queue; `UITextChecker` is not documented as thread-safe.
     private let textCheckerLock = NSLock()
     private var frequencyDict = FrequencyDictionary()
-    private let aospTrieEngine = AOSPTrieEngine()
+    // Not private: `ElisionLetterAutocorrect.swift` reads it (#1079).
+    let aospTrieEngine = AOSPTrieEngine()
     private var language: String = "fr"
     /// The layout the dictionaries were last loaded for. See `setLanguage`.
-    private var loadedLayout: LayoutType?
+    private(set) var loadedLayout: LayoutType?
 
     /// The active language's data profile, or nil if `language` is not a registered
     /// `SupportedLanguage`. Used to gate language-specific pipeline stages by
     /// reading profile data instead of hardcoded language string comparisons.
-    private var profile: LanguageProfile? {
+    var profile: LanguageProfile? {
         SupportedLanguage(rawValue: language)?.profile
     }
 
@@ -347,7 +348,7 @@ class TextPredictionEngine {
     /// What `checkWord` proposes, and whether it was already decided with the previous
     /// word, in which case the bigram rerank must leave it alone. A suggestion (#993)
     /// always counts as decided: the rerank would turn it into a correction.
-    private struct CheckedWord {
+    struct CheckedWord {
         let proposal: CorrectionProposal
         let rankedInContext: Bool
 
@@ -366,7 +367,7 @@ class TextPredictionEngine {
     /// the trie pass and the accent pass, which rank their candidates with it (#993).
     /// `appleDictionary`: see `appleDictionaryVerdict` (#1102); `knownToApple` is called when
     /// that rule decided the word, so the spatial decoder treats it as a known word.
-    private func checkWord(
+    func checkWord(
         _ word: String,
         isAtSentenceStart: Bool,
         previousWord: String?,
@@ -402,14 +403,10 @@ class TextPredictionEngine {
         // Our downstream apostrophe split only validates the part AFTER the
         // apostrophe — "v'est" → checks "est" (valid) → returns nil (no correction).
         // We need to intercept wrong prefixes explicitly.
-        if let repaired = profile?.elisionRepair?.repairPrefix(word, isWord: aospTrieEngine.wordExists), allowsElision(repaired) {
-            let display = Self.capitalized(repaired, like: word)
-            #if DEBUG
-            AutocorrectDebugLog.autocorrectDecision(
-                original: word, corrected: display, branch: "apostrophe-prefix", prevWord: nil
-            )
-            #endif
-            return CheckedWord(correction: display, alternatives: [])
+        // #1079, behind its Experiments switch, first: a doubled elision, and the letter
+        // before the apostrophe read like any other. Off, `prefixCheck` is develop's branch.
+        if let repaired = prefixCheck(word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart) {
+            return repaired
         }
 
         // Two-pass lookup: user dictionary first (learned words are always "correct").
@@ -495,15 +492,9 @@ class TextPredictionEngine {
         // high-confidence exact transformation (registered prefix + dictionary
         // suffix), so a capitalized "Cest" mid-sentence must correct to "C'est"
         // rather than be preserved as a pseudo-name (and worse, learned).
+        // #1079, behind its switch: the typo candidates compete with the missing apostrophe.
         if let expanded = aospTrieEngine.contractionExpansion(word) {
-            let isCapitalized = word.first?.isUppercase == true
-            let corrected = isCapitalized ? expanded.capitalized : expanded
-            #if DEBUG
-            AutocorrectDebugLog.autocorrectDecision(
-                original: word, corrected: corrected, branch: "contraction", prevWord: nil
-            )
-            #endif
-            return CheckedWord(correction: corrected, alternatives: [])
+            return contractionCheck(word, expanded: expanded, wordToCheck: wordToCheck, previousWord: previousWord)
         }
 
         // Proper-noun guard (#199): only unknown words reach this point.
@@ -684,7 +675,7 @@ class TextPredictionEngine {
 
     /// The trie's candidates for `word` (lowercased, no apostrophe prefix), each with
     /// its bigram score after `previousWord` when the n-gram data is loaded.
-    private func rankedCandidates(for word: String, previousWord: String?) -> [CorrectionCandidate] {
+    func rankedCandidates(for word: String, previousWord: String?) -> [CorrectionCandidate] {
         let candidates = aospTrieEngine.correctionCandidates(for: word)
         guard let previous = previousWord?.lowercased(), !previous.isEmpty, aospTrieEngine.ngramsLoaded else {
             return candidates
@@ -959,13 +950,13 @@ class TextPredictionEngine {
     }
 
     /// Whether a whole word, prefix included, is allowed in the active language.
-    private func allowsElision(_ word: String) -> Bool {
+    func allowsElision(_ word: String) -> Bool {
         profile?.allowsElision(word) ?? true
     }
 
     /// `text` with a capital first letter when `typed` starts with one. Only the first
     /// letter: `String.capitalized` would write "Qu'Il".
-    private static func capitalized(_ text: String, like typed: String) -> String {
+    static func capitalized(_ text: String, like typed: String) -> String {
         typed.first?.isUppercase == true ? text.prefix(1).uppercased() + text.dropFirst() : text
     }
 
