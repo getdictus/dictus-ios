@@ -371,6 +371,16 @@ The row reads `Dictus, <declared language>` in the device's language. Since #653
 
 Xcode 27 replaces this attachment dance with Device Hub and drops the Simulator.app requirement, per AXe's own compatibility notes. **Measured 2026-10-14, now that this machine runs Xcode 27.0 (27A266a):** there is no Simulator.app in the Xcode bundle anymore (`Contents/Applications` holds `DeviceHub.app`), and `axe` 1.8.0 taps, long-presses and dumps the tree on a freshly booted device with nothing else running. `open -g -a Simulator` is now only needed on an Xcode 26 machine. Whichever Xcode you have, probe with `axe describe-ui` before deciding; the smoke test does exactly that.
 
+### iPad windows: tile, rotate
+
+iPadOS 26 windowing can be driven headlessly. Measured 2026-11-29 on iOS 26.5, Xcode 27.2, « Apps en fenêtres » mode (#985). Coordinates are screen points and change with the device and the window; read them off a screenshot each time.
+
+- **Window controls.** Dictus runs in an iPhone compatibility window, whose three dots sit at its top-left corner. A tap expands them. A long press on the green one opens the tile menu: `axe touch -x <x> -y <y> --down --up --delay 1.2` was enough here, no `batch` needed.
+- **A maximised window shows no controls** (Réglages, Rappels opened full screen). Swipe down from the top edge (`axe swipe --start-y 3 --end-y 400 --duration 1.5`): the menu bar appears with the controls and a « Fenêtre » menu. « Fenêtre › Déplacer et redimensionner » has halves, quarters and « Gauche et droite », which tiles the focused window with the previous one. « Fenêtre › Au centre » brings back a window stuck off screen.
+- **Tile ratio.** Drag the divider with `axe drag`, starting from a point where only the neighbour is under the finger. Starting on the compatibility window's edge resizes the window instead and can drop the neighbour out of the tiling.
+- **Rotation.** Xcode 27 has no Simulator.app menu and `axe` has no rotate command. A throwaway UI-test bundle does it: a host app plus one test setting `XCUIDevice.shared.orientation`, generated with `xcodegen` in a temp folder, `build-for-testing` once, then `xcodebuild test-without-building -xctestrun … -only-testing:<test>` per rotation. Give the test target `deploymentTarget: "17.0"`, or it defaults to the SDK's version and refuses an iOS 26.5 device. The run does not disturb the windows on screen.
+- **iPadOS remembers a window's frame for the app**, across terminate and across uninstall. Reset it with « Au centre » before a capture that needs a clean start.
+
 ## 6. Control the frame
 
 This project ships a dark-first design in French and English, so all three of these matter.
