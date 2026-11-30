@@ -102,6 +102,23 @@ final class DetectingCorrector: Corrector {
 /// #1015's bilingual check, as the keyboard runs it: `BilingualKeyboard` from
 /// DictusKeyboard/TextPrediction/BilingualAutocorrect.swift, on both engines. The window,
 /// the keep rule, Hex's partner fallback and lean, and both engines on the same taps.
+/// #1102: `KB_APPLE_DICTIONARY=1` (`run.sh --apple-dictionary`) turns on Apple's dictionary
+/// in English, as its Experiments switch does. The replay's field capitalises (it types a
+/// sentence's first letter as a capital), so the host adds capitals. A global of this file,
+/// not of main.swift, so it is initialised on first use whichever replay reads it first.
+/// #1078: `KB_FRENCH_EVERYDAY=1` (`run.sh --french-everyday`) turns on everyday French words,
+/// which travel in the same conditions.
+let benchAppleDictionary = AppleDictionaryWords.Conditions(
+    switchOn: ProcessInfo.processInfo.environment["KB_APPLE_DICTIONARY"] == "1", hostAddsCapitals: true,
+    frenchEverydayWords: ProcessInfo.processInfo.environment["KB_FRENCH_EVERYDAY"] == "1"
+)
+
+/// #1103: `KB_CAPITAL_I=1` (`run.sh --capital-i`) turns on the English pronoun's capital, as
+/// its Experiments switch does, by the same reasoning as `benchAppleDictionary`.
+let benchCapitalI = EnglishCapitalI.Conditions(
+    switchOn: ProcessInfo.processInfo.environment["KB_CAPITAL_I"] == "1", hostAddsCapitals: true
+)
+
 final class CheckingCorrector: Corrector {
     let keyboard: BilingualKeyboard
 
@@ -122,16 +139,36 @@ final class CheckingCorrector: Corrector {
 
     func proposal(for word: String, previous: String?, isAtSentenceStart: Bool,
                   spatial: SpatialCorrection.Input?, context: String) -> CorrectionProposal? {
-        keyboard.commit(word, previousWord: previous, isAtSentenceStart: isAtSentenceStart, spatial: spatial,
-                        context: context)
+        let decided = keyboard.commit(word, previousWord: previous, isAtSentenceStart: isAtSentenceStart,
+                                      spatial: spatial, context: context, appleDictionary: benchAppleDictionary,
+                                      capitalI: benchCapitalI)
+        // #1104: on a word the check decided English, as the keyboard's space bar.
+        guard ContractionChoice.isOn else { return decided }
+        let chosen = keyboard.contractionChoice(applyingTo: decided, for: word, context: context,
+                                                isAtSentenceStart: isAtSentenceStart, hostAddsCapitals: true)
+        // `onCommit` traced the check's decision; a choice that changes it gets its own line.
+        if chosen != decided, ProcessInfo.processInfo.environment["KB_TRACE"] == "1" {
+            let written = chosen?.autocorrection?.correction ?? word
+            FileHandle.standardError.write(Data("TRACE en contraction-choice \(word) -> \(written)\n".utf8))
+        }
+        return chosen
+    }
+
+    func revision(context: String, word: String, anchor: String?) -> EnglishContextChoice.Revision? {
+        keyboard.contractionRevision(context: context, word: word, anchor: anchor, hostAddsCapitals: true)
     }
 
     func preview(_ partial: String, previous: String?, isAtSentenceStart: Bool, context: String) {
-        _ = keyboard.preview(partial, previousWord: previous, isAtSentenceStart: isAtSentenceStart, context: context)
+        _ = keyboard.preview(partial, previousWord: previous, isAtSentenceStart: isAtSentenceStart, context: context,
+                             appleDictionary: benchAppleDictionary)
     }
 
     func acrossSpace(previous: String, word: String) -> String? {
         keyboard.contractionAcrossSpace(previousWord: previous, word: word)
+    }
+
+    func committedAcrossSpace(_ repaired: String) {
+        keyboard.commitAcrossSpace(repaired)
     }
 }
 

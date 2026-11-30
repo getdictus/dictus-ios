@@ -40,7 +40,8 @@ public enum SpatialCorrection {
     }
 
     /// The decoder's replacement for `word`, or nil to leave the word to the rest of the
-    /// engine. `input.taps` holds one point per character of `word`.
+    /// engine. `input.taps` holds one point per character of `word`. The decoder reads the
+    /// word before as context (`decide(context: true)`, #1109).
     ///
     /// When the trie corrects the word too, to another word, the decoder scores the trie's
     /// correction on the same taps and keeps whichever costs less. A correction it cannot
@@ -85,7 +86,7 @@ public enum SpatialCorrection {
         let previous = clitic.isEmpty ? previousWord?.lowercased() : clitic.lowercased()
         guard let decision = decoder.decide(
             taps: kept.map { input.taps[$0] }, typed: String(kept.map { lowered[$0] }), literal: literal,
-            previous: previous, literalIsValid: isKnown, keys: input.keys
+            previous: previous, literalIsValid: isKnown, keys: input.keys, context: true
         ), let replacement = decision.replacement,
         // A change of accents alone is the accent rules' to make (#1000, #1008), which know
         // French grammar the word-pair model does not; and an accent typed with the accent
@@ -96,11 +97,14 @@ public enum SpatialCorrection {
         if let trie = facts.trieCorrection?.lowercased(), trie != clitic.lowercased() + replacement,
            !keepsTheLetters(replacement, typed: literal) || keepsTheLetters(trie, typed: String(lowered)) {
             // The trie's word in the decoder's terms: what follows the same clitic.
+            // Weighed as `decide` ranked its own readings (#1109): the word before decides
+            // between "bien" and the trie's "vie", a closer key, after "plutôt".
+            let trieWord = String(trie.dropFirst(clitic.count))
             guard trie.hasPrefix(clitic.lowercased()),
-                  let best = decision.readings.first?.cost,
-                  let rival = decoder.cost(of: String(trie.dropFirst(clitic.count)), taps: taps,
-                                           previous: previous, keys: input.keys),
-                  best < rival else { return nil }
+                  let best = decision.readings.first,
+                  let rival = decoder.cost(of: trieWord, taps: taps, previous: previous, keys: input.keys),
+                  decoder.contextRank(of: best.text, cost: best.cost, previous: previous)
+                    < decoder.contextRank(of: trieWord, cost: rival, previous: previous) else { return nil }
         }
 
         let capitalised = chars.first?.isUppercase == true

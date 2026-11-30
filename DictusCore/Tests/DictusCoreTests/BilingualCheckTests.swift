@@ -275,9 +275,12 @@ final class BilingualCheckOtherWordTests: XCTestCase {
         XCTAssertEqual(decision.rule, .keptOtherWord)
     }
 
-    /// Without words before, the frequencies decide: French `aurais` is likelier.
-    func testWithoutWordsBeforeTheFrequenciesDecide() {
-        XCTAssertEqual(afraid(before: "").proposal?.autocorrection?.correction, "aurais")
+    /// Without words before, the word starts its sentence and stays (#1077): before it, the
+    /// frequencies decided, and French `aurais` was likelier.
+    func testAtASentenceStartAWordOfTheOtherLanguageStays() {
+        let decision = afraid(before: "")
+        XCTAssertNil(decision.proposal)
+        XCTAssertEqual(decision.rule, .keptAtSentenceStart)
     }
 
     /// A typo that is a rare word of the other language, inside a sentence of the active
