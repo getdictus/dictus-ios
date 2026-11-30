@@ -34,6 +34,11 @@ import Foundation
 /// Nothing writes these keys but the switches themselves (`@AppStorage` writes on a flip,
 /// never on a read) and the Debug launch arguments. Adaptive touch has no keyboard code reading
 /// its switch on this branch (#1018 adds it).
+///
+/// Seven of them have no switch in a Release build (Pierre, 2026-11-30, after build 52:
+/// the Keyboard page was too busy): see `alwaysOnInRelease(_:in:)`. All of them, those seven
+/// included, act only while the general Autocorrect switch lets a space correct
+/// (`autocorrectRuns(hostAllowsAutocorrect:)`).
 public struct KeyboardFeatureSettings {
 
     /// The value of each switch on an install that never touched it. The single source of
@@ -70,21 +75,36 @@ public struct KeyboardFeatureSettings {
 
     private let store: UserDefaults
     private let channel: BuildChannel
+    private let configuration: BuildConfiguration
 
     /// - Parameters:
     ///   - store: where the switches live; the App Group in both targets, a scratch suite
     ///     in tests.
     ///   - channel: the build the binary comes from, which decides whether the
     ///     Experiments page exists. Injectable so tests can play each channel.
-    public init(store: UserDefaults = AppGroup.defaults, channel: BuildChannel = .current) {
+    ///   - configuration: Debug or Release, which decides whether seven features follow
+    ///     their switch (`alwaysOnInRelease(_:in:)`). Injectable so tests can play both.
+    public init(
+        store: UserDefaults = AppGroup.defaults,
+        channel: BuildChannel = .current,
+        configuration: BuildConfiguration = .current
+    ) {
         self.store = store
         self.channel = channel
+        self.configuration = configuration
     }
 
     // MARK: - Switches
     //
     // `nonmutating set`: the struct holds no value of its own, only a reference to the
     // store, so writing a switch does not change the struct and works on a `let`.
+
+    /// The general Autocorrect switch (Frappe › Correction automatique). Its key predates
+    /// this type, so it is not in `Defaults`; on when never touched, as it has always been.
+    public var autocorrect: Bool {
+        get { bool(SharedKeys.autocorrectEnabled, default: true) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.autocorrectEnabled) }
+    }
 
     public var spatialAutocorrect: Bool {
         get { bool(SharedKeys.keyboardSpatialAutocorrect, default: Defaults.spatialAutocorrect) }
@@ -188,26 +208,35 @@ public struct KeyboardFeatureSettings {
 
     /// The settings as the keyboard extension reads them: the channel is the one the app
     /// wrote (`AppDistribution.recordedChannel`), since the extension cannot read its own.
-    public static func forKeyboard(store: UserDefaults = AppGroup.defaults) -> KeyboardFeatureSettings {
-        KeyboardFeatureSettings(store: store, channel: AppDistribution.recordedChannel(in: store))
+    /// The configuration is the extension's own, which is the app's: both targets are
+    /// compiled together.
+    public static func forKeyboard(
+        store: UserDefaults = AppGroup.defaults,
+        configuration: BuildConfiguration = .current
+    ) -> KeyboardFeatureSettings {
+        KeyboardFeatureSettings(
+            store: store, channel: AppDistribution.recordedChannel(in: store), configuration: configuration
+        )
     }
 
-    // Since 2.1 (Pierre, 2026-11-29) the features below are on the Keyboard page, on every
-    // build, App Store included: each acts on its switch alone. Before 2.1 the App Store
-    // build ignored the stored value and acted on the default (then off), because the
-    // Experiments page that set it did not exist there. The `is…Effective` names stay so
-    // the callers in both targets read the same API.
+    // Since 2.1 (Pierre, 2026-11-29) the features below left the Experiments page. Before
+    // 2.1 the App Store build ignored the stored value and acted on the default (then off),
+    // because the Experiments page that set it did not exist there. Swipe typing and its
+    // trail, the bilingual check and the paste pill act on their switch, on the Keyboard
+    // page of every build. The seven marked "Always on in Release" have their switch in
+    // Debug builds only (Pierre, 2026-11-30, `alwaysOnInRelease(_:in:)`). The `is…Effective`
+    // names stay so the callers in both targets read the same API.
 
     /// The capsule suggestion bar (#502). It changes how the bar draws its words, never
-    /// which words it offers or what space applies.
-    public var isSuggestionCapsulesEffective: Bool { suggestionCapsules }
+    /// which words it offers or what space applies. Always on in Release.
+    public var isSuggestionCapsulesEffective: Bool { Self.alwaysOnInRelease(suggestionCapsules, in: configuration) }
 
     /// Swipe typing (#1013).
     public var isSwipeTypingEffective: Bool { swipeTyping }
 
     /// Spatial autocorrect (#1011, #1105). The keyboard reads it at each appearance
-    /// (`SpatialAutocorrect`).
-    public var isSpatialAutocorrectEffective: Bool { spatialAutocorrect }
+    /// (`SpatialAutocorrect`). Always on in Release.
+    public var isSpatialAutocorrectEffective: Bool { Self.alwaysOnInRelease(spatialAutocorrect, in: configuration) }
 
     /// The bilingual check (#1015). The keyboard reads it at each appearance
     /// (`BilingualAutocorrect`); it types two languages only where `bilingualPair(for:)`
@@ -232,25 +261,67 @@ public struct KeyboardFeatureSettings {
     public var isPasteTranscriptionEffective: Bool { pasteTranscription }
 
     /// Apple's dictionary in English (#1102, `AppleDictionaryWords`). The keyboard reads it
-    /// at each appearance (`AppleDictionaryAutocorrect`).
-    public var isAppleDictionaryEffective: Bool { appleDictionary }
+    /// at each appearance (`AppleDictionaryAutocorrect`). Always on in Release.
+    public var isAppleDictionaryEffective: Bool { Self.alwaysOnInRelease(appleDictionary, in: configuration) }
 
     /// The English pronoun's capital (#1103, `EnglishCapitalI`). The keyboard reads it at
-    /// each appearance (`DictusKeyboardBridge.refreshExperiments`).
-    public var isEnglishCapitalIEffective: Bool { englishCapitalI }
+    /// each appearance (`DictusKeyboardBridge.refreshExperiments`). Always on in Release.
+    public var isEnglishCapitalIEffective: Bool { Self.alwaysOnInRelease(englishCapitalI, in: configuration) }
 
     /// The letter before the apostrophe (#1079, `ElisionLetter`). The keyboard reads it at
-    /// each appearance (`ElisionLetterAutocorrect`).
-    public var isElisionLetterEffective: Bool { elisionLetter }
+    /// each appearance (`ElisionLetterAutocorrect`). Always on in Release.
+    public var isElisionLetterEffective: Bool { Self.alwaysOnInRelease(elisionLetter, in: configuration) }
 
     /// The English context choice (#1104: `its`/`it's`, `id`/`I'd`, `well`/`we'll` from the
     /// word pairs, `wont` -> `won't`). The keyboard reads it at each appearance
-    /// (`DictusKeyboardBridge.refreshExperiments`).
-    public var isEnglishContractionsEffective: Bool { englishContractions }
+    /// (`DictusKeyboardBridge.refreshExperiments`). Always on in Release.
+    public var isEnglishContractionsEffective: Bool { Self.alwaysOnInRelease(englishContractions, in: configuration) }
 
     /// Everyday French words (#1078, `FrenchEverydayWords`). The keyboard reads it at each
-    /// appearance (`AppleDictionaryAutocorrect.refresh`).
-    public var isFrenchEverydayWordsEffective: Bool { frenchEverydayWords }
+    /// appearance (`AppleDictionaryAutocorrect.refresh`). Always on in Release.
+    public var isFrenchEverydayWordsEffective: Bool { Self.alwaysOnInRelease(frenchEverydayWords, in: configuration) }
+
+    // MARK: - Debug-only switches
+
+    /// Whether the Keyboard page shows the switches of the seven features that are always
+    /// on in Release (`alwaysOnInRelease(_:in:)`): Debug only.
+    public var areDebugOnlySwitchesVisible: Bool { Self.areDebugOnlySwitchesVisible(in: configuration) }
+
+    /// The rule behind `areDebugOnlySwitchesVisible`.
+    public static func areDebugOnlySwitchesVisible(in configuration: BuildConfiguration) -> Bool {
+        configuration == .debug
+    }
+
+    /// One of seven features as it acts: the stored switch in a Debug build, always on in
+    /// a Release build (TestFlight and App Store), whatever is stored. The single place
+    /// that decides it, for spatial autocorrect, the letter before the apostrophe, everyday
+    /// French words, Apple's dictionary in English, the capital I, English contractions and
+    /// the new suggestion bar; the keyboard reads their `is…Effective`, which call it, and
+    /// the app's page shows their switches only where it returns the stored value.
+    ///
+    /// WHY Release ignores the stored value instead of deleting it: Pierre decided after
+    /// build 52 (2026-11-30) that these are how the keyboard corrects, not options, and took
+    /// their switches off the page. A user who had turned one off has no switch left to turn
+    /// it back on, so the feature acts. The stored value is neither read nor written here
+    /// (`stored` is an autoclosure, evaluated in Debug only), so it is still there if a
+    /// switch comes back, and Debug builds keep the switch for tests and the bench.
+    ///
+    /// "Always on" stays under the general Autocorrect switch: off, a space corrects
+    /// nothing (`autocorrectRuns(hostAllowsAutocorrect:)`), these included.
+    public static func alwaysOnInRelease(_ stored: @autoclosure () -> Bool, in configuration: BuildConfiguration) -> Bool {
+        switch configuration {
+        case .debug: return stored()
+        case .release: return true
+        }
+    }
+
+    /// Whether a space may correct the word at all: the general Autocorrect switch, and a
+    /// field that allows it (`HostFieldPolicy`). The keyboard's space path asks this before
+    /// any correction runs, so with the switch off none of the features above acts,
+    /// whatever their `is…Effective` says, in Debug as in Release.
+    public func autocorrectRuns(hostAllowsAutocorrect: Bool) -> Bool {
+        autocorrect && hostAllowsAutocorrect
+    }
 
     /// An Experiments switch as it acts: `stored` where the page exists, `fallback` where it
     /// does not. For a feature still on the Experiments page; none of the 2.1 features

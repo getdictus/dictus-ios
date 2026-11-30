@@ -387,18 +387,22 @@ final class EnglishContextChoiceTests: XCTestCase {
 
     // MARK: - The switch
 
+    /// In a Debug build, the only one where the switch acts since 2026-11-30 (`alwaysOnInRelease`;
+    /// Release is `DebugOnlySwitchesTests`).
     func testTheSwitchIsOnByDefaultAndActsOnEveryBuild() throws {
         let suite = "EnglishContextChoiceTests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         XCTAssertEqual(SharedKeys.keyboardEnglishContractions, "dictus.keyboard.englishContractions")
         XCTAssertTrue(KeyboardFeatureSettings.Defaults.englishContractions)
-        let testBuild = KeyboardFeatureSettings(store: defaults, channel: .testBuild)
+        let testBuild = KeyboardFeatureSettings(store: defaults, channel: .testBuild, configuration: .debug)
         XCTAssertTrue(testBuild.englishContractions)
         XCTAssertTrue(testBuild.isEnglishContractionsEffective)
         testBuild.englishContractions = false
-        XCTAssertFalse(KeyboardFeatureSettings(store: defaults, channel: .testBuild).isEnglishContractionsEffective)
-        XCTAssertFalse(KeyboardFeatureSettings(store: defaults, channel: .appStore).isEnglishContractionsEffective,
+        XCTAssertFalse(KeyboardFeatureSettings(store: defaults, channel: .testBuild, configuration: .debug)
+            .isEnglishContractionsEffective)
+        XCTAssertFalse(KeyboardFeatureSettings(store: defaults, channel: .appStore, configuration: .debug)
+            .isEnglishContractionsEffective,
                        "switched off, off in the App Store build too")
     }
 }
