@@ -29,8 +29,8 @@ final class SuggestionCapsulesSettingTests: XCTestCase {
         XCTAssertEqual(SharedKeys.keyboardSuggestionCapsules, "dictus.keyboard.suggestionCapsules")
     }
 
-    func testAnUntouchedInstallReadsOffAndWritesNothing() {
-        XCTAssertFalse(KeyboardFeatureSettings.Defaults.suggestionCapsules)
+    func testAnUntouchedInstallReadsOnAndWritesNothing() {
+        XCTAssertTrue(KeyboardFeatureSettings.Defaults.suggestionCapsules)
         XCTAssertEqual(keyboard().suggestionCapsules, KeyboardFeatureSettings.Defaults.suggestionCapsules)
         XCTAssertNil(defaults.object(forKey: SharedKeys.keyboardSuggestionCapsules))
     }
@@ -51,16 +51,18 @@ final class SuggestionCapsulesSettingTests: XCTestCase {
         }
     }
 
-    /// Switched on in TestFlight, then the App Store build: the default (off) acts.
-    func testTheAppStoreBuildIgnoresTheSwitch() {
-        keyboard().suggestionCapsules = true
+    /// Since 2.1 a Keyboard page setting: switched off, it stays off in the App Store build.
+    func testTheAppStoreBuildActsOnTheSwitch() {
+        keyboard().suggestionCapsules = false
         AppDistribution.record(.appStore, in: defaults)
-        XCTAssertTrue(keyboard().suggestionCapsules, "the choice is kept")
         XCTAssertFalse(keyboard().isSuggestionCapsulesEffective)
+        keyboard().suggestionCapsules = true
+        XCTAssertTrue(keyboard().isSuggestionCapsulesEffective)
     }
 
-    func testWithoutARecordedDistributionTheSwitchDoesNotAct() {
-        keyboard().suggestionCapsules = true
+    func testWithoutARecordedDistributionTheSwitchActs() {
+        XCTAssertTrue(keyboard().isSuggestionCapsulesEffective, "untouched")
+        keyboard().suggestionCapsules = false
         XCTAssertFalse(keyboard().isSuggestionCapsulesEffective)
     }
 }

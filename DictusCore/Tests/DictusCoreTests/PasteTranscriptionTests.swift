@@ -37,11 +37,11 @@ final class PasteTranscriptionTests: XCTestCase {
 
     // MARK: - The switch
 
-    func testTheSwitchIsOffByDefaultAndStoresNothing() {
+    func testTheSwitchIsOnByDefaultAndStoresNothing() {
         XCTAssertEqual(SharedKeys.keyboardPasteTranscription, "dictus.keyboard.pasteTranscription")
-        XCTAssertFalse(KeyboardFeatureSettings.Defaults.pasteTranscription)
-        XCTAssertFalse(settings(.testBuild).isPasteTranscriptionEffective)
-        XCTAssertFalse(settings(.appStore).isPasteTranscriptionEffective)
+        XCTAssertTrue(KeyboardFeatureSettings.Defaults.pasteTranscription)
+        XCTAssertTrue(settings(.testBuild).isPasteTranscriptionEffective)
+        XCTAssertTrue(settings(.appStore).isPasteTranscriptionEffective)
         XCTAssertNil(defaults.object(forKey: SharedKeys.keyboardPasteTranscription))
     }
 
@@ -50,12 +50,12 @@ final class PasteTranscriptionTests: XCTestCase {
         XCTAssertTrue(settings(.testBuild).isPasteTranscriptionEffective)
     }
 
-    /// The App Store build has no Experiments page, so a value a TestFlight build stored
-    /// is kept and ignored there.
-    func testTheAppStoreBuildIgnoresAStoredOn() {
-        settings(.testBuild).pasteTranscription = true
-        XCTAssertTrue(settings(.appStore).pasteTranscription, "the choice is kept")
+    /// Since 2.1 a Keyboard page setting: the stored value acts on every build.
+    func testTheAppStoreBuildActsOnTheStoredSwitch() {
+        settings(.testBuild).pasteTranscription = false
         XCTAssertFalse(settings(.appStore).isPasteTranscriptionEffective)
+        settings(.testBuild).pasteTranscription = true
+        XCTAssertTrue(settings(.appStore).isPasteTranscriptionEffective)
     }
 
     // MARK: - The channel's ten minutes

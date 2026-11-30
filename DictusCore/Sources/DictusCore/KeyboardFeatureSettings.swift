@@ -2,8 +2,9 @@
 // The on/off of every keyboard feature, its default, and the rules that combine them.
 import Foundation
 
-/// The keyboard features the app's "Clavier" and "Expériences" screens switch on and off,
-/// read by the keyboard extension through the App Group.
+/// The keyboard features the app's "Clavier" page (and, for those still under test, its
+/// "Expériences" page) switch on and off, read by the keyboard extension through the App
+/// Group.
 ///
 /// WHY one type in DictusCore rather than a default in each place that reads a key:
 /// the app's screen and the keyboard are two processes reading the same key, and a key
@@ -23,23 +24,48 @@ import Foundation
 /// default later reaches every install that never touched the switch.
 ///
 /// The keyboard reads swipe typing, spatial autocorrect, the bilingual check (with its
-/// partner language) and the delete swipe from here. Adaptive touch has no keyboard code
-/// reading its switch on this branch (#1018 adds it).
+/// partner language), Apple's dictionary in English, the English capital I, the English
+/// context choice, the letter before the apostrophe, the paste pill, the suggestion bar's
+/// look and the delete swipe from here.
+///
+/// WHY "absent means default" is also what keeps a user's choice when a default changes
+/// (2.1 turned nine of them on): a switch the user flipped is stored, true or false, and a
+/// stored value always wins; only a key that was never written follows the new default.
+/// Nothing writes these keys but the switches themselves (`@AppStorage` writes on a flip,
+/// never on a read) and the Debug launch arguments. Adaptive touch has no keyboard code reading
+/// its switch on this branch (#1018 adds it).
 public struct KeyboardFeatureSettings {
 
     /// The value of each switch on an install that never touched it. The single source of
     /// truth: neither the app's screen nor the keyboard writes a default of its own.
     public enum Defaults {
-        public static let spatialAutocorrect = false
+        /// On for everyone since 2.1 (Pierre, 2026-11-29, validated on build 51), like every
+        /// default below marked "2.1": the switch moved from Experiments to the Keyboard page.
+        public static let spatialAutocorrect = true
+        /// Still an experiment: off, and on the Experiments page only.
         public static let adaptiveTouch = false
-        public static let bilingualAutocorrect = false
+        /// 2.1. Acts on a French or English keyboard only (`bilingualPair(for:)`).
+        public static let bilingualAutocorrect = true
         /// On: Pierre's decision, 2026-11-24 (#609).
         public static let deleteWordSwipe = true
-        public static let suggestionCapsules = false
-        public static let swipeTyping = false
-        /// On: the trail only shows while swipe typing, which is off by default.
+        /// 2.1.
+        public static let suggestionCapsules = true
+        /// 2.1.
+        public static let swipeTyping = true
+        /// On: the trail only shows while swipe typing is on.
         public static let swipeTrail = true
-        public static let pasteTranscription = false
+        /// 2.1.
+        public static let pasteTranscription = true
+        /// 2.1.
+        public static let appleDictionary = true
+        /// 2.1.
+        public static let englishCapitalI = true
+        /// 2.1.
+        public static let elisionLetter = true
+        /// 2.1.
+        public static let englishContractions = true
+        /// 2.1 (#1078, Pierre, 2026-11-30).
+        public static let frenchEverydayWords = true
     }
 
     private let store: UserDefaults
@@ -101,6 +127,31 @@ public struct KeyboardFeatureSettings {
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardPasteTranscription) }
     }
 
+    public var appleDictionary: Bool {
+        get { bool(SharedKeys.keyboardAppleDictionary, default: Defaults.appleDictionary) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardAppleDictionary) }
+    }
+
+    public var englishCapitalI: Bool {
+        get { bool(SharedKeys.keyboardEnglishCapitalI, default: Defaults.englishCapitalI) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardEnglishCapitalI) }
+    }
+
+    public var elisionLetter: Bool {
+        get { bool(SharedKeys.keyboardElisionLetter, default: Defaults.elisionLetter) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardElisionLetter) }
+    }
+
+    public var englishContractions: Bool {
+        get { bool(SharedKeys.keyboardEnglishContractions, default: Defaults.englishContractions) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardEnglishContractions) }
+    }
+
+    public var frenchEverydayWords: Bool {
+        get { bool(SharedKeys.keyboardFrenchEverydayWords, default: Defaults.frenchEverydayWords) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardFrenchEverydayWords) }
+    }
+
     // MARK: - Rules
 
     /// Whether Adaptive touch changes anything: it moves the key centres the spatial
@@ -141,58 +192,69 @@ public struct KeyboardFeatureSettings {
         KeyboardFeatureSettings(store: store, channel: AppDistribution.recordedChannel(in: store))
     }
 
-    /// The capsule suggestion bar (#502), by the rule of `isSwipeTypingEffective` below. It changes how the bar draws its
-    /// words, never which words it offers or what space applies.
-    public var isSuggestionCapsulesEffective: Bool {
-        Self.experiment(suggestionCapsules, default: Defaults.suggestionCapsules, on: channel)
-    }
+    // Since 2.1 (Pierre, 2026-11-29) the features below are on the Keyboard page, on every
+    // build, App Store included: each acts on its switch alone. Before 2.1 the App Store
+    // build ignored the stored value and acted on the default (then off), because the
+    // Experiments page that set it did not exist there. The `is…Effective` names stay so
+    // the callers in both targets read the same API.
 
-    /// Swipe typing as it acts: the stored switch on a test build, its default in the App
-    /// Store build, where the Experiments page that set it does not exist (Pierre,
-    /// 2026-11-24). A tester who switched it on in TestFlight and then installs the App
-    /// Store build gets the App Store's behaviour.
-    public var isSwipeTypingEffective: Bool {
-        Self.experiment(swipeTyping, default: Defaults.swipeTyping, on: channel)
-    }
+    /// The capsule suggestion bar (#502). It changes how the bar draws its words, never
+    /// which words it offers or what space applies.
+    public var isSuggestionCapsulesEffective: Bool { suggestionCapsules }
 
-    /// Spatial autocorrect as it acts, by the same rule: the Experiments switch on a test
-    /// build (Debug, TestFlight), its default (off) in the App Store build, whatever the
-    /// store holds there. The keyboard reads it at each appearance (`SpatialAutocorrect`).
-    public var isSpatialAutocorrectEffective: Bool {
-        Self.experiment(spatialAutocorrect, default: Defaults.spatialAutocorrect, on: channel)
-    }
+    /// Swipe typing (#1013).
+    public var isSwipeTypingEffective: Bool { swipeTyping }
 
-    /// The bilingual check (#1015) as it acts, by the same rule: the Experiments switch on a
-    /// test build (Debug, TestFlight), its default (off) in the App Store build, whatever
-    /// the store holds there. The keyboard reads it at each appearance (`BilingualAutocorrect`).
-    public var isBilingualAutocorrectEffective: Bool {
-        Self.experiment(bilingualAutocorrect, default: Defaults.bilingualAutocorrect, on: channel)
-    }
+    /// Spatial autocorrect (#1011, #1105). The keyboard reads it at each appearance
+    /// (`SpatialAutocorrect`).
+    public var isSpatialAutocorrectEffective: Bool { spatialAutocorrect }
+
+    /// The bilingual check (#1015). The keyboard reads it at each appearance
+    /// (`BilingualAutocorrect`); it types two languages only where `bilingualPair(for:)`
+    /// gives a pair, a French or English keyboard.
+    public var isBilingualAutocorrectEffective: Bool { bilingualAutocorrect }
 
     /// The pair the bilingual check types on a `keyboard` keyboard: the keyboard's language
     /// and `partnerLanguage(for:)`. Nil — the monolingual keyboard — while the check does
-    /// not act (`isBilingualAutocorrectEffective`), or when that partner has no engine
-    /// pair with the keyboard's language yet (`KeyboardLanguagePair`: French and English
-    /// only), so a Spanish partner picked on the Experiments page changes nothing.
+    /// not act (`isBilingualAutocorrectEffective`), or on a keyboard with no engine pair
+    /// yet (`KeyboardLanguagePair`: French and English only, so Spanish and German).
     public func bilingualPair(for keyboard: SupportedLanguage) -> KeyboardLanguagePair? {
         guard isBilingualAutocorrectEffective else { return nil }
         return KeyboardLanguagePair(primary: keyboard, secondary: partnerLanguage(for: keyboard))
     }
 
-    /// The trail, by the same rule. Meaningful only while `isSwipeTypingEffective`.
-    public var isSwipeTrailEffective: Bool {
-        Self.experiment(swipeTrail, default: Defaults.swipeTrail, on: channel)
-    }
+    /// The trail. Meaningful only while `isSwipeTypingEffective`.
+    public var isSwipeTrailEffective: Bool { swipeTrail }
 
-    /// The paste pill (#881) as it acts, by the same rule. Read by both processes: the
-    /// keyboard for the pill and for an unclaimed hand-off it finds, DictusApp for the one
-    /// its watchdog gives up on (`UnclaimedHandoff`). Off is the #860 banner, unchanged.
-    public var isPasteTranscriptionEffective: Bool {
-        Self.experiment(pasteTranscription, default: Defaults.pasteTranscription, on: channel)
-    }
+    /// The paste pill (#881). Read by both processes: the keyboard for the pill and for an
+    /// unclaimed hand-off it finds, DictusApp for the one its watchdog gives up on
+    /// (`UnclaimedHandoff`). Off is the #860 banner, unchanged.
+    public var isPasteTranscriptionEffective: Bool { pasteTranscription }
+
+    /// Apple's dictionary in English (#1102, `AppleDictionaryWords`). The keyboard reads it
+    /// at each appearance (`AppleDictionaryAutocorrect`).
+    public var isAppleDictionaryEffective: Bool { appleDictionary }
+
+    /// The English pronoun's capital (#1103, `EnglishCapitalI`). The keyboard reads it at
+    /// each appearance (`DictusKeyboardBridge.refreshExperiments`).
+    public var isEnglishCapitalIEffective: Bool { englishCapitalI }
+
+    /// The letter before the apostrophe (#1079, `ElisionLetter`). The keyboard reads it at
+    /// each appearance (`ElisionLetterAutocorrect`).
+    public var isElisionLetterEffective: Bool { elisionLetter }
+
+    /// The English context choice (#1104: `its`/`it's`, `id`/`I'd`, `well`/`we'll` from the
+    /// word pairs, `wont` -> `won't`). The keyboard reads it at each appearance
+    /// (`DictusKeyboardBridge.refreshExperiments`).
+    public var isEnglishContractionsEffective: Bool { englishContractions }
+
+    /// Everyday French words (#1078, `FrenchEverydayWords`). The keyboard reads it at each
+    /// appearance (`AppleDictionaryAutocorrect.refresh`).
+    public var isFrenchEverydayWordsEffective: Bool { frenchEverydayWords }
 
     /// An Experiments switch as it acts: `stored` where the page exists, `fallback` where it
-    /// does not.
+    /// does not. For a feature still on the Experiments page; none of the 2.1 features
+    /// goes through it any more.
     public static func experiment(_ stored: Bool, default fallback: Bool, on channel: BuildChannel) -> Bool {
         isExperimentsPageVisible(on: channel) ? stored : fallback
     }
@@ -200,15 +262,18 @@ public struct KeyboardFeatureSettings {
     // MARK: - Partner language
 
     /// The second language the bilingual check types alongside `keyboard`: the user's
-    /// choice when there is one, otherwise `defaultPartnerLanguage(for:)`.
+    /// choice when the engine pairs it with `keyboard`, otherwise
+    /// `defaultPartnerLanguage(for:)`. Nil on a keyboard the engine pairs with nothing.
     ///
-    /// A stored partner equal to `keyboard` reads as the default: the key is one global
-    /// value, so a user who picked English for their French keyboard and then switched the
-    /// keyboard to English would otherwise be paired with English itself.
-    public func partnerLanguage(for keyboard: SupportedLanguage) -> SupportedLanguage {
+    /// The stored value is one global key, so it is checked against `keyboard` at each
+    /// read: a partner equal to `keyboard` (English picked for French, then the keyboard
+    /// switched to English), or one with no engine (Spanish or German, offered on the
+    /// Experiments page before French and English were the only pair), reads as the
+    /// default. Nothing is rewritten in the store.
+    public func partnerLanguage(for keyboard: SupportedLanguage) -> SupportedLanguage? {
         if let raw = store.string(forKey: SharedKeys.keyboardPartnerLanguage),
            let chosen = SupportedLanguage(rawValue: raw),
-           chosen != keyboard {
+           KeyboardLanguagePair.secondaries(for: keyboard).contains(chosen) {
             return chosen
         }
         return Self.defaultPartnerLanguage(for: keyboard)
@@ -218,20 +283,17 @@ public struct KeyboardFeatureSettings {
         store.set(language.rawValue, forKey: SharedKeys.keyboardPartnerLanguage)
     }
 
-    /// The partner of each keyboard language before the user picks one.
-    ///
-    /// English for every non-English keyboard: it is the language French, Spanish and
-    /// German typists mix in (tech words, brands, messages). French for the English
-    /// keyboard, Dictus's first language and the other half of the only pair the
-    /// bilingual engine builds today (fr + en, #1015): a Spanish or German partner is
-    /// stored and returned, but has no engine yet.
+    /// The partner of each keyboard language before the user picks one: the other half of
+    /// the only pair the bilingual engine builds (fr + en, #1015). Nil for Spanish and
+    /// German, which have no engine pair yet, so the bilingual check is not offered there.
     ///
     /// A `switch` with no `default:` on purpose: adding a language to `SupportedLanguage`
     /// stops the build here until someone decides its partner.
-    public static func defaultPartnerLanguage(for keyboard: SupportedLanguage) -> SupportedLanguage {
+    public static func defaultPartnerLanguage(for keyboard: SupportedLanguage) -> SupportedLanguage? {
         switch keyboard {
-        case .french, .spanish, .german: return .english
+        case .french: return .english
         case .english: return .french
+        case .spanish, .german: return nil
         }
     }
 

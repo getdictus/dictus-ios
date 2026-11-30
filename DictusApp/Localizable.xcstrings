@@ -1904,6 +1904,29 @@
         }
       }
     },
+    "Apple's dictionary in English" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for keeping English words Apple's dictionary knows and taking its capital for names (#1102).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apples Wörterbuch auf Englisch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diccionario de Apple en inglés"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictionnaire d’Apple en anglais"
+          }
+        }
+      }
+    },
     "Apple's model could not be installed. Tap to try again." : {
       "comment" : "Apple engine card: iOS failed to install Apple's speech model.",
       "localizations" : {
@@ -1923,6 +1946,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le modèle d’Apple n’a pas pu être installé. Touchez pour réessayer."
+          }
+        }
+      }
+    },
+    "Apple's speech recognition for your language, built into iOS: Dictus downloads nothing. You can change it in Models." : {
+      "comment" : "Onboarding language screen, small type, when Apple's on-device model covers the language (#1057): confirming downloads no Dictus model.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apples Spracherkennung für deine Sprache, in iOS integriert: Dictus lädt nichts herunter. Änderbar unter „Modelle“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reconocimiento de voz de Apple para tu idioma, integrado en iOS: Dictus no descarga nada. Puedes cambiarlo en Modelos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La reconnaissance vocale d’Apple pour votre langue, intégrée à iOS : Dictus ne télécharge rien. Modifiable dans Modèles."
+          }
+        }
+      }
+    },
+    "Apple's speech recognition for your language, built into iOS: you can dictate at once. Dictus downloads Parakeet (%@), more accurate, in the background. You can change it in Models." : {
+      "comment" : "Onboarding language screen, small type, when Apple's on-device model covers the language and Parakeet is the recommended model (#1057): the user dictates with Apple while Parakeet downloads. The argument is Parakeet's size (~483 MB).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apples Spracherkennung für deine Sprache, in iOS integriert: Du kannst sofort diktieren. Dictus lädt Parakeet (%@), genauer, im Hintergrund. Änderbar unter „Modelle“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reconocimiento de voz de Apple para tu idioma, integrado en iOS: puedes dictar enseguida. Dictus descarga Parakeet (%@), más preciso, en segundo plano. Puedes cambiarlo en Modelos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La reconnaissance vocale d’Apple pour votre langue, intégrée à iOS : vous pouvez dicter tout de suite. Dictus télécharge Parakeet (%@), plus précis, en arrière-plan. Modifiable dans Modèles."
           }
         }
       }
@@ -2763,6 +2832,98 @@
         }
       }
     },
+    "Corrections" : {
+      "comment" : "Settings › Keyboard: section header for how autocorrect reads a word (spatial, letter before the apostrophe, bilingual).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korrekturen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correcciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrections"
+          }
+        }
+      }
+    },
+    "English" : {
+      "comment" : "Settings › Keyboard: section header for the English keyboard's rules (Apple's dictionary, capital I, contractions).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Englisch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inglés"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anglais"
+          }
+        }
+      }
+    },
+    "English contractions from context" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for English contractions chosen from the words around them, its → it's, well → we'll, and wont → won't (#1104).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Englische Kurzformen nach Kontext"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contracciones inglesas según el contexto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contractions anglaises selon le contexte"
+          }
+        }
+      }
+    },
+    "In English, chooses its or it's, id or I'd, ill or I'll, lets or let's, well or we'll from the words around them, and writes wont as won't. The word before may change once you type the next one: well see becomes we'll see." : {
+      "comment" : "Settings › Keyboard › Experiments: footer explaining English contractions from context (#1104). Keep its, it's, id, I'd, ill, I'll, lets, let's, well, we'll, wont, won't, well see and we'll see untranslated: they are the English words typed and written.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wählt im Englischen its oder it's, id oder I'd, ill oder I'll, lets oder let's, well oder we'll nach den umgebenden Wörtern und schreibt wont als won't. Das vorige Wort kann sich ändern, sobald du das nächste tippst: aus well see wird we'll see."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En inglés, elige its o it's, id o I'd, ill o I'll, lets o let's, well o we'll según las palabras de alrededor, y escribe wont como won't. La palabra anterior puede cambiar al escribir la siguiente: well see pasa a ser we'll see."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En anglais, choisit its ou it's, id ou I'd, ill ou I'll, lets ou let's, well ou we'll d'après les mots autour, et écrit wont en won't. Le mot d'avant peut changer quand vous tapez le suivant : well see devient we'll see."
+          }
+        }
+      }
+    },
     "Bug" : {
       "comment" : "Feedback form (#565).",
       "localizations" : {
@@ -2903,6 +3064,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler le téléchargement"
+          }
+        }
+      }
+    },
+    "Capital I in English" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for the English pronoun written with its capital, i → I, im → I'm (#1103).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Großes I im Englischen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I mayúscula en inglés"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Majuscule à I en anglais"
           }
         }
       }
@@ -3932,6 +4116,29 @@
         }
       }
     },
+    "Dictus is downloading Parakeet (%@), more accurate, in the background. It goes faster if Dictus stays open." : {
+      "comment" : "Onboarding popup message on Apple's route (#1057), under the title « You can already dictate ». The argument is Parakeet's size (~483 MB).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictus lädt Parakeet (%@), genauer, im Hintergrund. Es geht schneller, wenn Dictus geöffnet bleibt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictus descarga Parakeet (%@), más preciso, en segundo plano. Va más rápido si Dictus sigue abierto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictus télécharge Parakeet (%@), plus précis, en arrière-plan. Ça va plus vite si Dictus reste ouvert."
+          }
+        }
+      }
+    },
     "Dictus is open source: anyone can read its code on GitHub." : {
       "comment" : "Full Access explainer sheet, third point, detail (#704).",
       "localizations" : {
@@ -4767,25 +4974,140 @@
         }
       }
     },
-    "Inactive: turn on spatial autocorrect for adaptive touch to work." : {
-      "comment" : "Settings › Keyboard › Experiments: adaptive touch is on but has no effect because spatial autocorrect is off.",
+    "In English, keeps the words Apple's dictionary knows (coworker, texted, idk) instead of correcting them, and writes names with their capital (venmo becomes Venmo, hulu becomes Hulu). Never adds a capital in a field that does not capitalise." : {
+      "comment" : "Settings › Keyboard › Experiments: footer of the « Apple's dictionary in English » toggle (#1102). Keep the English example words as they are.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inaktiv: Schalte die räumliche Autokorrektur ein, damit die adaptive Berührung wirkt."
+            "value" : "Behält auf Englisch die Wörter, die Apples Wörterbuch kennt (coworker, texted, idk), statt sie zu korrigieren, und schreibt Namen mit ihrem Großbuchstaben (aus venmo wird Venmo, aus hulu wird Hulu). Setzt nie einen Großbuchstaben in einem Feld, das keine setzt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inactivo: activa la autocorrección espacial para que funcione el toque adaptativo."
+            "value" : "En inglés, mantiene las palabras que conoce el diccionario de Apple (coworker, texted, idk) en lugar de corregirlas, y escribe los nombres con su mayúscula (venmo pasa a Venmo, hulu pasa a Hulu). Nunca añade una mayúscula en un campo que no las pone."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inactif : activez la correction spatiale pour que le toucher adaptatif fonctionne."
+            "value" : "En anglais, garde les mots que connaît le dictionnaire d’Apple (coworker, texted, idk) au lieu de les corriger, et écrit les noms avec leur majuscule (venmo devient Venmo, hulu devient Hulu). N’ajoute jamais de majuscule dans un champ qui n’en met pas."
+          }
+        }
+      }
+    },
+    "In English, writes i as I, and im, i'm, i'll, i've and i'd as I'm, I'll, I've and I'd, in the middle of a sentence too. Never in a field that does not capitalise." : {
+      "comment" : "Settings › Keyboard › Experiments: footer explaining the English capital I (#1103). Keep i, im, i'm, i'll, i've, i'd, I, I'm, I'll, I've, I'd untranslated: they are the English words typed and written.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreibt im Englischen i als I und im, i'm, i'll, i've und i'd als I'm, I'll, I've und I'd, auch mitten im Satz. Nie in einem Feld ohne automatische Großschreibung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En inglés, escribe i como I, e im, i'm, i'll, i've e i'd como I'm, I'll, I've e I'd, también en mitad de una frase. Nunca en un campo sin mayúsculas automáticas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En anglais, écrit i en I, et im, i'm, i'll, i've et i'd en I'm, I'll, I've et I'd, en milieu de phrase aussi. Jamais dans un champ sans majuscules automatiques."
+          }
+        }
+      }
+    },
+    "Everyday words in French" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for keeping everyday French slang and not replacing a long unknown French word by a far-fetched correction (#1078).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umgangssprache auf Französisch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palabras coloquiales en francés"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mots familiers en français"
+          }
+        }
+      }
+    },
+    "In French, keeps everyday words the dictionary lacks (kiffe, chelou, relou, wesh) instead of correcting them, and no longer replaces an unknown word of five letters or more with a word several keys away: it is offered in the bar instead." : {
+      "comment" : "Settings › Keyboard › Experiments: footer of the « Everyday words in French » toggle (#1078). Keep the French example words as they are.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behält auf Französisch umgangssprachliche Wörter, die das Wörterbuch nicht kennt (kiffe, chelou, relou, wesh), statt sie zu korrigieren, und ersetzt ein unbekanntes Wort ab fünf Buchstaben nicht mehr durch ein Wort mehrere Tasten weiter: Es wird stattdessen in der Leiste vorgeschlagen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En francés, mantiene las palabras coloquiales que el diccionario no tiene (kiffe, chelou, relou, wesh) en lugar de corregirlas, y ya no sustituye una palabra desconocida de cinco letras o más por una palabra a varias teclas de distancia: se propone en la barra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En français, garde les mots familiers que le dictionnaire n’a pas (kiffe, chelou, relou, wesh) au lieu de les corriger, et ne remplace plus un mot inconnu de cinq lettres ou plus par un mot à plusieurs touches de là : il est proposé dans la barre."
+          }
+        }
+      }
+    },
+    "In French, corrects the letter typed before an apostrophe (k'experiéce becomes l'expérience), removes a doubled elision (c'c'est becomes c'est), and weighs a missing apostrophe against a typo (dair)." : {
+      "comment" : "Settings › Keyboard › Experiments: footer explaining the French letter before the apostrophe (#1079). Keep k'experiéce, l'expérience, c'c'est, c'est, dair untranslated: they are the French words typed and written.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korrigiert im Französischen den Buchstaben vor einem Apostroph (k'experiéce wird zu l'expérience), entfernt eine doppelte Elision (c'c'est wird zu c'est) und wägt einen fehlenden Apostroph gegen einen Tippfehler ab (dair)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En francés, corrige la letra escrita antes de un apóstrofo (k'experiéce pasa a l'expérience), quita una elisión doble (c'c'est pasa a c'est) y compara un apóstrofo olvidado con una errata (dair)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En français, corrige la lettre tapée avant une apostrophe (k'experiéce devient l'expérience), supprime une élision doublée (c'c'est devient c'est), et met en balance une apostrophe oubliée et une faute de frappe (dair)."
+          }
+        }
+      }
+    },
+    "Inactive: turn on spatial autocorrect (Keyboard settings) for adaptive touch to work." : {
+      "comment" : "Settings › Keyboard › Experiments: adaptive touch is on but has no effect because spatial autocorrect, on the Keyboard page, is off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inaktiv: Schalte die räumliche Autokorrektur ein (Tastatur-Einstellungen), damit die adaptive Berührung wirkt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inactivo: activa la autocorrección espacial (ajustes del teclado) para que funcione el toque adaptativo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inactif : activez la correction spatiale (réglages du clavier) pour que le toucher adaptatif fonctionne."
           }
         }
       }
@@ -4859,6 +5181,29 @@
         }
       }
     },
+    "Letter before the apostrophe" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for the French letter before an apostrophe corrected like any other, k'experiéce → l'expérience (#1079).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buchstabe vor dem Apostroph"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letra antes del apóstrofo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lettre avant l'apostrophe"
+          }
+        }
+      }
+    },
     "Needs a transcription language, not automatic detection." : {
       "comment" : "Greyed Apple engine card: the transcription language is set to automatic detection.",
       "localizations" : {
@@ -4924,6 +5269,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indisponible pour cette langue de dictée."
+          }
+        }
+      }
+    },
+    "Not available for this keyboard language: switch the keyboard to French or English to use it." : {
+      "comment" : "Settings › Keyboard › Experiments: footer line under Bilingual autocorrect on a Spanish or German keyboard, where the switch is greyed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Tastatursprache nicht verfügbar: Stelle die Tastatur auf Französisch oder Englisch um, um sie zu nutzen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No disponible para el idioma de este teclado: cambia el teclado a francés o inglés para usarla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indisponible pour la langue de ce clavier : passez le clavier en français ou en anglais pour l’utiliser."
           }
         }
       }
@@ -5273,25 +5641,25 @@
         }
       }
     },
-    "Turn on spatial autocorrect first." : {
-      "comment" : "Settings › Keyboard › Experiments: why Adaptive touch is greyed out.",
+    "Turn on spatial autocorrect first, in Keyboard settings." : {
+      "comment" : "Settings › Keyboard › Experiments: why Adaptive touch is greyed out; the spatial switch is on the Keyboard page.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schalte zuerst die räumliche Autokorrektur ein."
+            "value" : "Schalte zuerst die räumliche Autokorrektur in den Tastatur-Einstellungen ein."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activa primero la autocorrección espacial."
+            "value" : "Activa primero la autocorrección espacial en los ajustes del teclado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activez d’abord la correction spatiale."
+            "value" : "Activez d’abord la correction spatiale dans les réglages du clavier."
           }
         }
       }
@@ -6564,6 +6932,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sans le journal, la plupart des bugs ne peuvent pas être analysés."
+          }
+        }
+      }
+    },
+    "You can already dictate" : {
+      "comment" : "Onboarding popup title on Apple's route (#1057): Apple's model dictates now while Parakeet downloads.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst schon diktieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya puedes dictar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez déjà dicter"
           }
         }
       }
