@@ -51,11 +51,11 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
 
     func testAnUntouchedInstallReadsTheAgreedDefaults() {
         let fresh = settings()
-        XCTAssertFalse(fresh.spatialAutocorrect)
-        XCTAssertFalse(fresh.adaptiveTouch)
-        XCTAssertFalse(fresh.bilingualAutocorrect)
+        XCTAssertTrue(fresh.spatialAutocorrect, "on since 2.1")
+        XCTAssertFalse(fresh.adaptiveTouch, "still an experiment")
+        XCTAssertTrue(fresh.bilingualAutocorrect, "on since 2.1")
         XCTAssertTrue(fresh.deleteWordSwipe, "Delete-word swipe is on by default (#609)")
-        XCTAssertFalse(fresh.swipeTyping)
+        XCTAssertTrue(fresh.swipeTyping, "on since 2.1")
         XCTAssertTrue(fresh.swipeTrail)
     }
 
@@ -117,6 +117,7 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
     func testTheStoredSwitchesFollowTheSameRule() {
         let stored = settings()
         stored.adaptiveTouch = true
+        stored.spatialAutocorrect = false
         XCTAssertFalse(stored.isAdaptiveTouchEffective)
         XCTAssertTrue(stored.adaptiveTouch, "the user's choice is kept while it has no effect")
         stored.spatialAutocorrect = true

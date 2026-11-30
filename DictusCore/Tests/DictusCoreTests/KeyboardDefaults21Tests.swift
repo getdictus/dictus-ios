@@ -1,0 +1,117 @@
+// DictusCore/Tests/DictusCoreTests/KeyboardDefaults21Tests.swift
+// The 2.1 defaults (Pierre, 2026-11-29, slang 2026-11-30): ten keyboard features on for everyone, and a
+// switch the user turned off stays off.
+import XCTest
+@testable import DictusCore
+
+/// Each feature reads "absent means default": a key nobody wrote follows the new default
+/// (on), a stored value — false or true — always wins. That is what keeps a user's explicit
+/// choice across the default change. Every case runs on both channels: since 2.1 none of
+/// these features depends on the build.
+final class KeyboardDefaults21Tests: XCTestCase {
+    private let suiteName = "dictus.tests.keyboardDefaults21"
+    private var defaults = UserDefaults.standard
+
+    override func setUpWithError() throws {
+        try super.setUpWithError()
+        defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defaults.removePersistentDomain(forName: suiteName)
+    }
+
+    override func tearDown() {
+        defaults.removePersistentDomain(forName: suiteName)
+        super.tearDown()
+    }
+
+    /// The key of each 2.1 feature and the value the keyboard acts on.
+    private let features: [(key: String, effective: (KeyboardFeatureSettings) -> Bool)] = [
+        (SharedKeys.keyboardSuggestionCapsules, { $0.isSuggestionCapsulesEffective }),
+        (SharedKeys.keyboardSpatialAutocorrect, { $0.isSpatialAutocorrectEffective }),
+        (SharedKeys.keyboardElisionLetter, { $0.isElisionLetterEffective }),
+        (SharedKeys.keyboardPasteTranscription, { $0.isPasteTranscriptionEffective }),
+        (SharedKeys.keyboardSwipeTyping, { $0.isSwipeTypingEffective }),
+        (SharedKeys.keyboardAppleDictionary, { $0.isAppleDictionaryEffective }),
+        (SharedKeys.keyboardEnglishCapitalI, { $0.isEnglishCapitalIEffective }),
+        (SharedKeys.keyboardEnglishContractions, { $0.isEnglishContractionsEffective }),
+        (SharedKeys.keyboardBilingualAutocorrect, { $0.isBilingualAutocorrectEffective }),
+        (SharedKeys.keyboardFrenchEverydayWords, { $0.isFrenchEverydayWordsEffective })
+    ]
+
+    private let channels: [BuildChannel] = [.testBuild, .appStore]
+
+    func testAnAbsentKeyReadsOnAndWritesNothing() {
+        for feature in features {
+            for channel in channels {
+                let settings = KeyboardFeatureSettings(store: defaults, channel: channel)
+                XCTAssertTrue(feature.effective(settings), "\(feature.key), \(channel)")
+            }
+            XCTAssertNil(defaults.object(forKey: feature.key), "reading must not store \(feature.key)")
+        }
+    }
+
+    func testAStoredFalseStaysOff() {
+        for feature in features {
+            defaults.set(false, forKey: feature.key)
+            for channel in channels {
+                let settings = KeyboardFeatureSettings(store: defaults, channel: channel)
+                XCTAssertFalse(feature.effective(settings), "\(feature.key), \(channel)")
+            }
+        }
+    }
+
+    func testAStoredTrueIsOn() {
+        for feature in features {
+            defaults.set(true, forKey: feature.key)
+            for channel in channels {
+                let settings = KeyboardFeatureSettings(store: defaults, channel: channel)
+                XCTAssertTrue(feature.effective(settings), "\(feature.key), \(channel)")
+            }
+        }
+    }
+
+    /// The keyboard reads the channel the app recorded; with nothing recorded (the app never
+    /// opened) the features are on too.
+    func testTheKeyboardsViewActsOnTheDefaultsWithNothingRecorded() {
+        let keyboard = KeyboardFeatureSettings.forKeyboard(store: defaults)
+        for feature in features {
+            XCTAssertTrue(feature.effective(keyboard), feature.key)
+        }
+    }
+
+    /// Bilingual correction types two languages on a French or English keyboard only: a
+    /// Spanish or German keyboard stays monolingual, untouched, switched on, or with any
+    /// partner stored.
+    func testASpanishOrGermanKeyboardIsNeverBilingual() {
+        let settings = KeyboardFeatureSettings(store: defaults, channel: .appStore)
+        for keyboard in [SupportedLanguage.spanish, .german] {
+            XCTAssertNil(settings.bilingualPair(for: keyboard), "untouched, \(keyboard)")
+            settings.bilingualAutocorrect = true
+            for partner in SupportedLanguage.allCases {
+                settings.setPartnerLanguage(partner)
+                XCTAssertNil(settings.bilingualPair(for: keyboard), "\(keyboard) with \(partner)")
+            }
+            defaults.removePersistentDomain(forName: suiteName)
+        }
+        XCTAssertNotNil(settings.bilingualPair(for: .french))
+        XCTAssertNotNil(settings.bilingualPair(for: .english))
+    }
+
+    /// The Keyboard page has no partner picker: a Spanish or German partner a tester stored
+    /// on the old Experiments page reads as the default pair (#1123), so the switch on means
+    /// French with English, English with French.
+    func testAStaleSpanishOrGermanPartnerReadsAsTheDefaultPair() {
+        let settings = KeyboardFeatureSettings(store: defaults, channel: .appStore)
+        for stale in [SupportedLanguage.spanish, .german] {
+            settings.setPartnerLanguage(stale)
+            XCTAssertEqual(settings.bilingualPair(for: .french), KeyboardLanguagePair(primary: .french, secondary: .english))
+            XCTAssertEqual(settings.bilingualPair(for: .english), KeyboardLanguagePair(primary: .english, secondary: .french))
+        }
+    }
+
+    /// Adaptive touch is not part of 2.1: off by default, and its page stays a test build's.
+    func testAdaptiveTouchStaysAnExperimentOffByDefault() {
+        XCTAssertFalse(KeyboardFeatureSettings.Defaults.adaptiveTouch)
+        XCTAssertFalse(KeyboardFeatureSettings(store: defaults, channel: .testBuild).isAdaptiveTouchEffective)
+        XCTAssertFalse(KeyboardFeatureSettings.isExperimentsPageVisible(on: .appStore))
+    }
+}

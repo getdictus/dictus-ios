@@ -152,18 +152,22 @@ final class FrenchEverydayWordsTests: XCTestCase {
         KeyboardFeatureSettings(store: defaults, channel: channel)
     }
 
-    func testTheSwitchIsOffByDefaultAndStoresNothing() {
+    /// On by default since 2.1 (Pierre, 2026-11-30), on every build.
+    func testTheSwitchIsOnByDefaultAndStoresNothing() {
         XCTAssertEqual(SharedKeys.keyboardFrenchEverydayWords, "dictus.keyboard.frenchEverydayWords")
-        XCTAssertFalse(KeyboardFeatureSettings.Defaults.frenchEverydayWords)
-        XCTAssertFalse(settings(.testBuild).isFrenchEverydayWordsEffective)
+        XCTAssertTrue(KeyboardFeatureSettings.Defaults.frenchEverydayWords)
+        XCTAssertTrue(settings(.testBuild).isFrenchEverydayWordsEffective)
+        XCTAssertTrue(settings(.appStore).isFrenchEverydayWordsEffective)
         XCTAssertNil(defaults.object(forKey: SharedKeys.keyboardFrenchEverydayWords))
         XCTAssertFalse(AppleDictionaryWords.Conditions.off.frenchEverydayWords)
     }
 
-    func testOnATestBuildTheSwitchActsAndTheAppStoreIgnoresIt() {
-        settings(.testBuild).frenchEverydayWords = true
-        XCTAssertTrue(settings(.testBuild).isFrenchEverydayWordsEffective)
-        XCTAssertTrue(settings(.appStore).frenchEverydayWords, "the choice is kept")
+    /// A Keyboard page setting since 2.1: switched off, it stays off in the App Store build.
+    func testTheStoredSwitchActsOnEveryBuild() {
+        settings(.testBuild).frenchEverydayWords = false
+        XCTAssertFalse(settings(.testBuild).isFrenchEverydayWordsEffective)
         XCTAssertFalse(settings(.appStore).isFrenchEverydayWordsEffective)
+        settings(.testBuild).frenchEverydayWords = true
+        XCTAssertTrue(settings(.appStore).isFrenchEverydayWordsEffective)
     }
 }

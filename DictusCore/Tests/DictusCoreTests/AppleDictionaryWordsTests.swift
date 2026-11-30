@@ -185,11 +185,11 @@ final class AppleDictionarySettingTests: XCTestCase {
         KeyboardFeatureSettings(store: defaults, channel: channel)
     }
 
-    func testTheSwitchIsOffByDefaultAndStoresNothing() {
+    func testTheSwitchIsOnByDefaultAndStoresNothing() {
         XCTAssertEqual(SharedKeys.keyboardAppleDictionary, "dictus.keyboard.appleDictionary")
-        XCTAssertFalse(KeyboardFeatureSettings.Defaults.appleDictionary)
-        XCTAssertFalse(settings(.testBuild).isAppleDictionaryEffective)
-        XCTAssertFalse(settings(.appStore).isAppleDictionaryEffective)
+        XCTAssertTrue(KeyboardFeatureSettings.Defaults.appleDictionary)
+        XCTAssertTrue(settings(.testBuild).isAppleDictionaryEffective)
+        XCTAssertTrue(settings(.appStore).isAppleDictionaryEffective)
         XCTAssertNil(defaults.object(forKey: SharedKeys.keyboardAppleDictionary))
         XCTAssertFalse(AppleDictionaryWords.Conditions.off.switchOn)
     }
@@ -199,11 +199,11 @@ final class AppleDictionarySettingTests: XCTestCase {
         XCTAssertTrue(settings(.testBuild).isAppleDictionaryEffective)
     }
 
-    /// The App Store build has no Experiments page, so a value a TestFlight build stored
-    /// is kept and ignored there.
-    func testTheAppStoreBuildIgnoresAStoredOn() {
-        settings(.testBuild).appleDictionary = true
-        XCTAssertTrue(settings(.appStore).appleDictionary, "the choice is kept")
+    /// Since 2.1 a Keyboard page setting: the stored value acts on every build.
+    func testTheAppStoreBuildActsOnTheStoredSwitch() {
+        settings(.testBuild).appleDictionary = false
         XCTAssertFalse(settings(.appStore).isAppleDictionaryEffective)
+        settings(.testBuild).appleDictionary = true
+        XCTAssertTrue(settings(.appStore).isAppleDictionaryEffective)
     }
 }
