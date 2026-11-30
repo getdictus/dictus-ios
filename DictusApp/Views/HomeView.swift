@@ -63,6 +63,19 @@ struct HomeView: View {
     /// mic's face on the way back here: the switch writes the App Group, which publishes nothing.
     @ObservedObject private var switches = ProFeatureSwitches.shared
 
+    /// The Experiments switch for the dictation stats (#728), off by default. Read through
+    /// `KeyboardFeatureSettings.experiment` so an App Store build never shows them.
+    @AppStorage(SharedKeys.experimentDictationStats, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var dictationStatsSwitch = KeyboardFeatureSettings.Defaults.dictationStats
+
+    /// The figures behind the Home card, nil while the switch is off. Read from the App
+    /// Group on appear and on return to the foreground, like `smartModeMic`: the tally is
+    /// written by the dictation pipeline, which publishes nothing.
+    @State private var dictationStats: DictationStats?
+
+    /// Drives the Pro stats screen (#728).
+    @State private var showStats = false
+
     private static let dashboardSpace = "home.dashboard"
 
     /// What the history offers this user (#70, corrected 2026-08-28): the feature is
@@ -197,10 +210,19 @@ struct HomeView: View {
                 .environmentObject(proStatus)
         }
         .paywallCover(isPresented: $showPaywall)
+        .sheet(isPresented: $showStats) {
+            if let dictationStats {
+                NavigationStack {
+                    DictationStatsView(stats: dictationStats,
+                                       languages: DictationStats.languages(in: history.records))
+                }
+            }
+        }
         .onAppear {
             // Refresh model state every time HomeView appears.
             modelManager.loadState()
             refreshSmartMode()
+            refreshDictationStats()
             // Apple's engine may have changed since (a language change, an install). Only
             // read for a user who picked it (#1057).
             Task { await modelManager.refreshAppleEngineReadiness() }
@@ -210,8 +232,14 @@ struct HomeView: View {
         // has to catch up — the keyboard does the same on every appearance
         // (`KeyboardState.refreshFromDefaults`), which is what makes the two agree.
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { refreshSmartMode() }
+            if phase == .active {
+                refreshSmartMode()
+                refreshDictationStats()
+            }
         }
+        .onChange(of: dictationStatsSwitch) { _, _ in refreshDictationStats() }
+        // A dictation made from this screen adds to the tally before its result shows.
+        .onChange(of: coordinator.lastResult) { _, _ in refreshDictationStats() }
         .onChange(of: proStatus.isProActive) { _, _ in refreshSmartMode() }
         .onChange(of: switches.values) { _, _ in refreshSmartMode() }
         // A dial left open behind another tab would come back stale.
@@ -237,6 +265,19 @@ struct HomeView: View {
             // Model status card
             modelStatusCard
 
+            // The free dictation figure (#728), behind its Experiments switch. Absent, not
+            // empty, while the switch is off or the last seven days hold nothing: the
+            // stack then lays out exactly as it did without it.
+            if let dictationStats, dictationStats.showsHomeFigure {
+                HomeStatsCard(
+                    stats: dictationStats,
+                    isPro: proStatus.isProActive,
+                    paywallVisible: PremiumFlags.paywallVisible,
+                    openStats: { showStats = true },
+                    openPaywall: { showPaywall = true }
+                )
+            }
+
             // Last transcription preview
             if let result = coordinator.lastResult {
                 transcriptionCard(result: result)
@@ -250,6 +291,14 @@ struct HomeView: View {
                 ProBannerView { showPaywall = true }
             }
         }
+    }
+
+    /// Reads the dictation figures again, or drops them while the switch is off (#728).
+    private func refreshDictationStats() {
+        let isOn = KeyboardFeatureSettings.experiment(dictationStatsSwitch,
+                                                      default: KeyboardFeatureSettings.Defaults.dictationStats,
+                                                      on: .current)
+        dictationStats = isOn ? DictationStats.current() : nil
     }
 
     // MARK: - Logo Section

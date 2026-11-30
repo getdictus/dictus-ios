@@ -11,7 +11,7 @@ import DictusCore
 /// `KeyboardFeatureSettings.Defaults`; the one rule between them, adaptive touch acting
 /// only on top of spatial autocorrect, is the type's `isAdaptiveTouchEffective`.
 ///
-/// Since 2.1 only adaptive touch is left here: spatial autocorrect, the bilingual check,
+/// Since 2.1 only adaptive touch, and the app's dictation stats (#728), are left here: spatial autocorrect, the bilingual check,
 /// the English settings, the letter before the apostrophe, everyday French words, the
 /// suggestion bar, swipe typing and the paste pill are on by default and switched on the
 /// Keyboard page (`KeyboardSettingsView`), on every build.
@@ -25,11 +25,15 @@ struct KeyboardExperimentsView: View {
     @AppStorage(SharedKeys.keyboardAdaptiveTouch, store: UserDefaults(suiteName: AppGroup.identifier))
     private var adaptiveTouch = KeyboardFeatureSettings.Defaults.adaptiveTouch
 
+    @AppStorage(SharedKeys.experimentDictationStats, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var dictationStats = KeyboardFeatureSettings.Defaults.dictationStats
+
     // MARK: - Body
 
     var body: some View {
         List {
             adaptiveTouchSection
+            dictationStatsSection
         }
         .scrollContentBackground(.hidden)
         .background(Color.dictusBackground.ignoresSafeArea())
@@ -67,6 +71,19 @@ struct KeyboardExperimentsView: View {
                 }
                 Text("Learns where you actually tap each key, and reads your taps with those positions. Stays on this \(DeviceNoun.current).")
             }
+        }
+    }
+
+    /// #728: not a keyboard feature, but an app one under test, switched here like the rest.
+    private var dictationStatsSection: some View {
+        Section {
+            Toggle(String(localized: "Dictation stats on Home",
+                          comment: "Settings › Keyboard › Experiments: toggle for the dictation figure on Home (#728)."),
+                   isOn: $dictationStats)
+                .accessibilityIdentifier("settings.keyboard.experiments.dictationStats")
+        } footer: {
+            Text("Shows the words you dictated over the last 7 days on Home, with the time saved, a detailed stats screen in Dictus Pro, and an image to share. Computed on this \(DeviceNoun.current) only.",
+                 comment: "Settings › Keyboard › Experiments: footer of the dictation stats toggle (#728). The argument is « iPhone » or « iPad ».")
         }
     }
 }

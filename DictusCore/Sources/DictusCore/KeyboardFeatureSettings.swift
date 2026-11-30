@@ -66,6 +66,8 @@ public struct KeyboardFeatureSettings {
         public static let englishContractions = true
         /// 2.1 (#1078, Pierre, 2026-11-30).
         public static let frenchEverydayWords = true
+        /// Off: the stats ship in 2.1.1 at the earliest (#728).
+        public static let dictationStats = false
     }
 
     private let store: UserDefaults
@@ -150,6 +152,14 @@ public struct KeyboardFeatureSettings {
     public var frenchEverydayWords: Bool {
         get { bool(SharedKeys.keyboardFrenchEverydayWords, default: Defaults.frenchEverydayWords) }
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardFrenchEverydayWords) }
+    }
+
+    /// Not a keyboard feature: the dictation stats on Home (#728). Here because this type
+    /// owns the Experiments page's switches and the rule that turns them off outside a
+    /// test build; a second type would be a second copy of that rule.
+    public var dictationStats: Bool {
+        get { bool(SharedKeys.experimentDictationStats, default: Defaults.dictationStats) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.experimentDictationStats) }
     }
 
     // MARK: - Rules
@@ -251,6 +261,13 @@ public struct KeyboardFeatureSettings {
     /// Everyday French words (#1078, `FrenchEverydayWords`). The keyboard reads it at each
     /// appearance (`AppleDictionaryAutocorrect.refresh`).
     public var isFrenchEverydayWordsEffective: Bool { frenchEverydayWords }
+
+    /// The dictation stats (#728) as they act. Still an Experiments switch, unlike the 2.1
+    /// keyboard features above: off, and unreachable, outside a test build. Read by the
+    /// app only.
+    public var isDictationStatsEffective: Bool {
+        Self.experiment(dictationStats, default: Defaults.dictationStats, on: channel)
+    }
 
     /// An Experiments switch as it acts: `stored` where the page exists, `fallback` where it
     /// does not. For a feature still on the Experiments page; none of the 2.1 features
