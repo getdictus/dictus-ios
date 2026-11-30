@@ -175,9 +175,20 @@ public struct KeyboardFeatureSettings {
     // MARK: - Rules
 
     /// Whether Adaptive touch changes anything: it moves the key centres the spatial
-    /// decoder reads, so without the decoder it has nothing to act on.
+    /// decoder reads, so without the decoder it has nothing to act on. The decoder as it
+    /// acts (`isSpatialAutocorrectEffective`), not its stored switch: in Release the decoder
+    /// is always on, whatever is stored.
     public var isAdaptiveTouchEffective: Bool {
-        Self.isAdaptiveTouchEffective(adaptiveTouch: adaptiveTouch, spatialAutocorrect: spatialAutocorrect)
+        Self.isAdaptiveTouchEffective(adaptiveTouch: adaptiveTouch, spatialAutocorrect: isSpatialAutocorrectEffective)
+    }
+
+    /// Spatial autocorrect as it acts in this build, from a stored value the caller already
+    /// holds (the Experiments page's `@AppStorage`): the same rule as
+    /// `isSpatialAutocorrectEffective`.
+    public static func isSpatialAutocorrectEffective(
+        stored: Bool, in configuration: BuildConfiguration = .current
+    ) -> Bool {
+        alwaysOnInRelease(stored, in: configuration)
     }
 
     /// The same rule on values the caller already holds — the screen's `@AppStorage`

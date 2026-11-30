@@ -114,8 +114,9 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
         XCTAssertFalse(rule(false, false))
     }
 
+    /// In Debug, where spatial autocorrect follows its switch.
     func testTheStoredSwitchesFollowTheSameRule() {
-        let stored = settings()
+        let stored = KeyboardFeatureSettings(store: defaults, channel: .testBuild, configuration: .debug)
         stored.adaptiveTouch = true
         stored.spatialAutocorrect = false
         XCTAssertFalse(stored.isAdaptiveTouchEffective)
