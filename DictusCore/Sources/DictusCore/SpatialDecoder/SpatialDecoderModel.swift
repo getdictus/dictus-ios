@@ -172,6 +172,32 @@ public final class SpatialDecoderModel: @unchecked Sendable {
         return min(pair, backoff)
     }
 
+    /// The `limit` likeliest words after word `a`, likeliest first, as word indices (#1109).
+    /// Scans `a`'s mapped bigram row once and keeps `limit` entries, even for a word with
+    /// thousands of followers. Ported from Hex's `TypingDecoderModel.nextWords(after:allowing:)`
+    /// (`ios/HEXShared/FullKeyboard/TypingDecoder.swift:160-182` at `dev` fe302f0f), which keeps
+    /// three for the bar; this keeps word indices and no filter.
+    func followers(of a: Int, limit: Int) -> [Int] {
+        guard limit > 0, a >= 0, a < wordCount else { return [] }
+        let start = Int(base.loadUnaligned(fromByteOffset: pairRowsAt + 4 * a, as: UInt32.self))
+        let end = Int(base.loadUnaligned(fromByteOffset: pairRowsAt + 4 * (a + 1), as: UInt32.self))
+        guard start <= end, end <= bigramCount else { return [] }
+        var best: [(rank: Int, word: Int)] = []
+        best.reserveCapacity(limit + 1)
+        for i in start..<end {
+            let cost = Int(base.load(fromByteOffset: pairCostsAt + i, as: UInt8.self))
+            let b = Int(base.loadUnaligned(fromByteOffset: pairWordsAt + 4 * i, as: UInt32.self))
+            guard b < wordCount else { continue }
+            // As Hex: the commoner word first when two pair costs quantize to the same byte.
+            let rank = cost * 256 + Int(base.load(fromByteOffset: unigramAt + b, as: UInt8.self))
+            if best.count == limit, let last = best.last, rank >= last.rank { continue }
+            let at = best.firstIndex { rank < $0.rank } ?? best.count
+            best.insert((rank, b), at: at)
+            if best.count > limit { best.removeLast() }
+        }
+        return best.map(\.word)
+    }
+
     func index(ofCodes bytes: [UInt8]) -> Int? {
         var lo = 0, hi = wordCount
         for (depth, b) in bytes.enumerated() {
