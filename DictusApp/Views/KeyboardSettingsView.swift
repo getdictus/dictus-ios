@@ -56,6 +56,9 @@ struct KeyboardSettingsView: View {
     @AppStorage(SharedKeys.keyboardBilingualAutocorrect, store: UserDefaults(suiteName: AppGroup.identifier))
     private var bilingualAutocorrect = KeyboardFeatureSettings.Defaults.bilingualAutocorrect
 
+    @AppStorage(SharedKeys.keyboardFrenchEverydayWords, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var frenchEverydayWords = KeyboardFeatureSettings.Defaults.frenchEverydayWords
+
     @AppStorage(SharedKeys.keyboardAppleDictionary, store: UserDefaults(suiteName: AppGroup.identifier))
     private var appleDictionary = KeyboardFeatureSettings.Defaults.appleDictionary
 
@@ -212,8 +215,14 @@ struct KeyboardSettingsView: View {
         }
     }
 
+    /// Whether the keyboard language has a bilingual partner: French and English only.
+    private var isBilingualOffered: Bool {
+        !KeyboardLanguagePair.secondaries(for: keyboardLanguage).isEmpty
+    }
+
     /// How autocorrect reads a word: where the fingers landed (#1011, #1105), the letter
-    /// before an apostrophe (#1079), and a second language (#1015).
+    /// before an apostrophe (#1079), everyday French words (#1078), and a second language
+    /// (#1015).
     private var correctionsSection: some View {
         Section {
             Toggle("Spatial autocorrect", isOn: $spatialAutocorrect)
@@ -222,10 +231,15 @@ struct KeyboardSettingsView: View {
             Toggle("Letter before the apostrophe", isOn: $elisionLetter)
                 .accessibilityIdentifier("settings.keyboard.elisionLetter")
 
-            // A Spanish or German keyboard has no bilingual pair (`KeyboardLanguagePair`):
-            // the switch keeps the user's choice, greyed, and acts again on French or English.
-            Toggle("Bilingual autocorrect", isOn: $bilingualAutocorrect)
-                .disabled(KeyboardLanguagePair.secondaries(for: keyboardLanguage).isEmpty)
+            Toggle("Everyday words in French", isOn: $frenchEverydayWords)
+                .accessibilityIdentifier("settings.keyboard.frenchEverydayWords")
+
+            // A Spanish or German keyboard has no bilingual pair (`KeyboardLanguagePair`,
+            // #1123): the switch shows off and greyed, and the stored choice is kept for when
+            // the keyboard goes back to French or English. The partner is implied (English
+            // for French, French for English), so there is no picker.
+            Toggle("Bilingual autocorrect", isOn: isBilingualOffered ? $bilingualAutocorrect : .constant(false))
+                .disabled(!isBilingualOffered)
                 .accessibilityIdentifier("settings.keyboard.bilingualAutocorrect")
         } header: {
             Text("Corrections")
@@ -233,6 +247,10 @@ struct KeyboardSettingsView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Corrects a word from where your fingers landed on the keys, not only from the letters typed. French, English, Spanish and German only.")
                 Text("In French, corrects the letter typed before an apostrophe (k'experiéce becomes l'expérience), removes a doubled elision (c'c'est becomes c'est), and weighs a missing apostrophe against a typo (dair).")
+                Text("In French, keeps everyday words the dictionary lacks (kiffe, chelou, relou, wesh) instead of correcting them, and no longer replaces an unknown word of five letters or more with a word several keys away: it is offered in the bar instead.")
+                if !isBilingualOffered {
+                    Text("Not available for this keyboard language: switch the keyboard to French or English to use it.")
+                }
                 Text("Corrects and suggests in your keyboard language and a second one at the same time, without switching keyboards. French and English only for now.")
             }
         }

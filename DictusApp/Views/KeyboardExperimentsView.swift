@@ -12,9 +12,9 @@ import DictusCore
 /// only on top of spatial autocorrect, is the type's `isAdaptiveTouchEffective`.
 ///
 /// Since 2.1 only adaptive touch is left here: spatial autocorrect, the bilingual check,
-/// the English settings, the letter before the apostrophe, the suggestion bar, swipe typing
-/// and the paste pill are on by default and switched on the Keyboard page
-/// (`KeyboardSettingsView`), on every build.
+/// the English settings, the letter before the apostrophe, everyday French words, the
+/// suggestion bar, swipe typing and the paste pill are on by default and switched on the
+/// Keyboard page (`KeyboardSettingsView`), on every build.
 struct KeyboardExperimentsView: View {
 
     /// Read, not switched, here: adaptive touch acts only on top of it, and its switch is

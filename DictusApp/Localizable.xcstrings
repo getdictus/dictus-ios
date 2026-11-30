@@ -5020,6 +5020,52 @@
         }
       }
     },
+    "Everyday words in French" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for keeping everyday French slang and not replacing a long unknown French word by a far-fetched correction (#1078).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umgangssprache auf Französisch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palabras coloquiales en francés"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mots familiers en français"
+          }
+        }
+      }
+    },
+    "In French, keeps everyday words the dictionary lacks (kiffe, chelou, relou, wesh) instead of correcting them, and no longer replaces an unknown word of five letters or more with a word several keys away: it is offered in the bar instead." : {
+      "comment" : "Settings › Keyboard › Experiments: footer of the « Everyday words in French » toggle (#1078). Keep the French example words as they are.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behält auf Französisch umgangssprachliche Wörter, die das Wörterbuch nicht kennt (kiffe, chelou, relou, wesh), statt sie zu korrigieren, und ersetzt ein unbekanntes Wort ab fünf Buchstaben nicht mehr durch ein Wort mehrere Tasten weiter: Es wird stattdessen in der Leiste vorgeschlagen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En francés, mantiene las palabras coloquiales que el diccionario no tiene (kiffe, chelou, relou, wesh) en lugar de corregirlas, y ya no sustituye una palabra desconocida de cinco letras o más por una palabra a varias teclas de distancia: se propone en la barra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En français, garde les mots familiers que le dictionnaire n’a pas (kiffe, chelou, relou, wesh) au lieu de les corriger, et ne remplace plus un mot inconnu de cinq lettres ou plus par un mot à plusieurs touches de là : il est proposé dans la barre."
+          }
+        }
+      }
+    },
     "In French, corrects the letter typed before an apostrophe (k'experiéce becomes l'expérience), removes a doubled elision (c'c'est becomes c'est), and weighs a missing apostrophe against a typo (dair)." : {
       "comment" : "Settings › Keyboard › Experiments: footer explaining the French letter before the apostrophe (#1079). Keep k'experiéce, l'expérience, c'c'est, c'est, dair untranslated: they are the French words typed and written.",
       "localizations" : {
@@ -5223,6 +5269,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indisponible pour cette langue de dictée."
+          }
+        }
+      }
+    },
+    "Not available for this keyboard language: switch the keyboard to French or English to use it." : {
+      "comment" : "Settings › Keyboard › Experiments: footer line under Bilingual autocorrect on a Spanish or German keyboard, where the switch is greyed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Tastatursprache nicht verfügbar: Stelle die Tastatur auf Französisch oder Englisch um, um sie zu nutzen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No disponible para el idioma de este teclado: cambia el teclado a francés o inglés para usarla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indisponible pour la langue de ce clavier : passez le clavier en français ou en anglais pour l’utiliser."
           }
         }
       }

@@ -29,17 +29,21 @@ enum AppleDictionaryAutocorrect {
         return current
     }
 
-    /// Reads the Keyboard page's switch "Apple's dictionary in English"
-    /// (`SharedKeys.keyboardAppleDictionary`, on by default since 2.1) as it acts,
-    /// `KeyboardFeatureSettings.isAppleDictionaryEffective`. At the
+    /// Reads the Keyboard page's switches "Apple's dictionary in English"
+    /// (`SharedKeys.keyboardAppleDictionary`) and "Everyday words in French" (#1078,
+    /// `SharedKeys.keyboardFrenchEverydayWords`), both on by default since 2.1, as they act,
+    /// `KeyboardFeatureSettings.isAppleDictionaryEffective` and
+    /// `isFrenchEverydayWordsEffective`. At the
     /// same moments as the spatial switch (`DictusKeyboardBridge.refreshExperiments`), for
     /// the same reason: the switch lives in the app, so an appearance is the first moment a
     /// change can be seen. Returns the value now in force.
     @discardableResult
     static func refresh(_ settings: KeyboardFeatureSettings) -> Bool {
         let isOn = settings.isAppleDictionaryEffective
+        let frenchEverydayWords = settings.isFrenchEverydayWordsEffective
         lock.lock()
         current.switchOn = isOn
+        current.frenchEverydayWords = frenchEverydayWords
         lock.unlock()
         return isOn
     }

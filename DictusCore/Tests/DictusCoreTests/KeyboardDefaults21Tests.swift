@@ -1,5 +1,5 @@
 // DictusCore/Tests/DictusCoreTests/KeyboardDefaults21Tests.swift
-// The 2.1 defaults (Pierre, 2026-11-29): nine keyboard features on for everyone, and a
+// The 2.1 defaults (Pierre, 2026-11-29, slang 2026-11-30): ten keyboard features on for everyone, and a
 // switch the user turned off stays off.
 import XCTest
 @testable import DictusCore
@@ -33,7 +33,8 @@ final class KeyboardDefaults21Tests: XCTestCase {
         (SharedKeys.keyboardAppleDictionary, { $0.isAppleDictionaryEffective }),
         (SharedKeys.keyboardEnglishCapitalI, { $0.isEnglishCapitalIEffective }),
         (SharedKeys.keyboardEnglishContractions, { $0.isEnglishContractionsEffective }),
-        (SharedKeys.keyboardBilingualAutocorrect, { $0.isBilingualAutocorrectEffective })
+        (SharedKeys.keyboardBilingualAutocorrect, { $0.isBilingualAutocorrectEffective }),
+        (SharedKeys.keyboardFrenchEverydayWords, { $0.isFrenchEverydayWordsEffective })
     ]
 
     private let channels: [BuildChannel] = [.testBuild, .appStore]
@@ -93,6 +94,18 @@ final class KeyboardDefaults21Tests: XCTestCase {
         }
         XCTAssertNotNil(settings.bilingualPair(for: .french))
         XCTAssertNotNil(settings.bilingualPair(for: .english))
+    }
+
+    /// The Keyboard page has no partner picker: a Spanish or German partner a tester stored
+    /// on the old Experiments page reads as the default pair (#1123), so the switch on means
+    /// French with English, English with French.
+    func testAStaleSpanishOrGermanPartnerReadsAsTheDefaultPair() {
+        let settings = KeyboardFeatureSettings(store: defaults, channel: .appStore)
+        for stale in [SupportedLanguage.spanish, .german] {
+            settings.setPartnerLanguage(stale)
+            XCTAssertEqual(settings.bilingualPair(for: .french), KeyboardLanguagePair(primary: .french, secondary: .english))
+            XCTAssertEqual(settings.bilingualPair(for: .english), KeyboardLanguagePair(primary: .english, secondary: .french))
+        }
     }
 
     /// Adaptive touch is not part of 2.1: off by default, and its page stays a test build's.

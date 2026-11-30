@@ -199,14 +199,19 @@ final class BilingualKeyboard {
         appleDictionary: AppleDictionaryWords.Conditions = .off,
         capitalI: EnglishCapitalI.Conditions = .off
     ) -> CorrectionProposal? {
-        let vote = WordLanguageVote.vote(
+        // #1078: French slang votes French and is decided French (`FrenchEverydayWords.keepsInPair`).
+        let switchOn = appleDictionary.frenchEverydayWords
+        let vote = FrenchEverydayWords.bilingualVote(for: word, primary: pair.primary, secondary: pair.secondary,
+                                                     switchOn: switchOn) ?? WordLanguageVote.vote(
             for: word, after: previousWord,
             primary: votingEvidence(pair.primary), secondary: votingEvidence(pair.secondary)
         )
         lock.lock()
         window.push(vote)
-        let active = window.language
+        let windowLanguage = window.language
         lock.unlock()
+        let active = FrenchEverydayWords.keepsInPair(word, primary: pair.primary, secondary: pair.secondary,
+                                                     switchOn: switchOn) ? .french : windowLanguage
         let query = Query(word: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
                           spatial: spatial, context: context, appleDictionary: appleDictionary)
         var decision = decide(query, active: active, asksOther: true, logs: true)
@@ -326,6 +331,11 @@ final class BilingualKeyboard {
     private func decide(_ query: Query, active: SupportedLanguage, asksOther: Bool, logs: Bool) -> BilingualCheck.Decision {
         let (word, previousWord, isAtSentenceStart, spatial) =
             (query.word, query.previousWord, query.isAtSentenceStart, query.spatial)
+        // #1078: French slang stays as typed, never the partner's (`commit` decides it French).
+        if FrenchEverydayWords.keepsInPair(word, primary: pair.primary, secondary: pair.secondary,
+                                           switchOn: query.appleDictionary.frenchEverydayWords) {
+            return BilingualCheck.Decision(proposal: nil, rule: .active)
+        }
         let other = pair.other(than: active)
         let own = engine(active)
         guard let activeEvidence = evidence(active) else {
