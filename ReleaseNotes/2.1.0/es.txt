@@ -28,6 +28,9 @@ El teclado corrige una palabra según dónde tocaron tus dedos las teclas.
 La letra antes del apóstrofo
 En francés, «k'expérience» pasa a «l'expérience» y «c'c'est» pasa a «c'est».
 
+Palabras coloquiales intactas
+En francés, el teclado ya no corrige las palabras coloquiales habituales.
+
 Mejor en inglés
 La I en mayúscula, won't y we'll en su sitio, y los nombres de marcas con su mayúscula.
 

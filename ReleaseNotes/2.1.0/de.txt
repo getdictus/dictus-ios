@@ -28,6 +28,9 @@ Die Tastatur korrigiert ein Wort danach, wo deine Finger die Tasten getroffen ha
 Der Buchstabe vor dem Apostroph
 Auf Französisch wird „k'expérience“ zu „l'expérience“ und „c'c'est“ zu „c'est“.
 
+Umgangssprache bleibt
+Auf Französisch korrigiert die Tastatur gängige umgangssprachliche Wörter nicht mehr.
+
 Besseres Englisch
 Ein großes I, won't und we'll an der richtigen Stelle, und Markennamen mit ihrem Großbuchstaben.
 

@@ -28,6 +28,9 @@ The keyboard corrects a word from where your fingers landed on the keys.
 The letter before the apostrophe
 In French, « k'expérience » becomes « l'expérience » and « c'c'est » becomes « c'est ».
 
+Everyday slang kept
+In French, the keyboard no longer corrects common everyday slang.
+
 Better English
 A capital I, won't and we'll in the right place, and brand names with their capital.
 
