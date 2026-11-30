@@ -96,6 +96,13 @@ final class SpatialDecoderTests: XCTestCase {
         XCTAssertNil(try Self.correct("tHinl", previous: "i", offsets: [4: CGVector(dx: -0.45, dy: 0)]))
     }
 
+    /// #1108, spatial on: the decoder leaves an acronym after an elision, and a whole one, as typed.
+    func testAnAcronymAfterAnElisionIsLeftAlone() throws {
+        for (word, previous) in [("L'IA", nil), ("l'ONU", "de"), ("d'UX", "question"), ("PDF", "le")] as [(String, String?)] {
+            XCTAssertNil(try Self.correct(word, previous: previous, language: "fr", rows: Self.azerty), word)
+        }
+    }
+
     func testAMissingApostropheIsPutBackForFree() throws {
         XCTAssertEqual(try Self.correct("dont", previous: "i")?.correction, "don't")
     }
