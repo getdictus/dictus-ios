@@ -37,6 +37,13 @@ struct KeyboardExperimentsView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
+    /// Spatial autocorrect as it acts, not its stored switch: always on in Release, where
+    /// its switch is gone (`KeyboardFeatureSettings.alwaysOnInRelease`), so a stored off
+    /// must not grey adaptive touch there nor send the user to a switch that does not exist.
+    private var isSpatialAutocorrectEffective: Bool {
+        KeyboardFeatureSettings.isSpatialAutocorrectEffective(stored: spatialAutocorrect)
+    }
+
     // MARK: - Sections
 
     /// Greyed while spatial autocorrect is off: adaptive touch moves the key centres the
@@ -45,7 +52,7 @@ struct KeyboardExperimentsView: View {
     private var adaptiveTouchSection: some View {
         Section {
             Toggle("Adaptive touch", isOn: $adaptiveTouch)
-                .disabled(!spatialAutocorrect)
+                .disabled(!isSpatialAutocorrectEffective)
                 .accessibilityIdentifier("settings.keyboard.experiments.adaptiveTouch")
 
             // TODO(adaptive touch): a learning status line ("N taps learned" / "in use")
@@ -59,10 +66,10 @@ struct KeyboardExperimentsView: View {
         } footer: {
             VStack(alignment: .leading, spacing: 4) {
                 if adaptiveTouch && !KeyboardFeatureSettings.isAdaptiveTouchEffective(
-                    adaptiveTouch: adaptiveTouch, spatialAutocorrect: spatialAutocorrect
+                    adaptiveTouch: adaptiveTouch, spatialAutocorrect: isSpatialAutocorrectEffective
                 ) {
                     Text("Inactive: turn on spatial autocorrect (Keyboard settings) for adaptive touch to work.")
-                } else if !spatialAutocorrect {
+                } else if !isSpatialAutocorrectEffective {
                     Text("Turn on spatial autocorrect first, in Keyboard settings.")
                 }
                 Text("Learns where you actually tap each key, and reads your taps with those positions. Stays on this \(DeviceNoun.current).")

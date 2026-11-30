@@ -10,9 +10,13 @@ import DictusCore
 /// like, the learned-words dictionary), plus two rows that were about dictation.
 /// Grouped here by kind, with the dictation rows back in Transcription.
 ///
-/// Since 2.1 the typing features that left the Experiments page (swipe typing, the
-/// corrections, the English rules, the suggestion bar and its paste pill) are here, on by
-/// default, on every build.
+/// Since 2.1 the typing features that left the Experiments page are on by default. Swipe
+/// typing, bilingual correction and the paste pill have their switch here on every build.
+/// Seven others (spatial autocorrect, the letter before the apostrophe, everyday French
+/// words, Apple's dictionary, the capital I, English contractions, the new suggestion bar)
+/// are always on in Release and have their switch in a Debug-only section, for tests and
+/// the bench (Pierre, 2026-11-30: the page was too busy on build 52). The decision is
+/// `KeyboardFeatureSettings.alwaysOnInRelease`, not this page.
 ///
 /// The keyboard features that ship behind a switch take their key from `SharedKeys` and
 /// their default from `KeyboardFeatureSettings.Defaults`, never from a literal here: that
@@ -44,8 +48,8 @@ struct KeyboardSettingsView: View {
     private var deleteWordSwipe = KeyboardFeatureSettings.Defaults.deleteWordSwipe
 
     // The 2.1 features (Pierre, 2026-11-29): on by default, moved here from the Experiments
-    // page so every build, App Store included, can switch them off. Same keys as before,
-    // so a choice made on the Experiments page carries over.
+    // page. Same keys as before, so a choice made on the Experiments page carries over. The
+    // seven of `debugOnlySection` are shown and act in Debug builds only.
 
     @AppStorage(SharedKeys.keyboardSpatialAutocorrect, store: UserDefaults(suiteName: AppGroup.identifier))
     private var spatialAutocorrect = KeyboardFeatureSettings.Defaults.spatialAutocorrect
@@ -116,10 +120,15 @@ struct KeyboardSettingsView: View {
             typingSection
             swipeTypingSection
             correctionsSection
-            englishSection
             suggestionsSection
             feedbackSection
             learnedWordsSection
+
+            // Debug builds only (`areDebugOnlySwitchesVisible`): TestFlight and the App
+            // Store have no switch for these seven, which are always on there.
+            if KeyboardFeatureSettings().areDebugOnlySwitchesVisible {
+                debugOnlySection
+            }
 
             // Test builds only (Debug, TestFlight): `isExperimentsPageVisible` reads the
             // binary's `BuildChannel`, cached at launch. The App Store build has no row and
@@ -220,20 +229,9 @@ struct KeyboardSettingsView: View {
         !KeyboardLanguagePair.secondaries(for: keyboardLanguage).isEmpty
     }
 
-    /// How autocorrect reads a word: where the fingers landed (#1011, #1105), the letter
-    /// before an apostrophe (#1079), everyday French words (#1078), and a second language
-    /// (#1015).
+    /// A second language (#1015) for autocorrect.
     private var correctionsSection: some View {
         Section {
-            Toggle("Spatial autocorrect", isOn: $spatialAutocorrect)
-                .accessibilityIdentifier("settings.keyboard.spatialAutocorrect")
-
-            Toggle("Letter before the apostrophe", isOn: $elisionLetter)
-                .accessibilityIdentifier("settings.keyboard.elisionLetter")
-
-            Toggle("Everyday words in French", isOn: $frenchEverydayWords)
-                .accessibilityIdentifier("settings.keyboard.frenchEverydayWords")
-
             // A Spanish or German keyboard has no bilingual pair (`KeyboardLanguagePair`,
             // #1123): the switch shows off and greyed, and the stored choice is kept for when
             // the keyboard goes back to French or English. The partner is implied (English
@@ -245,9 +243,6 @@ struct KeyboardSettingsView: View {
             Text("Corrections")
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Corrects a word from where your fingers landed on the keys, not only from the letters typed. French, English, Spanish and German only.")
-                Text("In French, corrects the letter typed before an apostrophe (k'experiéce becomes l'expérience), removes a doubled elision (c'c'est becomes c'est), and weighs a missing apostrophe against a typo (dair).")
-                Text("In French, keeps everyday words the dictionary lacks (kiffe, chelou, relou, wesh) instead of correcting them, and no longer replaces an unknown word of five letters or more with a word several keys away: it is offered in the bar instead.")
                 if !isBilingualOffered {
                     Text("Not available for this keyboard language: switch the keyboard to French or English to use it.")
                 }
@@ -256,10 +251,32 @@ struct KeyboardSettingsView: View {
         }
     }
 
-    /// The English keyboard's own rules: Apple's dictionary (#1102), the capital I (#1103),
-    /// contractions from context (#1104).
-    private var englishSection: some View {
+    /// The paste pill (#881).
+    private var suggestionsSection: some View {
         Section {
+            Toggle("Paste transcription", isOn: $pasteTranscription)
+                .accessibilityIdentifier("settings.keyboard.pasteTranscription")
+        } header: {
+            Text("Suggestions")
+        } footer: {
+            Text("When a dictation could not be typed, the keyboard offers it for 10 minutes as a pill that pastes it into the current field. It is never typed later on its own.")
+        }
+    }
+
+    /// The seven features always on in Release (`KeyboardFeatureSettings.alwaysOnInRelease`),
+    /// switchable in a Debug build for tests and the bench. Same keys and identifiers as
+    /// when they were on the page for everyone, so the scripts that drive them still work.
+    private var debugOnlySection: some View {
+        Section {
+            Toggle("Spatial autocorrect", isOn: $spatialAutocorrect)
+                .accessibilityIdentifier("settings.keyboard.spatialAutocorrect")
+
+            Toggle("Letter before the apostrophe", isOn: $elisionLetter)
+                .accessibilityIdentifier("settings.keyboard.elisionLetter")
+
+            Toggle("Everyday words in French", isOn: $frenchEverydayWords)
+                .accessibilityIdentifier("settings.keyboard.frenchEverydayWords")
+
             Toggle("Apple's dictionary in English", isOn: $appleDictionary)
                 .accessibilityIdentifier("settings.keyboard.appleDictionary")
 
@@ -268,32 +285,13 @@ struct KeyboardSettingsView: View {
 
             Toggle("English contractions from context", isOn: $englishContractions)
                 .accessibilityIdentifier("settings.keyboard.englishContractions")
-        } header: {
-            Text("English")
-        } footer: {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("In English, keeps the words Apple's dictionary knows (coworker, texted, idk) instead of correcting them, and writes names with their capital (venmo becomes Venmo, hulu becomes Hulu). Never adds a capital in a field that does not capitalise.")
-                Text("In English, writes i as I, and im, i'm, i'll, i've and i'd as I'm, I'll, I've and I'd, in the middle of a sentence too. Never in a field that does not capitalise.")
-                Text("In English, chooses its or it's, id or I'd, ill or I'll, lets or let's, well or we'll from the words around them, and writes wont as won't. The word before may change once you type the next one: well see becomes we'll see.")
-            }
-        }
-    }
 
-    /// What the bar above the keys shows: its capsule look (#502) and the paste pill (#881).
-    private var suggestionsSection: some View {
-        Section {
             Toggle("New suggestion bar", isOn: $suggestionCapsules)
                 .accessibilityIdentifier("settings.keyboard.suggestionCapsules")
-
-            Toggle("Paste transcription", isOn: $pasteTranscription)
-                .accessibilityIdentifier("settings.keyboard.pasteTranscription")
         } header: {
-            Text("Suggestions")
+            Text("Debug")
         } footer: {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("The word about to be corrected sits in a light capsule, and undoing a correction is a blue capsule. The suggestions themselves do not change.")
-                Text("When a dictation could not be typed, the keyboard offers it for 10 minutes as a pill that pastes it into the current field. It is never typed later on its own.")
-            }
+            Text("Debug builds only. In TestFlight and App Store builds these features are always on, whatever is set here.")
         }
     }
 

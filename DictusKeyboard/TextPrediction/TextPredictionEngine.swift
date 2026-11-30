@@ -1412,7 +1412,8 @@ extension TextPredictionEngine {
     ///
     /// WHY these checks before the model: `en.hextm` is mapped on first use
     /// (`SpatialAutocorrect.decoder(for:)`), and with spatial autocorrect, swipe typing and the
-    /// contractions all off, nothing else maps it. A French keyboard, or an English word the
+    /// contractions all off (a Debug build's switches: Release keeps spatial autocorrect and the
+    /// contractions on, #1129), nothing else maps it. A French keyboard, or an English word the
     /// n-grams rank, never does. Once mapped, it is the one mapping every English feature
     /// shares: read-only pages, only the rows looked up resident (+0.1 MB measured, #1101).
     fileprivate func pairEvidence(for candidates: [CorrectionCandidate], previousWord: String?) -> [String: Double]? {

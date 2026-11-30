@@ -7,7 +7,8 @@ import XCTest
 /// Each feature reads "absent means default": a key nobody wrote follows the new default
 /// (on), a stored value — false or true — always wins. That is what keeps a user's explicit
 /// choice across the default change. Every case runs on both channels: since 2.1 none of
-/// these features depends on the build.
+/// these features depends on the channel. Seven of them depend on the configuration since
+/// 2026-11-30 (always on in Release): `DebugOnlySwitchesTests`.
 final class KeyboardDefaults21Tests: XCTestCase {
     private let suiteName = "dictus.tests.keyboardDefaults21"
     private var defaults = UserDefaults.standard
@@ -49,11 +50,13 @@ final class KeyboardDefaults21Tests: XCTestCase {
         }
     }
 
+    /// In a Debug build. In Release seven of these are on whatever is stored
+    /// (`DebugOnlySwitchesTests`).
     func testAStoredFalseStaysOff() {
         for feature in features {
             defaults.set(false, forKey: feature.key)
             for channel in channels {
-                let settings = KeyboardFeatureSettings(store: defaults, channel: channel)
+                let settings = KeyboardFeatureSettings(store: defaults, channel: channel, configuration: .debug)
                 XCTAssertFalse(feature.effective(settings), "\(feature.key), \(channel)")
             }
         }

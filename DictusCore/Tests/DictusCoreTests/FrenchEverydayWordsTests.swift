@@ -148,8 +148,10 @@ final class FrenchEverydayWordsTests: XCTestCase {
         super.tearDown()
     }
 
+    /// Debug configuration: the only one where this switch acts since 2026-11-30
+    /// (`alwaysOnInRelease`); Release is covered by `DebugOnlySwitchesTests`.
     private func settings(_ channel: BuildChannel) -> KeyboardFeatureSettings {
-        KeyboardFeatureSettings(store: defaults, channel: channel)
+        KeyboardFeatureSettings(store: defaults, channel: channel, configuration: .debug)
     }
 
     /// On by default since 2.1 (Pierre, 2026-11-30), on every build.
@@ -162,7 +164,7 @@ final class FrenchEverydayWordsTests: XCTestCase {
         XCTAssertFalse(AppleDictionaryWords.Conditions.off.frenchEverydayWords)
     }
 
-    /// A Keyboard page setting since 2.1: switched off, it stays off in the App Store build.
+    /// In a Debug build the switch acts whatever the channel, the App Store one included.
     func testTheStoredSwitchActsOnEveryBuild() {
         settings(.testBuild).frenchEverydayWords = false
         XCTAssertFalse(settings(.testBuild).isFrenchEverydayWordsEffective)

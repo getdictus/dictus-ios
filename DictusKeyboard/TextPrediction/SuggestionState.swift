@@ -161,7 +161,13 @@ class SuggestionState: ObservableObject {
 
     /// Whether autocorrect is enabled (reads from App Group shared preferences).
     var autocorrectEnabled: Bool {
-        AppGroup.defaults.object(forKey: SharedKeys.autocorrectEnabled) as? Bool ?? true
+        KeyboardFeatureSettings().autocorrect
+    }
+
+    /// Whether a space may correct the word at all: the general switch and the field
+    /// (`KeyboardFeatureSettings.autocorrectRuns`). Every correction feature acts inside it.
+    var autocorrectRuns: Bool {
+        KeyboardFeatureSettings().autocorrectRuns(hostAllowsAutocorrect: hostPolicy.autocorrectAllowed)
     }
 
     /// Updates suggestions based on the current text input state.
