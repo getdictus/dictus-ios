@@ -12,7 +12,7 @@
 #       [--corpus <dir>] [--runs <dir>] [--hit plain|model] [--model <spec>] [--no-build]
 #       [--debug] [--journal] [--spatial] [--spatial-tune <k=v,...>] [--layout azerty|qwerty|qwertz]
 #       [--pair fr,en [--probe <word,previous|word,...>]] [--bilingual] [--lexicon a,ma] [--apple-dictionary]
-#       [--capital-i] [--contractions] [--elision-letter]
+#       [--capital-i] [--contractions] [--elision-letter] [--french-everyday]
 #
 # --lexicon loads those words as contacts / text replacements (#873), the way an iPhone
 # hands its lexicon to the keyboard. The default is none, as on a fresh simulator.
@@ -64,6 +64,9 @@
 # #1104: --contractions turns on English contractions from the word pairs (`its` -> `it's`,
 # `well see` -> `we'll see`, `wont` -> `won't`), as its Experiments switch does, in every
 # replay (monolingual, --bilingual and --pair).
+# #1078: --french-everyday turns on everyday French words (slang the list lacks is kept, and
+# an unknown word of 5+ letters is not replaced by a correction costing 1.2 or more), as its
+# Experiments switch does, in every replay (monolingual, --bilingual and --pair).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -88,6 +91,7 @@ BILINGUAL=0
 LEXICON=""
 APPLE_DICTIONARY=0
 ELISION_LETTER=0
+FRENCH_EVERYDAY=0
 CAPITAL_I=0
 CONTRACTIONS=0
 while [[ $# -gt 0 ]]; do
@@ -114,6 +118,7 @@ while [[ $# -gt 0 ]]; do
         --apple-dictionary) APPLE_DICTIONARY=1; shift ;;
         --capital-i) CAPITAL_I=1; shift ;;
         --elision-letter) ELISION_LETTER=1; shift ;;
+        --french-everyday) FRENCH_EVERYDAY=1; shift ;;
         --contractions) CONTRACTIONS=1; shift ;;
         *) echo "unknown argument: $1" >&2; exit 2 ;;
     esac
@@ -195,7 +200,8 @@ if [[ -n "$PAIR" ]]; then
         SIMCTL_CHILD_KB_PAIR="$PAIR" SIMCTL_CHILD_KB_SPATIAL="$SPATIAL" SIMCTL_CHILD_KB_LAYOUT="$LAYOUT" \
         SIMCTL_CHILD_KB_SPATIAL_TUNE="$SPATIAL_TUNE" SIMCTL_CHILD_KB_TRACE="${KB_TRACE:-0}" \
         SIMCTL_CHILD_KB_APPLE_DICTIONARY="$APPLE_DICTIONARY" SIMCTL_CHILD_KB_CAPITAL_I="$CAPITAL_I" \
-        SIMCTL_CHILD_KB_CONTRACTIONS="$CONTRACTIONS" SIMCTL_CHILD_KB_ELISION_LETTER="$ELISION_LETTER"
+        SIMCTL_CHILD_KB_CONTRACTIONS="$CONTRACTIONS" SIMCTL_CHILD_KB_ELISION_LETTER="$ELISION_LETTER" \
+        SIMCTL_CHILD_KB_FRENCH_EVERYDAY="$FRENCH_EVERYDAY"
     if [[ -n "$PROBE" ]]; then
         # The probe's table is the output: only the engine's messages start with "[".
         SIMCTL_CHILD_KB_PROBE="$PROBE" xcrun simctl spawn "$UDID" "$BIN/keyboard-bench" "$BENCH" "$LANGS" "$OUT" \
@@ -213,9 +219,9 @@ SIMCTL_CHILD_KB_BILINGUAL="$BILINGUAL" SIMCTL_CHILD_KB_TRACE="${KB_TRACE:-0}" \
 SIMCTL_CHILD_KB_CORPUS="$CORPUS" SIMCTL_CHILD_KB_RUNS="$RUNS" SIMCTL_CHILD_KB_HIT="$HIT" SIMCTL_CHILD_KB_MODEL="$MODEL" \
 SIMCTL_CHILD_BENCH_LEXICON="$LEXICON" SIMCTL_CHILD_KB_APPLE_DICTIONARY="$APPLE_DICTIONARY" \
 SIMCTL_CHILD_KB_CAPITAL_I="$CAPITAL_I" SIMCTL_CHILD_KB_CONTRACTIONS="$CONTRACTIONS" \
-SIMCTL_CHILD_KB_ELISION_LETTER="$ELISION_LETTER" \
+SIMCTL_CHILD_KB_ELISION_LETTER="$ELISION_LETTER" SIMCTL_CHILD_KB_FRENCH_EVERYDAY="$FRENCH_EVERYDAY" \
     xcrun simctl spawn "$UDID" "$BIN/keyboard-bench" "$BENCH" "$LANGS" "$OUT" "$WIDTH" "$HEIGHT" \
     2> >(grep -v "Lexicon creation for" >&2) >&2
 
 python3 -I "$BENCH/score.py" --commit "$(git -C "$ROOT" rev-parse HEAD)" \
-    --keyboard "Dictus (replay, ${WIDTH}x${HEIGHT} pt grid, hit test: $HIT${MODEL:+ $MODEL}$([[ $SPATIAL == 1 ]] && echo ", spatial decoder${SPATIAL_TUNE:+ $SPATIAL_TUNE}" || true)$([[ $BILINGUAL == 1 ]] && echo ", bilingual check" || true)$([[ $APPLE_DICTIONARY == 1 ]] && echo ", Apple's dictionary in English" || true)$([[ $CAPITAL_I == 1 ]] && echo ", English capital I" || true)$([[ $CONTRACTIONS == 1 ]] && echo ", English contractions" || true)$([[ $ELISION_LETTER == 1 ]] && echo ", letter before the apostrophe" || true)$([[ $DEBUG == 1 ]] && echo ", DEBUG, journal $([[ $JOURNAL == 1 ]] && echo on || echo off)" || true))" --dir "$OUT"
+    --keyboard "Dictus (replay, ${WIDTH}x${HEIGHT} pt grid, hit test: $HIT${MODEL:+ $MODEL}$([[ $SPATIAL == 1 ]] && echo ", spatial decoder${SPATIAL_TUNE:+ $SPATIAL_TUNE}" || true)$([[ $BILINGUAL == 1 ]] && echo ", bilingual check" || true)$([[ $APPLE_DICTIONARY == 1 ]] && echo ", Apple's dictionary in English" || true)$([[ $CAPITAL_I == 1 ]] && echo ", English capital I" || true)$([[ $CONTRACTIONS == 1 ]] && echo ", English contractions" || true)$([[ $ELISION_LETTER == 1 ]] && echo ", letter before the apostrophe" || true)$([[ $FRENCH_EVERYDAY == 1 ]] && echo ", everyday French words" || true)$([[ $DEBUG == 1 ]] && echo ", DEBUG, journal $([[ $JOURNAL == 1 ]] && echo on || echo off)" || true))" --dir "$OUT"

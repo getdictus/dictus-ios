@@ -104,6 +104,10 @@ public enum SharedKeys {
     /// from the word pairs, and `wont` written `won't` (#1104). See
     /// `KeyboardFeatureSettings.isEnglishContractionsEffective`.
     public static let keyboardEnglishContractions = "dictus.keyboard.englishContractions"
+    /// Bool, default false: in French, everyday slang the list lacks (`kiffe`, `chelou`) is
+    /// kept, and an unknown word of five letters or more is not replaced by a far-fetched
+    /// correction, `kiffe` → `livre` (#1078). See `KeyboardFeatureSettings.isFrenchEverydayWordsEffective`.
+    public static let keyboardFrenchEverydayWords = "dictus.keyboard.frenchEverydayWords"
     /// String, an `AppDistribution` raw value (`debug`, `testFlight`, `appStore`): where the
     /// app says it was installed from, written by the app at each activation. The keyboard
     /// reads it to know whether the Experiments page exists, which its own receipt cannot

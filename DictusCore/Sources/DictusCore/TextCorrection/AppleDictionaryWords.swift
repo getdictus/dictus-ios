@@ -42,10 +42,16 @@ public enum AppleDictionaryWords {
         /// as Hex does with its Auto-Capitalization off (`AutocorrectEngine.swift:268-274`,
         /// `:1171-1175`).
         public var hostAddsCapitals: Bool
+        /// Everyday French words (#1078, `FrenchEverydayWords`), its own Experiments switch as
+        /// it acts (`KeyboardFeatureSettings.isFrenchEverydayWordsEffective`). Here because
+        /// these conditions already travel from the switches to every engine call, the bar's
+        /// preview, the bilingual check and the bench included; it reads nothing of the above.
+        public var frenchEverydayWords: Bool
 
-        public init(switchOn: Bool, hostAddsCapitals: Bool) {
+        public init(switchOn: Bool, hostAddsCapitals: Bool, frenchEverydayWords: Bool = false) {
             self.switchOn = switchOn
             self.hostAddsCapitals = hostAddsCapitals
+            self.frenchEverydayWords = frenchEverydayWords
         }
 
         /// The switch off: the keyboard is the one without the rule.

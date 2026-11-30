@@ -45,6 +45,7 @@ public struct KeyboardFeatureSettings {
         public static let englishCapitalI = false
         public static let elisionLetter = false
         public static let englishContractions = false
+        public static let frenchEverydayWords = false
     }
 
     private let store: UserDefaults
@@ -124,6 +125,11 @@ public struct KeyboardFeatureSettings {
     public var englishContractions: Bool {
         get { bool(SharedKeys.keyboardEnglishContractions, default: Defaults.englishContractions) }
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardEnglishContractions) }
+    }
+
+    public var frenchEverydayWords: Bool {
+        get { bool(SharedKeys.keyboardFrenchEverydayWords, default: Defaults.frenchEverydayWords) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardFrenchEverydayWords) }
     }
 
     // MARK: - Rules
@@ -238,6 +244,12 @@ public struct KeyboardFeatureSettings {
     /// each appearance (`DictusKeyboardBridge.refreshExperiments`).
     public var isEnglishContractionsEffective: Bool {
         Self.experiment(englishContractions, default: Defaults.englishContractions, on: channel)
+    }
+
+    /// Everyday French words (#1078, `FrenchEverydayWords`) as it acts, by the same rule.
+    /// The keyboard reads it at each appearance (`AppleDictionaryAutocorrect.refresh`).
+    public var isFrenchEverydayWordsEffective: Bool {
+        Self.experiment(frenchEverydayWords, default: Defaults.frenchEverydayWords, on: channel)
     }
 
     /// An Experiments switch as it acts: `stored` where the page exists, `fallback` where it

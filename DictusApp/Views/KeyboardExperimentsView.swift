@@ -42,6 +42,8 @@ struct KeyboardExperimentsView: View {
     private var englishCapitalI = KeyboardFeatureSettings.Defaults.englishCapitalI
     @AppStorage(SharedKeys.keyboardEnglishContractions, store: UserDefaults(suiteName: AppGroup.identifier))
     private var englishContractions = KeyboardFeatureSettings.Defaults.englishContractions
+    @AppStorage(SharedKeys.keyboardFrenchEverydayWords, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var frenchEverydayWords = KeyboardFeatureSettings.Defaults.frenchEverydayWords
 
     @AppStorage(SharedKeys.keyboardElisionLetter, store: UserDefaults(suiteName: AppGroup.identifier))
     private var elisionLetter = KeyboardFeatureSettings.Defaults.elisionLetter
@@ -100,6 +102,7 @@ struct KeyboardExperimentsView: View {
             englishCapitalISection
             elisionLetterSection
             englishContractionsSection
+            frenchEverydayWordsSection
             suggestionBarSection
             swipeTypingSection
             pasteTranscriptionSection
@@ -207,6 +210,16 @@ struct KeyboardExperimentsView: View {
                 .accessibilityIdentifier("settings.keyboard.experiments.englishContractions")
         } footer: {
             Text("In English, chooses its or it's, id or I'd, ill or I'll, lets or let's, well or we'll from the words around them, and writes wont as won't. The word before may change once you type the next one: well see becomes we'll see.")
+        }
+    }
+
+    /// #1078: everyday French slang kept, and no far-fetched correction of a long unknown word.
+    private var frenchEverydayWordsSection: some View {
+        Section {
+            Toggle("Everyday words in French", isOn: $frenchEverydayWords)
+                .accessibilityIdentifier("settings.keyboard.experiments.frenchEverydayWords")
+        } footer: {
+            Text("In French, keeps everyday words the dictionary lacks (kiffe, chelou, relou, wesh) instead of correcting them, and no longer replaces an unknown word of five letters or more with a word several keys away: it is offered in the bar instead.")
         }
     }
 
