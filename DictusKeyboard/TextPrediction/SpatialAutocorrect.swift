@@ -8,10 +8,9 @@ import Foundation
 
 /// Whether the space bar reads the taps, and the decoder for each language.
 enum SpatialAutocorrect {
-    /// Whether the space bar consults the decoder: the Experiments page's "Spatial
-    /// autocorrect" switch (`SharedKeys.keyboardSpatialAutocorrect`) as it acts,
-    /// `KeyboardFeatureSettings.isSpatialAutocorrectEffective` — the switch on a test build
-    /// (Debug, TestFlight), off in the App Store build whatever the store holds.
+    /// Whether the space bar consults the decoder: the Keyboard page's "Spatial
+    /// autocorrect" switch (`SharedKeys.keyboardSpatialAutocorrect`, on by default since
+    /// 2.1) as it acts, `KeyboardFeatureSettings.isSpatialAutocorrectEffective`.
     ///
     /// WHY a value set at each appearance (`refresh`) rather than a read of the store on
     /// every tap: the switch lives in the app, where the keyboard is not on screen, so an

@@ -12,10 +12,10 @@ import Foundation
 
 /// Whether the bilingual check runs, and the partner engine it holds.
 enum BilingualAutocorrect {
-    /// Whether the check runs: the Experiments page's "Bilingual autocorrect" switch
-    /// (`SharedKeys.keyboardBilingualAutocorrect`) as it acts,
-    /// `KeyboardFeatureSettings.isBilingualAutocorrectEffective` — the switch on a test build
-    /// (Debug, TestFlight), off in the App Store build whatever the store holds.
+    /// Whether the check runs: the Keyboard page's "Bilingual autocorrect" switch
+    /// (`SharedKeys.keyboardBilingualAutocorrect`, on by default since 2.1) as it acts,
+    /// `KeyboardFeatureSettings.isBilingualAutocorrectEffective`. A Spanish or German
+    /// keyboard has no pair (`pairs`), so it stays monolingual with the switch on.
     ///
     /// WHY a value set at each appearance (`refresh`) rather than a read of the store on
     /// every tap: as for `SpatialAutocorrect.isOn`, the switch lives in the app, where the
@@ -29,7 +29,7 @@ enum BilingualAutocorrect {
     /// Main thread only: set by the bridge's refresh, read by the keystroke handlers.
     private(set) static var isOn = KeyboardFeatureSettings.Defaults.bilingualAutocorrect
 
-    /// The partner of each keyboard language, from the Experiments page's "Second language"
+    /// The partner of each keyboard language
     /// (`KeyboardFeatureSettings.bilingualPair(for:)`), read with the switch. Empty while
     /// the switch is off.
     private static var pairs: [SupportedLanguage: KeyboardLanguagePair] = [:]
@@ -199,14 +199,19 @@ final class BilingualKeyboard {
         appleDictionary: AppleDictionaryWords.Conditions = .off,
         capitalI: EnglishCapitalI.Conditions = .off
     ) -> CorrectionProposal? {
-        let vote = WordLanguageVote.vote(
+        // #1078: French slang votes French and is decided French (`FrenchEverydayWords.keepsInPair`).
+        let switchOn = appleDictionary.frenchEverydayWords
+        let vote = FrenchEverydayWords.bilingualVote(for: word, primary: pair.primary, secondary: pair.secondary,
+                                                     switchOn: switchOn) ?? WordLanguageVote.vote(
             for: word, after: previousWord,
             primary: votingEvidence(pair.primary), secondary: votingEvidence(pair.secondary)
         )
         lock.lock()
         window.push(vote)
-        let active = window.language
+        let windowLanguage = window.language
         lock.unlock()
+        let active = FrenchEverydayWords.keepsInPair(word, primary: pair.primary, secondary: pair.secondary,
+                                                     switchOn: switchOn) ? .french : windowLanguage
         let query = Query(word: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
                           spatial: spatial, context: context, appleDictionary: appleDictionary)
         var decision = decide(query, active: active, asksOther: true, logs: true)
@@ -326,6 +331,11 @@ final class BilingualKeyboard {
     private func decide(_ query: Query, active: SupportedLanguage, asksOther: Bool, logs: Bool) -> BilingualCheck.Decision {
         let (word, previousWord, isAtSentenceStart, spatial) =
             (query.word, query.previousWord, query.isAtSentenceStart, query.spatial)
+        // #1078: French slang stays as typed, never the partner's (`commit` decides it French).
+        if FrenchEverydayWords.keepsInPair(word, primary: pair.primary, secondary: pair.secondary,
+                                           switchOn: query.appleDictionary.frenchEverydayWords) {
+            return BilingualCheck.Decision(proposal: nil, rule: .active)
+        }
         let other = pair.other(than: active)
         let own = engine(active)
         guard let activeEvidence = evidence(active) else {

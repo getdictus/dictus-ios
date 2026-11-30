@@ -51,11 +51,11 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
 
     func testAnUntouchedInstallReadsTheAgreedDefaults() {
         let fresh = settings()
-        XCTAssertFalse(fresh.spatialAutocorrect)
-        XCTAssertFalse(fresh.adaptiveTouch)
-        XCTAssertFalse(fresh.bilingualAutocorrect)
+        XCTAssertTrue(fresh.spatialAutocorrect, "on since 2.1")
+        XCTAssertFalse(fresh.adaptiveTouch, "still an experiment")
+        XCTAssertTrue(fresh.bilingualAutocorrect, "on since 2.1")
         XCTAssertTrue(fresh.deleteWordSwipe, "Delete-word swipe is on by default (#609)")
-        XCTAssertFalse(fresh.swipeTyping)
+        XCTAssertTrue(fresh.swipeTyping, "on since 2.1")
         XCTAssertTrue(fresh.swipeTrail)
     }
 
@@ -117,6 +117,7 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
     func testTheStoredSwitchesFollowTheSameRule() {
         let stored = settings()
         stored.adaptiveTouch = true
+        stored.spatialAutocorrect = false
         XCTAssertFalse(stored.isAdaptiveTouchEffective)
         XCTAssertTrue(stored.adaptiveTouch, "the user's choice is kept while it has no effect")
         stored.spatialAutocorrect = true
@@ -125,11 +126,13 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
 
     // MARK: - Partner language
 
-    func testEachKeyboardLanguageHasADefaultPartnerOtherThanItself() {
+    /// French and English are the only pair the bilingual engine builds: each is the
+    /// other's partner, and Spanish and German have none.
+    func testOnlyFrenchAndEnglishHaveADefaultPartner() {
         XCTAssertEqual(KeyboardFeatureSettings.defaultPartnerLanguage(for: .french), .english)
         XCTAssertEqual(KeyboardFeatureSettings.defaultPartnerLanguage(for: .english), .french)
-        XCTAssertEqual(KeyboardFeatureSettings.defaultPartnerLanguage(for: .spanish), .english)
-        XCTAssertEqual(KeyboardFeatureSettings.defaultPartnerLanguage(for: .german), .english)
+        XCTAssertNil(KeyboardFeatureSettings.defaultPartnerLanguage(for: .spanish))
+        XCTAssertNil(KeyboardFeatureSettings.defaultPartnerLanguage(for: .german))
         for language in SupportedLanguage.allCases {
             XCTAssertNotEqual(KeyboardFeatureSettings.defaultPartnerLanguage(for: language), language)
         }
@@ -141,9 +144,29 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
     }
 
     func testAChosenPartnerIsReadBack() {
-        settings().setPartnerLanguage(.spanish)
-        XCTAssertEqual(settings().partnerLanguage(for: .french), .spanish)
-        XCTAssertEqual(defaults.string(forKey: SharedKeys.keyboardPartnerLanguage), "es")
+        settings().setPartnerLanguage(.french)
+        XCTAssertEqual(settings().partnerLanguage(for: .english), .french)
+        XCTAssertEqual(defaults.string(forKey: SharedKeys.keyboardPartnerLanguage), "fr")
+    }
+
+    /// The Experiments page offered Spanish and German as partner before French and
+    /// English were the only pair: such a stored value reads as the default pair, and the
+    /// store keeps it as written.
+    func testAStoredSpanishOrGermanPartnerReadsAsTheDefaultPair() {
+        for stale in [SupportedLanguage.spanish, .german] {
+            settings().setPartnerLanguage(stale)
+            XCTAssertEqual(settings().partnerLanguage(for: .french), .english, "\(stale)")
+            XCTAssertEqual(settings().partnerLanguage(for: .english), .french, "\(stale)")
+            XCTAssertEqual(defaults.string(forKey: SharedKeys.keyboardPartnerLanguage), stale.rawValue)
+        }
+    }
+
+    func testASpanishOrGermanKeyboardHasNoPartner() {
+        XCTAssertNil(settings().partnerLanguage(for: .spanish))
+        XCTAssertNil(settings().partnerLanguage(for: .german))
+        settings().setPartnerLanguage(.english)
+        XCTAssertNil(settings().partnerLanguage(for: .spanish))
+        XCTAssertNil(settings().partnerLanguage(for: .german))
     }
 
     /// One global key: a partner equal to the keyboard's own language would pair a

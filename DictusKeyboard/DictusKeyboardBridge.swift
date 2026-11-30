@@ -454,6 +454,18 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         let policy = state.readHostPolicy(from: proxy, fieldFocused: fieldFocused)
         guard policy != state.hostPolicy else { return }
 
+        // In every build (#1127): TestFlight logs could not say whether a host had turned
+        // autocorrection off. Trait names and the decision only, never the field's text.
+        if let reading = state.lastHostReading {
+            PersistentLog.log(.hostFieldPolicyChanged(
+                decision: reading.decision.rawValue,
+                autocorrect: policy.autocorrectAllowed,
+                suggestions: policy.suggestionsAllowed,
+                reason: policy.reason,
+                traits: reading.traits.logSummary
+            ))
+        }
+
         #if DEBUG
         AutocorrectDebugLog.hostPolicy(
             autocorrectAllowed: policy.autocorrectAllowed,

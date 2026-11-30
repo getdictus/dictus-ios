@@ -10,10 +10,9 @@ import Foundation
 
 /// Whether the space bar chooses English contractions from the word pairs.
 enum ContractionChoice {
-    /// The Experiments page's switch (`SharedKeys.keyboardEnglishContractions`) as it acts,
-    /// `KeyboardFeatureSettings.isEnglishContractionsEffective`: on a test build only, off in
-    /// the App Store build whatever the store holds. Off, nothing here runs and the keyboard
-    /// is develop's.
+    /// The Keyboard page's switch (`SharedKeys.keyboardEnglishContractions`, on by default
+    /// since 2.1) as it acts, `KeyboardFeatureSettings.isEnglishContractionsEffective`. Off,
+    /// nothing here runs.
     ///
     /// WHY a value set at each appearance (`refresh`), as `SpatialAutocorrect.isOn`: the
     /// switch lives in the app, so an appearance is the first moment a change can be seen.

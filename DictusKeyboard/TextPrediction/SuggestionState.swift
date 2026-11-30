@@ -87,7 +87,8 @@ class SuggestionState: ObservableObject {
     }
 
     /// Decides `hostPolicy` across the readings of one field, so a host that turns
-    /// autocorrection off after an @ mention does not turn Dictus's off (#1004).
+    /// autocorrection off mid-field (after an @ mention, #1004, or a paste, #1127) does
+    /// not turn Dictus's off.
     /// Main thread only, like the proxy it reads.
     private var hostPolicyTracker = HostFieldPolicyTracker()
 
@@ -144,12 +145,19 @@ class SuggestionState: ObservableObject {
     ///   field's focus reading.
     func readHostPolicy(from proxy: UITextDocumentProxy, fieldFocused: Bool = false) -> HostFieldPolicy {
         if fieldFocused { hostPolicyTracker.fieldFocused() }
-        return hostPolicyTracker.policy(
-            for: HostInputTraits.traits(for: proxy),
+        let traits = HostInputTraits.traits(for: proxy)
+        let policy = hostPolicyTracker.policy(
+            for: traits,
             document: DictusTextProxyIdentity.documentIdentifier(of: proxy)?.uuidString,
             text: (proxy.documentContextBeforeInput ?? "") + (proxy.documentContextAfterInput ?? "")
         )
+        lastHostReading = (traits, hostPolicyTracker.lastDecision)
+        return policy
     }
+
+    /// The traits and the tracker's decision behind the last `readHostPolicy`, which the
+    /// Release log writes when the policy changes (#1127).
+    private(set) var lastHostReading: (traits: HostFieldTraits, decision: HostFieldPolicyTracker.Decision)?
 
     /// Whether autocorrect is enabled (reads from App Group shared preferences).
     var autocorrectEnabled: Bool {

@@ -27,6 +27,7 @@ file says what each piece is.
 | `KeyTargetModel.swift` | The #949 key-target model: picks each letter from the touch point and the letter the word needs next, from the shipped trie. `run.sh --hit model` uses it instead of the plain hit test. |
 | `corpus/fr-device.txt`, `runs/fr-device.tsv` | Words Pierre typed on his iPhone on 2026-11-23 that the keyboard got wrong, replayed from the keys and offsets of the session's `TJ TAP` lines (times evened to 170 ms): `test bug`, then `j'ai hâte` typed `jaihate`, `j'aihate` and `j'ainhate`, and `oui` typed `oji`. Not in the default runs: `run.sh --spatial --langs fr-device`. |
 | `journal_to_run.py` | Turns a typing journal exported from a Debug build (#1001) into `runs/<lang>-journal.tsv` and `corpus/<lang>-journal.txt`, so a session typed on a device replays here. Tests: `python3 -I -m unittest discover -s tools/keyboard-bench/tests`. |
+| `corpus/fr-1109.txt`, `runs/fr-1109.tsv` | #1109, written by hand: Pierre's `J'aime bié` and `plutôt bir` of 2026-11-28 (meant `bien`, written `vie`), on the key centres and with the b on its left edge, next to v; then `c'est plutôt bio` and `j'aime la vie`, which must stay. Not in the default runs: `run.sh --spatial --langs fr-1109`. `--spatial-tune` takes the context's `contextMargin`, `strongPairCost`, `contextFollowers` and `contextEditDistance`. |
 | `Journal.swift` | The typing journal's calls during a replay, at the moments the keyboard makes them. Only a bench built with `run.sh --debug` has the journal: `--journal` turns it on, writes `journal.log` beside the report, and adds the journal's cost per tap to it. |
 | `key_targets.sh` + `compare_hits.py` | The #949 spike in one command: draws held-out runs, replays them through both hit tests, and compares them tap by tap. Results: [`docs/research/949-key-targets/`](../../docs/research/949-key-targets/README.md). |
 | `corpus/mixed.txt`, `corpus/mixed.lang`, `runs/mixed.tsv` | 20 sentences that mix French and English, the gold language of every word (`f` or `e`), and their touch run (#1009). The run the bilingual detection was designed on in #1007. |
@@ -101,6 +102,13 @@ Without the flag the replay is develop's.
 The report also counts, per run and keyboard, the words typed right (the letters that
 reached the field are the intended word) that the keyboard changed, by the word's language:
 French words broken by the English keyboard, and English words by the French one.
+
+`--french-everyday` turns on everyday French words (#1078: slang the French list lacks is kept,
+`kiffe` stays `kiffe`, and an unknown word of 5 letters or more is not replaced by a trie
+correction costing 1.2 or more), as its Experiments switch does, in every replay. The
+`fr-slang` run (`corpus/fr-slang.txt`, 14 sentences around the issue's words plus `livre` as a
+control, typed on the key centres with `make_runs.py --langs fr-slang --sigma-x 0 --sigma-y 0`)
+is not in the default runs: `run.sh --french-everyday --langs fr-slang`.
 
 `--capital-i` turns on the English pronoun's capital (#1103: `i` -> `I`, `im` -> `I'm`), as
 its Experiments switch does, in every replay. The report's « Capital I mid-sentence » section

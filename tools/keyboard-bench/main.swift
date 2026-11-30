@@ -639,6 +639,11 @@ if let tune = env["KB_SPATIAL_TUNE"], !tune.isEmpty {
             case "spaceTapCost": p.spaceTapCost = value
             case "spaceOmissionCost": p.spaceOmissionCost = value
             case "maxEdits": p.maxEdits = Int(value)
+            // #1109: the word before against a closer key.
+            case "contextFollowers": p.contextFollowers = Int(value)
+            case "contextEditDistance": p.contextEditDistance = Int(value)
+            case "contextMargin": p.contextMargin = value
+            case "strongPairCost": p.strongPairCost = value
             default: fatalError("unknown KB_SPATIAL_TUNE parameter \(pair[0])")
             }
         }
