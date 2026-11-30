@@ -19,3 +19,14 @@ Run on 2026-11-29. iPhone 17 simulator, iOS 26.5, French, Debug build of `featur
 `09` and `10` were compared pixel by pixel at full resolution (1206 × 2622, decoded to BMP): **identical**.
 
 Time saved in `02`: 2 260 words ÷ 52.24 words per minute = 2 595 s of typing, minus 967 s of audio = 1 628 s, rounded down to 27 min (`TimeSavedEstimate`).
+
+## After merging `develop` (39af0c49), 2026-11-30
+
+Merge commit `177e4327` on `feature/728-dictation-stats`, new simulator, same recipe. `develop` (#1122) moved the 2.1 keyboard features out of Expériences; the dictation stats switch stays there.
+
+| File | State | What it shows |
+| --- | --- | --- |
+| `11-experiments-switch-off.png` | fresh install | Réglages › Clavier › Expériences: « Toucher adaptatif » and « Statistiques de dictée sur l'Accueil », both off |
+| `12-home-switch-off-after-merge.png` | switch off, Pro (14-day trial) | Home without the figure |
+
+`12` against the pre-merge capture in the same state (the run's `01-home-switch-off.png`, not kept here): the cards are pixel-identical; only rows 2247 to 2620 of 2622 differ, the floating tab bar, which this PR does not touch.
