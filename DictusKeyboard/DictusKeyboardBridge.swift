@@ -1073,7 +1073,9 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         // "bonjuor" typed twice would clear the trie filter below and become
         // permanently immune. Reading only the host policy here — as this line did
         // until #287 — made the comment above untrue in exactly that configuration.
-        let autocorrectRuns = state.autocorrectEnabled && state.hostPolicy.autocorrectAllowed
+        // The gate every correction feature sits behind, the seven always on in Release
+        // included (`KeyboardFeatureSettings.autocorrectRuns`).
+        let autocorrectRuns = state.autocorrectRuns
         var wordWasEvaluated = autocorrectRuns
 
         // #530: the mirror has been caught holding characters this keyboard's own
@@ -1437,7 +1439,7 @@ extension DictusKeyboardBridge {
         else { return }
         // Same gate as every other learning site: autocorrect ran, and the mirror
         // can be trusted (#287 decision 8, #530).
-        guard state.autocorrectEnabled, state.hostPolicy.autocorrectAllowed, !mirrorSync.isSuspect
+        guard state.autocorrectRuns, !mirrorSync.isSuspect
         else { return }
         UserDictionary.shared.learn(word)
     }
