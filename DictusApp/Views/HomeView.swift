@@ -227,7 +227,12 @@ struct HomeView: View {
         .onChange(of: proStatus.isProActive) { _, _ in refreshSmartMode() }
         .onChange(of: switches.values) { _, _ in refreshSmartMode() }
         // A dial left open behind another tab would come back stale.
-        .onDisappear { ringSession = nil }
+        // The switch line is said once (#1057): leaving Home ends it, so it cannot outlive a
+        // model changed on Models since.
+        .onDisappear {
+            ringSession = nil
+            switchedToModelName = nil
+        }
         .onReceive(NotificationCenter.default.publisher(for: Notification.Name("DictusOnboardingCompleted"))) { _ in
             // WHY onReceive in addition to onAppear:
             // HomeView mounts behind the onboarding fullScreenCover, so onAppear fires
