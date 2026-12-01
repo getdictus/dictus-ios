@@ -269,10 +269,17 @@ final class VoiceNoteProcessor: ObservableObject {
                 ?? ActiveSpeechEngine(engine: .whisperKit, identifier: "openai_whisper-small"),
             keyboardLanguage: SupportedLanguage.active
         )
+        // A downloaded model reads the note whenever there is one, Apple's model only
+        // without one (#1084, Pierre 2026-12-01). Read once per note, like the settings.
+        let downloadedModel = VoiceNoteEngineRule.downloadedModelToLoad(
+            choice: SpeechEngineChoice.read(from: AppGroup.defaults),
+            modelReady: AppGroup.defaults.bool(forKey: SharedKeys.modelReady),
+            activeModel: AppGroup.defaults.string(forKey: SharedKeys.activeModel)
+        )
         let ranges = VoiceNoteChunker.ranges(for: samples)
         // `activeModelEngine`, not `engine` (#1084): Apple's, when picked, is only known once
         // loaded, and `finished` names it.
-        log("started", "id=\(note.id.uuidString.prefix(8)) seconds=\(Int(duration)) chunks=\(ranges.count) mode=\(requested.mode.telemetryDescription) activeModelEngine=\(requested.engine.rawValue)")
+        log("started", "id=\(note.id.uuidString.prefix(8)) seconds=\(Int(duration)) chunks=\(ranges.count) mode=\(requested.mode.telemetryDescription) activeModelEngine=\(requested.engine.rawValue) downloadedModelOverApple=\(downloadedModel ?? "none")")
 
         var parts: [String] = []
         // With the engine that read it (#1084): Apple's, when picked, records `AP` and the
@@ -284,7 +291,8 @@ final class VoiceNoteProcessor: ObservableObject {
             let chunk = Array(samples[range])
             do {
                 let chunkResult = try await EngineAccessGate.shared.withAccess(.voiceNote) {
-                    try await DictationCoordinator.shared.transcribeVoiceNoteChunk(chunk, languagePolicy: requested)
+                    try await DictationCoordinator.shared.transcribeVoiceNoteChunk(
+                        chunk, languagePolicy: requested, downloadedModel: downloadedModel)
                 }
                 policy = chunkResult.policy
                 let trimmed = chunkResult.text.trimmingCharacters(in: .whitespacesAndNewlines)

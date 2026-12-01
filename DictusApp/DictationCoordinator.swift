@@ -349,9 +349,14 @@ class DictationCoordinator: ObservableObject {
     /// Returns the policy the chunk really ran under (#1084): the voice-note settings name
     /// `activeModel`'s engine, and only the loaded engine says it was Apple's, which is
     /// what the record and the card need.
-    func transcribeVoiceNoteChunk(_ samples: [Float], languagePolicy: TranscriptionLanguagePolicy) async throws
+    ///
+    /// `downloadedModel` (`VoiceNoteEngineRule`) is loaded even while Apple's model dictates:
+    /// it detects the language, Apple's cannot (#1084). Nil keeps the dictation's engine. The
+    /// next dictation's own `ensureEngineReady` puts Apple's back and releases the model.
+    func transcribeVoiceNoteChunk(_ samples: [Float], languagePolicy: TranscriptionLanguagePolicy,
+                                  downloadedModel: String?) async throws
         -> (text: String, policy: TranscriptionLanguagePolicy) {
-        try await ensureEngineReady()
+        try await ensureEngineReady(preferredModel: downloadedModel)
         let policy = languagePolicyForLoadedEngine(languagePolicy)
         let text = try await transcriptionService.transcribe(audioSamples: samples, languagePolicy: policy)
         return (DictationTranscript.corrected(text).text, policy)
