@@ -123,6 +123,89 @@ final class ParakeetHandoffTests: XCTestCase {
         XCTAssertFalse(ParakeetHandoff.showsTryCard(in: defaults, appleDictates: true))
     }
 
+    // MARK: - The card's « Utiliser » (2026-12-01 night)
+
+    /// Non, then « Utiliser » while the model is still downloading: the promise is recorded,
+    /// nothing switches until it is ready, then it switches.
+    func testCardUseWhileNotReadyWaitsThenSwitches() {
+        ParakeetHandoff.markOffered(model: turbo, in: defaults)
+        ParakeetHandoff.choose(.apple, in: defaults)
+        ParakeetHandoff.useFromCard(in: defaults)
+        let pending = ParakeetHandoff.isPending(in: defaults)
+        XCTAssertTrue(pending)
+        XCTAssertEqual(decide(isPending: pending, modelReady: false), .skipped(reason: "modelNotReady"))
+        XCTAssertEqual(decide(isPending: pending, modelReady: true), .switched)
+    }
+
+    /// Non, then « Utiliser » with the model ready: the switch is immediate.
+    func testCardUseWhenReadySwitchesAtOnce() {
+        ParakeetHandoff.markOffered(model: ModelInfo.parakeetV3Identifier, in: defaults)
+        ParakeetHandoff.choose(.apple, in: defaults)
+        ParakeetHandoff.useFromCard(in: defaults)
+        XCTAssertEqual(decide(isPending: ParakeetHandoff.isPending(in: defaults), modelReady: true), .switched)
+    }
+
+    /// The card goes for good after « Utiliser », even before the switch.
+    func testCardHiddenAfterUse() {
+        ParakeetHandoff.markOffered(model: turbo, in: defaults)
+        ParakeetHandoff.choose(.apple, in: defaults)
+        XCTAssertTrue(ParakeetHandoff.showsTryCard(in: defaults, appleDictates: true))
+        ParakeetHandoff.useFromCard(in: defaults)
+        XCTAssertFalse(ParakeetHandoff.showsTryCard(in: defaults, appleDictates: true))
+        // Still closed if the offer were ever declined again.
+        ParakeetHandoff.choose(.apple, in: defaults)
+        XCTAssertFalse(ParakeetHandoff.showsTryCard(in: defaults, appleDictates: true))
+    }
+
+    // MARK: - The Models tab after Non
+
+    /// After Non (or before any answer) the offered model's download or preparation is not
+    /// the user's choice: no full-screen preparation screen on Models.
+    func testModelsShowsNoFullScreenForTheUnchosenOffer() {
+        let parakeet = ModelInfo.parakeetV3Identifier
+        ParakeetHandoff.markOffered(model: parakeet, in: defaults)
+        XCTAssertTrue(ParakeetHandoff.isUnchosenOfferPreparation(parakeet, in: defaults), "not answered")
+        ParakeetHandoff.choose(.apple, in: defaults)
+        XCTAssertTrue(ParakeetHandoff.isUnchosenOfferPreparation(parakeet, in: defaults), "Non")
+        XCTAssertFalse(ParakeetHandoff.isUnchosenOfferPreparation(turbo, in: defaults), "another model")
+        // Nothing selects it by itself: there is no promise.
+        XCTAssertEqual(decide(isPending: ParakeetHandoff.isPending(in: defaults), modelReady: true),
+                       .skipped(reason: "noPromise"))
+    }
+
+    /// After Oui or the card's « Utiliser », the preparation is the user's choice again.
+    func testModelsShowsTheFullScreenOnceChosen() {
+        let parakeet = ModelInfo.parakeetV3Identifier
+        ParakeetHandoff.markOffered(model: parakeet, in: defaults)
+        ParakeetHandoff.choose(.apple, in: defaults)
+        ParakeetHandoff.useFromCard(in: defaults)
+        XCTAssertFalse(ParakeetHandoff.isUnchosenOfferPreparation(parakeet, in: defaults))
+    }
+
+    /// A tap on the ready model on Models selects it, as for any model: the choice names
+    /// the downloaded model and the offer ends.
+    func testTapOnReadyModelSelectsIt() {
+        ParakeetHandoff.markOffered(model: ModelInfo.parakeetV3Identifier, in: defaults)
+        ParakeetHandoff.choose(.apple, in: defaults)
+        SpeechEngineChoice.write(.apple, to: defaults)
+        ParakeetHandoff.recordModelsPageChoice(.downloadedModel, in: defaults)
+        XCTAssertEqual(SpeechEngineChoice.read(from: defaults), .downloadedModel)
+        XCTAssertFalse(ParakeetHandoff.isUnchosenOfferPreparation(ModelInfo.parakeetV3Identifier, in: defaults))
+        XCTAssertFalse(ParakeetHandoff.showsTryCard(in: defaults, appleDictates: false))
+    }
+
+    /// A download the user starts on Models ends the offer about that model only.
+    func testDownloadStartedFromModelsEndsTheOfferAboutThatModel() {
+        let parakeet = ModelInfo.parakeetV3Identifier
+        ParakeetHandoff.markOffered(model: parakeet, in: defaults)
+        ParakeetHandoff.choose(.apple, in: defaults)
+        ParakeetHandoff.endOffer(ifAbout: turbo, in: defaults)
+        XCTAssertEqual(ParakeetHandoff.offer(in: defaults), .declined)
+        ParakeetHandoff.endOffer(ifAbout: parakeet, in: defaults)
+        XCTAssertNil(ParakeetHandoff.offer(in: defaults))
+        XCTAssertFalse(ParakeetHandoff.isUnchosenOfferPreparation(parakeet, in: defaults))
+    }
+
     /// The question and the card name the recommended model, Whisper Turbo included.
     func testOfferedModelHasADisplayName() {
         for model in [ModelInfo.parakeetV3Identifier, turbo] {

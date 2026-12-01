@@ -11,6 +11,8 @@ extension ModelManager {
     enum HandoffTrigger: String {
         /// The user said Oui on the last onboarding step.
         case choice
+        /// The user tapped « Utiliser <model> » on Home's card.
+        case card
         /// The offered model's compile has just finished.
         case compiled
         /// The app came back to the foreground.
@@ -49,6 +51,30 @@ extension ModelManager {
         if isOfferedModelReady {
             evaluateParakeetHandoff(trigger: .choice)
         }
+    }
+
+    /// Home's card « Utiliser <model> », after a Non: the same choice as Oui, and the card
+    /// goes for good. Model ready: the switch happens now and this returns true, so Home can
+    /// say so. Otherwise the download goes on, or starts again if nothing is moving, and the
+    /// caller shows the usual preparation screen; the switch follows the compile.
+    @discardableResult
+    func useOfferedModelFromCard() -> Bool {
+        ParakeetHandoff.useFromCard(in: AppGroup.defaults)
+        let identifier = offeredModel
+        let state = modelStates[identifier]
+        log("chosen", "choice=useFromCard model=\(identifier) state=\(Self.describe(state)) "
+            + "listed=\(downloadedModels.contains(identifier))")
+        if isOfferedModelReady {
+            return evaluateParakeetHandoff(trigger: .card)
+        }
+        if state != .downloading, state != .prewarming {
+            Task { [weak self] in
+                // Failures land in `downloadModel`'s own catch, which sets `.error` (the
+                // preparation screen closes and the Models card offers Retry).
+                try? await self?.downloadModel(identifier)
+            }
+        }
+        return false
     }
 
     /// Non: records the refusal. Nothing is cancelled or deleted: a download in progress

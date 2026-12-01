@@ -144,4 +144,30 @@ public enum ParakeetHandoff {
     public static func dismissTryCard(in defaults: UserDefaults) {
         defaults.set(true, forKey: SharedKeys.tryParakeetCardDismissed)
     }
+
+    /// The card's « Utiliser <model> » (Pierre, 2026-12-01 night): the same explicit choice
+    /// as Oui at the end of the onboarding. The promise is recorded, and the card goes for
+    /// good: the offer is answered and the card is marked closed.
+    public static func useFromCard(in defaults: UserDefaults) {
+        choose(.recommendedModel, in: defaults)
+        dismissTryCard(in: defaults)
+    }
+
+    // MARK: - The Models tab
+
+    /// Whether `identifier` is being downloaded or prepared without the user having chosen
+    /// it: the onboarding's offer, not answered yet or answered Non. The Models tab then
+    /// shows only the row's progress, never its full-screen preparation screen, which would
+    /// look like a choice and end on a model that is not the engine (Pierre's build 59 test).
+    public static func isUnchosenOfferPreparation(_ identifier: String, in defaults: UserDefaults) -> Bool {
+        offeredModel(in: defaults) == identifier && offer(in: defaults) != nil && !isPending(in: defaults)
+    }
+
+    /// A download of `identifier` the user starts themselves on the Models tab ends the
+    /// onboarding's offer about it: from then on it is their choice, with today's
+    /// full-screen preparation. Another model's download leaves the offer alone.
+    public static func endOffer(ifAbout identifier: String, in defaults: UserDefaults) {
+        guard offeredModel(in: defaults) == identifier, !isPending(in: defaults) else { return }
+        cancel(in: defaults)
+    }
 }

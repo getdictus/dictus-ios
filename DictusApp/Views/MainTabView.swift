@@ -230,7 +230,7 @@ struct MainTabView: View {
                 TabView(selection: $selectedTab) {
                     // Tab 0: Home dashboard
                     NavigationStack {
-                        HomeView(modelManager: modelManager, openModels: { selectedTab = 1 })
+                        HomeView(modelManager: modelManager)
                     }
                     // On the Home stack rather than the TabView, which already carries
                     // the trial's sheet: one sheet per view is what SwiftUI honours.

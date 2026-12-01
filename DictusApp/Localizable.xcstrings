@@ -29,6 +29,29 @@
         }
       }
     },
+    "%@ is ready: Dictus now uses it for dictation." : {
+      "comment" : "Home, once, after the « Use <model> » card switched to a model that was already ready (#1057). The argument is the model's name, e.g. Parakeet v3.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist bereit: Dictus diktiert jetzt damit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ está listo: Dictus ya lo usa para dictar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ est prêt : Dictus l’utilise maintenant pour dicter."
+          }
+        }
+      }
+    },
     "%@ model, the best for your language on this %@. %@, downloaded as soon as you continue. You can change it in Models." : {
       "comment" : "Onboarding language screen, small type (#675). First argument: the model's name (Parakeet v3). Second: its size (~483 MB).",
       "localizations" : {
@@ -5269,29 +5292,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Désactivées par défaut. Ces fonctions peuvent changer ou disparaître."
-          }
-        }
-      }
-    },
-    "Open Models" : {
-      "comment" : "Home « Try <model> » card button (#1057): opens the Models tab, where the model can be picked.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modelle öffnen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir Modelos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir Modèles"
           }
         }
       }

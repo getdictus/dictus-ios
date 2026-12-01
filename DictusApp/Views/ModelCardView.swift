@@ -434,6 +434,10 @@ struct ModelCardView: View {
             // The old behavior (cleanupFailedModel) wiped the kept files and
             // moved the card to "Available" — that full reset now lives in the
             // overflow menu's "Delete partial download" entry.
+            //
+            // A download started here is the user's choice: it ends the onboarding's offer
+            // about this model (#1057), so Models shows its full-screen preparation again.
+            ParakeetHandoff.endOffer(ifAbout: model.identifier, in: AppGroup.defaults)
             Task {
                 do {
                     try await modelManager.downloadModel(model.identifier)

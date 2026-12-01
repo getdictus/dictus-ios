@@ -18,14 +18,19 @@ struct HomeView: View {
     /// Raises the model preparation screen when a tap arrives during a load (#484).
     @Environment(\.presentModelPreparation) private var presentModelPreparation
 
-    /// Opens the Models tab: the « Try <model> » card's button (#1057).
-    var openModels: () -> Void = {}
-
     @State private var showCopiedFeedback = false
 
     /// Bumped when the « Try <model> » card is closed, so the screen redraws: the
     /// dismissal lives in the App Group, which SwiftUI does not observe.
     @State private var tryCardDismissals = 0
+
+    /// The model the card's « Utiliser » is preparing, while its preparation screen is up
+    /// (#1057). Nil otherwise.
+    @State private var preparingOfferedModel: String?
+
+    /// The line « <model> est prêt : Dictus l'utilise maintenant pour dicter. », after the
+    /// card's « Utiliser » switched at once to a model that was already ready (#1057).
+    @State private var switchedToModelName: String?
 
     /// Drives the history sheet (#70).
     @State private var showHistory = false
@@ -243,6 +248,27 @@ struct HomeView: View {
 
             // Model status card
             modelStatusCard
+                // The card's « Utiliser » with the model not ready yet (#1057): the usual
+                // preparation screen, as Models shows it. On this card and not on the try
+                // card, which is gone the moment « Utiliser » is tapped.
+                .fullScreenCover(item: Binding(
+                    get: { preparingOfferedModel.map(PreparingOfferedModel.init) },
+                    set: { preparingOfferedModel = $0?.id }
+                )) { item in
+                    ModelLoadingOverlay(
+                        modelManager: modelManager,
+                        modelIdentifier: item.id,
+                        context: .modelSelection,
+                        isPresented: Binding(
+                            get: { preparingOfferedModel != nil },
+                            set: { if !$0 { preparingOfferedModel = nil } }
+                        )
+                    )
+                }
+
+            if let switchedToModelName {
+                switchedNotice(modelName: switchedToModelName)
+            }
 
             // The user said Non to the recommended model at the end of the onboarding (#1057).
             if showsTryModelCard {
@@ -383,6 +409,39 @@ struct HomeView: View {
 
     // MARK: - Recommended model card (#1057)
 
+    /// Wrapper so `.fullScreenCover(item:)` can take a plain model identifier.
+    private struct PreparingOfferedModel: Identifiable {
+        let id: String
+    }
+
+    /// « Utiliser <model> »: the explicit choice the card offers. Ready: switched now, and
+    /// the line says so. Not ready: the preparation screen, then the switch.
+    private func useOfferedModel() {
+        let name = offeredModelName
+        let identifier = modelManager.offeredModel
+        if modelManager.useOfferedModelFromCard() {
+            switchedToModelName = name
+        } else if !modelManager.isOfferedModelReady {
+            preparingOfferedModel = identifier
+        }
+        tryCardDismissals += 1
+    }
+
+    private func switchedNotice(modelName: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "checkmark.circle.fill")
+                .foregroundColor(.dictusSuccess)
+            Text("\(modelName) is ready: Dictus now uses it for dictation.",
+                 comment: "Home, once, after the « Use <model> » card switched to a model that was already ready (#1057). The argument is the model's name, e.g. Parakeet v3.")
+                .font(.dictusCaption)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding()
+        .dictusGlass()
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("home.modelSwitchNotice")
+    }
+
     private var showsTryModelCard: Bool {
         _ = tryCardDismissals
         return ParakeetHandoff.showsTryCard(
@@ -420,15 +479,11 @@ struct HomeView: View {
                 .font(.dictusCaption)
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            Button {
-                PersistentLog.log(.diagnosticProbe(component: "ParakeetHandoff", instanceID: "app",
-                                                   action: "tryCardOpenedModels", details: ""))
-                openModels()
-            } label: {
-                Text("Open Models", comment: "Home « Try <model> » card button (#1057): opens the Models tab, where the model can be picked.")
+            Button(action: useOfferedModel) {
+                Text("Use \(offeredModelName)", comment: "Home « Try <model> » card button (#1057): makes the recommended model the engine, now if it is ready, otherwise once it is. The argument is the model's name, e.g. Parakeet v3.")
                     .font(.dictusCaption.weight(.semibold))
             }
-            .accessibilityIdentifier("home.tryModel.openModels")
+            .accessibilityIdentifier("home.tryModel.use")
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
