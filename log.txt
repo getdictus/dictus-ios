@@ -1,0 +1,47 @@
+# dictus_debug.log excerpts, timestamps and log prefixes removed
+
+## (a)
+<SHARE> VoiceNoteShare instanceID=extension action=dropped details=count=1
+<SHARE> VoiceNoteShare instanceID=extension action=cold details=count=1
+<SHARE> VoiceNoteShare instanceID=extension action=open details=via=responderChain result=true
+<APP> appLaunched version=2.1.0 protectedData=true activePrewarm=false appGroup=healthy
+<APP> VoiceNote instanceID=queue action=launch details=pending=true
+<APP> VoiceNote instanceID=stack action=present details=source=link ids=44A5E5F4
+<APP> VoiceNote instanceID=queue action=started details=id=44A5E5F4 seconds=8 chunks=1 mode=autoDetect engine=PK
+<APP> TranscriptionService instanceID=languageResolution action=resolved details=mode=autoDetect keyboard=fr engine=PK stt=fr sttEffective=no
+<APP> VoiceNote instanceID=queue action=finished details=id=44A5E5F4 chars=121 savedToHistory=true elapsedMs=3099
+
+## (b)
+<SHARE> VoiceNoteShare instanceID=extension action=dropped details=count=1
+<APP> VoiceNote instanceID=queue action=accepted details=count=1 appState=2 activity=false
+<APP> VoiceNote instanceID=queue action=started details=id=DFB6721F seconds=8 chunks=1 mode=autoDetect engine=PK
+<APP> TranscriptionService instanceID=languageResolution action=resolved details=mode=autoDetect keyboard=fr engine=PK stt=fr sttEffective=no
+<SHARE> VoiceNoteShare instanceID=extension action=warm details=count=1
+<APP> VoiceNote instanceID=queue action=finished details=id=DFB6721F chars=121 savedToHistory=true elapsedMs=1643
+
+## (c)
+<SHARE> VoiceNoteShare instanceID=extension action=dropped details=count=1
+<SHARE> VoiceNoteShare instanceID=extension action=cold details=count=1
+<SHARE> VoiceNoteShare instanceID=extension action=open details=via=responderChain result=true
+<APP> appLaunched version=2.1.0 protectedData=true activePrewarm=false appGroup=healthy
+<APP> VoiceNote instanceID=queue action=launch details=pending=true
+<APP> VoiceNote instanceID=stack action=present details=source=link ids=5D53B04D
+<APP> AppleEngine instanceID=app action=engineInstalled details=engine=simulator-host-speechanalyzer lang=fr
+<APP> VoiceNote instanceID=queue action=started details=id=5D53B04D seconds=5 chunks=1 mode=autoDetect activeModelEngine=AP downloadedModelOverApple=parakeet-tdt-0.6b-v3
+<APP> TranscriptionService instanceID=languageResolution action=resolved details=mode=autoDetect keyboard=fr engine=PK stt=fr sttEffective=no
+<APP> VoiceNote instanceID=queue action=finished details=id=5D53B04D chars=95 engine=PK lang=auto assumed=false savedToHistory=true elapsedMs=5349
+
+## (d)
+<SHARE> VoiceNoteShare instanceID=extension action=dropped details=count=1
+<SHARE> VoiceNoteShare instanceID=extension action=cold details=count=1
+<SHARE> VoiceNoteShare instanceID=extension action=open details=via=responderChain result=true
+<APP> appLaunched version=2.1.0 protectedData=true activePrewarm=false appGroup=healthy
+<APP> VoiceNote instanceID=queue action=launch details=pending=true
+<APP> VoiceNote instanceID=stack action=present details=source=link ids=DF2E1C5E
+<APP> AppleEngine instanceID=app action=appleOnlyGate details=context=init-preload modelReady=false canDictate=true
+<APP> AppleEngine instanceID=app action=appleOnlyGate details=context=voiceNote modelReady=false canDictate=true
+<APP> AppleEngine instanceID=app action=appleOnlyGate details=context=didBecomeActive modelReady=false canDictate=true
+<APP> AppleEngine instanceID=app action=engineInstalled details=engine=simulator-host-speechanalyzer lang=fr
+<APP> VoiceNote instanceID=queue action=started details=id=DF2E1C5E seconds=5 chunks=1 mode=autoDetect activeModelEngine=AP downloadedModelOverApple=none
+<APP> TranscriptionService instanceID=languageResolution action=resolved details=mode=autoDetect keyboard=fr engine=AP stt=fr sttEffective=yes
+<APP> VoiceNote instanceID=queue action=finished details=id=DF2E1C5E chars=39 engine=AP lang=fr assumed=true savedToHistory=true elapsedMs=1217
