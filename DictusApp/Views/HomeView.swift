@@ -398,6 +398,9 @@ struct HomeView: View {
     // MARK: - Parakeet (#1057)
 
     private func takeParakeetSwitchNotice() {
+        // Home sits behind the onboarding's cover: while it is up, the onboarding's last
+        // screen says it, and Home must not take the notice from under it.
+        guard KeyboardOnboardingGate.isOnboardingCompleted() else { return }
         if ParakeetHandoff.takeSwitchNotice(in: AppGroup.defaults) {
             showsParakeetSwitchNotice = true
         }

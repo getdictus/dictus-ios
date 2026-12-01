@@ -100,6 +100,11 @@ struct OnboardingView: View {
     /// trailing one.
     @State private var isGoingBack = false
 
+    /// Whether the completion step is Parakeet's offer (#1057). Decided when the step is
+    /// reached, not on every redraw: the switch to Parakeet ends the promise the page is
+    /// about, and the page must stay up to say so.
+    @State private var showsParakeetOffer = ParakeetOfferPage.isShown
+
     /// Reset when the first dictation is left, so Home does not open on its transcription.
     @EnvironmentObject private var coordinator: DictationCoordinator
 
@@ -190,7 +195,7 @@ struct OnboardingView: View {
                     case .completion:
                         // Apple's route with Parakeet offered (#1057): the last screen asks
                         // whether to install it, and shows the install once chosen.
-                        if ParakeetOfferPage.isShown {
+                        if showsParakeetOffer {
                             ParakeetOfferPage(modelManager: modelManager, onFinish: finish)
                         } else {
                             OnboardingSuccessView(onComplete: finish)
@@ -327,6 +332,9 @@ struct OnboardingView: View {
     }
 
     private func go(to newStep: OnboardingStep) {
+        if newStep == .completion {
+            showsParakeetOffer = ParakeetOfferPage.isShown
+        }
         OnboardingStep.save(newStep)
         show(newStep, goingBack: false)
     }
