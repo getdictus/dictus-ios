@@ -1986,10 +1986,11 @@ extension DictationCoordinator {
 /// and the class body is at its length budget (#146).
 extension DictationCoordinator {
 
-    /// Handle an audio session interruption that fired while dictation was active.
+    /// Handle an audio session interruption, or a media services reset, that fired
+    /// while dictation was active.
     ///
     /// UnifiedAudioEngine has already stopped the engine and posted the in-process
-    /// notification. The captured audio is still in the engine (#851): a recording
+    /// notification. The captured audio is still in the engine (#851, #933): a recording
     /// is stopped as if the user had tapped stop, and transcribed; a transcription
     /// already running goes on, it no longer needs the microphone. Only a dictation
     /// with nothing to keep fails: cancel the in-flight task, write a "failed"
@@ -2040,10 +2041,17 @@ extension DictationCoordinator {
         cleanupRecordingKeys()
         endPolishHandoff(abandonedAs: "interrupted")
 
-        // updateStatus(.failed) handles both the App Group write and the Darwin
-        // statusChanged post — no manual duplication needed (issue #106 review).
-        updateStatus(.failed)
         LiveActivityManager.shared.endDictationActivityForAudioInterruption()
+        if cause == .mediaServicesReset {
+            // #933: a bare `.failed` is silent, because `startDictation` cleared the error
+            // channel and the keyboard shows only what it finds there. A reset is not the
+            // user's doing, so it says so, held until the user acts like every other failure.
+            handleError(DictationFailureMessage.unexplainedFailure)
+        } else {
+            // updateStatus(.failed) handles both the App Group write and the Darwin
+            // statusChanged post — no manual duplication needed (issue #106 review).
+            updateStatus(.failed)
+        }
 
         if #available(iOS 14.0, *) {
             DictusLogger.app.warning("Dictation cancelled by audio session interruption")
