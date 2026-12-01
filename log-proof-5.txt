@@ -1,0 +1,11 @@
+26:[2026-12-01T17:34:41Z] DEBUG   [keyboard] <APP> diagnosticProbe component=AppleEngine instanceID=app action=onboardingRoute details=route=apple(languageCode: "fr", needsInstall: false) spoken=fr hasKeyboard=true preA14=false modelReady=false availability=re
+27:[2026-12-01T17:34:41Z] DEBUG   [keyboard] <APP> diagnosticProbe component=AppleEngine instanceID=app action=onboardingOffer details=plan=parakeetBehindApple("parakeet-tdt-0.6b-v3") offered=true download=none
+51:[2026-12-01T17:35:09Z] DEBUG   [keyboard] <APP> diagnosticProbe component=AppleEngine instanceID=app action=onboardingRoute details=resumed lang=fr
+82:[2026-12-01T17:35:09Z] INFO    [lifecycle] <APP> appWhisperKitLoaded model=apple-speechtranscriber
+102:[2026-12-01T17:35:14Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ParakeetHandoff instanceID=app action=chosen details=choice=parakeet state=notDownloaded listed=false
+103:[2026-12-01T17:35:14Z] INFO    [model] <APP> modelDownloadStarted name=parakeet-tdt-0.6b-v3 size=483MB
+216:[2026-12-01T17:35:49Z] INFO    [model] <APP> modelDownloadCompleted name=parakeet-tdt-0.6b-v3
+220:[2026-12-01T17:35:52Z] INFO    [model] <APP> modelCompilationCompleted name=parakeet-tdt-0.6b-v3 duration=2882ms
+223:[2026-12-01T17:35:52Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ParakeetHandoff instanceID=app action=switched details=trigger=compiled
+228:[2026-12-01T17:35:52Z] INFO    [model] <APP> modelCompilationCompleted name=parakeet-tdt-0.6b-v3 duration=95ms
+230:[2026-12-01T17:35:53Z] INFO    [lifecycle] <APP> appWhisperKitLoaded model=parakeet-tdt-0.6b-v3

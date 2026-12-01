@@ -4,6 +4,11 @@ PR #1139, head `493e5e5d`. Before = the investigation on
 [`proofs/1057-apple-onboarding-autoswitch`](https://github.com/getdictus/dictus-ios/tree/proofs/1057-apple-onboarding-autoswitch)
 (develop `4a34f34d`). After = this branch.
 
+> **Update (head `b171d121`, commits `1df5bf0f` + `b171d121`):** the language step no longer downloads
+> anything. Parakeet's download now starts at « Installer Parakeet ». Cases (1)–(4) below were run on
+> `493e5e5d`, where the download still started at the language step; section (5) is the run on the new
+> code. « Rester sur Apple » now keeps a Parakeet that is already complete, installed but inactive.
+
 ## Method
 
 Same as the investigation. Each run is a new `Dictus Verify …` simulator (iPhone 17, iOS 26.5, French,
@@ -110,3 +115,51 @@ stopped. Parakeet unlisted, `activeModel` removed, `speechEngineChoice = apple`,
   `DictationCoordinator.status` the rule reads, but no keyboard dictation was driven in this run.
 - The voice-note queue deferral (unit-tested rule; no shared voice note in the simulator).
 - Anything about an iPhone: background scheduling, timings, memory.
+
+## (5) Nothing downloads before « Installer Parakeet »; copy changes (commit `1df5bf0f`)
+
+Fresh `verify-dictus-ios` simulator, Debug build of `1df5bf0f`, French, Apple stub, same method. The
+language step is confirmed, the run waits 15 s on the next step, then jumps to the last screen as above.
+
+| Language step, fr | Language step, en | After Continuer: no popup | Last screen: nothing downloaded yet | Download started by « Installer Parakeet » | Switched |
+|---|---|---|---|---|---|
+| ![](5-01-language-step-fr.png) | ![](5-02-language-step-en.png) | ![](5-03-after-confirm-no-popup-fr.png) | ![](5-04-offer-nothing-downloaded-yet.png) | ![](5-05-download-started-by-install.png) | ![](5-06-switched.png) |
+
+```
+17:34:41 AppleEngine action=onboardingRoute route=apple(languageCode: "fr", needsInstall: false) …
+17:34:41 AppleEngine action=onboardingOffer plan=parakeetBehindApple("parakeet-tdt-0.6b-v3") offered=true download=none
+         (no modelDownloadStarted / modelDownloadProgress / modelDownloadTaskState line until the next one)
+17:35:14 ParakeetHandoff action=chosen choice=parakeet state=notDownloaded listed=false
+17:35:14 modelDownloadStarted name=parakeet-tdt-0.6b-v3 size=483MB
+17:35:49 modelDownloadCompleted
+17:35:52 ParakeetHandoff action=switched trigger=compiled
+17:35:53 appWhisperKitLoaded model=parakeet-tdt-0.6b-v3
+```
+
+Before (`493e5e5d` and earlier): `AppleEngine action=onboardingDownload plan=parakeetBehindApple(…) handoff=true`
+followed at once by `modelDownloadStarted` at the language step, then the popup « Vous pouvez déjà
+dicter / Dictus télécharge Parakeet… en arrière-plan » ([1057 investigation a-02-popup](https://github.com/getdictus/dictus-ios/blob/proofs/1057-apple-onboarding-autoswitch/a-02-popup.png?raw=true)).
+After: no popup on Apple's route. The next step is « Activez le clavier ».
+
+| Text | Before | After |
+|---|---|---|
+| Language step, fr | La reconnaissance vocale d’Apple pour votre langue, intégrée à iOS : vous pouvez dicter tout de suite. Dictus télécharge Parakeet (~483 Mo), plus précis, en arrière-plan. Modifiable dans Modèles. | La reconnaissance vocale d’Apple pour votre langue, intégrée à iOS : vous pouvez dicter tout de suite. À la fin, Dictus vous proposera Parakeet (~483 Mo), plus précis. Modifiable dans Modèles. |
+| Language step, en | Apple's speech recognition for your language, built into iOS: you can dictate at once. Dictus downloads Parakeet (~483 MB), more accurate, in the background. You can change it in Models. | Apple's speech recognition for your language, built into iOS: you can dictate at once. At the end, Dictus will offer you Parakeet (~483 MB), more accurate. You can change it in Models. |
+| Popup (Apple's route) | « Vous pouvez déjà dicter » / « Dictus télécharge Parakeet (~483 Mo), plus précis, en arrière-plan. Ça va plus vite si Dictus reste ouvert. » | Removed: nothing downloads, so there is nothing to keep open. Today's route keeps « Gardez Dictus ouvert ». |
+| Home card, fr | Plus précis que le modèle d’Apple, et il fonctionne hors connexion. L’installation prend environ 2 minutes. | Plus précis que le modèle d’Apple. L’installation prend environ 2 minutes. |
+| Home card, en | More accurate than Apple's model, and it works offline. Installing it takes about 2 minutes. | More accurate than Apple's model. Installing it takes about 2 minutes. |
+
+| Home card, fr | Home card, en |
+|---|---|
+| ![](5-07-home-card-fr.png) | ![](5-08-home-card-en.png) |
+
+The two card captures come from a state set by hand on the same simulator after the switch
+(`speechEngineChoice = apple`, `parakeetOffer = declined`): they show the text, not the decline flow,
+which case (2) shows. The English captures use `-AppleLanguages (en)` (card) and an English device
+(language step).
+
+« Rester sur Apple » with Parakeet already complete (`b171d121`) is covered by unit tests
+(`ModelRecoveryTests.testDeclinedCompleteNotRegisteredIsAdoptedNotDeleted`,
+`testDeclinedPartialIsDeletedNotResumed`, `ParakeetHandoffTests.testStayingOnAppleNeverSwitchesEvenWithParakeetReady`),
+not driven here. With the new flow, Parakeet can only be complete at that answer on an install an older
+build started.
