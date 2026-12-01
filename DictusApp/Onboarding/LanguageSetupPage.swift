@@ -247,8 +247,8 @@ struct LanguageSetupPage: View {
         let recommended = setup.recommendedModel(on: capabilities)
         let info = ModelInfo.forIdentifier(recommended)
         // Apple's route (#1057): the user dictates with Apple's model at once, so the line
-        // says so. Parakeet recommended: the line says the end of the onboarding offers it;
-        // nothing downloads before. Any other recommendation: nothing is offered. Same rules as Confirm
+        // says so. Parakeet recommended: it downloads behind Apple, and the line says that
+        // too. Any other recommendation: nothing downloads. Same rules as Confirm
         // (`OnboardingEngineRoute`, `OnboardingConfirmDownload`).
         let expectsApple = OnboardingEngineRoute.expectsApple(
             for: setup, systemMajorVersion: ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
@@ -260,9 +260,9 @@ struct LanguageSetupPage: View {
                 .foregroundStyle(.tertiary)
                 .accessibilityHidden(true)
             Group {
-                if expectsApple, let info, OnboardingConfirmDownload.offersParakeet(recommendedModel: recommended) {
-                    Text("Apple's speech recognition for your language, built into iOS: you can dictate at once. At the end, Dictus will offer you Parakeet (\(info.sizeLabel)), more accurate. You can change it in Models.",
-                         comment: "Onboarding language screen, small type, when Apple's on-device model covers the language and Parakeet is the recommended model (#1057): the user dictates with Apple, and the last screen offers Parakeet; nothing downloads before. The argument is Parakeet's size (~483 MB).")
+                if expectsApple, let info, OnboardingConfirmDownload.downloadsBehindApple(recommendedModel: recommended) {
+                    Text("Apple's speech recognition for your language, built into iOS: you can dictate at once. Dictus downloads Parakeet (\(info.sizeLabel)), more accurate, in the background. You can change it in Models.",
+                         comment: "Onboarding language screen, small type, when Apple's on-device model covers the language and Parakeet is the recommended model (#1057): the user dictates with Apple while Parakeet downloads. The argument is Parakeet's size (~483 MB).")
                 } else if expectsApple {
                     Text("Apple's speech recognition for your language, built into iOS: Dictus downloads nothing. You can change it in Models.",
                          comment: "Onboarding language screen, small type, when Apple's on-device model covers the language (#1057): confirming downloads no Dictus model.")

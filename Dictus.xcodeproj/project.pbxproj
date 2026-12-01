@@ -150,7 +150,7 @@
 		AA0000A8 /* DebugLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000A8 /* DebugLogView.swift */; };
 		B565F0A1 /* FeedbackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B565F0A2 /* FeedbackView.swift */; };
 		AA0000A9 /* OnboardingSuccessView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000A9 /* OnboardingSuccessView.swift */; };
-		AA001059 /* ParakeetOfferPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA101059 /* ParakeetOfferPage.swift */; };
+		AA001059 /* ModelOfferPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA101059 /* ModelOfferPage.swift */; };
 		A1057203 /* AppleModelPreparationPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1057204 /* AppleModelPreparationPage.swift */; };
 		A1057201 /* OnboardingAppleEngineSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1057202 /* OnboardingAppleEngineSetup.swift */; };
 		AA0000B0 /* EmojiData.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000B0 /* EmojiData.swift */; };
@@ -447,7 +447,7 @@
 		AA1000A8 /* DebugLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugLogView.swift; sourceTree = "<group>"; };
 		B565F0A2 /* FeedbackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackView.swift; sourceTree = "<group>"; };
 		AA1000A9 /* OnboardingSuccessView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingSuccessView.swift; sourceTree = "<group>"; };
-		AA101059 /* ParakeetOfferPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParakeetOfferPage.swift; sourceTree = "<group>"; };
+		AA101059 /* ModelOfferPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelOfferPage.swift; sourceTree = "<group>"; };
 		A1057204 /* AppleModelPreparationPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleModelPreparationPage.swift; sourceTree = "<group>"; };
 		A1057202 /* OnboardingAppleEngineSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingAppleEngineSetup.swift; sourceTree = "<group>"; };
 		AA1000B0 /* EmojiData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiData.swift; sourceTree = "<group>"; };
@@ -957,7 +957,7 @@
 				AA1000A5 /* GlobeKeyTutorialPage.swift */,
 				AA1000EA /* LanguageSetupPage.swift */,
 				AA1000A9 /* OnboardingSuccessView.swift */,
-				AA101059 /* ParakeetOfferPage.swift */,
+				AA101059 /* ModelOfferPage.swift */,
 				A1057204 /* AppleModelPreparationPage.swift */,
 				A1057202 /* OnboardingAppleEngineSetup.swift */,
 			);
@@ -1591,7 +1591,7 @@
 				AA0000A4 /* ModelDownloadPage.swift in Sources */,
 				AA0000A5 /* GlobeKeyTutorialPage.swift in Sources */,
 				AA0000A9 /* OnboardingSuccessView.swift in Sources */,
-				AA001059 /* ParakeetOfferPage.swift in Sources */,
+				AA001059 /* ModelOfferPage.swift in Sources */,
 				A1057203 /* AppleModelPreparationPage.swift in Sources */,
 				A1057201 /* OnboardingAppleEngineSetup.swift in Sources */,
 				AA0000A6 /* SettingsView.swift in Sources */,

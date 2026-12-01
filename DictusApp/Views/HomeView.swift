@@ -18,18 +18,14 @@ struct HomeView: View {
     /// Raises the model preparation screen when a tap arrives during a load (#484).
     @Environment(\.presentModelPreparation) private var presentModelPreparation
 
-    /// Opens the Models tab: the « Try Parakeet » card's button (#1057).
+    /// Opens the Models tab: the « Try <model> » card's button (#1057).
     var openModels: () -> Void = {}
 
     @State private var showCopiedFeedback = false
 
-    /// The one-time line after Dictus switched to Parakeet by itself (#1057), taken from
-    /// the App Group on appearance and kept for this visit of the screen.
-    @State private var showsParakeetSwitchNotice = false
-
-    /// Bumped when the « Try Parakeet » card is closed, so the screen redraws: the
+    /// Bumped when the « Try <model> » card is closed, so the screen redraws: the
     /// dismissal lives in the App Group, which SwiftUI does not observe.
-    @State private var tryParakeetDismissals = 0
+    @State private var tryCardDismissals = 0
 
     /// Drives the history sheet (#70).
     @State private var showHistory = false
@@ -215,10 +211,7 @@ struct HomeView: View {
             // Apple's engine may have changed since (a language change, an install). Only
             // read for a user who picked it (#1057).
             Task { await modelManager.refreshAppleEngineReadiness() }
-            takeParakeetSwitchNotice()
         }
-        // The switch can happen with Home on screen: a dictation that deferred it ended.
-        .onChange(of: modelManager.speechEngineChoice) { _, _ in takeParakeetSwitchNotice() }
         // The keyboard arms modes from another app, so the change lands while this
         // screen is in the background. Coming back to the foreground is when the badge
         // has to catch up — the keyboard does the same on every appearance
@@ -237,7 +230,6 @@ struct HomeView: View {
             // the cover, onAppear does NOT re-fire. This notification-based refresh
             // ensures HomeView shows the correct model state immediately.
             modelManager.loadState()
-            takeParakeetSwitchNotice()
         }
     }
 
@@ -252,15 +244,9 @@ struct HomeView: View {
             // Model status card
             modelStatusCard
 
-            // Dictus has just switched to Parakeet, as the user asked at the end of the
-            // onboarding (#1057). Said once.
-            if showsParakeetSwitchNotice {
-                parakeetSwitchNotice
-            }
-
-            // The user stayed on Apple at the end of the onboarding (#1057).
-            if showsTryParakeetCard {
-                tryParakeetCard
+            // The user said Non to the recommended model at the end of the onboarding (#1057).
+            if showsTryModelCard {
+                tryModelCard
             }
 
             // Last transcription preview
@@ -395,59 +381,42 @@ struct HomeView: View {
         .accessibilityIdentifier("home.activeModel.apple")
     }
 
-    // MARK: - Parakeet (#1057)
+    // MARK: - Recommended model card (#1057)
 
-    private func takeParakeetSwitchNotice() {
-        // Home sits behind the onboarding's cover: while it is up, the onboarding's last
-        // screen says it, and Home must not take the notice from under it.
-        guard KeyboardOnboardingGate.isOnboardingCompleted() else { return }
-        if ParakeetHandoff.takeSwitchNotice(in: AppGroup.defaults) {
-            showsParakeetSwitchNotice = true
-        }
-    }
-
-    private var parakeetSwitchNotice: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "checkmark.circle.fill")
-                .foregroundColor(.dictusSuccess)
-            Text("Parakeet is ready: Dictus now uses it for dictation.",
-                 comment: "Shown once, when Dictus has switched from Apple's model to Parakeet by itself (#1057).")
-                .font(.dictusCaption)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding()
-        .dictusGlass()
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("home.parakeetSwitchNotice")
-    }
-
-    private var showsTryParakeetCard: Bool {
-        _ = tryParakeetDismissals
-        return ParakeetHandoff.showsTryParakeetCard(
+    private var showsTryModelCard: Bool {
+        _ = tryCardDismissals
+        return ParakeetHandoff.showsTryCard(
             in: AppGroup.defaults, appleDictates: modelManager.activeSpeechEngine?.engine == .apple
         )
     }
 
-    private var tryParakeetCard: some View {
+    /// The offered model's name, never a hard-coded one: the onboarding offers whatever it
+    /// recommended for the language.
+    private var offeredModelName: String {
+        let identifier = modelManager.offeredModel
+        return ModelInfo.forIdentifier(identifier)?.localizedDisplayName ?? identifier
+    }
+
+    private var tryModelCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Try Parakeet", comment: "Home card title (#1057), for a user who kept Apple's model at the end of the onboarding.")
+                Text("Try \(offeredModelName)", comment: "Home card title (#1057), for a user who said No to the recommended model at the end of the onboarding. The argument is that model's name, e.g. Parakeet v3.")
                     .font(.dictusSubheading)
                 Spacer()
                 Button {
-                    ParakeetHandoff.dismissTryParakeetCard(in: AppGroup.defaults)
+                    ParakeetHandoff.dismissTryCard(in: AppGroup.defaults)
                     PersistentLog.log(.diagnosticProbe(component: "ParakeetHandoff", instanceID: "app",
                                                        action: "tryCardDismissed", details: ""))
-                    tryParakeetDismissals += 1
+                    tryCardDismissals += 1
                 } label: {
                     Image(systemName: "xmark")
                         .foregroundColor(.secondary)
                 }
                 .accessibilityLabel(Text("Close"))
-                .accessibilityIdentifier("home.tryParakeet.close")
+                .accessibilityIdentifier("home.tryModel.close")
             }
-            Text("More accurate than Apple's model. Installing it takes about 2 minutes.",
-                 comment: "Home « Try Parakeet » card (#1057): why Parakeet, and how long its install takes.")
+            Text("More accurate than Apple's model.",
+                 comment: "Home « Try <model> » card (#1057): why the recommended model.")
                 .font(.dictusCaption)
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -456,10 +425,10 @@ struct HomeView: View {
                                                    action: "tryCardOpenedModels", details: ""))
                 openModels()
             } label: {
-                Text("Open Models", comment: "Home « Try Parakeet » card button (#1057): opens the Models tab, where Parakeet is installed.")
+                Text("Open Models", comment: "Home « Try <model> » card button (#1057): opens the Models tab, where the model can be picked.")
                     .font(.dictusCaption.weight(.semibold))
             }
-            .accessibilityIdentifier("home.tryParakeet.openModels")
+            .accessibilityIdentifier("home.tryModel.openModels")
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)

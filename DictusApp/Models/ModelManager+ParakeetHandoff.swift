@@ -1,6 +1,6 @@
 // DictusApp/Models/ModelManager+ParakeetHandoff.swift
-// The last onboarding screen's answer about Parakeet, and the switch to it once it is ready
-// (#1057, Pierre's decision 2026-12-01).
+// The last onboarding step's Oui / Non about the recommended model, and the switch to it
+// once it is ready (#1057, design v3).
 import Foundation
 import Combine
 import DictusCore
@@ -9,9 +9,9 @@ extension ModelManager {
 
     /// What asked for the switch to be considered, for the log line.
     enum HandoffTrigger: String {
-        /// The user answered « Install Parakeet » on the last onboarding screen.
+        /// The user said Oui on the last onboarding step.
         case choice
-        /// Parakeet's compile has just finished.
+        /// The offered model's compile has just finished.
         case compiled
         /// The app came back to the foreground.
         case foreground
@@ -24,71 +24,50 @@ extension ModelManager {
     /// onboarding's instance and the tabs' instance both watch them.
     private static var switchDeferred = false
 
+    /// The model the onboarding offered: the one the language step started downloading.
+    /// Falls back to today's recommendation for a state written before the model was stored.
+    var offeredModel: String {
+        ParakeetHandoff.offeredModel(in: AppGroup.defaults) ?? ModelInfo.recommendedIdentifier()
+    }
+
+    /// Whether the offered model is downloaded and compiled, ready to dictate.
+    var isOfferedModelReady: Bool {
+        let identifier = offeredModel
+        return downloadedModels.contains(identifier) && modelStates[identifier] == .ready
+    }
+
     // MARK: - The answer
 
-    /// « Install Parakeet »: records the promise and starts the download (since 2026-12-01
-    /// nothing downloads before this answer). A transfer an older build started at the
-    /// language step is left to finish. Parakeet already compiled: the switch happens at once.
-    func installParakeetFromOffer() {
-        let identifier = ModelInfo.parakeetV3Identifier
-        ParakeetHandoff.choose(.parakeet, in: AppGroup.defaults)
-        let state = modelStates[identifier]
-        log("chosen", "choice=parakeet state=\(Self.describe(state)) listed=\(downloadedModels.contains(identifier))")
-        if downloadedModels.contains(identifier), state == .ready {
+    /// Oui: records the promise. Model ready: the switch happens now. Otherwise the caller
+    /// shows the usual preparation screen (`ModelDownloadPage`), which follows the download
+    /// the language step started, or starts it again, and the switch follows the compile.
+    func acceptModelOffer() {
+        ParakeetHandoff.choose(.recommendedModel, in: AppGroup.defaults)
+        let identifier = offeredModel
+        log("chosen", "choice=yes model=\(identifier) state=\(Self.describe(modelStates[identifier])) "
+            + "listed=\(downloadedModels.contains(identifier))")
+        if isOfferedModelReady {
             evaluateParakeetHandoff(trigger: .choice)
-            return
-        }
-        guard state != .downloading, state != .prewarming else { return }
-        Task { [weak self] in
-            // Failures land in `downloadModel`'s own catch, which sets `.error` (the page's
-            // Retry) and logs.
-            try? await self?.downloadModel(identifier)
         }
     }
 
-    /// « Stay on Apple »: nothing downloads and nothing switches. Nothing has started since
-    /// 2026-12-01, so this is a no-op then. For a transfer an older build started at the
-    /// language step (Pierre, 2026-12-01): a PARTIAL download stops and its files go (#493's
-    /// cancel); a COMPLETE Parakeet is kept, installed and inactive, under « Téléchargés »,
-    /// registered first if it was not yet. The engine stays Apple: the promise is cleared.
-    func declineParakeetOffer() async {
-        let identifier = ModelInfo.parakeetV3Identifier
+    /// Non: records the refusal. Nothing is cancelled or deleted: a download in progress
+    /// goes on (and resumes after a kill), and the model lands installed and inactive, under
+    /// « Téléchargés », with Apple still dictating. Home offers a card.
+    func declineModelOffer() {
         ParakeetHandoff.choose(.apple, in: AppGroup.defaults)
-        let state = modelStates[identifier]
-        if downloadedModels.contains(identifier) {
-            log("chosen", "choice=apple download=keptComplete")
-        } else if state == .prewarming {
-            // Every byte is here and the compile is running; deleting files under it would
-            // fail the compile. The model lands under « Téléchargés » and Apple stays.
-            log("chosen", "choice=apple download=keptCompiling")
-        } else if Self.hasCompleteFilesOnDisk(identifier) {
-            // Complete but not registered yet (the compile never ran): register it, which
-            // compiles it; `evaluateParakeetHandoff` finds no promise and does not switch.
-            log("chosen", "choice=apple download=keptCompleteRegistering")
-            Task { [weak self] in
-                try? await self?.downloadModel(identifier)
-            }
-        } else if canCancelDownload(identifier) {
-            log("chosen", "choice=apple download=cancelled")
-            await cancelDownload(identifier)
-        } else if !Self.hasFilesOnDisk(identifier), !BackgroundModelDownloadService.hasUnfinishedTransfer(for: identifier) {
-            // Since 2026-12-01 the usual case: nothing was ever downloaded.
-            log("chosen", "choice=apple download=none")
-        } else {
-            // No transfer on screen, but a manifest, partials or files from one.
-            log("chosen", "choice=apple download=discarded state=\(Self.describe(state))")
-            await BackgroundModelDownloadService.shared.cancelTransfer(for: identifier)
-            cleanupFailedModel(identifier)
-        }
+        let identifier = offeredModel
+        log("chosen", "choice=no model=\(identifier) state=\(Self.describe(modelStates[identifier])) "
+            + "listed=\(downloadedModels.contains(identifier))")
     }
 
     // MARK: - The switch
 
-    /// Switches to Parakeet if the user asked for it, it is ready, and nothing is being
+    /// Switches to the offered model if the user said Oui, it is ready, and nothing is being
     /// dictated or transcribed (`ParakeetHandoff.decideSwitch`). One log line per decision
     /// while a promise is pending; silent otherwise.
     ///
-    /// - Returns: whether it switched, in which case Parakeet is being loaded.
+    /// - Returns: whether it switched, in which case the model is being loaded.
     @discardableResult
     func evaluateParakeetHandoff(trigger: HandoffTrigger) -> Bool {
         let defaults = AppGroup.defaults
@@ -97,22 +76,27 @@ extension ModelManager {
             Self.switchDeferred = false
             return false
         }
-        let identifier = ModelInfo.parakeetV3Identifier
+        let identifier = offeredModel
         let decision = ParakeetHandoff.decideSwitch(
             isPending: isPending,
             choice: SpeechEngineChoice.read(from: defaults),
-            parakeetReady: downloadedModels.contains(identifier) && modelStates[identifier] == .ready,
+            modelReady: isOfferedModelReady,
             dictationActive: ParakeetHandoff.isDictationActive(DictationCoordinator.shared.status),
             voiceNotesRunning: VoiceNoteProcessor.shared.isRunning
         )
         switch decision {
         case .skipped(let reason):
-            Self.switchDeferred = false
-            log("skipped", "reason=\(reason) trigger=\(trigger.rawValue)")
+            // Not for "modelNotReady": the other instance may still see the model as not
+            // ready (the peer broadcast is asynchronous) while this one deferred the switch;
+            // clearing the shared flag there would drop that retry (#1057, review).
+            if reason != "modelNotReady" {
+                Self.switchDeferred = false
+            }
+            log("skipped", "reason=\(reason) model=\(identifier) trigger=\(trigger.rawValue)")
             return false
         case .deferred(let reason):
             Self.switchDeferred = true
-            log("deferred", "reason=\(reason) trigger=\(trigger.rawValue)")
+            log("deferred", "reason=\(reason) model=\(identifier) trigger=\(trigger.rawValue)")
             return false
         case .switched:
             Self.switchDeferred = false
@@ -121,11 +105,11 @@ extension ModelManager {
             ParakeetHandoff.recordSwitch(in: defaults)
             persistState()
             // The other instance re-reads the App Group on a "ready" broadcast, so Home
-            // and the onboarding screen agree on the engine.
+            // and the onboarding agree on the engine.
             setState(.ready, for: identifier)
-            log("switched", "trigger=\(trigger.rawValue)")
+            log("switched", "model=\(identifier) trigger=\(trigger.rawValue)")
             PersistentLog.log(.modelSelected(name: identifier))
-            // The choice now names the downloaded model, so this loads Parakeet, not Apple.
+            // The choice now names the downloaded model, so this loads it, not Apple.
             DictationCoordinator.shared.preloadActiveModel()
             return true
         }
