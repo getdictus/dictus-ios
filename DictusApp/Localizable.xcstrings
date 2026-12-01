@@ -1973,25 +1973,25 @@
         }
       }
     },
-    "Apple's speech recognition for your language, built into iOS: you can dictate at once. At the end, Dictus will offer you Parakeet (%@), more accurate. You can change it in Models." : {
-      "comment" : "Onboarding language screen, small type, when Apple's on-device model covers the language and Parakeet is the recommended model (#1057): the user dictates with Apple, and the last screen offers Parakeet; nothing downloads before. The argument is Parakeet's size (~483 MB).",
+    "Apple's speech recognition for your language, built into iOS: you can dictate at once. Dictus downloads Parakeet (%@), more accurate, in the background. You can change it in Models." : {
+      "comment" : "Onboarding language screen, small type, when Apple's on-device model covers the language and Parakeet is the recommended model (#1057): the user dictates with Apple while Parakeet downloads. The argument is Parakeet's size (~483 MB).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apples Spracherkennung für deine Sprache, in iOS integriert: Du kannst sofort diktieren. Am Ende bietet dir Dictus Parakeet (%@) an, genauer. Änderbar unter „Modelle“."
+            "value" : "Apples Spracherkennung für deine Sprache, in iOS integriert: Du kannst sofort diktieren. Dictus lädt Parakeet (%@), genauer, im Hintergrund. Änderbar unter „Modelle“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El reconocimiento de voz de Apple para tu idioma, integrado en iOS: puedes dictar enseguida. Al final, Dictus te ofrecerá Parakeet (%@), más preciso. Puedes cambiarlo en Modelos."
+            "value" : "El reconocimiento de voz de Apple para tu idioma, integrado en iOS: puedes dictar enseguida. Dictus descarga Parakeet (%@), más preciso, en segundo plano. Puedes cambiarlo en Modelos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La reconnaissance vocale d’Apple pour votre langue, intégrée à iOS : vous pouvez dicter tout de suite. À la fin, Dictus vous proposera Parakeet (%@), plus précis. Modifiable dans Modèles."
+            "value" : "La reconnaissance vocale d’Apple pour votre langue, intégrée à iOS : vous pouvez dicter tout de suite. Dictus télécharge Parakeet (%@), plus précis, en arrière-plan. Modifiable dans Modèles."
           }
         }
       }
@@ -2920,29 +2920,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uniquement dans les builds Debug. Dans les builds TestFlight et App Store, ces fonctions sont toujours actives, quel que soit le réglage ici."
-          }
-        }
-      }
-    },
-    "Downloading Parakeet… %lld%%" : {
-      "comment" : "Last onboarding screen (#1057): Parakeet's download progress, in percent.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parakeet wird geladen… %lld %%"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Descargando Parakeet… %lld %%"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Téléchargement de Parakeet… %lld %%"
           }
         }
       }
@@ -4116,6 +4093,29 @@
         }
       }
     },
+    "Dictus is downloading Parakeet (%@), more accurate, in the background. It goes faster if Dictus stays open." : {
+      "comment" : "Onboarding popup message on Apple's route (#1057), under the title « You can already dictate ». The argument is Parakeet's size (~483 MB).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictus lädt Parakeet (%@), genauer, im Hintergrund. Es geht schneller, wenn Dictus geöffnet bleibt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictus descarga Parakeet (%@), más preciso, en segundo plano. Va más rápido si Dictus sigue abierto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictus télécharge Parakeet (%@), plus précis, en arrière-plan. Ça va plus vite si Dictus reste ouvert."
+          }
+        }
+      }
+    },
     "Dictus is open source: anyone can read its code on GitHub." : {
       "comment" : "Full Access explainer sheet, third point, detail (#704).",
       "localizations" : {
@@ -4997,29 +4997,6 @@
         }
       }
     },
-    "Install Parakeet" : {
-      "comment" : "Last onboarding screen on Apple's route (#1057): installs Parakeet, which Dictus switches to once ready.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parakeet installieren"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Instalar Parakeet"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Installer Parakeet"
-          }
-        }
-      }
-    },
     "Keyboard features still being tested, off by default. Only in test versions of Dictus." : {
       "comment" : "Settings › Keyboard: footer under the Experiments row.",
       "localizations" : {
@@ -5112,25 +5089,25 @@
         }
       }
     },
-    "More accurate than Apple's model. Installing it takes about 2 minutes." : {
-      "comment" : "Home « Try Parakeet » card (#1057): why Parakeet, and how long its install takes.",
+    "More accurate than Apple's model." : {
+      "comment" : "Home « Try <model> » card (#1057): why the recommended model.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Genauer als das Modell von Apple. Die Installation dauert etwa 2 Minuten."
+            "value" : "Genauer als das Modell von Apple."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Más preciso que el modelo de Apple. La instalación tarda unos 2 minutos."
+            "value" : "Más preciso que el modelo de Apple."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plus précis que le modèle d’Apple. L’installation prend environ 2 minutes."
+            "value" : "Plus précis que le modèle d’Apple."
           }
         }
       }
@@ -5154,6 +5131,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nécessite une langue de transcription, pas la détection automatique."
+          }
+        }
+      }
+    },
+    "No" : {
+      "comment" : "Answer to the last onboarding step's question (#1057): stay on Apple's model.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nein"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non"
           }
         }
       }
@@ -5274,7 +5274,7 @@
       }
     },
     "Open Models" : {
-      "comment" : "Home « Try Parakeet » card button (#1057): opens the Models tab, where Parakeet is installed.",
+      "comment" : "Home « Try <model> » card button (#1057): opens the Models tab, where the model can be picked.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5292,29 +5292,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir Modèles"
-          }
-        }
-      }
-    },
-    "Parakeet is ready: Dictus now uses it for dictation." : {
-      "comment" : "Shown once, when Dictus has switched from Apple's model to Parakeet by itself (#1057).",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parakeet ist bereit: Dictus diktiert jetzt damit."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parakeet está listo: Dictus ya lo usa para dictar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parakeet est prêt : Dictus l’utilise maintenant pour dicter."
           }
         }
       }
@@ -5549,29 +5526,6 @@
         }
       }
     },
-    "Stay on Apple" : {
-      "comment" : "Last onboarding screen on Apple's route (#1057): keeps Apple's model, nothing downloads.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bei Apple bleiben"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quedarme con Apple"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rester sur Apple"
-          }
-        }
-      }
-    },
     "Swipe to delete words" : {
       "comment" : "Settings › Keyboard › Typing: toggle for sliding left from the delete key to erase word by word (#609).",
       "localizations" : {
@@ -5641,25 +5595,25 @@
         }
       }
     },
-    "Try Parakeet" : {
-      "comment" : "Home card title (#1057), for a user who kept Apple's model at the end of the onboarding.",
+    "Try %@" : {
+      "comment" : "Home card title (#1057), for a user who said No to the recommended model at the end of the onboarding. The argument is that model's name, e.g. Parakeet v3.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parakeet ausprobieren"
+            "value" : "%@ ausprobieren"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Probar Parakeet"
+            "value" : "Probar %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Essayer Parakeet"
+            "value" : "Essayer %@"
           }
         }
       }
@@ -6959,48 +6913,71 @@
         }
       }
     },
-    "You can already dictate with Apple's model while Parakeet installs." : {
-      "comment" : "Last onboarding screen (#1057), while Parakeet downloads and compiles after the user chose to install it.",
+    "Yes" : {
+      "comment" : "Answer to the last onboarding step's question (#1057): use the recommended model.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du kannst schon mit dem Modell von Apple diktieren, während Parakeet installiert wird."
+            "value" : "Ja"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ya puedes dictar con el modelo de Apple mientras se instala Parakeet."
+            "value" : "Sí"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous pouvez déjà dicter avec le modèle d’Apple pendant que Parakeet s’installe."
+            "value" : "Oui"
           }
         }
       }
     },
-    "You're dictating with Apple's model. Parakeet is more accurate: install it now? (about 2 minutes, keep the app open)" : {
-      "comment" : "Last onboarding screen on Apple's route (#1057), above « Install Parakeet » and « Stay on Apple ».",
+    "You can already dictate" : {
+      "comment" : "Onboarding popup title on Apple's route (#1057): Apple's model dictates now while Parakeet downloads.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du diktierst mit dem Modell von Apple. Parakeet ist genauer: jetzt installieren? (etwa 2 Minuten, lass die App geöffnet)"
+            "value" : "Du kannst schon diktieren"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estás dictando con el modelo de Apple. Parakeet es más preciso: ¿lo instalamos ahora? (unos 2 minutos, mantén la app abierta)"
+            "value" : "Ya puedes dictar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous dictez avec le modèle d’Apple. Parakeet est plus précis : on l’installe maintenant ? (environ 2 minutes, gardez l’app ouverte)"
+            "value" : "Vous pouvez déjà dicter"
+          }
+        }
+      }
+    },
+    "You're using Apple's model. Do you want to use %@, more accurate?" : {
+      "comment" : "Last onboarding step on Apple's route (#1057): asks whether to switch to the recommended model once it is ready. The argument is that model's name, e.g. Parakeet v3.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du nutzt das Modell von Apple. Möchtest du %@ verwenden, genauer?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estás usando el modelo de Apple. ¿Quieres usar %@, más preciso?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous utilisez le modèle d’Apple. Voulez-vous utiliser %@, plus précis ?"
           }
         }
       }

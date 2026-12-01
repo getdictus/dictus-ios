@@ -2,12 +2,13 @@
 import XCTest
 @testable import DictusCore
 
-/// #1057 (Pierre's decision 2026-12-01): the last onboarding screen's answer about Parakeet,
-/// the switch once it is ready, and what Home says.
+/// #1057, design v3 (Pierre, 2026-12-01 evening): the last onboarding step's Oui / Non about
+/// the recommended model, the switch once it is ready, and Home's card.
 final class ParakeetHandoffTests: XCTestCase {
 
     private var defaults: UserDefaults!
     private let suiteName = "ParakeetHandoffTests"
+    private let turbo = "openai_whisper-large-v3-v20240930_turbo_632MB"
 
     override func setUp() {
         super.setUp()
@@ -21,53 +22,62 @@ final class ParakeetHandoffTests: XCTestCase {
         super.tearDown()
     }
 
-    private func decide(isPending: Bool = true, choice: SpeechEngineChoice = .apple, parakeetReady: Bool = true,
+    private func decide(isPending: Bool = true, choice: SpeechEngineChoice = .apple, modelReady: Bool = true,
                         dictationActive: Bool = false,
                         voiceNotesRunning: Bool = false) -> ParakeetHandoff.SwitchDecision {
-        ParakeetHandoff.decideSwitch(isPending: isPending, choice: choice, parakeetReady: parakeetReady,
+        ParakeetHandoff.decideSwitch(isPending: isPending, choice: choice, modelReady: modelReady,
                                      dictationActive: dictationActive, voiceNotesRunning: voiceNotesRunning)
     }
 
     // MARK: - The answer
 
     func testOfferAloneIsNoPromise() {
-        ParakeetHandoff.markOffered(in: defaults)
+        ParakeetHandoff.markOffered(model: ModelInfo.parakeetV3Identifier, in: defaults)
         XCTAssertEqual(ParakeetHandoff.offer(in: defaults), .awaitingChoice)
+        XCTAssertEqual(ParakeetHandoff.offeredModel(in: defaults), ModelInfo.parakeetV3Identifier)
         XCTAssertFalse(ParakeetHandoff.isPending(in: defaults))
     }
 
-    func testChoosingParakeetRecordsThePromiseAndClosesTheOffer() {
-        ParakeetHandoff.markOffered(in: defaults)
-        ParakeetHandoff.choose(.parakeet, in: defaults)
+    func testOuiRecordsThePromiseAndKeepsTheModel() {
+        ParakeetHandoff.markOffered(model: turbo, in: defaults)
+        ParakeetHandoff.choose(.recommendedModel, in: defaults)
         XCTAssertTrue(ParakeetHandoff.isPending(in: defaults))
         XCTAssertNil(ParakeetHandoff.offer(in: defaults))
+        XCTAssertEqual(ParakeetHandoff.offeredModel(in: defaults), turbo)
     }
 
-    func testChoosingAppleRecordsTheRefusalAndNoPromise() {
-        ParakeetHandoff.markOffered(in: defaults)
+    /// Non: no promise, so nothing ever switches. Nothing here cancels the download: the
+    /// model lands installed and inactive.
+    func testNonRecordsTheRefusalAndNoPromise() {
+        ParakeetHandoff.markOffered(model: ModelInfo.parakeetV3Identifier, in: defaults)
         ParakeetHandoff.choose(.apple, in: defaults)
         XCTAssertFalse(ParakeetHandoff.isPending(in: defaults))
         XCTAssertEqual(ParakeetHandoff.offer(in: defaults), .declined)
+        XCTAssertEqual(ParakeetHandoff.offeredModel(in: defaults), ModelInfo.parakeetV3Identifier, "the card names it")
+        XCTAssertEqual(decide(isPending: ParakeetHandoff.isPending(in: defaults), modelReady: true),
+                       .skipped(reason: "noPromise"))
     }
 
     func testModelsPageChoiceEndsOfferAndPromise() {
-        ParakeetHandoff.choose(.apple, in: defaults)
-        ParakeetHandoff.recordModelsPageChoice(.apple, in: defaults)
-        XCTAssertNil(ParakeetHandoff.offer(in: defaults))
-        ParakeetHandoff.choose(.parakeet, in: defaults)
+        ParakeetHandoff.markOffered(model: turbo, in: defaults)
+        ParakeetHandoff.choose(.recommendedModel, in: defaults)
         ParakeetHandoff.recordModelsPageChoice(.apple, in: defaults)
         XCTAssertFalse(ParakeetHandoff.isPending(in: defaults))
+        XCTAssertNil(ParakeetHandoff.offer(in: defaults))
+        XCTAssertNil(ParakeetHandoff.offeredModel(in: defaults))
     }
 
     // MARK: - The switch
 
-    /// Choice Parakeet, Parakeet compiled, nothing running: switch.
-    func testSwitchesOnceParakeetIsReady() {
+    /// Oui and the download already done: switch at once.
+    func testOuiWithModelReadySwitches() {
         XCTAssertEqual(decide(), .switched)
     }
 
-    func testWaitsForTheCompile() {
-        XCTAssertEqual(decide(parakeetReady: false), .skipped(reason: "parakeetNotReady"))
+    /// Oui while the download runs: nothing until the compile, then the switch.
+    func testOuiWhileDownloadingWaitsThenSwitches() {
+        XCTAssertEqual(decide(modelReady: false), .skipped(reason: "modelNotReady"))
+        XCTAssertEqual(decide(modelReady: true), .switched)
     }
 
     /// Never during a dictation or a transcription, keyboard or app alike: both run in the app.
@@ -79,20 +89,6 @@ final class ParakeetHandoffTests: XCTestCase {
         XCTAssertEqual(decide(voiceNotesRunning: true), .deferred(reason: "voiceNoteQueueRunning"))
     }
 
-    /// Choice Apple, or the user picked an engine on Models: no promise, nothing happens.
-    func testNoPromiseNoSwitch() {
-        XCTAssertEqual(decide(isPending: false), .skipped(reason: "noPromise"))
-    }
-
-    /// « Stay on Apple » with Parakeet already complete: kept and ready, but inactive. The
-    /// refusal cleared the promise, so its compile ending never switches.
-    func testStayingOnAppleNeverSwitchesEvenWithParakeetReady() {
-        ParakeetHandoff.markOffered(in: defaults)
-        ParakeetHandoff.choose(.apple, in: defaults)
-        XCTAssertEqual(decide(isPending: ParakeetHandoff.isPending(in: defaults), parakeetReady: true),
-                       .skipped(reason: "noPromise"))
-    }
-
     func testAlreadyOnADownloadedModelNoSwitch() {
         XCTAssertEqual(decide(choice: .downloadedModel), .skipped(reason: "notOnApple"))
     }
@@ -102,31 +98,35 @@ final class ParakeetHandoffTests: XCTestCase {
         XCTAssertEqual(Set(active), [.requested, .recording, .transcribing, .processing])
     }
 
-    /// The switch keeps the promise and leaves one notice, taken once.
-    func testSwitchLeavesOneNotice() {
-        ParakeetHandoff.choose(.parakeet, in: defaults)
-        XCTAssertFalse(ParakeetHandoff.takeSwitchNotice(in: defaults))
+    func testSwitchKeepsThePromise() {
+        ParakeetHandoff.markOffered(model: turbo, in: defaults)
+        ParakeetHandoff.choose(.recommendedModel, in: defaults)
         ParakeetHandoff.recordSwitch(in: defaults)
         XCTAssertFalse(ParakeetHandoff.isPending(in: defaults))
-        XCTAssertTrue(ParakeetHandoff.takeSwitchNotice(in: defaults))
-        XCTAssertFalse(ParakeetHandoff.takeSwitchNotice(in: defaults))
     }
 
     // MARK: - Home's card
 
-    func testTryParakeetCardOnlyAfterStayingOnApple() {
-        XCTAssertFalse(ParakeetHandoff.showsTryParakeetCard(in: defaults, appleDictates: true))
-        ParakeetHandoff.markOffered(in: defaults)
-        XCTAssertFalse(ParakeetHandoff.showsTryParakeetCard(in: defaults, appleDictates: true))
+    func testCardOnlyAfterNon() {
+        XCTAssertFalse(ParakeetHandoff.showsTryCard(in: defaults, appleDictates: true))
+        ParakeetHandoff.markOffered(model: turbo, in: defaults)
+        XCTAssertFalse(ParakeetHandoff.showsTryCard(in: defaults, appleDictates: true))
         ParakeetHandoff.choose(.apple, in: defaults)
-        XCTAssertTrue(ParakeetHandoff.showsTryParakeetCard(in: defaults, appleDictates: true))
+        XCTAssertTrue(ParakeetHandoff.showsTryCard(in: defaults, appleDictates: true))
         // Another engine dictates (picked on Models): the card has nothing left to offer.
-        XCTAssertFalse(ParakeetHandoff.showsTryParakeetCard(in: defaults, appleDictates: false))
+        XCTAssertFalse(ParakeetHandoff.showsTryCard(in: defaults, appleDictates: false))
     }
 
-    func testTryParakeetCardStaysClosed() {
+    func testCardStaysClosed() {
         ParakeetHandoff.choose(.apple, in: defaults)
-        ParakeetHandoff.dismissTryParakeetCard(in: defaults)
-        XCTAssertFalse(ParakeetHandoff.showsTryParakeetCard(in: defaults, appleDictates: true))
+        ParakeetHandoff.dismissTryCard(in: defaults)
+        XCTAssertFalse(ParakeetHandoff.showsTryCard(in: defaults, appleDictates: true))
+    }
+
+    /// The question and the card name the recommended model, Whisper Turbo included.
+    func testOfferedModelHasADisplayName() {
+        for model in [ModelInfo.parakeetV3Identifier, turbo] {
+            XCTAssertFalse(ModelInfo.forIdentifier(model)?.displayName.isEmpty ?? true, model)
+        }
     }
 }

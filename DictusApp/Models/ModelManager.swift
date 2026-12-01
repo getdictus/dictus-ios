@@ -1006,7 +1006,9 @@ class ModelManager: ObservableObject {
             //
             // Skipped when the user moved on: this would load the abandoned model into
             // RAM and clear the memory that keeps it from being re-warmed (finding B).
-            if !userMovedOn {
+            // Skipped too when the onboarding's switch (#1057) just loaded it itself.
+            let switchedToOfferedModel = evaluateParakeetHandoff(trigger: .compiled)
+            if !switchedToOfferedModel, !userMovedOn {
                 DictationCoordinator.shared.preloadActiveModel()
             }
         } catch is CancellationError {
@@ -1255,15 +1257,15 @@ class ModelManager: ObservableObject {
             DictationCoordinator.shared.releaseNeuralEngine(from: engineHolder)
 
             // The switch the user asked for at the end of the onboarding (#1057). When it
-            // happens it loads Parakeet itself; the load below would otherwise load Apple's
+            // happens it loads the model itself; the load below would otherwise load Apple's
             // engine, which the choice still names.
-            let switchedToParakeet = evaluateParakeetHandoff(trigger: .compiled)
+            let switchedToOfferedModel = evaluateParakeetHandoff(trigger: .compiled)
 
             // Issue #144: same proactive load as the WhisperKit path — see comment there,
             // including why an abandoned preparation does not get one. A completed model
             // is loaded only when it is the one selected (#558): a background completion
             // must not swap out the engine the user is dictating with.
-            if !switchedToParakeet, !userMovedOn, activeModel == identifier {
+            if !switchedToOfferedModel, !userMovedOn, activeModel == identifier {
                 DictationCoordinator.shared.preloadActiveModel()
             }
         } catch is CancellationError {

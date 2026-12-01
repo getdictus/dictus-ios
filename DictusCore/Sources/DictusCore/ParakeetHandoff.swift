@@ -1,17 +1,21 @@
 // DictusCore/ParakeetHandoff.swift
-// Apple's model dictates from the onboarding on; Parakeet takes over if the user asks (#1057).
+// Apple's model dictates from the onboarding on; the recommended model takes over if the
+// user says yes (#1057, design v3).
 import Foundation
 
-/// The onboarding's offer of Parakeet behind Apple's model, the user's answer, and the switch
-/// to Parakeet once it is ready (#1057, Pierre's decision 2026-12-01).
+/// The onboarding's offer of the recommended model behind Apple's model, the user's answer,
+/// and the switch to that model once it is ready (#1057, Pierre's design v3, 2026-12-01
+/// evening). The name stays from the first design, when the model could only be Parakeet;
+/// the model is now whatever the language step recommended (`offeredModel`).
 ///
-/// On Apple's route with Parakeet recommended, the language step records the offer
-/// (`markOffered`) and downloads nothing. The last onboarding screen asks: « Installer
-/// Parakeet » records the choice (`choose(.parakeet)`, the marker `parakeetHandoffPending`)
-/// and starts the download; Dictus switches to Parakeet by itself once it is compiled,
-/// never during a dictation (`decideSwitch`). « Rester sur Apple » records the refusal
-/// (`choose(.apple)`): nothing downloads (a transfer an older build started stops and its
-/// files go), and Home offers a card to try Parakeet later.
+/// On Apple's route, the language step starts the recommended model's download behind
+/// Apple's model, as before #1139, and records the offer (`markOffered`). The last step
+/// asks « Vous utilisez le modèle d'Apple. Voulez-vous utiliser <model>, plus précis ? »:
+/// - Oui records the promise (`choose(.recommendedModel)`, the marker
+///   `parakeetHandoffPending`). The usual preparation screen waits for the model, then
+///   Dictus switches to it, never during a dictation (`decideSwitch`).
+/// - Non records the refusal (`choose(.apple)`). Nothing is cancelled or deleted: the
+///   download goes on and the model lands installed and inactive. Home offers a card.
 ///
 /// WHY KEYS OF THEIR OWN and not `speechEngineChoice`: the choice says what dictates NOW,
 /// and that stays Apple until the switch. These say what was offered and promised, so they
@@ -21,22 +25,21 @@ public enum ParakeetHandoff {
 
     /// Where the onboarding's offer stands, apart from the promise itself (the marker).
     public enum Offer: String, Sendable {
-        /// Offered at the language step; the user has not answered yet. Nothing downloads.
-        /// (Builds before 2026-12-01 had started the download by then.)
+        /// Offered at the language step; the last step has not been answered yet.
         case awaitingChoice
-        /// The user answered « Rester sur Apple ».
+        /// The user answered Non.
         case declined
     }
 
-    /// The user's answer on the last onboarding screen.
+    /// The user's answer on the last onboarding step.
     public enum Choice: Sendable {
-        case parakeet
+        case recommendedModel
         case apple
     }
 
-    // MARK: - The promise
+    // MARK: - The offer and the promise
 
-    /// Whether the user chose Parakeet and the switch has not happened yet.
+    /// Whether the user said Oui and the switch has not happened yet.
     public static func isPending(in defaults: UserDefaults) -> Bool {
         defaults.bool(forKey: SharedKeys.parakeetHandoffPending)
     }
@@ -45,17 +48,24 @@ public enum ParakeetHandoff {
         defaults.string(forKey: SharedKeys.parakeetOffer).flatMap(Offer.init(rawValue:))
     }
 
-    /// The language step offers Parakeet behind Apple's model. Nothing downloads and nothing
-    /// is promised yet: the last onboarding screen asks.
-    public static func markOffered(in defaults: UserDefaults) {
-        defaults.removeObject(forKey: SharedKeys.parakeetHandoffPending)
-        defaults.set(Offer.awaitingChoice.rawValue, forKey: SharedKeys.parakeetOffer)
+    /// The model the offer is about: the language step's recommendation. Nil without an offer.
+    public static func offeredModel(in defaults: UserDefaults) -> String? {
+        defaults.string(forKey: SharedKeys.handoffModel)
     }
 
-    /// The user's answer to the offer.
+    /// The language step started `model`'s download behind Apple's model. Nothing is
+    /// promised yet: the last onboarding step asks.
+    public static func markOffered(model: String, in defaults: UserDefaults) {
+        defaults.removeObject(forKey: SharedKeys.parakeetHandoffPending)
+        defaults.set(Offer.awaitingChoice.rawValue, forKey: SharedKeys.parakeetOffer)
+        defaults.set(model, forKey: SharedKeys.handoffModel)
+    }
+
+    /// The user's answer to the offer. The offered model is kept: the switch and Home's
+    /// card name it.
     public static func choose(_ choice: Choice, in defaults: UserDefaults) {
         switch choice {
-        case .parakeet:
+        case .recommendedModel:
             defaults.removeObject(forKey: SharedKeys.parakeetOffer)
             defaults.set(true, forKey: SharedKeys.parakeetHandoffPending)
         case .apple:
@@ -64,11 +74,12 @@ public enum ParakeetHandoff {
         }
     }
 
-    /// The onboarding's route no longer downloads Parakeet behind Apple: confirmed again
+    /// The onboarding's route no longer downloads a model behind Apple: confirmed again
     /// with another language, or Apple's install failed and the download is the route.
     public static func cancel(in defaults: UserDefaults) {
         defaults.removeObject(forKey: SharedKeys.parakeetHandoffPending)
         defaults.removeObject(forKey: SharedKeys.parakeetOffer)
+        defaults.removeObject(forKey: SharedKeys.handoffModel)
     }
 
     /// Stores an engine the user picked on the Models page, and ends the offer and the
@@ -83,7 +94,7 @@ public enum ParakeetHandoff {
 
     /// What to do about the promise, at one moment.
     public enum SwitchDecision: Equatable, Sendable {
-        /// Make Parakeet the engine now.
+        /// Make the offered model the engine now.
         case switched
         /// Not now: a dictation, a transcription or a voice note is running. Tried again
         /// when it ends, and at the next return to the foreground.
@@ -94,13 +105,13 @@ public enum ParakeetHandoff {
 
     /// The rule. Never during a dictation or a transcription: swapping the engine under
     /// one would cancel it or transcribe it with another model than the one it started with.
-    public static func decideSwitch(isPending: Bool, choice: SpeechEngineChoice, parakeetReady: Bool,
+    public static func decideSwitch(isPending: Bool, choice: SpeechEngineChoice, modelReady: Bool,
                                     dictationActive: Bool, voiceNotesRunning: Bool) -> SwitchDecision {
         guard isPending else { return .skipped(reason: "noPromise") }
         // A downloaded model already dictates: nothing to take over from. The Models page
         // clears the marker, so this is a stale marker rather than a choice to override.
         guard choice == .apple else { return .skipped(reason: "notOnApple") }
-        guard parakeetReady else { return .skipped(reason: "parakeetNotReady") }
+        guard modelReady else { return .skipped(reason: "modelNotReady") }
         if dictationActive { return .deferred(reason: "dictationActive") }
         if voiceNotesRunning { return .deferred(reason: "voiceNoteQueueRunning") }
         return .switched
@@ -116,31 +127,21 @@ public enum ParakeetHandoff {
         }
     }
 
-    /// The switch happened: the promise is kept, and Home (or the onboarding screen still
-    /// open) says so once.
+    /// The switch happened: the promise is kept.
     public static func recordSwitch(in defaults: UserDefaults) {
         defaults.removeObject(forKey: SharedKeys.parakeetHandoffPending)
-        defaults.set(true, forKey: SharedKeys.parakeetSwitchNoticePending)
     }
 
-    // MARK: - What the user is told
+    // MARK: - Home's card
 
-    /// Takes the one-time notice « Parakeet is ready: Dictus now uses it for dictation. »:
-    /// true once after the switch, false afterwards.
-    public static func takeSwitchNotice(in defaults: UserDefaults) -> Bool {
-        guard defaults.bool(forKey: SharedKeys.parakeetSwitchNoticePending) else { return false }
-        defaults.removeObject(forKey: SharedKeys.parakeetSwitchNoticePending)
-        return true
-    }
-
-    /// Whether Home shows the « Try Parakeet » card: the user stayed on Apple at the end of
-    /// the onboarding, Apple still dictates, and the card was not closed.
-    public static func showsTryParakeetCard(in defaults: UserDefaults, appleDictates: Bool) -> Bool {
+    /// Whether Home shows the « Essayer <model> » card: the user said Non at the end of the
+    /// onboarding, Apple still dictates, and the card was not closed.
+    public static func showsTryCard(in defaults: UserDefaults, appleDictates: Bool) -> Bool {
         offer(in: defaults) == .declined && appleDictates
             && !defaults.bool(forKey: SharedKeys.tryParakeetCardDismissed)
     }
 
-    public static func dismissTryParakeetCard(in defaults: UserDefaults) {
+    public static func dismissTryCard(in defaults: UserDefaults) {
         defaults.set(true, forKey: SharedKeys.tryParakeetCardDismissed)
     }
 }
