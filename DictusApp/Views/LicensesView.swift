@@ -10,12 +10,19 @@ import DictusCore
 /// Placing them in Settings > A propos > Licences follows the standard iOS
 /// convention (e.g., Settings > General > Legal & Regulatory).
 ///
-/// All 16 entries are listed alphabetically: DeviceKit, Dictus, DM Sans, FluidAudio, German
-/// wordlist, giellakbd-ios, Google Books Ngram, Grammalecte, Hex, Nemotron 3.5 ASR, RLA-ES,
-/// SCOWL, Unicode emoji data and CLDR, VivaDicta, WhisperKit, Wikidata. FluidAudio uses
-/// Apache 2.0, Nemotron 3.5 ASR OpenMDW-1.1, DM Sans the SIL Open Font License, the German
-/// wordlist and Wikidata CC0 1.0, Google Books Ngram CC BY 3.0, Grammalecte MPL 2.0, RLA-ES
+/// All 18 entries are listed alphabetically: DeviceKit, Dictus, DM Sans, FluidAudio,
+/// FrequencyWords, German wordlist, giellakbd-ios, Google Books Ngram, Grammalecte, Hex,
+/// Lexique 3.83, Nemotron 3.5 ASR, RLA-ES, SCOWL, Unicode emoji data and CLDR, VivaDicta,
+/// WhisperKit, Wikidata. FluidAudio uses Apache 2.0, Nemotron 3.5 ASR OpenMDW-1.1, DM Sans
+/// the SIL Open Font License, the German wordlist and Wikidata CC0 1.0, Google Books Ngram
+/// CC BY 3.0, FrequencyWords and Lexique 3.83 CC BY-SA 4.0, Grammalecte MPL 2.0, RLA-ES
 /// MPL 1.1, SCOWL its own notice, the Unicode data the Unicode licence; all others use MIT.
+///
+/// FrequencyWords and Lexique 3.83 are the sources of the keyboard's word frequency lists:
+/// `de_frequency.json` (scripts/curate_de_dictionary.py) and the French everyday words
+/// (`FrenchEverydayWords`, #1118) come from FrequencyWords, `fr_frequency.json`
+/// (scripts/curate_fr_dictionary.py) from Lexique 3.83. CC BY-SA 4.0 asks for the
+/// attribution, the licence and the changes made.
 ///
 /// Wikidata is the source of the brand names swipe typing reads (`SwipeBrands`, #1090). CC0
 /// asks for no attribution; it is credited anyway, as the German wordlist is.
@@ -85,6 +92,13 @@ struct LicensesView: View {
                 )
 
                 licenseBlock(
+                    name: "FrequencyWords",
+                    author: "Hermit Dave",
+                    url: "https://github.com/hermitdave/FrequencyWords",
+                    license: Self.frequencyWordsNotice
+                )
+
+                licenseBlock(
                     name: "German wordlist",
                     author: "Markus Enzenberger and contributors",
                     url: "https://github.com/enz/german-wordlist",
@@ -117,6 +131,13 @@ struct LicensesView: View {
                     author: "Christopher Langton",
                     url: "https://github.com/anomalyco/hex",
                     license: Self.hexNotice + "\n\n" + mitLicense(copyright: "Copyright (c) 2026 Christopher Langton")
+                )
+
+                licenseBlock(
+                    name: "Lexique 3.83",
+                    author: "Boris New and Christophe Pallier",
+                    url: "http://www.lexique.org",
+                    license: Self.lexiqueNotice
                 )
 
                 licenseBlock(
@@ -194,6 +215,27 @@ struct LicensesView: View {
         screen, probabilities quantized; for German, the share of capitalised uses \
         computed per word. The English and Spanish models are Hex's; the French and German \
         ones are Dictus's, built with Hex's script.
+        """
+
+    private static let frequencyWordsNotice = """
+        The German keyboard's word list (de_frequency.json) and the French everyday words \
+        the keyboard keeps (FrenchEverydayWords) are derived from "FrequencyWords" by \
+        Hermit Dave (https://github.com/hermitdave/FrequencyWords), 2018 lists built from \
+        OpenSubtitles 2018, licensed under the Creative Commons Attribution-ShareAlike 4.0 \
+        International License (https://creativecommons.org/licenses/by-sa/4.0/). Changes: \
+        word counts filtered and reduced to a frequency list (German: the 40,000 most \
+        frequent words, unaccented duplicates of umlaut words removed); for French, a short \
+        list of everyday words picked from the French list.
+        """
+
+    private static let lexiqueNotice = """
+        The French keyboard's word list (fr_frequency.json) is derived from "Lexique 3.83" \
+        by Boris New and Christophe Pallier (http://www.lexique.org), licensed under the \
+        Creative Commons Attribution-ShareAlike 4.0 International License \
+        (https://creativecommons.org/licenses/by-sa/4.0/). Changes: word counts filtered \
+        and reduced to a frequency list (film subtitle and book frequencies combined, the \
+        40,000 most frequent words kept), with texting abbreviations and common proper \
+        nouns added.
         """
 
     private static let germanWordlistNotice = """
