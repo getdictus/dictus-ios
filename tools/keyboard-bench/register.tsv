@@ -5,6 +5,8 @@
 # `lexicon` is what the contacts and text-replacements lexicon (#873) holds for the
 # case, comma-separated, `shortcut=phrase` or a word; empty on the simulator. A device
 # holds hundreds of entries, which is how "il ma" survived PR #970 there.
+# #1108's l'ONU, d'UX and PDF were listed in the issue, not filed from a device: their
+# `reported` is what develop (f586e76a) wrote in this bench.
 lang	before	typed	expected	reported	filed	lexicon
 fr	il 	ma	m'a	ma	2026-09-05	
 fr	comment as tu 	troubz	trouvé	trouve	2026-09-05	
@@ -58,6 +60,10 @@ fr	c'est 	foutu	foutu	foutu	2026-11-25
 fr	le 	clou	clou	clou	2026-11-25	
 fr	j'ai cassé 	l'iphon	l'iPhone	l'iphon	2026-11-25	
 fr		Iphon	iPhone	Siphon	2026-11-25	
+fr		L'IA	L'IA	L'ai	2026-11-28	
+fr	le rôle de 	l'ONU	l'ONU	l'ONU	2026-11-28	
+fr	une question 	d'UX	d'UX	d'un	2026-11-28	
+fr	envoie le 	PDF	PDF	PDF	2026-11-28	
 en	once 	upon	upon	upon	2026-11-25	
 en	the 	youth	youth	youth	2026-11-25	
 en	call my 	phone	phone	phone	2026-11-25	

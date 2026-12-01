@@ -72,15 +72,42 @@ public enum SharedKeys {
     /// Bool, default false: the keyboard also corrects its partner language (#1015).
     public static let keyboardBilingualAutocorrect = "dictus.keyboard.bilingualAutocorrect"
     /// String, a `SupportedLanguage` raw value: the second language the bilingual check
-    /// types alongside the keyboard's. Absent, or equal to the keyboard's own language,
-    /// means `KeyboardFeatureSettings.defaultPartnerLanguage(for:)`.
+    /// types alongside the keyboard's. Absent, or not paired with the keyboard's language
+    /// (its own, or Spanish and German), means `KeyboardFeatureSettings.defaultPartnerLanguage(for:)`.
     public static let keyboardPartnerLanguage = "dictus.keyboard.partnerLanguage"
     /// Bool, default TRUE: sliding left from Delete erases word by word (#609).
     public static let keyboardDeleteWordSwipe = "dictus.keyboard.deleteWordSwipe"
+    /// Bool, default false: the suggestion bar drawn as Apple's, a capsule behind the word
+    /// space will apply and a capsule undo chip (#502). Display only.
+    public static let keyboardSuggestionCapsules = "dictus.keyboard.suggestionCapsules"
     /// Bool, default false: typing a word by sliding across the letters.
     public static let keyboardSwipeTyping = "dictus.keyboard.swipeTyping"
     /// Bool, default true: draws the finger's trail while swipe typing.
     public static let keyboardSwipeTrail = "dictus.keyboard.swipeTrail"
+    /// Bool, default false: a dictation the keyboard could not type is offered as a
+    /// "Paste transcription" pill, and a hand-off nobody claimed in time is never typed on
+    /// its own (#881). See `KeyboardFeatureSettings.isPasteTranscriptionEffective`.
+    public static let keyboardPasteTranscription = "dictus.keyboard.pasteTranscription"
+    /// Bool, default false: in English, a word the keyboard's list lacks is kept when Apple's
+    /// dictionary knows it, and takes Apple's capital when it knows it only capitalised,
+    /// `venmo` → `Venmo` (#1102). See `KeyboardFeatureSettings.isAppleDictionaryEffective`.
+    public static let keyboardAppleDictionary = "dictus.keyboard.appleDictionary"
+    /// Bool, default false: in English, the pronoun written with its capital mid-sentence,
+    /// `i` → `I`, `im` → `I'm` (#1103). See `KeyboardFeatureSettings.isEnglishCapitalIEffective`.
+    public static let keyboardEnglishCapitalI = "dictus.keyboard.englishCapitalI"
+    /// Bool, default false: in French, the letter before an apostrophe is corrected like any
+    /// other (`k'experiéce` → `l'expérience`), a doubled elision is undone (`c'c'est` →
+    /// `c'est`), and a missing apostrophe competes with the typos (`dair`) (#1079). See
+    /// `KeyboardFeatureSettings.isElisionLetterEffective`.
+    public static let keyboardElisionLetter = "dictus.keyboard.elisionLetter"
+    /// Bool, default false: in English, `its`/`it's`, `id`/`I'd`, `well`/`we'll`... chosen
+    /// from the word pairs, and `wont` written `won't` (#1104). See
+    /// `KeyboardFeatureSettings.isEnglishContractionsEffective`.
+    public static let keyboardEnglishContractions = "dictus.keyboard.englishContractions"
+    /// Bool, default false: in French, everyday slang the list lacks (`kiffe`, `chelou`) is
+    /// kept, and an unknown word of five letters or more is not replaced by a far-fetched
+    /// correction, `kiffe` → `livre` (#1078). See `KeyboardFeatureSettings.isFrenchEverydayWordsEffective`.
+    public static let keyboardFrenchEverydayWords = "dictus.keyboard.frenchEverydayWords"
     /// String, an `AppDistribution` raw value (`debug`, `testFlight`, `appStore`): where the
     /// app says it was installed from, written by the app at each activation. The keyboard
     /// reads it to know whether the Experiments page exists, which its own receipt cannot
@@ -301,6 +328,9 @@ public enum SharedKeys {
     /// only through `RecoveredTranscriptionChannel`; the keyboard's banner is drawn
     /// from it.
     public static let recoveredTranscription = "dictus.recoveredTranscription"
+    /// Double, seconds since 1970: when `recoveredTranscription` was stored. The paste
+    /// pill's ten minutes run from it (#881).
+    public static let recoveredTranscriptionStoredAt = "dictus.recoveredTranscriptionStoredAt"
 
     // MARK: - Smart Modes (issue #79)
     /// String: identifier of the armed Smart Mode, or absent for Normal. Sticky —
@@ -480,6 +510,10 @@ public enum SharedKeys {
     /// framework (the keyboard, Home, `startDictation`) ask whether a user with no
     /// downloaded model can dictate. See `AppleEngineReadinessRecord` (#1057).
     public static let appleEngineReadyLanguage = "dictus.appleEngineReadyLanguage"
+    /// Bool: the onboarding set up Apple's model AND started Parakeet's download behind it,
+    /// for Parakeet to take over once it is ready (#1057). Absent = false. Cleared as soon
+    /// as the user picks an engine on the Models page. See `ParakeetHandoff`.
+    public static let parakeetHandoffPending = "dictus.parakeetHandoffPending"
 
     // MARK: - Retired keys
     /// The #357 probe's arming flag, removed with the probe in #361. Kept as a

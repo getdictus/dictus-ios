@@ -134,6 +134,10 @@ final class LogPrivacyTests: XCTestCase {
             // #1081: counts and one key name, never a typed letter.
             .adaptiveTouchStatus(on: true, stored: .notRead, status: AdaptiveTouchStatus(model: AdaptiveTouchModel())),
             .adaptiveTouchStatus(on: false, stored: .none, status: nil),
+            // Host field policy (#1127): trait names and the decision, never the field's text.
+            .hostFieldPolicyChanged(decision: "kept", autocorrect: true, suggestions: true,
+                                    reason: "default (autocorrectionType.no mid-field, ignored)",
+                                    traits: HostFieldTraits(autocorrectionDisabled: true).logSummary),
             .swipeEnded(points: 84, decodeMs: 2.41, readings: 4, outcome: "word"),
             .deleteSwipeEnded(words: 3, frozen: false),
             .appLaunched(version: "1.2"),

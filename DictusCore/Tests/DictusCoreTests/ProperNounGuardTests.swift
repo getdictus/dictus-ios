@@ -23,6 +23,42 @@ final class ProperNounGuardTests: XCTestCase {
         XCTAssertTrue(ProperNounGuard.isLikelyProperNoun(word: "Élodie", isAtSentenceStart: false))
     }
 
+    // MARK: - isLikelyProperNoun — an acronym after an elision (#1108)
+
+    /// The cases of #1108, at the start of a sentence and in the middle of one.
+    static let acronymsAfterElision = ["L'IA", "l'ONU", "d'UX", "PDF", "IA"]
+
+    func testAnAcronymAfterAnElisionIsPreservedWithTheSwitchOn() {
+        for word in Self.acronymsAfterElision {
+            for isAtSentenceStart in [true, false] {
+                XCTAssertTrue(
+                    ProperNounGuard.isLikelyProperNoun(word: word, isAtSentenceStart: isAtSentenceStart, acronymAfterElision: true),
+                    "\(word) should be preserved (sentence start: \(isAtSentenceStart))"
+                )
+            }
+        }
+    }
+
+    /// Switch off: the rules as before #1108, which turn down every word with an apostrophe.
+    func testAnAcronymAfterAnElisionIsLeftToTheTrieWithTheSwitchOff() {
+        for word in ["L'IA", "l'ONU", "d'UX"] {
+            XCTAssertFalse(ProperNounGuard.isLikelyProperNoun(word: word, isAtSentenceStart: false), word)
+        }
+        XCTAssertTrue(ProperNounGuard.isLikelyProperNoun(word: "PDF", isAtSentenceStart: true))
+    }
+
+    /// Lowercase or capitalised after the elision, one capital letter, or more than letters:
+    /// still the trie's (`L'ia` at a sentence start is `L'ai` typed with a slip).
+    func testOnlyAnAllCapsPartOfTwoLettersAfterTheElisionCounts() {
+        for word in ["L'ia", "l'Onu", "l'A", "J'AI-", "'IA", "l'O2"] {
+            XCTAssertFalse(ProperNounGuard.isAcronymAfterElision(word), word)
+            XCTAssertFalse(
+                ProperNounGuard.isLikelyProperNoun(word: word, isAtSentenceStart: true, acronymAfterElision: true), word
+            )
+        }
+        XCTAssertTrue(ProperNounGuard.isAcronymAfterElision("QU'ELLE"))
+    }
+
     // MARK: - isLikelyProperNoun — acronyms (position-independent)
 
     func testAllCapsAcronymsArePreservedAnywhere() {

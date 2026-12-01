@@ -556,6 +556,10 @@ final internal class GiellaKeyboardView: UIView,
         return bounds
     }
 
+    func longpressHeldKeyFrame() -> CGRect? {
+        activeKey.flatMap { collectionView.layoutAttributesForItem(at: $0.indexPath)?.frame }
+    }
+
     func longpressKeySize() -> CGSize {
         switch currentlyLongpressedKey?.type {
         case .returnkey(name: _):
@@ -682,9 +686,14 @@ final internal class GiellaKeyboardView: UIView,
         let indexPath: IndexPath
         /// Where the finger is, in the collection view, clamped as the hit test clamps it (#1011).
         var point: CGPoint = .zero
+        /// The finger pressing the key: the only one that moves it or types it (#1089).
+        let touch: UITouch
         /// The finger slid onto this key from another: its point says nothing about where
         /// the user aims, so Adaptive touch does not learn from it (#1014).
         var slid = false
+
+        /// This key as `PendingKey` sees it, whose rule says which finger may move or type it.
+        var pending: PendingKey<UITouch, ActiveKey> { PendingKey(key: self, finger: touch) }
     }
 
     // MARK: - Spatial autocorrect (#1011)
@@ -951,7 +960,7 @@ final internal class GiellaKeyboardView: UIView,
     private func handleTouches(_ touches: Set<UITouch>) {
         for touch in touches {
             let touchPoint = clampedPoint(touch.location(in: collectionView))
-            if let indexPath = collectionView.indexPathForItem(at: touchPoint) {
+            if let indexPath = keyIndexPath(at: touchPoint) {
                 let key = currentPage[indexPath.section][indexPath.row]
                 #if DEBUG
                 recordJournalTap(touch, key: key, at: indexPath)
@@ -997,7 +1006,7 @@ final internal class GiellaKeyboardView: UIView,
                                          key.type.triggersOnTouchDown) && !isSymbolsKey
 
                 if shouldSetActiveKey {
-                    activeKey = ActiveKey(key: key, indexPath: indexPath, point: touchPoint)
+                    activeKey = ActiveKey(key: key, indexPath: indexPath, point: touchPoint, touch: touch)
                 }
                 // A letter's touch may become a swipe (#948); any other key's never does.
                 swipeTyping?.began(touch, at: touchPoint, key: key)
@@ -1062,6 +1071,35 @@ final internal class GiellaKeyboardView: UIView,
     }
     #endif
 
+    /// The key a touch at `point` (already clamped) types: the cell under it, except at the
+    /// border between the AZERTY apostrophe key and Return, where a tap low on the apostrophe
+    /// after « c », « l », « qu »... is the apostrophe's (`ApostropheReturnBorder`, #1080).
+    /// The touch's first point and its moves both go through here, so a finger that wobbles
+    /// keeps the key it went down on.
+    ///
+    /// Only while the adaptive key shows an apostrophe: the bridge types what the key shows
+    /// (`handleAdaptiveAccentKey` reads the same last-typed characters as its label), and those
+    /// are not reset by a cursor move. After « e », a cursor moved behind « c » still has the
+    /// key showing « é », and a border tap there would replace the « c »; it stays Return.
+    private func keyIndexPath(at point: CGPoint) -> IndexPath? {
+        guard let indexPath = collectionView.indexPathForItem(at: point) else { return nil }
+        guard case .returnkey = currentPage[indexPath.section][indexPath.row].type, indexPath.section > 0,
+              accentKeyLabel == "'",
+              let row = currentPage[indexPath.section - 1].firstIndex(where: { key in
+                  if case .input(_, let alternate) = key.type { return alternate == "accent" }
+                  return false
+              }) else { return indexPath }
+        let apostrophePath = IndexPath(row: row, section: indexPath.section - 1)
+        guard let apostrophe = collectionView.layoutAttributesForItem(at: apostrophePath)?.frame,
+              let returnKey = collectionView.layoutAttributesForItem(at: indexPath)?.frame else { return indexPath }
+        let rowPitch = planeSlots != nil ? (planeGeometry?.rowPitch ?? returnKey.height) : returnKey.height
+        let takesApostrophe = ApostropheReturnBorder.takesApostrophe(
+            point, apostrophe: apostrophe, returnKey: returnKey, rowPitch: rowPitch,
+            textBeforeCursor: { delegate?.trackpadTextContext().before ?? "" }
+        )
+        return takesApostrophe ? apostrophePath : indexPath
+    }
+
     /// Clamp a touch point into the collection view's content area.
     ///
     /// WHY: `indexPathForItem(at:)` returns nil if the point is even 1pt outside any
@@ -1098,11 +1136,16 @@ final internal class GiellaKeyboardView: UIView,
             if touches.isEmpty { return }
         }
 
+        // Only the finger pressing the pending key moves it. Another finger's tremor, such
+        // as the first thumb's while the second is down, used to move it under that finger,
+        // whose lift then typed its letter a second time (#1089).
+        let ownTouch = activeKey?.pending.ownFinger(among: touches)
+
         if let activeKey = activeKey,
             let cell = collectionView.cellForItem(at: activeKey.indexPath) as? KeyCell,
             let swipeKeyView = cell.keyView,
             swipeKeyView.isSwipeKey,
-            let touchLocation = touches.first?.location(in: cell.superview) {
+            let touchLocation = ownTouch?.location(in: cell.superview) {
             let deadZone: CGFloat = 20.0
             let delta: CGFloat = 60.0
             let yOffset = touchLocation.y - cell.center.y
@@ -1119,17 +1162,13 @@ final internal class GiellaKeyboardView: UIView,
             return
         }
 
-        if activeKey != nil {
-            for touch in touches {
-                let movePoint = clampedPoint(touch.location(in: collectionView))
-                if let indexPath = collectionView.indexPathForItem(at: movePoint) {
-                    let key = currentPage[indexPath.section][indexPath.row]
-                    let slid = activeKey.map { $0.slid || $0.indexPath != indexPath } ?? true
-                    activeKey = ActiveKey(key: key, indexPath: indexPath, point: movePoint, slid: slid)
-                } else {
-                    activeKey = nil
-                }
+        if let active = activeKey, let touch = ownTouch {
+            let movePoint = clampedPoint(touch.location(in: collectionView))
+            let keyUnder = keyIndexPath(at: movePoint).map { indexPath in
+                ActiveKey(key: currentPage[indexPath.section][indexPath.row], indexPath: indexPath, point: movePoint, touch: touch,
+                          slid: active.slid || active.indexPath != indexPath)
             }
+            activeKey = active.pending.moved(touch, onto: keyUnder)?.key
         }
     }
 
@@ -1165,26 +1204,25 @@ final internal class GiellaKeyboardView: UIView,
             swipe.forget(touches)
         }
 
-        if let activeKey = activeKey {
-            if activeKey.key.type.triggersOnTouchUp {
-                if let cell = collectionView.cellForItem(at: activeKey.indexPath) as? KeyCell,
-                    let swipeKeyView = cell.keyView,
-                    swipeKeyView.isSwipeKey,
-                    swipeKeyView.percentageAlternative > 0.5 {
-                    // A swiped key is not read from where it was touched (#1011).
-                    lastTriggerPoint = nil
-                    delegate?.didSwipeKey(activeKey.key)
-                } else {
-                    lastTriggerPoint = activeKey.point
-                    lastTriggerSlid = activeKey.slid
-                    delegate?.didTriggerKey(activeKey.key)
-                }
+        // Only the finger pressing the pending key types it. Another finger lifting, such as
+        // the first thumb after the second landed and typed its key, leaves it pending (#1089).
+        guard let active = activeKey, active.pending.isTyped(byLifting: touches) else { return }
+
+        if active.key.type.triggersOnTouchUp {
+            if let cell = collectionView.cellForItem(at: active.indexPath) as? KeyCell,
+                let swipeKeyView = cell.keyView,
+                swipeKeyView.isSwipeKey,
+                swipeKeyView.percentageAlternative > 0.5 {
+                // A swiped key is not read from where it was touched (#1011).
+                lastTriggerPoint = nil
+                delegate?.didSwipeKey(active.key)
+            } else {
+                lastTriggerPoint = active.point
+                lastTriggerSlid = active.slid
+                delegate?.didTriggerKey(active.key)
             }
         }
-
-        if activeKey != nil {
-            activeKey = nil
-        }
+        activeKey = nil
     }
 
     private func showKeyboardModeOverlay(_ longpressGestureRecognizer: UILongPressGestureRecognizer, key: KeyDefinition) {
