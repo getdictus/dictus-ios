@@ -150,7 +150,8 @@ final class DebugOnlySwitchesTests: XCTestCase {
     }
 
     /// Adaptive touch is unchanged: an experiment, off.
-    func testAdaptiveTouchIsUnchanged() {
+    func testAdaptiveTouchIsUnchanged() throws {
+        try XCTSkipIf(KeyboardFeatureSettings.Defaults.adaptiveTouch, "test/2.1-adaptive turns the default on")
         XCTAssertFalse(settings(.release).isAdaptiveTouchEffective)
         XCTAssertFalse(settings(.debug).isAdaptiveTouchEffective)
     }

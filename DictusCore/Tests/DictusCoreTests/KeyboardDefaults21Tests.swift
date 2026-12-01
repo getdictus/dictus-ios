@@ -112,7 +112,8 @@ final class KeyboardDefaults21Tests: XCTestCase {
     }
 
     /// Adaptive touch is not part of 2.1: off by default, and its page stays a test build's.
-    func testAdaptiveTouchStaysAnExperimentOffByDefault() {
+    func testAdaptiveTouchStaysAnExperimentOffByDefault() throws {
+        try XCTSkipIf(KeyboardFeatureSettings.Defaults.adaptiveTouch, "test/2.1-adaptive turns the default on")
         XCTAssertFalse(KeyboardFeatureSettings.Defaults.adaptiveTouch)
         XCTAssertFalse(KeyboardFeatureSettings(store: defaults, channel: .testBuild).isAdaptiveTouchEffective)
         XCTAssertFalse(KeyboardFeatureSettings.isExperimentsPageVisible(on: .appStore))

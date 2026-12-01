@@ -46,8 +46,10 @@ public struct KeyboardFeatureSettings {
         /// On for everyone since 2.1 (Pierre, 2026-11-29, validated on build 51), like every
         /// default below marked "2.1": the switch moved from Experiments to the Keyboard page.
         public static let spatialAutocorrect = true
-        /// Still an experiment: off, and on the Experiments page only.
-        public static let adaptiveTouch = false
+        /// Still an experiment, on the Experiments page only. TEST BRANCH ONLY
+        /// (test/2.1-adaptive, never merged): on, so a fresh install learns from the start for
+        /// Pierre's device test. The PR (#1018) keeps it off.
+        public static let adaptiveTouch = true
         /// 2.1. Acts on a French or English keyboard only (`bilingualPair(for:)`).
         public static let bilingualAutocorrect = true
         /// On: Pierre's decision, 2026-11-24 (#609).

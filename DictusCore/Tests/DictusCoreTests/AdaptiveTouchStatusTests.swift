@@ -251,6 +251,8 @@ final class AdaptiveTouchStatusTests: XCTestCase {
             XCTAssertFalse(event.message.contains(word), "no typed word in the line: \(word)")
         }
 
+        // test/2.1-adaptive: with the default on, the App Store build acts on that default.
+        guard !KeyboardFeatureSettings.Defaults.adaptiveTouch else { return }
         let appStore = KeyboardFeatureSettings(store: defaults, channel: .appStore, configuration: .release)
         XCTAssertFalse(runtime.refresh(appStore))
         XCTAssertTrue(runtime.statusEvent(file: url, defaults: defaults).message.hasPrefix("on=false stored=yes"))
