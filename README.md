@@ -1,5 +1,90 @@
 # #1057 — proofs for PR #1139
 
+## Card « Utiliser » + Models after Non (current) — 2026-12-01 night
+
+From Pierre's test of build 59. Head `27e7bc83` (cases a, b, c′ on `27e7bc83`; c and d on `7715360d`,
+which differs only by the cancel fix of `27e7bc83`). Fresh `verify-dictus-ios` simulators (iPhone 17,
+iOS 26.5, French, slimmed), Apple stub on `127.0.0.1:47811` (not committed), Parakeet downloaded for
+real; the last onboarding step reached as below (`dictus.onboardingStep = completion` + relaunch).
+Logs: `log-v4-*.txt`. `SMOKE PASS commit=27e7bc83`.
+
+### (a) Oui while the download is running
+
+| Oui → existing preparation screen | Final screen after the switch |
+|---|---|
+| ![](v4-a-01-oui-preparation-screen.png) | ![](v4-a-02-final-after-switch.png) |
+
+```
+21:54:07 ParakeetHandoff action=chosen choice=yes model=parakeet-tdt-0.6b-v3 state=downloading listed=false
+21:54:20 modelDownloadCompleted
+21:54:23 ParakeetHandoff action=switched model=parakeet-tdt-0.6b-v3 trigger=compiled
+21:54:24 appWhisperKitLoaded model=parakeet-tdt-0.6b-v3
+```
+
+### (b) Oui, app killed at ~20 %, reopened 20 s later
+
+| Before the kill | Reopened: resumes (38 %) | Final screen after the switch |
+|---|---|---|
+| ![](v4-b-01-oui-before-kill.png) | ![](v4-b-02-reopened-resumes.png) | ![](v4-b-03-final-after-switch.png) |
+
+```
+21:55:44 modelDownloadProgress percent=20            (xcrun simctl terminate right after)
+21:56:08 ModelDownload action=resumedAfterRelaunch percent=32
+21:56:08 ParakeetHandoff action=skipped reason=modelNotReady trigger=foreground
+21:57:13 modelDownloadCompleted
+21:57:16 ParakeetHandoff action=switched model=parakeet-tdt-0.6b-v3 trigger=compiled
+21:57:17 appWhisperKitLoaded model=parakeet-tdt-0.6b-v3
+```
+
+### (c) Non, then « Utiliser Parakeet v3 » on the card while it downloads
+
+| Home card | « Utiliser » → existing preparation screen | Home after the switch (card gone) |
+|---|---|---|
+| ![](v4-c-01-home-card-use.png) | ![](v4-c-02-use-preparation-screen.png) | ![](v4-c-03-home-after-switch.png) |
+
+```
+21:47:30 modelDownloadProgress percent=30
+21:47:36 ParakeetHandoff action=chosen choice=useFromCard model=parakeet-tdt-0.6b-v3 state=downloading listed=false
+21:48:37 modelDownloadCompleted
+21:48:40 ParakeetHandoff action=switched model=parakeet-tdt-0.6b-v3 trigger=compiled
+21:48:42 appWhisperKitLoaded model=parakeet-tdt-0.6b-v3
+```
+
+Card tree before: `Essayer Parakeet v3`, `Plus précis que le modèle d’Apple.`, `Utiliser Parakeet v3`.
+
+### (c′) Non, then « Utiliser » once the model is ready: immediate switch + info line
+
+| Home card, model ready | Right after « Utiliser » |
+|---|---|
+| ![](v4-c2-01-home-card-model-ready.png) | ![](v4-c2-02-immediate-switch-notice.png) |
+
+```
+21:52:45 ParakeetHandoff action=chosen choice=useFromCard model=parakeet-tdt-0.6b-v3 state=ready listed=true
+21:52:45 ParakeetHandoff action=switched model=parakeet-tdt-0.6b-v3 trigger=card
+21:52:47 appWhisperKitLoaded model=parakeet-tdt-0.6b-v3
+```
+
+Home's tree after: `Parakeet v3` (active model), `Parakeet v3 est prêt : Dictus l’utilise maintenant pour dicter.`, no card.
+
+### (d) Non, then Models while it downloads: no full screen, nothing selected by itself, tap selects
+
+| Models while downloading (row progress only) | Ready: under « Téléchargés », Apple still selected | Tap on Parakeet: selected | Home |
+|---|---|---|---|
+| ![](v4-d-01-models-downloading-no-fullscreen.png) | ![](v4-d-02-models-ready-not-selected.png) | ![](v4-d-03-tap-selects.png) | ![](v4-d-04-home-after-select.png) |
+
+```
+21:43:46 modelDownloadProgress percent=20             (Models open: no full-screen preparation)
+21:45:29 modelCompilationCompleted name=parakeet-tdt-0.6b-v3
+21:45:29 appWhisperKitLoaded model=apple-speechtranscriber    (Apple stays the engine; no `switched` line)
+21:45:46 modelSelected name=parakeet-tdt-0.6b-v3       (tap on the row)
+21:45:48 appWhisperKitLoaded model=parakeet-tdt-0.6b-v3
+```
+
+Before this change (build 59, Pierre's test): the full-screen preparation screen came up on Models
+during that download and closed on « ready » with Apple still active.
+
+---
+
 ## v3 design (current) — Pierre, 2026-12-01 evening
 
 Head `6902b514` (Debug build). Fresh `verify-dictus-ios` simulators (iPhone 17, iOS 26.5, French,
