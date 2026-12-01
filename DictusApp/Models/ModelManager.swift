@@ -1646,6 +1646,8 @@ extension ModelManager {
     func cancelDownload(_ identifier: String) async {
         guard canCancelDownload(identifier) else { return }
         Self.cancellations.cancel(identifier)
+        // A cancelled download is not one to restart or switch to later (#1057).
+        ParakeetHandoff.forget(ifAbout: identifier, in: defaults)
         PersistentLog.log(.diagnosticProbe(
             component: "ModelDownload",
             instanceID: identifier,

@@ -206,6 +206,20 @@ final class ParakeetHandoffTests: XCTestCase {
         XCTAssertFalse(ParakeetHandoff.isUnchosenOfferPreparation(parakeet, in: defaults))
     }
 
+    /// « Utiliser », then « Annuler le téléchargement »: no promise left, so the recovery
+    /// does not restart it and nothing switches. Another model's cancel changes nothing.
+    func testCancellingTheChosenModelsDownloadEndsThePromise() {
+        let parakeet = ModelInfo.parakeetV3Identifier
+        ParakeetHandoff.markOffered(model: parakeet, in: defaults)
+        ParakeetHandoff.choose(.apple, in: defaults)
+        ParakeetHandoff.useFromCard(in: defaults)
+        ParakeetHandoff.forget(ifAbout: turbo, in: defaults)
+        XCTAssertTrue(ModelRecovery.userChose(parakeet, in: defaults))
+        ParakeetHandoff.forget(ifAbout: parakeet, in: defaults)
+        XCTAssertFalse(ParakeetHandoff.isPending(in: defaults))
+        XCTAssertFalse(ModelRecovery.userChose(parakeet, in: defaults))
+    }
+
     /// The question and the card name the recommended model, Whisper Turbo included.
     func testOfferedModelHasADisplayName() {
         for model in [ModelInfo.parakeetV3Identifier, turbo] {

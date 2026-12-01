@@ -153,6 +153,13 @@ public enum ParakeetHandoff {
         dismissTryCard(in: defaults)
     }
 
+    /// The user cancelled `identifier`'s download (#493's « Annuler le téléchargement »):
+    /// the offer and the promise about it end, so nothing restarts it or switches to it.
+    public static func forget(ifAbout identifier: String, in defaults: UserDefaults) {
+        guard offeredModel(in: defaults) == identifier else { return }
+        cancel(in: defaults)
+    }
+
     // MARK: - The Models tab
 
     /// Whether `identifier` is being downloaded or prepared without the user having chosen
