@@ -6,7 +6,7 @@ import Foundation
 ///
 /// - `apple`: the language is covered by Apple's on-device model, so confirming the
 ///   language asks iOS for that model (`AssetInventory`) and the user dictates with it.
-///   Whether Parakeet also downloads behind it is `OnboardingConfirmDownload`.
+///   Whether Parakeet is offered behind it is `OnboardingConfirmDownload`.
 /// - `downloadedModel`: today's route, unchanged: the recommended model for the language
 ///   and this device (`ModelInfo.recommendedIdentifier(forSpokenLanguage:on:)`) downloads.
 ///

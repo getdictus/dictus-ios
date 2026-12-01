@@ -103,6 +103,10 @@ class ModelManager: ObservableObject {
     private var loadStateObserver: NSObjectProtocol?
     private var peerStateObserver: NSObjectProtocol?
     private var becameActiveObserver: NSObjectProtocol?
+    /// The recovery pass's foreground observer and the Parakeet handoff's watchers (#1057):
+    /// notification tokens and Combine subscriptions. Unlike `becameActiveObserver`, they
+    /// stay armed for the instance's life.
+    private var lifecycleObservers: [Any] = []
 
     /// Identity of this instance, so a broadcast of its own writes is ignored.
     private let instanceID = UUID()
@@ -241,6 +245,11 @@ class ModelManager: ObservableObject {
         // Then what no transfer is carrying: a downloaded model whose files are
         // incomplete (#558). After the adoption, so a model already resuming is skipped.
         repairIncompleteModelsIfNeeded()
+        // Then what neither picks up: a model whose download finished, or never got going,
+        // while the app was dead (#1057). After both, so what they drive is left to them.
+        // And the switch to Parakeet the user asked for at the end of the onboarding, which
+        // waits for any dictation to end (#1057).
+        lifecycleObservers = [startRecovery()] + watchParakeetHandoff()
     }
 
     deinit {
@@ -251,6 +260,9 @@ class ModelManager: ObservableObject {
             NotificationCenter.default.removeObserver(observer)
         }
         if let observer = becameActiveObserver {
+            NotificationCenter.default.removeObserver(observer)
+        }
+        for case let observer as NSObjectProtocol in lifecycleObservers {
             NotificationCenter.default.removeObserver(observer)
         }
     }
@@ -571,7 +583,8 @@ class ModelManager: ObservableObject {
     }
 
     /// Sets a model's lifecycle state and tells the other instance about it.
-    private func setState(_ state: ModelState, for identifier: String) {
+    /// Internal, not private, for the recovery pass (`ModelManager+Recovery.swift`).
+    func setState(_ state: ModelState, for identifier: String) {
         modelStates[identifier] = state
         var info: [String: Any] = ["sender": instanceID.uuidString, "id": identifier]
         switch state {
@@ -620,6 +633,12 @@ class ModelManager: ObservableObject {
     /// sequence around it, and in particular the Core ML prewarm, which never runs
     /// anywhere but the foreground.
     func downloadModel(_ identifier: String) async throws {
+        // Counted for the recovery pass (#1057), which must never drive a model this call
+        // is driving: a normal download sits in the "complete, not listed" state for the
+        // whole compile.
+        Self.beginAttempt(identifier)
+        defer { Self.endAttempt(identifier) }
+
         // A fresh download starts from a fresh Core ML cache, so whatever this install had
         // recorded about this model's warmth is no longer a claim it can back (#542). Cleared
         // at the START of the transfer, not at the end: the moment the files begin to change,
@@ -1235,11 +1254,16 @@ class ModelManager: ObservableObject {
             // Released early for the same reason as the WhisperKit path above.
             DictationCoordinator.shared.releaseNeuralEngine(from: engineHolder)
 
+            // The switch the user asked for at the end of the onboarding (#1057). When it
+            // happens it loads Parakeet itself; the load below would otherwise load Apple's
+            // engine, which the choice still names.
+            let switchedToParakeet = evaluateParakeetHandoff(trigger: .compiled)
+
             // Issue #144: same proactive load as the WhisperKit path — see comment there,
             // including why an abandoned preparation does not get one. A completed model
             // is loaded only when it is the one selected (#558): a background completion
             // must not swap out the engine the user is dictating with.
-            if !userMovedOn, activeModel == identifier {
+            if !switchedToParakeet, !userMovedOn, activeModel == identifier {
                 DictationCoordinator.shared.preloadActiveModel()
             }
         } catch is CancellationError {
@@ -1474,25 +1498,6 @@ class ModelManager: ObservableObject {
             return "failure:\(LoggedError.domainAndCode(error))"
         }
     }
-
-    /// Persists model state to App Group UserDefaults so the keyboard extension
-    /// can read which model is active and whether transcription is available.
-    private func persistState() {
-        if let data = try? JSONEncoder().encode(downloadedModels) {
-            defaults.set(data, forKey: SharedKeys.downloadedModels)
-        }
-        defaults.set(activeModel, forKey: SharedKeys.activeModel)
-        // WHY `isModelReady` and not `!downloadedModels.isEmpty` (issue #433): the two
-        // could not disagree before, because the only writer of `downloadedModels` set
-        // `activeModel` in the same breath. The launch reconciliation adds a model
-        // without electing one, so a device whose first ever download was interrupted
-        // now reaches this line with a populated list and no active model. Every reader
-        // of this flag — the launch preload, `startDictation`, the foreground warm-up —
-        // takes it as "there is a model to load", and there is not one until something
-        // chooses it. The stricter definition is the one the flag has always claimed.
-        defaults.set(isModelReady, forKey: SharedKeys.modelReady)
-        defaults.synchronize()
-    }
 }
 
 // MARK: - Catalogue and readiness queries
@@ -1513,6 +1518,27 @@ extension ModelManager {
     /// Whether at least one model is downloaded and ready for transcription.
     var isModelReady: Bool {
         !downloadedModels.isEmpty && activeModel != nil
+    }
+
+    // Moved out of the class body unchanged (#1057), next to the flag it derives.
+    /// Persists model state to App Group UserDefaults so the keyboard extension
+    /// can read which model is active and whether transcription is available.
+    /// Internal, not private, for the Parakeet handoff's switch (#1057).
+    func persistState() {
+        if let data = try? JSONEncoder().encode(downloadedModels) {
+            defaults.set(data, forKey: SharedKeys.downloadedModels)
+        }
+        defaults.set(activeModel, forKey: SharedKeys.activeModel)
+        // WHY `isModelReady` and not `!downloadedModels.isEmpty` (issue #433): the two
+        // could not disagree before, because the only writer of `downloadedModels` set
+        // `activeModel` in the same breath. The launch reconciliation adds a model
+        // without electing one, so a device whose first ever download was interrupted
+        // now reaches this line with a populated list and no active model. Every reader
+        // of this flag — the launch preload, `startDictation`, the foreground warm-up —
+        // takes it as "there is a model to load", and there is not one until something
+        // chooses it. The stricter definition is the one the flag has always claimed.
+        defaults.set(isModelReady, forKey: SharedKeys.modelReady)
+        defaults.synchronize()
     }
 }
 
