@@ -11,6 +11,7 @@
 - `sounds.volume`: Volume.
 - `sounds.per-event`: A sound per event: Début, Fin, Annuler.
 - `haptics.toggle`: « Retour haptique » on key presses.
+- `sounds.key-click`: The key click. It has no Dictus setting: it follows iOS Réglages › Sons et vibrations › Retours du clavier › Son, and the silent switch (#1140). Every key gives the same system click, delete and modifier keys included.
 
 ## How to get to it (user POV)
 
@@ -32,3 +33,4 @@ The toggle flips only when its switch is touched. `drive.sh tap-label` taps the 
 ## Gotchas
 
 - **Not drivable in the simulator:** hearing a sound or feeling a haptic. Only the preference change can be shown.
+- **The key click goes through `UIDevice.playInputClick()` only** (`KeySound.play()`, `DictusKeyboard/KeyboardMetrics.swift`), never `AudioServicesPlaySystemSound`, which ignores the iOS Keyboard Feedback › Sound switch (#1140, the bug from v1.1 to v2.0.3). `KeyClickCallSiteTests` in DictusCore pins that, and pins the `KeyboardInputView` (`UIInputViewAudioFeedback`) that makes the click audible. Whether the switch silences it is an iPhone check (Physical test shortlist, Haptics and sounds). The recording sounds (`sounds.toggle`) are a separate thing and do not affect key clicks.
