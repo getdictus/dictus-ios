@@ -103,6 +103,9 @@ class ModelManager: ObservableObject {
     private var loadStateObserver: NSObjectProtocol?
     private var peerStateObserver: NSObjectProtocol?
     private var becameActiveObserver: NSObjectProtocol?
+    /// Runs the recovery pass (`recoverInterruptedModels`) at every return to the
+    /// foreground (#1057). Unlike `becameActiveObserver`, it stays armed.
+    private var recoveryObserver: NSObjectProtocol?
 
     /// Identity of this instance, so a broadcast of its own writes is ignored.
     private let instanceID = UUID()
@@ -241,6 +244,9 @@ class ModelManager: ObservableObject {
         // Then what no transfer is carrying: a downloaded model whose files are
         // incomplete (#558). After the adoption, so a model already resuming is skipped.
         repairIncompleteModelsIfNeeded()
+        // Then what neither picks up: a model whose download finished, or never got going,
+        // while the app was dead (#1057). After both, so what they drive is left to them.
+        recoveryObserver = startRecovery()
     }
 
     deinit {
@@ -251,6 +257,9 @@ class ModelManager: ObservableObject {
             NotificationCenter.default.removeObserver(observer)
         }
         if let observer = becameActiveObserver {
+            NotificationCenter.default.removeObserver(observer)
+        }
+        if let observer = recoveryObserver {
             NotificationCenter.default.removeObserver(observer)
         }
     }
@@ -571,7 +580,8 @@ class ModelManager: ObservableObject {
     }
 
     /// Sets a model's lifecycle state and tells the other instance about it.
-    private func setState(_ state: ModelState, for identifier: String) {
+    /// Internal, not private, for the recovery pass (`ModelManager+Recovery.swift`).
+    func setState(_ state: ModelState, for identifier: String) {
         modelStates[identifier] = state
         var info: [String: Any] = ["sender": instanceID.uuidString, "id": identifier]
         switch state {
@@ -620,6 +630,12 @@ class ModelManager: ObservableObject {
     /// sequence around it, and in particular the Core ML prewarm, which never runs
     /// anywhere but the foreground.
     func downloadModel(_ identifier: String) async throws {
+        // Counted for the recovery pass (#1057), which must never drive a model this call
+        // is driving: a normal download sits in the "complete, not listed" state for the
+        // whole compile.
+        Self.beginAttempt(identifier)
+        defer { Self.endAttempt(identifier) }
+
         // A fresh download starts from a fresh Core ML cache, so whatever this install had
         // recorded about this model's warmth is no longer a claim it can back (#542). Cleared
         // at the START of the transfer, not at the end: the moment the files begin to change,
@@ -1474,25 +1490,6 @@ class ModelManager: ObservableObject {
             return "failure:\(LoggedError.domainAndCode(error))"
         }
     }
-
-    /// Persists model state to App Group UserDefaults so the keyboard extension
-    /// can read which model is active and whether transcription is available.
-    private func persistState() {
-        if let data = try? JSONEncoder().encode(downloadedModels) {
-            defaults.set(data, forKey: SharedKeys.downloadedModels)
-        }
-        defaults.set(activeModel, forKey: SharedKeys.activeModel)
-        // WHY `isModelReady` and not `!downloadedModels.isEmpty` (issue #433): the two
-        // could not disagree before, because the only writer of `downloadedModels` set
-        // `activeModel` in the same breath. The launch reconciliation adds a model
-        // without electing one, so a device whose first ever download was interrupted
-        // now reaches this line with a populated list and no active model. Every reader
-        // of this flag — the launch preload, `startDictation`, the foreground warm-up —
-        // takes it as "there is a model to load", and there is not one until something
-        // chooses it. The stricter definition is the one the flag has always claimed.
-        defaults.set(isModelReady, forKey: SharedKeys.modelReady)
-        defaults.synchronize()
-    }
 }
 
 // MARK: - Catalogue and readiness queries
@@ -1513,6 +1510,26 @@ extension ModelManager {
     /// Whether at least one model is downloaded and ready for transcription.
     var isModelReady: Bool {
         !downloadedModels.isEmpty && activeModel != nil
+    }
+
+    // Moved out of the class body unchanged (#1057), next to the flag it derives.
+    /// Persists model state to App Group UserDefaults so the keyboard extension
+    /// can read which model is active and whether transcription is available.
+    private func persistState() {
+        if let data = try? JSONEncoder().encode(downloadedModels) {
+            defaults.set(data, forKey: SharedKeys.downloadedModels)
+        }
+        defaults.set(activeModel, forKey: SharedKeys.activeModel)
+        // WHY `isModelReady` and not `!downloadedModels.isEmpty` (issue #433): the two
+        // could not disagree before, because the only writer of `downloadedModels` set
+        // `activeModel` in the same breath. The launch reconciliation adds a model
+        // without electing one, so a device whose first ever download was interrupted
+        // now reaches this line with a populated list and no active model. Every reader
+        // of this flag — the launch preload, `startDictation`, the foreground warm-up —
+        // takes it as "there is a model to load", and there is not one until something
+        // chooses it. The stricter definition is the one the flag has always claimed.
+        defaults.set(isModelReady, forKey: SharedKeys.modelReady)
+        defaults.synchronize()
     }
 }
 
