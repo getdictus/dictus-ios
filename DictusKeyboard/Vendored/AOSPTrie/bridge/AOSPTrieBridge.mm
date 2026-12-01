@@ -204,6 +204,10 @@ static int convertString(NSString *str, uint16_t *buffer, int bufferSize) {
                                  (int)count) ? YES : NO;
 }
 
+- (BOOL)setTranspositionCost:(float)cost {
+    return _scorer.setTranspositionCost(cost) ? YES : NO;
+}
+
 // --- N-gram prediction methods ---
 
 - (BOOL)loadNgramsAtPath:(NSString *)path {

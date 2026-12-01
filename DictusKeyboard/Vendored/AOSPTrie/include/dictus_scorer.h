@@ -65,6 +65,13 @@ public:
     /// Set the active accent cost table.
     void setAccentCostTable(const AccentCostTable* table);
 
+    /// Set the cost of a word exactly one swap of two adjacent letters away ("desgin" for
+    /// "design"), DictusCore's `KeyboardProximity.transpositionCost` (#1110). A swap among
+    /// other edits keeps the 0.7 the scorer has always charged, which is also the lone
+    /// swap's cost until this is installed.
+    /// Returns false, keeping the current cost, for a negative or non-finite value.
+    bool setTranspositionCost(float cost);
+
     /// Find spell corrections for the input word.
     /// input: UTF-16 code units, inputLen: number of code units.
     /// maxEditDist: maximum cumulative edit cost (default 2.0).
@@ -78,6 +85,7 @@ public:
 private:
     const ProximityMap* proximityMap_;
     const AccentCostTable* accentCostTable_;
+    float transpositionCost_;
 
     void search(const Trie& trie,
                 uint32_t nodeOffset, int childIndex, int childCount,

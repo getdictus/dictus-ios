@@ -5,6 +5,7 @@
 #include "dictus_proximity.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 
 namespace dictus {
@@ -75,7 +76,10 @@ static void utf16ToUtf8(const uint16_t* src, int srcLen, char* dst, int dstSize)
 
 // --- Scorer ---
 
-Scorer::Scorer() : proximityMap_(nullptr), accentCostTable_(nullptr) {}
+// What two swapped letters cost among other edits: the swap the scorer has always charged.
+static const float kSwapCost = 0.7f;
+
+Scorer::Scorer() : proximityMap_(nullptr), accentCostTable_(nullptr), transpositionCost_(kSwapCost) {}
 
 void Scorer::setProximityMap(const ProximityMap* map) {
     proximityMap_ = map;
@@ -83,6 +87,12 @@ void Scorer::setProximityMap(const ProximityMap* map) {
 
 void Scorer::setAccentCostTable(const AccentCostTable* table) {
     accentCostTable_ = table;
+}
+
+bool Scorer::setTranspositionCost(float cost) {
+    if (!std::isfinite(cost) || cost < 0.0f) return false;
+    transpositionCost_ = cost;
+    return true;
 }
 
 // Compute node byte size for sibling iteration.
@@ -114,11 +124,13 @@ static void insertCandidate(std::vector<Candidate>& results, const Candidate& c,
     if (static_cast<int>(results.size()) > maxResults) results.pop_back();
 }
 
-// The two cost tables the traversal consults, bundled so the recursion carries one
-// parameter instead of two.
+// The costs the traversal consults, bundled so the recursion carries one parameter
+// instead of three.
 struct CostModel {
     const ProximityMap* proximity;
     const AccentCostTable* accents;
+    // A word exactly one swap away (#1110); a swap among other edits costs kSwapCost.
+    float loneTransposition;
 };
 
 // Get substitution cost between two characters.
@@ -143,7 +155,8 @@ static void searchRecursive(const Trie& trie,
                             float cost, float maxEditDist,
                             std::vector<Candidate>& results, int maxResults,
                             const CostModel& costs,
-                            int nodeCharPos) {
+                            int nodeCharPos,
+                            int edits, bool swapped) {
     if (cost > maxEditDist) return;
 
     // We process characters of this node one at a time (nodeCharPos tracks position).
@@ -158,7 +171,7 @@ static void searchRecursive(const Trie& trie,
             wordBuf[wordLen] = trieChar;
             searchRecursive(trie, node, input, inputLen, inputPos + 1,
                             wordBuf, wordLen + 1, cost, maxEditDist,
-                            results, maxResults, costs, nodeCharPos + 1);
+                            results, maxResults, costs, nodeCharPos + 1, edits, swapped);
         }
 
         // 2. SUBSTITUTION: input char != trie char
@@ -168,7 +181,7 @@ static void searchRecursive(const Trie& trie,
                 wordBuf[wordLen] = trieChar;
                 searchRecursive(trie, node, input, inputLen, inputPos + 1,
                                 wordBuf, wordLen + 1, cost + sc, maxEditDist,
-                                results, maxResults, costs, nodeCharPos + 1);
+                                results, maxResults, costs, nodeCharPos + 1, edits + 1, swapped);
             }
         }
 
@@ -178,7 +191,7 @@ static void searchRecursive(const Trie& trie,
             if (cost + ic <= maxEditDist) {
                 searchRecursive(trie, node, input, inputLen, inputPos + 1,
                                 wordBuf, wordLen, cost + ic, maxEditDist,
-                                results, maxResults, costs, nodeCharPos);
+                                results, maxResults, costs, nodeCharPos, edits + 1, swapped);
             }
         }
 
@@ -189,7 +202,7 @@ static void searchRecursive(const Trie& trie,
                 wordBuf[wordLen] = trieChar;
                 searchRecursive(trie, node, input, inputLen, inputPos,
                                 wordBuf, wordLen + 1, cost + dc, maxEditDist,
-                                results, maxResults, costs, nodeCharPos + 1);
+                                results, maxResults, costs, nodeCharPos + 1, edits + 1, swapped);
             }
         }
 
@@ -197,8 +210,10 @@ static void searchRecursive(const Trie& trie,
         // The second character is the next one of this node, or, when this is the node's
         // last character, the first one of a child. Most nodes hold one character, so
         // without the child case a swap almost never matched: "poeple" paid two
-        // substitutions for "people" and lost to "purple" (#993).
-        const float tc = 0.7f;
+        // substitutions for "people" and lost to "purple" (#993). The search charges
+        // kSwapCost; a word reached by this swap alone is charged the installed cost when
+        // it is recorded below (#1110).
+        const float tc = kSwapCost;
         if (inputPos + 1 < inputLen && input[inputPos + 1] == trieChar
             && input[inputPos] != trieChar && cost + tc <= maxEditDist) {
             wordBuf[wordLen] = trieChar;
@@ -209,7 +224,7 @@ static void searchRecursive(const Trie& trie,
                 if (nextTrieChar == input[inputPos]) {
                     searchRecursive(trie, node, input, inputLen, inputPos + 2,
                                     wordBuf, wordLen + 2, cost + tc, maxEditDist,
-                                    results, maxResults, costs, nodeCharPos + 2);
+                                    results, maxResults, costs, nodeCharPos + 2, edits + 1, true);
                 }
             } else if (childrenPtrSize(node.flags) > 0 && node.childCount > 0) {
                 uint32_t childOff = node.childrenOffset;
@@ -222,7 +237,7 @@ static void searchRecursive(const Trie& trie,
                     if (childFirst == input[inputPos]) {
                         searchRecursive(trie, child, input, inputLen, inputPos + 2,
                                         wordBuf, wordLen + 2, cost + tc, maxEditDist,
-                                        results, maxResults, costs, 1);
+                                        results, maxResults, costs, 1, edits + 1, true);
                     }
                     childOff += computeNodeSize(child);
                 }
@@ -236,7 +251,12 @@ static void searchRecursive(const Trie& trie,
     // If terminal, compute score and possibly record candidate.
     if (node.flags & FLAG_TERMINAL) {
         // Remaining input chars would need to be inserted (extra chars)
-        float remainCost = cost + static_cast<float>(inputLen - inputPos) * 1.0f;
+        int remaining = inputLen - inputPos;
+        float remainCost = cost + static_cast<float>(remaining) * 1.0f;
+        // One swap and nothing else is one cheap edit, below a neighbouring key (#1110).
+        // A swap among other edits keeps kSwapCost: the word is two edits away, and the
+        // ranking and the 1.2 bar of #1078 were set with two-edit words at that price.
+        if (swapped && edits + remaining == 1) remainCost = costs.loneTransposition;
         if (remainCost <= maxEditDist) {
             float maxFreqF = static_cast<float>(trie.maxFreq());
             float freqNorm = (maxFreqF > 0) ? static_cast<float>(node.frequency) / 65535.0f : 0.0f;
@@ -262,7 +282,7 @@ static void searchRecursive(const Trie& trie,
 
             searchRecursive(trie, child, input, inputLen, inputPos,
                             wordBuf, wordLen, cost, maxEditDist,
-                            results, maxResults, costs, 0);
+                            results, maxResults, costs, 0, edits, swapped);
 
             childOff += computeNodeSize(child);
         }
@@ -277,7 +297,7 @@ std::vector<Candidate> Scorer::correct(const Trie& trie,
     if (inputLen <= 0 || !trie.rootData()) return results;
 
     uint16_t wordBuf[128];
-    CostModel costs{proximityMap_, accentCostTable_};
+    CostModel costs{proximityMap_, accentCostTable_, transpositionCost_};
 
     // Root children start at HEADER_SIZE with known count from header.
     uint32_t offset = HEADER_SIZE;
@@ -288,7 +308,7 @@ std::vector<Candidate> Scorer::correct(const Trie& trie,
 
         searchRecursive(trie, node, input, inputLen, 0,
                         wordBuf, 0, 0.0f, maxEditDist,
-                        results, maxResults, costs, 0);
+                        results, maxResults, costs, 0, 0, false);
 
         offset += computeNodeSize(node);
     }
