@@ -10,6 +10,14 @@ import DictusCore
 /// like, the learned-words dictionary), plus two rows that were about dictation.
 /// Grouped here by kind, with the dictation rows back in Transcription.
 ///
+/// Since 2.1 the typing features that left the Experiments page are on by default. Swipe
+/// typing, bilingual correction and the paste pill have their switch here on every build.
+/// Seven others (spatial autocorrect, the letter before the apostrophe, everyday French
+/// words, Apple's dictionary, the capital I, English contractions, the new suggestion bar)
+/// are always on in Release and have their switch in a Debug-only section, for tests and
+/// the bench (Pierre, 2026-11-30: the page was too busy on build 52). The decision is
+/// `KeyboardFeatureSettings.alwaysOnInRelease`, not this page.
+///
 /// The keyboard features that ship behind a switch take their key from `SharedKeys` and
 /// their default from `KeyboardFeatureSettings.Defaults`, never from a literal here: that
 /// type owns the defaults, so this page and the keyboard cannot disagree about what
@@ -38,6 +46,43 @@ struct KeyboardSettingsView: View {
     /// 2026-11-24), a default `KeyboardFeatureSettings` owns.
     @AppStorage(SharedKeys.keyboardDeleteWordSwipe, store: UserDefaults(suiteName: AppGroup.identifier))
     private var deleteWordSwipe = KeyboardFeatureSettings.Defaults.deleteWordSwipe
+
+    // The 2.1 features (Pierre, 2026-11-29): on by default, moved here from the Experiments
+    // page. Same keys as before, so a choice made on the Experiments page carries over. The
+    // seven of `debugOnlySection` are shown and act in Debug builds only.
+
+    @AppStorage(SharedKeys.keyboardSpatialAutocorrect, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var spatialAutocorrect = KeyboardFeatureSettings.Defaults.spatialAutocorrect
+
+    @AppStorage(SharedKeys.keyboardElisionLetter, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var elisionLetter = KeyboardFeatureSettings.Defaults.elisionLetter
+
+    @AppStorage(SharedKeys.keyboardBilingualAutocorrect, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var bilingualAutocorrect = KeyboardFeatureSettings.Defaults.bilingualAutocorrect
+
+    @AppStorage(SharedKeys.keyboardFrenchEverydayWords, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var frenchEverydayWords = KeyboardFeatureSettings.Defaults.frenchEverydayWords
+
+    @AppStorage(SharedKeys.keyboardAppleDictionary, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var appleDictionary = KeyboardFeatureSettings.Defaults.appleDictionary
+
+    @AppStorage(SharedKeys.keyboardEnglishCapitalI, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var englishCapitalI = KeyboardFeatureSettings.Defaults.englishCapitalI
+
+    @AppStorage(SharedKeys.keyboardEnglishContractions, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var englishContractions = KeyboardFeatureSettings.Defaults.englishContractions
+
+    @AppStorage(SharedKeys.keyboardSwipeTyping, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var swipeTyping = KeyboardFeatureSettings.Defaults.swipeTyping
+
+    @AppStorage(SharedKeys.keyboardSwipeTrail, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var swipeTrail = KeyboardFeatureSettings.Defaults.swipeTrail
+
+    @AppStorage(SharedKeys.keyboardSuggestionCapsules, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var suggestionCapsules = KeyboardFeatureSettings.Defaults.suggestionCapsules
+
+    @AppStorage(SharedKeys.keyboardPasteTranscription, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var pasteTranscription = KeyboardFeatureSettings.Defaults.pasteTranscription
 
     /// Bumped whenever the Layout picker writes, to re-evaluate the body. Since #272 the
     /// layout is stored per keyboard language, so there is no single key to observe.
@@ -73,8 +118,17 @@ struct KeyboardSettingsView: View {
         List {
             layoutSection
             typingSection
+            swipeTypingSection
+            correctionsSection
+            suggestionsSection
             feedbackSection
             learnedWordsSection
+
+            // Debug builds only (`areDebugOnlySwitchesVisible`): TestFlight and the App
+            // Store have no switch for these seven, which are always on there.
+            if KeyboardFeatureSettings().areDebugOnlySwitchesVisible {
+                debugOnlySection
+            }
 
             // Test builds only (Debug, TestFlight): `isExperimentsPageVisible` reads the
             // binary's `BuildChannel`, cached at launch. The App Store build has no row and
@@ -115,8 +169,6 @@ struct KeyboardSettingsView: View {
                 if let lang = SupportedLanguage(rawValue: newLang) {
                     SupportedLanguage.activate(lang)
                 }
-                // Under automatic detection, voice notes use this language (#1056).
-                VoiceNoteSpeechAssets.refresh(context: "keyboardSettings")
             }
 
             Picker("Layout", selection: layoutSelection) {
@@ -152,6 +204,92 @@ struct KeyboardSettingsView: View {
             Text("Typing")
         } footer: {
             Text("Slide left from the delete key to erase word by word. Slide back to bring the words back before lifting your finger.")
+        }
+    }
+
+    /// Slide from letter to letter to type a word (#1013).
+    private var swipeTypingSection: some View {
+        Section {
+            Toggle("Swipe typing", isOn: $swipeTyping)
+                .accessibilityIdentifier("settings.keyboard.swipeTyping")
+
+            // The trail only ever draws while swipe typing is on.
+            Toggle("Show swipe trail", isOn: $swipeTrail)
+                .disabled(!swipeTyping)
+                .accessibilityIdentifier("settings.keyboard.swipeTrail")
+        } footer: {
+            Text("Slide your finger from letter to letter to type a word, then lift it. The trail draws the path under your finger.")
+        }
+    }
+
+    /// Whether the keyboard language has a bilingual partner: French and English only.
+    private var isBilingualOffered: Bool {
+        !KeyboardLanguagePair.secondaries(for: keyboardLanguage).isEmpty
+    }
+
+    /// A second language (#1015) for autocorrect.
+    private var correctionsSection: some View {
+        Section {
+            // A Spanish or German keyboard has no bilingual pair (`KeyboardLanguagePair`,
+            // #1123): the switch shows off and greyed, and the stored choice is kept for when
+            // the keyboard goes back to French or English. The partner is implied (English
+            // for French, French for English), so there is no picker.
+            Toggle("Bilingual autocorrect", isOn: isBilingualOffered ? $bilingualAutocorrect : .constant(false))
+                .disabled(!isBilingualOffered)
+                .accessibilityIdentifier("settings.keyboard.bilingualAutocorrect")
+        } header: {
+            Text("Corrections")
+        } footer: {
+            VStack(alignment: .leading, spacing: 6) {
+                if !isBilingualOffered {
+                    Text("Not available for this keyboard language: switch the keyboard to French or English to use it.")
+                }
+                Text("Corrects and suggests in your keyboard language and a second one at the same time, without switching keyboards. French and English only for now.")
+            }
+        }
+    }
+
+    /// The paste pill (#881).
+    private var suggestionsSection: some View {
+        Section {
+            Toggle("Paste transcription", isOn: $pasteTranscription)
+                .accessibilityIdentifier("settings.keyboard.pasteTranscription")
+        } header: {
+            Text("Suggestions")
+        } footer: {
+            Text("When a dictation could not be typed, the keyboard offers it for 10 minutes as a pill that pastes it into the current field. It is never typed later on its own.")
+        }
+    }
+
+    /// The seven features always on in Release (`KeyboardFeatureSettings.alwaysOnInRelease`),
+    /// switchable in a Debug build for tests and the bench. Same keys and identifiers as
+    /// when they were on the page for everyone, so the scripts that drive them still work.
+    private var debugOnlySection: some View {
+        Section {
+            Toggle("Spatial autocorrect", isOn: $spatialAutocorrect)
+                .accessibilityIdentifier("settings.keyboard.spatialAutocorrect")
+
+            Toggle("Letter before the apostrophe", isOn: $elisionLetter)
+                .accessibilityIdentifier("settings.keyboard.elisionLetter")
+
+            Toggle("Everyday words in French", isOn: $frenchEverydayWords)
+                .accessibilityIdentifier("settings.keyboard.frenchEverydayWords")
+
+            Toggle("Apple's dictionary in English", isOn: $appleDictionary)
+                .accessibilityIdentifier("settings.keyboard.appleDictionary")
+
+            Toggle("Capital I in English", isOn: $englishCapitalI)
+                .accessibilityIdentifier("settings.keyboard.englishCapitalI")
+
+            Toggle("English contractions from context", isOn: $englishContractions)
+                .accessibilityIdentifier("settings.keyboard.englishContractions")
+
+            Toggle("New suggestion bar", isOn: $suggestionCapsules)
+                .accessibilityIdentifier("settings.keyboard.suggestionCapsules")
+        } header: {
+            Text("Debug")
+        } footer: {
+            Text("Debug builds only. In TestFlight and App Store builds these features are always on, whatever is set here.")
         }
     }
 

@@ -30,8 +30,10 @@
 // What the port changed: Hex's engine methods are free functions on values here, so the
 // keyboard's bridge and the tests call the same rules. The automatic capital the swipe's own
 // space brings follows Dictus's autocapitalisation (`DictusKeyboardBridge
-// .updateCapitalization`), not Hex's. Left out: Hex's rare-name ranking and name casing
-// (they need Hex's dictionary check), its text-replacement readings, and `SwipeRetries`.
+// .updateCapitalization`), not Hex's. Left out: Hex's rare-name ranking and its name casing
+// from the system dictionary (they need Hex's dictionary check), its text-replacement
+// readings, and `SwipeRetries`. The user's own words and their casing came later, after
+// Hex's, in `SwipeOwnWords` (#1090).
 import CoreGraphics
 import Foundation
 
@@ -45,11 +47,8 @@ public enum SwipeTypingText {
     /// leaves the keyboard exactly as it is without swipe typing: no controller, no stroke
     /// kept, a drag stays a slide to another key.
     public enum Availability: String, Sendable {
-        /// The switch is off (its default).
+        /// The switch is off (on by default since 2.1, so the user turned it off).
         case off
-        /// The switch is on, but this is the App Store build, or the app recorded no
-        /// distribution: the Experiments page that set it does not exist here.
-        case appStore
         /// No swipe model for the keyboard's language: en, fr, es and de ship one (#1013; es
         /// from Hex unmodified, de is Dictus's, #948).
         case language
@@ -66,8 +65,7 @@ public enum SwipeTypingText {
     /// Whether swipe typing acts, from the switches as the keyboard reads them and the
     /// keyboard's language.
     public static func availability(_ settings: KeyboardFeatureSettings, language: SupportedLanguage) -> Availability {
-        guard settings.swipeTyping else { return .off }
-        guard settings.isSwipeTypingEffective else { return .appStore }
+        guard settings.isSwipeTypingEffective else { return .off }
         guard languages.contains(language) else { return .language }
         return .on
     }
@@ -197,10 +195,15 @@ public enum SwipeTypingText {
     }
 
     /// A reading as it goes in: all capitals with caps lock, a capital first letter with
-    /// `capital`, else as the model or the extra words spell it ("I'm" keeps its capital).
+    /// `capital`, else as the model or the extra words spell it ("I'm" keeps its capital,
+    /// and an own word its casing, `SwipeOwnWords.written`: « Apple » mid-sentence).
+    ///
+    /// A word with a capital past its first letter (« iPhone », « WisprFlow ») is written so
+    /// at the start of a sentence too, as `CuratedNames` writes a tapped « iPhone »: no
+    /// model word has one, so only an own word meets this.
     public static func cased(_ word: String, capital: Bool, capsLock: Bool) -> String {
         if capsLock { return word.uppercased() }
-        guard capital, let first = word.first else { return word }
+        guard capital, let first = word.first, !LearnedWordCasing.hasInnerCapital(word) else { return word }
         return first.uppercased() + word.dropFirst()
     }
 

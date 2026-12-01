@@ -131,6 +131,10 @@ final class LogPrivacyTests: XCTestCase {
             .swipeTypingConfigured(on: true, channel: "testFlight", reason: "on"),
             .spatialAutocorrectConfigured(on: true, channel: "debug", trigger: "viewWillAppear"),
             .adaptiveTouchConfigured(on: true, trigger: "viewWillAppear"),
+            // Host field policy (#1127): trait names and the decision, never the field's text.
+            .hostFieldPolicyChanged(decision: "kept", autocorrect: true, suggestions: true,
+                                    reason: "default (autocorrectionType.no mid-field, ignored)",
+                                    traits: HostFieldTraits(autocorrectionDisabled: true).logSummary),
             .swipeEnded(points: 84, decodeMs: 2.41, readings: 4, outcome: "word"),
             .deleteSwipeEnded(words: 3, frozen: false),
             .appLaunched(version: "1.2"),

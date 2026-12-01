@@ -154,6 +154,50 @@ public final class SpatialDecoderModel: @unchecked Sendable {
     /// Whether the model knows `word` (lowercase).
     public func contains(_ word: String) -> Bool { index(of: word) != nil }
 
+    /// Whether the model has `second` following `first` as a pair (both lowercase). Ported
+    /// from Hex's `TypingDecoderModel.hasPair` (`ios/HEXShared/FullKeyboard/TypingDecoder.swift:146-149`
+    /// at `dev` 2f8c3b70) for the English context choice (#1104, `EnglishContextChoice`).
+    public func hasPair(_ first: String, _ second: String) -> Bool {
+        guard let a = index(of: first), let b = index(of: second) else { return false }
+        return bigramCost(a, b) != nil
+    }
+
+    /// -ln P(`word` | `previous`) in nats, with the decoder's backoff to the unigram (0.92
+    /// nats), or nil when the model lacks `word`. Both lowercase. Ported from Hex's
+    /// `TypingDecoderModel.cost(of:after:)` (`TypingDecoder.swift:151-158` at 2f8c3b70).
+    public func cost(of word: String, after previous: String?) -> Double? {
+        guard let i = index(of: word) else { return nil }
+        let backoff = 0.92 + unigramCost(i)
+        guard let previous, let a = index(of: previous), let pair = bigramCost(a, i) else { return backoff }
+        return min(pair, backoff)
+    }
+
+    /// The `limit` likeliest words after word `a`, likeliest first, as word indices (#1109).
+    /// Scans `a`'s mapped bigram row once and keeps `limit` entries, even for a word with
+    /// thousands of followers. Ported from Hex's `TypingDecoderModel.nextWords(after:allowing:)`
+    /// (`ios/HEXShared/FullKeyboard/TypingDecoder.swift:160-182` at `dev` fe302f0f), which keeps
+    /// three for the bar; this keeps word indices and no filter.
+    func followers(of a: Int, limit: Int) -> [Int] {
+        guard limit > 0, a >= 0, a < wordCount else { return [] }
+        let start = Int(base.loadUnaligned(fromByteOffset: pairRowsAt + 4 * a, as: UInt32.self))
+        let end = Int(base.loadUnaligned(fromByteOffset: pairRowsAt + 4 * (a + 1), as: UInt32.self))
+        guard start <= end, end <= bigramCount else { return [] }
+        var best: [(rank: Int, word: Int)] = []
+        best.reserveCapacity(limit + 1)
+        for i in start..<end {
+            let cost = Int(base.load(fromByteOffset: pairCostsAt + i, as: UInt8.self))
+            let b = Int(base.loadUnaligned(fromByteOffset: pairWordsAt + 4 * i, as: UInt32.self))
+            guard b < wordCount else { continue }
+            // As Hex: the commoner word first when two pair costs quantize to the same byte.
+            let rank = cost * 256 + Int(base.load(fromByteOffset: unigramAt + b, as: UInt8.self))
+            if best.count == limit, let last = best.last, rank >= last.rank { continue }
+            let at = best.firstIndex { rank < $0.rank } ?? best.count
+            best.insert((rank, b), at: at)
+            if best.count > limit { best.removeLast() }
+        }
+        return best.map(\.word)
+    }
+
     func index(ofCodes bytes: [UInt8]) -> Int? {
         var lo = 0, hi = wordCount
         for (depth, b) in bytes.enumerated() {

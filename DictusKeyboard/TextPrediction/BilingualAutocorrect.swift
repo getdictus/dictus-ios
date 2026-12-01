@@ -12,10 +12,10 @@ import Foundation
 
 /// Whether the bilingual check runs, and the partner engine it holds.
 enum BilingualAutocorrect {
-    /// Whether the check runs: the Experiments page's "Bilingual autocorrect" switch
-    /// (`SharedKeys.keyboardBilingualAutocorrect`) as it acts,
-    /// `KeyboardFeatureSettings.isBilingualAutocorrectEffective` — the switch on a test build
-    /// (Debug, TestFlight), off in the App Store build whatever the store holds.
+    /// Whether the check runs: the Keyboard page's "Bilingual autocorrect" switch
+    /// (`SharedKeys.keyboardBilingualAutocorrect`, on by default since 2.1) as it acts,
+    /// `KeyboardFeatureSettings.isBilingualAutocorrectEffective`. A Spanish or German
+    /// keyboard has no pair (`pairs`), so it stays monolingual with the switch on.
     ///
     /// WHY a value set at each appearance (`refresh`) rather than a read of the store on
     /// every tap: as for `SpatialAutocorrect.isOn`, the switch lives in the app, where the
@@ -29,7 +29,7 @@ enum BilingualAutocorrect {
     /// Main thread only: set by the bridge's refresh, read by the keystroke handlers.
     private(set) static var isOn = KeyboardFeatureSettings.Defaults.bilingualAutocorrect
 
-    /// The partner of each keyboard language, from the Experiments page's "Second language"
+    /// The partner of each keyboard language
     /// (`KeyboardFeatureSettings.bilingualPair(for:)`), read with the switch. Empty while
     /// the switch is off.
     private static var pairs: [SupportedLanguage: KeyboardLanguagePair] = [:]
@@ -150,6 +150,10 @@ final class BilingualKeyboard {
     let engines: [SupportedLanguage: TextPredictionEngine]
     private let lock = NSLock()
     private var window: LanguageWindow
+    /// The last two words `commit` decided, as typed (lowercase), and whether each was
+    /// decided English: the window in English and the English engine's own decision. Read by
+    /// the English context choice (#1104), which acts on English words only.
+    private var decidedEnglish: [(word: String, english: Bool)] = []
     /// Each commit's language and decision, for the bench's trace; nil in the keyboard.
     var onCommit: ((String, SupportedLanguage, BilingualCheck.Decision) -> Void)?
 
@@ -177,32 +181,115 @@ final class BilingualKeyboard {
 
     /// What the space bar does with `word`: the word votes, the window moves, and both
     /// languages decide it. `context` is the document before the cursor.
+    ///
+    /// `appleDictionary` (#1102): Apple's dictionary in English, asked by the window's
+    /// language only, so only for a word the window decided English. Never through the
+    /// partner: a French window's `venmo` is decided as before.
+    ///
+    /// `capitalI` (#1103): the English pronoun's capital, on the word decided (after Apple's
+    /// dictionary, inside the engine), when the window decided English. Never through the
+    /// partner: a French window's `i` stays `i`, as in Hex (`AutocorrectEngine.swift:894-896`),
+    /// and the check itself decides as before.
     func commit(
         _ word: String,
         previousWord: String?,
         isAtSentenceStart: Bool,
         spatial: SpatialCorrection.Input?,
-        context: String
+        context: String,
+        appleDictionary: AppleDictionaryWords.Conditions = .off,
+        capitalI: EnglishCapitalI.Conditions = .off
     ) -> CorrectionProposal? {
-        let vote = WordLanguageVote.vote(
+        // #1078: French slang votes French and is decided French (`FrenchEverydayWords.keepsInPair`).
+        let switchOn = appleDictionary.frenchEverydayWords
+        let vote = FrenchEverydayWords.bilingualVote(for: word, primary: pair.primary, secondary: pair.secondary,
+                                                     switchOn: switchOn) ?? WordLanguageVote.vote(
             for: word, after: previousWord,
             primary: votingEvidence(pair.primary), secondary: votingEvidence(pair.secondary)
         )
         lock.lock()
         window.push(vote)
-        let active = window.language
+        let windowLanguage = window.language
         lock.unlock()
+        let active = FrenchEverydayWords.keepsInPair(word, primary: pair.primary, secondary: pair.secondary,
+                                                     switchOn: switchOn) ? .french : windowLanguage
         let query = Query(word: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
-                          spatial: spatial, context: context)
-        let decision = decide(query, active: active, asksOther: true, logs: true)
+                          spatial: spatial, context: context, appleDictionary: appleDictionary)
+        var decision = decide(query, active: active, asksOther: true, logs: true)
+        // #1104: what the check decided, before the capital below, which changes no rule.
+        let english = active == .english && (decision.rule == .active || decision.rule == .alone)
+        lock.lock()
+        decidedEnglish = Array((decidedEnglish + [(word.lowercased(), english)]).suffix(2))
+        lock.unlock()
+        decision.proposal = EnglishCapitalI.applied(to: decision.proposal, typed: word, language: active,
+                                                    conditions: capitalI)
         onCommit?(word, active, decision)
         return decision.proposal
+    }
+
+    /// The English context choice (#1104, `TextPredictionEngine.contractionChoice`) on the
+    /// proposal `commit` just returned for `word`, when `commit` decided it English. A French
+    /// window's `well` or `its` stays the check's decision, unchanged.
+    func contractionChoice(
+        applyingTo proposal: CorrectionProposal?, for word: String, context: String,
+        isAtSentenceStart: Bool, hostAddsCapitals: Bool
+    ) -> CorrectionProposal? {
+        guard ContractionChoice.isOn, pair.primary == .english || pair.secondary == .english,
+              lastDecided(word)?.english == true else { return proposal }
+        return engine(.english).contractionChoice(
+            applyingTo: proposal, for: word, context: context, isAtSentenceStart: isAtSentenceStart,
+            hostAddsCapitals: hostAddsCapitals
+        )
+    }
+
+    /// The English revision of the word before `word` (#1104), when `commit` decided both
+    /// words English: the word before as typed, then `word`.
+    func contractionRevision(
+        context: String, word: String, anchor: String?, hostAddsCapitals: Bool
+    ) -> EnglishContextChoice.Revision? {
+        guard ContractionChoice.isOn, pair.primary == .english || pair.secondary == .english else { return nil }
+        lock.lock()
+        let decided = decidedEnglish
+        lock.unlock()
+        guard decided.count == 2, decided[1].word == word.lowercased(), decided[0].english, decided[1].english,
+              let revision = engine(.english).contractionRevision(
+                context: context, word: word, anchor: anchor, hostAddsCapitals: hostAddsCapitals
+              ),
+              revision.span.lowercased().hasPrefix(decided[0].word + " ")
+        else { return nil }
+        return revision
+    }
+
+    /// What `commit` last decided, when it was for `word`.
+    private func lastDecided(_ word: String) -> (word: String, english: Bool)? {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let last = decidedEnglish.last, last.word == word.lowercased() else { return nil }
+        return last
     }
 
     /// The contraction the previous word was, now that `word` follows it, with `word`
     /// (`KeyboardLanguagePair.contractionAcrossSpace`, DictusCore): `its a` is `it's a`.
     func contractionAcrossSpace(previousWord: String, word: String) -> String? {
         pair.contractionAcrossSpace(previousWord: previousWord, word: word, isLearned: UserDictionary.shared.isLearned)
+    }
+
+    /// The space bar wrote `repaired` in place of the previous word and the one just typed
+    /// (`contractionAcrossSpace`, or the engine's elision across a space): its last word is
+    /// committed, so it votes and moves the window as a word `commit` decides does.
+    ///
+    /// WHY (#1077): the repair skips `commit`. Once `Its` starting a sentence stays as typed,
+    /// `Its raining` becomes `It's raining` and `raining` never voted, so the French window
+    /// stayed French and changed the sentence's next `its` into `ils`.
+    func commitAcrossSpace(_ repaired: String) {
+        let words = repaired.split(separator: " ").map(String.init)
+        guard let word = words.last else { return }
+        let vote = WordLanguageVote.vote(
+            for: word, after: words.dropLast().last,
+            primary: votingEvidence(pair.primary), secondary: votingEvidence(pair.secondary)
+        )
+        lock.lock()
+        window.push(vote)
+        lock.unlock()
     }
 
     /// What the bar previews for the word being typed: the bar's language's correction,
@@ -214,10 +301,19 @@ final class BilingualKeyboard {
     /// the bench (0.80 to 1.74 ms, French run). The keep rules only read the partner's
     /// trie, which costs nothing measurable. The bar therefore does not preview a fix only
     /// the partner makes (`teh` -> `the` in French); the space bar still applies it.
-    func preview(_ partial: String, previousWord: String?, isAtSentenceStart: Bool, context: String) -> CorrectionProposal? {
+    ///
+    /// `appleDictionary` and `capitalI`: as `commit`, in the bar's language, so the bar
+    /// previews `I'm` for `im`.
+    func preview(
+        _ partial: String, previousWord: String?, isAtSentenceStart: Bool, context: String,
+        appleDictionary: AppleDictionaryWords.Conditions = .off,
+        capitalI: EnglishCapitalI.Conditions = .off
+    ) -> CorrectionProposal? {
         let query = Query(word: partial, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
-                          spatial: nil, context: context)
-        return decide(query, active: language, asksOther: false, logs: false).proposal
+                          spatial: nil, context: context, appleDictionary: appleDictionary)
+        let active = language
+        return EnglishCapitalI.applied(to: decide(query, active: active, asksOther: false, logs: false).proposal,
+                                       typed: partial, language: active, conditions: capitalI)
     }
 
     /// One word to decide, as an engine's `correctionProposal` takes it, and the document
@@ -228,17 +324,24 @@ final class BilingualKeyboard {
         let isAtSentenceStart: Bool
         let spatial: SpatialCorrection.Input?
         let context: String
+        /// For the active language's engine only (#1102).
+        let appleDictionary: AppleDictionaryWords.Conditions
     }
 
     private func decide(_ query: Query, active: SupportedLanguage, asksOther: Bool, logs: Bool) -> BilingualCheck.Decision {
         let (word, previousWord, isAtSentenceStart, spatial) =
             (query.word, query.previousWord, query.isAtSentenceStart, query.spatial)
+        // #1078: French slang stays as typed, never the partner's (`commit` decides it French).
+        if FrenchEverydayWords.keepsInPair(word, primary: pair.primary, secondary: pair.secondary,
+                                           switchOn: query.appleDictionary.frenchEverydayWords) {
+            return BilingualCheck.Decision(proposal: nil, rule: .active)
+        }
         let other = pair.other(than: active)
         let own = engine(active)
         guard let activeEvidence = evidence(active) else {
             let proposal = own.correctionProposal(for: word, previousWord: previousWord,
                                                   isAtSentenceStart: isAtSentenceStart, spatial: spatial,
-                                                  context: query.context)
+                                                  context: query.context, appleDictionary: query.appleDictionary)
             return BilingualCheck.Decision(proposal: proposal, rule: .alone)
         }
         // A partner still loading, or one whose dictionary takes any letters, is none.
@@ -247,7 +350,8 @@ final class BilingualKeyboard {
             word, before: query.context, active: activeEvidence, other: otherEvidence,
             own: { otherKnows in
                 own.correctionProposal(for: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
-                                       spatial: spatial, otherLanguageKnowsWord: otherKnows, context: query.context)
+                                       spatial: spatial, otherLanguageKnowsWord: otherKnows, context: query.context,
+                                       appleDictionary: query.appleDictionary)
             },
             theirs: {
                 guard asksOther else { return nil }

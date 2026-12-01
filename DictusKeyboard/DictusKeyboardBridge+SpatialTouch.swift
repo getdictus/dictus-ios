@@ -57,13 +57,22 @@ extension DictusKeyboardBridge {
     }
 
     /// Reads the Experiments switches the app may have changed while the keyboard was away:
+    /// the suggestion bar's look, Apple's dictionary in English, the English capital I,
     /// spatial autocorrect, Adaptive touch and the bilingual check here, from the same
     /// settings, then swipe typing. Called for every new keyboard view and at every
     /// appearance.
     func refreshExperiments(trigger: String) {
         let settings = KeyboardFeatureSettings.forKeyboard()
+        SuggestionBarLook.shared.refresh(settings)
+        // Both hold from the next word (#1102, #1103). The state is the shared one.
+        AppleDictionaryAutocorrect.refresh(settings)
+        SuggestionState.shared.englishCapitalI.switchOn = settings.isEnglishCapitalIEffective
+        // #1079: read by every engine, the bilingual partner included, from the next word.
+        ElisionLetterAutocorrect.isOn = settings.isElisionLetterEffective
         let wasOn = SpatialAutocorrect.isOn
         let isOn = SpatialAutocorrect.refresh(settings)
+        // #1104: read here, it holds from the next word.
+        ContractionChoice.refresh(settings)
         // The partner engine follows at the next `SuggestionState.setLanguage` (#1015).
         BilingualAutocorrect.refresh(settings)
         // Taps recorded under the other answer belong to no decode now.

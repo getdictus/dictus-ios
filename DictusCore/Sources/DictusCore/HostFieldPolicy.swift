@@ -196,4 +196,11 @@ public struct HostFieldTraits: Equatable {
         self.spellCheckingDisabled = spellCheckingDisabled
         self.isSecureEntry = isSecureEntry
     }
+
+    /// The traits as the Release log writes them (#1127): names and values, no text.
+    public var logSummary: String {
+        "kb=\(keyboard.rawValue) ct=\(content.rawValue) "
+            + "ac=\(autocorrectionDisabled ? "no" : "default") "
+            + "sc=\(spellCheckingDisabled ? "no" : "default") secure=\(isSecureEntry)"
+    }
 }

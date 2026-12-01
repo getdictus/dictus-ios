@@ -46,7 +46,8 @@ public enum SpatialCorrection {
     }
 
     /// The decoder's replacement for `word`, or nil to leave the word to the rest of the
-    /// engine. `input.taps` holds one point per character of `word`.
+    /// engine. `input.taps` holds one point per character of `word`. The decoder reads the
+    /// word before as context (`decide(context: true)`, #1109).
     ///
     /// When the trie corrects the word too, to another word, the decoder scores the trie's
     /// correction on the same taps and keeps whichever costs less. A correction it cannot
@@ -92,7 +93,8 @@ public enum SpatialCorrection {
         let taps = kept.map { input.taps[$0] }
         let typed = String(kept.map { lowered[$0] })
         guard var decision = decoder.decide(
-            taps: taps, typed: typed, literal: literal, previous: previous, literalIsValid: isKnown, keys: input.keys
+            taps: taps, typed: typed, literal: literal, previous: previous, literalIsValid: isKnown, keys: input.keys,
+            context: true
         ) else { return nil }
         if let baseline = input.baseline, let personal = decision.replacement {
             // Adaptive touch (#1014), as Hex has it: the personal centres rank the readings,
@@ -110,7 +112,8 @@ public enum SpatialCorrection {
                 decision.replacement = decision.readings.lazy.map(\.text).first { $0 != personal && clears($0) == true }
             case nil:
                 decision.replacement = decoder.decide(
-                    taps: taps, typed: typed, literal: literal, previous: previous, literalIsValid: isKnown, keys: baseline
+                    taps: taps, typed: typed, literal: literal, previous: previous, literalIsValid: isKnown, keys: baseline,
+                    context: true
                 )?.replacement
             }
         }
@@ -123,11 +126,14 @@ public enum SpatialCorrection {
         if let trie = facts.trieCorrection?.lowercased(), trie != clitic.lowercased() + replacement,
            !keepsTheLetters(replacement, typed: literal) || keepsTheLetters(trie, typed: String(lowered)) {
             // The trie's word in the decoder's terms: what follows the same clitic.
+            // Weighed as `decide` ranked its own readings (#1109): the word before decides
+            // between "bien" and the trie's "vie", a closer key, after "plutôt".
+            let trieWord = String(trie.dropFirst(clitic.count))
             guard trie.hasPrefix(clitic.lowercased()),
-                  let best = decision.readings.first(where: { $0.text == replacement })?.cost,
-                  let rival = decoder.cost(of: String(trie.dropFirst(clitic.count)), taps: taps,
-                                           previous: previous, keys: input.keys),
-                  best < rival else { return nil }
+                  let best = decision.readings.first(where: { $0.text == replacement }),
+                  let rival = decoder.cost(of: trieWord, taps: taps, previous: previous, keys: input.keys),
+                  decoder.contextRank(of: best.text, cost: best.cost, previous: previous)
+                    < decoder.contextRank(of: trieWord, cost: rival, previous: previous) else { return nil }
         }
 
         let capitalised = chars.first?.isUppercase == true

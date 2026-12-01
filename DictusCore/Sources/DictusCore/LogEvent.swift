@@ -357,6 +357,15 @@ public enum LogEvent: Sendable {
     /// `slidTap`, `none`, `cancelled`).
     case swipeEnded(points: Int, decodeMs: Double, readings: Int, outcome: String)
 
+    // MARK: Host field policy (#200, #1004, #1127)
+    // Trait names and values only, never the field's text: the reason is one of
+    // `HostFieldPolicy`'s fixed rule names, `traits` is `HostFieldTraits.logSummary`.
+    /// The keyboard changed whether the host field gets autocorrect and suggestions.
+    /// `decision` is `HostFieldPolicyTracker.Decision` (`focus`, `adopted`, `kept`): `kept`
+    /// means the host turned autocorrection off mid-field and Dictus kept the focus policy.
+    case hostFieldPolicyChanged(decision: String, autocorrect: Bool, suggestions: Bool,
+                                reason: String, traits: String)
+
     // MARK: Keyboard status message (#261)
     /// The toolbar message was assigned. `reason` names what asked for it.
     case dictationMessageSet(reason: String, owner: String, visible: Bool)
@@ -827,7 +836,8 @@ public enum LogEvent: Sendable {
              .audioInterruptionEnded, .audioRouteChanged,
              .warmStateReleased, .idleReleaseArmed, .warmStateRestored, .audioHapticsAllowance, .audioInputMuted,
              .userDictionaryEvicted, .userDictionaryReset, .userDictionaryMigrated,
-             .userDictionaryStaleDiscarded, .userDictionaryPruned:
+             .userDictionaryStaleDiscarded, .userDictionaryPruned,
+             .hostFieldPolicyChanged:
             return .info
 
         // Debug (internal state transitions)
@@ -1044,6 +1054,9 @@ public enum LogEvent: Sendable {
             return "on=\(on) channel=\(channel) trigger=\(trigger)"
         case .adaptiveTouchConfigured(let on, let trigger):
             return "on=\(on) trigger=\(trigger)"
+        case .hostFieldPolicyChanged(let decision, let autocorrect, let suggestions, let reason, let traits):
+            return "decision=\(decision) autocorrect=\(autocorrect) suggestions=\(suggestions) "
+                + "reason=\"\(reason)\" \(traits)"
         case .swipeEnded(let points, let decodeMs, let readings, let outcome):
             return "points=\(points) decodeMs=\(String(format: "%.2f", decodeMs)) readings=\(readings) outcome=\(outcome)"
         case .deleteSwipeEnded(let words, let frozen):
@@ -1329,7 +1342,7 @@ extension LogEvent {
              .modelDownloadTaskCancelled, .modelDownloadOrphanedChunks:
             return .model
         case .keyboardDidAppear, .keyboardDidDisappear, .keyboardMicTapped, .keyboardTextInserted,
-             .hostReturn,
+             .hostReturn, .hostFieldPolicyChanged,
              .keyRepeatStarted, .keyRepeatStopped, .deleteSwipeEnded,
              .swipeTypingConfigured, .spatialAutocorrectConfigured, .adaptiveTouchConfigured, .swipeEnded,
              .overlayShown, .overlayHidden, .rapidTapRejected,
@@ -1439,6 +1452,7 @@ extension LogEvent {
         case .swipeTypingConfigured: return "swipeTypingConfigured"
         case .spatialAutocorrectConfigured: return "spatialAutocorrectConfigured"
         case .adaptiveTouchConfigured: return "adaptiveTouchConfigured"
+        case .hostFieldPolicyChanged: return "hostFieldPolicyChanged"
         case .swipeEnded: return "swipeEnded"
         case .deleteSwipeEnded: return "deleteSwipeEnded"
         case .engineWarmUpAttempt: return "engineWarmUpAttempt"

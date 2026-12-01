@@ -73,8 +73,22 @@ class SuggestionState: ObservableObject {
     /// a background queue and cannot read UITextDocumentProxy themselves.
     var hostPolicy: HostFieldPolicy = .allowed
 
+    /// When the English pronoun takes its capital (#1103, `EnglishCapitalI`): the
+    /// Experiments switch, set at each appearance (`DictusKeyboardBridge.refreshExperiments`),
+    /// and whether the host field capitalises, read with `hostPolicy` and cached here for
+    /// the same reason: the preview runs on the background queue.
+    var englishCapitalI = EnglishCapitalI.Conditions.off
+
+    /// Whether `proxy`'s field capitalises: anything but `.none`. A host that says nothing
+    /// capitalises sentences, as `DictusKeyboardBridge.updateCapitalization` assumes.
+    static func addsCapitals(_ proxy: UITextDocumentProxy) -> Bool {
+        guard let type = proxy.autocapitalizationType else { return true }
+        return type != .none
+    }
+
     /// Decides `hostPolicy` across the readings of one field, so a host that turns
-    /// autocorrection off after an @ mention does not turn Dictus's off (#1004).
+    /// autocorrection off mid-field (after an @ mention, #1004, or a paste, #1127) does
+    /// not turn Dictus's off.
     /// Main thread only, like the proxy it reads.
     private var hostPolicyTracker = HostFieldPolicyTracker()
 
@@ -92,11 +106,14 @@ class SuggestionState: ObservableObject {
     /// bar's language and, on a bilingual keyboard, with the other language's check.
     private func previewProposal(_ partial: String, previousWord: String?, context: String) -> CorrectionProposal? {
         let atStart = ProperNounGuard.isAtSentenceStart(context: context, word: partial)
+        let appleDictionary = AppleDictionaryAutocorrect.conditions
+        let capitalI = englishCapitalI
         if let bilingual = BilingualAutocorrect.current {
-            return bilingual.preview(partial, previousWord: previousWord, isAtSentenceStart: atStart, context: context)
+            return bilingual.preview(partial, previousWord: previousWord, isAtSentenceStart: atStart, context: context,
+                                     appleDictionary: appleDictionary, capitalI: capitalI)
         }
         return engine.correctionProposal(for: partial, previousWord: previousWord, isAtSentenceStart: atStart,
-                                         context: context)
+                                         context: context, appleDictionary: appleDictionary, capitalI: capitalI)
     }
 
     private init() {}
@@ -128,16 +145,29 @@ class SuggestionState: ObservableObject {
     ///   field's focus reading.
     func readHostPolicy(from proxy: UITextDocumentProxy, fieldFocused: Bool = false) -> HostFieldPolicy {
         if fieldFocused { hostPolicyTracker.fieldFocused() }
-        return hostPolicyTracker.policy(
-            for: HostInputTraits.traits(for: proxy),
+        let traits = HostInputTraits.traits(for: proxy)
+        let policy = hostPolicyTracker.policy(
+            for: traits,
             document: DictusTextProxyIdentity.documentIdentifier(of: proxy)?.uuidString,
             text: (proxy.documentContextBeforeInput ?? "") + (proxy.documentContextAfterInput ?? "")
         )
+        lastHostReading = (traits, hostPolicyTracker.lastDecision)
+        return policy
     }
+
+    /// The traits and the tracker's decision behind the last `readHostPolicy`, which the
+    /// Release log writes when the policy changes (#1127).
+    private(set) var lastHostReading: (traits: HostFieldTraits, decision: HostFieldPolicyTracker.Decision)?
 
     /// Whether autocorrect is enabled (reads from App Group shared preferences).
     var autocorrectEnabled: Bool {
-        AppGroup.defaults.object(forKey: SharedKeys.autocorrectEnabled) as? Bool ?? true
+        KeyboardFeatureSettings().autocorrect
+    }
+
+    /// Whether a space may correct the word at all: the general switch and the field
+    /// (`KeyboardFeatureSettings.autocorrectRuns`). Every correction feature acts inside it.
+    var autocorrectRuns: Bool {
+        KeyboardFeatureSettings().autocorrectRuns(hostAllowsAutocorrect: hostPolicy.autocorrectAllowed)
     }
 
     /// Updates suggestions based on the current text input state.
@@ -158,6 +188,7 @@ class SuggestionState: ObservableObject {
     func update(proxy: UITextDocumentProxy) {
         // Host field traits gate (#200): search/URL/email fields get no suggestions.
         hostPolicy = readHostPolicy(from: proxy)
+        englishCapitalI.hostAddsCapitals = Self.addsCapitals(proxy)
         guard hostPolicy.suggestionsAllowed else {
             clear()
             return
@@ -416,14 +447,47 @@ class SuggestionState: ObservableObject {
         spatial: SpatialCorrection.Input? = nil,
         context: String
     ) -> CorrectionProposal? {
+        let appleDictionary = AppleDictionaryAutocorrect.conditions
         if let bilingual = BilingualAutocorrect.current {
             return bilingual.commit(word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
-                                    spatial: spatial, context: context)
+                                    spatial: spatial, context: context, appleDictionary: appleDictionary,
+                                    capitalI: englishCapitalI)
         }
         return engine.correctionProposal(
             for: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart, spatial: spatial,
-            context: context
+            context: context, appleDictionary: appleDictionary, capitalI: englishCapitalI
         )
+    }
+
+    /// `proposal`, what `correctionProposal` just decided for `word`, with the English
+    /// context choice applied (#1104, `TextPredictionEngine.contractionChoice`): on the
+    /// bilingual check, only when it decided the word English. Unchanged with its switch off.
+    func contractionChoice(
+        applyingTo proposal: CorrectionProposal?, for word: String, context: String,
+        isAtSentenceStart: Bool, hostAddsCapitals: Bool
+    ) -> CorrectionProposal? {
+        guard ContractionChoice.isOn else { return proposal }
+        if let bilingual = BilingualAutocorrect.current {
+            return bilingual.contractionChoice(applyingTo: proposal, for: word, context: context,
+                                               isAtSentenceStart: isAtSentenceStart, hostAddsCapitals: hostAddsCapitals)
+        }
+        return engine.contractionChoice(applyingTo: proposal, for: word, context: context,
+                                        isAtSentenceStart: isAtSentenceStart, hostAddsCapitals: hostAddsCapitals)
+    }
+
+    /// The English revision of the word before `word` (#1104): `well see` -> `we'll see`.
+    /// Nil with the switch off, outside English, or unless the text before `word` still ends
+    /// as the space bar left it (`anchor`).
+    func contractionRevision(
+        context: String, word: String, anchor: String?, hostAddsCapitals: Bool
+    ) -> EnglishContextChoice.Revision? {
+        guard ContractionChoice.isOn else { return nil }
+        if let bilingual = BilingualAutocorrect.current {
+            return bilingual.contractionRevision(context: context, word: word, anchor: anchor,
+                                                 hostAddsCapitals: hostAddsCapitals)
+        }
+        return engine.contractionRevision(context: context, word: word, anchor: anchor,
+                                          hostAddsCapitals: hostAddsCapitals)
     }
 
     /// Reads the contacts + text replacements lexicon (#873) and hands it to the
@@ -444,10 +508,24 @@ class SuggestionState: ObservableObject {
     }
 
     /// Whether the bar previews `correction` for `word`. A casing-only change is
-    /// shown for a lexicon word alone (#873), as the space bar applies it there.
+    /// shown where the space bar applies it (`allowsCasingChange`).
     private func isVisibleCorrection(_ correction: String, of word: String) -> Bool {
         correction != word
-            && (correction.lowercased() != word.lowercased() || isInSupplementaryLexicon(word))
+            && (correction.lowercased() != word.lowercased() || allowsCasingChange(correction, of: word))
+    }
+
+    /// Whether the space bar may write `proposal` for `word` when it only changes the case,
+    /// which `AutocorrectRejectionMemory.commit` otherwise refuses: a lexicon word (#873,
+    /// `zofiak` -> "Zofiak"), or Apple's capital for an English word (#1102, `venmo` ->
+    /// "Venmo"), asked of the bar's engine, which after a commit is the language decided,
+    /// or the English pronoun's capital (#1103, `i` -> "I"), only while that rule acts.
+    func allowsCasingChange(_ proposal: String?, of word: String) -> Bool {
+        guard let proposal else { return false }
+        if isInSupplementaryLexicon(word) { return true }
+        if englishCapitalI.allowsCasingChange(proposal, of: word) { return true }
+        let appleDictionary = AppleDictionaryAutocorrect.conditions
+        guard appleDictionary.switchOn else { return false }
+        return typingEngine.appleDictionarySpelling(of: word, conditions: appleDictionary) == proposal
     }
 
     /// The phrase that replaces `word` when it is one of the user's text replacement

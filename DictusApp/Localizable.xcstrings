@@ -1904,6 +1904,29 @@
         }
       }
     },
+    "Apple's dictionary in English" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for keeping English words Apple's dictionary knows and taking its capital for names (#1102).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apples Wörterbuch auf Englisch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diccionario de Apple en inglés"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictionnaire d’Apple en anglais"
+          }
+        }
+      }
+    },
     "Apple's model could not be installed. Tap to try again." : {
       "comment" : "Apple engine card: iOS failed to install Apple's speech model.",
       "localizations" : {
@@ -1923,6 +1946,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le modèle d’Apple n’a pas pu être installé. Touchez pour réessayer."
+          }
+        }
+      }
+    },
+    "Apple's speech recognition for your language, built into iOS: Dictus downloads nothing. You can change it in Models." : {
+      "comment" : "Onboarding language screen, small type, when Apple's on-device model covers the language (#1057): confirming downloads no Dictus model.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apples Spracherkennung für deine Sprache, in iOS integriert: Dictus lädt nichts herunter. Änderbar unter „Modelle“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reconocimiento de voz de Apple para tu idioma, integrado en iOS: Dictus no descarga nada. Puedes cambiarlo en Modelos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La reconnaissance vocale d’Apple pour votre langue, intégrée à iOS : Dictus ne télécharge rien. Modifiable dans Modèles."
+          }
+        }
+      }
+    },
+    "Apple's speech recognition for your language, built into iOS: you can dictate at once. Dictus downloads Parakeet (%@), more accurate, in the background. You can change it in Models." : {
+      "comment" : "Onboarding language screen, small type, when Apple's on-device model covers the language and Parakeet is the recommended model (#1057): the user dictates with Apple while Parakeet downloads. The argument is Parakeet's size (~483 MB).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apples Spracherkennung für deine Sprache, in iOS integriert: Du kannst sofort diktieren. Dictus lädt Parakeet (%@), genauer, im Hintergrund. Änderbar unter „Modelle“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reconocimiento de voz de Apple para tu idioma, integrado en iOS: puedes dictar enseguida. Dictus descarga Parakeet (%@), más preciso, en segundo plano. Puedes cambiarlo en Modelos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La reconnaissance vocale d’Apple pour votre langue, intégrée à iOS : vous pouvez dicter tout de suite. Dictus télécharge Parakeet (%@), plus précis, en arrière-plan. Modifiable dans Modèles."
           }
         }
       }
@@ -2581,29 +2650,6 @@
         }
       }
     },
-    "Automatic detection transcribes each voice note in the language it was spoken in." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die automatische Erkennung transkribiert jede Sprachnachricht in der Sprache, in der sie gesprochen wurde."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La detección automática transcribe cada mensaje de voz en el idioma en que se dijo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La détection automatique transcrit chaque message vocal dans la langue où il a été dit."
-          }
-        }
-      }
-    },
     "Available" : {
       "localizations" : {
         "de" : {
@@ -2786,6 +2832,121 @@
         }
       }
     },
+    "Change the voice note language" : {
+      "comment" : "Voice note card: link to the voice note settings, under the line saying the language was assumed (#1084).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprache der Sprachnachrichten ändern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar el idioma de los mensajes de voz"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer la langue des messages vocaux"
+          }
+        }
+      }
+    },
+    "Corrections" : {
+      "comment" : "Settings › Keyboard: section header for how autocorrect reads a word (spatial, letter before the apostrophe, bilingual).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korrekturen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correcciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrections"
+          }
+        }
+      }
+    },
+    "Debug" : {
+      "comment" : "Settings › Keyboard: header of the Debug-builds-only section with the switches of the seven features always on in Release.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debug"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debug"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debug"
+          }
+        }
+      }
+    },
+    "Debug builds only. In TestFlight and App Store builds these features are always on, whatever is set here." : {
+      "comment" : "Settings › Keyboard: footer of the Debug-only section.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur in Debug-Builds. In TestFlight- und App-Store-Builds sind diese Funktionen immer aktiv, unabhängig von der Einstellung hier."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo en compilaciones Debug. En las compilaciones de TestFlight y App Store estas funciones están siempre activas, sea cual sea el ajuste aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uniquement dans les builds Debug. Dans les builds TestFlight et App Store, ces fonctions sont toujours actives, quel que soit le réglage ici."
+          }
+        }
+      }
+    },
+    "English contractions from context" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for English contractions chosen from the words around them, its → it's, well → we'll, and wont → won't (#1104).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Englische Kurzformen nach Kontext"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contracciones inglesas según el contexto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contractions anglaises selon le contexte"
+          }
+        }
+      }
+    },
     "Bug" : {
       "comment" : "Feedback form (#565).",
       "localizations" : {
@@ -2926,6 +3087,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler le téléchargement"
+          }
+        }
+      }
+    },
+    "Capital I in English" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for the English pronoun written with its capital, i → I, im → I'm (#1103).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Großes I im Englischen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I mayúscula en inglés"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Majuscule à I en anglais"
           }
         }
       }
@@ -3369,29 +3553,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Corrigez vos mots dans le clavier Dictus : il les apprend. Touchez Analyser mes transcriptions : Dictus les compare à vos dictées et vous propose des termes à accepter, modifier ou ignorer. Rien n’est ajouté sans vous, et tout reste sur votre %@. Vos termes corrigent ensuite vos dictées automatiquement."
-          }
-        }
-      }
-    },
-    "Corrects a word from where your fingers landed on the keys, not only from the letters typed. French, English, Spanish and German only." : {
-      "comment" : "Settings › Keyboard › Experiments: footer under Spatial autocorrect.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Korrigiert ein Wort danach, wo deine Finger die Tasten getroffen haben, nicht nur nach den getippten Buchstaben. Nur Französisch, Englisch, Spanisch und Deutsch."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Corrige una palabra según dónde tocaron tus dedos las teclas, no solo según las letras escritas. Solo francés, inglés, español y alemán."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Corrige un mot d’après l’endroit où vos doigts ont touché les touches, pas seulement d’après les lettres tapées. Français, anglais, espagnol et allemand uniquement."
           }
         }
       }
@@ -3928,6 +4089,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dictus n’a pas pu joindre le serveur. Votre message est conservé."
+          }
+        }
+      }
+    },
+    "Dictus is downloading Parakeet (%@), more accurate, in the background. It goes faster if Dictus stays open." : {
+      "comment" : "Onboarding popup message on Apple's route (#1057), under the title « You can already dictate ». The argument is Parakeet's size (~483 MB).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictus lädt Parakeet (%@), genauer, im Hintergrund. Es geht schneller, wenn Dictus geöffnet bleibt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictus descarga Parakeet (%@), más preciso, en segundo plano. Va más rápido si Dictus sigue abierto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictus télécharge Parakeet (%@), plus précis, en arrière-plan. Ça va plus vite si Dictus reste ouvert."
           }
         }
       }
@@ -4790,25 +4974,48 @@
         }
       }
     },
-    "Inactive: turn on spatial autocorrect for adaptive touch to work." : {
-      "comment" : "Settings › Keyboard › Experiments: adaptive touch is on but has no effect because spatial autocorrect is off.",
+    "Everyday words in French" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for keeping everyday French slang and not replacing a long unknown French word by a far-fetched correction (#1078).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inaktiv: Schalte die räumliche Autokorrektur ein, damit die adaptive Berührung wirkt."
+            "value" : "Umgangssprache auf Französisch"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inactivo: activa la autocorrección espacial para que funcione el toque adaptativo."
+            "value" : "Palabras coloquiales en francés"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inactif : activez la correction spatiale pour que le toucher adaptatif fonctionne."
+            "value" : "Mots familiers en français"
+          }
+        }
+      }
+    },
+    "Inactive: turn on spatial autocorrect (Keyboard settings) for adaptive touch to work." : {
+      "comment" : "Settings › Keyboard › Experiments: adaptive touch is on but has no effect because spatial autocorrect, on the Keyboard page, is off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inaktiv: Schalte die räumliche Autokorrektur ein (Tastatur-Einstellungen), damit die adaptive Berührung wirkt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inactivo: activa la autocorrección espacial (ajustes del teclado) para que funcione el toque adaptativo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inactif : activez la correction spatiale (réglages du clavier) pour que le toucher adaptatif fonctionne."
           }
         }
       }
@@ -4882,6 +5089,29 @@
         }
       }
     },
+    "Letter before the apostrophe" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for the French letter before an apostrophe corrected like any other, k'experiéce → l'expérience (#1079).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buchstabe vor dem Apostroph"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letra antes del apóstrofo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lettre avant l'apostrophe"
+          }
+        }
+      }
+    },
     "Needs a transcription language, not automatic detection." : {
       "comment" : "Greyed Apple engine card: the transcription language is set to automatic detection.",
       "localizations" : {
@@ -4951,6 +5181,29 @@
         }
       }
     },
+    "Not available for this keyboard language: switch the keyboard to French or English to use it." : {
+      "comment" : "Settings › Keyboard › Experiments: footer line under Bilingual autocorrect on a Spanish or German keyboard, where the switch is greyed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Tastatursprache nicht verfügbar: Stelle die Tastatur auf Französisch oder Englisch um, um sie zu nutzen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No disponible para el idioma de este teclado: cambia el teclado a francés o inglés para usarla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indisponible pour la langue de ce clavier : passez le clavier en français ou en anglais pour l’utiliser."
+          }
+        }
+      }
+    },
     "Not available on this %@ or for this dictation language." : {
       "comment" : "Greyed Apple engine card: Apple's SpeechTranscriber is not available on this iPhone.",
       "localizations" : {
@@ -4993,6 +5246,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Désactivées par défaut. Ces fonctions peuvent changer ou disparaître."
+          }
+        }
+      }
+    },
+    "Paste transcription" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for the keyboard pill that pastes a dictation the keyboard could not insert (#881).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diktat einfügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pegar transcripción"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coller la transcription"
           }
         }
       }
@@ -5296,6 +5572,52 @@
         }
       }
     },
+    "Transcribed in %@, your dictation language. Apple's model does not detect the language." : {
+      "comment" : "Voice note card: Apple's model, which cannot detect the language, read the note in the dictation language standing in for automatic detection (#1084). The argument is a language name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf %@ transkribiert, deiner Diktiersprache. Das Modell von Apple erkennt die Sprache nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcrito en %@, tu idioma de dictado. El modelo de Apple no detecta el idioma."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcrit en %@, votre langue de dictée. Le modèle d'Apple ne détecte pas la langue."
+          }
+        }
+      }
+    },
+    "Turn on spatial autocorrect first, in Keyboard settings." : {
+      "comment" : "Settings › Keyboard › Experiments: why Adaptive touch is greyed out; the spatial switch is on the Keyboard page.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte zuerst die räumliche Autokorrektur in den Tastatur-Einstellungen ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa primero la autocorrección espacial en los ajustes del teclado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activez d’abord la correction spatiale dans les réglages du clavier."
+          }
+        }
+      }
+    },
     "The keyboard forgets where you tap each key and starts learning again from your next words." : {
       "comment" : "Settings › Keyboard › Experiments: message of the Adaptive touch reset confirmation (#1014).",
       "localizations" : {
@@ -5315,29 +5637,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le clavier oublie où vous tapez sur chaque touche et recommence à apprendre à partir de vos prochains mots."
-          }
-        }
-      }
-    },
-    "Turn on spatial autocorrect first." : {
-      "comment" : "Settings › Keyboard › Experiments: why Adaptive touch is greyed out.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schalte zuerst die räumliche Autokorrektur ein."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activa primero la autocorrección espacial."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activez d’abord la correction spatiale."
           }
         }
       }
@@ -6545,6 +6844,52 @@
         }
       }
     },
+    "When a dictation could not be typed, the keyboard offers it for 10 minutes as a pill that pastes it into the current field. It is never typed later on its own." : {
+      "comment" : "Settings › Keyboard › Experiments: footer under the « Paste transcription » toggle (#881).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konnte ein Diktat nicht eingegeben werden, bietet die Tastatur es 10 Minuten lang als Taste an, die es in das aktuelle Feld einfügt. Es wird nie später von selbst eingegeben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si un dictado no se pudo escribir, el teclado lo ofrece durante 10 minutos con un botón que lo pega en el campo actual. Nunca se escribe más tarde por sí solo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand une dictée n’a pas pu être insérée, le clavier la propose pendant 10 minutes dans une pastille qui la colle dans le champ en cours. Elle n’est jamais tapée plus tard toute seule."
+          }
+        }
+      }
+    },
+    "With a downloaded model (Parakeet or Whisper), automatic detection transcribes each voice note in the language it was spoken in. Without one, Apple's model transcribes voice notes set to automatic detection in your dictation language." : {
+      "comment" : "Voice note settings, footer of the language picker: automatic detection needs a downloaded model; without one, Apple's model reads auto-detect voice notes in the dictation language (#1084).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit einem geladenen Modell (Parakeet oder Whisper) transkribiert die automatische Erkennung jede Sprachnachricht in der Sprache, in der sie gesprochen wurde. Ohne geladenes Modell transkribiert das Modell von Apple Sprachnachrichten mit automatischer Erkennung in deiner Diktiersprache."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con un modelo descargado (Parakeet o Whisper), la detección automática transcribe cada mensaje de voz en el idioma en que se dijo. Sin un modelo descargado, el modelo de Apple transcribe los mensajes de voz con detección automática en tu idioma de dictado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec un modèle téléchargé (Parakeet ou Whisper), la détection automatique transcrit chaque message vocal dans la langue où il a été dit. Sans modèle téléchargé, le modèle d'Apple transcrit les messages vocaux en détection automatique dans votre langue de dictée."
+          }
+        }
+      }
+    },
     "Without the log, most bugs cannot be diagnosed." : {
       "comment" : "Feedback form, question before sending a bug without the log (#981).",
       "localizations" : {
@@ -6564,6 +6909,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sans le journal, la plupart des bugs ne peuvent pas être analysés."
+          }
+        }
+      }
+    },
+    "You can already dictate" : {
+      "comment" : "Onboarding popup title on Apple's route (#1057): Apple's model dictates now while Parakeet downloads.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst schon diktieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya puedes dictar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez déjà dicter"
           }
         }
       }
@@ -10178,6 +10546,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouvelle dictée"
+          }
+        }
+      }
+    },
+    "New suggestion bar" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for the suggestion bar drawn as Apple's, with capsules (#502).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Vorschlagsleiste"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva barra de sugerencias"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle barre de suggestions"
           }
         }
       }
