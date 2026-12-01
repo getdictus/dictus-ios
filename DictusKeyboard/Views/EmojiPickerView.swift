@@ -1,5 +1,4 @@
 // DictusKeyboard/Views/EmojiPickerView.swift
-import AudioToolbox
 import DictusCore
 import SwiftUI
 import UIKit
@@ -70,9 +69,9 @@ private struct EmojiPanelHost: UIViewRepresentable {
         panel.onKeyClick = { category in
             // Inserting and deleting already give their haptic in `KeyboardRootView`'s
             // closures; the panel's other keys (categories, search, ABC, search letters)
-            // give theirs here, with the click the main keys make (`KeySoundCategory`).
+            // give theirs here, with the click the main keys make (`KeySound.play()`).
             if category != .delete { HapticFeedback.keyTapped() }
-            AudioServicesPlaySystemSound(category.systemSoundID)
+            KeySound.play()
         }
         panel.textBefore = { KeyboardState.shared.controller?.textDocumentProxy.documentContextBeforeInput }
         panel.fill()
