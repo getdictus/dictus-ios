@@ -222,4 +222,37 @@ final class AdaptiveTouchStatusTests: XCTestCase {
         AdaptiveTouchStore.requestReset(defaults: defaults, url: nil)
         XCTAssertEqual(runtime.statusEvent(file: url, defaults: defaults).message, "on=false stored=stale")
     }
+
+    /// A TestFlight build is Release on the test channel: the switch on, the runtime learns and
+    /// the line reports it, with spatial autocorrect's stored off ignored (always on in Release).
+    /// The App Store build ignores the switch. The line is counts and one key name, never a word.
+    func testTheRuntimeLineInAReleaseBuild() throws {
+        let suite = "AdaptiveTouchStatusTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString).appendingPathComponent("adaptive-touch.bin")
+        defer {
+            defaults.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: url.deletingLastPathComponent())
+        }
+        let testFlight = KeyboardFeatureSettings(store: defaults, channel: .testBuild, configuration: .release)
+        testFlight.spatialAutocorrect = false
+        testFlight.adaptiveTouch = true
+        let runtime = AdaptiveTouchRuntime { AdaptiveTouch(storage: .file(url), defaults: defaults) }
+
+        XCTAssertTrue(runtime.refresh(testFlight))
+        learn(try XCTUnwrap(runtime.current), sessions: 12)
+        let event = runtime.statusEvent(file: url, defaults: defaults)
+        XCTAssertEqual(event.name, "adaptiveTouchStatus")
+        XCTAssertTrue(event.message.hasPrefix("on=true labelled="), event.message)
+        XCTAssertTrue(event.message.contains("profile=yes active=yes"), event.message)
+        XCTAssertTrue(event.payload().contains("adaptiveTouchStatus on=true labelled="))
+        for word in ["the", "quick", "brown", "jumps", "lazy", "might"] {
+            XCTAssertFalse(event.message.contains(word), "no typed word in the line: \(word)")
+        }
+
+        let appStore = KeyboardFeatureSettings(store: defaults, channel: .appStore, configuration: .release)
+        XCTAssertFalse(runtime.refresh(appStore))
+        XCTAssertTrue(runtime.statusEvent(file: url, defaults: defaults).message.hasPrefix("on=false stored=yes"))
+    }
 }
