@@ -31,17 +31,23 @@ final class ModelRecoveryTests: XCTestCase {
         XCTAssertEqual(decision.reason, "noTransferNoFiles")
     }
 
-    /// Killed in the first seconds, before the manifest: the handoff's download starts again.
-    func testHandoffWithoutManifestOrFilesIsRestarted() {
-        let decision = ModelRecovery.decide(Facts(isHandoffTarget: true))
+    /// Killed in the first seconds after « Install Parakeet », before the manifest: the
+    /// download starts again.
+    func testChosenParakeetWithoutManifestOrFilesIsRestarted() {
+        let decision = ModelRecovery.decide(Facts(handoff: .chosen))
         XCTAssertEqual(decision.action, .restarted)
-        XCTAssertEqual(decision.reason, "handoffWithoutDownload")
+        XCTAssertEqual(decision.reason, "userChoseParakeet")
+        XCTAssertFalse(decision.deletesFiles)
     }
 
-    /// A stale bar on the handoff's model restarts rather than purges.
-    func testStaleBarOnHandoffTargetIsRestarted() {
-        XCTAssertEqual(ModelRecovery.decide(Facts(isShownAsPreparing: true, isHandoffTarget: true)).action,
-                       .restarted)
+    /// A stale bar on the chosen Parakeet restarts rather than purges.
+    func testStaleBarOnChosenParakeetIsRestarted() {
+        XCTAssertEqual(ModelRecovery.decide(Facts(isShownAsPreparing: true, handoff: .chosen)).action, .restarted)
+    }
+
+    /// Chosen and complete on disk: adopted, as any complete model.
+    func testChosenParakeetCompleteOnDiskIsAdopted() {
+        XCTAssertEqual(ModelRecovery.decide(Facts(filesCompleteOnDisk: true, handoff: .chosen)).action, .adopted)
     }
 
     func testNothingOnDiskAndNoHandoffIsNothingToDo() {
@@ -50,12 +56,56 @@ final class ModelRecoveryTests: XCTestCase {
         XCTAssertEqual(decision.reason, "nothingOnDisk")
     }
 
+    // MARK: - « Stay on Apple »
+
+    /// Nothing resumes: a transfer, partials or even complete unregistered files go.
+    func testDeclinedLeftoversAreDeletedNotResumed() {
+        for facts in [Facts(hasUnfinishedTransfer: true, handoff: .declined),
+                      Facts(hasFilesOnDisk: true, handoff: .declined),
+                      Facts(filesCompleteOnDisk: true, hasFilesOnDisk: true, handoff: .declined),
+                      Facts(isShownAsPreparing: true, handoff: .declined)] {
+            XCTAssertEqual(ModelRecovery.decide(facts),
+                           ModelRecovery.Decision(.purgedStale, reason: "userChoseApple", deletesFiles: true))
+        }
+    }
+
+    func testDeclinedWithNothingLeftDoesNothing() {
+        XCTAssertEqual(ModelRecovery.decide(Facts(handoff: .declined)),
+                       ModelRecovery.Decision(.none, reason: "userChoseApple"))
+    }
+
+    /// A complete model kept at the answer (already registered) is never deleted.
+    func testDeclinedButRegisteredIsKept() {
+        let facts = Facts(isListedAsDownloaded: true, filesCompleteOnDisk: true, hasFilesOnDisk: true, handoff: .declined)
+        XCTAssertEqual(ModelRecovery.decide(facts).action, .none)
+    }
+
+    // MARK: - Offer not answered yet
+
+    /// The last onboarding screen completes it: nothing is compiled or restarted before.
+    func testAwaitingChoiceNeitherAdoptsNorRestarts() {
+        XCTAssertEqual(ModelRecovery.decide(Facts(filesCompleteOnDisk: true, handoff: .awaitingChoice)),
+                       ModelRecovery.Decision(.none, reason: "awaitingChoice"))
+        XCTAssertEqual(ModelRecovery.decide(Facts(handoff: .awaitingChoice)).action, .none)
+    }
+
+    func testAwaitingChoiceStaleBarIsPurgedWithoutDeleting() {
+        XCTAssertEqual(ModelRecovery.decide(Facts(isShownAsPreparing: true, handoff: .awaitingChoice)),
+                       ModelRecovery.Decision(.purgedStale, reason: "awaitingChoice"))
+    }
+
+    /// A transfer the launch adoption is resuming stays with it, answer or not.
+    func testAwaitingChoiceTransferIsLeftToTheLaunchAdoption() {
+        XCTAssertEqual(ModelRecovery.decide(Facts(hasUnfinishedTransfer: true, handoff: .awaitingChoice)).reason,
+                       "transferUnfinished")
+    }
+
     // MARK: - What something else already owns
 
     /// A registered model, complete or not (#558's repair completes it), is never touched.
     func testListedModelIsLeftAlone() {
         let facts = Facts(isListedAsDownloaded: true, filesCompleteOnDisk: true,
-                          isShownAsPreparing: true, isHandoffTarget: true)
+                          isShownAsPreparing: true, handoff: .chosen)
         XCTAssertEqual(ModelRecovery.decide(facts), ModelRecovery.Decision(.none, reason: "listed"))
     }
 
@@ -63,38 +113,43 @@ final class ModelRecoveryTests: XCTestCase {
     /// the "complete, not listed" state for 3 to 30 s, and must not get a second compile.
     func testAttemptInFlightIsLeftAlone() {
         let facts = Facts(hasAttemptInFlight: true, filesCompleteOnDisk: true,
-                          isShownAsPreparing: true, isHandoffTarget: true)
+                          isShownAsPreparing: true, handoff: .declined)
         XCTAssertEqual(ModelRecovery.decide(facts), ModelRecovery.Decision(.none, reason: "attemptInFlight"))
     }
 
     /// A manifest still transferring belongs to #449's launch adoption.
     func testUnfinishedTransferIsLeftToTheLaunchAdoption() {
-        let facts = Facts(hasUnfinishedTransfer: true, isShownAsPreparing: true, isHandoffTarget: true)
+        let facts = Facts(hasUnfinishedTransfer: true, isShownAsPreparing: true, handoff: .chosen)
         XCTAssertEqual(ModelRecovery.decide(facts), ModelRecovery.Decision(.none, reason: "transferUnfinished"))
     }
 
     /// A failure in this process leaves the card's Retry to the user, not to every return
     /// to the foreground.
     func testFailureInThisProcessIsLeftToRetry() {
-        let facts = Facts(filesCompleteOnDisk: true, failedThisProcess: true, isHandoffTarget: true)
+        let facts = Facts(filesCompleteOnDisk: true, failedThisProcess: true, handoff: .chosen)
         XCTAssertEqual(ModelRecovery.decide(facts), ModelRecovery.Decision(.none, reason: "failedThisProcess"))
     }
 
-    // MARK: - Handoff target
+    // MARK: - Where the offer stands
 
-    func testHandoffTargetIsParakeetWithTheMarkerOnly() {
+    func testHandoffFollowsTheAnswerForParakeetOnly() {
         let suiteName = "ModelRecoveryTests"
         UserDefaults().removePersistentDomain(forName: suiteName)
         defer { UserDefaults().removePersistentDomain(forName: suiteName) }
         guard let defaults = UserDefaults(suiteName: suiteName) else { return XCTFail("no suite") }
+        let parakeet = ModelInfo.parakeetV3Identifier
 
-        XCTAssertFalse(ModelRecovery.isHandoffTarget("parakeet-tdt-0.6b-v3", in: defaults))
+        XCTAssertEqual(ModelRecovery.handoff(for: parakeet, in: defaults), .none)
+        ParakeetHandoff.markOffered(in: defaults)
+        XCTAssertEqual(ModelRecovery.handoff(for: parakeet, in: defaults), .awaitingChoice)
         ParakeetHandoff.choose(.parakeet, in: defaults)
-        XCTAssertTrue(ModelRecovery.isHandoffTarget("parakeet-tdt-0.6b-v3", in: defaults))
-        XCTAssertFalse(ModelRecovery.isHandoffTarget("openai_whisper-small", in: defaults))
+        XCTAssertEqual(ModelRecovery.handoff(for: parakeet, in: defaults), .chosen)
+        XCTAssertEqual(ModelRecovery.handoff(for: "openai_whisper-small", in: defaults), .none)
+        ParakeetHandoff.choose(.apple, in: defaults)
+        XCTAssertEqual(ModelRecovery.handoff(for: parakeet, in: defaults), .declined)
 
-        // The user picking an engine on the Models page ends the handoff, so nothing restarts.
+        // An engine picked on the Models page ends it all: the general rule again.
         ParakeetHandoff.recordModelsPageChoice(.apple, in: defaults)
-        XCTAssertFalse(ModelRecovery.isHandoffTarget("parakeet-tdt-0.6b-v3", in: defaults))
+        XCTAssertEqual(ModelRecovery.handoff(for: parakeet, in: defaults), .none)
     }
 }

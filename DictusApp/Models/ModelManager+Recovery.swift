@@ -49,6 +49,28 @@ extension ModelManager {
         }
     }
 
+    /// Whether any of `model`'s bytes are on disk: its cache (FluidAudio's version directory,
+    /// or WhisperKit's variant folder) or its download staging area.
+    private static func hasFilesOnDisk(_ model: DictusCore.ModelInfo) -> Bool {
+        let fileManager = FileManager.default
+        var places: [URL] = []
+        switch model.engine {
+        case .parakeet, .nemotron:
+            places.append(FluidAudioDownloadRoute(engine: model.engine).cacheDirectory)
+        case .whisperKit, .apple:
+            if let repository = WhisperModelRepository.repositoryURL() {
+                places.append(repository.appendingPathComponent(model.identifier))
+            }
+        }
+        if let staging = ManifestStore.directory(model.identifier) {
+            places.append(staging)
+        }
+        return places.contains { place in
+            let contents = (try? fileManager.contentsOfDirectory(atPath: place.path)) ?? []
+            return !contents.isEmpty
+        }
+    }
+
     /// Adopts, restarts or clears, for every model, what a killed process left (#1057).
     /// The decision is `ModelRecovery.decide`; this gathers its facts and acts on it.
     ///
@@ -81,7 +103,8 @@ extension ModelManager {
                 filesCompleteOnDisk: Self.hasCompleteFilesOnDisk(identifier),
                 isShownAsPreparing: state == .downloading || state == .prewarming,
                 failedThisProcess: failed,
-                isHandoffTarget: ModelRecovery.isHandoffTarget(identifier, in: AppGroup.defaults)
+                hasFilesOnDisk: Self.hasFilesOnDisk(model),
+                handoff: ModelRecovery.handoff(for: identifier, in: AppGroup.defaults)
             )
             let decision = ModelRecovery.decide(facts)
             switch decision.action {
@@ -98,6 +121,15 @@ extension ModelManager {
                     // (the card's Retry) and logs.
                     try? await self?.downloadModel(identifier)
                 }
+            case .purgedStale where decision.deletesFiles:
+                // The user chose to stay on Apple: what a transfer left goes, never a
+                // registered model (the rule returns before for a listed one).
+                Self.beginAttempt(identifier)
+                Task { [weak self] in
+                    defer { Self.endAttempt(identifier) }
+                    await BackgroundModelDownloadService.shared.cancelTransfer(for: identifier)
+                    self?.cleanupFailedModel(identifier)
+                }
             case .purgedStale:
                 // The card and the preparation screen only. No file to delete: there is
                 // no transfer and no complete model, by the rule's own conditions.
@@ -110,7 +142,7 @@ extension ModelManager {
                 component: "ModelRecovery",
                 instanceID: identifier,
                 action: decision.action.rawValue,
-                details: "reason=\(decision.reason) trigger=\(trigger.rawValue)"
+                details: "reason=\(decision.reason) trigger=\(trigger.rawValue) deletesFiles=\(decision.deletesFiles)"
             ))
         }
         // One line when nothing needed doing, so a log reader can tell "checked" from
