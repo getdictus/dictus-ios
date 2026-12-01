@@ -74,6 +74,7 @@ final class OnboardingAppleEngineSetup: ObservableObject {
         // A ready downloaded model normally means today's route. Not when it is Parakeet
         // downloaded behind Apple (#1057): that can finish before Apple's install did.
         let behindApple = ParakeetHandoff.isPending(in: AppGroup.defaults)
+            || ParakeetHandoff.offer(in: AppGroup.defaults) != nil
         guard route == nil, modelManager.speechEngineChoice == .apple, !modelManager.isModelReady || behindApple,
               let code = AppleSpeechLanguage.activeDictationLanguageCode() else { return }
         route = .apple(languageCode: code, needsInstall: true)

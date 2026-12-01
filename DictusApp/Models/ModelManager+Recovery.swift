@@ -43,6 +43,8 @@ extension ModelManager {
             // Registered with `queue: .main`, so this runs on the main actor.
             MainActor.assumeIsolated {
                 self?.recoverInterruptedModels(trigger: .foreground)
+                // A switch deferred by a dictation that ended in the background (#1057).
+                self?.evaluateParakeetHandoff(trigger: .foreground)
             }
         }
     }

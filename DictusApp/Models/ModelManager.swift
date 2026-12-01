@@ -103,9 +103,10 @@ class ModelManager: ObservableObject {
     private var loadStateObserver: NSObjectProtocol?
     private var peerStateObserver: NSObjectProtocol?
     private var becameActiveObserver: NSObjectProtocol?
-    /// Runs the recovery pass (`recoverInterruptedModels`) at every return to the
-    /// foreground (#1057). Unlike `becameActiveObserver`, it stays armed.
-    private var recoveryObserver: NSObjectProtocol?
+    /// The recovery pass's foreground observer and the Parakeet handoff's watchers (#1057):
+    /// notification tokens and Combine subscriptions. Unlike `becameActiveObserver`, they
+    /// stay armed for the instance's life.
+    private var lifecycleObservers: [Any] = []
 
     /// Identity of this instance, so a broadcast of its own writes is ignored.
     private let instanceID = UUID()
@@ -246,7 +247,9 @@ class ModelManager: ObservableObject {
         repairIncompleteModelsIfNeeded()
         // Then what neither picks up: a model whose download finished, or never got going,
         // while the app was dead (#1057). After both, so what they drive is left to them.
-        recoveryObserver = startRecovery()
+        // And the switch to Parakeet the user asked for at the end of the onboarding, which
+        // waits for any dictation to end (#1057).
+        lifecycleObservers = [startRecovery()] + watchParakeetHandoff()
     }
 
     deinit {
@@ -259,7 +262,7 @@ class ModelManager: ObservableObject {
         if let observer = becameActiveObserver {
             NotificationCenter.default.removeObserver(observer)
         }
-        if let observer = recoveryObserver {
+        for case let observer as NSObjectProtocol in lifecycleObservers {
             NotificationCenter.default.removeObserver(observer)
         }
     }
@@ -1251,11 +1254,16 @@ class ModelManager: ObservableObject {
             // Released early for the same reason as the WhisperKit path above.
             DictationCoordinator.shared.releaseNeuralEngine(from: engineHolder)
 
+            // The switch the user asked for at the end of the onboarding (#1057). When it
+            // happens it loads Parakeet itself; the load below would otherwise load Apple's
+            // engine, which the choice still names.
+            let switchedToParakeet = evaluateParakeetHandoff(trigger: .compiled)
+
             // Issue #144: same proactive load as the WhisperKit path — see comment there,
             // including why an abandoned preparation does not get one. A completed model
             // is loaded only when it is the one selected (#558): a background completion
             // must not swap out the engine the user is dictating with.
-            if !userMovedOn, activeModel == identifier {
+            if !switchedToParakeet, !userMovedOn, activeModel == identifier {
                 DictationCoordinator.shared.preloadActiveModel()
             }
         } catch is CancellationError {
@@ -1515,7 +1523,8 @@ extension ModelManager {
     // Moved out of the class body unchanged (#1057), next to the flag it derives.
     /// Persists model state to App Group UserDefaults so the keyboard extension
     /// can read which model is active and whether transcription is available.
-    private func persistState() {
+    /// Internal, not private, for the Parakeet handoff's switch (#1057).
+    func persistState() {
         if let data = try? JSONEncoder().encode(downloadedModels) {
             defaults.set(data, forKey: SharedKeys.downloadedModels)
         }

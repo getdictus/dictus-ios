@@ -89,7 +89,7 @@ final class ModelRecoveryTests: XCTestCase {
         guard let defaults = UserDefaults(suiteName: suiteName) else { return XCTFail("no suite") }
 
         XCTAssertFalse(ModelRecovery.isHandoffTarget("parakeet-tdt-0.6b-v3", in: defaults))
-        ParakeetHandoff.markPending(in: defaults)
+        ParakeetHandoff.choose(.parakeet, in: defaults)
         XCTAssertTrue(ModelRecovery.isHandoffTarget("parakeet-tdt-0.6b-v3", in: defaults))
         XCTAssertFalse(ModelRecovery.isHandoffTarget("openai_whisper-small", in: defaults))
 

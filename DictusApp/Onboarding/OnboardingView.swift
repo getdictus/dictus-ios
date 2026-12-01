@@ -188,7 +188,13 @@ struct OnboardingView: View {
                     case .stopStandby:
                         StopStandbyPage(onNext: advance)
                     case .completion:
-                        OnboardingSuccessView(onComplete: finish)
+                        // Apple's route with Parakeet offered (#1057): the last screen asks
+                        // whether to install it, and shows the install once chosen.
+                        if ParakeetOfferPage.isShown {
+                            ParakeetOfferPage(modelManager: modelManager, onFinish: finish)
+                        } else {
+                            OnboardingSuccessView(onComplete: finish)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -402,7 +408,8 @@ struct OnboardingView: View {
     /// engine choice stays Apple (`ensureEngineReady` resolves Apple first).
     private func startDownloadBehindApple(_ download: OnboardingConfirmDownload) {
         if download.marksParakeetHandoff {
-            ParakeetHandoff.markPending(in: AppGroup.defaults)
+            // An offer only: the last screen asks whether to install it (#1057, 2026-12-01).
+            ParakeetHandoff.markOffered(in: AppGroup.defaults)
         } else {
             ParakeetHandoff.cancel(in: AppGroup.defaults)
         }

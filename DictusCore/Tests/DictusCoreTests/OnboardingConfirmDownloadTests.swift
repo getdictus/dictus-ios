@@ -50,7 +50,7 @@ final class OnboardingConfirmDownloadTests: XCTestCase {
     /// What the onboarding writes for a decision, as `OnboardingView` does.
     private func applyMarker(_ download: OnboardingConfirmDownload) {
         if download.marksParakeetHandoff {
-            ParakeetHandoff.markPending(in: defaults)
+            ParakeetHandoff.markOffered(in: defaults)
         } else {
             ParakeetHandoff.cancel(in: defaults)
         }
@@ -64,8 +64,10 @@ final class OnboardingConfirmDownloadTests: XCTestCase {
         XCTAssertEqual(download.model, ModelInfo.parakeetV3Identifier)
         XCTAssertTrue(download.marksParakeetHandoff)
 
+        // The language step offers; nothing is promised until the last screen's answer.
         applyMarker(download)
-        XCTAssertTrue(ParakeetHandoff.isPending(in: defaults))
+        XCTAssertEqual(ParakeetHandoff.offer(in: defaults), .awaitingChoice)
+        XCTAssertFalse(ParakeetHandoff.isPending(in: defaults))
     }
 
     func testAppleCoversAndWhisperSmallRecommendedDownloadsNothingAndLeavesNoMarker() {
@@ -77,6 +79,7 @@ final class OnboardingConfirmDownloadTests: XCTestCase {
 
         applyMarker(download)
         XCTAssertFalse(ParakeetHandoff.isPending(in: defaults))
+        XCTAssertNil(ParakeetHandoff.offer(in: defaults))
     }
 
     func testAppleDoesNotCoverKeepsTodaysDownloadWithoutMarker() {
@@ -102,9 +105,12 @@ final class OnboardingConfirmDownloadTests: XCTestCase {
     }
 
     func testConfirmingAgainOnTodaysRouteClearsAStaleMarker() {
-        ParakeetHandoff.markPending(in: defaults)
+        ParakeetHandoff.choose(.parakeet, in: defaults)
         applyMarker(confirm(on: iPhone15ProMax, appleCovers: false))
         XCTAssertFalse(ParakeetHandoff.isPending(in: defaults))
+        ParakeetHandoff.markOffered(in: defaults)
+        applyMarker(confirm(on: iPhone15ProMax, appleCovers: false))
+        XCTAssertNil(ParakeetHandoff.offer(in: defaults))
     }
 
     // MARK: - Marker
@@ -117,7 +123,7 @@ final class OnboardingConfirmDownloadTests: XCTestCase {
         // Apple's card and a downloaded model's card alike.
         for choice in [SpeechEngineChoice.apple, .downloadedModel] {
             SpeechEngineChoice.write(choice == .apple ? .downloadedModel : .apple, to: defaults)
-            ParakeetHandoff.markPending(in: defaults)
+            ParakeetHandoff.choose(.parakeet, in: defaults)
             ParakeetHandoff.recordModelsPageChoice(choice, in: defaults)
             XCTAssertFalse(ParakeetHandoff.isPending(in: defaults), "\(choice)")
             XCTAssertNil(defaults.object(forKey: SharedKeys.parakeetHandoffPending), "\(choice)")
@@ -127,7 +133,8 @@ final class OnboardingConfirmDownloadTests: XCTestCase {
 
     func testMarkingTheHandoffLeavesAppleActive() {
         SpeechEngineChoice.write(.apple, to: defaults)
-        ParakeetHandoff.markPending(in: defaults)
+        ParakeetHandoff.markOffered(in: defaults)
+        ParakeetHandoff.choose(.parakeet, in: defaults)
         XCTAssertEqual(SpeechEngineChoice.read(from: defaults), .apple)
     }
 }

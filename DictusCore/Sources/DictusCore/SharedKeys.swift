@@ -510,10 +510,18 @@ public enum SharedKeys {
     /// framework (the keyboard, Home, `startDictation`) ask whether a user with no
     /// downloaded model can dictate. See `AppleEngineReadinessRecord` (#1057).
     public static let appleEngineReadyLanguage = "dictus.appleEngineReadyLanguage"
-    /// Bool: the onboarding set up Apple's model AND started Parakeet's download behind it,
-    /// for Parakeet to take over once it is ready (#1057). Absent = false. Cleared as soon
-    /// as the user picks an engine on the Models page. See `ParakeetHandoff`.
+    /// Bool: the user chose « Install Parakeet » at the end of the onboarding, for Parakeet
+    /// to take over from Apple's model once it is ready (#1057). Absent = false. Cleared by
+    /// the switch, and as soon as the user picks an engine on the Models page. Until
+    /// 2026-12-01 the language step set it; see `ParakeetHandoff`.
     public static let parakeetHandoffPending = "dictus.parakeetHandoffPending"
+    /// String, `ParakeetHandoff.Offer`: Parakeet's download offered behind Apple's model
+    /// and not answered yet, or declined (« Stay on Apple ») (#1057). Absent = no offer.
+    public static let parakeetOffer = "dictus.parakeetOffer"
+    /// Bool: Dictus has just switched to Parakeet, and Home has not said so yet (#1057).
+    public static let parakeetSwitchNoticePending = "dictus.parakeetSwitchNoticePending"
+    /// Bool: the user closed Home's « Try Parakeet » card (#1057).
+    public static let tryParakeetCardDismissed = "dictus.tryParakeetCardDismissed"
 
     // MARK: - Retired keys
     /// The #357 probe's arming flag, removed with the probe in #361. Kept as a
