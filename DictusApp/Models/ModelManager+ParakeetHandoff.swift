@@ -86,7 +86,12 @@ extension ModelManager {
         )
         switch decision {
         case .skipped(let reason):
-            Self.switchDeferred = false
+            // Not for "modelNotReady": the other instance may still see the model as not
+            // ready (the peer broadcast is asynchronous) while this one deferred the switch;
+            // clearing the shared flag there would drop that retry (#1057, review).
+            if reason != "modelNotReady" {
+                Self.switchDeferred = false
+            }
             log("skipped", "reason=\(reason) model=\(identifier) trigger=\(trigger.rawValue)")
             return false
         case .deferred(let reason):
