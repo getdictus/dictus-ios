@@ -46,10 +46,11 @@ extension ModelManager {
         }
     }
 
-    /// « Stay on Apple »: nothing downloads. Nothing has started since 2026-12-01, so this is
-    /// a no-op then; for a transfer an older build started at the language step, it stops and
-    /// its files go (#493's cancel), unless Parakeet is already a complete, registered model,
-    /// which is kept: it is the user's disk, and Models still offers it.
+    /// « Stay on Apple »: nothing downloads and nothing switches. Nothing has started since
+    /// 2026-12-01, so this is a no-op then. For a transfer an older build started at the
+    /// language step (Pierre, 2026-12-01): a PARTIAL download stops and its files go (#493's
+    /// cancel); a COMPLETE Parakeet is kept, installed and inactive, under « Téléchargés »,
+    /// registered first if it was not yet. The engine stays Apple: the promise is cleared.
     func declineParakeetOffer() async {
         let identifier = ModelInfo.parakeetV3Identifier
         ParakeetHandoff.choose(.apple, in: AppGroup.defaults)
@@ -60,6 +61,13 @@ extension ModelManager {
             // Every byte is here and the compile is running; deleting files under it would
             // fail the compile. The model lands under « Téléchargés » and Apple stays.
             log("chosen", "choice=apple download=keptCompiling")
+        } else if Self.hasCompleteFilesOnDisk(identifier) {
+            // Complete but not registered yet (the compile never ran): register it, which
+            // compiles it; `evaluateParakeetHandoff` finds no promise and does not switch.
+            log("chosen", "choice=apple download=keptCompleteRegistering")
+            Task { [weak self] in
+                try? await self?.downloadModel(identifier)
+            }
         } else if canCancelDownload(identifier) {
             log("chosen", "choice=apple download=cancelled")
             await cancelDownload(identifier)

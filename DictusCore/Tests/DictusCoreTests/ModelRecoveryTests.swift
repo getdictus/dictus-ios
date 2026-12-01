@@ -58,11 +58,10 @@ final class ModelRecoveryTests: XCTestCase {
 
     // MARK: - « Stay on Apple »
 
-    /// Nothing resumes: a transfer, partials or even complete unregistered files go.
-    func testDeclinedLeftoversAreDeletedNotResumed() {
+    /// A partial download is deleted, not resumed: a transfer, partials, a stale bar.
+    func testDeclinedPartialIsDeletedNotResumed() {
         for facts in [Facts(hasUnfinishedTransfer: true, handoff: .declined),
                       Facts(hasFilesOnDisk: true, handoff: .declined),
-                      Facts(filesCompleteOnDisk: true, hasFilesOnDisk: true, handoff: .declined),
                       Facts(isShownAsPreparing: true, handoff: .declined)] {
             XCTAssertEqual(ModelRecovery.decide(facts),
                            ModelRecovery.Decision(.purgedStale, reason: "userChoseApple", deletesFiles: true))
@@ -72,6 +71,20 @@ final class ModelRecoveryTests: XCTestCase {
     func testDeclinedWithNothingLeftDoesNothing() {
         XCTAssertEqual(ModelRecovery.decide(Facts(handoff: .declined)),
                        ModelRecovery.Decision(.none, reason: "userChoseApple"))
+    }
+
+    /// Pierre, 2026-12-01: a complete Parakeet is kept, installed and inactive. Not yet
+    /// registered: it is registered (adopted), never deleted.
+    func testDeclinedCompleteNotRegisteredIsAdoptedNotDeleted() {
+        let decision = ModelRecovery.decide(Facts(filesCompleteOnDisk: true, hasFilesOnDisk: true, handoff: .declined))
+        XCTAssertEqual(decision, ModelRecovery.Decision(.adopted, reason: "userChoseAppleKeepsComplete"))
+        XCTAssertFalse(decision.deletesFiles)
+    }
+
+    /// A failed registration in this process is left to the card's Retry, still not deleted.
+    func testDeclinedCompleteAfterFailureIsLeftAlone() {
+        let facts = Facts(filesCompleteOnDisk: true, failedThisProcess: true, hasFilesOnDisk: true, handoff: .declined)
+        XCTAssertEqual(ModelRecovery.decide(facts), ModelRecovery.Decision(.none, reason: "failedThisProcess"))
     }
 
     /// A complete model kept at the answer (already registered) is never deleted.

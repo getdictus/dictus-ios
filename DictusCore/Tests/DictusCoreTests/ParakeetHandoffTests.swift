@@ -84,6 +84,15 @@ final class ParakeetHandoffTests: XCTestCase {
         XCTAssertEqual(decide(isPending: false), .skipped(reason: "noPromise"))
     }
 
+    /// « Stay on Apple » with Parakeet already complete: kept and ready, but inactive. The
+    /// refusal cleared the promise, so its compile ending never switches.
+    func testStayingOnAppleNeverSwitchesEvenWithParakeetReady() {
+        ParakeetHandoff.markOffered(in: defaults)
+        ParakeetHandoff.choose(.apple, in: defaults)
+        XCTAssertEqual(decide(isPending: ParakeetHandoff.isPending(in: defaults), parakeetReady: true),
+                       .skipped(reason: "noPromise"))
+    }
+
     func testAlreadyOnADownloadedModelNoSwitch() {
         XCTAssertEqual(decide(choice: .downloadedModel), .skipped(reason: "notOnApple"))
     }

@@ -43,7 +43,8 @@ public enum ModelRecovery {
         case awaitingChoice
         /// « Install Parakeet »: the install is resumed, the download restarted.
         case chosen
-        /// « Stay on Apple »: nothing resumes, and what a transfer left is deleted.
+        /// « Stay on Apple »: nothing resumes and nothing switches. A partial download is
+        /// deleted; a complete one is kept, registered and inactive (Pierre, 2026-12-01).
         case declined
     }
 
@@ -107,6 +108,13 @@ public enum ModelRecovery {
         if facts.isListedAsDownloaded { return Decision(.none, reason: "listed") }
         if facts.hasAttemptInFlight { return Decision(.none, reason: "attemptInFlight") }
         if facts.handoff == .declined {
+            // A complete model is the user's disk: kept and registered, never deleted. The
+            // engine stays Apple: the refusal cleared the promise, so nothing switches.
+            if facts.filesCompleteOnDisk {
+                return facts.failedThisProcess
+                    ? Decision(.none, reason: "failedThisProcess")
+                    : Decision(.adopted, reason: "userChoseAppleKeepsComplete")
+            }
             let leftovers = facts.hasUnfinishedTransfer || facts.hasFilesOnDisk || facts.isShownAsPreparing
             return leftovers
                 ? Decision(.purgedStale, reason: "userChoseApple", deletesFiles: true)
