@@ -52,7 +52,7 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
     func testAnUntouchedInstallReadsTheAgreedDefaults() {
         let fresh = settings()
         XCTAssertTrue(fresh.spatialAutocorrect, "on since 2.1")
-        XCTAssertFalse(fresh.adaptiveTouch, "still an experiment")
+        XCTAssertEqual(fresh.adaptiveTouch, KeyboardFeatureSettings.Defaults.adaptiveTouch, "still an experiment")
         XCTAssertTrue(fresh.bilingualAutocorrect, "on since 2.1")
         XCTAssertTrue(fresh.deleteWordSwipe, "Delete-word swipe is on by default (#609)")
         XCTAssertTrue(fresh.swipeTyping, "on since 2.1")
@@ -125,7 +125,8 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
         XCTAssertTrue(stored.isAdaptiveTouchEffective)
     }
 
-    func testAdaptiveTouchActsOnlyWhereTheExperimentsPageExists() {
+    func testAdaptiveTouchActsOnlyWhereTheExperimentsPageExists() throws {
+        try XCTSkipIf(KeyboardFeatureSettings.Defaults.adaptiveTouch, "test/2.1-adaptive turns the default on")
         let appStore = settings(.appStore)
         appStore.adaptiveTouch = true
         appStore.spatialAutocorrect = true
@@ -138,12 +139,14 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
     /// off left from before 2.1 does not cut it. Default off.
     func testOnTestFlightAdaptiveTouchFollowsItsSwitchOverTheAlwaysOnDecoder() {
         let testFlight = KeyboardFeatureSettings(store: defaults, channel: .testBuild, configuration: .release)
-        XCTAssertFalse(testFlight.isAdaptiveTouchEffective, "off by default")
+        XCTAssertEqual(testFlight.isAdaptiveTouchEffective, KeyboardFeatureSettings.Defaults.adaptiveTouch, "the default")
         testFlight.spatialAutocorrect = false
         testFlight.adaptiveTouch = true
         XCTAssertTrue(testFlight.isAdaptiveTouchEffective)
         let appStore = KeyboardFeatureSettings(store: defaults, channel: .appStore, configuration: .release)
-        XCTAssertFalse(appStore.isAdaptiveTouchEffective, "the App Store build ignores a stored true")
+        // test/2.1-adaptive: with the default on, the App Store build acts on that default.
+        XCTAssertEqual(appStore.isAdaptiveTouchEffective, KeyboardFeatureSettings.Defaults.adaptiveTouch,
+                       "the App Store build ignores a stored value and acts on the default")
     }
 
     // MARK: - Partner language

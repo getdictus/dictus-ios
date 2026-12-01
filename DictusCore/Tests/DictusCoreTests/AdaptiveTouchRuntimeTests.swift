@@ -114,7 +114,8 @@ final class AdaptiveTouchRuntimeTests: XCTestCase {
         XCTAssertNil(runtime.decoderInput(stockInput)?.baseline)
     }
 
-    func testTheAppStoreChannelIgnoresAStoredTrue() {
+    func testTheAppStoreChannelIgnoresAStoredTrue() throws {
+        try XCTSkipIf(KeyboardFeatureSettings.Defaults.adaptiveTouch, "test/2.1-adaptive turns the default on")
         let runtime = runtime()
         let stored = settings(adaptive: true, spatial: true, channel: .appStore)
         XCTAssertTrue(stored.adaptiveTouch, "the store holds true")
