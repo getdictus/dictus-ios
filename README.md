@@ -1,4 +1,102 @@
-# #1057 — Parakeet offered at the end of the onboarding, switch, and recovery after a kill: simulator proofs
+# #1057 — proofs for PR #1139
+
+## v3 design (current) — Pierre, 2026-12-01 evening
+
+Head `6902b514` (Debug build). Fresh `verify-dictus-ios` simulators (iPhone 17, iOS 26.5, French,
+slimmed), Apple's model through the throwaway stub on `127.0.0.1:47811` (not committed),
+Parakeet's 483 MB downloaded for real. The last onboarding step is reached by setting
+`dictus.onboardingStep = completion` and relaunching, as in every earlier section; that kill is
+adopted by #449. Logs: `log-v3-a.txt` … `log-v3-d.txt`.
+
+The start of the onboarding is develop's again: the recommended model downloads at the language
+step, with develop's line and popup.
+
+| Language step (as develop) | Popup (as develop) | Last step: the question |
+|---|---|---|
+| ![](v3-a-01-language-step-as-develop.png) | ![](v3-a-02-popup-as-develop.png) | ![](v3-a-03-question.png) |
+
+### (a) Oui, download already finished
+
+| Final screen right after Oui | Home | Models |
+|---|---|---|
+| ![](v3-a-04-final-after-oui.png) | ![](v3-a-05-home-parakeet.png) | ![](v3-a-06-models-parakeet-active.png) |
+
+```
+19:45:49 AppleEngine action=onboardingDownload plan=parakeetBehindApple("parakeet-tdt-0.6b-v3") handoff=true
+19:45:50 modelDownloadStarted name=parakeet-tdt-0.6b-v3 size=483MB            (language step)
+…        modelCompilationCompleted (while on the keyboard step)
+19:47:08 ParakeetHandoff action=chosen choice=yes model=parakeet-tdt-0.6b-v3 state=ready listed=true
+19:47:08 ParakeetHandoff action=switched model=parakeet-tdt-0.6b-v3 trigger=choice
+19:47:09 appWhisperKitLoaded model=parakeet-tdt-0.6b-v3
+```
+
+### (b) Oui, download in progress → the existing preparation screen
+
+| Oui → preparation screen | Compile | Final screen after the switch |
+|---|---|---|
+| ![](v3-b-01-oui-preparation-screen.png) | ![](v3-b-02-oui-preparation-compile.png) | ![](v3-b-03-final-after-switch.png) |
+
+```
+19:49:00 ParakeetHandoff action=chosen choice=yes model=parakeet-tdt-0.6b-v3 state=notDownloaded listed=false
+19:49:47 modelDownloadCompleted
+19:49:50 modelCompilationCompleted duration=3125ms
+19:49:50 ParakeetHandoff action=switched model=parakeet-tdt-0.6b-v3 trigger=compiled
+19:49:51 appWhisperKitLoaded model=parakeet-tdt-0.6b-v3
+```
+
+`state=notDownloaded` because the relaunch used to reach the last step came a second after
+`modelDownloadStarted`, before a manifest existed, so the preparation page started the download
+itself (its existing behaviour when nothing is moving).
+
+**Same screen, reached from Models** (tapping Small on the Models tab of run (c)): it is
+`ModelLoadingOverlay` in both places. The onboarding variant's last line differs and Models adds
+« Annuler le téléchargement », as on develop.
+
+| From the onboarding's Oui | From Models |
+|---|---|
+| ![](v3-b-01-oui-preparation-screen.png) | ![](v3-compare-models-preparation-screen.png) |
+
+### (c) Non
+
+| Final screen after Non | Home card | Models, download still running | Models, downloaded and inactive |
+|---|---|---|---|
+| ![](v3-c-01-final-after-non.png) | ![](v3-c-02-home-card.png) | ![](v3-c-03-models-still-downloading.png) | ![](v3-c-04-models-downloaded-inactive.png) |
+
+```
+19:51:29 ParakeetHandoff action=chosen choice=no model=parakeet-tdt-0.6b-v3 state=downloading listed=false
+19:51:33 … 19:51:44 modelDownloadProgress percent=30 … 50        (the download goes on)
+19:52:04 modelCompilationCompleted name=parakeet-tdt-0.6b-v3
+19:52:04 appWhisperKitLoaded model=apple-speechtranscriber         (Apple still dictates)
+         no `ParakeetHandoff action=switched` line
+```
+
+Home's tree: `Apple (sur l’appareil)`, `Essayer Parakeet v3`, `Plus précis que le modèle d’Apple.`
+
+### (d) Oui, app killed during the download, reopened
+
+| Before the kill (~30 %) | Reopened: the preparation resumes (38 %) | Final screen after the switch |
+|---|---|---|
+| ![](v3-d-01-oui-before-kill.png) | ![](v3-d-02-reopened-resumes.png) | ![](v3-d-03-final-after-switch.png) |
+
+```
+         (xcrun simctl terminate at 19:54:00, relaunch 20 s later; times in UTC as the log)
+19:54:20 appLaunched
+19:54:20 ModelDownload action=resumedAfterRelaunch percent=32
+19:54:21 ParakeetHandoff action=skipped reason=modelNotReady trigger=foreground
+19:54:47 modelDownloadCompleted
+19:54:50 ParakeetHandoff action=switched model=parakeet-tdt-0.6b-v3 trigger=compiled
+19:54:51 appWhisperKitLoaded model=parakeet-tdt-0.6b-v3
+```
+
+`scripts/simulator-smoke-test.sh`: `SMOKE PASS commit=6902b514`.
+
+---
+
+> **Everything below is SUPERSEDED** by the v3 design above: v1 (automatic switch) and v2 (offer screen
+> with its own progress bar, then « nothing downloads before Installer Parakeet ») were replaced after
+> Pierre's device test of builds 57/58. Kept for the record.
+
+## (superseded) v2 — Parakeet offered at the end of the onboarding, switch, and recovery after a kill
 
 PR #1139, head `493e5e5d`. Before = the investigation on
 [`proofs/1057-apple-onboarding-autoswitch`](https://github.com/getdictus/dictus-ios/tree/proofs/1057-apple-onboarding-autoswitch)

@@ -1,0 +1,50 @@
+1:[2026-12-01T19:53:20Z] INFO    [lifecycle] <APP> appLaunched version=2.1.0 protectedData=true activePrewarm=false appGroup=healthy
+8:[2026-12-01T19:53:21Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ModelRecovery instanceID=app action=none details=trigger=launch
+9:[2026-12-01T19:53:21Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ModelRecovery instanceID=app action=none details=trigger=launch repeated=1
+11:[2026-12-01T19:53:21Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ModelRecovery instanceID=app action=none details=trigger=foreground
+12:[2026-12-01T19:53:21Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ModelRecovery instanceID=app action=none details=trigger=foreground repeated=1
+26:[2026-12-01T19:53:37Z] DEBUG   [keyboard] <APP> diagnosticProbe component=AppleEngine instanceID=app action=onboardingRoute details=route=apple(languageCode: "fr", needsInstall: false) spoken=fr hasKeyboard=true preA14=false modelReady=false avail
+27:[2026-12-01T19:53:37Z] DEBUG   [keyboard] <APP> diagnosticProbe component=AppleEngine instanceID=app action=onboardingDownload details=plan=parakeetBehindApple("parakeet-tdt-0.6b-v3") handoff=true
+28:[2026-12-01T19:53:37Z] INFO    [model] <APP> modelDownloadStarted name=parakeet-tdt-0.6b-v3 size=483MB
+33:[2026-12-01T19:53:37Z] INFO    [model] <APP> modelSelected name=apple-speechtranscriber
+37:[2026-12-01T19:53:37Z] DEBUG   [keyboard] <APP> diagnosticProbe component=AppleEngine instanceID=app action=engineInstalled details=engine=simulator-host-speechanalyzer lang=fr
+38:[2026-12-01T19:53:37Z] DEBUG   [keyboard] <APP> diagnosticProbe component=AppleEngine instanceID=app action=adopted details=engine=apple-speechtranscriber
+79:[2026-12-01T19:53:50Z] INFO    [lifecycle] <APP> appLaunched version=2.1.0 protectedData=true activePrewarm=false appGroup=healthy
+88:[2026-12-01T19:53:51Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ModelDownload instanceID=parakeet-tdt-0.6b-v3 action=resumedAfterRelaunch details=percent=5
+89:[2026-12-01T19:53:51Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ModelRecovery instanceID=app action=none details=trigger=launch
+90:[2026-12-01T19:53:51Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ModelRecovery instanceID=app action=none details=trigger=launch repeated=1
+91:[2026-12-01T19:53:51Z] DEBUG   [keyboard] <APP> diagnosticProbe component=AppleEngine instanceID=app action=onboardingRoute details=resumed lang=fr
+94:[2026-12-01T19:53:51Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ModelRecovery instanceID=app action=none details=trigger=foreground
+95:[2026-12-01T19:53:51Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ModelRecovery instanceID=app action=none details=trigger=foreground repeated=1
+119:[2026-12-01T19:53:51Z] DEBUG   [keyboard] <APP> diagnosticProbe component=AppleEngine instanceID=app action=engineInstalled details=engine=simulator-host-speechanalyzer lang=fr
+122:[2026-12-01T19:53:51Z] INFO    [lifecycle] <APP> appWhisperKitLoaded model=apple-speechtranscriber
+137:[2026-12-01T19:53:51Z] INFO    [model] <APP> modelSelected name=apple-speechtranscriber
+141:[2026-12-01T19:53:51Z] DEBUG   [keyboard] <APP> diagnosticProbe component=AppleEngine instanceID=app action=adopted details=engine=apple-speechtranscriber
+149:[2026-12-01T19:53:56Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ParakeetHandoff instanceID=app action=chosen details=choice=yes model=parakeet-tdt-0.6b-v3 state=downloading listed=false
+151:[2026-12-01T19:54:00Z] INFO    [lifecycle] <APP> appLaunched version=2.1.0 protectedData=true activePrewarm=false appGroup=healthy
+167:[2026-12-01T19:54:01Z] DEBUG   [keyboard] <APP> diagnosticProbe component=AppleEngine instanceID=app action=onboardingRoute details=resumed lang=fr
+182:[2026-12-01T19:54:01Z] DEBUG   [keyboard] <APP> diagnosticProbe component=AppleEngine instanceID=app action=engineInstalled details=engine=simulator-host-speechanalyzer lang=fr
+185:[2026-12-01T19:54:01Z] INFO    [lifecycle] <APP> appWhisperKitLoaded model=apple-speechtranscriber
+193:[2026-12-01T19:54:01Z] INFO    [model] <APP> modelSelected name=apple-speechtranscriber
+197:[2026-12-01T19:54:01Z] DEBUG   [keyboard] <APP> diagnosticProbe component=AppleEngine instanceID=app action=adopted details=engine=apple-speechtranscriber
+198:[2026-12-01T19:54:20Z] INFO    [lifecycle] <APP> appLaunched version=2.1.0 protectedData=true activePrewarm=false appGroup=healthy
+207:[2026-12-01T19:54:20Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ModelDownload instanceID=parakeet-tdt-0.6b-v3 action=resumedAfterRelaunch details=percent=32
+208:[2026-12-01T19:54:20Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ModelRecovery instanceID=app action=none details=trigger=launch
+209:[2026-12-01T19:54:20Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ModelRecovery instanceID=app action=none details=trigger=launch repeated=1
+211:[2026-12-01T19:54:21Z] DEBUG   [keyboard] <APP> diagnosticProbe component=AppleEngine instanceID=app action=onboardingRoute details=resumed lang=fr
+212:[2026-12-01T19:54:21Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ModelRecovery instanceID=app action=none details=trigger=foreground
+213:[2026-12-01T19:54:21Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ParakeetHandoff instanceID=app action=skipped details=reason=modelNotReady model=parakeet-tdt-0.6b-v3 trigger=foreground
+214:[2026-12-01T19:54:21Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ModelRecovery instanceID=app action=none details=trigger=foreground
+215:[2026-12-01T19:54:21Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ParakeetHandoff instanceID=app action=skipped details=reason=modelNotReady model=parakeet-tdt-0.6b-v3 trigger=foreground
+240:[2026-12-01T19:54:21Z] DEBUG   [keyboard] <APP> diagnosticProbe component=AppleEngine instanceID=app action=engineInstalled details=engine=simulator-host-speechanalyzer lang=fr
+243:[2026-12-01T19:54:21Z] INFO    [lifecycle] <APP> appWhisperKitLoaded model=apple-speechtranscriber
+258:[2026-12-01T19:54:21Z] INFO    [model] <APP> modelSelected name=apple-speechtranscriber
+262:[2026-12-01T19:54:21Z] DEBUG   [keyboard] <APP> diagnosticProbe component=AppleEngine instanceID=app action=adopted details=engine=apple-speechtranscriber
+306:[2026-12-01T19:54:47Z] INFO    [model] <APP> modelDownloadCompleted name=parakeet-tdt-0.6b-v3
+309:[2026-12-01T19:54:50Z] INFO    [model] <APP> modelCompilationCompleted name=parakeet-tdt-0.6b-v3 duration=2631ms
+311:[2026-12-01T19:54:50Z] INFO    [model] <APP> modelSelected name=parakeet-tdt-0.6b-v3
+312:[2026-12-01T19:54:50Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ParakeetHandoff instanceID=app action=switched details=model=parakeet-tdt-0.6b-v3 trigger=compiled
+313:[2026-12-01T19:54:50Z] INFO    [model] <APP> modelSelected name=parakeet-tdt-0.6b-v3
+317:[2026-12-01T19:54:50Z] INFO    [model] <APP> modelCompilationCompleted name=parakeet-tdt-0.6b-v3 duration=99ms
+318:[2026-12-01T19:54:51Z] DEBUG   [keyboard] <APP> diagnosticProbe component=WarmInference instanceID=parakeet-tdt-0.6b-v3 action=completed details=ms=1114 engine=Parakeet samples=32000 warmthRecorded=true
+319:[2026-12-01T19:54:51Z] INFO    [lifecycle] <APP> appWhisperKitLoaded model=parakeet-tdt-0.6b-v3
