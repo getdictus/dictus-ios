@@ -38,10 +38,7 @@ Paste transcription
 If a dictation could not be typed, a pill offers to paste it for 10 minutes.
 
 Dictate right away
-On a supported iPhone, Apple's model dictates at once, with no download.
-
-Voice notes with Apple
-Apple's model also transcribes voice notes shared with Dictus (Dictus Pro).
+On a supported iPhone, Apple's model dictates at once, then Dictus offers to install the more accurate Parakeet (about 2 minutes) and switches to it when it's ready.
 
 Swipe to delete words
 Slide left from the delete key to erase word by word.

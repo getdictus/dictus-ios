@@ -38,10 +38,7 @@ Pegar la transcripción
 Si un dictado no se pudo escribir, una cápsula te ofrece pegarlo durante 10 minutos.
 
 Dicta sin esperar
-En un iPhone compatible, el modelo de Apple dicta enseguida, sin descargas.
-
-Notas de voz con Apple
-El modelo de Apple también transcribe las notas de voz que compartes con Dictus (Dictus Pro).
+En un iPhone compatible, el modelo de Apple dicta enseguida; luego Dictus te ofrece instalar Parakeet, más preciso (unos 2 minutos), y se cambia solo cuando está listo.
 
 Borrar deslizando
 Desliza a la izquierda desde la tecla de borrar para borrar palabra por palabra.
