@@ -69,10 +69,6 @@ struct OnboardingView: View {
     /// popup is up (`keepOpenWarning`). nil otherwise.
     @State private var keepOpenWarningModel: String?
 
-    /// Whether that download is Parakeet's behind Apple's model (#1057), so the popup says
-    /// the user can already dictate. False on today's route, whose text is unchanged.
-    @State private var keepOpenWarningBehindApple = false
-
     /// Whether this iPhone could ever run Smart Modes, which decides whether the Pro steps
     /// are part of the flow (#677, #593 decision 2). Read once: hardware, OS and SDK do
     /// not change during an onboarding, and the progress bar must not change length.
@@ -379,12 +375,12 @@ struct OnboardingView: View {
     ///
     /// THE ROUTE (#1057, `OnboardingEngineRoute`): where Apple's on-device model covers the
     /// confirmed language on this iPhone, confirming asks iOS for that model, which the
-    /// user dictates with. Parakeet recommended: its download starts behind Apple, with the
-    /// popup saying the user can already dictate (`startDownloadBehindApple`). Anywhere
-    /// else, today's route below, unchanged. If Apple's install fails, the route falls back
-    /// to the download without stopping the user (`OnboardingAppleEngineSetup.start`).
+    /// user dictates with. Parakeet recommended: nothing downloads, and Parakeet is offered
+    /// on the last screen (`offerParakeetBehindApple`, `ParakeetOfferPage`). Anywhere else,
+    /// today's route below, unchanged. If Apple's install fails, the route falls back to
+    /// the download without stopping the user (`OnboardingAppleEngineSetup.start`).
     ///
-    /// WHY THE DOWNLOAD STARTS HERE: the microphone and keyboard steps take the user a
+    /// WHY TODAY'S DOWNLOAD STARTS HERE: the microphone and keyboard steps take the user a
     /// minute or two, much of it in iOS Settings. Starting the transfer now spends that
     /// time downloading instead of making the user wait for it afterwards. It runs on the
     /// background `URLSession` (#449), on any network and without asking (decision 5),
@@ -401,34 +397,26 @@ struct OnboardingView: View {
             isDecidingRoute = false
             if case .apple(let code, _) = route {
                 appleSetup.start(languageCode: code, modelManager: modelManager, onFallback: startRecommendedDownload)
-                startDownloadBehindApple(OnboardingConfirmDownload.decide(route: route, recommendedModel: model))
+                offerParakeetBehindApple(OnboardingConfirmDownload.decide(route: route, recommendedModel: model))
             } else {
                 startTodaysRoute(model)
             }
         }
     }
 
-    /// Apple's route (#1057): Parakeet downloads behind Apple's model when it is the
-    /// recommendation, with the Parakeet handoff marked and a popup that says the user can
-    /// already dictate. Any other recommendation (Whisper Small on a 4 GB iPhone 12):
-    /// nothing downloads, no marker, no popup. Apple stays the engine either way: the
-    /// download's completion records the model as `activeModel` as it always did, but the
-    /// engine choice stays Apple (`ensureEngineReady` resolves Apple first).
-    private func startDownloadBehindApple(_ download: OnboardingConfirmDownload) {
-        if download.marksParakeetHandoff {
-            // An offer only: the last screen asks whether to install it (#1057, 2026-12-01).
+    /// Apple's route (#1057): nothing downloads, nothing to keep open, no popup. Parakeet
+    /// recommended: the offer is recorded, and the last screen asks whether to install it;
+    /// « Install Parakeet » starts the download there (Pierre, 2026-12-01). Any other
+    /// recommendation (Whisper Small on a 4 GB iPhone 12): no offer. Apple is the engine.
+    private func offerParakeetBehindApple(_ plan: OnboardingConfirmDownload) {
+        if plan.marksParakeetHandoff {
             ParakeetHandoff.markOffered(in: AppGroup.defaults)
         } else {
             ParakeetHandoff.cancel(in: AppGroup.defaults)
         }
-        PersistentLog.log(.diagnosticProbe(component: "AppleEngine", instanceID: "app", action: "onboardingDownload",
-                                           details: "plan=\(download) handoff=\(download.marksParakeetHandoff)"))
-        if let model = download.model, startDownloadIfNeeded(model) {
-            keepOpenWarningBehindApple = true
-            keepOpenWarningModel = model
-        } else {
-            advance()
-        }
+        PersistentLog.log(.diagnosticProbe(component: "AppleEngine", instanceID: "app", action: "onboardingOffer",
+                                           details: "plan=\(plan) offered=\(plan.marksParakeetHandoff) download=none"))
+        advance()
     }
 
     /// Today's route: the recommended model's download, and the keep-open popup while its
@@ -507,31 +495,18 @@ struct OnboardingView: View {
             set: { isPresented in
                 guard !isPresented, keepOpenWarningModel != nil else { return }
                 keepOpenWarningModel = nil
-                keepOpenWarningBehindApple = false
                 advance()
             }
         )
     }
 
-    /// The popup's title. Apple's route (#1057): the user dictates with Apple's model
-    /// already, so the title says that rather than asking them to keep Dictus open.
+    /// The popup's title. Today's route only: Apple's route downloads nothing (#1057).
     private var keepOpenWarningTitle: Text {
-        if keepOpenWarningBehindApple {
-            return Text("You can already dictate",
-                        comment: "Onboarding popup title on Apple's route (#1057): Apple's model dictates now while Parakeet downloads.")
-        }
-        return Text("Keep Dictus open")
+        Text("Keep Dictus open")
     }
 
     /// The popup's message, with the real size of the model being downloaded.
     private var keepOpenWarningMessage: Text {
-        // Apple's route (#1057): Parakeet downloads behind Apple's model; staying in Dictus
-        // still speeds it up, because iOS throttles a backgrounded transfer.
-        if keepOpenWarningBehindApple, let identifier = keepOpenWarningModel,
-           let size = ModelInfo.forIdentifier(identifier)?.sizeLabel {
-            return Text("Dictus is downloading Parakeet (\(size)), more accurate, in the background. It goes faster if Dictus stays open.",
-                        comment: "Onboarding popup message on Apple's route (#1057), under the title « You can already dictate ». The argument is Parakeet's size (~483 MB).")
-        }
         if let identifier = keepOpenWarningModel, let size = ModelInfo.forIdentifier(identifier)?.sizeLabel {
             return Text("The model (\(size)) is downloading now. It continues if you leave the app, but iOS slows it down a lot. To have it ready sooner, stay in Dictus, except to turn on the keyboard in Settings.")
         }

@@ -5,13 +5,13 @@ import Foundation
 /// The onboarding's offer of Parakeet behind Apple's model, the user's answer, and the switch
 /// to Parakeet once it is ready (#1057, Pierre's decision 2026-12-01).
 ///
-/// On Apple's route with Parakeet recommended, the language step starts Parakeet's download
-/// in the background and records the offer (`offer`). The last onboarding screen asks:
-/// « Installer Parakeet » records the choice (`choose(.parakeet)`, the marker
-/// `parakeetHandoffPending`), and Dictus switches to Parakeet by itself once it is compiled,
+/// On Apple's route with Parakeet recommended, the language step records the offer
+/// (`markOffered`) and downloads nothing. The last onboarding screen asks: « Installer
+/// Parakeet » records the choice (`choose(.parakeet)`, the marker `parakeetHandoffPending`)
+/// and starts the download; Dictus switches to Parakeet by itself once it is compiled,
 /// never during a dictation (`decideSwitch`). « Rester sur Apple » records the refusal
-/// (`choose(.apple)`): the download stops, its files go, and Home offers a card to try
-/// Parakeet later.
+/// (`choose(.apple)`): nothing downloads (a transfer an older build started stops and its
+/// files go), and Home offers a card to try Parakeet later.
 ///
 /// WHY KEYS OF THEIR OWN and not `speechEngineChoice`: the choice says what dictates NOW,
 /// and that stays Apple until the switch. These say what was offered and promised, so they
@@ -21,7 +21,8 @@ public enum ParakeetHandoff {
 
     /// Where the onboarding's offer stands, apart from the promise itself (the marker).
     public enum Offer: String, Sendable {
-        /// The download started at the language step; the user has not answered yet.
+        /// Offered at the language step; the user has not answered yet. Nothing downloads.
+        /// (Builds before 2026-12-01 had started the download by then.)
         case awaitingChoice
         /// The user answered « Rester sur Apple ».
         case declined
@@ -44,8 +45,8 @@ public enum ParakeetHandoff {
         defaults.string(forKey: SharedKeys.parakeetOffer).flatMap(Offer.init(rawValue:))
     }
 
-    /// The language step started Parakeet's download behind Apple's model. Nothing is
-    /// promised yet: the last onboarding screen asks.
+    /// The language step offers Parakeet behind Apple's model. Nothing downloads and nothing
+    /// is promised yet: the last onboarding screen asks.
     public static func markOffered(in defaults: UserDefaults) {
         defaults.removeObject(forKey: SharedKeys.parakeetHandoffPending)
         defaults.set(Offer.awaitingChoice.rawValue, forKey: SharedKeys.parakeetOffer)

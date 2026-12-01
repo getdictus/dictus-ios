@@ -58,10 +58,12 @@ final class OnboardingConfirmDownloadTests: XCTestCase {
 
     // MARK: - Route decision
 
-    func testAppleCoversAndParakeetRecommendedDownloadsParakeetAndMarksHandoff() {
+    /// Since 2026-12-01: Parakeet is offered, not downloaded. The last onboarding screen
+    /// starts the download if the user asks for it.
+    func testAppleCoversAndParakeetRecommendedOffersParakeetAndDownloadsNothing() {
         let download = confirm(on: iPhone15ProMax)
         XCTAssertEqual(download, .parakeetBehindApple(ModelInfo.parakeetV3Identifier))
-        XCTAssertEqual(download.model, ModelInfo.parakeetV3Identifier)
+        XCTAssertNil(download.modelDownloadedAtConfirm)
         XCTAssertTrue(download.marksParakeetHandoff)
 
         // The language step offers; nothing is promised until the last screen's answer.
@@ -74,7 +76,7 @@ final class OnboardingConfirmDownloadTests: XCTestCase {
         XCTAssertEqual(ModelInfo.recommendedIdentifier(forSpokenLanguage: "fr", on: iPhone12), "openai_whisper-small")
         let download = confirm(on: iPhone12)
         XCTAssertEqual(download, OnboardingConfirmDownload.none)
-        XCTAssertNil(download.model)
+        XCTAssertNil(download.modelDownloadedAtConfirm)
         XCTAssertFalse(download.marksParakeetHandoff)
 
         applyMarker(download)
@@ -87,6 +89,7 @@ final class OnboardingConfirmDownloadTests: XCTestCase {
             let recommended = ModelInfo.recommendedIdentifier(forSpokenLanguage: "fr", on: device)
             let download = confirm(on: device, appleCovers: false)
             XCTAssertEqual(download, .recommended(recommended), device.deviceModelIdentifier)
+            XCTAssertEqual(download.modelDownloadedAtConfirm, recommended, device.deviceModelIdentifier)
             XCTAssertFalse(download.marksParakeetHandoff, device.deviceModelIdentifier)
         }
     }
@@ -98,10 +101,10 @@ final class OnboardingConfirmDownloadTests: XCTestCase {
         }
     }
 
-    func testOnlyParakeetDownloadsBehindApple() {
-        XCTAssertTrue(OnboardingConfirmDownload.downloadsBehindApple(recommendedModel: ModelInfo.parakeetV3Identifier))
-        XCTAssertFalse(OnboardingConfirmDownload.downloadsBehindApple(recommendedModel: "openai_whisper-small"))
-        XCTAssertFalse(OnboardingConfirmDownload.downloadsBehindApple(recommendedModel: "unknown-model"))
+    func testOnlyParakeetIsOfferedBehindApple() {
+        XCTAssertTrue(OnboardingConfirmDownload.offersParakeet(recommendedModel: ModelInfo.parakeetV3Identifier))
+        XCTAssertFalse(OnboardingConfirmDownload.offersParakeet(recommendedModel: "openai_whisper-small"))
+        XCTAssertFalse(OnboardingConfirmDownload.offersParakeet(recommendedModel: "unknown-model"))
     }
 
     func testConfirmingAgainOnTodaysRouteClearsAStaleMarker() {

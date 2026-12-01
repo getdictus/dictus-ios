@@ -446,7 +446,7 @@ struct HomeView: View {
                 .accessibilityLabel(Text("Close"))
                 .accessibilityIdentifier("home.tryParakeet.close")
             }
-            Text("More accurate than Apple's model, and it works offline. Installing it takes about 2 minutes.",
+            Text("More accurate than Apple's model. Installing it takes about 2 minutes.",
                  comment: "Home « Try Parakeet » card (#1057): why Parakeet, and how long its install takes.")
                 .font(.dictusCaption)
                 .foregroundColor(.secondary)

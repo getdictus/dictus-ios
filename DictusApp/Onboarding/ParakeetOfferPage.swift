@@ -3,15 +3,17 @@
 import SwiftUI
 import DictusCore
 
-/// Replaces « You're all set » when the language step started Parakeet's download behind
-/// Apple's model (Pierre's decision, 2026-12-01). It asks whether to install Parakeet:
+/// Replaces « You're all set » when the language step offered Parakeet behind Apple's model
+/// (Pierre's decision, 2026-12-01). Nothing has downloaded yet. It asks whether to install
+/// Parakeet:
 ///
-/// - « Install Parakeet »: the download and the compile finish here, with their progress.
+/// - « Install Parakeet »: the download starts, and it and the compile run here, with their
+///   progress.
 ///   The user can leave at any time with « Get started » and keeps dictating with Apple;
 ///   Dictus switches to Parakeet by itself once it is ready, never during a dictation
 ///   (`ModelManager.evaluateParakeetHandoff`). Still on screen then, the page says so.
-/// - « Stay on Apple »: the download stops and its files go, the onboarding ends, and Home
-///   offers a « Try Parakeet » card.
+/// - « Stay on Apple »: nothing downloads, the onboarding ends, and Home offers a « Try
+///   Parakeet » card.
 ///
 /// WHY "ABOUT 2 MINUTES": Pierre's iPhone 15 Pro Max, foreground download of the 483 MB in
 /// 22 s to 2 min, first compile 16 to 22 s.

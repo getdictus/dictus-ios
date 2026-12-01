@@ -515,8 +515,8 @@ public enum SharedKeys {
     /// the switch, and as soon as the user picks an engine on the Models page. Until
     /// 2026-12-01 the language step set it; see `ParakeetHandoff`.
     public static let parakeetHandoffPending = "dictus.parakeetHandoffPending"
-    /// String, `ParakeetHandoff.Offer`: Parakeet's download offered behind Apple's model
-    /// and not answered yet, or declined (« Stay on Apple ») (#1057). Absent = no offer.
+    /// String, `ParakeetHandoff.Offer`: Parakeet offered behind Apple's model at the end of
+    /// the onboarding and not answered yet, or declined (« Stay on Apple ») (#1057). Absent = no offer.
     public static let parakeetOffer = "dictus.parakeetOffer"
     /// Bool: Dictus has just switched to Parakeet, and Home has not said so yet (#1057).
     public static let parakeetSwitchNoticePending = "dictus.parakeetSwitchNoticePending"

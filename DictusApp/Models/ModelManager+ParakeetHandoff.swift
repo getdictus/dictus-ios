@@ -26,9 +26,9 @@ extension ModelManager {
 
     // MARK: - The answer
 
-    /// « Install Parakeet »: records the promise, then lets the download that started at the
-    /// language step finish, or starts it again if it was lost. Parakeet already compiled:
-    /// the switch happens at once.
+    /// « Install Parakeet »: records the promise and starts the download (since 2026-12-01
+    /// nothing downloads before this answer). A transfer an older build started at the
+    /// language step is left to finish. Parakeet already compiled: the switch happens at once.
     func installParakeetFromOffer() {
         let identifier = ModelInfo.parakeetV3Identifier
         ParakeetHandoff.choose(.parakeet, in: AppGroup.defaults)
@@ -46,9 +46,10 @@ extension ModelManager {
         }
     }
 
-    /// « Stay on Apple »: nothing downloads. The transfer the language step started is
-    /// stopped and its files deleted (#493's cancel), unless Parakeet is already a complete,
-    /// registered model, which is kept: it is the user's disk, and Models still offers it.
+    /// « Stay on Apple »: nothing downloads. Nothing has started since 2026-12-01, so this is
+    /// a no-op then; for a transfer an older build started at the language step, it stops and
+    /// its files go (#493's cancel), unless Parakeet is already a complete, registered model,
+    /// which is kept: it is the user's disk, and Models still offers it.
     func declineParakeetOffer() async {
         let identifier = ModelInfo.parakeetV3Identifier
         ParakeetHandoff.choose(.apple, in: AppGroup.defaults)
@@ -62,8 +63,11 @@ extension ModelManager {
         } else if canCancelDownload(identifier) {
             log("chosen", "choice=apple download=cancelled")
             await cancelDownload(identifier)
+        } else if !Self.hasFilesOnDisk(identifier), !BackgroundModelDownloadService.hasUnfinishedTransfer(for: identifier) {
+            // Since 2026-12-01 the usual case: nothing was ever downloaded.
+            log("chosen", "choice=apple download=none")
         } else {
-            // No transfer on screen, but maybe a manifest, partials or files from one.
+            // No transfer on screen, but a manifest, partials or files from one.
             log("chosen", "choice=apple download=discarded state=\(Self.describe(state))")
             await BackgroundModelDownloadService.shared.cancelTransfer(for: identifier)
             cleanupFailedModel(identifier)

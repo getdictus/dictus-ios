@@ -37,8 +37,9 @@ public enum ModelRecovery {
     public enum Handoff: Equatable, Sendable {
         /// Not Parakeet, or no offer: the general rule.
         case none
-        /// Downloading behind Apple's model, the last onboarding screen not answered yet.
-        /// Nothing is completed or restarted before the answer.
+        /// Offered behind Apple's model, the last onboarding screen not answered yet. Nothing
+        /// is completed or restarted before the answer (a transfer an older build started at
+        /// the language step is left to #449).
         case awaitingChoice
         /// « Install Parakeet »: the install is resumed, the download restarted.
         case chosen

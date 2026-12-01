@@ -51,7 +51,8 @@ extension ModelManager {
 
     /// Whether any of `model`'s bytes are on disk: its cache (FluidAudio's version directory,
     /// or WhisperKit's variant folder) or its download staging area.
-    private static func hasFilesOnDisk(_ model: DictusCore.ModelInfo) -> Bool {
+    static func hasFilesOnDisk(_ identifier: String) -> Bool {
+        guard let model = ModelInfo.forIdentifier(identifier) else { return false }
         let fileManager = FileManager.default
         var places: [URL] = []
         switch model.engine {
@@ -103,7 +104,7 @@ extension ModelManager {
                 filesCompleteOnDisk: Self.hasCompleteFilesOnDisk(identifier),
                 isShownAsPreparing: state == .downloading || state == .prewarming,
                 failedThisProcess: failed,
-                hasFilesOnDisk: Self.hasFilesOnDisk(model),
+                hasFilesOnDisk: Self.hasFilesOnDisk(identifier),
                 handoff: ModelRecovery.handoff(for: identifier, in: AppGroup.defaults)
             )
             let decision = ModelRecovery.decide(facts)
