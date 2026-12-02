@@ -13,6 +13,7 @@
 #       [--debug] [--journal] [--spatial] [--spatial-tune <k=v,...>] [--layout azerty|qwerty|qwertz]
 #       [--pair fr,en [--probe <word,previous|word,...>]] [--bilingual] [--lexicon a,ma] [--apple-dictionary]
 #       [--capital-i] [--contractions] [--elision-letter] [--french-everyday]
+#       [--adaptive learn|frozen|monitor] [--adaptive-load <profile>] [--adaptive-save <profile>]
 #
 # --lexicon loads those words as contacts / text replacements (#873), the way an iPhone
 # hands its lexicon to the keyboard. The default is none, as on a fresh simulator.
@@ -51,6 +52,17 @@
 # `mono-*` and `check` read the taps (`detect` reads the letters only). --bilingual types the monolingual runs on the bilingual
 # check, the run's language primary and the other of French and English its partner.
 #
+# #1014: --adaptive turns on Adaptive touch (with --spatial, as in the keyboard): `learn`
+# learns as the run types, `frozen` reads a profile and learns nothing, `monitor` reads it and
+# only watches how it fits. --adaptive-load starts from a profile another run saved with
+# --adaptive-save (learn on one device session, score on the other). Writes <dir>/adaptive.tsv:
+# what the profile holds per key, as offsets in keycaps (no text), and <dir>/adaptive-status.txt:
+# the keyboard's `adaptiveTouchStatus` summary and per-context report (#1081). --adaptive-tune
+# changes Hex's activation gate for a sweep (`activeTaps=100,activeSessions=1`).
+#
+# A file exported from a Debug build's Developer section decodes on the Mac, no simulator:
+# `swift run --package-path DictusCore -c release adaptive-touch-status <file.bin>`.
+#
 # #1102: --apple-dictionary turns on Apple's dictionary in English (an English word the list
 # lacks is kept when UITextChecker knows it, `venmo` -> `Venmo`), as its Experiments switch
 # does, in every replay (monolingual, --bilingual and --pair).
@@ -88,6 +100,10 @@ LAYOUT=""
 PAIR=""
 PROBE=""
 BILINGUAL=0
+ADAPTIVE=""
+ADAPTIVE_LOAD=""
+ADAPTIVE_SAVE=""
+ADAPTIVE_TUNE=""
 LEXICON=""
 APPLE_DICTIONARY=0
 ELISION_LETTER=0
@@ -114,6 +130,10 @@ while [[ $# -gt 0 ]]; do
         --pair) PAIR="$2"; shift 2 ;;
         --probe) PROBE="$2"; shift 2 ;;
         --bilingual) BILINGUAL=1; shift ;;
+        --adaptive) ADAPTIVE="$2"; shift 2 ;;
+        --adaptive-tune) ADAPTIVE_TUNE="$2"; shift 2 ;;
+        --adaptive-load) ADAPTIVE_LOAD="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"; shift 2 ;;
+        --adaptive-save) ADAPTIVE_SAVE="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"; shift 2 ;;
         --lexicon) LEXICON="$2"; shift 2 ;;
         --apple-dictionary) APPLE_DICTIONARY=1; shift ;;
         --capital-i) CAPITAL_I=1; shift ;;
@@ -214,6 +234,7 @@ if [[ -n "$PAIR" ]]; then
     exit 0
 fi
 SIMCTL_CHILD_SWIFT_DETERMINISTIC_HASHING=1 SIMCTL_CHILD_KB_JOURNAL="$JOURNAL" \
+SIMCTL_CHILD_KB_ADAPTIVE="$ADAPTIVE" SIMCTL_CHILD_KB_ADAPTIVE_TUNE="$ADAPTIVE_TUNE" SIMCTL_CHILD_KB_ADAPTIVE_LOAD="$ADAPTIVE_LOAD" SIMCTL_CHILD_KB_ADAPTIVE_SAVE="$ADAPTIVE_SAVE" \
 SIMCTL_CHILD_KB_SPATIAL="$SPATIAL" SIMCTL_CHILD_KB_LAYOUT="$LAYOUT" SIMCTL_CHILD_KB_SPATIAL_TUNE="$SPATIAL_TUNE" \
 SIMCTL_CHILD_KB_BILINGUAL="$BILINGUAL" SIMCTL_CHILD_KB_TRACE="${KB_TRACE:-0}" \
 SIMCTL_CHILD_KB_CORPUS="$CORPUS" SIMCTL_CHILD_KB_RUNS="$RUNS" SIMCTL_CHILD_KB_HIT="$HIT" SIMCTL_CHILD_KB_MODEL="$MODEL" \
@@ -224,4 +245,4 @@ SIMCTL_CHILD_KB_ELISION_LETTER="$ELISION_LETTER" SIMCTL_CHILD_KB_FRENCH_EVERYDAY
     2> >(grep -v "Lexicon creation for" >&2) >&2
 
 python3 -I "$BENCH/score.py" --commit "$(git -C "$ROOT" rev-parse HEAD)" \
-    --keyboard "Dictus (replay, ${WIDTH}x${HEIGHT} pt grid, hit test: $HIT${MODEL:+ $MODEL}$([[ $SPATIAL == 1 ]] && echo ", spatial decoder${SPATIAL_TUNE:+ $SPATIAL_TUNE}" || true)$([[ $BILINGUAL == 1 ]] && echo ", bilingual check" || true)$([[ $APPLE_DICTIONARY == 1 ]] && echo ", Apple's dictionary in English" || true)$([[ $CAPITAL_I == 1 ]] && echo ", English capital I" || true)$([[ $CONTRACTIONS == 1 ]] && echo ", English contractions" || true)$([[ $ELISION_LETTER == 1 ]] && echo ", letter before the apostrophe" || true)$([[ $FRENCH_EVERYDAY == 1 ]] && echo ", everyday French words" || true)$([[ $DEBUG == 1 ]] && echo ", DEBUG, journal $([[ $JOURNAL == 1 ]] && echo on || echo off)" || true))" --dir "$OUT"
+    --keyboard "Dictus (replay, ${WIDTH}x${HEIGHT} pt grid, hit test: $HIT${MODEL:+ $MODEL}$([[ $SPATIAL == 1 ]] && echo ", spatial decoder${SPATIAL_TUNE:+ $SPATIAL_TUNE}" || true)${ADAPTIVE:+, adaptive touch $ADAPTIVE${ADAPTIVE_TUNE:+ $ADAPTIVE_TUNE}}$([[ $BILINGUAL == 1 ]] && echo ", bilingual check" || true)$([[ $APPLE_DICTIONARY == 1 ]] && echo ", Apple's dictionary in English" || true)$([[ $CAPITAL_I == 1 ]] && echo ", English capital I" || true)$([[ $CONTRACTIONS == 1 ]] && echo ", English contractions" || true)$([[ $ELISION_LETTER == 1 ]] && echo ", letter before the apostrophe" || true)$([[ $FRENCH_EVERYDAY == 1 ]] && echo ", everyday French words" || true)$([[ $DEBUG == 1 ]] && echo ", DEBUG, journal $([[ $JOURNAL == 1 ]] && echo on || echo off)" || true))" --dir "$OUT"

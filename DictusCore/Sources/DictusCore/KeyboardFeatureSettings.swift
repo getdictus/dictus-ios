@@ -23,17 +23,16 @@ import Foundation
 /// Reading "absent means default" needs nobody to remember anything, and changing a
 /// default later reaches every install that never touched the switch.
 ///
-/// The keyboard reads swipe typing, spatial autocorrect, the bilingual check (with its
-/// partner language), Apple's dictionary in English, the English capital I, the English
-/// context choice, the letter before the apostrophe, the paste pill, the suggestion bar's
-/// look and the delete swipe from here.
+/// The keyboard reads swipe typing, spatial autocorrect, Adaptive touch, the bilingual check
+/// (with its partner language), Apple's dictionary in English, the English capital I, the
+/// English context choice, the letter before the apostrophe, the paste pill, the suggestion
+/// bar's look and the delete swipe from here.
 ///
 /// WHY "absent means default" is also what keeps a user's choice when a default changes
 /// (2.1 turned nine of them on): a switch the user flipped is stored, true or false, and a
 /// stored value always wins; only a key that was never written follows the new default.
 /// Nothing writes these keys but the switches themselves (`@AppStorage` writes on a flip,
-/// never on a read) and the Debug launch arguments. Adaptive touch has no keyboard code reading
-/// its switch on this branch (#1018 adds it).
+/// never on a read) and the Debug launch arguments.
 ///
 /// Seven of them have no switch in a Release build (Pierre, 2026-11-30, after build 52:
 /// the Keyboard page was too busy): see `alwaysOnInRelease(_:in:)`. All of them, those seven
@@ -174,12 +173,15 @@ public struct KeyboardFeatureSettings {
 
     // MARK: - Rules
 
-    /// Whether Adaptive touch changes anything: it moves the key centres the spatial
-    /// decoder reads, so without the decoder it has nothing to act on. The decoder as it
-    /// acts (`isSpatialAutocorrectEffective`), not its stored switch: in Release the decoder
-    /// is always on, whatever is stored.
+    /// Whether Adaptive touch acts: its Experiments switch on a test build (Debug,
+    /// TestFlight), its default (off) in the App Store build, and only while spatial
+    /// autocorrect acts too — it moves the key centres the spatial decoder reads, so
+    /// without the decoder it has nothing to act on. The decoder as it acts
+    /// (`isSpatialAutocorrectEffective`), not its stored switch: in Release the decoder is
+    /// always on, whatever is stored. The keyboard reads it at each appearance
+    /// (`AdaptiveTouchRuntime.refresh`).
     public var isAdaptiveTouchEffective: Bool {
-        Self.isAdaptiveTouchEffective(adaptiveTouch: adaptiveTouch, spatialAutocorrect: isSpatialAutocorrectEffective)
+        Self.experiment(adaptiveTouch, default: Defaults.adaptiveTouch, on: channel) && isSpatialAutocorrectEffective
     }
 
     /// Spatial autocorrect as it acts in this build, from a stored value the caller already
@@ -192,7 +194,8 @@ public struct KeyboardFeatureSettings {
     }
 
     /// The same rule on values the caller already holds — the screen's `@AppStorage`
-    /// bindings, which redraw on change where a read of the store would not.
+    /// bindings, which redraw on change where a read of the store would not. The channel
+    /// is left out: the screen exists only where the stored switches act.
     public static func isAdaptiveTouchEffective(adaptiveTouch: Bool, spatialAutocorrect: Bool) -> Bool {
         adaptiveTouch && spatialAutocorrect
     }

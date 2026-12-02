@@ -125,6 +125,27 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
         XCTAssertTrue(stored.isAdaptiveTouchEffective)
     }
 
+    func testAdaptiveTouchActsOnlyWhereTheExperimentsPageExists() {
+        let appStore = settings(.appStore)
+        appStore.adaptiveTouch = true
+        appStore.spatialAutocorrect = true
+        XCTAssertFalse(appStore.isAdaptiveTouchEffective, "the App Store build ignores a stored true")
+        XCTAssertTrue(settings(.testBuild).isAdaptiveTouchEffective)
+    }
+
+    /// A TestFlight build is a Release build on the test channel: Adaptive touch follows its
+    /// Experiments switch, and spatial autocorrect is always on there, so a stored spatial
+    /// off left from before 2.1 does not cut it. Default off.
+    func testOnTestFlightAdaptiveTouchFollowsItsSwitchOverTheAlwaysOnDecoder() {
+        let testFlight = KeyboardFeatureSettings(store: defaults, channel: .testBuild, configuration: .release)
+        XCTAssertFalse(testFlight.isAdaptiveTouchEffective, "off by default")
+        testFlight.spatialAutocorrect = false
+        testFlight.adaptiveTouch = true
+        XCTAssertTrue(testFlight.isAdaptiveTouchEffective)
+        let appStore = KeyboardFeatureSettings(store: defaults, channel: .appStore, configuration: .release)
+        XCTAssertFalse(appStore.isAdaptiveTouchEffective, "the App Store build ignores a stored true")
+    }
+
     // MARK: - Partner language
 
     /// French and English are the only pair the bilingual engine builds: each is the
