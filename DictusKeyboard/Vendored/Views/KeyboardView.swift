@@ -1156,6 +1156,12 @@ final internal class GiellaKeyboardView: UIView,
 
         if let active = activeKey, let touch = ownTouch {
             let movePoint = clampedPoint(touch.location(in: collectionView))
+            // A finger that drifts a few points past its key's border, as a light tap does
+            // while it lifts, still means that key, as on Apple's keyboard (#1089).
+            if let frame = collectionView.layoutAttributesForItem(at: active.indexPath)?.frame,
+               KeyBorderCushion.holds(frame, at: movePoint) {
+                return
+            }
             let keyUnder = keyIndexPath(at: movePoint).map { indexPath in
                 ActiveKey(key: currentPage[indexPath.section][indexPath.row], indexPath: indexPath, point: movePoint, touch: touch)
             }
