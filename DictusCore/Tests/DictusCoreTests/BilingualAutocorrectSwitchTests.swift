@@ -27,10 +27,13 @@ final class BilingualAutocorrectSwitchTests: XCTestCase {
 
     private func neverLearned(_ word: String) -> Bool { false }
 
-    /// On by default since 2.1, on a French or English keyboard only.
-    func testOnByDefaultFrenchAndEnglishAreBilingualSpanishAndGermanAreNot() {
+    /// On by default since 2.1, on a French keyboard, and on an English one only once the
+    /// user types French (#1144): a fresh English keyboard is monolingual.
+    func testOnByDefaultFrenchIsBilingualFreshEnglishSpanishAndGermanAreNot() {
         XCTAssertTrue(settings().isBilingualAutocorrectEffective)
         XCTAssertEqual(settings().bilingualPair(for: .french), KeyboardLanguagePair(primary: .french, secondary: .english))
+        XCTAssertNil(settings().bilingualPair(for: .english), "#1144: nothing says the user types French")
+        defaults.set(["fr": "azerty"], forKey: SharedKeys.keyboardLayoutsByLanguage)
         XCTAssertEqual(settings().bilingualPair(for: .english), KeyboardLanguagePair(primary: .english, secondary: .french))
         XCTAssertNil(settings().bilingualPair(for: .spanish), "no partner engine, no other language")
         XCTAssertNil(settings().bilingualPair(for: .german), "no partner engine, no other language")
@@ -58,6 +61,8 @@ final class BilingualAutocorrectSwitchTests: XCTestCase {
         settings().bilingualAutocorrect = true
         XCTAssertTrue(settings(.appStore).isBilingualAutocorrectEffective)
         XCTAssertNotNil(settings(.appStore).bilingualPair(for: .french))
+        XCTAssertNil(settings(.appStore).bilingualPair(for: .english), "#1144: no sign of French")
+        settings().setPartnerLanguage(.french)
         XCTAssertNotNil(settings(.appStore).bilingualPair(for: .english))
         XCTAssertNil(settings(.appStore).bilingualPair(for: .spanish))
     }
@@ -89,27 +94,29 @@ final class BilingualAutocorrectSwitchTests: XCTestCase {
 
     func testThePartnerLanguageIsReadFromTheSettings() throws {
         settings().bilingualAutocorrect = true
-        // Untouched: each keyboard gets its default partner.
+        // Untouched: French gets English; English gets nothing until French shows (#1144).
         XCTAssertEqual(settings().bilingualPair(for: .french)?.secondary, .english)
-        XCTAssertEqual(settings().bilingualPair(for: .english)?.secondary, .french)
+        XCTAssertNil(settings().bilingualPair(for: .english))
         // Spanish and German keyboards have no pair at all: bilingual stays off there.
         settings().setPartnerLanguage(.english)
         XCTAssertNil(settings().bilingualPair(for: .spanish))
         XCTAssertNil(settings().bilingualPair(for: .german))
-        // A stored partner equal to the keyboard reads as the default.
+        // A stored partner equal to the keyboard reads as no choice.
+        XCTAssertNil(settings().bilingualPair(for: .english))
+        settings().setPartnerLanguage(.french)
         XCTAssertEqual(settings().bilingualPair(for: .english)?.secondary, .french)
     }
 
     /// A Spanish or German partner stored before French and English were the only pair
-    /// never reaches the check: the French and English keyboards get their default pair.
-    func testAStaleSpanishOrGermanPartnerGetsTheFrenchEnglishPair() {
+    /// never reaches the check: it reads as no choice, so French gets English and English
+    /// gets French only on a sign of French (#1144).
+    func testAStaleSpanishOrGermanPartnerReadsAsNoChoice() {
         settings().bilingualAutocorrect = true
         for stale in [SupportedLanguage.spanish, .german] {
             settings().setPartnerLanguage(stale)
             XCTAssertEqual(settings().bilingualPair(for: .french),
                            KeyboardLanguagePair(primary: .french, secondary: .english), "\(stale)")
-            XCTAssertEqual(settings().bilingualPair(for: .english),
-                           KeyboardLanguagePair(primary: .english, secondary: .french), "\(stale)")
+            XCTAssertNil(settings().bilingualPair(for: .english), "\(stale)")
             XCTAssertNil(settings().bilingualPair(for: stale), "\(stale): no pair on its own keyboard")
         }
     }

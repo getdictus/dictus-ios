@@ -347,29 +347,69 @@ public struct KeyboardFeatureSettings {
 
     /// The second language the bilingual check types alongside `keyboard`: the user's
     /// choice when the engine pairs it with `keyboard`, otherwise
-    /// `defaultPartnerLanguage(for:)`. Nil on a keyboard the engine pairs with nothing.
+    /// `defaultPartnerLanguage(for:)` when it is implied (`isPartnerImplied(for:)`) or the
+    /// user shows they type it (`showsTyping(_:)`). Nil on a keyboard the engine pairs with
+    /// nothing, and on an English keyboard with no sign of French (#1144).
     ///
     /// The stored value is one global key, so it is checked against `keyboard` at each
     /// read: a partner equal to `keyboard` (English picked for French, then the keyboard
     /// switched to English), or one with no engine (Spanish or German, offered on the
-    /// Experiments page before French and English were the only pair), reads as the
-    /// default. Nothing is rewritten in the store.
+    /// Experiments page before French and English were the only pair), reads as no choice.
+    /// Nothing is rewritten in the store.
     public func partnerLanguage(for keyboard: SupportedLanguage) -> SupportedLanguage? {
         if let raw = store.string(forKey: SharedKeys.keyboardPartnerLanguage),
            let chosen = SupportedLanguage(rawValue: raw),
            KeyboardLanguagePair.secondaries(for: keyboard).contains(chosen) {
             return chosen
         }
-        return Self.defaultPartnerLanguage(for: keyboard)
+        guard let partner = Self.defaultPartnerLanguage(for: keyboard) else { return nil }
+        return Self.isPartnerImplied(for: keyboard) || showsTyping(partner) ? partner : nil
+    }
+
+    /// Whether `keyboard`'s default partner applies with no sign from the user: a French
+    /// keyboard's English, unchanged (#1111 measures it). An English keyboard's French
+    /// needs one (#1144).
+    ///
+    /// WHY English needs one (#1101 round 2): a fresh install with only English typed with
+    /// a French dictionary behind it, which broke 7 correct English words of 706 (`tbh` ->
+    /// `Tu`, `idk` -> `Ici`, `texted` -> `textes`). Hex gives a keyboard a partner only from
+    /// the languages the user chose (github.com/anomalyco/hex, branch `dev`, `be0fe9fc`,
+    /// MIT, Copyright (c) 2026 Christopher Langton, `ios/HEXShared/FullKeyboard/
+    /// KeyboardLanguage.swift:1065-1077`, `partner(available:)`).
+    public static func isPartnerImplied(for keyboard: SupportedLanguage) -> Bool {
+        keyboard == .french
+    }
+
+    /// Whether the user told Dictus, somewhere other than the partner itself, that they
+    /// type `language`: a keyboard layout chosen for it (`SharedKeys.keyboardLayoutsByLanguage`,
+    /// which holds only the layouts a user picked, #272), dictation set to it
+    /// (`SharedKeys.transcriptionLanguage`), or the language they said they speak during
+    /// onboarding (`SharedKeys.spokenLanguage`).
+    ///
+    /// WHY these and nothing else: Dictus has one keyboard language at a time and no list
+    /// of enabled ones, as Hex has, so these are the only places a user says it. The
+    /// keyboard language the user switched away from is not recorded anywhere.
+    func showsTyping(_ language: SupportedLanguage) -> Bool {
+        if let layouts = store.dictionary(forKey: SharedKeys.keyboardLayoutsByLanguage),
+           layouts[language.rawValue] != nil {
+            return true
+        }
+        let dictation = TranscriptionLanguageMode(storedValue: store.string(forKey: SharedKeys.transcriptionLanguage))
+        if dictation == .explicit(language) {
+            return true
+        }
+        return store.string(forKey: SharedKeys.spokenLanguage) == language.rawValue
     }
 
     public func setPartnerLanguage(_ language: SupportedLanguage) {
         store.set(language.rawValue, forKey: SharedKeys.keyboardPartnerLanguage)
     }
 
-    /// The partner of each keyboard language before the user picks one: the other half of
-    /// the only pair the bilingual engine builds (fr + en, #1015). Nil for Spanish and
-    /// German, which have no engine pair yet, so the bilingual check is not offered there.
+    /// The partner each keyboard language takes when it takes one without a choice: the
+    /// other half of the only pair the bilingual engine builds (fr + en, #1015). Nil for
+    /// Spanish and German, which have no engine pair yet, so the bilingual check is not
+    /// offered there. An English keyboard takes it only on a sign that the user types French
+    /// (`partnerLanguage(for:)`, #1144).
     ///
     /// A `switch` with no `default:` on purpose: adding a language to `SupportedLanguage`
     /// stops the build here until someone decides its partner.
