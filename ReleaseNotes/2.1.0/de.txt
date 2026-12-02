@@ -38,10 +38,7 @@ Transkription einfügen
 Konnte ein Diktat nicht getippt werden, bietet eine Kapsel 10 Minuten lang an, es einzufügen.
 
 Sofort diktieren
-Auf einem unterstützten iPhone diktiert Apples Modell sofort, ohne Download.
-
-Sprachnotizen mit Apple
-Apples Modell transkribiert auch Sprachnotizen, die du mit Dictus teilst (Dictus Pro).
+Auf einem unterstützten iPhone diktiert Apples Modell sofort, dann bietet Dictus dir an, das genauere Parakeet zu installieren (etwa 2 Minuten), und wechselt von selbst, sobald es bereit ist.
 
 Wischen zum Löschen
 Wische von der Löschtaste nach links, um Wort für Wort zu löschen.
