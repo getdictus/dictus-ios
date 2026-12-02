@@ -9,8 +9,9 @@ Apple's keyboard now, and if not, why not?
 Measured on 2026-12-02 on an iPhone 17 simulator (iOS 26.5, Xcode 27.2), develop
 `4e29e82f` (tag `build/61`). Dictus was measured with the #954 bench
 (`tools/keyboard-bench/`); Apple was measured with taps on its own keys. Every table is in
-[`round-2-results.md`](round-2-results.md). The raw data is on the `proofs/` branch linked
-from this study's PR: the corpus, the texts each keyboard wrote, the decision logs, the
+[`round-2-results.md`](round-2-results.md). The raw data is on the branch `proofs/1143`,
+<https://github.com/getdictus/dictus-ios/tree/proofs/1143/docs/research/1101-english-autocorrect/round-2>
+(commit `1bcc2aa9`): the corpus, the texts each keyboard wrote, the decision logs, the
 timing runs and the tools.
 
 ## Verdict
@@ -28,7 +29,7 @@ off, develop breaks 3 correct words against Apple's 1.
 | Typed wrong, changed to another wrong word | 0 | 4 | 2 | 2 | 2 | 3 |
 | **Typed right, broken** (false positives, of 623) | **1** | 8 | **10** | 10 | **3** | 10 |
 | Word added that nobody typed | 1 | 0 | 0 | 0 | 0 | 0 |
-| **Wrong words in the final text** | **4** | 43 | 25 | 25 | 18 | 26 |
+| **Wrong words in the final text** (incl. added) | **5** | 43 | 25 | 25 | 18 | 26 |
 | Sentences right, capitals too | 113 | 65 | 87 | 87 | 93 | 86 |
 | Capital `I`, `I'm`, `I'll`, `I'd` (of 26) | 26 | 16 | 26 | 26 | 26 | 26 |
 | Names and brands spelled right (of 13) | 11 | 0 | 1 | 1 | 1 | 1 |
@@ -341,7 +342,7 @@ Not proposed:
   once the trie still defers to the spatial decoder where it was ambiguous before the
   pairs.
 
-With fixes 1 to 4, the wrong words left on this run would be about 14. Apple leaves 4. That
+With fixes 1 to 4, the wrong words left on this run would be about 14. Apple leaves 5. That
 is an estimate, not a measurement. What would be left: `cat`, `dig`, `of`, `out`, `t`, `n`,
 `f`, `o`, `stor`, `mil`, `gme`, `hry`, `hym` and `airfryer`, plus `were` twice if fix 3
 does not win them, less what #980 wins.
@@ -559,13 +560,33 @@ fr: Réglages › À propos › Licences : les sources des listes anglaises appa
 
 ## Reproduce
 
-The tools are on the proofs branch, under `docs/research/1101-english-autocorrect/round-2/`.
+The tools are on `proofs/1143`, under `docs/research/1101-english-autocorrect/round-2/`
+(written `R2` below). Every command runs from the repository root, on one booted simulator
+set up as in "Is the simulator running Apple's English autocorrect?".
 
 ```bash
-python3 -I tools/corpus2.py corpus/sentences.tsv && python3 -I tools/make_run2.py
-tools/keyboard-bench/run.sh --udid <udid> --langs en-us --corpus <round-2>/corpus --runs <round-2>/runs \
-    --spatial --apple-dictionary --capital-i --contractions --elision-letter --french-everyday --bilingual
-# Apple: the XCUITest runner (applerunner/), TEST_RUNNER_RUNFILE / TEST_RUNNER_OUTFILE
-python3 -I tools/score2.py --corpus corpus/sentences.tsv --out scores.json --run "A Apple=apple:out/apple.tsv" ...
-python3 -I tools/render2.py scores.json out/reasons.tsv
+R2=docs/research/1101-english-autocorrect/round-2
+python3 -I $R2/tools/corpus2.py $R2/corpus/sentences.tsv && python3 -I $R2/tools/make_run2.py
+REL="--spatial --apple-dictionary --capital-i --contractions --elision-letter --french-everyday"
+B="tools/keyboard-bench/run.sh --udid <udid> --langs en-us --corpus $R2/corpus --runs $R2/runs"
+$B --out $R2/out/develop-release $REL --bilingual                          # C
+$B --out $R2/out/develop-release-adaptive $REL --bilingual --adaptive learn # D
+$B --out $R2/out/develop-release-mono $REL                                  # C′
+# B: the same `run.sh` with no flags, in a worktree at 9bfa9203 (build/47), --out $R2/out/build47
+# E: the same flags as C, in a worktree at 5e1573ca with develop 4e29e82f merged, --out $R2/out/pr1130-release
+
+# A, Apple: the XCUITest runner types runs/en-us.tsv and writes one line per sentence.
+(cd $R2/applerunner && TEST_RUNNER_RUNFILE=$PWD/../runs/en-us.tsv TEST_RUNNER_OUTFILE=$PWD/../out/apple.tsv \
+    TEST_RUNNER_START=0 TEST_RUNNER_END=120 xcodebuild test -project AppleRunner.xcodeproj \
+    -scheme HostUITests -destination "id=<udid>" -derivedDataPath build/dd -test-timeouts-enabled NO)
+
+O=$R2/out
+python3 -I $R2/tools/score2.py --corpus $R2/corpus/sentences.tsv --out $O/scores6.json \
+    --run "A Apple=apple:$O/apple.tsv" \
+    --run "B build 47=bench:$O/build47/texts.tsv:$O/build47/commits.tsv" \
+    --run "C develop=bench:$O/develop-release/texts.tsv:$O/develop-release/commits.tsv" \
+    --run "D C + adaptive=bench:$O/develop-release-adaptive/texts.tsv:$O/develop-release-adaptive/commits.tsv" \
+    --run "C′ bilingual off=bench:$O/develop-release-mono/texts.tsv:$O/develop-release-mono/commits.tsv" \
+    --run "E C + #1130=bench:$O/pr1130-release/texts.tsv:$O/pr1130-release/commits.tsv"
+python3 -I $R2/tools/render2.py $O/scores6.json $O/reasons.tsv > $O/tables6.md
 ```
