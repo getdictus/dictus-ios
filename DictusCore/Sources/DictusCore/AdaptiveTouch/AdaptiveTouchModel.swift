@@ -89,9 +89,11 @@ public struct AdaptiveTouchModel: Equatable {
     public static let candidateTaps = 100
     public static let promotionEvery = 25
     /// The decoder reads a context's centres only after this many labelled taps over
-    /// `activeSessions` keyboard sessions.
-    public static let activeTaps = 400
-    public static let activeSessions = 3
+    /// `activeSessions` keyboard sessions. TEST BRANCH ONLY (test/2.1-build60, never merged):
+    /// 100 over 1, down from Hex's 400 over 3, so Pierre reaches it in one sitting. 100 is
+    /// `candidateTaps`, the first snapshot: below it there are no learned centres to read.
+    public static let activeTaps = 100
+    public static let activeSessions = 1
     /// Each axis of an offset stays within this many keycaps (about a quarter key pitch), and a
     /// promotion moves it at most `step`.
     public static let bound: Float = 0.3
