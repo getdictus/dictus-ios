@@ -388,6 +388,13 @@ struct ModelManagerView: View {
     /// events. Observing the coordinator would re-evaluate this decision when the
     /// dictation ends, which is precisely the delayed pop the rule forbids.
     private func raisePreparationIfAllowed(_ liveModel: String?) {
+        // The onboarding's offered model, not answered or answered Non (#1057): its download
+        // and compile are not the user's choice, and Apple's load after it would put the
+        // model's name on a screen that ends with Apple still the engine. Only the row's
+        // progress shows; a tap on the ready model selects it as usual.
+        if let liveModel, ParakeetHandoff.isUnchosenOfferPreparation(liveModel, in: AppGroup.defaults) {
+            return
+        }
         if let id = preparationGate.modelToPresent(
             liveModel: liveModel,
             dictationStatus: DictationCoordinator.shared.status,

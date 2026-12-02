@@ -4,7 +4,6 @@
 
 import SwiftUI
 import UIKit
-import AudioToolbox
 import DictusCore
 
 // MARK: - Device Class (from old KeyButton.swift)
@@ -72,14 +71,25 @@ enum KeyMetrics {
     })
 }
 
-// MARK: - Key Sound (from old Views/KeyboardView.swift)
+// MARK: - Key Sound
 
-/// 3-category system sounds for key feedback.
-/// These sound IDs are the same as giellakbd-ios Audio class and respect silent switch.
-/// The identifiers themselves live in DictusCore's `KeySoundCategory` so they have one
-/// source of truth and can be unit-tested; these are the shorthand the keyboard uses.
+/// The keyboard's key click: one entry point for every key of the keyboard and the emoji panel.
+///
+/// WHY `playInputClick()` and not `AudioServicesPlaySystemSound` (#1140): a custom keyboard's
+/// click must follow Settings › Sounds & Haptics › Keyboard Feedback › Sound, as Apple's
+/// keyboard does. `UIDevice.playInputClick()` is the API Apple gives keyboards for that: iOS
+/// plays it only while that switch is on (and the ring/silent switch allows it). System sounds
+/// 1104/1155/1156 played through AudioServices ignore the switch, which is why a user who had
+/// turned keyboard clicks off still heard Dictus click from v1.1 to v2.0.3. There is no public
+/// API to read the switch, so the three distinct sounds (letter / delete / modifier) could not
+/// be kept without guessing it: every key now gets the same system click, as in Hex
+/// (anomalyco/hex, `FullKeyboardView.playInputClick`, MIT).
+///
+/// The click plays only because the controller's `inputView` is a `KeyboardInputView`, which
+/// adopts `UIInputViewAudioFeedback` (InputView.swift); a subview adopting it plays nothing.
+/// Which keys click at all is `KeySound.category(for:)` (KeySoundPolicy.swift).
 enum KeySound {
-    static let letter: SystemSoundID = KeySoundCategory.letter.systemSoundID
-    static let delete: SystemSoundID = KeySoundCategory.delete.systemSoundID
-    static let modifier: SystemSoundID = KeySoundCategory.modifier.systemSoundID
+    static func play() {
+        UIDevice.current.playInputClick()
+    }
 }

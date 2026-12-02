@@ -38,10 +38,7 @@ Coller la transcription
 Si une dictée n'a pas pu s'écrire, une bulle vous propose de la coller pendant 10 minutes.
 
 Dictez sans attendre
-Sur un iPhone compatible, le modèle d'Apple dicte tout de suite, sans téléchargement.
-
-Notes vocales avec Apple
-Le modèle d'Apple transcrit aussi les notes vocales partagées avec Dictus (Dictus Pro).
+Sur un iPhone compatible, le modèle d'Apple dicte tout de suite, puis Dictus vous propose d'installer Parakeet, plus précis (environ 2 minutes), et bascule dessus dès qu'il est prêt.
 
 Effacer en glissant
 Glissez vers la gauche depuis la touche Supprimer pour effacer mot par mot.

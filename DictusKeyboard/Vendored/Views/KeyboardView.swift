@@ -3,7 +3,6 @@
 // Stripped: No external dependencies to remove (no Sentry in this file)
 
 import UIKit
-import AudioToolbox
 import DictusCore
 
 /// What one tick of the backspace auto-repeat achieved, which is what decides whether
@@ -953,8 +952,8 @@ final internal class GiellaKeyboardView: UIView,
 
     /// Play `key`'s click, if it has one. Silent keys (spacer, caps) play nothing.
     private func playSound(for key: KeyDefinition) {
-        guard let category = KeySound.category(for: key) else { return }
-        AudioServicesPlaySystemSound(category.systemSoundID)
+        guard KeySound.category(for: key) != nil else { return }
+        KeySound.play()
     }
 
     private func handleTouches(_ touches: Set<UITouch>) {
@@ -1164,6 +1163,12 @@ final internal class GiellaKeyboardView: UIView,
 
         if let active = activeKey, let touch = ownTouch {
             let movePoint = clampedPoint(touch.location(in: collectionView))
+            // A finger that drifts a few points past its key's border, as a light tap does
+            // while it lifts, still means that key, as on Apple's keyboard (#1089).
+            if let frame = collectionView.layoutAttributesForItem(at: active.indexPath)?.frame,
+               KeyBorderCushion.holds(frame, at: movePoint) {
+                return
+            }
             let keyUnder = keyIndexPath(at: movePoint).map { indexPath in
                 ActiveKey(key: currentPage[indexPath.section][indexPath.row], indexPath: indexPath, point: movePoint, touch: touch,
                           slid: active.slid || active.indexPath != indexPath)

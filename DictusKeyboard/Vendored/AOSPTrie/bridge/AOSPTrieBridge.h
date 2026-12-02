@@ -74,6 +74,14 @@ NS_ASSUME_NONNULL_BEGIN
 - (BOOL)setAccentCostsFrom:(NSData *)from to:(NSData *)to costs:(NSData *)costs
     NS_SWIFT_NAME(setAccentCosts(from:to:costs:));
 
+/// Install the cost of a word exactly one swap of two adjacent letters away (#1110).
+///
+/// DictusCore's `KeyboardProximity.transpositionCost`, for the same reason. A swap among
+/// other edits, and a lone one until this is installed, costs 0.7.
+/// Returns NO for a negative or non-finite cost; the previous cost then stays installed.
+- (BOOL)setTranspositionCost:(float)cost
+    NS_SWIFT_NAME(setTranspositionCost(_:));
+
 // --- N-gram prediction methods ---
 
 /// Load n-gram binary file for next-word prediction.

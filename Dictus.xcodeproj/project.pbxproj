@@ -96,6 +96,8 @@
 		AA000449 /* BackgroundModelDownloadService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100449 /* BackgroundModelDownloadService.swift */; };
 		AA000492 /* DownloadConnectivityWatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100492 /* DownloadConnectivityWatch.swift */; };
 		AA000707 /* ModelDownloadManifestStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100707 /* ModelDownloadManifestStore.swift */; };
+		AA001057 /* ModelManager+Recovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA101057 /* ModelManager+Recovery.swift */; };
+		AA001058 /* ModelManager+ParakeetHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA101058 /* ModelManager+ParakeetHandoff.swift */; };
 		AA000051 /* ModelManagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100051 /* ModelManagerView.swift */; };
 		AA000060 /* ToolbarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100060 /* ToolbarView.swift */; };
 		AA00006L /* KeyboardPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10006L /* KeyboardPanelView.swift */; };
@@ -148,6 +150,7 @@
 		AA0000A8 /* DebugLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000A8 /* DebugLogView.swift */; };
 		B565F0A1 /* FeedbackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B565F0A2 /* FeedbackView.swift */; };
 		AA0000A9 /* OnboardingSuccessView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000A9 /* OnboardingSuccessView.swift */; };
+		AA001059 /* ModelOfferPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA101059 /* ModelOfferPage.swift */; };
 		A1057203 /* AppleModelPreparationPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1057204 /* AppleModelPreparationPage.swift */; };
 		A1057201 /* OnboardingAppleEngineSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1057202 /* OnboardingAppleEngineSetup.swift */; };
 		AA0000B0 /* EmojiData.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000B0 /* EmojiData.swift */; };
@@ -242,7 +245,6 @@
 		CC00000B /* KeyOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC10000B /* KeyOverlayView.swift */; };
 		CC00000C /* LongPressController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC10000C /* LongPressController.swift */; };
 		CC00000D /* DeadKeyHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC10000D /* DeadKeyHandler.swift */; };
-		CC00000E /* Audio.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC10000E /* Audio.swift */; };
 		CC00000F /* DeviceKit in Frameworks */ = {isa = PBXBuildFile; productRef = CC900001 /* DeviceKit */; };
 		CC000020 /* DictusKeyboardBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100020 /* DictusKeyboardBridge.swift */; };
 		SW0948A1 /* DictusKeyboardBridge+SwipeTyping.swift in Sources */ = {isa = PBXBuildFile; fileRef = SW0948B1 /* DictusKeyboardBridge+SwipeTyping.swift */; };
@@ -385,6 +387,8 @@
 		AA100449 /* BackgroundModelDownloadService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundModelDownloadService.swift; sourceTree = "<group>"; };
 		AA100492 /* DownloadConnectivityWatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadConnectivityWatch.swift; sourceTree = "<group>"; };
 		AA100707 /* ModelDownloadManifestStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelDownloadManifestStore.swift; sourceTree = "<group>"; };
+		AA101057 /* ModelManager+Recovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ModelManager+Recovery.swift"; sourceTree = "<group>"; };
+		AA101058 /* ModelManager+ParakeetHandoff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ModelManager+ParakeetHandoff.swift"; sourceTree = "<group>"; };
 		AA100051 /* ModelManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelManagerView.swift; sourceTree = "<group>"; };
 		AA100060 /* ToolbarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolbarView.swift; sourceTree = "<group>"; };
 		AA10006L /* KeyboardPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardPanelView.swift; sourceTree = "<group>"; };
@@ -443,6 +447,7 @@
 		AA1000A8 /* DebugLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugLogView.swift; sourceTree = "<group>"; };
 		B565F0A2 /* FeedbackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackView.swift; sourceTree = "<group>"; };
 		AA1000A9 /* OnboardingSuccessView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingSuccessView.swift; sourceTree = "<group>"; };
+		AA101059 /* ModelOfferPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelOfferPage.swift; sourceTree = "<group>"; };
 		A1057204 /* AppleModelPreparationPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleModelPreparationPage.swift; sourceTree = "<group>"; };
 		A1057202 /* OnboardingAppleEngineSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingAppleEngineSetup.swift; sourceTree = "<group>"; };
 		AA1000B0 /* EmojiData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiData.swift; sourceTree = "<group>"; };
@@ -540,7 +545,6 @@
 		CC10000B /* KeyOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyOverlayView.swift; sourceTree = "<group>"; };
 		CC10000C /* LongPressController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LongPressController.swift; sourceTree = "<group>"; };
 		CC10000D /* DeadKeyHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeadKeyHandler.swift; sourceTree = "<group>"; };
-		CC10000E /* Audio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Audio.swift; sourceTree = "<group>"; };
 		EE100001 /* dictus_trie.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = dictus_trie.cpp; sourceTree = "<group>"; };
 		EE100002 /* dictus_scorer.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = dictus_scorer.cpp; sourceTree = "<group>"; };
 		EE100003 /* dictus_proximity.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = dictus_proximity.cpp; sourceTree = "<group>"; };
@@ -911,6 +915,8 @@
 				AA100449 /* BackgroundModelDownloadService.swift */,
 				AA100492 /* DownloadConnectivityWatch.swift */,
 				AA100707 /* ModelDownloadManifestStore.swift */,
+				AA101057 /* ModelManager+Recovery.swift */,
+				AA101058 /* ModelManager+ParakeetHandoff.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -951,6 +957,7 @@
 				AA1000A5 /* GlobeKeyTutorialPage.swift */,
 				AA1000EA /* LanguageSetupPage.swift */,
 				AA1000A9 /* OnboardingSuccessView.swift */,
+				AA101059 /* ModelOfferPage.swift */,
 				A1057204 /* AppleModelPreparationPage.swift */,
 				A1057202 /* OnboardingAppleEngineSetup.swift */,
 			);
@@ -1126,7 +1133,6 @@
 			children = (
 				CC10000C /* LongPressController.swift */,
 				CC10000D /* DeadKeyHandler.swift */,
-				CC10000E /* Audio.swift */,
 			);
 			path = Controllers;
 			sourceTree = "<group>";
@@ -1547,6 +1553,8 @@
 				AA000449 /* BackgroundModelDownloadService.swift in Sources */,
 				AA000492 /* DownloadConnectivityWatch.swift in Sources */,
 				AA000707 /* ModelDownloadManifestStore.swift in Sources */,
+				AA001057 /* ModelManager+Recovery.swift in Sources */,
+				AA001058 /* ModelManager+ParakeetHandoff.swift in Sources */,
 				AA000051 /* ModelManagerView.swift in Sources */,
 				AA000071 /* TestDictationView.swift in Sources */,
 				AA000090 /* MainTabView.swift in Sources */,
@@ -1583,6 +1591,7 @@
 				AA0000A4 /* ModelDownloadPage.swift in Sources */,
 				AA0000A5 /* GlobeKeyTutorialPage.swift in Sources */,
 				AA0000A9 /* OnboardingSuccessView.swift in Sources */,
+				AA001059 /* ModelOfferPage.swift in Sources */,
 				A1057203 /* AppleModelPreparationPage.swift in Sources */,
 				A1057201 /* OnboardingAppleEngineSetup.swift in Sources */,
 				AA0000A6 /* SettingsView.swift in Sources */,
@@ -1708,7 +1717,6 @@
 				CC00000B /* KeyOverlayView.swift in Sources */,
 				CC00000C /* LongPressController.swift in Sources */,
 				CC00000D /* DeadKeyHandler.swift in Sources */,
-				CC00000E /* Audio.swift in Sources */,
 				EE000001 /* dictus_trie.cpp in Sources */,
 				EE000002 /* dictus_scorer.cpp in Sources */,
 				EE000003 /* dictus_proximity.cpp in Sources */,

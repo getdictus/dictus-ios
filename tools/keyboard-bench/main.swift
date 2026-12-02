@@ -671,6 +671,9 @@ if let tune = env["KB_SPATIAL_TUNE"], !tune.isEmpty {
             case "spaceTapCost": p.spaceTapCost = value
             case "spaceOmissionCost": p.spaceOmissionCost = value
             case "maxEdits": p.maxEdits = Int(value)
+            // #1110: two letters typed in the wrong order.
+            case "transpositionCost": p.transpositionCost = value
+            case "loneTranspositionCost": p.loneTranspositionCost = value
             // #1109: the word before against a closer key.
             case "contextFollowers": p.contextFollowers = Int(value)
             case "contextEditDistance": p.contextEditDistance = Int(value)

@@ -31,6 +31,10 @@ public struct SpatialDecoder {
         public var deletionCost = 7.0
         public var insertionCost = 7.0
         public var transpositionCost = 5.0
+        /// Not Hex's (#1110): a reading that is the keys the taps hit with one adjacent pair
+        /// swapped, and nothing else changed, costs this in place of `transpositionCost`
+        /// (`loneSwapDiscount`). See `SpatialDecoder+Transposition.swift`.
+        public var loneTranspositionCost = 4.0
         public var spaceOmissionCost = 6.0
         /// A tap on the bottom row read as a space the finger missed ("ofbthe"): this, plus
         /// `spaceTapWeight` times how much nearer its letter row than the space bar it landed.
@@ -154,7 +158,9 @@ public struct SpatialDecoder {
         var readings: [Reading] = []
         for (word, spatial) in search(model, costs, range: 0..<costs.count, limit: 5, maxEdits: parameters.maxEdits)
         where word != literalIndex {
-            readings.append(Reading(text: model.word(word), cost: spatial + parameters.lmWeight * lmCost(word, after: prev)))
+            let text = model.word(word)
+            let swap = model.encode(text).map { loneSwapDiscount($0, costs: costs) } ?? 0
+            readings.append(Reading(text: text, cost: spatial - swap + parameters.lmWeight * lmCost(word, after: prev)))
         }
         if parameters.splits, letters.count >= 3 {
             readings += splitReadings(costs, taps: taps, letters: letters, keys: keys, prev: prev)
@@ -195,6 +201,11 @@ public struct SpatialDecoder {
         let backoff = 0.92 + model.unigramCost(word)
         guard let prev, let bigram = model.bigramCost(prev, word) else { return backoff }
         return min(bigram, backoff)
+    }
+
+    /// Each letter code's cost for one tap at `p` on `keys`, as `decide` scores it.
+    func tapCosts(at p: CGPoint, keys: Keys) -> [Double] {
+        tapCosts(p, centres: codeCentres(keys), keys: keys)
     }
 
     /// Key centres by the model's letter codes; nil for letters without a key.
@@ -399,7 +410,7 @@ public struct SpatialDecoder {
     func readingCost(_ index: Int, codes: [UInt8], costs: [[Double]], after prev: Int?) -> Double? {
         guard let spatial = search(OneWord(codes: codes), costs, range: 0..<costs.count, limit: 1,
                                    maxEdits: parameters.maxEdits).first?.1 else { return nil }
-        return spatial + parameters.lmWeight * lmCost(index, after: prev)
+        return spatial - loneSwapDiscount(codes, costs: costs) + parameters.lmWeight * lmCost(index, after: prev)
     }
 
     /// Whether `decide` with `keys` would put `reading` (one word) in place of what you typed:
