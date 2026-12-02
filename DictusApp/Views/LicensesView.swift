@@ -10,13 +10,26 @@ import DictusCore
 /// Placing them in Settings > A propos > Licences follows the standard iOS
 /// convention (e.g., Settings > General > Legal & Regulatory).
 ///
-/// All 18 entries are listed alphabetically: DeviceKit, Dictus, DM Sans, FluidAudio,
-/// FrequencyWords, German wordlist, giellakbd-ios, Google Books Ngram, Grammalecte, Hex,
-/// Lexique 3.83, Nemotron 3.5 ASR, RLA-ES, SCOWL, Unicode emoji data and CLDR, VivaDicta,
-/// WhisperKit, Wikidata. FluidAudio uses Apache 2.0, Nemotron 3.5 ASR OpenMDW-1.1, DM Sans
-/// the SIL Open Font License, the German wordlist and Wikidata CC0 1.0, Google Books Ngram
+/// All 20 entries are listed alphabetically: DeviceKit, Dictus, DM Sans, English word
+/// frequencies (count_1w.txt), FluidAudio, FrequencyWords, German wordlist, giellakbd-ios,
+/// Google Books Ngram, Google Books Ngram Corpus, Grammalecte, Hex, Lexique 3.83,
+/// Nemotron 3.5 ASR, RLA-ES, SCOWL, Unicode emoji data and CLDR, VivaDicta, WhisperKit,
+/// Wikidata. FluidAudio uses Apache 2.0, Nemotron 3.5 ASR OpenMDW-1.1, DM Sans the SIL Open
+/// Font License, the German wordlist and Wikidata CC0 1.0, both Google Books Ngram entries
 /// CC BY 3.0, FrequencyWords and Lexique 3.83 CC BY-SA 4.0, Grammalecte MPL 2.0, RLA-ES
-/// MPL 1.1, SCOWL its own notice, the Unicode data the Unicode licence; all others use MIT.
+/// MPL 1.1, SCOWL its own notice, the Unicode data the Unicode licence, count_1w.txt no
+/// stated licence; all others use MIT.
+///
+/// The two Google Books entries credit two different routes to the same corpus (#1143):
+/// "Google Books Ngram" is the Hex models (*.hextm), built from Google's own v3 files;
+/// "Google Books Ngram Corpus" is the next-word models (*_ngrams.dict), built by
+/// tools/ngram_builder.py from orgtre's frequency extracts, which are CC BY 3.0 too.
+///
+/// count_1w.txt is the source of the English word list (en_frequency.json, built by
+/// scripts/curate_en_dictionary.py) and so of en_spellcheck.dict. Norvig's page puts his
+/// code under MIT and states no licence for the data, which comes from Google's Web 1T
+/// 5-gram corpus (LDC2006T13). It is credited because it ships, not because a licence
+/// asks for it (#1143).
 ///
 /// FrequencyWords and Lexique 3.83 are the sources of the keyboard's word frequency lists:
 /// `de_frequency.json` (scripts/curate_de_dictionary.py) and the French everyday words
@@ -85,6 +98,13 @@ struct LicensesView: View {
                 )
 
                 licenseBlock(
+                    name: "English word frequencies (count_1w.txt)",
+                    author: "Peter Norvig",
+                    url: "https://norvig.com/ngrams/",
+                    license: Self.norvigNotice
+                )
+
+                licenseBlock(
                     name: "FluidAudio",
                     author: "NVIDIA Corporation",
                     url: "https://github.com/FluidInference/FluidAudio",
@@ -117,6 +137,13 @@ struct LicensesView: View {
                     author: "Google",
                     url: "https://storage.googleapis.com/books/ngrams/books/datasetsv3.html",
                     license: Self.googleBooksNgramNotice
+                )
+
+                licenseBlock(
+                    name: "Google Books Ngram Corpus",
+                    author: "Google Books / orgtre frequency extracts",
+                    url: "https://github.com/orgtre/google-books-ngram-frequency",
+                    license: Self.orgtreNgramNotice
                 )
 
                 licenseBlock(
@@ -215,6 +242,34 @@ struct LicensesView: View {
         screen, probabilities quantized; for German, the share of capitalised uses \
         computed per word. The English and Spanish models are Hex's; the French and German \
         ones are Dictus's, built with Hex's script.
+        """
+
+    private static let orgtreNgramNotice = """
+        CC BY 3.0 Unported
+
+        The keyboard's next-word prediction and word-split models (fr_ngrams.dict, \
+        en_ngrams.dict, es_ngrams.dict, de_ngrams.dict) are derived in part from orgtre's \
+        2- and 3-gram frequency extracts of the Google Books Ngram Corpus \
+        (https://github.com/orgtre/google-books-ngram-frequency), licensed under the \
+        Creative Commons Attribution 3.0 Unported License. Changes: the French, English, \
+        Spanish and German extracts were filtered and lowercased, merged with word pairs \
+        from other texts, capped at 16 next words per entry, their counts rescaled to \
+        scores, and converted to Dictus's NGRM v1 format, with a few hand-written word \
+        pairs added for French, English and Spanish. The build is tools/ngram_builder.py \
+        in the Dictus repository.
+
+        https://creativecommons.org/licenses/by/3.0/
+        """
+
+    private static let norvigNotice = """
+        The English keyboard's word list (en_frequency.json) and its spelling dictionary \
+        (en_spellcheck.dict) are derived from count_1w.txt by Peter Norvig \
+        (https://norvig.com/ngrams/), the most frequent English words with their counts. \
+        That data is derived from the Google Web Trillion Word Corpus (Thorsten Brants and \
+        Alex Franz, 2006, "Web 1T 5-gram Version 1", distributed by the Linguistic Data \
+        Consortium). Peter Norvig's code on that page is under the MIT licence; the data \
+        file carries no explicit licence. Changes: the 40,000 most frequent words kept, \
+        lowercased, known misspellings removed, compiled into a trie.
         """
 
     private static let frequencyWordsNotice = """
