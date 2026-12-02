@@ -27,6 +27,12 @@ struct KeyboardExperimentsView: View {
 
     @State private var showAdaptiveTouchResetConfirmation = false
 
+    /// What the keyboard has learned so far, from the App Group file it writes each time it
+    /// goes away (`AdaptiveTouchStatus.stored`). Re-read when the page appears and when the
+    /// app comes back to the foreground: the user types elsewhere, then returns here.
+    @State private var learned: AdaptiveTouchStatus?
+    @Environment(\.scenePhase) private var scenePhase
+
     // MARK: - Body
 
     var body: some View {
@@ -37,6 +43,10 @@ struct KeyboardExperimentsView: View {
         .background(Color.dictusBackground.ignoresSafeArea())
         .navigationTitle("Experiments")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear(perform: readLearnedStatus)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { readLearnedStatus() }
+        }
     }
 
     /// Spatial autocorrect as it acts, not its stored switch: always on in Release, where
@@ -44,6 +54,31 @@ struct KeyboardExperimentsView: View {
     /// must not grey adaptive touch there nor send the user to a switch that does not exist.
     private var isSpatialAutocorrectEffective: Bool {
         KeyboardFeatureSettings.isSpatialAutocorrectEffective(stored: spatialAutocorrect)
+    }
+
+    // MARK: - Learning status
+
+    /// Learning, with the counts against the gate (`AdaptiveTouchModel.activeTaps`,
+    /// `activeSessions`), until the keyboard uses the learned positions: the same counts the
+    /// keyboard logs as `adaptiveTouchStatus` (#1081).
+    private var learningStatusLine: some View {
+        let status = learned ?? AdaptiveTouchStatus(model: AdaptiveTouchModel())
+        return Group {
+            if status.active {
+                Text("Active: the keyboard reads your taps with your own key positions.")
+            } else {
+                Text("Learning: \(Int(status.labelled))/\(AdaptiveTouchModel.activeTaps) taps, \(Int(status.sessions))/\(AdaptiveTouchModel.activeSessions) sessions.")
+            }
+        }
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+        .accessibilityIdentifier("settings.keyboard.experiments.adaptiveTouchStatus")
+    }
+
+    private func readLearnedStatus() {
+        let data = AdaptiveTouchStore.defaultURL.flatMap { try? Data(contentsOf: $0) }
+        let defaults = UserDefaults(suiteName: AppGroup.identifier)
+        learned = AdaptiveTouchStatus.stored(data: data, resetAt: AdaptiveTouchStore.resetAt(defaults)).1
     }
 
     // MARK: - Sections
@@ -56,6 +91,12 @@ struct KeyboardExperimentsView: View {
             Toggle("Adaptive touch", isOn: $adaptiveTouch)
                 .disabled(!isSpatialAutocorrectEffective)
                 .accessibilityIdentifier("settings.keyboard.experiments.adaptiveTouch")
+
+            // WHY a line in the public build: an opt-in experiment that waits for 400 taps
+            // over 3 sessions must tell the user when it starts acting, or it looks broken.
+            if adaptiveTouch && isSpatialAutocorrectEffective {
+                learningStatusLine
+            }
 
             // Enabled whatever the switches say: what was learned while they were on stays
             // in the file until a reset, and forgetting it is always the user's to ask.
@@ -73,14 +114,13 @@ struct KeyboardExperimentsView: View {
                     // stamp: a keyboard still holding the averages drops them at its next
                     // session or save, and starts over.
                     AdaptiveTouchStore.requestReset()
+                    learned = nil
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
                 Text("The keyboard forgets where you tap each key and starts learning again from your next words.")
             }
 
-            // TODO(adaptive touch): a learning status line ("N taps learned" / "in use")
-            // belongs here; #1082 logs the same counts at each keyboard appearance.
         } header: {
             Text("Off by default. These features can change or disappear.")
                 .textCase(nil)

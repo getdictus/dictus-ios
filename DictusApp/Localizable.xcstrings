@@ -1194,6 +1194,29 @@
         }
       }
     },
+    "Active: the keyboard reads your taps with your own key positions." : {
+      "comment" : "Settings › Keyboard › Experiments: line under Adaptive touch once the keyboard uses the learned key positions (#1082).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiv: Die Tastatur liest deine Anschläge mit deinen eigenen Tastenpositionen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activo: el teclado lee tus pulsaciones con tus propias posiciones de teclas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actif : le clavier lit vos appuis avec vos propres positions de touches."
+          }
+        }
+      }
+    },
     "Adaptive touch" : {
       "comment" : "Settings › Keyboard › Experiments: toggle for personal key centres (#1014).",
       "localizations" : {
@@ -5085,6 +5108,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mots appris"
+          }
+        }
+      }
+    },
+    "Learning: %lld/%lld taps, %lld/%lld sessions." : {
+      "comment" : "Settings › Keyboard › Experiments: line under Adaptive touch while it learns: taps learned / taps needed, keyboard sessions / sessions needed (#1082).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lernphase: %1$lld/%2$lld Anschläge, %3$lld/%4$lld Sitzungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprendiendo: %1$lld/%2$lld pulsaciones, %3$lld/%4$lld sesiones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apprentissage : %1$lld/%2$lld appuis, %3$lld/%4$lld sessions."
           }
         }
       }
