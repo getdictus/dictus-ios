@@ -1,0 +1,121 @@
+n	category	intended	typed	slips
+1	contraction	I don't know what time it starts	i dont know what time it starts	dont:A
+2	contraction	I'm almost home just parking now	im almost home just parking now	im:A
+3	contraction	You're the best thank you so much	youre the best thank you so much	youre:A
+4	contraction	We can't find the keys anywhere	we cant find the keys anywhere	cant:A
+5	contraction	He won't answer his phone again	he wont answer his phone again	wont:A
+6	contraction	I'll call you when I get out of work	ill call you when i get out of work	ill:A
+7	contraction	I'd rather stay in tonight honestly	id rather stay in tonight honestly	id:A
+8	contraction	It's going to rain all weekend	its going to rain all weekend	its:A
+9	contraction	We'll see how it goes tomorrow	well see how it goes tomorrow	well:A
+10	contraction	We're running about ten minutes late	were running about ten minutes late	were:A
+11	contraction	Let's grab lunch after the meeting	lets grab lunch after the meeting	lets:A
+12	contraction	She's not coming to the game	shes not coming to the game	shes:A
+13	contraction	He's already at the restaurant	hes already at the restaurant	hes:A
+14	contraction	They're stuck in traffic on the bridge	theyre stuck in traffic on the bridge	theyre:A
+15	contraction	That's exactly what I told her	thats exactly what i told her	thats:A
+16	contraction	What's the address of the party	whats the address of the party	whats:A
+17	contraction	I think it's broken again	i think its broken again	its:A
+18	contraction	Did you see if they're open today	did you see if theyre open today	theyre:A
+19	contraction	Maybe we'll stop by later	maybe well stop by later	well:A
+20	contraction	I hope we're not too late	i hope were not too late	were:A
+21	contraction	I didn't see your text sorry	i didnt see your text sorry	didnt:A
+22	contraction	Pretty sure she'll say yes	pretty sure shell say yes	shell:A
+23	lower-i	I know I said I would but I forgot	i know i said i would but i forgot	
+24	lower-i	Can I borrow your charger for a sec	can i borrow your charger for a sec	
+25	lower-i	Honestly I think I need a nap	honestly i think i need a nap	
+26	missed	Did you get my message about dinner	did you get my mesage about dinner	mesage:O
+27	missed	I'm going to the store do you need anything	im going to the stor do you need anything	im:A stor:O
+28	missed	The game starts at seven tonight	the gme starts at seven tonight	gme:O
+29	missed	Just finished my workout	just finshed my workout	finshed:O
+30	missed	Can you pick up some milk on the way	can you pick up some mil on the way	mil:O
+31	missed	Remember to bring your jacket	remeber to bring your jacket	remeber:O
+32	missed	She said the movie was really good	she said the movie was realy good	realy:O
+33	swap	What time does the show start	waht time does the show start	waht:X
+34	swap	Thanks for the ride home	thnaks for the ride home	thnaks:X
+35	swap	Just wanted to check on you	just wnated to check on you	wnated:X
+36	swap	Have you heard from them yet	have you haerd from them yet	haerd:X
+37	swap	The weather is perfect today	the weahter is perfect today	weahter:X
+38	swap	Tell me when you get there	tell me wehn you get there	wehn:X
+39	swap	That was the best pizza ever	taht was the best pizza ever	taht:X
+40	swap	Do you know where my keys are	do you konw where my keys are	konw:X
+41	swap	I stayed home because I was tired	i stayed home becuase i was tired	becuase:X
+42	double	Tomorrow works better for me	tommorow works better for me	tommorow:D
+43	double	Let me know if you need anything	let me know if you neeed anything	neeed:D
+44	double	We had a lot of fun	we had a lot of funn	funn:D
+45	double	I'm so excited for the trip	im so excitted for the trip	im:A excitted:D
+46	double	The coffee was too hot	the cofee was too hot	cofee:D
+47	double	Happy birthday hope it's a good one	hapy birthday hope its a good one	hapy:D its:A
+48	neighbour	Are you still at the gym	are you still at the hym	hym:N
+49	neighbour	Want to watch a movie tonight	want to watch a movie tonigjt	tonigjt:N
+50	neighbour	Give me a call when you are free	give me a call when you are frer	frer:N
+51	neighbour	I left my wallet in the car	i left my wallet in the cat	cat:N
+52	neighbour	Did you feed the dog	did you feed the dig	dig:N
+53	neighbour	The kids are already asleep	the kids are alreafy asleep	alreafy:N
+54	neighbour	Text me when you land	text me when you lamd	lamd:N
+55	neighbour	Thanks again for dinner	thanks again for dinnet	dinnet:N
+56	neighbour	I need to finish this report	i need to finish this teport	teport:N
+57	short	I want to go to the beach	i want ro go to the beach	ro:N
+58	short	Is he at work today	is he st work today	st:N
+59	short	Put it in the fridge	put it jn the fridge	jn:N
+60	short	Call me if you can	call me of you can	of:N
+61	short	We are on our way	we are on out way	out:N
+62	short	Who is coming tonight	who ia coming tonight	ia:N
+63	short	What do you want for dinner	what fo you want for dinner	fo:N
+64	short	How was your day	how was yoir day	yoir:N
+65	single-letter	Talk to you later	talk t you later	t:L
+66	single-letter	He lives in Texas now	he lives n texas now	n:L
+67	single-letter	A lot of people showed up	a lot f people showed up	f:L
+68	single-letter	Put it on the table	put it o the table	o:L
+69	names	Send it to my iPhone please	send it to my iphone please	
+70	names	Just Google it	just google it	
+71	names	We're flying to Chicago on Friday	were flying to chicago on friday	were:A
+72	names	Jessica and Tyler are already here	jessica and tyler are already here	
+73	names	Can you Venmo me for the tickets	can you venmo me for the tickets	
+74	names	Let's order from DoorDash tonight	lets order from doordash tonight	lets:A
+75	names	My sister lives in Seattle now	my sister lives in seattle now	
+76	names	I'll send it on Snapchat	ill send it on snapchat	ill:A
+77	names	Did you watch the Lakers game	did you watch the lakers game	
+78	names	Spotify keeps crashing on my phone	spotify keeps crashing on my phone	
+79	after-name	Marcus said he is running late	marcus siad he is running late	siad:X
+80	after-name	Ask Brittany if she wants to come	ask brittany fi she wants to come	fi:X
+81	after-name	Tell Ashley thanks for the gift	tell ashley thnaks for the gift	thnaks:X
+82	after-unknown	The boba place was amazing	the boba plave was amazing	plave:N
+83	after-unknown	The airfryer works great	the airfryer worls great	worls:N
+84	after-unknown	The wifi is down again	the wifi ia down again	ia:N
+85	slang	lol that's so funny	lol thats so funny	thats:A
+86	slang	tbh I don't even care	tbh i dont even care	dont:A
+87	slang	I'm gonna be late ngl	im gonna be late ngl	im:A
+88	slang	Wanna get food later	wanna get food later	
+89	slang	ok sounds good see u there	ok sounds good see u there	
+90	slang	idk what she meant by that	idk what she meant by that	
+91	slang	omg we won	omg we won	
+92	slang	Okay bet see you at eight	okay bet see you at eight	
+93	slang	brb gotta grab my laundry	brb gotta grab my laundry	
+94	start	Hey are you awake	hry are you awake	hry:N
+95	start	Where did you park	wehre did you park	wehre:X
+96	start	Thanks for helping out today	thsnks for helping out today	thsnks:N
+97	correct	The dog wagged its tail when we got home	the dog wagged its tail when we got home	
+98	correct	Well that went better than expected	well that went better than expected	
+99	correct	She was ill all week so we stayed in	she was ill all week so we stayed in	
+100	correct	They were here before we were	they were here before we were	
+101	correct	My boss lets us leave early sometimes	my boss lets us leave early sometimes	
+102	correct	The company changed its name last year	the company changed its name last year	
+103	correct	We said we would help	we said we would help	
+104	correct	Can you send me the link again	can you send me the link again	
+105	correct	The meeting got moved to next week	the meeting got moved to next week	
+106	correct	Traffic was terrible this morning	traffic was terrible this morning	
+107	correct	Good luck on your test tomorrow	good luck on your test tomorrow	
+108	correct	We should get dinner sometime soon	we should get dinner sometime soon	
+109	correct	Your package is on the porch	your package is on the porch	
+110	correct	The water heater is broken again	the water heater is broken again	
+111	correct	Please let me know when you are ready	please let me know when you are ready	
+112	correct	That show was way better than the book	that show was way better than the book	
+113	correct	The doctor said everything looks fine	the doctor said everything looks fine	
+114	correct	We ordered pizza and wings	we ordered pizza and wings	
+115	correct	He texted me an hour ago	he texted me an hour ago	
+116	correct	My coworker brought donuts today	my coworker brought donuts today	
+117	correct	The well is almost dry	the well is almost dry	
+118	correct	Its battery died in the cold	its battery died in the cold	
+119	correct	Hell yeah we won	hell yeah we won	
+120	correct	The shed is full of junk	the shed is full of junk	

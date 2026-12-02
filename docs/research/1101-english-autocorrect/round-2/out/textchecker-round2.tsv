@@ -1,0 +1,48 @@
+available: true
+chicago	misspelled	Chicago,chicano,Chicano
+Chicago	valid	
+texas	misspelled	Texas,texts,texan,teas
+Texas	valid	
+friday	misspelled	Friday,Frida
+Friday	valid	
+tyler	misspelled	Tyler,tiler,typer,taler
+Tyler	valid	
+seattle	misspelled	Seattle,settle
+Seattle	valid	
+brittany	misspelled	Brittany,Britany
+Brittany	valid	
+ashley	misspelled	Ashley,Ashly,Ashlee,Ashely
+Ashley	valid	
+snapchat	valid	
+Snapchat	valid	
+lakers	valid	
+Lakers	valid	
+google	valid	
+Google	valid	
+iphone	misspelled	iPhone,phone,diphone,iPhones
+doordash	misspelled	door dash,door-dash
+DoorDash	valid	
+marcus	misspelled	Marcus,macros,Marius,Markus
+jessica	misspelled	Jessica,Jessika
+stor	misspelled	stir,stoa,star,stop
+mil	valid	
+gme	misspelled	gem,gee,game
+hym	valid	
+hry	misspelled	hey,hay,hoy,cry
+airfryer	misspelled	air fryer,air-fryer
+boba	valid	
+wagged	valid	
+texted	valid	
+cat	valid	
+dig	valid	
+t	valid	
+o	valid	
+f	valid	
+n	valid	
+ro	misspelled	or,to,do
+st	misspelled	at
+jn	misspelled	in,din
+fo	misspelled	of,do,go,to
+ia	misspelled	is,Ian
+fi	valid	
+calls 46 p50 21.917 us p95 560.416 us max 1032.667 us

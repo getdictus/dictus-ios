@@ -1,0 +1,47 @@
+5	B: `wont` in the list (`already-valid`); C: `wont`→`won't` sure fix (#1104).
+7	B: `id` `already-valid`; C: context choice (#1104), `id rather` → `I'd`.
+9	B: `already-valid`; C: context choice on the next word (`well see`). Apple revises it after `see` too.
+10	B, C: `were` `already-valid`; no rule (Hex left `were` out until #3193). Apple: `We're`.
+11	B: `already-valid`; C: context choice (#1104).
+17	B: `already-valid`; C: context choice, `think its` → `it's`.
+19	B: `already-valid`; C: context choice.
+22	B: `already-valid`; C: context choice (`sure shell` → `she'll`).
+27	B, C: `stor` is in the 39,944-word list (`already-valid`). Apple: `store`.
+28	B, C: trie, `the` (cost 1.13, top frequency) beats `game` (1.00) with no context (`ctx=0`); spatial does not override. Apple: `game`.
+30	B, C: `mil` in the list (`already-valid`). Apple: `milk`, then its inline prediction adds `home` on the space after `way`.
+33	B: trie, `want` (0.45) over `what` (0.70); C: spatial/transposition (#1110) gives `what`.
+43	Apple keeps `neeed`; Dictus: trie/spatial `need`.
+44	B: `ambiguous-candidates` (`dunn`, `finn`, `gunn` at 0.40); C: spatial `fun`.
+46	B: `ambiguous-candidates`; C: spatial `coffee`. **E (#1130): pair scores break the tie (`the cover` ≈ `the coffee`), trie commits `cover`.**
+47	B: `ambiguous-candidates` and `its` `already-valid`; C: spatial `happy`, context choice `it's`.
+48	C′: `hym` kept (`reason=apple-dictionary`: Apple's dictionary knows it); C with bilingual: `gym` (the check's other path).
+51	B, C: `cat` `already-valid` (a real word: the spatial decoder needs 7 nats to replace a valid word). Apple: `car`, from the tap leaning to `r`.
+52	B, C: `dig` `already-valid`, same. Apple: `dog`.
+57	B: `ro` in the list; C: spatial `to`.
+58	B: `st` in the list; C: spatial `at`.
+59	B: `jn` in the list; C: spatial `in`.
+60	B, C: `of` `already-valid`. Apple: `if`.
+61	B, C: `out` `already-valid`. Apple: `our`.
+62	B: `ia` in the list; C: spatial `is`.
+63	B: `fo` in the list; C: spatial `do`.
+65	B, C: `t` `already-valid` (single letters are list entries). Apple: `to`.
+66	All keep `n` (Apple too).
+67	All keep `f` (Apple too).
+68	B, C: `o` `already-valid`. Apple: `on`.
+71	B, C: `were` `already-valid`, no rule. Apple: `We're`.
+73	B: trie `venom` (0.70); C: `Venmo` from Apple's dictionary (#1102).
+74	B: `already-valid`; C: context choice.
+80	B: `fi` in the list; C: spatial `if`.
+82	B: trie `bona`; C′: kept (`apple-dictionary`); **C: `bons` from the French partner (`bilingual.otherFixes.en`) after English kept it.**
+83	B, C: `airfryer` not known to Apple's dictionary; trie `hairdryer` (cost 1.40, only candidate). Apple writes `air fryer` (accepted). B then `worls`→`world` (trie tie); C: spatial `works`.
+84	B: `ia` in the list; C: spatial `is`.
+86	**C: `tbh` kept by English (`apple-dictionary`), then French partner `tu` (`bilingual.otherFixes.en`); `dont` then kept as a French word (`bilingual.keptOtherWord.en`).**
+87	**C: `ngl` → `nul`, same path.**
+90	B: trie `idl` (a junk list entry); **C: `idk` → `Ici`, French partner.**
+93	B: trie `ben`; **C: `brb` → `Ben`, French partner.**
+94	B, C: trie `try` (0.64, more frequent) over `hey` (0.40); spatial does not override. Apple: `Hey`.
+97	**C: `wagged` (kept by English, `apple-dictionary`) → `danger` (French trie, cost 1.86).**
+115	B: trie `tested`; C′: kept (#1102); **C: `textes` from the French partner.**
+116	B: trie `coworkers`; C: kept (#1102).
+118	B, C: `contextual-contraction` (`English.swift:88`, `its` at a sentence start is always `it's`). Apple makes the same change.
+119	C: context choice (#1104) at a sentence start (bonus 3 nats), no revision on `yeah`. Apple writes `He'll` on the space and **revises it back to `Hell`** after `yeah`.

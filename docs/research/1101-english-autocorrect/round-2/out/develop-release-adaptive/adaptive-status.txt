@@ -1,0 +1,34 @@
+adaptiveTouchStatus labelled=1824 sessions=120 profile=yes active=yes promotions=69 maxShift=0.023@p
+file: 23588 bytes, session=120, generation=0.000
+gate: profile from 100 labelled taps, active from 400 taps over 3 sessions
+
+context 0: geometry=62c1b256236ee5d1 regime=0 learning=yes inUse=yes snapshot=yes eligible=yes keys=named
+  labelled=1824 (weak=1824 picked=0 strong=0) sessions=120 promotions=69 sincePromotion=24 bin=1 binFill=24
+  maxShift=0.023@p
+  slot	key	weight	dx	dy
+  0	q	0.0	-0.001	+0.021
+  1	w	30.0	-0.000	+0.022
+  2	e	97.0	-0.000	+0.022
+  3	r	28.0	-0.000	+0.022
+  4	t	63.0	-0.000	+0.022
+  5	y	20.0	-0.000	+0.021
+  6	u	18.0	-0.000	+0.021
+  7	i	25.0	-0.000	+0.021
+  8	o	54.0	-0.000	+0.022
+  9	p	5.0	-0.009	+0.021
+  10	a	45.0	-0.000	+0.001
+  11	s	37.0	-0.000	+0.001
+  12	d	26.0	-0.000	+0.001
+  13	f	8.0	-0.000	+0.002
+  14	g	17.0	-0.000	+0.001
+  15	h	37.0	-0.000	+0.001
+  16	j	0.0	-0.000	+0.002
+  17	k	10.0	-0.000	+0.002
+  18	l	28.0	-0.000	+0.001
+  19	z	2.0	-0.000	+0.004
+  20	x	1.0	-0.000	+0.004
+  21	c	8.0	-0.000	+0.003
+  22	v	4.0	-0.000	+0.004
+  23	b	12.0	-0.000	+0.003
+  24	n	34.0	-0.000	+0.002
+  25	m	15.0	-0.000	+0.003

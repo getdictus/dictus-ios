@@ -1,0 +1,123 @@
+0	I don’t know what time it starts
+1	I’m almost home just parking now
+2	You’re the best thank you so much
+3	We can’t find the keys anywhere
+4	He won’t answer his phone again
+5	I’ll call you when I get out of work
+6	I’d rather stay in tonight honestly
+7	It’s going to rain all weekend
+8	We’ll see how it goes tomorrow
+9	We’re running about ten minutes late
+10	Let’s grab lunch after the meeting
+11	She’s not coming to the game
+12	He’s already at the restaurant
+13	They’re stuck in traffic on the bridge
+14	That’s exactly what I told her
+15	What’s the address of the party
+16	I think it’s broken again
+17	Did you see if they’re open today
+18	Maybe we’ll stop by later
+19	I hope we’re not too late
+20	I didn’t see your text sorry
+21	Pretty sure she’ll say yes
+22	I know I said I would but I forgot
+23	Can I borrow your charger for a sec
+24	Honestly I think I need a nap
+25	Did you get my message about dinner
+26	I’m going to the store do you need anything
+27	The game starts at seven tonight
+28	Just finished my workout
+29	Can you pick up some milk on the way home
+30	Remember to bring your jacket
+31	She said the movie was really good
+32	What time does the show start
+33	Thanks for the ride home
+34	Just wanted to check on you
+35	Have you heard from them yet
+36	The weather is perfect today
+37	Tell me when you get there
+38	That was the best pizza ever
+39	Do you know where my keys are
+40	I stayed home because I was tired
+41	Tomorrow works better for me
+42	Let me know if you neeed anything
+43	We had a lot of fun
+44	I’m so excited for the trip
+45	The coffee was too hot
+46	Happy birthday hope it’s a good one
+47	Are you still at the gym
+48	Want to watch a movie tonight
+49	Give me a call when you are free
+50	I left my wallet in the car
+51	Did you feed the dog
+52	The kids are already asleep
+53	Text me when you land
+54	Thanks again for dinner
+55	I need to finish this report
+56	I want to go to the beach
+57	Is he at work today
+58	Put it in the fridge
+59	Call me if you can
+60	We are on our way
+61	Who is coming tonight
+62	What do you want for dinner
+63	How was your day
+64	Talk to you later
+65	He lives n Texas now
+66	A lot f people showed up
+67	Put it on the table
+68	Send it to my iPhone please
+69	Just google it
+70	We’re flying to Chicago on Friday
+71	Jessica and Tyler are already here
+72	Can you Venmo me for the tickets
+73	Let’s order from DoorDash tonight
+74	My sister lives in Seattle now
+75	I’ll send it on Snapchat
+76	Did you watch the lakers game
+77	Spotify keeps crashing on my phone
+78	Marcus said he is running late
+79	Ask Brittany if she wants to come
+80	Tell Ashley thanks for the gift
+81	The boba place was amazing
+82	The air fryer works great
+83	The WiFi is down again
+84	lol that’s so funny
+85	Tbh I don’t even care
+86	I’m gonna be late ngl
+87	Wanna get food later
+88	Ok sounds good see u there
+89	Idk what she meant by that
+90	Omg we won
+91	Okay bet see you at eight
+92	Brb gotta grab my laundry
+93	Hey are you awake
+94	Where did you park
+95	Thanks for helping out today
+96	The dog wagged its tail when we got home
+97	Well that went better than expected
+98	She was ill all week so we stayed in
+99	They were here before we were
+100	My boss lets us leave early sometimes
+101	The company changed its name last year
+102	We said we would help
+103	Can you send me the link again
+104	The meeting got moved to next week
+105	Traffic was terrible this morning
+106	Good luck on your test tomorrow
+107	We should get dinner sometime soon
+108	Your package is on the porch
+109	The water heater is broken again
+110	Please let me know when you are ready
+111	That show was way better than the book
+112	The doctor said everything looks fine
+113	We ordered pizza and wings
+114	He texted me an hour ago
+115	My coworker brought donuts today
+116	The well is almost dry
+117	It’s battery died in the cold
+118	Hell yeah we won
+119	The shed is full of junk
+	 Executed 1 test, with 0 failures (0 unexpected) in 2377.787 (2377.790) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 2377.787 (2377.790) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 2377.787 (2377.792) seconds
