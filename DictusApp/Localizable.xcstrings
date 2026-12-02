@@ -5043,25 +5043,25 @@
         }
       }
     },
-    "Keyboard features still being tested, off by default. Only in test versions of Dictus." : {
+    "Keyboard features still being tested, off by default." : {
       "comment" : "Settings › Keyboard: footer under the Experiments row.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tastaturfunktionen, die noch getestet werden, standardmäßig aus. Nur in Testversionen von Dictus."
+            "value" : "Tastaturfunktionen, die noch getestet werden, standardmäßig aus."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Funciones del teclado aún en pruebas, desactivadas por defecto. Solo en las versiones de prueba de Dictus."
+            "value" : "Funciones del teclado aún en pruebas, desactivadas por defecto."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fonctions du clavier encore en test, désactivées par défaut. Uniquement dans les versions de test de Dictus."
+            "value" : "Fonctions du clavier encore en test, désactivées par défaut."
           }
         }
       }

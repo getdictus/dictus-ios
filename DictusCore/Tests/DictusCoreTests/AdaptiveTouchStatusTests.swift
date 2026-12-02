@@ -225,7 +225,8 @@ final class AdaptiveTouchStatusTests: XCTestCase {
 
     /// A TestFlight build is Release on the test channel: the switch on, the runtime learns and
     /// the line reports it, with spatial autocorrect's stored off ignored (always on in Release).
-    /// The App Store build ignores the switch. The line is counts and one key name, never a word.
+    /// The App Store build follows the same switch since 2.1. The line is counts and one key
+    /// name, never a word.
     func testTheRuntimeLineInAReleaseBuild() throws {
         let suite = "AdaptiveTouchStatusTests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
@@ -252,6 +253,9 @@ final class AdaptiveTouchStatusTests: XCTestCase {
         }
 
         let appStore = KeyboardFeatureSettings(store: defaults, channel: .appStore, configuration: .release)
+        XCTAssertTrue(runtime.refresh(appStore))
+        XCTAssertTrue(runtime.statusEvent(file: url, defaults: defaults).message.hasPrefix("on=true labelled="))
+        appStore.adaptiveTouch = false
         XCTAssertFalse(runtime.refresh(appStore))
         XCTAssertTrue(runtime.statusEvent(file: url, defaults: defaults).message.hasPrefix("on=false stored=yes"))
     }

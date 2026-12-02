@@ -9,8 +9,8 @@ import Foundation
 /// Whether the keyboard learns where this user lands on each key and the spatial decoder
 /// reads the taps with those centres: the Experiments page's "Adaptive touch" switch
 /// (`SharedKeys.keyboardAdaptiveTouch`) as it acts,
-/// `KeyboardFeatureSettings.isAdaptiveTouchEffective` — on a test build (Debug,
-/// TestFlight) only, and only with spatial autocorrect acting too. Read at each keyboard
+/// `KeyboardFeatureSettings.isAdaptiveTouchEffective` — off by default, the user's choice
+/// on every build, and only with spatial autocorrect acting too. Read at each keyboard
 /// appearance with spatial autocorrect (`DictusKeyboardBridge.refreshExperiments`), never
 /// per tap.
 ///

@@ -1,12 +1,12 @@
 // DictusApp/Views/KeyboardExperimentsView.swift
-// Settings › Keyboard › Experiments: keyboard features under test, off by default, test builds only.
+// Settings › Keyboard › Experiments: keyboard features under test, off by default, the user's opt-in.
 import SwiftUI
 import DictusCore
 
 /// The switches for keyboard features still being measured.
 ///
-/// Reached only from `KeyboardSettingsView`, and only when
-/// `KeyboardFeatureSettings.isExperimentsPageVisible` is true (Debug, TestFlight). Each
+/// Reached only from `KeyboardSettingsView`, while
+/// `KeyboardFeatureSettings.isExperimentsPageVisible` is true (every build since 2.1). Each
 /// switch takes its key from `SharedKeys` and its default from
 /// `KeyboardFeatureSettings.Defaults`; the one rule between them, adaptive touch acting
 /// only on top of spatial autocorrect, is the type's `isAdaptiveTouchEffective`.

@@ -173,8 +173,8 @@ public struct KeyboardFeatureSettings {
 
     // MARK: - Rules
 
-    /// Whether Adaptive touch acts: its Experiments switch on a test build (Debug,
-    /// TestFlight), its default (off) in the App Store build, and only while spatial
+    /// Whether Adaptive touch acts: its Experiments switch, off by default and the user's
+    /// choice on every build since 2.1 (Pierre, 2026-12-02), and only while spatial
     /// autocorrect acts too — it moves the key centres the spatial decoder reads, so
     /// without the decoder it has nothing to act on. The decoder as it acts
     /// (`isSpatialAutocorrectEffective`), not its stored switch: in Release the decoder is
@@ -200,21 +200,20 @@ public struct KeyboardFeatureSettings {
         adaptiveTouch && spatialAutocorrect
     }
 
-    /// Whether the app shows its Experiments page: on a test build (Debug, TestFlight),
-    /// never in the App Store build (Pierre, 2026-11-24).
+    /// Whether the app shows its Experiments page: on every build since 2.1, the App Store
+    /// one included (Pierre, 2026-12-02: adaptive touch ships as an opt-in experiment).
+    /// From 2026-11-24 to then it was test builds (Debug, TestFlight) only.
     public var isExperimentsPageVisible: Bool { Self.isExperimentsPageVisible(on: channel) }
 
     /// The rule behind `isExperimentsPageVisible`.
     ///
-    /// WHY `BuildChannel` and not a detection of its own: it already tells a test build
-    /// from the App Store one (#861), and every doubt it has resolves to `.appStore` —
-    /// here the side that shows nothing. Two detections could disagree on the same
-    /// binary; one cannot. Its limits are in `BuildChannel.current`; the one that matters
-    /// here is that it is reliable in the app, which is where the page is.
+    /// WHY it still takes a `BuildChannel`: a future experiment may again be meant for
+    /// test builds only, and the channel is the one detection the app and the keyboard
+    /// share (#861). Both channels answer true today, so the keyboard's view of the
+    /// channel, which may read `.appStore` from a TestFlight install, changes nothing.
     public static func isExperimentsPageVisible(on channel: BuildChannel) -> Bool {
         switch channel {
-        case .testBuild: return true
-        case .appStore: return false
+        case .testBuild, .appStore: return true
         }
     }
 
