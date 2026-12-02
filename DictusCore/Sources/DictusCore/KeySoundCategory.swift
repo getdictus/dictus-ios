@@ -1,15 +1,18 @@
 // DictusCore/Sources/DictusCore/KeySoundCategory.swift
-// The three key-click categories the keyboard plays, and the system sound each maps to.
+// The three kinds of key the keyboard gives feedback for.
 import Foundation
 
-/// Which of the three iOS keyboard clicks a key produces.
+/// Which kind of key was pressed, for its feedback: letter, delete or modifier.
 ///
-/// The split into letter / delete / modifier comes from giellakbd-ios and matches what
-/// Apple's own keyboard does: typing sounds different from deleting, which sounds
-/// different from a layer switch.
+/// The split comes from giellakbd-ios, where each kind had its own system sound, as on
+/// Apple's keyboard. Since #1140 every kind plays the same system click
+/// (`UIDevice.playInputClick()`, the only keyboard sound that follows Settings › Sounds &
+/// Haptics › Keyboard Feedback › Sound), so the category no longer picks a sound. It still
+/// says whether a key clicks at all (silent keys have none) and which keys give their own
+/// haptic (delete gives it where the deletion happens, not here).
 ///
-/// Lives in DictusCore rather than DictusKeyboard so the identifiers are unit-testable —
-/// the keyboard extension target has no test bundle. Same reasoning as `KeyboardAreaMode`
+/// Lives in DictusCore rather than DictusKeyboard because the emoji panel (DictusCore)
+/// reports its clicks with it, and the keyboard extension target has no test bundle. Same reasoning as `KeyboardAreaMode`
 /// and `LayoutType`. The keyboard target keeps the other half of the decision: which
 /// category a given key belongs to (`KeySound.category(for:)`).
 public enum KeySoundCategory: String, Equatable, CaseIterable, Sendable {
@@ -19,18 +22,4 @@ public enum KeySoundCategory: String, Equatable, CaseIterable, Sendable {
     case delete
     /// Everything that is not text: shift, the symbol layers, space, return, emoji, globe.
     case modifier
-
-    /// AudioServices system sound identifier for this category.
-    ///
-    /// `UInt32` rather than `SystemSoundID` so DictusCore stays free of AudioToolbox;
-    /// `SystemSoundID` is a type alias for `UInt32`, so call sites pass this straight to
-    /// `AudioServicesPlaySystemSound`. That API respects the hardware silent switch
-    /// natively, which is why the keyboard uses it rather than an audio player.
-    public var systemSoundID: UInt32 {
-        switch self {
-        case .letter: return 1104
-        case .delete: return 1155
-        case .modifier: return 1156
-        }
-    }
 }
