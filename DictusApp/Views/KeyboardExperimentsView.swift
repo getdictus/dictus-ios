@@ -27,6 +27,11 @@ struct KeyboardExperimentsView: View {
 
     @State private var showAdaptiveTouchResetConfirmation = false
 
+    /// TEST BRANCH ONLY (test/2.1-build60): what the App Group file says the keyboard learned,
+    /// re-read each time the page appears or the app comes back to the foreground.
+    @State private var learnedStatus = AdaptiveTouchTestStatusLine.read()
+    @Environment(\.scenePhase) private var scenePhase
+
     // MARK: - Body
 
     var body: some View {
@@ -37,6 +42,10 @@ struct KeyboardExperimentsView: View {
         .background(Color.dictusBackground.ignoresSafeArea())
         .navigationTitle("Experiments")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { learnedStatus = AdaptiveTouchTestStatusLine.read() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { learnedStatus = AdaptiveTouchTestStatusLine.read() }
+        }
     }
 
     /// Spatial autocorrect as it acts, not its stored switch: always on in Release, where
@@ -56,6 +65,12 @@ struct KeyboardExperimentsView: View {
             Toggle("Adaptive touch", isOn: $adaptiveTouch)
                 .disabled(!isSpatialAutocorrectEffective)
                 .accessibilityIdentifier("settings.keyboard.experiments.adaptiveTouch")
+
+            // TEST BRANCH ONLY (test/2.1-build60): the learning gate, in plain words.
+            Text(verbatim: learnedStatus)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("settings.keyboard.experiments.adaptiveTouchStatus")
 
             // Enabled whatever the switches say: what was learned while they were on stays
             // in the file until a reset, and forgetting it is always the user's to ask.
@@ -79,8 +94,6 @@ struct KeyboardExperimentsView: View {
                 Text("The keyboard forgets where you tap each key and starts learning again from your next words.")
             }
 
-            // TODO(adaptive touch): a learning status line ("N taps learned" / "in use")
-            // belongs here; #1082 logs the same counts at each keyboard appearance.
         } header: {
             Text("Off by default. These features can change or disappear.")
                 .textCase(nil)
@@ -96,5 +109,28 @@ struct KeyboardExperimentsView: View {
                 Text("Learns where you actually tap each key, and reads your taps with those positions. Stays on this \(DeviceNoun.current).")
             }
         }
+    }
+}
+
+/// TEST BRANCH ONLY (test/2.1-build60, never merged): the `adaptiveTouchStatus` counts
+/// (#1081) read from the App Group file the keyboard saves when it goes away, against the
+/// activation gate. French or English literals, never the string catalog.
+enum AdaptiveTouchTestStatusLine {
+    static func read() -> String {
+        let defaults = UserDefaults(suiteName: AppGroup.identifier)
+        let url = AdaptiveTouchStore.defaultURL
+        let data = url.flatMap { FileManager.default.fileExists(atPath: $0.path) ? try? Data(contentsOf: $0) : nil }
+        let (_, status) = AdaptiveTouchStatus.stored(data: data, resetAt: AdaptiveTouchStore.resetAt(defaults))
+        return line(status ?? AdaptiveTouchStatus(model: AdaptiveTouchModel()),
+                    french: Bundle.main.preferredLocalizations.first?.hasPrefix("fr") ?? false)
+    }
+
+    static func line(_ status: AdaptiveTouchStatus, french: Bool) -> String {
+        let taps = "\(status.labelled)/\(AdaptiveTouchModel.activeTaps)"
+        let sessions = "\(status.sessions)/\(AdaptiveTouchModel.activeSessions)"
+        if french {
+            return "Appuis appris \(taps) · sessions \(sessions) · actif : \(status.active ? "oui" : "non")"
+        }
+        return "Learned taps \(taps) · sessions \(sessions) · active: \(status.active ? "yes" : "no")"
     }
 }
