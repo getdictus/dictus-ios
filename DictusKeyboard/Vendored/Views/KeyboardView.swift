@@ -1282,9 +1282,10 @@ final internal class GiellaKeyboardView: UIView,
                 let location = longpressGestureRecognizer.location(in: collectionView)
                 longpressController.touchesBegan(location)
             case .keyboardMode:
-                if longpressGestureRecognizer.state == .began {
-                    showKeyboardModeOverlay(longpressGestureRecognizer, key: key)
-                }
+                // Dictus (#934): this is the hide-keyboard key. giellakbd held it to offer
+                // split / floating / side modes, none of which a third-party keyboard can
+                // apply, so the hold opens nothing and the key acts on release like a tap.
+                break
 
             case .spacebar:
                 if longpressGestureRecognizer.state == .began {

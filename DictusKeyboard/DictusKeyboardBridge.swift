@@ -278,7 +278,15 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             // Globe/next keyboard button -- advance to next input method
             controller?.advanceToNextInputMode()
 
-        case .keyboardMode, .splitKeyboard, .normalKeyboard,
+        case .keyboardMode:
+            // The iPad hide-keyboard key (#934), drawn only on an iPad
+            // (`HideKeyboardKey`). `dismissKeyboard()` is UIInputViewController's own,
+            // public API and needs no Full Access; the user taps the field to bring the
+            // keyboard back. Same call as Hex's (MIT, anomalyco/hex `FullKeyboardView`,
+            // `onDismissKey`).
+            controller?.dismissKeyboard()
+
+        case .splitKeyboard, .normalKeyboard,
              .sideKeyboardLeft, .sideKeyboardRight:
             // iPad keyboard mode keys -- not supported on iPhone, no-op.
             // The click still plays on touchDown, from KeySound.category(for:).
