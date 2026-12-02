@@ -1,0 +1,903 @@
+lang	sentence	intended	typed	final	next	predicted
+fr	0	je	Je	Je	suis	ne,suis,me
+fr	0	suis	suis	suis	en	un,en,désolé
+fr	0	en	en	en	retard	plus,ce,fait
+fr	0	retard	retard	retard	de	de,entre,pour
+fr	0	de	de	de	dix	l',son,l
+fr	0	dix	dix	dix	minutes	ans,millions,mille
+fr	0	minutes	minutes	minutes		avant,de,plus
+fr	1	tu	Tu	Tu	peux	as,es,ne
+fr	1	peux	peux	peux	passer	vous,pas,me
+fr	1	passer	passer	passer	prendre	à,la,par
+fr	1	prendre	prendrr	prendre	le	le,la,en
+fr	1	le	le	le	pain	monde,premier,même
+fr	1	pain	pain	pain	en	et,de,est
+fr	1	en	en	en	rentrant	effet,plus,ce
+fr	1	rentrant	rentrant	rentrant		dans,en,chez
+fr	2	on	On	On	se	ne,peut,a
+fr	2	se	se	se	retrouve	sont,faire,mit
+fr	2	retrouve	retrouvr	retrouve	devant	dans,avec,à
+fr	2	devant	devant	devant	la	la,le,les
+fr	2	la	la	la	gare	porte,vie,tête
+fr	2	gare	gare	gare	vers	de,du,sncf
+fr	2	vers	vers	vers	midi	le,la,l'
+fr	2	midi	lidi	midi		olympique,libre,de
+fr	3	merci	Merci	Merci	pour	beaucoup,bien,de
+fr	3	pour	pour	pour	ton	les,la,le
+fr	3	ton	ton	ton	message	père,problème,nom
+fr	3	message	message	message	je	reçu,après,d'erreur
+fr	3	je	je	je	te	ne,suis,me
+fr	3	te	te	te	rappelle	le,faire,plaît
+fr	3	rappelle	rappelle	rappelle	ce	pas,plus,que
+fr	3	ce	ce	ce	soir	qui,que,sont
+fr	3	soir	soir	soir		à,le,la
+fr	4	la	La	La	réunion	vie,tête,première
+fr	4	réunion	reùion	réunion	est	du,de,des
+fr	4	est	est	est	décalée	un,le,une
+fr	4	décalée	decalee	décalée	à	vers,par,de
+fr	4	à	a	à	jeudi	la,l',un
+fr	4	jeudi	jeudi	jeudi	matin	à,le,soir
+fr	4	matin	matin	matin		à,le,et
+fr	5	il	Ul	Il	fait	est,y,ne
+fr	5	fait	fait	fait	très	que,l',d'
+fr	5	très	tres	très	beau	bien,vite,peu
+fr	5	beau	beau	beau	ce	travail,boulot,jour
+fr	5	ce	ce	ce	matin	qui,que,sont
+fr	5	matin	matin	matin		à,dans,le
+fr	6	je	Je	Je	pense	ne,suis,me
+fr	6	pense	pense	pense	que	que,à,qu
+fr	6	que	que	que	nous	l',de,des
+fr	6	nous	nous	nous	allons	avons,sommes,ne
+fr	6	allons	zllons	allons	partir	voir,étudier,nous
+fr	6	partir	partir	partir	demain	de,du,d'
+fr	6	demain	demain	demain		matin,soir,à
+fr	7	tu	Tu	Tu	as	as,es,ne
+fr	7	as	as	as	bien	raison,fait,une
+fr	7	bien	bien	bien	reçu	que,sûr,plus
+fr	7	reçu	recu	reçu	le	le,un,une
+fr	7	le	le	le	document	plus,monde,temps
+fr	7	document	document	document		de,est,latex
+fr	8	nous	Nous	Nous	avons	avons,sommes,ne
+fr	8	avons	avons	avons	réservé	vu,besoin,déjà
+fr	8	réservé	reserve	réservé	une	aux,à,au
+fr	8	une	une	une	table	fois,autre,des
+fr	8	table	tzble	table	pour	faire,de,des
+fr	8	pour	pour	pour	quatre	les,la,le
+fr	8	quatre	quatee	quatre	personnes	ans,heures,cinq
+fr	8	personnes	personnes	personnes		ont,pour,de
+fr	9	le	Le	Le	train	plus,monde,temps
+fr	9	train	train	train	est	de,qui,et
+fr	9	est	est	est	arrivé	un,le,une
+fr	9	arrivé	arrive	arrivé	avec	à,en,au
+fr	9	avec	avec	avec	une	un,les,le
+fr	9	une	une	une	heure	fois,des,nouvelle
+fr	9	heure	heure	heure	de	de,et,après
+fr	9	de	de	de	retard	l',son,ses
+fr	9	retard	retard	retard		sur,et,à
+fr	10	je	Je	Je	dois	ne,suis,me
+fr	10	dois	dois	dois	encore	dire,vous,être
+fr	10	encore	encore	encore	finir	plus,une,un
+fr	10	finir	finir	finir	mon	avec,par,le
+fr	10	mon	mon	mon	rapport	père,cœur,dieu
+fr	10	rapport	rapport	rapport	avant	à,de,au
+fr	10	avant	avant	avant	vendredi	de,d',que
+fr	10	vendredi	vendredk	vendredi		de,à,soir
+fr	11	elle	Elle	Elle	a	se,est,ne
+fr	11	a	a	a	trouvé	été,pas,la
+fr	11	trouvé	trouve	trouvé	un	la,un,une
+fr	11	un	un	un	appartement	peu,autre,des
+fr	11	appartement	appartement	appartement	près	de,et,à
+fr	11	près	pres	près	du	de,du,d'
+fr	11	du	du	du	centre	monde,temps,travail
+fr	11	centre	centre	centre		de,udc,du
+fr	12	tu	Tu	Tu	pourrais	as,es,ne
+fr	12	pourrais	pourrais	pourrais	vérifier	pas,faire,le
+fr	12	vérifier	verifier	vérifier	les	que,les,la
+fr	12	les	leq	les	horaires	points,deux,yeux
+fr	12	horaires	horaires	horaires	du	de,et,des
+fr	12	du	du	du	cinéma	monde,temps,travail
+fr	12	cinéma	cinema	cinéma		p,français,et
+fr	13	les	Les	Les	enfants	deux,yeux,autres
+fr	13	enfants	enfants	enfants	sont	de,du,et
+fr	13	sont	sont	sont	déjà	pas,de,très
+fr	13	déjà	feja	déjà	couchés	en,fait,dit
+fr	13	couchés	couches	couchés	depuis	sur,ici,dans
+fr	13	depuis	depuis	depuis	une	le,la,longtemps
+fr	13	une	une	une	heure	fois,des,grande
+fr	13	heure	heute	heure		de,et,après
+fr	14	il	Il	Il	faut	est,y,ne
+fr	14	faut	faut	faut	acheter	que,bien,donc
+fr	14	acheter	acheter	acheter	des	des,en,un
+fr	14	des	des	des	tomates	années,hommes,autres
+fr	14	tomates	tomates	tomates	et	et,coupées,en
+fr	14	et	et	et	du	de,les,la
+fr	14	du	du	du	fromage	travail,tout,pays
+fr	14	fromage	fromage	fromage		blanc,râpé,de
+fr	15	je	Je	Je	ne	ne,suis,me
+fr	15	ne	ne	ne	sais	sais,suis,peux
+fr	15	sais	sais	sais	pas	pas,plus,que
+fr	15	pas	pas	pas	encore	si,ce,le
+fr	15	encore	encore	encore	si	été,plus,une
+fr	15	si	si	si	je	vous,elle,l'
+fr	15	je	je	je	viendrai	ne,vais,l'
+fr	15	viendrai	viendrao	viendrai		de,je,la
+fr	16	mon	Mon	Mon	téléphone	père,cœur,dieu
+fr	16	téléphone	telephone	téléphone	était	sonne,portable,mobile
+fr	16	était	etait	était	presque	un,en,le
+fr	16	presque	presque	presque	déchargé	fini,toujours,tous
+fr	16	déchargé	decharge	déchargé		à,le,au
+fr	17	nous	Nous	Nous	parlerons	avons,sommes,ne
+fr	17	parlerons	parlerons	parlerons	du	de,des,plus
+fr	17	du	du	du	budget	monde,temps,travail
+fr	17	budget	budget	budget	la	de,des,du
+fr	17	la	la	la	semaine	vie,tête,première
+fr	17	semaine	semaine	semaine	prochaine	dernière,prochaine,du
+fr	17	prochaine	prochaine	prochaine		fois,étape,version
+fr	18	tu	Tu	Tu	as	as,es,ne
+fr	18	as	as	as	oublié	raison,fait,une
+fr	18	oublié	oublie	oublié	tes	quelque,de,johan
+fr	18	tes	tes	tes	clés	affaires,conneries,rêves
+fr	18	clés	cles	clés	sur	de,énumérations,pour
+fr	18	sur	sur	sur	la	le,la,les
+fr	18	la	la	la	table	table,route,base
+fr	18	table	table	table		de,des,ronde
+fr	19	le	Le	Le	médecin	plus,monde,temps
+fr	19	médecin	medecin	médecin	peut	de,a,et
+fr	19	peut	peut	peut	me	être,pas,se
+fr	19	me	me	me	recevoir	suis,dit,faire
+fr	19	recevoir	recevoir	recevoir	lundi	des,les,une
+fr	19	lundi	lundi	lundi	en	au,à,le
+fr	19	en	en	en	fin	effet,plus,ce
+fr	19	fin	fin	fin	de	de,d',à
+fr	19	de	de	de	journée	la,l',compte
+fr	19	journée	journee	journée		championnat,coupe,ligue
+fr-1016	0	la	La	La	réunion	vie,tête,première
+fr-1016	0	réunion	reuniok	réunion	a	du,de,des
+fr-1016	0	a	a	a	été	été,fait,pas
+fr-1016	0	été	etd	été	décalée	créé,le,la
+fr-1016	0	décalée	decee	devez	à	partir,me,m'aider
+fr-1016	0	à	a	a	jeudi	été,fait,pas
+fr-1016	0	jeudi	jeudi	jeudi	après	à,le,soir
+fr-1016	0	après	aores	après	midi	avoir,la,le
+fr-1016	0	midi	midi	midi		olympique,libre,de
+fr-1016	1	elle	Elle	Elle	est	se,est,ne
+fr-1016	1	est	esg	est	rentrée	la,une,l'
+fr-1016	1	rentrée	rentree	rentrée	tard	dans,parlementaire,scolaire
+fr-1016	1	tard	yard	yard	hier	a,en,le
+fr-1016	1	hier	hier	hier	soir	soir,à,le
+fr-1016	1	soir	soir	soir	et	à,le,dans
+fr-1016	1	et elle	etrlle	et elle	était	se,ne,a
+fr-1016	1	était	etait	était	épuisée	un,le,déjà
+fr-1016	1	épuisée	epuisee	épuisée		et,par,en
+fr-1016	2	les	Les	Les	photos	deux,yeux,autres
+fr-1016	2	photos	photoq	photos	sont	de,prises,sont
+fr-1016	2	sont	dont	dont	téléchargées	la,il,le
+fr-1016	2	téléchargées	telechargees	téléchargées	sur	gratuitement,à,sur
+fr-1016	2	sur	sur	sur	le	le,la,les
+fr-1016	2	le	le	le	disque	plan,sol,point
+fr-1016	2	disque	disque	disque	partagé	dur,protoplanétaire,qui
+fr-1016	2	partagé	partage	partage		de,des,avec
+fr-1016	3	ma	Ma	Ma	copine	mère,vie,tête
+fr-1016	3	copine	copine	copine	est	de,je,la
+fr-1016	3	est	est	est	très	un,le,une
+fr-1016	3	très	tres	très	énervée	important,simple,difficile
+fr-1016	3	énervée	enervee	énervé	parce	de,je,la
+fr-1016	3	parce	parce	parce	que	que,qu,qu'il
+fr-1016	3	que	que	que	sa	je,le,les
+fr-1016	3	sa	sa	sa	voiture	mère,main,fille
+fr-1016	3	voiture	voiture	voiture	est	et,pour,piégée
+fr-1016	3	est	est	est	abîmée	un,le,une
+fr-1016	3	abîmée	abomee	abîmée		de,je,la
+fr-1016	4	les	Lew	Lew	fenêtres	de,je,la
+fr-1016	4	fenêtres	fenetres	centres	sont	de,d,d'intérêt
+fr-1016	4	sont	sont	sont	fermées	pas,les,des
+fr-1016	4	fermées	fermees	fermées	et	et,à,par
+fr-1016	4	et	et	et	la	de,les,la
+fr-1016	4	la	la	la	porte	plus,date,tête
+fr-1016	4	porte	porte	porte	est	de,du,d'
+fr-1016	4	est	est	est	verrouillée	un,le,une
+fr-1016	4	verrouillée	verrouillee	verrouillée		de,je,la
+fr-1016	5	nous	Nous	Nous	sommes	avons,sommes,ne
+fr-1016	5	sommes	sommes	sommes	arrivés	en,tous,dans
+fr-1016	5	arrivés	arrives	arrivés	en	à,en,au
+fr-1016	5	en	en	en	retard	effet,plus,ce
+fr-1016	5	retard	retard	retard	à	de,entre,pour
+fr-1016	5	à	a	a	cause	été,fait,pas
+fr-1016	5	cause	cause	cause	des	de,des,toujours
+fr-1016	5	des	des	des	grèves	années,hommes,autres
+fr-1016	5	grèves	greves	grèves		de,des,dans
+fr-1016	6	la	La	La	facture	vie,tête,première
+fr-1016	6	facture	facture	facture	a	de,énergétique,du
+fr-1016	6	a	a	a	été	été,fait,pas
+fr-1016	6	été	ete	été	réglée	créé,le,la
+fr-1016	6	réglée	reglee	réglée	par	sur,par,pour
+fr-1016	6	par	par	par	virement	la,le,les
+fr-1016	6	virement	virement	virement	la	de,sepa,est
+fr-1016	6	la	la	la	semaine	vie,tête,première
+fr-1016	6	semaine	semaine	semaine	dernière	dernière,prochaine,du
+fr-1016	6	dernière	derniere	dernière		fois,le,les
+fr-1016	7	les	Les	Les	enfants	deux,yeux,autres
+fr-1016	7	enfants	enfants	enfants	sont	de,du,et
+fr-1016	7	sont	sont	sont	déjà	pas,de,très
+fr-1016	7	déjà	deja	déjà	couchés	en,fait,dit
+fr-1016	7	couchés	couches	couchés	et	sur,ici,dans
+fr-1016	7	et	et	et	la	de,les,la
+fr-1016	7	la	la	la	maison	plus,date,tête
+fr-1016	7	maison	maison	maison	est	de,et,blanche
+fr-1016	7	est	est	est	rangée	un,le,une
+fr-1016	7	rangée	rangee	rangée		de,dans,du
+fr-1016	8	tu	Tu	Tu	as	as,es,ne
+fr-1016	8	as	as	as	reçu	raison,fait,une
+fr-1016	8	reçu	recu	reçu	les	le,un,une
+fr-1016	8	les	les	les	documents	deux,yeux,autres
+fr-1016	8	documents	documentz	documents	que	marques-pages,de,et
+fr-1016	8	que	que	que	je	je,le,les
+fr-1016	8	je	je	je	t'ai	ne,suis,me
+fr-1016	8	t'ai	t'ai	t'ai	envoyés	dit,eu,manqué
+fr-1016	8	envoyés	envoyes	envoyé	ce	à,par,une
+fr-1016	8	ce	ce	ce	matin	qui,que,sont
+fr-1016	8	matin	matin	matin		à,dans,le
+fr-1016	9	la	La	La	pâte	vie,tête,première
+fr-1016	9	pâte	pate	pate	doit	this,pate,a
+fr-1016	9	doit	doit	doit	être	être,pas,se
+fr-1016	9	être	etre	être	reposée	que,un,modifié
+fr-1016	9	reposée	reposee	reposée	une	de,je,la
+fr-1016	9	une	une	une	heure	fois,autre,des
+fr-1016	9	heure	hzure	heure	avant	de,et,après
+fr-1016	9	avant	avant	avant	la	de,d',que
+fr-1016	9	la	la	la	cuisson	vie,tête,fin
+fr-1016	9	cuisson	cuisson	cuisson		à,et,des
+fr-1016	10	les	Les	Les	places	deux,yeux,autres
+fr-1016	10	places	places	places	sont	boursières,financières,publiques
+fr-1016	10	sont	sont	sont	réservées	pas,les,des
+fr-1016	10	réservées	reservees	réservées	au	aux,à,pour
+fr-1016	10	au	au	au	premier	moins,cours,milieu
+fr-1016	10	premier	premier	premier	rang	tour,temps,ministre
+fr-1016	10	rang	rang	rang	du	de,n,des
+fr-1016	10	du	du	du	théâtre	monde,temps,travail
+fr-1016	10	théâtre	theatre	théâtre		de,italien,et
+fr-1016	11	elle	Elle	Elle	s'est	se,est,ne
+fr-1016	11	s'est	s'est	s'est	inscrite	passé,fait,bien
+fr-1016	11	inscrite	inscrite	inscrite	à	dans,sur,au
+fr-1016	11	à	a	à	la	la,l',un
+fr-1016	11	la	la	la	salle	fois,fin,maison
+fr-1016	11	salle	salle	salle	de	de,à,des
+fr-1016	11	de	de	de	sport	bains,l',son
+fr-1016	11	sport	sport	sport	près	collaborateur,ancien,s'il
+fr-1016	11	près	pre	pre	de	avec,mier,ss
+fr-1016	11	de	de	de	chez	la,l',son
+fr-1016	11	chez	chez	chez	elle	le,l',un
+fr-1016	11	elle	éle	elle		se,est,ne
+fr-1016	12	les	Oes	Oes	dossiers	de,je,la
+fr-1016	12	dossiers	dossiers	dossiers	ont	de,et,h
+fr-1016	12	ont	ont	ont	été	été,fait,une
+fr-1016	12	été	ete	été	vérifiés	inscrits,tués,tuées
+fr-1016	12	vérifiés	verifies	verifies	et	de,je,la
+fr-1016	12	et	et	et	signés	de,les,la
+fr-1016	12	signés	signes	signes	par	de,française,et
+fr-1016	12	par	par	par	le	la,le,les
+fr-1016	12	le	le	le	directeur	biais,fait,bras
+fr-1016	12	directeur	directeur	directeur		de,général,du
+fr-1016	13	la	La	La	cuisine	vie,tête,première
+fr-1016	13	cuisine	cuisine	cuisine	est	sur,à,au
+fr-1016	13	est	est	est	équipée	un,le,une
+fr-1016	13	équipée	equipee	équipée	d'un	de,d'embout,d'un
+fr-1016	13	d'un	d'un	d'un	four	chien,service,verre
+fr-1016	13	four	foyr	pour	et	les,la,le
+fr-1016	13	et	et	et	d'une	la,des,l'
+fr-1016	13	d'une	d'une	d'une	plaque	manière,mère,partie
+fr-1016	13	plaque	plaque	plaque	à	de,à,neurale
+fr-1016	13	à	a	a	induction	été,fait,pas
+fr-1016	13	induction	inducrion	induction		complète,eiguer,à
+fr-1016	14	les	Les	Les	invités	deux,yeux,autres
+fr-1016	14	invités	invites	invites	étaient	de,je,la
+fr-1016	14	étaient	etaient	étaient	ravis	en,des,les
+fr-1016	14	ravis	ravis	ravis	de	de,sur
+fr-1016	14	de	de	de	la	la,l',son
+fr-1016	14	la	la	la	soirée	vie,ville,société
+fr-1016	14	soirée	soiree	soirée	organisée	de,du,à
+fr-1016	14	organisée	organisee	organisée	par	par,à,en
+fr-1016	14	par	par	par	ta	l',exemple,rapport
+fr-1016	14	ta	ta	ta	mère	mère,gueule,faute
+fr-1016	14	mère	mere	mère		et,de,est
+fr-1016	15	j'ai	J'ai	J'ai	été	besoin,une,compris
+fr-1016	15	été	ete	été	surpris	très,inscrits,tué
+fr-1016	15	surpris	surpris	surpris	par	par,de,que
+fr-1016	15	par	par	par	la	la,le,les
+fr-1016	15	la	lq	la	qualité	suite,loi,fenêtre
+fr-1016	15	qualité	qualite	qualité	des	de,des,du
+fr-1016	15	des	des	des	légumes	années,hommes,autres
+fr-1016	15	légumes	legumes	légumes	achetés	et,ou,de
+fr-1016	15	achetés	achetes	adheres	au	de,je,la
+fr-1016	15	au	au	au	marché	moins,cours,milieu
+fr-1016	15	marché	marche	marche		pas,à,de
+fr-1016	16	les	Les	Les	chemises	deux,yeux,autres
+fr-1016	16	chemises	chemises	chemises	repassées	noires,de,brunes
+fr-1016	16	repassées	repassees	repassées	sont	de,je,la
+fr-1016	16	sont	sont	sont	posées	pas,les,des
+fr-1016	16	posées	posees	posées	sur	par,sur,dans
+fr-1016	16	sur	sur	sur	le	le,la,les
+fr-1016	16	le	le	le	lit	plan,sol,point
+fr-1016	16	lit	lit	lit	de	de,est,d'une
+fr-1016	16	de	de	de	la	l',son,sa
+fr-1016	16	la	la	la	chambre	vie,ville,société
+fr-1016	16	chambre	chqmbre	chambre		de,des,à
+fr-1016	17	la	La	La	route	vie,tête,première
+fr-1016	17	route	route	route	était	de,et,du
+fr-1016	17	était	etait	était	fermée	un,en,le
+fr-1016	17	fermée	fdrmee	fermée	donc	à,et,par
+fr-1016	17	donc	donc	donc	nous	pas,de,à
+fr-1016	17	nous	nous	nous	avons	nous,a,étions
+fr-1016	17	avons	avons	avons	pris	vu,besoin,déjà
+fr-1016	17	pris	ptis	pris	la	la,en,le
+fr-1016	17	la	la	la	déviation	vie,première,porte
+fr-1016	17	déviation	drviation	déviation		de,des,du
+fr-1016	18	les	Les	Les	commandes	deux,yeux,autres
+fr-1016	18	commandes	comlandes	commandes	passées	de,suivantes,sont
+fr-1016	18	passées	passees	passées	hier	à,par,en
+fr-1016	18	hier	hier	hier	seront	soir,à,le
+fr-1016	18	seront	seront	seront	livrées	pas,plus,à
+fr-1016	18	livrées	livrees	livrés	lundi	à,avec,aux
+fr-1016	18	lundi	lundi	lundi	matin	au,à,le
+fr-1016	18	matin	matin	matin		à,le,et
+fr-1016	19	la	La	La	lettre	vie,tête,première
+fr-1016	19	lettre	lettre	lettre	recommandée	de,du,phénicienne
+fr-1016	19	recommandée	recommandee	recommandée	est	pour,avec,par
+fr-1016	19	est	est	est	arrivée	un,le,une
+fr-1016	19	arrivée	arrivee	arrivée	avec	de,à,en
+fr-1016	19	avec	avec	avec	deux	un,les,le
+fr-1016	19	deux	deux	deux	jours	ans,fois,hommes
+fr-1016	19	jours	jours	jours	de	après,de,avant
+fr-1016	19	de	de	de	retard	l',son,ses
+fr-1016	19	retard	retare	retard		sur,et,à
+fr-1016	20	la	La	La	réunion	vie,tête,première
+fr-1016	20	réunion	reunion	réunion	a	du,de,des
+fr-1016	20	a	a	a	été	été,fait,pas
+fr-1016	20	été	ete	été	décalée	créé,le,la
+fr-1016	20	décalée	decalee	décalée	à	vers,par,de
+fr-1016	20	à	a	a	jeudi	été,fait,pas
+fr-1016	20	jeudi	jeusi	jeudi	après	à,le,soir
+fr-1016	20	après	apres	après	midi	avoir,la,le
+fr-1016	20	midi	midi	midi		olympique,libre,de
+fr-1016	21	elle	Elle	Elle	est	se,est,ne
+fr-1016	21	est	est	est	rentrée	la,une,l'
+fr-1016	21	rentrée	renyree	rentrée	tard	dans,parlementaire,scolaire
+fr-1016	21	tard	tard	tard	hier	que,dans,le
+fr-1016	21	hier	hier	hier	soir	soir,à,le
+fr-1016	21	soir	soir	soir	et	à,le,dans
+fr-1016	21	et	et	et	elle	de,les,la
+fr-1016	21	elle	elle	elle	était	se,ne,a
+fr-1016	21	était	etait	était	épuisée	un,le,déjà
+fr-1016	21	épuisée	epuisee	épuisée		et,par,en
+fr-1016	22	les	Les	Les	photos	deux,yeux,autres
+fr-1016	22	photos	photos	photos	sont	de,prises,sont
+fr-1016	22	sont	sont	sont	téléchargées	pas,les,des
+fr-1016	22	téléchargées	telechargees	téléchargées	sur	gratuitement,à,sur
+fr-1016	22	sur	sur	sur	le	le,la,les
+fr-1016	22	le disque	lebdisque	le disque	partagé	dur,protoplanétaire,qui
+fr-1016	22	partagé	partage	partage		de,des,avec
+fr-1016	23	ma	Ma	Ma	copine	mère,vie,tête
+fr-1016	23	copine	copine	copine	est	de,je,la
+fr-1016	23	est	est	est	très	un,le,une
+fr-1016	23	très	tre	très	énervée	important,simple,difficile
+fr-1016	23	énervée	enervee	énervé	parce	de,je,la
+fr-1016	23	parce	parcz	parce	que	que,qu,qu'il
+fr-1016	23	que	que	que	sa	je,le,les
+fr-1016	23	sa	sa	sa	voiture	mère,main,fille
+fr-1016	23	voiture	voiture	voiture	est	et,pour,piégée
+fr-1016	23	est	est	est	abîmée	un,le,une
+fr-1016	23	abîmée	abimee	animée		star,par,souvenirs
+fr-1016	24	les	Les	Les	fenêtres	deux,yeux,autres
+fr-1016	24	fenêtres	frnetres	fenêtres	sont	de,sont,du
+fr-1016	24	sont	sont	sont	fermées	pas,les,des
+fr-1016	24	fermées	fermees	fermées	et	et,à,par
+fr-1016	24	et	et	et	la	de,les,la
+fr-1016	24	la	la	la	porte	plus,date,tête
+fr-1016	24	porte	porte	porte	est	de,du,d'
+fr-1016	24	est	est	est	verrouillée	un,le,une
+fr-1016	24	verrouillée	berrouillee	verrouillée		de,je,la
+fr-1016	25	nous	Nous	Nous	sommes	avons,sommes,ne
+fr-1016	25	sommes	somles	sommes	arrivés	en,tous,dans
+fr-1016	25	arrivés	arrives	arrivés	en	à,en,au
+fr-1016	25	en	en	en	retard	effet,plus,ce
+fr-1016	25	retard	retard	retard	à	de,entre,pour
+fr-1016	25	à	a	a	cause	été,fait,pas
+fr-1016	25	cause	cause	cause	des	de,des,toujours
+fr-1016	25	des	des	des	grèves	années,hommes,autres
+fr-1016	25	grèves	greves	grèves		de,des,dans
+fr-1016	26	la	La	La	facture	vie,tête,première
+fr-1016	26	facture	facture	facture	a	de,énergétique,du
+fr-1016	26	a	a	a	été	été,fait,pas
+fr-1016	26	été	ete	été	réglée	créé,le,la
+fr-1016	26	réglée	reglee	réglée	par	sur,par,pour
+fr-1016	26	par	par	par	virement	la,le,les
+fr-1016	26	virement	virement	virement	la	de,sepa,est
+fr-1016	26	la	la	la	semaine	vie,tête,première
+fr-1016	26	semaine	semaine	semaine	dernière	dernière,prochaine,du
+fr-1016	26	dernière	dernkere	dernière		fois,le,les
+fr-1016	27	les	Les	Les	enfants	deux,yeux,autres
+fr-1016	27	enfants	enfants	enfants	sont	de,du,et
+fr-1016	27	sont	sont	sont	déjà	pas,de,très
+fr-1016	27	déjà	deja	déjà	couchés	en,fait,dit
+fr-1016	27	couchés	couches	couchés	et	sur,ici,dans
+fr-1016	27	et	et	et	la	de,les,la
+fr-1016	27	la	la	la	maison	plus,date,tête
+fr-1016	27	maison	maison	maison	est	de,et,blanche
+fr-1016	27	est	est	est	rangée	un,le,une
+fr-1016	27	rangée	rangee	rangée		de,dans,du
+fr-1016	28	tu	Tu	Tu	as	as,es,ne
+fr-1016	28	as	as	as	reçu	raison,fait,une
+fr-1016	28	reçu	recu	reçu	les	le,un,une
+fr-1016	28	les	oes	les	documents	deux,yeux,autres
+fr-1016	28	documents	docjments	documents	que	marques-pages,de,et
+fr-1016	28	que	que	que	je	je,le,les
+fr-1016	28	je	je	je	t'ai	ne,suis,me
+fr-1016	28	t'ai	t'ai	t'ai	envoyés	dit,eu,manqué
+fr-1016	28	envoyés	envoyes	envoyé	ce	à,par,une
+fr-1016	28	ce	ce	ce	matin	qui,que,sont
+fr-1016	28	matin	matin	matin		à,dans,le
+fr-1016	29	la	La	La	pâte	vie,tête,première
+fr-1016	29	pâte	pate	pate	doit	this,pate,a
+fr-1016	29	doit	doit	doit	être	être,pas,se
+fr-1016	29	être	etre	être	reposée	que,un,modifié
+fr-1016	29	reposée	reposee	déposée	une	par,en,sur
+fr-1016	29	une	une	une	heure	fois,autre,des
+fr-1016	29	heure	heure	heure	avant	de,et,après
+fr-1016	29	avant	avant	avant	la	de,d',que
+fr-1016	29	la	la	la	cuisson	vie,tête,fin
+fr-1016	29	cuisson	cuisson	cuisson		à,et,des
+fr-1016	30	les	Les	Les	places	deux,yeux,autres
+fr-1016	30	places	places	places	sont	boursières,financières,publiques
+fr-1016	30	sont	sont	sont	réservées	pas,les,des
+fr-1016	30	réservées	reservees	réservées	au	aux,à,pour
+fr-1016	30	au	au	au	premier	moins,cours,milieu
+fr-1016	30	premier	premier	premier	rang	tour,temps,ministre
+fr-1016	30	rang	rang	rang	du	de,n,des
+fr-1016	30	du	du	du	théâtre	monde,temps,travail
+fr-1016	30	théâtre	theatre	théâtre		de,italien,et
+fr-1016	31	elle	Elle	Elle	s'est	se,est,ne
+fr-1016	31	s'est	s'est	s'est	inscrite	passé,fait,bien
+fr-1016	31	inscrite	inscrite	inscrite	à	dans,sur,au
+fr-1016	31	à	a	à	la	la,l',un
+fr-1016	31	la	la	la	salle	fois,fin,maison
+fr-1016	31	salle	salle	salle	de	de,à,des
+fr-1016	31	de	de	de	sport	bains,l',son
+fr-1016	31	sport	sport	sport	près	collaborateur,ancien,s'il
+fr-1016	31	près	pres	près	de	de,du,d'
+fr-1016	31	de	de	de	chez	la,lui,l'
+fr-1016	31	chez	chez	chez	elle	le,l',un
+fr-1016	31	elle	elle	elle		se,est,ne
+fr-1016	32	les	Les	Les	dossiers	deux,yeux,autres
+fr-1016	32	dossiers	dossiers	dossiers	ont	h,de,du
+fr-1016	32	ont	ont	ont	été	été,fait,une
+fr-1016	32	été vérifiés	eteverifies	été vérifiés	et	en,pour,à
+fr-1016	32	et	et	et	signés	de,les,la
+fr-1016	32	signés	signes	signes	par	de,française,et
+fr-1016	32	par	par	par	le	la,le,les
+fr-1016	32	le	le	le	directeur	biais,fait,bras
+fr-1016	32	directeur	directeur	directeur		de,général,du
+fr-1016	33	la	La	La	cuisine	vie,tête,première
+fr-1016	33	cuisine	cuisine	cuisine	est	sur,à,au
+fr-1016	33	est	est	est	équipée	un,le,une
+fr-1016	33	équipée	equipee	équipée	d'un	de,d'embout,d'un
+fr-1016	33	d'un	d'un	d'un	four	chien,service,verre
+fr-1016	33	four	four	four	et	à,patrons,chaud
+fr-1016	33	et	et	et	d'une	de,les,la
+fr-1016	33	d'une	d'une	d'une	plaque	manière,mère,partie
+fr-1016	33	plaque	plaque	plaque	à	de,à,neurale
+fr-1016	33	à	q	a	induction	été,fait,pas
+fr-1016	33	induction	induction	induction		complète,eiguer,à
+fr-1016	34	les	Les	Les	invités	deux,yeux,autres
+fr-1016	34	invités	invites	invites	étaient	de,je,la
+fr-1016	34	étaient	etzient	étaient	ravis	en,des,les
+fr-1016	34	ravis	ravis	ravis	de	de,sur
+fr-1016	34	de	de	de	la	la,l',son
+fr-1016	34	la	la	la	soirée	vie,ville,société
+fr-1016	34	soirée	soirze	soirée	organisée	de,du,à
+fr-1016	34	organisée	orgàisee	organisée	par	par,à,en
+fr-1016	34	par	par	par	ta	l',exemple,rapport
+fr-1016	34	ta	ta	ta	mère	mère,gueule,faute
+fr-1016	34	mère	mere	mère		et,de,est
+fr-1016	35	j'ai	J'ai	J'ai	été	besoin,une,compris
+fr-1016	35	été	etr	été	surpris	très,inscrits,tué
+fr-1016	35	surpris	surpris	surpris	par	par,de,que
+fr-1016	35	par	par	par	la	la,le,les
+fr-1016	35	la	la	la	qualité	suite,loi,fenêtre
+fr-1016	35	qualité	qualite	qualité	des	de,des,du
+fr-1016	35	des	des	des	légumes	années,hommes,autres
+fr-1016	35	légumes	legumes	légumes	achetés	et,ou,de
+fr-1016	35	achetés	achetes	adheres	au	de,je,la
+fr-1016	35	au	au	au	marché	moins,cours,milieu
+fr-1016	35	marché	marche	marche		pas,à,de
+fr-1016	36	les	Les	Les	chemises	deux,yeux,autres
+fr-1016	36	chemises	chemised	chemises	repassées	noires,de,brunes
+fr-1016	36	repassées	repasdees	repassées	sont	de,je,la
+fr-1016	36	sont	sont	sont	posées	pas,les,des
+fr-1016	36	posées	posees	posées	sur	par,sur,dans
+fr-1016	36	sur	sur	sur	le	le,la,les
+fr-1016	36	le	le	le	lit	plan,sol,point
+fr-1016	36	lit	lut	lit	de	de,est,d'une
+fr-1016	36	de	de	de	la	l',son,sa
+fr-1016	36	la	la	la	chambre	vie,ville,société
+fr-1016	36	chambre	chambre	chambre		de,des,à
+fr-1016	37	la	La	La	route	vie,tête,première
+fr-1016	37	route	route	route	était	de,et,du
+fr-1016	37	était	etait	était	fermée	un,en,le
+fr-1016	37	fermée	frrmee	fermée	donc	à,et,par
+fr-1016	37	donc	donc	donc	nous	pas,de,à
+fr-1016	37	nous	nous	nous	avons	nous,a,étions
+fr-1016	37	avons	avons	avons	pris	vu,besoin,déjà
+fr-1016	37	pris	pris	pris	la	la,en,le
+fr-1016	37	la déviation	ladeviatuon	la déviation		de,des,du
+fr-1016	38	les	Les	Les	commandes	deux,yeux,autres
+fr-1016	38	commandes	commandes	commandes	passées	de,suivantes,sont
+fr-1016	38	passées	passees	passées	hier	à,par,en
+fr-1016	38	hier	hier	hier	seront	soir,à,le
+fr-1016	38	seront	seront	seront	livrées	pas,plus,à
+fr-1016	38	livrées	livrees	livrés	lundi	à,avec,aux
+fr-1016	38	lundi	lundi	lundi	matin	au,à,le
+fr-1016	38	matin	matin	matin		à,le,et
+fr-1016	39	la	La	La	lettre	vie,tête,première
+fr-1016	39	lettre	kettre	lettre	recommandée	de,du,phénicienne
+fr-1016	39	recommandée	recommandee	recommandée	est	pour,avec,par
+fr-1016	39	est	est	est	arrivée	un,le,une
+fr-1016	39	arrivée	arrivee	arrivée	avec	de,à,en
+fr-1016	39	avec	avec	avec	deux	un,les,le
+fr-1016	39	deux	deux	deux	jours	ans,fois,hommes
+fr-1016	39	jours	jours	jours	de	après,de,avant
+fr-1016	39	de	de	de	retard	l',son,ses
+fr-1016	39	retard	retard	retard		sur,et,à
+fr-1016	40	la	La	La	réunion	vie,tête,première
+fr-1016	40	réunion	reynion	réunion	a	du,de,des
+fr-1016	40	a	a	a	été	été,fait,pas
+fr-1016	40	été	ete	été	décalée	créé,le,la
+fr-1016	40	décalée	decalee	décalée	à	vers,par,de
+fr-1016	40	à	a	a	jeudi	été,fait,pas
+fr-1016	40	jeudi	jeudi	jeudi	après	à,le,soir
+fr-1016	40	après	apres	après	midi	avoir,la,le
+fr-1016	40	midi	midi	midi		olympique,libre,de
+fr-1016	41	elle	Elle	Elle	est	se,est,ne
+fr-1016	41	est	esy	est	rentrée	la,une,l'
+fr-1016	41	rentrée	tentree	t'entrée	tard	de,je,la
+fr-1016	41	tard	tard	tard	hier	que,dans,le
+fr-1016	41	hier	hier	hier	soir	soir,à,le
+fr-1016	41	soir	soir	soir	et	à,le,dans
+fr-1016	41	et	et	et	elle	de,les,la
+fr-1016	41	elle	elle	elle	était	se,ne,a
+fr-1016	41	était	etait	était	épuisée	un,le,déjà
+fr-1016	41	épuisée	epuisee	épuisée		et,par,en
+fr-1016	42	les	Les	Les	photos	deux,yeux,autres
+fr-1016	42	photos	photos	photos	sont	de,prises,sont
+fr-1016	42	sont	sont	sont	téléchargées	pas,les,des
+fr-1016	42	téléchargées	telechargees	téléchargées	sur	gratuitement,à,sur
+fr-1016	42	sur	sur	sur	le	le,la,les
+fr-1016	42	le	le	le	disque	plan,sol,point
+fr-1016	42	disque	disque	disque	partagé	dur,protoplanétaire,qui
+fr-1016	42	partagé	partage	partage		de,des,avec
+fr-1016	43	ma	Ma	Ma	copine	mère,vie,tête
+fr-1016	43	copine	copine	copine	est	de,je,la
+fr-1016	43	est	est	est	très	un,le,une
+fr-1016	43	très	tres	très	énervée	important,simple,difficile
+fr-1016	43	énervée	znervee	énervé	parce	de,je,la
+fr-1016	43	parce	pafce	parce	que	que,qu,qu'il
+fr-1016	43	que	que	que	sa	je,le,les
+fr-1016	43	sa	sa	sa	voiture	mère,main,fille
+fr-1016	43	voiture	voiture	voiture	est	et,pour,piégée
+fr-1016	43	est	est	est	abîmée	un,le,une
+fr-1016	43	abîmée	abimee	animée		star,par,souvenirs
+fr-1016	44	les	Les	Les	fenêtres	deux,yeux,autres
+fr-1016	44	fenêtres	fenetres	fenêtres	sont	de,sont,du
+fr-1016	44	sont	sont	sont	fermées	pas,les,des
+fr-1016	44	fermées	fermees	fermées	et	et,à,par
+fr-1016	44	et	et	et	la	de,les,la
+fr-1016	44	la	la	la	porte	plus,date,tête
+fr-1016	44	porte	porte	porte	est	de,du,d'
+fr-1016	44	est	est	est	verrouillée	un,le,une
+fr-1016	44	verrouillée	verrouillee	verrouillée		de,je,la
+fr-1016	45	nous	Nous	Nous	sommes	avons,sommes,ne
+fr-1016	45	sommes	sommes	sommes	arrivés	en,tous,dans
+fr-1016	45	arrivés	arrives	arrivés	en	à,en,au
+fr-1016	45	en	en	en	retard	effet,plus,ce
+fr-1016	45	retard	retard	retard	à	de,entre,pour
+fr-1016	45	à	a	a	cause	été,fait,pas
+fr-1016	45	cause	cause	cause	des	de,des,toujours
+fr-1016	45	des	deq	des	grèves	années,hommes,autres
+fr-1016	45	grèves	greves	grèves		de,des,dans
+fr-1016	46	la	La	La	facture	vie,tête,première
+fr-1016	46	facture	facture	facture	a	de,énergétique,du
+fr-1016	46	a	a	a	été	été,fait,pas
+fr-1016	46	été	ete	été	réglée	créé,le,la
+fr-1016	46	réglée	reglee	réglée	par	sur,par,pour
+fr-1016	46	par	par	par	virement	la,le,les
+fr-1016	46	virement	virement	virement	la	de,sepa,est
+fr-1016	46	la	la	la	semaine	vie,tête,première
+fr-1016	46	semaine	semaine	semaine	dernière	dernière,prochaine,du
+fr-1016	46	dernière	detniere	dernière		fois,le,les
+fr-1016	47	les	Les	Les	enfants	deux,yeux,autres
+fr-1016	47	enfants	enfants	enfants	sont	de,du,et
+fr-1016	47	sont	sont	sont	déjà	pas,de,très
+fr-1016	47	déjà	deja	déjà	couchés	en,fait,dit
+fr-1016	47	couchés	couches	couchés	et	sur,ici,dans
+fr-1016	47	et	et	et	la	de,les,la
+fr-1016	47	la	la	la	maison	plus,date,tête
+fr-1016	47	maison	maison	maison	est	de,et,blanche
+fr-1016	47	est	est	est	rangée	un,le,une
+fr-1016	47	rangée	rangee	rangée		de,dans,du
+fr-1016	48	tu	Tu	Tu	as	as,es,ne
+fr-1016	48	as	as	as	reçu	raison,fait,une
+fr-1016	48	reçu	recu	reçu	les	le,un,une
+fr-1016	48	les	les	les	documents	deux,yeux,autres
+fr-1016	48	documents	documents	documents	que	marques-pages,de,et
+fr-1016	48	que	que	que	je	je,le,les
+fr-1016	48	je	je	je	t'ai	ne,suis,me
+fr-1016	48	t'ai	t'ai	t'ai	envoyés	dit,eu,manqué
+fr-1016	48	envoyés	envoyes	envoyé	ce	à,par,une
+fr-1016	48	ce	ce	ce	matin	qui,que,sont
+fr-1016	48	matin	matin	matin		à,dans,le
+fr-1016	49	la	La	La	pâte	vie,tête,première
+fr-1016	49	pâte	pate	pate	doit	this,pate,a
+fr-1016	49	doit	doit	doit	être	être,pas,se
+fr-1016	49	être	etre	être	reposée	que,un,modifié
+fr-1016	49	reposée	repoqde	reposée	une	de,je,la
+fr-1016	49	une	une	une	heure	fois,autre,des
+fr-1016	49	heure	heure	heure	avant	de,et,après
+fr-1016	49	avant	avant	avant	la	de,d',que
+fr-1016	49	la	la	la	cuisson	vie,tête,fin
+fr-1016	49	cuisson	cuisson	cuisson		à,et,des
+fr-1016	50	les	Les	Les	places	deux,yeux,autres
+fr-1016	50	places	placzs	places	sont	boursières,financières,publiques
+fr-1016	50	sont	sont	sont	réservées	pas,les,des
+fr-1016	50	réservées	reservees	réservées	au	aux,à,pour
+fr-1016	50	au	au	au	premier	moins,cours,milieu
+fr-1016	50	premier	remier	premier	rang	tour,temps,ministre
+fr-1016	50	rang	rang	rang	du	de,n,des
+fr-1016	50	du	du	du	théâtre	monde,temps,travail
+fr-1016	50	théâtre	theqtre	théâtre		de,italien,et
+fr-1016	51	elle	Elle	Elle	s'est	se,est,ne
+fr-1016	51	s'est	s'est	s'est	inscrite	passé,fait,bien
+fr-1016	51	inscrite	inscrite	inscrite	à	dans,sur,au
+fr-1016	51	à	a	à	la	la,l',un
+fr-1016	51	la	la	la	salle	fois,fin,maison
+fr-1016	51	salle	salle	salle	de	de,à,des
+fr-1016	51	de	de	de	sport	bains,l',son
+fr-1016	51	sport	sport	sport	près	collaborateur,ancien,s'il
+fr-1016	51	près	pres	près	de	de,du,d'
+fr-1016	51	de	de	de	chez	la,lui,l'
+fr-1016	51	chez	chez	chez	elle	le,l',un
+fr-1016	51	elle	elle	elle		se,est,ne
+fr-1016	52	les	Kes	Kes	dossiers	de,je,la
+fr-1016	52	dossiers	dossiers	dossiers	ont	de,et,h
+fr-1016	52	ont	ont	ont	été	été,fait,une
+fr-1016	52	été	ete	été	vérifiés	inscrits,tués,tuées
+fr-1016	52	vérifiés	verifies	verifies	et	de,je,la
+fr-1016	52	et	et	et	signés	de,les,la
+fr-1016	52	signés	signes	signes	par	de,française,et
+fr-1016	52	par	par	par	le	la,le,les
+fr-1016	52	le	le	le	directeur	biais,fait,bras
+fr-1016	52	directeur	directeur	directeur		de,général,du
+fr-1016	53	la	La	La	cuisine	vie,tête,première
+fr-1016	53	cuisine	cuisine	cuisine	est	sur,à,au
+fr-1016	53	est	est	est	équipée	un,le,une
+fr-1016	53	équipée	equipee	équipée	d'un	de,d'embout,d'un
+fr-1016	53	d'un	d'un	d'un	four	chien,service,verre
+fr-1016	53	four	four	four	et	à,patrons,chaud
+fr-1016	53	et	et	et	d'une	de,les,la
+fr-1016	53	d'une	d'ùe	d'un	plaque	choix,autre,plan
+fr-1016	53	plaque	plaque	plaque	à	de,à,neurale
+fr-1016	53	à	a	a	induction	été,fait,pas
+fr-1016	53	induction	induction	induction		complète,eiguer,à
+fr-1016	54	les	Les	Les	invités	deux,yeux,autres
+fr-1016	54	invités	invites	invites	étaient	de,je,la
+fr-1016	54	étaient	etaient	étaient	ravis	en,des,les
+fr-1016	54	ravis	raviq	ravis	de	de,sur
+fr-1016	54	de	de	de	la	la,l',son
+fr-1016	54	la	dea	de	soirée	la,l',son
+fr-1016	54	soirée	soiree	soirée	organisée	de,du,le
+fr-1016	54	organisée	orgabisee	organiser	par	un,une,des
+fr-1016	54	par	par	par	ta	la,le,les
+fr-1016	54	ta mère	yamere	ta mère		et,de,est
+fr-1016	55	j'ai	J'ai	J'ai	été	besoin,une,compris
+fr-1016	55	été	ete	été	surpris	très,inscrits,tué
+fr-1016	55	surpris	surpris	surpris	par	par,de,que
+fr-1016	55	par	par	par	la	la,le,les
+fr-1016	55	la	la	la	qualité	suite,loi,fenêtre
+fr-1016	55	qualité	qualite	qualité	des	de,des,du
+fr-1016	55	des	des	des	légumes	années,hommes,autres
+fr-1016	55	légumes	legumes	légumes	achetés	et,ou,de
+fr-1016	55	achetés	achetzs	achètes	au	de,je,la
+fr-1016	55	au	au	au	marché	moins,cours,milieu
+fr-1016	55	marché	marche	marche		pas,à,de
+fr-1016	56	les	Les	Les	chemises	deux,yeux,autres
+fr-1016	56	chemises	chemises	chemises	repassées	noires,de,brunes
+fr-1016	56	repassées	repassees	repassées	sont	de,je,la
+fr-1016	56	sont	sont	sont	posées	pas,les,des
+fr-1016	56	posées	posees	posées	sur	par,sur,dans
+fr-1016	56	sur	sur	sur	le	le,la,les
+fr-1016	56	le	le	le	lit	plan,sol,point
+fr-1016	56	lit	lit	lit	de	de,est,d'une
+fr-1016	56	de	de	de	la	l',son,sa
+fr-1016	56	la	la	la	chambre	vie,ville,société
+fr-1016	56	chambre	chambre	chambre		de,des,à
+fr-1016	57	la	La	La	route	vie,tête,première
+fr-1016	57	route	route	route	était	de,et,du
+fr-1016	57	était	etzit	était	fermée	un,en,le
+fr-1016	57	fermée	fermee	fermée	donc	à,et,par
+fr-1016	57	donc	donc	donc	nous	pas,de,à
+fr-1016	57	nous	nous	nous	avons	nous,a,étions
+fr-1016	57	avons	avons	avons	pris	vu,besoin,déjà
+fr-1016	57	pris	pris	pris	la	la,en,le
+fr-1016	57	la	la	la	déviation	vie,première,porte
+fr-1016	57	déviation	deviation	deviation		de,je,la
+fr-1016	58	les	Les	Les	commandes	deux,yeux,autres
+fr-1016	58	commandes	commandes	commandes	passées	de,suivantes,sont
+fr-1016	58	passées	passzes	passées	hier	à,par,en
+fr-1016	58	hier	hier	hier	seront	soir,à,le
+fr-1016	58	seront	seront	seront	livrées	pas,plus,à
+fr-1016	58	livrées	lvrees	livrées	lundi	à,avec,en
+fr-1016	58	lundi matin	lundivmarin	lundi matin		à,le,et
+fr-1016	59	la	La	La	lettre	vie,tête,première
+fr-1016	59	lettre	lettre	lettre	recommandée	de,du,phénicienne
+fr-1016	59	recommandée	fecommandee	recommandée	est	pour,avec,par
+fr-1016	59	est	est	est	arrivée	un,le,une
+fr-1016	59	arrivée	arrivee	arrivée	avec	de,à,en
+fr-1016	59	avec	avec	avec	deux	un,les,le
+fr-1016	59	deux	deux	deux	jours	ans,fois,hommes
+fr-1016	59	jours	jours	jours	de	après,de,avant
+fr-1016	59	de	de	de	retard	l',son,ses
+fr-1016	59	retard	retard	retard		sur,et,à
+fr-1109	0	j'aime	J'aime	J'aime	bien	ça,bien,pas
+fr-1109	0	bien	bié	bien		que,sûr,plus
+fr-1109	1	plutôt	Plutot	Plutôt	bien	que,bien,oui
+fr-1109	1	bien	bir	vie		de,et,à
+fr-1109	2	plutôt	Plutot	Plutôt	bien	que,bien,oui
+fr-1109	2	bien	bir	vie		de,et,à
+fr-1109	3	j'aime	J'aime	J'aime	bien	ça,bien,pas
+fr-1109	3	bien	bié	bien		que,sûr,plus
+fr-1109	4	c'est	C'est	C'est	plutôt	vrai,quoi,pas
+fr-1109	4	plutôt	plutot	plutôt	bio	que,bien,oui
+fr-1109	4	bio	bio	bio		et,tchané,ou
+fr-1109	5	j'aime	J'aime	J'aime	la	ça,bien,pas
+fr-1109	5	la	la	la	vie	vie,tête,première
+fr-1109	5	vie	vie	vie		de,et,des
+fr-1110-typos	0	le	Le	Le	design	plus,monde,temps
+fr-1110-typos	0	design	desgin	design	du	et,patterns,pattern
+fr-1110-typos	0	du	du	du	site	monde,temps,travail
+fr-1110-typos	0	site	site	site	est	de,web,le
+fr-1110-typos	0	est	est	est	beau	un,le,de
+fr-1110-typos	0	beau	beau	beau		et,travail,boulot
+fr-1110-typos	1	un	Un	Un	nouveau	peu,autre,des
+fr-1110-typos	1	nouveau	nouveau	nouveau	design	type,record,projet
+fr-1110-typos	1	design	desgin	design		et,patterns,pattern
+fr-1110-typos	2	design	Desgin	Design	et	et,patterns,pattern
+fr-1110-typos	2	et	et	et	couleur	de,les,la
+fr-1110-typos	2	couleur	couleur	couleur		de,du,des
+fr-1110-typos	3	le	Le	Le	temps	plus,monde,temps
+fr-1110-typos	3	temps	tmeps	temps	passe	de,d',que
+fr-1110-typos	3	passe	passe	passe	vite	ici,quoi,bien
+fr-1110-typos	3	vite	vite	vite		vite,que,et
+fr-1110-typos	4	il	Il	Il	fait	est,y,ne
+fr-1110-typos	4	fait	fait	fait	beau	que,l',d'
+fr-1110-typos	4	beau	beau	beau	comme	travail,boulot,jour
+fr-1110-typos	4	comme	cmome	comme	toujours	un,une,le
+fr-1110-typos	4	toujours	toujours	toujours		à,été,pas
+fr-1110-typos	5	comme	Cmome	Comme	tu	un,une,le
+fr-1110-typos	5	tu	tu	tu	veux	sais,te,l'
+fr-1110-typos	5	veux	veux	veux		dire,que,être
+fr-1110-typos	6	le	Le	Le	lion	plus,monde,temps
+fr-1110-typos	6	lion	lion	lion	dort	de,et,d'or
+fr-1110-typos	6	dort	dort	dort		jamais,dans,sur
+fr-1110-typos	7	il	Il	Il	habite	est,y,ne
+fr-1110-typos	7	habite	habite	habite	loin	en,dans,la
+fr-1110-typos	7	loin	loin	loin		de,d',d'être
+fr-1110-typos	8	la	La	La	mine	vie,tête,première
+fr-1110-typos	8	mine	mine	mine	de	de,et,mais
+fr-1110-typos	8	de	de	de	crayon	l',son,sa
+fr-1110-typos	8	crayon	crayon	crayon		et,ou,à
+fr-1110-typos	9	le	Le	Le	maire	plus,monde,temps
+fr-1110-typos	9	maire	maire	maire	de	de,a,du
+fr-1110-typos	9	de	de	de	la	l',son,sa
+fr-1110-typos	9	la	la	la	ville	vie,ville,société
+fr-1110-typos	9	ville	ville	ville		de,et,a
+fr-1110-typos	10	le	Le	Le	destin	plus,monde,temps
+fr-1110-typos	10	destin	destin	destin	du	de,des,du
+fr-1110-typos	10	du	du	du	monde	monde,temps,travail
+fr-1110-typos	10	monde	monde	monde		et,de,coupe
+fr-device	0	test	Test	Test	bug	de,cpp,est
+fr-device	0	bug	bug	bug		dans,humain,à
+fr-device	1	j'ai	Jaihate	J'ai hâte	hâte	de,dans,et
+fr-device	2	j'ai	J'aihate	J'ai hâte	hâte	de,dans,et
+fr-device	3	j'ai	J'ainhate	J'ai hâte	hâte	de,dans,et
+fr-device	4	oui	Oji	Oui		monsieur,je,c'est
+fr-elision-typos	0	j'ai	J'ai	J'ai	fait	besoin,une,compris
+fr-elision-typos	0	fait	fait	fait	l'expérience	que,l',d'
+fr-elision-typos	0	l'expérience	k'experiece	l'expérience	hier	de,et,du
+fr-elision-typos	0	hier	hier	hier		soir,à,le
+fr-elision-typos	1	c'est	C'c'est	C'est	vrai	vrai,quoi,pas
+fr-elision-typos	1	vrai	vrai	vrai		que,mais,qu'il
+fr-elision-typos	2	j'ai	K'ai	J'ai	faim	besoin,une,compris
+fr-elision-typos	2	faim	faim	faim		et,de,p
+fr-elision-typos	3	d'accord	F'accord	D'accord	pour	d'accord,merci,très
+fr-elision-typos	3	pour	pour	pour	demain	les,la,le
+fr-elision-typos	3	demain	demain	demain		matin,soir,à
+fr-elision-typos	4	il	Il	Il	a	est,y,ne
+fr-elision-typos	4	a	a	a	fait	été,fait,fallu
+fr-elision-typos	4	fait	dair	fait	beau	savoir,un,une
+fr-elision-typos	4	beau	beau	beau		travail,boulot,jour
+fr-elision-typos	5	besoin	Besoin	Besoin	d'air	de,d',d'aide
+fr-elision-typos	5	d'air	dair	d'air	frais	france,et,dans
+fr-elision-typos	5	frais	frais	frais		de,et,à
+fr-elision-typos	6	je	Je	Je	l'ai	ne,suis,me
+fr-elision-typos	6	l'ai	k'ai	l'ai	vu	fait,dit,vu
+fr-elision-typos	6	vu	vu	vu		le,que,ça
+fr-elision-typos	7	c'était	C'c'etait	C'était	bien	quoi,un,une
+fr-elision-typos	7	bien	bien	bien		que,sûr,plus
+fr-elision-typos	8	l'eau	L'eau	L'eau	est	et,de,est
+fr-elision-typos	8	est	est	est	froide	la,en,l'
+fr-elision-typos	8	froide	froide	froide		et,pour,ou
+fr-elision-typos	9	qu'il	Qu'il	Qu'il	vienne	y,a,se
+fr-elision-typos	9	vienne	vienne	vienne		à,et,en
+fr-elision-typos	10	aujourd'hui	Aujourd'hui	Aujourd'hui	il	à,le,la
+fr-elision-typos	10	il	il	il	pleut	avait,était,en
+fr-elision-typos	10	pleut	pleut	pleut		pas,il,et
+fr-elision-typos	11	une	Une	Une	presqu'île	fois,autre,des
+fr-elision-typos	11	presqu'île	presqu'ile	presqu'île		de,julien,p
+fr-slang	0	je	Je	Je	kiffe	ne,suis,me
+fr-slang	0	kiffe	kiffe	kiffe	trop	de,je,la
+fr-slang	0	trop	trop	trop	ce	de,tard,bien
+fr-slang	0	ce	ce	ce	film	qui,que,sont
+fr-slang	0	film	film	film		est,a,de
+fr-slang	1	tu	Tu	Tu	kiffes	as,es,ne
+fr-slang	1	kiffes	kiffes	kiffes	la	de,je,la
+fr-slang	1	la	la	la	musique	vie,tête,première
+fr-slang	1	musique	musique	musique		et,de,dessiner
+fr-slang	2	ils	Ils	Ils	kiffent	sont,ont,se
+fr-slang	2	kiffent	kiffent	kiffent	le	de,je,la
+fr-slang	2	le	le	le	concert	plus,monde,temps
+fr-slang	2	concert	concert	concert		de,avec,des
+fr-slang	3	on	On	On	va	ne,peut,a
+fr-slang	3	va	va	va	kiffer	bien,de,faire
+fr-slang	3	kiffer	kiffer	kiffer	ce	de,je,la
+fr-slang	3	ce	ce	ce	soir	qui,que,sont
+fr-slang	3	soir	soir	soir		à,le,la
+fr-slang	4	je	Je	Je	kiffais	ne,suis,me
+fr-slang	4	kiffais	kiffais	kiffais	ce	de,je,la
+fr-slang	4	ce	ce	ce	quartier	qui,que,sont
+fr-slang	4	quartier	quartier	quartier		de,général,du
+fr-slang	5	elle	Elle	Elle	kiffait	se,est,ne
+fr-slang	5	kiffait	kiffait	kiffait	ses	de,je,la
+fr-slang	5	ses	ses	ses	potes	yeux,bras,mains
+fr-slang	5	potes	potes	potes		et,avec,c'est
+fr-slang	6	vous	Vous	Vous	kiffez	avez,êtes,ne
+fr-slang	6	kiffez	kiffez	kiffez	le	de,je,la
+fr-slang	6	le	le	le	jazz	plus,monde,temps
+fr-slang	6	jazz	jazz	jazz		et,de,festival
+fr-slang	7	il	Il	Il	est	est,y,ne
+fr-slang	7	est	est	est	chelou	vrai,possible,donc
+fr-slang	7	chelou	chelou	chelou	ce	de,je,la
+fr-slang	7	ce	ce	ce	mec	qui,que,sont
+fr-slang	7	mec	mec	mec		qui,de,il
+fr-slang	8	ses	Ses	Ses	potes	yeux,bras,mains
+fr-slang	8	potes	potes	potes	sont	et,avec,c'est
+fr-slang	8	sont	sont	sont	chelous	pas,les,des
+fr-slang	8	chelous	chelous	chelous		de,je,la
+fr-slang	9	trop	Trop	Trop	relou	de,tard,bien
+fr-slang	9	relou	relou	relou	ce	de,je,la
+fr-slang	9	ce	ce	ce	truc	qui,que,sont
+fr-slang	9	truc	truc	truc		à,pour,comme
+fr-slang	10	wesh	Wesh	Wesh	tu	de,je,la
+fr-slang	10	tu	tu	tu	viens	as,es,ne
+fr-slang	10	viens	viens	viens		de,ici,avec
+fr-slang	11	une	Une	Une	teuf	fois,autre,des
+fr-slang	11	teuf	teuf	teuf	chez	de,je,la
+fr-slang	11	chez	chez	chez	mon	les,lui,moi
+fr-slang	11	mon	mon	mon	pote	père,cœur,dieu
+fr-slang	11	pote	pote	pote		de,à,je
+fr-slang	12	mes	Mes	Mes	fringues	yeux,parents,amis
+fr-slang	12	fringues	fringues	fringues	sont	de,je,la
+fr-slang	12	sont	sont	sont	sales	pas,les,des
+fr-slang	12	sales	sales	sales		de,malades,qui
+fr-slang	13	je	Je	Je	livre	ne,suis,me
+fr-slang	13	livre	livre	livre	le	de,est,i
+fr-slang	13	le	le	le	colis	monde,temps,premier
+fr-slang	13	colis	colis	colis	demain	suspect,piégé,piégés
+fr-slang	13	demain	demain	demain		matin,soir,à

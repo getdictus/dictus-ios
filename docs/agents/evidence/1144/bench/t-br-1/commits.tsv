@@ -1,0 +1,707 @@
+lang	sentence	intended	typed	final	next	predicted
+en-us	0	I	I	I	don't	was,'m,do
+en-us	0	don't	dont	don't	know	know,think,want
+en-us	0	know	know	know	what	what,how,if
+en-us	0	what	what	what	time	to,i,you
+en-us	0	time	time	time	it	to,and,in
+en-us	0	it	it	it	starts	's,to,can
+en-us	0	starts	starts	starts		with,to,out
+en-us	1	I'm	Im	I'm	almost	not,sorry,so
+en-us	1	almost	almost	almost	home	there,forgot,done
+en-us	1	home	home	home	just	and,to,in
+en-us	1	just	just	just	parking	as,a,the
+en-us	1	parking	parking	parking	now	lot,tickets,space
+en-us	1	now	now	now		that,i,the
+en-us	2	You're	Youre	You're	the	right,not,welcome
+en-us	2	the	the	the	best	other,world,time
+en-us	2	best	best	best	thank	of,way,thing
+en-us	2	thank	thank	thank	you	you,god,goodness
+en-us	2	you	you	you	so	for,can,'re
+en-us	2	so	so	so	much	much,the,he
+en-us	2	much	much	much		as,to,more
+en-us	3	We	We	We	can't	have,can,are
+en-us	3	can't	cant	can't	find	do,have,just
+en-us	3	find	find	find	the	the,it,a
+en-us	3	the	the	the	keys	first,other,world
+en-us	3	keys	keys	keys	anywhere	to,of,and
+en-us	3	anywhere	anywhere	anywhere		in,else,near
+en-us	4	He	He	He	won't	was,had,said
+en-us	4	won't	wont	won't	answer	be,let,even
+en-us	4	answer	answer	answer	his	to,me,it
+en-us	4	his	his	his	phone	own,head,eyes
+en-us	4	phone	phone	phone	again	rings,call,and
+en-us	4	again	again	again		and,in,the
+en-us	5	I'll	Ill	I'll	call	be,see,take
+en-us	5	call	call	call	you	you,the,me
+en-us	5	you	you	you	when	can,'re,are
+en-us	5	when	when	when	I	a,you,there
+en-us	5	I	i	I	get	was,'m,do
+en-us	5	get	get	get	out	it,to,a
+en-us	5	out	out	out	of	of,that,for
+en-us	5	of	of	of	work	the,his,her
+en-us	5	work	work	work		with,and,to
+en-us	6	I'd	Id	I'd	rather	like,love,rather
+en-us	6	rather	rather	rather	stay	than,be,have
+en-us	6	stay	stay	stay	in	in,here,with
+en-us	6	in	in	in	tonight	his,which,her
+en-us	6	tonight	tonight	tonight	honestly	i,and,show
+en-us	6	honestly	honestly	honestly		i,and,think
+en-us	7	It's	Its	It's	going	okay,not,all
+en-us	7	going	going	going	to	to,anywhere,home
+en-us	7	to	to	to	rain	be,do,have
+en-us	7	rain	rain	rain	all	and,in,on
+en-us	7	all	all	all	weekend	the,of,that
+en-us	7	weekend	weekend	weekend		and,in,of
+en-us	8	We'll	Well	We'll	see	as,i,done
+en-us	8	see	see	see	how	also,it,her
+en-us	8	how	how	how	it	to,do,can
+en-us	8	it	it	it	goes	's,to,had
+en-us	8	goes	goes	goes	tomorrow	on,without,to
+en-us	8	tomorrow	tomorrow	tomorrow		night,morning,and
+en-us	9	We're	Were	Were	running	not,the,in
+en-us	9	running	running	running	about	out,for,away
+en-us	9	about	about	about	ten	the,it,to
+en-us	9	ten	ten	ten	minutes	minutes,years,seconds
+en-us	9	minutes	minutes	minutes	late	later,of,to
+en-us	9	late	late	late		for,s,additions
+en-us	10	Let's	Lets	Let's	grab	go,get,do
+en-us	10	grab	grab	grab	lunch	him,it,my
+en-us	10	lunch	lunch	lunch	after	with,and,break
+en-us	10	after	after	after	the	the,a,all
+en-us	10	the	the	the	meeting	same,most,world
+en-us	10	meeting	meeting	meeting		of,was,with
+en-us	11	She's	Shes	She's	not	dead,gone,not
+en-us	11	not	not	not	coming	be,have,know
+en-us	11	coming	coming	coming	to	back,up,out
+en-us	11	to	to	to	the	be,do,make
+en-us	11	the	the	the	game	other,right,ground
+en-us	11	game	game	game		is,was,and
+en-us	12	He's	Hes	He's	already	dead,not,right
+en-us	12	already	already	already	at	been,did,have
+en-us	12	at	at	at	the	the,least,a
+en-us	12	the	the	the	restaurant	same,end,time
+en-us	12	restaurant	restaurant	restaurant		and,was,at
+en-us	13	They're	Theyre	They're	stuck	coming,here,not
+en-us	13	stuck	stuck	stuck	in	in,with,on
+en-us	13	in	in	in	traffic	which,her,order
+en-us	13	traffic	traffic	traffic	on	control,in,and
+en-us	13	on	on	on	the	the,a,his
+en-us	13	the	the	the	bridge	other,basis,floor
+en-us	13	bridge	bridge	bridge		and,of,to
+en-us	14	That's	Thats	That's	exactly	it,not,all
+en-us	14	exactly	exactly	exactly	what	what,the,why
+en-us	14	what	what	what	I	's,are,do
+en-us	14	I	i	I	told	was,'m,mean
+en-us	14	told	told	told	her	you,him,her
+en-us	14	her	her	her		eyes,head,own
+en-us	15	What's	Whats	What's	the	the,wrong,this
+en-us	15	the	the	the	address	matter,same,other
+en-us	15	address	address	address	of	the,to,at
+en-us	15	of	of	of	the	the,a,his
+en-us	15	the	the	the	party	world,most,first
+en-us	15	party	party	party		of,content,and
+en-us	16	I	I	I	think	was,'m,do
+en-us	16	think	think	think	it's	i,it,you
+en-us	16	it's	its	it's	broken	a,time,the
+en-us	16	broken	broken	broken	again	link,and,down
+en-us	16	again	again	again		and,in,the
+en-us	17	Did	Did	Did	you	not,you,the
+en-us	17	you	you	you	see	know,get,do
+en-us	17	see	see	see	if	the,that,also
+en-us	17	if	if	if	they're	the,not,one
+en-us	17	they're	theyre	they're	open	not,here,gone
+en-us	17	open	open	open	today	the,to,and
+en-us	17	today	today	today		's,is,the
+en-us	18	Maybe	Maybe	Maybe	we'll	not,i,you're
+en-us	18	we'll	well	we'll	stop	as,i,done
+en-us	18	stop	stop	stop	by	it,stop,that
+en-us	18	by	by	by	later	the,a,an
+en-us	18	later	later	later		in,on,the
+en-us	19	I	I	I	hope	was,'m,do
+en-us	19	hope	hope	hope	we're	you,that,i
+en-us	19	we're	were	we're	not	here,going,not
+en-us	19	not	not	not	too	be,have,know
+en-us	19	too	too	too	late	late,much,long
+en-us	19	late	late	late		to,for,and
+en-us	20	I	I	I	didn't	was,'m,do
+en-us	20	didn't	didnt	didn't	see	know,want,have
+en-us	20	see	see	see	your	also,if,how
+en-us	20	your	your	your	text	life,mind,mother
+en-us	20	text	text	text	sorry	online,of,revision
+en-us	20	sorry	sorry	sorry		about,sir,i'm
+en-us	21	Pretty	Pretty	Pretty	sure	good,much,cool
+en-us	21	sure	sure	sure	she'll	that,you,i
+en-us	21	she'll	shell	she'll	say	of,and,chief
+en-us	21	say	say	say	yes	that,to,it
+en-us	21	yes	yes	yes		to,yes,ma'am
+en-us	22	I	I	I	know	was,'m,do
+en-us	22	know	know	know	I	you,that,it
+en-us	22	I	i	I	said	'm,did,'ll
+en-us	22	said	said	said	I	i,to,that
+en-us	22	I	i	I	would	'm,did,'ll
+en-us	22	would	would	would	but	not,have,like
+en-us	22	but	but	but	I	the,i,it
+en-us	22	I	i	I	forgot	do,'m,was
+en-us	22	forgot	forgot	forgot		to,about,my
+en-us	23	Can	Can	Can	I	be,not,also
+en-us	23	I	i	I	borrow	was,'m,am
+en-us	23	borrow	borrow	borrow	your	your,a,the
+en-us	23	your	your	your	charger	own,life,father
+en-us	23	charger	charger	charger	for	the,of,and
+en-us	23	for	for	for	a	the,a,example
+en-us	23	a	a	a	sec	moment,few,while
+en-us	23	sec	sec	sec		and,goldman,the
+en-us	24	Honestly	Honestly	Honestly	I	i,and,think
+en-us	24	I	i	I	think	was,'m,do
+en-us	24	think	think	think	I	i,it,you
+en-us	24	I	i	I	need	'm,had,did
+en-us	24	need	need	need	a	to,you,a
+en-us	24	a	a	a	nap	small,long,very
+en-us	24	nap	nap	nap		and,time,in
+en-us	25	Did	Did	Did	you	not,you,the
+en-us	25	you	you	you	get	know,get,do
+en-us	25	get	get	get	my	to,a,the
+en-us	25	my	my	my	message	father,mother,eyes
+en-us	25	message	mesage	message	about	to,of,from
+en-us	25	about	about	about	dinner	the,it,to
+en-us	25	dinner	dinner	dinner		in,with,and
+en-us	26	I'm	Im	I'm	going	not,sorry,so
+en-us	26	going	going	going	to	to,home,back
+en-us	26	to	to	to	the	be,do,have
+en-us	26	the	the	the	store	other,right,ground
+en-us	26	store	stor	stor	do	the,of,and
+en-us	26	do	do	do	you	not,you,it
+en-us	26	you	you	you	need	think,know,want
+en-us	26	need	need	need	anything	to,a,for
+en-us	26	anything	anything	anything		to,else,wrong
+en-us	27	The	The	The	game	same,first,other
+en-us	27	game	gme	the	starts	same,first,most
+en-us	27	starts	starts	starts	at	to,car,with
+en-us	27	at	at	at	seven	the,least,a
+en-us	27	seven	seven	seven	tonight	eight,years,days
+en-us	27	tonight	tonight	tonight		i,and,show
+en-us	28	Just	Just	Just	finished	as,a,the
+en-us	28	finished	finshed	finished	my	with,the,in
+en-us	28	my	my	my	workout	own,life,father
+en-us	28	workout	workout	workout		of,and,sukey
+en-us	29	Can	Can	Can	you	be,not,also
+en-us	29	you	you	you	pick	can,'re,are
+en-us	29	pick	pick	pick	up	up,on,the
+en-us	29	up	up	up	some	to,in,with
+en-us	29	some	some	some	milk	third,people,cases
+en-us	29	milk	mil	mil	on	dólares,personas,mi
+en-us	29	on	on	on	the	the,a,his
+en-us	29	the	the	the	way	other,basis,floor
+en-us	29	way	way	way		to,of,in
+en-us	30	Remember	Remeber	Remember	to	that,the,me
+en-us	30	to	to	to	bring	the,be,a
+en-us	30	bring	bring	bring	your	the,about,it
+en-us	30	your	your	your	jacket	own,life,father
+en-us	30	jacket	jacket	jacket		and,on,pocket
+en-us	31	She	She	She	said	was,had,'d
+en-us	31	said	said	said	the	that,as,with
+en-us	31	the	the	the	movie	most,world,time
+en-us	31	movie	movie	movie	was	is,the,was
+en-us	31	was	was	was	really	a,not,the
+en-us	31	really	realy	really	good	a,the,sorry
+en-us	31	good	good	good		at,night,morning
+en-us	32	What	Waht	What	time	is,i,you
+en-us	32	time	time	time	does	to,and,in
+en-us	32	does	does	does	the	not,the,it
+en-us	32	the	the	the	show	first,other,time
+en-us	32	show	show	show	start	was,is,and
+en-us	32	start	start	start		of,to,the
+en-us	33	Thanks	Thnaks	Thanks	for	to,for,a
+en-us	33	for	for	for	the	a,example,her
+en-us	33	the	the	the	ride	first,next,purpose
+en-us	33	ride	ride	ride	home	the,on,in
+en-us	33	home	home	home		and,to,in
+en-us	34	Just	Just	Just	wanted	as,a,the
+en-us	34	wanted	wnated	wanted	to	to,you,a
+en-us	34	to	to	to	check	be,know,do
+en-us	34	check	check	check	on	the,out,on
+en-us	34	on	on	on	you	the,a,his
+en-us	34	you	you	you		're,are,have
+en-us	35	Have	Have	Have	you	been,to,a
+en-us	35	you	you	you	heard	ever,been,can
+en-us	35	heard	haerd	heard	from	me,the,of
+en-us	35	from	from	from	them	his,their,this
+en-us	35	them	them	them	yet	with,from,on
+en-us	35	yet	yet	yet		the,come,to
+en-us	36	The	The	The	weather	same,first,other
+en-us	36	weather	weahter	weather	is	is,was,channel
+en-us	36	is	is	is	perfect	a,the,not
+en-us	36	perfect	perfect	perfect	today	timing,and,for
+en-us	36	today	today	today		's,is,the
+en-us	37	Tell	Tell	Tell	me	me,you,him
+en-us	37	me	me	me	when	what,that,you
+en-us	37	when	wehn	when	you	i,a,there
+en-us	37	you	you	you	get	're,are,were
+en-us	37	get	get	get	there	to,a,the
+en-us	37	there	there	there		was,are,were
+en-us	38	That	Taht	That	was	the,is,he
+en-us	38	was	was	was	the	the,not,a
+en-us	38	the	the	the	best	first,only,most
+en-us	38	best	best	best	pizza	of,way,thing
+en-us	38	pizza	pizza	pizza	ever	and,delivery,cats
+en-us	38	ever	ever	ever		since,seen,been
+en-us	39	Do	Do	Do	you	not,you,it
+en-us	39	you	you	you	know	think,know,want
+en-us	39	know	konw	know	where	what,that,how
+en-us	39	where	where	where	my	a,there,is
+en-us	39	my	my	my	keys	mother,eyes,mind
+en-us	39	keys	keys	keys	are	to,of,and
+en-us	39	are	are	are		not,the,you
+en-us	40	I	I	I	stayed	was,'m,do
+en-us	40	stayed	stayed	stayed	home	in,with,at
+en-us	40	home	home	home	because	and,to,in
+en-us	40	because	becuase	because	I	of,the,it
+en-us	40	I	i	I	was	'm,am,was
+en-us	40	was	was	was	tired	not,a,in
+en-us	40	tired	tired	tired		of,and,i
+en-us	41	Tomorrow	Tommorow	Tomorrow	works	night,morning,and
+en-us	41	works	works	works	better	of,for,by
+en-us	41	better	better	better	for	than,idea,go
+en-us	41	for	for	for	me	example,this,his
+en-us	41	me	me	me		to,and,with
+en-us	42	Let	Let	Let	me	's,me,us
+en-us	42	me	me	me	know	tell,to,go
+en-us	42	know	know	know	if	about,where,why
+en-us	42	if	if	if	you	you,i,a
+en-us	42	you	you	you	need	are,do,'re
+en-us	42	need	neeed	need	anything	to,a,for
+en-us	42	anything	anything	anything		to,else,wrong
+en-us	43	We	We	We	had	have,can,are
+en-us	43	had	had	had	a	to,a,come
+en-us	43	a	a	a	lot	new,man,small
+en-us	43	lot	lot	lot	of	of,more,to
+en-us	43	of	of	of	fun	people,a,his
+en-us	43	fun	funn	fun		and,to,with
+en-us	44	I'm	Im	I'm	so	not,sorry,so
+en-us	44	so	so	so	excited	that,sorry,much
+en-us	44	excited	excitted	excited	for	about,to,by
+en-us	44	for	for	for	the	the,a,example
+en-us	44	the	the	the	trip	first,next,purpose
+en-us	44	trip	trip	trip		to,was,is
+en-us	45	The	The	The	coffee	same,first,other
+en-us	45	coffee	cofee	coffee	was	and,shop,table
+en-us	45	was	was	was	too	a,not,the
+en-us	45	too	too	too	hot	many,late,much
+en-us	45	hot	hot	hot		air,dog,and
+en-us	46	Happy	Hapy	Happy	birthday	to,birthday,new
+en-us	46	birthday	birthday	birthday	hope	to,party,of
+en-us	46	hope	hope	hope	it's	that,so,not
+en-us	46	it's	its	it's	a	own,way,first
+en-us	46	a	a	a	good	few,good,man
+en-us	46	good	good	good	one	idea,deal,thing
+en-us	46	one	one	one		of,'s,who
+en-us	47	Are	Are	Are	you	not,the,you
+en-us	47	you	you	you	still	doing,going,sure
+en-us	47	still	still	still	at	in,have,a
+en-us	47	at	at	at	the	all,her,this
+en-us	47	the	the	the	gym	same,end,time
+en-us	47	gym	hym	hym		that,in,hartely
+en-us	48	Want	Want	Want	to	to,you,me
+en-us	48	to	to	to	watch	be,know,go
+en-us	48	watch	watch	watch	a	the,him,a
+en-us	48	a	a	a	movie	few,little,new
+en-us	48	movie	movie	movie	tonight	about,that,star
+en-us	48	tonight	tonigjt	tonight		i,and,show
+en-us	49	Give	Give	Give	me	you,me,the
+en-us	49	me	me	me	a	a,the,to
+en-us	49	a	a	a	call	man,small,very
+en-us	49	call	call	call	when	the,from,to
+en-us	49	when	when	when	you	the,he,i
+en-us	49	you	you	you	are	're,are,were
+en-us	49	are	are	are	free	not,a,the
+en-us	49	free	frer	free		to,from,and
+en-us	50	I	I	I	left	was,'m,do
+en-us	50	left	left	left	my	to,the,my
+en-us	50	my	my	my	wallet	own,life,father
+en-us	50	wallet	wallet	wallet	in	and,to,for
+en-us	50	in	in	in	the	the,a,this
+en-us	50	the	the	the	car	united,same,world
+en-us	50	car	cat	cat		is,and,in
+en-us	51	Did	Did	Did	you	not,you,the
+en-us	51	you	you	you	feed	know,get,do
+en-us	51	feed	feed	feed	the	the,on,me
+en-us	51	the	the	the	dog	same,first,other
+en-us	51	dog	dig	dig		it,a,up
+en-us	52	The	The	The	kids	same,first,other
+en-us	52	kids	kids	kids	are	are,and,in
+en-us	52	are	are	are	already	the,you,also
+en-us	52	already	alreafy	already	asleep	been,in,did
+en-us	52	asleep	asleep	asleep		in,and,on
+en-us	53	Text	Text	Text	me	online,of,revision
+en-us	53	me	me	me	when	to,and,that
+en-us	53	when	when	when	you	i,a,there
+en-us	53	you	you	you	land	're,are,were
+en-us	53	land	lamd	land		of,and,in
+en-us	54	Thanks	Thanks	Thanks	again	to,for,a
+en-us	54	again	again	again	for	and,in,the
+en-us	54	for	for	for	dinner	example,this,her
+en-us	54	dinner	dinnet	dinner		and,tonight,at
+en-us	55	I	I	I	need	was,'m,do
+en-us	55	need	need	need	to	to,you,a
+en-us	55	to	to	to	finish	be,know,get
+en-us	55	finish	finish	finish	this	the,this,it
+en-us	55	this	this	this	report	is,was,time
+en-us	55	report	teport	report		of,on,to
+en-us	56	I	I	I	want	was,'m,do
+en-us	56	want	want	want	to	to,you,a
+en-us	56	to	ro	to	go	be,know,go
+en-us	56	go	go	go	to	to,back,on
+en-us	56	to	to	to	the	the,be,do
+en-us	56	the	the	the	beach	other,right,ground
+en-us	56	beach	beach	beach		and,boys,with
+en-us	57	Is	Is	Is	he	a,the,not
+en-us	57	he	he	he	at	was,had,said
+en-us	57	at	st	at	work	the,least,a
+en-us	57	work	work	work	today	of,for,in
+en-us	57	today	today	today		's,is,the
+en-us	58	Put	Put	Put	it	the,it,on
+en-us	58	it	it	it	in	is,was,'s
+en-us	58	in	jn	in	the	the,a,which
+en-us	58	the	the	the	fridge	united,same,world
+en-us	58	fridge	fridge	fridge		and,is,door
+en-us	59	Call	Call	Call	me	the,you,me
+en-us	59	me	me	me	if	to,in,with
+en-us	59	if	of	of	you	her,their,these
+en-us	59	you	you	you	can	can,'re,do
+en-us	59	can	can	can		not,see,do
+en-us	60	We	We	We	are	have,can,are
+en-us	60	are	are	are	on	not,all,the
+en-us	60	on	on	on	our	the,her,to
+en-us	60	our	out	out	way	the,to,a
+en-us	60	way	way	way		to,of,that
+en-us	61	Who	Who	Who	is	had,was,are
+en-us	61	is	ia	is	coming	the,an,no
+en-us	61	coming	coming	coming	tonight	to,from,up
+en-us	61	tonight	tonight	tonight		i,and,show
+en-us	62	What	What	What	do	is,i,you
+en-us	62	do	fo	do	you	you,not,i
+en-us	62	you	you	you	want	think,know,want
+en-us	62	want	want	want	for	to,me,a
+en-us	62	for	for	for	dinner	the,a,example
+en-us	62	dinner	dinner	dinner		and,tonight,at
+en-us	63	How	How	How	was	to,the,much
+en-us	63	was	was	was	your	a,not,in
+en-us	63	your	yoir	your	day	life,mind,mother
+en-us	63	day	day	day		of,and,in
+en-us	64	Talk	Talk	Talk	to	to,about,later
+en-us	64	to	t	t	you	know,have,he
+en-us	64	you	you	you	later	can,'re,are
+en-us	64	later	later	later		in,on,the
+en-us	65	He	He	He	lives	was,had,said
+en-us	65	lives	lives	lives	in	of,in,and
+en-us	65	in	n	n	Texas	o,virus,n
+en-us	65	Texas	texas	texas	now	and,united,cannot
+en-us	65	now	now	now		that,i,the
+en-us	66	A	A	A	lot	few,little,new
+en-us	66	lot	lot	lot	of	of,more,to
+en-us	66	of	f	f	people	g,s,k
+en-us	66	people	people	people	showed	who,in,'s
+en-us	66	showed	showed	showed	up	that,up,me
+en-us	66	up	up	up		a,his,from
+en-us	67	Put	Put	Put	it	the,it,on
+en-us	67	it	it	it	on	is,was,'s
+en-us	67	on	o	o	the	k,p,my
+en-us	67	the	the	the	table	same,first,other
+en-us	67	table	table	table		and,with,of
+en-us	68	Send	Send	Send	it	him,a,you
+en-us	68	it	it	it	to	is,was,'s
+en-us	68	to	to	to	my	the,be,me
+en-us	68	my	my	my	iPhone	life,head,eyes
+en-us	68	iPhone	iphone	iphone	please	and,was,g
+en-us	68	please	please	please		don't,sit,help
+en-us	69	Just	Just	Just	Google	as,a,the
+en-us	69	Google	google	google	it	books,news,and
+en-us	69	it	it	it		is,was,'s
+en-us	70	We're	Were	Were	flying	not,the,in
+en-us	70	flying	flying	flying	to	in,car,to
+en-us	70	to	to	to	Chicago	the,be,a
+en-us	70	Chicago	chicago	chicago	on	tribune,april,illinois
+en-us	70	on	on	on	Friday	the,a,his
+en-us	70	Friday	friday	friday		the,that,night
+en-us	71	Jessica	Jessica	Jessica	and	gallagher,simpson,parker
+en-us	71	and	and	and	Tyler	the,a,i
+en-us	71	Tyler	tyler	tyler	are	durden,gage,texas
+en-us	71	are	are	are	already	not,the,you
+en-us	71	already	already	already	here	been,in,did
+en-us	71	here	here	here		is,and,to
+en-us	72	Can	Can	Can	you	be,not,also
+en-us	72	you	you	you	Venmo	can,'re,are
+en-us	72	Venmo	venmo	Venmo	me	the,of,and
+en-us	72	me	me	me	for	to,and,that
+en-us	72	for	for	for	the	example,her,you
+en-us	72	the	the	the	tickets	first,next,purpose
+en-us	72	tickets	tickets	tickets		to,for,and
+en-us	73	Let's	Lets	Let's	order	go,get,do
+en-us	73	order	order	order	from	to,of,and
+en-us	73	from	from	from	DoorDash	the,a,his
+en-us	73	DoorDash	doordash	doordash	tonight	the,of,and
+en-us	73	tonight	tonight	tonight		i,and,show
+en-us	74	My	My	My	sister	own,life,father
+en-us	74	sister	sister	sister	lives	and,my,was
+en-us	74	lives	lives	lives	in	of,in,and
+en-us	74	in	in	in	Seattle	which,her,their
+en-us	74	Seattle	seattle	seattle	now	times,post-intelligencer,washington
+en-us	74	now	now	now		that,i,the
+en-us	75	I'll	Ill	I'll	send	be,see,take
+en-us	75	send	send	send	it	him,a,you
+en-us	75	it	it	it	on	is,was,'s
+en-us	75	on	on	on	Snapchat	the,an,it
+en-us	75	Snapchat	snapchat	snapchat		the,of,and
+en-us	76	Did	Did	Did	you	not,you,the
+en-us	76	you	you	you	watch	know,get,do
+en-us	76	watch	watch	watch	the	the,your,out
+en-us	76	the	the	the	Lakers	same,first,most
+en-us	76	Lakers	lakers	lakers	game	in,to,part
+en-us	76	game	game	game		over,on,of
+en-us	77	Spotify	Spotify	Spotify	keeps	the,of,and
+en-us	77	keeps	keeps	keeps	crashing	the,me,us
+en-us	77	crashing	crashing	crashing	on	experimental,into,down
+en-us	77	on	on	on	my	the,a,his
+en-us	77	my	my	my	phone	own,father,mother
+en-us	77	phone	phone	phone		rings,call,and
+en-us	78	Marcus	Marcus	Marcus	said	aurelius,burnett,brigstocke
+en-us	78	said	siad	said	he	to,that,the
+en-us	78	he	he	he	is	was,said,'d
+en-us	78	is	is	is	running	not,a,the
+en-us	78	running	running	running	late	for,out,a
+en-us	78	late	late	late		for,s,additions
+en-us	79	Ask	Ask	Ask	Brittany	for,you,him
+en-us	79	Brittany	brittany	brittany	if	murphy,snow,and
+en-us	79	if	fi	if	she	you,the,he
+en-us	79	she	she	she	wants	was,had,were
+en-us	79	wants	wants	wants	to	to,a,me
+en-us	79	to	to	to	come	the,a,be
+en-us	79	come	come	come		to,back,out
+en-us	80	Tell	Tell	Tell	Ashley	me,you,him
+en-us	80	Ashley	ashley	ashley	thanks	magnus,van,tisdale
+en-us	80	thanks	thnaks	thanks	for	to,for,a
+en-us	80	for	for	for	the	a,example,her
+en-us	80	the	the	the	gift	first,next,purpose
+en-us	80	gift	gift	gift		of,shop,to
+en-us	81	The	The	The	boba	same,first,other
+en-us	81	boba	boba	boba	place	fett
+en-us	81	place	plave	place	was	in,of,to
+en-us	81	was	was	was	amazing	a,not,the
+en-us	81	amazing	amazing	amazing		how,thing,and
+en-us	82	The	The	The	airfryer	same,first,other
+en-us	82	airfryer	airfryer	hairdryer	works	the,of,and
+en-us	82	works	worls	works	great	of,for,by
+en-us	82	great	great	great		deal,idea,job
+en-us	83	The	The	The	wifi	same,first,other
+en-us	83	wifi	wifi	wifi	is	service,in,access
+en-us	83	is	ia	is	down	a,the,not
+en-us	83	down	down	down	again	at,a,her
+en-us	83	again	again	again		and,in,the
+en-us	84	lol	Lol	Lol	that's	the,of,and
+en-us	84	that's	thats	that's	so	it,not,all
+en-us	84	so	so	so	funny	that,much,i
+en-us	84	funny	funny	funny		and,thing,how
+en-us	85	tbh	Tbh	Tbh	I	the,of,and
+en-us	85	I	i	I	don't	was,'m,do
+en-us	85	don't	dont	don't	even	know,think,want
+en-us	85	even	even	even	care	know,if,though
+en-us	85	care	care	care		of,for,about
+en-us	86	I'm	Im	I'm	gonna	not,sorry,so
+en-us	86	gonna	gonna	gonna	be	be,get,have
+en-us	86	be	be	be	late	a,used,seen
+en-us	86	late	late	late	ngl	for,s,additions
+en-us	86	ngl	ngl	ngl		the,of,and
+en-us	87	Wanna	Wanna	Wanna	get	go,talk,do
+en-us	87	get	get	get	food	you,down,him
+en-us	87	food	food	food	later	and,for,is
+en-us	87	later	later	later		in,on,the
+en-us	88	ok	Ok	Ok	sounds	ok,let's,then
+en-us	88	sounds	sounds	sounds	good	good,great,like
+en-us	88	good	good	good	see	to,for,and
+en-us	88	see	see	see	u	the,also,that
+en-us	88	u	u	u	there	v,and,of
+en-us	88	there	there	there		is,was,are
+en-us	89	idk	Idk	Idk	what	the,of,and
+en-us	89	what	what	what	she	is,i,you
+en-us	89	she	she	she	meant	was,'d,could
+en-us	89	meant	meant	meant	by	to,that,for
+en-us	89	by	by	by	that	an,which,using
+en-us	89	that	that	that		the,he,it
+en-us	90	omg	Omg	Omg	we	the,of,and
+en-us	90	we	we	we	won	have,can,are
+en-us	90	won	won	won		t,the,a
+en-us	91	Okay	Okay	Okay	bet	okay,fine,then
+en-us	91	bet	bet	bet	see	you,on,that
+en-us	91	see	see	see	you	the,also,that
+en-us	91	you	you	you	at	can,'re,know
+en-us	91	at	at	at	eight	her,him,his
+en-us	91	eight	eight	eight		years,months,people
+en-us	92	brb	Brb	Brb	gotta	the,of,and
+en-us	92	gotta	gotta	gotta	grab	go,be,get
+en-us	92	grab	grab	grab	my	him,it,my
+en-us	92	my	my	my	laundry	own,life,father
+en-us	92	laundry	laundry	laundry		and,room,list
+en-us	93	Hey	Hry	Try	are	to,it,again
+en-us	93	are	are	are	you	not,the,you
+en-us	93	you	you	you	awake	doing,going,sure
+en-us	93	awake	awake	awake		and,at,to
+en-us	94	Where	Wehre	Where	did	the,he,they
+en-us	94	did	did	did	you	not,you,the
+en-us	94	you	you	you	park	know,get,do
+en-us	94	park	park	park		australia,in,and
+en-us	95	Thanks	Thsnks	Thanks	for	to,for,a
+en-us	95	for	for	for	helping	a,example,her
+en-us	95	helping	helping	helping	out	to,the,me
+en-us	95	out	out	out	today	of,the,to
+en-us	95	today	today	today		's,is,the
+en-us	96	The	The	The	dog	same,first,other
+en-us	96	dog	dog	dog	wagged	and,is,in
+en-us	96	wagged	wagged	wagged	its	the,of,and
+en-us	96	its	its	its	tail	own,way,first
+en-us	96	tail	tail	tail	when	and,of,in
+en-us	96	when	when	when	we	the,he,i
+en-us	96	we	we	we	got	were,are,'re
+en-us	96	got	got	got	home	a,to,up
+en-us	96	home	home	home		and,to,in
+en-us	97	Well	Well	Well	that	as,i,done
+en-us	97	that	that	that	went	's,she,are
+en-us	97	went	went	went	better	back,on,to
+en-us	97	better	better	better	than	than,idea,go
+en-us	97	than	than	than	expected	the,a,that
+en-us	97	expected	expected	expected		to,that,in
+en-us	98	She	She	She	was	was,had,'d
+en-us	98	was	was	was	ill	not,a,going
+en-us	98	ill	ill	ill	all	and,of,will
+en-us	98	all	all	all	week	the,of,that
+en-us	98	week	week	week	so	and,in,of
+en-us	98	so	so	so	we	that,much,i
+en-us	98	we	we	we	stayed	can,'re,do
+en-us	98	stayed	stayed	stayed	in	in,with,at
+en-us	98	in	in	in		this,which,her
+en-us	99	They	They	They	were	were,are,had
+en-us	99	were	were	were	here	not,all,in
+en-us	99	here	here	here	before	is,are,'s
+en-us	99	before	before	before	we	she,him,you
+en-us	99	we	we	we	were	're,will,'ll
+en-us	99	were	were	were		in,all,just
+en-us	100	My	My	My	boss	own,life,father
+en-us	100	boss	boss	boss	lets	of,fight,and
+en-us	100	lets	lets	lets	us	go,out,you
+en-us	100	us	us	us	leave	to,that,in
+en-us	100	leave	leave	leave	early	the,me,it
+en-us	100	early	early	early	sometimes	in,s,as
+en-us	100	sometimes	sometimes	sometimes		i,you,the
+en-us	101	The	The	The	company	same,first,other
+en-us	101	company	company	company	changed	's,of,has
+en-us	101	changed	changed	changed	its	my,the,his
+en-us	101	its	its	its	name	own,way,first
+en-us	101	name	name	name	last	of,is,from
+en-us	101	last	last	last	year	night,time,chance
+en-us	101	year	year	year		and,the,in
+en-us	102	We	We	We	said	have,can,are
+en-us	102	said	said	said	we	in,as,with
+en-us	102	we	we	we	would	're,'ll,'ve
+en-us	102	would	would	would	help	have,be,you
+en-us	102	help	help	help		it,me,to
+en-us	103	Can	Can	Can	you	be,not,also
+en-us	103	you	you	you	send	can,'re,are
+en-us	103	send	send	send	me	me,a,your
+en-us	103	me	me	me	the	and,that,in
+en-us	103	the	the	the	link	time,two,following
+en-us	103	link	link	link	again	to,between,archived
+en-us	103	again	again	again		and,in,the
+en-us	104	The	The	The	meeting	same,first,other
+en-us	104	meeting	meeting	meeting	got	of,was,with
+en-us	104	got	got	got	moved	to,a,the
+en-us	104	moved	moved	moved	to	to,by,in
+en-us	104	to	to	to	next	be,do,make
+en-us	104	next	next	next	week	to,day,morning
+en-us	104	week	week	week		and,in,to
+en-us	105	Traffic	Traffic	Traffic	was	control,in,and
+en-us	105	was	was	was	terrible	a,not,the
+en-us	105	terrible	terrible	terrible	this	thing,things,and
+en-us	105	this	this	this	morning	is,was,time
+en-us	105	morning	morning	morning		and,i,the
+en-us	106	Good	Good	Good	luck	to,for,and
+en-us	106	luck	luck	luck	on	to,with,and
+en-us	106	on	on	on	your	the,a,his
+en-us	106	your	your	your	test	own,face,father
+en-us	106	test	test	test	tomorrow	of,the,and
+en-us	106	tomorrow	tomorrow	tomorrow		night,morning,and
+en-us	107	We	We	We	should	have,can,are
+en-us	107	should	should	should	get	be,have,not
+en-us	107	get	get	get	dinner	it,in,up
+en-us	107	dinner	dinner	dinner	sometime	in,with,and
+en-us	107	sometime	sometime	sometime	soon	in,between,after
+en-us	107	soon	soon	soon		as,after,be
+en-us	108	Your	Your	Your	package	own,life,father
+en-us	108	package	package	package	is	of,to,was
+en-us	108	is	is	is	on	a,the,not
+en-us	108	on	on	on	the	the,to,one
+en-us	108	the	the	the	porch	other,basis,floor
+en-us	108	porch	porch	porch		and,of,with
+en-us	109	The	The	The	water	same,first,other
+en-us	109	water	water	water	heater	and,of,is
+en-us	109	heater	heater	heater	is	the,of,and
+en-us	109	is	is	is	broken	a,the,not
+en-us	109	broken	broken	broken	again	and,the,link
+en-us	109	again	again	again		and,in,the
+en-us	110	Please	Please	Please	let	don't,sit,help
+en-us	110	let	let	let	me	's,them,you
+en-us	110	me	me	me	know	tell,to,go
+en-us	110	know	know	know	when	about,where,why
+en-us	110	when	when	when	you	she,there,his
+en-us	110	you	you	you	are	're,are,were
+en-us	110	are	are	are	ready	not,a,the
+en-us	110	ready	ready	ready		to,for,and
+en-us	111	That	That	That	show	the,is,he
+en-us	111	show	show	show	was	that,the,you
+en-us	111	was	was	was	way	in,to,no
+en-us	111	way	way	way	better	to,of,that
+en-us	111	better	better	better	than	than,idea,go
+en-us	111	than	than	than	the	the,a,that
+en-us	111	the	the	the	book	same,world,time
+en-us	111	book	book	book		of,is,and
+en-us	112	The	The	The	doctor	same,first,other
+en-us	112	doctor	doctor	doctor	said	and,is,who
+en-us	112	said	said	said	everything	to,that,the
+en-us	112	everything	everything	everything	looks	okay,all,will
+en-us	112	looks	looks	looks	fine	like,good,at
+en-us	112	fine	fine	fine		fine,thank,thanks
+en-us	113	We	We	We	ordered	have,can,are
+en-us	113	ordered	ordered	ordered	pizza	to,the,a
+en-us	113	pizza	pizza	pizza	and	and,delivery,cats
+en-us	113	and	and	and	wings	the,a,i
+en-us	113	wings	wings	wings		of,and,to
+en-us	114	He	He	He	texted	was,had,said
+en-us	114	texted	texted	texted	me	you,me,him
+en-us	114	me	me	me	an	to,and,that
+en-us	114	an	an	an	hour	important,hour,individual
+en-us	114	hour	hour	hour	ago	and,ago,later
+en-us	114	ago	ago	ago		and,i,when
+en-us	115	My	My	My	coworker	own,life,father
+en-us	115	coworker	coworker	coworker	brought	the,of,and
+en-us	115	brought	brought	brought	donuts	to,you,up
+en-us	115	donuts	donuts	donuts	today	in,story,and
+en-us	115	today	today	today		's,is,the
+en-us	116	The	The	The	well	same,first,other
+en-us	116	well	well	well	is	i,done,well
+en-us	116	is	is	is	almost	an,no,also
+en-us	116	almost	almost	almost	dry	always,as,a
+en-us	116	dry	dry	dry		and,up,land
+en-us	117	Its	Its	It's	battery	okay,not,all
+en-us	117	battery	battery	battery	died	explosion,and,of
+en-us	117	died	died	died	in	in,at,of
+en-us	117	in	in	in	the	which,their,order
+en-us	117	the	the	the	cold	united,same,world
+en-us	117	cold	cold	cold		war,and,weather
+en-us	118	Hell	Hell	He'll	yeah	be,never,come
+en-us	118	yeah	yeah	yeah	we	yeah,i,sure
+en-us	118	we	we	we	won	're,will,'ll
+en-us	118	won	won	won		t,the,a
+en-us	119	The	The	The	shed	same,first,other
+en-us	119	shed	shed	shed	is	the,a,light
+en-us	119	is	is	is	full	a,the,not
+en-us	119	full	full	full	of	of,text,and
+en-us	119	of	of	of	junk	his,this,her
+en-us	119	junk	junk	junk		food,is,and
