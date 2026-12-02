@@ -73,7 +73,10 @@ public enum SharedKeys {
     public static let keyboardBilingualAutocorrect = "dictus.keyboard.bilingualAutocorrect"
     /// String, a `SupportedLanguage` raw value: the second language the bilingual check
     /// types alongside the keyboard's. Absent, or not paired with the keyboard's language
-    /// (its own, or Spanish and German), means `KeyboardFeatureSettings.defaultPartnerLanguage(for:)`.
+    /// (its own, or Spanish and German), means no choice: `KeyboardFeatureSettings.partnerLanguage(for:)`
+    /// then decides (English for a French keyboard; French for an English one only on a sign
+    /// that the user types French, #1144). Written by the Keyboard page's bilingual switch when
+    /// it is turned on from an English keyboard.
     public static let keyboardPartnerLanguage = "dictus.keyboard.partnerLanguage"
     /// Bool, default TRUE: sliding left from Delete erases word by word (#609).
     public static let keyboardDeleteWordSwipe = "dictus.keyboard.deleteWordSwipe"

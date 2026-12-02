@@ -11,7 +11,7 @@
 #       [--langs fr,en] [--width 402] [--height 216]
 #       [--corpus <dir>] [--runs <dir>] [--hit plain|model] [--model <spec>] [--no-build]
 #       [--debug] [--journal] [--spatial] [--spatial-tune <k=v,...>] [--layout azerty|qwerty|qwertz]
-#       [--pair fr,en [--probe <word,previous|word,...>]] [--bilingual] [--lexicon a,ma] [--apple-dictionary]
+#       [--pair fr,en [--probe <word,previous|word,...>]] [--bilingual [--types-french]] [--lexicon a,ma] [--apple-dictionary]
 #       [--capital-i] [--contractions] [--elision-letter] [--french-everyday]
 #       [--adaptive learn|frozen|monitor] [--adaptive-load <profile>] [--adaptive-save <profile>]
 #
@@ -50,7 +50,9 @@
 #
 # #1015: --pair also replays the bilingual check (policy `check`), and with --spatial
 # `mono-*` and `check` read the taps (`detect` reads the letters only). --bilingual types the monolingual runs on the bilingual
-# check, the run's language primary and the other of French and English its partner.
+# check, the run's language primary and its partner as the keyboard decides it on a fresh install
+# (#1144): English for a French run; for an English run, none unless --types-french, which adds a
+# layout chosen for French (the user's sign that they type French), and then French.
 #
 # #1014: --adaptive turns on Adaptive touch (with --spatial, as in the keyboard): `learn`
 # learns as the run types, `frozen` reads a profile and learns nothing, `monitor` reads it and
@@ -100,6 +102,7 @@ LAYOUT=""
 PAIR=""
 PROBE=""
 BILINGUAL=0
+TYPES_FRENCH=0
 ADAPTIVE=""
 ADAPTIVE_LOAD=""
 ADAPTIVE_SAVE=""
@@ -130,6 +133,7 @@ while [[ $# -gt 0 ]]; do
         --pair) PAIR="$2"; shift 2 ;;
         --probe) PROBE="$2"; shift 2 ;;
         --bilingual) BILINGUAL=1; shift ;;
+        --types-french) TYPES_FRENCH=1; shift ;;
         --adaptive) ADAPTIVE="$2"; shift 2 ;;
         --adaptive-tune) ADAPTIVE_TUNE="$2"; shift 2 ;;
         --adaptive-load) ADAPTIVE_LOAD="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"; shift 2 ;;
@@ -236,7 +240,7 @@ fi
 SIMCTL_CHILD_SWIFT_DETERMINISTIC_HASHING=1 SIMCTL_CHILD_KB_JOURNAL="$JOURNAL" \
 SIMCTL_CHILD_KB_ADAPTIVE="$ADAPTIVE" SIMCTL_CHILD_KB_ADAPTIVE_TUNE="$ADAPTIVE_TUNE" SIMCTL_CHILD_KB_ADAPTIVE_LOAD="$ADAPTIVE_LOAD" SIMCTL_CHILD_KB_ADAPTIVE_SAVE="$ADAPTIVE_SAVE" \
 SIMCTL_CHILD_KB_SPATIAL="$SPATIAL" SIMCTL_CHILD_KB_LAYOUT="$LAYOUT" SIMCTL_CHILD_KB_SPATIAL_TUNE="$SPATIAL_TUNE" \
-SIMCTL_CHILD_KB_BILINGUAL="$BILINGUAL" SIMCTL_CHILD_KB_TRACE="${KB_TRACE:-0}" \
+SIMCTL_CHILD_KB_BILINGUAL="$BILINGUAL" SIMCTL_CHILD_KB_TYPES_FRENCH="$TYPES_FRENCH" SIMCTL_CHILD_KB_TRACE="${KB_TRACE:-0}" \
 SIMCTL_CHILD_KB_CORPUS="$CORPUS" SIMCTL_CHILD_KB_RUNS="$RUNS" SIMCTL_CHILD_KB_HIT="$HIT" SIMCTL_CHILD_KB_MODEL="$MODEL" \
 SIMCTL_CHILD_BENCH_LEXICON="$LEXICON" SIMCTL_CHILD_KB_APPLE_DICTIONARY="$APPLE_DICTIONARY" \
 SIMCTL_CHILD_KB_CAPITAL_I="$CAPITAL_I" SIMCTL_CHILD_KB_CONTRACTIONS="$CONTRACTIONS" \

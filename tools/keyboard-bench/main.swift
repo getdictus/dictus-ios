@@ -653,6 +653,20 @@ let spatialOn = env["KB_SPATIAL"] == "1"
 ElisionLetterAutocorrect.isOn = env["KB_ELISION_LETTER"] == "1"
 // #1015: the bilingual check on the monolingual runs, as its Debug switch turns it on.
 let bilingualOn = env["KB_BILINGUAL"] == "1"
+// #1144: the partner as the keyboard decides it (`KeyboardFeatureSettings.bilingualPair(for:)`),
+// on a scratch store that stands for a fresh install with the switch on. KB_TYPES_FRENCH=1
+// (`run.sh --types-french`) adds a layout chosen for French, a sign that the user types it,
+// without which an English run has no partner.
+let bilingualSettings: KeyboardFeatureSettings = {
+    let suite = "dictus.keyboard-bench.bilingual"
+    guard let store = UserDefaults(suiteName: suite) else { fatalError("cannot open \(suite)") }
+    store.removePersistentDomain(forName: suite)
+    if env["KB_TYPES_FRENCH"] == "1" {
+        store.set([SupportedLanguage.french.rawValue: LayoutType.azerty.rawValue],
+                  forKey: SharedKeys.keyboardLayoutsByLanguage)
+    }
+    return KeyboardFeatureSettings(store: store)
+}()
 // #1104: English contractions from the word pairs, as its Experiments switch turns it on.
 ContractionChoice.isOn = env["KB_CONTRACTIONS"] == "1"
 if let tune = env["KB_SPATIAL_TUNE"], !tune.isEmpty {
@@ -810,11 +824,11 @@ for code in langs {
     }
 
     // #1015: KB_BILINGUAL=1 types the run on the bilingual check, the run's language
-    // primary and the other of French and English its partner, as the keyboard's Debug
-    // switch does. The partner loads after `load`, for the layout the run types on.
+    // primary and its partner as the keyboard reads it (`bilingualSettings`, #1144), as the
+    // keyboard's switch does. The partner loads after `load`, for the layout the run types on.
     let corrector: Corrector
-    if bilingualOn, let secondary = KeyboardLanguagePair.secondaries(for: lang).first,
-       let pair = KeyboardLanguagePair(primary: lang, secondary: secondary) {
+    if bilingualOn, let pair = bilingualSettings.bilingualPair(for: lang) {
+        let secondary = pair.secondary
         let partner = TextPredictionEngine(language: secondary.rawValue)
         waitUntilLoaded(partner, "partner \(secondary.rawValue)")
         corrector = CheckingCorrector(pair: pair, engines: [lang: engine, secondary: partner])

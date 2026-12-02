@@ -96,18 +96,21 @@ final class KeyboardDefaults21Tests: XCTestCase {
             defaults.removePersistentDomain(forName: suiteName)
         }
         XCTAssertNotNil(settings.bilingualPair(for: .french))
-        XCTAssertNotNil(settings.bilingualPair(for: .english))
+        XCTAssertNil(settings.bilingualPair(for: .english), "#1144: no sign of French")
     }
 
     /// The Keyboard page has no partner picker: a Spanish or German partner a tester stored
-    /// on the old Experiments page reads as the default pair (#1123), so the switch on means
-    /// French with English, English with French.
-    func testAStaleSpanishOrGermanPartnerReadsAsTheDefaultPair() {
+    /// on the old Experiments page reads as no choice (#1123), so the switch on means French
+    /// with English, and English with French once the user types French (#1144).
+    func testAStaleSpanishOrGermanPartnerReadsAsNoChoice() {
         let settings = KeyboardFeatureSettings(store: defaults, channel: .appStore)
         for stale in [SupportedLanguage.spanish, .german] {
             settings.setPartnerLanguage(stale)
             XCTAssertEqual(settings.bilingualPair(for: .french), KeyboardLanguagePair(primary: .french, secondary: .english))
+            XCTAssertNil(settings.bilingualPair(for: .english))
+            defaults.set("fr", forKey: SharedKeys.spokenLanguage)
             XCTAssertEqual(settings.bilingualPair(for: .english), KeyboardLanguagePair(primary: .english, secondary: .french))
+            defaults.removeObject(forKey: SharedKeys.spokenLanguage)
         }
     }
 

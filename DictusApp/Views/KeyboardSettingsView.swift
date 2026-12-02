@@ -60,6 +60,11 @@ struct KeyboardSettingsView: View {
     @AppStorage(SharedKeys.keyboardBilingualAutocorrect, store: UserDefaults(suiteName: AppGroup.identifier))
     private var bilingualAutocorrect = KeyboardFeatureSettings.Defaults.bilingualAutocorrect
 
+    /// The bilingual check's partner, when the user chose one (#1144): written by the switch
+    /// below when it is turned on from an English keyboard. Empty means no choice.
+    @AppStorage(SharedKeys.keyboardPartnerLanguage, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var partnerLanguage = ""
+
     @AppStorage(SharedKeys.keyboardFrenchEverydayWords, store: UserDefaults(suiteName: AppGroup.identifier))
     private var frenchEverydayWords = KeyboardFeatureSettings.Defaults.frenchEverydayWords
 
@@ -226,14 +231,38 @@ struct KeyboardSettingsView: View {
         !KeyboardLanguagePair.secondaries(for: keyboardLanguage).isEmpty
     }
 
+    /// The bilingual switch as the keyboard acts on it (#1144). On an English keyboard with
+    /// no sign that the user types French, the check has no partner
+    /// (`KeyboardFeatureSettings.partnerLanguage(for:)`), so the switch shows off even while
+    /// its stored value is on. Turning it on there is the user choosing French: it records
+    /// the partner, which keeps the check from then on.
+    private var bilingualSelection: Binding<Bool> {
+        let selectedLanguage = keyboardLanguage
+        return Binding(
+            get: {
+                // Read so the switch redraws when the partner or the layouts change.
+                _ = (partnerLanguage, layoutRevision)
+                return bilingualAutocorrect && KeyboardFeatureSettings().bilingualPair(for: selectedLanguage) != nil
+            },
+            set: { isOn in
+                bilingualAutocorrect = isOn
+                if isOn, !KeyboardFeatureSettings.isPartnerImplied(for: selectedLanguage),
+                   let partner = KeyboardFeatureSettings.defaultPartnerLanguage(for: selectedLanguage) {
+                    partnerLanguage = partner.rawValue
+                }
+            }
+        )
+    }
+
     /// A second language (#1015) for autocorrect.
     private var correctionsSection: some View {
         Section {
             // A Spanish or German keyboard has no bilingual pair (`KeyboardLanguagePair`,
             // #1123): the switch shows off and greyed, and the stored choice is kept for when
-            // the keyboard goes back to French or English. The partner is implied (English
-            // for French, French for English), so there is no picker.
-            Toggle("Bilingual autocorrect", isOn: isBilingualOffered ? $bilingualAutocorrect : .constant(false))
+            // the keyboard goes back to French or English. There is no picker: a French
+            // keyboard's partner is English, and an English keyboard's is French once the
+            // user types French or turns this on from it (`bilingualSelection`, #1144).
+            Toggle("Bilingual autocorrect", isOn: isBilingualOffered ? bilingualSelection : .constant(false))
                 .disabled(!isBilingualOffered)
                 .accessibilityIdentifier("settings.keyboard.bilingualAutocorrect")
         } header: {
