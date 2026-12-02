@@ -7,7 +7,7 @@
 | …changed to another wrong word (miscorrected) | 0 | 4 | 2 | 2 | 2 | 3 |
 | Words typed right (623): **broken** (false positives) | **1** | **8** | **10** | **10** | **3** | **10** |
 | Words added that nobody typed | 1 | 0 | 0 | 0 | 0 | 0 |
-| **Wrong words in the final text** | **4** | **43** | **25** | **25** | **18** | **26** |
+| **Wrong words in the final text** (incl. added) | **5** | **43** | **25** | **25** | **18** | **26** |
 | …of which right after a word the typist got wrong (counted apart) | 0 | 0 | 0 | 0 | 0 | 0 |
 | Single letters left as words (`t`, `n`, `f`, `o`; of 4) | 2 | 4 | 4 | 4 | 4 | 4 |
 | Guard sentences (typed right) left intact (of 24) | 23 | 21 | 20 | 20 | 22 | 20 |

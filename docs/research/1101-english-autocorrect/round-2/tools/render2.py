@@ -69,7 +69,8 @@ def main():
         rows["…changed to another wrong word (miscorrected)"].append(str(c["miscorrected"]))
         rows[f"Words typed right ({typed_right}): **broken** (false positives)"].append(f"**{c['broken']}**")
         rows["Words added that nobody typed"].append(str(sum(s.get("inserted", 0) for s in ss)))
-        rows["**Wrong words in the final text**"].append(f"**{c['missed'] + c['miscorrected'] + c['broken']}**")
+        rows["**Wrong words in the final text** (incl. added)"].append(
+            f"**{c['missed'] + c['miscorrected'] + c['broken'] + sum(s.get('inserted', 0) for s in ss)}**")
         rows["…of which right after a word the typist got wrong (counted apart)"].append(
             str(sum(1 for w in ws if not ok(w) and w["after_typo"])))
         rows["Single letters left as words (`t`, `n`, `f`, `o`; of 4)"].append(
