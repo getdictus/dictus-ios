@@ -1194,6 +1194,29 @@
         }
       }
     },
+    "Active: the keyboard reads your taps with your own key positions." : {
+      "comment" : "Settings › Keyboard › Experiments: line under Adaptive touch once the keyboard uses the learned key positions (#1082).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiv: Die Tastatur liest deine Anschläge mit deinen eigenen Tastenpositionen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activo: el teclado lee tus pulsaciones con tus propias posiciones de teclas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actif : le clavier lit vos appuis avec vos propres positions de touches."
+          }
+        }
+      }
+    },
     "Adaptive touch" : {
       "comment" : "Settings › Keyboard › Experiments: toggle for personal key centres (#1014).",
       "localizations" : {
@@ -4744,6 +4767,29 @@
         }
       }
     },
+    "Forget what it learned" : {
+      "comment" : "Settings › Keyboard › Experiments: destructive button of the Adaptive touch reset confirmation (#1014).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelerntes vergessen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olvidar lo aprendido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oublier ce qu’il a appris"
+          }
+        }
+      }
+    },
     "From" : {
       "comment" : "Feedback form (#565).",
       "localizations" : {
@@ -5020,25 +5066,25 @@
         }
       }
     },
-    "Keyboard features still being tested, off by default. Only in test versions of Dictus." : {
+    "Keyboard features still being tested, off by default." : {
       "comment" : "Settings › Keyboard: footer under the Experiments row.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tastaturfunktionen, die noch getestet werden, standardmäßig aus. Nur in Testversionen von Dictus."
+            "value" : "Tastaturfunktionen, die noch getestet werden, standardmäßig aus."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Funciones del teclado aún en pruebas, desactivadas por defecto. Solo en las versiones de prueba de Dictus."
+            "value" : "Funciones del teclado aún en pruebas, desactivadas por defecto."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fonctions du clavier encore en test, désactivées par défaut. Uniquement dans les versions de test de Dictus."
+            "value" : "Fonctions du clavier encore en test, désactivées par défaut."
           }
         }
       }
@@ -5062,6 +5108,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mots appris"
+          }
+        }
+      }
+    },
+    "Learning: %lld/%lld taps, %lld/%lld sessions." : {
+      "comment" : "Settings › Keyboard › Experiments: line under Adaptive touch while it learns: taps learned / taps needed, keyboard sessions / sessions needed (#1082).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lernphase: %1$lld/%2$lld Anschläge, %3$lld/%4$lld Sitzungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprendiendo: %1$lld/%2$lld pulsaciones, %3$lld/%4$lld sesiones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apprentissage : %1$lld/%2$lld appuis, %3$lld/%4$lld sessions."
           }
         }
       }
@@ -5411,6 +5480,52 @@
         }
       }
     },
+    "Reset adaptive touch" : {
+      "comment" : "Settings › Keyboard › Experiments: button that forgets what Adaptive touch learned (#1014).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptive Berührung zurücksetzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecer el toque adaptativo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialiser le toucher adaptatif"
+          }
+        }
+      }
+    },
+    "Reset adaptive touch?" : {
+      "comment" : "Settings › Keyboard › Experiments: title of the Adaptive touch reset confirmation (#1014).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptive Berührung zurücksetzen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Restablecer el toque adaptativo?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialiser le toucher adaptatif ?"
+          }
+        }
+      }
+    },
     "Second language" : {
       "comment" : "Settings › Keyboard › Experiments: picker for the bilingual partner language.",
       "localizations" : {
@@ -5637,6 +5752,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activez d’abord la correction spatiale dans les réglages du clavier."
+          }
+        }
+      }
+    },
+    "The keyboard forgets where you tap each key and starts learning again from your next words." : {
+      "comment" : "Settings › Keyboard › Experiments: message of the Adaptive touch reset confirmation (#1014).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Tastatur vergisst, wo du jede Taste triffst, und lernt ab deinen nächsten Wörtern neu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El teclado olvida dónde pulsas cada tecla y vuelve a aprender a partir de tus próximas palabras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le clavier oublie où vous tapez sur chaque touche et recommence à apprendre à partir de vos prochains mots."
           }
         }
       }

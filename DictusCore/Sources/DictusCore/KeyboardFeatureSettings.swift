@@ -23,17 +23,16 @@ import Foundation
 /// Reading "absent means default" needs nobody to remember anything, and changing a
 /// default later reaches every install that never touched the switch.
 ///
-/// The keyboard reads swipe typing, spatial autocorrect, the bilingual check (with its
-/// partner language), Apple's dictionary in English, the English capital I, the English
-/// context choice, the letter before the apostrophe, the paste pill, the suggestion bar's
-/// look and the delete swipe from here.
+/// The keyboard reads swipe typing, spatial autocorrect, Adaptive touch, the bilingual check
+/// (with its partner language), Apple's dictionary in English, the English capital I, the
+/// English context choice, the letter before the apostrophe, the paste pill, the suggestion
+/// bar's look and the delete swipe from here.
 ///
 /// WHY "absent means default" is also what keeps a user's choice when a default changes
 /// (2.1 turned nine of them on): a switch the user flipped is stored, true or false, and a
 /// stored value always wins; only a key that was never written follows the new default.
 /// Nothing writes these keys but the switches themselves (`@AppStorage` writes on a flip,
-/// never on a read) and the Debug launch arguments. Adaptive touch has no keyboard code reading
-/// its switch on this branch (#1018 adds it).
+/// never on a read) and the Debug launch arguments.
 ///
 /// Seven of them have no switch in a Release build (Pierre, 2026-11-30, after build 52:
 /// the Keyboard page was too busy): see `alwaysOnInRelease(_:in:)`. All of them, those seven
@@ -174,12 +173,15 @@ public struct KeyboardFeatureSettings {
 
     // MARK: - Rules
 
-    /// Whether Adaptive touch changes anything: it moves the key centres the spatial
-    /// decoder reads, so without the decoder it has nothing to act on. The decoder as it
-    /// acts (`isSpatialAutocorrectEffective`), not its stored switch: in Release the decoder
-    /// is always on, whatever is stored.
+    /// Whether Adaptive touch acts: its Experiments switch, off by default and the user's
+    /// choice on every build since 2.1 (Pierre, 2026-12-02), and only while spatial
+    /// autocorrect acts too — it moves the key centres the spatial decoder reads, so
+    /// without the decoder it has nothing to act on. The decoder as it acts
+    /// (`isSpatialAutocorrectEffective`), not its stored switch: in Release the decoder is
+    /// always on, whatever is stored. The keyboard reads it at each appearance
+    /// (`AdaptiveTouchRuntime.refresh`).
     public var isAdaptiveTouchEffective: Bool {
-        Self.isAdaptiveTouchEffective(adaptiveTouch: adaptiveTouch, spatialAutocorrect: isSpatialAutocorrectEffective)
+        Self.experiment(adaptiveTouch, default: Defaults.adaptiveTouch, on: channel) && isSpatialAutocorrectEffective
     }
 
     /// Spatial autocorrect as it acts in this build, from a stored value the caller already
@@ -192,26 +194,26 @@ public struct KeyboardFeatureSettings {
     }
 
     /// The same rule on values the caller already holds — the screen's `@AppStorage`
-    /// bindings, which redraw on change where a read of the store would not.
+    /// bindings, which redraw on change where a read of the store would not. The channel
+    /// is left out: the screen exists only where the stored switches act.
     public static func isAdaptiveTouchEffective(adaptiveTouch: Bool, spatialAutocorrect: Bool) -> Bool {
         adaptiveTouch && spatialAutocorrect
     }
 
-    /// Whether the app shows its Experiments page: on a test build (Debug, TestFlight),
-    /// never in the App Store build (Pierre, 2026-11-24).
+    /// Whether the app shows its Experiments page: on every build since 2.1, the App Store
+    /// one included (Pierre, 2026-12-02: adaptive touch ships as an opt-in experiment).
+    /// From 2026-11-24 to then it was test builds (Debug, TestFlight) only.
     public var isExperimentsPageVisible: Bool { Self.isExperimentsPageVisible(on: channel) }
 
     /// The rule behind `isExperimentsPageVisible`.
     ///
-    /// WHY `BuildChannel` and not a detection of its own: it already tells a test build
-    /// from the App Store one (#861), and every doubt it has resolves to `.appStore` —
-    /// here the side that shows nothing. Two detections could disagree on the same
-    /// binary; one cannot. Its limits are in `BuildChannel.current`; the one that matters
-    /// here is that it is reliable in the app, which is where the page is.
+    /// WHY it still takes a `BuildChannel`: a future experiment may again be meant for
+    /// test builds only, and the channel is the one detection the app and the keyboard
+    /// share (#861). Both channels answer true today, so the keyboard's view of the
+    /// channel, which may read `.appStore` from a TestFlight install, changes nothing.
     public static func isExperimentsPageVisible(on channel: BuildChannel) -> Bool {
         switch channel {
-        case .testBuild: return true
-        case .appStore: return false
+        case .testBuild, .appStore: return true
         }
     }
 

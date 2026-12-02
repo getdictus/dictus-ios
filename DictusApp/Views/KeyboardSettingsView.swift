@@ -130,9 +130,8 @@ struct KeyboardSettingsView: View {
                 debugOnlySection
             }
 
-            // Test builds only (Debug, TestFlight): `isExperimentsPageVisible` reads the
-            // binary's `BuildChannel`, cached at launch. The App Store build has no row and
-            // no way into the page.
+            // Every build since 2.1, the App Store one included (`isExperimentsPageVisible`):
+            // adaptive touch ships there as an opt-in experiment, off by default.
             if KeyboardFeatureSettings().isExperimentsPageVisible {
                 Section {
                     NavigationLink("Experiments") {
@@ -140,7 +139,7 @@ struct KeyboardSettingsView: View {
                     }
                     .accessibilityIdentifier("settings.keyboard.experiments")
                 } footer: {
-                    Text("Keyboard features still being tested, off by default. Only in test versions of Dictus.")
+                    Text("Keyboard features still being tested, off by default.")
                 }
             }
         }

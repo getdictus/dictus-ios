@@ -687,6 +687,9 @@ final internal class GiellaKeyboardView: UIView,
         var point: CGPoint = .zero
         /// The finger pressing the key: the only one that moves it or types it (#1089).
         let touch: UITouch
+        /// The finger slid onto this key from another: its point says nothing about where
+        /// the user aims, so Adaptive touch does not learn from it (#1014).
+        var slid = false
 
         /// This key as `PendingKey` sees it, whose rule says which finger may move or type it.
         var pending: PendingKey<UITouch, ActiveKey> { PendingKey(key: self, finger: touch) }
@@ -699,6 +702,8 @@ final internal class GiellaKeyboardView: UIView,
     /// `didTriggerKey`; nil for a key picked in a long-press popup. Only the spatial
     /// decoder reads it, through `DictusKeyboardBridge`.
     private(set) var lastTriggerPoint: CGPoint?
+    /// Whether the finger slid onto that key from another (#1014).
+    private(set) var lastTriggerSlid = false
 
     private var spatialKeysCache: (size: CGSize, rows: Int, keys: SpatialDecoder.Keys)?
 
@@ -935,6 +940,7 @@ final internal class GiellaKeyboardView: UIView,
             if key.type.triggersOnTouchUp {
                 if let delegate = delegate {
                     lastTriggerPoint = active.point
+                    lastTriggerSlid = active.slid
                     delegate.didTriggerKey(key)
                 }
             }
@@ -988,6 +994,7 @@ final internal class GiellaKeyboardView: UIView,
                 if key.type.triggersOnTouchDown {
                     if let delegate = delegate {
                         lastTriggerPoint = touchPoint
+                        lastTriggerSlid = false
                         delegate.didTriggerKey(key)
                     }
                 }
@@ -1163,7 +1170,8 @@ final internal class GiellaKeyboardView: UIView,
                 return
             }
             let keyUnder = keyIndexPath(at: movePoint).map { indexPath in
-                ActiveKey(key: currentPage[indexPath.section][indexPath.row], indexPath: indexPath, point: movePoint, touch: touch)
+                ActiveKey(key: currentPage[indexPath.section][indexPath.row], indexPath: indexPath, point: movePoint, touch: touch,
+                          slid: active.slid || active.indexPath != indexPath)
             }
             activeKey = active.pending.moved(touch, onto: keyUnder)?.key
         }
@@ -1215,6 +1223,7 @@ final internal class GiellaKeyboardView: UIView,
                 delegate?.didSwipeKey(active.key)
             } else {
                 lastTriggerPoint = active.point
+                lastTriggerSlid = active.slid
                 delegate?.didTriggerKey(active.key)
             }
         }
