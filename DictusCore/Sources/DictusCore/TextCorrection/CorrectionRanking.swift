@@ -7,8 +7,8 @@ public struct CorrectionCandidate: Equatable, Sendable {
     /// The dictionary word, lowercased, without any apostrophe prefix.
     public let word: String
     /// Weighted edit cost from the typed word, as the trie scores it: about 0.4 for a
-    /// neighbouring key, 0.15 for a missing accent, 0.7 for two swapped letters, 1.0 for
-    /// a letter too many or too few.
+    /// neighbouring key, 0.15 for a missing accent, 0.35 for two swapped letters alone
+    /// (0.7 with another edit, #1110), 1.0 for a letter too many or too few.
     public let cost: Double
     /// The trie's frequency, log-normalized to 0...65535.
     public let frequency: UInt16
