@@ -214,6 +214,8 @@ final class VoiceNoteProcessor: ObservableObject {
             self?.runTask = nil
             // The queue was what still needed the engine (#380).
             DictationCoordinator.shared.releaseWarmStateIfImmediate(after: "voiceNotes")
+            // A switch to Parakeet may be waiting for the queue to end (#1057).
+            NotificationCenter.default.post(name: .dictusVoiceNoteQueueFinished, object: nil)
         }
     }
 
