@@ -100,6 +100,11 @@ struct OnboardingView: View {
     /// trailing one.
     @State private var isGoingBack = false
 
+    /// Whether the completion step asks about the recommended model (#1057, design v3).
+    /// Decided when the step is reached, not on every redraw: the answer and the switch
+    /// change what `ModelOfferPage.isShown` reads, and the page must stay up through both.
+    @State private var showsModelOffer = ModelOfferPage.isShown
+
     /// Reset when the first dictation is left, so Home does not open on its transcription.
     @EnvironmentObject private var coordinator: DictationCoordinator
 
@@ -188,7 +193,13 @@ struct OnboardingView: View {
                     case .stopStandby:
                         StopStandbyPage(onNext: advance)
                     case .completion:
-                        OnboardingSuccessView(onComplete: finish)
+                        // Apple's route with a model downloading behind it (#1057): the last
+                        // step first asks whether to use it, then ends on the usual screen.
+                        if showsModelOffer {
+                            ModelOfferPage(modelManager: modelManager, onFinish: finish)
+                        } else {
+                            OnboardingSuccessView(onComplete: finish)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -321,6 +332,9 @@ struct OnboardingView: View {
     }
 
     private func go(to newStep: OnboardingStep) {
+        if newStep == .completion {
+            showsModelOffer = ModelOfferPage.isShown
+        }
         OnboardingStep.save(newStep)
         show(newStep, goingBack: false)
     }
@@ -401,8 +415,9 @@ struct OnboardingView: View {
     /// download's completion records the model as `activeModel` as it always did, but the
     /// engine choice stays Apple (`ensureEngineReady` resolves Apple first).
     private func startDownloadBehindApple(_ download: OnboardingConfirmDownload) {
-        if download.marksParakeetHandoff {
-            ParakeetHandoff.markPending(in: AppGroup.defaults)
+        if download.marksParakeetHandoff, let model = download.model {
+            // An offer, answered on the last step (#1057, design v3); the download starts now.
+            ParakeetHandoff.markOffered(model: model, in: AppGroup.defaults)
         } else {
             ParakeetHandoff.cancel(in: AppGroup.defaults)
         }
