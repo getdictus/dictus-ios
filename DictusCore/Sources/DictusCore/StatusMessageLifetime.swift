@@ -88,6 +88,21 @@ public struct StatusMessageLifetime: Equatable, Sendable {
     /// Reset by every `advance`: a hold belongs to one message, never to the slot.
     public private(set) var holdsUntilUserAction = false
 
+    /// Whether the current message is the keyboard's own verdict that the recording
+    /// was lost ("Recording interrupted"), as opposed to a failure DictusApp reported
+    /// (#1152).
+    ///
+    /// ### Why that verdict is withdrawn when text arrives
+    ///
+    /// The keyboard reaches it by inference: no waveform and no heartbeat for 5 s. The
+    /// app may still be transcribing, and on device (build 63) it was -- the text came
+    /// eleven seconds after the message. A failure the app reported is a fact; this
+    /// one is a guess the arriving text has just refuted, and leaving it up also hides
+    /// the recovered-text pill, which ranks below an error in `ToolbarCentreSlot`.
+    ///
+    /// Reset by every `advance`, like the hold.
+    public private(set) var isLostRecordingVerdict = false
+
     public init(current: Int = 0) {
         self.current = current
     }
@@ -95,6 +110,18 @@ public struct StatusMessageLifetime: Equatable, Sendable {
     /// Mark the current message as one that stays until the user acts (#933).
     public mutating func holdCurrentUntilUserAction() {
         holdsUntilUserAction = true
+    }
+
+    /// Mark the current message as the keyboard's "recording lost" verdict (#1152).
+    public mutating func markCurrentAsLostRecordingVerdict() {
+        isLostRecordingVerdict = true
+    }
+
+    /// Whether text arriving for the dictation takes the current message down: only
+    /// the keyboard's own "recording lost" verdict, which the text disproves (#1152).
+    /// A failure DictusApp reported stays, and so does a timed notice.
+    public var clearsOnTranscriptionArrival: Bool {
+        isLostRecordingVerdict
     }
 
     /// Whether a user action (a keystroke, a tap on the message, a new dictation)
@@ -114,6 +141,7 @@ public struct StatusMessageLifetime: Equatable, Sendable {
     public mutating func advance() -> Int {
         current += 1
         holdsUntilUserAction = false
+        isLostRecordingVerdict = false
         return current
     }
 

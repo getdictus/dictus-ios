@@ -16,6 +16,12 @@ extension DictationCoordinator {
     /// DictationCoordinator.swift, which sits at the #146 file-length budget.
     private static var transcriptionAudioSeconds: TimeInterval = 0
 
+    /// DictusApp's heartbeat during a post-recording stage (#1152): armed and disarmed
+    /// with the stage watchdog below, because the audio engine that otherwise writes
+    /// the heartbeat may be stopped (an interruption, #851) while the stage runs.
+    /// Static for the reason `transcriptionAudioSeconds` is.
+    private static let stageHeartbeat = StageHeartbeat()
+
     /// Enters `.transcribing` for a recording of `audioSeconds`, so the stage watchdog
     /// armed by `updateStatus` is sized for it (#963).
     func enterTranscription(audioSeconds: TimeInterval) {
@@ -60,6 +66,7 @@ extension DictationCoordinator {
     func startStageWatchdog(for status: DictationStatus, stageStartedAt: Date = Date()) {
         stopStageWatchdog()
         guard let timeout = stageWatchdogTimeout(for: status) else { return }
+        Self.stageHeartbeat.arm()
         let armedAt = Date()
         stageWatchdog = Timer.scheduledTimer(withTimeInterval: timeout, repeats: false) { [weak self] _ in
             guard let self = self else { return }
@@ -98,6 +105,7 @@ extension DictationCoordinator {
     func stopStageWatchdog() {
         stageWatchdog?.invalidate()
         stageWatchdog = nil
+        Self.stageHeartbeat.disarm()
     }
 
     /// The stage watchdog fired: re-arm it, and return true, when it fired late because
