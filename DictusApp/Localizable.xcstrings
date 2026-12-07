@@ -17332,7 +17332,53 @@
         }
       }
     },
-    "😊" : {}
+    "😊" : {},
+    "iPhone Duo layout" : {
+      "comment" : "Settings › Keyboard, Debug builds only: switch for the iPhone Duo's own key plane (#1157).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone-Duo-Layout"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disposición iPhone Duo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disposition iPhone Duo"
+          }
+        }
+      }
+    },
+    "iPhone Duo only: Apple's key sizes, folded and open. Debug builds only; off in TestFlight and App Store builds." : {
+      "comment" : "Settings › Keyboard, Debug builds only: footer of the iPhone Duo layout switch (#1157).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur iPhone Duo: Apples Tastengröße, zugeklappt und aufgeklappt. Nur in Debug-Builds; in TestFlight- und App-Store-Builds aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo iPhone Duo: el tamaño de las teclas de Apple, plegado y desplegado. Solo en compilaciones Debug; desactivado en las compilaciones de TestFlight y App Store."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo uniquement : la taille des touches d’Apple, plié et déplié. Builds Debug uniquement ; désactivé dans les builds TestFlight et App Store."
+          }
+        }
+      }
+    }
   },
   "version" : "1.1"
 }
