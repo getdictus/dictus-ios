@@ -1,0 +1,4 @@
+iphone17 portrait: identical: 0 of 3162132 px differ (1206x2622, from y 0 px)
+iphone17 landscape: identical: 0 of 3162132 px differ (2622x1206, from y 0 px)
+16e portrait: identical: 0 of 2962440 px differ (1170x2532, from y 0 px)
+16e landscape: identical: 0 of 2962440 px differ (2532x1170, from y 0 px)

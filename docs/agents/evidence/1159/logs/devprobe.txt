@@ -1,0 +1,10 @@
+# tools/devprobe.swift compiled with each DeviceKit's Device.generated.swift, run with `simctl spawn` in each simulator.
+swipe-1156-iphone17 (iOS 27.2):
+  DeviceKit 5.9.0:  DEVPROBE model=iPhone18,3 Device.current=Simulator (iPhone 17) diagonal=6.3 isPhone=true
+  DeviceKit 5.10.0: DEVPROBE model=iPhone18,3 Device.current=Simulator (iPhone 17) diagonal=6.3 isPhone=true
+swipe-1156-16e (iOS 27.2):
+  DeviceKit 5.9.0:  DEVPROBE model=iPhone17,5 Device.current=Simulator (iPhone 16e) diagonal=6.1 isPhone=true
+  DeviceKit 5.10.0: DEVPROBE model=iPhone17,5 Device.current=Simulator (iPhone 16e) diagonal=6.1 isPhone=true
+swipe-1156-duo (iOS 27.2 24B91016s, Duo runtime):
+  DeviceKit 5.9.0:  DEVPROBE model=iPhone19,4 Device.current=Simulator (iPhone19,4) diagonal=-1.0 isPhone=true
+  DeviceKit 5.10.0: DEVPROBE model=iPhone19,4 Device.current=Simulator (iPhone Duo) diagonal=5.4 isPhone=true

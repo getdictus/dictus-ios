@@ -1,0 +1,80 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -resolvePackageDependencies -project Dictus.xcodeproj -scheme DictusApp -derivedDataPath build/DerivedData
+
+Resolve Package Graph
+
+Fetching from https://github.com/argmaxinc/WhisperKit.git (cached)
+
+Fetching from https://github.com/devicekit/DeviceKit.git (cached)
+
+Fetching from https://github.com/FluidInference/FluidAudio.git (cached)
+
+Fetching from https://github.com/huggingface/swift-transformers.git (cached)
+
+Fetching from https://github.com/apple/swift-argument-parser.git (cached)
+
+Fetching from https://github.com/huggingface/swift-jinja.git (cached)
+
+Fetching from https://github.com/apple/swift-crypto.git (cached)
+
+Fetching from https://github.com/apple/swift-collections.git (cached)
+
+Fetching from https://github.com/ibireme/yyjson.git (cached)
+
+Fetching from https://github.com/apple/swift-asn1.git (cached)
+
+Creating working copy of package ‘swift-jinja’
+
+Checking out 2.5.2 of package ‘swift-jinja’
+
+Creating working copy of package ‘swift-crypto’
+
+Checking out 4.5.2 of package ‘swift-crypto’
+
+Creating working copy of package ‘swift-asn1’
+
+Checking out 1.7.6 of package ‘swift-asn1’
+
+Creating working copy of package ‘FluidAudio’
+
+Checking out 0.15.8 of package ‘FluidAudio’
+
+Creating working copy of package ‘DeviceKit’
+
+Checking out 5.9.0 of package ‘DeviceKit’
+
+Creating working copy of package ‘swift-transformers’
+
+Checking out 1.1.9 of package ‘swift-transformers’
+
+Creating working copy of package ‘yyjson’
+
+Checking out 0.12.0 of package ‘yyjson’
+
+Creating working copy of package ‘WhisperKit’
+
+Checking out 0.18.0 of package ‘WhisperKit’
+
+Creating working copy of package ‘swift-collections’
+
+Checking out 1.7.7 of package ‘swift-collections’
+
+Creating working copy of package ‘swift-argument-parser’
+
+Checking out 1.8.2 of package ‘swift-argument-parser’
+
+
+Resolved source packages:
+  swift-argument-parser: https://github.com/apple/swift-argument-parser.git @ 1.8.2
+  swift-collections: https://github.com/apple/swift-collections.git @ 1.7.7
+  swift-asn1: https://github.com/apple/swift-asn1.git @ 1.7.6
+  DictusCore: /Users/pierre/.t3/worktrees/dictus/chore-1156-devicekit-5--3fb1ddcb6efa908f/DictusCore @ local
+  Jinja: https://github.com/huggingface/swift-jinja.git @ 2.5.2
+  swift-crypto: https://github.com/apple/swift-crypto.git @ 4.5.2
+  FluidAudio: https://github.com/FluidInference/FluidAudio.git @ 0.15.8
+  DeviceKit: https://github.com/devicekit/DeviceKit.git @ 5.9.0
+  swift-transformers: https://github.com/huggingface/swift-transformers.git @ 1.1.9
+  yyjson: https://github.com/ibireme/yyjson.git @ 0.12.0
+  whisperkit: https://github.com/argmaxinc/WhisperKit.git @ 0.18.0
+
+resolved source packages: swift-argument-parser, swift-collections, swift-asn1, DictusCore, Jinja, swift-crypto, FluidAudio, DeviceKit, swift-transformers, yyjson, whisperkit
