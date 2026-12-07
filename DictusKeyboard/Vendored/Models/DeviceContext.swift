@@ -17,6 +17,8 @@ struct DeviceContext {
     var isPad: Bool { device.isPad }
     var isPhone: Bool { device.isPhone }
     var hasSensorHousing: Bool { device.hasSensorHousing }
+    /// The iPhone Duo (`iPhone19,4`), and its simulator. DeviceKit 5.10.0 (#1156).
+    var isFoldable: Bool { device.isFoldable }
 
     var screenInches: CGFloat {
         let maxSupportedInches = 13.0

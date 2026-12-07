@@ -89,6 +89,11 @@ struct KeyboardSettingsView: View {
     @AppStorage(SharedKeys.keyboardPasteTranscription, store: UserDefaults(suiteName: AppGroup.identifier))
     private var pasteTranscription = KeyboardFeatureSettings.Defaults.pasteTranscription
 
+    /// The iPhone Duo's key plane (#1157): Debug builds only, off by default, and off in
+    /// Release whatever is stored (`KeyboardFeatureSettings.isDuoKeyPlaneEffective`).
+    @AppStorage(SharedKeys.keyboardDuoKeyPlane, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var duoKeyPlane = KeyboardFeatureSettings.Defaults.duoKeyPlane
+
     /// Bumped whenever the Layout picker writes, to re-evaluate the body. Since #272 the
     /// layout is stored per keyboard language, so there is no single key to observe.
     @State private var layoutRevision = 0
@@ -133,6 +138,7 @@ struct KeyboardSettingsView: View {
             // Store have no switch for these seven, which are always on there.
             if KeyboardFeatureSettings().areDebugOnlySwitchesVisible {
                 debugOnlySection
+                duoKeyPlaneSection
             }
 
             // Every build since 2.1, the App Store one included (`isExperimentsPageVisible`):
@@ -318,6 +324,18 @@ struct KeyboardSettingsView: View {
             Text("Debug")
         } footer: {
             Text("Debug builds only. In TestFlight and App Store builds these features are always on, whatever is set here.")
+        }
+    }
+
+    /// The iPhone Duo's key plane (#1157), under the Debug section. Its own section because
+    /// its footer says the opposite of the one above: off, not on, in TestFlight and the App
+    /// Store.
+    private var duoKeyPlaneSection: some View {
+        Section {
+            Toggle("iPhone Duo layout", isOn: $duoKeyPlane)
+                .accessibilityIdentifier("settings.keyboard.duoKeyPlane")
+        } footer: {
+            Text("iPhone Duo only: Apple's key sizes, folded and open. Debug builds only; off in TestFlight and App Store builds.")
         }
     }
 

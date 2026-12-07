@@ -70,6 +70,9 @@ public struct KeyboardFeatureSettings {
         public static let englishContractions = true
         /// 2.1 (#1078, Pierre, 2026-11-30).
         public static let frenchEverydayWords = true
+        /// Off, and a Debug-only switch (#1157, Pierre, 2026-12-07): the iPhone Duo's own key
+        /// plane, still to be checked on a device.
+        public static let duoKeyPlane = false
     }
 
     private let store: UserDefaults
@@ -169,6 +172,12 @@ public struct KeyboardFeatureSettings {
     public var frenchEverydayWords: Bool {
         get { bool(SharedKeys.keyboardFrenchEverydayWords, default: Defaults.frenchEverydayWords) }
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardFrenchEverydayWords) }
+    }
+
+    /// The user's choice only. Whether it acts is `isDuoKeyPlaneEffective`.
+    public var duoKeyPlane: Bool {
+        get { bool(SharedKeys.keyboardDuoKeyPlane, default: Defaults.duoKeyPlane) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardDuoKeyPlane) }
     }
 
     // MARK: - Rules
@@ -325,6 +334,24 @@ public struct KeyboardFeatureSettings {
         switch configuration {
         case .debug: return stored()
         case .release: return true
+        }
+    }
+
+    /// The iPhone Duo key plane (#1157, `KeyPlaneGeometry.forKeyboard`): the stored switch in a
+    /// Debug build, off in Release. The keyboard reads it each time it lays out its keys.
+    public var isDuoKeyPlaneEffective: Bool { Self.offInRelease(duoKeyPlane, in: configuration) }
+
+    /// A Debug-only switch for a change still being checked: the stored switch in a Debug
+    /// build, off in a Release build (TestFlight and App Store), whatever is stored. The
+    /// opposite of `alwaysOnInRelease(_:in:)`, which is for features that ship.
+    ///
+    /// WHY off rather than the stored value: the switch is shown in Debug builds only, so a
+    /// Release build must behave as if nobody had touched it, byte for byte as before the
+    /// change. `stored` is an autoclosure, so Release never reads the store.
+    public static func offInRelease(_ stored: @autoclosure () -> Bool, in configuration: BuildConfiguration) -> Bool {
+        switch configuration {
+        case .debug: return stored()
+        case .release: return false
         }
     }
 
