@@ -929,9 +929,10 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         ))
         coordinator.animate(alongsideTransition: nil) { [weak self] _ in
             guard let self, self.isOnScreen else { return }
-            self.reloadIfNumberRowChanged(trigger: "rotation")
+            // A rotation, fold or unfold keeps the page and caps lock, as Apple's does (#982).
+            self.reloadIfNumberRowChanged(trigger: "rotation", rebuild: .transition)
             // #982: after the number row, whose rebuild refreshes the marker, so never twice.
-            self.reloadIfOrientationChanged()
+            self.reloadIfOrientationChanged(rebuild: .transition)
         }
     }
 
@@ -1436,7 +1437,7 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     ///
     /// `trigger` names the caller in the log so a device capture says whether the change was
     /// noticed on appearance or on rotation.
-    private func reloadIfNumberRowChanged(trigger: String) {
+    private func reloadIfNumberRowChanged(trigger: String, rebuild: KeyboardRebuild = .appearance) {
         let drawsDigitRow = KeyboardLayouts.drawsDigitRow
         guard builtNumberRow != drawsDigitRow else { return }
 
@@ -1447,19 +1448,25 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
             details: "trigger=\(trigger) built=\(builtNumberRow.map(String.init(describing:)) ?? "nil") "
                 + "current=\(drawsDigitRow) landscape=\(DeviceContext.current.isLandscape) onScreen=\(isOnScreen)"
         ))
-        reloadKeyboardLayout()
+        reloadKeyboardLayout(for: rebuild)
     }
 
     /// Destroys the current GiellaKeyboardView and creates a new one
     /// with the current language and layout preferences from App Group.
-    private func reloadKeyboardLayout() {
+    ///
+    /// `rebuild` says whether the page on screen (123, `#+=`, caps lock, shift) is put back
+    /// on the new grid: only for a rotation, fold or unfold (#982, `KeyboardRebuild`). The
+    /// shift and symbols state the bridge keeps (`isManualShift`, caps lock before 123)
+    /// lives on the bridge, which outlives the grid, so the page is all that has to move.
+    private func reloadKeyboardLayout(for rebuild: KeyboardRebuild = .keysChanged) {
         guard let kbInputView = inputView else { return }
+        let keptPage = rebuild.pageToRestore(giellaKeyboard?.page)
 
         PersistentLog.log(.diagnosticProbe(
             component: "KeyboardViewController",
             instanceID: controllerID,
             action: "reloadLayout_begin",
-            details: "status=\(KeyboardState.shared.dictationStatus.rawValue) oldHosting=\(hostingHeightConstraint?.constant ?? -1) oldHeight=\(heightConstraint?.constant ?? -1) inputBounds=\(Int(kbInputView.bounds.width))x\(Int(kbInputView.bounds.height))"
+            details: "rebuild=\(rebuild.rawValue) keptPage=\(keptPage.map { "\($0)" } ?? "none") status=\(KeyboardState.shared.dictationStatus.rawValue) oldHosting=\(hostingHeightConstraint?.constant ?? -1) oldHeight=\(heightConstraint?.constant ?? -1) inputBounds=\(Int(kbInputView.bounds.width))x\(Int(kbInputView.bounds.height))"
         ))
 
         // Remove old keyboard. Stop its auto-repeat first: this controller and its
@@ -1478,6 +1485,9 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         let theme = Theme.current(for: traitCollection)
         let keyboard = GiellaKeyboardView(definition: definition, theme: theme)
         keyboard.translatesAutoresizingMaskIntoConstraints = false
+        if let keptPage {
+            keyboard.page = keptPage
+        }
 
         // Re-wire the bridge
         bridge?.keyboardView = keyboard
@@ -1587,7 +1597,7 @@ extension KeyboardViewController {
     /// `viewDidAppear`, in case `viewWillAppear` ran outside a window. The last two are guarded
     /// by `isOnScreen` at the call site (#128), and every call by a real mismatch: the rebuild
     /// sets the declared height (#166), so it never runs for nothing.
-    private func reloadIfOrientationChanged() {
+    private func reloadIfOrientationChanged(rebuild: KeyboardRebuild = .appearance) {
         let orientation = KeyboardSceneOrientation.current
         guard let builtLandscape, builtLandscape != orientation.isLandscape else { return }
 
@@ -1596,8 +1606,8 @@ extension KeyboardViewController {
             instanceID: controllerID,
             action: "orientationMismatchReload",
             details: "built=\(builtLandscape) current=\(orientation.isLandscape) source=\(orientation.source.rawValue) "
-                + "onScreen=\(isOnScreen)"
+                + "onScreen=\(isOnScreen) rebuild=\(rebuild.rawValue)"
         ))
-        reloadKeyboardLayout()
+        reloadKeyboardLayout(for: rebuild)
     }
 }
