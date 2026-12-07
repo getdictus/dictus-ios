@@ -90,6 +90,17 @@ struct HomeView: View {
 
     private static let dashboardSpace = "home.dashboard"
 
+    /// The fade at the bottom of the cards when they scroll.
+    private static let scrollFadeHeight: CGFloat = 32
+
+    /// Whether the Home Pro card is the trial reminder, « Votre essai Pro se termine dans
+    /// N jours » (#593). Only that state can fold into the header badge.
+    private var showsTrialReminder: Bool {
+        guard PremiumFlags.paywallVisible else { return false }
+        if case .trialEnding = proStatus.homeCardContent(activeFeatures: switches.onCount) { return true }
+        return false
+    }
+
     /// What the history offers this user (#70, corrected 2026-08-28): the feature is
     /// Pro, so the hint and the gesture are open, locked, or absent.
     ///
@@ -122,15 +133,37 @@ struct HomeView: View {
             // the history (#70) away from most of the screen. Here it exists only on
             // the screens that need it, and there the mic and the hint below it,
             // which stay outside, are still where the swipe starts.
+            //
+            // Three steps, the first that fits wins. When the cards do not fit as they
+            // are, the trial reminder card folds into the header's « Pro · N jours
+            // restants » badge, which already says the same thing and opens the same
+            // hub (`foldsTrialReminder`). That is what lets the stats card (#728) sit on
+            // an iPhone 15 Pro Max with no scrolling. Only then do the cards scroll, still
+            // folded, so the time-sensitive line stays at the top rather than under the fold.
             ViewThatFits(in: .vertical) {
                 // Centred in the space above the mic. A frame and not a `Spacer` on
                 // each side: two collapsed spacers in a 24 pt stack still cost 64 pt,
                 // which is what tipped an iPhone SE height into scrolling.
-                dashboardCards
+                dashboardCards(foldsTrialReminder: false)
+                    .frame(maxHeight: .infinity)
+                dashboardCards(foldsTrialReminder: true)
                     .frame(maxHeight: .infinity)
                 ScrollView {
-                    dashboardCards
+                    dashboardCards(foldsTrialReminder: true)
                 }
+                // A card crossing the bottom edge fades out instead of being sliced,
+                // and the indicator flashes once: both say « there is more below ».
+                // The content margin is the fade's height, so the last card, scrolled
+                // to, sits above the fade in full.
+                .contentMargins(.bottom, Self.scrollFadeHeight, for: .scrollContent)
+                .mask {
+                    VStack(spacing: 0) {
+                        Rectangle()
+                        LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                            .frame(height: Self.scrollFadeHeight)
+                    }
+                }
+                .scrollIndicatorsFlash(onAppear: true)
             }
             .homeSmartModeRingBackdrop(ringSession != nil)
 
@@ -274,10 +307,14 @@ struct HomeView: View {
     // MARK: - Dashboard Cards
 
     /// Logo, model, last transcription and Pro card.
-    private var dashboardCards: some View {
-        VStack(spacing: 24) {
+    ///
+    /// - Parameter foldsTrialReminder: the trial reminder card is left out and the
+    ///   header's badge opens the hub in its place. Nothing changes in any other state.
+    private func dashboardCards(foldsTrialReminder: Bool) -> some View {
+        let folded = foldsTrialReminder && showsTrialReminder
+        return VStack(spacing: 24) {
             // Logo mark
-            logoSection
+            logoSection(opensTrialOffer: folded)
 
             // Model status card
             modelStatusCard
@@ -330,7 +367,7 @@ struct HomeView: View {
             // 16 a subscriber's way into the hub. Gated behind
             // PremiumFlags.paywallVisible until the first Pro
             // feature ships and ASC setup is done (#236, #79, #215).
-            if PremiumFlags.paywallVisible {
+            if PremiumFlags.paywallVisible, !folded {
                 ProBannerView { showPaywall = true }
             }
         }
@@ -349,7 +386,10 @@ struct HomeView: View {
     /// Static 3-bar brand logo at the top of the home screen.
     /// Subscribers see the Dictus Pro gradient wordmark from the paywall hero,
     /// a quiet permanent reminder of what they unlocked.
-    private var logoSection: some View {
+    ///
+    /// - Parameter opensTrialOffer: the trial reminder card is folded into the badge
+    ///   (`dashboardCards(foldsTrialReminder:)`), so the badge takes its tap and a chevron.
+    private func logoSection(opensTrialOffer: Bool) -> some View {
         VStack(spacing: 8) {
             DictusLogo(height: 60)
                 .padding(.top, 8)
@@ -367,7 +407,15 @@ struct HomeView: View {
                 // (#593): discreet, never a nag, and honest about the wordmark above
                 // it, which would otherwise read as a subscription.
                 if let daysLeft = proStatus.trialBadgeDaysLeft {
-                    ProTrialBadge(daysLeft: daysLeft)
+                    if opensTrialOffer {
+                        Button { showPaywall = true } label: {
+                            ProTrialBadge(daysLeft: daysLeft, showsChevron: true)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("home.trialBadge")
+                    } else {
+                        ProTrialBadge(daysLeft: daysLeft)
+                    }
                 }
             } else {
                 Text("Dictus")

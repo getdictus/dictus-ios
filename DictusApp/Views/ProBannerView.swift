@@ -160,13 +160,22 @@ struct ProBannerView: View {
 /// of a plural sentence are how one of them ends up saying "1 days".
 struct ProTrialBadge: View {
     let daysLeft: Int
+    /// Home's badge when it stands in for the trial reminder card and opens the hub.
+    var showsChevron = false
 
     var body: some View {
-        Text("Pro · \(daysLeft) days left")
-            .font(.dictusCaption.weight(.semibold))
-            .foregroundColor(.dictusAccentHighlight)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 3)
-            .background(Capsule().fill(Color.dictusAccent.opacity(0.15)))
+        HStack(spacing: 4) {
+            Text("Pro · \(daysLeft) days left")
+            if showsChevron {
+                Image(systemName: "chevron.right")
+                    .font(.caption2.weight(.bold))
+                    .accessibilityHidden(true)
+            }
+        }
+        .font(.dictusCaption.weight(.semibold))
+        .foregroundColor(.dictusAccentHighlight)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 3)
+        .background(Capsule().fill(Color.dictusAccent.opacity(0.15)))
     }
 }
