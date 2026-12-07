@@ -220,8 +220,26 @@ final class KeyPlaneDuoTests: XCTestCase {
         XCTAssertFalse(KeyboardFeatureSettings.forKeyboard(store: defaults, configuration: .release).isDuoKeyPlaneEffective)
         XCTAssertEqual(defaults.object(forKey: SharedKeys.keyboardDuoKeyPlane) as? Bool, true)
 
+        XCTAssertTrue(KeyboardFeatureSettings.isDuoKeyPlaneEffective(store: defaults, in: .debug))
+        XCTAssertFalse(KeyboardFeatureSettings.isDuoKeyPlaneEffective(store: defaults, in: .release))
+
         KeyboardFeatureSettings(store: defaults, configuration: .debug).duoKeyPlane = false
         XCTAssertFalse(KeyboardFeatureSettings.forKeyboard(store: defaults, configuration: .debug).isDuoKeyPlaneEffective)
+        XCTAssertFalse(KeyboardFeatureSettings.isDuoKeyPlaneEffective(store: defaults, in: .debug))
+        defaults.removeObject(forKey: SharedKeys.keyboardDuoKeyPlane)
+        XCTAssertFalse(KeyboardFeatureSettings.isDuoKeyPlaneEffective(store: defaults, in: .debug), "absent is off")
+    }
+
+    /// The keyboard's static check does not even touch the store in Release.
+    func testTheKeyboardsCheckReadsNothingInRelease() throws {
+        let defaults = try scratchDefaults()
+        defaults.set(true, forKey: SharedKeys.keyboardDuoKeyPlane)
+        var touched = false
+        let store: () -> UserDefaults = { touched = true; return defaults }
+        XCTAssertFalse(KeyboardFeatureSettings.isDuoKeyPlaneEffective(store: store(), in: .release))
+        XCTAssertFalse(touched)
+        XCTAssertTrue(KeyboardFeatureSettings.isDuoKeyPlaneEffective(store: store(), in: .debug))
+        XCTAssertTrue(touched)
     }
 
     /// Release never reads the store: `stored` is an autoclosure.
