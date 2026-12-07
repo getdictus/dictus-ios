@@ -1,0 +1,4 @@
+cover (y 373-678): differing pixels: 0 of 1279170
+cover-turned (y 221-466): differing pixels: 0 of 1494990
+open-upright (y 424-669): differing pixels: 0 of 2096955
+open-turned (y 601-951): differing pixels: 0 of 2107350

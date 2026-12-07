@@ -1,0 +1,19 @@
+3c3
+< commit: `349f974938dc0f2a5dbb5df35dfb8e9b51fd9881`
+---
+> commit: `d55faddf7c77ca8188657d1013c2546dbb29a20d`
+35,38c35,38
+< | fr | letter | 669 | 0.17 | 0.96 | 117.97 |
+< | fr | space | 152 | 0.14 | 0.88 | 5.30 |
+< | en | letter | 627 | 1.80 | 3.56 | 287.91 |
+< | en | space | 155 | 0.10 | 1.09 | 2.36 |
+---
+> | fr | letter | 669 | 0.17 | 0.95 | 97.89 |
+> | fr | space | 152 | 0.14 | 0.83 | 7.33 |
+> | en | letter | 627 | 1.80 | 3.47 | 277.58 |
+> | en | space | 155 | 0.10 | 1.15 | 2.29 |
+
+taps.tsv without the timing columns (engine_us, hit_ns, journal_ns, adaptive_ns): identical
+commits.tsv: identical
+texts.tsv: identical
+register.tsv: identical

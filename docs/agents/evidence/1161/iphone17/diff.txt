@@ -1,0 +1,8 @@
+off portrait (keyboard, y 440-874 pt): differing pixels: 0 of 1570212
+off landscape (keyboard, y 118-402 pt): differing pixels: 0 of 2233944
+on portrait (keyboard, y 440-874 pt): differing pixels: 0 of 1570212
+on landscape (keyboard, y 118-402 pt): differing pixels: 0 of 2233944
+off portrait key frames: identical to develop
+on portrait key frames: identical to develop
+off landscape key frames: identical to develop
+on landscape key frames: identical to develop

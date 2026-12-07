@@ -1,0 +1,22 @@
+image 1206x2622 px, scale 3.0, scanned y 440.0-874.0 pt, 7 bands
+row 1: y 513.3-534.7 h 21.3 | 1 keys, first x 5.3, last end 396.7
+   widths: 391.3
+   gaps:   
+row 2: y 591.0-634.0 h 43.0 | 10 keys, first x 6.7, last end 395.3
+   widths: 33.3 33.7 33.7 33.7 33.7 33.7 33.7 33.7 33.7 33.3
+   gaps:   6.0 6.0 5.7 6.0 5.7 6.0 5.7 6.0 5.7
+row 3: y 645.3-688.3 h 43.0 | 10 keys, first x 6.7, last end 395.3
+   widths: 33.3 33.7 33.7 33.7 33.7 33.7 33.7 33.7 33.7 33.3
+   gaps:   6.0 6.0 5.7 6.0 5.7 6.0 5.7 6.0 5.7
+row 4: y 699.3-742.3 h 43.0 | 9 keys, first x 6.7, last end 395.7
+   widths: 53.0 33.7 33.7 33.7 33.7 33.7 33.7 33.7 53.3
+   gaps:   6.0 6.0 5.7 6.0 5.7 6.0 5.7 6.0
+row 5: y 753.3-796.3 h 43.0 | 4 keys, first x 6.7, last end 395.7
+   widths: 43.3 43.3 211.3 73.0
+   gaps:   6.0 6.0 6.0
+row 6: y 802.7-815.7 h 13.0 | 0 keys, first x -, last end -
+   widths: 
+   gaps:   
+row 7: y 816.3-874.0 h 57.7 | 1 keys, first x 8.3, last end 393.7
+   widths: 385.3
+   gaps:   
