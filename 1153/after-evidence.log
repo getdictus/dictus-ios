@@ -1,0 +1,10 @@
+[2026-12-07T14:49:05Z] ERROR   [dictation] <APP> dictationFailed error=injected slowTranscription (DictusDebugInjectDictationFailure)
+[2026-12-07T14:49:07Z] INFO    [dictation] <KBD> statusChanged from=idle to=ready source=keyboardState
+[2026-12-07T14:49:13Z] INFO    [dictation] <APP> statusChanged from=idle to=transcribing source=coordinator
+[2026-12-07T14:49:14Z] INFO    [dictation] <KBD> statusChanged from=ready to=transcribing source=keyboardState
+[2026-12-07T14:49:14Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=849DE66E action=statusChanged details=newStatus=transcribing energyCount=0
+[2026-12-07T14:49:29Z] INFO    [transcription] <APP> polishHandoff step=handedOff outcome=raw chars=43
+[2026-12-07T14:49:29Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=64D50E90 action=handleTranscriptionReady details=sessionID=none status=transcribing energyCount=0
+[2026-12-07T14:49:29Z] INFO    [transcription] <KBD> polishHandoff step=claimed outcome=pending chars=43
+[2026-12-07T14:49:29Z] DEBUG   [keyboard] <KBD> keyboardTextInserted
+[2026-12-07T14:49:29Z] INFO    [dictation] <KBD> statusChanged from=transcribing to=idle source=keyboardState
