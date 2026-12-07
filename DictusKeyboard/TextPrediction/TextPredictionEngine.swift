@@ -631,7 +631,8 @@ class TextPredictionEngine {
 
     /// The trie pass of `checkWord`. `CorrectionRanking` keeps the typed word when two
     /// candidates are equally good, rather than letting whichever the trie listed
-    /// first win (#993).
+    /// first win (#993). In English, when the n-grams know none of the candidates after
+    /// the previous word, the typing model's word pairs rank them (#1106, `pairEvidence`).
     private func trieCorrection(
         of word: String,
         wordToCheck: String,
@@ -643,7 +644,8 @@ class TextPredictionEngine {
         // every candidate dropped, the decision keeps the typed word.
         let candidates = rankedCandidates(for: wordToCheck, previousWord: previousWord)
             .filter { allowsElided($0.word, after: apostrophePrefix) }
-        let decision = decided(candidates, word: wordToCheck, frenchEverydayWords: frenchEverydayWords)
+        let decision = decided(candidates, word: wordToCheck, frenchEverydayWords: frenchEverydayWords,
+                               evidence: pairEvidence(for: candidates, previousWord: previousWord))
         #if DEBUG
         AutocorrectDebugLog.trieCandidates(word: word, candidates: candidates, decision: decision)
         #endif
@@ -1321,9 +1323,11 @@ extension TextPredictionEngine {
     /// The trie's decision for `candidates`, after `FrenchEverydayWords` (#1078): with the
     /// switch on, in French, a correction costing `maximumCost` or more of an unknown word
     /// of `minimumLength` letters or more is only offered (`kiffe` → `livre`, cost 1.26).
-    private func decided(_ candidates: [CorrectionCandidate], word: String, frenchEverydayWords: Bool) -> CorrectionRanking.Decision {
+    private func decided(
+        _ candidates: [CorrectionCandidate], word: String, frenchEverydayWords: Bool, evidence: [String: Double]? = nil
+    ) -> CorrectionRanking.Decision {
         FrenchEverydayWords.applied(
-            to: CorrectionRanking.decide(candidates), candidates: candidates, word: word,
+            to: CorrectionRanking.decide(candidates, evidence: evidence), candidates: candidates, word: word,
             language: SupportedLanguage(rawValue: language), switchOn: frenchEverydayWords
         )
     }
@@ -1394,5 +1398,38 @@ extension TextPredictionEngine {
         }
         #endif
         return capitalized
+    }
+}
+
+// MARK: - English word pairs for the trie (#1106)
+
+// WHY an extension: the class body is at SwiftLint's 650-line budget.
+extension TextPredictionEngine {
+    /// What each trie candidate gains from the word before by the English typing model's pairs
+    /// (`EnglishPairRanking.evidence`, DictusCore), or nil: another language than English, no
+    /// word before, one candidate or none, or a candidate the n-grams have context for (their
+    /// bigram score then decides, as before).
+    ///
+    /// WHY these checks before the model: `en.hextm` is mapped on first use
+    /// (`SpatialAutocorrect.decoder(for:)`), and with spatial autocorrect, swipe typing and the
+    /// contractions all off (a Debug build's switches: Release keeps spatial autocorrect and the
+    /// contractions on, #1129), nothing else maps it. A French keyboard, or an English word the
+    /// n-grams rank, never does. Once mapped, it is the one mapping every English feature
+    /// shares: read-only pages, only the rows looked up resident (+0.1 MB measured, #1101).
+    fileprivate func pairEvidence(for candidates: [CorrectionCandidate], previousWord: String?) -> [String: Double]? {
+        guard SupportedLanguage(rawValue: language) == .english, previousWord?.isEmpty == false,
+              candidates.count > 1, candidates.allSatisfy({ $0.context == 0 }) else { return nil }
+        let evidence = EnglishPairRanking.evidence(
+            for: candidates, previous: previousWord, language: .english,
+            model: SpatialAutocorrect.decoder(for: SupportedLanguage.english.rawValue)?.model
+        )
+        #if DEBUG
+        if let evidence {
+            let gains = evidence.filter { $0.value != 0 }.sorted { $0.key < $1.key }
+                .map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: " ")
+            AutocorrectDebugLog.note("trie-pairs prev=\"\(previousWord ?? "")\" \(gains)")
+        }
+        #endif
+        return evidence
     }
 }
