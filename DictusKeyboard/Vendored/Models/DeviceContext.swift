@@ -84,13 +84,18 @@ struct DeviceContext {
 /// controller's view on every read, so it is never an old presentation's scene. iOS
 /// caches input view controllers (#128), and the last one to appear is the one on
 /// screen, so `viewWillAppear` hands itself over. When that view is not in a window
-/// (a controller still in `viewDidLoad`, or the keyboard dismissed) there is no scene
-/// to read, and `KeyboardOrientation.resolve` falls back to `UIScreen.main`, which is
-/// exactly what was read before #982.
+/// (a controller still in `viewDidLoad`, or the re-presentation that follows a rotation)
+/// there is no scene to read, and the last orientation a scene gave answers instead;
+/// `UIScreen.main`, what was read before #982, only answers before any scene was read.
+/// The order is `KeyboardOrientationMemory`'s, tested in DictusCore.
 ///
 /// `weak`, so tracking a controller never keeps a cached one alive (#128).
 enum KeyboardSceneOrientation {
     private static weak var controller: UIInputViewController?
+
+    /// One per extension process: a re-presentation may be another cached controller,
+    /// and the orientation it needs is the one the previous controller's scene gave.
+    private static var memory = KeyboardOrientationMemory()
 
     /// Called from `viewWillAppear`: the controller about to be on screen.
     static func track(_ controller: UIInputViewController) {
@@ -105,7 +110,7 @@ enum KeyboardSceneOrientation {
 
     static var current: KeyboardOrientation {
         let interface = scene?.effectiveGeometry.interfaceOrientation ?? .unknown
-        return KeyboardOrientation.resolve(
+        return memory.resolve(
             sceneIsLandscape: interface == .unknown ? nil : interface.isLandscape,
             screenSize: UIScreen.main.bounds.size
         )

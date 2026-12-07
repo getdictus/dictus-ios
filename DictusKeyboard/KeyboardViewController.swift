@@ -656,6 +656,10 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         // where iOS imposed a different height than we asked for.
         logLayoutSnapshot(action: "viewDidAppear_settled")
 
+        // #982: `viewWillAppear` may have run outside a window (the re-presentation after a
+        // rotation), so its orientation was not the scene's. The view is in a window now.
+        if isOnScreen { reloadIfOrientationChanged() }
+
         // #281: record which text field we settled into. Emitted here rather than
         // from viewWillAppear because reading the proxy costs a synchronous round
         // trip to the host app, and viewWillAppear is the timing-sensitive path the
@@ -903,8 +907,11 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     /// when this method is entered. `size` here is the input view's, not the screen's, so
     /// it cannot stand in for it either.
     ///
-    /// With the number row off, `drawsDigitRow` is false in both orientations, the guard
-    /// inside never opens, and this override adds nothing but a `super` call.
+    /// With the number row off, `drawsDigitRow` is false in both orientations and the number
+    /// row's check never opens. The orientation's does since #982: the grid height differs
+    /// between orientations even with four rows, and a fold or unfold on the iPhone Duo is
+    /// that case every time. Both are guarded by a real mismatch, so a transition that changes
+    /// neither (an iPad resize, a hot rotation back and forth) rebuilds nothing.
     ///
     /// WHY the `isOnScreen` guard: iOS caches UIInputViewController instances and rarely
     /// deallocates them (#128), so a rotation must not be taken as licence for a stale
@@ -914,9 +921,17 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     /// mismatch. `onScreen=` is logged so a device capture can say which controllers got here.
     override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
         super.viewWillTransition(to: size, with: coordinator)
+        PersistentLog.log(.diagnosticProbe(
+            component: "KeyboardViewController",
+            instanceID: controllerID,
+            action: "viewWillTransition",
+            details: "to=\(Int(size.width))x\(Int(size.height)) onScreen=\(isOnScreen)"
+        ))
         coordinator.animate(alongsideTransition: nil) { [weak self] _ in
             guard let self, self.isOnScreen else { return }
             self.reloadIfNumberRowChanged(trigger: "rotation")
+            // #982: after the number row, whose rebuild refreshes the marker, so never twice.
+            self.reloadIfOrientationChanged()
         }
     }
 
@@ -1012,7 +1027,7 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
             // grid was built from, so a log where it disagrees with the height is the #331
             // failure mode (five rows in a four-row box, or the reverse). screen= is still
             // UIScreen.main; orientSource= says whether landscape= came from the window
-            // scene or fell back to that screen (#982).
+            // scene, from the last one read (`lastScene`), or from that screen (#982).
             details: "grid=\(keyGridHeight) total=\(total) screen=\(Int(screen.width))x\(Int(screen.height)) landscape=\(deviceContext.isLandscape) numberRow=\(KeyboardLayouts.drawsDigitRow) \(KeyboardSceneOrientation.probeDetails)"
         ))
         return total
@@ -1566,11 +1581,12 @@ extension KeyboardViewController {
     /// Rebuilds the grid when it was built in another orientation than the keyboard's window
     /// scene now reports (#982), and only then.
     ///
-    /// Called from `viewWillAppear` only. A live rotation is left to `viewWillTransition`, which
-    /// behaves as it did before #982; this covers the one moment the orientation source itself
-    /// changes, from `UIScreen.main` (no window yet) to the window scene. On an ordinary iPhone
-    /// both give the same answer and this never fires (measured: no `orientationMismatchReload`
-    /// in portrait, landscape or rotation runs on an iPhone 17 simulator).
+    /// Called from `viewWillAppear`, where the grid built in `viewDidLoad` meets the window
+    /// scene; from `viewWillTransition`'s completion, so a rotation, fold or unfold with the
+    /// number row off gets the other orientation's grid height too; and once from
+    /// `viewDidAppear`, in case `viewWillAppear` ran outside a window. The last two are guarded
+    /// by `isOnScreen` at the call site (#128), and every call by a real mismatch: the rebuild
+    /// sets the declared height (#166), so it never runs for nothing.
     private func reloadIfOrientationChanged() {
         let orientation = KeyboardSceneOrientation.current
         guard let builtLandscape, builtLandscape != orientation.isLandscape else { return }
