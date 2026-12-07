@@ -1,0 +1,17 @@
+17:43:02.605 KBPROBE viewWillTransition to=874x402
+17:43:02.763 KBPROBE kb DidChangeFrame endScreen=0,382,874x20 inWindow=0,382,874x20 notifScreen=874x402
+17:43:02.764 KBPROBE kb DidShow endScreen=0,382,874x20 inWindow=0,382,874x20 notifScreen=874x402
+17:43:02.942 KBPROBE kb DidChangeFrame endScreen=0,382,874x20 inWindow=0,382,874x20 notifScreen=874x402
+17:43:02.942 KBPROBE kb DidShow endScreen=0,382,874x20 inWindow=0,382,874x20 notifScreen=874x402
+17:43:02.948 KBPROBE kb DidChangeFrame endScreen=0,382,874x20 inWindow=0,382,874x20 notifScreen=874x402
+17:43:02.948 KBPROBE kb DidShow endScreen=0,382,874x20 inWindow=0,382,874x20 notifScreen=874x402
+17:43:03.263 instanceID=CEF8FD01 action=computeKbHeight details=grid=175.0 total=227.0 screen=874x402 landscape=true numberRow=false orientSource=screen sceneOrient=0 sceneScreen=none
+17:43:03.409 instanceID=CEF8FD01 action=computeKbHeight details=grid=175.0 total=227.0 screen=874x402 landscape=true numberRow=false orientSource=screen sceneOrient=0 sceneScreen=none
+17:43:03.426 instanceID=CEF8FD01 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=874x402 hostingConst=52.0 heightConst=227.0 memMB=21
+17:43:03.433 instanceID=CEF8FD01 action=computeKbHeight details=grid=175.0 total=227.0 screen=874x402 landscape=true numberRow=false orientSource=scene sceneOrient=3 sceneScreen=874x402
+17:43:03.436 KBPROBE kb DidChangeFrame endScreen=0,222,874x180 inWindow=0,222,874x180 notifScreen=874x402
+17:43:03.437 KBPROBE kb DidShow endScreen=0,222,874x180 inWindow=0,222,874x180 notifScreen=874x402
+17:43:03.454 KBPROBE kb DidChangeFrame endScreen=0,155,874x247 inWindow=0,155,874x247 notifScreen=874x402
+17:43:03.455 KBPROBE kb DidShow endScreen=0,155,874x247 inWindow=0,155,874x247 notifScreen=874x402
+17:43:03.572 instanceID=CEF8FD01 action=viewDidAppear_settled details=inputBounds=724x160 viewBounds=724x160 keyboardFrame=724x175 hostingFrame=724x52 hostingConst=52.0 heightConst=227.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=24
+17:43:05.671 instanceID=CEF8FD01 action=layoutSnapshot_2000ms details=inputBounds=724x227 viewBounds=724x227 keyboardFrame=724x175 hostingFrame=724x52 hostingConst=52.0 heightConst=227.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=22

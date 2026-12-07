@@ -1,0 +1,10 @@
+17:54:28.493 KBPROBE viewWillTransition to=951x669
+17:54:28.500 KBPROBE kb DidChangeFrame endScreen=273,-18,325x0 inWindow=273,-18,325x0 notifScreen=951x669
+17:54:28.505 KBPROBE kb DidChangeFrame endScreen=273,-111,325x87 inWindow=273,-111,325x87 notifScreen=951x669
+17:54:28.506 KBPROBE kb DidShow endScreen=273,-111,325x87 inWindow=273,-111,325x87 notifScreen=951x669
+17:54:28.538 KBPROBE kb DidChangeFrame endScreen=0,378,951x291 inWindow=0,378,951x291 notifScreen=951x669
+17:54:28.538 KBPROBE kb DidShow endScreen=0,378,951x291 inWindow=0,378,951x291 notifScreen=951x669
+17:54:28.542 KBPROBE kb DidChangeFrame endScreen=0,378,951x291 inWindow=0,378,951x291 notifScreen=951x669
+17:54:28.543 KBPROBE kb DidShow endScreen=0,378,951x291 inWindow=0,378,951x291 notifScreen=951x669
+17:54:28.608 KBPROBE kb DidChangeFrame endScreen=0,378,951x291 inWindow=0,378,951x291 notifScreen=951x669
+17:54:28.609 KBPROBE kb DidShow endScreen=0,378,951x291 inWindow=0,378,951x291 notifScreen=951x669

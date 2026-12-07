@@ -1,0 +1,10 @@
+17:54:32.089 KBPROBE viewWillTransition to=669x951
+17:54:32.096 KBPROBE kb DidChangeFrame endScreen=0,669,951x0 inWindow=0,669,951x0 notifScreen=669x951
+17:54:32.299 KBPROBE kb DidChangeFrame endScreen=0,951,669x0 inWindow=0,951,669x0 notifScreen=669x951
+17:54:32.300 KBPROBE kb DidShow endScreen=0,951,669x0 inWindow=0,951,669x0 notifScreen=669x951
+17:54:32.629 instanceID=1D475372 action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=655x268 hostingConst=52.0 heightConst=268.0 memMB=23
+17:54:32.638 instanceID=1D475372 action=computeKbHeight details=grid=216.0 total=268.0 screen=466x678 landscape=false numberRow=false orientSource=screen sceneOrient=0 sceneScreen=none
+17:54:32.658 KBPROBE kb DidChangeFrame endScreen=0,606,669x345 inWindow=0,606,669x345 notifScreen=669x951
+17:54:32.659 KBPROBE kb DidShow endScreen=0,606,669x345 inWindow=0,606,669x345 notifScreen=669x951
+17:54:33.058 instanceID=1D475372 action=viewDidAppear_settled details=inputBounds=655x268 viewBounds=655x268 keyboardFrame=655x216 hostingFrame=655x52 hostingConst=52.0 heightConst=268.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=22
+17:54:35.162 instanceID=1D475372 action=layoutSnapshot_2000ms details=inputBounds=655x268 viewBounds=655x268 keyboardFrame=655x216 hostingFrame=655x52 hostingConst=52.0 heightConst=268.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=22

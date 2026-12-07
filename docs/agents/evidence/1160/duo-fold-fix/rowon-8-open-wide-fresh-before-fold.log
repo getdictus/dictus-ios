@@ -1,0 +1,20 @@
+18:00:28.827 KBPROBE kb DidChangeFrame endScreen=0,646,951x23 inWindow=0,646,951x23 notifScreen=951x669
+18:00:28.828 KBPROBE kb DidShow endScreen=0,646,951x23 inWindow=0,646,951x23 notifScreen=951x669
+18:00:28.836 KBPROBE kb DidChangeFrame endScreen=0,646,951x23 inWindow=0,646,951x23 notifScreen=951x669
+18:00:28.836 KBPROBE kb DidShow endScreen=0,646,951x23 inWindow=0,646,951x23 notifScreen=951x669
+18:00:29.366 instanceID=8E55562B action=computeKbHeight details=grid=270.0 total=322.0 screen=466x678 landscape=false numberRow=true orientSource=screen sceneOrient=0 sceneScreen=none
+18:00:29.532 instanceID=8E55562B action=computeKbHeight details=grid=270.0 total=322.0 screen=466x678 landscape=false numberRow=true orientSource=screen sceneOrient=0 sceneScreen=none
+18:00:29.548 instanceID=8E55562B action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=466x678 hostingConst=52.0 heightConst=322.0 memMB=22
+18:00:29.553 instanceID=8E55562B action=numberRowMismatchReload details=trigger=viewWillAppear built=true current=false landscape=true onScreen=true
+18:00:29.553 instanceID=8E55562B action=reloadLayout_begin details=status=idle oldHosting=52.0 oldHeight=322.0 inputBounds=466x678
+18:00:29.559 instanceID=8E55562B action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=951x669
+18:00:29.560 KBPROBE kb DidChangeFrame endScreen=0,439,951x230 inWindow=0,439,951x230 notifScreen=951x669
+18:00:29.561 KBPROBE kb DidShow endScreen=0,439,951x230 inWindow=0,439,951x230 notifScreen=951x669
+18:00:29.578 KBPROBE kb DidChangeFrame endScreen=0,324,951x345 inWindow=0,324,951x345 notifScreen=951x669
+18:00:29.579 KBPROBE kb DidShow endScreen=0,324,951x345 inWindow=0,324,951x345 notifScreen=951x669
+18:00:29.589 instanceID=8E55562B action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=951x669
+18:00:29.593 instanceID=8E55562B action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=951x669
+18:00:29.608 KBPROBE kb DidChangeFrame endScreen=0,424,951x245 inWindow=0,424,951x245 notifScreen=951x669
+18:00:29.609 KBPROBE kb DidShow endScreen=0,424,951x245 inWindow=0,424,951x245 notifScreen=951x669
+18:00:29.737 instanceID=8E55562B action=viewDidAppear_settled details=inputBounds=801x207 viewBounds=801x207 keyboardFrame=801x170 hostingFrame=801x52 hostingConst=52.0 heightConst=222.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=24
+18:00:31.837 instanceID=8E55562B action=layoutSnapshot_2000ms details=inputBounds=801x222 viewBounds=801x222 keyboardFrame=801x170 hostingFrame=801x52 hostingConst=52.0 heightConst=222.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=23

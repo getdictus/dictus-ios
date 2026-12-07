@@ -1,0 +1,18 @@
+17:56:53.098 instanceID=2F10D138 action=layoutSnapshot_2000ms details=inputBounds=801x222 viewBounds=801x222 keyboardFrame=801x170 hostingFrame=801x52 hostingConst=52.0 heightConst=222.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=23
+17:56:54.252 KBPROBE kb DidChangeFrame endScreen=0,424,951x245 inWindow=0,424,951x245 notifScreen=951x669
+17:56:54.253 KBPROBE kb DidShow endScreen=0,424,951x245 inWindow=0,424,951x245 notifScreen=951x669
+17:56:54.345 instanceID=2F10D138 action=viewWillTransition details=to=452x222 onScreen=true
+17:56:54.389 instanceID=2F10D138 action=orientationMismatchReload details=built=true current=false source=scene onScreen=true
+17:56:54.390 instanceID=2F10D138 action=reloadLayout_begin details=status=idle oldHosting=52.0 oldHeight=222.0 inputBounds=452x222
+17:56:54.397 instanceID=2F10D138 action=computeKbHeight details=grid=216.0 total=268.0 screen=466x678 landscape=false numberRow=false orientSource=scene sceneOrient=1 sceneScreen=466x678
+17:56:54.414 KBPROBE viewWillTransition to=466x678
+17:56:54.422 KBPROBE kb DidChangeFrame endScreen=0,1913,1334x0 inWindow=0,1913,1334x0 notifScreen=466x678
+17:56:54.428 instanceID=2F10D138 action=computeKbHeight details=grid=216.0 total=268.0 screen=466x678 landscape=false numberRow=false orientSource=scene sceneOrient=1 sceneScreen=466x678
+17:56:54.429 KBPROBE kb DidChangeFrame endScreen=0,1819,929x107 inWindow=0,1819,929x107 notifScreen=466x678
+17:56:54.430 KBPROBE kb DidShow endScreen=0,1819,929x107 inWindow=0,1819,929x107 notifScreen=466x678
+17:56:54.468 KBPROBE kb DidChangeFrame endScreen=0,419,466x259 inWindow=0,419,466x259 notifScreen=466x678
+17:56:54.470 KBPROBE kb DidShow endScreen=0,419,466x259 inWindow=0,419,466x259 notifScreen=466x678
+17:56:54.476 KBPROBE kb DidChangeFrame endScreen=0,419,466x259 inWindow=0,419,466x259 notifScreen=466x678
+17:56:54.477 KBPROBE kb DidShow endScreen=0,419,466x259 inWindow=0,419,466x259 notifScreen=466x678
+17:56:54.522 KBPROBE kb DidChangeFrame endScreen=0,373,466x305 inWindow=0,373,466x305 notifScreen=466x678
+17:56:54.523 KBPROBE kb DidShow endScreen=0,373,466x305 inWindow=0,373,466x305 notifScreen=466x678

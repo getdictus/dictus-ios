@@ -1,0 +1,21 @@
+17:57:54.601 KBPROBE viewWillTransition to=951x669
+17:57:54.609 KBPROBE kb DidChangeFrame endScreen=0,951,669x0 inWindow=0,951,669x0 notifScreen=951x669
+17:57:54.617 KBPROBE kb DidChangeFrame endScreen=0,270,669x399 inWindow=0,270,669x399 notifScreen=951x669
+17:57:54.618 KBPROBE kb DidShow endScreen=0,270,669x399 inWindow=0,270,669x399 notifScreen=951x669
+17:57:54.689 instanceID=A5849DD4 action=viewWillTransition details=to=801x322 onScreen=true
+17:57:54.721 instanceID=A5849DD4 action=numberRowMismatchReload details=trigger=rotation built=true current=false landscape=true onScreen=true
+17:57:54.721 instanceID=A5849DD4 action=reloadLayout_begin details=status=idle oldHosting=52.0 oldHeight=322.0 inputBounds=801x322
+17:57:54.727 instanceID=A5849DD4 action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=951x669
+17:57:54.751 instanceID=A5849DD4 action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=951x669
+17:57:54.860 KBPROBE kb DidChangeFrame endScreen=0,669,951x0 inWindow=0,669,951x0 notifScreen=951x669
+17:57:54.861 KBPROBE kb DidShow endScreen=0,669,951x0 inWindow=0,669,951x0 notifScreen=951x669
+17:57:55.198 instanceID=A5849DD4 action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=801x322 hostingConst=52.0 heightConst=222.0 memMB=24
+17:57:55.205 instanceID=A5849DD4 action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=lastScene sceneOrient=0 sceneScreen=none
+17:57:55.229 KBPROBE kb DidChangeFrame endScreen=0,324,951x345 inWindow=0,324,951x345 notifScreen=951x669
+17:57:55.230 KBPROBE kb DidShow endScreen=0,324,951x345 inWindow=0,324,951x345 notifScreen=951x669
+17:57:55.238 KBPROBE kb DidChangeFrame endScreen=0,324,951x345 inWindow=0,324,951x345 notifScreen=951x669
+17:57:55.239 KBPROBE kb DidShow endScreen=0,324,951x345 inWindow=0,324,951x345 notifScreen=951x669
+17:57:55.259 KBPROBE kb DidChangeFrame endScreen=0,424,951x245 inWindow=0,424,951x245 notifScreen=951x669
+17:57:55.260 KBPROBE kb DidShow endScreen=0,424,951x245 inWindow=0,424,951x245 notifScreen=951x669
+17:57:55.654 instanceID=A5849DD4 action=viewDidAppear_settled details=inputBounds=801x222 viewBounds=801x222 keyboardFrame=801x170 hostingFrame=801x52 hostingConst=52.0 heightConst=222.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=23
+17:57:57.752 instanceID=A5849DD4 action=layoutSnapshot_2000ms details=inputBounds=801x222 viewBounds=801x222 keyboardFrame=801x170 hostingFrame=801x52 hostingConst=52.0 heightConst=222.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=23

@@ -1,0 +1,15 @@
+17:56:06.311 instanceID=84AF8E70 action=layoutSnapshot_2000ms details=inputBounds=655x322 viewBounds=655x322 keyboardFrame=655x270 hostingFrame=655x52 hostingConst=52.0 heightConst=322.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=23
+17:56:08.816 KBPROBE kb DidChangeFrame endScreen=0,876,669x75 inWindow=0,876,669x75 notifScreen=669x951
+17:56:08.817 KBPROBE kb DidShow endScreen=0,876,669x75 inWindow=0,876,669x75 notifScreen=669x951
+17:56:08.823 KBPROBE kb DidChangeFrame endScreen=0,876,669x75 inWindow=0,876,669x75 notifScreen=669x951
+17:56:08.824 KBPROBE kb DidShow endScreen=0,876,669x75 inWindow=0,876,669x75 notifScreen=669x951
+17:56:09.379 instanceID=59523E0A action=computeKbHeight details=grid=270.0 total=322.0 screen=466x678 landscape=false numberRow=true orientSource=screen sceneOrient=0 sceneScreen=none
+17:56:09.546 instanceID=59523E0A action=computeKbHeight details=grid=270.0 total=322.0 screen=466x678 landscape=false numberRow=true orientSource=screen sceneOrient=0 sceneScreen=none
+17:56:09.571 instanceID=59523E0A action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=466x678 hostingConst=52.0 heightConst=322.0 memMB=22
+17:56:09.578 instanceID=59523E0A action=computeKbHeight details=grid=270.0 total=322.0 screen=466x678 landscape=false numberRow=true orientSource=scene sceneOrient=1 sceneScreen=669x951
+17:56:09.579 KBPROBE kb DidChangeFrame endScreen=0,637,669x314 inWindow=0,637,669x314 notifScreen=669x951
+17:56:09.580 KBPROBE kb DidShow endScreen=0,637,669x314 inWindow=0,637,669x314 notifScreen=669x951
+17:56:09.606 KBPROBE kb DidChangeFrame endScreen=0,554,669x397 inWindow=0,554,669x397 notifScreen=669x951
+17:56:09.607 KBPROBE kb DidShow endScreen=0,554,669x397 inWindow=0,554,669x397 notifScreen=669x951
+17:56:09.746 instanceID=59523E0A action=viewDidAppear_settled details=inputBounds=655x239 viewBounds=655x239 keyboardFrame=655x270 hostingFrame=655x52 hostingConst=52.0 heightConst=322.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=25
+17:56:11.845 instanceID=59523E0A action=layoutSnapshot_2000ms details=inputBounds=655x322 viewBounds=655x322 keyboardFrame=655x270 hostingFrame=655x52 hostingConst=52.0 heightConst=322.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=23

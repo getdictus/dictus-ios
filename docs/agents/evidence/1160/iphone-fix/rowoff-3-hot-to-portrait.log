@@ -1,0 +1,13 @@
+17:42:56.784 instanceID=EE4DAFF7 action=viewWillTransition details=to=402x227 onScreen=true
+17:42:56.794 KBPROBE viewWillTransition to=402x874
+17:42:56.805 KBPROBE kb DidChangeFrame endScreen=0,402,874x0 inWindow=0,402,874x0 notifScreen=402x874
+17:42:57.132 instanceID=EE4DAFF7 action=orientationMismatchReload details=built=true current=false source=scene onScreen=true
+17:42:57.132 instanceID=EE4DAFF7 action=reloadLayout_begin details=status=idle oldHosting=52.0 oldHeight=227.0 inputBounds=402x227
+17:42:57.139 instanceID=EE4DAFF7 action=computeKbHeight details=grid=216.0 total=268.0 screen=402x874 landscape=false numberRow=false orientSource=scene sceneOrient=1 sceneScreen=402x874
+17:42:57.142 KBPROBE kb DidChangeFrame endScreen=0,555,402x319 inWindow=0,555,402x319 notifScreen=402x874
+17:42:57.143 KBPROBE kb DidShow endScreen=0,555,402x319 inWindow=0,555,402x319 notifScreen=402x874
+17:42:57.164 instanceID=EE4DAFF7 action=computeKbHeight details=grid=216.0 total=268.0 screen=402x874 landscape=false numberRow=false orientSource=scene sceneOrient=1 sceneScreen=402x874
+17:42:57.187 KBPROBE kb DidChangeFrame endScreen=0,555,402x319 inWindow=0,555,402x319 notifScreen=402x874
+17:42:57.188 KBPROBE kb DidShow endScreen=0,555,402x319 inWindow=0,555,402x319 notifScreen=402x874
+17:42:57.221 KBPROBE kb DidChangeFrame endScreen=0,514,402x360 inWindow=0,514,402x360 notifScreen=402x874
+17:42:57.222 KBPROBE kb DidShow endScreen=0,514,402x360 inWindow=0,514,402x360 notifScreen=402x874

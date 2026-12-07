@@ -1,0 +1,15 @@
+17:54:35.162 instanceID=1D475372 action=layoutSnapshot_2000ms details=inputBounds=655x268 viewBounds=655x268 keyboardFrame=655x216 hostingFrame=655x52 hostingConst=52.0 heightConst=268.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=22
+17:54:36.100 KBPROBE viewWillTransition to=951x669
+17:54:36.108 KBPROBE kb DidChangeFrame endScreen=0,951,669x0 inWindow=0,951,669x0 notifScreen=951x669
+17:54:36.117 KBPROBE kb DidChangeFrame endScreen=0,324,669x345 inWindow=0,324,669x345 notifScreen=951x669
+17:54:36.118 KBPROBE kb DidShow endScreen=0,324,669x345 inWindow=0,324,669x345 notifScreen=951x669
+17:54:36.335 KBPROBE kb DidChangeFrame endScreen=0,669,951x0 inWindow=0,669,951x0 notifScreen=951x669
+17:54:36.335 KBPROBE kb DidShow endScreen=0,669,951x0 inWindow=0,669,951x0 notifScreen=951x669
+17:54:36.683 instanceID=1D475372 action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=801x268 hostingConst=52.0 heightConst=268.0 memMB=23
+17:54:36.689 instanceID=1D475372 action=computeKbHeight details=grid=216.0 total=268.0 screen=466x678 landscape=false numberRow=false orientSource=screen sceneOrient=0 sceneScreen=none
+17:54:36.713 KBPROBE kb DidChangeFrame endScreen=0,378,951x291 inWindow=0,378,951x291 notifScreen=951x669
+17:54:36.713 KBPROBE kb DidShow endScreen=0,378,951x291 inWindow=0,378,951x291 notifScreen=951x669
+17:54:36.726 KBPROBE kb DidChangeFrame endScreen=0,378,951x291 inWindow=0,378,951x291 notifScreen=951x669
+17:54:36.727 KBPROBE kb DidShow endScreen=0,378,951x291 inWindow=0,378,951x291 notifScreen=951x669
+17:54:37.117 instanceID=1D475372 action=viewDidAppear_settled details=inputBounds=801x268 viewBounds=801x268 keyboardFrame=801x216 hostingFrame=801x52 hostingConst=52.0 heightConst=268.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=22
+17:54:39.215 instanceID=1D475372 action=layoutSnapshot_2000ms details=inputBounds=801x268 viewBounds=801x268 keyboardFrame=801x216 hostingFrame=801x52 hostingConst=52.0 heightConst=268.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=22
