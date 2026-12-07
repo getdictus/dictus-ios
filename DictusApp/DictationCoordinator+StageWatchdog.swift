@@ -6,6 +6,7 @@
 // #146, the reason `DictationCoordinator+WarmEngineTimeout.swift` exists. Moved from
 // there; #851 adds the stage start to `startStageWatchdog` and the two methods at the end.
 import Foundation
+import UIKit
 import DictusCore
 
 extension DictationCoordinator {
@@ -149,6 +150,7 @@ extension DictationCoordinator {
     ///   (#931), through the same `handleError` the catch in `stopDictation` calls.
     /// - `stuckTranscription`: a 19 s recording whose transcription never came back,
     ///   ended by the stage watchdog's own ending, `endStuckStage`.
+    /// - `slowTranscription`: see `playSlowTranscriptionAfterInterruption` (#1152).
     ///
     /// Debug only: nothing of it is compiled into a TestFlight or App Store build.
     func applyInjectedFailureArgument() {
@@ -167,8 +169,37 @@ extension DictationCoordinator {
         case "stuckTranscription":
             enterTranscription(audioSeconds: 19)
             endStuckStage()
+        case "slowTranscription":
+            playSlowTranscriptionAfterInterruption()
         default:
             break
+        }
+    }
+
+    /// The stage #1152 failed on: a keyboard dictation's transcription that runs 15 s
+    /// with the audio engine stopped, as after a Siri or call interruption (#851) with
+    /// Whisper Medium. Nothing writes the engine's heartbeat during it, so only the
+    /// stage heartbeat can keep the keyboard's 5 s watchdog quiet.
+    ///
+    /// Eight seconds after launch, to leave time to bring a host app and the Dictus
+    /// keyboard back to the front; then `.transcribing` for 15 s; then the keyboard
+    /// hand-off of a fixed sentence. A background task keeps the simulator from
+    /// suspending the app meanwhile.
+    private func playSlowTranscriptionAfterInterruption() {
+        let task = UIApplication.shared.beginBackgroundTask(withName: "DictusDebugSlowTranscription")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [self] in
+            enterTranscription(audioSeconds: 19)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [self] in
+                defer { UIApplication.shared.endBackgroundTask(task) }
+                guard status == .transcribing else { return }
+                handOffToKeyboard(
+                    transcript: .corrected("Texte arrivé après une transcription lente."),
+                    languagePolicy: TranscriptionLanguagePolicy.snapshot(),
+                    smartMode: SmartModeStore.resolveArmedMode(),
+                    audioDuration: 19,
+                    session: -1
+                )
+            }
         }
     }
 }
