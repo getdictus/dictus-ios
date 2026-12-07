@@ -1,0 +1,5 @@
+18:50:21.852 instanceID=D89A1148 action=viewWillTransition details=to=402x227 onScreen=true
+18:50:22.192 instanceID=D89A1148 action=orientationMismatchReload details=built=true current=false source=scene onScreen=true
+18:50:22.192 instanceID=D89A1148 action=reloadLayout_begin details=status=idle oldHosting=52.0 oldHeight=227.0 inputBounds=402x227
+18:50:22.200 instanceID=D89A1148 action=computeKbHeight details=grid=216.0 total=268.0 screen=402x874 landscape=false numberRow=false orientSource=scene sceneOrient=1 sceneScreen=402x874
+18:50:22.223 instanceID=D89A1148 action=computeKbHeight details=grid=216.0 total=268.0 screen=402x874 landscape=false numberRow=false orientSource=scene sceneOrient=1 sceneScreen=402x874

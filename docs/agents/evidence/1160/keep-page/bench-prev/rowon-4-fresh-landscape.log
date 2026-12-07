@@ -1,0 +1,17 @@
+18:55:45.880 KBPROBE viewWillTransition to=874x402
+18:55:45.987 KBPROBE kb DidChangeFrame endScreen=0,382,874x20 inWindow=0,382,874x20 notifScreen=874x402
+18:55:45.988 KBPROBE kb DidShow endScreen=0,382,874x20 inWindow=0,382,874x20 notifScreen=874x402
+18:55:46.214 KBPROBE kb DidChangeFrame endScreen=0,382,874x20 inWindow=0,382,874x20 notifScreen=874x402
+18:55:46.215 KBPROBE kb DidShow endScreen=0,382,874x20 inWindow=0,382,874x20 notifScreen=874x402
+18:55:46.220 KBPROBE kb DidChangeFrame endScreen=0,382,874x20 inWindow=0,382,874x20 notifScreen=874x402
+18:55:46.221 KBPROBE kb DidShow endScreen=0,382,874x20 inWindow=0,382,874x20 notifScreen=874x402
+18:55:46.459 instanceID=50C921C3 action=computeKbHeight details=grid=175.0 total=227.0 screen=874x402 landscape=true numberRow=false orientSource=screen sceneOrient=0 sceneScreen=none
+18:55:46.611 instanceID=50C921C3 action=computeKbHeight details=grid=175.0 total=227.0 screen=874x402 landscape=true numberRow=false orientSource=screen sceneOrient=0 sceneScreen=none
+18:55:46.633 instanceID=50C921C3 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=874x402 hostingConst=52.0 heightConst=227.0 memMB=21
+18:55:46.637 instanceID=50C921C3 action=computeKbHeight details=grid=175.0 total=227.0 screen=874x402 landscape=true numberRow=false orientSource=scene sceneOrient=3 sceneScreen=874x402
+18:55:46.643 KBPROBE kb DidChangeFrame endScreen=0,222,874x180 inWindow=0,222,874x180 notifScreen=874x402
+18:55:46.644 KBPROBE kb DidShow endScreen=0,222,874x180 inWindow=0,222,874x180 notifScreen=874x402
+18:55:46.660 KBPROBE kb DidChangeFrame endScreen=0,155,874x247 inWindow=0,155,874x247 notifScreen=874x402
+18:55:46.661 KBPROBE kb DidShow endScreen=0,155,874x247 inWindow=0,155,874x247 notifScreen=874x402
+18:55:46.774 instanceID=50C921C3 action=viewDidAppear_settled details=inputBounds=724x160 viewBounds=724x160 keyboardFrame=724x175 hostingFrame=724x52 hostingConst=52.0 heightConst=227.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=24
+18:55:48.874 instanceID=50C921C3 action=layoutSnapshot_2000ms details=inputBounds=724x227 viewBounds=724x227 keyboardFrame=724x175 hostingFrame=724x52 hostingConst=52.0 heightConst=227.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=22

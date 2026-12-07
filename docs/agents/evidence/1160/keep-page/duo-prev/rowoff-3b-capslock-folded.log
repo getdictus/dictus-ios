@@ -1,0 +1,5 @@
+19:02:03.628 instanceID=1FED95F1 action=viewWillTransition details=to=452x222 onScreen=true
+19:02:03.662 instanceID=1FED95F1 action=orientationMismatchReload details=built=true current=false source=scene onScreen=true
+19:02:03.662 instanceID=1FED95F1 action=reloadLayout_begin details=status=idle oldHosting=52.0 oldHeight=222.0 inputBounds=452x222
+19:02:03.670 instanceID=1FED95F1 action=computeKbHeight details=grid=216.0 total=268.0 screen=466x678 landscape=false numberRow=false orientSource=scene sceneOrient=1 sceneScreen=466x678
+19:02:03.697 instanceID=1FED95F1 action=computeKbHeight details=grid=216.0 total=268.0 screen=466x678 landscape=false numberRow=false orientSource=scene sceneOrient=1 sceneScreen=466x678

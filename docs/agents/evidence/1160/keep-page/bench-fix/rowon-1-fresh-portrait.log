@@ -1,0 +1,14 @@
+18:57:19.721 KBPROBE kb DidChangeFrame endScreen=0,782,402x92 inWindow=0,782,402x92 notifScreen=402x874
+18:57:19.722 KBPROBE kb DidShow endScreen=0,782,402x92 inWindow=0,782,402x92 notifScreen=402x874
+18:57:19.731 KBPROBE kb DidChangeFrame endScreen=0,782,402x92 inWindow=0,782,402x92 notifScreen=402x874
+18:57:19.731 KBPROBE kb DidShow endScreen=0,782,402x92 inWindow=0,782,402x92 notifScreen=402x874
+18:57:20.225 instanceID=11C39E08 action=computeKbHeight details=grid=270.0 total=322.0 screen=402x874 landscape=false numberRow=true orientSource=screen sceneOrient=0 sceneScreen=none
+18:57:20.383 instanceID=11C39E08 action=computeKbHeight details=grid=270.0 total=322.0 screen=402x874 landscape=false numberRow=true orientSource=screen sceneOrient=0 sceneScreen=none
+18:57:20.398 instanceID=11C39E08 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=402x874 hostingConst=52.0 heightConst=322.0 memMB=22
+18:57:20.404 instanceID=11C39E08 action=computeKbHeight details=grid=270.0 total=322.0 screen=402x874 landscape=false numberRow=true orientSource=scene sceneOrient=1 sceneScreen=402x874
+18:57:20.408 KBPROBE kb DidChangeFrame endScreen=0,566,402x308 inWindow=0,566,402x308 notifScreen=402x874
+18:57:20.409 KBPROBE kb DidShow endScreen=0,566,402x308 inWindow=0,566,402x308 notifScreen=402x874
+18:57:20.428 KBPROBE kb DidChangeFrame endScreen=0,460,402x414 inWindow=0,460,402x414 notifScreen=402x874
+18:57:20.428 KBPROBE kb DidShow endScreen=0,460,402x414 inWindow=0,460,402x414 notifScreen=402x874
+18:57:20.525 instanceID=11C39E08 action=viewDidAppear_settled details=inputBounds=402x216 viewBounds=402x216 keyboardFrame=402x270 hostingFrame=402x52 hostingConst=52.0 heightConst=322.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=23
+18:57:22.626 instanceID=11C39E08 action=layoutSnapshot_2000ms details=inputBounds=402x322 viewBounds=402x322 keyboardFrame=402x270 hostingFrame=402x52 hostingConst=52.0 heightConst=322.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=22

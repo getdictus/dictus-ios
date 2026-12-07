@@ -1,0 +1,5 @@
+19:02:42.904 instanceID=6E1F6D31 action=viewWillTransition details=to=801x322 onScreen=true
+19:02:42.943 instanceID=6E1F6D31 action=numberRowMismatchReload details=trigger=rotation built=true current=false landscape=true onScreen=true
+19:02:42.943 instanceID=6E1F6D31 action=reloadLayout_begin details=status=idle oldHosting=52.0 oldHeight=322.0 inputBounds=801x322
+19:02:42.948 instanceID=6E1F6D31 action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=951x669
+19:02:42.971 instanceID=6E1F6D31 action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=951x669

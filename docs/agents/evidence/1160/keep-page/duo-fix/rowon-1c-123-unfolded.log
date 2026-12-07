@@ -1,0 +1,5 @@
+19:04:28.981 instanceID=9E580C21 action=viewWillTransition details=to=801x322 onScreen=true
+19:04:29.009 instanceID=9E580C21 action=numberRowMismatchReload details=trigger=rotation built=true current=false landscape=true onScreen=true
+19:04:29.010 instanceID=9E580C21 action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=322.0 inputBounds=801x322
+19:04:29.015 instanceID=9E580C21 action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=951x669
+19:04:29.042 instanceID=9E580C21 action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=951x669

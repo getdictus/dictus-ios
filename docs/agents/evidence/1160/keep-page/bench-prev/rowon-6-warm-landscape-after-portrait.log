@@ -1,0 +1,21 @@
+18:56:09.877 KBPROBE viewWillTransition to=874x402
+18:56:09.884 instanceID=D0AF02F6 action=computeKbHeight details=grid=270.0 total=322.0 screen=402x874 landscape=false numberRow=true orientSource=lastScene sceneOrient=0 sceneScreen=none
+18:56:09.933 instanceID=D0AF02F6 action=computeKbHeight details=grid=270.0 total=322.0 screen=402x874 landscape=false numberRow=true orientSource=lastScene sceneOrient=0 sceneScreen=none
+18:56:10.004 KBPROBE kb DidChangeFrame endScreen=0,382,874x20 inWindow=0,382,874x20 notifScreen=874x402
+18:56:10.005 KBPROBE kb DidShow endScreen=0,382,874x20 inWindow=0,382,874x20 notifScreen=874x402
+18:56:10.020 instanceID=D0AF02F6 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=402x874 hostingConst=52.0 heightConst=322.0 memMB=21
+18:56:10.024 instanceID=D0AF02F6 action=numberRowMismatchReload details=trigger=viewWillAppear built=true current=false landscape=true onScreen=true
+18:56:10.025 instanceID=D0AF02F6 action=reloadLayout_begin details=status=idle oldHosting=52.0 oldHeight=322.0 inputBounds=402x874
+18:56:10.029 instanceID=D0AF02F6 action=computeKbHeight details=grid=175.0 total=227.0 screen=402x874 landscape=true numberRow=false orientSource=scene sceneOrient=3 sceneScreen=874x402
+18:56:10.038 KBPROBE kb DidChangeFrame endScreen=0,222,874x180 inWindow=0,222,874x180 notifScreen=874x402
+18:56:10.038 KBPROBE kb DidShow endScreen=0,222,874x180 inWindow=0,222,874x180 notifScreen=874x402
+18:56:10.052 instanceID=D0AF02F6 action=computeKbHeight details=grid=175.0 total=227.0 screen=402x874 landscape=true numberRow=false orientSource=scene sceneOrient=3 sceneScreen=874x402
+18:56:10.054 instanceID=D0AF02F6 action=computeKbHeight details=grid=175.0 total=227.0 screen=402x874 landscape=true numberRow=false orientSource=scene sceneOrient=3 sceneScreen=874x402
+18:56:10.063 KBPROBE kb DidChangeFrame endScreen=0,155,874x247 inWindow=0,155,874x247 notifScreen=874x402
+18:56:10.064 KBPROBE kb DidShow endScreen=0,155,874x247 inWindow=0,155,874x247 notifScreen=874x402
+18:56:10.113 instanceID=D0AF02F6 action=viewDidAppear_settled details=inputBounds=724x160 viewBounds=724x160 keyboardFrame=724x175 hostingFrame=724x52 hostingConst=52.0 heightConst=227.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=23
+18:56:10.211 KBPROBE kb DidChangeFrame endScreen=0,155,874x247 inWindow=0,155,874x247 notifScreen=874x402
+18:56:10.212 KBPROBE kb DidShow endScreen=0,155,874x247 inWindow=0,155,874x247 notifScreen=874x402
+18:56:10.218 KBPROBE kb DidChangeFrame endScreen=0,155,874x247 inWindow=0,155,874x247 notifScreen=874x402
+18:56:10.218 KBPROBE kb DidShow endScreen=0,155,874x247 inWindow=0,155,874x247 notifScreen=874x402
+18:56:12.213 instanceID=D0AF02F6 action=layoutSnapshot_2000ms details=inputBounds=724x227 viewBounds=724x227 keyboardFrame=724x175 hostingFrame=724x52 hostingConst=52.0 heightConst=227.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=22

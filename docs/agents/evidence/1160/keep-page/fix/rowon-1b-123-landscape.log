@@ -1,0 +1,5 @@
+18:52:59.012 instanceID=28BAF722 action=viewWillTransition details=to=724x322 onScreen=true
+18:52:59.373 instanceID=28BAF722 action=numberRowMismatchReload details=trigger=rotation built=true current=false landscape=true onScreen=true
+18:52:59.376 instanceID=28BAF722 action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=322.0 inputBounds=724x322
+18:52:59.383 instanceID=28BAF722 action=computeKbHeight details=grid=175.0 total=227.0 screen=402x874 landscape=true numberRow=false orientSource=scene sceneOrient=3 sceneScreen=874x402
+18:52:59.408 instanceID=28BAF722 action=computeKbHeight details=grid=175.0 total=227.0 screen=402x874 landscape=true numberRow=false orientSource=scene sceneOrient=3 sceneScreen=874x402

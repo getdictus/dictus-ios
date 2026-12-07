@@ -1,0 +1,1 @@
+{   "GitBranch" => "fix/982-duo-keep-scene-orientation"   "GitCommitSHA" => "44f10b4e" } 

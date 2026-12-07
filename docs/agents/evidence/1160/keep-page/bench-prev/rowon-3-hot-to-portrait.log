@@ -1,0 +1,13 @@
+18:55:40.029 instanceID=3B193BD0 action=viewWillTransition details=to=402x227 onScreen=true
+18:55:40.039 KBPROBE viewWillTransition to=402x874
+18:55:40.051 KBPROBE kb DidChangeFrame endScreen=0,402,874x0 inWindow=0,402,874x0 notifScreen=402x874
+18:55:40.372 instanceID=3B193BD0 action=numberRowMismatchReload details=trigger=rotation built=false current=true landscape=false onScreen=true
+18:55:40.372 instanceID=3B193BD0 action=reloadLayout_begin details=status=idle oldHosting=52.0 oldHeight=227.0 inputBounds=402x227
+18:55:40.377 instanceID=3B193BD0 action=computeKbHeight details=grid=270.0 total=322.0 screen=402x874 landscape=false numberRow=true orientSource=scene sceneOrient=1 sceneScreen=402x874
+18:55:40.383 KBPROBE kb DidChangeFrame endScreen=0,555,402x319 inWindow=0,555,402x319 notifScreen=402x874
+18:55:40.385 KBPROBE kb DidShow endScreen=0,555,402x319 inWindow=0,555,402x319 notifScreen=402x874
+18:55:40.408 instanceID=3B193BD0 action=computeKbHeight details=grid=270.0 total=322.0 screen=402x874 landscape=false numberRow=true orientSource=scene sceneOrient=1 sceneScreen=402x874
+18:55:40.428 KBPROBE kb DidChangeFrame endScreen=0,555,402x319 inWindow=0,555,402x319 notifScreen=402x874
+18:55:40.429 KBPROBE kb DidShow endScreen=0,555,402x319 inWindow=0,555,402x319 notifScreen=402x874
+18:55:40.460 KBPROBE kb DidChangeFrame endScreen=0,460,402x414 inWindow=0,460,402x414 notifScreen=402x874
+18:55:40.461 KBPROBE kb DidShow endScreen=0,460,402x414 inWindow=0,460,402x414 notifScreen=402x874

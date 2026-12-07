@@ -1,0 +1,5 @@
+18:52:02.400 instanceID=A6BA0324 action=viewWillTransition details=to=724x268 onScreen=true
+18:52:02.755 instanceID=A6BA0324 action=orientationMismatchReload details=built=false current=true source=scene onScreen=true rebuild=transition
+18:52:02.759 instanceID=A6BA0324 action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=268.0 inputBounds=724x268
+18:52:02.766 instanceID=A6BA0324 action=computeKbHeight details=grid=175.0 total=227.0 screen=402x874 landscape=true numberRow=false orientSource=scene sceneOrient=3 sceneScreen=874x402
+18:52:02.791 instanceID=A6BA0324 action=computeKbHeight details=grid=175.0 total=227.0 screen=402x874 landscape=true numberRow=false orientSource=scene sceneOrient=3 sceneScreen=874x402
