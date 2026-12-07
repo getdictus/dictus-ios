@@ -1,0 +1,13 @@
+15:54:32.090 Db DictusKeyboard[9646:22df6e9] instanceID=77A2E3FB action=traitCollectionDidChange details=prevStyle=1 newStyle=1 hadColorChange=false onScreen=true
+15:54:32.128 Db DictusKeyboard[9646:22df6e9] instanceID=77A2E3FB action=traitCollectionDidChange details=prevStyle=1 newStyle=1 hadColorChange=false onScreen=true
+15:54:32.162 Df KbProbe[9618:22df65f] KBPROBE sceneGeometry orient=1 prev=4 screen=466x678 coord=466x678
+15:54:32.162 Df KbProbe[9618:22df65f] KBPROBE state why=sceneGeometry sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678|951x669 window=951x669 h=2 v=2 first=true kb=0,324,951x345 mode=com.pivi.dictus.keyboard
+15:54:32.195 Df KbProbe[9618:22df65f] KBPROBE viewWillTransition to=466x678
+15:54:32.198 Df KbProbe[9618:22df65f] KBPROBE state why=transitionDone sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678|951x669 window=466x678 h=1 v=2 first=true kb=0,324,951x345 mode=com.pivi.dictus.keyboard
+15:54:32.221 Df KbProbe[9618:22df65f] KBPROBE kb DidHide endScreen=0,1913,1334x0 inWindow=0,1913,1334x0 notifScreen=466x678
+15:54:32.226 Df KbProbe[9618:22df65f] KBPROBE kb DidShow endScreen=0,1620,929x306 inWindow=0,1620,929x306 notifScreen=466x678
+15:54:32.226 Df KbProbe[9618:22df65f] KBPROBE state why=kb:DidShow sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678|951x669 window=466x678 h=1 v=2 first=true kb=0,1620,929x306 mode=com.pivi.dictus.keyboard
+15:54:32.263 Df KbProbe[9618:22df65f] KBPROBE kb DidShow endScreen=0,319,466x359 inWindow=0,319,466x359 notifScreen=466x678
+15:54:32.263 Df KbProbe[9618:22df65f] KBPROBE state why=kb:DidShow sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678 window=466x678 h=1 v=2 first=true kb=0,319,466x359 mode=com.pivi.dictus.keyboard
+15:54:32.269 Df KbProbe[9618:22df65f] KBPROBE kb DidShow endScreen=0,319,466x359 inWindow=0,319,466x359 notifScreen=466x678
+15:54:32.270 Df KbProbe[9618:22df65f] KBPROBE state why=kb:DidShow sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678 window=466x678 h=1 v=2 first=true kb=0,319,466x359 mode=com.pivi.dictus.keyboard

@@ -1,0 +1,5 @@
+15:55:31.310 Df KbProbe[12276:22e0d79] KBPROBE sceneGeometry orient=3 prev=0 screen=678x466 coord=678x466
+15:55:32.021 Df KbProbe[12276:22e0d79] KBPROBE kb DidShow endScreen=0,236,678x230 inWindow=0,236,678x230 notifScreen=678x466
+15:55:32.022 Df KbProbe[12276:22e0d79] KBPROBE state why=kb:DidShow sceneOrient=3 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 h=1 v=1 first=true kb=0,236,678x230 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+15:55:32.035 Df KbProbe[12276:22e0d79] KBPROBE kb DidShow endScreen=0,236,678x230 inWindow=0,236,678x230 notifScreen=678x466
+15:55:32.035 Df KbProbe[12276:22e0d79] KBPROBE state why=kb:DidShow sceneOrient=3 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 h=1 v=1 first=true kb=0,236,678x230 mode=fr_FR@sw=AZERTY-French;hw=Automatic

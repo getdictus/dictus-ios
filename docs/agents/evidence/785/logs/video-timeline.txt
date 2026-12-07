@@ -1,0 +1,6 @@
+inner video start 16:00:27
+16:00:29 +2s unfold 0->180 (1.5 s)
+16:00:36 rotate to tall
+16:00:41 rotate back to wide
+cover video start 16:00:53
+16:00:55 +2s fold 180->0 (1.5 s)

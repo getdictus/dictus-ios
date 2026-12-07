@@ -1,0 +1,13 @@
+15:56:17.008 Df KbProbe[13623:22e18e3] KBPROBE sceneGeometry orient=4 prev=0 screen=951x669 coord=951x669
+15:56:17.752 Df KbProbe[13623:22e18e3] KBPROBE kb DidShow endScreen=0,405,951x264 inWindow=0,405,951x264 notifScreen=951x669
+15:56:17.752 Df KbProbe[13623:22e18e3] KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 h=2 v=2 first=true kb=0,405,951x264 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+15:56:17.756 Df KbProbe[13623:22e18e3] KBPROBE kb DidShow endScreen=0,405,951x264 inWindow=0,405,951x264 notifScreen=951x669
+15:56:17.756 Df KbProbe[13623:22e18e3] KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 h=2 v=2 first=true kb=0,405,951x264 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+15:56:17.770 Df KbProbe[13623:22e18e3] KBPROBE kb DidShow endScreen=0,405,951x264 inWindow=0,405,951x264 notifScreen=951x669
+15:56:17.770 Df KbProbe[13623:22e18e3] KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 h=2 v=2 first=true kb=0,405,951x264 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+15:56:17.821 Df KbProbe[13623:22e18e3] KBPROBE kb DidShow endScreen=0,405,951x264 inWindow=0,405,951x264 notifScreen=951x669
+15:56:17.821 Df KbProbe[13623:22e18e3] KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 h=2 v=2 first=true kb=0,405,951x264 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+15:56:17.851 Df KbProbe[13623:22e18e3] KBPROBE kb DidShow endScreen=0,405,951x264 inWindow=0,405,951x264 notifScreen=951x669
+15:56:17.851 Df KbProbe[13623:22e18e3] KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 h=2 v=2 first=true kb=0,405,951x264 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+15:56:17.877 Df KbProbe[13623:22e18e3] KBPROBE kb DidShow endScreen=0,405,951x264 inWindow=0,405,951x264 notifScreen=951x669
+15:56:17.877 Df KbProbe[13623:22e18e3] KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 h=2 v=2 first=true kb=0,405,951x264 mode=fr_FR@sw=AZERTY-French;hw=Automatic

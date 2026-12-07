@@ -1,0 +1,162 @@
+### dictus folded (bg x 9.5 pt)
+image 1398x2034 px, scale 3.0, scanned y 380.0-678.0 pt, 4 bands
+row 1: y 438.0-480.0 h 42.0 | 10 keys, first x 13.7, last end 452.3
+   widths: 38.3 38.7 38.7 38.7 38.7 38.7 38.7 38.7 38.7 38.3
+   gaps:   6.0 6.0 5.7 6.0 5.7 6.0 5.7 6.0 5.7
+row 2: y 492.0-534.0 h 42.0 | 10 keys, first x 13.7, last end 452.3
+   widths: 38.3 38.7 38.7 38.7 38.7 38.7 38.7 38.7 38.7 38.3
+   gaps:   6.0 6.0 5.7 6.0 5.7 6.0 5.7 6.0 5.7
+row 3: y 546.0-588.0 h 42.0 | 9 keys, first x 13.7, last end 452.3
+   widths: 60.7 38.7 38.7 38.7 38.7 38.7 38.7 38.7 60.7
+   gaps:   6.0 5.7 6.0 5.7 6.0 5.7 6.0 5.7
+row 4: y 600.0-642.0 h 42.0 | 5 keys, first x 13.7, last end 452.7
+   widths: 38.3 60.7 60.7 172.0 83.0
+   gaps:   6.0 6.0 6.3 6.0
+
+### dictus folded-turned (bg x 40 pt)
+image 2034x1398 px, scale 3.0, scanned y 236.0-466.0 pt, 4 bands
+row 1: y 295.7-324.3 h 28.7 | 10 keys, first x 147.0, last end 531.0
+   widths: 33.0 33.0 33.0 33.0 33.0 33.0 33.0 33.0 33.0 33.0
+   gaps:   6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0
+row 2: y 335.7-364.3 h 28.7 | 10 keys, first x 147.0, last end 531.0
+   widths: 33.0 33.0 33.0 33.0 33.0 33.0 33.0 33.0 33.0 33.0
+   gaps:   6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0
+row 3: y 375.0-405.0 h 30.0 | 9 keys, first x 147.0, last end 531.0
+   widths: 52.7 33.0 33.0 33.0 33.0 33.0 33.0 33.0 52.3
+   gaps:   6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0
+row 4: y 414.0-446.0 h 32.0 | 5 keys, first x 147.0, last end 531.0
+   widths: 33.0 52.7 52.7 150.0 72.0
+   gaps:   6.0 6.0 5.7 6.0
+
+### dictus open-upright (bg x 40 pt)
+image 2853x2007 px, scale 3.0, scanned y 380.0-669.0 pt, 4 bands
+row 1: y 497.0-529.0 h 32.0 | 10 keys, first x 147.0, last end 804.0
+   widths: 60.3 60.3 60.3 60.3 60.3 60.3 60.3 60.3 60.3 60.3
+   gaps:   6.0 6.0 6.0 6.0 6.0 5.7 6.0 6.0 6.0
+row 2: y 537.0-569.0 h 32.0 | 10 keys, first x 147.0, last end 804.0
+   widths: 60.3 60.3 60.3 60.3 60.3 60.3 60.3 60.3 60.3 60.3
+   gaps:   6.0 6.0 6.0 6.0 6.0 5.7 6.0 6.0 6.0
+row 3: y 577.0-609.0 h 32.0 | 9 keys, first x 147.0, last end 804.0
+   widths: 93.3 60.3 60.3 60.3 60.3 60.3 60.3 60.3 93.3
+   gaps:   6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0
+row 4: y 617.0-649.0 h 32.0 | 5 keys, first x 147.0, last end 804.0
+   widths: 60.3 93.3 93.3 259.3 126.7
+   gaps:   6.0 6.0 6.3 5.7
+
+### dictus open-turned (bg x 3 pt)
+image 2007x2853 px, scale 3.0, scanned y 600.0-951.0 pt, 6 bands
+row 1: y 607.3-621.0 h 13.7 | 1 keys, first x 8.7, last end 660.3
+   widths: 651.7
+   gaps:   
+row 2: y 673.0-715.0 h 42.0 | 10 keys, first x 13.7, last end 655.3
+   widths: 58.7 58.7 58.7 58.7 58.7 58.7 58.7 58.7 58.7 58.7
+   gaps:   6.0 6.0 6.3 6.0 6.3 6.0 6.0 6.3 6.0
+row 3: y 727.0-769.0 h 42.0 | 10 keys, first x 13.7, last end 655.3
+   widths: 58.7 58.7 58.7 58.7 58.7 58.7 58.7 58.7 58.7 58.7
+   gaps:   6.0 6.0 6.3 6.0 6.3 6.0 6.0 6.3 6.0
+row 4: y 781.0-823.0 h 42.0 | 9 keys, first x 13.7, last end 655.7
+   widths: 91.0 58.7 58.7 58.7 58.7 58.7 58.7 58.7 91.3
+   gaps:   6.0 6.3 6.0 6.0 6.3 6.0 6.3 6.0
+row 5: y 835.0-877.0 h 42.0 | 5 keys, first x 13.7, last end 655.7
+   widths: 58.7 91.3 91.3 253.3 123.7
+   gaps:   6.0 6.0 5.7 6.0
+row 6: y 915.7-951.0 h 35.3 | 1 keys, first x 12.7, last end 656.3
+   widths: 643.7
+   gaps:   
+
+### dictus half-open (bg x 40 pt)
+image 2853x2007 px, scale 3.0, scanned y 380.0-669.0 pt, 4 bands
+row 1: y 497.0-529.0 h 32.0 | 10 keys, first x 147.0, last end 804.0
+   widths: 60.3 60.3 60.3 60.3 60.3 60.3 60.3 60.3 60.3 60.3
+   gaps:   6.0 6.0 6.0 6.0 6.0 5.7 6.0 6.0 6.0
+row 2: y 537.0-569.0 h 32.0 | 10 keys, first x 147.0, last end 804.0
+   widths: 60.3 60.3 60.3 60.3 60.3 60.3 60.3 60.3 60.3 60.3
+   gaps:   6.0 6.0 6.0 6.0 6.0 5.7 6.0 6.0 6.0
+row 3: y 577.0-609.0 h 32.0 | 9 keys, first x 147.0, last end 804.0
+   widths: 93.3 60.3 60.3 60.3 60.3 60.3 60.3 60.3 93.3
+   gaps:   6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0
+row 4: y 617.0-649.0 h 32.0 | 5 keys, first x 147.0, last end 804.0
+   widths: 60.3 93.3 93.3 259.3 126.7
+   gaps:   6.0 6.0 6.3 5.7
+
+### apple folded (bg x 3 pt)
+image 1398x2034 px, scale 3.0, scanned y 380.0-678.0 pt, 4 bands
+row 1: y 426.0-471.0 h 45.0 | 10 keys, first x 6.7, last end 459.7
+   widths: 39.7 40.0 40.0 39.7 40.0 40.0 39.7 40.0 40.0 40.0
+   gaps:   6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0
+row 2: y 482.0-527.0 h 45.0 | 10 keys, first x 6.7, last end 459.7
+   widths: 39.7 40.0 40.0 39.7 40.0 40.0 39.7 40.0 40.0 40.0
+   gaps:   6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0
+row 3: y 538.0-583.0 h 45.0 | 9 keys, first x 6.7, last end 459.7
+   widths: 53.7 40.0 39.7 40.0 40.0 40.0 39.7 40.0 54.0
+   gaps:   15.0 6.0 6.0 6.0 6.0 6.0 6.0 15.0
+row 4: y 594.0-639.0 h 45.0 | 6 keys, first x 6.7, last end 459.7
+   widths: 39.7 40.0 40.0 200.3 40.0 63.0
+   gaps:   6.0 6.0 6.0 6.0 6.0
+
+### apple folded-turned (bg x 40 pt)
+image 2034x1398 px, scale 3.0, scanned y 236.0-466.0 pt, 4 bands
+row 1: y 286.0-319.3 h 33.3 | 11 keys, first x 80.0, last end 598.0
+   widths: 45.7 45.3 45.7 45.3 45.7 45.3 45.7 21.7 21.0 45.7 45.3
+   gaps:   7.0 7.0 7.0 7.0 7.0 7.0 7.0 2.7 7.0 7.0
+row 2: y 328.3-361.7 h 33.3 | 11 keys, first x 80.0, last end 598.0
+   widths: 45.7 45.3 45.7 21.3 21.3 45.7 45.3 45.7 45.3 45.7 45.3
+   gaps:   7.0 7.0 7.0 2.7 7.0 7.0 7.0 7.0 7.0 7.0
+row 3: y 370.7-403.7 h 33.0 | 9 keys, first x 80.0, last end 598.0
+   widths: 61.3 45.7 45.3 45.7 45.3 45.7 45.3 45.7 61.3
+   gaps:   17.3 7.0 7.0 7.0 7.0 7.0 7.0 17.3
+row 4: y 412.7-446.0 h 33.3 | 6 keys, first x 80.0, last end 598.0
+   widths: 45.7 45.3 45.7 229.0 45.7 71.7
+   gaps:   7.0 7.0 7.0 7.0 7.0
+
+### apple open-upright (bg x 40 pt)
+image 2853x2007 px, scale 3.0, scanned y 380.0-669.0 pt, 4 bands
+row 1: y 455.0-493.7 h 38.7 | 10 keys, first x 85.0, last end 866.0
+   widths: 69.0 69.3 69.0 69.0 69.3 69.0 69.0 69.0 69.3 69.0
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0
+row 2: y 506.7-545.7 h 39.0 | 10 keys, first x 85.0, last end 866.0
+   widths: 69.0 69.3 69.0 69.0 69.3 69.0 69.0 69.0 69.3 69.0
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0
+row 3: y 558.7-597.3 h 38.7 | 9 keys, first x 85.0, last end 866.0
+   widths: 92.7 69.0 69.3 69.0 69.0 69.0 69.3 69.0 92.7
+   gaps:   26.0 10.0 10.0 10.0 10.0 10.0 10.0 26.0
+row 4: y 610.3-649.0 h 38.7 | 6 keys, first x 85.0, last end 866.0
+   widths: 64.0 64.0 63.7 374.7 63.7 101.0
+   gaps:   10.0 10.0 10.0 10.0 10.0
+
+### apple open-turned (bg x 3 pt)
+image 2007x2853 px, scale 3.0, scanned y 600.0-951.0 pt, 6 bands
+row 1: y 600.3-614.0 h 13.7 | 1 keys, first x 8.7, last end 660.3
+   widths: 651.7
+   gaps:   
+row 2: y 653.0-698.7 h 45.7 | 10 keys, first x 18.0, last end 651.0
+   widths: 55.3 55.0 55.3 55.0 55.3 55.3 55.0 55.3 55.0 55.3
+   gaps:   9.0 9.0 9.0 9.0 9.0 9.0 9.0 9.0 9.0
+row 3: y 712.7-758.7 h 46.0 | 10 keys, first x 18.0, last end 651.0
+   widths: 55.3 55.0 55.3 55.0 55.3 55.3 55.0 55.3 55.0 55.3
+   gaps:   9.0 9.0 9.0 9.0 9.0 9.0 9.0 9.0 9.0
+row 4: y 772.7-818.3 h 45.7 | 9 keys, first x 18.0, last end 651.0
+   widths: 74.3 55.3 55.0 55.3 55.0 55.3 55.3 55.0 74.3
+   gaps:   22.0 9.0 9.0 9.0 9.0 9.0 9.0 22.0
+row 5: y 832.3-878.0 h 45.7 | 6 keys, first x 18.0, last end 651.0
+   widths: 51.0 51.0 51.0 303.0 51.0 81.0
+   gaps:   9.0 9.0 9.0 9.0 9.0
+row 6: y 915.7-951.0 h 35.3 | 1 keys, first x 12.7, last end 656.3
+   widths: 643.7
+   gaps:   
+
+### apple half-open (bg x 40 pt)
+image 2853x2007 px, scale 3.0, scanned y 380.0-669.0 pt, 4 bands
+row 1: y 456.0-492.7 h 36.7 | 10 keys, first x 85.0, last end 866.0
+   widths: 47.0 47.0 47.0 47.0 47.0 47.0 47.0 47.0 47.0 47.0
+   gaps:   10.0 10.0 10.0 10.0 231.0 10.0 10.0 10.0 10.0
+row 2: y 507.7-544.7 h 37.0 | 10 keys, first x 85.0, last end 866.0
+   widths: 47.0 47.0 47.0 47.0 47.0 47.0 47.0 47.0 47.0 47.0
+   gaps:   10.0 10.0 10.0 10.0 231.0 10.0 10.0 10.0 10.0
+row 3: y 559.3-596.7 h 37.3 | 10 keys, first x 85.0, last end 866.0
+   widths: 64.0 47.0 47.0 47.0 47.0 47.0 47.0 47.0 47.0 64.0
+   gaps:   21.7 10.0 10.0 10.0 174.0 10.0 10.0 10.0 21.3
+row 4: y 610.3-649.0 h 38.7 | 7 keys, first x 85.0, last end 866.0
+   widths: 41.7 42.0 41.7 116.7 148.7 41.7 67.7
+   gaps:   10.0 10.0 10.0 231.0 10.0 10.0
+

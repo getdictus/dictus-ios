@@ -1,0 +1,32 @@
+15:51:29.733 Df KbProbe[5004:22dcbe3] KBPROBE sceneGeometry orient=4 prev=0 screen=951x669 coord=951x669
+15:51:30.537 Df KbProbe[5004:22dcbe3] KBPROBE kb DidShow endScreen=0,646,951x23 inWindow=0,646,951x23 notifScreen=951x669
+15:51:30.537 Df KbProbe[5004:22dcbe3] KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 h=2 v=2 first=true kb=0,646,951x23 mode=com.pivi.dictus.keyboard
+15:51:30.545 Df KbProbe[5004:22dcbe3] KBPROBE kb DidShow endScreen=0,646,951x23 inWindow=0,646,951x23 notifScreen=951x669
+15:51:30.545 Df KbProbe[5004:22dcbe3] KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 h=2 v=2 first=true kb=0,646,951x23 mode=com.pivi.dictus.keyboard
+15:51:31.056 Db DictusKeyboard[5034:22dcc71] instanceID=3E4E4853 action=computeKbHeight details=grid=216.0 total=268.0 screen=466x678 landscape=false numberRow=false orientSource=screen sceneOrient=0 sceneScreen=none
+15:51:31.056 Db DictusKeyboard[5034:22dcc71] instanceID=3E4E4853 action=traitCollectionDidChange details=prevStyle=1 newStyle=1 hadColorChange=true onScreen=true
+15:51:31.215 Db DictusKeyboard[5034:22dcc71] instanceID=3E4E4853 action=computeKbHeight details=grid=216.0 total=268.0 screen=466x678 landscape=false numberRow=false orientSource=screen sceneOrient=0 sceneScreen=none
+15:51:31.238 Db DictusKeyboard[5034:22dcc71] instanceID=3E4E4853 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=466x678 hostingConst=52.0 heightConst=268.0 memMB=21
+15:51:31.238 I  DictusKeyboard[5034:22dcc71] [com.pivi.dictus:keyboard] keyboardDidAppear
+15:51:31.242 Db DictusKeyboard[5034:22dcc71] instanceID=3E4E4853 action=orientationMismatchReload details=built=false current=true source=scene onScreen=true
+15:51:31.243 Db DictusKeyboard[5034:22dcc71] instanceID=3E4E4853 action=reloadLayout_begin details=status=idle oldHosting=52.0 oldHeight=268.0 inputBounds=466x678
+15:51:31.247 Db DictusKeyboard[5034:22dcc71] instanceID=3E4E4853 action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=951x669
+15:51:31.248 Df KbProbe[5004:22dcbe3] KBPROBE kb DidShow endScreen=0,439,951x230 inWindow=0,439,951x230 notifScreen=951x669
+15:51:31.248 Df KbProbe[5004:22dcbe3] KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 h=2 v=2 first=true kb=0,439,951x230 mode=com.pivi.dictus.keyboard
+15:51:31.277 Db DictusKeyboard[5034:22dcc71] instanceID=3E4E4853 action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=951x669
+15:51:31.277 Db DictusKeyboard[5034:22dcc71] instanceID=3E4E4853 action=reloadLayout_heightRecalc details=old=268.0 new=222.0
+15:51:31.278 Db DictusKeyboard[5034:22dcc71] [com.pivi.dictus:keyboard] spatialAutocorrectConfigured on=true channel=none trigger=viewWillAppear
+15:51:31.278 Db DictusKeyboard[5034:22dcc71] [com.pivi.dictus:keyboard] adaptiveTouchConfigured on=false trigger=viewWillAppear
+15:51:31.280 Df KbProbe[5004:22dcbe3] KBPROBE kb DidShow endScreen=0,378,951x291 inWindow=0,378,951x291 notifScreen=951x669
+15:51:31.280 Df KbProbe[5004:22dcbe3] KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 h=2 v=2 first=true kb=0,378,951x291 mode=com.pivi.dictus.keyboard
+15:51:31.279 Db DictusKeyboard[5034:22dcc71] [com.pivi.dictus:keyboard] swipeTypingConfigured on=true channel=none reason=viewWillAppear:on
+15:51:31.280 Db DictusKeyboard[5034:22dcc71] instanceID=3E4E4853 action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=951x669
+15:51:31.280 Db DictusKeyboard[5034:22dcc71] instanceID=3E4E4853 action=heightRecalc_viewWillAppear details=old=222.0 new=222.0 hSizeClass=1 vSizeClass=2
+15:51:31.283 Db DictusKeyboard[5034:22dcc71] instanceID=3E4E4853 action=viewWillAppear_afterHandle details=statusBefore=idle statusAfter=idle mode=keys hostingConst=52.0
+15:51:31.300 Df KbProbe[5004:22dcbe3] KBPROBE kb DidShow endScreen=0,424,951x245 inWindow=0,424,951x245 notifScreen=951x669
+15:51:31.300 Df KbProbe[5004:22dcbe3] KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 h=2 v=2 first=true kb=0,424,951x245 mode=com.pivi.dictus.keyboard
+15:51:31.355 Db DictusKeyboard[5034:22dcc71] [com.pivi.dictus:keyboard] viewWillAppear -- refreshing mode
+15:51:31.362 Db DictusKeyboard[5034:22dcc71] instanceID=3E4E4853 action=traitCollectionDidChange details=prevStyle=1 newStyle=1 hadColorChange=false onScreen=true
+15:51:31.389 Db DictusKeyboard[5034:22dcc71] instanceID=3E4E4853 action=traitCollectionDidChange details=prevStyle=1 newStyle=1 hadColorChange=false onScreen=true
+15:51:31.426 Db DictusKeyboard[5034:22dcc71] instanceID=3E4E4853 action=viewDidAppear_settled details=inputBounds=801x207 viewBounds=801x207 keyboardFrame=801x170 hostingFrame=801x52 hostingConst=52.0 heightConst=222.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=24
+15:51:33.523 Db DictusKeyboard[5034:22dcc71] instanceID=3E4E4853 action=layoutSnapshot_2000ms details=inputBounds=801x222 viewBounds=801x222 keyboardFrame=801x170 hostingFrame=801x52 hostingConst=52.0 heightConst=222.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=23

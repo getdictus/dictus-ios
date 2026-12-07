@@ -1,0 +1,24 @@
+15:51:13.657 Df KbProbe[4515:22dc7ec] KBPROBE sceneGeometry orient=3 prev=0 screen=678x466 coord=678x466
+15:51:14.392 Df KbProbe[4515:22dc7ec] KBPROBE kb DidShow endScreen=0,443,678x23 inWindow=0,443,678x23 notifScreen=678x466
+15:51:14.392 Df KbProbe[4515:22dc7ec] KBPROBE state why=kb:DidShow sceneOrient=3 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 h=1 v=1 first=true kb=0,443,678x23 mode=com.pivi.dictus.keyboard
+15:51:14.398 Df KbProbe[4515:22dc7ec] KBPROBE kb DidShow endScreen=0,443,678x23 inWindow=0,443,678x23 notifScreen=678x466
+15:51:14.398 Df KbProbe[4515:22dc7ec] KBPROBE state why=kb:DidShow sceneOrient=3 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 h=1 v=1 first=true kb=0,443,678x23 mode=com.pivi.dictus.keyboard
+15:51:15.009 Db DictusKeyboard[4543:22dc87f] instanceID=137414A1 action=computeKbHeight details=grid=170.0 total=222.0 screen=678x466 landscape=true numberRow=false orientSource=screen sceneOrient=0 sceneScreen=none
+15:51:15.009 Db DictusKeyboard[4543:22dc87f] instanceID=137414A1 action=traitCollectionDidChange details=prevStyle=1 newStyle=1 hadColorChange=true onScreen=true
+15:51:15.167 Db DictusKeyboard[4543:22dc87f] instanceID=137414A1 action=computeKbHeight details=grid=170.0 total=222.0 screen=678x466 landscape=true numberRow=false orientSource=screen sceneOrient=0 sceneScreen=none
+15:51:15.182 Db DictusKeyboard[4543:22dc87f] instanceID=137414A1 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=678x466 hostingConst=52.0 heightConst=222.0 memMB=21
+15:51:15.182 I  DictusKeyboard[4543:22dc87f] [com.pivi.dictus:keyboard] keyboardDidAppear
+15:51:15.185 Db DictusKeyboard[4543:22dc87f] [com.pivi.dictus:keyboard] spatialAutocorrectConfigured on=true channel=none trigger=viewWillAppear
+15:51:15.186 Db DictusKeyboard[4543:22dc87f] [com.pivi.dictus:keyboard] adaptiveTouchConfigured on=false trigger=viewWillAppear
+15:51:15.187 Db DictusKeyboard[4543:22dc87f] [com.pivi.dictus:keyboard] swipeTypingConfigured on=true channel=none reason=viewWillAppear:on
+15:51:15.187 Db DictusKeyboard[4543:22dc87f] instanceID=137414A1 action=computeKbHeight details=grid=170.0 total=222.0 screen=678x466 landscape=true numberRow=false orientSource=scene sceneOrient=3 sceneScreen=678x466
+15:51:15.187 Db DictusKeyboard[4543:22dc87f] instanceID=137414A1 action=heightRecalc_viewWillAppear details=old=222.0 new=222.0 hSizeClass=2 vSizeClass=1
+15:51:15.194 Df KbProbe[4515:22dc7ec] KBPROBE kb DidShow endScreen=0,274,678x192 inWindow=0,274,678x192 notifScreen=678x466
+15:51:15.194 Df KbProbe[4515:22dc7ec] KBPROBE state why=kb:DidShow sceneOrient=3 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 h=1 v=1 first=true kb=0,274,678x192 mode=com.pivi.dictus.keyboard
+15:51:15.199 Db DictusKeyboard[4543:22dc87f] instanceID=137414A1 action=viewWillAppear_afterHandle details=statusBefore=idle statusAfter=idle mode=keys hostingConst=52.0
+15:51:15.213 Df KbProbe[4515:22dc7ec] KBPROBE kb DidShow endScreen=0,221,678x245 inWindow=0,221,678x245 notifScreen=678x466
+15:51:15.213 Df KbProbe[4515:22dc7ec] KBPROBE state why=kb:DidShow sceneOrient=3 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 h=1 v=1 first=true kb=0,221,678x245 mode=com.pivi.dictus.keyboard
+15:51:15.270 Db DictusKeyboard[4543:22dc87f] [com.pivi.dictus:keyboard] viewWillAppear -- refreshing mode
+15:51:15.272 Db DictusKeyboard[4543:22dc87f] instanceID=137414A1 action=traitCollectionDidChange details=prevStyle=1 newStyle=1 hadColorChange=false onScreen=true
+15:51:15.333 Db DictusKeyboard[4543:22dc87f] instanceID=137414A1 action=viewDidAppear_settled details=inputBounds=528x169 viewBounds=528x169 keyboardFrame=528x170 hostingFrame=528x52 hostingConst=52.0 heightConst=222.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=22
+15:51:17.432 Db DictusKeyboard[4543:22dc87f] instanceID=137414A1 action=layoutSnapshot_2000ms details=inputBounds=528x222 viewBounds=528x222 keyboardFrame=528x170 hostingFrame=528x52 hostingConst=52.0 heightConst=222.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=22
