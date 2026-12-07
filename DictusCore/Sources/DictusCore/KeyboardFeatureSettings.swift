@@ -347,10 +347,11 @@ public struct KeyboardFeatureSettings {
     }
 
     /// The dictation stats (#728) as they act. Still an Experiments switch, unlike the 2.1
-    /// keyboard features above: off, and unreachable, outside a test build. Read by the
-    /// app only.
+    /// keyboard features above: off outside a test build. The Experiments page shows on
+    /// every build since #1082, so the channel is checked here rather than through
+    /// `experiment(_:default:on:)`. Read by the app only.
     public var isDictationStatsEffective: Bool {
-        Self.experiment(dictationStats, default: Defaults.dictationStats, on: channel)
+        channel != .appStore && dictationStats
     }
 
     /// An Experiments switch as it acts: `stored` where the page exists, `fallback` where it
