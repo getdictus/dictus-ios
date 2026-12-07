@@ -1,0 +1,59 @@
+Novedades de la 2.1.0
+
+## Highlights
+
+Escribe deslizando
+Desliza el dedo de letra en letra para escribir una palabra.
+
+Francés e inglés a la vez
+El teclado corrige en los dos idiomas, sin cambiar de teclado.
+
+Sugerencias como en Apple
+La palabra a corregir aparece en una cápsula clara.
+
+## All changes
+
+Escribe deslizando
+Desliza el dedo de letra en letra para escribir una palabra, en español, inglés, francés y alemán.
+
+Francés e inglés a la vez
+El teclado corrige y sugiere palabras en los dos idiomas a la vez, sin cambiar de teclado.
+
+Sugerencias como en Apple
+La palabra a corregir aparece en una cápsula clara, y deshacer en una cápsula azul.
+
+Una corrección que sigue tus dedos
+El teclado corrige una palabra según dónde tocaron tus dedos las teclas.
+
+La letra antes del apóstrofo
+En francés, «k'expérience» pasa a «l'expérience» y «c'c'est» pasa a «c'est».
+
+Palabras coloquiales intactas
+En francés, el teclado ya no corrige las palabras coloquiales habituales.
+
+Mejor en inglés
+La I en mayúscula, won't y we'll en su sitio, y los nombres de marcas con su mayúscula.
+
+Pegar la transcripción
+Si un dictado no se pudo escribir, una cápsula te ofrece pegarlo durante 10 minutos.
+
+Dicta sin esperar
+En un iPhone compatible, el modelo de Apple dicta enseguida; luego Dictus te ofrece instalar Parakeet, más preciso (unos 2 minutos), y se cambia solo cuando está listo.
+
+Borrar deslizando
+Desliza a la izquierda desde la tecla de borrar para borrar palabra por palabra.
+
+Todos los acentos
+Mantén pulsado para œ, æ y los acentos de cada idioma, en el orden de Apple.
+
+La última palabra se queda
+Parar el dictado justo al final de la frase ya no corta la última palabra.
+
+Una página Teclado
+Ajustes > Teclado reúne la distribución, la escritura, la vibración y las palabras aprendidas.
+
+Una escritura más segura
+Menos letras dobles con dos pulgares, y el apóstrofo ya no activa la tecla Intro.
+
+Un error que se queda
+Si un dictado falla, el mensaje sigue en pantalla hasta que hagas algo.

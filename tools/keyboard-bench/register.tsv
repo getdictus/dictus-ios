@@ -5,6 +5,8 @@
 # `lexicon` is what the contacts and text-replacements lexicon (#873) holds for the
 # case, comma-separated, `shortcut=phrase` or a word; empty on the simulator. A device
 # holds hundreds of entries, which is how "il ma" survived PR #970 there.
+# #1108's l'ONU, d'UX and PDF were listed in the issue, not filed from a device: their
+# `reported` is what develop (f586e76a) wrote in this bench.
 lang	before	typed	expected	reported	filed	lexicon
 fr	il 	ma	m'a	ma	2026-09-05	
 fr	comment as tu 	troubz	trouvé	trouve	2026-09-05	
@@ -21,3 +23,49 @@ fr	une 	pierre	pierre	-	2026-11-17	Pierre
 fr	je veux 	qqc	quelque chose	-	2026-11-17	qqc=quelque chose
 fr	le a ne marche pas les 	voczux	vocaux	bocaux	2026-11-18	
 fr	quand on saisit 	voczux	vocaux	bocaux	2026-11-18	
+fr		cœur	cœur	cour	2026-11-24	
+fr	le 	cœur	cœur	cour	2026-11-24	
+fr	ma 	sœur	sœur		2026-11-24	
+fr	une 	œuvre	œuvre		2026-11-24	
+fr	un 	œil	œil		2026-11-24	
+fr	un 	nœud	nœud		2026-11-24	
+fr	un 	vœu	vœu		2026-11-24	
+fr	du 	bœuf	bœuf		2026-11-24	
+fr		Œuvre	Œuvre		2026-11-24	
+fr		Œil	Œil		2026-11-24	
+fr		Cœur	Cœur		2026-11-24	
+fr	un curriculum 	vitæ	vitæ		2026-11-24	
+fr	ex 	æquo	æquo		2026-11-24	
+fr	le 	coeur	coeur		2026-11-24	
+fr	vas avoir des problème 	z	a	z	2026-11-19	
+fr	on passe au plan 	B	B	-	2026-11-24	
+fr	le mot commence par 	l'h	l'h	-	2026-11-24	
+fr	la lettre 	b	b	-	2026-11-24	
+fr	il 	t	y	t	2026-11-25	T
+fr	il 	t	y	-	2026-11-25	
+fr	il y 	a	a	-	2026-11-25	a
+fr	j'ai envoyé sur 	whatsap	WhatsApp	whatsapp	2026-11-24	
+fr		Whatsap	WhatsApp	Whatsapp	2026-11-24	
+fr	mon 	iphon	iPhone	siphon	2026-11-24	
+fr	une vidéo sur 	youtub	YouTube	foutu	2026-11-24	
+fr	un 	telegram	telegram	-	2026-11-24	
+en	send it on 	whatsap	WhatsApp	whats	2026-11-24	
+en		Whatsap	WhatsApp	Whats	2026-11-24	
+en	my 	iphon	iPhone	upon	2026-11-24	
+en	watch it on 	youtub	YouTube	youth	2026-11-24	
+en		Youtub	YouTube	Youth	2026-11-24	
+en	he sent a 	telegram	telegram	-	2026-11-24	
+fr	le 	siphon	siphon	siphon	2026-11-25	
+fr	c'est 	foutu	foutu	foutu	2026-11-25	
+fr	le 	clou	clou	clou	2026-11-25	
+fr	j'ai cassé 	l'iphon	l'iPhone	l'iphon	2026-11-25	
+fr		Iphon	iPhone	Siphon	2026-11-25	
+fr		L'IA	L'IA	L'ai	2026-11-28	
+fr	le rôle de 	l'ONU	l'ONU	l'ONU	2026-11-28	
+fr	une question 	d'UX	d'UX	d'un	2026-11-28	
+fr	envoie le 	PDF	PDF	PDF	2026-11-28	
+en	once 	upon	upon	upon	2026-11-25	
+en	the 	youth	youth	youth	2026-11-25	
+en	call my 	phone	phone	phone	2026-11-25	
+en	call my 	ihone	phone	phone	2026-11-25	
+en		Iphon	iPhone	Upon	2026-11-25	

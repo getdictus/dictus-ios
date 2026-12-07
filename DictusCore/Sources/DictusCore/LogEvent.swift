@@ -333,6 +333,44 @@ public enum LogEvent: Sendable {
     /// torn down. A `keyRepeatStarted` with no matching stop is a repeat that outlived
     /// its keyboard, which is the whole of #390 and was previously invisible.
     case keyRepeatStopped(ticks: Int, reason: String)
+    /// A delete swipe (#609) ended: the finger slid left from backspace and lifted.
+    /// `words` is how many words it left deleted, `frozen` whether an edit's mirror check
+    /// failed and stopped it (#530). Counts only, never the words.
+    case deleteSwipeEnded(words: Int, frozen: Bool)
+
+    // MARK: Swipe typing (#948)
+    // Counts and names only, never a word: what the finger wrote is what the user typed.
+    /// The keyboard decided whether letter touches may become swipes. `on` is the outcome;
+    /// `channel` is the distribution the app recorded (`AppDistribution`, `none` when it
+    /// recorded nothing); `reason` names what decided it (`off`, `appStore`, `language`, `on`).
+    case swipeTypingConfigured(on: Bool, channel: String, reason: String)
+    /// The keyboard read whether the space bar consults the spatial decoder (#1011). `on` is
+    /// the effective value (`KeyboardFeatureSettings.isSpatialAutocorrectEffective`),
+    /// `channel` as above, `trigger` the moment it was read (`newView`, `viewWillAppear`).
+    case spatialAutocorrectConfigured(on: Bool, channel: String, trigger: String)
+    /// The keyboard read whether Adaptive touch learns and moves the decoder's key centres
+    /// (#1014). `on` is `KeyboardFeatureSettings.isAdaptiveTouchEffective`, read with the
+    /// line above; `trigger` as above.
+    case adaptiveTouchConfigured(on: Bool, trigger: String)
+    /// What Adaptive touch has learned, logged after the line above (#1081): the learning
+    /// context's labelled taps and sessions, whether it has a profile and the decoder reads
+    /// one, its promotions and its largest centre offset in keycaps with that key
+    /// (`AdaptiveTouchStatus.logFields`). Counts and one key name, never a typed letter. Off,
+    /// `stored` says what the App Group file holds and `status` summarizes it when it is valid.
+    case adaptiveTouchStatus(on: Bool, stored: AdaptiveTouchStatus.Stored, status: AdaptiveTouchStatus?)
+    /// A swipe ended. `points` is the stroke's touch count, `decodeMs` how long the decode on
+    /// lift took, `readings` how many words it read, `outcome` what went in (`word`,
+    /// `slidTap`, `none`, `cancelled`).
+    case swipeEnded(points: Int, decodeMs: Double, readings: Int, outcome: String)
+
+    // MARK: Host field policy (#200, #1004, #1127)
+    // Trait names and values only, never the field's text: the reason is one of
+    // `HostFieldPolicy`'s fixed rule names, `traits` is `HostFieldTraits.logSummary`.
+    /// The keyboard changed whether the host field gets autocorrect and suggestions.
+    /// `decision` is `HostFieldPolicyTracker.Decision` (`focus`, `adopted`, `kept`): `kept`
+    /// means the host turned autocorrection off mid-field and Dictus kept the focus policy.
+    case hostFieldPolicyChanged(decision: String, autocorrect: Bool, suggestions: Bool,
+                                reason: String, traits: String)
 
     // MARK: Keyboard status message (#261)
     /// The toolbar message was assigned. `reason` names what asked for it.
@@ -381,6 +419,10 @@ public enum LogEvent: Sendable {
     /// (#862), in milliseconds since the tap. Both processes write it against the same
     /// tap, read from the App Group; see `StopTimingTrace`.
     case stopTiming(step: String, sinceTapMs: Int, sessionID: String)
+    /// The audio a stop kept after its tap (#1085), one line per stop that waited for it.
+    /// Named `stopTiming` with `step=postRoll`, so it reads in line with the steps above.
+    /// `keptAfterTapMs` is nil when no buffer arrived at all; see `StopPostRoll`.
+    case stopPostRoll(keptAfterTapMs: Int?, buffers: Int, ended: String, sessionID: String)
     case watchdogReset(source: String, staleState: String)
     /// The app's stage watchdog fired late, after a suspension, and was armed again
     /// instead of cancelling the dictation (#851).
@@ -794,13 +836,14 @@ public enum LogEvent: Sendable {
              .liveActivityStarted, .liveActivityTransition, .liveActivityEnded,
              .liveActivityStandbySkipped,
              .coldStartURLReceived, .coldStartFlagSet, .coldStartRetry,
-             .overlayShown, .overlayHidden, .statusChanged, .stopTiming,
+             .overlayShown, .overlayHidden, .statusChanged, .stopTiming, .stopPostRoll,
              .waveformAppeared, .waveformDisappeared, .waveformRefreshIDChanged,
              .waveformEnergyTransition, .overlayBodyEvaluated, .overlayRecreated,
              .audioInterruptionEnded, .audioRouteChanged,
              .warmStateReleased, .idleReleaseArmed, .warmStateRestored, .audioHapticsAllowance, .audioInputMuted,
              .userDictionaryEvicted, .userDictionaryReset, .userDictionaryMigrated,
-             .userDictionaryStaleDiscarded, .userDictionaryPruned:
+             .userDictionaryStaleDiscarded, .userDictionaryPruned,
+             .hostFieldPolicyChanged:
             return .info
 
         // Debug (internal state transitions)
@@ -809,7 +852,8 @@ public enum LogEvent: Sendable {
              .onboardingKeyboardRetry,
              .audioEngineStopped,
              .keyboardDidDisappear, .keyboardTextInserted,
-             .keyRepeatStarted, .keyRepeatStopped,
+             .keyRepeatStarted, .keyRepeatStopped, .deleteSwipeEnded,
+             .swipeTypingConfigured, .spatialAutocorrectConfigured, .adaptiveTouchConfigured, .adaptiveTouchStatus, .swipeEnded,
              .appDidBecomeActive, .appWillResignActive, .appDidEnterBackground,
              .rapidTapRejected,
              .engineWarmUpAttempt, .engineWarmUpSuccess,
@@ -1010,6 +1054,22 @@ public enum LogEvent: Sendable {
             return ""
         case .keyRepeatStopped(let ticks, let reason):
             return "ticks=\(ticks) reason=\(reason)"
+        case .swipeTypingConfigured(let on, let channel, let reason):
+            return "on=\(on) channel=\(channel) reason=\(reason)"
+        case .spatialAutocorrectConfigured(let on, let channel, let trigger):
+            return "on=\(on) channel=\(channel) trigger=\(trigger)"
+        case .adaptiveTouchConfigured(let on, let trigger):
+            return "on=\(on) trigger=\(trigger)"
+        case .adaptiveTouchStatus(let on, let stored, let status):
+            let fields = status.map { " " + $0.logFields } ?? ""
+            return on ? "on=true\(fields)" : "on=false stored=\(stored.rawValue)\(fields)"
+        case .hostFieldPolicyChanged(let decision, let autocorrect, let suggestions, let reason, let traits):
+            return "decision=\(decision) autocorrect=\(autocorrect) suggestions=\(suggestions) "
+                + "reason=\"\(reason)\" \(traits)"
+        case .swipeEnded(let points, let decodeMs, let readings, let outcome):
+            return "points=\(points) decodeMs=\(String(format: "%.2f", decodeMs)) readings=\(readings) outcome=\(outcome)"
+        case .deleteSwipeEnded(let words, let frozen):
+            return "words=\(words) frozen=\(frozen)"
 
         // Engine Diagnostics
         case .engineWarmUpAttempt(let context):
@@ -1104,6 +1164,9 @@ public enum LogEvent: Sendable {
             return "from=\(from) to=\(to) source=\(source)"
         case .stopTiming(let step, let sinceTapMs, let sessionID):
             return "step=\(step) sinceTapMs=\(sinceTapMs) sessionID=\(sessionID)"
+        case .stopPostRoll(let keptAfterTapMs, let buffers, let ended, let sessionID):
+            let kept = keptAfterTapMs.map(String.init) ?? "none"
+            return "step=postRoll keptAfterTapMs=\(kept) buffers=\(buffers) ended=\(ended) sessionID=\(sessionID)"
         case .watchdogReset(let source, let staleState):
             return "source=\(source) staleState=\(staleState)"
         case .stageWatchdogRearmed(let status, let lateBy, let sinceStart):
@@ -1288,8 +1351,9 @@ extension LogEvent {
              .modelDownloadTaskCancelled, .modelDownloadOrphanedChunks:
             return .model
         case .keyboardDidAppear, .keyboardDidDisappear, .keyboardMicTapped, .keyboardTextInserted,
-             .hostReturn,
-             .keyRepeatStarted, .keyRepeatStopped,
+             .hostReturn, .hostFieldPolicyChanged,
+             .keyRepeatStarted, .keyRepeatStopped, .deleteSwipeEnded,
+             .swipeTypingConfigured, .spatialAutocorrectConfigured, .adaptiveTouchConfigured, .adaptiveTouchStatus, .swipeEnded,
              .overlayShown, .overlayHidden, .rapidTapRejected,
              .dictationMessageSet, .dictationMessageDisplayed, .dictationMessageCleared,
              .waveformAppeared, .waveformDisappeared, .waveformHeartbeat, .waveformStall,
@@ -1299,7 +1363,7 @@ extension LogEvent {
              .userDictionaryWordLearned, .userDictionaryEvicted, .userDictionaryReset,
              .userDictionaryMigrated, .userDictionaryStaleDiscarded, .userDictionaryPruned:
             return .keyboard
-        case .statusChanged, .stopTiming, .watchdogReset, .stageWatchdogRearmed, .idleInvariantViolation:
+        case .statusChanged, .stopTiming, .stopPostRoll, .watchdogReset, .stageWatchdogRearmed, .idleInvariantViolation:
             return .dictation
         case .engineWarmUpAttempt, .engineWarmUpSuccess, .engineWarmUpFailed,
              .engineWarmUpSkipped,
@@ -1394,6 +1458,13 @@ extension LogEvent {
         case .keyboardTextInserted: return "keyboardTextInserted"
         case .keyRepeatStarted: return "keyRepeatStarted"
         case .keyRepeatStopped: return "keyRepeatStopped"
+        case .swipeTypingConfigured: return "swipeTypingConfigured"
+        case .spatialAutocorrectConfigured: return "spatialAutocorrectConfigured"
+        case .adaptiveTouchConfigured: return "adaptiveTouchConfigured"
+        case .adaptiveTouchStatus: return "adaptiveTouchStatus"
+        case .hostFieldPolicyChanged: return "hostFieldPolicyChanged"
+        case .swipeEnded: return "swipeEnded"
+        case .deleteSwipeEnded: return "deleteSwipeEnded"
         case .engineWarmUpAttempt: return "engineWarmUpAttempt"
         case .engineWarmUpSuccess: return "engineWarmUpSuccess"
         case .engineWarmUpFailed: return "engineWarmUpFailed"
@@ -1436,7 +1507,7 @@ extension LogEvent {
         case .overlayShown: return "overlayShown"
         case .overlayHidden: return "overlayHidden"
         case .statusChanged: return "statusChanged"
-        case .stopTiming: return "stopTiming"
+        case .stopTiming, .stopPostRoll: return "stopTiming"
         case .watchdogReset: return "watchdogReset"
         case .stageWatchdogRearmed: return "stageWatchdogRearmed"
         case .idleInvariantViolation: return "idleInvariantViolation"

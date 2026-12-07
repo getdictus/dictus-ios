@@ -214,6 +214,8 @@ final class VoiceNoteProcessor: ObservableObject {
             self?.runTask = nil
             // The queue was what still needed the engine (#380).
             DictationCoordinator.shared.releaseWarmStateIfImmediate(after: "voiceNotes")
+            // A switch to Parakeet may be waiting for the queue to end (#1057).
+            NotificationCenter.default.post(name: .dictusVoiceNoteQueueFinished, object: nil)
         }
     }
 
@@ -239,7 +241,9 @@ final class VoiceNoteProcessor: ObservableObject {
         store.mutate { $0.update(note.id) { $0.state = .transcribing(progress: 0) } }
         DictationCoordinator.shared.extendWarmWindowForVoiceNote()
 
-        guard AppGroup.defaults.bool(forKey: SharedKeys.modelReady) else {
+        // Apple's engine, picked with no downloaded model, transcribes too (#1057, #1056).
+        if !AppGroup.defaults.bool(forKey: SharedKeys.modelReady),
+           !(await AppleEngineAssets.dictatesWithAppleOnly(context: "voiceNote")) {
             return fail(note, .transcriptionFailed, detail: "no model downloaded")
         }
         guard let url = store.audioURL(for: note) else {
@@ -260,23 +264,40 @@ final class VoiceNoteProcessor: ObservableObject {
         let duration = Double(samples.count) / SharedAudioDecoder.sampleRate
         store.mutate { $0.update(note.id) { $0.durationSeconds = Int(duration.rounded()) } }
         // Captured once per note, for #226's reason: the settings can change mid-queue.
-        let policy = VoiceNoteSettings.load().languagePolicy(
-            activeModel: AppGroup.defaults.string(forKey: SharedKeys.activeModel) ?? "openai_whisper-small",
+        // The engine that dictates now, Apple's included (#1083); the Whisper fallback is
+        // `ensureEngineReady`'s when nothing is elected.
+        let requested = VoiceNoteSettings.load().languagePolicy(
+            activeEngine: ActiveSpeechEngine.current()
+                ?? ActiveSpeechEngine(engine: .whisperKit, identifier: "openai_whisper-small"),
             keyboardLanguage: SupportedLanguage.active
         )
+        // A downloaded model reads the note whenever there is one, Apple's model only
+        // without one (#1084, Pierre 2026-12-01). Read once per note, like the settings.
+        let downloadedModel = VoiceNoteEngineRule.downloadedModelToLoad(
+            choice: SpeechEngineChoice.read(from: AppGroup.defaults),
+            modelReady: AppGroup.defaults.bool(forKey: SharedKeys.modelReady),
+            activeModel: AppGroup.defaults.string(forKey: SharedKeys.activeModel)
+        )
         let ranges = VoiceNoteChunker.ranges(for: samples)
-        log("started", "id=\(note.id.uuidString.prefix(8)) seconds=\(Int(duration)) chunks=\(ranges.count) mode=\(policy.mode.telemetryDescription) engine=\(policy.engine.rawValue)")
+        // `activeModelEngine`, not `engine` (#1084): Apple's, when picked, is only known once
+        // loaded, and `finished` names it.
+        log("started", "id=\(note.id.uuidString.prefix(8)) seconds=\(Int(duration)) chunks=\(ranges.count) mode=\(requested.mode.telemetryDescription) activeModelEngine=\(requested.engine.rawValue) downloadedModelOverApple=\(downloadedModel ?? "none")")
 
         var parts: [String] = []
+        // With the engine that read it (#1084): Apple's, when picked, records `AP` and the
+        // dictation language it was given, not the downloaded model's `PK` and `auto`.
+        var policy = requested
         for (index, range) in ranges.enumerated() {
             await waitForDictationToEnd()
             DictationCoordinator.shared.extendWarmWindowForVoiceNote()
             let chunk = Array(samples[range])
             do {
-                let text = try await EngineAccessGate.shared.withAccess(.voiceNote) {
-                    try await DictationCoordinator.shared.transcribeVoiceNoteChunk(chunk, languagePolicy: policy)
+                let chunkResult = try await EngineAccessGate.shared.withAccess(.voiceNote) {
+                    try await DictationCoordinator.shared.transcribeVoiceNoteChunk(
+                        chunk, languagePolicy: requested, downloadedModel: downloadedModel)
                 }
-                let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                policy = chunkResult.policy
+                let trimmed = chunkResult.text.trimmingCharacters(in: .whitespacesAndNewlines)
                 if !trimmed.isEmpty { parts.append(trimmed) }
             } catch let error as TranscriptionError {
                 // A chunk of silence inside a note is not a failure of the note.
@@ -300,7 +321,8 @@ final class VoiceNoteProcessor: ObservableObject {
         let saved = TranscriptionHistoryStore.shared.append(record) != nil
         var evicted: [UUID] = []
         store.mutate {
-            evicted = $0.complete(note.id, transcript: transcript, language: record.language, savedToHistory: saved)
+            evicted = $0.complete(note.id, transcript: transcript, language: record.language,
+                                  languageWasAssumed: record.languageWasAssumed, savedToHistory: saved)
         }
         // Not counted in `DictationTally` (#726, decided 2026-10-21): a shared voice
         // note is often someone else's voice, so its words are not "words dictated"
@@ -308,7 +330,7 @@ final class VoiceNoteProcessor: ObservableObject {
         // History off: the queue's cap may have pushed an older transcript out, and the
         // keyboard must not keep offering it (#639, decision C).
         withdrawKeyboardDeliveries(evicted, reason: "evictedFromQueue")
-        log("finished", "id=\(note.id.uuidString.prefix(8)) chars=\(transcript.count) savedToHistory=\(saved) elapsedMs=\(Int(Date().timeIntervalSince(started) * 1000))")
+        log("finished", "id=\(note.id.uuidString.prefix(8)) chars=\(transcript.count) engine=\(record.sttProvider) lang=\(record.language) assumed=\(record.languageWasAssumed) savedToHistory=\(saved) elapsedMs=\(Int(Date().timeIntervalSince(started) * 1000))")
         publishToKeyboard(note: note, transcript: transcript, language: record.language,
                           durationSeconds: Int(duration.rounded()))
         VoiceNoteIslandDriver.shared.finished(note.id, succeeded: true)
@@ -362,7 +384,7 @@ final class VoiceNoteProcessor: ObservableObject {
                 : SupportedLanguage(rawValue: source.language).map(TranscriptionLanguageMode.explicit) ?? .autoDetect,
             keyboardLanguage: SupportedLanguage.active,
             engine: source.engine ?? .parakeet,
-            modelIdentifier: AppGroup.defaults.string(forKey: SharedKeys.activeModel) ?? ""
+            modelIdentifier: ActiveSpeechEngine.current()?.identifier ?? ""
         )
         // Its own slot (#648): a dictation started while this runs must not cancel it.
         // Keyed by note: a caller arriving while this note's mode is still running (the

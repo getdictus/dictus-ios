@@ -109,9 +109,19 @@ enum AppleEngineAssets {
             asset = await recognizer.hasModelInstalled(languageCode: code) ? .installed : .notInstalled
         }
         let result = AppleEngineAvailability.evaluate(systemMajorVersion: major, language: language, assetState: asset)
+        // Kept for the gates that cannot await this (#1057): the keyboard, Home, `startDictation`.
+        AppleEngineReadinessRecord.write(result, to: AppGroup.defaults)
         log("availability", "result=\(result) mode=\(mode.telemetryDescription) keyboard=\(keyboard) "
             + "supportedCount=\(identifiers.count) speechTranscriberAvailable=\(available)")
         return result
+    }
+
+    /// Apple's `supportedLocales` on this iPhone, nil where `SpeechTranscriber` is not
+    /// available (or before iOS 26). Reads nothing else and writes nothing: the onboarding's
+    /// language step asks it to say which route Confirm will take (#1057).
+    static func supportedLocaleIdentifiers() async -> [String]? {
+        guard #available(iOS 26.0, *) else { return nil }
+        return await OnDeviceRecognizerFactory.make()?.supportedLocaleIdentifiers()
     }
 
     /// The engine a dictation runs now, from the stored choice and a fresh availability.
@@ -123,11 +133,34 @@ enum AppleEngineAssets {
         return resolved
     }
 
+    /// Whether Apple's engine is the only one there is and can dictate now (#1057): no
+    /// downloaded model, Apple picked, and ready on a fresh reading. For the gates that can
+    /// await (launch preload, foreground warm-up, voice notes); a user with a downloaded
+    /// model never reaches it, and one who did not pick Apple returns at once.
+    static func dictatesWithAppleOnly(context: String) async -> Bool {
+        let defaults = AppGroup.defaults
+        let choice = SpeechEngineChoice.read(from: defaults)
+        let modelReady = defaults.bool(forKey: SharedKeys.modelReady)
+        guard choice == .apple, !modelReady else { return false }
+        let result = DictationReadiness.dictatesWithAppleOnly(modelReady: modelReady, choice: choice,
+                                                              appleAvailability: await availability())
+        log("appleOnlyGate", "context=\(context) modelReady=false canDictate=\(result)")
+        return result
+    }
+
     /// Ask iOS for Apple's model for `languageCode`: reserve the locale, then download and
     /// install it, reporting `AssetInventory`'s progress. A model download from Apple, the
     /// one Dictus never makes itself; transcription stays on the device.
     static func install(languageCode: String, onProgress: @escaping @MainActor (Double?) -> Void) async throws {
         guard #available(iOS 26.0, *) else { throw OnDeviceRecognizerError.unavailable }
+        #if DEBUG && targetEnvironment(simulator)
+        // No simulator runtime can install Apple's model: the Debug harness's host answers
+        // for `AssetInventory` (#1057), as it answers for the recognizer.
+        log("install", "lang=\(languageCode) step=downloading host=simulator")
+        try await SimulatorHostRecognizer().install(languageCode: languageCode, onProgress: onProgress)
+        log("install", "lang=\(languageCode) step=done host=simulator")
+        return
+        #else
         let requested = Locale(identifier: AppleSpeechLanguage.localeIdentifier(
             languageCode: languageCode, deviceLocaleIdentifier: Locale.current.identifier))
         // `SpeechTranscriber` only (Pierre, 2026-11-21).
@@ -156,6 +189,7 @@ enum AppleEngineAssets {
         log("install", "locale=\(locale.identifier) step=downloading")
         try await request.downloadAndInstall()
         log("install", "locale=\(locale.identifier) step=done status=\(await AssetInventory.status(forModules: [module]))")
+        #endif
     }
 
     static func log(_ action: String, _ details: String) {

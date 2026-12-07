@@ -20,6 +20,18 @@ struct HomeView: View {
 
     @State private var showCopiedFeedback = false
 
+    /// Bumped when the « Try <model> » card is closed, so the screen redraws: the
+    /// dismissal lives in the App Group, which SwiftUI does not observe.
+    @State private var tryCardDismissals = 0
+
+    /// The model the card's « Utiliser » is preparing, while its preparation screen is up
+    /// (#1057). Nil otherwise.
+    @State private var preparingOfferedModel: String?
+
+    /// The line « <model> est prêt : Dictus l'utilise maintenant pour dicter. », after the
+    /// card's « Utiliser » switched at once to a model that was already ready (#1057).
+    @State private var switchedToModelName: String?
+
     /// Drives the history sheet (#70).
     @State private var showHistory = false
 
@@ -85,11 +97,6 @@ struct HomeView: View {
     /// while reaching for one of them must not open another screen.
     private let swipeUpThreshold: CGFloat = 60
 
-    /// Read active model name from App Group for display.
-    private var activeModelName: String? {
-        AppGroup.defaults.string(forKey: SharedKeys.activeModel)
-    }
-
     var body: some View {
         VStack(spacing: 24) {
             // The cards scroll only when they do not fit: a short screen (iPhone SE, or
@@ -118,7 +125,8 @@ struct HomeView: View {
             // rather than among the cards: it is within thumb reach, it stays put when
             // the last-transcription card comes and goes, and it sits where the
             // recording screen's own mic sits.
-            if modelManager.isModelReady {
+            // A downloaded model, or Apple's engine picked and ready (#1057).
+            if modelManager.canDictate {
                 micRow
                     // Above the hint below it, which the dial's line overlaps.
                     .zIndex(1)
@@ -205,6 +213,9 @@ struct HomeView: View {
             // Refresh model state every time HomeView appears.
             modelManager.loadState()
             refreshSmartMode()
+            // Apple's engine may have changed since (a language change, an install). Only
+            // read for a user who picked it (#1057).
+            Task { await modelManager.refreshAppleEngineReadiness() }
         }
         // The keyboard arms modes from another app, so the change lands while this
         // screen is in the background. Coming back to the foreground is when the badge
@@ -216,7 +227,12 @@ struct HomeView: View {
         .onChange(of: proStatus.isProActive) { _, _ in refreshSmartMode() }
         .onChange(of: switches.values) { _, _ in refreshSmartMode() }
         // A dial left open behind another tab would come back stale.
-        .onDisappear { ringSession = nil }
+        // The switch line is said once (#1057): leaving Home ends it, so it cannot outlive a
+        // model changed on Models since.
+        .onDisappear {
+            ringSession = nil
+            switchedToModelName = nil
+        }
         .onReceive(NotificationCenter.default.publisher(for: Notification.Name("DictusOnboardingCompleted"))) { _ in
             // WHY onReceive in addition to onAppear:
             // HomeView mounts behind the onboarding fullScreenCover, so onAppear fires
@@ -237,6 +253,32 @@ struct HomeView: View {
 
             // Model status card
             modelStatusCard
+                // The card's « Utiliser » with the model not ready yet (#1057): the usual
+                // preparation screen, as Models shows it. On this card and not on the try
+                // card, which is gone the moment « Utiliser » is tapped.
+                .fullScreenCover(item: Binding(
+                    get: { preparingOfferedModel.map(PreparingOfferedModel.init) },
+                    set: { preparingOfferedModel = $0?.id }
+                )) { item in
+                    ModelLoadingOverlay(
+                        modelManager: modelManager,
+                        modelIdentifier: item.id,
+                        context: .modelSelection,
+                        isPresented: Binding(
+                            get: { preparingOfferedModel != nil },
+                            set: { if !$0 { preparingOfferedModel = nil } }
+                        )
+                    )
+                }
+
+            if let switchedToModelName {
+                switchedNotice(modelName: switchedToModelName)
+            }
+
+            // The user said Non to the recommended model at the end of the onboarding (#1057).
+            if showsTryModelCard {
+                tryModelCard
+            }
 
             // Last transcription preview
             if let result = coordinator.lastResult {
@@ -296,7 +338,11 @@ struct HomeView: View {
     /// The card makes the first required action obvious (navigate to Models tab).
     private var modelStatusCard: some View {
         Group {
-            if modelManager.isModelReady, let modelName = activeModelName {
+            // The engine that dictates now (#1083): Apple's when it is picked and ready,
+            // even with a downloaded model on disk, which `activeModel` keeps naming.
+            if modelManager.activeSpeechEngine?.engine == .apple {
+                appleEngineStatusCard
+            } else if let modelName = modelManager.activeSpeechEngine?.identifier {
                 // Active model display using ModelInfo for human-readable name/size.
                 // WHY ModelInfo.forIdentifier: The raw identifier (e.g. "openai_whisper-small")
                 // is not user-friendly. ModelInfo maps it to "Small" + "~250 MB".
@@ -339,6 +385,114 @@ struct HomeView: View {
                 .dictusGlass()
             }
         }
+    }
+
+    /// The active-model card when Apple's engine dictates: picked and ready, with or
+    /// without a downloaded model (#1057, #1083). The strings are the Models screen's
+    /// Apple card's.
+    private var appleEngineStatusCard: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Active model")
+                    .font(.dictusCaption)
+                    .foregroundColor(.secondary)
+                Text("Apple (on-device)", comment: "Models screen: name of Apple's speech recognition as an engine the user can pick.")
+                    .font(.dictusSubheading)
+                Text("No download in Dictus", comment: "Apple engine card: where the size of a downloadable model is shown.")
+                    .font(.dictusCaption)
+                    .foregroundColor(.secondary)
+            }
+            Spacer()
+            Image(systemName: "checkmark.circle.fill")
+                .font(.title2)
+                .foregroundColor(.dictusSuccess)
+        }
+        .padding()
+        .dictusGlass()
+        .accessibilityIdentifier("home.activeModel.apple")
+    }
+
+    // MARK: - Recommended model card (#1057)
+
+    /// Wrapper so `.fullScreenCover(item:)` can take a plain model identifier.
+    private struct PreparingOfferedModel: Identifiable {
+        let id: String
+    }
+
+    /// « Utiliser <model> »: the explicit choice the card offers. Ready: switched now, and
+    /// the line says so. Not ready: the preparation screen, then the switch.
+    private func useOfferedModel() {
+        let name = offeredModelName
+        let identifier = modelManager.offeredModel
+        if modelManager.useOfferedModelFromCard() {
+            switchedToModelName = name
+        } else if !modelManager.isOfferedModelReady {
+            preparingOfferedModel = identifier
+        }
+        tryCardDismissals += 1
+    }
+
+    private func switchedNotice(modelName: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "checkmark.circle.fill")
+                .foregroundColor(.dictusSuccess)
+            Text("\(modelName) is ready: Dictus now uses it for dictation.",
+                 comment: "Home, once, after the « Use <model> » card switched to a model that was already ready (#1057). The argument is the model's name, e.g. Parakeet v3.")
+                .font(.dictusCaption)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding()
+        .dictusGlass()
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("home.modelSwitchNotice")
+    }
+
+    private var showsTryModelCard: Bool {
+        _ = tryCardDismissals
+        return ParakeetHandoff.showsTryCard(
+            in: AppGroup.defaults, appleDictates: modelManager.activeSpeechEngine?.engine == .apple
+        )
+    }
+
+    /// The offered model's name, never a hard-coded one: the onboarding offers whatever it
+    /// recommended for the language.
+    private var offeredModelName: String {
+        let identifier = modelManager.offeredModel
+        return ModelInfo.forIdentifier(identifier)?.localizedDisplayName ?? identifier
+    }
+
+    private var tryModelCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Try \(offeredModelName)", comment: "Home card title (#1057), for a user who said No to the recommended model at the end of the onboarding. The argument is that model's name, e.g. Parakeet v3.")
+                    .font(.dictusSubheading)
+                Spacer()
+                Button {
+                    ParakeetHandoff.dismissTryCard(in: AppGroup.defaults)
+                    PersistentLog.log(.diagnosticProbe(component: "ParakeetHandoff", instanceID: "app",
+                                                       action: "tryCardDismissed", details: ""))
+                    tryCardDismissals += 1
+                } label: {
+                    Image(systemName: "xmark")
+                        .foregroundColor(.secondary)
+                }
+                .accessibilityLabel(Text("Close"))
+                .accessibilityIdentifier("home.tryModel.close")
+            }
+            Text("More accurate than Apple's model.",
+                 comment: "Home « Try <model> » card (#1057): why the recommended model.")
+                .font(.dictusCaption)
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(action: useOfferedModel) {
+                Text("Use \(offeredModelName)", comment: "Home « Try <model> » card button (#1057): makes the recommended model the engine, now if it is ready, otherwise once it is. The argument is the model's name, e.g. Parakeet v3.")
+                    .font(.dictusCaption.weight(.semibold))
+            }
+            .accessibilityIdentifier("home.tryModel.use")
+        }
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .dictusGlass()
     }
 
     // MARK: - Last Transcription Card

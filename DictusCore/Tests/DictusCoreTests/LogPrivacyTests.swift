@@ -127,6 +127,19 @@ final class LogPrivacyTests: XCTestCase {
             .keyboardTextInserted,
             .keyRepeatStarted,
             .keyRepeatStopped(ticks: 12, reason: "touch"),
+            // Swipe typing (#948): counts and names, never the word the finger wrote.
+            .swipeTypingConfigured(on: true, channel: "testFlight", reason: "on"),
+            .spatialAutocorrectConfigured(on: true, channel: "debug", trigger: "viewWillAppear"),
+            .adaptiveTouchConfigured(on: true, trigger: "viewWillAppear"),
+            // #1081: counts and one key name, never a typed letter.
+            .adaptiveTouchStatus(on: true, stored: .notRead, status: AdaptiveTouchStatus(model: AdaptiveTouchModel())),
+            .adaptiveTouchStatus(on: false, stored: .none, status: nil),
+            // Host field policy (#1127): trait names and the decision, never the field's text.
+            .hostFieldPolicyChanged(decision: "kept", autocorrect: true, suggestions: true,
+                                    reason: "default (autocorrectionType.no mid-field, ignored)",
+                                    traits: HostFieldTraits(autocorrectionDisabled: true).logSummary),
+            .swipeEnded(points: 84, decodeMs: 2.41, readings: 4, outcome: "word"),
+            .deleteSwipeEnded(words: 3, frozen: false),
             .appLaunched(version: "1.2"),
             .appLaunchState(state: "background"),
             // The background session's identifier, a constant of the app (#707).

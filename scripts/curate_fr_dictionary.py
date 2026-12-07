@@ -5,16 +5,26 @@ Curate French frequency dictionary from Lexique 3.83.
 Downloads Lexique383.tsv, filters to top 40K words by combined frequency
 (70% film subtitles + 30% books), adds SMS abbreviations and common proper nouns.
 Outputs JSON {word: count} where higher count = more common.
+Also writes scripts/fr_trie_only_words.json: the accented forms below the cut whose
+spelling without accents is not a word (#1016, `accented_forms_below_cut`), which the
+trie reads after fr_frequency.json:
+
+    python3 tools/dict_builder.py DictusKeyboard/Resources/fr_frequency.json \
+        scripts/fr_trie_only_words.json DictusKeyboard/Resources/fr_spellcheck.dict
 """
 
 import json
 import os
 import sys
+import unicodedata
 import urllib.request
 
 LEXIQUE_URL = "http://www.lexique.org/databases/Lexique383/Lexique383.tsv"
 TSV_FILE = "Lexique383.tsv"
 OUTPUT = os.path.join(os.path.dirname(__file__), "..", "DictusKeyboard", "Resources", "fr_frequency.json")
+# Words for the trie only (#1016), not bundled: `tools/dict_builder.py` reads it after
+# fr_frequency.json (`tools/onboard_language.py build-dicts fr` passes it).
+TRIE_ONLY_OUTPUT = os.path.join(os.path.dirname(__file__), "fr_trie_only_words.json")
 
 # --- SMS / texting abbreviations with moderate frequency counts ---
 SMS_ABBREVS = {
@@ -105,6 +115,13 @@ PROPER_NOUNS = [
 FIELD_REPORTED_WORDS = [
     "vocaux",
     "stylé", "stylée", "stylés", "stylées",
+    # Halves of Latin locutions French writes as two words. Lexique lists
+    # "curriculum vitae" only as one two-word entry, which dict_builder.py drops for
+    # its space, and has no "ex aequo" at all, so the trie knew neither half: typed
+    # with its ligature, "vitæ" became "vite" and "æquo" "qui" (#1042). The
+    # dictionary spells them without the ligature, as it spells "coeur";
+    # `Ligature.spelledOut` is how the keyboard finds the typed form.
+    "vitae", "aequo",
 ]
 
 
@@ -189,6 +206,39 @@ def parse_lexique(tsv_path):
     return word_freq
 
 
+def without_accents(word):
+    """`word` with its combining marks removed: "décalée" -> "decalee", "ça" -> "ca".
+    A ligature (œ, æ) has no decomposition and stays."""
+    return "".join(c for c in unicodedata.normalize("NFD", word) if not unicodedata.combining(c))
+
+
+def accented_forms_below_cut(word_freq, freq_dict):
+    """The accented Lexique forms the top-40K cut leaves out, at their Lexique count (#1016).
+
+    A French typist types fast without accents ("decalee"), and the keyboard puts the
+    accents back from the trie. The cut keeps "décalé" but drops inflected forms such as
+    "décalée", "téléchargées", "repassées", so "decalee" stayed as typed and "repassees"
+    became "dépassées". A form is added only when its spelling without accents is not a
+    word: neither a Lexique word written without accents nor the accent-free spelling of
+    a word already in `freq_dict`. So no word typed correctly without accents can be read
+    as one of these forms, which is what keeps the addition from breaking a word.
+    Measured on the keyboard bench (#954, PR for #1016): 0 new broken word.
+    Returns them most frequent first; `main` writes them to the trie-only file.
+    """
+    taken = {without_accents(w) for w in freq_dict}
+    taken |= {w for w in word_freq if without_accents(w) == w}
+    added = {}
+    for word, freq in word_freq.items():
+        if freq <= 0 or word in freq_dict or any(c in word for c in " -'"):
+            continue
+        plain = without_accents(word)
+        if plain == word or plain in taken:
+            continue
+        added[word] = max(1, int(freq * 100))
+    # Most frequent first, then alphabetical, so the output does not depend on Lexique's row order.
+    return dict(sorted(added.items(), key=lambda x: (-x[1], x[0])))
+
+
 def main():
     download_lexique()
     print("[INFO] Parsing Lexique 3.83...")
@@ -234,6 +284,17 @@ def main():
             freq_dict[word] = max(1, int(word_freq.get(word, 0) * 100))
             added_field += 1
     print(f"[INFO] Added {added_field} field-reported words")
+
+    # WHY a second file and not fr_frequency.json: the keyboard keeps only the 10,000
+    # most frequent words of fr_frequency.json (`FrequencyDictionary.maxWords`), and no
+    # accented form below the cut reaches them, so in the JSON they would change nothing
+    # but the parse: measured with `FrequencyDictionary.load`, its peak goes from 3.0 MB
+    # to 7.4 MB above the baseline, in the keyboard's ~50 MB budget. The trie, memory-
+    # mapped, is where they act.
+    accented = accented_forms_below_cut(word_freq, freq_dict)
+    with open(os.path.abspath(TRIE_ONLY_OUTPUT), "w", encoding="utf-8") as f:
+        json.dump(accented, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"[INFO] Wrote {len(accented)} accented forms below the top-40K cut to {TRIE_ONLY_OUTPUT}")
 
     # Output
     output_path = os.path.abspath(OUTPUT)

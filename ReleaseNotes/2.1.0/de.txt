@@ -1,0 +1,59 @@
+Neu in 2.1.0
+
+## Highlights
+
+Tippen durch Wischen
+Wische von Buchstabe zu Buchstabe, um ein Wort zu tippen.
+
+Französisch und Englisch zusammen
+Die Tastatur korrigiert in beiden Sprachen, ohne Tastaturwechsel.
+
+Vorschläge wie bei Apple
+Das Wort, das korrigiert wird, steht in einer hellen Kapsel.
+
+## All changes
+
+Tippen durch Wischen
+Wische von Buchstabe zu Buchstabe, um ein Wort zu tippen, auf Deutsch, Englisch, Französisch und Spanisch.
+
+Französisch und Englisch zusammen
+Die Tastatur korrigiert und schlägt Wörter in beiden Sprachen gleichzeitig vor, ohne Tastaturwechsel.
+
+Vorschläge wie bei Apple
+Das Wort, das korrigiert wird, steht in einer hellen Kapsel, das Rückgängigmachen in einer blauen.
+
+Korrektur nach deinen Fingern
+Die Tastatur korrigiert ein Wort danach, wo deine Finger die Tasten getroffen haben.
+
+Der Buchstabe vor dem Apostroph
+Auf Französisch wird „k'expérience“ zu „l'expérience“ und „c'c'est“ zu „c'est“.
+
+Umgangssprache bleibt
+Auf Französisch korrigiert die Tastatur gängige umgangssprachliche Wörter nicht mehr.
+
+Besseres Englisch
+Ein großes I, won't und we'll an der richtigen Stelle, und Markennamen mit ihrem Großbuchstaben.
+
+Transkription einfügen
+Konnte ein Diktat nicht getippt werden, bietet eine Kapsel 10 Minuten lang an, es einzufügen.
+
+Sofort diktieren
+Auf einem unterstützten iPhone diktiert Apples Modell sofort, dann bietet Dictus dir an, das genauere Parakeet zu installieren (etwa 2 Minuten), und wechselt von selbst, sobald es bereit ist.
+
+Wischen zum Löschen
+Wische von der Löschtaste nach links, um Wort für Wort zu löschen.
+
+Alle Akzente
+Halte gedrückt für œ, æ und die Akzente jeder Sprache, in Apples Reihenfolge.
+
+Das letzte Wort bleibt
+Wenn du das Diktat genau am Satzende stoppst, wird das letzte Wort nicht mehr abgeschnitten.
+
+Eine Seite Tastatur
+Einstellungen > Tastatur bündelt Layout, Tippen, Haptik und gelernte Wörter.
+
+Sichereres Tippen
+Weniger doppelte Buchstaben mit zwei Daumen, und der Apostroph löst nicht mehr die Eingabetaste aus.
+
+Ein Fehler, der bleibt
+Schlägt ein Diktat fehl, bleibt die Meldung sichtbar, bis du etwas tust.

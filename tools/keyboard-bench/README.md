@@ -25,9 +25,22 @@ file says what each piece is.
 | `score.py` | The report, for every source: a replay directory, a simulator run, or text pasted from a device. |
 | `corpus-rare/fr.txt`, `corpus-rare/en.txt` | 20 sentences per language around words the dictionary lacks or ranks low (#949): what a language model must not break. |
 | `KeyTargetModel.swift` | The #949 key-target model: picks each letter from the touch point and the letter the word needs next, from the shipped trie. `run.sh --hit model` uses it instead of the plain hit test. |
+| `corpus/fr-device.txt`, `runs/fr-device.tsv` | Words Pierre typed on his iPhone on 2026-11-23 that the keyboard got wrong, replayed from the keys and offsets of the session's `TJ TAP` lines (times evened to 170 ms): `test bug`, then `j'ai hâte` typed `jaihate`, `j'aihate` and `j'ainhate`, and `oui` typed `oji`. Not in the default runs: `run.sh --spatial --langs fr-device`. |
 | `journal_to_run.py` | Turns a typing journal exported from a Debug build (#1001) into `runs/<lang>-journal.tsv` and `corpus/<lang>-journal.txt`, so a session typed on a device replays here. Tests: `python3 -I -m unittest discover -s tools/keyboard-bench/tests`. |
+| `corpus/fr-1109.txt`, `runs/fr-1109.tsv` | #1109, written by hand: Pierre's `J'aime bié` and `plutôt bir` of 2026-11-28 (meant `bien`, written `vie`), on the key centres and with the b on its left edge, next to v; then `c'est plutôt bio` and `j'aime la vie`, which must stay. Not in the default runs: `run.sh --spatial --langs fr-1109`. `--spatial-tune` takes the context's `contextMargin`, `strongPairCost`, `contextFollowers` and `contextEditDistance`. |
+| `corpus/fr-1016.txt`, `runs/fr-1016.tsv` | #1016: 20 everyday French sentences full of accented inflected forms (`décalée`, `téléchargées`, `repassées`), written by hand before reading which of them the word list knew (`décalée` is the `fr` run's, the one that started it), typed without accents, three passes (`make_runs.py --langs fr-1016 --passes 3`). Measures the accented forms below Lexique's 40,000-word cut that the trie reads from `scripts/fr_trie_only_words.json`. Not in the default runs: `run.sh --spatial --bilingual --langs fr-1016`. |
 | `Journal.swift` | The typing journal's calls during a replay, at the moments the keyboard makes them. Only a bench built with `run.sh --debug` has the journal: `--journal` turns it on, writes `journal.log` beside the report, and adds the journal's cost per tap to it. |
+| `DictusCore/Sources/adaptive-touch-status` | Decodes an Adaptive touch file (`adaptive-touch.bin`) exported from a Debug build's Developer section (« Exporter le toucher adaptatif », #1081) and prints the `adaptiveTouchStatus` line the keyboard logs at each appearance (labelled taps, sessions, profile, active, promotions, max shift), then each context's counts and per-key offsets. Names the keys when a shipped letter page matches the file's geometry hash. On the Mac, no simulator: `swift run --package-path DictusCore -c release adaptive-touch-status <file.bin>`. A bench run with `--adaptive` writes the same report to `adaptive-status.txt`. |
 | `key_targets.sh` + `compare_hits.py` | The #949 spike in one command: draws held-out runs, replays them through both hit tests, and compares them tap by tap. Results: [`docs/research/949-key-targets/`](../../docs/research/949-key-targets/README.md). |
+| `corpus/fr-1110-typos.txt` / `.keys`, `corpus/en-1110-typos.txt` / `.keys`, `runs/fr-1110-typos.tsv`, `runs/en-1110-typos.tsv` | #1110, written by hand on the key centres: two letters swapped (`desgin` after `le`, after `nouveau` and alone, `tmeps`, `cmome`, `poeple`), and words typed right whose swap is a commoner word, which must stay (`lion`, `loin`, `mine`, `maire`, `destin`; `form`, `quiet`, `trial`, `sign`). Not in the default runs: `run.sh --spatial --langs fr-1110-typos,en-1110-typos`. `--spatial-tune transpositionCost=<nats>` sweeps the decoder's swap. |
+| `corpus/mixed.txt`, `corpus/mixed.lang`, `runs/mixed.tsv` | 20 sentences that mix French and English, the gold language of every word (`f` or `e`), and their touch run (#1009). The run the bilingual detection was designed on in #1007. |
+| `corpus/mixed-heldout.txt`, `corpus/mixed-heldout.lang`, `runs/mixed-heldout.tsv` | 20 more mixed sentences, written before the bilingual replay first ran. Nothing is ever tuned on them: a change judged on this run needs a new held-out run. #1015's rules were changed after it was read, so for the bilingual check it is a second tuning run. |
+| `corpus/mixed-heldout-2.txt`, `corpus/mixed-heldout-2.lang`, `runs/mixed-heldout-2.tsv` | 20 mixed sentences written for #1015 and committed before the bilingual check first typed them (`192f660d`). The held-out run of the check's final rules. |
+| `corpus/mixed-device.txt`, `corpus/mixed-device.lang`, `runs/mixed-device.tsv` | Words Pierre typed on his iPhone on 2026-11-23 that the bilingual keyboard got wrong, replayed from the keys and offsets of the session's `TJ TAP` lines (times evened to 170 ms): `test bug`, which flipped a fresh French window to English, then `j'ai hâte` typed `jaihate`, `j'aihate` and `j'ainhate`, and `oui` typed `oji`; then `its` as a possessive and before a verb, typed on the key centres. Not in the default runs: `run.sh --pair fr,en --langs mixed-device`. |
+| `corpus/en-its.txt`, `runs/en-its.tsv` | 8 English sentences with `its`, typed on the key centres: possessive ("the dog wagged its tail") and the contraction typed without its apostrophe before a word no possessive takes ("its raining", "its a good idea"), #1015. Not in the default runs: `run.sh --spatial --bilingual --langs en-its`. |
+| `corpus/mixed-1071.txt`, `corpus/mixed-1071.lang`, `runs/mixed-1071.tsv` | 9 sentences for #1071, typed on the key centres (`its` for `it's`, no accent typed): a French word after English words that the English window split (`franchement` to `fra cement`, `probablement`, `magnifique`, `sinon`), English words after French words that the French window split (`notebook` to `note moi`, `rainbow`, `tonight`), and `its` at a sentence's start in a French window (`Ils`, not fixed by #1071). Not in the default runs: `run.sh --pair fr,en --langs mixed-1071`. |
+| `corpus/mixed-1077.txt`, `corpus/mixed-1077.lang`, `runs/mixed-1077.tsv` | 13 sentences for #1077, typed on the key centres: a word of one language starting a sentence while the window is in the other (`its`, `letter`, `monday` after French sentences, `autrement`, `doucement`, `samedi` after English ones), which the window's language replaced by a commoner word of its own (`Ils`, `Lettre`, `Monde`, `Agreement`, `Document`, `Sales`). Not in the default runs: `run.sh --pair fr,en --langs mixed-1077`, and `--pair en,fr`. |
+| `Bilingual.swift` + `score_pair.py` | The bilingual replay (`run.sh --pair fr,en`): the same taps through one engine per language and the DictusCore language detection, then its report. |
 
 ## Run
 
@@ -38,6 +51,82 @@ tools/keyboard-bench/run.sh --udid <udid> > report.md
 
 About two minutes, most of it compiling DictusCore. Writes `taps.tsv`, `commits.tsv`,
 `texts.tsv` and `register.tsv` to `build/keyboard-bench/out/` and prints the report.
+
+## Bilingual replay (#1009)
+
+```bash
+tools/keyboard-bench/run.sh --udid <udid> --pair fr,en > report.md
+```
+
+Replays `fr`, `en` on QWERTY, `en`, `mixed`, `mixed-heldout` and `mixed-heldout-2` (the layout is the
+primary's, AZERTY here, unless `--langs` gives one as `en:qwerty`). Each run goes through
+four keyboards on the same taps:
+
+- `mono-fr` and `mono-en`: today's keyboard set to one language, one engine.
+- `detect`: two engines, one per language, both loaded for the run's layout. At every
+  space, `WordLanguageVote` scores the word, `LanguageWindow` decides the language, that
+  language's engine corrects the word, and `BilingualKeepRule` may keep it as typed.
+  Letters ask the window's language only. The window carries over from one sentence to
+  the next and starts each run in the primary language.
+- `check` (#1015): the keyboard's bilingual check, `BilingualKeyboard` in
+  `DictusKeyboard/TextPrediction/BilingualAutocorrect.swift`, compiled as shipped. The same
+  window, then `BilingualCheck` in DictusCore: the keep rules, Hex's fallback to the other
+  language and its tie-break by the last four words. It reads the engines' own tries, not
+  a second copy, and asks the full `correctionProposal` of each engine, so with
+  `--spatial` both decoders read the same taps (the `mono-*` keyboards read them too;
+  `detect` keeps #1010's spell check, without taps).
+
+The keystroke work is the in-process replay's, through the same `replay`. The vote reads
+a second trie per language, mounted from the same files as the engine's, which keeps its
+own private. Writes `pair.tsv` (one row per committed word: gold and decided language,
+intended, typed, final) and `pair-cost.tsv`, and prints the report: wrong words per run
+and keyboard, the language decided per word, the words left wrong, and the time per
+keystroke.
+
+`--bilingual` types the monolingual runs (no `--pair`) on the bilingual check, the run's
+language primary and the other of French and English its partner, as the keyboard's Debug
+switch does: `run.sh --spatial --bilingual --langs fr,en` against `run.sh --spatial --langs fr,en`
+is the check's monolingual guard, with `score.py`'s report. `KB_TRACE=1` before `run.sh`
+prints each word the check commits on stderr: `TRACE <language> <rule> <typed> -> <written>`.
+
+`--apple-dictionary` turns on Apple's dictionary in English (#1102: an English word the list
+lacks is kept when `UITextChecker` knows it, `venmo` -> `Venmo`), as its Experiments switch
+does, in every replay (monolingual, `--bilingual` and `--pair`). The checker is the
+simulator runtime's: its answers can differ on a device. The report ignores case, so a
+capital it adds counts as the same word.
+
+`--contractions` turns on English contractions from the word pairs (#1104), as its
+Experiments switch does, in every replay (monolingual, `--bilingual` and `--pair`): after the
+engine, a word it keeps may take its contraction from the word before (`I think its` ->
+`it's`), `wont` becomes `won't`, and the next word may revise the word before (`well see` ->
+`we'll see`), in which case `commits.tsv` shows the revised word as that word's final text.
+Without the flag the replay is develop's.
+
+The report also counts, per run and keyboard, the words typed right (the letters that
+reached the field are the intended word) that the keyboard changed, by the word's language:
+French words broken by the English keyboard, and English words by the French one.
+
+`--french-everyday` turns on everyday French words (#1078: slang the French list lacks is kept,
+`kiffe` stays `kiffe`, and an unknown word of 5 letters or more is not replaced by a trie
+correction costing 1.2 or more), as its Experiments switch does, in every replay. The
+`fr-slang` run (`corpus/fr-slang.txt`, 14 sentences around the issue's words plus `livre` as a
+control, typed on the key centres with `make_runs.py --langs fr-slang --sigma-x 0 --sigma-y 0`)
+is not in the default runs: `run.sh --french-everyday --langs fr-slang`.
+
+`--capital-i` turns on the English pronoun's capital (#1103: `i` -> `I`, `im` -> `I'm`), as
+its Experiments switch does, in every replay. The report's « Capital I mid-sentence » section
+counts it case-sensitively; the rest of the report ignores case.
+
+`--elision-letter` turns on « Lettre avant l'apostrophe » (#1079: `k'experiéce` -> `l'expérience`,
+`c'c'est` -> `c'est`, a glued contraction against the typos), as its Experiments switch does, in
+every replay. `corpus/fr-elision-typos.txt` / `.keys` and `runs/fr-elision-typos.tsv` hold the
+issue's cases and the elisions that must stay, typed on the key centres (not in the default runs:
+`run.sh --elision-letter --langs fr-elision-typos`).
+
+`--probe "word,previous|word"` prints what both dictionaries answer for single words
+(log-frequency, expansions, correction, bigram) and the vote, without replaying. The
+detection tests' dictionaries (`DictusCore/Tests/DictusCoreTests/LanguageDetectionStubs.swift`)
+were read off it.
 
 ## What the replay runs
 

@@ -30,8 +30,12 @@ public enum ProperNounGuard {
     ///   letters in the MIDDLE of a sentence ("vu Mathilde", "avec Pivi"):
     ///   preserve. At sentence start the capitalization is just autocap
     ///   ("Jai faim" must still correct), so the rule is inactive there.
-    public static func isLikelyProperNoun(word: String, isAtSentenceStart: Bool) -> Bool {
+    /// - `acronymAfterElision` (#1108, « Lettre avant l'apostrophe » on): an
+    ///   acronym after an elision too (`isAcronymAfterElision`). False, the
+    ///   rules above alone, as before #1108.
+    public static func isLikelyProperNoun(word: String, isAtSentenceStart: Bool, acronymAfterElision: Bool = false) -> Bool {
         guard !word.isEmpty else { return false }
+        if acronymAfterElision, isAcronymAfterElision(word) { return true }
         guard word.allSatisfy({ $0.isLetter }) else { return false }
 
         // All-caps acronym: position-independent.
@@ -45,6 +49,21 @@ public enum ProperNounGuard {
         guard let first = word.first, first.isUppercase else { return false }
         guard word.dropFirst().allSatisfy({ $0.isLowercase }) else { return false }
         return true
+    }
+
+    /// Whether the part after the elision is an all-caps acronym of 2+ letters (#1108):
+    /// `L'IA`, `d'UX`, `l'ONU`. The rule above turns down every word with an apostrophe,
+    /// so the trie read `IA` as `ia` and wrote `L'ai`. Only the part after the apostrophe
+    /// counts: the elision's letter takes a sentence-start capital (`L'IA`) or none
+    /// (`l'ONU`). Hex leaves an all-caps token alone the same way, before its decoder and
+    /// its dictionary (anomalyco/hex, branch dev,
+    /// `ios/HEXShared/FullKeyboard/Autocorrect/AutocorrectEngine.swift:1059-1083`).
+    public static func isAcronymAfterElision(_ word: String) -> Bool {
+        guard let apostrophe = word.lastIndex(of: "'") else { return false }
+        let elision = word[..<apostrophe]
+        let acronym = word[word.index(after: apostrophe)...]
+        return !elision.isEmpty && elision.allSatisfy(\.isLetter)
+            && acronym.count >= 2 && acronym.allSatisfy { $0.isLetter && $0.isUppercase }
     }
 
     /// Whether `word` sits at the start of a sentence within `context`

@@ -63,7 +63,8 @@ class DictationCoordinator: ObservableObject {
     var stageWatchdogStageStart = Date()
 
     private var whisperKit: WhisperKit?
-    private var currentModelName: String?
+    /// Readable from `DictationCoordinator+EnginePolicy.swift`; written only here.
+    private(set) var currentModelName: String?
     private var dictationTask: Task<Void, Never>?
 
     /// Fires ~1.5s into a recording to prewarm the Apple FM polish model (#141).
@@ -344,11 +345,21 @@ class DictationCoordinator: ObservableObject {
     /// `loadActiveModelIntoMemory` gives). Nothing here touches the dictation's
     /// status, its session or the App Group keys the keyboard reads: a voice note is
     /// invisible to the keyboard by construction.
-    func transcribeVoiceNoteChunk(_ samples: [Float], languagePolicy: TranscriptionLanguagePolicy) async throws -> String {
-        try await ensureEngineReady()
-        let text = try await transcriptionService.transcribe(audioSamples: samples,
-                                                             languagePolicy: languagePolicyForLoadedEngine(languagePolicy))
-        return DictationTranscript.corrected(text).text
+    ///
+    /// Returns the policy the chunk really ran under (#1084): the voice-note settings name
+    /// `activeModel`'s engine, and only the loaded engine says it was Apple's, which is
+    /// what the record and the card need.
+    ///
+    /// `downloadedModel` (`VoiceNoteEngineRule`) is loaded even while Apple's model dictates:
+    /// it detects the language, Apple's cannot (#1084). Nil keeps the dictation's engine. The
+    /// next dictation's own `ensureEngineReady` puts Apple's back and releases the model.
+    func transcribeVoiceNoteChunk(_ samples: [Float], languagePolicy: TranscriptionLanguagePolicy,
+                                  downloadedModel: String?) async throws
+        -> (text: String, policy: TranscriptionLanguagePolicy) {
+        try await ensureEngineReady(preferredModel: downloadedModel)
+        let policy = languagePolicyForLoadedEngine(languagePolicy)
+        let text = try await transcriptionService.transcribe(audioSamples: samples, languagePolicy: policy)
+        return (DictationTranscript.corrected(text).text, policy)
     }
 
     /// Keep the warm audio engine, and with it the process, alive while a voice note
@@ -405,6 +416,12 @@ class DictationCoordinator: ObservableObject {
             PendingDictationChannel.clear()
             PersistentLog.log(.polishHandoff(step: "swept", outcome: "expired", chars: pending.raw.count))
         }
+        // The text the keyboard could not type (#881), on the "Last transcription" card
+        // of a process launched since: the paste pill offers it for ten minutes, and past
+        // them this card is where it stays readable.
+        if KeyboardFeatureSettings().isPasteTranscriptionEffective, lastResult == nil {
+            lastResult = RecoveredTranscriptionChannel.current(in: defaults)
+        }
 
         // Audit the shared dictation state before anything reads it (issue #261).
         reconcileOrphanedDictationState()
@@ -433,8 +450,11 @@ class DictationCoordinator: ObservableObject {
         try? audioEngine.configureAudioSession()
 
         Task {
-            let modelReady = defaults.bool(forKey: SharedKeys.modelReady)
-            guard modelReady else {
+            // Apple's engine, picked with no downloaded model, also dictates (#1057). The
+            // preload then installs it (`ensureEngineReady`) and warms the audio path.
+            var canDictate = defaults.bool(forKey: SharedKeys.modelReady)
+            if !canDictate { canDictate = await AppleEngineAssets.dictatesWithAppleOnly(context: "init-preload") }
+            guard canDictate else {
                 self.setModelLoadState(.idle, reason: "init-preload-no-model")
                 return
             }
@@ -668,13 +688,17 @@ class DictationCoordinator: ObservableObject {
         // the App Group defaults can return a stale `false`, producing a bogus
         // "no model downloaded" error on the first attempt (observed in #102).
         defaults.synchronize()
-        let modelReady = defaults.bool(forKey: SharedKeys.modelReady)
-        guard modelReady else {
+        // A downloaded model, or Apple's engine picked and ready (#1057, `DictationReadiness`).
+        // Apple's side is the app's last reading; `ensureEngineReady` reads it fresh.
+        guard DictationReadiness.canDictate(defaults: defaults) else {
             PersistentLog.log(.dictationFailed(error: "No model downloaded"))
             // Localised since #249 — this sibling of the model-availability failure
             // reached the keyboard banner in English regardless of device language.
             handleError(String(localized: "No model downloaded. Open Dictus to download a model."))
             return
+        }
+        if !defaults.bool(forKey: SharedKeys.modelReady) {
+            AppleEngineAssets.log("appleOnlyGate", "context=startDictation modelReady=false canDictate=true")
         }
 
         // Refuse new dictation if an explicit model swap is in flight.
@@ -911,12 +935,32 @@ class DictationCoordinator: ObservableObject {
         // still being that session (#267) -- see `mayReport`.
         let session = sessionGeneration.current
 
+        // The post-roll counts from the tap (#1085): the keyboard's, carried by the trace,
+        // or this call for a stop tapped in the app or on the Dynamic Island.
+        let now = Date().timeIntervalSince1970
+        let postRoll = StopPostRoll(tapEpoch: stopTrace?.tapEpoch ?? now, startEpoch: now)
+
+        // `.transcribing` before the post-roll, not after it (#1085): the keyboard and the
+        // Dynamic Island leave the recording screen on this status, so the tap is answered
+        // at once and the 300 ms the microphone stays open read as transcription. The
+        // estimate only sizes the stage watchdog, which is within a buffer of the truth.
+        enterTranscription(audioSeconds: Double(audioEngine.currentSampleCount) / 16000.0 + StopPostRoll.margin)
+        stopTrace?.log("statusTranscribing")
+        LiveActivityManager.shared.transitionToTranscribing()
+        // Arm watchdog: if DI fails to leave .recording, force recovery after 10s.
+        // If transitionToTranscribing succeeded, the watchdog's guard exits harmlessly.
+        LiveActivityManager.shared.startRecordingWatchdog()
+
         dictationTask = Task {
             defer { self.isTranscribingInFlight = false }
             do {
                 // Also where the engine goes quiet: it stays warm, and `collectSamples`
                 // mutes its input (#430), so there is no separate engine-stop step.
-                let samples = audioEngine.collectSamples()
+                // Nil is a cancel (or another teardown) that took the recording during the
+                // post-roll: that path owns the status and the cleanup.
+                guard let samples = await audioEngine.collectSamples(
+                    after: postRoll, sessionID: stopTrace?.sessionID ?? "app"
+                ) else { return }
                 stopTrace?.log("samplesCollected")
 
                 guard !samples.isEmpty else {
@@ -947,12 +991,7 @@ class DictationCoordinator: ObservableObject {
                     DictusLogger.app.info("Recording stopped. Samples: \(samples.count, privacy: .public), Duration: \(String(format: "%.1f", audioDuration), privacy: .public)s")
                 }
 
-                enterTranscription(audioSeconds: audioDuration)
-                stopTrace?.log("statusTranscribing")
-                LiveActivityManager.shared.transitionToTranscribing()
-                // Arm watchdog: if DI fails to leave .recording, force recovery after 10s.
-                // If transitionToTranscribing succeeded, the watchdog's guard exits harmlessly.
-                LiveActivityManager.shared.startRecordingWatchdog()
+                // After the collection, so the stop sound is never in the recording (#1085).
                 if playsStopSound { SoundFeedbackService.playRecordStop() }
                 stopTrace?.log("stopFeedbackDone")
 
@@ -1535,13 +1574,12 @@ class DictationCoordinator: ObservableObject {
     }
 }
 
-// MARK: - Speech engine initialization
+// MARK: - Engine selection
 
-/// Engine initialization lives in its own extension so the coordinator class body
-/// stays within the SwiftLint `type_body_length` budget. These methods are still
-/// file-private members of the coordinator and touch the same stored properties.
+/// Internal, unlike the initializers it calls below, because
+/// `DictationCoordinator+EnginePolicy.swift` loads Apple's engine through it.
 @MainActor
-private extension DictationCoordinator {
+extension DictationCoordinator {
     /// Initialize the appropriate STT engine based on the active model.
     ///
     /// WHY engine-aware:
@@ -1579,7 +1617,15 @@ private extension DictationCoordinator {
             try await ensureWhisperKitEngineReady(modelName: modelName)
         }
     }
+}
 
+// MARK: - Speech engine initialization
+
+/// Engine initialization lives in its own extension so the coordinator class body
+/// stays within the SwiftLint `type_body_length` budget. These methods are still
+/// file-private members of the coordinator and touch the same stored properties.
+@MainActor
+private extension DictationCoordinator {
     /// Make Apple's recognizer the engine `TranscriptionService` calls.
     ///
     /// No lock, no Neural Engine gate, no warm inference: nothing is compiled or loaded in
@@ -1907,36 +1953,6 @@ private extension DictationCoordinator {
             ))
             throw wrapped
         }
-    }
-}
-
-// MARK: - Apple's engine (Models screen)
-
-extension DictationCoordinator {
-    /// Load Apple's engine right after the user picks it, so the next dictation does not
-    /// have to. Unlike `preloadActiveModel` it leaves `modelLoadState` alone: there is no
-    /// model preparation to show, and a `.loading` state would put the downloaded model's
-    /// preparation screen over the Models screen for a load that is not happening.
-    func adoptAppleEngine() {
-        Task {
-            do {
-                try await ensureEngineReady()
-                AppleEngineAssets.log("adopted", "engine=\(self.currentModelName ?? "none")")
-            } catch {
-                AppleEngineAssets.log("adoptFailed", "error=\(DictationFailureMessage.diagnostic(for: error))")
-            }
-        }
-    }
-
-    /// The dictation's language policy with the engine that will actually transcribe it.
-    ///
-    /// `TranscriptionLanguagePolicy.snapshot()` names the engine of `activeModel`, which
-    /// stays the downloaded model when Apple is picked. Apple is told the chosen language
-    /// and is polished as a forced-language engine, so its dictations carry `.apple`.
-    func languagePolicyForLoadedEngine(_ policy: TranscriptionLanguagePolicy) -> TranscriptionLanguagePolicy {
-        guard currentModelName == AppleSpeechEngineIdentity.identifier else { return policy }
-        return TranscriptionLanguagePolicy(mode: policy.mode, keyboardLanguage: policy.keyboardLanguage,
-                                           engine: .apple, modelIdentifier: AppleSpeechEngineIdentity.identifier)
     }
 }
 

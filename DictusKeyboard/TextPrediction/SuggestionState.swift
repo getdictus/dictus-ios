@@ -18,6 +18,8 @@ enum SuggestionMode {
     case candidates       // Typed word kept: candidates offered for a tap, none applied on space (#993)
     case predictions      // After space: showing n-gram predicted next words
     case undoAvailable    // After autocorrect: showing undo option for previous correction
+    case swipePreview     // While swiping: what the path reads as so far (#948)
+    case swipeAlternatives // After a swipe: its other readings, a tap replaces the word (#948)
 }
 
 /// Tracks the last autocorrection so the user can undo it.
@@ -71,14 +73,48 @@ class SuggestionState: ObservableObject {
     /// a background queue and cannot read UITextDocumentProxy themselves.
     var hostPolicy: HostFieldPolicy = .allowed
 
+    /// When the English pronoun takes its capital (#1103, `EnglishCapitalI`): the
+    /// Experiments switch, set at each appearance (`DictusKeyboardBridge.refreshExperiments`),
+    /// and whether the host field capitalises, read with `hostPolicy` and cached here for
+    /// the same reason: the preview runs on the background queue.
+    var englishCapitalI = EnglishCapitalI.Conditions.off
+
+    /// Whether `proxy`'s field capitalises: anything but `.none`. A host that says nothing
+    /// capitalises sentences, as `DictusKeyboardBridge.updateCapitalization` assumes.
+    static func addsCapitals(_ proxy: UITextDocumentProxy) -> Bool {
+        guard let type = proxy.autocapitalizationType else { return true }
+        return type != .none
+    }
+
     /// Decides `hostPolicy` across the readings of one field, so a host that turns
-    /// autocorrection off after an @ mention does not turn Dictus's off (#1004).
+    /// autocorrection off mid-field (after an @ mention, #1004, or a paste, #1127) does
+    /// not turn Dictus's off.
     /// Main thread only, like the proxy it reads.
     private var hostPolicyTracker = HostFieldPolicyTracker()
 
     /// Shared engine — heavy resources (frequency dict, trie) are process-wide singletons
     /// to avoid the per-controller leak documented in #134.
     private let engine = TextPredictionEngine.shared
+
+    /// The engine of the bar: the shared one, or on a bilingual keyboard (#1015) the
+    /// engine of the language window's language. Only that language is asked per letter.
+    private var typingEngine: TextPredictionEngine {
+        BilingualAutocorrect.current?.typingEngine ?? engine
+    }
+
+    /// The correction the bar previews for `partial`: what the space bar will do, in the
+    /// bar's language and, on a bilingual keyboard, with the other language's check.
+    private func previewProposal(_ partial: String, previousWord: String?, context: String) -> CorrectionProposal? {
+        let atStart = ProperNounGuard.isAtSentenceStart(context: context, word: partial)
+        let appleDictionary = AppleDictionaryAutocorrect.conditions
+        let capitalI = englishCapitalI
+        if let bilingual = BilingualAutocorrect.current {
+            return bilingual.preview(partial, previousWord: previousWord, isAtSentenceStart: atStart, context: context,
+                                     appleDictionary: appleDictionary, capitalI: capitalI)
+        }
+        return engine.correctionProposal(for: partial, previousWord: previousWord, isAtSentenceStart: atStart,
+                                         context: context, appleDictionary: appleDictionary, capitalI: capitalI)
+    }
 
     private init() {}
 
@@ -96,6 +132,12 @@ class SuggestionState: ObservableObject {
     /// all running to completion. With coalescing, only the latest keystroke runs.
     private var currentSuggestionWork: DispatchWorkItem?
 
+    /// Bumped by every request and by a swipe's bar (#948), main thread only. Each queued
+    /// publication carries the value its request took and publishes only while it is still
+    /// the latest: `currentSuggestionWork?.isCancelled` alone reads the newest request's
+    /// state, not its own, so an older result could still land after a newer request.
+    private var publication = 0
+
     /// The host field's policy for the proxy's current traits (#200, #1004).
     /// Returns it without storing it: callers compare it to `hostPolicy` first.
     ///
@@ -103,16 +145,29 @@ class SuggestionState: ObservableObject {
     ///   field's focus reading.
     func readHostPolicy(from proxy: UITextDocumentProxy, fieldFocused: Bool = false) -> HostFieldPolicy {
         if fieldFocused { hostPolicyTracker.fieldFocused() }
-        return hostPolicyTracker.policy(
-            for: HostInputTraits.traits(for: proxy),
+        let traits = HostInputTraits.traits(for: proxy)
+        let policy = hostPolicyTracker.policy(
+            for: traits,
             document: DictusTextProxyIdentity.documentIdentifier(of: proxy)?.uuidString,
             text: (proxy.documentContextBeforeInput ?? "") + (proxy.documentContextAfterInput ?? "")
         )
+        lastHostReading = (traits, hostPolicyTracker.lastDecision)
+        return policy
     }
+
+    /// The traits and the tracker's decision behind the last `readHostPolicy`, which the
+    /// Release log writes when the policy changes (#1127).
+    private(set) var lastHostReading: (traits: HostFieldTraits, decision: HostFieldPolicyTracker.Decision)?
 
     /// Whether autocorrect is enabled (reads from App Group shared preferences).
     var autocorrectEnabled: Bool {
-        AppGroup.defaults.object(forKey: SharedKeys.autocorrectEnabled) as? Bool ?? true
+        KeyboardFeatureSettings().autocorrect
+    }
+
+    /// Whether a space may correct the word at all: the general switch and the field
+    /// (`KeyboardFeatureSettings.autocorrectRuns`). Every correction feature acts inside it.
+    var autocorrectRuns: Bool {
+        KeyboardFeatureSettings().autocorrectRuns(hostAllowsAutocorrect: hostPolicy.autocorrectAllowed)
     }
 
     /// Updates suggestions based on the current text input state.
@@ -133,6 +188,7 @@ class SuggestionState: ObservableObject {
     func update(proxy: UITextDocumentProxy) {
         // Host field traits gate (#200): search/URL/email fields get no suggestions.
         hostPolicy = readHostPolicy(from: proxy)
+        englishCapitalI.hostAddsCapitals = Self.addsCapitals(proxy)
         guard hostPolicy.suggestionsAllowed else {
             clear()
             return
@@ -167,7 +223,7 @@ class SuggestionState: ObservableObject {
         }
         if containsDigit {
             // Show completions only (no corrections) for numeric tokens
-            let completions = engine.suggestions(for: partial)
+            let completions = typingEngine.suggestions(for: partial)
             suggestions = completions.isEmpty ? [] : completions
             mode = completions.isEmpty ? .idle : .completions
             return
@@ -178,12 +234,7 @@ class SuggestionState: ObservableObject {
 
         // Check spell correction first (mirrors what handleSpace will do)
         let proposal = autocorrectEnabled && rejectionMemory.previewsCorrection(context: context)
-            ? engine.correctionProposal(
-                for: partial,
-                previousWord: previousWord,
-                isAtSentenceStart: ProperNounGuard.isAtSentenceStart(context: context, word: partial),
-                context: context
-            )
+            ? previewProposal(partial, previousWord: previousWord, context: context)
             : nil
         if let result = proposal?.autocorrection,
            isVisibleCorrection(result.correction, of: partial) {
@@ -209,7 +260,7 @@ class SuggestionState: ObservableObject {
         }
 
         // No correction — show word completions
-        let completions = engine.suggestions(for: partial)
+        let completions = typingEngine.suggestions(for: partial)
         if completions.isEmpty {
             suggestions = []
             mode = .idle
@@ -232,12 +283,12 @@ class SuggestionState: ObservableObject {
         // Host field traits gate (#200): reads the cached policy — this method
         // dispatches to a background queue and cannot touch the proxy itself.
         guard hostPolicy.suggestionsAllowed else {
-            clear()
+            clearDroppingPending()
             return
         }
 
         guard let context = context, !context.isEmpty else {
-            clear()
+            clearDroppingPending()
             return
         }
 
@@ -258,12 +309,14 @@ class SuggestionState: ObservableObject {
         // Read on the main thread, like the context: the memory is not thread-safe.
         let previewsCorrection = rejectionMemory.previewsCorrection(context: context)
 
+        publication += 1
+        let ticket = publication
         let work = DispatchWorkItem { [weak self] in
             guard let self = self else { return }
 
             let partial = self.extractLastWord(from: context)
             guard !partial.isEmpty else {
-                DispatchQueue.main.async { self.clear() }
+                DispatchQueue.main.async { self.clearUnlessSuperseded(ticket) }
                 return
             }
 
@@ -272,9 +325,11 @@ class SuggestionState: ObservableObject {
                 CharacterSet.decimalDigits.contains($0)
             }
             if containsDigit {
-                let completions = self.engine.suggestions(for: partial)
+                let completions = self.typingEngine.suggestions(for: partial)
                 DispatchQueue.main.async { [weak self] in
                     guard let self = self else { return }
+                    // Superseded by a newer request or a swipe's bar (#948).
+                    guard self.publication == ticket else { return }
                     self.currentWord = partial
                     self.suggestions = completions.isEmpty ? [] : completions
                     self.mode = completions.isEmpty ? .idle : .completions
@@ -288,19 +343,14 @@ class SuggestionState: ObservableObject {
             // Check spell correction first (mirrors what handleSpace will do)
             let proposal: CorrectionProposal?
             if self.autocorrectEnabled, previewsCorrection {
-                proposal = self.engine.correctionProposal(
-                    for: partial,
-                    previousWord: previousWord,
-                    isAtSentenceStart: ProperNounGuard.isAtSentenceStart(context: context, word: partial),
-                    context: context
-                )
+                proposal = self.previewProposal(partial, previousWord: previousWord, context: context)
             } else {
                 proposal = nil
             }
             let spellResult = proposal?.autocorrection
 
             // Compute completions as fallback
-            let completions = self.engine.suggestions(for: partial)
+            let completions = self.typingEngine.suggestions(for: partial)
 
             // Snapshot the learned set here rather than in the main-thread block
             // below: it is the same background queue `suggestions(for:)` already
@@ -313,6 +363,7 @@ class SuggestionState: ObservableObject {
                 guard let self = self else { return }
                 // Check cancellation before publishing stale results
                 guard !(self.currentSuggestionWork?.isCancelled ?? true) else { return }
+                guard self.publication == ticket else { return }
 
                 self.currentWord = partial
 
@@ -373,24 +424,70 @@ class SuggestionState: ObservableObject {
         )
     }
 
-    /// The elision the previous word and `word` make across a mistyped space (#1006).
+    /// The elision the previous word and `word` make across a mistyped space (#1006). On a
+    /// bilingual keyboard (#1015), also the contraction `word` shows the previous word was
+    /// (`its a` -> `it's a`). The space bar replaces both words with it.
     func elisionAcrossSpace(previousWord: String, word: String) -> String? {
         engine.elisionAcrossSpace(previousWord: previousWord, word: word)
+            ?? BilingualAutocorrect.current?.contractionAcrossSpace(previousWord: previousWord, word: word)
     }
 
     /// What `performSpellCheck(_:previousWord:isAtSentenceStart:)` decides, plus the
     /// corrections the bar offers when the typed word is kept (#993). The space bar
     /// applies only its autocorrection; the learning site reads whether corrections
     /// were offered.
+    ///
+    /// On a bilingual keyboard (#1015) this is the word's commit: it votes and moves the
+    /// language window, so call it once per committed word. `context` is the document
+    /// before the cursor, which the check reads the words before from.
     func correctionProposal(
         _ word: String,
         previousWord: String?,
         isAtSentenceStart: Bool,
+        spatial: SpatialCorrection.Input? = nil,
         context: String
     ) -> CorrectionProposal? {
-        engine.correctionProposal(
-            for: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart, context: context
+        let appleDictionary = AppleDictionaryAutocorrect.conditions
+        if let bilingual = BilingualAutocorrect.current {
+            return bilingual.commit(word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
+                                    spatial: spatial, context: context, appleDictionary: appleDictionary,
+                                    capitalI: englishCapitalI)
+        }
+        return engine.correctionProposal(
+            for: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart, spatial: spatial,
+            context: context, appleDictionary: appleDictionary, capitalI: englishCapitalI
         )
+    }
+
+    /// `proposal`, what `correctionProposal` just decided for `word`, with the English
+    /// context choice applied (#1104, `TextPredictionEngine.contractionChoice`): on the
+    /// bilingual check, only when it decided the word English. Unchanged with its switch off.
+    func contractionChoice(
+        applyingTo proposal: CorrectionProposal?, for word: String, context: String,
+        isAtSentenceStart: Bool, hostAddsCapitals: Bool
+    ) -> CorrectionProposal? {
+        guard ContractionChoice.isOn else { return proposal }
+        if let bilingual = BilingualAutocorrect.current {
+            return bilingual.contractionChoice(applyingTo: proposal, for: word, context: context,
+                                               isAtSentenceStart: isAtSentenceStart, hostAddsCapitals: hostAddsCapitals)
+        }
+        return engine.contractionChoice(applyingTo: proposal, for: word, context: context,
+                                        isAtSentenceStart: isAtSentenceStart, hostAddsCapitals: hostAddsCapitals)
+    }
+
+    /// The English revision of the word before `word` (#1104): `well see` -> `we'll see`.
+    /// Nil with the switch off, outside English, or unless the text before `word` still ends
+    /// as the space bar left it (`anchor`).
+    func contractionRevision(
+        context: String, word: String, anchor: String?, hostAddsCapitals: Bool
+    ) -> EnglishContextChoice.Revision? {
+        guard ContractionChoice.isOn else { return nil }
+        if let bilingual = BilingualAutocorrect.current {
+            return bilingual.contractionRevision(context: context, word: word, anchor: anchor,
+                                                 hostAddsCapitals: hostAddsCapitals)
+        }
+        return engine.contractionRevision(context: context, word: word, anchor: anchor,
+                                          hostAddsCapitals: hostAddsCapitals)
     }
 
     /// Reads the contacts + text replacements lexicon (#873) and hands it to the
@@ -406,14 +503,29 @@ class SuggestionState: ObservableObject {
             )
             #endif
             engine.setSupplementaryLexicon(supplementary)
+            BilingualAutocorrect.setSupplementaryLexicon(supplementary)
         }
     }
 
     /// Whether the bar previews `correction` for `word`. A casing-only change is
-    /// shown for a lexicon word alone (#873), as the space bar applies it there.
+    /// shown where the space bar applies it (`allowsCasingChange`).
     private func isVisibleCorrection(_ correction: String, of word: String) -> Bool {
         correction != word
-            && (correction.lowercased() != word.lowercased() || isInSupplementaryLexicon(word))
+            && (correction.lowercased() != word.lowercased() || allowsCasingChange(correction, of: word))
+    }
+
+    /// Whether the space bar may write `proposal` for `word` when it only changes the case,
+    /// which `AutocorrectRejectionMemory.commit` otherwise refuses: a lexicon word (#873,
+    /// `zofiak` -> "Zofiak"), or Apple's capital for an English word (#1102, `venmo` ->
+    /// "Venmo"), asked of the bar's engine, which after a commit is the language decided,
+    /// or the English pronoun's capital (#1103, `i` -> "I"), only while that rule acts.
+    func allowsCasingChange(_ proposal: String?, of word: String) -> Bool {
+        guard let proposal else { return false }
+        if isInSupplementaryLexicon(word) { return true }
+        if englishCapitalI.allowsCasingChange(proposal, of: word) { return true }
+        let appleDictionary = AppleDictionaryAutocorrect.conditions
+        guard appleDictionary.switchOn else { return false }
+        return typingEngine.appleDictionarySpelling(of: word, conditions: appleDictionary) == proposal
     }
 
     /// The phrase that replaces `word` when it is one of the user's text replacement
@@ -428,6 +540,43 @@ class SuggestionState: ObservableObject {
         engine.lexiconDecision(for: word) != nil
     }
 
+    // MARK: - Swipe typing (#948)
+
+    /// The swipe under way reads as `word` so far: the bar shows it alone. Any completion
+    /// still being computed for the word before the swipe is dropped.
+    func showSwipePreview(_ word: String?) {
+        currentSuggestionWork?.cancel()
+        publication += 1
+        currentWord = ""
+        suggestions = word.map { [$0] } ?? []
+        mode = .swipePreview
+    }
+
+    /// A swipe typed its word: the bar offers its other readings, already in slot order.
+    func showSwipeAlternatives(_ words: [String]) {
+        currentSuggestionWork?.cancel()
+        publication += 1
+        currentWord = ""
+        suggestions = words
+        mode = words.isEmpty ? .idle : .swipeAlternatives
+    }
+
+    /// A background computation found nothing to show: the bar empties, unless a newer
+    /// request or a swipe's bar (#948) has replaced that computation since. Main thread.
+    private func clearUnlessSuperseded(_ ticket: Int) {
+        guard publication == ticket else { return }
+        clear()
+    }
+
+    /// Empties the bar for good: a result still being computed for an earlier request is
+    /// dropped instead of landing after it (review of #948). Not for the whitespace path of
+    /// `updateAsync`, which leaves a pending prediction to arrive.
+    func clearDroppingPending() {
+        currentSuggestionWork?.cancel()
+        publication += 1
+        clear()
+    }
+
     /// Resets the suggestion state to idle.
     func clear() {
         suggestions = []
@@ -435,9 +584,13 @@ class SuggestionState: ObservableObject {
         currentWord = ""
     }
 
-    /// Updates the prediction engine's language.
+    /// Updates the prediction engine's language. Runs on every keyboard appearance.
     func setLanguage(_ lang: String) {
         engine.setLanguage(lang)
+        BilingualAutocorrect.follow(primary: lang, engine: engine)
+        #if DEBUG
+        AutocorrectDebugLog.switches(BilingualAutocorrect.debugSwitches(.forKeyboard()))
+        #endif
     }
 
     /// Whether the active language's dictionary does not know this word (#287).
@@ -464,34 +617,37 @@ class SuggestionState: ObservableObject {
     func updatePredictions(context: String?) {
         // Host field traits gate (#200): no next-word predictions in search/URL fields.
         guard hostPolicy.suggestionsAllowed else {
-            clear()
+            clearDroppingPending()
             return
         }
 
         guard let context = context, !context.isEmpty else {
-            clear()
+            clearDroppingPending()
             return
         }
 
         // Cancel any in-flight completion work
         currentSuggestionWork?.cancel()
 
+        publication += 1
+        let ticket = publication
         let work = DispatchWorkItem { [weak self] in
             guard let self = self else { return }
 
             // Extract last 1-2 complete words from context
             let words = self.extractLastWords(from: context, count: 2)
             guard !words.isEmpty else {
-                DispatchQueue.main.async { self.clear() }
+                DispatchQueue.main.async { self.clearUnlessSuperseded(ticket) }
                 return
             }
 
-            let predictions = self.engine.predictNextWords(after: words)
+            let predictions = self.typingEngine.predictNextWords(after: words)
             print("[SuggestionState] updatePredictions context=\(words) results=\(predictions)")
 
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
                 guard !(self.currentSuggestionWork?.isCancelled ?? true) else { return }
+                guard self.publication == ticket else { return }
 
                 if let undo = self.pendingUndo {
                     var undoSuggestions = [undo.originalWord]

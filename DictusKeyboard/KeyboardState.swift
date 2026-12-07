@@ -252,11 +252,12 @@ class KeyboardState: ObservableObject {
     /// that dictation posts, and again whenever a controller appears.
     @Published private(set) var polishUnavailable = false
 
-    /// Whether a dictation the document refused has its text waiting in DictusApp
-    /// (#860). A state like `polishUnavailable`, not a `statusMessage`: it has no timer
-    /// and stays until tapped or until the next dictation starts. See the extension at
-    /// the bottom of this file.
-    @Published private(set) var recoveredTranscriptionPending = false
+    /// What the toolbar offers for a dictation the document refused: the #860 banner
+    /// that opens DictusApp, or, with the Experiments switch on, the #881 paste pill. A
+    /// state like `polishUnavailable`, not a `statusMessage`: it stays until tapped or
+    /// until the next dictation starts, and the pill also goes when its ten minutes are
+    /// up. See the extension at the bottom of this file.
+    @Published private(set) var recoveredTranscriptionOffer: RecoveredTranscriptionOffer = .none
 
     /// Whether this keyboard can dictate with the active model (#635, #963). Written
     /// by `refreshFromDefaults()`; see `KeyboardState+DictationSupport.swift`.
@@ -764,11 +765,10 @@ class KeyboardState: ObservableObject {
                        let errorMsg = DictationErrorChannel.current,
                        errorMsg != presentedErrorMessage {
                         presentedErrorMessage = errorMsg
-                        presentStatusMessage(
-                            errorMsg,
-                            reason: "appError",
-                            timeoutReason: "appError-timeout"
-                        )
+                        // Held, not timed (#933): a failed dictation's words are
+                        // gone and this line is all that says so. It stays until the
+                        // user types, taps it or dictates again.
+                        presentHeldStatusMessage(errorMsg, reason: "appError")
                     }
                 }
             }
@@ -1443,6 +1443,8 @@ class KeyboardState: ObservableObject {
         invalidateDictationUndo(reason: "new-dictation")
         // And the previous one's "text is in the Dictus app" banner (#860).
         clearRecoveredTranscriptionForNewDictation()
+        // And the previous one's failure, held until the user acts (#933).
+        clearStatusMessageOnUserAction(reason: "new-dictation")
 
         // And gives up on a polish still running for the previous one (#361
         // decision 15): N+1 cancels N and takes its place.
@@ -1694,10 +1696,11 @@ private extension KeyboardState {
         // wording is "interrupted", not "crashed": from the user's side that is both
         // truer and less alarming, and it is what they need to know -- the recording
         // is gone and the next tap starts fresh.
-        presentStatusMessage(
+        // Held for the reason `presentHeldStatusMessage` gives (#933): the recording
+        // is lost.
+        presentHeldStatusMessage(
             String(localized: "Recording interrupted. Please try again."),
-            reason: "reconciled-\(source)",
-            timeoutReason: "reconciled-timeout"
+            reason: "reconciled-\(source)"
         )
     }
 }
@@ -1785,6 +1788,25 @@ extension KeyboardState {
     func presentStatusMessage(_ message: String, reason: String, timeoutReason: String) {
         assignStatusMessage(message, reason: reason)
         scheduleStatusMessageClear(token: messageLifetime.current, timeoutReason: timeoutReason)
+    }
+
+    /// Put a failure on the toolbar and leave it there until the user acts (#933).
+    ///
+    /// No timer: `StatusMessageLifetime.holdsUntilUserAction` says why three seconds
+    /// lost the message on device. It comes down on a keystroke, a tap on the
+    /// message, or the next dictation (`clearStatusMessageOnUserAction`), and on every
+    /// route that already clears the toolbar: an insertion, a cancel, a reset, or the
+    /// next message replacing it.
+    func presentHeldStatusMessage(_ message: String, reason: String) {
+        assignStatusMessage(message, reason: reason)
+        messageLifetime.holdCurrentUntilUserAction()
+    }
+
+    /// The user acted: take down a failure held for them (#933). A timed notice is
+    /// left to its own clear.
+    func clearStatusMessageOnUserAction(reason: String) {
+        guard statusMessage != nil, messageLifetime.clearsOnUserAction else { return }
+        assignStatusMessage(nil, reason: reason)
     }
 
     /// Arm the clear for the message holding `token`, and re-arm it for as long as
@@ -2067,17 +2089,17 @@ extension KeyboardState {
 
     /// Re-read the pending state from the App Group. Called on every refresh, which runs
     /// whenever a controller appears, so the banner is back in any app the user types in.
+    ///
+    /// The pill (#881) also re-reads itself at the end of its window, so a keyboard left
+    /// open does not keep offering a text past its ten minutes.
     func refreshRecoveredTranscription() {
-        recoveredTranscriptionPending = RecoveredTranscriptionChannel.current() != nil
-    }
-
-    /// A new dictation is the user moving on: the banner describes the previous one.
-    /// DictusApp clears it too, in `startDictation`, for dictations started in the app.
-    func clearRecoveredTranscriptionForNewDictation() {
-        guard recoveredTranscriptionPending || RecoveredTranscriptionChannel.current() != nil else { return }
-        RecoveredTranscriptionChannel.clear()
-        recoveredTranscriptionPending = false
-        logProbe("recoveredTranscriptionCleared", details: "reason=new-dictation")
+        let offer = RecoveredTranscriptionChannel.offer(
+            pastes: KeyboardFeatureSettings.forKeyboard().isPasteTranscriptionEffective
+        )
+        if offer != recoveredTranscriptionOffer { recoveredTranscriptionOffer = offer }
+        scheduleRecoveredTranscriptionExpiry(
+            in: offer == .paste ? RecoveredTranscriptionChannel.remainingPasteTime() : nil
+        )
     }
 
     /// The banner was tapped: open DictusApp on the text.
@@ -2086,7 +2108,7 @@ extension KeyboardState {
     /// failed, the next appearance draws the banner again rather than losing the only
     /// pointer to the text. Hidden locally so the tap reads as answered.
     func openRecoveredTranscription() {
-        recoveredTranscriptionPending = false
+        recoveredTranscriptionOffer = .none
         openDictusApp(intent: .transcription)
     }
 }
