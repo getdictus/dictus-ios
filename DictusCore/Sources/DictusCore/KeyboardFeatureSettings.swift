@@ -388,6 +388,19 @@ public struct KeyboardFeatureSettings {
     /// Debug build, off in Release. The keyboard reads it each time it lays out its keys.
     public var isDuoKeyPlaneEffective: Bool { Self.offInRelease(duoKeyPlane, in: configuration) }
 
+    /// The same rule read straight from `store`, for the keyboard's layout pass, which runs
+    /// on every page change: a Release build reads nothing at all, not even the channel
+    /// `forKeyboard` would read.
+    public static func isDuoKeyPlaneEffective(
+        store: @autoclosure () -> UserDefaults = AppGroup.defaults,
+        in configuration: BuildConfiguration = .current
+    ) -> Bool {
+        offInRelease(
+            store().object(forKey: SharedKeys.keyboardDuoKeyPlane) as? Bool ?? Defaults.duoKeyPlane,
+            in: configuration
+        )
+    }
+
     /// A Debug-only switch for a change still being checked: the stored switch in a Debug
     /// build, off in a Release build (TestFlight and App Store), whatever is stored. The
     /// opposite of `alwaysOnInRelease(_:in:)`, which is for features that ship.

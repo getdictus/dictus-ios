@@ -1444,7 +1444,7 @@ final internal class GiellaKeyboardView: UIView,
         guard device.isPhone, !shouldUseiPadLayout, bounds.width > 0, bounds.height > 0 else { return nil }
         // The Duo switch (#1157, Debug builds only, off by default): off, the plane comes
         // from `UIScreen.main` as it always did; on, from the screen this view's window is on.
-        let duoLayout = KeyboardFeatureSettings.forKeyboard().isDuoKeyPlaneEffective
+        let duoLayout = KeyboardFeatureSettings.isDuoKeyPlaneEffective()
         let geometry = KeyPlaneGeometry.forKeyboard(
             mainScreen: UIScreen.main.bounds.size,
             sceneScreen: duoLayout ? window?.windowScene?.screen.bounds.size : nil,
