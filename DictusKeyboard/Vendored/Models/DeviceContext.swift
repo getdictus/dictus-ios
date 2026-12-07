@@ -118,6 +118,20 @@ enum KeyboardSceneOrientation {
         )
     }
 
+    /// The screen the keyboard is on, for the iPhone Duo's grid heights (#1158): the window
+    /// scene's, else the last one a scene gave, else `UIScreen.main` (before any scene was
+    /// seen, the first `viewDidLoad` of the process). The order is `KeyboardScreenMemory`'s,
+    /// tested in DictusCore.
+    ///
+    /// Read only on a foldable iPhone with « Hauteurs iPhone Duo » on
+    /// (`KeyboardHeightProvider.duoPosture(for:)`), so no other iPhone reads it.
+    static var screenSize: CGSize {
+        screenMemory.resolve(sceneScreen: scene?.screen.bounds.size, mainScreen: UIScreen.main.bounds.size)
+    }
+
+    /// One per extension process, like `memory`, for the same reason.
+    private static var screenMemory = KeyboardScreenMemory()
+
     /// For the `computeKbHeight` log: the source, the scene's raw orientation
     /// (0 = none or unknown, 1 portrait, 3 / 4 landscape) and the scene's screen, which
     /// on the Duo is the panel `UIScreen.main` is not.
