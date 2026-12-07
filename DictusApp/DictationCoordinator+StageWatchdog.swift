@@ -182,12 +182,14 @@ extension DictationCoordinator {
     /// stage heartbeat can keep the keyboard's 5 s watchdog quiet.
     ///
     /// Eight seconds after launch, to leave time to bring a host app and the Dictus
-    /// keyboard back to the front; then `.transcribing` for 15 s; then the keyboard
+    /// keyboard back to the front; then a last engine heartbeat and `.transcribing` for 15 s; then the keyboard
     /// hand-off of a fixed sentence. A background task keeps the simulator from
     /// suspending the app meanwhile.
     private func playSlowTranscriptionAfterInterruption() {
         let task = UIApplication.shared.beginBackgroundTask(withName: "DictusDebugSlowTranscription")
         DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [self] in
+            // The engine's last beat, written just before the interruption stopped it.
+            defaults.set(Date().timeIntervalSince1970, forKey: SharedKeys.recordingHeartbeat)
             enterTranscription(audioSeconds: 19)
             DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [self] in
                 defer { UIApplication.shared.endBackgroundTask(task) }
