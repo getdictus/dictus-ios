@@ -1,5 +1,10 @@
 # English autocorrect against Apple's keyboard, then Hex (#1101)
 
+> **Round 2** (2026-12-02, after #1102 to #1105 and the 2.1 defaults, 120 new sentences):
+> [`round-2.md`](round-2.md). Develop by default is right on 96 sentences against Apple's 115;
+> 7 of its 10 broken words come from the bilingual check's French partner on an English
+> keyboard.
+
 Study only: no app code changes. Several US users found Dictus's English autocorrect
 "weird". Pierre cannot judge English typing, so this page measures it: 58 English
 sentences with the mistakes US typists make, typed with the same taps on Apple's

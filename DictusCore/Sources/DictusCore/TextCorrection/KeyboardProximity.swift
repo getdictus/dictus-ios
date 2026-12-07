@@ -23,6 +23,24 @@ public enum KeyboardProximity {
     /// proximity cost in every layout.
     public static let distanceNormalizer: Double = 2.5
 
+    /// What the scorer charges for a word exactly one swap of two adjacent letters away,
+    /// the one edit of a Damerau distance ("desgin" for "design", "tmeps" for "temps"), #1110.
+    /// A swap among other edits keeps the scorer's 0.70: such a word is two edits away, and
+    /// at 0.35 there `moved` reached `monde` (v for n, then a swap) under the 1.2 bar of
+    /// `FrenchEverydayWords` on the #954 bench's French keyboard typing English.
+    ///
+    /// WHY below every neighbouring key (0.40 on a 10-key row, 0.36 on QWERTZ's 11-key
+    /// rows): a swap keeps both letters typed and only their order is off, which is one slip
+    /// of the thumbs, where a substitution puts a letter the word lacks. It was 0.70, dearer
+    /// than a neighbouring key, so `desgin` reached `destin` (g for t, 0.41) for less than
+    /// `design`. Hex orders them the same way in both of its paths (github.com/anomalyco/hex,
+    /// branch dev, MIT, Copyright (c) 2026 Christopher Langton): `singleEditKeyboardCost` in
+    /// `ios/HEXShared/FullKeyboard/Autocorrect/AutocorrectEngine+Distance.swift` charges a
+    /// swap 0.60 against 0.65 for a neighbouring key, and `TypingDecoder` 5 nats against
+    /// about 5.9 for a tap on a neighbouring key's centre. 0.35 keeps Hex's ratio (0.60/0.65)
+    /// of the cheapest neighbour here.
+    public static let transpositionCost: Float = 0.35
+
     /// A key and its centre, in key-width units. `x` counts from the left edge of the row
     /// block, `y` is the row index (0 = top letter row).
     public struct KeyPosition: Sendable, Equatable {

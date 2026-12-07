@@ -10,12 +10,32 @@ import DictusCore
 /// Placing them in Settings > A propos > Licences follows the standard iOS
 /// convention (e.g., Settings > General > Legal & Regulatory).
 ///
-/// All 16 entries are listed alphabetically: DeviceKit, Dictus, DM Sans, FluidAudio, German
-/// wordlist, giellakbd-ios, Google Books Ngram, Grammalecte, Hex, Nemotron 3.5 ASR, RLA-ES,
-/// SCOWL, Unicode emoji data and CLDR, VivaDicta, WhisperKit, Wikidata. FluidAudio uses
-/// Apache 2.0, Nemotron 3.5 ASR OpenMDW-1.1, DM Sans the SIL Open Font License, the German
-/// wordlist and Wikidata CC0 1.0, Google Books Ngram CC BY 3.0, Grammalecte MPL 2.0, RLA-ES
-/// MPL 1.1, SCOWL its own notice, the Unicode data the Unicode licence; all others use MIT.
+/// All 20 entries are listed alphabetically: DeviceKit, Dictus, DM Sans, English word
+/// frequencies (count_1w.txt), FluidAudio, FrequencyWords, German wordlist, giellakbd-ios,
+/// Google Books Ngram, Google Books Ngram Corpus, Grammalecte, Hex, Lexique 3.83,
+/// Nemotron 3.5 ASR, RLA-ES, SCOWL, Unicode emoji data and CLDR, VivaDicta, WhisperKit,
+/// Wikidata. FluidAudio uses Apache 2.0, Nemotron 3.5 ASR OpenMDW-1.1, DM Sans the SIL Open
+/// Font License, the German wordlist and Wikidata CC0 1.0, both Google Books Ngram entries
+/// CC BY 3.0, FrequencyWords and Lexique 3.83 CC BY-SA 4.0, Grammalecte MPL 2.0, RLA-ES
+/// MPL 1.1, SCOWL its own notice, the Unicode data the Unicode licence, count_1w.txt no
+/// stated licence; all others use MIT.
+///
+/// The two Google Books entries credit two different routes to the same corpus (#1143):
+/// "Google Books Ngram" is the Hex models (*.hextm), built from Google's own v3 files;
+/// "Google Books Ngram Corpus" is the next-word models (*_ngrams.dict), built by
+/// tools/ngram_builder.py from orgtre's frequency extracts, which are CC BY 3.0 too.
+///
+/// count_1w.txt is the source of the English word list (en_frequency.json, built by
+/// scripts/curate_en_dictionary.py) and so of en_spellcheck.dict. Norvig's page puts his
+/// code under MIT and states no licence for the data, which comes from Google's Web 1T
+/// 5-gram corpus (LDC2006T13). It is credited because it ships, not because a licence
+/// asks for it (#1143).
+///
+/// FrequencyWords and Lexique 3.83 are the sources of the keyboard's word frequency lists:
+/// `de_frequency.json` (scripts/curate_de_dictionary.py) and the French everyday words
+/// (`FrenchEverydayWords`, #1118) come from FrequencyWords, `fr_frequency.json`
+/// (scripts/curate_fr_dictionary.py) from Lexique 3.83. CC BY-SA 4.0 asks for the
+/// attribution, the licence and the changes made.
 ///
 /// Wikidata is the source of the brand names swipe typing reads (`SwipeBrands`, #1090). CC0
 /// asks for no attribution; it is credited anyway, as the German wordlist is.
@@ -46,7 +66,7 @@ import DictusCore
 /// dictionaries (MPL 1.1, the same, for Hex's `es.hextm`, shipped unmodified) and Markus
 /// Enzenberger's German wordlist (CC0 1.0, which asks for nothing: credited anyway, #948).
 /// Hex's per-language long-press accent lists are copied as data (`LongPressAccents`, #1042), under the same
-/// MIT notice.
+/// MIT notice. Adaptive touch (#1014) is ported Hex code too, and the entry names it.
 ///
 /// The bilingual check (#1015) reuses Hex's approach too, not its code: the second
 /// language's fallback, the tie-break by the last words and the partner check. Hex's
@@ -78,10 +98,24 @@ struct LicensesView: View {
                 )
 
                 licenseBlock(
+                    name: "English word frequencies (count_1w.txt)",
+                    author: "Peter Norvig",
+                    url: "https://norvig.com/ngrams/",
+                    license: Self.norvigNotice
+                )
+
+                licenseBlock(
                     name: "FluidAudio",
                     author: "NVIDIA Corporation",
                     url: "https://github.com/FluidInference/FluidAudio",
                     license: apache2License(copyright: "Copyright NVIDIA Corporation")
+                )
+
+                licenseBlock(
+                    name: "FrequencyWords",
+                    author: "Hermit Dave",
+                    url: "https://github.com/hermitdave/FrequencyWords",
+                    license: Self.frequencyWordsNotice
                 )
 
                 licenseBlock(
@@ -106,6 +140,13 @@ struct LicensesView: View {
                 )
 
                 licenseBlock(
+                    name: "Google Books Ngram Corpus",
+                    author: "Google Books / orgtre frequency extracts",
+                    url: "https://github.com/orgtre/google-books-ngram-frequency",
+                    license: Self.orgtreNgramNotice
+                )
+
+                licenseBlock(
                     name: "Grammalecte (dictionnaire français)",
                     author: "Olivier R. and contributors",
                     url: "https://grammalecte.net",
@@ -117,6 +158,13 @@ struct LicensesView: View {
                     author: "Christopher Langton",
                     url: "https://github.com/anomalyco/hex",
                     license: Self.hexNotice + "\n\n" + mitLicense(copyright: "Copyright (c) 2026 Christopher Langton")
+                )
+
+                licenseBlock(
+                    name: "Lexique 3.83",
+                    author: "Boris New and Christophe Pallier",
+                    url: "http://www.lexique.org",
+                    license: Self.lexiqueNotice
                 )
 
                 licenseBlock(
@@ -196,6 +244,56 @@ struct LicensesView: View {
         ones are Dictus's, built with Hex's script.
         """
 
+    private static let orgtreNgramNotice = """
+        CC BY 3.0 Unported
+
+        The keyboard's next-word prediction and word-split models (fr_ngrams.dict, \
+        en_ngrams.dict, es_ngrams.dict, de_ngrams.dict) are derived in part from orgtre's \
+        2- and 3-gram frequency extracts of the Google Books Ngram Corpus \
+        (https://github.com/orgtre/google-books-ngram-frequency), licensed under the \
+        Creative Commons Attribution 3.0 Unported License. Changes: the French, English, \
+        Spanish and German extracts were filtered and lowercased, merged with word pairs \
+        from other texts, capped at 16 next words per entry, their counts rescaled to \
+        scores, and converted to Dictus's NGRM v1 format, with a few hand-written word \
+        pairs added for French, English and Spanish. The build is tools/ngram_builder.py \
+        in the Dictus repository.
+
+        https://creativecommons.org/licenses/by/3.0/
+        """
+
+    private static let norvigNotice = """
+        The English keyboard's word list (en_frequency.json) and its spelling dictionary \
+        (en_spellcheck.dict) are derived from count_1w.txt by Peter Norvig \
+        (https://norvig.com/ngrams/), the most frequent English words with their counts. \
+        That data is derived from the Google Web Trillion Word Corpus (Thorsten Brants and \
+        Alex Franz, 2006, "Web 1T 5-gram Version 1", distributed by the Linguistic Data \
+        Consortium). Peter Norvig's code on that page is under the MIT licence; the data \
+        file carries no explicit licence. Changes: the 40,000 most frequent words kept, \
+        lowercased, known misspellings removed, compiled into a trie.
+        """
+
+    private static let frequencyWordsNotice = """
+        The German keyboard's word list (de_frequency.json) and the French everyday words \
+        the keyboard keeps (FrenchEverydayWords) are derived from "FrequencyWords" by \
+        Hermit Dave (https://github.com/hermitdave/FrequencyWords), 2018 lists built from \
+        OpenSubtitles 2018, licensed under the Creative Commons Attribution-ShareAlike 4.0 \
+        International License (https://creativecommons.org/licenses/by-sa/4.0/). Changes: \
+        word counts filtered and reduced to a frequency list (German: the 40,000 most \
+        frequent words, unaccented duplicates of umlaut words removed); for French, a short \
+        list of everyday words picked from the French list.
+        """
+
+    private static let lexiqueNotice = """
+        The French keyboard's word list (fr_frequency.json) is derived from "Lexique 3.83" \
+        by Boris New and Christophe Pallier (http://www.lexique.org), licensed under the \
+        Creative Commons Attribution-ShareAlike 4.0 International License \
+        (https://creativecommons.org/licenses/by-sa/4.0/). Changes: word counts filtered \
+        and reduced to a frequency list (film subtitle and book frequencies combined, the \
+        40,000 most frequent words kept; fr_spellcheck.dict also keeps the rarer accented \
+        forms whose spelling without accents is not a word), with texting abbreviations and \
+        common proper nouns added.
+        """
+
     private static let germanWordlistNotice = """
         The German swipe typing and spatial autocorrect model (de.hextm) and its capitals \
         table (de.capitals) keep only the words of "German wordlist" by Markus Enzenberger \
@@ -219,6 +317,9 @@ struct LicensesView: View {
         suggestions, shortcodes, skin tones and the builder of its emoji index.
 
         The spatial autocorrect decoder (SpatialDecoder) is ported from Hex's TypingDecoder.
+
+        Adaptive touch, which learns where you tap each key (#1014), is ported from Hex's \
+        AdaptiveTouch.
 
         The swipe typing decoder (SwipeDecoder) is ported from Hex's SwipeDecoder; the swipe \
         gesture, its trail and its text rules from Hex's SwipeTyping.

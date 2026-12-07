@@ -181,8 +181,10 @@ final class AppleDictionarySettingTests: XCTestCase {
         super.tearDown()
     }
 
+    /// Debug configuration: the only one where this switch acts since 2026-11-30
+    /// (`alwaysOnInRelease`); Release is covered by `DebugOnlySwitchesTests`.
     private func settings(_ channel: BuildChannel) -> KeyboardFeatureSettings {
-        KeyboardFeatureSettings(store: defaults, channel: channel)
+        KeyboardFeatureSettings(store: defaults, channel: channel, configuration: .debug)
     }
 
     func testTheSwitchIsOnByDefaultAndStoresNothing() {

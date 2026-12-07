@@ -22,7 +22,9 @@ final class SuggestionCapsulesSettingTests: XCTestCase {
         super.tearDown()
     }
 
-    private func keyboard() -> KeyboardFeatureSettings { .forKeyboard(store: defaults) }
+    /// Debug configuration: the only one where this switch acts since 2026-11-30
+    /// (`alwaysOnInRelease`); Release is covered by `DebugOnlySwitchesTests`.
+    private func keyboard() -> KeyboardFeatureSettings { .forKeyboard(store: defaults, configuration: .debug) }
 
     /// The string is a contract with every install's stored choice: renaming it resets it.
     func testTheKeyIsTheAgreedString() {
@@ -51,7 +53,7 @@ final class SuggestionCapsulesSettingTests: XCTestCase {
         }
     }
 
-    /// Since 2.1 a Keyboard page setting: switched off, it stays off in the App Store build.
+    /// In a Debug build the switch acts whatever channel is recorded, the App Store one included.
     func testTheAppStoreBuildActsOnTheSwitch() {
         keyboard().suggestionCapsules = false
         AppDistribution.record(.appStore, in: defaults)

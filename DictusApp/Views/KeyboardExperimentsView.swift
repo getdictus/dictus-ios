@@ -1,12 +1,12 @@
 // DictusApp/Views/KeyboardExperimentsView.swift
-// Settings › Keyboard › Experiments: keyboard features under test, off by default, test builds only.
+// Settings › Keyboard › Experiments: keyboard features under test, off by default, the user's opt-in.
 import SwiftUI
 import DictusCore
 
 /// The switches for keyboard features still being measured.
 ///
-/// Reached only from `KeyboardSettingsView`, and only when
-/// `KeyboardFeatureSettings.isExperimentsPageVisible` is true (Debug, TestFlight). Each
+/// Reached only from `KeyboardSettingsView`, while
+/// `KeyboardFeatureSettings.isExperimentsPageVisible` is true (every build since 2.1). Each
 /// switch takes its key from `SharedKeys` and its default from
 /// `KeyboardFeatureSettings.Defaults`; the one rule between them, adaptive touch acting
 /// only on top of spatial autocorrect, is the type's `isAdaptiveTouchEffective`.
@@ -28,6 +28,14 @@ struct KeyboardExperimentsView: View {
     @AppStorage(SharedKeys.experimentDictationStats, store: UserDefaults(suiteName: AppGroup.identifier))
     private var dictationStats = KeyboardFeatureSettings.Defaults.dictationStats
 
+    @State private var showAdaptiveTouchResetConfirmation = false
+
+    /// What the keyboard has learned so far, from the App Group file it writes each time it
+    /// goes away (`AdaptiveTouchStatus.stored`). Re-read when the page appears and when the
+    /// app comes back to the foreground: the user types elsewhere, then returns here.
+    @State private var learned: AdaptiveTouchStatus?
+    @Environment(\.scenePhase) private var scenePhase
+
     // MARK: - Body
 
     var body: some View {
@@ -39,6 +47,42 @@ struct KeyboardExperimentsView: View {
         .background(Color.dictusBackground.ignoresSafeArea())
         .navigationTitle("Experiments")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear(perform: readLearnedStatus)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { readLearnedStatus() }
+        }
+    }
+
+    /// Spatial autocorrect as it acts, not its stored switch: always on in Release, where
+    /// its switch is gone (`KeyboardFeatureSettings.alwaysOnInRelease`), so a stored off
+    /// must not grey adaptive touch there nor send the user to a switch that does not exist.
+    private var isSpatialAutocorrectEffective: Bool {
+        KeyboardFeatureSettings.isSpatialAutocorrectEffective(stored: spatialAutocorrect)
+    }
+
+    // MARK: - Learning status
+
+    /// Learning, with the counts against the gate (`AdaptiveTouchModel.activeTaps`,
+    /// `activeSessions`), until the keyboard uses the learned positions: the same counts the
+    /// keyboard logs as `adaptiveTouchStatus` (#1081).
+    private var learningStatusLine: some View {
+        let status = learned ?? AdaptiveTouchStatus(model: AdaptiveTouchModel())
+        return Group {
+            if status.active {
+                Text("Active: the keyboard reads your taps with your own key positions.")
+            } else {
+                Text("Learning: \(Int(status.labelled))/\(AdaptiveTouchModel.activeTaps) taps, \(Int(status.sessions))/\(AdaptiveTouchModel.activeSessions) sessions.")
+            }
+        }
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+        .accessibilityIdentifier("settings.keyboard.experiments.adaptiveTouchStatus")
+    }
+
+    private func readLearnedStatus() {
+        let data = AdaptiveTouchStore.defaultURL.flatMap { try? Data(contentsOf: $0) }
+        let defaults = UserDefaults(suiteName: AppGroup.identifier)
+        learned = AdaptiveTouchStatus.stored(data: data, resetAt: AdaptiveTouchStore.resetAt(defaults)).1
     }
 
     // MARK: - Sections
@@ -49,24 +93,48 @@ struct KeyboardExperimentsView: View {
     private var adaptiveTouchSection: some View {
         Section {
             Toggle("Adaptive touch", isOn: $adaptiveTouch)
-                .disabled(!spatialAutocorrect)
+                .disabled(!isSpatialAutocorrectEffective)
                 .accessibilityIdentifier("settings.keyboard.experiments.adaptiveTouch")
 
-            // TODO(adaptive touch): a learning status line ("N taps learned" / "in use")
-            // and a "Reset touch learning" button belong here. DictusCore on develop has no
-            // API for either: the learner, its file and its reset (`AdaptiveTouchStore`,
-            // the `adaptiveTouch.resetAt` stamp) arrive with #1018, not merged. Wire both
-            // here once it lands.
+            // WHY a line in the public build: an opt-in experiment that waits for 400 taps
+            // over 3 sessions must tell the user when it starts acting, or it looks broken.
+            if adaptiveTouch && isSpatialAutocorrectEffective {
+                learningStatusLine
+            }
+
+            // Enabled whatever the switches say: what was learned while they were on stays
+            // in the file until a reset, and forgetting it is always the user's to ask.
+            Button("Reset adaptive touch", role: .destructive) {
+                showAdaptiveTouchResetConfirmation = true
+            }
+            .accessibilityIdentifier("settings.keyboard.experiments.adaptiveTouchReset")
+            .confirmationDialog(
+                "Reset adaptive touch?",
+                isPresented: $showAdaptiveTouchResetConfirmation,
+                titleVisibility: .visible
+            ) {
+                Button("Forget what it learned", role: .destructive) {
+                    // Deletes the App Group file and bumps the `adaptiveTouch.resetAt`
+                    // stamp: a keyboard still holding the averages drops them at its next
+                    // session or save, and starts over.
+                    AdaptiveTouchStore.requestReset()
+                    learned = nil
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("The keyboard forgets where you tap each key and starts learning again from your next words.")
+            }
+
         } header: {
             Text("Off by default. These features can change or disappear.")
                 .textCase(nil)
         } footer: {
             VStack(alignment: .leading, spacing: 4) {
                 if adaptiveTouch && !KeyboardFeatureSettings.isAdaptiveTouchEffective(
-                    adaptiveTouch: adaptiveTouch, spatialAutocorrect: spatialAutocorrect
+                    adaptiveTouch: adaptiveTouch, spatialAutocorrect: isSpatialAutocorrectEffective
                 ) {
                     Text("Inactive: turn on spatial autocorrect (Keyboard settings) for adaptive touch to work.")
-                } else if !spatialAutocorrect {
+                } else if !isSpatialAutocorrectEffective {
                     Text("Turn on spatial autocorrect first, in Keyboard settings.")
                 }
                 Text("Learns where you actually tap each key, and reads your taps with those positions. Stays on this \(DeviceNoun.current).")

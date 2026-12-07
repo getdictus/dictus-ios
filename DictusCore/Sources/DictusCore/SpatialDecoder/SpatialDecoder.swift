@@ -6,8 +6,9 @@
 // Kept as Hex has it: the tap costs, the beam search, the edits, the split readings, the
 // margins and Hex's tuned parameters. Left out for now: your own words (Hex searches
 // Contacts and learned words too; Dictus keeps learned words immune and never a target,
-// ADR 0004), the never-suggest list, the space-as-letter merge, and adaptive touch
-// (Hex's `AdaptiveTouch`, a second PR).
+// ADR 0004), the never-suggest list and the space-as-letter merge. Hex's adaptive touch
+// reads the taps with personal centres (DictusCore/AdaptiveTouch, #1014), gated by
+// `replaces(with:)` with the stock ones.
 import CoreGraphics
 import Foundation
 
@@ -30,6 +31,10 @@ public struct SpatialDecoder {
         public var deletionCost = 7.0
         public var insertionCost = 7.0
         public var transpositionCost = 5.0
+        /// Not Hex's (#1110): a reading that is the keys the taps hit with one adjacent pair
+        /// swapped, and nothing else changed, costs this in place of `transpositionCost`
+        /// (`loneSwapDiscount`). See `SpatialDecoder+Transposition.swift`.
+        public var loneTranspositionCost = 4.0
         public var spaceOmissionCost = 6.0
         /// A tap on the bottom row read as a space the finger missed ("ofbthe"): this, plus
         /// `spaceTapWeight` times how much nearer its letter row than the space bar it landed.
@@ -153,7 +158,9 @@ public struct SpatialDecoder {
         var readings: [Reading] = []
         for (word, spatial) in search(model, costs, range: 0..<costs.count, limit: 5, maxEdits: parameters.maxEdits)
         where word != literalIndex {
-            readings.append(Reading(text: model.word(word), cost: spatial + parameters.lmWeight * lmCost(word, after: prev)))
+            let text = model.word(word)
+            let swap = model.encode(text).map { loneSwapDiscount($0, costs: costs) } ?? 0
+            readings.append(Reading(text: text, cost: spatial - swap + parameters.lmWeight * lmCost(word, after: prev)))
         }
         if parameters.splits, letters.count >= 3 {
             readings += splitReadings(costs, taps: taps, letters: letters, keys: keys, prev: prev)
@@ -194,6 +201,11 @@ public struct SpatialDecoder {
         let backoff = 0.92 + model.unigramCost(word)
         guard let prev, let bigram = model.bigramCost(prev, word) else { return backoff }
         return min(bigram, backoff)
+    }
+
+    /// Each letter code's cost for one tap at `p` on `keys`, as `decide` scores it.
+    func tapCosts(at p: CGPoint, keys: Keys) -> [Double] {
+        tapCosts(p, centres: codeCentres(keys), keys: keys)
     }
 
     /// Key centres by the model's letter codes; nil for letters without a key.
@@ -398,7 +410,41 @@ public struct SpatialDecoder {
     func readingCost(_ index: Int, codes: [UInt8], costs: [[Double]], after prev: Int?) -> Double? {
         guard let spatial = search(OneWord(codes: codes), costs, range: 0..<costs.count, limit: 1,
                                    maxEdits: parameters.maxEdits).first?.1 else { return nil }
-        return spatial + parameters.lmWeight * lmCost(index, after: prev)
+        return spatial - loneSwapDiscount(codes, costs: costs) + parameters.lmWeight * lmCost(index, after: prev)
+    }
+
+    /// Whether `decide` with `keys` would put `reading` (one word) in place of what you typed:
+    /// it beats the literal by the margin. Nil for a two-word reading, which only `decide`
+    /// can tell. Ported from Hex's `replaces(with:)` (#1014): Adaptive touch asks it with the
+    /// stock centres, so a correction it applies is one the keyboard would apply anyway.
+    /// It takes `decide`'s arguments plus the reading, hence one parameter over the lint's
+    /// limit: a struct for this call alone would hide the parallel with `decide`.
+    public func replaces( // swiftlint:disable:this function_parameter_count
+        with reading: String, taps: [CGPoint], typed: String, literal: String? = nil, previous: String?,
+        literalIsValid: Bool, keys: Keys
+    ) -> Bool? {
+        guard !reading.contains(" ") else { return nil }
+        let literal = literal ?? typed
+        guard taps.count == typed.count, !typed.isEmpty, let letters = model.encode(typed),
+              !letters.contains(where: { $0 == model.apostropheCode }) else { return false }
+        let centres = codeCentres(keys)
+        let costs = taps.map { tapCosts($0, centres: centres, keys: keys) }
+        let prev = previous.flatMap { model.index(of: $0) }
+        var literalCost = 0.0
+        for (i, code) in letters.enumerated() {
+            let c = costs[i][Int(code)]
+            guard c.isFinite else { return false }
+            literalCost += c
+        }
+        let literalIndex = model.index(of: literal)
+        literalCost += parameters.lmWeight * (literalIndex.map { lmCost($0, after: prev) }
+            ?? (literalIsValid ? parameters.unknownValidCost : parameters.unknownCost))
+        guard let readingCost = cost(of: reading, taps: taps, previous: previous, keys: keys) else { return false }
+        var margin = (literalIndex != nil || literalIsValid) ? parameters.validMargin : parameters.autoMargin
+        if Self.withoutAccents(reading) == Self.withoutAccents(literal) {
+            margin = min(margin, parameters.accentMargin)
+        }
+        return literalCost - readingCost >= margin
     }
 
     /// One word, searched as a word list.

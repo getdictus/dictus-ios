@@ -345,11 +345,21 @@ class DictationCoordinator: ObservableObject {
     /// `loadActiveModelIntoMemory` gives). Nothing here touches the dictation's
     /// status, its session or the App Group keys the keyboard reads: a voice note is
     /// invisible to the keyboard by construction.
-    func transcribeVoiceNoteChunk(_ samples: [Float], languagePolicy: TranscriptionLanguagePolicy) async throws -> String {
-        try await ensureEngineReady()
-        let text = try await transcriptionService.transcribe(audioSamples: samples,
-                                                             languagePolicy: languagePolicyForLoadedEngine(languagePolicy))
-        return DictationTranscript.corrected(text).text
+    ///
+    /// Returns the policy the chunk really ran under (#1084): the voice-note settings name
+    /// `activeModel`'s engine, and only the loaded engine says it was Apple's, which is
+    /// what the record and the card need.
+    ///
+    /// `downloadedModel` (`VoiceNoteEngineRule`) is loaded even while Apple's model dictates:
+    /// it detects the language, Apple's cannot (#1084). Nil keeps the dictation's engine. The
+    /// next dictation's own `ensureEngineReady` puts Apple's back and releases the model.
+    func transcribeVoiceNoteChunk(_ samples: [Float], languagePolicy: TranscriptionLanguagePolicy,
+                                  downloadedModel: String?) async throws
+        -> (text: String, policy: TranscriptionLanguagePolicy) {
+        try await ensureEngineReady(preferredModel: downloadedModel)
+        let policy = languagePolicyForLoadedEngine(languagePolicy)
+        let text = try await transcriptionService.transcribe(audioSamples: samples, languagePolicy: policy)
+        return (DictationTranscript.corrected(text).text, policy)
     }
 
     /// Keep the warm audio engine, and with it the process, alive while a voice note

@@ -7,7 +7,8 @@ import XCTest
 /// Each feature reads "absent means default": a key nobody wrote follows the new default
 /// (on), a stored value — false or true — always wins. That is what keeps a user's explicit
 /// choice across the default change. Every case runs on both channels: since 2.1 none of
-/// these features depends on the build.
+/// these features depends on the channel. Seven of them depend on the configuration since
+/// 2026-11-30 (always on in Release): `DebugOnlySwitchesTests`.
 final class KeyboardDefaults21Tests: XCTestCase {
     private let suiteName = "dictus.tests.keyboardDefaults21"
     private var defaults = UserDefaults.standard
@@ -49,11 +50,13 @@ final class KeyboardDefaults21Tests: XCTestCase {
         }
     }
 
+    /// In a Debug build. In Release seven of these are on whatever is stored
+    /// (`DebugOnlySwitchesTests`).
     func testAStoredFalseStaysOff() {
         for feature in features {
             defaults.set(false, forKey: feature.key)
             for channel in channels {
-                let settings = KeyboardFeatureSettings(store: defaults, channel: channel)
+                let settings = KeyboardFeatureSettings(store: defaults, channel: channel, configuration: .debug)
                 XCTAssertFalse(feature.effective(settings), "\(feature.key), \(channel)")
             }
         }
@@ -93,25 +96,34 @@ final class KeyboardDefaults21Tests: XCTestCase {
             defaults.removePersistentDomain(forName: suiteName)
         }
         XCTAssertNotNil(settings.bilingualPair(for: .french))
-        XCTAssertNotNil(settings.bilingualPair(for: .english))
+        XCTAssertNil(settings.bilingualPair(for: .english), "#1144: no sign of French")
     }
 
     /// The Keyboard page has no partner picker: a Spanish or German partner a tester stored
-    /// on the old Experiments page reads as the default pair (#1123), so the switch on means
-    /// French with English, English with French.
-    func testAStaleSpanishOrGermanPartnerReadsAsTheDefaultPair() {
+    /// on the old Experiments page reads as no choice (#1123), so the switch on means French
+    /// with English, and English with French once the user types French (#1144).
+    func testAStaleSpanishOrGermanPartnerReadsAsNoChoice() {
         let settings = KeyboardFeatureSettings(store: defaults, channel: .appStore)
         for stale in [SupportedLanguage.spanish, .german] {
             settings.setPartnerLanguage(stale)
             XCTAssertEqual(settings.bilingualPair(for: .french), KeyboardLanguagePair(primary: .french, secondary: .english))
+            XCTAssertNil(settings.bilingualPair(for: .english))
+            defaults.set("fr", forKey: SharedKeys.spokenLanguage)
             XCTAssertEqual(settings.bilingualPair(for: .english), KeyboardLanguagePair(primary: .english, secondary: .french))
+            defaults.removeObject(forKey: SharedKeys.spokenLanguage)
         }
     }
 
-    /// Adaptive touch is not part of 2.1: off by default, and its page stays a test build's.
+    /// Adaptive touch ships in 2.1 as an opt-in experiment (Pierre, 2026-12-02): off by
+    /// default on every build, and its page is in the App Store build too.
     func testAdaptiveTouchStaysAnExperimentOffByDefault() {
         XCTAssertFalse(KeyboardFeatureSettings.Defaults.adaptiveTouch)
-        XCTAssertFalse(KeyboardFeatureSettings(store: defaults, channel: .testBuild).isAdaptiveTouchEffective)
-        XCTAssertFalse(KeyboardFeatureSettings.isExperimentsPageVisible(on: .appStore))
+        for channel in [BuildChannel.testBuild, .appStore] {
+            for configuration in [BuildConfiguration.debug, .release] {
+                let untouched = KeyboardFeatureSettings(store: defaults, channel: channel, configuration: configuration)
+                XCTAssertFalse(untouched.isAdaptiveTouchEffective, "\(channel) \(configuration)")
+            }
+            XCTAssertTrue(KeyboardFeatureSettings.isExperimentsPageVisible(on: channel), "\(channel)")
+        }
     }
 }

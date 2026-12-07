@@ -73,7 +73,10 @@ public enum SharedKeys {
     public static let keyboardBilingualAutocorrect = "dictus.keyboard.bilingualAutocorrect"
     /// String, a `SupportedLanguage` raw value: the second language the bilingual check
     /// types alongside the keyboard's. Absent, or not paired with the keyboard's language
-    /// (its own, or Spanish and German), means `KeyboardFeatureSettings.defaultPartnerLanguage(for:)`.
+    /// (its own, or Spanish and German), means no choice: `KeyboardFeatureSettings.partnerLanguage(for:)`
+    /// then decides (English for a French keyboard; French for an English one only on a sign
+    /// that the user types French, #1144). Written by the Keyboard page's bilingual switch when
+    /// it is turned on from an English keyboard.
     public static let keyboardPartnerLanguage = "dictus.keyboard.partnerLanguage"
     /// Bool, default TRUE: sliding left from Delete erases word by word (#609).
     public static let keyboardDeleteWordSwipe = "dictus.keyboard.deleteWordSwipe"
@@ -514,10 +517,19 @@ public enum SharedKeys {
     /// framework (the keyboard, Home, `startDictation`) ask whether a user with no
     /// downloaded model can dictate. See `AppleEngineReadinessRecord` (#1057).
     public static let appleEngineReadyLanguage = "dictus.appleEngineReadyLanguage"
-    /// Bool: the onboarding set up Apple's model AND started Parakeet's download behind it,
-    /// for Parakeet to take over once it is ready (#1057). Absent = false. Cleared as soon
-    /// as the user picks an engine on the Models page. See `ParakeetHandoff`.
+    /// Bool: the user said Oui at the end of the onboarding, for the recommended model
+    /// (`handoffModel`) to take over from Apple's model once it is ready (#1057). Absent =
+    /// false. Cleared by the switch, and as soon as the user picks an engine on the Models
+    /// page. See `ParakeetHandoff`.
     public static let parakeetHandoffPending = "dictus.parakeetHandoffPending"
+    /// String, `ParakeetHandoff.Offer`: the recommended model offered behind Apple's model
+    /// and not answered yet, or declined (Non) (#1057). Absent = no offer.
+    public static let parakeetOffer = "dictus.parakeetOffer"
+    /// String: the identifier of the model the onboarding offered behind Apple's model
+    /// (#1057). Absent = no offer.
+    public static let handoffModel = "dictus.handoffModel"
+    /// Bool: the user closed Home's « Essayer <model> » card (#1057).
+    public static let tryParakeetCardDismissed = "dictus.tryParakeetCardDismissed"
 
     // MARK: - Retired keys
     /// The #357 probe's arming flag, removed with the probe in #361. Kept as a

@@ -44,12 +44,6 @@ struct VoiceNoteSettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) { _, updated in
             updated.save()
-            // A new voice-note language gets its Apple model now (#1056).
-            VoiceNoteSpeechAssets.refresh(context: "voiceNoteSettings")
-        }
-        .onChange(of: isAvailable) { _, _ in
-            // The feature's switch turned on: same, for the language already set.
-            VoiceNoteSpeechAssets.refresh(context: "voiceNoteSwitch")
         }
     }
 }
@@ -81,7 +75,10 @@ struct VoiceNoteSettingsSections: View {
                 }
             }
         } footer: {
-            Text("Automatic detection transcribes each voice note in the language it was spoken in.")
+            // A downloaded model reads every voice note when there is one (#1084); without
+            // one, Apple's recognizer, which takes one language, gets the dictation language.
+            // A fixed language is given to whichever engine reads the note.
+            Text("With a downloaded model (Parakeet or Whisper), automatic detection transcribes each voice note in the language it was spoken in. Without one, Apple's model transcribes voice notes set to automatic detection in your dictation language.")
         }
         .proFeatureContent(isAvailable: isAvailable)
 

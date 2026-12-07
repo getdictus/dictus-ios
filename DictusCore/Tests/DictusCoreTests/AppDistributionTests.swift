@@ -77,7 +77,9 @@ final class AppDistributionTests: XCTestCase {
 
     // MARK: - Swipe typing as the keyboard applies it
 
-    private func keyboard() -> KeyboardFeatureSettings { .forKeyboard(store: defaults) }
+    /// Debug configuration: spatial autocorrect's switch acts only there since 2026-11-30
+    /// (`alwaysOnInRelease`; Release is `DebugOnlySwitchesTests`). Swipe typing does not depend on it.
+    private func keyboard() -> KeyboardFeatureSettings { .forKeyboard(store: defaults, configuration: .debug) }
 
     /// Since 2.1 (Pierre, 2026-11-29) swipe typing is a Keyboard page setting: the stored
     /// switch acts on every build, the App Store one included.
@@ -165,10 +167,12 @@ final class AppDistributionTests: XCTestCase {
         }
     }
 
+    /// Since 2.1 the Experiments page is on every build (Pierre, 2026-12-02): the stored
+    /// switch acts on both channels, the App Store one included.
     func testTheExperimentRule() {
-        XCTAssertTrue(KeyboardFeatureSettings.experiment(true, default: false, on: .testBuild))
-        XCTAssertFalse(KeyboardFeatureSettings.experiment(true, default: false, on: .appStore))
-        XCTAssertTrue(KeyboardFeatureSettings.experiment(false, default: true, on: .appStore))
-        XCTAssertFalse(KeyboardFeatureSettings.experiment(false, default: true, on: .testBuild))
+        for channel in [BuildChannel.testBuild, .appStore] {
+            XCTAssertTrue(KeyboardFeatureSettings.experiment(true, default: false, on: channel), "\(channel)")
+            XCTAssertFalse(KeyboardFeatureSettings.experiment(false, default: true, on: channel), "\(channel)")
+        }
     }
 }

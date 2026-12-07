@@ -114,14 +114,39 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
         XCTAssertFalse(rule(false, false))
     }
 
+    /// In Debug, where spatial autocorrect follows its switch.
     func testTheStoredSwitchesFollowTheSameRule() {
-        let stored = settings()
+        let stored = KeyboardFeatureSettings(store: defaults, channel: .testBuild, configuration: .debug)
         stored.adaptiveTouch = true
         stored.spatialAutocorrect = false
         XCTAssertFalse(stored.isAdaptiveTouchEffective)
         XCTAssertTrue(stored.adaptiveTouch, "the user's choice is kept while it has no effect")
         stored.spatialAutocorrect = true
         XCTAssertTrue(stored.isAdaptiveTouchEffective)
+    }
+
+    /// The Experiments page is on every build since 2.1: the App Store build follows the switch.
+    func testAdaptiveTouchFollowsItsSwitchOnTheAppStoreChannel() {
+        let appStore = settings(.appStore)
+        appStore.adaptiveTouch = true
+        appStore.spatialAutocorrect = true
+        XCTAssertTrue(appStore.isAdaptiveTouchEffective, "the App Store build follows a stored true")
+        XCTAssertTrue(settings(.testBuild).isAdaptiveTouchEffective)
+        appStore.adaptiveTouch = false
+        XCTAssertFalse(appStore.isAdaptiveTouchEffective)
+    }
+
+    /// A TestFlight build is a Release build on the test channel: Adaptive touch follows its
+    /// Experiments switch, and spatial autocorrect is always on there, so a stored spatial
+    /// off left from before 2.1 does not cut it. Default off.
+    func testOnTestFlightAdaptiveTouchFollowsItsSwitchOverTheAlwaysOnDecoder() {
+        let testFlight = KeyboardFeatureSettings(store: defaults, channel: .testBuild, configuration: .release)
+        XCTAssertFalse(testFlight.isAdaptiveTouchEffective, "off by default")
+        testFlight.spatialAutocorrect = false
+        testFlight.adaptiveTouch = true
+        XCTAssertTrue(testFlight.isAdaptiveTouchEffective)
+        let appStore = KeyboardFeatureSettings(store: defaults, channel: .appStore, configuration: .release)
+        XCTAssertTrue(appStore.isAdaptiveTouchEffective, "the App Store build follows the switch since 2.1")
     }
 
     // MARK: - Partner language
@@ -138,25 +163,74 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
         }
     }
 
-    func testAnUntouchedInstallGetsTheDefaultPartner() {
+    /// #1144: a fresh install has English behind a French keyboard, as before, and nothing
+    /// behind an English one: nothing says the user types French.
+    func testAnUntouchedInstallPairsFrenchWithEnglishAndEnglishWithNothing() {
         XCTAssertEqual(settings().partnerLanguage(for: .french), .english)
+        XCTAssertNil(settings().partnerLanguage(for: .english))
+        XCTAssertTrue(KeyboardFeatureSettings.isPartnerImplied(for: .french))
+        XCTAssertFalse(KeyboardFeatureSettings.isPartnerImplied(for: .english))
+    }
+
+    /// English only, as the onboarding writes it for an English speaker: dictation follows
+    /// the keyboard, a layout chosen for English. Still no partner.
+    func testEnglishEverywhereGivesAnEnglishKeyboardNoPartner() {
+        defaults.set("en", forKey: SharedKeys.language)
+        defaults.set("en", forKey: SharedKeys.spokenLanguage)
+        defaults.set(TranscriptionLanguageMode.followStoredValue, forKey: SharedKeys.transcriptionLanguage)
+        defaults.set(["en": "qwerty"], forKey: SharedKeys.keyboardLayoutsByLanguage)
+        XCTAssertNil(settings().partnerLanguage(for: .english))
+        XCTAssertFalse(settings().showsTyping(.french))
+    }
+
+    /// Auto-detect dictation says nothing about which language: no partner on its own.
+    func testAutoDetectDictationAloneIsNoSignOfFrench() {
+        defaults.set(TranscriptionLanguageMode.autoStoredValue, forKey: SharedKeys.transcriptionLanguage)
+        XCTAssertNil(settings().partnerLanguage(for: .english))
+    }
+
+    /// A layout chosen for French in Dictus (Settings › Keyboard, or the keyboard's
+    /// language panel) is French among the user's keyboard languages.
+    func testALayoutChosenForFrenchGivesAnEnglishKeyboardFrench() {
+        defaults.set(["en": "qwerty", "fr": "azerty"], forKey: SharedKeys.keyboardLayoutsByLanguage)
         XCTAssertEqual(settings().partnerLanguage(for: .english), .french)
     }
 
+    func testFrenchDictationGivesAnEnglishKeyboardFrench() {
+        defaults.set(TranscriptionLanguageMode.explicit(.french).storedValue, forKey: SharedKeys.transcriptionLanguage)
+        XCTAssertEqual(settings().partnerLanguage(for: .english), .french)
+    }
+
+    func testFrenchSaidAtOnboardingGivesAnEnglishKeyboardFrench() {
+        defaults.set("fr", forKey: SharedKeys.spokenLanguage)
+        XCTAssertEqual(settings().partnerLanguage(for: .english), .french)
+    }
+
+    /// A French keyboard's partner does not depend on any of the signs (#1111 measures it).
+    func testAFrenchKeyboardKeepsEnglishWhateverTheSigns() {
+        defaults.set("en", forKey: SharedKeys.spokenLanguage)
+        defaults.set(TranscriptionLanguageMode.explicit(.english).storedValue, forKey: SharedKeys.transcriptionLanguage)
+        defaults.set(["en": "qwerty"], forKey: SharedKeys.keyboardLayoutsByLanguage)
+        XCTAssertEqual(settings().partnerLanguage(for: .french), .english)
+        XCTAssertEqual(settings().bilingualPair(for: .french), KeyboardLanguagePair(primary: .french, secondary: .english))
+    }
+
+    /// An explicit choice is kept with no other sign of French, and gives the pair.
     func testAChosenPartnerIsReadBack() {
         settings().setPartnerLanguage(.french)
         XCTAssertEqual(settings().partnerLanguage(for: .english), .french)
         XCTAssertEqual(defaults.string(forKey: SharedKeys.keyboardPartnerLanguage), "fr")
+        XCTAssertEqual(settings().bilingualPair(for: .english), KeyboardLanguagePair(primary: .english, secondary: .french))
     }
 
     /// The Experiments page offered Spanish and German as partner before French and
-    /// English were the only pair: such a stored value reads as the default pair, and the
-    /// store keeps it as written.
-    func testAStoredSpanishOrGermanPartnerReadsAsTheDefaultPair() {
+    /// English were the only pair: such a stored value reads as no choice, and the store
+    /// keeps it as written.
+    func testAStoredSpanishOrGermanPartnerReadsAsNoChoice() {
         for stale in [SupportedLanguage.spanish, .german] {
             settings().setPartnerLanguage(stale)
             XCTAssertEqual(settings().partnerLanguage(for: .french), .english, "\(stale)")
-            XCTAssertEqual(settings().partnerLanguage(for: .english), .french, "\(stale)")
+            XCTAssertNil(settings().partnerLanguage(for: .english), "\(stale)")
             XCTAssertEqual(defaults.string(forKey: SharedKeys.keyboardPartnerLanguage), stale.rawValue)
         }
     }
@@ -170,11 +244,13 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
     }
 
     /// One global key: a partner equal to the keyboard's own language would pair a
-    /// language with itself, so it reads as the default.
-    func testAPartnerEqualToTheKeyboardReadsAsTheDefault() {
+    /// language with itself, so it reads as no choice.
+    func testAPartnerEqualToTheKeyboardReadsAsNoChoice() {
         settings().setPartnerLanguage(.english)
         XCTAssertEqual(settings().partnerLanguage(for: .french), .english)
-        XCTAssertEqual(settings().partnerLanguage(for: .english), .french)
+        XCTAssertNil(settings().partnerLanguage(for: .english))
+        settings().setPartnerLanguage(.french)
+        XCTAssertEqual(settings().partnerLanguage(for: .french), .english)
     }
 
     func testAnUnknownStoredPartnerReadsAsTheDefault() {
@@ -184,9 +260,10 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
 
     // MARK: - Experiments page
 
-    func testTheExperimentsPageIsHiddenInTheAppStoreBuild() {
-        XCTAssertFalse(KeyboardFeatureSettings.isExperimentsPageVisible(on: .appStore))
-        XCTAssertFalse(settings(.appStore).isExperimentsPageVisible)
+    /// Since 2.1 (Pierre, 2026-12-02): adaptive touch ships there as an opt-in experiment.
+    func testTheExperimentsPageIsShownInTheAppStoreBuild() {
+        XCTAssertTrue(KeyboardFeatureSettings.isExperimentsPageVisible(on: .appStore))
+        XCTAssertTrue(settings(.appStore).isExperimentsPageVisible)
     }
 
     func testTheExperimentsPageIsShownOnATestBuild() {
@@ -206,16 +283,17 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
         XCTAssertTrue(visible(isDebug: true, receipt: nil), "Debug")
         XCTAssertTrue(visible(isDebug: true, receipt: "receipt"), "Debug, whatever its receipt")
         XCTAssertTrue(visible(isDebug: false, receipt: "sandboxReceipt"), "TestFlight")
-        XCTAssertFalse(visible(isDebug: false, receipt: "receipt"), "App Store")
-        XCTAssertFalse(visible(isDebug: false, receipt: nil), "no receipt URL: the side that shows nothing")
+        XCTAssertTrue(visible(isDebug: false, receipt: "receipt"), "App Store, since 2.1")
+        XCTAssertTrue(visible(isDebug: false, receipt: nil), "no receipt URL")
     }
 
     /// The page is a property of the binary, not of the store: nothing in the App Group
-    /// can make it appear in the App Store build.
-    func testNoStoredValueShowsThePageInTheAppStoreBuild() {
+    /// hides it in the App Store build.
+    func testNoStoredValueHidesThePageInTheAppStoreBuild() {
         let stored = settings(.appStore)
-        stored.spatialAutocorrect = true
-        stored.bilingualAutocorrect = true
-        XCTAssertFalse(stored.isExperimentsPageVisible)
+        stored.spatialAutocorrect = false
+        stored.bilingualAutocorrect = false
+        stored.adaptiveTouch = false
+        XCTAssertTrue(stored.isExperimentsPageVisible)
     }
 }

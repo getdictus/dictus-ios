@@ -3,7 +3,6 @@
 // Stripped: No external dependencies to remove (no Sentry in this file)
 
 import UIKit
-import AudioToolbox
 import DictusCore
 
 /// What one tick of the backspace auto-repeat achieved, which is what decides whether
@@ -688,6 +687,9 @@ final internal class GiellaKeyboardView: UIView,
         var point: CGPoint = .zero
         /// The finger pressing the key: the only one that moves it or types it (#1089).
         let touch: UITouch
+        /// The finger slid onto this key from another: its point says nothing about where
+        /// the user aims, so Adaptive touch does not learn from it (#1014).
+        var slid = false
 
         /// This key as `PendingKey` sees it, whose rule says which finger may move or type it.
         var pending: PendingKey<UITouch, ActiveKey> { PendingKey(key: self, finger: touch) }
@@ -700,6 +702,8 @@ final internal class GiellaKeyboardView: UIView,
     /// `didTriggerKey`; nil for a key picked in a long-press popup. Only the spatial
     /// decoder reads it, through `DictusKeyboardBridge`.
     private(set) var lastTriggerPoint: CGPoint?
+    /// Whether the finger slid onto that key from another (#1014).
+    private(set) var lastTriggerSlid = false
 
     private var spatialKeysCache: (size: CGSize, rows: Int, keys: SpatialDecoder.Keys)?
 
@@ -936,6 +940,7 @@ final internal class GiellaKeyboardView: UIView,
             if key.type.triggersOnTouchUp {
                 if let delegate = delegate {
                     lastTriggerPoint = active.point
+                    lastTriggerSlid = active.slid
                     delegate.didTriggerKey(key)
                 }
             }
@@ -947,8 +952,8 @@ final internal class GiellaKeyboardView: UIView,
 
     /// Play `key`'s click, if it has one. Silent keys (spacer, caps) play nothing.
     private func playSound(for key: KeyDefinition) {
-        guard let category = KeySound.category(for: key) else { return }
-        AudioServicesPlaySystemSound(category.systemSoundID)
+        guard KeySound.category(for: key) != nil else { return }
+        KeySound.play()
     }
 
     private func handleTouches(_ touches: Set<UITouch>) {
@@ -989,6 +994,7 @@ final internal class GiellaKeyboardView: UIView,
                 if key.type.triggersOnTouchDown {
                     if let delegate = delegate {
                         lastTriggerPoint = touchPoint
+                        lastTriggerSlid = false
                         delegate.didTriggerKey(key)
                     }
                 }
@@ -1157,8 +1163,15 @@ final internal class GiellaKeyboardView: UIView,
 
         if let active = activeKey, let touch = ownTouch {
             let movePoint = clampedPoint(touch.location(in: collectionView))
+            // A finger that drifts a few points past its key's border, as a light tap does
+            // while it lifts, still means that key, as on Apple's keyboard (#1089).
+            if let frame = collectionView.layoutAttributesForItem(at: active.indexPath)?.frame,
+               KeyBorderCushion.holds(frame, at: movePoint) {
+                return
+            }
             let keyUnder = keyIndexPath(at: movePoint).map { indexPath in
-                ActiveKey(key: currentPage[indexPath.section][indexPath.row], indexPath: indexPath, point: movePoint, touch: touch)
+                ActiveKey(key: currentPage[indexPath.section][indexPath.row], indexPath: indexPath, point: movePoint, touch: touch,
+                          slid: active.slid || active.indexPath != indexPath)
             }
             activeKey = active.pending.moved(touch, onto: keyUnder)?.key
         }
@@ -1210,6 +1223,7 @@ final internal class GiellaKeyboardView: UIView,
                 delegate?.didSwipeKey(active.key)
             } else {
                 lastTriggerPoint = active.point
+                lastTriggerSlid = active.slid
                 delegate?.didTriggerKey(active.key)
             }
         }

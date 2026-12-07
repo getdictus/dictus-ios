@@ -107,8 +107,8 @@ final class AOSPTrieEngine {
         }
     }
 
-    /// Installs the two substitution-cost tables the C++ scorer scores typos with: keyboard
-    /// proximity for the active layout, and the accent relation.
+    /// Installs the costs the C++ scorer scores typos with: keyboard proximity for the
+    /// active layout, the accent relation, and the cost of two swapped letters (#1110).
     ///
     /// WHY both tables come from DictusCore rather than being built in the C++:
     /// they are data, evaluated once here per dictionary load and never in the scoring
@@ -130,6 +130,10 @@ final class AOSPTrieEngine {
                                   costs: accents.costsData) {
             print("[AOSPTrieEngine] Rejected accent cost table (\(accents.count) pairs) — "
                   + "accented spellings score as unrelated characters")
+        }
+
+        if !bridge.setTranspositionCost(KeyboardProximity.transpositionCost) {
+            print("[AOSPTrieEngine] Rejected transposition cost — a word one swap away keeps the 0.7 of any swap")
         }
     }
 
