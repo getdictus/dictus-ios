@@ -49,43 +49,65 @@ struct SidebarNavigationView: View {
         )
     }
 
+    /// The page beside Settings' list (#1176). Kept here rather than in Settings, so it is
+    /// still the page shown when the user comes back to Settings from another screen.
+    @State private var settingsPage: SettingsPage = .keyboard
+
     var body: some View {
-        NavigationSplitView {
-            List(selection: sidebarSelection) {
-                Label("Home", systemImage: "house.fill").tag(0)
-                Label("Models", systemImage: "cpu").tag(1)
-                Label("Settings", systemImage: "gearshape.fill").tag(2)
-                // The same gate as Settings' Dictus Pro row.
-                if ProEntry.isVisible {
-                    Button {
-                        showsPaywall = true
-                    } label: {
-                        Label("Dictus Pro", systemImage: "crown.fill")
+        Group {
+            if selectedTab == 2 {
+                // Settings in two columns beside the sidebar: its list, then the page it
+                // opens (#1176). Three columns of one split view rather than a split view
+                // in the detail column: SwiftUI merges a stack nested in a column into that
+                // column's stack, so a page pushed from Keyboard would cover the list.
+                NavigationSplitView {
+                    sidebar
+                } content: {
+                    SettingsView(columnSelection: $settingsPage)
+                } detail: {
+                    NavigationStack {
+                        SettingsPageView(page: settingsPage)
                     }
+                    // A new page is a new stack: without the id, Sounds pushed from
+                    // Keyboard would stay on top after choosing Licenses.
+                    .id(settingsPage)
                 }
-            }
-            .navigationTitle(Text(verbatim: "Dictus"))
-        } detail: {
-            Group {
-                if selectedTab == 2 {
-                    // Settings brings its two columns, each with its own stack (#1176).
-                    SettingsColumnsView()
-                } else {
+            } else {
+                NavigationSplitView {
+                    sidebar
+                } detail: {
                     NavigationStack {
                         switch selectedTab {
                         case 1: ModelManagerView(modelManager: modelManager)
                         default: HomeView(modelManager: modelManager)
                         }
                     }
+                    // One stack per screen, as each tab has its own: without the id a
+                    // screen pushed in Models would stay on top after choosing Home.
+                    .id(selectedTab)
                 }
             }
-            // One stack per screen, as each tab has its own: without the id a screen
-            // pushed in Models would stay on top after choosing Home.
-            .id(selectedTab)
         }
         .sheet(item: $voiceNotePresentation) { request in
             VoiceNoteStackView(request: request)
                 .id(request.id)
         }
+    }
+
+    private var sidebar: some View {
+        List(selection: sidebarSelection) {
+            Label("Home", systemImage: "house.fill").tag(0)
+            Label("Models", systemImage: "cpu").tag(1)
+            Label("Settings", systemImage: "gearshape.fill").tag(2)
+            // The same gate as Settings' Dictus Pro row.
+            if ProEntry.isVisible {
+                Button {
+                    showsPaywall = true
+                } label: {
+                    Label("Dictus Pro", systemImage: "crown.fill")
+                }
+            }
+        }
+        .navigationTitle(Text(verbatim: "Dictus"))
     }
 }

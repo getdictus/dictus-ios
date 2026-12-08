@@ -127,7 +127,7 @@ struct SettingsView: View {
 
     /// The page beside this list in the iPad's two columns (#1176), or nil in the single
     /// column every iPhone draws. Set, a row that opens a page selects it instead of
-    /// pushing it (`SettingsColumnsView`).
+    /// pushing it (`SidebarNavigationView`).
     private let columnSelection: Binding<SettingsPage>?
 
     init(columnSelection: Binding<SettingsPage>? = nil) {
