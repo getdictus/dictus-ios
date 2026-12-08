@@ -246,31 +246,31 @@ The Duo PRs in flight touch `KeyPlaneGeometry.swift`, `KeyboardView.swift`, `Dev
 
 ## Proofs
 
-Branch [`proofs/1166`](https://github.com/getdictus/dictus-ios/tree/proofs/1166/docs/agents/evidence/1166), folder `docs/agents/evidence/1166/`. Screenshots are at half resolution; each `.log` is that step's Dictus and probe log lines. Folders are by device (`mini`, `air11`, `pro13`), then `a`, `b` and `apple`. File names: `native-` / `compat-` + `1-fresh-portrait`, `2-hot-to-landscape`, `3-fresh-landscape`, `4-hot-to-portrait`.
+Branch [`proofs/1167`](https://github.com/getdictus/dictus-ios/tree/proofs/1167/docs/agents/evidence/1167), folder `docs/agents/evidence/1167/`. Screenshots are at half resolution; each `.log` is that step's Dictus and probe log lines. Folders are by device (`mini`, `air11`, `pro13`), then `a`, `b` and `apple`. File names: `native-` / `compat-` + `1-fresh-portrait`, `2-hot-to-landscape`, `3-fresh-landscape`, `4-hot-to-portrait`.
 
 - **Mini:**
-  - Apple: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1166/docs/agents/evidence/1166/mini/apple/native-1-fresh-portrait.png
-  - Dictus (a): https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1166/docs/agents/evidence/1166/mini/a/native-1-fresh-portrait.png
-  - Dictus (b): https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1166/docs/agents/evidence/1166/mini/b/native-1-fresh-portrait.png
-  - Compat host: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1166/docs/agents/evidence/1166/mini/a/compat-1-fresh-portrait.png
-  - Hot turn, upright height kept: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1166/docs/agents/evidence/1166/mini/a/native-2-hot-to-landscape.png
+  - Apple: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1167/docs/agents/evidence/1167/mini/apple/native-1-fresh-portrait.png
+  - Dictus (a): https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1167/docs/agents/evidence/1167/mini/a/native-1-fresh-portrait.png
+  - Dictus (b): https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1167/docs/agents/evidence/1167/mini/b/native-1-fresh-portrait.png
+  - Compat host: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1167/docs/agents/evidence/1167/mini/a/compat-1-fresh-portrait.png
+  - Hot turn, upright height kept: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1167/docs/agents/evidence/1167/mini/a/native-2-hot-to-landscape.png
 - **Mini, floating:**
-  - Apple: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1166/docs/agents/evidence/1166/mini/floating/apple-floating-portrait.png
-  - Dictus: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1166/docs/agents/evidence/1166/mini/floating/dictus-a-floating-portrait.png
+  - Apple: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1167/docs/agents/evidence/1167/mini/floating/apple-floating-portrait.png
+  - Dictus: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1167/docs/agents/evidence/1167/mini/floating/dictus-a-floating-portrait.png
 - **Air 11:**
-  - Apple upright: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1166/docs/agents/evidence/1166/air11/apple/native-1-fresh-portrait.png
-  - Apple turned: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1166/docs/agents/evidence/1166/air11/apple/native-3-fresh-landscape.png
-  - Dictus (a) turned: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1166/docs/agents/evidence/1166/air11/a/native-3-fresh-landscape.png
-  - Dictus (b) turned: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1166/docs/agents/evidence/1166/air11/b/native-3-fresh-landscape.png
-  - Emoji panel: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1166/docs/agents/evidence/1166/air11/extras/dictus-b-emoji-portrait.png
+  - Apple upright: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1167/docs/agents/evidence/1167/air11/apple/native-1-fresh-portrait.png
+  - Apple turned: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1167/docs/agents/evidence/1167/air11/apple/native-3-fresh-landscape.png
+  - Dictus (a) turned: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1167/docs/agents/evidence/1167/air11/a/native-3-fresh-landscape.png
+  - Dictus (b) turned: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1167/docs/agents/evidence/1167/air11/b/native-3-fresh-landscape.png
+  - Emoji panel: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1167/docs/agents/evidence/1167/air11/extras/dictus-b-emoji-portrait.png
 - **Pro 13:**
-  - Apple upright: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1166/docs/agents/evidence/1166/pro13/apple/native-1-fresh-portrait.png
-  - Apple turned: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1166/docs/agents/evidence/1166/pro13/apple/native-3-fresh-landscape.png
-  - Dictus (a) upright: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1166/docs/agents/evidence/1166/pro13/a/native-1-fresh-portrait.png
-  - Dictus (a) turned: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1166/docs/agents/evidence/1166/pro13/a/native-3-fresh-landscape.png
-  - Dictus (b) turned: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1166/docs/agents/evidence/1166/pro13/b/native-3-fresh-landscape.png
-  - Compat turned: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1166/docs/agents/evidence/1166/pro13/a/compat-3-fresh-landscape.png
-- **Measurements:** https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1166/docs/agents/evidence/1166/keyscan.txt
+  - Apple upright: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1167/docs/agents/evidence/1167/pro13/apple/native-1-fresh-portrait.png
+  - Apple turned: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1167/docs/agents/evidence/1167/pro13/apple/native-3-fresh-landscape.png
+  - Dictus (a) upright: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1167/docs/agents/evidence/1167/pro13/a/native-1-fresh-portrait.png
+  - Dictus (a) turned: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1167/docs/agents/evidence/1167/pro13/a/native-3-fresh-landscape.png
+  - Dictus (b) turned: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1167/docs/agents/evidence/1167/pro13/b/native-3-fresh-landscape.png
+  - Compat turned: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1167/docs/agents/evidence/1167/pro13/a/compat-3-fresh-landscape.png
+- **Measurements:** https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1167/docs/agents/evidence/1167/keyscan.txt
 - **Tools:** `tools/` on the branch.
   - `kbprobe.swift`: #1160's probe, with the host's idiom added.
   - `keyscan.swift`.
