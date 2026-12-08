@@ -490,6 +490,17 @@ class SuggestionState: ObservableObject {
                                           hostAddsCapitals: hostAddsCapitals)
     }
 
+    /// The rules the word after decides (#980), for `previous` then `word`, both as typed: the
+    /// language's `retroactiveHomographs` (French only), and in a bilingual keyboard only when
+    /// both words were decided French. None with the switch off.
+    func retroactiveRules(previous: String, word: String) -> [ContextualHomograph] {
+        guard RetroactiveChoice.isOn else { return [] }
+        if let bilingual = BilingualAutocorrect.current {
+            return bilingual.retroactiveRules(previous: previous, word: word)
+        }
+        return engine.retroactiveRules
+    }
+
     /// Reads the contacts + text replacements lexicon (#873) and hands it to the
     /// engine. `requestSupplementaryLexicon` needs neither Contacts permission nor
     /// Full Access.

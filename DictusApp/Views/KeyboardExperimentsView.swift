@@ -11,7 +11,8 @@ import DictusCore
 /// `KeyboardFeatureSettings.Defaults`; the one rule between them, adaptive touch acting
 /// only on top of spatial autocorrect, is the type's `isAdaptiveTouchEffective`.
 ///
-/// Since 2.1 only adaptive touch is left here: spatial autocorrect, the bilingual check,
+/// Since 2.1 only adaptive touch was left here, and the retroactive correction (#980) joined it:
+/// spatial autocorrect, the bilingual check,
 /// the English settings, the letter before the apostrophe, everyday French words, the
 /// suggestion bar, swipe typing and the paste pill are on by default and switched on the
 /// Keyboard page (`KeyboardSettingsView`), on every build.
@@ -24,6 +25,10 @@ struct KeyboardExperimentsView: View {
 
     @AppStorage(SharedKeys.keyboardAdaptiveTouch, store: UserDefaults(suiteName: AppGroup.identifier))
     private var adaptiveTouch = KeyboardFeatureSettings.Defaults.adaptiveTouch
+
+    /// #980: the next word may correct the word before it. Off by default, like adaptive touch.
+    @AppStorage(SharedKeys.keyboardRetroactiveCorrection, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var retroactiveCorrection = KeyboardFeatureSettings.Defaults.retroactiveCorrection
 
     @State private var showAdaptiveTouchResetConfirmation = false
 
@@ -38,6 +43,7 @@ struct KeyboardExperimentsView: View {
     var body: some View {
         List {
             adaptiveTouchSection
+            retroactiveCorrectionSection
         }
         .scrollContentBackground(.hidden)
         .background(Color.dictusBackground.ignoresSafeArea())
@@ -82,6 +88,17 @@ struct KeyboardExperimentsView: View {
     }
 
     // MARK: - Sections
+
+    /// #980: `une machine a laver` becomes `une machine à laver` once `laver` is typed. French
+    /// only; the keyboard reads the switch at its next appearance.
+    private var retroactiveCorrectionSection: some View {
+        Section {
+            Toggle("Fix the previous word", isOn: $retroactiveCorrection)
+                .accessibilityIdentifier("settings.keyboard.experiments.retroactiveCorrection")
+        } footer: {
+            Text("In French, the next word can correct the one before it: « une machine a laver » becomes « une machine à laver ». Undo puts both words back.")
+        }
+    }
 
     /// Greyed while spatial autocorrect is off: adaptive touch moves the key centres the
     /// spatial decoder reads, and without the decoder it acts on nothing. The switch keeps

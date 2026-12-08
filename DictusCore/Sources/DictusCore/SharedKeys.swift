@@ -111,6 +111,10 @@ public enum SharedKeys {
     /// kept, and an unknown word of five letters or more is not replaced by a far-fetched
     /// correction, `kiffe` → `livre` (#1078). See `KeyboardFeatureSettings.isFrenchEverydayWordsEffective`.
     public static let keyboardFrenchEverydayWords = "dictus.keyboard.frenchEverydayWords"
+    /// Bool, default false: the next word may correct the word before it, in French (#980):
+    /// `une machine a laver` -> `à laver`, `il ma dit` -> `m'a dit`. See
+    /// `KeyboardFeatureSettings.isRetroactiveCorrectionEffective`.
+    public static let keyboardRetroactiveCorrection = "dictus.keyboard.retroactiveCorrection"
     /// String, an `AppDistribution` raw value (`debug`, `testFlight`, `appStore`): where the
     /// app says it was installed from, written by the app at each activation. The keyboard
     /// reads it to know whether the Experiments page exists, which its own receipt cannot

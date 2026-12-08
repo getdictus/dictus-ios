@@ -384,6 +384,7 @@ struct DictusApp: App {
         Self.applyKeyboardDebugArgument("DictusDebugAppleDictionary") { KeyboardFeatureSettings().appleDictionary = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugEnglishCapitalI") { KeyboardFeatureSettings().englishCapitalI = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugEnglishContractions") { KeyboardFeatureSettings().englishContractions = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugRetroactiveCorrection") { KeyboardFeatureSettings().retroactiveCorrection = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugFrenchEverydayWords") { KeyboardFeatureSettings().frenchEverydayWords = $0 }
         Self.applyAdaptiveTouchArguments()
         DictationCoordinator.shared.applyInjectedFailureArgument()
@@ -412,6 +413,7 @@ struct DictusApp: App {
     /// - `DictusDebugAppleDictionary`: Apple's dictionary in English (#1102).
     /// - `DictusDebugEnglishCapitalI`: the English pronoun's capital (#1103).
     /// - `DictusDebugEnglishContractions`: English contractions from the word pairs (#1104).
+    /// - `DictusDebugRetroactiveCorrection`: the next word corrects the word before it (#980).
     ///
     /// It writes the Experiments page's own switch (`KeyboardFeatureSettings`), so the page
     /// shows what the argument set and the keyboard reads it at its next appearance, like a

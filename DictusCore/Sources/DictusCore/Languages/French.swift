@@ -135,6 +135,7 @@ public let frenchProfile = LanguageProfile(
         "ce", "cet", "cette", "chaque", "lettre", "lettres"
     ],
     contextualHomographs: [frenchAGrave],
+    retroactiveHomographs: [frenchAGrave] + frenchRetroactivePairs,
     longPressAccents: LongPressAccents.french
 )
 
@@ -175,5 +176,32 @@ let frenchAGrave = ContextualHomograph(
         "que", "qui", "dont", "o\u{00F9}", "quoi", "qu'",
         "lequel", "laquelle", "lesquels", "lesquelles", "duquel", "desquels", "desquelles", "auquel", "auxquels"
     ],
-    accentedAtSentenceStart: true
+    accentedAtSentenceStart: true,
+    // #980: the word after, once it is committed.
+    accentedBefore: FrenchRetroactiveWords.aGraveBefore,
+    typedBefore: FrenchRetroactiveWords.aTypedBefore
 )
+
+/// The pairs only the word after decides (#980). Their left-hand sets are empty, so the
+/// space bar's `accentedForm` never fires for them; only `retroactiveForm` does.
+let frenchRetroactivePairs: [ContextualHomograph] = [
+    retroactivePair("ma", "m'a", before: FrenchRetroactiveWords.maBefore),
+    retroactivePair("sa", "\u{00E7}a", before: FrenchRetroactiveWords.saBefore),
+    retroactivePair("ou", "o\u{00F9}", before: FrenchRetroactiveWords.ouBefore),
+    retroactivePair("la", "l\u{00E0}", before: FrenchRetroactiveWords.laBefore),
+    // A spelling mistake, not a missing accent: only right after a subject pronoun, where
+    // `et` can never be the conjunction (`venu et parti` stays). Not `ça` nor `cela`, which
+    // coordinate (`comme ça et pas autrement`), and only before a participle or an adjective:
+    // `elle et pas moi` stays (#980, Tatoeba).
+    retroactivePair("et", "est", before: FrenchRetroactiveWords.etBefore, after: ["il", "elle", "on"]),
+    retroactivePair("son", "sont", before: FrenchRetroactiveWords.sonBefore, after: ["ils", "elles"])
+]
+
+private func retroactivePair(
+    _ typed: String, _ corrected: String, before: Set<String>, after: Set<String> = []
+) -> ContextualHomograph {
+    ContextualHomograph(
+        typed: typed, accented: corrected, typedAfter: [], accentedAfter: [], accentedTwoAfter: [],
+        clauseOpeners: [], accentedBefore: before, retroactiveAfter: after
+    )
+}

@@ -70,6 +70,9 @@ public struct KeyboardFeatureSettings {
         public static let englishContractions = true
         /// 2.1 (#1078, Pierre, 2026-11-30).
         public static let frenchEverydayWords = true
+        /// An experiment (#980): off, on the Experiments page only, until a device test and
+        /// the bench say otherwise.
+        public static let retroactiveCorrection = false
     }
 
     private let store: UserDefaults
@@ -171,6 +174,12 @@ public struct KeyboardFeatureSettings {
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardFrenchEverydayWords) }
     }
 
+    /// The user's choice only. Whether it has an effect is `isRetroactiveCorrectionEffective`.
+    public var retroactiveCorrection: Bool {
+        get { bool(SharedKeys.keyboardRetroactiveCorrection, default: Defaults.retroactiveCorrection) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardRetroactiveCorrection) }
+    }
+
     // MARK: - Rules
 
     /// Whether Adaptive touch acts: its Experiments switch, off by default and the user's
@@ -198,6 +207,18 @@ public struct KeyboardFeatureSettings {
     /// is left out: the screen exists only where the stored switches act.
     public static func isAdaptiveTouchEffective(adaptiveTouch: Bool, spatialAutocorrect: Bool) -> Bool {
         adaptiveTouch && spatialAutocorrect
+    }
+
+    /// Whether the next word may correct the word before it (#980): its Experiments switch,
+    /// off by default and the user's choice on every build, as adaptive touch's
+    /// (`experiment(_:default:on:)`).
+    ///
+    /// WHY the Experiments page and not the Debug section of #1129: the Debug section holds
+    /// features that are always on in Release (`alwaysOnInRelease`), so a switch there would
+    /// turn this on for every TestFlight and App Store user. This one is unproven and must
+    /// stay off unless the user turns it on.
+    public var isRetroactiveCorrectionEffective: Bool {
+        Self.experiment(retroactiveCorrection, default: Defaults.retroactiveCorrection, on: channel)
     }
 
     /// Whether the app shows its Experiments page: on every build since 2.1, the App Store

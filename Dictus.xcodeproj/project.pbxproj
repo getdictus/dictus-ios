@@ -218,6 +218,7 @@
 		AD1102A1 /* AppleDictionaryAutocorrect.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1102B1 /* AppleDictionaryAutocorrect.swift */; };
 		AD1079A1 /* ElisionLetterAutocorrect.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1079B1 /* ElisionLetterAutocorrect.swift */; };
 		CC1104A1 /* ContractionChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC1104B1 /* ContractionChoice.swift */; };
+		CC0980A1 /* RetroactiveChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0980B1 /* RetroactiveChoice.swift */; };
 		BC1015A1 /* BilingualAutocorrect.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC1015B1 /* BilingualAutocorrect.swift */; };
 		BC1015A2 /* TrieLanguageEvidence.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC1015B2 /* TrieLanguageEvidence.swift */; };
 		SD1011A2 /* fr.hextm in Resources */ = {isa = PBXBuildFile; fileRef = SD1011B2 /* fr.hextm */; };
@@ -570,6 +571,7 @@
 		AD1102B1 /* AppleDictionaryAutocorrect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleDictionaryAutocorrect.swift; sourceTree = "<group>"; };
 		AD1079B1 /* ElisionLetterAutocorrect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElisionLetterAutocorrect.swift; sourceTree = "<group>"; };
 		CC1104B1 /* ContractionChoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractionChoice.swift; sourceTree = "<group>"; };
+		CC0980B1 /* RetroactiveChoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RetroactiveChoice.swift; sourceTree = "<group>"; };
 		BC1015B1 /* BilingualAutocorrect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BilingualAutocorrect.swift; sourceTree = "<group>"; };
 		BC1015B2 /* TrieLanguageEvidence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrieLanguageEvidence.swift; sourceTree = "<group>"; };
 		SD1011B2 /* fr.hextm */ = {isa = PBXFileReference; lastKnownFileType = "compiled"; path = fr.hextm; sourceTree = "<group>"; };
@@ -990,6 +992,7 @@
 				AD1102B1 /* AppleDictionaryAutocorrect.swift */,
 				AD1079B1 /* ElisionLetterAutocorrect.swift */,
 				CC1104B1 /* ContractionChoice.swift */,
+				CC0980B1 /* RetroactiveChoice.swift */,
 				BC1015B1 /* BilingualAutocorrect.swift */,
 				BC1015B2 /* TrieLanguageEvidence.swift */,
 			);
@@ -1694,6 +1697,7 @@
 				AD1102A1 /* AppleDictionaryAutocorrect.swift in Sources */,
 				AD1079A1 /* ElisionLetterAutocorrect.swift in Sources */,
 				CC1104A1 /* ContractionChoice.swift in Sources */,
+				CC0980A1 /* RetroactiveChoice.swift in Sources */,
 				BC1015A1 /* BilingualAutocorrect.swift in Sources */,
 				BC1015A2 /* TrieLanguageEvidence.swift in Sources */,
 				AA0000D4 /* SuggestionBarView.swift in Sources */,

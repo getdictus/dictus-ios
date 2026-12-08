@@ -4767,6 +4767,29 @@
         }
       }
     },
+    "Fix the previous word" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle that lets the next word correct the one before it (#980).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorheriges Wort korrigieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corregir la palabra anterior"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corriger le mot précédent"
+          }
+        }
+      }
+    },
     "Forget what it learned" : {
       "comment" : "Settings › Keyboard › Experiments: destructive button of the Adaptive touch reset confirmation (#1014).",
       "localizations" : {
@@ -5039,6 +5062,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mots familiers en français"
+          }
+        }
+      }
+    },
+    "In French, the next word can correct the one before it: « une machine a laver » becomes « une machine à laver ». Undo puts both words back." : {
+      "comment" : "Settings › Keyboard › Experiments: footer of the « Fix the previous word » toggle (#980). Keep the French example as is.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf Französisch kann das nächste Wort das vorherige korrigieren: « une machine a laver » wird zu « une machine à laver ». Widerrufen stellt beide Wörter wieder her."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En francés, la palabra siguiente puede corregir la anterior: « une machine a laver » pasa a « une machine à laver ». Deshacer devuelve las dos palabras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En français, le mot suivant peut corriger celui d'avant : « une machine a laver » devient « une machine à laver ». Annuler remet les deux mots."
           }
         }
       }
