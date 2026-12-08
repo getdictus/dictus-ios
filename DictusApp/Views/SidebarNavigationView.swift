@@ -49,37 +49,82 @@ struct SidebarNavigationView: View {
         )
     }
 
+    /// The page beside Settings' list (#1176). Kept here rather than in Settings, so it is
+    /// still the page shown when the user comes back to Settings from another screen.
+    @State private var settingsPage: SettingsPage = .keyboard
+
+    /// Which of the three columns show when Settings opens: its list and its page, the
+    /// app's sidebar behind its button. Those two columns are the layout this asks for,
+    /// and on an iPad mini in portrait three do not fit.
+    @State private var settingsColumns: NavigationSplitViewVisibility = .doubleColumn
+
+    /// What is pushed over that page (Experiments, Sounds, a sound picker), emptied when
+    /// another page is chosen.
+    @State private var settingsPagePath = NavigationPath()
+
     var body: some View {
-        NavigationSplitView {
-            List(selection: sidebarSelection) {
-                Label("Home", systemImage: "house.fill").tag(0)
-                Label("Models", systemImage: "cpu").tag(1)
-                Label("Settings", systemImage: "gearshape.fill").tag(2)
-                // The same gate as Settings' Dictus Pro row.
-                if ProEntry.isVisible {
-                    Button {
-                        showsPaywall = true
-                    } label: {
-                        Label("Dictus Pro", systemImage: "crown.fill")
+        Group {
+            if selectedTab == 2 {
+                // Settings in two columns beside the sidebar: its list, then the page it
+                // opens (#1176). Three columns of one split view rather than a split view
+                // in the detail column: SwiftUI merges a stack nested in a column into that
+                // column's stack, so a page pushed from Keyboard would cover the list.
+                NavigationSplitView(columnVisibility: $settingsColumns) {
+                    sidebar
+                } content: {
+                    SettingsView(columnSelection: $settingsPage)
+                        .navigationSplitViewColumnWidth(min: 280, ideal: 320, max: 375)
+                } detail: {
+                    NavigationStack(path: $settingsPagePath) {
+                        SettingsPageView(page: settingsPage)
                     }
                 }
-            }
-            .navigationTitle(Text(verbatim: "Dictus"))
-        } detail: {
-            NavigationStack {
-                switch selectedTab {
-                case 1: ModelManagerView(modelManager: modelManager)
-                case 2: SettingsView()
-                default: HomeView(modelManager: modelManager)
+                // Side by side, never one column sliding over the other: the automatic
+                // style shows only the page on an iPad mini in portrait (simulator).
+                .navigationSplitViewStyle(.balanced)
+                // A new page starts at its root, with nothing pushed over it. The pages it
+                // pushes are values (`KeyboardSettingsView.Page`, `SoundSettingsView.SoundEvent`)
+                // for this: an `.id` on the stack does not pop a page the split view's detail
+                // column already shows, and Sounds stayed on top of Licenses (simulator).
+                .onChange(of: settingsPage) { _, _ in
+                    settingsPagePath = NavigationPath()
+                }
+            } else {
+                NavigationSplitView {
+                    sidebar
+                } detail: {
+                    NavigationStack {
+                        switch selectedTab {
+                        case 1: ModelManagerView(modelManager: modelManager)
+                        default: HomeView(modelManager: modelManager)
+                        }
+                    }
+                    // One stack per screen, as each tab has its own: without the id a
+                    // screen pushed in Models would stay on top after choosing Home.
+                    .id(selectedTab)
                 }
             }
-            // One stack per screen, as each tab has its own: without the id a screen
-            // pushed in Settings would stay on top after choosing Home.
-            .id(selectedTab)
         }
         .sheet(item: $voiceNotePresentation) { request in
             VoiceNoteStackView(request: request)
                 .id(request.id)
         }
+    }
+
+    private var sidebar: some View {
+        List(selection: sidebarSelection) {
+            Label("Home", systemImage: "house.fill").tag(0)
+            Label("Models", systemImage: "cpu").tag(1)
+            Label("Settings", systemImage: "gearshape.fill").tag(2)
+            // The same gate as Settings' Dictus Pro row.
+            if ProEntry.isVisible {
+                Button {
+                    showsPaywall = true
+                } label: {
+                    Label("Dictus Pro", systemImage: "crown.fill")
+                }
+            }
+        }
+        .navigationTitle(Text(verbatim: "Dictus"))
     }
 }
