@@ -1,0 +1,96 @@
+{
+  "facts" : {
+    "bottom" : 34,
+    "concentricCorners" : [
+      8,
+      59,
+      8,
+      59
+    ],
+    "concentricRadius" : 8,
+    "height" : 678,
+    "inactiveOcclusions" : [
+
+    ],
+    "left" : 0,
+    "measuredCornerRadius" : 59,
+    "occlusions" : [
+      [
+        [
+          399.6666666666667,
+          29.333333333333332
+        ],
+        [
+          37,
+          37
+        ]
+      ],
+      [
+        [
+          382,
+          0
+        ],
+        [
+          84,
+          174
+        ]
+      ]
+    ],
+    "orientation" : "portrait",
+    "right" : 84,
+    "top" : 0,
+    "width" : 466
+  },
+  "frames" : {
+    "background" : [
+      [
+        0,
+        0
+      ],
+      [
+        382,
+        644
+      ]
+    ],
+    "close" : [
+      [
+        20,
+        8
+      ],
+      [
+        44,
+        44
+      ]
+    ],
+    "stop" : [
+      [
+        58,
+        438
+      ],
+      [
+        266,
+        116
+      ]
+    ],
+    "timer" : [
+      [
+        58,
+        400
+      ],
+      [
+        266,
+        38
+      ]
+    ],
+    "waveform" : [
+      [
+        58,
+        280
+      ],
+      [
+        266,
+        120
+      ]
+    ]
+  }
+}
