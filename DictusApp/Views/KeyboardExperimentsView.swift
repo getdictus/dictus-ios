@@ -1,5 +1,5 @@
 // DictusApp/Views/KeyboardExperimentsView.swift
-// Settings › Keyboard › Experiments: keyboard features under test, off by default, the user's opt-in.
+// Settings › Keyboard › Experiments: features under test, off by default, the user's opt-in.
 import SwiftUI
 import DictusCore
 
@@ -11,7 +11,10 @@ import DictusCore
 /// `KeyboardFeatureSettings.Defaults`; the one rule between them, adaptive touch acting
 /// only on top of spatial autocorrect, is the type's `isAdaptiveTouchEffective`.
 ///
-/// Since 2.1 only adaptive touch is left here: spatial autocorrect, the bilingual check,
+/// Numbers in digits (#1068) is a dictation feature, here because this is the page for
+/// features under test; DictusApp reads it, not the keyboard.
+///
+/// Since 2.1 only adaptive touch is left here among the keyboard features: spatial autocorrect, the bilingual check,
 /// the English settings, the letter before the apostrophe, everyday French words, the
 /// suggestion bar, swipe typing and the paste pill are on by default and switched on the
 /// Keyboard page (`KeyboardSettingsView`), on every build.
@@ -24,6 +27,9 @@ struct KeyboardExperimentsView: View {
 
     @AppStorage(SharedKeys.keyboardAdaptiveTouch, store: UserDefaults(suiteName: AppGroup.identifier))
     private var adaptiveTouch = KeyboardFeatureSettings.Defaults.adaptiveTouch
+
+    @AppStorage(SharedKeys.dictationSpokenNumbersToDigits, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var spokenNumbersToDigits = KeyboardFeatureSettings.Defaults.spokenNumbersToDigits
 
     @State private var showAdaptiveTouchResetConfirmation = false
 
@@ -38,6 +44,7 @@ struct KeyboardExperimentsView: View {
     var body: some View {
         List {
             adaptiveTouchSection
+            spokenNumbersSection
         }
         .scrollContentBackground(.hidden)
         .background(Color.dictusBackground.ignoresSafeArea())
@@ -135,6 +142,17 @@ struct KeyboardExperimentsView: View {
                 }
                 Text("Learns where you actually tap each key, and reads your taps with those positions. Stays on this \(DeviceNoun.current).")
             }
+        }
+    }
+
+    /// Dictated numbers written in digits (`SpokenNumbers`, #1068). Read by the app at each
+    /// dictation, so a flip acts from the next one.
+    private var spokenNumbersSection: some View {
+        Section {
+            Toggle("Numbers in digits", isOn: $spokenNumbersToDigits)
+                .accessibilityIdentifier("settings.keyboard.experiments.spokenNumbers")
+        } footer: {
+            Text("Dictated numbers, dates and times are written in digits: “twenty-three euros” becomes “23 euros”. French and English only.")
         }
     }
 }

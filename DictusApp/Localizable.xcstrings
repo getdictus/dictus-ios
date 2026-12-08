@@ -3990,6 +3990,29 @@
         }
       }
     },
+    "Dictated numbers, dates and times are written in digits: “twenty-three euros” becomes “23 euros”. French and English only." : {
+      "comment" : "Settings › Keyboard › Experiments: footer under Numbers in digits (#1068).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diktierte Zahlen, Daten und Uhrzeiten werden als Ziffern geschrieben: „dreiundzwanzig Euro“ wird zu „23 Euro“. Nur Französisch und Englisch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los números, fechas y horas dictados se escriben en cifras: «veintitrés euros» pasa a «23 euros». Solo francés e inglés."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les nombres, dates et heures dictés s'écrivent en chiffres : « vingt-trois euros » devient « 23 euros ». Français et anglais uniquement."
+          }
+        }
+      }
+    },
     "Dictation" : {
       "comment" : "Onboarding language screen: under the spoken language, when Dictus has no keyboard in it (#675).",
       "localizations" : {
@@ -5338,6 +5361,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indisponible sur cet %@ ou pour cette langue de dictée."
+          }
+        }
+      }
+    },
+    "Numbers in digits" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle that writes dictated numbers in digits (#1068).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zahlen als Ziffern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Números en cifras"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombres en chiffres"
           }
         }
       }

@@ -107,6 +107,10 @@ public enum SharedKeys {
     /// from the word pairs, and `wont` written `won't` (#1104). See
     /// `KeyboardFeatureSettings.isEnglishContractionsEffective`.
     public static let keyboardEnglishContractions = "dictus.keyboard.englishContractions"
+    /// Bool, default false: numbers dictated in words are written in digits (#1068), see
+    /// `SpokenNumbers`. On the Experiments page although it is a dictation feature, read by
+    /// DictusApp only: the app is where the transcript is made.
+    public static let dictationSpokenNumbersToDigits = "dictus.dictation.spokenNumbersToDigits"
     /// Bool, default false: in French, everyday slang the list lacks (`kiffe`, `chelou`) is
     /// kept, and an unknown word of five letters or more is not replaced by a far-fetched
     /// correction, `kiffe` → `livre` (#1078). See `KeyboardFeatureSettings.isFrenchEverydayWordsEffective`.
