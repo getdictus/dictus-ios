@@ -1,0 +1,5 @@
+[2026-12-08T08:58:22Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-08T08:58:23Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=291382 injectedSamples=66560
+[2026-12-08T08:58:23Z] DEBUG   [keyboard] <APP> diagnosticProbe component=TranscriptionService instanceID=languageResolution action=resolved details=mode=followKeyboard keyboard=en engine=PK stt=en sttEffective=no
+[2026-12-08T08:58:24Z] INFO    [transcription] <APP> transcriptionCompleted duration=1209ms words=13 confidence=0.979 retrySpans=0 retryWins=0 retryMs=11
+[2026-12-08T08:58:24Z] DEBUG   [keyboard] <APP> diagnosticProbe component=SpokenNumbers instanceID=dictation action=converted details=chars=76->68
