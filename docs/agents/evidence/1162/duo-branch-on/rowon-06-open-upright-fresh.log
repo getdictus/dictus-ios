@@ -1,0 +1,26 @@
+08:32:19.279 KBPROBE kb DidChangeFrame endScreen=0,646,951x23 inWindow=0,646,951x23 notifScreen=951x669
+08:32:19.279 KBPROBE kb DidShow endScreen=0,646,951x23 inWindow=0,646,951x23 notifScreen=951x669
+08:32:19.286 KBPROBE kb DidChangeFrame endScreen=0,646,951x23 inWindow=0,646,951x23 notifScreen=951x669
+08:32:19.287 KBPROBE kb DidShow endScreen=0,646,951x23 inWindow=0,646,951x23 notifScreen=951x669
+08:32:19.781 KeyboardHeightProvider instanceID= action=duoGridHeight details=posture=cover base=216.0 today=216.0 rowCount=5 screen=466x678
+08:32:19.781 KeyboardViewController instanceID=5F50ABF7 action=computeKbHeight details=grid=270.0 total=322.0 screen=466x678 landscape=false numberRow=true orientSource=screen sceneOrient=0 sceneScreen=none
+08:32:19.939 KeyboardHeightProvider instanceID= action=duoGridHeight details=posture=cover base=216.0 today=216.0 rowCount=5 screen=466x678
+08:32:19.939 KeyboardViewController instanceID=5F50ABF7 action=computeKbHeight details=grid=270.0 total=322.0 screen=466x678 landscape=false numberRow=true orientSource=screen sceneOrient=0 sceneScreen=none
+08:32:19.958 KeyboardViewController instanceID=5F50ABF7 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=466x678 hostingConst=52.0 heightConst=322.0 memMB=22
+08:32:19.962 KeyboardViewController instanceID=5F50ABF7 action=numberRowMismatchReload details=trigger=viewWillAppear built=true current=false landscape=true onScreen=true
+08:32:19.962 KeyboardViewController instanceID=5F50ABF7 action=reloadLayout_begin details=rebuild=appearance keptPage=none status=idle oldHosting=52.0 oldHeight=322.0 inputBounds=466x678
+08:32:19.967 KeyboardHeightProvider instanceID= action=duoGridHeight details=posture=openUpright base=199.0 today=170.0 rowCount=nil screen=951x669
+08:32:19.967 KBPROBE kb DidChangeFrame endScreen=0,439,951x230 inWindow=0,439,951x230 notifScreen=951x669
+08:32:19.967 KeyboardViewController instanceID=5F50ABF7 action=computeKbHeight details=grid=199.0 total=251.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=951x669
+08:32:19.968 KBPROBE kb DidShow endScreen=0,439,951x230 inWindow=0,439,951x230 notifScreen=951x669
+08:32:19.992 KBPROBE kb DidChangeFrame endScreen=0,324,951x345 inWindow=0,324,951x345 notifScreen=951x669
+08:32:19.993 KBPROBE kb DidShow endScreen=0,324,951x345 inWindow=0,324,951x345 notifScreen=951x669
+08:32:19.997 KeyboardHeightProvider instanceID= action=duoGridHeight details=posture=openUpright base=199.0 today=170.0 rowCount=nil screen=951x669
+08:32:19.997 KeyboardViewController instanceID=5F50ABF7 action=computeKbHeight details=grid=199.0 total=251.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=951x669
+08:32:19.997 KeyboardViewController instanceID=5F50ABF7 action=reloadLayout_heightRecalc details=old=322.0 new=251.0
+08:32:20.001 KeyboardHeightProvider instanceID= action=duoGridHeight details=posture=openUpright base=199.0 today=170.0 rowCount=nil screen=951x669
+08:32:20.001 KeyboardViewController instanceID=5F50ABF7 action=computeKbHeight details=grid=199.0 total=251.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=951x669
+08:32:20.001 KeyboardViewController instanceID=5F50ABF7 action=heightRecalc_viewWillAppear details=old=251.0 new=251.0 hSizeClass=1 vSizeClass=2
+08:32:20.012 KBPROBE kb DidChangeFrame endScreen=0,395,951x274 inWindow=0,395,951x274 notifScreen=951x669
+08:32:20.013 KBPROBE kb DidShow endScreen=0,395,951x274 inWindow=0,395,951x274 notifScreen=951x669
+08:32:20.146 KeyboardViewController instanceID=5F50ABF7 action=viewDidAppear_settled details=inputBounds=801x207 viewBounds=801x207 keyboardFrame=801x199 hostingFrame=801x52 hostingConst=52.0 heightConst=251.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=25

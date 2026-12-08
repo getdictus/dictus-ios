@@ -1,0 +1,17 @@
+08:33:18.180 KeyboardHeightProvider instanceID= action=duoGridHeight details=posture=openTurned base=229.0 today=216.0 rowCount=5 screen=669x951
+08:33:18.181 KeyboardViewController instanceID=51108941 action=computeKbHeight details=grid=286.25 total=338.25 screen=466x678 landscape=false numberRow=true orientSource=lastScene sceneOrient=0 sceneScreen=none
+08:33:18.220 KeyboardHeightProvider instanceID= action=duoGridHeight details=posture=openTurned base=229.0 today=216.0 rowCount=5 screen=669x951
+08:33:18.221 KeyboardViewController instanceID=51108941 action=computeKbHeight details=grid=286.25 total=338.25 screen=466x678 landscape=false numberRow=true orientSource=lastScene sceneOrient=0 sceneScreen=none
+08:33:18.266 KBPROBE kb DidChangeFrame endScreen=0,876,669x75 inWindow=0,876,669x75 notifScreen=669x951
+08:33:18.267 KBPROBE kb DidShow endScreen=0,876,669x75 inWindow=0,876,669x75 notifScreen=669x951
+08:33:18.274 KBPROBE kb DidChangeFrame endScreen=0,876,669x75 inWindow=0,876,669x75 notifScreen=669x951
+08:33:18.274 KBPROBE kb DidShow endScreen=0,876,669x75 inWindow=0,876,669x75 notifScreen=669x951
+08:33:18.297 KeyboardViewController instanceID=51108941 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=466x678 hostingConst=52.0 heightConst=338.25 memMB=22
+08:33:18.302 KeyboardHeightProvider instanceID= action=duoGridHeight details=posture=openTurned base=229.0 today=216.0 rowCount=5 screen=669x951
+08:33:18.303 KeyboardViewController instanceID=51108941 action=computeKbHeight details=grid=286.25 total=338.25 screen=466x678 landscape=false numberRow=true orientSource=scene sceneOrient=1 sceneScreen=669x951
+08:33:18.303 KeyboardViewController instanceID=51108941 action=heightRecalc_viewWillAppear details=old=338.25 new=338.25 hSizeClass=1 vSizeClass=2
+08:33:18.312 KBPROBE kb DidChangeFrame endScreen=0,637,669x314 inWindow=0,637,669x314 notifScreen=669x951
+08:33:18.313 KBPROBE kb DidShow endScreen=0,637,669x314 inWindow=0,637,669x314 notifScreen=669x951
+08:33:18.328 KBPROBE kb DidChangeFrame endScreen=0,538,669x413 inWindow=0,538,669x413 notifScreen=669x951
+08:33:18.329 KBPROBE kb DidShow endScreen=0,538,669x413 inWindow=0,538,669x413 notifScreen=669x951
+08:33:18.373 KeyboardViewController instanceID=51108941 action=viewDidAppear_settled details=inputBounds=655x239 viewBounds=655x239 keyboardFrame=655x286 hostingFrame=655x52 hostingConst=52.0 heightConst=338.25 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=23

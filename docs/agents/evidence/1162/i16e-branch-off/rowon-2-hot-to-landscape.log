@@ -1,0 +1,18 @@
+08:17:47.531 KBPROBE viewWillTransition to=844x390
+08:17:47.546 KBPROBE kb DidChangeFrame endScreen=0,390,180x0 inWindow=0,390,180x0 notifScreen=844x390
+08:17:47.562 KBPROBE kb DidChangeFrame endScreen=0,-11,180x191 inWindow=0,-11,180x191 notifScreen=844x390
+08:17:47.564 KBPROBE kb DidShow endScreen=0,-11,180x191 inWindow=0,-11,180x191 notifScreen=844x390
+08:17:47.642 KeyboardViewController instanceID=D88F58BA action=viewWillTransition details=to=694x322 onScreen=true
+08:17:47.645 KBPROBE kb DidChangeFrame endScreen=0,48,844x342 inWindow=0,48,844x342 notifScreen=844x390
+08:17:47.645 KBPROBE kb DidShow endScreen=0,48,844x342 inWindow=0,48,844x342 notifScreen=844x390
+08:17:47.986 KeyboardViewController instanceID=D88F58BA action=numberRowMismatchReload details=trigger=rotation built=true current=false landscape=true onScreen=true
+08:17:47.990 KeyboardViewController instanceID=D88F58BA action=reloadLayout_begin details=rebuild=transition keptPage=normal status=idle oldHosting=52.0 oldHeight=322.0 inputBounds=694x322
+08:17:47.997 KBPROBE kb DidChangeFrame endScreen=0,48,844x342 inWindow=0,48,844x342 notifScreen=844x390
+08:17:47.999 KBPROBE kb DidShow endScreen=0,48,844x342 inWindow=0,48,844x342 notifScreen=844x390
+08:17:47.999 KeyboardViewController instanceID=D88F58BA action=computeKbHeight details=grid=175.0 total=227.0 screen=390x844 landscape=true numberRow=false orientSource=scene sceneOrient=3 sceneScreen=844x390
+08:17:48.027 KeyboardViewController instanceID=D88F58BA action=computeKbHeight details=grid=175.0 total=227.0 screen=390x844 landscape=true numberRow=false orientSource=scene sceneOrient=3 sceneScreen=844x390
+08:17:48.027 KeyboardViewController instanceID=D88F58BA action=reloadLayout_heightRecalc details=old=322.0 new=227.0
+08:17:48.040 KBPROBE kb DidChangeFrame endScreen=0,48,844x342 inWindow=0,48,844x342 notifScreen=844x390
+08:17:48.040 KBPROBE kb DidShow endScreen=0,48,844x342 inWindow=0,48,844x342 notifScreen=844x390
+08:17:48.060 KBPROBE kb DidChangeFrame endScreen=0,143,844x247 inWindow=0,143,844x247 notifScreen=844x390
+08:17:48.061 KBPROBE kb DidShow endScreen=0,143,844x247 inWindow=0,143,844x247 notifScreen=844x390

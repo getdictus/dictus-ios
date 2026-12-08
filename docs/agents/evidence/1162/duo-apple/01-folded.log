@@ -1,0 +1,4 @@
+08:40:17.863 KBPROBE kb DidChangeFrame endScreen=0,374,466x304 inWindow=0,374,466x304 notifScreen=466x678
+08:40:17.864 KBPROBE kb DidShow endScreen=0,374,466x304 inWindow=0,374,466x304 notifScreen=466x678
+08:40:17.867 KBPROBE kb DidChangeFrame endScreen=0,374,466x304 inWindow=0,374,466x304 notifScreen=466x678
+08:40:17.868 KBPROBE kb DidShow endScreen=0,374,466x304 inWindow=0,374,466x304 notifScreen=466x678

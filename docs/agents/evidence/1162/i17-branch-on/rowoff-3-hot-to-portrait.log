@@ -1,0 +1,14 @@
+08:09:30.331 KeyboardViewController instanceID=6D012724 action=viewWillTransition details=to=402x227 onScreen=true
+08:09:30.339 KBPROBE viewWillTransition to=402x874
+08:09:30.351 KBPROBE kb DidChangeFrame endScreen=0,402,874x0 inWindow=0,402,874x0 notifScreen=402x874
+08:09:30.671 KeyboardViewController instanceID=6D012724 action=orientationMismatchReload details=built=true current=false source=scene onScreen=true rebuild=transition duoPosture=nil>nil
+08:09:30.671 KeyboardViewController instanceID=6D012724 action=reloadLayout_begin details=rebuild=transition keptPage=normal status=idle oldHosting=52.0 oldHeight=227.0 inputBounds=402x227
+08:09:30.680 KeyboardViewController instanceID=6D012724 action=computeKbHeight details=grid=216.0 total=268.0 screen=402x874 landscape=false numberRow=false orientSource=scene sceneOrient=1 sceneScreen=402x874
+08:09:30.682 KBPROBE kb DidChangeFrame endScreen=0,555,402x319 inWindow=0,555,402x319 notifScreen=402x874
+08:09:30.683 KBPROBE kb DidShow endScreen=0,555,402x319 inWindow=0,555,402x319 notifScreen=402x874
+08:09:30.706 KeyboardViewController instanceID=6D012724 action=computeKbHeight details=grid=216.0 total=268.0 screen=402x874 landscape=false numberRow=false orientSource=scene sceneOrient=1 sceneScreen=402x874
+08:09:30.706 KeyboardViewController instanceID=6D012724 action=reloadLayout_heightRecalc details=old=227.0 new=268.0
+08:09:30.728 KBPROBE kb DidChangeFrame endScreen=0,555,402x319 inWindow=0,555,402x319 notifScreen=402x874
+08:09:30.729 KBPROBE kb DidShow endScreen=0,555,402x319 inWindow=0,555,402x319 notifScreen=402x874
+08:09:30.758 KBPROBE kb DidChangeFrame endScreen=0,514,402x360 inWindow=0,514,402x360 notifScreen=402x874
+08:09:30.758 KBPROBE kb DidShow endScreen=0,514,402x360 inWindow=0,514,402x360 notifScreen=402x874

@@ -1,0 +1,16 @@
+08:34:48.667 KBPROBE kb DidChangeFrame endScreen=0,443,678x23 inWindow=0,443,678x23 notifScreen=678x466
+08:34:48.667 KBPROBE kb DidShow endScreen=0,443,678x23 inWindow=0,443,678x23 notifScreen=678x466
+08:34:48.684 KBPROBE kb DidChangeFrame endScreen=0,443,678x23 inWindow=0,443,678x23 notifScreen=678x466
+08:34:48.685 KBPROBE kb DidShow endScreen=0,443,678x23 inWindow=0,443,678x23 notifScreen=678x466
+08:34:48.697 KBPROBE kb DidChangeFrame endScreen=0,443,678x23 inWindow=0,443,678x23 notifScreen=678x466
+08:34:48.697 KBPROBE kb DidShow endScreen=0,443,678x23 inWindow=0,443,678x23 notifScreen=678x466
+08:34:49.213 KeyboardViewController instanceID=866729BE action=computeKbHeight details=grid=170.0 total=222.0 screen=678x466 landscape=true numberRow=false orientSource=screen sceneOrient=0 sceneScreen=none
+08:34:49.365 KeyboardViewController instanceID=866729BE action=computeKbHeight details=grid=170.0 total=222.0 screen=678x466 landscape=true numberRow=false orientSource=screen sceneOrient=0 sceneScreen=none
+08:34:49.381 KeyboardViewController instanceID=866729BE action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=678x466 hostingConst=52.0 heightConst=222.0 memMB=21
+08:34:49.387 KeyboardViewController instanceID=866729BE action=computeKbHeight details=grid=170.0 total=222.0 screen=678x466 landscape=true numberRow=false orientSource=scene sceneOrient=3 sceneScreen=678x466
+08:34:49.387 KeyboardViewController instanceID=866729BE action=heightRecalc_viewWillAppear details=old=222.0 new=222.0 hSizeClass=2 vSizeClass=1
+08:34:49.391 KBPROBE kb DidChangeFrame endScreen=0,274,678x192 inWindow=0,274,678x192 notifScreen=678x466
+08:34:49.392 KBPROBE kb DidShow endScreen=0,274,678x192 inWindow=0,274,678x192 notifScreen=678x466
+08:34:49.410 KBPROBE kb DidChangeFrame endScreen=0,221,678x245 inWindow=0,221,678x245 notifScreen=678x466
+08:34:49.411 KBPROBE kb DidShow endScreen=0,221,678x245 inWindow=0,221,678x245 notifScreen=678x466
+08:34:49.531 KeyboardViewController instanceID=866729BE action=viewDidAppear_settled details=inputBounds=528x169 viewBounds=528x169 keyboardFrame=528x170 hostingFrame=528x52 hostingConst=52.0 heightConst=222.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=23

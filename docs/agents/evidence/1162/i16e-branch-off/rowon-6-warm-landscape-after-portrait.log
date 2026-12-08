@@ -1,0 +1,17 @@
+08:18:21.607 KBPROBE viewWillTransition to=844x390
+08:18:21.762 KBPROBE kb DidChangeFrame endScreen=0,370,844x20 inWindow=0,370,844x20 notifScreen=844x390
+08:18:21.763 KBPROBE kb DidShow endScreen=0,370,844x20 inWindow=0,370,844x20 notifScreen=844x390
+08:18:21.938 KBPROBE kb DidChangeFrame endScreen=0,370,844x20 inWindow=0,370,844x20 notifScreen=844x390
+08:18:21.939 KBPROBE kb DidShow endScreen=0,370,844x20 inWindow=0,370,844x20 notifScreen=844x390
+08:18:21.945 KBPROBE kb DidChangeFrame endScreen=0,370,844x20 inWindow=0,370,844x20 notifScreen=844x390
+08:18:21.945 KBPROBE kb DidShow endScreen=0,370,844x20 inWindow=0,370,844x20 notifScreen=844x390
+08:18:22.261 KeyboardViewController instanceID=C2395C44 action=computeKbHeight details=grid=175.0 total=227.0 screen=844x390 landscape=true numberRow=false orientSource=screen sceneOrient=0 sceneScreen=none
+08:18:22.414 KeyboardViewController instanceID=C2395C44 action=computeKbHeight details=grid=175.0 total=227.0 screen=844x390 landscape=true numberRow=false orientSource=screen sceneOrient=0 sceneScreen=none
+08:18:22.430 KeyboardViewController instanceID=C2395C44 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=844x390 hostingConst=52.0 heightConst=227.0 memMB=21
+08:18:22.436 KeyboardViewController instanceID=C2395C44 action=computeKbHeight details=grid=175.0 total=227.0 screen=844x390 landscape=true numberRow=false orientSource=scene sceneOrient=3 sceneScreen=844x390
+08:18:22.436 KeyboardViewController instanceID=C2395C44 action=heightRecalc_viewWillAppear details=old=227.0 new=227.0 hSizeClass=2 vSizeClass=1
+08:18:22.438 KBPROBE kb DidChangeFrame endScreen=0,210,844x180 inWindow=0,210,844x180 notifScreen=844x390
+08:18:22.439 KBPROBE kb DidShow endScreen=0,210,844x180 inWindow=0,210,844x180 notifScreen=844x390
+08:18:22.458 KBPROBE kb DidChangeFrame endScreen=0,143,844x247 inWindow=0,143,844x247 notifScreen=844x390
+08:18:22.459 KBPROBE kb DidShow endScreen=0,143,844x247 inWindow=0,143,844x247 notifScreen=844x390
+08:18:22.581 KeyboardViewController instanceID=C2395C44 action=viewDidAppear_settled details=inputBounds=694x160 viewBounds=694x160 keyboardFrame=694x175 hostingFrame=694x52 hostingConst=52.0 heightConst=227.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=24

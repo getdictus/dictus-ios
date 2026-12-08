@@ -1,0 +1,20 @@
+08:31:57.798 KeyboardViewController instanceID=B53291A0 action=viewWillTransition details=to=801x322 onScreen=true
+08:31:57.834 KeyboardViewController instanceID=B53291A0 action=numberRowMismatchReload details=trigger=rotation built=true current=false landscape=true onScreen=true
+08:31:57.837 KeyboardViewController instanceID=B53291A0 action=reloadLayout_begin details=rebuild=transition keptPage=normal status=idle oldHosting=52.0 oldHeight=322.0 inputBounds=801x322
+08:31:57.843 KeyboardHeightProvider instanceID= action=duoGridHeight details=posture=openUpright base=199.0 today=170.0 rowCount=nil screen=951x669
+08:31:57.843 KeyboardViewController instanceID=B53291A0 action=computeKbHeight details=grid=199.0 total=251.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=951x669
+08:31:57.872 KeyboardHeightProvider instanceID= action=duoGridHeight details=posture=openUpright base=199.0 today=170.0 rowCount=nil screen=951x669
+08:31:57.872 KeyboardViewController instanceID=B53291A0 action=computeKbHeight details=grid=199.0 total=251.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=951x669
+08:31:57.872 KeyboardViewController instanceID=B53291A0 action=reloadLayout_heightRecalc details=old=322.0 new=251.0
+08:31:57.908 KBPROBE viewWillTransition to=951x669
+08:31:57.915 KBPROBE kb DidChangeFrame endScreen=273,-18,325x0 inWindow=273,-18,325x0 notifScreen=951x669
+08:31:57.922 KBPROBE kb DidChangeFrame endScreen=273,-166,325x142 inWindow=273,-166,325x142 notifScreen=951x669
+08:31:57.923 KBPROBE kb DidShow endScreen=273,-166,325x142 inWindow=273,-166,325x142 notifScreen=951x669
+08:31:57.961 KBPROBE kb DidChangeFrame endScreen=0,324,951x345 inWindow=0,324,951x345 notifScreen=951x669
+08:31:57.962 KBPROBE kb DidShow endScreen=0,324,951x345 inWindow=0,324,951x345 notifScreen=951x669
+08:31:57.966 KBPROBE kb DidChangeFrame endScreen=0,324,951x345 inWindow=0,324,951x345 notifScreen=951x669
+08:31:57.967 KBPROBE kb DidShow endScreen=0,324,951x345 inWindow=0,324,951x345 notifScreen=951x669
+08:31:58.007 KBPROBE kb DidChangeFrame endScreen=0,395,951x274 inWindow=0,395,951x274 notifScreen=951x669
+08:31:58.008 KBPROBE kb DidShow endScreen=0,395,951x274 inWindow=0,395,951x274 notifScreen=951x669
+08:31:58.050 KBPROBE kb DidChangeFrame endScreen=0,395,951x274 inWindow=0,395,951x274 notifScreen=951x669
+08:31:58.051 KBPROBE kb DidShow endScreen=0,395,951x274 inWindow=0,395,951x274 notifScreen=951x669

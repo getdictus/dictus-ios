@@ -1,0 +1,73 @@
+## 01-folded
+row 1: y 373.3-394.7 h 21.3 | 1 keys, first x 5.3, last end 460.7
+   widths: 455.3
+   gaps:   
+row 2: y 426.0-471.0 h 45.0 | 10 keys, first x 6.7, last end 459.7
+   widths: 39.7 40.0 40.0 39.7 40.0 40.0 39.7 40.0 40.0 40.0
+   gaps:   6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0
+row 3: y 482.0-527.0 h 45.0 | 10 keys, first x 6.7, last end 459.7
+   widths: 39.7 40.0 40.0 39.7 40.0 40.0 39.7 40.0 40.0 40.0
+   gaps:   6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0
+row 4: y 538.0-583.0 h 45.0 | 9 keys, first x 6.7, last end 459.7
+   widths: 53.7 40.0 39.7 40.0 40.0 40.0 39.7 40.0 54.0
+   gaps:   15.0 6.0 6.0 6.0 6.0 6.0 6.0 15.0
+row 5: y 594.0-639.0 h 45.0 | 6 keys, first x 6.7, last end 459.7
+   widths: 39.7 40.0 40.0 200.3 40.0 63.0
+   gaps:   6.0 6.0 6.0 6.0 6.0
+## 06-open-upright
+row 1: y 404.3-425.7 h 21.3 | 1 keys, first x 5.3, last end 945.7
+   widths: 940.3
+   gaps:   
+row 2: y 455.0-493.7 h 38.7 | 10 keys, first x 85.0, last end 866.0
+   widths: 69.0 69.3 69.0 69.0 69.3 69.0 69.0 69.0 69.3 69.0
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0
+row 3: y 506.7-545.7 h 39.0 | 10 keys, first x 85.0, last end 866.0
+   widths: 69.0 69.3 69.0 69.0 69.3 69.0 69.0 69.0 69.3 69.0
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0
+row 4: y 558.7-597.3 h 38.7 | 9 keys, first x 85.0, last end 866.0
+   widths: 92.7 69.0 69.3 69.0 69.0 69.0 69.3 69.0 92.7
+   gaps:   26.0 10.0 10.0 10.0 10.0 10.0 10.0 26.0
+row 5: y 607.3-620.0 h 12.7 | 0 keys, first x -, last end -
+   widths: 
+   gaps:   
+row 6: y 648.7-669.0 h 20.3 | 1 keys, first x 20.7, last end 930.3
+   widths: 909.7
+   gaps:   
+## 07-open-turned
+row 1: y 600.3-621.7 h 21.3 | 1 keys, first x 5.3, last end 663.7
+   widths: 658.3
+   gaps:   
+row 2: y 653.0-698.7 h 45.7 | 10 keys, first x 18.0, last end 651.0
+   widths: 55.3 55.0 55.3 55.0 55.3 55.3 55.0 55.3 55.0 55.3
+   gaps:   9.0 9.0 9.0 9.0 9.0 9.0 9.0 9.0 9.0
+row 3: y 712.7-758.7 h 46.0 | 10 keys, first x 18.0, last end 651.0
+   widths: 55.3 55.0 55.3 55.0 55.3 55.3 55.0 55.3 55.0 55.3
+   gaps:   9.0 9.0 9.0 9.0 9.0 9.0 9.0 9.0 9.0
+row 4: y 772.7-818.3 h 45.7 | 9 keys, first x 18.0, last end 651.0
+   widths: 74.3 55.3 55.0 55.3 55.0 55.3 55.3 55.0 74.3
+   gaps:   22.0 9.0 9.0 9.0 9.0 9.0 9.0 22.0
+row 5: y 832.3-878.0 h 45.7 | 6 keys, first x 18.0, last end 651.0
+   widths: 51.0 51.0 51.0 303.0 51.0 81.0
+   gaps:   9.0 9.0 9.0 9.0 9.0
+row 6: y 889.3-900.7 h 11.3 | 0 keys, first x -, last end -
+   widths: 
+   gaps:   
+row 7: y 901.3-951.0 h 49.7 | 1 keys, first x 7.7, last end 661.3
+   widths: 653.7
+   gaps:   
+## 09-folded-turned
+row 1: y 235.3-256.7 h 21.3 | 1 keys, first x 5.3, last end 672.7
+   widths: 667.3
+   gaps:   
+row 2: y 286.0-319.3 h 33.3 | 11 keys, first x 80.0, last end 598.0
+   widths: 45.7 45.3 45.7 45.3 45.7 45.3 45.7 21.7 21.0 45.7 45.3
+   gaps:   7.0 7.0 7.0 7.0 7.0 7.0 7.0 2.7 7.0 7.0
+row 3: y 328.3-361.7 h 33.3 | 11 keys, first x 80.0, last end 598.0
+   widths: 45.7 45.3 45.7 21.3 21.3 45.7 45.3 45.7 45.3 45.7 45.3
+   gaps:   7.0 7.0 7.0 2.7 7.0 7.0 7.0 7.0 7.0 7.0
+row 4: y 370.7-403.7 h 33.0 | 9 keys, first x 80.0, last end 598.0
+   widths: 61.3 45.7 45.3 45.7 45.3 45.7 45.3 45.7 61.3
+   gaps:   17.3 7.0 7.0 7.0 7.0 7.0 7.0 17.3
+row 5: y 412.7-446.0 h 33.3 | 6 keys, first x 80.0, last end 598.0
+   widths: 45.7 45.3 45.7 229.0 45.7 71.7
+   gaps:   7.0 7.0 7.0 7.0 7.0

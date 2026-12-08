@@ -1,0 +1,17 @@
+08:08:44.290 KeyboardViewController instanceID=E20D7E90 action=computeKbHeight details=grid=175.0 total=227.0 screen=402x874 landscape=true numberRow=false orientSource=lastScene sceneOrient=0 sceneScreen=none
+08:08:44.322 KeyboardViewController instanceID=E20D7E90 action=computeKbHeight details=grid=175.0 total=227.0 screen=402x874 landscape=true numberRow=false orientSource=lastScene sceneOrient=0 sceneScreen=none
+08:08:44.388 KeyboardViewController instanceID=E20D7E90 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=402x874 hostingConst=52.0 heightConst=227.0 memMB=20
+08:08:44.393 KeyboardViewController instanceID=E20D7E90 action=numberRowMismatchReload details=trigger=viewWillAppear built=false current=true landscape=false onScreen=true
+08:08:44.394 KeyboardViewController instanceID=E20D7E90 action=reloadLayout_begin details=rebuild=appearance keptPage=none status=idle oldHosting=52.0 oldHeight=227.0 inputBounds=402x874
+08:08:44.398 KeyboardViewController instanceID=E20D7E90 action=computeKbHeight details=grid=270.0 total=322.0 screen=402x874 landscape=false numberRow=true orientSource=scene sceneOrient=1 sceneScreen=402x874
+08:08:44.427 KeyboardViewController instanceID=E20D7E90 action=computeKbHeight details=grid=270.0 total=322.0 screen=402x874 landscape=false numberRow=true orientSource=scene sceneOrient=1 sceneScreen=402x874
+08:08:44.427 KeyboardViewController instanceID=E20D7E90 action=reloadLayout_heightRecalc details=old=227.0 new=322.0
+08:08:44.431 KeyboardViewController instanceID=E20D7E90 action=computeKbHeight details=grid=270.0 total=322.0 screen=402x874 landscape=false numberRow=true orientSource=scene sceneOrient=1 sceneScreen=402x874
+08:08:44.431 KeyboardViewController instanceID=E20D7E90 action=heightRecalc_viewWillAppear details=old=322.0 new=322.0 hSizeClass=1 vSizeClass=2
+08:08:44.452 KBPROBE kb DidChangeFrame endScreen=0,566,402x308 inWindow=0,566,402x308 notifScreen=402x874
+08:08:44.452 KBPROBE kb DidShow endScreen=0,566,402x308 inWindow=0,566,402x308 notifScreen=402x874
+08:08:44.463 KBPROBE kb DidChangeFrame endScreen=0,566,402x308 inWindow=0,566,402x308 notifScreen=402x874
+08:08:44.464 KBPROBE kb DidShow endScreen=0,566,402x308 inWindow=0,566,402x308 notifScreen=402x874
+08:08:44.471 KeyboardViewController instanceID=E20D7E90 action=viewDidAppear_settled details=inputBounds=402x216 viewBounds=402x216 keyboardFrame=402x270 hostingFrame=402x52 hostingConst=52.0 heightConst=322.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=23
+08:08:44.492 KBPROBE kb DidChangeFrame endScreen=0,460,402x414 inWindow=0,460,402x414 notifScreen=402x874
+08:08:44.492 KBPROBE kb DidShow endScreen=0,460,402x414 inWindow=0,460,402x414 notifScreen=402x874

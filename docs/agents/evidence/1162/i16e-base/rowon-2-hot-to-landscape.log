@@ -1,0 +1,16 @@
+08:15:53.206 KeyboardViewController instanceID=2E445E06 action=viewWillTransition details=to=694x322 onScreen=true
+08:15:53.216 KBPROBE viewWillTransition to=844x390
+08:15:53.228 KBPROBE kb DidChangeFrame endScreen=0,844,390x0 inWindow=0,844,390x0 notifScreen=844x390
+08:15:53.239 KBPROBE kb DidChangeFrame endScreen=0,48,390x342 inWindow=0,48,390x342 notifScreen=844x390
+08:15:53.240 KBPROBE kb DidShow endScreen=0,48,390x342 inWindow=0,48,390x342 notifScreen=844x390
+08:15:53.555 KeyboardViewController instanceID=2E445E06 action=numberRowMismatchReload details=trigger=rotation built=true current=false landscape=true onScreen=true
+08:15:53.558 KeyboardViewController instanceID=2E445E06 action=reloadLayout_begin details=rebuild=transition keptPage=normal status=idle oldHosting=52.0 oldHeight=322.0 inputBounds=694x322
+08:15:53.564 KBPROBE kb DidChangeFrame endScreen=0,48,844x342 inWindow=0,48,844x342 notifScreen=844x390
+08:15:53.565 KBPROBE kb DidShow endScreen=0,48,844x342 inWindow=0,48,844x342 notifScreen=844x390
+08:15:53.565 KeyboardViewController instanceID=2E445E06 action=computeKbHeight details=grid=175.0 total=227.0 screen=390x844 landscape=true numberRow=false orientSource=scene sceneOrient=3 sceneScreen=844x390
+08:15:53.592 KeyboardViewController instanceID=2E445E06 action=computeKbHeight details=grid=175.0 total=227.0 screen=390x844 landscape=true numberRow=false orientSource=scene sceneOrient=3 sceneScreen=844x390
+08:15:53.592 KeyboardViewController instanceID=2E445E06 action=reloadLayout_heightRecalc details=old=322.0 new=227.0
+08:15:53.609 KBPROBE kb DidChangeFrame endScreen=0,48,844x342 inWindow=0,48,844x342 notifScreen=844x390
+08:15:53.610 KBPROBE kb DidShow endScreen=0,48,844x342 inWindow=0,48,844x342 notifScreen=844x390
+08:15:53.628 KBPROBE kb DidChangeFrame endScreen=0,143,844x247 inWindow=0,143,844x247 notifScreen=844x390
+08:15:53.629 KBPROBE kb DidShow endScreen=0,143,844x247 inWindow=0,143,844x247 notifScreen=844x390

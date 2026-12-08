@@ -1,0 +1,22 @@
+08:30:15.475 KeyboardViewController instanceID=738AE40B action=viewWillTransition details=to=801x281 onScreen=true
+08:30:15.485 KBPROBE kb DidChangeFrame endScreen=0,519,669x432 inWindow=0,519,669x432 notifScreen=669x951
+08:30:15.487 KBPROBE kb DidShow endScreen=0,519,669x432 inWindow=0,519,669x432 notifScreen=669x951
+08:30:15.570 KBPROBE viewWillTransition to=951x669
+08:30:15.578 KBPROBE kb DidChangeFrame endScreen=0,951,669x0 inWindow=0,951,669x0 notifScreen=951x669
+08:30:15.586 KBPROBE kb DidChangeFrame endScreen=0,365,669x304 inWindow=0,365,669x304 notifScreen=951x669
+08:30:15.587 KBPROBE kb DidShow endScreen=0,365,669x304 inWindow=0,365,669x304 notifScreen=951x669
+08:30:15.612 KBPROBE kb DidChangeFrame endScreen=0,365,951x304 inWindow=0,365,951x304 notifScreen=951x669
+08:30:15.613 KBPROBE kb DidShow endScreen=0,365,951x304 inWindow=0,365,951x304 notifScreen=951x669
+08:30:15.914 KeyboardViewController instanceID=738AE40B action=orientationMismatchReload details=built=false current=true source=scene onScreen=true rebuild=transition duoPosture=openTurned>openUpright
+08:30:15.914 KeyboardViewController instanceID=738AE40B action=reloadLayout_begin details=rebuild=transition keptPage=normal status=idle oldHosting=52.0 oldHeight=281.0 inputBounds=801x281
+08:30:15.922 KeyboardHeightProvider instanceID= action=duoGridHeight details=posture=openUpright base=199.0 today=170.0 rowCount=nil screen=951x669
+08:30:15.922 KeyboardViewController instanceID=738AE40B action=computeKbHeight details=grid=199.0 total=251.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=951x669
+08:30:15.948 KeyboardHeightProvider instanceID= action=duoGridHeight details=posture=openUpright base=199.0 today=170.0 rowCount=nil screen=951x669
+08:30:15.948 KeyboardViewController instanceID=738AE40B action=computeKbHeight details=grid=199.0 total=251.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=951x669
+08:30:15.948 KeyboardViewController instanceID=738AE40B action=reloadLayout_heightRecalc details=old=281.0 new=251.0
+08:30:15.976 KBPROBE kb DidChangeFrame endScreen=0,365,951x304 inWindow=0,365,951x304 notifScreen=951x669
+08:30:15.977 KBPROBE kb DidShow endScreen=0,365,951x304 inWindow=0,365,951x304 notifScreen=951x669
+08:30:15.986 KBPROBE kb DidChangeFrame endScreen=0,365,951x304 inWindow=0,365,951x304 notifScreen=951x669
+08:30:15.987 KBPROBE kb DidShow endScreen=0,365,951x304 inWindow=0,365,951x304 notifScreen=951x669
+08:30:16.009 KBPROBE kb DidChangeFrame endScreen=0,395,951x274 inWindow=0,395,951x274 notifScreen=951x669
+08:30:16.010 KBPROBE kb DidShow endScreen=0,395,951x274 inWindow=0,395,951x274 notifScreen=951x669

@@ -1,0 +1,22 @@
+08:34:05.688 KBPROBE viewWillTransition to=951x669
+08:34:05.698 KBPROBE kb DidChangeFrame endScreen=0,951,669x0 inWindow=0,951,669x0 notifScreen=951x669
+08:34:05.706 KBPROBE kb DidChangeFrame endScreen=0,324,669x345 inWindow=0,324,669x345 notifScreen=951x669
+08:34:05.707 KBPROBE kb DidShow endScreen=0,324,669x345 inWindow=0,324,669x345 notifScreen=951x669
+08:34:05.777 KeyboardViewController instanceID=2979F0FF action=viewWillTransition details=to=801x268 onScreen=true
+08:34:05.808 KeyboardViewController instanceID=2979F0FF action=orientationMismatchReload details=built=false current=true source=scene onScreen=true rebuild=transition
+08:34:05.808 KeyboardViewController instanceID=2979F0FF action=reloadLayout_begin details=rebuild=transition keptPage=normal status=idle oldHosting=52.0 oldHeight=268.0 inputBounds=801x268
+08:34:05.814 KeyboardViewController instanceID=2979F0FF action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=951x669
+08:34:05.838 KeyboardViewController instanceID=2979F0FF action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=951x669
+08:34:05.838 KeyboardViewController instanceID=2979F0FF action=reloadLayout_heightRecalc details=old=268.0 new=222.0
+08:34:05.933 KBPROBE kb DidChangeFrame endScreen=0,669,951x0 inWindow=0,669,951x0 notifScreen=951x669
+08:34:05.934 KBPROBE kb DidShow endScreen=0,669,951x0 inWindow=0,669,951x0 notifScreen=951x669
+08:34:06.248 KeyboardViewController instanceID=2979F0FF action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=801x268 hostingConst=52.0 heightConst=222.0 memMB=23
+08:34:06.254 KeyboardViewController instanceID=2979F0FF action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=lastScene sceneOrient=0 sceneScreen=none
+08:34:06.254 KeyboardViewController instanceID=2979F0FF action=heightRecalc_viewWillAppear details=old=222.0 new=222.0 hSizeClass=2 vSizeClass=2
+08:34:06.284 KBPROBE kb DidChangeFrame endScreen=0,378,951x291 inWindow=0,378,951x291 notifScreen=951x669
+08:34:06.284 KBPROBE kb DidShow endScreen=0,378,951x291 inWindow=0,378,951x291 notifScreen=951x669
+08:34:06.288 KBPROBE kb DidChangeFrame endScreen=0,378,951x291 inWindow=0,378,951x291 notifScreen=951x669
+08:34:06.289 KBPROBE kb DidShow endScreen=0,378,951x291 inWindow=0,378,951x291 notifScreen=951x669
+08:34:06.306 KBPROBE kb DidChangeFrame endScreen=0,424,951x245 inWindow=0,424,951x245 notifScreen=951x669
+08:34:06.307 KBPROBE kb DidShow endScreen=0,424,951x245 inWindow=0,424,951x245 notifScreen=951x669
+08:34:06.703 KeyboardViewController instanceID=2979F0FF action=viewDidAppear_settled details=inputBounds=801x222 viewBounds=801x222 keyboardFrame=801x170 hostingFrame=801x52 hostingConst=52.0 heightConst=222.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=23

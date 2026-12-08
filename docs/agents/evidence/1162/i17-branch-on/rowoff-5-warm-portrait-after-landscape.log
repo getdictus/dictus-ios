@@ -1,0 +1,19 @@
+08:09:48.005 KeyboardViewController instanceID=82EDDF8D action=computeKbHeight details=grid=175.0 total=227.0 screen=402x874 landscape=true numberRow=false orientSource=lastScene sceneOrient=0 sceneScreen=none
+08:09:48.036 KeyboardViewController instanceID=82EDDF8D action=computeKbHeight details=grid=175.0 total=227.0 screen=402x874 landscape=true numberRow=false orientSource=lastScene sceneOrient=0 sceneScreen=none
+08:09:48.094 KeyboardViewController instanceID=82EDDF8D action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=402x874 hostingConst=52.0 heightConst=227.0 memMB=21
+08:09:48.098 KeyboardViewController instanceID=82EDDF8D action=orientationMismatchReload details=built=true current=false source=scene onScreen=true rebuild=appearance duoPosture=nil>nil
+08:09:48.099 KeyboardViewController instanceID=82EDDF8D action=reloadLayout_begin details=rebuild=appearance keptPage=none status=idle oldHosting=52.0 oldHeight=227.0 inputBounds=402x874
+08:09:48.104 KeyboardViewController instanceID=82EDDF8D action=computeKbHeight details=grid=216.0 total=268.0 screen=402x874 landscape=false numberRow=false orientSource=scene sceneOrient=1 sceneScreen=402x874
+08:09:48.125 KeyboardViewController instanceID=82EDDF8D action=computeKbHeight details=grid=216.0 total=268.0 screen=402x874 landscape=false numberRow=false orientSource=scene sceneOrient=1 sceneScreen=402x874
+08:09:48.125 KeyboardViewController instanceID=82EDDF8D action=reloadLayout_heightRecalc details=old=227.0 new=268.0
+08:09:48.129 KeyboardViewController instanceID=82EDDF8D action=computeKbHeight details=grid=216.0 total=268.0 screen=402x874 landscape=false numberRow=false orientSource=scene sceneOrient=1 sceneScreen=402x874
+08:09:48.129 KeyboardViewController instanceID=82EDDF8D action=heightRecalc_viewWillAppear details=old=268.0 new=268.0 hSizeClass=1 vSizeClass=2
+08:09:48.162 KBPROBE kb DidChangeFrame endScreen=0,566,402x308 inWindow=0,566,402x308 notifScreen=402x874
+08:09:48.162 KBPROBE kb DidShow endScreen=0,566,402x308 inWindow=0,566,402x308 notifScreen=402x874
+08:09:48.170 KeyboardViewController instanceID=82EDDF8D action=viewDidAppear_settled details=inputBounds=402x216 viewBounds=402x216 keyboardFrame=402x216 hostingFrame=402x52 hostingConst=52.0 heightConst=268.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=23
+08:09:48.174 KBPROBE kb DidChangeFrame endScreen=0,566,402x308 inWindow=0,566,402x308 notifScreen=402x874
+08:09:48.174 KBPROBE kb DidShow endScreen=0,566,402x308 inWindow=0,566,402x308 notifScreen=402x874
+08:09:48.193 KBPROBE kb DidChangeFrame endScreen=0,555,402x319 inWindow=0,555,402x319 notifScreen=402x874
+08:09:48.193 KBPROBE kb DidShow endScreen=0,555,402x319 inWindow=0,555,402x319 notifScreen=402x874
+08:09:48.210 KBPROBE kb DidChangeFrame endScreen=0,514,402x360 inWindow=0,514,402x360 notifScreen=402x874
+08:09:48.211 KBPROBE kb DidShow endScreen=0,514,402x360 inWindow=0,514,402x360 notifScreen=402x874

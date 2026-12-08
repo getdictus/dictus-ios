@@ -1,0 +1,35 @@
+08:39:01.368 KBPROBE kb DidChangeFrame endScreen=0,281,466x397 inWindow=0,281,466x397 notifScreen=669x951
+08:39:01.369 KBPROBE kb DidShow endScreen=0,281,466x397 inWindow=0,281,466x397 notifScreen=669x951
+08:39:01.374 KeyboardViewController instanceID=D5D455CF action=viewWillTransition details=to=452x322 onScreen=true
+08:39:01.433 KBPROBE viewWillTransition to=678x466
+08:39:01.445 KBPROBE kb DidChangeFrame endScreen=0,951,669x0 inWindow=0,951,669x0 notifScreen=678x466
+08:39:01.450 KBPROBE kb DidChangeFrame endScreen=0,69,466x397 inWindow=0,69,466x397 notifScreen=678x466
+08:39:01.451 KBPROBE kb DidShow endScreen=0,69,466x397 inWindow=0,69,466x397 notifScreen=678x466
+08:39:01.486 KBPROBE kb DidChangeFrame endScreen=0,466,678x0 inWindow=0,466,678x0 notifScreen=678x466
+08:39:01.487 KBPROBE kb DidShow endScreen=0,466,678x0 inWindow=0,466,678x0 notifScreen=678x466
+08:39:01.491 KBPROBE kb DidChangeFrame endScreen=0,466,678x0 inWindow=0,466,678x0 notifScreen=678x466
+08:39:01.492 KBPROBE kb DidShow endScreen=0,466,678x0 inWindow=0,466,678x0 notifScreen=678x466
+08:39:01.517 KBPROBE kb DidChangeFrame endScreen=0,466,678x0 inWindow=0,466,678x0 notifScreen=678x466
+08:39:01.518 KBPROBE kb DidShow endScreen=0,466,678x0 inWindow=0,466,678x0 notifScreen=678x466
+08:39:01.573 KeyboardViewController instanceID=D5D455CF action=viewWillTransition details=to=528x322 onScreen=true
+08:39:01.611 KeyboardViewController instanceID=D5D455CF action=numberRowMismatchReload details=trigger=rotation built=true current=false landscape=true onScreen=true
+08:39:01.614 KeyboardViewController instanceID=D5D455CF action=reloadLayout_begin details=rebuild=transition keptPage=normal status=idle oldHosting=52.0 oldHeight=322.0 inputBounds=528x322
+08:39:01.619 KeyboardViewController instanceID=D5D455CF action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=678x466
+08:39:01.643 KeyboardViewController instanceID=D5D455CF action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=678x466
+08:39:01.644 KeyboardViewController instanceID=D5D455CF action=reloadLayout_heightRecalc details=old=322.0 new=222.0
+08:39:01.658 KBPROBE kb DidChangeFrame endScreen=0,223,678x243 inWindow=0,223,678x243 notifScreen=678x466
+08:39:01.660 KBPROBE kb DidShow endScreen=0,223,678x243 inWindow=0,223,678x243 notifScreen=678x466
+08:39:02.243 KBPROBE viewWillTransition to=678x466
+08:39:02.249 KBPROBE kb DidChangeFrame endScreen=0,466,678x0 inWindow=0,466,678x0 notifScreen=678x466
+08:39:02.253 KBPROBE kb DidChangeFrame endScreen=0,223,678x243 inWindow=0,223,678x243 notifScreen=678x466
+08:39:02.254 KBPROBE kb DidShow endScreen=0,223,678x243 inWindow=0,223,678x243 notifScreen=678x466
+08:39:02.260 KBPROBE kb DidChangeFrame endScreen=0,223,678x243 inWindow=0,223,678x243 notifScreen=678x466
+08:39:02.261 KBPROBE kb DidShow endScreen=0,223,678x243 inWindow=0,223,678x243 notifScreen=678x466
+08:39:02.313 KeyboardViewController instanceID=D5D455CF action=viewWillTransition details=to=528x222 onScreen=true
+08:39:02.710 KBPROBE kb DidChangeFrame endScreen=0,466,678x243 inWindow=0,466,678x243 notifScreen=678x466
+08:39:02.954 KeyboardViewController instanceID=D5D455CF action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=528x222 hostingConst=52.0 heightConst=222.0 memMB=24
+08:39:02.961 KeyboardViewController instanceID=D5D455CF action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=lastScene sceneOrient=0 sceneScreen=none
+08:39:02.961 KeyboardViewController instanceID=D5D455CF action=heightRecalc_viewWillAppear details=old=222.0 new=222.0 hSizeClass=2 vSizeClass=1
+08:39:02.984 KBPROBE kb DidChangeFrame endScreen=0,223,678x243 inWindow=0,223,678x243 notifScreen=678x466
+08:39:02.984 KBPROBE kb DidShow endScreen=0,223,678x243 inWindow=0,223,678x243 notifScreen=678x466
+08:39:03.407 KeyboardViewController instanceID=D5D455CF action=viewDidAppear_settled details=inputBounds=528x222 viewBounds=528x222 keyboardFrame=528x170 hostingFrame=528x52 hostingConst=52.0 heightConst=222.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=24

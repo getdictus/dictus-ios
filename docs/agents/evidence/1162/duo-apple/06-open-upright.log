@@ -1,0 +1,4 @@
+08:40:49.366 KBPROBE kb DidChangeFrame endScreen=0,405,951x264 inWindow=0,405,951x264 notifScreen=951x669
+08:40:49.366 KBPROBE kb DidShow endScreen=0,405,951x264 inWindow=0,405,951x264 notifScreen=951x669
+08:40:49.383 KBPROBE kb DidChangeFrame endScreen=0,405,951x264 inWindow=0,405,951x264 notifScreen=951x669
+08:40:49.384 KBPROBE kb DidShow endScreen=0,405,951x264 inWindow=0,405,951x264 notifScreen=951x669

@@ -1,0 +1,14 @@
+08:18:38.623 KBPROBE kb DidChangeFrame endScreen=0,752,390x92 inWindow=0,752,390x92 notifScreen=390x844
+08:18:38.623 KBPROBE kb DidShow endScreen=0,752,390x92 inWindow=0,752,390x92 notifScreen=390x844
+08:18:38.633 KBPROBE kb DidChangeFrame endScreen=0,752,390x92 inWindow=0,752,390x92 notifScreen=390x844
+08:18:38.634 KBPROBE kb DidShow endScreen=0,752,390x92 inWindow=0,752,390x92 notifScreen=390x844
+08:18:39.131 KeyboardViewController instanceID=C995A217 action=computeKbHeight details=grid=216.0 total=268.0 screen=390x844 landscape=false numberRow=false orientSource=screen sceneOrient=0 sceneScreen=none
+08:18:39.280 KeyboardViewController instanceID=C995A217 action=computeKbHeight details=grid=216.0 total=268.0 screen=390x844 landscape=false numberRow=false orientSource=screen sceneOrient=0 sceneScreen=none
+08:18:39.297 KeyboardViewController instanceID=C995A217 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=390x844 hostingConst=52.0 heightConst=268.0 memMB=21
+08:18:39.304 KBPROBE kb DidChangeFrame endScreen=0,536,390x308 inWindow=0,536,390x308 notifScreen=390x844
+08:18:39.303 KeyboardViewController instanceID=C995A217 action=computeKbHeight details=grid=216.0 total=268.0 screen=390x844 landscape=false numberRow=false orientSource=scene sceneOrient=1 sceneScreen=390x844
+08:18:39.304 KeyboardViewController instanceID=C995A217 action=heightRecalc_viewWillAppear details=old=268.0 new=268.0 hSizeClass=1 vSizeClass=2
+08:18:39.305 KBPROBE kb DidShow endScreen=0,536,390x308 inWindow=0,536,390x308 notifScreen=390x844
+08:18:39.325 KBPROBE kb DidChangeFrame endScreen=0,484,390x360 inWindow=0,484,390x360 notifScreen=390x844
+08:18:39.326 KBPROBE kb DidShow endScreen=0,484,390x360 inWindow=0,484,390x360 notifScreen=390x844
+08:18:39.420 KeyboardViewController instanceID=C995A217 action=viewDidAppear_settled details=inputBounds=390x216 viewBounds=390x216 keyboardFrame=390x216 hostingFrame=390x52 hostingConst=52.0 heightConst=268.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=22
