@@ -69,6 +69,10 @@ public enum SharedKeys {
     /// effect only with `keyboardSpatialAutocorrect` on — see
     /// `KeyboardFeatureSettings.isAdaptiveTouchEffective`.
     public static let keyboardAdaptiveTouch = "dictus.keyboard.adaptiveTouch"
+    /// Bool, default false: the « Clavier iPad » Debug switch, Apple's iPad keyboard on an
+    /// iPad (#1178, `PadKeyboardGeometry`). Read on iPad hardware only, in Debug builds only:
+    /// off in Release whatever is stored. See `KeyboardFeatureSettings.isIPadLayoutEffective`.
+    public static let keyboardIPadLayout = "dictus.keyboard.iPadLayout"
     /// Bool, default false: the keyboard also corrects its partner language (#1015).
     public static let keyboardBilingualAutocorrect = "dictus.keyboard.bilingualAutocorrect"
     /// String, a `SupportedLanguage` raw value: the second language the bilingual check

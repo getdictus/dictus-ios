@@ -16,7 +16,8 @@ import DictusCore
 /// suggestion bar, swipe typing and the paste pill are on by default and switched on the
 /// Keyboard page (`KeyboardSettingsView`), on every build. The « iPad layout » switch
 /// (#1174) is the app's, not the keyboard's: it lives here because this is the one
-/// Experiments page.
+/// Experiments page. The « iPad keyboard » switch (#1178) is the keyboard's, Debug builds
+/// only.
 struct KeyboardExperimentsView: View {
 
     /// Read, not switched, here: adaptive touch acts only on top of it, and its switch is
@@ -32,6 +33,14 @@ struct KeyboardExperimentsView: View {
     @AppStorage(SidebarNavigationView.experimentKey, store: UserDefaults(suiteName: AppGroup.identifier))
     private var iPadLayout = false
 
+    #if DEBUG
+    /// The « iPad keyboard » switch (#1178): Apple's iPad keyboard, built step by step behind
+    /// it. Acts only on iPad hardware in a Debug build (`KeyboardFeatureSettings.isIPadLayoutEffective`);
+    /// nothing reads it yet.
+    @AppStorage(SharedKeys.keyboardIPadLayout, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var iPadKeyboard = KeyboardFeatureSettings.Defaults.iPadLayout
+    #endif
+
     @State private var showAdaptiveTouchResetConfirmation = false
 
     /// What the keyboard has learned so far, from the App Group file it writes each time it
@@ -46,6 +55,9 @@ struct KeyboardExperimentsView: View {
         List {
             adaptiveTouchSection
             iPadLayoutSection
+            #if DEBUG
+            iPadKeyboardSection
+            #endif
         }
         .scrollContentBackground(.hidden)
         .background(Color.dictusBackground.ignoresSafeArea())
@@ -101,6 +113,21 @@ struct KeyboardExperimentsView: View {
             Text("On an iPad, in a wide window, the app shows a sidebar instead of the tab bar.")
         }
     }
+
+    #if DEBUG
+    /// The keyboard's iPad layout (#1178), compiled into Debug builds only: a TestFlight or
+    /// App Store build has no row, and its keyboard ignores whatever is stored. Shown on every
+    /// device, like the « iPad layout » row above: on an iPhone it changes nothing, which its
+    /// footer says.
+    private var iPadKeyboardSection: some View {
+        Section {
+            Toggle("iPad keyboard", isOn: $iPadKeyboard)
+                .accessibilityIdentifier("settings.keyboard.experiments.iPadKeyboard")
+        } footer: {
+            Text("On an iPad only. Nothing changes yet: the keyboard does not read this switch. Debug builds only.")
+        }
+    }
+    #endif
 
     /// Greyed while spatial autocorrect is off: adaptive touch moves the key centres the
     /// spatial decoder reads, and without the decoder it acts on nothing. The switch keeps
