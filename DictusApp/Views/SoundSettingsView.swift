@@ -60,20 +60,9 @@ struct SoundSettingsView: View {
 
             // Section 3: Sound pickers as NavigationLinks
             Section {
-                soundNavigationRow(
-                    label: "Start",
-                    selection: $recordStartSoundName
-                )
-
-                soundNavigationRow(
-                    label: "End",
-                    selection: $recordStopSoundName
-                )
-
-                soundNavigationRow(
-                    label: "Cancel",
-                    selection: $recordCancelSoundName
-                )
+                soundNavigationRow(.start)
+                soundNavigationRow(.end)
+                soundNavigationRow(.cancel)
             } header: {
                 Text("Sounds by event")
             }
@@ -82,6 +71,34 @@ struct SoundSettingsView: View {
         .scrollContentBackground(.hidden)
         .background(Color.dictusBackground.ignoresSafeArea())
         .navigationTitle("Sounds")
+        .navigationDestination(for: SoundEvent.self) { event in
+            SoundPickerListView(title: label(for: event), selection: selection(for: event))
+        }
+    }
+
+    /// The event a picker chooses the sound of (#1176). Pushed as a value rather than a
+    /// view so that the stack holding it can be emptied: the iPad's Settings column does,
+    /// when another page is chosen beside the list (`SidebarNavigationView`).
+    enum SoundEvent: Hashable {
+        case start
+        case end
+        case cancel
+    }
+
+    private func label(for event: SoundEvent) -> LocalizedStringKey {
+        switch event {
+        case .start: return "Start"
+        case .end: return "End"
+        case .cancel: return "Cancel"
+        }
+    }
+
+    private func selection(for event: SoundEvent) -> Binding<String> {
+        switch event {
+        case .start: return $recordStartSoundName
+        case .end: return $recordStopSoundName
+        case .cancel: return $recordCancelSoundName
+        }
     }
 
     // MARK: - Private
@@ -96,14 +113,12 @@ struct SoundSettingsView: View {
     /// WHY `LocalizedStringKey` (issue #661): a `String` label is shown verbatim, so
     /// "Start" and "End" stayed English on a French iPhone despite their translations.
     @ViewBuilder
-    private func soundNavigationRow(label: LocalizedStringKey, selection: Binding<String>) -> some View {
-        NavigationLink {
-            SoundPickerListView(title: label, selection: selection)
-        } label: {
+    private func soundNavigationRow(_ event: SoundEvent) -> some View {
+        NavigationLink(value: event) {
             HStack {
-                Text(label)
+                Text(label(for: event))
                 Spacer()
-                Text(SoundFeedbackService.displayName(for: selection.wrappedValue))
+                Text(SoundFeedbackService.displayName(for: selection(for: event).wrappedValue))
                     .foregroundStyle(.secondary)
             }
         }

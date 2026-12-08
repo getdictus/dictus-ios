@@ -53,6 +53,10 @@ struct SidebarNavigationView: View {
     /// still the page shown when the user comes back to Settings from another screen.
     @State private var settingsPage: SettingsPage = .keyboard
 
+    /// What is pushed over that page (Experiments, Sounds, a sound picker), emptied when
+    /// another page is chosen.
+    @State private var settingsPagePath = NavigationPath()
+
     var body: some View {
         Group {
             if selectedTab == 2 {
@@ -65,12 +69,16 @@ struct SidebarNavigationView: View {
                 } content: {
                     SettingsView(columnSelection: $settingsPage)
                 } detail: {
-                    NavigationStack {
+                    NavigationStack(path: $settingsPagePath) {
                         SettingsPageView(page: settingsPage)
                     }
-                    // A new page is a new stack: without the id, Sounds pushed from
-                    // Keyboard would stay on top after choosing Licenses.
-                    .id(settingsPage)
+                }
+                // A new page starts at its root, with nothing pushed over it. The pages it
+                // pushes are values (`KeyboardSettingsView.Page`, `SoundSettingsView.SoundEvent`)
+                // for this: an `.id` on the stack does not pop a page the split view's detail
+                // column already shows, and Sounds stayed on top of Licenses (simulator).
+                .onChange(of: settingsPage) { _, _ in
+                    settingsPagePath = NavigationPath()
                 }
             } else {
                 NavigationSplitView {

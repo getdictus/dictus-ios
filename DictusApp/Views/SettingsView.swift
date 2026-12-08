@@ -503,6 +503,10 @@ struct SettingsView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { refreshHasSomethingToClear() }
         }
+        // The pages the rows push in the single column, as values (`SettingsPage`).
+        .navigationDestination(for: SettingsPage.self) { page in
+            SettingsPageView(page: page)
+        }
         .navigationDestination(isPresented: $showPolishDebug) {
             SettingsPageView(page: .polishDebug)
         }
@@ -604,9 +608,7 @@ struct SettingsView: View {
             .listRowBackground(columnSelection.wrappedValue == page ? Color.dictusAccent.opacity(0.2) : nil)
             .accessibilityAddTraits(columnSelection.wrappedValue == page ? .isSelected : [])
         } else {
-            NavigationLink(title) {
-                SettingsPageView(page: page)
-            }
+            NavigationLink(title, value: page)
         }
     }
 
