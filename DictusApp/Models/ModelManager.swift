@@ -828,9 +828,10 @@ class ModelManager: ObservableObject {
             let config = WhisperKitConfig(
                 model: identifier,
                 modelFolder: modelFolder.path,
-                // Issues #370/#612: pre-A14 chips need the audio encoder off the Neural Engine.
+                // Issues #370/#612: pre-A14 chips need the audio encoder off the Neural Engine;
+                // #897: so does Turbo's on an A20 and later.
                 // This is the site the onboarding hang happens at (prewarm/compile).
-                computeOptions: WhisperComputeOptions.current(),
+                computeOptions: WhisperComputeOptions.current(forModel: identifier),
                 // Debug level so `WhisperKitPrewarmTrace` receives the per-sub-model
                 // messages (#897). Its callback drops every other line.
                 verbose: true,
@@ -1839,6 +1840,10 @@ final class WhisperKitPrewarmTrace {
 
     private init(identifier: String) {
         self.identifier = identifier
+        // #897: the compute units the audio encoder is compiled for, read from the same rule
+        // `WhisperComputeOptions.current(forModel:)` applies to the config. `cpuAndGPU` for
+        // Turbo on an A20 is the #897 fix; `default` there means the build predates it.
+        let audioEncoderPolicy = DeviceCapabilities.current().audioEncoderComputePolicy(forModel: identifier)
         let start = self.start
         let lastStage = self.lastStage
         // Called on WhisperKit's threads, hence no `self`.
@@ -1852,7 +1857,7 @@ final class WhisperKitPrewarmTrace {
                 details: "\(stage.rawValue) afterMs=\(Int(Date().timeIntervalSince(start) * 1000))"
             ))
         }
-        log("traceStarted")
+        log("traceStarted", "audioEncoder=\(audioEncoderPolicy.logLabel) ")
         heartbeat = Task { [weak self] in
             for _ in 0..<Self.heartbeatLimit {
                 try? await Task.sleep(nanoseconds: Self.heartbeatSeconds * 1_000_000_000)
