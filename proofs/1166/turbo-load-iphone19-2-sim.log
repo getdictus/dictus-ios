@@ -1,0 +1,8 @@
+[2026-12-08T08:55:15Z] INFO    [lifecycle] <APP> appLaunched version=2.1.1 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-08T08:55:15Z] INFO    [model] <APP> modelLoadStateChanged from=loading to=idle reason=stale-loading-cleared-at-launch
+[2026-12-08T08:55:15Z] INFO    [lifecycle] <APP> deviceCapabilitySnapshot model=iPhone19,2 ramGB=24 availableMB=0 thermal=nominal
+[2026-12-08T08:55:15Z] INFO    [model] <APP> modelLoadStateChanged from=idle to=loading reason=init-preload
+[2026-12-08T08:55:15Z] DEBUG   [keyboard] <APP> diagnosticProbe component=WhisperKitLoad instanceID=openai_whisper-large-v3-v20240930_turbo_632MB action=localModelResolved details=folder=openai_whisper-large-v3-v20240930_turbo_632MB download=false tokenizerCache=
+[2026-12-08T08:55:15Z] DEBUG   [keyboard] <APP> diagnosticProbe component=WhisperKitLoad instanceID=openai_whisper-large-v3-v20240930_turbo_632MB action=computePolicy details=audioEncoder=cpuAndGPU
+[2026-12-08T08:55:46Z] INFO    [model] <APP> modelLoadStateChanged from=loading to=ready reason=didBecomeActive-success
+[2026-12-08T08:55:46Z] INFO    [lifecycle] <APP> appWhisperKitLoaded model=openai_whisper-large-v3-v20240930_turbo_632MB
