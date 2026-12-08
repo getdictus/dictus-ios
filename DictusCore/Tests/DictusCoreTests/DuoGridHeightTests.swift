@@ -167,6 +167,39 @@ final class DuoGridHeightTests: XCTestCase {
         XCTAssertFalse(readMain)
     }
 
+    /// CodeRabbit on #1162: after a hot rotation the keyboard is re-presented outside a
+    /// window, and the key plane was computed from `UIScreen.main`, the cover, while the
+    /// height kept the open posture. Read through the same memory as the height, the plane
+    /// follows the open panel: Apple's open rows, which fit the open grids, not the cover's
+    /// (which skipped the upright grid and drew the turned one with the cover's keys).
+    func testPlaneOutsideAWindowFollowsTheRememberedOpenScreen() throws {
+        for (openScreen, posture, width) in [(openTurned, KeyPlaneDuoPosture.openTurned, CGFloat(655)),
+                                              (openUpright, .openUpright, 801)] {
+            var memory = KeyboardScreenMemory()
+            // In the window, before the rotation's re-presentation: the open panel.
+            XCTAssertEqual(memory.resolve(sceneScreen: openScreen, mainScreen: cover), openScreen)
+            // Out of a window: no scene screen, `UIScreen.main` is the cover.
+            let screen = memory.resolve(sceneScreen: nil, mainScreen: cover)
+            XCTAssertEqual(screen, openScreen, "the remembered open screen, not the cover")
+
+            let orientation: KeyPlaneOrientation = openScreen.width > openScreen.height ? .landscape : .portrait
+            let plane = KeyPlaneGeometry.forKeyboard(
+                mainScreen: cover, sceneScreen: screen, orientation: orientation, isFoldable: true, duoLayout: true
+            )
+            XCTAssertEqual(plane, KeyPlaneGeometry.appleDuo(posture), "\(posture)")
+            XCTAssertEqual(DuoGridHeight.posture(isFoldable: true, enabled: true, screen: screen), posture,
+                           "the plane and the height follow one posture")
+            let grid = DuoGridHeight.gridHeight(for: posture)
+            XCTAssertNotNil(plane.layout(rows: azerty, width: width, height: grid), "\(posture): Apple's rows fit")
+
+            // What the keyboard computed before the fix: the cover, from `UIScreen.main`.
+            let before = KeyPlaneGeometry.forKeyboard(
+                mainScreen: cover, sceneScreen: nil, orientation: orientation, isFoldable: true, duoLayout: true
+            )
+            XCTAssertEqual(before, KeyPlaneGeometry.appleDuo(.cover))
+        }
+    }
+
     // MARK: - The switch
 
     private let suiteName = "DuoGridHeightTests"

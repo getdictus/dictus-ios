@@ -123,10 +123,18 @@ enum KeyboardSceneOrientation {
     /// seen, the first `viewDidLoad` of the process). The order is `KeyboardScreenMemory`'s,
     /// tested in DictusCore.
     ///
-    /// Read only on a foldable iPhone with « Hauteurs iPhone Duo » on
-    /// (`KeyboardHeightProvider.duoPosture(for:)`), so no other iPhone reads it.
-    static var screenSize: CGSize {
-        screenMemory.resolve(sceneScreen: scene?.screen.bounds.size, mainScreen: UIScreen.main.bounds.size)
+    /// Read by the height path only on a foldable iPhone with « Hauteurs iPhone Duo » on
+    /// (`KeyboardHeightProvider.duoPosture(for:)`), and by the key plane only with
+    /// « Disposition iPhone Duo » on (`screenSize(seen:)`), so neither switch off reads it.
+    static var screenSize: CGSize { screenSize(seen: nil) }
+
+    /// The same memory, given the screen of the window a caller is in when it has one: the
+    /// key grid's own window, which the plane read before (#1157). Both paths share this one
+    /// memory, so a plane computed outside a window (the re-presentation after a rotation,
+    /// `viewWillAppear` → `updateTheme`) picks the posture the height was chosen for, not the
+    /// cover `UIScreen.main` reports on the open panel (CodeRabbit on #1162).
+    static func screenSize(seen: CGSize?) -> CGSize {
+        screenMemory.resolve(sceneScreen: seen ?? scene?.screen.bounds.size, mainScreen: UIScreen.main.bounds.size)
     }
 
     /// One per extension process, like `memory`, for the same reason.
