@@ -33,3 +33,18 @@ extension View {
         }
     }
 }
+
+/// Whether the app shows an entry to Dictus Pro at all: Settings' Dictus Pro row and the
+/// iPad sidebar's (#1174).
+///
+/// `paywallVisible` in Release; in Debug the forced entitlement (#460) also shows it, so
+/// the hub that arranges Smart Modes stays reachable (`SettingsView.proManagementVisible`).
+enum ProEntry {
+    static var isVisible: Bool {
+        #if DEBUG
+        return PremiumFlags.paywallVisible || PremiumFlags.debugProEntitlementForced
+        #else
+        return PremiumFlags.paywallVisible
+        #endif
+    }
+}
