@@ -66,15 +66,21 @@ struct SidebarNavigationView: View {
             }
             .navigationTitle(Text(verbatim: "Dictus"))
         } detail: {
-            NavigationStack {
-                switch selectedTab {
-                case 1: ModelManagerView(modelManager: modelManager)
-                case 2: SettingsView()
-                default: HomeView(modelManager: modelManager)
+            Group {
+                if selectedTab == 2 {
+                    // Settings brings its two columns, each with its own stack (#1176).
+                    SettingsColumnsView()
+                } else {
+                    NavigationStack {
+                        switch selectedTab {
+                        case 1: ModelManagerView(modelManager: modelManager)
+                        default: HomeView(modelManager: modelManager)
+                        }
+                    }
                 }
             }
             // One stack per screen, as each tab has its own: without the id a screen
-            // pushed in Settings would stay on top after choosing Home.
+            // pushed in Models would stay on top after choosing Home.
             .id(selectedTab)
         }
         .sheet(item: $voiceNotePresentation) { request in
