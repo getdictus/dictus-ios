@@ -144,7 +144,7 @@ struct PaywallView: View {
         // geometry on both the logo does not jump when the hub opens the paywall. The
         // cross floats over the content. Absent while the thank-you screen is up, so
         // the only way forward from it is Continue.
-        .overlay(alignment: .topLeading) {
+        .overlay(alignment: Self.closeButtonAlignment) {
             if !showPurchaseSuccess {
                 floatingCloseButton
             }
@@ -317,9 +317,23 @@ struct PaywallView: View {
         .accessibilityLabel("Close")
         // Distinct ids: with the offers cover up, the hub's cross is still in the tree.
         .accessibilityIdentifier(showsSales ? "paywall.close" : "proHub.close")
-        .padding(.leading, 16)
+        .padding(Self.closeButtonAlignment == .topLeading ? .leading : .trailing, 16)
         .padding(.top, 4)
     }
+
+    /// Top left on an iPhone, top right on an iPad (#1163).
+    ///
+    /// WHY: in a window, iPadOS 26 draws its window controls (close, minimise, tile) at
+    /// the top left, on the same spot as the cross, and a tap there opened the controls
+    /// instead of closing the screen (#783 audit). DictusApp runs as an iPhone app in a
+    /// compatibility window, where the top safe area did not clear the controls, so the
+    /// cross goes to the corner they never use.
+    ///
+    /// WHY the hardware identifier and not `userInterfaceIdiom`: in compatibility mode the
+    /// idiom reports `.phone` (same rule as `DeviceNoun`, #612). An iPhone keeps its
+    /// cross where it was.
+    private static let closeButtonAlignment: Alignment =
+        DeviceCapabilities.current().isIPad ? .topTrailing : .topLeading
 
     // MARK: - Paywall or hub (#913)
 
