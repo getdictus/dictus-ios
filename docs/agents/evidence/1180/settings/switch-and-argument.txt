@@ -1,0 +1,6 @@
+iPad Pro 13" (M5), iOS 27.2, Debug DictusApp 467ac246
+before the tap: Error: Could not find key 'dictus.keyboard.iPadLayout' in domain 'group.solutions.pivi.dictus'.
+after a tap on « Clavier iPad »: dictus.keyboard.iPadLayout = 1
+after a launch with -DictusDebugIPadLayout NO: dictus.keyboard.iPadLayout = 0
+after a launch with -DictusDebugIPadLayout YES: dictus.keyboard.iPadLayout = 1
+Iris's « Disposition iPad » key, untouched: dictus.experiments.iPadLayout = Error: Could not find key 'dictus.experiments.iPadLayout' in domain 'group.solutions.pivi.dictus'.

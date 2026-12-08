@@ -1,0 +1,9 @@
+develop: 2064x2752x 2752x2064x
+key before off run: Error: Could not find key 'dictus.keyboard.iPadLayout' in domain 'group.solutions.pivi.dictus'.
+branch-switch-off: 2064x2752x 2752x2064x
+key for on run: 1
+branch-switch-on: 2064x2752x 2752x2064x
+pro13 portrait branch-switch-off vs develop, below 440 pt: same 3863808
+pro13 portrait branch-switch-on vs develop, below 440 pt: same 3863808
+pro13 landscape branch-switch-off vs develop, below 440 pt: same 3258368
+pro13 landscape branch-switch-on vs develop, below 440 pt: same 3258368
