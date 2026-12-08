@@ -1,0 +1,173 @@
+[
+{
+"op": "tap",
+"name": "reset-0.2",
+"x": 380,
+"y": 243,
+"settle": 0.8
+},
+{
+"op": "pdrag",
+"name": "hold-0.20",
+"settle": 1.0,
+"x": 200.0,
+"y": 780.0,
+"dx": -60,
+"dy": 0,
+"hold": 0.2,
+"v": 120.0,
+"end": 0.1
+},
+{
+"op": "tap",
+"name": "reset-0.25",
+"x": 380,
+"y": 243,
+"settle": 0.8
+},
+{
+"op": "pdrag",
+"name": "hold-0.25",
+"settle": 1.0,
+"x": 200.0,
+"y": 780.0,
+"dx": -60,
+"dy": 0,
+"hold": 0.25,
+"v": 120.0,
+"end": 0.1
+},
+{
+"op": "tap",
+"name": "reset-0.3",
+"x": 380,
+"y": 243,
+"settle": 0.8
+},
+{
+"op": "pdrag",
+"name": "hold-0.30",
+"settle": 1.0,
+"x": 200.0,
+"y": 780.0,
+"dx": -60,
+"dy": 0,
+"hold": 0.3,
+"v": 120.0,
+"end": 0.1
+},
+{
+"op": "tap",
+"name": "reset-0.35",
+"x": 380,
+"y": 243,
+"settle": 0.8
+},
+{
+"op": "pdrag",
+"name": "hold-0.35",
+"settle": 1.0,
+"x": 200.0,
+"y": 780.0,
+"dx": -60,
+"dy": 0,
+"hold": 0.35,
+"v": 120.0,
+"end": 0.1
+},
+{
+"op": "tap",
+"name": "reset-0.4",
+"x": 380,
+"y": 243,
+"settle": 0.8
+},
+{
+"op": "pdrag",
+"name": "hold-0.40",
+"settle": 1.0,
+"x": 200.0,
+"y": 780.0,
+"dx": -60,
+"dy": 0,
+"hold": 0.4,
+"v": 120.0,
+"end": 0.1
+},
+{
+"op": "tap",
+"name": "reset-0.5",
+"x": 380,
+"y": 243,
+"settle": 0.8
+},
+{
+"op": "pdrag",
+"name": "hold-0.50",
+"settle": 1.0,
+"x": 200.0,
+"y": 780.0,
+"dx": -60,
+"dy": 0,
+"hold": 0.5,
+"v": 120.0,
+"end": 0.1
+},
+{
+"op": "tap",
+"name": "reset-tapdrift-12",
+"x": 380,
+"y": 243,
+"settle": 0.8
+},
+{
+"op": "pdrag",
+"name": "tapdrift-12",
+"settle": 1.0,
+"x": 200.0,
+"y": 780.0,
+"dx": -12,
+"dy": 0,
+"hold": 0.0,
+"v": 120.0,
+"end": 0.1
+},
+{
+"op": "tap",
+"name": "reset-tapdrift-24",
+"x": 380,
+"y": 243,
+"settle": 0.8
+},
+{
+"op": "pdrag",
+"name": "tapdrift-24",
+"settle": 1.0,
+"x": 200.0,
+"y": 780.0,
+"dx": -24,
+"dy": 0,
+"hold": 0.0,
+"v": 200.0,
+"end": 0.1
+},
+{
+"op": "tap",
+"name": "reset-tapdrift-40",
+"x": 380,
+"y": 243,
+"settle": 0.8
+},
+{
+"op": "pdrag",
+"name": "tapdrift-40",
+"settle": 1.0,
+"x": 200.0,
+"y": 780.0,
+"dx": -40,
+"dy": 0,
+"hold": 0.0,
+"v": 266.7,
+"end": 0.1
+}
+]

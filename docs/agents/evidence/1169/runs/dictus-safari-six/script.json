@@ -1,0 +1,85 @@
+[
+{
+"op": "tap",
+"name": "caret-end",
+"x": 380,
+"y": 243,
+"settle": 0.8
+},
+{
+"op": "shot",
+"name": "g0-start"
+},
+{
+"op": "pdrag",
+"name": "g1-left100-slow",
+"settle": 1.0,
+"x": 218.0,
+"y": 774.0,
+"dx": -100,
+"dy": 0,
+"hold": 0.7,
+"v": 83.3,
+"end": 0.1
+},
+{
+"op": "pdrag",
+"name": "g2-up45",
+"settle": 1.0,
+"x": 218.0,
+"y": 774.0,
+"dx": 0,
+"dy": -45,
+"hold": 0.7,
+"v": 45.0,
+"end": 0.1
+},
+{
+"op": "pdrag",
+"name": "g3-up25",
+"settle": 1.0,
+"x": 218.0,
+"y": 774.0,
+"dx": 0,
+"dy": -25,
+"hold": 0.7,
+"v": 25.0,
+"end": 0.1
+},
+{
+"op": "pdrag",
+"name": "g4-right120-flick",
+"settle": 1.0,
+"x": 218.0,
+"y": 774.0,
+"dx": 120,
+"dy": 0,
+"hold": 0.7,
+"v": 800.0,
+"end": 0.1
+},
+{
+"op": "pdrag",
+"name": "g5-down70",
+"settle": 1.0,
+"x": 218.0,
+"y": 774.0,
+"dx": 0,
+"dy": 70,
+"hold": 0.7,
+"v": 70.0,
+"end": 0.1
+},
+{
+"op": "pdrag",
+"name": "g6-diag-upleft",
+"settle": 1.0,
+"x": 218.0,
+"y": 774.0,
+"dx": -60,
+"dy": -30,
+"hold": 0.7,
+"v": 67.1,
+"end": 0.1
+}
+]

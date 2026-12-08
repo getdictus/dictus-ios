@@ -1,0 +1,13 @@
+{"wall":1796721947.391886,"op":"tap","name":"caret-end","readout":"R:t 140-140 len=140 «amp de test.|»","t":6.030487060546875}
+{"op":"gesture-start","name":"sel-tap","wall":1796721947.3920331,"t":6.0306340456008911}
+{"wall":1796721949.015377,"op":"gesture-end","name":"sel-tap","ok":true,"t":7.6539779901504517}
+{"t":8.8461650609970093,"op":"after","wall":1796721950.2075639,"name":"sel-tap","readout":"R:t 94-121 len=140 «ième ligne.⏎|e du cha» sel=«Quatrième ligne, la dernièr»","log":"L:46915:140 48173:121 48607:94-121"}
+{"wall":1796721951.3233299,"op":"tap","name":"caret-end-2","readout":"R:t 140-140 len=140 «amp de test.|»","t":9.9619300365447998}
+{"op":"gesture-start","name":"sel-hold","wall":1796721951.32336,"t":9.961961030960083}
+{"wall":1796721953.033921,"op":"gesture-end","name":"sel-hold","ok":true,"t":11.672518968582153}
+{"t":12.867645978927612,"op":"after","wall":1796721954.2290449,"name":"sel-hold","readout":"R:t 2-121 len=140 «Pr|e du cha» sel=«emière ligne du texte.⏎Deuxième ligne, un peu plus longue que la première.⏎Troisième ligne.⏎Quatrième ligne, la dernièr»","log":"L:46915:140 48173:121 48607:94-121 50342:140 52107:121 52423:102-121 52441:94-121 52758:2-121"}
+{"wall":1796721955.3467369,"op":"tap","name":"caret-end-3","readout":"R:t 140-140 len=140 «amp de test.|»","t":13.985337972640991}
+{"op":"gesture-start","name":"sel-tap-up","wall":1796721955.3467741,"t":13.985375046730042}
+{"wall":1796721957.4444141,"op":"gesture-end","name":"sel-tap-up","ok":true,"t":16.083011984825134}
+{"t":17.25847601890564,"op":"after","wall":1796721958.6198759,"name":"sel-tap-up","readout":"R:t 24-140 len=140 «ne du texte.|» sel=«⏎Deuxième ligne, un peu plus longue que la première.⏎Troisième ligne.⏎Quatrième ligne, la dernière du champ de test.»","log":"L:46915:140 48173:121 48607:94-121 50342:140 52107:121 52423:102-121 52441:94-121 52758:2-121 54321:140 57040:24-140"}
+{"op":"done","t":17.2585129737854,"wall":1796721958.6199121}

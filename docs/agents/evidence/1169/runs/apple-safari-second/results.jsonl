@@ -1,0 +1,13 @@
+{"wall":1796720714.764611,"op":"tap","name":"caret-end","readout":"R:t 140-140 len=140 «amp de test.|»","t":1.3376280069351196}
+{"op":"gesture-start","name":"sel-tap","wall":1796720714.7647729,"t":1.3377900123596191}
+{"wall":1796720716.3862791,"op":"gesture-end","name":"sel-tap","ok":true,"t":2.9592880010604858}
+{"t":4.4006050825119019,"op":"after","wall":1796720717.8275871,"name":"sel-tap","readout":"R:t 95-124 len=140 «ème ligne.⏎Q|u champ » sel=«uatrième ligne, la dernière d»","log":"L:13644:0 13646:140 15551:125 15559:124 15960:123-124 15981:95-124"}
+{"wall":1796720719.019304,"op":"tap","name":"caret-end-2","readout":"R:t 140-140 len=140 «amp de test.|»","t":5.5923210382461548}
+{"op":"gesture-start","name":"sel-hold","wall":1796720719.0193372,"t":5.5923550128936768}
+{"wall":1796720720.7351971,"op":"gesture-end","name":"sel-hold","ok":true,"t":7.3082129955291748}
+{"t":8.7467590570449829,"op":"after","wall":1796720722.1737421,"name":"sel-hold","readout":"R:t 20-95 len=140 « ligne du te|uatrième» sel=«xte.⏎Deuxième ligne, un peu plus longue que la première.⏎Troisième ligne.⏎Q»","log":"L:13644:0 13646:140 15551:125 15559:124 15960:123-124 15981:95-124 17917:140 19490:95 19794:94 20129:94-95 20135:93-95 20445:1-95 20478:4-95 20493:8-95 20532:13-95 20541:20-95"}
+{"wall":1796720723.344486,"op":"tap","name":"caret-end-3","readout":"R:t 93-93 len=140 «sième ligne.|⏎Quatriè»","t":9.9175029993057251}
+{"op":"gesture-start","name":"sel-tap-up","wall":1796720723.344527,"t":9.9175450801849365}
+{"wall":1796720725.446481,"op":"gesture-end","name":"sel-tap-up","ok":true,"t":12.019497990608215}
+{"t":13.350703001022339,"op":"after","wall":1796720726.7776971,"name":"sel-tap-up","readout":"R:t 6-44 len=140 «Premiè|peu plus» sel=«re ligne du texte.⏎Deuxième ligne, un »","log":"L:13644:0 13646:140 15551:125 15559:124 15960:123-124 15981:95-124 17917:140 19490:95 19794:94 20129:94-95 20135:93-95 20445:1-95 20478:4-95 20493:8-95 20532:13-95 20541:20-95 22268:93 23780:44 25028:8-44 25043:6-44"}
+{"op":"done","t":13.350749969482422,"wall":1796720726.7777309}
