@@ -1,0 +1,126 @@
+### apple-landscape-idle.png: screen 1376x1032 pt, keyboard top 534, frame 1376x498
+-- Apple bar (y 538 to 594.)
+obj 1: x 3.0-12.5 w 9.5 | y 538.0-548.5 h 10.5 | centre 7.8,543.2
+obj 2: x 30.5-48.0 w 17.5 | y 550.5-568.0 h 17.5 | centre 39.2,559.2
+obj 3: x 76.5-94.0 w 17.5 | y 550.5-568.0 h 17.5 | centre 85.2,559.2
+obj 4: x 122.0-140.0 w 18.0 | y 549.0-572.0 h 23.0 | centre 131.0,560.5
+obj 5: x 575.0-576.0 w 1.0 | y 550.0-579.0 h 29.0 | centre 575.5,564.5
+obj 6: x 799.0-800.0 w 1.0 | y 550.0-579.0 h 29.0 | centre 799.5,564.5
+obj 7: x 1361.5-1373.5 w 12.0 | y 538.0-551.5 h 13.5 | centre 1367.5,544.8
+-- first key row
+row 1: y 597.0-672.0 h 75.0 | 14 keys, first x 5.0, last end 1371.0
+   widths: 84.5 85.0 84.5 84.5 84.5 85.0 84.5 84.5 84.5 85.0 84.5 84.5 85.0 135.5
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0
+### apple-portrait-idle.png: screen 1032x1376 pt, keyboard top 973, frame 1032x403
+-- Apple bar (y 977 to 1031.)
+obj 1: x 3.0-12.5 w 9.5 | y 977.0-987.5 h 10.5 | centre 7.8,982.2
+obj 2: x 30.5-48.0 w 17.5 | y 989.5-1007.0 h 17.5 | centre 39.2,998.2
+obj 3: x 76.5-94.0 w 17.5 | y 989.5-1007.0 h 17.5 | centre 85.2,998.2
+obj 4: x 122.0-140.0 w 18.0 | y 988.0-1011.0 h 23.0 | centre 131.0,999.5
+obj 5: x 437.5-438.5 w 1.0 | y 989.0-1018.0 h 29.0 | centre 438.0,1003.5
+obj 6: x 592.5-593.5 w 1.0 | y 989.0-1018.0 h 29.0 | centre 593.0,1003.5
+obj 7: x 1017.5-1029.5 w 12.0 | y 977.0-990.5 h 13.5 | centre 1023.5,983.8
+-- first key row
+row 1: y 1034.0-1092.0 h 58.0 | 14 keys, first x 3.5, last end 1028.5
+   widths: 64.0 64.0 64.0 64.0 64.0 64.0 64.0 64.0 64.0 64.0 63.5 64.0 64.0 102.5
+   gaps:   7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0
+### dictus-off-landscape-idle.png: screen 1376x1032 pt, keyboard top 429, frame 1376x603
+-- Dictus toolbar (y 484 to 536)
+obj 1: x 11.5-68.5 w 57.0 | y 493.5-530.5 h 37.0 | centre 40.0,512.0
+obj 2: x 1297.0-1365.0 w 68.0 | y 488.0-536.0 h 48.0 | centre 1331.0,512.0
+-- first key row
+row 1: y 540.0-651.0 h 111.0 | 10 keys, first x 4.0, last end 1372.0
+   widths: 129.5 129.5 129.5 129.5 129.5 129.5 129.5 129.5 129.5 129.5
+   gaps:   8.0 8.0 8.5 8.0 8.0 8.0 8.5 8.0 8.0
+### dictus-off-portrait-idle.png: screen 1032x1376 pt, keyboard top 865, frame 1032x511
+-- Dictus toolbar (y 920 to 972)
+obj 1: x 11.5-68.5 w 57.0 | y 929.5-966.5 h 37.0 | centre 40.0,948.0
+obj 2: x 953.0-1021.0 w 68.0 | y 924.0-972.0 h 48.0 | centre 987.0,948.0
+-- first key row
+row 1: y 975.5-1064.5 h 89.0 | 10 keys, first x 3.0, last end 1029.0
+   widths: 97.0 97.0 97.0 97.0 97.0 97.0 97.0 97.0 97.0 97.0
+   gaps:   6.0 6.5 6.0 6.5 6.0 6.5 6.0 6.0 6.5
+### dictus-on-landscape-idle.png: screen 1376x1032 pt, keyboard top 429, frame 1376x603
+-- Dictus toolbar (y 484 to 536)
+obj 1: x 4.5-77.5 w 73.0 | y 486.5-533.5 h 47.0 | centre 41.0,510.0
+obj 2: x 1299.0-1371.0 w 72.0 | y 487.0-533.0 h 46.0 | centre 1335.0,510.0
+-- first key row
+row 1: y 540.0-651.0 h 111.0 | 10 keys, first x 4.0, last end 1372.0
+   widths: 129.5 129.5 129.5 129.5 129.5 129.5 129.5 129.5 129.5 129.5
+   gaps:   8.0 8.0 8.5 8.0 8.0 8.0 8.5 8.0 8.0
+### dictus-on-portrait-idle.png: screen 1032x1376 pt, keyboard top 865, frame 1032x511
+-- Dictus toolbar (y 920 to 972)
+obj 1: x 3.0-76.0 w 73.0 | y 922.5-969.5 h 47.0 | centre 39.5,946.0
+obj 2: x 956.5-1028.5 w 72.0 | y 923.0-969.0 h 46.0 | centre 992.5,946.0
+-- first key row
+row 1: y 975.5-1064.5 h 89.0 | 10 keys, first x 3.0, last end 1029.0
+   widths: 97.0 97.0 97.0 97.0 97.0 97.0 97.0 97.0 97.0 97.0
+   gaps:   6.0 6.5 6.0 6.5 6.0 6.5 6.0 6.0 6.5
+### apple-landscape-typed.png: screen 1376x1032 pt, keyboard top 534, frame 1376x498
+-- Apple bar (y 538 to 594.)
+obj 1: x 3.0-12.5 w 9.5 | y 538.0-548.5 h 10.5 | centre 7.8,543.2
+obj 2: x 30.5-48.0 w 17.5 | y 550.5-568.0 h 17.5 | centre 39.2,559.2
+obj 3: x 76.5-94.0 w 17.5 | y 550.5-568.0 h 17.5 | centre 85.2,559.2
+obj 4: x 122.0-140.0 w 18.0 | y 549.0-572.0 h 23.0 | centre 131.0,560.5
+obj 5: x 445.5-482.5 w 37.0 | y 558.0-574.0 h 16.0 | centre 464.0,566.0
+obj 6: x 575.0-576.0 w 1.0 | y 550.0-579.0 h 29.0 | centre 575.5,564.5
+obj 7: x 799.0-800.0 w 1.0 | y 550.0-579.0 h 29.0 | centre 799.5,564.5
+obj 8: x 1361.5-1373.5 w 12.0 | y 538.0-551.5 h 13.5 | centre 1367.5,544.8
+-- first key row
+row 1: y 597.0-672.0 h 75.0 | 14 keys, first x 5.0, last end 1371.0
+   widths: 84.5 85.0 84.5 84.5 84.5 85.0 84.5 84.5 84.5 85.0 84.5 84.5 85.0 135.5
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0
+### apple-portrait-typed.png: screen 1032x1376 pt, keyboard top 973, frame 1032x403
+-- Apple bar (y 977 to 1031.)
+obj 1: x 3.0-12.5 w 9.5 | y 977.0-987.5 h 10.5 | centre 7.8,982.2
+obj 2: x 30.5-48.0 w 17.5 | y 989.5-1007.0 h 17.5 | centre 39.2,998.2
+obj 3: x 76.5-94.0 w 17.5 | y 989.5-1007.0 h 17.5 | centre 85.2,998.2
+obj 4: x 122.0-140.0 w 18.0 | y 988.0-1011.0 h 23.0 | centre 131.0,999.5
+obj 5: x 342.5-379.5 w 37.0 | y 997.0-1013.0 h 16.0 | centre 361.0,1005.0
+obj 6: x 437.5-438.5 w 1.0 | y 989.0-1018.0 h 29.0 | centre 438.0,1003.5
+obj 7: x 592.5-593.5 w 1.0 | y 989.0-1018.0 h 29.0 | centre 593.0,1003.5
+obj 8: x 1017.5-1029.5 w 12.0 | y 977.0-990.5 h 13.5 | centre 1023.5,983.8
+-- first key row
+row 1: y 1034.0-1092.0 h 58.0 | 14 keys, first x 3.5, last end 1028.5
+   widths: 64.0 64.0 64.0 64.0 64.0 64.0 64.0 64.0 64.0 64.0 63.5 64.0 64.0 102.5
+   gaps:   7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0
+### dictus-off-landscape-typed.png: screen 1376x1032 pt, keyboard top 429, frame 1376x603
+-- Dictus toolbar (y 484 to 536)
+obj 1: x 201.5-247.5 w 46.0 | y 505.0-521.5 h 16.5 | centre 224.5,513.2
+obj 2: x 438.5-863.5 w 425.0 | y 494.0-530.0 h 36.0 | centre 651.0,512.0
+obj 3: x 1063.0-1092.0 w 29.0 | y 506.0-518.5 h 12.5 | centre 1077.5,512.2
+obj 4: x 1297.0-1365.0 w 68.0 | y 488.0-536.0 h 48.0 | centre 1331.0,512.0
+-- first key row
+row 1: y 502.0-522.0 h 20.0 | 2 keys, first x 438.5, last end 1365.0
+   widths: 425.0 68.0
+   gaps:   433.5
+### dictus-off-portrait-typed.png: screen 1032x1376 pt, keyboard top 865, frame 1032x511
+-- Dictus toolbar (y 920 to 972)
+obj 1: x 144.0-190.0 w 46.0 | y 941.0-957.5 h 16.5 | centre 167.0,949.2
+obj 2: x 323.5-634.5 w 311.0 | y 930.0-966.0 h 36.0 | centre 479.0,948.0
+obj 3: x 776.5-805.5 w 29.0 | y 942.0-954.5 h 12.5 | centre 791.0,948.2
+obj 4: x 953.0-1021.0 w 68.0 | y 924.0-972.0 h 48.0 | centre 987.0,948.0
+-- first key row
+row 1: y 935.5-960.5 h 25.0 | 2 keys, first x 323.5, last end 1021.0
+   widths: 311.0 68.0
+   gaps:   318.5
+### dictus-on-landscape-typed.png: screen 1376x1032 pt, keyboard top 429, frame 1376x603
+-- Dictus toolbar (y 484 to 536)
+obj 1: x 440.5-486.5 w 46.0 | y 503.0-519.5 h 16.5 | centre 463.5,511.2
+obj 2: x 576.5-799.5 w 223.0 | y 487.0-533.0 h 46.0 | centre 688.0,510.0
+obj 3: x 898.0-927.0 w 29.0 | y 504.0-516.5 h 12.5 | centre 912.5,510.2
+obj 4: x 1299.0-1371.0 w 72.0 | y 487.0-533.0 h 46.0 | centre 1335.0,510.0
+-- first key row
+row 1: y 540.0-651.0 h 111.0 | 10 keys, first x 4.0, last end 1372.0
+   widths: 129.5 129.5 129.5 129.5 129.5 129.5 129.5 129.5 129.5 129.5
+   gaps:   8.0 8.0 8.5 8.0 8.0 8.0 8.5 8.0 8.0
+### dictus-on-portrait-typed.png: screen 1032x1376 pt, keyboard top 865, frame 1032x511
+-- Dictus toolbar (y 920 to 972)
+obj 1: x 337.5-383.5 w 46.0 | y 939.0-955.5 h 16.5 | centre 360.5,947.2
+obj 2: x 439.0-593.0 w 154.0 | y 923.0-969.0 h 46.0 | centre 516.0,946.0
+obj 3: x 657.0-686.0 w 29.0 | y 940.0-952.5 h 12.5 | centre 671.5,946.2
+obj 4: x 956.5-1028.5 w 72.0 | y 923.0-969.0 h 46.0 | centre 992.5,946.0
+-- first key row
+row 1: y 975.5-1064.5 h 89.0 | 11 keys, first x 3.0, last end 1029.0
+   widths: 97.0 97.0 97.0 97.0 97.0 97.0 97.0 97.0 97.0 42.5 52.0
+   gaps:   6.0 6.5 6.0 6.5 6.0 6.5 6.0 6.0 6.5 2.5

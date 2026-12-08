@@ -1,0 +1,30 @@
+dictus-off-landscape-idle.png — develop vs branch, same switch: identical: 0 of 1761984 px differ (y 178.0 pt to bottom)
+dictus-off-landscape-typed.png — develop vs branch, same switch: identical: 0 of 1761984 px differ (y 178.0 pt to bottom)
+dictus-off-portrait-idle.png — develop vs branch, same switch: DIFFER: 8 of 1186704 px, box x 12.666666666666666-19.666666666666668 y 851.3333333333334-858.6666666666666 pt
+dictus-off-portrait-typed.png — develop vs branch, same switch: identical: 0 of 1186704 px differ (y 546.0 pt to bottom)
+dictus-on-landscape-idle.png — develop vs branch, same switch: identical: 0 of 1761984 px differ (y 178.0 pt to bottom)
+dictus-on-landscape-typed.png — develop vs branch, same switch: identical: 0 of 1761984 px differ (y 178.0 pt to bottom)
+dictus-on-portrait-idle.png — develop vs branch, same switch: DIFFER: 25 of 1186704 px, box x 12.333333333333334-38.333333333333336 y 546.0-858.6666666666666 pt
+dictus-on-portrait-typed.png — develop vs branch, same switch: identical: 0 of 1186704 px differ (y 546.0 pt to bottom)
+branch switch off vs on, portrait-idle: DIFFER: 17 of 1186704 px, box x 12.333333333333334-38.333333333333336 y 546.0-550.6666666666666 pt
+develop vs branch switch on, portrait-idle: DIFFER: 25 of 1186704 px, box x 12.333333333333334-38.333333333333336 y 546.0-858.6666666666666 pt
+branch switch off vs on, portrait-typed: identical: 0 of 1186704 px differ (y 546.0 pt to bottom)
+develop vs branch switch on, portrait-typed: identical: 0 of 1186704 px differ (y 546.0 pt to bottom)
+branch switch off vs on, landscape-idle: identical: 0 of 1761984 px differ (y 178.0 pt to bottom)
+develop vs branch switch on, landscape-idle: identical: 0 of 1761984 px differ (y 178.0 pt to bottom)
+branch switch off vs on, landscape-typed: identical: 0 of 1761984 px differ (y 178.0 pt to bottom)
+develop vs branch switch on, landscape-typed: identical: 0 of 1761984 px differ (y 178.0 pt to bottom)
+develop off vs develop on (develop ignores the switch), portrait-idle: identical: 0 of 1186704 px differ (y 546.0 pt to bottom)
+develop off vs develop on (develop ignores the switch), portrait-typed: identical: 0 of 1186704 px differ (y 546.0 pt to bottom)
+develop off vs develop on (develop ignores the switch), landscape-idle: identical: 0 of 1761984 px differ (y 178.0 pt to bottom)
+develop off vs develop on (develop ignores the switch), landscape-typed: identical: 0 of 1761984 px differ (y 178.0 pt to bottom)
+iphone-develop/dictus-off vs iphone-k6a2/dictus-off: identical: 0 of 183312 px differ (y 1.5 pt to bottom)
+iphone-develop/dictus-off vs iphone-k6a2/dictus-on: DIFFER: 7 of 183312 px, box x 12.333333333333334-30.0 y 1.3333333333333333-4.666666666666667 pt
+develop vs branch (2nd sample) switch on, portrait-idle: identical: 0 of 1186704 px differ (y 546.0 pt to bottom)
+develop vs branch (2nd sample) switch on, portrait-typed: identical: 0 of 1186704 px differ (y 546.0 pt to bottom)
+develop vs branch (2nd sample) switch on, landscape-idle: DIFFER: 21 of 1761984 px, box x 10.333333333333334-865.0 y 373.3333333333333-393.3333333333333 pt
+develop vs branch (2nd sample) switch on, landscape-typed: identical: 0 of 1761984 px differ (y 178.0 pt to bottom)
+develop vs branch (2nd sample) switch off, portrait-idle: identical: 0 of 1186704 px differ (y 546.0 pt to bottom)
+develop vs branch (2nd sample) switch off, portrait-typed: identical: 0 of 1186704 px differ (y 546.0 pt to bottom)
+develop vs branch (2nd sample) switch off, landscape-idle: DIFFER: 30 of 1761984 px, box x 10.333333333333334-73.66666666666667 y 178.0-216.33333333333334 pt
+develop vs branch (2nd sample) switch off, landscape-typed: identical: 0 of 1761984 px differ (y 178.0 pt to bottom)

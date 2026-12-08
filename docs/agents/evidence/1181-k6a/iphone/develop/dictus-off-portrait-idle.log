@@ -1,0 +1,19 @@
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-12-08 23:35:07.129 Df KbProbe[95200:26a6949] [kbprobe:probe] KBPROBE sceneGeometry orient=1 prev=0 screen=402x874 coord=402x874
+2026-12-08 23:35:07.206 Df KbProbe[95200:26a6949] [kbprobe:probe] KBPROBE scene willConnect screen=402x874
+2026-12-08 23:35:07.589 Df KbProbe[95200:26a6949] [kbprobe:probe] KBPROBE state why=inputModeChange regions=none sceneOrient=1 sceneScreen=402x874 mainScreen=402x874 screens=402x874 window=402x874 idiom=0 h=1 v=2 first=true kb=0,0,0x0 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+2026-12-08 23:35:07.930 Df KbProbe[95200:26a6949] [kbprobe:probe] KBPROBE state why=focus:viewDidAppear regions=none sceneOrient=1 sceneScreen=402x874 mainScreen=402x874 screens=402x874 window=402x874 idiom=0 h=1 v=2 first=true kb=0,0,0x0 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+2026-12-08 23:35:08.119 Df KbProbe[95200:26a6949] [kbprobe:probe] KBPROBE state why=didBecomeActive regions=none sceneOrient=1 sceneScreen=402x874 mainScreen=402x874 screens=402x874 window=402x874 idiom=0 h=1 v=2 first=true kb=0,0,0x0 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+2026-12-08 23:35:08.500 Df KbProbe[95200:26a6949] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,546,402x328 inWindow=0,546,402x328 notifScreen=402x874
+2026-12-08 23:35:08.500 Df KbProbe[95200:26a6949] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=occ:0,0,402x54:true sceneOrient=1 sceneScreen=402x874 mainScreen=402x874 screens=402x874 window=402x874 idiom=0 h=1 v=2 first=true kb=0,546,402x328 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+2026-12-08 23:35:08.501 Df KbProbe[95200:26a6949] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,546,402x328 inWindow=0,546,402x328 notifScreen=402x874
+2026-12-08 23:35:08.502 Df KbProbe[95200:26a6949] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=occ:0,0,402x54:true sceneOrient=1 sceneScreen=402x874 mainScreen=402x874 screens=402x874 window=402x874 idiom=0 h=1 v=2 first=true kb=0,546,402x328 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+2026-12-08 23:35:08.502 Df KbProbe[95200:26a6949] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,546,402x328 inWindow=0,546,402x328 notifScreen=402x874
+2026-12-08 23:35:08.503 Df KbProbe[95200:26a6949] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=occ:0,0,402x54:true sceneOrient=1 sceneScreen=402x874 mainScreen=402x874 screens=402x874 window=402x874 idiom=0 h=1 v=2 first=true kb=0,546,402x328 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+2026-12-08 23:35:08.555 Df KbProbe[95200:26a6949] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,546,402x328 inWindow=0,546,402x328 notifScreen=402x874
+2026-12-08 23:35:08.556 Df KbProbe[95200:26a6949] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=occ:0,0,402x54:true sceneOrient=1 sceneScreen=402x874 mainScreen=402x874 screens=402x874 window=402x874 idiom=0 h=1 v=2 first=true kb=0,546,402x328 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+2026-12-08 23:35:08.556 Df KbProbe[95200:26a6949] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,546,402x328 inWindow=0,546,402x328 notifScreen=402x874
+2026-12-08 23:35:08.557 Df KbProbe[95200:26a6949] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=occ:0,0,402x54:true sceneOrient=1 sceneScreen=402x874 mainScreen=402x874 screens=402x874 window=402x874 idiom=0 h=1 v=2 first=true kb=0,546,402x328 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+2026-12-08 23:35:08.557 Df KbProbe[95200:26a6949] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,546,402x328 inWindow=0,546,402x328 notifScreen=402x874
+2026-12-08 23:35:08.558 Df KbProbe[95200:26a6949] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=occ:0,0,402x54:true sceneOrient=1 sceneScreen=402x874 mainScreen=402x874 screens=402x874 window=402x874 idiom=0 h=1 v=2 first=true kb=0,546,402x328 mode=fr_FR@sw=AZERTY-French;hw=Automatic

@@ -1,0 +1,42 @@
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-12-08 23:19:29.903 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE sceneGeometry orient=1 prev=0 screen=820x1180 coord=820x1180
+2026-12-08 23:19:29.954 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE scene willConnect screen=820x1180
+2026-12-08 23:19:30.122 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE state why=inputModeChange regions=none sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=820x1180 idiom=1 h=2 v=2 first=true kb=0,0,0x0 mode=com.pivi.dictus.keyboard
+2026-12-08 23:19:30.448 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE state why=focus:viewDidAppear regions=none sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=820x1180 idiom=1 h=2 v=2 first=true kb=0,0,0x0 mode=com.pivi.dictus.keyboard
+2026-12-08 23:19:30.459 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE kb WillHide endScreen=0,1180,820x0 inWindow=0,1180,820x0 notifScreen=820x1180
+2026-12-08 23:19:30.459 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE state why=kb:WillHide regions=none sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=820x1180 idiom=1 h=2 v=2 first=true kb=0,1180,820x0 mode=com.pivi.dictus.keyboard
+2026-12-08 23:19:30.477 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,1180,820x0 inWindow=0,1180,820x0 notifScreen=820x1180
+2026-12-08 23:19:30.477 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=none sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=820x1180 idiom=1 h=2 v=2 first=true kb=0,1180,820x0 mode=com.pivi.dictus.keyboard
+2026-12-08 23:19:30.479 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE kb DidHide endScreen=0,1180,820x0 inWindow=0,1180,820x0 notifScreen=820x1180
+2026-12-08 23:19:30.479 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE state why=kb:DidHide regions=none sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=820x1180 idiom=1 h=2 v=2 first=true kb=0,1180,820x0 mode=com.pivi.dictus.keyboard
+2026-12-08 23:19:30.870 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE state why=didBecomeActive regions=none sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=820x1180 idiom=1 h=2 v=2 first=true kb=0,1180,820x0 mode=com.pivi.dictus.keyboard
+2026-12-08 23:19:31.151 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,1105,820x75 inWindow=0,1105,820x75 notifScreen=820x1180
+2026-12-08 23:19:31.152 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=occ:0,0,820x32:true sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=820x1180 idiom=1 h=2 v=2 first=true kb=0,1105,820x75 mode=com.pivi.dictus.keyboard
+2026-12-08 23:19:31.155 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,1105,820x75 inWindow=0,1105,820x75 notifScreen=820x1180
+2026-12-08 23:19:31.156 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=occ:0,0,820x32:true sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=820x1180 idiom=1 h=2 v=2 first=true kb=0,1105,820x75 mode=com.pivi.dictus.keyboard
+2026-12-08 23:19:31.156 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,1105,820x75 inWindow=0,1105,820x75 notifScreen=820x1180
+2026-12-08 23:19:31.157 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=occ:0,0,820x32:true sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=820x1180 idiom=1 h=2 v=2 first=true kb=0,1105,820x75 mode=com.pivi.dictus.keyboard
+2026-12-08 23:19:31.176 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,1105,820x75 inWindow=0,1105,820x75 notifScreen=820x1180
+2026-12-08 23:19:31.176 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=occ:0,0,820x32:true sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=820x1180 idiom=1 h=2 v=2 first=true kb=0,1105,820x75 mode=com.pivi.dictus.keyboard
+2026-12-08 23:19:31.176 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,1105,820x75 inWindow=0,1105,820x75 notifScreen=820x1180
+2026-12-08 23:19:31.176 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=occ:0,0,820x32:true sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=820x1180 idiom=1 h=2 v=2 first=true kb=0,1105,820x75 mode=com.pivi.dictus.keyboard
+2026-12-08 23:19:31.177 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,1105,820x75 inWindow=0,1105,820x75 notifScreen=820x1180
+2026-12-08 23:19:31.178 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=occ:0,0,820x32:true sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=820x1180 idiom=1 h=2 v=2 first=true kb=0,1105,820x75 mode=com.pivi.dictus.keyboard
+2026-12-08 23:19:32.215 Df DictusKeyboard[49017:268a008] [com.pivi.dictus:keyboard] hostReturn hostId=none outcome=harvest arbiterSays=<no-state>
+2026-12-08 23:19:32.231 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,850,820x330 inWindow=0,850,820x330 notifScreen=820x1180
+2026-12-08 23:19:32.231 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=occ:0,0,820x32:true sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=820x1180 idiom=1 h=2 v=2 first=true kb=0,850,820x330 mode=com.pivi.dictus.keyboard
+2026-12-08 23:19:32.233 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,850,820x330 inWindow=0,850,820x330 notifScreen=820x1180
+2026-12-08 23:19:32.233 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=occ:0,0,820x32:true sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=820x1180 idiom=1 h=2 v=2 first=true kb=0,850,820x330 mode=com.pivi.dictus.keyboard
+2026-12-08 23:19:32.235 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,850,820x330 inWindow=0,850,820x330 notifScreen=820x1180
+2026-12-08 23:19:32.235 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=occ:0,0,820x32:true sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=820x1180 idiom=1 h=2 v=2 first=true kb=0,850,820x330 mode=com.pivi.dictus.keyboard
+2026-12-08 23:19:32.246 I  DictusKeyboard[49017:268a008] [com.pivi.dictus:keyboard] keyboardDidAppear
+2026-12-08 23:19:32.246 Df DictusKeyboard[49017:268a008] [com.pivi.dictus:keyboard] hostReturn hostId=none outcome=arbiter-already atLoad-installed connection-connected
+2026-12-08 23:19:32.246 Df DictusKeyboard[49017:268a008] [com.pivi.dictus:keyboard] hostReturn hostId=none outcome=harvest arbiterSays=<no-state>
+2026-12-08 23:19:32.272 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,739,820x441 inWindow=0,739,820x441 notifScreen=820x1180
+2026-12-08 23:19:32.272 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=occ:0,0,820x32:true sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=820x1180 idiom=1 h=2 v=2 first=true kb=0,739,820x441 mode=com.pivi.dictus.keyboard
+2026-12-08 23:19:32.274 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,739,820x441 inWindow=0,739,820x441 notifScreen=820x1180
+2026-12-08 23:19:32.274 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=occ:0,0,820x32:true sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=820x1180 idiom=1 h=2 v=2 first=true kb=0,739,820x441 mode=com.pivi.dictus.keyboard
+2026-12-08 23:19:32.276 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,739,820x441 inWindow=0,739,820x441 notifScreen=820x1180
+2026-12-08 23:19:32.276 Df KbProbe[48960:2689f54] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=occ:0,0,820x32:true sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=820x1180 idiom=1 h=2 v=2 first=true kb=0,739,820x441 mode=com.pivi.dictus.keyboard
+2026-12-08 23:19:32.407 Df DictusKeyboard[49017:268a008] [com.pivi.dictus:keyboard] hostReturn hostId=none outcome=harvest arbiterSays=study.kbprobe@pid48960
