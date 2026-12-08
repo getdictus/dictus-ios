@@ -1240,6 +1240,28 @@
         }
       }
     },
+    "iPad layout" : {
+      "comment" : "Settings › Keyboard › Experiments: switch for the app's sidebar on an iPad in a wide window (#1174).",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disposition iPad"
+          }
+        }
+      }
+    },
+    "On an iPad, in a wide window, the app shows a sidebar instead of the tab bar." : {
+      "comment" : "Settings › Keyboard › Experiments: footer of the iPad layout switch (#1174).",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur un iPad, dans une fenêtre large, l’app affiche une barre latérale à la place de la barre d’onglets."
+          }
+        }
+      }
+    },
     "Add" : {
       "comment" : "Vocabulary suggestion row: opens the new-term sheet prefilled with the word as a variant (#512).",
       "localizations" : {
