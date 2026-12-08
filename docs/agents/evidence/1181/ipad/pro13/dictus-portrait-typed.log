@@ -1,0 +1,3 @@
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-12-08 16:56:25.395 Db DictusKeyboard[9437:25aa997] [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardMemory instanceID=580F12E4 action=tick details=mb=22 lang=fr

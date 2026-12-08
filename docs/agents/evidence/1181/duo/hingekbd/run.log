@@ -1,0 +1,890 @@
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-12-08 17:03:18.355 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE sceneGeometry orient=4 prev=0 screen=951x669 coord=951x669
+2026-12-08 17:03:18.629 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE scene willConnect screen=951x669
+2026-12-08 17:03:18.708 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=inputModeChange regions=none sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=false kb=0,0,0x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:18.709 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=didBecomeActive regions=none sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=false kb=0,0,0x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:18.744 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=3 angleDeg=180.0
+2026-12-08 17:03:18.745 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=false kb=0,0,0x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:19.562 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=focus:viewDidAppear regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,0,0x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:19.853 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,646,951x23 inWindow=0,646,951x23 notifScreen=951x669
+2026-12-08 17:03:19.853 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,646,951x23 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:19.975 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,646,951x23 inWindow=0,646,951x23 notifScreen=951x669
+2026-12-08 17:03:19.976 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,646,951x23 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:19.976 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,646,951x23 inWindow=0,646,951x23 notifScreen=951x669
+2026-12-08 17:03:19.976 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,646,951x23 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:20.154 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD coreMotion deviceMotion=false accel=false gyro=false auth=3 fullAccess=false
+2026-12-08 17:03:20.186 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif NSUserDefaultsDidChangeNotification
+2026-12-08 17:03:20.186 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=layout orient=1 coord=466x678 screen=466x678 regions=none view=466x678 window=0,0,466x678 main=466x678 screens=466x678|669x951 h=1 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:03:20.225 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIActiveViewServiceSessionDidChangeNotification
+2026-12-08 17:03:20.225 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceSessionDidInvalidateNotification
+2026-12-08 17:03:20.226 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneWillUpdateEffectiveGeometryNotification
+2026-12-08 17:03:20.226 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneDidUpdateEffectiveGeometryNotification
+2026-12-08 17:03:20.227 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UISceneWillConnectNotification
+2026-12-08 17:03:20.227 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowDidResignKeyNotification
+2026-12-08 17:03:20.227 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UISSystemReferenceAngleChangedNotification
+2026-12-08 17:03:20.228 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowDidMoveToScreenNotification
+2026-12-08 17:03:20.228 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenBasedWindowSceneDidAttachWindowNotification
+2026-12-08 17:03:20.228 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceSessionWasCreatedNotification
+2026-12-08 17:03:20.228 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UITextEffectsWindowIsHostedNotification
+2026-12-08 17:03:20.228 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowDidBecomeKeyNotification
+2026-12-08 17:03:20.228 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UISceneDidBecomeKeyNotification
+2026-12-08 17:03:20.229 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UISceneDidDisconnectNotification
+2026-12-08 17:03:20.230 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostDidUpdateUnderlapsStatusBar
+2026-12-08 17:03:20.233 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationWillChangeStatusBarOrientationNotification
+2026-12-08 17:03:20.233 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationWillChangeStatusBarFrameNotification
+2026-12-08 17:03:20.233 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDefaultTraitCollectionDidChangeNotification
+2026-12-08 17:03:20.234 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenInterfaceOrientationDidChangeNotification
+2026-12-08 17:03:20.234 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneWillUpdateEffectiveGeometryNotification
+2026-12-08 17:03:20.234 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneDidUpdateEffectiveGeometryNotification
+2026-12-08 17:03:20.234 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationDidChangeStatusBarOrientationNotification
+2026-12-08 17:03:20.234 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationDidChangeStatusBarFrameNotification
+2026-12-08 17:03:20.234 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostDidUpdateUnderlapsStatusBar
+2026-12-08 17:03:20.237 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostDidUpdateUnderlapsStatusBar
+2026-12-08 17:03:20.238 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=traitChange orient=4 coord=951x669 screen=951x669 regions=none view=466x678 window=0,0,466x678 main=466x678 screens=466x678|669x951 h=2 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:03:20.241 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,439,951x230 inWindow=0,439,951x230 notifScreen=951x669
+2026-12-08 17:03:20.242 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,439,951x230 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:20.243 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,439,951x230 inWindow=0,439,951x230 notifScreen=951x669
+2026-12-08 17:03:20.243 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,439,951x230 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:20.243 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,439,951x230 inWindow=0,439,951x230 notifScreen=951x669
+2026-12-08 17:03:20.244 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,439,951x230 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:20.248 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=layout orient=4 coord=951x669 screen=951x669 regions=none view=801x207 window=0,0,801x207 main=466x678 screens=466x678|669x951 h=2 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:03:20.250 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=viewDidAppear orient=4 coord=951x669 screen=951x669 regions=none view=801x207 window=0,0,801x207 main=466x678 screens=466x678|669x951 h=2 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:03:20.250 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostViewDidAppearNotification
+2026-12-08 17:03:20.251 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIActiveViewServiceSessionDidChangeNotification
+2026-12-08 17:03:20.263 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:03:20.264 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:20.264 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:03:20.264 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:20.265 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:03:20.265 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:20.269 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=layout orient=4 coord=951x669 screen=951x669 regions=none view=801x216 window=0,0,801x216 main=466x678 screens=466x678|669x951 h=2 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:03:20.993 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif TIPreferencesControllerChangedNotification
+2026-12-08 17:03:20.993 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif AppleKeyboardsSettingsChangedNotification
+2026-12-08 17:03:20.993 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif TIPreferencesControllerChangedNotification
+2026-12-08 17:03:20.993 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif AppleKeyboardsSettingsChangedNotification
+2026-12-08 17:03:25.581 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=175.0
+2026-12-08 17:03:25.582 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:25.625 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=172.9
+2026-12-08 17:03:25.625 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:25.658 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=171.4
+2026-12-08 17:03:25.658 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:25.691 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=169.3
+2026-12-08 17:03:25.691 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:25.724 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=167.8
+2026-12-08 17:03:25.725 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:25.757 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=166.2
+2026-12-08 17:03:25.757 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:25.791 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=164.7
+2026-12-08 17:03:25.791 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:25.959 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=164.7
+2026-12-08 17:03:25.959 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:25.961 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:03:25.961 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:25.961 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:03:25.962 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:25.962 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:03:25.963 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:25.971 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:03:25.972 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:25.972 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:03:25.973 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:25.973 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:03:25.974 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:26.059 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=164.7
+2026-12-08 17:03:26.060 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:26.161 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=164.7
+2026-12-08 17:03:26.162 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:26.312 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=164.7
+2026-12-08 17:03:26.312 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:31.505 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=169.8
+2026-12-08 17:03:31.505 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:31.524 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=169.3
+2026-12-08 17:03:31.524 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:31.561 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=167.3
+2026-12-08 17:03:31.561 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:31.591 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=165.7
+2026-12-08 17:03:31.591 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:31.624 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=164.2
+2026-12-08 17:03:31.624 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:31.657 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=162.1
+2026-12-08 17:03:31.657 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:31.691 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=160.6
+2026-12-08 17:03:31.691 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:31.724 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=159.0
+2026-12-08 17:03:31.724 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:31.757 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=157.0
+2026-12-08 17:03:31.757 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:31.791 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=155.4
+2026-12-08 17:03:31.791 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:31.991 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=154.4
+2026-12-08 17:03:31.991 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:32.058 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=154.4
+2026-12-08 17:03:32.058 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:32.127 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=154.4
+2026-12-08 17:03:32.127 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:32.227 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=154.4
+2026-12-08 17:03:32.227 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:32.345 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=154.4
+2026-12-08 17:03:32.345 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:37.491 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=153.4
+2026-12-08 17:03:37.491 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:37.527 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=150.3
+2026-12-08 17:03:37.527 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:37.557 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=147.2
+2026-12-08 17:03:37.557 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:37.591 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=143.1
+2026-12-08 17:03:37.591 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:37.624 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=140.0
+2026-12-08 17:03:37.624 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:37.657 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=136.9
+2026-12-08 17:03:37.657 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:37.691 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=132.8
+2026-12-08 17:03:37.691 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:37.724 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=129.7
+2026-12-08 17:03:37.725 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:37.757 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=126.6
+2026-12-08 17:03:37.758 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:37.791 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=123.5
+2026-12-08 17:03:37.791 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:38.044 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=123.5
+2026-12-08 17:03:38.044 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:38.078 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=123.5
+2026-12-08 17:03:38.078 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:38.110 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=123.5
+2026-12-08 17:03:38.110 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:38.142 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=123.5
+2026-12-08 17:03:38.142 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:38.211 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=123.5
+2026-12-08 17:03:38.211 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:38.328 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=123.5
+2026-12-08 17:03:38.328 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:43.536 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=122.5
+2026-12-08 17:03:43.537 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:43.577 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=118.3
+2026-12-08 17:03:43.577 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:43.624 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=114.2
+2026-12-08 17:03:43.624 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:43.657 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=110.1
+2026-12-08 17:03:43.657 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:43.691 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=107.0
+2026-12-08 17:03:43.691 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:43.724 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=103.9
+2026-12-08 17:03:43.724 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:43.757 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=99.8
+2026-12-08 17:03:43.758 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:43.791 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=96.7
+2026-12-08 17:03:43.791 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:43.824 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=93.6
+2026-12-08 17:03:43.824 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:44.044 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=92.6
+2026-12-08 17:03:44.044 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:44.078 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=92.6
+2026-12-08 17:03:44.078 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:44.111 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=92.6
+2026-12-08 17:03:44.111 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:44.143 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=92.6
+2026-12-08 17:03:44.143 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:44.175 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=92.6
+2026-12-08 17:03:44.175 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:44.215 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=92.6
+2026-12-08 17:03:44.215 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:44.241 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=92.6
+2026-12-08 17:03:44.241 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:44.309 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=92.6
+2026-12-08 17:03:44.309 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:44.391 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=92.6
+2026-12-08 17:03:44.391 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:49.540 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=91.5
+2026-12-08 17:03:49.541 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:49.579 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=88.5
+2026-12-08 17:03:49.579 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:49.607 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=85.4
+2026-12-08 17:03:49.607 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:49.641 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=81.2
+2026-12-08 17:03:49.641 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:49.674 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=78.1
+2026-12-08 17:03:49.674 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:49.707 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=75.1
+2026-12-08 17:03:49.708 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:49.741 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=70.9
+2026-12-08 17:03:49.741 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:49.774 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=67.8
+2026-12-08 17:03:49.774 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:49.808 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=64.8
+2026-12-08 17:03:49.808 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:49.840 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=61.7
+2026-12-08 17:03:49.841 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:50.111 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=61.7
+2026-12-08 17:03:50.111 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:50.144 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=61.7
+2026-12-08 17:03:50.144 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:50.177 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=61.7
+2026-12-08 17:03:50.178 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:50.211 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=61.7
+2026-12-08 17:03:50.211 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:50.242 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=61.7
+2026-12-08 17:03:50.242 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:50.274 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=61.7
+2026-12-08 17:03:50.275 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:50.307 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=61.7
+2026-12-08 17:03:50.307 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:50.374 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=61.7
+2026-12-08 17:03:50.374 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:50.424 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=61.7
+2026-12-08 17:03:50.424 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:55.521 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=65.8
+2026-12-08 17:03:55.522 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:55.562 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=82.3
+2026-12-08 17:03:55.562 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:55.601 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=98.8
+2026-12-08 17:03:55.602 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:55.642 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=115.3
+2026-12-08 17:03:55.642 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:55.682 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=131.7
+2026-12-08 17:03:55.682 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:55.721 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=148.2
+2026-12-08 17:03:55.721 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:55.762 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=164.7
+2026-12-08 17:03:55.762 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:55.792 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=3 angleDeg=180.0
+2026-12-08 17:03:55.792 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:true,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:55.793 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:03:55.793 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:55.794 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:03:55.794 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:55.795 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:03:55.795 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:55.805 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:03:55.805 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:55.806 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:03:55.806 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:03:55.807 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:03:55.807 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.510 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=174.0
+2026-12-08 17:04:01.511 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.548 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=155.4
+2026-12-08 17:04:01.548 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.574 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=136.9
+2026-12-08 17:04:01.575 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.607 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=118.3
+2026-12-08 17:04:01.607 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.641 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=93.6
+2026-12-08 17:04:01.641 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.674 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=1 angleDeg=75.0
+2026-12-08 17:04:01.674 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.715 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:04:01.716 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.716 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:04:01.716 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.717 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:04:01.717 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.736 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDefaultTraitCollectionDidChangeNotification
+2026-12-08 17:04:01.736 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenUserInterfaceStyleDidChangeForSmartInvertNotification
+2026-12-08 17:04:01.736 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDidConnectNotification
+2026-12-08 17:04:01.737 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIActiveViewServiceSessionDidChangeNotification
+2026-12-08 17:04:01.737 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceSessionDidInvalidateNotification
+2026-12-08 17:04:01.738 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneWillUpdateEffectiveGeometryNotification
+2026-12-08 17:04:01.738 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneDidUpdateEffectiveGeometryNotification
+2026-12-08 17:04:01.738 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UISceneWillConnectNotification
+2026-12-08 17:04:01.739 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowDidResignKeyNotification
+2026-12-08 17:04:01.739 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UISSystemReferenceAngleChangedNotification
+2026-12-08 17:04:01.739 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowDidMoveToScreenNotification
+2026-12-08 17:04:01.739 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenBasedWindowSceneDidAttachWindowNotification
+2026-12-08 17:04:01.739 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceSessionWasCreatedNotification
+2026-12-08 17:04:01.740 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIActiveViewServiceSessionDidChangeNotification
+2026-12-08 17:04:01.740 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UITextEffectsWindowIsHostedNotification
+2026-12-08 17:04:01.740 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowDidBecomeKeyNotification
+2026-12-08 17:04:01.741 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UISceneDidBecomeKeyNotification
+2026-12-08 17:04:01.741 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UISceneDidDisconnectNotification
+2026-12-08 17:04:01.742 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostDidUpdateUnderlapsStatusBar
+2026-12-08 17:04:01.758 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=layout orient=0 coord=466x678 screen=466x678 regions=none view=801x216 window=0,0,801x216 main=466x678 screens=466x678|669x951 h=2 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:01.786 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostDidUpdateUnderlapsStatusBar
+2026-12-08 17:04:01.786 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowWillRotateNotification
+2026-12-08 17:04:01.786 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIApplicationDidBeginIgnoringInteractionEventsNotification
+2026-12-08 17:04:01.786 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD viewWillTransition to=452x216
+2026-12-08 17:04:01.787 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationWillChangeStatusBarOrientationNotification
+2026-12-08 17:04:01.787 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationWillChangeStatusBarFrameNotification
+2026-12-08 17:04:01.787 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDefaultTraitCollectionDidChangeNotification
+2026-12-08 17:04:01.787 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenInterfaceOrientationDidChangeNotification
+2026-12-08 17:04:01.787 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneWillUpdateEffectiveGeometryNotification
+2026-12-08 17:04:01.787 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneDidUpdateEffectiveGeometryNotification
+2026-12-08 17:04:01.788 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDidChangePeripheryInsetsNotification
+2026-12-08 17:04:01.788 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationDidChangeStatusBarOrientationNotification
+2026-12-08 17:04:01.788 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationDidChangeStatusBarFrameNotification
+2026-12-08 17:04:01.788 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowWillAnimateRotationNotification
+2026-12-08 17:04:01.788 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=traitChange orient=1 coord=466x678 screen=466x678 regions=none view=452x216 window=0,0,452x216 main=466x678 screens=466x678|669x951 h=1 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:01.791 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIApplicationDidEndIgnoringInteractionEventsNotification
+2026-12-08 17:04:01.791 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=transitionDone orient=1 coord=466x678 screen=466x678 regions=none view=452x216 window=0,0,452x216 main=466x678 screens=466x678|669x951 h=1 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:01.791 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowDidRotateNotification
+2026-12-08 17:04:01.808 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDidDisconnectNotification
+2026-12-08 17:04:01.815 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE sceneGeometry orient=1 prev=4 screen=466x678 coord=466x678
+2026-12-08 17:04:01.816 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=sceneGeometry regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:0,0,124x84:true sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.841 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE viewWillTransition to=466x678
+2026-12-08 17:04:01.842 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=traitChange regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:0,0,124x84:true sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678|951x669 window=466x678 idiom=0 h=1 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.847 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=transitionDone regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:0,0,124x84:true sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678|951x669 window=466x678 idiom=0 h=1 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.850 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillHide endScreen=0,938,1334x0 inWindow=0,938,1334x0 notifScreen=466x678
+2026-12-08 17:04:01.850 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillHide regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:0,0,124x84:true sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678|951x669 window=466x678 idiom=0 h=1 v=2 first=true kb=0,938,1334x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.851 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,938,1334x0 inWindow=0,938,1334x0 notifScreen=466x678
+2026-12-08 17:04:01.852 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:0,0,124x84:true sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678|951x669 window=466x678 idiom=0 h=1 v=2 first=true kb=0,938,1334x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.853 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidHide endScreen=0,938,1334x0 inWindow=0,938,1334x0 notifScreen=466x678
+2026-12-08 17:04:01.853 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidHide regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:0,0,124x84:true sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678|951x669 window=466x678 idiom=0 h=1 v=2 first=true kb=0,938,1334x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.856 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,856,929x95 inWindow=0,856,929x95 notifScreen=466x678
+2026-12-08 17:04:01.857 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:0,0,124x84:true sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678|951x669 window=466x678 idiom=0 h=1 v=2 first=true kb=0,856,929x95 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.857 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,856,929x95 inWindow=0,856,929x95 notifScreen=466x678
+2026-12-08 17:04:01.857 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:0,0,124x84:true sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678|951x669 window=466x678 idiom=0 h=1 v=2 first=true kb=0,856,929x95 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.858 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,856,929x95 inWindow=0,856,929x95 notifScreen=466x678
+2026-12-08 17:04:01.858 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:0,0,124x84:true sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678|951x669 window=466x678 idiom=0 h=1 v=2 first=true kb=0,856,929x95 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.859 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDidDisconnectNotification
+2026-12-08 17:04:01.859 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIScreenDidDisconnectNotification
+2026-12-08 17:04:01.868 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,856,929x95 inWindow=0,856,929x95 notifScreen=466x678
+2026-12-08 17:04:01.869 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=occ:400,29,37x37:true,occ:382,0,84x174:true sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678 window=466x678 idiom=0 h=1 v=2 first=true kb=0,856,929x95 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.870 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,856,929x95 inWindow=0,856,929x95 notifScreen=466x678
+2026-12-08 17:04:01.870 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=occ:400,29,37x37:true,occ:382,0,84x174:true sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678 window=466x678 idiom=0 h=1 v=2 first=true kb=0,856,929x95 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.871 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,856,929x95 inWindow=0,856,929x95 notifScreen=466x678
+2026-12-08 17:04:01.871 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=occ:400,29,37x37:true,occ:382,0,84x174:true sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678 window=466x678 idiom=0 h=1 v=2 first=true kb=0,856,929x95 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.915 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,425,466x253 inWindow=0,425,466x253 notifScreen=466x678
+2026-12-08 17:04:01.915 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=occ:400,29,37x37:true,occ:382,0,84x174:true sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678 window=466x678 idiom=0 h=1 v=2 first=true kb=0,425,466x253 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.916 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,425,466x253 inWindow=0,425,466x253 notifScreen=466x678
+2026-12-08 17:04:01.916 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=occ:400,29,37x37:true,occ:382,0,84x174:true sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678 window=466x678 idiom=0 h=1 v=2 first=true kb=0,425,466x253 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.917 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,425,466x253 inWindow=0,425,466x253 notifScreen=466x678
+2026-12-08 17:04:01.918 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=occ:400,29,37x37:true,occ:382,0,84x174:true sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678 window=466x678 idiom=0 h=1 v=2 first=true kb=0,425,466x253 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.918 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,425,466x253 inWindow=0,425,466x253 notifScreen=466x678
+2026-12-08 17:04:01.918 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=occ:400,29,37x37:true,occ:382,0,84x174:true sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678 window=466x678 idiom=0 h=1 v=2 first=true kb=0,425,466x253 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.919 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,425,466x253 inWindow=0,425,466x253 notifScreen=466x678
+2026-12-08 17:04:01.919 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=occ:400,29,37x37:true,occ:382,0,84x174:true sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678 window=466x678 idiom=0 h=1 v=2 first=true kb=0,425,466x253 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:01.926 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=1 angleDeg=0.0
+2026-12-08 17:04:01.927 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=occ:400,29,37x37:true,occ:382,0,84x174:true sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678 window=466x678 idiom=0 h=1 v=2 first=true kb=0,425,466x253 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:02.155 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=tick orient=1 coord=466x678 screen=466x678 regions=none view=452x216 window=0,0,452x216 main=466x678 screens=466x678 h=1 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:07.497 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=1 angleDeg=12.2
+2026-12-08 17:04:07.498 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=occ:400,29,37x37:true,occ:382,0,84x174:true sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678 window=466x678 idiom=0 h=1 v=2 first=true kb=0,425,466x253 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.541 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=1 angleDeg=37.0
+2026-12-08 17:04:07.541 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=occ:400,29,37x37:true,occ:382,0,84x174:true sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678 window=466x678 idiom=0 h=1 v=2 first=true kb=0,425,466x253 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.574 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=1 angleDeg=61.7
+2026-12-08 17:04:07.574 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=occ:400,29,37x37:true,occ:382,0,84x174:true sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678 window=466x678 idiom=0 h=1 v=2 first=true kb=0,425,466x253 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.607 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=1 angleDeg=80.2
+2026-12-08 17:04:07.607 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=occ:400,29,37x37:true,occ:382,0,84x174:true sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678 window=466x678 idiom=0 h=1 v=2 first=true kb=0,425,466x253 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.624 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=92.6
+2026-12-08 17:04:07.624 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=occ:400,29,37x37:true,occ:382,0,84x174:true sceneOrient=1 sceneScreen=466x678 mainScreen=466x678 screens=466x678 window=466x678 idiom=0 h=1 v=2 first=true kb=0,425,466x253 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.669 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDefaultTraitCollectionDidChangeNotification
+2026-12-08 17:04:07.669 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenUserInterfaceStyleDidChangeForSmartInvertNotification
+2026-12-08 17:04:07.669 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDidConnectNotification
+2026-12-08 17:04:07.670 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIActiveViewServiceSessionDidChangeNotification
+2026-12-08 17:04:07.670 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceSessionDidInvalidateNotification
+2026-12-08 17:04:07.670 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneWillUpdateEffectiveGeometryNotification
+2026-12-08 17:04:07.671 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneDidUpdateEffectiveGeometryNotification
+2026-12-08 17:04:07.672 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UISceneWillConnectNotification
+2026-12-08 17:04:07.672 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowDidResignKeyNotification
+2026-12-08 17:04:07.672 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UISSystemReferenceAngleChangedNotification
+2026-12-08 17:04:07.672 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowDidMoveToScreenNotification
+2026-12-08 17:04:07.672 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenBasedWindowSceneDidAttachWindowNotification
+2026-12-08 17:04:07.672 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceSessionWasCreatedNotification
+2026-12-08 17:04:07.672 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIActiveViewServiceSessionDidChangeNotification
+2026-12-08 17:04:07.673 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UITextEffectsWindowIsHostedNotification
+2026-12-08 17:04:07.673 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowDidBecomeKeyNotification
+2026-12-08 17:04:07.673 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UISceneDidBecomeKeyNotification
+2026-12-08 17:04:07.673 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UISceneDidDisconnectNotification
+2026-12-08 17:04:07.674 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostDidUpdateUnderlapsStatusBar
+2026-12-08 17:04:07.688 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=layout orient=0 coord=669x951 screen=669x951 regions=none view=452x216 window=0,0,452x216 main=466x678 screens=466x678 h=1 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:07.713 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostDidUpdateUnderlapsStatusBar
+2026-12-08 17:04:07.713 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowWillRotateNotification
+2026-12-08 17:04:07.713 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIApplicationDidBeginIgnoringInteractionEventsNotification
+2026-12-08 17:04:07.713 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD viewWillTransition to=801x216
+2026-12-08 17:04:07.714 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationWillChangeStatusBarOrientationNotification
+2026-12-08 17:04:07.714 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationWillChangeStatusBarFrameNotification
+2026-12-08 17:04:07.714 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDefaultTraitCollectionDidChangeNotification
+2026-12-08 17:04:07.714 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenInterfaceOrientationDidChangeNotification
+2026-12-08 17:04:07.714 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneWillUpdateEffectiveGeometryNotification
+2026-12-08 17:04:07.714 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneDidUpdateEffectiveGeometryNotification
+2026-12-08 17:04:07.715 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationDidChangeStatusBarOrientationNotification
+2026-12-08 17:04:07.715 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationDidChangeStatusBarFrameNotification
+2026-12-08 17:04:07.715 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowWillAnimateRotationNotification
+2026-12-08 17:04:07.715 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=traitChange orient=4 coord=951x669 screen=951x669 regions=none view=801x216 window=0,0,801x216 main=466x678 screens=466x678 h=2 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:07.716 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIApplicationDidEndIgnoringInteractionEventsNotification
+2026-12-08 17:04:07.716 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=transitionDone orient=4 coord=951x669 screen=951x669 regions=none view=801x216 window=0,0,801x216 main=466x678 screens=466x678 h=2 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:07.717 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowDidRotateNotification
+2026-12-08 17:04:07.728 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDidDisconnectNotification
+2026-12-08 17:04:07.735 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDefaultTraitCollectionDidChangeNotification
+2026-12-08 17:04:07.735 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenUserInterfaceStyleDidChangeForSmartInvertNotification
+2026-12-08 17:04:07.735 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDidConnectNotification
+2026-12-08 17:04:07.735 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE sceneGeometry orient=4 prev=1 screen=669x951 coord=951x669
+2026-12-08 17:04:07.735 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIScreenDidConnectNotification
+2026-12-08 17:04:07.735 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=sceneGeometry regions=none sceneOrient=4 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=466x678 idiom=0 h=1 v=2 first=true kb=0,425,466x253 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.794 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE viewWillTransition to=951x669
+2026-12-08 17:04:07.795 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=traitChange regions=occ:885,400,37x37:true,occ:777,382,174x84:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,425,466x253 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.797 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=transitionDone regions=occ:885,400,37x37:true,occ:777,382,174x84:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,425,466x253 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.804 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillHide endScreen=273,-18,325x0 inWindow=273,-18,325x0 notifScreen=951x669
+2026-12-08 17:04:07.804 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillHide regions=occ:885,400,37x37:true,occ:777,382,174x84:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=273,-18,325x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.805 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=273,-18,325x0 inWindow=273,-18,325x0 notifScreen=951x669
+2026-12-08 17:04:07.805 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=occ:885,400,37x37:true,occ:777,382,174x84:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=273,-18,325x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.806 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidHide endScreen=273,-18,325x0 inWindow=273,-18,325x0 notifScreen=951x669
+2026-12-08 17:04:07.806 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidHide regions=occ:885,400,37x37:true,occ:777,382,174x84:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=273,-18,325x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.808 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=273,-58,325x34 inWindow=273,-58,325x34 notifScreen=951x669
+2026-12-08 17:04:07.809 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=occ:885,400,37x37:true,occ:777,382,174x84:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=273,-58,325x34 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.809 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=273,-58,325x34 inWindow=273,-58,325x34 notifScreen=951x669
+2026-12-08 17:04:07.809 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=occ:885,400,37x37:true,occ:777,382,174x84:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=273,-58,325x34 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.810 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=273,-58,325x34 inWindow=273,-58,325x34 notifScreen=951x669
+2026-12-08 17:04:07.810 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=occ:885,400,37x37:true,occ:777,382,174x84:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=273,-58,325x34 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.820 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=273,-58,325x34 inWindow=273,-58,325x34 notifScreen=951x669
+2026-12-08 17:04:07.820 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=273,-58,325x34 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.820 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=273,-58,325x34 inWindow=273,-58,325x34 notifScreen=951x669
+2026-12-08 17:04:07.821 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=273,-58,325x34 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.821 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=273,-58,325x34 inWindow=273,-58,325x34 notifScreen=951x669
+2026-12-08 17:04:07.821 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=273,-58,325x34 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.854 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:04:07.855 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.855 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:04:07.855 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.857 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:04:07.858 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.858 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:04:07.858 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.859 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:04:07.859 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.867 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=3 angleDeg=180.0
+2026-12-08 17:04:07.868 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.917 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:04:07.917 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.917 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:04:07.918 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:07.918 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,430,951x239 inWindow=0,430,951x239 notifScreen=951x669
+2026-12-08 17:04:07.918 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=466x678 screens=466x678|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,430,951x239 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:08.155 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=tick orient=4 coord=951x669 screen=951x669 regions=none view=801x216 window=0,0,801x216 main=466x678 screens=466x678|669x951 h=2 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:13.503 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE viewWillTransition to=669x951
+2026-12-08 17:04:13.509 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillHide endScreen=0,669,951x0 inWindow=0,669,951x0 notifScreen=669x951
+2026-12-08 17:04:13.509 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillHide regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:585,0,84x124:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,669,951x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:13.510 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,669,951x0 inWindow=0,669,951x0 notifScreen=669x951
+2026-12-08 17:04:13.510 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:585,0,84x124:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,669,951x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:13.511 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidHide endScreen=0,669,951x0 inWindow=0,669,951x0 notifScreen=669x951
+2026-12-08 17:04:13.511 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidHide regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:585,0,84x124:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,669,951x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:13.513 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE sceneGeometry orient=1 prev=4 screen=669x951 coord=669x951
+2026-12-08 17:04:13.513 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=sceneGeometry regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:585,0,84x124:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,669,951x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:13.518 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostViewWillDisappearNotification
+2026-12-08 17:04:13.568 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostDidUpdateUnderlapsStatusBar
+2026-12-08 17:04:13.568 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowWillRotateNotification
+2026-12-08 17:04:13.568 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIApplicationDidBeginIgnoringInteractionEventsNotification
+2026-12-08 17:04:13.568 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD viewWillTransition to=655x216
+2026-12-08 17:04:13.569 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationWillChangeStatusBarOrientationNotification
+2026-12-08 17:04:13.569 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationWillChangeStatusBarFrameNotification
+2026-12-08 17:04:13.569 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenInterfaceOrientationDidChangeNotification
+2026-12-08 17:04:13.569 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneWillUpdateEffectiveGeometryNotification
+2026-12-08 17:04:13.569 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneDidUpdateEffectiveGeometryNotification
+2026-12-08 17:04:13.570 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDidChangePeripheryInsetsNotification
+2026-12-08 17:04:13.570 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationDidChangeStatusBarOrientationNotification
+2026-12-08 17:04:13.570 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationDidChangeStatusBarFrameNotification
+2026-12-08 17:04:13.570 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowWillAnimateRotationNotification
+2026-12-08 17:04:13.572 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=layout orient=1 coord=669x951 screen=669x951 regions=none view=655x216 window=0,0,655x216 main=466x678 screens=466x678|669x951 h=2 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:13.572 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIApplicationDidEndIgnoringInteractionEventsNotification
+2026-12-08 17:04:13.573 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=transitionDone orient=1 coord=669x951 screen=669x951 regions=none view=655x216 window=0,0,655x216 main=466x678 screens=466x678|669x951 h=2 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:13.573 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowDidRotateNotification
+2026-12-08 17:04:13.744 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,951,669x0 inWindow=0,951,669x0 notifScreen=669x951
+2026-12-08 17:04:13.744 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,951,669x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:13.744 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,951,669x0 inWindow=0,951,669x0 notifScreen=669x951
+2026-12-08 17:04:13.745 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,951,669x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:13.745 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,951,669x0 inWindow=0,951,669x0 notifScreen=669x951
+2026-12-08 17:04:13.745 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,951,669x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:14.047 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=transitionDone regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,951,669x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:14.094 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostDidUpdateUnderlapsStatusBar
+2026-12-08 17:04:14.115 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,658,669x293 inWindow=0,658,669x293 notifScreen=669x951
+2026-12-08 17:04:14.115 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:14.118 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,658,669x293 inWindow=0,658,669x293 notifScreen=669x951
+2026-12-08 17:04:14.119 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:14.119 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,658,669x293 inWindow=0,658,669x293 notifScreen=669x951
+2026-12-08 17:04:14.119 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:14.514 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=viewDidAppear orient=1 coord=669x951 screen=669x951 regions=none view=655x216 window=0,0,655x216 main=466x678 screens=466x678|669x951 h=2 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:14.516 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostViewDidAppearNotification
+2026-12-08 17:04:19.519 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=174.0
+2026-12-08 17:04:19.519 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:19.565 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=165.7
+2026-12-08 17:04:19.565 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:19.595 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=159.5
+2026-12-08 17:04:19.595 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:19.624 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=153.3
+2026-12-08 17:04:19.624 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:19.658 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=147.2
+2026-12-08 17:04:19.658 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:19.690 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=138.9
+2026-12-08 17:04:19.690 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:19.724 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=132.8
+2026-12-08 17:04:19.724 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:19.757 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=126.6
+2026-12-08 17:04:19.757 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:19.791 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=118.3
+2026-12-08 17:04:19.791 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:20.029 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=118.3
+2026-12-08 17:04:20.029 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:20.030 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,658,669x293 inWindow=0,658,669x293 notifScreen=669x951
+2026-12-08 17:04:20.031 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=div:0,456,669x40:true,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:20.031 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,658,669x293 inWindow=0,658,669x293 notifScreen=669x951
+2026-12-08 17:04:20.032 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:0,456,669x40:true,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:20.033 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,658,669x293 inWindow=0,658,669x293 notifScreen=669x951
+2026-12-08 17:04:20.033 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=div:0,456,669x40:true,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:20.043 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=layout orient=1 coord=669x951 screen=669x951 regions=none view=655x321 window=0,0,655x321 main=466x678 screens=466x678|669x951 h=2 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:20.058 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=118.3
+2026-12-08 17:04:20.058 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:true,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:20.091 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=118.3
+2026-12-08 17:04:20.092 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:true,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:20.124 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=118.3
+2026-12-08 17:04:20.124 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:true,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:20.158 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=118.3
+2026-12-08 17:04:20.158 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:true,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:20.191 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=118.3
+2026-12-08 17:04:20.191 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:true,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:20.224 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=118.3
+2026-12-08 17:04:20.224 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:true,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:20.258 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=118.3
+2026-12-08 17:04:20.258 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:true,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:20.324 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=118.3
+2026-12-08 17:04:20.324 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:true,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:20.374 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=118.3
+2026-12-08 17:04:20.374 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:true,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:25.499 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=123.5
+2026-12-08 17:04:25.499 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:true,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:25.539 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=131.7
+2026-12-08 17:04:25.539 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:true,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:25.579 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=140.0
+2026-12-08 17:04:25.579 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:true,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:25.619 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=148.2
+2026-12-08 17:04:25.619 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:true,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:25.660 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=156.5
+2026-12-08 17:04:25.660 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:true,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:25.700 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=164.7
+2026-12-08 17:04:25.700 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:true,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:25.739 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=172.9
+2026-12-08 17:04:25.739 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:true,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:25.749 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=3 angleDeg=180.0
+2026-12-08 17:04:25.749 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:true,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:25.751 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,456,669x496 inWindow=0,456,669x496 notifScreen=669x951
+2026-12-08 17:04:25.751 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,456,669x496 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:25.751 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,456,669x496 inWindow=0,456,669x496 notifScreen=669x951
+2026-12-08 17:04:25.752 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,456,669x496 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:25.752 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,456,669x496 inWindow=0,456,669x496 notifScreen=669x951
+2026-12-08 17:04:25.752 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,456,669x496 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:25.761 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=layout orient=1 coord=669x951 screen=669x951 regions=none view=655x216 window=0,0,655x216 main=466x678 screens=466x678|669x951 h=2 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:31.016 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=173.9
+2026-12-08 17:04:31.016 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,456,669x496 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.052 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=155.4
+2026-12-08 17:04:31.052 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,456,669x496 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.091 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=130.7
+2026-12-08 17:04:31.091 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,456,669x496 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.124 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=112.1
+2026-12-08 17:04:31.124 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,456,669x496 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.157 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=87.4
+2026-12-08 17:04:31.157 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,456,669x496 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.174 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=1 angleDeg=81.2
+2026-12-08 17:04:31.174 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,456,669x496 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.222 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,658,669x293 inWindow=0,658,669x293 notifScreen=669x951
+2026-12-08 17:04:31.222 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.223 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,658,669x293 inWindow=0,658,669x293 notifScreen=669x951
+2026-12-08 17:04:31.223 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.223 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,658,669x293 inWindow=0,658,669x293 notifScreen=669x951
+2026-12-08 17:04:31.224 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=div:0,456,669x40:false,occ:21,216,37x58:false,occ:525,0,144x82:true sceneOrient=1 sceneScreen=669x951 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.232 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDefaultTraitCollectionDidChangeNotification
+2026-12-08 17:04:31.232 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenUserInterfaceStyleDidChangeForSmartInvertNotification
+2026-12-08 17:04:31.233 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDidConnectNotification
+2026-12-08 17:04:31.234 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIActiveViewServiceSessionDidChangeNotification
+2026-12-08 17:04:31.234 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceSessionDidInvalidateNotification
+2026-12-08 17:04:31.234 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneWillUpdateEffectiveGeometryNotification
+2026-12-08 17:04:31.234 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneDidUpdateEffectiveGeometryNotification
+2026-12-08 17:04:31.235 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UISceneWillConnectNotification
+2026-12-08 17:04:31.235 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowDidResignKeyNotification
+2026-12-08 17:04:31.235 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UISSystemReferenceAngleChangedNotification
+2026-12-08 17:04:31.235 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowDidMoveToScreenNotification
+2026-12-08 17:04:31.235 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenBasedWindowSceneDidAttachWindowNotification
+2026-12-08 17:04:31.235 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceSessionWasCreatedNotification
+2026-12-08 17:04:31.236 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIActiveViewServiceSessionDidChangeNotification
+2026-12-08 17:04:31.236 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UITextEffectsWindowIsHostedNotification
+2026-12-08 17:04:31.236 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowDidBecomeKeyNotification
+2026-12-08 17:04:31.237 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UISceneDidBecomeKeyNotification
+2026-12-08 17:04:31.237 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UISceneDidDisconnectNotification
+2026-12-08 17:04:31.238 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostDidUpdateUnderlapsStatusBar
+2026-12-08 17:04:31.247 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=layout orient=0 coord=466x678 screen=466x678 regions=none view=655x216 window=0,0,655x216 main=466x678 screens=466x678|669x951 h=2 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:31.249 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostDidUpdateUnderlapsStatusBar
+2026-12-08 17:04:31.249 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD viewWillTransition to=452x216
+2026-12-08 17:04:31.250 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=traitChange orient=0 coord=466x678 screen=466x678 regions=none view=452x216 window=0,0,452x216 main=466x678 screens=466x678|669x951 h=1 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:31.251 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=transitionDone orient=0 coord=466x678 screen=466x678 regions=none view=452x216 window=0,0,452x216 main=466x678 screens=466x678|669x951 h=1 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:31.268 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDidDisconnectNotification
+2026-12-08 17:04:31.273 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE sceneGeometry orient=4 prev=1 screen=466x678 coord=678x466
+2026-12-08 17:04:31.274 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=sceneGeometry regions=div:183,0,40x669:false,occ:404,21,58x37:false,occ:596,525,82x144:true sceneOrient=4 sceneScreen=466x678 mainScreen=466x678 screens=466x678|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.292 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE viewWillTransition to=678x466
+2026-12-08 17:04:31.294 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=traitChange regions=div:183,0,40x669:false,occ:404,21,58x37:false sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466|669x951 window=678x466 idiom=0 h=1 v=1 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.296 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=transitionDone regions=div:183,0,40x669:false,occ:404,21,58x37:false sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466|669x951 window=678x466 idiom=0 h=1 v=1 first=true kb=0,658,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.301 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillHide endScreen=0,951,669x0 inWindow=0,951,669x0 notifScreen=678x466
+2026-12-08 17:04:31.301 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillHide regions=div:183,0,40x669:false,occ:404,21,58x37:false sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466|669x951 window=678x466 idiom=0 h=1 v=1 first=true kb=0,951,669x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.302 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,951,669x0 inWindow=0,951,669x0 notifScreen=678x466
+2026-12-08 17:04:31.302 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:183,0,40x669:false,occ:404,21,58x37:false sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466|669x951 window=678x466 idiom=0 h=1 v=1 first=true kb=0,951,669x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.302 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidHide endScreen=0,951,669x0 inWindow=0,951,669x0 notifScreen=678x466
+2026-12-08 17:04:31.303 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidHide regions=div:183,0,40x669:false,occ:404,21,58x37:false sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466|669x951 window=678x466 idiom=0 h=1 v=1 first=true kb=0,951,669x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.305 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,173,669x293 inWindow=0,173,669x293 notifScreen=678x466
+2026-12-08 17:04:31.305 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=div:183,0,40x669:false,occ:404,21,58x37:false sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466|669x951 window=678x466 idiom=0 h=1 v=1 first=true kb=0,173,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.306 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,173,669x293 inWindow=0,173,669x293 notifScreen=678x466
+2026-12-08 17:04:31.306 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:183,0,40x669:false,occ:404,21,58x37:false sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466|669x951 window=678x466 idiom=0 h=1 v=1 first=true kb=0,173,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.307 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,173,669x293 inWindow=0,173,669x293 notifScreen=678x466
+2026-12-08 17:04:31.307 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=div:183,0,40x669:false,occ:404,21,58x37:false sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466|669x951 window=678x466 idiom=0 h=1 v=1 first=true kb=0,173,669x293 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.308 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDidDisconnectNotification
+2026-12-08 17:04:31.308 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIScreenDidDisconnectNotification
+2026-12-08 17:04:31.327 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=layout orient=0 coord=466x678 screen=466x678 regions=none view=452x216 window=0,0,452x216 main=466x678 screens=466x678 h=1 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:31.331 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,431,472x35 inWindow=0,431,472x35 notifScreen=678x466
+2026-12-08 17:04:31.331 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=occ:612,400,37x37:true,occ:596,266,82x200:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,431,472x35 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.332 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,431,472x35 inWindow=0,431,472x35 notifScreen=678x466
+2026-12-08 17:04:31.332 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=occ:612,400,37x37:true,occ:596,266,82x200:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,431,472x35 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.334 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,431,472x35 inWindow=0,431,472x35 notifScreen=678x466
+2026-12-08 17:04:31.335 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=occ:612,400,37x37:true,occ:596,266,82x200:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,431,472x35 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.335 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,431,472x35 inWindow=0,431,472x35 notifScreen=678x466
+2026-12-08 17:04:31.335 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=occ:612,400,37x37:true,occ:596,266,82x200:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,431,472x35 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.336 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,431,472x35 inWindow=0,431,472x35 notifScreen=678x466
+2026-12-08 17:04:31.336 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=occ:612,400,37x37:true,occ:596,266,82x200:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,431,472x35 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.357 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,431,472x35 inWindow=0,431,472x35 notifScreen=678x466
+2026-12-08 17:04:31.357 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=occ:612,400,37x37:true,occ:596,266,82x200:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,431,472x35 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.357 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,431,472x35 inWindow=0,431,472x35 notifScreen=678x466
+2026-12-08 17:04:31.358 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=occ:612,400,37x37:true,occ:596,266,82x200:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,431,472x35 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.358 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,431,472x35 inWindow=0,431,472x35 notifScreen=678x466
+2026-12-08 17:04:31.358 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=occ:612,400,37x37:true,occ:596,266,82x200:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,431,472x35 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.369 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=1 angleDeg=0.0
+2026-12-08 17:04:31.370 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=occ:612,400,37x37:true,occ:596,266,82x200:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,431,472x35 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.412 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostDidUpdateUnderlapsStatusBar
+2026-12-08 17:04:31.412 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowWillRotateNotification
+2026-12-08 17:04:31.412 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIApplicationDidBeginIgnoringInteractionEventsNotification
+2026-12-08 17:04:31.412 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD viewWillTransition to=528x216
+2026-12-08 17:04:31.413 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationWillChangeStatusBarOrientationNotification
+2026-12-08 17:04:31.413 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationWillChangeStatusBarFrameNotification
+2026-12-08 17:04:31.413 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDefaultTraitCollectionDidChangeNotification
+2026-12-08 17:04:31.413 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenInterfaceOrientationDidChangeNotification
+2026-12-08 17:04:31.413 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneWillUpdateEffectiveGeometryNotification
+2026-12-08 17:04:31.413 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneDidUpdateEffectiveGeometryNotification
+2026-12-08 17:04:31.413 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationDidChangeStatusBarOrientationNotification
+2026-12-08 17:04:31.414 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationDidChangeStatusBarFrameNotification
+2026-12-08 17:04:31.414 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowWillAnimateRotationNotification
+2026-12-08 17:04:31.414 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=traitChange orient=4 coord=678x466 screen=678x466 regions=none view=528x216 window=0,0,528x216 main=466x678 screens=466x678 h=2 v=1 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:31.416 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIApplicationDidEndIgnoringInteractionEventsNotification
+2026-12-08 17:04:31.416 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=transitionDone orient=4 coord=678x466 screen=678x466 regions=none view=528x216 window=0,0,528x216 main=466x678 screens=466x678 h=2 v=1 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:31.416 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowDidRotateNotification
+2026-12-08 17:04:31.430 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,229,678x237 inWindow=0,229,678x237 notifScreen=678x466
+2026-12-08 17:04:31.430 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=occ:612,400,37x37:true,occ:596,266,82x200:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.430 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,229,678x237 inWindow=0,229,678x237 notifScreen=678x466
+2026-12-08 17:04:31.431 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=occ:612,400,37x37:true,occ:596,266,82x200:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.431 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,229,678x237 inWindow=0,229,678x237 notifScreen=678x466
+2026-12-08 17:04:31.431 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=occ:612,400,37x37:true,occ:596,266,82x200:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.961 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostDidUpdateUnderlapsStatusBar
+2026-12-08 17:04:31.961 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowWillRotateNotification
+2026-12-08 17:04:31.961 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIApplicationDidBeginIgnoringInteractionEventsNotification
+2026-12-08 17:04:31.961 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD viewWillTransition to=528x216
+2026-12-08 17:04:31.962 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationWillChangeStatusBarOrientationNotification
+2026-12-08 17:04:31.962 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationWillChangeStatusBarFrameNotification
+2026-12-08 17:04:31.962 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenInterfaceOrientationDidChangeNotification
+2026-12-08 17:04:31.962 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneWillUpdateEffectiveGeometryNotification
+2026-12-08 17:04:31.963 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneDidUpdateEffectiveGeometryNotification
+2026-12-08 17:04:31.963 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationDidChangeStatusBarOrientationNotification
+2026-12-08 17:04:31.963 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationDidChangeStatusBarFrameNotification
+2026-12-08 17:04:31.963 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowWillAnimateRotationNotification
+2026-12-08 17:04:31.963 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIApplicationDidEndIgnoringInteractionEventsNotification
+2026-12-08 17:04:31.964 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=transitionDone orient=3 coord=678x466 screen=678x466 regions=none view=528x216 window=0,0,528x216 main=466x678 screens=466x678 h=2 v=1 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:31.964 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowDidRotateNotification
+2026-12-08 17:04:31.991 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE viewWillTransition to=678x466
+2026-12-08 17:04:31.992 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=transitionDone regions=occ:29,29,37x37:true,occ:0,0,84x82:true sceneOrient=3 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.995 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillHide endScreen=0,466,678x0 inWindow=0,466,678x0 notifScreen=678x466
+2026-12-08 17:04:31.995 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillHide regions=occ:29,29,37x37:true,occ:0,0,84x82:true sceneOrient=3 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,466,678x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.995 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,466,678x0 inWindow=0,466,678x0 notifScreen=678x466
+2026-12-08 17:04:31.996 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=occ:29,29,37x37:true,occ:0,0,84x82:true sceneOrient=3 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,466,678x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.996 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidHide endScreen=0,466,678x0 inWindow=0,466,678x0 notifScreen=678x466
+2026-12-08 17:04:31.996 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidHide regions=occ:29,29,37x37:true,occ:0,0,84x82:true sceneOrient=3 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,466,678x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.998 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,229,678x237 inWindow=0,229,678x237 notifScreen=678x466
+2026-12-08 17:04:31.999 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=occ:29,29,37x37:true,occ:0,0,84x82:true sceneOrient=3 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:31.999 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,229,678x237 inWindow=0,229,678x237 notifScreen=678x466
+2026-12-08 17:04:31.999 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=occ:29,29,37x37:true,occ:0,0,84x82:true sceneOrient=3 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:32.000 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,229,678x237 inWindow=0,229,678x237 notifScreen=678x466
+2026-12-08 17:04:32.000 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=occ:29,29,37x37:true,occ:0,0,84x82:true sceneOrient=3 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:32.000 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE sceneGeometry orient=3 prev=4 screen=678x466 coord=678x466
+2026-12-08 17:04:32.001 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=sceneGeometry regions=occ:29,29,37x37:true,occ:0,0,84x82:true sceneOrient=3 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:32.006 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillHide endScreen=0,229,678x237 inWindow=0,229,678x237 notifScreen=678x466
+2026-12-08 17:04:32.006 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillHide regions=occ:29,29,37x37:true,occ:0,0,84x82:true sceneOrient=3 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:32.007 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostViewWillDisappearNotification
+2026-12-08 17:04:32.408 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,466,678x237 inWindow=0,466,678x237 notifScreen=678x466
+2026-12-08 17:04:32.409 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=occ:29,29,37x37:true,occ:0,0,84x82:true sceneOrient=3 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,466,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:32.410 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidHide endScreen=0,466,678x237 inWindow=0,466,678x237 notifScreen=678x466
+2026-12-08 17:04:32.411 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidHide regions=occ:29,29,37x37:true,occ:0,0,84x82:true sceneOrient=3 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,466,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:32.649 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostDidUpdateUnderlapsStatusBar
+2026-12-08 17:04:32.670 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,229,678x237 inWindow=0,229,678x237 notifScreen=678x466
+2026-12-08 17:04:32.670 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=occ:29,29,37x37:true,occ:0,0,84x82:true sceneOrient=3 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:32.674 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,229,678x237 inWindow=0,229,678x237 notifScreen=678x466
+2026-12-08 17:04:32.674 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=occ:29,29,37x37:true,occ:0,0,84x82:true sceneOrient=3 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:32.674 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,229,678x237 inWindow=0,229,678x237 notifScreen=678x466
+2026-12-08 17:04:32.674 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=occ:29,29,37x37:true,occ:0,0,84x82:true sceneOrient=3 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:33.065 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=viewDidAppear orient=3 coord=678x466 screen=678x466 regions=none view=528x216 window=0,0,528x216 main=466x678 screens=466x678 h=2 v=1 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:33.066 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostViewDidAppearNotification
+2026-12-08 17:04:37.034 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE viewWillTransition to=678x466
+2026-12-08 17:04:37.038 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillHide endScreen=0,466,678x0 inWindow=0,466,678x0 notifScreen=678x466
+2026-12-08 17:04:37.038 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillHide regions=occ:612,400,37x37:true,occ:594,384,84x82:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,466,678x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.039 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,466,678x0 inWindow=0,466,678x0 notifScreen=678x466
+2026-12-08 17:04:37.039 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=occ:612,400,37x37:true,occ:594,384,84x82:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,466,678x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.039 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidHide endScreen=0,466,678x0 inWindow=0,466,678x0 notifScreen=678x466
+2026-12-08 17:04:37.039 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidHide regions=occ:612,400,37x37:true,occ:594,384,84x82:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,466,678x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.041 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE sceneGeometry orient=4 prev=3 screen=678x466 coord=678x466
+2026-12-08 17:04:37.041 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=sceneGeometry regions=occ:612,400,37x37:true,occ:594,384,84x82:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,466,678x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.044 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=transitionDone regions=occ:612,400,37x37:true,occ:594,384,84x82:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,466,678x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.045 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,229,678x237 inWindow=0,229,678x237 notifScreen=678x466
+2026-12-08 17:04:37.046 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=occ:612,400,37x37:true,occ:594,384,84x82:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.046 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,229,678x237 inWindow=0,229,678x237 notifScreen=678x466
+2026-12-08 17:04:37.046 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=occ:612,400,37x37:true,occ:594,384,84x82:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.047 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,229,678x237 inWindow=0,229,678x237 notifScreen=678x466
+2026-12-08 17:04:37.047 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=occ:612,400,37x37:true,occ:594,384,84x82:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.052 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillHide endScreen=0,229,678x237 inWindow=0,229,678x237 notifScreen=678x466
+2026-12-08 17:04:37.052 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillHide regions=occ:612,400,37x37:true,occ:594,384,84x82:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.054 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostViewWillDisappearNotification
+2026-12-08 17:04:37.087 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostDidUpdateUnderlapsStatusBar
+2026-12-08 17:04:37.087 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowWillRotateNotification
+2026-12-08 17:04:37.087 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIApplicationDidBeginIgnoringInteractionEventsNotification
+2026-12-08 17:04:37.087 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD viewWillTransition to=528x216
+2026-12-08 17:04:37.088 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationWillChangeStatusBarOrientationNotification
+2026-12-08 17:04:37.088 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationWillChangeStatusBarFrameNotification
+2026-12-08 17:04:37.088 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenInterfaceOrientationDidChangeNotification
+2026-12-08 17:04:37.088 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneWillUpdateEffectiveGeometryNotification
+2026-12-08 17:04:37.088 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneDidUpdateEffectiveGeometryNotification
+2026-12-08 17:04:37.088 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationDidChangeStatusBarOrientationNotification
+2026-12-08 17:04:37.088 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationDidChangeStatusBarFrameNotification
+2026-12-08 17:04:37.088 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowWillAnimateRotationNotification
+2026-12-08 17:04:37.089 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIApplicationDidEndIgnoringInteractionEventsNotification
+2026-12-08 17:04:37.089 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=transitionDone orient=4 coord=678x466 screen=678x466 regions=none view=528x216 window=0,0,528x216 main=466x678 screens=466x678 h=2 v=1 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:37.089 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowDidRotateNotification
+2026-12-08 17:04:37.120 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=1 angleDeg=80.2
+2026-12-08 17:04:37.120 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=occ:612,400,37x37:true,occ:594,384,84x82:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.127 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=86.4
+2026-12-08 17:04:37.128 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=occ:612,400,37x37:true,occ:594,384,84x82:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.156 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=105.0
+2026-12-08 17:04:37.156 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=occ:612,400,37x37:true,occ:594,384,84x82:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.207 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=135.9
+2026-12-08 17:04:37.207 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=occ:612,400,37x37:true,occ:594,384,84x82:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.240 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=154.4
+2026-12-08 17:04:37.241 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=occ:612,400,37x37:true,occ:594,384,84x82:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.274 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=2 angleDeg=173.0
+2026-12-08 17:04:37.274 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=occ:612,400,37x37:true,occ:594,384,84x82:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.278 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE hinge status=3 angleDeg=180.0
+2026-12-08 17:04:37.278 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=hinge regions=occ:612,400,37x37:true,occ:594,384,84x82:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.345 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,466,678x237 inWindow=0,466,678x237 notifScreen=678x466
+2026-12-08 17:04:37.345 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=occ:612,400,37x37:true,occ:594,384,84x82:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,466,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.346 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidHide endScreen=0,466,678x237 inWindow=0,466,678x237 notifScreen=678x466
+2026-12-08 17:04:37.346 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidHide regions=occ:612,400,37x37:true,occ:594,384,84x82:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,466,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.714 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostDidUpdateUnderlapsStatusBar
+2026-12-08 17:04:37.735 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,229,678x237 inWindow=0,229,678x237 notifScreen=678x466
+2026-12-08 17:04:37.735 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=occ:612,400,37x37:true,occ:594,384,84x82:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.739 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,229,678x237 inWindow=0,229,678x237 notifScreen=678x466
+2026-12-08 17:04:37.739 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=occ:612,400,37x37:true,occ:594,384,84x82:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.739 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,229,678x237 inWindow=0,229,678x237 notifScreen=678x466
+2026-12-08 17:04:37.739 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=occ:612,400,37x37:true,occ:594,384,84x82:true sceneOrient=4 sceneScreen=678x466 mainScreen=678x466 screens=678x466 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.767 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDefaultTraitCollectionDidChangeNotification
+2026-12-08 17:04:37.767 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenUserInterfaceStyleDidChangeForSmartInvertNotification
+2026-12-08 17:04:37.767 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDidConnectNotification
+2026-12-08 17:04:37.768 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIActiveViewServiceSessionDidChangeNotification
+2026-12-08 17:04:37.768 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceSessionDidInvalidateNotification
+2026-12-08 17:04:37.768 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneWillUpdateEffectiveGeometryNotification
+2026-12-08 17:04:37.768 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneDidUpdateEffectiveGeometryNotification
+2026-12-08 17:04:37.769 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UISceneWillConnectNotification
+2026-12-08 17:04:37.769 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowDidResignKeyNotification
+2026-12-08 17:04:37.769 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UISSystemReferenceAngleChangedNotification
+2026-12-08 17:04:37.770 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowDidMoveToScreenNotification
+2026-12-08 17:04:37.770 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenBasedWindowSceneDidAttachWindowNotification
+2026-12-08 17:04:37.770 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceSessionWasCreatedNotification
+2026-12-08 17:04:37.770 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIActiveViewServiceSessionDidChangeNotification
+2026-12-08 17:04:37.770 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UITextEffectsWindowIsHostedNotification
+2026-12-08 17:04:37.770 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowDidBecomeKeyNotification
+2026-12-08 17:04:37.770 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UISceneDidBecomeKeyNotification
+2026-12-08 17:04:37.771 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UISceneDidDisconnectNotification
+2026-12-08 17:04:37.771 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostDidUpdateUnderlapsStatusBar
+2026-12-08 17:04:37.788 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=layout orient=0 coord=669x951 screen=669x951 regions=none view=528x216 window=0,0,528x216 main=466x678 screens=466x678 h=2 v=1 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:37.816 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostDidUpdateUnderlapsStatusBar
+2026-12-08 17:04:37.816 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowWillRotateNotification
+2026-12-08 17:04:37.816 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIApplicationDidBeginIgnoringInteractionEventsNotification
+2026-12-08 17:04:37.816 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD viewWillTransition to=655x216
+2026-12-08 17:04:37.817 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationWillChangeStatusBarOrientationNotification
+2026-12-08 17:04:37.817 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationWillChangeStatusBarFrameNotification
+2026-12-08 17:04:37.817 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDefaultTraitCollectionDidChangeNotification
+2026-12-08 17:04:37.817 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenInterfaceOrientationDidChangeNotification
+2026-12-08 17:04:37.817 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneWillUpdateEffectiveGeometryNotification
+2026-12-08 17:04:37.817 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneDidUpdateEffectiveGeometryNotification
+2026-12-08 17:04:37.817 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDidChangePeripheryInsetsNotification
+2026-12-08 17:04:37.818 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationDidChangeStatusBarOrientationNotification
+2026-12-08 17:04:37.818 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationDidChangeStatusBarFrameNotification
+2026-12-08 17:04:37.818 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowWillAnimateRotationNotification
+2026-12-08 17:04:37.818 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=traitChange orient=1 coord=669x951 screen=669x951 regions=none view=655x216 window=0,0,655x216 main=466x678 screens=466x678 h=2 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:37.820 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIApplicationDidEndIgnoringInteractionEventsNotification
+2026-12-08 17:04:37.820 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=transitionDone orient=1 coord=669x951 screen=669x951 regions=none view=655x216 window=0,0,655x216 main=466x678 screens=466x678 h=2 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:37.820 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowDidRotateNotification
+2026-12-08 17:04:37.841 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDidDisconnectNotification
+2026-12-08 17:04:37.850 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE sceneGeometry orient=1 prev=4 screen=669x951 coord=669x951
+2026-12-08 17:04:37.850 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDefaultTraitCollectionDidChangeNotification
+2026-12-08 17:04:37.850 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenUserInterfaceStyleDidChangeForSmartInvertNotification
+2026-12-08 17:04:37.850 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDidConnectNotification
+2026-12-08 17:04:37.850 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIScreenDidConnectNotification
+2026-12-08 17:04:37.850 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=sceneGeometry regions=occ:400,29,37x37:true,occ:384,0,82x84:true sceneOrient=1 sceneScreen=669x951 mainScreen=678x466 screens=678x466|669x951 window=678x466 idiom=0 h=1 v=1 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.872 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE viewWillTransition to=669x951
+2026-12-08 17:04:37.874 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=traitChange regions=occ:400,29,37x37:true,occ:384,0,82x84:true sceneOrient=1 sceneScreen=669x951 mainScreen=678x466 screens=678x466|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.878 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=transitionDone regions=occ:400,29,37x37:true,occ:384,0,82x84:true sceneOrient=1 sceneScreen=669x951 mainScreen=678x466 screens=678x466|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,229,678x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.883 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillHide endScreen=0,1027,472x0 inWindow=0,1027,472x0 notifScreen=669x951
+2026-12-08 17:04:37.883 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillHide regions=occ:400,29,37x37:true,occ:384,0,82x84:true sceneOrient=1 sceneScreen=669x951 mainScreen=678x466 screens=678x466|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,1027,472x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.884 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,1027,472x0 inWindow=0,1027,472x0 notifScreen=669x951
+2026-12-08 17:04:37.884 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=occ:400,29,37x37:true,occ:384,0,82x84:true sceneOrient=1 sceneScreen=669x951 mainScreen=678x466 screens=678x466|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,1027,472x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.885 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidHide endScreen=0,1027,472x0 inWindow=0,1027,472x0 notifScreen=669x951
+2026-12-08 17:04:37.885 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidHide regions=occ:400,29,37x37:true,occ:384,0,82x84:true sceneOrient=1 sceneScreen=669x951 mainScreen=678x466 screens=678x466|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,1027,472x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.921 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,660,669x291 inWindow=0,660,669x291 notifScreen=669x951
+2026-12-08 17:04:37.921 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=div:0,456,669x40:false,occ:21,216,37x58:false sceneOrient=1 sceneScreen=669x951 mainScreen=678x466 screens=678x466|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,660,669x291 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.921 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,660,669x291 inWindow=0,660,669x291 notifScreen=669x951
+2026-12-08 17:04:37.921 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:0,456,669x40:false,occ:21,216,37x58:false sceneOrient=1 sceneScreen=669x951 mainScreen=678x466 screens=678x466|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,660,669x291 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.922 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,660,669x291 inWindow=0,660,669x291 notifScreen=669x951
+2026-12-08 17:04:37.922 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=div:0,456,669x40:false,occ:21,216,37x58:false sceneOrient=1 sceneScreen=669x951 mainScreen=678x466 screens=678x466|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,660,669x291 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.923 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=viewDidAppear orient=1 coord=669x951 screen=669x951 regions=none view=655x216 window=0,0,655x216 main=466x678 screens=466x678|669x951 h=2 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:37.923 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostViewDidAppearNotification
+2026-12-08 17:04:37.925 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,660,669x291 inWindow=0,660,669x291 notifScreen=669x951
+2026-12-08 17:04:37.925 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=div:0,456,669x40:false,occ:21,216,37x58:false sceneOrient=1 sceneScreen=669x951 mainScreen=678x466 screens=678x466|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,660,669x291 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.926 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,660,669x291 inWindow=0,660,669x291 notifScreen=669x951
+2026-12-08 17:04:37.927 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:0,456,669x40:false,occ:21,216,37x58:false sceneOrient=1 sceneScreen=669x951 mainScreen=678x466 screens=678x466|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,660,669x291 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:37.927 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,660,669x291 inWindow=0,660,669x291 notifScreen=669x951
+2026-12-08 17:04:37.928 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=div:0,456,669x40:false,occ:21,216,37x58:false sceneOrient=1 sceneScreen=669x951 mainScreen=678x466 screens=678x466|669x951 window=669x951 idiom=0 h=2 v=2 first=true kb=0,660,669x291 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:42.489 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE viewWillTransition to=951x669
+2026-12-08 17:04:42.496 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillHide endScreen=0,951,669x0 inWindow=0,951,669x0 notifScreen=951x669
+2026-12-08 17:04:42.496 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillHide regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:807,0,144x82:true sceneOrient=4 sceneScreen=951x669 mainScreen=678x466 screens=678x466|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,951,669x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:42.497 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,951,669x0 inWindow=0,951,669x0 notifScreen=951x669
+2026-12-08 17:04:42.497 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:807,0,144x82:true sceneOrient=4 sceneScreen=951x669 mainScreen=678x466 screens=678x466|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,951,669x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:42.497 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidHide endScreen=0,951,669x0 inWindow=0,951,669x0 notifScreen=951x669
+2026-12-08 17:04:42.498 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidHide regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:807,0,144x82:true sceneOrient=4 sceneScreen=951x669 mainScreen=678x466 screens=678x466|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,951,669x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:42.499 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE sceneGeometry orient=4 prev=1 screen=951x669 coord=951x669
+2026-12-08 17:04:42.500 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=sceneGeometry regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:807,0,144x82:true sceneOrient=4 sceneScreen=951x669 mainScreen=678x466 screens=678x466|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,951,669x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:42.505 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostViewWillDisappearNotification
+2026-12-08 17:04:42.568 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostDidUpdateUnderlapsStatusBar
+2026-12-08 17:04:42.568 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowWillRotateNotification
+2026-12-08 17:04:42.568 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIApplicationDidBeginIgnoringInteractionEventsNotification
+2026-12-08 17:04:42.568 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD viewWillTransition to=801x216
+2026-12-08 17:04:42.569 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationWillChangeStatusBarOrientationNotification
+2026-12-08 17:04:42.569 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationWillChangeStatusBarFrameNotification
+2026-12-08 17:04:42.569 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenInterfaceOrientationDidChangeNotification
+2026-12-08 17:04:42.569 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneWillUpdateEffectiveGeometryNotification
+2026-12-08 17:04:42.569 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowSceneDidUpdateEffectiveGeometryNotification
+2026-12-08 17:04:42.569 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIScreenDidChangePeripheryInsetsNotification
+2026-12-08 17:04:42.570 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationDidChangeStatusBarOrientationNotification
+2026-12-08 17:04:42.570 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIApplicationDidChangeStatusBarFrameNotification
+2026-12-08 17:04:42.570 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowWillAnimateRotationNotification
+2026-12-08 17:04:42.572 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=layout orient=4 coord=951x669 screen=951x669 regions=none view=801x216 window=0,0,801x216 main=466x678 screens=466x678|669x951 h=2 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:42.572 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIApplicationDidEndIgnoringInteractionEventsNotification
+2026-12-08 17:04:42.573 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=transitionDone orient=4 coord=951x669 screen=951x669 regions=none view=801x216 window=0,0,801x216 main=466x678 screens=466x678|669x951 h=2 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:42.573 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif UIWindowDidRotateNotification
+2026-12-08 17:04:42.691 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,669,951x0 inWindow=0,669,951x0 notifScreen=951x669
+2026-12-08 17:04:42.692 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:807,0,144x82:true sceneOrient=4 sceneScreen=951x669 mainScreen=678x466 screens=678x466|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,669,951x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:42.692 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,669,951x0 inWindow=0,669,951x0 notifScreen=951x669
+2026-12-08 17:04:42.692 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:807,0,144x82:true sceneOrient=4 sceneScreen=951x669 mainScreen=678x466 screens=678x466|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,669,951x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:42.693 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,669,951x0 inWindow=0,669,951x0 notifScreen=951x669
+2026-12-08 17:04:42.693 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:807,0,144x82:true sceneOrient=4 sceneScreen=951x669 mainScreen=678x466 screens=678x466|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,669,951x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:42.993 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=transitionDone regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=678x466 screens=678x466|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,669,951x0 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:43.017 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostDidUpdateUnderlapsStatusBar
+2026-12-08 17:04:43.039 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,432,951x237 inWindow=0,432,951x237 notifScreen=951x669
+2026-12-08 17:04:43.040 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=678x466 screens=678x466|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,432,951x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:43.043 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,432,951x237 inWindow=0,432,951x237 notifScreen=951x669
+2026-12-08 17:04:43.044 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=678x466 screens=678x466|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,432,951x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:43.044 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,432,951x237 inWindow=0,432,951x237 notifScreen=951x669
+2026-12-08 17:04:43.044 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=678x466 screens=678x466|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,432,951x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:43.049 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb WillShow endScreen=0,432,951x237 inWindow=0,432,951x237 notifScreen=951x669
+2026-12-08 17:04:43.049 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:WillShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=678x466 screens=678x466|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,432,951x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:43.050 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidChangeFrame endScreen=0,432,951x237 inWindow=0,432,951x237 notifScreen=951x669
+2026-12-08 17:04:43.050 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidChangeFrame regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=678x466 screens=678x466|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,432,951x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:43.050 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE kb DidShow endScreen=0,432,951x237 inWindow=0,432,951x237 notifScreen=951x669
+2026-12-08 17:04:43.050 Df KbProbe[24584:25b278f] [kbprobe:probe] KBPROBE state why=kb:DidShow regions=div:456,0,40x669:false,occ:677,21,58x37:false,occ:867,0,84x124:true sceneOrient=4 sceneScreen=951x669 mainScreen=678x466 screens=678x466|951x669 window=951x669 idiom=0 h=2 v=2 first=true kb=0,432,951x237 mode=study.kbprobe.hingekbd
+2026-12-08 17:04:43.433 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD state why=viewDidAppear orient=4 coord=951x669 screen=951x669 regions=none view=801x216 window=0,0,801x216 main=466x678 screens=466x678|669x951 h=2 v=2 idiom=0 devOrient=0 motionSamples=0
+2026-12-08 17:04:43.437 Df HingeKbd[24640:25b285b] [hingekbd:probe] HINGEKBD notif _UIViewServiceHostViewDidAppearNotification

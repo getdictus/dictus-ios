@@ -1,0 +1,363 @@
+### apple-landscape-idle.png: screen 1158x756 pt, keyboard top 328, frame 1158x428
+-- Apple bar (y 332 to 391.)
+obj 1: x 3.0-12.5 w 9.5 | y 332.0-342.5 h 10.5 | centre 7.8,337.2
+obj 2: x 30.5-48.0 w 17.5 | y 344.5-362.0 h 17.5 | centre 39.2,353.2
+obj 3: x 76.5-94.0 w 17.5 | y 344.5-362.0 h 17.5 | centre 85.2,353.2
+obj 4: x 122.0-140.0 w 18.0 | y 343.0-366.0 h 23.0 | centre 131.0,354.5
+obj 5: x 444.5-445.5 w 1.0 | y 344.0-373.0 h 29.0 | centre 445.0,358.5
+obj 6: x 711.5-712.5 w 1.0 | y 344.0-373.0 h 29.0 | centre 712.0,358.5
+obj 7: x 1143.5-1155.5 w 12.0 | y 332.0-345.5 h 13.5 | centre 1149.5,338.8
+-- keys (background 0.5 pt in)
+row 1: y 394.0-469.0 h 75.0 | 11 keys, first x 7.0, last end 1151.0
+   widths: 87.5 87.5 87.5 88.0 87.5 87.5 87.5 87.5 87.5 88.0 128.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 2: y 480.0-554.5 h 74.5 | 11 keys, first x 27.5, last end 1151.0
+   widths: 87.5 87.5 87.5 87.5 87.5 88.0 87.5 87.5 87.5 87.5 108.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 3: y 565.5-640.5 h 75.0 | 11 keys, first x 7.0, last end 1151.0
+   widths: 92.5 87.5 88.0 87.5 87.5 87.5 87.5 87.5 88.0 87.5 123.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 4: y 651.5-718.0 h 66.5 | 6 keys, first x 7.0, last end 1151.0
+   widths: 89.0 89.0 88.5 527.0 140.0 140.5
+   gaps:   14.0 14.0 14.0 14.0 14.0
+row 5: y 726.0-756.0 h 30.0 | 1 keys, first x 10.5, last end 1147.5
+   widths: 1137.0
+   gaps:   
+-- bottom row (background 3.5 pt in, from y 647.5)
+row 1: y 651.5-726.0 h 74.5 | 6 keys, first x 7.0, last end 1151.0
+   widths: 89.0 89.0 88.5 527.0 140.0 140.5
+   gaps:   14.0 14.0 14.0 14.0 14.0
+### apple-portrait-idle.png: screen 756x1158 pt, keyboard top 818, frame 756x340
+-- Apple bar (y 822 to 878.)
+obj 1: x 3.0-12.5 w 9.5 | y 822.0-832.5 h 10.5 | centre 7.8,827.2
+obj 2: x 30.5-48.0 w 17.5 | y 834.5-852.0 h 17.5 | centre 39.2,843.2
+obj 3: x 76.5-94.0 w 17.5 | y 834.5-852.0 h 17.5 | centre 85.2,843.2
+obj 4: x 122.0-140.0 w 18.0 | y 833.0-856.0 h 23.0 | centre 131.0,844.5
+obj 5: x 301.5-302.5 w 1.0 | y 834.0-863.0 h 29.0 | centre 302.0,848.5
+obj 6: x 452.5-453.5 w 1.0 | y 834.0-863.0 h 29.0 | centre 453.0,848.5
+obj 7: x 741.5-753.5 w 12.0 | y 822.0-835.5 h 13.5 | centre 747.5,828.8
+-- keys (background 0.5 pt in)
+row 1: y 881.0-936.5 h 55.5 | 11 keys, first x 6.0, last end 750.0
+   widths: 54.5 54.0 54.5 54.5 54.0 54.5 54.0 54.5 54.5 54.0 81.0
+   gaps:   12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0
+row 2: y 945.5-1001.0 h 55.5 | 11 keys, first x 19.5, last end 750.0
+   widths: 54.0 54.5 54.0 54.5 54.5 54.0 54.5 54.5 54.0 54.5 67.5
+   gaps:   12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0
+row 3: y 1010.0-1065.5 h 55.5 | 11 keys, first x 6.0, last end 750.0
+   widths: 57.5 54.5 54.5 54.0 54.5 54.0 54.5 54.5 54.0 54.5 77.5
+   gaps:   12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0
+row 4: y 1074.5-1120.0 h 45.5 | 8 keys, first x 6.0, last end 750.0
+   widths: 57.0 30.5 18.5 57.0 330.0 47.5 35.5 91.5
+   gaps:   12.0 8.0 12.0 12.0 12.0 8.5 12.0
+row 5: y 1130.0-1158.0 h 28.0 | 1 keys, first x 11.5, last end 744.5
+   widths: 733.0
+   gaps:   
+-- bottom row (background 3.5 pt in, from y 1070.5)
+row 1: y 1074.5-1131.0 h 56.5 | 6 keys, first x 6.0, last end 750.0
+   widths: 57.0 57.0 57.0 330.0 91.5 91.5
+   gaps:   12.0 12.0 12.0 12.0 12.0
+### dictus-landscape-idle.png: screen 1158x756 pt, keyboard top 321, frame 1158x435
+-- iPadOS shortcut bar (y 325 to 374)
+obj 1: x 3.0-12.5 w 9.5 | y 325.0-335.5 h 10.5 | centre 7.8,330.2
+obj 2: x 30.5-48.0 w 17.5 | y 337.5-355.0 h 17.5 | centre 39.2,346.2
+obj 3: x 76.5-94.0 w 17.5 | y 337.5-355.0 h 17.5 | centre 85.2,346.2
+obj 4: x 122.0-140.0 w 18.0 | y 336.0-359.0 h 23.0 | centre 131.0,347.5
+obj 5: x 1143.5-1155.5 w 12.0 | y 325.0-338.5 h 13.5 | centre 1149.5,331.8
+-- Dictus toolbar (y 376 to 428)
+obj 1: x 11.5-68.5 w 57.0 | y 385.5-422.5 h 37.0 | centre 40.0,404.0
+obj 2: x 1079.0-1147.0 w 68.0 | y 380.0-428.0 h 48.0 | centre 1113.0,404.0
+-- keys (background 0.5 pt in)
+row 1: y 432.0-501.0 h 69.0 | 10 keys, first x 4.0, last end 1154.0
+   widths: 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5
+   gaps:   8.5 8.0 8.5 8.0 8.5 8.5 8.0 8.5 8.5
+row 2: y 509.0-578.0 h 69.0 | 10 keys, first x 4.0, last end 1154.0
+   widths: 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5
+   gaps:   8.5 8.0 8.5 8.0 8.5 8.5 8.0 8.5 8.5
+row 3: y 586.0-655.0 h 69.0 | 9 keys, first x 4.0, last end 1153.0
+   widths: 165.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 165.5
+   gaps:   8.0 8.5 8.0 8.0 8.5 8.0 8.5 8.0
+row 4: y 663.0-718.0 h 55.0 | 6 keys, first x 4.0, last end 1153.0
+   widths: 107.5 165.5 165.5 339.0 223.5 107.5
+   gaps:   8.0 8.5 8.0 8.0 8.0
+row 5: y 732.0-756.0 h 24.0 | 1 keys, first x 13.0, last end 1145.0
+   widths: 1132.0
+   gaps:   
+-- bottom row (background 3.5 pt in, from y 659.)
+row 1: y 663.0-729.5 h 66.5 | 5 keys, first x 119.5, last end 1153.0
+   widths: 165.5 165.5 339.0 223.5 107.5
+   gaps:   8.5 8.0 8.0 8.0
+### dictus-portrait-idle.png: screen 756x1158 pt, keyboard top 647, frame 756x511
+-- iPadOS shortcut bar (y 651 to 700)
+obj 1: x 3.0-12.5 w 9.5 | y 651.0-661.5 h 10.5 | centre 7.8,656.2
+obj 2: x 30.5-48.0 w 17.5 | y 663.5-681.0 h 17.5 | centre 39.2,672.2
+obj 3: x 76.5-94.0 w 17.5 | y 663.5-681.0 h 17.5 | centre 85.2,672.2
+obj 4: x 122.0-140.0 w 18.0 | y 662.0-685.0 h 23.0 | centre 131.0,673.5
+obj 5: x 741.5-753.5 w 12.0 | y 651.0-664.5 h 13.5 | centre 747.5,657.8
+-- Dictus toolbar (y 702 to 754)
+obj 1: x 11.5-68.5 w 57.0 | y 711.5-748.5 h 37.0 | centre 40.0,730.0
+obj 2: x 677.0-745.0 w 68.0 | y 706.0-754.0 h 48.0 | centre 711.0,730.0
+-- keys (background 0.5 pt in)
+row 1: y 757.5-846.5 h 89.0 | 10 keys, first x 3.0, last end 753.0
+   widths: 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5
+   gaps:   6.0 6.0 6.5 6.0 6.0 6.0 6.5 6.0 6.0
+row 2: y 853.5-942.5 h 89.0 | 10 keys, first x 3.0, last end 753.0
+   widths: 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5
+   gaps:   6.0 6.0 6.5 6.0 6.0 6.0 6.5 6.0 6.0
+row 3: y 949.5-1038.5 h 89.0 | 9 keys, first x 3.0, last end 752.5
+   widths: 107.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 107.5
+   gaps:   6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0
+row 4: y 1045.5-1120.0 h 74.5 | 6 keys, first x 3.0, last end 752.0
+   widths: 69.5 107.5 107.5 220.5 145.0 69.5
+   gaps:   6.0 6.0 5.5 6.0 6.0
+row 5: y 1134.5-1158.0 h 23.5 | 1 keys, first x 13.5, last end 742.5
+   widths: 729.0
+   gaps:   
+-- bottom row (background 3.5 pt in, from y 1041.5)
+row 1: y 1134.5-1158.0 h 23.5 | 1 keys, first x 13.5, last end 742.5
+   widths: 729.0
+   gaps:   
+### apple-landscape-midword.png: screen 1158x756 pt, keyboard top 328, frame 1158x428
+-- Apple bar (y 332 to 391.)
+obj 1: x 3.0-12.5 w 9.5 | y 332.0-342.5 h 10.5 | centre 7.8,337.2
+obj 2: x 30.5-48.0 w 17.5 | y 344.5-362.0 h 17.5 | centre 39.2,353.2
+obj 3: x 76.5-94.0 w 17.5 | y 344.5-362.0 h 17.5 | centre 85.2,353.2
+obj 4: x 122.0-140.0 w 18.0 | y 343.0-366.0 h 23.0 | centre 131.0,354.5
+obj 5: x 285.5-338.0 w 52.5 | y 355.0-365.0 h 10.0 | centre 311.8,360.0
+obj 6: x 444.5-445.5 w 1.0 | y 344.0-373.0 h 29.0 | centre 445.0,358.5
+obj 7: x 711.5-712.5 w 1.0 | y 344.0-373.0 h 29.0 | centre 712.0,358.5
+obj 8: x 1143.5-1155.5 w 12.0 | y 332.0-345.5 h 13.5 | centre 1149.5,338.8
+-- keys (background 0.5 pt in)
+row 1: y 394.0-469.0 h 75.0 | 11 keys, first x 7.0, last end 1151.0
+   widths: 87.5 87.5 87.5 88.0 87.5 87.5 87.5 87.5 87.5 88.0 128.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 2: y 480.0-554.5 h 74.5 | 11 keys, first x 27.5, last end 1151.0
+   widths: 87.5 87.5 87.5 87.5 87.5 88.0 87.5 87.5 87.5 87.5 108.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 3: y 565.5-640.5 h 75.0 | 11 keys, first x 7.0, last end 1151.0
+   widths: 92.5 87.5 88.0 87.5 87.5 87.5 87.5 87.5 88.0 87.5 123.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 4: y 651.5-718.0 h 66.5 | 6 keys, first x 7.0, last end 1151.0
+   widths: 89.0 89.0 88.5 527.0 140.0 140.5
+   gaps:   14.0 14.0 14.0 14.0 14.0
+row 5: y 726.0-756.0 h 30.0 | 1 keys, first x 10.5, last end 1147.5
+   widths: 1137.0
+   gaps:   
+-- bottom row (background 3.5 pt in, from y 647.5)
+row 1: y 651.5-726.0 h 74.5 | 6 keys, first x 7.0, last end 1151.0
+   widths: 89.0 89.0 88.5 527.0 140.0 140.5
+   gaps:   14.0 14.0 14.0 14.0 14.0
+### apple-portrait-midword.png: screen 756x1158 pt, keyboard top 818, frame 756x340
+-- Apple bar (y 822 to 878.)
+obj 1: x 3.0-12.5 w 9.5 | y 822.0-832.5 h 10.5 | centre 7.8,827.2
+obj 2: x 30.5-48.0 w 17.5 | y 834.5-852.0 h 17.5 | centre 39.2,843.2
+obj 3: x 76.5-94.0 w 17.5 | y 834.5-852.0 h 17.5 | centre 85.2,843.2
+obj 4: x 122.0-140.0 w 18.0 | y 833.0-856.0 h 23.0 | centre 131.0,844.5
+obj 5: x 201.5-254.0 w 52.5 | y 845.0-855.0 h 10.0 | centre 227.8,850.0
+obj 6: x 301.5-302.5 w 1.0 | y 834.0-863.0 h 29.0 | centre 302.0,848.5
+obj 7: x 452.5-453.5 w 1.0 | y 834.0-863.0 h 29.0 | centre 453.0,848.5
+obj 8: x 741.5-753.5 w 12.0 | y 822.0-835.5 h 13.5 | centre 747.5,828.8
+-- keys (background 0.5 pt in)
+row 1: y 881.0-936.5 h 55.5 | 11 keys, first x 6.0, last end 750.0
+   widths: 54.5 54.0 54.5 54.5 54.0 54.5 54.0 54.5 54.5 54.0 81.0
+   gaps:   12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0
+row 2: y 945.5-1001.0 h 55.5 | 11 keys, first x 19.5, last end 750.0
+   widths: 54.0 54.5 54.0 54.5 54.5 54.0 54.5 54.5 54.0 54.5 67.5
+   gaps:   12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0
+row 3: y 1010.0-1065.5 h 55.5 | 11 keys, first x 6.0, last end 750.0
+   widths: 57.5 54.5 54.5 54.0 54.5 54.0 54.5 54.5 54.0 54.5 77.5
+   gaps:   12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0
+row 4: y 1074.5-1120.0 h 45.5 | 8 keys, first x 6.0, last end 750.0
+   widths: 57.0 30.5 18.5 57.0 330.0 47.5 35.5 91.5
+   gaps:   12.0 8.0 12.0 12.0 12.0 8.5 12.0
+row 5: y 1130.0-1158.0 h 28.0 | 1 keys, first x 11.5, last end 744.5
+   widths: 733.0
+   gaps:   
+-- bottom row (background 3.5 pt in, from y 1070.5)
+row 1: y 1074.5-1131.0 h 56.5 | 6 keys, first x 6.0, last end 750.0
+   widths: 57.0 57.0 57.0 330.0 91.5 91.5
+   gaps:   12.0 12.0 12.0 12.0 12.0
+### dictus-landscape-midword.png: screen 1158x756 pt, keyboard top 321, frame 1158x435
+-- iPadOS shortcut bar (y 325 to 374)
+obj 1: x 3.0-12.5 w 9.5 | y 325.0-335.5 h 10.5 | centre 7.8,330.2
+obj 2: x 30.5-48.0 w 17.5 | y 337.5-355.0 h 17.5 | centre 39.2,346.2
+obj 3: x 76.5-94.0 w 17.5 | y 337.5-355.0 h 17.5 | centre 85.2,346.2
+obj 4: x 122.0-140.0 w 18.0 | y 336.0-359.0 h 23.0 | centre 131.0,347.5
+obj 5: x 1143.5-1155.5 w 12.0 | y 325.0-338.5 h 13.5 | centre 1149.5,331.8
+-- Dictus toolbar (y 376 to 428)
+obj 1: x 11.5-68.5 w 57.0 | y 385.5-422.5 h 37.0 | centre 40.0,404.0
+obj 2: x 1079.0-1147.0 w 68.0 | y 380.0-428.0 h 48.0 | centre 1113.0,404.0
+-- keys (background 0.5 pt in)
+row 1: y 432.0-501.0 h 69.0 | 10 keys, first x 4.0, last end 1154.0
+   widths: 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5
+   gaps:   8.5 8.0 8.5 8.0 8.5 8.5 8.0 8.5 8.5
+row 2: y 509.0-578.0 h 69.0 | 11 keys, first x 4.0, last end 1154.0
+   widths: 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 45.5 55.5
+   gaps:   8.5 8.0 8.5 8.0 8.5 8.5 8.0 8.5 8.5 6.5
+row 3: y 586.0-655.0 h 69.0 | 9 keys, first x 4.0, last end 1153.0
+   widths: 165.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 165.5
+   gaps:   8.0 8.5 8.0 8.0 8.5 8.0 8.5 8.0
+row 4: y 663.0-718.0 h 55.0 | 6 keys, first x 4.0, last end 1153.0
+   widths: 107.5 165.5 165.5 339.0 223.5 107.5
+   gaps:   8.0 8.5 8.0 8.0 8.0
+row 5: y 732.0-756.0 h 24.0 | 1 keys, first x 13.0, last end 1145.0
+   widths: 1132.0
+   gaps:   
+-- bottom row (background 3.5 pt in, from y 659.)
+row 1: y 663.0-729.5 h 66.5 | 5 keys, first x 119.5, last end 1153.0
+   widths: 165.5 165.5 339.0 223.5 107.5
+   gaps:   8.5 8.0 8.0 8.0
+### dictus-portrait-midword.png: screen 756x1158 pt, keyboard top 647, frame 756x511
+-- iPadOS shortcut bar (y 651 to 700)
+obj 1: x 3.0-12.5 w 9.5 | y 651.0-661.5 h 10.5 | centre 7.8,656.2
+obj 2: x 30.5-48.0 w 17.5 | y 663.5-681.0 h 17.5 | centre 39.2,672.2
+obj 3: x 76.5-94.0 w 17.5 | y 663.5-681.0 h 17.5 | centre 85.2,672.2
+obj 4: x 122.0-140.0 w 18.0 | y 662.0-685.0 h 23.0 | centre 131.0,673.5
+obj 5: x 741.5-753.5 w 12.0 | y 651.0-664.5 h 13.5 | centre 747.5,657.8
+-- Dictus toolbar (y 702 to 754)
+obj 1: x 11.5-68.5 w 57.0 | y 711.5-748.5 h 37.0 | centre 40.0,730.0
+obj 2: x 677.0-745.0 w 68.0 | y 706.0-754.0 h 48.0 | centre 711.0,730.0
+-- keys (background 0.5 pt in)
+row 1: y 757.5-846.5 h 89.0 | 11 keys, first x 3.0, last end 753.0
+   widths: 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 29.0 38.0
+   gaps:   6.0 6.0 6.5 6.0 6.0 6.0 6.5 6.0 6.0 2.5
+row 2: y 853.5-942.5 h 89.0 | 10 keys, first x 3.0, last end 753.0
+   widths: 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5
+   gaps:   6.0 6.0 6.5 6.0 6.0 6.0 6.5 6.0 6.0
+row 3: y 949.5-1038.5 h 89.0 | 9 keys, first x 3.0, last end 752.5
+   widths: 107.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 107.5
+   gaps:   6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0
+row 4: y 1045.5-1120.0 h 74.5 | 6 keys, first x 3.0, last end 752.0
+   widths: 69.5 107.5 107.5 220.5 145.0 69.5
+   gaps:   6.0 6.0 5.5 6.0 6.0
+row 5: y 1134.5-1158.0 h 23.5 | 1 keys, first x 13.5, last end 742.5
+   widths: 729.0
+   gaps:   
+-- bottom row (background 3.5 pt in, from y 1041.5)
+row 1: y 1134.5-1158.0 h 23.5 | 1 keys, first x 13.5, last end 742.5
+   widths: 729.0
+   gaps:   
+### apple-landscape-typed.png: screen 1158x756 pt, keyboard top 328, frame 1158x428
+-- Apple bar (y 332 to 391.)
+obj 1: x 3.0-12.5 w 9.5 | y 332.0-342.5 h 10.5 | centre 7.8,337.2
+obj 2: x 30.5-48.0 w 17.5 | y 344.5-362.0 h 17.5 | centre 39.2,353.2
+obj 3: x 76.5-94.0 w 17.5 | y 344.5-362.0 h 17.5 | centre 85.2,353.2
+obj 4: x 122.0-140.0 w 18.0 | y 343.0-366.0 h 23.0 | centre 131.0,354.5
+obj 5: x 285.5-338.0 w 52.5 | y 355.0-365.0 h 10.0 | centre 311.8,360.0
+obj 6: x 444.5-445.5 w 1.0 | y 344.0-373.0 h 29.0 | centre 445.0,358.5
+obj 7: x 711.5-712.5 w 1.0 | y 344.0-373.0 h 29.0 | centre 712.0,358.5
+obj 8: x 1143.5-1155.5 w 12.0 | y 332.0-345.5 h 13.5 | centre 1149.5,338.8
+-- keys (background 0.5 pt in)
+row 1: y 394.0-469.0 h 75.0 | 11 keys, first x 7.0, last end 1151.0
+   widths: 87.5 87.5 87.5 88.0 87.5 87.5 87.5 87.5 87.5 88.0 128.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 2: y 480.0-554.5 h 74.5 | 11 keys, first x 27.5, last end 1151.0
+   widths: 87.5 87.5 87.5 87.5 87.5 88.0 87.5 87.5 87.5 87.5 108.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 3: y 565.5-640.5 h 75.0 | 11 keys, first x 7.0, last end 1151.0
+   widths: 92.5 87.5 88.0 87.5 87.5 87.5 87.5 87.5 88.0 87.5 123.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 4: y 651.5-718.0 h 66.5 | 6 keys, first x 7.0, last end 1151.0
+   widths: 89.0 89.0 88.5 527.0 140.0 140.5
+   gaps:   14.0 14.0 14.0 14.0 14.0
+row 5: y 726.0-756.0 h 30.0 | 1 keys, first x 10.5, last end 1147.5
+   widths: 1137.0
+   gaps:   
+-- bottom row (background 3.5 pt in, from y 647.5)
+row 1: y 651.5-726.0 h 74.5 | 6 keys, first x 7.0, last end 1151.0
+   widths: 89.0 89.0 88.5 527.0 140.0 140.5
+   gaps:   14.0 14.0 14.0 14.0 14.0
+### apple-portrait-typed.png: screen 756x1158 pt, keyboard top 818, frame 756x340
+-- Apple bar (y 822 to 878.)
+obj 1: x 3.0-12.5 w 9.5 | y 822.0-832.5 h 10.5 | centre 7.8,827.2
+obj 2: x 30.5-48.0 w 17.5 | y 834.5-852.0 h 17.5 | centre 39.2,843.2
+obj 3: x 76.5-94.0 w 17.5 | y 834.5-852.0 h 17.5 | centre 85.2,843.2
+obj 4: x 122.0-140.0 w 18.0 | y 833.0-856.0 h 23.0 | centre 131.0,844.5
+obj 5: x 196.5-258.5 w 62.0 | y 845.0-855.0 h 10.0 | centre 227.5,850.0
+obj 6: x 301.5-302.5 w 1.0 | y 834.0-863.0 h 29.0 | centre 302.0,848.5
+obj 7: x 452.5-453.5 w 1.0 | y 834.0-863.0 h 29.0 | centre 453.0,848.5
+obj 8: x 741.5-753.5 w 12.0 | y 822.0-835.5 h 13.5 | centre 747.5,828.8
+-- keys (background 0.5 pt in)
+row 1: y 881.0-936.5 h 55.5 | 11 keys, first x 6.0, last end 750.0
+   widths: 54.5 54.0 54.5 54.5 54.0 54.5 54.0 54.5 54.5 54.0 81.0
+   gaps:   12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0
+row 2: y 945.5-1001.0 h 55.5 | 11 keys, first x 19.5, last end 750.0
+   widths: 54.0 54.5 54.0 54.5 54.5 54.0 54.5 54.5 54.0 54.5 67.5
+   gaps:   12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0
+row 3: y 1010.0-1065.5 h 55.5 | 11 keys, first x 6.0, last end 750.0
+   widths: 57.5 54.5 54.5 54.0 54.5 54.0 54.5 54.5 54.0 54.5 77.5
+   gaps:   12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0
+row 4: y 1074.5-1120.0 h 45.5 | 8 keys, first x 6.0, last end 750.0
+   widths: 57.0 30.5 18.5 57.0 330.0 47.5 35.5 91.5
+   gaps:   12.0 8.0 12.0 12.0 12.0 8.5 12.0
+row 5: y 1130.0-1158.0 h 28.0 | 1 keys, first x 11.5, last end 744.5
+   widths: 733.0
+   gaps:   
+-- bottom row (background 3.5 pt in, from y 1070.5)
+row 1: y 1074.5-1131.0 h 56.5 | 6 keys, first x 6.0, last end 750.0
+   widths: 57.0 57.0 57.0 330.0 91.5 91.5
+   gaps:   12.0 12.0 12.0 12.0 12.0
+### dictus-landscape-typed.png: screen 1158x756 pt, keyboard top 321, frame 1158x435
+-- iPadOS shortcut bar (y 325 to 374)
+obj 1: x 3.0-12.5 w 9.5 | y 325.0-335.5 h 10.5 | centre 7.8,330.2
+obj 2: x 30.5-48.0 w 17.5 | y 337.5-355.0 h 17.5 | centre 39.2,346.2
+obj 3: x 76.5-94.0 w 17.5 | y 337.5-355.0 h 17.5 | centre 85.2,346.2
+obj 4: x 122.0-140.0 w 18.0 | y 336.0-359.0 h 23.0 | centre 131.0,347.5
+obj 5: x 1143.5-1155.5 w 12.0 | y 325.0-338.5 h 13.5 | centre 1149.5,331.8
+-- Dictus toolbar (y 376 to 428)
+obj 1: x 11.5-68.5 w 57.0 | y 385.5-422.5 h 37.0 | centre 40.0,404.0
+obj 2: x 1079.0-1147.0 w 68.0 | y 380.0-428.0 h 48.0 | centre 1113.0,404.0
+-- keys (background 0.5 pt in)
+row 1: y 432.0-501.0 h 69.0 | 10 keys, first x 4.0, last end 1154.0
+   widths: 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5
+   gaps:   8.5 8.0 8.5 8.0 8.5 8.5 8.0 8.5 8.5
+row 2: y 509.0-578.0 h 69.0 | 11 keys, first x 4.0, last end 1154.0
+   widths: 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 45.5 55.5
+   gaps:   8.5 8.0 8.5 8.0 8.5 8.5 8.0 8.5 8.5 6.5
+row 3: y 586.0-655.0 h 69.0 | 9 keys, first x 4.0, last end 1153.0
+   widths: 165.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 165.5
+   gaps:   8.0 8.5 8.0 8.0 8.5 8.0 8.5 8.0
+row 4: y 663.0-718.0 h 55.0 | 6 keys, first x 4.0, last end 1153.0
+   widths: 107.5 165.5 165.5 339.0 223.5 107.5
+   gaps:   8.0 8.5 8.0 8.0 8.0
+row 5: y 732.0-756.0 h 24.0 | 1 keys, first x 13.0, last end 1145.0
+   widths: 1132.0
+   gaps:   
+-- bottom row (background 3.5 pt in, from y 659.)
+row 1: y 663.0-729.5 h 66.5 | 5 keys, first x 119.5, last end 1153.0
+   widths: 165.5 165.5 339.0 223.5 107.5
+   gaps:   8.5 8.0 8.0 8.0
+### dictus-portrait-typed.png: screen 756x1158 pt, keyboard top 647, frame 756x511
+-- iPadOS shortcut bar (y 651 to 700)
+obj 1: x 3.0-12.5 w 9.5 | y 651.0-661.5 h 10.5 | centre 7.8,656.2
+obj 2: x 30.5-48.0 w 17.5 | y 663.5-681.0 h 17.5 | centre 39.2,672.2
+obj 3: x 76.5-94.0 w 17.5 | y 663.5-681.0 h 17.5 | centre 85.2,672.2
+obj 4: x 122.0-140.0 w 18.0 | y 662.0-685.0 h 23.0 | centre 131.0,673.5
+obj 5: x 741.5-753.5 w 12.0 | y 651.0-664.5 h 13.5 | centre 747.5,657.8
+-- Dictus toolbar (y 702 to 754)
+obj 1: x 94.0-149.0 w 55.0 | y 724.0-736.5 h 12.5 | centre 121.5,730.2
+obj 2: x 231.5-450.5 w 219.0 | y 712.0-748.0 h 36.0 | centre 341.0,730.0
+obj 3: x 545.0-576.5 w 31.5 | y 726.5-736.5 h 10.0 | centre 560.8,731.5
+obj 4: x 677.0-745.0 w 68.0 | y 706.0-754.0 h 48.0 | centre 711.0,730.0
+-- keys (background 0.5 pt in)
+row 1: y 716.0-744.0 h 28.0 | 3 keys, first x 231.5, last end 745.0
+   widths: 94.5 122.0 68.0
+   gaps:   2.5 226.5
+row 2: y 757.5-846.5 h 89.0 | 11 keys, first x 3.0, last end 753.0
+   widths: 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 29.0 38.0
+   gaps:   6.0 6.0 6.5 6.0 6.0 6.0 6.5 6.0 6.0 2.5
+row 3: y 853.5-942.5 h 89.0 | 10 keys, first x 3.0, last end 753.0
+   widths: 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5
+   gaps:   6.0 6.0 6.5 6.0 6.0 6.0 6.5 6.0 6.0
+row 4: y 949.5-1038.5 h 89.0 | 9 keys, first x 3.0, last end 752.5
+   widths: 107.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 107.5
+   gaps:   6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0
+row 5: y 1045.5-1120.0 h 74.5 | 6 keys, first x 3.0, last end 752.0
+   widths: 69.5 107.5 107.5 220.5 145.0 69.5
+   gaps:   6.0 6.0 5.5 6.0 6.0
+row 6: y 1134.5-1158.0 h 23.5 | 1 keys, first x 13.5, last end 742.5
+   widths: 729.0
+   gaps:   
+-- bottom row (background 3.5 pt in, from y 1041.5)
+row 1: y 1134.5-1158.0 h 23.5 | 1 keys, first x 13.5, last end 742.5
+   widths: 729.0
+   gaps:   
