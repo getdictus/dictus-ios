@@ -4,6 +4,8 @@ The keyboard half of the iPad work. Iris's audit [`docs/ipad/783-ipad-audit.md`]
 
 Study only: no product code changed. Measured 2026-12-08 on `develop` at `d526f3bf`.
 
+**Follow-up #1181 (same day, `develop` at `32c6fcfe`):** Dictus's toolbar measured against Apple's bar on the same three iPads, sizes proposed, K6 split into K6a (toolbar) and K6b (recording panel). See [The toolbar against Apple's bar](#the-toolbar-against-apples-bar-1181).
+
 ## In ten lines
 
 1. **The flip changes nothing in the keyboard outside DictusApp.** In every pose and on every iPad, build (b) (`TARGETED_DEVICE_FAMILY = "1,2"`) gave the keyboard exactly what build (a) gave it: same idiom, same branch, same heights, same keys.
@@ -169,7 +171,7 @@ The keyboard extension's own `UIDeviceFamily` does not decide what iPadOS gives 
 5. **Compat hosts get a third layout.** In iPhone-only apps (and DictusApp until PR 7) the trait idiom is `.phone`, so Dictus draws the iPhone theme at 258/202 pt or 328/272 pt (`KeyboardHeightProvider.swift:64-67`). Apple shows its full iPad keyboard there, at the same frame as in a native app (mini 340/428, Air 337/422).
 6. **Hot rotation.** The old height is kept. #1160 fixes it on the iPhone; it needs checking on an iPad.
 7. **Floating.** Not detected: docked height in a 320 pt keyboard, a second globe, a hide key.
-8. **Two bars.** iPadOS's shortcut bar (55 pt) above Dictus's toolbar (52 pt). The shortcut bar belongs to the host and cannot be removed. The toolbar is Dictus's: it could take less on an iPad, or carry what iPadOS's bar does not. That is a design question for Pierre, not a measurement.
+8. **Two bars.** iPadOS's shortcut bar (55 pt) above Dictus's toolbar (52 pt). The shortcut bar belongs to the host and cannot be removed. The toolbar is Dictus's: it could take less on an iPad, or carry what iPadOS's bar does not. That is a design question for Pierre, not a measurement. Its proportions were measured in #1181 (section below).
 9. **Recording panel.** Edge to edge; pills at the corners (code, and Iris's first-pass capture).
 10. **Dead vendored iPad code.** giellakbd's JSON layout path is never used: `DeviceVariant` (`KeyboardDefinition.swift:59-84`, `:216-276`), `SystemKeys.swift`, and `KeyboardView.swift:1243-1257` (`keyboardModeDefinitions`, with its split-keyboard key). Dictus builds its layouts in code (`KeyboardLayouts`).
 
@@ -195,6 +197,128 @@ Hex is also iPhone-only (`ios/project.yml:100`, `TARGETED_DEVICE_FAMILY: "1"`) a
 
   No code to copy: the Dictus grid is giellakbd's collection view, Hex's is its own.
 
+## The toolbar against Apple's bar (#1181)
+
+Pierre, 2026-12-08: on iPad the mic and the ☰ are far too small next to the keys. This section measures Dictus's bar against Apple's on the same three iPads and proposes sizes.
+
+**How.** Debug `DictusApp` of `develop` `32c6fcfe` (both bundles' `DictusBuildInfo.plist` printed it), Xcode 27.2, iOS 27.2 (24B8117), DeviceKit 5.10.0. Same three iPad types, one simulator at a time, slimmed, deleted after its run. Same native KbProbe host, French AZERTY.
+
+- **Full Access granted** by `hosttap` in Réglages → Général → Clavier → Claviers → Dictus. In #1167 it was off, so the bar showed « Accès complet requis ». Here it shows the ☰ and the mic.
+- **One fresh keyboard per pose.** Reboot the simulator, turn it (`rotate`), launch the host. No process was killed.
+- **Three captures per pose:**
+  - field empty (the idle bar);
+  - "Bonjour tout le mon" (mid-word);
+  - one letter typed, so the keyboard shows its suggestions. Upright only: `hosttap` sends upright coordinates, so the taps in the turned pose missed. Those captures are left out of the proofs.
+- **Measuring tools.**
+  - `barscan` is new: it finds the objects (buttons, glyphs, words) in a horizontal band of a screenshot, to ±0.5 pt.
+  - `keyscan` (#785) measures the keys.
+  - `tools/measure.sh` on the proofs branch has the bands.
+- **Keyboard frames.** All twelve are the same as in #1167: Dictus 511/435, 441/525, 511/603; Apple 340/428, 337/422, 403/498.
+
+### What Apple's bar is
+
+- **No mic in the bar.** Apple's dictation mic is a **key**, third in the bottom row (globe, 123 or `.?123`, mic, space…). It is as tall as a letter key and about as wide: 1.0 to 1.07 letters, or 1.39 on the 13", whose bottom-row keys are all wider.
+- **The bar is iPadOS's shortcut bar**, the one iPadOS also puts above Dictus:
+  - undo and redo are 17.5 × 17.5 pt glyphs and paste is 18 × 23 pt;
+  - their centres are at x 39, 85 and 131, 25 pt below the keyboard's top;
+  - this is the same on all three iPads and in both orientations. **Apple does not scale its bar with the iPad or the orientation; only the keys change.**
+- **Suggestions.** Apple fills the bar's middle with three suggestion slots, split by 1 × 29 pt dividers and centred on the screen. The right end is empty in this host. Over Dictus, the same bar shows nothing in the middle.
+
+| iPad, pose | Apple's band (keyboard top → row 1) | Suggestion slot width | Letter key, h × w | **Mic key, w × h** |
+| --- | --- | --- | --- | --- |
+| mini, upright | 63 | 151 | 55.5 × 54.5 | **57 × 55.5** |
+| mini, turned | 66 | 267 | 75 × 87.5 | **88.5 × 75** |
+| Air 11", upright | 63 | 172 | 55 × 55 | **59 × 55** |
+| Air 11", turned | 66 | 275 | 72.5 × 79 | **80 × 72** |
+| Pro 13", upright | 61 | 155 | 58 × 64 | **89 × 58** |
+| Pro 13", turned | 63 | 224 | 75 × 84.5 | **117.5 × 75** |
+
+### What Dictus's bar is
+
+**The same on every iPad and in both orientations.**
+
+- **Position.** A 52 pt bar whose top is 55 pt under the keyboard's top, under iPadOS's bar. The 20 pt band iPadOS adds is at the bottom, under the keys, not between the bars.
+- **☰.** A 56 × 36 capsule (scanned 57 × 37), 12 pt from the left edge.
+- **Mic.** A 56 × 36 pill with a 66 × 46 halo (scanned 68 × 48), 11 pt from the right edge.
+- **Both** are centred 28 pt under the bar's top.
+- **Suggestions** (upright, one letter typed):
+  - three slots fill the space between the left edge and the mic, and they hide the ☰;
+  - the highlighted slot is a capsule 219 × 36 (mini), 240 × 36 (11") or 311 × 36 (13");
+  - the words are Apple's size ("mon" is 31.5 pt wide in both keyboards).
+
+| iPad, pose | Dictus letter key, h × w | Pill height / key height | Pill width / letter width | Pill height / **Apple's** key height (once K2 draws Apple's keys) |
+| --- | --- | --- | --- | --- |
+| mini, upright | 89 × 69.5 | 0.40 | 0.81 | 0.65 |
+| mini, turned | 69 × 107.5 | 0.52 | 0.52 | 0.48 |
+| Air 11", upright | 68.5 × 72 | 0.53 | 0.78 | 0.65 |
+| Air 11", turned | 87.5 × 104 | 0.41 | 0.54 | 0.50 |
+| Pro 13", upright | 89 × 97 | 0.40 | 0.58 | 0.62 |
+| Pro 13", turned | 111 × 129.5 | 0.32 | 0.43 | 0.48 |
+
+**The reference is the iPhone.** There the pill is 36 pt against Apple's 43 pt keys (the standard plane upright, `KeyPlaneGeometry.swift:87`): **0.84**.
+
+**Two causes:**
+
+1. Dictus's keys are 1.2 to 1.6 times Apple's (gap 2 above). K2 and K3 fix that, and alone they take the ratio from 0.32–0.53 to 0.48–0.65.
+2. The bar is sized for an iPhone. Even with Apple's keys it stays well under the iPhone's 0.84.
+
+### Gboard and SwiftKey
+
+**Not installed.** The simulator has no App Store (`simctl listapps` lists none), and App Store builds are encrypted device binaries; neither vendor ships a simulator build.
+
+Online, nothing reliable gives their iPad bar's dimensions, so no figure is given here. What exists:
+
+- **Gboard.** [Google's help page on voice typing](https://support.google.com/gboard/answer/2781851) describes the mic and the movable voice toolbar on Android. The iOS voice typing is a hold on the space bar's mic, which opens the Gboard app ([TechCrunch, 2017-02-23](https://techcrunch.com/2017/02/23/googles-ios-keyboard-gets-the-one-feature-it-really-lacked-voice-typing/)).
+- **SwiftKey.** [Microsoft's support page](https://support.microsoft.com/en-us/swiftkey-keyboard/how-do-i-access-toolbar-in-microsoft-swiftkey-keyboard) says the toolbar opens from an icon left of the prediction bar.
+  - Wikipedia says Microsoft announced the end of SwiftKey on iOS in September 2022 ([Microsoft SwiftKey](https://en.wikipedia.org/wiki/Microsoft_SwiftKey)).
+  - The [App Store listing](https://apps.apple.com/app/id911813648) is still live.
+  - Unverified either way.
+
+### Proposed sizes
+
+**Rule:**
+
+- Against Apple's keys, the bar's controls keep the proportion they have on the iPhone (0.84 of a key's height).
+- The bar keeps its **52 pt**, so the declared height (#166) does not move.
+- Like Apple's bar, it is **one size on every iPad and in both orientations**.
+
+| Element | iPhone (unchanged) | iPad today | **iPad proposed** (mini, 11", 13"; upright and turned) |
+| --- | --- | --- | --- |
+| ☰ capsule (and the panel's ✕ in its place) | 56 × 36, glyph 17 | same | **72 × 46**, glyph 22 |
+| Mic pill | 56 × 36, glyph 14, halo 66 × 46 outside | same | **72 × 46**, glyph 18. The halo becomes a 2 pt ring just inside the pill's edge: an outside halo would need 56 pt and the bar has 52 |
+| ☰ "voice notes" halo (#639) | 66 × 46 outside | same | the same inside ring as the mic |
+| Gear (panel) | 36 circle, glyph 19 | same | **46**, glyph 24 |
+| « Dictus Pro » pill (panel) | 28, text 14 | same | **36**, text 17 |
+| Paste, undo, recovered-text pills (centre slot) | 36 high | same | **46** high |
+| Suggestions | three slots across the bar, capsule 36 | same | **three slots centred on the screen at Apple's slot width** (table above: 151/267, 172/275, 155/224); capsule 46; text unchanged (already Apple's size) |
+| Side margins | 12 left, 11 right | same | the key plane's side inset, so the ☰ starts over the first key and the mic ends over the last one: Apple's 6, 9, 3.5 upright and 7, 15, 5 turned once K2 lands; 12 before K2 |
+| Bar | 52, 4 above the controls | same | **52**, 3 above and 3 under the 46 pt controls |
+
+**What this gives with Apple's keys.**
+
+- The pill is 0.83 of a key's height on the mini upright, 0.84 on the 11" and 0.79 on the 13", where the iPhone has 0.84.
+- Turned it is 0.61 to 0.63, against 0.32 to 0.52 today.
+- The 72 pt width is 1.3 letters upright (mini, 11"), 1.1 (13"), and 0.8 to 0.9 turned.
+
+**Not proposed, for Pierre to weigh:**
+
+- **A taller bar when turned.** It could take a 50 pt pill in Apple's 66 pt band. The gain is in landscape only, and it moves the declared height, so it would ride with K3, after Pierre has seen K6a on his iPad.
+- **The mic as a bottom-row key, where Apple's is.** This is the most Apple-like option. But it moves Dictus's main control, its Smart Modes fan and its recording states. K4a also gives that slot to the emoji key. It is a design question, not a size.
+- **Putting Dictus's controls into iPadOS's bar.** Not possible: that bar belongs to the host's text field (`inputAssistantItem`), not to the keyboard.
+
+### Proofs for this section
+
+Branch [`proofs/1184`](https://github.com/getdictus/dictus-ios/tree/proofs/1184/docs/agents/evidence/1181), folder `docs/agents/evidence/1181/ipad/<mini|air11|pro13>/`. It holds half-resolution captures, the logs of each step, and `measure.txt` (every band and every key row, raw).
+
+- mini, Dictus upright: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1184/docs/agents/evidence/1181/ipad/mini/dictus-portrait-idle.png
+- mini, Apple upright: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1184/docs/agents/evidence/1181/ipad/mini/apple-portrait-midword.png
+- mini, Dictus suggestions: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1184/docs/agents/evidence/1181/ipad/mini/dictus-portrait-typed.png
+- Air 11", Dictus turned: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1184/docs/agents/evidence/1181/ipad/air11/dictus-landscape-idle.png
+- Air 11", Apple turned: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1184/docs/agents/evidence/1181/ipad/air11/apple-landscape-idle.png
+- Pro 13", Dictus suggestions: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1184/docs/agents/evidence/1181/ipad/pro13/dictus-portrait-typed.png
+- Pro 13", Apple with one letter typed: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1184/docs/agents/evidence/1181/ipad/pro13/apple-portrait-typed.png
+- Measurements: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1184/docs/agents/evidence/1181/ipad/mini/measure.txt (and `air11/`, `pro13/`)
+
 ## Plan: small keyboard PRs
 
 **Rule for every PR.** One Debug switch, « Disposition iPad »:
@@ -214,10 +338,11 @@ So on every iPhone the guard is false and the code path is today's, byte for byt
 | **K4a** | iPad rows, the mini's structure on every iPad: delete on row 1, return on row 2, two shifts, the two-symbol keys, a right `.?123` (emoji keeps its key, where Apple's mic is), hide stays | `DictusKeyboard/KeyboardLayouts.swift:363-390`; new pad-rows file in DictusCore + tests; `DictusCore/.../HideKeyboardKey.swift` (`KeyboardBottomRowWidths`); `KeyView.swift` (shifted symbol on two-symbol keys) | on | medium: spatial autocorrect and swipe typing read key positions; typing must be re-checked | simulator (keyscan against Apple's rows); **Pierre's iPad** (typing, autocorrect, swipe) | K2 |
 | **K4b** | 11" and 13" extras: tab, caps lock, Apple's 13" number row with its symbols | `KeyboardLayouts.swift`, the pad-rows file; `KeyboardHeightProvider.swift` (13" five rows) | on | medium | simulator; Pierre's iPad if it is an 11" or 13" | K4a, K3 |
 | **K5** | Floating: under 500 pt wide, the iPhone layout and an iPhone height (Apple's floating keyboard, Hex's 271 pt), no globe of Dictus's own (iPadOS draws one), no hide key; re-request the height when the width changes | `DictusKeyboard/KeyboardViewController.swift:694` (`viewDidLayoutSubviews`), `:716` (height constraint), `:915` (`viewWillTransition`) (**shared**); `DeviceContext.swift:54-60` (**shared**); `KeyboardLayouts.swift` (globe, hide) | on | **high**: the height changes while on screen (#166) | simulator (`hostdrag` to « Floating »); **Pierre's iPad** (pinch in and out, keyboard switching while floating) | K1, K3 |
-| **K6** | Recording panel and toolbar on a wide keyboard: the pills and the waveform in a centred column, Apple-like, instead of the corners. No height change: the bar keeps its 52 pt | `DictusKeyboard/Views/RecordingOverlay.swift:159-204`, `DictusKeyboard/Views/ToolbarView.swift`, `DictusKeyboard/KeyboardRootView.swift:312` | on | low | **Pierre's iPad** (recording needs Full Access and a microphone) | K1 only; any time after it |
+| **K6a** (#1181) | The toolbar at iPad proportions (section above): ☰, mic, ✕, gear and centre-slot pills at 72 × 46 (gear 46, Pro pill 36), the halos as inner rings, the suggestions as three slots centred at Apple's slot width, side margins on the key plane's inset. One size on every iPad, both orientations. **No height change: the bar keeps its 52 pt** | `DictusKeyboard/Views/ToolbarView.swift` (`:237-252` padding and bar, `:1021` `micPillWidth`, `:1029` `iconDiameter`, `:1070` `barIcon`, `:1101` `proEntry`); `DictusCore/Sources/DictusCore/Design/AnimatedMicButton.swift` (`:125-127` pill size, `:192` glyph, `:420-422` halo: a pad pill size, the circle mode used by DictusApp untouched); `DictusKeyboard/Views/SuggestionBarView.swift` (`:216-225` `CapsuleMetrics`, slot layout); `DictusKeyboard/KeyboardRootView.swift:183` (hands the bar the iPad metrics); K1's `PadKeyboardGeometry` gains the bar's metrics, with tests | on | low: no declared height change, iPhone path guarded. To watch: the ☰ and mic stay twins (#641), the Smart Modes fan and the ☰ long press start on a bigger control, the halo moves inside | simulator (`barscan` on the three iPads, upright and turned); **Pierre's iPad**: halo look, fan, ☰ tap and long press, paste pill | K1; margins on the key plane once K2 lands |
+| **K6b** | Recording panel on a wide keyboard: the pills and the waveform in a centred column, Apple-like, instead of the corners. No height change | `DictusKeyboard/Views/RecordingOverlay.swift:159-204`, `DictusKeyboard/KeyboardRootView.swift:312` | on | low | **Pierre's iPad** (recording needs Full Access and a microphone) | K1; after K6a (same pill sizes) |
 | K7 (optional) | Delete giellakbd's unused iPad paths: `DeviceVariant` and the JSON `platformize` path, `SystemKeys.swift`, `keyboardModeDefinitions` | `KeyboardDefinition.swift:59-84`, `:216-276`, `SystemKeys.swift`, `KeyboardView.swift:1243-1257` | none | none (unreachable) | build, `swift test` | none |
 
-**Order.** K1 → K6 (any time after K1) → K2 → K3 → K4a → K4b → K5; K7 whenever. The switch goes on by default only after Pierre's iPad has seen K2 to K5. Then a last PR removes the switch.
+**Order.** K1 → K6a → K6b (any time after K1) → K2 → K3 → K4a → K4b → K5; K7 whenever. K6a is the answer to « ça fait tache » that does not wait for the declared-height PR; K2 and K3 then improve the proportion again by shrinking the keys. The switch goes on by default only after Pierre's iPad has seen K2 to K5. Then a last PR removes the switch.
 
 **Against Iris's plan:**
 
@@ -226,7 +351,7 @@ So on every iPhone the guard is false and the code path is today's, byte for byt
 
 **Shared files, line by line:**
 
-| File | K1 | K2 | K3 | K4a/b | K5 | K6 | K7 |
+| File | K1 | K2 | K3 | K4a/b | K5 | K6a/b | K7 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `KeyboardViewController.swift` | | | `:977-999` if needed | | `:694`, `:716`, `:915` | | |
 | `KeyboardState.swift` | | | | | | | |
