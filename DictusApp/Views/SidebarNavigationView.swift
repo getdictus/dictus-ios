@@ -1,0 +1,85 @@
+// DictusApp/Views/SidebarNavigationView.swift
+// The iPad root navigation: a sidebar instead of the tab bar, behind the « iPad layout » experiment.
+import SwiftUI
+import DictusCore
+
+/// Home, Models, Settings and Dictus Pro in a sidebar, with the chosen screen beside it
+/// (#1174, iPad plan #783).
+///
+/// `MainTabView` draws this instead of its `TabView` only when `usesSidebar(...)` is true:
+/// a wide window and the « iPad layout » experiment on. Everywhere else, every iPhone
+/// included, the tab bar stays exactly as it is.
+///
+/// WHY a `NavigationSplitView`: it is the HIG's root navigation for a wide window (a
+/// sidebar and a detail column, as in Apple's own Settings), and it collapses on its own
+/// should the window get narrow while it is up.
+///
+/// WHY Dictus Pro opens the paywall cover instead of a column: the hub is a full-screen
+/// cover everywhere else (`paywallCover`), with its own stack and close button, and a
+/// column would need a second layout of it. That is later work, not this switch.
+struct SidebarNavigationView: View {
+    let modelManager: ModelManager
+
+    /// Shared with the tab bar, so switching layouts keeps the screen the user was on.
+    @Binding var selectedTab: Int
+
+    /// `MainTabView`'s paywall cover, the one the keyboard's Pro entry opens too.
+    @Binding var showsPaywall: Bool
+
+    /// The voice note sheet (#620), on the Home stack in the tab bar layout.
+    @Binding var voiceNotePresentation: VoiceNoteStackRequest?
+
+    /// The key of the « iPad layout » switch (Settings › Keyboard › Experiments), in the
+    /// App Group. Off by default.
+    static let experimentKey = "dictus.experiments.iPadLayout"
+
+    /// Whether the root navigation is this sidebar: a wide window (`AdaptiveLayout.isWide`,
+    /// which is false on every iPhone and in today's iPad compatibility window) and the
+    /// experiment on.
+    @MainActor
+    static func isUsed(experimentOn: Bool, horizontalSizeClass: UserInterfaceSizeClass?) -> Bool {
+        experimentOn && AdaptiveLayout.isWide(horizontalSizeClass)
+    }
+
+    /// `List(selection:)` wants an optional; the sidebar always has a screen selected.
+    private var sidebarSelection: Binding<Int?> {
+        Binding(
+            get: { selectedTab },
+            set: { if let tab = $0 { selectedTab = tab } }
+        )
+    }
+
+    var body: some View {
+        NavigationSplitView {
+            List(selection: sidebarSelection) {
+                Label("Home", systemImage: "house.fill").tag(0)
+                Label("Models", systemImage: "cpu").tag(1)
+                Label("Settings", systemImage: "gearshape.fill").tag(2)
+                // The same gate as Settings' Dictus Pro row.
+                if ProEntry.isVisible {
+                    Button {
+                        showsPaywall = true
+                    } label: {
+                        Label("Dictus Pro", systemImage: "crown.fill")
+                    }
+                }
+            }
+            .navigationTitle(Text(verbatim: "Dictus"))
+        } detail: {
+            NavigationStack {
+                switch selectedTab {
+                case 1: ModelManagerView(modelManager: modelManager)
+                case 2: SettingsView()
+                default: HomeView(modelManager: modelManager)
+                }
+            }
+            // One stack per screen, as each tab has its own: without the id a screen
+            // pushed in Settings would stay on top after choosing Home.
+            .id(selectedTab)
+        }
+        .sheet(item: $voiceNotePresentation) { request in
+            VoiceNoteStackView(request: request)
+                .id(request.id)
+        }
+    }
+}
