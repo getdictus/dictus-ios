@@ -16,6 +16,8 @@ The design phase that the iPad plan of #783 skipped. The structure already merge
 | 8 | Duo, open | The inner display gets the iPad layout (it is regular × regular). A single centred column gets a leading margin equal to the system column on the right (84 pt), so the mic sits on the screen's axis; two-pane screens use the whole safe area | Centre in the safe area, as today: the mic lands 42 pt left of the screen's centre | [Duo](#iphone-duo) |
 | 9 | Duo, half folded | Use the fold (`UIView.reservedRegions(kind: .division)`, a 40 pt band): book posture, mic left of the fold and the last dictations right of it; tabletop, text above the fold, mic below | Ignore the posture (Apple calls posture layouts optional) and show the open layout | [Duo](#iphone-duo) |
 | 10 | "Wide" rule | Wide = horizontal **and** vertical size class regular. That covers iPad windows and the Duo's inner display, and still excludes a Pro Max in landscape (regular × compact) | Keep `AdaptiveLayout.isWide` (#1168): regular width **and** `.pad` idiom, which leaves the Duo's inner display on the iPhone layout | [Principles](#what-makes-an-app-pleasant-on-ipad) |
+| 11 | Swipe-back screen (#1185) | One adaptive screen: the drawn device takes the window's real shape (size, per-corner radius, camera, the Duo's column) and shows the real recording stage scaled down, with the real `BrandWaveform`. Rendering: option A, a drawn device body with a thin bezel | Option B, the same screen with an outline only; or today's fixed iPhone with an imitation waveform | [Swipe-back screen](#swipe-back-screen) |
+| 12 | Duo, closed (#1185) | Centred objects (logo, titles, mic, waveform, stop, onboarding illustration and button) on the **screen's** axis (233 pt), capped at 266 pt so they end 16 pt before the column; cards and lists stay in the safe area. Nothing passes under the time, the camera or the tabs (measured) | Today's centring in the safe area (axis at 191 pt, 42 pt left of the screen's centre) | [Closed Duo](#closed-duo-the-screen-axis) |
 
 ## How it was made
 
@@ -175,7 +177,7 @@ Today Dictus centres its content in the safe area, so on the open Duo the conten
 
 - **One centred column** (Home, recording, onboarding, the Pro hub, the paywall): add a leading margin equal to the trailing inset minus the leading one (84 pt), so the column, and the mic, sit on the screen's axis. In code it is one modifier next to `readableContentWidth()`: `padding(.leading, max(0, trailing - leading))` in wide windows only.
 - **Two panes** (History, Settings, Models): use the whole safe area; the panes, not a centred object, carry the balance.
-- **Closed** (466 pt wide, compact): no mirroring, 84 pt more would leave 298 pt. The cover display keeps the iPhone layout centred in its safe area, like every system app.
+- **Closed** (466 pt wide, compact): no mirrored margin, 84 pt more would leave 298 pt. Instead each centred object moves onto the screen's axis and the lists stay in the safe area: see [Closed Duo: the screen axis](#closed-duo-the-screen-axis) (choice 12). Apple's own apps do not do this: they keep their content in the safe area, but run their backgrounds, scroll views and sheets under the column.
 
 Choice 8 picks this; the alternative is today's centring. Same Home, both ways:
 
@@ -188,7 +190,7 @@ Choice 8 picks this; the alternative is today's centring. Same Home, both ways:
 
 - **Open:** the iPad layout of choice 10. Same tabs as the iPad, shown by iOS as the side rail; History, Settings and Models in two panes.
 - **Half folded:** iOS publishes the fold as a reserved region of kind `.division`, 40 pt wide with 20 pt margins, active only while partly folded (measured). Nothing interactive goes in it. Book posture: the stage and mic left of the fold (455 pt), the last dictations right of it (372 pt before the column). Tabletop: what you read above the fold (last dictations, or the timer and waveform while recording), the mic and its chips below it, on the flat half, where the thumb is.
-- **Closed:** iPhone layout (compact), History as today's sheet, the rail on the trailing edge and on the leading edge once rotated. Nothing Duo-specific beyond the safe area.
+- **Closed:** iPhone layout (compact), History as today's sheet, the rail on the trailing edge and on the leading edge once rotated. Centred objects on the screen's axis (choice 12); nothing else Duo-specific beyond the safe area.
 
 ### Duo mock-ups
 
@@ -202,6 +204,91 @@ Choice 8 picks this; the alternative is today's centring. Same Home, both ways:
 | Pro hub | <a href="https://github.com/getdictus/dictus-ios/blob/7785bc356fab9ea8f576979b4e30690d38fa69c6/proofs/1183/duo/open-pro.png"><img src="https://github.com/getdictus/dictus-ios/blob/7785bc356fab9ea8f576979b4e30690d38fa69c6/proofs/1183/duo/open-pro.png?raw=true" width="200"></a> | <a href="https://github.com/getdictus/dictus-ios/blob/7785bc356fab9ea8f576979b4e30690d38fa69c6/proofs/1183/duo/half-book-pro.png"><img src="https://github.com/getdictus/dictus-ios/blob/7785bc356fab9ea8f576979b4e30690d38fa69c6/proofs/1183/duo/half-book-pro.png?raw=true" width="200"></a> |  | <a href="https://github.com/getdictus/dictus-ios/blob/7785bc356fab9ea8f576979b4e30690d38fa69c6/proofs/1183/duo/closed-pro.png"><img src="https://github.com/getdictus/dictus-ios/blob/7785bc356fab9ea8f576979b4e30690d38fa69c6/proofs/1183/duo/closed-pro.png?raw=true" width="200"></a> |
 | Paywall | <a href="https://github.com/getdictus/dictus-ios/blob/7785bc356fab9ea8f576979b4e30690d38fa69c6/proofs/1183/duo/open-paywall.png"><img src="https://github.com/getdictus/dictus-ios/blob/7785bc356fab9ea8f576979b4e30690d38fa69c6/proofs/1183/duo/open-paywall.png?raw=true" width="200"></a> | <a href="https://github.com/getdictus/dictus-ios/blob/7785bc356fab9ea8f576979b4e30690d38fa69c6/proofs/1183/duo/half-book-paywall.png"><img src="https://github.com/getdictus/dictus-ios/blob/7785bc356fab9ea8f576979b4e30690d38fa69c6/proofs/1183/duo/half-book-paywall.png?raw=true" width="200"></a> |  | <a href="https://github.com/getdictus/dictus-ios/blob/7785bc356fab9ea8f576979b4e30690d38fa69c6/proofs/1183/duo/closed-paywall.png"><img src="https://github.com/getdictus/dictus-ios/blob/7785bc356fab9ea8f576979b4e30690d38fa69c6/proofs/1183/duo/closed-paywall.png?raw=true" width="200"></a> |
 | Onboarding | <a href="https://github.com/getdictus/dictus-ios/blob/7785bc356fab9ea8f576979b4e30690d38fa69c6/proofs/1183/duo/open-onboarding.png"><img src="https://github.com/getdictus/dictus-ios/blob/7785bc356fab9ea8f576979b4e30690d38fa69c6/proofs/1183/duo/open-onboarding.png?raw=true" width="200"></a> | <a href="https://github.com/getdictus/dictus-ios/blob/7785bc356fab9ea8f576979b4e30690d38fa69c6/proofs/1183/duo/half-book-onboarding.png"><img src="https://github.com/getdictus/dictus-ios/blob/7785bc356fab9ea8f576979b4e30690d38fa69c6/proofs/1183/duo/half-book-onboarding.png?raw=true" width="200"></a> |  | <a href="https://github.com/getdictus/dictus-ios/blob/7785bc356fab9ea8f576979b4e30690d38fa69c6/proofs/1183/duo/closed-onboarding.png"><img src="https://github.com/getdictus/dictus-ios/blob/7785bc356fab9ea8f576979b4e30690d38fa69c6/proofs/1183/duo/closed-onboarding.png?raw=true" width="200"></a> |
+
+### Closed Duo: the screen axis
+
+The cover display is 466 × 678 pt with an 84 pt system column on the right (safe area 0, 0, 34, 84). The column is only occupied at the top (camera 37 × 37 at x 400, y 29, then the time and status glyphs: the active `.occlusion` region is 84 × 174 at x 382) and at the bottom (the tab bar platter, 48 × 162 at x 394, y 492, on screens with tabs). Between y 174 and 492 it is empty.
+
+**Rule tested.** A centred object (logo, title, mic and its label, waveform, timer, stop button, onboarding illustration, dots, « Commencer », « Passer ») gets `.frame(maxWidth: cap).offset(x: (trailing − leading) / 2)`: an offset of 42 pt puts it on the screen's axis (233 pt), and the cap, `2 × (466 / 2 − 84 − 16) = 266 pt`, makes it end 16 pt before the column. Backgrounds already ignore the safe area. Cards, lists, long leading-aligned text and the close and back buttons stay in the safe area (16 to 366 pt). This replaces the mirrored margin of choice 8 on a screen too narrow for it, and gives the same result: the mic on the screen's axis.
+
+**Measured** (throwaway prototype on the `study783b-duo` simulator, iOS 27.2, frames read in the window's coordinates; raw output [measures/](https://github.com/getdictus/dictus-ios/tree/76f91031c55f3cea246fe66cadba32031151cff9/proofs/1187/measures)):
+
+| Screen | Element | Today (safe-area axis, 191 pt) | Proposal (screen axis, 233 pt) |
+| --- | --- | --- | --- |
+| Home | logo, « Dictus Pro », mic 92 pt, « Touchez pour dicter » | centred at 191; mic 145 to 237 | centred at 233; mic 187 to 279, label 172 to 294 |
+| Home | « Modèle actif » and last transcription cards | 16 to 366 | unchanged, 16 to 366 (centre 191) |
+| Recording | waveform | 16 to 366 (350 pt) | 100 to 366 (266 pt) |
+| Recording | timer, stop button 96 pt | centred at 191; stop 143 to 239 | centred at 233; stop 185 to 281 |
+| Onboarding | illustration | 26 to 356 (330 pt, its `maxWidth`) | 100 to 366 (266 pt) |
+| Onboarding | title « Parlez. Dictus écrit. » (large title) | one line, 41 to 341 | two lines, 124 to 342 |
+| Onboarding | « Commencer » | 24 to 358 | 100 to 366 |
+
+**What passes under the column:** nothing, in either version. The rightmost drawn pixel of the proposal is at 366 pt, 16 pt before the column (382); the time and camera block (382 to 466 × 0 to 174) and the tab platter (394 to 442 × 492 to 654) stay clear on all three screens. The red outlines in the "measured" captures are the active occlusion regions as iOS reports them, the dashed orange box the tab platter, the yellow line the safe-area axis and the green line the screen's axis.
+
+**What it costs.** The cap narrows what was wider than 266 pt: the waveform loses 84 pt, the onboarding illustration 64 pt and its button 68 pt, and the onboarding title wraps to a second line at large-title size. On Home the mic (233) and the cards (191) no longer share an axis; at 42 pt the offset reads as the column belonging to the screen rather than as a misalignment, but that is a judgement on the captures, not a measure.
+
+**What system apps do** (Safari, Settings and Calendar on the same simulator): content stays in the safe area, centred near 191 pt (Calendar's « Continuer » runs from 46 to 344), so the study's "like every system app" was right about content only. Their backgrounds, scroll views and sheets run under the column (Calendar's welcome sheet spans the full 466 pt, Safari's scroll indicator sits at x 433 to 463), the toolbar buttons move into the column, and the home indicator is centred on the screen (150 to 316). Dictus' proposal goes one step further than Apple's apps by centring objects, not only backgrounds, on the screen.
+
+**Half folded.** In the book posture the inner display keeps the same 84 pt column (safe area 0, 0, 34, 84, as open), but choice 9 splits the screen at the fold (the `.division` region, x 455, 40 pt wide): the stage left of the fold is centred in its own pane and the right pane (495 to 867) already ends at the column, so there is no single centred object to move. In tabletop the UI turns to portrait and the column becomes a strip at the top (144 × 82 at x 525), covered by the top inset; the rule does not apply either.
+
+**Recommendation:** adopt it on the closed Duo for Home, recording and onboarding, with the 266 pt cap. It applies only when a side inset is at least 60 pt and the window is compact, which today means the closed Duo and nothing else.
+
+| Screen | Today, then proposal, then both measured |
+| --- | --- |
+| Home | <a href="https://github.com/getdictus/dictus-ios/blob/76f91031c55f3cea246fe66cadba32031151cff9/proofs/1187/closed-duo/home-before-after.png"><img src="https://github.com/getdictus/dictus-ios/blob/76f91031c55f3cea246fe66cadba32031151cff9/proofs/1187/closed-duo/home-before-after.png?raw=true" width="760"></a> |
+| Recording | <a href="https://github.com/getdictus/dictus-ios/blob/76f91031c55f3cea246fe66cadba32031151cff9/proofs/1187/closed-duo/recording-before-after.png"><img src="https://github.com/getdictus/dictus-ios/blob/76f91031c55f3cea246fe66cadba32031151cff9/proofs/1187/closed-duo/recording-before-after.png?raw=true" width="760"></a> |
+| Onboarding | <a href="https://github.com/getdictus/dictus-ios/blob/76f91031c55f3cea246fe66cadba32031151cff9/proofs/1187/closed-duo/onboarding-before-after.png"><img src="https://github.com/getdictus/dictus-ios/blob/76f91031c55f3cea246fe66cadba32031151cff9/proofs/1187/closed-duo/onboarding-before-after.png?raw=true" width="760"></a> |
+
+System apps on the closed Duo: [Safari](https://github.com/getdictus/dictus-ios/blob/76f91031c55f3cea246fe66cadba32031151cff9/proofs/1187/system/duo-closed-safari.png) · [Settings](https://github.com/getdictus/dictus-ios/blob/76f91031c55f3cea246fe66cadba32031151cff9/proofs/1187/system/duo-closed-settings.png) · [Calendar](https://github.com/getdictus/dictus-ios/blob/76f91031c55f3cea246fe66cadba32031151cff9/proofs/1187/system/duo-closed-calendar.png).
+
+## Swipe-back screen
+
+`DictusApp/Views/SwipeBackOverlayView.swift`, shown in place of the navigation during a cold start from the keyboard (`MainTabView.swift:234-239`, `isColdStartMode`). The study missed it. Today it always draws an iPhone: `IPhoneMockupView` at a fixed 180 × 390 pt (`SwipeBackOverlayView.swift:46-48`), a fixed 36 pt corner (`:221`), a 58 × 16 pt island (`:226-229`), and 17 hand-picked bars that toggle between two heights (`:195-201`, `:235-251`) under « Écoute en cours... ». On an iPad or a Duo it shows the wrong device, and the bars look nothing like the recording screen's waveform.
+
+### Design: one screen, the device derived from the window
+
+The same view on every device; nothing reads the idiom or the model. The drawn device is the real window, scaled down:
+
+| What is drawn | Derived from | Measured (iPhone 17 Pro · iPad Pro 11" · Duo open · Duo closed) |
+| --- | --- | --- |
+| Proportions | The window size, from a `GeometryReader` with `.ignoresSafeArea()` | 402 × 874 · 834 × 1210 · 951 × 669 · 466 × 678 |
+| Corner radius, per corner | A window-sized `UIView` with `cornerConfiguration = .corners(radius: .containerConcentric())`, read with `effectiveRadius(corner:)` (public, iOS 26). Below iOS 26, 0.154 × the short side when the bottom inset is non-zero, else 0 | 62 · 30 · 55 · **8 on the hinge side, 59 on the other** |
+| Camera on the screen | `UIView.reservedRegions(kind: .occlusion)` (iOS 27.1): the smallest active region of camera size | none (the iPhone reports the whole 402 × 54 status strip, not the island) · none · none · 37 × 37 at x 400, y 29 |
+| Dynamic Island | Not published as a region of its own: drawn 124 × 36 at y 14 (measured on the simulator) when the top inset is at least 59 pt and there is no side column | 124 × 36 · – · – · – |
+| Camera in the bezel | No hole and a top inset of 32 pt or less: a dot in the bezel, on the long edge in landscape (top), on the leading edge in portrait | – · leading edge · – · – |
+| Duo column | A side inset of at least 60 pt: the time and status glyphs drawn in it, under the camera | – · – · 84 pt trailing · 84 pt trailing |
+| Home indicator and the swipe guide | The bottom inset: a bar centred on the **window** (not the safe area), the blue dot and chevrons sliding along it | 34 · 20 · 34 · 34 |
+
+The private `UIScreen._displayCornerRadius` gives 59 on all four corners of the Duo's cover display; the public concentric radius gives 8 on the hinge side, which is what the system's own concentric shapes use. The prototype read the private key only to compare; the screen uses the public value.
+
+**Inside the drawn screen: the real recording stage, not an imitation.** RecordingView's stage, below its close button (`RecordingView.swift:182-201`: `BrandWaveform` 120 pt high with 16 pt margins, the timer 30 pt plus 8, the 100 pt mic slot plus 16 holding the 96 / 72 / 26 pt stop button, `:375-390`), moves into its own view, `RecordingStage`, which RecordingView then hosts unchanged. The swipe-back screen lays the same view out at the window's **true** size and insets, then `.scaleEffect`s it into the drawn device, so the type, spacing and colours are the app's own at every size, and any later change to the recording screen shows here for free. Its waveform is `BrandWaveform` (`DictusCore/Sources/DictusCore/Design/BrandWaveform.swift:238`) fed with `coordinator.bufferEnergy`, as `RecordingView.swift:288-297` does: during a cold start the recording is real, so the miniature moves with the user's voice. RecordingView is not on screen while this one is, so there is still one waveform and one display link. `IPhoneMockupView` (`SwipeBackOverlayView.swift:180-269`) is deleted.
+
+**The page around it** is a decorative column with no tappable element, so it is centred on the screen's axis on every device (choice 12's rule), the device box capped at 320 × 52 % of the height on compact windows and 560 × 46 % on wide ones. Title, explanation and instruction keep their current strings and styles.
+
+### Two renderings
+
+Mock-ups from a throwaway prototype compiled outside the repository with the real `BrandWaveform`, `WaveformAnimation`, `ProcessingWaveform`, colour and glass files copied unchanged from DictusCore, at 1 px per point on simulators. The devices are drawn in code; no Apple device frame or image is used.
+
+- **A, device (recommended):** a near-black body with a bezel of 1.8 % of the drawn short side (about 3 to 4 pt), a 1.2 pt edge highlight and a soft shadow; the screen inside with its real corners, camera and status items.
+- **B, outline:** no body, a 1.5 pt white outline at the same bezel distance, as today's drawing, around the same screen.
+
+A is recommended: Pierre asked for a realistic device, and the body is what makes a drawing a few centimetres tall read as a phone, a tablet or a Duo at a glance (the Duo's 8 pt hinge-side corners and its column are hard to see on an outline). B is lighter and closer to today; it is the fallback if A looks heavy on Pierre's device.
+
+<a href="https://github.com/getdictus/dictus-ios/blob/76f91031c55f3cea246fe66cadba32031151cff9/proofs/1187/swipeback/options-a-b.png"><img src="https://github.com/getdictus/dictus-ios/blob/76f91031c55f3cea246fe66cadba32031151cff9/proofs/1187/swipeback/options-a-b.png?raw=true" width="900"></a>
+
+| Device | Today, option A, option B |
+| --- | --- |
+| iPhone 17 Pro | <a href="https://github.com/getdictus/dictus-ios/blob/76f91031c55f3cea246fe66cadba32031151cff9/proofs/1187/swipeback/iphone-compare.png"><img src="https://github.com/getdictus/dictus-ios/blob/76f91031c55f3cea246fe66cadba32031151cff9/proofs/1187/swipeback/iphone-compare.png?raw=true" width="640"></a> |
+| iPad Pro 11" (M5) | <a href="https://github.com/getdictus/dictus-ios/blob/76f91031c55f3cea246fe66cadba32031151cff9/proofs/1187/swipeback/ipad-compare.png"><img src="https://github.com/getdictus/dictus-ios/blob/76f91031c55f3cea246fe66cadba32031151cff9/proofs/1187/swipeback/ipad-compare.png?raw=true" width="640"></a> |
+| iPhone Duo, open | <a href="https://github.com/getdictus/dictus-ios/blob/76f91031c55f3cea246fe66cadba32031151cff9/proofs/1187/swipeback/duo-open-compare.png"><img src="https://github.com/getdictus/dictus-ios/blob/76f91031c55f3cea246fe66cadba32031151cff9/proofs/1187/swipeback/duo-open-compare.png?raw=true" width="640"></a> |
+| iPhone Duo, closed | <a href="https://github.com/getdictus/dictus-ios/blob/76f91031c55f3cea246fe66cadba32031151cff9/proofs/1187/swipeback/duo-closed-compare.png"><img src="https://github.com/getdictus/dictus-ios/blob/76f91031c55f3cea246fe66cadba32031151cff9/proofs/1187/swipeback/duo-closed-compare.png?raw=true" width="640"></a> |
+
+### Is the bottom-edge swipe the right gesture?
+
+- **Not testable on the simulator.** Neither `axe swipe` nor Argent's `gesture-swipe` reaches SpringBoard's system gestures: a swipe along the bottom edge left Safari in front on the iPhone and the iPad simulators, and even a swipe up from the bottom edge did not go home (the touch went to Safari's own toolbar). So nothing below is a device measure.
+- **iPhone: yes.** Apple's iPhone guide ([Switch between open apps](https://support.apple.com/guide/iphone/switch-between-open-apps-iph1a1f981ad/ios)) describes swiping right along the bottom edge on Face ID iPhones.
+- **Duo: very probably yes.** The same iPhone guide lists iPhone Duo with the bottom-edge swipe (read from a summary of the page, not verbatim). On both panels the home indicator is along the bottom edge of the UI and centred on the whole screen (150 to 316 pt on the closed display), so the gesture the screen draws is where the system's handle is. Not seen on the Duo: the « ◀ Réglages » back button that iOS shows top-leading when another app opened this one; the column shows the camera, time and status only.
+- **iPad: uncertain.** Apple's [Stage Manager](https://support.apple.com/guide/ipad/organize-windows-with-stage-manager-ipad1240f36f/ipados) page says "Swipe left or right with one finger along the bottom edge of the screen"; the [Switch between apps](https://support.apple.com/guide/ipad/switch-between-apps-ipad619935ea/ipados) page, as read, does not mention it for the other multitasking modes. What is measured on the iPad simulator is the back button « ◀ Réglages » in the status bar, top-leading ([capture](https://github.com/getdictus/dictus-ios/blob/76f91031c55f3cea246fe66cadba32031151cff9/proofs/1187/gesture/ipad-back-button.png); [iPhone](https://github.com/getdictus/dictus-ios/blob/76f91031c55f3cea246fe66cadba32031151cff9/proofs/1187/gesture/iphone-back-button.png)), shown when an app is opened from another (here with `simctl launch`, not the keyboard's path). If Pierre's iPad confirms the swipe in full-screen and windowed modes, the screen stays as drawn. If not, on a window without a home indicator (bottom inset 0) the screen teaches the back button instead: the guide moves to the top-leading corner of the drawn screen, and the instruction becomes the tap on the app's name.
 
 ## Where the app meets the keyboard
 
@@ -224,3 +311,4 @@ The keyboard is Swipe's (#785, #1157, #1158, #982); nothing here designs it. The
 - Simulator only. Pointer effects, hardware-keyboard shortcuts, the iPad menu bar and the window-control hit areas need Pierre's iPad.
 - The Duo has no physical counterpart here; its numbers are the simulator's (iOS 27.2).
 - The prototype draws the layouts, not Dictus' real views: spacing and type will move when the real screens are adapted.
+- The swipe-back and closed-Duo mock-ups (#1185) come from a second throwaway prototype; its numbers are the simulator's, and the system back gesture could not be driven there.
