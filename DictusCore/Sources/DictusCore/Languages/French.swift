@@ -186,9 +186,11 @@ let frenchAGrave = ContextualHomograph(
 /// space bar's `accentedForm` never fires for them; only `retroactiveForm` does.
 let frenchRetroactivePairs: [ContextualHomograph] = [
     retroactivePair("ma", "m'a", before: FrenchRetroactiveWords.maBefore),
-    retroactivePair("sa", "\u{00E7}a", before: FrenchRetroactiveWords.saBefore),
-    retroactivePair("ou", "o\u{00F9}", before: FrenchRetroactiveWords.ouBefore),
-    retroactivePair("la", "l\u{00E0}", before: FrenchRetroactiveWords.laBefore),
+    // The next word alone rules the typed spelling out, so a sentence's first word counts too
+    // (`Sa va` -> `Ça va`, `Ou est` -> `Où est`). Not `ma`: `M'a dit` has no subject.
+    retroactivePair("sa", "\u{00E7}a", before: FrenchRetroactiveWords.saBefore, atClauseStart: true),
+    retroactivePair("ou", "o\u{00F9}", before: FrenchRetroactiveWords.ouBefore, atClauseStart: true),
+    retroactivePair("la", "l\u{00E0}", before: FrenchRetroactiveWords.laBefore, atClauseStart: true),
     // A spelling mistake, not a missing accent: only right after a subject pronoun, where
     // `et` can never be the conjunction (`venu et parti` stays). Not `ça` nor `cela`, which
     // coordinate (`comme ça et pas autrement`), and only before a participle or an adjective:
@@ -198,10 +200,10 @@ let frenchRetroactivePairs: [ContextualHomograph] = [
 ]
 
 private func retroactivePair(
-    _ typed: String, _ corrected: String, before: Set<String>, after: Set<String> = []
+    _ typed: String, _ corrected: String, before: Set<String>, after: Set<String> = [], atClauseStart: Bool = false
 ) -> ContextualHomograph {
     ContextualHomograph(
         typed: typed, accented: corrected, typedAfter: [], accentedAfter: [], accentedTwoAfter: [],
-        clauseOpeners: [], accentedBefore: before, retroactiveAfter: after
+        clauseOpeners: [], accentedBefore: before, retroactiveAfter: after, retroactiveAtClauseStart: atClauseStart
     )
 }

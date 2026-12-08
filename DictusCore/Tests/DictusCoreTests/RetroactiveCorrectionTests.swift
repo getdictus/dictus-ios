@@ -66,17 +66,23 @@ final class RetroactiveCorrectionTests: XCTestCase {
 
     func testMaBecomesMA() {
         XCTAssertEqual(revised("il ma dit"), "m'a dit")
+        XCTAssertNil(revised("Ma dit"), "no subject: not at a sentence's start")
         // A name is a subject here too: `Marie ma dit` is `m'a`.
         XCTAssertEqual(revised("hier Marie ma dit"), "m'a dit")
     }
 
     func testSaBecomesCa() {
-        XCTAssertEqual(revised("sa va"), nil, "no word before: the start of a sentence is not read")
         XCTAssertEqual(revised("bon sa va"), "\u{00E7}a va")
+        // A sentence's first word, its capital kept.
+        XCTAssertEqual(revised("Sa va"), "\u{00C7}a va")
+        XCTAssertEqual(revised("merci. Sa va"), "\u{00C7}a va")
     }
 
     func testOuBecomesOu() {
         XCTAssertEqual(revised("dis moi ou est"), "o\u{00F9} est")
+        XCTAssertEqual(revised("Ou est"), "O\u{00F9} est")
+        // A capital inside a sentence is a name or an initial.
+        XCTAssertNil(revised("dis moi Ou est"))
     }
 
     func testLaBecomesLa() {
