@@ -1,0 +1,11 @@
+Clavier: x=0.0 w=307.0 'Réglages';x=308.0 w=448.0 'Clavier';
+Clavier>Sons: x=0.0 w=307.0 'Réglages';x=308.0 w=448.0 'Sons';
+Sons>Début: x=0.0 w=307.0 'Réglages';x=308.0 w=448.0 'Début';
+Clavier>Expériences: x=0.0 w=307.0 'Réglages';x=308.0 w=448.0 'Expériences';
+Licences (after Expériences): x=0.0 w=307.0 'Réglages';x=308.0 w=448.0 'Licences';
+back button after page change: 0
+Diagnostic: x=0.0 w=307.0 'Réglages';x=308.0 w=448.0 'Diagnostic';
+Debug Logs: x=0.0 w=307.0 'Réglages';x=308.0 w=448.0 'Debug Logs';
+Version x5: x=0.0 w=307.0 'Réglages';x=308.0 w=448.0 'Polish debug';
+Dictus Pro: proHub.close present=1
+after hub close: x=0.0 w=307.0 'Réglages';x=308.0 w=448.0 'Polish debug';

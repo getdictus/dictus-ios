@@ -1,0 +1,9 @@
+iPhone 17, iOS 27.2, 1206 x 2622 px, XCUIScreen captures, status bar overridden to 09:41.
+before = feature/783-ipad-sidebar 5bcfc7d3 (PR #1175); after = feature/783-ipad-settings-columns 5c07a2e3.
+magick compare -metric AE (pixels that differ):
+settings: before vs after-off = 0, before vs after-on = 0
+keyboard: before vs after-off = 0, before vs after-on = 0
+sounds: before vs after-off = 0, before vs after-on = 0
+experiments: before vs after-off = 0, before vs after-on = 12426
+experiments after-on differs only by the « Disposition iPad » switch, shown on.
+Its differing pixels fit in one 189 x 84 px box at (915, 1121): the switch.

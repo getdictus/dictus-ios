@@ -1,0 +1,11 @@
+Réglages: x=0.0 w=402.0 'Réglages';
+Clavier: x=0.0 w=402.0 'Clavier';
+Clavier>Sons: x=0.0 w=402.0 'Sons';
+Sons>Début: x=0.0 w=402.0 'Début';
+Clavier>Expériences: x=0.0 w=402.0 'Expériences';
+Licences: x=0.0 w=402.0 'Licences';
+Diagnostic: x=0.0 w=402.0 'Diagnostic';
+Debug Logs: x=0.0 w=402.0 'Debug Logs';
+Version x5: x=0.0 w=402.0 'Polish debug';
+Dictus Pro: proHub.close present=1
+after hub close: x=0.0 w=402.0 'Réglages';
