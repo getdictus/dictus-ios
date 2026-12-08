@@ -125,6 +125,7 @@ struct PaywallView: View {
                         .frame(minHeight: proxy.size.height)
                 } else {
                     hubContent
+                        .readableContentWidth()
                 }
             }
             // Scrolls only when the content outgrows the screen: large Dynamic Type,

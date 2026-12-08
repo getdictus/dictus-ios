@@ -494,6 +494,7 @@ struct SettingsView: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .readableContentWidth()
         .background(Color.dictusBackground.ignoresSafeArea())
         .navigationTitle("Settings")
         .onAppear(perform: refreshHasSomethingToClear)
