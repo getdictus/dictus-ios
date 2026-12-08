@@ -1,0 +1,21 @@
+09:38:18.068 KeyboardViewController instanceID=D66A1220 action=computeKbHeight details=grid=175.0 total=227.0 screen=402x874 landscape=true numberRow=false orientSource=lastScene sceneOrient=0 sceneScreen=none
+09:38:18.187 KBPROBE kb DidChangeFrame endScreen=0,782,402x92 inWindow=0,782,402x92 notifScreen=402x874
+09:38:18.188 KBPROBE kb DidShow endScreen=0,782,402x92 inWindow=0,782,402x92 notifScreen=402x874
+09:38:18.205 KBPROBE kb DidChangeFrame endScreen=0,782,402x92 inWindow=0,782,402x92 notifScreen=402x874
+09:38:18.206 KBPROBE kb DidShow endScreen=0,782,402x92 inWindow=0,782,402x92 notifScreen=402x874
+09:38:18.213 KeyboardViewController instanceID=D66A1220 action=computeKbHeight details=grid=175.0 total=227.0 screen=402x874 landscape=true numberRow=false orientSource=lastScene sceneOrient=0 sceneScreen=none
+09:38:18.246 KeyboardViewController instanceID=D66A1220 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=402x874 hostingConst=52.0 heightConst=227.0 memMB=27
+09:38:18.250 KeyboardViewController instanceID=D66A1220 action=orientationMismatchReload details=built=true current=false source=scene onScreen=true rebuild=appearance duoPosture=nil>nil
+09:38:18.250 KeyboardViewController instanceID=D66A1220 action=reloadLayout_begin details=rebuild=appearance keptPage=none status=idle oldHosting=52.0 oldHeight=227.0 inputBounds=402x874
+09:38:18.255 KeyboardViewController instanceID=D66A1220 action=computeKbHeight details=grid=216.0 total=268.0 screen=402x874 landscape=false numberRow=false orientSource=scene sceneOrient=1 sceneScreen=402x874
+09:38:18.263 KBPROBE kb DidChangeFrame endScreen=0,566,402x308 inWindow=0,566,402x308 notifScreen=402x874
+09:38:18.264 KBPROBE kb DidShow endScreen=0,566,402x308 inWindow=0,566,402x308 notifScreen=402x874
+09:38:18.290 KeyboardViewController instanceID=D66A1220 action=computeKbHeight details=grid=216.0 total=268.0 screen=402x874 landscape=false numberRow=false orientSource=scene sceneOrient=1 sceneScreen=402x874
+09:38:18.286 KBPROBE kb DidChangeFrame endScreen=0,555,402x319 inWindow=0,555,402x319 notifScreen=402x874
+09:38:18.290 KeyboardViewController instanceID=D66A1220 action=reloadLayout_heightRecalc details=old=227.0 new=268.0
+09:38:18.287 KBPROBE kb DidShow endScreen=0,555,402x319 inWindow=0,555,402x319 notifScreen=402x874
+09:38:18.294 KeyboardViewController instanceID=D66A1220 action=computeKbHeight details=grid=216.0 total=268.0 screen=402x874 landscape=false numberRow=false orientSource=scene sceneOrient=1 sceneScreen=402x874
+09:38:18.295 KeyboardViewController instanceID=D66A1220 action=heightRecalc_viewWillAppear details=old=268.0 new=268.0 hSizeClass=1 vSizeClass=2
+09:38:18.316 KBPROBE kb DidChangeFrame endScreen=0,514,402x360 inWindow=0,514,402x360 notifScreen=402x874
+09:38:18.318 KBPROBE kb DidShow endScreen=0,514,402x360 inWindow=0,514,402x360 notifScreen=402x874
+09:38:18.354 KeyboardViewController instanceID=D66A1220 action=viewDidAppear_settled details=inputBounds=402x216 viewBounds=402x216 keyboardFrame=402x216 hostingFrame=402x52 hostingConst=52.0 heightConst=268.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=29

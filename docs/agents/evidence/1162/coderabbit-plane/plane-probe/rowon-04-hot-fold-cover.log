@@ -1,0 +1,20 @@
+09:20:40.131 KBPROBE viewWillTransition to=466x678
+09:20:40.140 KBPROBE kb DidChangeFrame endScreen=0,669,951x0 inWindow=0,669,951x0 notifScreen=466x678
+09:20:40.145 KBPROBE kb DidChangeFrame endScreen=0,404,466x274 inWindow=0,404,466x274 notifScreen=466x678
+09:20:40.146 KBPROBE kb DidShow endScreen=0,404,466x274 inWindow=0,404,466x274 notifScreen=466x678
+09:20:40.152 KBPROBE kb DidChangeFrame endScreen=0,400,466x278 inWindow=0,400,466x278 notifScreen=466x678
+09:20:40.153 KBPROBE kb DidShow endScreen=0,400,466x278 inWindow=0,400,466x278 notifScreen=466x678
+09:20:40.192 KBPROBE kb DidChangeFrame endScreen=0,400,466x278 inWindow=0,400,466x278 notifScreen=466x678
+09:20:40.193 KBPROBE kb DidShow endScreen=0,400,466x278 inWindow=0,400,466x278 notifScreen=466x678
+09:20:40.294 KeyboardViewController instanceID=4AEE64CC action=viewWillTransition details=to=452x251 onScreen=true
+09:20:40.302 KeyboardView instanceID= action=planeProbe details=window=true scene=466x678 pitch=56.0 key=45.0 bounds=452x199 fits=false page=normal heightPosture=cover
+09:20:40.370 KeyboardViewController instanceID=4AEE64CC action=numberRowMismatchReload details=trigger=rotation built=false current=true landscape=false onScreen=true
+09:20:40.371 KeyboardViewController instanceID=4AEE64CC action=reloadLayout_begin details=rebuild=transition keptPage=normal status=idle oldHosting=52.0 oldHeight=251.0 inputBounds=452x251
+09:20:40.380 KeyboardHeightProvider instanceID= action=duoGridHeight details=posture=cover base=216.0 today=216.0 rowCount=5 screen=466x678
+09:20:40.381 KeyboardViewController instanceID=4AEE64CC action=computeKbHeight details=grid=270.0 total=322.0 screen=466x678 landscape=false numberRow=true orientSource=scene sceneOrient=1 sceneScreen=466x678
+09:20:40.382 KeyboardView instanceID= action=planeProbe details=window=true scene=466x678 pitch=56.0 key=45.0 bounds=452x270 fits=false page=normal heightPosture=cover
+09:20:40.411 KeyboardHeightProvider instanceID= action=duoGridHeight details=posture=cover base=216.0 today=216.0 rowCount=5 screen=466x678
+09:20:40.411 KeyboardViewController instanceID=4AEE64CC action=computeKbHeight details=grid=270.0 total=322.0 screen=466x678 landscape=false numberRow=true orientSource=scene sceneOrient=1 sceneScreen=466x678
+09:20:40.412 KeyboardViewController instanceID=4AEE64CC action=reloadLayout_heightRecalc details=old=251.0 new=322.0
+09:20:40.433 KBPROBE kb DidChangeFrame endScreen=0,317,466x361 inWindow=0,317,466x361 notifScreen=466x678
+09:20:40.433 KBPROBE kb DidShow endScreen=0,317,466x361 inWindow=0,317,466x361 notifScreen=466x678

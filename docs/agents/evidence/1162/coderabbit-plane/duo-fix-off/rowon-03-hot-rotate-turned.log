@@ -1,0 +1,20 @@
+09:32:28.745 KBPROBE viewWillTransition to=669x951
+09:32:28.751 KBPROBE kb DidChangeFrame endScreen=0,669,951x0 inWindow=0,669,951x0 notifScreen=669x951
+09:32:28.759 KBPROBE kb DidChangeFrame endScreen=0,706,669x245 inWindow=0,706,669x245 notifScreen=669x951
+09:32:28.760 KBPROBE kb DidShow endScreen=0,706,669x245 inWindow=0,706,669x245 notifScreen=669x951
+09:32:28.838 KeyboardViewController instanceID=818B58E3 action=viewWillTransition details=to=655x222 onScreen=true
+09:32:28.866 KeyboardViewController instanceID=818B58E3 action=numberRowMismatchReload details=trigger=rotation built=false current=true landscape=false onScreen=true
+09:32:28.866 KeyboardViewController instanceID=818B58E3 action=reloadLayout_begin details=rebuild=transition keptPage=normal status=idle oldHosting=52.0 oldHeight=222.0 inputBounds=655x222
+09:32:28.872 KeyboardViewController instanceID=818B58E3 action=computeKbHeight details=grid=270.0 total=322.0 screen=466x678 landscape=false numberRow=true orientSource=scene sceneOrient=1 sceneScreen=669x951
+09:32:28.900 KeyboardViewController instanceID=818B58E3 action=computeKbHeight details=grid=270.0 total=322.0 screen=466x678 landscape=false numberRow=true orientSource=scene sceneOrient=1 sceneScreen=669x951
+09:32:28.901 KeyboardViewController instanceID=818B58E3 action=reloadLayout_heightRecalc details=old=222.0 new=322.0
+09:32:28.906 KBPROBE kb DidChangeFrame endScreen=0,951,669x0 inWindow=0,951,669x0 notifScreen=669x951
+09:32:28.907 KBPROBE kb DidShow endScreen=0,951,669x0 inWindow=0,951,669x0 notifScreen=669x951
+09:32:29.221 KeyboardViewController instanceID=818B58E3 action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=655x222 hostingConst=52.0 heightConst=322.0 memMB=24
+09:32:29.229 KeyboardViewController instanceID=818B58E3 action=computeKbHeight details=grid=270.0 total=322.0 screen=466x678 landscape=false numberRow=true orientSource=lastScene sceneOrient=0 sceneScreen=none
+09:32:29.230 KeyboardViewController instanceID=818B58E3 action=heightRecalc_viewWillAppear details=old=322.0 new=322.0 hSizeClass=2 vSizeClass=2
+09:32:29.254 KBPROBE kb DidChangeFrame endScreen=0,652,669x299 inWindow=0,652,669x299 notifScreen=669x951
+09:32:29.256 KBPROBE kb DidShow endScreen=0,652,669x299 inWindow=0,652,669x299 notifScreen=669x951
+09:32:29.281 KBPROBE kb DidChangeFrame endScreen=0,552,669x399 inWindow=0,552,669x399 notifScreen=669x951
+09:32:29.281 KBPROBE kb DidShow endScreen=0,552,669x399 inWindow=0,552,669x399 notifScreen=669x951
+09:32:29.677 KeyboardViewController instanceID=818B58E3 action=viewDidAppear_settled details=inputBounds=655x322 viewBounds=655x322 keyboardFrame=655x270 hostingFrame=655x52 hostingConst=52.0 heightConst=322.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=24

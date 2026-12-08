@@ -1,0 +1,14 @@
+09:32:15.715 KBPROBE kb DidChangeFrame endScreen=0,641,466x37 inWindow=0,641,466x37 notifScreen=466x678
+09:32:15.716 KBPROBE kb DidShow endScreen=0,641,466x37 inWindow=0,641,466x37 notifScreen=466x678
+09:32:15.723 KBPROBE kb DidChangeFrame endScreen=0,641,466x37 inWindow=0,641,466x37 notifScreen=466x678
+09:32:15.723 KBPROBE kb DidShow endScreen=0,641,466x37 inWindow=0,641,466x37 notifScreen=466x678
+09:32:16.302 KeyboardViewController instanceID=818B58E3 action=computeKbHeight details=grid=270.0 total=322.0 screen=466x678 landscape=false numberRow=true orientSource=screen sceneOrient=0 sceneScreen=none
+09:32:16.462 KeyboardViewController instanceID=818B58E3 action=computeKbHeight details=grid=270.0 total=322.0 screen=466x678 landscape=false numberRow=true orientSource=screen sceneOrient=0 sceneScreen=none
+09:32:16.479 KeyboardViewController instanceID=818B58E3 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=466x678 hostingConst=52.0 heightConst=322.0 memMB=22
+09:32:16.486 KeyboardViewController instanceID=818B58E3 action=computeKbHeight details=grid=270.0 total=322.0 screen=466x678 landscape=false numberRow=true orientSource=scene sceneOrient=1 sceneScreen=466x678
+09:32:16.486 KeyboardViewController instanceID=818B58E3 action=heightRecalc_viewWillAppear details=old=322.0 new=322.0 hSizeClass=1 vSizeClass=2
+09:32:16.490 KBPROBE kb DidChangeFrame endScreen=0,417,466x261 inWindow=0,417,466x261 notifScreen=466x678
+09:32:16.491 KBPROBE kb DidShow endScreen=0,417,466x261 inWindow=0,417,466x261 notifScreen=466x678
+09:32:16.515 KBPROBE kb DidChangeFrame endScreen=0,319,466x359 inWindow=0,319,466x359 notifScreen=466x678
+09:32:16.516 KBPROBE kb DidShow endScreen=0,319,466x359 inWindow=0,319,466x359 notifScreen=466x678
+09:32:16.642 KeyboardViewController instanceID=818B58E3 action=viewDidAppear_settled details=inputBounds=452x224 viewBounds=452x224 keyboardFrame=452x270 hostingFrame=452x52 hostingConst=52.0 heightConst=322.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=24
