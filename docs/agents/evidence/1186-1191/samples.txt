@@ -1,0 +1,33 @@
+develop-off light mic=#3D7EFF button=#3D7EFF logo=#4985F6
+develop-off dark mic=#3D7EFF button=#3D7EFF logo=#4985F6
+pr2-off light mic=#3D7EFF button=#3D7EFF logo=#4985F6
+pr2-off dark mic=#1E1E21 (failed capture: Apple keyboard on screen, see pixel-diff.txt) button=#3D7EFF logo=#4985F6
+pr2-blue light mic=#3D7EFF button=#3D7EFF logo=#4985F6
+pr2-blue dark mic=#3D7EFF button=#3D7EFF logo=#4985F6
+pr2-violet light mic=#6932CC button=#6932CC logo=#4985F6
+pr2-violet dark mic=#9871FF button=#9871FF logo=#4985F6
+pr2-teal light mic=#006078 button=#006078 logo=#4985F6
+pr2-teal dark mic=#1596B7 button=#1596B7 logo=#4985F6
+pr2-adjusted light mic=#0D4DCA button=#0D4DCA logo=#4985F6
+pr2-adjusted dark mic=#4886FF button=#4886FF logo=#4985F6
+develop-off-light paywall tile bar: #5791FA #3A78F2 
+develop-off-dark paywall tile bar: #5791FA #3A78F2 
+pr2-off-light paywall tile bar: #5791FA #3A78F2 
+pr2-off-dark paywall tile bar: #5791FA #3A78F2 
+pr2-violet-light paywall tile bar: #5890F9 #3B76F1 
+pr2-violet-dark paywall tile bar: #5991FA #3D77F2 
+pr2-off dark (retake) mic=#3D7EFF button=#3D7EFF logo=#4985F6
+
+# Release keyboard, mic at the first appearance of each memory run
+develop-11-shown #3D7EFF
+develop-13-shown #3D7EFF
+develop-3-shown #3D7EFF
+develop-5-shown #3D7EFF
+develop-7-shown #3D7EFF
+pr2-2-shown #3D7EFF
+pr2-4-shown #3D7EFF
+pr2-6-shown #3D7EFF
+pr2-violet-10-shown #6932CC
+pr2-violet-12-shown #6932CC
+pr2-violet-8-shown #6932CC
+pr2-violet-9-shown #6932CC

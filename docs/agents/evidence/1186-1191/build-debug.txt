@@ -1,0 +1,16 @@
+$ xcodebuild build -project Dictus.xcodeproj -scheme DictusApp -configuration Debug -destination "platform=iOS Simulator,id=<udid>" -derivedDataPath build/DerivedData
+(full log: 4284 lines)
+warnings or errors in the files of this PR (Accent*, DictusColors, DictusLogo, DictusIconTile): 0
+note: Run script build phase 'Generate build info' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'DictusApp' from project 'Dictus')
+** BUILD SUCCEEDED **
+
+$ plutil -p DictusApp.app/DictusBuildInfo.plist
+{
+  "GitBranch" => "feature/1186-accent-dynamic"
+  "GitCommitSHA" => "ed1c1e5d"
+}
+$ plutil -p DictusApp.app/PlugIns/DictusKeyboard.appex/DictusBuildInfo.plist
+{
+  "GitBranch" => "feature/1186-accent-dynamic"
+  "GitCommitSHA" => "ed1c1e5d"
+}

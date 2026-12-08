@@ -1,0 +1,7 @@
+$ xcodebuild build … -configuration Release … (develop 597250ec, then this PR ed1c1e5d)
+develop: 1 BUILD SUCCEEDED; this PR: 1 BUILD SUCCEEDED
+warnings or errors in the files of this PR: 0 (the one line matching "Accent" is the pre-existing asset catalog warning "Accent color 'AccentColor' is not present in any asset catalogs", also in develop's build)
+develop-release keyboard build info: 597250ec
+develop-release keyboard binary (du -k): 14856 KB
+pr2-release keyboard build info: ed1c1e5d
+pr2-release keyboard binary (du -k): 14944 KB
