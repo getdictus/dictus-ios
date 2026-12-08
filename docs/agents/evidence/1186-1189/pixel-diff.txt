@@ -1,0 +1,8 @@
+home develop-off-light-home.png vs pr1-off-light-home.png: 0 differing pixels (crop 1206x2436+0+186)
+keyboard develop-off-light-keyboard.png vs pr1-off-light-keyboard.png: 0 differing pixels (crop 1206x1062+0+1560)
+home develop-off-light-home.png vs pr1-on-light-home.png: 0 differing pixels (crop 1206x2436+0+186)
+keyboard develop-off-light-keyboard.png vs pr1-on-light-keyboard.png: 0 differing pixels (crop 1206x1062+0+1560)
+home develop-off-dark-home.png vs pr1-off-dark-home.png: 0 differing pixels (crop 1206x2436+0+186)
+keyboard develop-off-dark-keyboard.png vs pr1-off-dark-keyboard.png: 0 differing pixels (crop 1206x1062+0+1560)
+home develop-off-dark-home.png vs pr1-on-dark-home.png: 0 differing pixels (crop 1206x2436+0+186)
+keyboard develop-off-dark-keyboard.png vs pr1-on-dark-keyboard.png: 0 differing pixels (crop 1206x1062+0+1560)

@@ -1,0 +1,59 @@
+$ xcodebuild build -project Dictus.xcodeproj -scheme DictusApp -configuration Debug -destination "platform=iOS Simulator,id=<udid>" -derivedDataPath build/DerivedData
+(full log:     4188 lines; warnings and errors below, then the end)
+     |                                                 `- warning: capture of 'activeKey' with non-Sendable type 'GiellaKeyboardView.ActiveKey' in a '@Sendable' closure [#SendableClosureCaptures]
+     |                         `- warning: 'requestRecordPermission' was deprecated in iOS 17.0: Please use AVAudioApplication requestRecordPermissionWithCompletionHandler [#DeprecatedDeclaration]
+     |                        `- warning: 'recordPermission' was deprecated in iOS 17.0: Please use AVAudioApplication recordPermission [#DeprecatedDeclaration]
+     |                `- warning: unnecessary check for 'iOS'; enclosing scope ensures guard will always be true [#UselessAvailabilityCheck]
+     |               `- warning: 'traitCollectionDidChange' was deprecated in iOS 17.0: Use the trait change registration APIs declared in the UITraitChangeObservable protocol [#DeprecatedDeclaration]
+     |         |- warning: switch must be exhaustive
+    |                                                                                             |- warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+    |                                                                              `- warning: conditional cast from '[String]' to '[String]' always succeeds
+    |                                         |- warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+    |                           `- warning: 'log(_:function:)' is deprecated: Use log(_ event: LogEvent) instead [#DeprecatedDeclaration]
+    |                           `- warning: conditional cast from '[String]' to '[String]' always succeeds
+    |                           `- warning: result of call to 'assumeIsolated(_:file:line:)' is unused [#NoUsage]
+    |                        `- warning: 'recordPermission' was deprecated in iOS 17.0: Please use AVAudioApplication recordPermission [#DeprecatedDeclaration]
+    |                      `- warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+    |                     `- warning: 'requestRecordPermission' was deprecated in iOS 17.0: Please use AVAudioApplication requestRecordPermissionWithCompletionHandler [#DeprecatedDeclaration]
+    |                  `- warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+    |          `- warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+<repo>/DictusApp/Audio/UnifiedAudioEngine.swift:821:24: warning: 'recordPermission' was deprecated in iOS 17.0: Please use AVAudioApplication recordPermission [#DeprecatedDeclaration]
+<repo>/DictusApp/Audio/UnifiedAudioEngine.swift:826:25: warning: 'requestRecordPermission' was deprecated in iOS 17.0: Please use AVAudioApplication requestRecordPermissionWithCompletionHandler [#DeprecatedDeclaration]
+<repo>/DictusApp/DictationCoordinator.swift:1813:16: warning: unnecessary check for 'iOS'; enclosing scope ensures guard will always be true [#UselessAvailabilityCheck]
+<repo>/DictusApp/DictusApp.swift:510:18: warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+<repo>/DictusApp/LiveActivityManager.swift:777:9: warning: switch must be exhaustive
+<repo>/DictusApp/Models/ModelManager+ParakeetHandoff.swift:152:27: warning: result of call to 'assumeIsolated(_:file:line:)' is unused [#NoUsage]
+<repo>/DictusApp/Onboarding/AppleIntelligencePage.swift:131:10: warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+<repo>/DictusApp/Onboarding/AppleIntelligencePage.swift:147:10: warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+<repo>/DictusApp/Onboarding/GlobeKeyTutorialPage.swift:191:10: warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+<repo>/DictusApp/Onboarding/IntroVideoView.swift:166:41: warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+<repo>/DictusApp/Onboarding/IntroVideoView.swift:171:41: warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+<repo>/DictusApp/Onboarding/IntroVideoView.swift:206:41: warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+<repo>/DictusApp/Onboarding/IntroVideoView.swift:217:41: warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+<repo>/DictusApp/Onboarding/KeyboardSetupPage.swift:130:10: warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+<repo>/DictusApp/Onboarding/KeyboardSetupPage.swift:189:10: warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+<repo>/DictusApp/Onboarding/MicPermissionPage.swift:70:24: warning: 'recordPermission' was deprecated in iOS 17.0: Please use AVAudioApplication recordPermission [#DeprecatedDeclaration]
+<repo>/DictusApp/Onboarding/MicPermissionPage.swift:85:21: warning: 'requestRecordPermission' was deprecated in iOS 17.0: Please use AVAudioApplication requestRecordPermissionWithCompletionHandler [#DeprecatedDeclaration]
+<repo>/DictusApp/Onboarding/OnboardingAppleEngineSetup.swift:100:93: warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+<repo>/DictusApp/Services/SoundFeedbackService.swift:100:27: warning: 'log(_:function:)' is deprecated: Use log(_ event: LogEvent) instead [#DeprecatedDeclaration]
+<repo>/DictusApp/Services/SoundFeedbackService.swift:71:27: warning: 'log(_:function:)' is deprecated: Use log(_ event: LogEvent) instead [#DeprecatedDeclaration]
+<repo>/DictusApp/Services/SoundFeedbackService.swift:87:27: warning: 'log(_:function:)' is deprecated: Use log(_ event: LogEvent) instead [#DeprecatedDeclaration]
+<repo>/DictusApp/Services/SoundFeedbackService.swift:98:27: warning: 'log(_:function:)' is deprecated: Use log(_ event: LogEvent) instead [#DeprecatedDeclaration]
+<repo>/DictusApp/Views/DebugLogView.swift:112:22: warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+...
+
+PruneExplicitPrecompiledModules <repo>/build/DerivedData/SDKExplicitPrecompiledModules
+
+** BUILD SUCCEEDED **
+
+
+$ plutil -p DictusApp.app/DictusBuildInfo.plist
+{
+  "GitBranch" => "feature/1186-accent-palette"
+  "GitCommitSHA" => "f95af8e9"
+}
+$ plutil -p DictusApp.app/PlugIns/DictusKeyboard.appex/DictusBuildInfo.plist
+{
+  "GitBranch" => "feature/1186-accent-palette"
+  "GitCommitSHA" => "f95af8e9"
+}
