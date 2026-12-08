@@ -1,0 +1,13 @@
+10:10:43.732 KBPROBE viewWillTransition to=1376x1032
+10:10:43.740 KBPROBE kb DidChangeFrame endScreen=0,1032,774x0 inWindow=0,1032,774x0 notifScreen=1376x1032
+10:10:43.740 KBPROBE state why=kb:DidChangeFrame sceneOrient=4 sceneScreen=1376x1032 mainScreen=1376x1032 screens=1376x1032 window=1376x1032 idiom=1 h=2 v=2 first=true kb=0,1032,774x0 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+10:10:43.743 KBPROBE state why=sceneGeometry sceneOrient=4 sceneScreen=1376x1032 mainScreen=1376x1032 screens=1376x1032 window=1376x1032 idiom=1 h=2 v=2 first=true kb=0,1032,774x0 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+10:10:43.752 KBPROBE kb DidChangeFrame endScreen=0,472,774x302 inWindow=0,472,774x302 notifScreen=1376x1032
+10:10:43.753 KBPROBE state why=kb:DidChangeFrame sceneOrient=4 sceneScreen=1376x1032 mainScreen=1376x1032 screens=1376x1032 window=1376x1032 idiom=1 h=2 v=2 first=true kb=0,472,774x302 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+10:10:43.753 KBPROBE kb DidShow endScreen=0,472,774x302 inWindow=0,472,774x302 notifScreen=1376x1032
+10:10:43.753 KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=1376x1032 mainScreen=1376x1032 screens=1376x1032 window=1376x1032 idiom=1 h=2 v=2 first=true kb=0,472,774x302 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+10:10:44.476 KBPROBE state why=transitionDone sceneOrient=4 sceneScreen=1376x1032 mainScreen=1376x1032 screens=1376x1032 window=1376x1032 idiom=1 h=2 v=2 first=true kb=0,472,774x302 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+10:10:44.479 KBPROBE kb DidChangeFrame endScreen=0,534,1376x498 inWindow=0,534,1376x498 notifScreen=1376x1032
+10:10:44.479 KBPROBE state why=kb:DidChangeFrame sceneOrient=4 sceneScreen=1376x1032 mainScreen=1376x1032 screens=1376x1032 window=1376x1032 idiom=1 h=2 v=2 first=true kb=0,534,1376x498 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+10:10:44.480 KBPROBE kb DidShow endScreen=0,534,1376x498 inWindow=0,534,1376x498 notifScreen=1376x1032
+10:10:44.480 KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=1376x1032 mainScreen=1376x1032 screens=1376x1032 window=1376x1032 idiom=1 h=2 v=2 first=true kb=0,534,1376x498 mode=fr_FR@sw=AZERTY-French;hw=Automatic

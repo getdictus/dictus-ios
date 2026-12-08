@@ -1,0 +1,25 @@
+10:03:04.618 KBPROBE kb DidChangeFrame endScreen=0,820,1180x0 inWindow=0,820,1180x0 notifScreen=1180x820
+10:03:04.618 KBPROBE state why=kb:DidChangeFrame sceneOrient=4 sceneScreen=1180x820 mainScreen=1180x820 screens=1180x820 window=1180x820 idiom=1 h=2 v=2 first=false kb=0,820,1180x0 mode=com.pivi.dictus.keyboard
+10:03:04.779 KBPROBE state why=focus:viewDidAppear sceneOrient=4 sceneScreen=1180x820 mainScreen=1180x820 screens=1180x820 window=1180x820 idiom=1 h=2 v=2 first=true kb=0,820,1180x0 mode=com.pivi.dictus.keyboard
+10:03:05.012 KBPROBE kb DidChangeFrame endScreen=0,745,1180x75 inWindow=0,745,1180x75 notifScreen=1180x820
+10:03:05.012 KBPROBE state why=kb:DidChangeFrame sceneOrient=4 sceneScreen=1180x820 mainScreen=1180x820 screens=1180x820 window=1180x820 idiom=1 h=2 v=2 first=true kb=0,745,1180x75 mode=com.pivi.dictus.keyboard
+10:03:05.013 KBPROBE kb DidShow endScreen=0,745,1180x75 inWindow=0,745,1180x75 notifScreen=1180x820
+10:03:05.013 KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=1180x820 mainScreen=1180x820 screens=1180x820 window=1180x820 idiom=1 h=2 v=2 first=true kb=0,745,1180x75 mode=com.pivi.dictus.keyboard
+10:03:05.032 KBPROBE kb DidChangeFrame endScreen=0,745,1180x75 inWindow=0,745,1180x75 notifScreen=1180x820
+10:03:05.032 KBPROBE state why=kb:DidChangeFrame sceneOrient=4 sceneScreen=1180x820 mainScreen=1180x820 screens=1180x820 window=1180x820 idiom=1 h=2 v=2 first=true kb=0,745,1180x75 mode=com.pivi.dictus.keyboard
+10:03:05.033 KBPROBE kb DidShow endScreen=0,745,1180x75 inWindow=0,745,1180x75 notifScreen=1180x820
+10:03:05.033 KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=1180x820 mainScreen=1180x820 screens=1180x820 window=1180x820 idiom=1 h=2 v=2 first=true kb=0,745,1180x75 mode=com.pivi.dictus.keyboard
+10:03:05.508 instanceID=39390A6E action=computeKbHeight details=grid=398.0 total=450.0 screen=1180x820 landscape=true numberRow=false orientSource=screen sceneOrient=0 sceneScreen=none STUDYIPAD idiomT=1 idiomD=1 dev=Simulator (iPad Air (11-inch) (M4)) ipadLayout=true compat=false large=false inches=10.9 view=0x0 h=2 v=2 globe=true
+10:03:05.678 instanceID=39390A6E action=computeKbHeight details=grid=398.0 total=450.0 screen=1180x820 landscape=true numberRow=false orientSource=screen sceneOrient=0 sceneScreen=none STUDYIPAD idiomT=1 idiomD=1 dev=Simulator (iPad Air (11-inch) (M4)) ipadLayout=true compat=false large=false inches=10.9 view=1180x820 h=2 v=2 globe=true
+10:03:05.705 instanceID=39390A6E action=computeKbHeight details=grid=398.0 total=450.0 screen=1180x820 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=1180x820 STUDYIPAD idiomT=1 idiomD=1 dev=Simulator (iPad Air (11-inch) (M4)) ipadLayout=true compat=false large=false inches=10.9 view=1180x820 h=2 v=2 globe=true
+10:03:05.705 instanceID=39390A6E action=heightRecalc_viewWillAppear details=old=450.0 new=450.0 hSizeClass=2 vSizeClass=2
+10:03:05.718 KBPROBE kb DidChangeFrame endScreen=0,408,1180x412 inWindow=0,408,1180x412 notifScreen=1180x820
+10:03:05.718 KBPROBE state why=kb:DidChangeFrame sceneOrient=4 sceneScreen=1180x820 mainScreen=1180x820 screens=1180x820 window=1180x820 idiom=1 h=2 v=2 first=true kb=0,408,1180x412 mode=com.pivi.dictus.keyboard
+10:03:05.719 KBPROBE kb DidShow endScreen=0,408,1180x412 inWindow=0,408,1180x412 notifScreen=1180x820
+10:03:05.719 KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=1180x820 mainScreen=1180x820 screens=1180x820 window=1180x820 idiom=1 h=2 v=2 first=true kb=0,408,1180x412 mode=com.pivi.dictus.keyboard
+10:03:05.744 KBPROBE kb DidChangeFrame endScreen=0,295,1180x525 inWindow=0,295,1180x525 notifScreen=1180x820
+10:03:05.744 KBPROBE state why=kb:DidChangeFrame sceneOrient=4 sceneScreen=1180x820 mainScreen=1180x820 screens=1180x820 window=1180x820 idiom=1 h=2 v=2 first=true kb=0,295,1180x525 mode=com.pivi.dictus.keyboard
+10:03:05.745 KBPROBE kb DidShow endScreen=0,295,1180x525 inWindow=0,295,1180x525 notifScreen=1180x820
+10:03:05.745 KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=1180x820 mainScreen=1180x820 screens=1180x820 window=1180x820 idiom=1 h=2 v=2 first=true kb=0,295,1180x525 mode=com.pivi.dictus.keyboard
+10:03:05.820 instanceID=39390A6E action=viewDidAppear_settled details=inputBounds=1180x337 viewBounds=1180x337 keyboardFrame=1180x398 hostingFrame=1180x52 hostingConst=52.0 heightConst=450.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=23
+10:03:07.917 instanceID=39390A6E action=layoutSnapshot_2000ms details=inputBounds=1180x450 viewBounds=1180x450 keyboardFrame=1180x398 hostingFrame=1180x52 hostingConst=52.0 heightConst=450.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=25

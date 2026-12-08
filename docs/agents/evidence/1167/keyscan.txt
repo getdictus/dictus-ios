@@ -1,0 +1,998 @@
+### mini/a/compat-1-fresh-portrait.png (keyboard top 703 pt, from the host's last keyboard frame)
+image 1512x2316 px, scale 2.0, scanned y 703.0-1158.0 pt, 1 bands
+row 1: y 703.0-1158.0 h 455.0 | 5 keys, first x 3.0, last end 753.0
+   widths: 69.5 69.5 448.0 69.5 69.5
+   gaps:   6.0 6.0 6.0 6.0
+### mini/a/compat-2-hot-to-landscape.png (keyboard top 301 pt, from the host's last keyboard frame)
+image 2316x1512 px, scale 2.0, scanned y 301.0-756.0 pt, 6 bands
+row 1: y 301.0-320.5 h 19.5 | 1 keys, first x 6.0, last end 1152.0
+   widths: 1146.0
+   gaps:   
+row 2: y 360.5-407.5 h 47.0 | 2 keys, first x 388.5, last end 1147.0
+   widths: 381.0 68.0
+   gaps:   309.5
+row 3: y 413.5-484.5 h 71.0 | 7 keys, first x 3.0, last end 1155.0
+   widths: 109.5 109.5 109.5 457.0 109.5 109.5 109.5
+   gaps:   6.5 6.0 6.5 6.0 6.5 6.5
+row 4: y 495.5-566.5 h 71.0 | 7 keys, first x 3.0, last end 1155.0
+   widths: 109.5 109.5 109.5 457.0 109.5 109.5 109.5
+   gaps:   6.5 6.0 6.5 6.0 6.5 6.5
+row 5: y 577.5-648.5 h 71.0 | 5 keys, first x 3.0, last end 1154.0
+   widths: 167.5 109.5 572.0 109.5 167.5
+   gaps:   6.0 6.5 6.5 6.0
+row 6: y 659.5-756.0 h 96.5 | 5 keys, first x 3.0, last end 1154.0
+   widths: 109.5 167.5 514.5 225.5 109.5
+   gaps:   6.0 6.5 6.0 6.0
+### mini/a/compat-3-fresh-landscape.png (keyboard top 357 pt, from the host's last keyboard frame)
+image 2316x1512 px, scale 2.0, scanned y 357.0-756.0 pt, 6 bands
+row 1: y 357.0-376.5 h 19.5 | 1 keys, first x 6.0, last end 1152.0
+   widths: 1146.0
+   gaps:   
+row 2: y 416.5-463.5 h 47.0 | 2 keys, first x 388.5, last end 1147.0
+   widths: 381.0 68.0
+   gaps:   309.5
+row 3: y 467.5-528.5 h 61.0 | 7 keys, first x 3.0, last end 1155.0
+   widths: 109.5 109.5 109.5 457.0 109.5 109.5 109.5
+   gaps:   6.5 6.0 6.5 6.0 6.5 6.5
+row 4: y 535.5-596.5 h 61.0 | 7 keys, first x 3.0, last end 1155.0
+   widths: 109.5 109.5 109.5 457.0 109.5 109.5 109.5
+   gaps:   6.5 6.0 6.5 6.0 6.5 6.5
+row 5: y 603.5-664.5 h 61.0 | 5 keys, first x 3.0, last end 1154.0
+   widths: 167.5 109.5 572.0 109.5 167.5
+   gaps:   6.0 6.5 6.5 6.0
+row 6: y 671.5-756.0 h 84.5 | 5 keys, first x 3.0, last end 1154.0
+   widths: 109.5 167.5 514.5 225.5 109.5
+   gaps:   6.0 6.5 6.0 6.0
+### mini/a/compat-4-hot-to-portrait.png (keyboard top 759 pt, from the host's last keyboard frame)
+image 1512x2316 px, scale 2.0, scanned y 759.0-1158.0 pt, 1 bands
+row 1: y 759.0-1158.0 h 399.0 | 5 keys, first x 3.0, last end 753.0
+   widths: 69.5 69.5 448.0 69.5 69.5
+   gaps:   6.0 6.0 6.0 6.0
+### mini/a/native-1-fresh-portrait.png (keyboard top 647 pt, from the host's last keyboard frame)
+image 1512x2316 px, scale 2.0, scanned y 647.0-1158.0 pt, 6 bands
+row 1: y 647.0-663.0 h 16.0 | 1 keys, first x 7.0, last end 749.0
+   widths: 742.0
+   gaps:   
+row 2: y 757.5-846.5 h 89.0 | 11 keys, first x 3.0, last end 753.0
+   widths: 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 29.0 38.0
+   gaps:   6.0 6.0 6.5 6.0 6.0 6.0 6.5 6.0 6.0 2.5
+row 3: y 853.5-942.5 h 89.0 | 10 keys, first x 3.0, last end 753.0
+   widths: 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5
+   gaps:   6.0 6.0 6.5 6.0 6.0 6.0 6.5 6.0 6.0
+row 4: y 949.5-1038.5 h 89.0 | 9 keys, first x 3.0, last end 752.5
+   widths: 107.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 107.5
+   gaps:   6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0
+row 5: y 1045.5-1125.0 h 79.5 | 7 keys, first x 3.0, last end 752.0
+   widths: 69.5 48.0 52.0 107.5 220.5 145.0 69.5
+   gaps:   6.0 7.5 6.0 5.5 6.0 6.0
+row 6: y 1134.5-1158.0 h 23.5 | 1 keys, first x 13.5, last end 742.5
+   widths: 729.0
+   gaps:   
+### mini/a/native-2-hot-to-landscape.png (keyboard top 245 pt, from the host's last keyboard frame)
+image 2316x1512 px, scale 2.0, scanned y 245.0-756.0 pt, 6 bands
+row 1: y 245.0-261.0 h 16.0 | 1 keys, first x 7.0, last end 1151.0
+   widths: 1144.0
+   gaps:   
+row 2: y 355.5-444.5 h 89.0 | 11 keys, first x 3.0, last end 1155.0
+   widths: 109.5 109.5 109.5 109.5 109.5 109.5 109.5 109.5 109.5 49.0 58.0
+   gaps:   6.5 6.0 6.5 6.0 6.5 6.5 6.0 6.5 6.5 2.5
+row 3: y 451.5-540.5 h 89.0 | 10 keys, first x 3.0, last end 1155.0
+   widths: 109.5 109.5 109.5 109.5 109.5 109.5 109.5 109.5 109.5 109.5
+   gaps:   6.5 6.0 6.5 6.0 6.5 6.5 6.0 6.5 6.5
+row 4: y 547.5-636.5 h 89.0 | 9 keys, first x 3.0, last end 1154.0
+   widths: 167.5 109.5 109.5 109.5 109.5 109.5 109.5 109.5 167.5
+   gaps:   6.0 6.5 6.0 6.0 6.5 6.0 6.5 6.0
+row 5: y 643.5-723.0 h 79.5 | 7 keys, first x 3.0, last end 1154.0
+   widths: 109.5 78.0 82.0 167.5 341.0 225.5 109.5
+   gaps:   6.0 7.5 6.5 6.0 6.0 6.0
+row 6: y 732.5-756.0 h 23.5 | 1 keys, first x 13.5, last end 1144.5
+   widths: 1131.0
+   gaps:   
+### mini/a/native-3-fresh-landscape.png (keyboard top 321 pt, from the host's last keyboard frame)
+image 2316x1512 px, scale 2.0, scanned y 321.0-756.0 pt, 6 bands
+row 1: y 321.0-337.0 h 16.0 | 1 keys, first x 7.0, last end 1151.0
+   widths: 1144.0
+   gaps:   
+row 2: y 432.0-501.0 h 69.0 | 10 keys, first x 4.0, last end 1154.0
+   widths: 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5
+   gaps:   8.5 8.0 8.5 8.0 8.5 8.5 8.0 8.5 8.5
+row 3: y 509.0-578.0 h 69.0 | 11 keys, first x 4.0, last end 1154.0
+   widths: 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 45.5 55.5
+   gaps:   8.5 8.0 8.5 8.0 8.5 8.5 8.0 8.5 8.5 6.5
+row 4: y 586.0-655.0 h 69.0 | 9 keys, first x 4.0, last end 1153.0
+   widths: 165.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 165.5
+   gaps:   8.0 8.5 8.0 8.0 8.5 8.0 8.5 8.0
+row 5: y 663.0-723.0 h 60.0 | 8 keys, first x 4.0, last end 1153.0
+   widths: 107.5 77.0 81.0 165.5 339.0 223.5 43.5 44.0
+   gaps:   8.0 7.5 8.5 8.0 8.0 8.0 20.0
+row 6: y 732.0-756.0 h 24.0 | 1 keys, first x 13.0, last end 1145.0
+   widths: 1132.0
+   gaps:   
+### mini/a/native-4-hot-to-portrait.png (keyboard top 723 pt, from the host's last keyboard frame)
+image 1512x2316 px, scale 2.0, scanned y 723.0-1158.0 pt, 6 bands
+row 1: y 723.0-739.0 h 16.0 | 1 keys, first x 7.0, last end 749.0
+   widths: 742.0
+   gaps:   
+row 2: y 834.0-903.0 h 69.0 | 10 keys, first x 4.0, last end 752.0
+   widths: 67.5 67.5 67.5 67.5 67.5 67.5 67.5 67.5 67.5 67.5
+   gaps:   8.0 8.0 8.5 8.0 8.0 8.0 8.5 8.0 8.0
+row 3: y 911.0-980.0 h 69.0 | 11 keys, first x 4.0, last end 752.0
+   widths: 67.5 67.5 67.5 67.5 67.5 67.5 67.5 67.5 67.5 25.5 35.5
+   gaps:   8.0 8.0 8.5 8.0 8.0 8.0 8.5 8.0 8.0 6.5
+row 4: y 988.0-1057.0 h 69.0 | 9 keys, first x 4.0, last end 751.5
+   widths: 105.5 67.5 67.5 67.5 67.5 67.5 67.5 67.5 105.5
+   gaps:   8.0 8.0 8.0 8.0 8.0 8.0 8.0 8.0
+row 5: y 1065.0-1125.0 h 60.0 | 8 keys, first x 4.0, last end 751.0
+   widths: 67.5 47.0 51.0 105.5 218.5 143.0 23.5 24.0
+   gaps:   8.0 7.5 8.0 7.5 8.0 8.0 20.0
+row 6: y 1134.0-1158.0 h 24.0 | 1 keys, first x 13.0, last end 743.0
+   widths: 730.0
+   gaps:   
+### mini/apple/compat-1-fresh-portrait.png (keyboard top 818 pt, from the host's last keyboard frame)
+image 1512x2316 px, scale 2.0, scanned y 818.0-1158.0 pt, 1 bands
+row 1: y 818.0-1158.0 h 340.0 | 5 keys, first x 19.5, last end 750.0
+   widths: 54.0 54.5 452.0 54.5 67.5
+   gaps:   12.0 12.0 12.0 12.0
+### mini/apple/compat-2-hot-to-landscape.png (keyboard top 328 pt, from the host's last keyboard frame)
+image 2316x1512 px, scale 2.0, scanned y 328.0-756.0 pt, 6 bands
+row 1: y 328.0-347.5 h 19.5 | 1 keys, first x 6.0, last end 1152.0
+   widths: 1146.0
+   gaps:   
+row 2: y 353.0-364.5 h 11.5 | 2 keys, first x 128.0, last end 769.0
+   widths: 12.0 380.0
+   gaps:   249.0
+row 3: y 394.0-469.0 h 75.0 | 7 keys, first x 7.0, last end 1151.0
+   widths: 87.5 87.5 87.5 494.0 87.5 88.0 128.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0
+row 4: y 480.0-554.5 h 74.5 | 7 keys, first x 27.5, last end 1151.0
+   widths: 87.5 87.5 87.5 494.0 87.5 87.5 108.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0
+row 5: y 565.5-640.5 h 75.0 | 7 keys, first x 7.0, last end 1151.0
+   widths: 92.5 87.5 88.0 493.5 88.0 87.5 123.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0
+row 6: y 651.5-756.0 h 104.5 | 6 keys, first x 7.0, last end 1151.0
+   widths: 89.0 89.0 88.5 527.0 140.0 140.5
+   gaps:   14.0 14.0 14.0 14.0 14.0
+### mini/apple/compat-3-fresh-landscape.png (keyboard top 328 pt, from the host's last keyboard frame)
+image 2316x1512 px, scale 2.0, scanned y 328.0-756.0 pt, 6 bands
+row 1: y 328.0-347.5 h 19.5 | 1 keys, first x 6.0, last end 1152.0
+   widths: 1146.0
+   gaps:   
+row 2: y 353.0-364.5 h 11.5 | 2 keys, first x 128.0, last end 769.0
+   widths: 12.0 380.0
+   gaps:   249.0
+row 3: y 394.0-469.0 h 75.0 | 7 keys, first x 7.0, last end 1151.0
+   widths: 87.5 87.5 87.5 494.0 87.5 88.0 128.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0
+row 4: y 480.0-554.5 h 74.5 | 7 keys, first x 27.5, last end 1151.0
+   widths: 87.5 87.5 87.5 494.0 87.5 87.5 108.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0
+row 5: y 565.5-640.5 h 75.0 | 7 keys, first x 7.0, last end 1151.0
+   widths: 92.5 87.5 88.0 493.5 88.0 87.5 123.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0
+row 6: y 651.5-756.0 h 104.5 | 6 keys, first x 7.0, last end 1151.0
+   widths: 89.0 89.0 88.5 527.0 140.0 140.5
+   gaps:   14.0 14.0 14.0 14.0 14.0
+### mini/apple/compat-4-hot-to-portrait.png (keyboard top 818 pt, from the host's last keyboard frame)
+image 1512x2316 px, scale 2.0, scanned y 818.0-1158.0 pt, 1 bands
+row 1: y 818.0-1158.0 h 340.0 | 5 keys, first x 19.5, last end 750.0
+   widths: 54.0 54.5 452.0 54.5 67.5
+   gaps:   12.0 12.0 12.0 12.0
+### mini/apple/native-1-fresh-portrait.png (keyboard top 818 pt, from the host's last keyboard frame)
+image 1512x2316 px, scale 2.0, scanned y 818.0-1158.0 pt, 6 bands
+row 1: y 818.0-834.0 h 16.0 | 1 keys, first x 7.0, last end 749.0
+   widths: 742.0
+   gaps:   
+row 2: y 881.0-936.5 h 55.5 | 11 keys, first x 6.0, last end 750.0
+   widths: 54.5 54.0 54.5 54.5 54.0 54.5 54.0 54.5 54.5 54.0 81.0
+   gaps:   12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0
+row 3: y 945.5-1001.0 h 55.5 | 11 keys, first x 19.5, last end 750.0
+   widths: 54.0 54.5 54.0 54.5 54.5 54.0 54.5 54.5 54.0 54.5 67.5
+   gaps:   12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0
+row 4: y 1010.0-1065.5 h 55.5 | 11 keys, first x 6.0, last end 750.0
+   widths: 57.5 54.5 54.5 54.0 54.5 54.0 54.5 54.5 54.0 54.5 77.5
+   gaps:   12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0
+row 5: y 1074.5-1125.0 h 50.5 | 7 keys, first x 6.0, last end 750.0
+   widths: 57.0 57.0 57.0 330.0 91.5 37.0 46.5
+   gaps:   12.0 12.0 12.0 12.0 12.0 8.0
+row 6: y 1130.0-1158.0 h 28.0 | 1 keys, first x 11.5, last end 744.5
+   widths: 733.0
+   gaps:   
+### mini/apple/native-2-hot-to-landscape.png (keyboard top 328 pt, from the host's last keyboard frame)
+image 2316x1512 px, scale 2.0, scanned y 328.0-756.0 pt, 6 bands
+row 1: y 328.0-344.0 h 16.0 | 1 keys, first x 7.0, last end 1151.0
+   widths: 1144.0
+   gaps:   
+row 2: y 394.0-469.0 h 75.0 | 11 keys, first x 7.0, last end 1151.0
+   widths: 87.5 87.5 87.5 88.0 87.5 87.5 87.5 87.5 87.5 88.0 128.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 3: y 480.0-554.5 h 74.5 | 11 keys, first x 27.5, last end 1151.0
+   widths: 87.5 87.5 87.5 87.5 87.5 88.0 87.5 87.5 87.5 87.5 108.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 4: y 565.5-640.5 h 75.0 | 11 keys, first x 7.0, last end 1151.0
+   widths: 92.5 87.5 88.0 87.5 87.5 87.5 87.5 87.5 88.0 87.5 123.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 5: y 651.5-723.0 h 71.5 | 6 keys, first x 7.0, last end 1151.0
+   widths: 89.0 89.0 88.5 527.0 140.0 140.5
+   gaps:   14.0 14.0 14.0 14.0 14.0
+row 6: y 726.0-756.0 h 30.0 | 1 keys, first x 10.5, last end 1147.5
+   widths: 1137.0
+   gaps:   
+### mini/apple/native-3-fresh-landscape.png (keyboard top 328 pt, from the host's last keyboard frame)
+image 2316x1512 px, scale 2.0, scanned y 328.0-756.0 pt, 6 bands
+row 1: y 328.0-344.0 h 16.0 | 1 keys, first x 7.0, last end 1151.0
+   widths: 1144.0
+   gaps:   
+row 2: y 394.0-469.0 h 75.0 | 11 keys, first x 7.0, last end 1151.0
+   widths: 87.5 87.5 87.5 88.0 87.5 87.5 87.5 87.5 87.5 88.0 128.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 3: y 480.0-554.5 h 74.5 | 11 keys, first x 27.5, last end 1151.0
+   widths: 87.5 87.5 87.5 87.5 87.5 88.0 87.5 87.5 87.5 87.5 108.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 4: y 565.5-640.5 h 75.0 | 11 keys, first x 7.0, last end 1151.0
+   widths: 92.5 87.5 88.0 87.5 87.5 87.5 87.5 87.5 88.0 87.5 123.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 5: y 651.5-723.0 h 71.5 | 6 keys, first x 7.0, last end 1151.0
+   widths: 89.0 89.0 88.5 527.0 140.0 140.5
+   gaps:   14.0 14.0 14.0 14.0 14.0
+row 6: y 726.0-756.0 h 30.0 | 1 keys, first x 10.5, last end 1147.5
+   widths: 1137.0
+   gaps:   
+### mini/apple/native-4-hot-to-portrait.png (keyboard top 818 pt, from the host's last keyboard frame)
+image 1512x2316 px, scale 2.0, scanned y 818.0-1158.0 pt, 6 bands
+row 1: y 818.0-834.0 h 16.0 | 1 keys, first x 7.0, last end 749.0
+   widths: 742.0
+   gaps:   
+row 2: y 881.0-936.5 h 55.5 | 11 keys, first x 6.0, last end 750.0
+   widths: 54.5 54.0 54.5 54.5 54.0 54.5 54.0 54.5 54.5 54.0 81.0
+   gaps:   12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0
+row 3: y 945.5-1001.0 h 55.5 | 11 keys, first x 19.5, last end 750.0
+   widths: 54.0 54.5 54.0 54.5 54.5 54.0 54.5 54.5 54.0 54.5 67.5
+   gaps:   12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0
+row 4: y 1010.0-1065.5 h 55.5 | 11 keys, first x 6.0, last end 750.0
+   widths: 57.5 54.5 54.5 54.0 54.5 54.0 54.5 54.5 54.0 54.5 77.5
+   gaps:   12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0
+row 5: y 1074.5-1125.0 h 50.5 | 7 keys, first x 6.0, last end 750.0
+   widths: 57.0 57.0 57.0 330.0 91.5 37.0 46.5
+   gaps:   12.0 12.0 12.0 12.0 12.0 8.0
+row 6: y 1130.0-1158.0 h 28.0 | 1 keys, first x 11.5, last end 744.5
+   widths: 733.0
+   gaps:   
+### mini/b/compat-1-fresh-portrait.png (keyboard top 703 pt, from the host's last keyboard frame)
+image 1512x2316 px, scale 2.0, scanned y 703.0-1158.0 pt, 1 bands
+row 1: y 703.0-1158.0 h 455.0 | 5 keys, first x 3.0, last end 753.0
+   widths: 69.5 69.5 448.0 69.5 69.5
+   gaps:   6.0 6.0 6.0 6.0
+### mini/b/compat-2-hot-to-landscape.png (keyboard top 301 pt, from the host's last keyboard frame)
+image 2316x1512 px, scale 2.0, scanned y 301.0-756.0 pt, 6 bands
+row 1: y 301.0-320.5 h 19.5 | 1 keys, first x 6.0, last end 1152.0
+   widths: 1146.0
+   gaps:   
+row 2: y 360.5-407.5 h 47.0 | 2 keys, first x 388.5, last end 1147.0
+   widths: 381.0 68.0
+   gaps:   309.5
+row 3: y 413.5-484.5 h 71.0 | 7 keys, first x 3.0, last end 1155.0
+   widths: 109.5 109.5 109.5 457.0 109.5 109.5 109.5
+   gaps:   6.5 6.0 6.5 6.0 6.5 6.5
+row 4: y 495.5-566.5 h 71.0 | 7 keys, first x 3.0, last end 1155.0
+   widths: 109.5 109.5 109.5 457.0 109.5 109.5 109.5
+   gaps:   6.5 6.0 6.5 6.0 6.5 6.5
+row 5: y 577.5-648.5 h 71.0 | 5 keys, first x 3.0, last end 1154.0
+   widths: 167.5 109.5 572.0 109.5 167.5
+   gaps:   6.0 6.5 6.5 6.0
+row 6: y 659.5-756.0 h 96.5 | 5 keys, first x 3.0, last end 1154.0
+   widths: 109.5 167.5 514.5 225.5 109.5
+   gaps:   6.0 6.5 6.0 6.0
+### mini/b/compat-3-fresh-landscape.png (keyboard top 357 pt, from the host's last keyboard frame)
+image 2316x1512 px, scale 2.0, scanned y 357.0-756.0 pt, 6 bands
+row 1: y 357.0-376.5 h 19.5 | 1 keys, first x 6.0, last end 1152.0
+   widths: 1146.0
+   gaps:   
+row 2: y 416.5-463.5 h 47.0 | 2 keys, first x 388.5, last end 1147.0
+   widths: 381.0 68.0
+   gaps:   309.5
+row 3: y 467.5-528.5 h 61.0 | 7 keys, first x 3.0, last end 1155.0
+   widths: 109.5 109.5 109.5 457.0 109.5 109.5 109.5
+   gaps:   6.5 6.0 6.5 6.0 6.5 6.5
+row 4: y 535.5-596.5 h 61.0 | 7 keys, first x 3.0, last end 1155.0
+   widths: 109.5 109.5 109.5 457.0 109.5 109.5 109.5
+   gaps:   6.5 6.0 6.5 6.0 6.5 6.5
+row 5: y 603.5-664.5 h 61.0 | 5 keys, first x 3.0, last end 1154.0
+   widths: 167.5 109.5 572.0 109.5 167.5
+   gaps:   6.0 6.5 6.5 6.0
+row 6: y 671.5-756.0 h 84.5 | 5 keys, first x 3.0, last end 1154.0
+   widths: 109.5 167.5 514.5 225.5 109.5
+   gaps:   6.0 6.5 6.0 6.0
+### mini/b/compat-4-hot-to-portrait.png (keyboard top 759 pt, from the host's last keyboard frame)
+image 1512x2316 px, scale 2.0, scanned y 759.0-1158.0 pt, 1 bands
+row 1: y 759.0-1158.0 h 399.0 | 5 keys, first x 3.0, last end 753.0
+   widths: 69.5 69.5 448.0 69.5 69.5
+   gaps:   6.0 6.0 6.0 6.0
+### mini/b/native-1-fresh-portrait.png (keyboard top 647 pt, from the host's last keyboard frame)
+image 1512x2316 px, scale 2.0, scanned y 647.0-1158.0 pt, 6 bands
+row 1: y 647.0-663.0 h 16.0 | 1 keys, first x 7.0, last end 749.0
+   widths: 742.0
+   gaps:   
+row 2: y 757.5-846.5 h 89.0 | 11 keys, first x 3.0, last end 753.0
+   widths: 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 29.0 38.0
+   gaps:   6.0 6.0 6.5 6.0 6.0 6.0 6.5 6.0 6.0 2.5
+row 3: y 853.5-942.5 h 89.0 | 10 keys, first x 3.0, last end 753.0
+   widths: 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5
+   gaps:   6.0 6.0 6.5 6.0 6.0 6.0 6.5 6.0 6.0
+row 4: y 949.5-1038.5 h 89.0 | 9 keys, first x 3.0, last end 752.5
+   widths: 107.5 69.5 69.5 69.5 69.5 69.5 69.5 69.5 107.5
+   gaps:   6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0
+row 5: y 1045.5-1125.0 h 79.5 | 7 keys, first x 3.0, last end 752.0
+   widths: 69.5 48.0 52.0 107.5 220.5 145.0 69.5
+   gaps:   6.0 7.5 6.0 5.5 6.0 6.0
+row 6: y 1134.5-1158.0 h 23.5 | 1 keys, first x 13.5, last end 742.5
+   widths: 729.0
+   gaps:   
+### mini/b/native-2-hot-to-landscape.png (keyboard top 245 pt, from the host's last keyboard frame)
+image 2316x1512 px, scale 2.0, scanned y 245.0-756.0 pt, 6 bands
+row 1: y 245.0-261.0 h 16.0 | 1 keys, first x 7.0, last end 1151.0
+   widths: 1144.0
+   gaps:   
+row 2: y 355.5-444.5 h 89.0 | 11 keys, first x 3.0, last end 1155.0
+   widths: 109.5 109.5 109.5 109.5 109.5 109.5 109.5 109.5 109.5 49.0 58.0
+   gaps:   6.5 6.0 6.5 6.0 6.5 6.5 6.0 6.5 6.5 2.5
+row 3: y 451.5-540.5 h 89.0 | 10 keys, first x 3.0, last end 1155.0
+   widths: 109.5 109.5 109.5 109.5 109.5 109.5 109.5 109.5 109.5 109.5
+   gaps:   6.5 6.0 6.5 6.0 6.5 6.5 6.0 6.5 6.5
+row 4: y 547.5-636.5 h 89.0 | 9 keys, first x 3.0, last end 1154.0
+   widths: 167.5 109.5 109.5 109.5 109.5 109.5 109.5 109.5 167.5
+   gaps:   6.0 6.5 6.0 6.0 6.5 6.0 6.5 6.0
+row 5: y 643.5-723.0 h 79.5 | 7 keys, first x 3.0, last end 1154.0
+   widths: 109.5 78.0 82.0 167.5 341.0 225.5 109.5
+   gaps:   6.0 7.5 6.5 6.0 6.0 6.0
+row 6: y 732.5-756.0 h 23.5 | 1 keys, first x 13.5, last end 1144.5
+   widths: 1131.0
+   gaps:   
+### mini/b/native-3-fresh-landscape.png (keyboard top 321 pt, from the host's last keyboard frame)
+image 2316x1512 px, scale 2.0, scanned y 321.0-756.0 pt, 6 bands
+row 1: y 321.0-337.0 h 16.0 | 1 keys, first x 7.0, last end 1151.0
+   widths: 1144.0
+   gaps:   
+row 2: y 432.0-501.0 h 69.0 | 10 keys, first x 4.0, last end 1154.0
+   widths: 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5
+   gaps:   8.5 8.0 8.5 8.0 8.5 8.5 8.0 8.5 8.5
+row 3: y 509.0-578.0 h 69.0 | 11 keys, first x 4.0, last end 1154.0
+   widths: 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 45.5 55.5
+   gaps:   8.5 8.0 8.5 8.0 8.5 8.5 8.0 8.5 8.5 6.5
+row 4: y 586.0-655.0 h 69.0 | 9 keys, first x 4.0, last end 1153.0
+   widths: 165.5 107.5 107.5 107.5 107.5 107.5 107.5 107.5 165.5
+   gaps:   8.0 8.5 8.0 8.0 8.5 8.0 8.5 8.0
+row 5: y 663.0-723.0 h 60.0 | 8 keys, first x 4.0, last end 1153.0
+   widths: 107.5 77.0 81.0 165.5 339.0 223.5 43.5 44.0
+   gaps:   8.0 7.5 8.5 8.0 8.0 8.0 20.0
+row 6: y 732.0-756.0 h 24.0 | 1 keys, first x 13.0, last end 1145.0
+   widths: 1132.0
+   gaps:   
+### mini/b/native-4-hot-to-portrait.png (keyboard top 723 pt, from the host's last keyboard frame)
+image 1512x2316 px, scale 2.0, scanned y 723.0-1158.0 pt, 6 bands
+row 1: y 723.0-739.0 h 16.0 | 1 keys, first x 7.0, last end 749.0
+   widths: 742.0
+   gaps:   
+row 2: y 834.0-903.0 h 69.0 | 10 keys, first x 4.0, last end 752.0
+   widths: 67.5 67.5 67.5 67.5 67.5 67.5 67.5 67.5 67.5 67.5
+   gaps:   8.0 8.0 8.5 8.0 8.0 8.0 8.5 8.0 8.0
+row 3: y 911.0-980.0 h 69.0 | 11 keys, first x 4.0, last end 752.0
+   widths: 67.5 67.5 67.5 67.5 67.5 67.5 67.5 67.5 67.5 25.5 35.5
+   gaps:   8.0 8.0 8.5 8.0 8.0 8.0 8.5 8.0 8.0 6.5
+row 4: y 988.0-1057.0 h 69.0 | 9 keys, first x 4.0, last end 751.5
+   widths: 105.5 67.5 67.5 67.5 67.5 67.5 67.5 67.5 105.5
+   gaps:   8.0 8.0 8.0 8.0 8.0 8.0 8.0 8.0
+row 5: y 1065.0-1125.0 h 60.0 | 8 keys, first x 4.0, last end 751.0
+   widths: 67.5 47.0 51.0 105.5 218.5 143.0 23.5 24.0
+   gaps:   8.0 7.5 8.0 7.5 8.0 8.0 20.0
+row 6: y 1134.0-1158.0 h 24.0 | 1 keys, first x 13.0, last end 743.0
+   widths: 730.0
+   gaps:   
+### mini/floating/apple-floating-portrait.png (keyboard top 683 pt, from the host's last keyboard frame)
+image 1512x2316 px, scale 2.0, scanned y 683.0-1158.0 pt, 1 bands
+row 1: y 683.0-1018.5 h 335.5 | 10 keys, first x 12.0, last end 756.0
+   widths: 33.5 24.0 24.0 23.5 24.0 23.5 24.0 24.0 33.5 422.0
+   gaps:   14.0 8.0 8.0 8.0 8.0 8.0 8.0 14.0 12.0
+### mini/floating/dictus-a-floating-fresh-landscape.png (keyboard top 552 pt, from the host's last keyboard frame)
+image 2316x1512 px, scale 2.0, scanned y 552.0-756.0 pt, 0 bands
+### mini/floating/dictus-a-floating-hot-landscape.png (keyboard top 438 pt, from the host's last keyboard frame)
+image 2316x1512 px, scale 2.0, scanned y 438.0-756.0 pt, 0 bands
+### mini/floating/dictus-a-floating-portrait.png (keyboard top 954 pt, from the host's last keyboard frame)
+image 1512x2316 px, scale 2.0, scanned y 954.0-1158.0 pt, 1 bands
+row 1: y 954.0-1018.5 h 64.5 | 2 keys, first x 144.5, last end 756.0
+   widths: 45.0 422.0
+   gaps:   144.5
+### air11/a/compat-1-fresh-portrait.png (keyboard top 795 pt, from the host's last keyboard frame)
+image 1640x2360 px, scale 2.0, scanned y 795.0-1180.0 pt, 1 bands
+row 1: y 795.0-1180.0 h 385.0 | 5 keys, first x 3.0, last end 817.0
+   widths: 76.0 76.0 486.0 76.0 76.0
+   gaps:   6.0 6.0 6.0 6.0
+### air11/a/compat-2-hot-to-landscape.png (keyboard top 435 pt, from the host's last keyboard frame)
+image 2360x1640 px, scale 2.0, scanned y 435.0-820.0 pt, 2 bands
+row 1: y 435.0-794.5 h 359.5 | 7 keys, first x 5.5, last end 1174.5
+   widths: 107.0 107.0 107.0 461.0 107.0 107.0 107.0
+   gaps:   11.0 11.0 11.0 11.0 11.0 11.0
+row 2: y 809.5-820.0 h 10.5 | 1 keys, first x 4.0, last end 1176.0
+   widths: 1172.0
+   gaps:   
+### air11/a/compat-3-fresh-landscape.png (keyboard top 491 pt, from the host's last keyboard frame)
+image 2360x1640 px, scale 2.0, scanned y 491.0-820.0 pt, 2 bands
+row 1: y 491.0-796.5 h 305.5 | 7 keys, first x 7.5, last end 1172.5
+   widths: 103.0 103.0 103.0 457.0 103.0 103.0 103.0
+   gaps:   15.0 15.0 15.0 15.0 15.0 15.0
+row 2: y 809.5-820.0 h 10.5 | 1 keys, first x 4.0, last end 1176.0
+   widths: 1172.0
+   gaps:   
+### air11/a/compat-4-hot-to-portrait.png (keyboard top 851 pt, from the host's last keyboard frame)
+image 1640x2360 px, scale 2.0, scanned y 851.0-1180.0 pt, 1 bands
+row 1: y 851.0-1180.0 h 329.0 | 5 keys, first x 5.5, last end 814.5
+   widths: 71.0 71.0 481.0 71.0 71.0
+   gaps:   11.0 11.0 11.0 11.0
+### air11/a/native-1-fresh-portrait.png (keyboard top 739 pt, from the host's last keyboard frame)
+image 1640x2360 px, scale 2.0, scanned y 739.0-1180.0 pt, 5 bands
+row 1: y 739.0-755.0 h 16.0 | 1 keys, first x 7.0, last end 813.0
+   widths: 806.0
+   gaps:   
+row 2: y 851.0-919.5 h 68.5 | 11 keys, first x 5.0, last end 815.0
+   widths: 72.0 72.0 72.0 72.0 72.0 72.0 72.0 72.0 72.0 30.0 39.5
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 2.5
+row 3: y 929.5-998.0 h 68.5 | 10 keys, first x 5.0, last end 815.0
+   widths: 72.0 72.0 72.0 72.0 72.0 72.0 72.0 72.0 72.0 72.0
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0
+row 4: y 1008.0-1076.5 h 68.5 | 9 keys, first x 5.0, last end 814.0
+   widths: 113.0 72.0 72.0 72.0 72.0 72.0 72.0 72.0 113.0
+   gaps:   10.0 10.0 9.5 10.0 10.0 10.0 9.5 10.0
+row 5: y 1086.5-1155.0 h 68.5 | 6 keys, first x 5.0, last end 814.0
+   widths: 72.0 113.0 113.0 235.5 154.0 72.0
+   gaps:   10.0 10.0 9.5 10.5 9.5
+### air11/a/native-2-hot-to-landscape.png (keyboard top 379 pt, from the host's last keyboard frame)
+image 2360x1640 px, scale 2.0, scanned y 379.0-820.0 pt, 5 bands
+row 1: y 379.0-395.0 h 16.0 | 1 keys, first x 7.0, last end 1173.0
+   widths: 1166.0
+   gaps:   
+row 2: y 491.0-559.5 h 68.5 | 11 keys, first x 5.0, last end 1175.0
+   widths: 108.0 108.0 108.0 108.0 108.0 108.0 108.0 108.0 108.0 48.0 57.5
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 2.5
+row 3: y 569.5-638.0 h 68.5 | 10 keys, first x 5.0, last end 1175.0
+   widths: 108.0 108.0 108.0 108.0 108.0 108.0 108.0 108.0 108.0 108.0
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0
+row 4: y 648.0-716.5 h 68.5 | 9 keys, first x 5.0, last end 1174.0
+   widths: 167.0 108.0 108.0 108.0 108.0 108.0 108.0 108.0 167.0
+   gaps:   10.0 10.0 9.5 10.0 10.0 10.0 9.5 10.0
+row 5: y 726.5-795.0 h 68.5 | 6 keys, first x 5.0, last end 1174.0
+   widths: 108.0 167.0 167.0 343.5 226.0 108.0
+   gaps:   10.0 10.0 9.5 10.5 9.5
+### air11/a/native-3-fresh-landscape.png (keyboard top 295 pt, from the host's last keyboard frame)
+image 2360x1640 px, scale 2.0, scanned y 295.0-820.0 pt, 5 bands
+row 1: y 295.0-311.0 h 16.0 | 1 keys, first x 7.0, last end 1173.0
+   widths: 1166.0
+   gaps:   
+row 2: y 408.0-495.5 h 87.5 | 10 keys, first x 7.0, last end 1173.0
+   widths: 104.0 104.0 104.0 104.0 104.0 104.0 104.0 104.0 104.0 104.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 3: y 507.5-595.0 h 87.5 | 11 keys, first x 7.0, last end 1173.0
+   widths: 104.0 104.0 104.0 104.0 104.0 104.0 104.0 104.0 104.0 44.0 53.5
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 6.5
+row 4: y 607.0-694.5 h 87.5 | 9 keys, first x 7.0, last end 1172.0
+   widths: 163.0 104.0 104.0 104.0 104.0 104.0 104.0 104.0 163.0
+   gaps:   14.0 14.0 13.5 14.0 14.0 14.0 13.5 14.0
+row 5: y 706.5-794.0 h 87.5 | 6 keys, first x 7.0, last end 1172.0
+   widths: 104.0 163.0 163.0 339.5 222.0 104.0
+   gaps:   14.0 14.0 13.5 14.5 13.5
+### air11/a/native-4-hot-to-portrait.png (keyboard top 655 pt, from the host's last keyboard frame)
+image 1640x2360 px, scale 2.0, scanned y 655.0-1180.0 pt, 5 bands
+row 1: y 655.0-671.0 h 16.0 | 1 keys, first x 7.0, last end 813.0
+   widths: 806.0
+   gaps:   
+row 2: y 768.0-855.5 h 87.5 | 10 keys, first x 7.0, last end 813.0
+   widths: 68.0 68.0 68.0 68.0 68.0 68.0 68.0 68.0 68.0 68.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 3: y 867.5-955.0 h 87.5 | 11 keys, first x 7.0, last end 813.0
+   widths: 68.0 68.0 68.0 68.0 68.0 68.0 68.0 68.0 68.0 26.0 35.5
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 6.5
+row 4: y 967.0-1054.5 h 87.5 | 9 keys, first x 7.0, last end 812.0
+   widths: 109.0 68.0 68.0 68.0 68.0 68.0 68.0 68.0 109.0
+   gaps:   14.0 14.0 13.5 14.0 14.0 14.0 13.5 14.0
+row 5: y 1066.5-1154.0 h 87.5 | 6 keys, first x 7.0, last end 812.0
+   widths: 68.0 109.0 109.0 231.5 150.0 68.0
+   gaps:   14.0 14.0 13.5 14.5 13.5
+### air11/apple/compat-1-fresh-portrait.png (keyboard top 843 pt, from the host's last keyboard frame)
+image 1640x2360 px, scale 2.0, scanned y 843.0-1180.0 pt, 1 bands
+row 1: y 843.0-1180.0 h 337.0 | 5 keys, first x 9.0, last end 811.0
+   widths: 74.5 55.0 509.5 55.0 68.0
+   gaps:   10.0 10.0 10.0 10.0
+### air11/apple/compat-2-hot-to-landscape.png (keyboard top 398 pt, from the host's last keyboard frame)
+image 2360x1640 px, scale 2.0, scanned y 398.0-820.0 pt, 2 bands
+row 1: y 398.0-789.0 h 391.0 | 7 keys, first x 15.0, last end 1165.0
+   widths: 107.0 79.0 79.5 544.5 79.0 79.5 97.5
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0
+row 2: y 809.5-820.0 h 10.5 | 1 keys, first x 4.0, last end 1176.0
+   widths: 1172.0
+   gaps:   
+### air11/apple/compat-3-fresh-landscape.png (keyboard top 398 pt, from the host's last keyboard frame)
+image 2360x1640 px, scale 2.0, scanned y 398.0-820.0 pt, 2 bands
+row 1: y 398.0-789.0 h 391.0 | 7 keys, first x 15.0, last end 1165.0
+   widths: 107.0 79.0 79.5 544.5 79.0 79.5 97.5
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0
+row 2: y 809.5-820.0 h 10.5 | 1 keys, first x 4.0, last end 1176.0
+   widths: 1172.0
+   gaps:   
+### air11/apple/compat-4-hot-to-portrait.png (keyboard top 843 pt, from the host's last keyboard frame)
+image 1640x2360 px, scale 2.0, scanned y 843.0-1180.0 pt, 1 bands
+row 1: y 843.0-1180.0 h 337.0 | 5 keys, first x 9.0, last end 811.0
+   widths: 74.5 55.0 509.5 55.0 68.0
+   gaps:   10.0 10.0 10.0 10.0
+### air11/apple/native-1-fresh-portrait.png (keyboard top 843 pt, from the host's last keyboard frame)
+image 1640x2360 px, scale 2.0, scanned y 843.0-1180.0 pt, 5 bands
+row 1: y 843.0-859.0 h 16.0 | 1 keys, first x 7.0, last end 813.0
+   widths: 806.0
+   gaps:   
+row 2: y 906.0-961.0 h 55.0 | 12 keys, first x 9.0, last end 811.0
+   widths: 55.0 55.0 55.0 55.0 55.0 55.0 54.5 55.0 55.0 55.0 55.0 87.5
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0
+row 3: y 970.0-1024.5 h 54.5 | 12 keys, first x 9.0, last end 811.0
+   widths: 74.5 55.0 55.0 55.0 55.0 55.0 55.0 55.0 55.0 55.0 55.0 68.0
+   gaps:   10.0 10.0 10.0 10.0 10.0 9.5 10.0 10.0 10.0 10.0 10.0
+row 4: y 1033.5-1088.5 h 55.0 | 11 keys, first x 9.0, last end 811.0
+   widths: 120.0 55.0 55.0 55.0 55.0 54.5 55.0 55.0 55.0 55.0 87.5
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0
+row 5: y 1097.5-1152.0 h 54.5 | 6 keys, first x 9.0, last end 811.0
+   widths: 59.0 58.5 59.0 400.0 87.5 88.0
+   gaps:   10.0 10.0 10.0 10.0 10.0
+### air11/apple/native-2-hot-to-landscape.png (keyboard top 398 pt, from the host's last keyboard frame)
+image 2360x1640 px, scale 2.0, scanned y 398.0-820.0 pt, 5 bands
+row 1: y 398.0-414.0 h 16.0 | 1 keys, first x 7.0, last end 1173.0
+   widths: 1166.0
+   gaps:   
+row 2: y 464.0-536.5 h 72.5 | 12 keys, first x 15.0, last end 1165.0
+   widths: 79.0 79.0 79.5 79.0 79.0 79.0 79.5 79.0 79.0 79.0 79.5 125.5
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 3: y 548.5-620.5 h 72.0 | 12 keys, first x 15.0, last end 1165.0
+   widths: 107.0 79.0 79.5 79.0 79.0 79.0 79.5 79.0 79.0 79.0 79.5 97.5
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 4: y 632.5-705.0 h 72.5 | 11 keys, first x 15.0, last end 1165.0
+   widths: 172.0 79.5 79.0 79.0 79.0 79.5 79.0 79.0 79.0 79.5 125.5
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 5: y 717.0-789.0 h 72.0 | 6 keys, first x 15.0, last end 1165.0
+   widths: 80.0 80.0 80.0 601.0 119.5 119.5
+   gaps:   14.0 14.0 14.0 14.0 14.0
+### air11/apple/native-3-fresh-landscape.png (keyboard top 398 pt, from the host's last keyboard frame)
+image 2360x1640 px, scale 2.0, scanned y 398.0-820.0 pt, 5 bands
+row 1: y 398.0-414.0 h 16.0 | 1 keys, first x 7.0, last end 1173.0
+   widths: 1166.0
+   gaps:   
+row 2: y 464.0-536.5 h 72.5 | 12 keys, first x 15.0, last end 1165.0
+   widths: 79.0 79.0 79.5 79.0 79.0 79.0 79.5 79.0 79.0 79.0 79.5 125.5
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 3: y 548.5-620.5 h 72.0 | 12 keys, first x 15.0, last end 1165.0
+   widths: 107.0 79.0 79.5 79.0 79.0 79.0 79.5 79.0 79.0 79.0 79.5 97.5
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 4: y 632.5-705.0 h 72.5 | 11 keys, first x 15.0, last end 1165.0
+   widths: 172.0 79.5 79.0 79.0 79.0 79.5 79.0 79.0 79.0 79.5 125.5
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 5: y 717.0-789.0 h 72.0 | 6 keys, first x 15.0, last end 1165.0
+   widths: 80.0 80.0 80.0 601.0 119.5 119.5
+   gaps:   14.0 14.0 14.0 14.0 14.0
+### air11/apple/native-4-hot-to-portrait.png (keyboard top 843 pt, from the host's last keyboard frame)
+image 1640x2360 px, scale 2.0, scanned y 843.0-1180.0 pt, 5 bands
+row 1: y 843.0-859.0 h 16.0 | 1 keys, first x 7.0, last end 813.0
+   widths: 806.0
+   gaps:   
+row 2: y 906.0-961.0 h 55.0 | 12 keys, first x 9.0, last end 811.0
+   widths: 55.0 55.0 55.0 55.0 55.0 55.0 54.5 55.0 55.0 55.0 55.0 87.5
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0
+row 3: y 970.0-1024.5 h 54.5 | 12 keys, first x 9.0, last end 811.0
+   widths: 74.5 55.0 55.0 55.0 55.0 55.0 55.0 55.0 55.0 55.0 55.0 68.0
+   gaps:   10.0 10.0 10.0 10.0 10.0 9.5 10.0 10.0 10.0 10.0 10.0
+row 4: y 1033.5-1088.5 h 55.0 | 11 keys, first x 9.0, last end 811.0
+   widths: 120.0 55.0 55.0 55.0 55.0 54.5 55.0 55.0 55.0 55.0 87.5
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0
+row 5: y 1097.5-1152.0 h 54.5 | 6 keys, first x 9.0, last end 811.0
+   widths: 59.0 58.5 59.0 400.0 87.5 88.0
+   gaps:   10.0 10.0 10.0 10.0 10.0
+### air11/b/compat-1-fresh-portrait.png (keyboard top 795 pt, from the host's last keyboard frame)
+image 1640x2360 px, scale 2.0, scanned y 795.0-1180.0 pt, 1 bands
+row 1: y 795.0-1180.0 h 385.0 | 5 keys, first x 3.0, last end 817.0
+   widths: 76.0 76.0 486.0 76.0 76.0
+   gaps:   6.0 6.0 6.0 6.0
+### air11/b/compat-2-hot-to-landscape.png (keyboard top 435 pt, from the host's last keyboard frame)
+image 2360x1640 px, scale 2.0, scanned y 435.0-820.0 pt, 2 bands
+row 1: y 435.0-794.5 h 359.5 | 7 keys, first x 5.5, last end 1174.5
+   widths: 107.0 107.0 107.0 461.0 107.0 107.0 107.0
+   gaps:   11.0 11.0 11.0 11.0 11.0 11.0
+row 2: y 809.5-820.0 h 10.5 | 1 keys, first x 4.0, last end 1176.0
+   widths: 1172.0
+   gaps:   
+### air11/b/compat-3-fresh-landscape.png (keyboard top 491 pt, from the host's last keyboard frame)
+image 2360x1640 px, scale 2.0, scanned y 491.0-820.0 pt, 2 bands
+row 1: y 491.0-796.5 h 305.5 | 7 keys, first x 7.5, last end 1172.5
+   widths: 103.0 103.0 103.0 457.0 103.0 103.0 103.0
+   gaps:   15.0 15.0 15.0 15.0 15.0 15.0
+row 2: y 809.5-820.0 h 10.5 | 1 keys, first x 4.0, last end 1176.0
+   widths: 1172.0
+   gaps:   
+### air11/b/compat-4-hot-to-portrait.png (keyboard top 851 pt, from the host's last keyboard frame)
+image 1640x2360 px, scale 2.0, scanned y 851.0-1180.0 pt, 1 bands
+row 1: y 851.0-1180.0 h 329.0 | 5 keys, first x 5.5, last end 814.5
+   widths: 71.0 71.0 481.0 71.0 71.0
+   gaps:   11.0 11.0 11.0 11.0
+### air11/b/native-1-fresh-portrait.png (keyboard top 739 pt, from the host's last keyboard frame)
+image 1640x2360 px, scale 2.0, scanned y 739.0-1180.0 pt, 5 bands
+row 1: y 739.0-755.0 h 16.0 | 1 keys, first x 7.0, last end 813.0
+   widths: 806.0
+   gaps:   
+row 2: y 851.0-919.5 h 68.5 | 11 keys, first x 5.0, last end 815.0
+   widths: 72.0 72.0 72.0 72.0 72.0 72.0 72.0 72.0 72.0 30.0 39.5
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 2.5
+row 3: y 929.5-998.0 h 68.5 | 10 keys, first x 5.0, last end 815.0
+   widths: 72.0 72.0 72.0 72.0 72.0 72.0 72.0 72.0 72.0 72.0
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0
+row 4: y 1008.0-1076.5 h 68.5 | 9 keys, first x 5.0, last end 814.0
+   widths: 113.0 72.0 72.0 72.0 72.0 72.0 72.0 72.0 113.0
+   gaps:   10.0 10.0 9.5 10.0 10.0 10.0 9.5 10.0
+row 5: y 1086.5-1155.0 h 68.5 | 6 keys, first x 5.0, last end 814.0
+   widths: 72.0 113.0 113.0 235.5 154.0 72.0
+   gaps:   10.0 10.0 9.5 10.5 9.5
+### air11/b/native-2-hot-to-landscape.png (keyboard top 379 pt, from the host's last keyboard frame)
+image 2360x1640 px, scale 2.0, scanned y 379.0-820.0 pt, 5 bands
+row 1: y 379.0-395.0 h 16.0 | 1 keys, first x 7.0, last end 1173.0
+   widths: 1166.0
+   gaps:   
+row 2: y 491.0-559.5 h 68.5 | 11 keys, first x 5.0, last end 1175.0
+   widths: 108.0 108.0 108.0 108.0 108.0 108.0 108.0 108.0 108.0 48.0 57.5
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 2.5
+row 3: y 569.5-638.0 h 68.5 | 10 keys, first x 5.0, last end 1175.0
+   widths: 108.0 108.0 108.0 108.0 108.0 108.0 108.0 108.0 108.0 108.0
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0
+row 4: y 648.0-716.5 h 68.5 | 9 keys, first x 5.0, last end 1174.0
+   widths: 167.0 108.0 108.0 108.0 108.0 108.0 108.0 108.0 167.0
+   gaps:   10.0 10.0 9.5 10.0 10.0 10.0 9.5 10.0
+row 5: y 726.5-795.0 h 68.5 | 6 keys, first x 5.0, last end 1174.0
+   widths: 108.0 167.0 167.0 343.5 226.0 108.0
+   gaps:   10.0 10.0 9.5 10.5 9.5
+### air11/b/native-3-fresh-landscape.png (keyboard top 295 pt, from the host's last keyboard frame)
+image 2360x1640 px, scale 2.0, scanned y 295.0-820.0 pt, 5 bands
+row 1: y 295.0-311.0 h 16.0 | 1 keys, first x 7.0, last end 1173.0
+   widths: 1166.0
+   gaps:   
+row 2: y 408.0-495.5 h 87.5 | 10 keys, first x 7.0, last end 1173.0
+   widths: 104.0 104.0 104.0 104.0 104.0 104.0 104.0 104.0 104.0 104.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 3: y 507.5-595.0 h 87.5 | 11 keys, first x 7.0, last end 1173.0
+   widths: 104.0 104.0 104.0 104.0 104.0 104.0 104.0 104.0 104.0 44.0 53.5
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 6.5
+row 4: y 607.0-694.5 h 87.5 | 9 keys, first x 7.0, last end 1172.0
+   widths: 163.0 104.0 104.0 104.0 104.0 104.0 104.0 104.0 163.0
+   gaps:   14.0 14.0 13.5 14.0 14.0 14.0 13.5 14.0
+row 5: y 706.5-794.0 h 87.5 | 6 keys, first x 7.0, last end 1172.0
+   widths: 104.0 163.0 163.0 339.5 222.0 104.0
+   gaps:   14.0 14.0 13.5 14.5 13.5
+### air11/b/native-4-hot-to-portrait.png (keyboard top 655 pt, from the host's last keyboard frame)
+image 1640x2360 px, scale 2.0, scanned y 655.0-1180.0 pt, 5 bands
+row 1: y 655.0-671.0 h 16.0 | 1 keys, first x 7.0, last end 813.0
+   widths: 806.0
+   gaps:   
+row 2: y 768.0-855.5 h 87.5 | 10 keys, first x 7.0, last end 813.0
+   widths: 68.0 68.0 68.0 68.0 68.0 68.0 68.0 68.0 68.0 68.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 3: y 867.5-955.0 h 87.5 | 11 keys, first x 7.0, last end 813.0
+   widths: 68.0 68.0 68.0 68.0 68.0 68.0 68.0 68.0 68.0 26.0 35.5
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 6.5
+row 4: y 967.0-1054.5 h 87.5 | 9 keys, first x 7.0, last end 812.0
+   widths: 109.0 68.0 68.0 68.0 68.0 68.0 68.0 68.0 109.0
+   gaps:   14.0 14.0 13.5 14.0 14.0 14.0 13.5 14.0
+row 5: y 1066.5-1154.0 h 87.5 | 6 keys, first x 7.0, last end 812.0
+   widths: 68.0 109.0 109.0 231.5 150.0 68.0
+   gaps:   14.0 14.0 13.5 14.5 13.5
+### air11/extras/dictus-b-emoji-hot-landscape.png (keyboard top 379 pt, from the host's last keyboard frame)
+image 2360x1640 px, scale 2.0, scanned y 379.0-820.0 pt, 6 bands
+row 1: y 379.0-395.0 h 16.0 | 1 keys, first x 7.0, last end 1173.0
+   widths: 1166.0
+   gaps:   
+row 2: y 507.5-532.0 h 24.5 | 26 keys, first x 10.0, last end 1157.5
+   widths: 29.5 29.5 29.5 30.0 29.0 30.0 30.0 29.5 30.0 30.0 29.0 29.5 30.0 18.5 30.0 8.5 16.5 30.0 17.5 29.5 30.0 30.0 29.0 25.0 29.5 30.0
+   gaps:   16.5 16.0 16.5 16.5 16.5 16.0 16.5 30.0 16.0 16.5 17.0 16.0 16.0 27.5 16.5 5.5 15.0 28.5 17.0 15.5 16.0 16.5 19.0 19.0 16.0
+row 3: y 560.5-585.0 h 24.5 | 25 keys, first x 11.0, last end 1157.5
+   widths: 27.0 19.5 30.0 30.0 30.0 30.0 18.0 8.0 30.0 30.0 30.0 30.0 29.5 29.5 22.0 29.5 30.0 30.0 28.0 30.0 29.5 29.5 30.0 30.0 30.0
+   gaps:   21.0 23.0 16.0 16.0 16.0 16.0 4.0 16.0 30.0 16.0 16.0 16.5 16.5 24.0 16.5 15.5 62.5 17.0 17.0 16.5 16.5 16.0 16.0 16.0
+row 4: y 614.5-639.0 h 24.5 | 25 keys, first x 10.5, last end 1157.5
+   widths: 29.0 18.0 30.0 22.5 29.5 29.5 29.5 29.5 30.0 29.5 30.0 29.5 29.0 30.0 25.5 29.5 23.5 29.0 30.0 30.0 26.5 30.0 29.0 29.5 30.0
+   gaps:   25.0 19.0 16.0 24.0 16.5 16.5 16.5 30.0 16.5 16.0 16.0 17.0 16.5 20.5 16.5 16.0 23.0 16.5 16.0 18.5 17.0 16.5 17.0 16.0
+row 5: y 668.0-693.0 h 25.0 | 25 keys, first x 9.5, last end 1157.5
+   widths: 30.0 30.0 30.0 30.0 29.5 29.0 30.0 25.5 30.0 30.0 29.5 30.0 30.0 30.0 29.5 30.0 30.0 29.5 30.0 29.5 29.5 30.0 30.0 29.5 30.0
+   gaps:   16.0 16.0 16.0 16.5 16.5 16.5 20.5 30.0 16.0 16.5 16.0 16.0 16.0 16.5 16.0 16.0 16.5 16.0 16.5 16.5 16.0 16.0 16.5 16.0
+row 6: y 721.5-747.0 h 25.5 | 25 keys, first x 19.5, last end 1157.5
+   widths: 11.0 30.0 30.0 30.0 30.0 30.0 30.0 29.5 30.0 30.0 30.0 30.0 30.0 29.5 30.0 30.0 30.0 30.0 30.0 24.0 29.0 30.0 30.0 30.0 17.5
+   gaps:   25.0 16.0 16.0 16.0 16.0 16.0 16.5 30.0 16.0 16.0 16.0 16.0 16.5 16.0 16.0 16.0 16.0 16.0 16.0 22.5 16.5 16.0 16.0 28.5
+### pro13/a/compat-1-fresh-portrait.png (keyboard top 921 pt, from the host's last keyboard frame)
+image 2064x2752 px, scale 2.0, scanned y 921.0-1376.0 pt, 1 bands
+row 1: y 921.0-1376.0 h 455.0 | 5 keys, first x 3.0, last end 1029.0
+   widths: 97.0 97.0 613.0 97.0 97.0
+   gaps:   6.0 6.5 6.0 6.5
+### pro13/a/compat-2-hot-to-landscape.png (keyboard top 577 pt, from the host's last keyboard frame)
+image 2752x2064 px, scale 2.0, scanned y 577.0-1032.0 pt, 1 bands
+row 1: y 577.0-1032.0 h 455.0 | 7 keys, first x 3.0, last end 1373.0
+   widths: 131.5 131.5 131.5 544.0 131.5 131.5 131.5
+   gaps:   6.0 6.0 6.5 6.5 6.0 6.0
+### pro13/a/compat-3-fresh-landscape.png (keyboard top 633 pt, from the host's last keyboard frame)
+image 2752x2064 px, scale 2.0, scanned y 633.0-1032.0 pt, 1 bands
+row 1: y 633.0-1032.0 h 399.0 | 7 keys, first x 3.0, last end 1373.0
+   widths: 131.5 131.5 131.5 544.0 131.5 131.5 131.5
+   gaps:   6.0 6.0 6.5 6.5 6.0 6.0
+### pro13/a/compat-4-hot-to-portrait.png (keyboard top 977 pt, from the host's last keyboard frame)
+image 2064x2752 px, scale 2.0, scanned y 977.0-1376.0 pt, 1 bands
+row 1: y 977.0-1376.0 h 399.0 | 5 keys, first x 3.0, last end 1029.0
+   widths: 97.0 97.0 613.0 97.0 97.0
+   gaps:   6.0 6.5 6.0 6.5
+### pro13/a/native-1-fresh-portrait.png (keyboard top 865 pt, from the host's last keyboard frame)
+image 2064x2752 px, scale 2.0, scanned y 865.0-1376.0 pt, 6 bands
+row 1: y 865.0-881.0 h 16.0 | 1 keys, first x 7.0, last end 1025.0
+   widths: 1018.0
+   gaps:   
+row 2: y 975.5-1064.5 h 89.0 | 11 keys, first x 3.0, last end 1029.0
+   widths: 97.0 97.0 97.0 97.0 97.0 97.0 97.0 97.0 97.0 42.5 52.0
+   gaps:   6.0 6.5 6.0 6.5 6.0 6.5 6.0 6.0 6.5 2.5
+row 3: y 1071.5-1160.5 h 89.0 | 10 keys, first x 3.0, last end 1029.0
+   widths: 97.0 97.0 97.0 97.0 97.0 97.0 97.0 97.0 97.0 97.0
+   gaps:   6.0 6.5 6.0 6.5 6.0 6.5 6.0 6.0 6.5
+row 4: y 1167.5-1256.5 h 89.0 | 9 keys, first x 3.0, last end 1028.0
+   widths: 148.5 97.0 97.0 97.0 97.0 97.0 97.0 97.0 148.5
+   gaps:   6.0 6.5 6.0 6.0 6.0 6.0 6.5 6.0
+row 5: y 1263.5-1352.5 h 89.0 | 6 keys, first x 3.0, last end 1028.0
+   widths: 97.0 148.5 148.5 303.5 200.0 97.0
+   gaps:   6.0 6.5 6.0 5.5 6.5
+row 6: y 1355.5-1376.0 h 20.5 | 1 keys, first x 5.5, last end 1026.5
+   widths: 1021.0
+   gaps:   
+### pro13/a/native-2-hot-to-landscape.png (keyboard top 521 pt, from the host's last keyboard frame)
+image 2752x2064 px, scale 2.0, scanned y 521.0-1032.0 pt, 6 bands
+row 1: y 521.0-537.0 h 16.0 | 1 keys, first x 7.0, last end 1369.0
+   widths: 1362.0
+   gaps:   
+row 2: y 631.5-720.5 h 89.0 | 11 keys, first x 3.0, last end 1373.0
+   widths: 131.5 131.5 131.5 131.5 131.5 131.5 131.5 131.5 131.5 60.0 69.0
+   gaps:   6.0 6.0 6.5 6.0 6.0 6.0 6.5 6.0 6.0 2.5
+row 3: y 727.5-816.5 h 89.0 | 10 keys, first x 3.0, last end 1373.0
+   widths: 131.5 131.5 131.5 131.5 131.5 131.5 131.5 131.5 131.5 131.5
+   gaps:   6.0 6.0 6.5 6.0 6.0 6.0 6.5 6.0 6.0
+row 4: y 823.5-912.5 h 89.0 | 9 keys, first x 3.0, last end 1372.5
+   widths: 200.5 131.5 131.5 131.5 131.5 131.5 131.5 131.5 200.5
+   gaps:   6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0
+row 5: y 919.5-1008.5 h 89.0 | 6 keys, first x 3.0, last end 1372.0
+   widths: 131.5 200.5 200.5 406.5 269.0 131.5
+   gaps:   6.0 6.0 5.5 6.0 6.0
+row 6: y 1011.5-1032.0 h 20.5 | 1 keys, first x 5.5, last end 1370.5
+   widths: 1365.0
+   gaps:   
+### pro13/a/native-3-fresh-landscape.png (keyboard top 429 pt, from the host's last keyboard frame)
+image 2752x2064 px, scale 2.0, scanned y 429.0-1032.0 pt, 6 bands
+row 1: y 429.0-445.0 h 16.0 | 1 keys, first x 7.0, last end 1369.0
+   widths: 1362.0
+   gaps:   
+row 2: y 540.0-651.0 h 111.0 | 10 keys, first x 4.0, last end 1372.0
+   widths: 129.5 129.5 129.5 129.5 129.5 129.5 129.5 129.5 129.5 129.5
+   gaps:   8.0 8.0 8.5 8.0 8.0 8.0 8.5 8.0 8.0
+row 3: y 659.0-770.0 h 111.0 | 11 keys, first x 4.0, last end 1372.0
+   widths: 129.5 129.5 129.5 129.5 129.5 129.5 129.5 129.5 129.5 56.5 66.5
+   gaps:   8.0 8.0 8.5 8.0 8.0 8.0 8.5 8.0 8.0 6.5
+row 4: y 778.0-889.0 h 111.0 | 9 keys, first x 4.0, last end 1371.5
+   widths: 198.5 129.5 129.5 129.5 129.5 129.5 129.5 129.5 198.5
+   gaps:   8.0 8.0 8.0 8.0 8.0 8.0 8.0 8.0
+row 5: y 897.0-1008.0 h 111.0 | 6 keys, first x 4.0, last end 1371.0
+   widths: 129.5 198.5 198.5 404.5 267.0 129.5
+   gaps:   8.0 8.0 7.5 8.0 8.0
+row 6: y 1011.5-1032.0 h 20.5 | 1 keys, first x 5.5, last end 1370.5
+   widths: 1365.0
+   gaps:   
+### pro13/a/native-4-hot-to-portrait.png (keyboard top 773 pt, from the host's last keyboard frame)
+image 2064x2752 px, scale 2.0, scanned y 773.0-1376.0 pt, 6 bands
+row 1: y 773.0-789.0 h 16.0 | 1 keys, first x 7.0, last end 1025.0
+   widths: 1018.0
+   gaps:   
+row 2: y 884.0-995.0 h 111.0 | 10 keys, first x 4.0, last end 1028.0
+   widths: 95.0 95.0 95.0 95.0 95.0 95.0 95.0 95.0 95.0 95.0
+   gaps:   8.0 8.5 8.0 8.5 8.0 8.5 8.0 8.0 8.5
+row 3: y 1003.0-1114.0 h 111.0 | 11 keys, first x 4.0, last end 1028.0
+   widths: 95.0 95.0 95.0 95.0 95.0 95.0 95.0 95.0 95.0 39.5 49.0
+   gaps:   8.0 8.5 8.0 8.5 8.0 8.5 8.0 8.0 8.5 6.5
+row 4: y 1122.0-1233.0 h 111.0 | 9 keys, first x 4.0, last end 1027.0
+   widths: 146.5 95.0 95.0 95.0 95.0 95.0 95.0 95.0 146.5
+   gaps:   8.0 8.5 8.0 8.0 8.0 8.0 8.5 8.0
+row 5: y 1241.0-1352.0 h 111.0 | 6 keys, first x 4.0, last end 1027.0
+   widths: 95.0 146.5 146.5 301.5 198.0 95.0
+   gaps:   8.0 8.5 8.0 7.5 8.5
+row 6: y 1355.5-1376.0 h 20.5 | 1 keys, first x 5.5, last end 1026.5
+   widths: 1021.0
+   gaps:   
+### pro13/apple/native-1-fresh-portrait.png (keyboard top 973 pt, from the host's last keyboard frame)
+image 2064x2752 px, scale 2.0, scanned y 973.0-1376.0 pt, 7 bands
+row 1: y 973.0-989.0 h 16.0 | 1 keys, first x 7.0, last end 1025.0
+   widths: 1018.0
+   gaps:   
+row 2: y 1034.0-1092.0 h 58.0 | 14 keys, first x 3.5, last end 1028.5
+   widths: 64.0 64.0 64.0 64.0 64.0 64.0 64.0 64.0 64.0 64.0 63.5 64.0 64.0 102.5
+   gaps:   7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0
+row 3: y 1099.0-1157.0 h 58.0 | 14 keys, first x 3.5, last end 1028.5
+   widths: 102.5 64.0 64.0 63.5 64.0 64.0 64.0 64.0 64.0 64.0 64.0 64.0 64.0 64.0
+   gaps:   7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0
+row 4: y 1164.0-1222.0 h 58.0 | 16 keys, first x 3.5, last end 1028.5
+   widths: 118.5 64.0 64.0 64.0 64.0 26.5 30.0 64.0 64.0 64.0 64.0 33.0 26.5 64.0 64.0 47.5
+   gaps:   7.0 7.0 7.0 7.0 7.0 7.5 7.0 7.0 7.0 7.0 7.0 4.5 7.0 7.0 7.0
+row 5: y 1229.0-1287.0 h 58.0 | 14 keys, first x 3.5, last end 1028.5
+   widths: 83.0 64.0 64.0 64.0 64.0 64.0 30.0 29.0 64.0 64.0 64.0 64.0 64.0 154.0
+   gaps:   7.0 7.0 7.0 7.0 7.0 7.0 5.0 7.0 7.0 7.0 7.0 7.0 7.0
+row 6: y 1294.0-1352.0 h 58.0 | 6 keys, first x 3.5, last end 1028.5
+   widths: 89.0 89.0 89.0 447.5 138.0 137.5
+   gaps:   7.0 7.0 7.0 7.0 7.0
+row 7: y 1355.5-1376.0 h 20.5 | 1 keys, first x 5.5, last end 1026.5
+   widths: 1021.0
+   gaps:   
+### pro13/apple/native-2-hot-to-landscape.png (keyboard top 534 pt, from the host's last keyboard frame)
+image 2752x2064 px, scale 2.0, scanned y 534.0-1032.0 pt, 7 bands
+row 1: y 534.0-550.0 h 16.0 | 1 keys, first x 7.0, last end 1369.0
+   widths: 1362.0
+   gaps:   
+row 2: y 597.0-672.0 h 75.0 | 14 keys, first x 5.0, last end 1371.0
+   widths: 84.5 85.0 84.5 84.5 84.5 85.0 84.5 84.5 84.5 85.0 84.5 84.5 85.0 135.5
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0
+row 3: y 681.0-756.0 h 75.0 | 14 keys, first x 5.0, last end 1371.0
+   widths: 135.5 85.0 84.5 84.5 85.0 84.5 84.5 84.5 85.0 84.5 84.5 84.5 85.0 84.5
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0
+row 4: y 765.0-840.0 h 75.0 | 14 keys, first x 5.0, last end 1371.0
+   widths: 157.5 84.5 85.0 84.5 84.5 84.5 85.0 84.5 84.5 84.5 85.0 84.5 84.5 63.0
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0
+row 5: y 849.0-924.0 h 75.0 | 13 keys, first x 5.0, last end 1371.0
+   widths: 110.0 85.0 84.5 84.5 84.5 85.0 84.5 84.5 85.0 84.5 84.5 84.5 205.0
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0
+row 6: y 933.0-1008.0 h 75.0 | 6 keys, first x 5.0, last end 1371.0
+   widths: 117.5 118.0 117.5 598.5 182.0 182.5
+   gaps:   10.0 10.0 10.0 10.0 10.0
+row 7: y 1011.5-1032.0 h 20.5 | 1 keys, first x 5.5, last end 1370.5
+   widths: 1365.0
+   gaps:   
+### pro13/apple/native-3-fresh-landscape.png (keyboard top 534 pt, from the host's last keyboard frame)
+image 2752x2064 px, scale 2.0, scanned y 534.0-1032.0 pt, 7 bands
+row 1: y 534.0-550.0 h 16.0 | 1 keys, first x 7.0, last end 1369.0
+   widths: 1362.0
+   gaps:   
+row 2: y 597.0-672.0 h 75.0 | 14 keys, first x 5.0, last end 1371.0
+   widths: 84.5 85.0 84.5 84.5 84.5 85.0 84.5 84.5 84.5 85.0 84.5 84.5 85.0 135.5
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0
+row 3: y 681.0-756.0 h 75.0 | 14 keys, first x 5.0, last end 1371.0
+   widths: 135.5 85.0 84.5 84.5 85.0 84.5 84.5 84.5 85.0 84.5 84.5 84.5 85.0 84.5
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0
+row 4: y 765.0-840.0 h 75.0 | 14 keys, first x 5.0, last end 1371.0
+   widths: 157.5 84.5 85.0 84.5 84.5 84.5 85.0 84.5 84.5 84.5 85.0 84.5 84.5 63.0
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0
+row 5: y 849.0-924.0 h 75.0 | 13 keys, first x 5.0, last end 1371.0
+   widths: 110.0 85.0 84.5 84.5 84.5 85.0 84.5 84.5 85.0 84.5 84.5 84.5 205.0
+   gaps:   10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0
+row 6: y 933.0-1008.0 h 75.0 | 6 keys, first x 5.0, last end 1371.0
+   widths: 117.5 118.0 117.5 598.5 182.0 182.5
+   gaps:   10.0 10.0 10.0 10.0 10.0
+row 7: y 1011.5-1032.0 h 20.5 | 1 keys, first x 5.5, last end 1370.5
+   widths: 1365.0
+   gaps:   
+### pro13/apple/native-4-hot-to-portrait.png (keyboard top 973 pt, from the host's last keyboard frame)
+image 2064x2752 px, scale 2.0, scanned y 973.0-1376.0 pt, 7 bands
+row 1: y 973.0-989.0 h 16.0 | 1 keys, first x 7.0, last end 1025.0
+   widths: 1018.0
+   gaps:   
+row 2: y 1034.0-1092.0 h 58.0 | 14 keys, first x 3.5, last end 1028.5
+   widths: 64.0 64.0 64.0 64.0 64.0 64.0 64.0 64.0 64.0 64.0 63.5 64.0 64.0 102.5
+   gaps:   7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0
+row 3: y 1099.0-1157.0 h 58.0 | 14 keys, first x 3.5, last end 1028.5
+   widths: 102.5 64.0 64.0 63.5 64.0 64.0 64.0 64.0 64.0 64.0 64.0 64.0 64.0 64.0
+   gaps:   7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0 7.0
+row 4: y 1164.0-1222.0 h 58.0 | 16 keys, first x 3.5, last end 1028.5
+   widths: 118.5 64.0 64.0 64.0 64.0 26.5 30.0 64.0 64.0 64.0 64.0 33.0 26.5 64.0 64.0 47.5
+   gaps:   7.0 7.0 7.0 7.0 7.0 7.5 7.0 7.0 7.0 7.0 7.0 4.5 7.0 7.0 7.0
+row 5: y 1229.0-1287.0 h 58.0 | 14 keys, first x 3.5, last end 1028.5
+   widths: 83.0 64.0 64.0 64.0 64.0 64.0 30.0 29.0 64.0 64.0 64.0 64.0 64.0 154.0
+   gaps:   7.0 7.0 7.0 7.0 7.0 7.0 5.0 7.0 7.0 7.0 7.0 7.0 7.0
+row 6: y 1294.0-1352.0 h 58.0 | 6 keys, first x 3.5, last end 1028.5
+   widths: 89.0 89.0 89.0 447.5 138.0 137.5
+   gaps:   7.0 7.0 7.0 7.0 7.0
+row 7: y 1355.5-1376.0 h 20.5 | 1 keys, first x 5.5, last end 1026.5
+   widths: 1021.0
+   gaps:   
+### pro13/b/compat-1-fresh-portrait.png (keyboard top 921 pt, from the host's last keyboard frame)
+image 2064x2752 px, scale 2.0, scanned y 921.0-1376.0 pt, 1 bands
+row 1: y 921.0-1376.0 h 455.0 | 5 keys, first x 3.0, last end 1029.0
+   widths: 97.0 97.0 613.0 97.0 97.0
+   gaps:   6.0 6.5 6.0 6.5
+### pro13/b/compat-2-hot-to-landscape.png (keyboard top 577 pt, from the host's last keyboard frame)
+image 2752x2064 px, scale 2.0, scanned y 577.0-1032.0 pt, 1 bands
+row 1: y 577.0-1032.0 h 455.0 | 7 keys, first x 3.0, last end 1373.0
+   widths: 131.5 131.5 131.5 544.0 131.5 131.5 131.5
+   gaps:   6.0 6.0 6.5 6.5 6.0 6.0
+### pro13/b/compat-3-fresh-landscape.png (keyboard top 633 pt, from the host's last keyboard frame)
+image 2752x2064 px, scale 2.0, scanned y 633.0-1032.0 pt, 1 bands
+row 1: y 633.0-1032.0 h 399.0 | 7 keys, first x 3.0, last end 1373.0
+   widths: 131.5 131.5 131.5 544.0 131.5 131.5 131.5
+   gaps:   6.0 6.0 6.5 6.5 6.0 6.0
+### pro13/b/compat-4-hot-to-portrait.png (keyboard top 977 pt, from the host's last keyboard frame)
+image 2064x2752 px, scale 2.0, scanned y 977.0-1376.0 pt, 1 bands
+row 1: y 977.0-1376.0 h 399.0 | 5 keys, first x 3.0, last end 1029.0
+   widths: 97.0 97.0 613.0 97.0 97.0
+   gaps:   6.0 6.5 6.0 6.5
+### pro13/b/native-1-fresh-portrait.png (keyboard top 865 pt, from the host's last keyboard frame)
+image 2064x2752 px, scale 2.0, scanned y 865.0-1376.0 pt, 6 bands
+row 1: y 865.0-881.0 h 16.0 | 1 keys, first x 7.0, last end 1025.0
+   widths: 1018.0
+   gaps:   
+row 2: y 975.5-1064.5 h 89.0 | 11 keys, first x 3.0, last end 1029.0
+   widths: 97.0 97.0 97.0 97.0 97.0 97.0 97.0 97.0 97.0 42.5 52.0
+   gaps:   6.0 6.5 6.0 6.5 6.0 6.5 6.0 6.0 6.5 2.5
+row 3: y 1071.5-1160.5 h 89.0 | 10 keys, first x 3.0, last end 1029.0
+   widths: 97.0 97.0 97.0 97.0 97.0 97.0 97.0 97.0 97.0 97.0
+   gaps:   6.0 6.5 6.0 6.5 6.0 6.5 6.0 6.0 6.5
+row 4: y 1167.5-1256.5 h 89.0 | 9 keys, first x 3.0, last end 1028.0
+   widths: 148.5 97.0 97.0 97.0 97.0 97.0 97.0 97.0 148.5
+   gaps:   6.0 6.5 6.0 6.0 6.0 6.0 6.5 6.0
+row 5: y 1263.5-1352.5 h 89.0 | 6 keys, first x 3.0, last end 1028.0
+   widths: 97.0 148.5 148.5 303.5 200.0 97.0
+   gaps:   6.0 6.5 6.0 5.5 6.5
+row 6: y 1355.5-1376.0 h 20.5 | 1 keys, first x 5.5, last end 1026.5
+   widths: 1021.0
+   gaps:   
+### pro13/b/native-2-hot-to-landscape.png (keyboard top 521 pt, from the host's last keyboard frame)
+image 2752x2064 px, scale 2.0, scanned y 521.0-1032.0 pt, 6 bands
+row 1: y 521.0-537.0 h 16.0 | 1 keys, first x 7.0, last end 1369.0
+   widths: 1362.0
+   gaps:   
+row 2: y 631.5-720.5 h 89.0 | 11 keys, first x 3.0, last end 1373.0
+   widths: 131.5 131.5 131.5 131.5 131.5 131.5 131.5 131.5 131.5 60.0 69.0
+   gaps:   6.0 6.0 6.5 6.0 6.0 6.0 6.5 6.0 6.0 2.5
+row 3: y 727.5-816.5 h 89.0 | 10 keys, first x 3.0, last end 1373.0
+   widths: 131.5 131.5 131.5 131.5 131.5 131.5 131.5 131.5 131.5 131.5
+   gaps:   6.0 6.0 6.5 6.0 6.0 6.0 6.5 6.0 6.0
+row 4: y 823.5-912.5 h 89.0 | 9 keys, first x 3.0, last end 1372.5
+   widths: 200.5 131.5 131.5 131.5 131.5 131.5 131.5 131.5 200.5
+   gaps:   6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0
+row 5: y 919.5-1008.5 h 89.0 | 6 keys, first x 3.0, last end 1372.0
+   widths: 131.5 200.5 200.5 406.5 269.0 131.5
+   gaps:   6.0 6.0 5.5 6.0 6.0
+row 6: y 1011.5-1032.0 h 20.5 | 1 keys, first x 5.5, last end 1370.5
+   widths: 1365.0
+   gaps:   
+### pro13/b/native-3-fresh-landscape.png (keyboard top 429 pt, from the host's last keyboard frame)
+image 2752x2064 px, scale 2.0, scanned y 429.0-1032.0 pt, 6 bands
+row 1: y 429.0-445.0 h 16.0 | 1 keys, first x 7.0, last end 1369.0
+   widths: 1362.0
+   gaps:   
+row 2: y 540.0-651.0 h 111.0 | 10 keys, first x 4.0, last end 1372.0
+   widths: 129.5 129.5 129.5 129.5 129.5 129.5 129.5 129.5 129.5 129.5
+   gaps:   8.0 8.0 8.5 8.0 8.0 8.0 8.5 8.0 8.0
+row 3: y 659.0-770.0 h 111.0 | 11 keys, first x 4.0, last end 1372.0
+   widths: 129.5 129.5 129.5 129.5 129.5 129.5 129.5 129.5 129.5 56.5 66.5
+   gaps:   8.0 8.0 8.5 8.0 8.0 8.0 8.5 8.0 8.0 6.5
+row 4: y 778.0-889.0 h 111.0 | 9 keys, first x 4.0, last end 1371.5
+   widths: 198.5 129.5 129.5 129.5 129.5 129.5 129.5 129.5 198.5
+   gaps:   8.0 8.0 8.0 8.0 8.0 8.0 8.0 8.0
+row 5: y 897.0-1008.0 h 111.0 | 6 keys, first x 4.0, last end 1371.0
+   widths: 129.5 198.5 198.5 404.5 267.0 129.5
+   gaps:   8.0 8.0 7.5 8.0 8.0
+row 6: y 1011.5-1032.0 h 20.5 | 1 keys, first x 5.5, last end 1370.5
+   widths: 1365.0
+   gaps:   
+### pro13/b/native-4-hot-to-portrait.png (keyboard top 773 pt, from the host's last keyboard frame)
+image 2064x2752 px, scale 2.0, scanned y 773.0-1376.0 pt, 6 bands
+row 1: y 773.0-789.0 h 16.0 | 1 keys, first x 7.0, last end 1025.0
+   widths: 1018.0
+   gaps:   
+row 2: y 884.0-995.0 h 111.0 | 10 keys, first x 4.0, last end 1028.0
+   widths: 95.0 95.0 95.0 95.0 95.0 95.0 95.0 95.0 95.0 95.0
+   gaps:   8.0 8.5 8.0 8.5 8.0 8.5 8.0 8.0 8.5
+row 3: y 1003.0-1114.0 h 111.0 | 11 keys, first x 4.0, last end 1028.0
+   widths: 95.0 95.0 95.0 95.0 95.0 95.0 95.0 95.0 95.0 39.5 49.0
+   gaps:   8.0 8.5 8.0 8.5 8.0 8.5 8.0 8.0 8.5 6.5
+row 4: y 1122.0-1233.0 h 111.0 | 9 keys, first x 4.0, last end 1027.0
+   widths: 146.5 95.0 95.0 95.0 95.0 95.0 95.0 95.0 146.5
+   gaps:   8.0 8.5 8.0 8.0 8.0 8.0 8.5 8.0
+row 5: y 1241.0-1352.0 h 111.0 | 6 keys, first x 4.0, last end 1027.0
+   widths: 95.0 146.5 146.5 301.5 198.0 95.0
+   gaps:   8.0 8.5 8.0 7.5 8.5
+row 6: y 1355.5-1376.0 h 20.5 | 1 keys, first x 5.5, last end 1026.5
+   widths: 1021.0
+   gaps:   

@@ -1,0 +1,15 @@
+10:05:24.491 KBPROBE state why=focus:viewDidAppear sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=410x1180 idiom=0 h=1 v=2 first=true kb=0,0,0x0 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+10:05:24.526 KBPROBE kb DidChangeFrame endScreen=205,1180,410x0 inWindow=0,1180,410x0 notifScreen=820x1180
+10:05:24.527 KBPROBE state why=kb:DidChangeFrame sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=410x1180 idiom=0 h=1 v=2 first=true kb=0,1180,410x0 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+10:05:24.877 KBPROBE kb DidChangeFrame endScreen=0,843,820x337 inWindow=-205,843,820x337 notifScreen=820x1180
+10:05:24.877 KBPROBE state why=kb:DidChangeFrame sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=410x1180 idiom=0 h=1 v=2 first=true kb=-205,843,820x337 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+10:05:24.877 KBPROBE kb DidShow endScreen=0,843,820x337 inWindow=-205,843,820x337 notifScreen=820x1180
+10:05:24.877 KBPROBE state why=kb:DidShow sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=410x1180 idiom=0 h=1 v=2 first=true kb=-205,843,820x337 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+10:05:24.889 KBPROBE kb DidChangeFrame endScreen=0,843,820x337 inWindow=-205,843,820x337 notifScreen=820x1180
+10:05:24.889 KBPROBE state why=kb:DidChangeFrame sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=410x1180 idiom=0 h=1 v=2 first=true kb=-205,843,820x337 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+10:05:24.889 KBPROBE kb DidShow endScreen=0,843,820x337 inWindow=-205,843,820x337 notifScreen=820x1180
+10:05:24.889 KBPROBE state why=kb:DidShow sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=410x1180 idiom=0 h=1 v=2 first=true kb=-205,843,820x337 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+10:05:24.916 KBPROBE kb DidChangeFrame endScreen=0,843,820x337 inWindow=-205,843,820x337 notifScreen=820x1180
+10:05:24.916 KBPROBE state why=kb:DidChangeFrame sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=410x1180 idiom=0 h=1 v=2 first=true kb=-205,843,820x337 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+10:05:24.916 KBPROBE kb DidShow endScreen=0,843,820x337 inWindow=-205,843,820x337 notifScreen=820x1180
+10:05:24.917 KBPROBE state why=kb:DidShow sceneOrient=1 sceneScreen=820x1180 mainScreen=820x1180 screens=820x1180 window=410x1180 idiom=0 h=1 v=2 first=true kb=-205,843,820x337 mode=fr_FR@sw=AZERTY-French;hw=Automatic

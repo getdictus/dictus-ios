@@ -1,0 +1,9 @@
+10:05:34.495 KBPROBE viewWillTransition to=410x820
+10:05:34.499 KBPROBE kb DidChangeFrame endScreen=0,795,205x0 inWindow=-385,795,205x0 notifScreen=1180x820
+10:05:34.500 KBPROBE state why=kb:DidChangeFrame sceneOrient=4 sceneScreen=1180x820 mainScreen=1180x820 screens=1180x820 window=410x820 idiom=0 h=1 v=2 first=true kb=-385,795,205x0 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+10:05:34.501 KBPROBE state why=sceneGeometry sceneOrient=4 sceneScreen=1180x820 mainScreen=1180x820 screens=1180x820 window=410x820 idiom=0 h=1 v=2 first=true kb=-385,795,205x0 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+10:05:34.909 KBPROBE state why=transitionDone sceneOrient=4 sceneScreen=1180x820 mainScreen=1180x820 screens=1180x820 window=410x820 idiom=0 h=1 v=2 first=true kb=-385,795,205x0 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+10:05:34.911 KBPROBE kb DidChangeFrame endScreen=385,398,410x422 inWindow=0,398,410x422 notifScreen=1180x820
+10:05:34.911 KBPROBE state why=kb:DidChangeFrame sceneOrient=4 sceneScreen=1180x820 mainScreen=1180x820 screens=1180x820 window=410x820 idiom=0 h=1 v=2 first=true kb=0,398,410x422 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+10:05:34.912 KBPROBE kb DidShow endScreen=385,398,410x422 inWindow=0,398,410x422 notifScreen=1180x820
+10:05:34.912 KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=1180x820 mainScreen=1180x820 screens=1180x820 window=410x820 idiom=0 h=1 v=2 first=true kb=0,398,410x422 mode=fr_FR@sw=AZERTY-French;hw=Automatic

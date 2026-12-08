@@ -1,0 +1,11 @@
+10:10:50.584 KBPROBE kb DidChangeFrame endScreen=0,1032,1376x0 inWindow=0,1032,1376x0 notifScreen=1376x1032
+10:10:50.584 KBPROBE state why=kb:DidChangeFrame sceneOrient=4 sceneScreen=1376x1032 mainScreen=1376x1032 screens=1376x1032 window=1376x1032 idiom=1 h=2 v=2 first=false kb=0,1032,1376x0 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+10:10:50.758 KBPROBE state why=focus:viewDidAppear sceneOrient=4 sceneScreen=1376x1032 mainScreen=1376x1032 screens=1376x1032 window=1376x1032 idiom=1 h=2 v=2 first=true kb=0,1032,1376x0 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+10:10:50.962 KBPROBE kb DidChangeFrame endScreen=0,534,1376x498 inWindow=0,534,1376x498 notifScreen=1376x1032
+10:10:50.962 KBPROBE state why=kb:DidChangeFrame sceneOrient=4 sceneScreen=1376x1032 mainScreen=1376x1032 screens=1376x1032 window=1376x1032 idiom=1 h=2 v=2 first=true kb=0,534,1376x498 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+10:10:50.962 KBPROBE kb DidShow endScreen=0,534,1376x498 inWindow=0,534,1376x498 notifScreen=1376x1032
+10:10:50.962 KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=1376x1032 mainScreen=1376x1032 screens=1376x1032 window=1376x1032 idiom=1 h=2 v=2 first=true kb=0,534,1376x498 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+10:10:50.989 KBPROBE kb DidChangeFrame endScreen=0,534,1376x498 inWindow=0,534,1376x498 notifScreen=1376x1032
+10:10:50.989 KBPROBE state why=kb:DidChangeFrame sceneOrient=4 sceneScreen=1376x1032 mainScreen=1376x1032 screens=1376x1032 window=1376x1032 idiom=1 h=2 v=2 first=true kb=0,534,1376x498 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+10:10:50.989 KBPROBE kb DidShow endScreen=0,534,1376x498 inWindow=0,534,1376x498 notifScreen=1376x1032
+10:10:50.989 KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=1376x1032 mainScreen=1376x1032 screens=1376x1032 window=1376x1032 idiom=1 h=2 v=2 first=true kb=0,534,1376x498 mode=fr_FR@sw=AZERTY-French;hw=Automatic

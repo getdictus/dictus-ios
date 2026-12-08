@@ -1,0 +1,13 @@
+diff --git a/DictusKeyboard/KeyboardViewController.swift b/DictusKeyboard/KeyboardViewController.swift
+index 062715d9..2383a8df 100644
+--- a/DictusKeyboard/KeyboardViewController.swift
++++ b/DictusKeyboard/KeyboardViewController.swift
+@@ -1013,7 +1013,7 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this
+             // failure mode (five rows in a four-row box, or the reverse). screen= is still
+             // UIScreen.main; orientSource= says whether landscape= came from the window
+             // scene or fell back to that screen (#982).
+-            details: "grid=\(keyGridHeight) total=\(total) screen=\(Int(screen.width))x\(Int(screen.height)) landscape=\(deviceContext.isLandscape) numberRow=\(KeyboardLayouts.drawsDigitRow) \(KeyboardSceneOrientation.probeDetails)"
++            details: "grid=\(keyGridHeight) total=\(total) screen=\(Int(screen.width))x\(Int(screen.height)) landscape=\(deviceContext.isLandscape) numberRow=\(KeyboardLayouts.drawsDigitRow) \(KeyboardSceneOrientation.probeDetails) STUDYIPAD idiomT=\(traitCollection.userInterfaceIdiom.rawValue) idiomD=\(UIDevice.current.userInterfaceIdiom.rawValue) dev=\(deviceContext.device) ipadLayout=\(deviceContext.shouldUseIPadLayout(traitCollection: traitCollection)) compat=\(deviceContext.isIPhoneAppRunningOnIPad(traitCollection: traitCollection)) large=\(deviceContext.isLargeIPad) inches=\(deviceContext.screenInches) view=\(Int(view.bounds.width))x\(Int(view.bounds.height)) h=\(traitCollection.horizontalSizeClass.rawValue) v=\(traitCollection.verticalSizeClass.rawValue) globe=\(needsInputModeSwitchKey)"
+         ))
+         return total
+     }

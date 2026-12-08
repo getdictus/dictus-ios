@@ -1,0 +1,13 @@
+09:55:52.779 KBPROBE viewWillTransition to=1158x756
+09:55:52.787 KBPROBE kb DidChangeFrame endScreen=0,1158,756x0 inWindow=0,1158,756x0 notifScreen=1158x756
+09:55:52.787 KBPROBE state why=kb:DidChangeFrame sceneOrient=4 sceneScreen=1158x756 mainScreen=1158x756 screens=1158x756 window=1158x756 idiom=1 h=2 v=2 first=true kb=0,1158,756x0 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+09:55:52.789 KBPROBE state why=sceneGeometry sceneOrient=4 sceneScreen=1158x756 mainScreen=1158x756 screens=1158x756 window=1158x756 idiom=1 h=2 v=2 first=true kb=0,1158,756x0 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+09:55:52.793 KBPROBE kb DidChangeFrame endScreen=0,328,756x428 inWindow=0,328,756x428 notifScreen=1158x756
+09:55:52.793 KBPROBE state why=kb:DidChangeFrame sceneOrient=4 sceneScreen=1158x756 mainScreen=1158x756 screens=1158x756 window=1158x756 idiom=1 h=2 v=2 first=true kb=0,328,756x428 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+09:55:52.794 KBPROBE kb DidShow endScreen=0,328,756x428 inWindow=0,328,756x428 notifScreen=1158x756
+09:55:52.794 KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=1158x756 mainScreen=1158x756 screens=1158x756 window=1158x756 idiom=1 h=2 v=2 first=true kb=0,328,756x428 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+09:55:53.197 KBPROBE state why=transitionDone sceneOrient=4 sceneScreen=1158x756 mainScreen=1158x756 screens=1158x756 window=1158x756 idiom=1 h=2 v=2 first=true kb=0,328,756x428 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+09:55:53.199 KBPROBE kb DidChangeFrame endScreen=0,328,1158x428 inWindow=0,328,1158x428 notifScreen=1158x756
+09:55:53.199 KBPROBE state why=kb:DidChangeFrame sceneOrient=4 sceneScreen=1158x756 mainScreen=1158x756 screens=1158x756 window=1158x756 idiom=1 h=2 v=2 first=true kb=0,328,1158x428 mode=fr_FR@sw=AZERTY-French;hw=Automatic
+09:55:53.200 KBPROBE kb DidShow endScreen=0,328,1158x428 inWindow=0,328,1158x428 notifScreen=1158x756
+09:55:53.200 KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=1158x756 mainScreen=1158x756 screens=1158x756 window=1158x756 idiom=1 h=2 v=2 first=true kb=0,328,1158x428 mode=fr_FR@sw=AZERTY-French;hw=Automatic

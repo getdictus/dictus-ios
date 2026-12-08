@@ -1,0 +1,5 @@
+09:59:20.531 KBPROBE viewWillTransition to=1158x756
+09:59:20.915 KBPROBE kb DidChangeFrame endScreen=0,438,334x500 inWindow=0,438,334x500 notifScreen=1158x756
+09:59:20.916 KBPROBE state why=kb:DidChangeFrame sceneOrient=4 sceneScreen=1158x756 mainScreen=1158x756 screens=1158x756 window=1158x756 idiom=1 h=2 v=2 first=true kb=0,438,334x500 mode=com.pivi.dictus.keyboard
+09:59:20.928 KBPROBE state why=sceneGeometry sceneOrient=4 sceneScreen=1158x756 mainScreen=1158x756 screens=1158x756 window=1158x756 idiom=1 h=2 v=2 first=true kb=0,438,334x500 mode=com.pivi.dictus.keyboard
+09:59:21.392 KBPROBE state why=transitionDone sceneOrient=4 sceneScreen=1158x756 mainScreen=1158x756 screens=1158x756 window=1158x756 idiom=1 h=2 v=2 first=true kb=0,438,334x500 mode=com.pivi.dictus.keyboard

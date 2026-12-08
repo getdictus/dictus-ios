@@ -1,0 +1,21 @@
+10:09:41.943 KBPROBE viewWillTransition to=516x1032
+10:09:41.950 KBPROBE kb DidChangeFrame endScreen=258,1376,516x0 inWindow=-172,1376,516x0 notifScreen=1376x1032
+10:09:41.950 KBPROBE state why=kb:DidChangeFrame sceneOrient=4 sceneScreen=1376x1032 mainScreen=1376x1032 screens=1376x1032 window=516x1032 idiom=0 h=1 v=2 first=true kb=-172,1376,516x0 mode=com.pivi.dictus.keyboard
+10:09:41.955 KBPROBE state why=sceneGeometry sceneOrient=4 sceneScreen=1376x1032 mainScreen=1376x1032 screens=1376x1032 window=516x1032 idiom=0 h=1 v=2 first=true kb=-172,1376,516x0 mode=com.pivi.dictus.keyboard
+10:09:41.965 KBPROBE kb DidChangeFrame endScreen=258,577,516x455 inWindow=-172,577,516x455 notifScreen=1376x1032
+10:09:41.965 KBPROBE state why=kb:DidChangeFrame sceneOrient=4 sceneScreen=1376x1032 mainScreen=1376x1032 screens=1376x1032 window=516x1032 idiom=0 h=1 v=2 first=true kb=-172,577,516x455 mode=com.pivi.dictus.keyboard
+10:09:41.966 KBPROBE kb DidShow endScreen=258,577,516x455 inWindow=-172,577,516x455 notifScreen=1376x1032
+10:09:41.967 KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=1376x1032 mainScreen=1376x1032 screens=1376x1032 window=516x1032 idiom=0 h=1 v=2 first=true kb=-172,577,516x455 mode=com.pivi.dictus.keyboard
+10:09:42.048 KBPROBE kb DidChangeFrame endScreen=0,577,1376x455 inWindow=-430,577,1376x455 notifScreen=1376x1032
+10:09:42.048 KBPROBE state why=kb:DidChangeFrame sceneOrient=4 sceneScreen=1376x1032 mainScreen=1376x1032 screens=1376x1032 window=516x1032 idiom=0 h=1 v=2 first=true kb=-430,577,1376x455 mode=com.pivi.dictus.keyboard
+10:09:42.049 KBPROBE kb DidShow endScreen=0,577,1376x455 inWindow=-430,577,1376x455 notifScreen=1376x1032
+10:09:42.049 KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=1376x1032 mainScreen=1376x1032 screens=1376x1032 window=516x1032 idiom=0 h=1 v=2 first=true kb=-430,577,1376x455 mode=com.pivi.dictus.keyboard
+10:09:42.477 KBPROBE state why=transitionDone sceneOrient=4 sceneScreen=1376x1032 mainScreen=1376x1032 screens=1376x1032 window=516x1032 idiom=0 h=1 v=2 first=true kb=-430,577,1376x455 mode=com.pivi.dictus.keyboard
+10:09:42.480 KBPROBE kb DidChangeFrame endScreen=430,577,516x455 inWindow=0,577,516x455 notifScreen=1376x1032
+10:09:42.481 KBPROBE state why=kb:DidChangeFrame sceneOrient=4 sceneScreen=1376x1032 mainScreen=1376x1032 screens=1376x1032 window=516x1032 idiom=0 h=1 v=2 first=true kb=0,577,516x455 mode=com.pivi.dictus.keyboard
+10:09:42.482 KBPROBE kb DidShow endScreen=430,577,516x455 inWindow=0,577,516x455 notifScreen=1376x1032
+10:09:42.482 KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=1376x1032 mainScreen=1376x1032 screens=1376x1032 window=516x1032 idiom=0 h=1 v=2 first=true kb=0,577,516x455 mode=com.pivi.dictus.keyboard
+10:09:42.504 KBPROBE kb DidChangeFrame endScreen=0,577,1376x455 inWindow=-430,577,1376x455 notifScreen=1376x1032
+10:09:42.505 KBPROBE state why=kb:DidChangeFrame sceneOrient=4 sceneScreen=1376x1032 mainScreen=1376x1032 screens=1376x1032 window=516x1032 idiom=0 h=1 v=2 first=true kb=-430,577,1376x455 mode=com.pivi.dictus.keyboard
+10:09:42.506 KBPROBE kb DidShow endScreen=0,577,1376x455 inWindow=-430,577,1376x455 notifScreen=1376x1032
+10:09:42.506 KBPROBE state why=kb:DidShow sceneOrient=4 sceneScreen=1376x1032 mainScreen=1376x1032 screens=1376x1032 window=516x1032 idiom=0 h=1 v=2 first=true kb=-430,577,1376x455 mode=com.pivi.dictus.keyboard
