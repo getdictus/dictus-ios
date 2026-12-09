@@ -594,6 +594,15 @@ extension DictationCoordinator {
         return engine
     }
 
+    /// The Cohere Nano counterpart (#1164). Same order: load, warm, hand back.
+    @available(iOS 17.0, *)
+    func warmedCohereNanoEngine(modelName: String) async throws -> CohereNanoEngine {
+        let engine = CohereNanoEngine()
+        try await prepareLoggingCompilation(engine, modelName: modelName)
+        await runWarmInference(on: engine, modelName: modelName)
+        return engine
+    }
+
     /// Load a FluidAudio engine and log how long the load took, as `modelCompilationCompleted`.
     ///
     /// WHY ON THIS PATH TOO (#558): that line used to come only from `ModelManager`'s download
