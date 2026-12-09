@@ -195,6 +195,13 @@ class TranscriptionService {
                     throw TranscriptionError.noSpeechDetected(
                         context: "non-speech markers only (\(result.text.count) chars)")
                 }
+                if result.cappedWindows > 0 {
+                    // Words are missing from this text (#1164): said in the record rather
+                    // than passed off as a complete transcript.
+                    PersistentLog.log(.diagnosticProbe(
+                        component: "TranscriptionService", instanceID: activeEngine.engineName,
+                        action: "transcriptionIncomplete", details: "cappedWindows=\(result.cappedWindows)"))
+                }
                 let durationMs = Int(Date().timeIntervalSince(transcriptionStart) * 1000)
                 let wordCount = text.split(separator: " ").count
                 PersistentLog.log(.transcriptionCompleted(

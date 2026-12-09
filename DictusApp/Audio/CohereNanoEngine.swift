@@ -149,32 +149,36 @@ final class CohereNanoEngine: SpeechModelProtocol {
             ))
         }
 
-        let result: CoherePipeline.TranscriptionResult
+        // A window that runs out of decode budget drops its tail (FluidAudio #1013, #1237)
+        // and says so only in `cappedWindows`. `CohereNanoCapRecovery` decodes such a
+        // dictation again in shorter pause-aligned pieces; an uncapped one is decoded once.
+        let forced = code.flatMap(CohereAsrConfig.Language.init(rawValue:))
+        let pipeline = self.pipeline
+        let outcome: CohereNanoCapRecovery.Outcome
         do {
-            result = try await pipeline.transcribeLong(
-                audio: audioSamples,
-                models: models,
-                language: code.flatMap(CohereAsrConfig.Language.init(rawValue:))
-            )
+            outcome = try await CohereNanoCapRecovery.transcribe(audioSamples) { samples in
+                let result = try await pipeline.transcribeLong(audio: samples, models: models, language: forced)
+                return CohereNanoCapRecovery.Decoded(text: result.text, cappedWindows: result.cappedWindows)
+            }
         } catch {
             throw TranscriptionError.transcriptionFailed("CohereNano: \(LoggedError.domainAndCode(error))")
         }
 
-        if result.cappedWindows > 0 {
-            // A window ran out of decode budget and its tail was dropped (FluidAudio #1013,
-            // #1237): words are missing from this transcript.
+        if outcome.firstPassCappedWindows > 0 {
             PersistentLog.log(.diagnosticProbe(
                 component: "CohereNanoDecode",
                 instanceID: code ?? "auto",
-                action: "cappedWindows",
-                details: "count=\(result.cappedWindows) samples=\(audioSamples.count)"
+                action: outcome.cappedWindows == 0 ? "cappedRecovered" : "cappedIncomplete",
+                details: "firstPass=\(outcome.firstPassCappedWindows) left=\(outcome.cappedWindows) "
+                    + "decodes=\(outcome.decodes) samples=\(audioSamples.count)"
             ))
         }
 
-        let text = result.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = outcome.text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else {
             throw TranscriptionError.noSpeechDetected(context: "empty Cohere Nano transcription result")
         }
-        return SpeechTranscription(text: text, confidence: nil, language: code ?? "auto")
+        return SpeechTranscription(
+            text: text, confidence: nil, language: code ?? "auto", cappedWindows: outcome.cappedWindows)
     }
 }
