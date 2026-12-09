@@ -93,12 +93,21 @@ final class WindowShapeProbeView: UIView {
     }
 
     /// The smallest active occlusion region of camera size, without its margins.
+    ///
+    /// WHY `#if compiler(>=6.4.1)`: `reservedRegions` exists only in the iOS 27.1 SDK, and CI
+    /// builds with Xcode 26.4.1 (Swift 6.3), as `AppleFoundationModelsPolishEngine` does for
+    /// its iOS 27 type. Built with an older SDK, no hole is drawn; nothing else changes.
     private func cameraHole() -> CGRect? {
+        #if compiler(>=6.4.1)
         guard #available(iOS 27.1, *) else { return nil }
-        return reservedRegions(kind: .occlusion)
+        let holes: [CGRect] = reservedRegions(kind: .occlusion)
             .filter(\.isActive)
             .map { $0.frame.inset(by: $0.margins) }
+        return holes
             .filter { $0.width <= Self.cameraMaxSide && $0.height <= Self.cameraMaxSide }
             .min { $0.width * $0.height < $1.width * $1.height }
+        #else
+        return nil
+        #endif
     }
 }
