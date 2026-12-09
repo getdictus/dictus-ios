@@ -1,0 +1,45 @@
+18:23:42.204 KBPROBE kb DidChangeFrame endScreen=0,593,669x358 inWindow=0,593,669x358 notifScreen=669x951
+18:23:42.205 KBPROBE kb DidShow endScreen=0,593,669x358 inWindow=0,593,669x358 notifScreen=669x951
+18:23:42.211 KBPROBE kb DidChangeFrame endScreen=0,593,669x358 inWindow=0,593,669x358 notifScreen=669x951
+18:23:42.212 KBPROBE kb DidShow endScreen=0,593,669x358 inWindow=0,593,669x358 notifScreen=669x951
+18:23:42.231 KBPROBE kb DidChangeFrame endScreen=0,320,466x358 inWindow=0,320,466x358 notifScreen=669x951
+18:23:42.232 KBPROBE kb DidShow endScreen=0,320,466x358 inWindow=0,320,466x358 notifScreen=669x951
+18:23:42.235 KeyboardViewController instanceID=11E21B1D action=viewWillTransition details=to=452x281 onScreen=true
+18:23:42.259 KeyboardViewController instanceID=11E21B1D action=orientationMismatchReload details=built=false current=false source=lastScene onScreen=true rebuild=transition duoPosture=openTurned>cover
+18:23:42.259 KeyboardViewController instanceID=11E21B1D action=reloadLayout_begin details=rebuild=transition keptPage=normal status=idle oldHosting=52.0 oldHeight=281.0 inputBounds=452x281
+18:23:42.265 KeyboardViewController instanceID=11E21B1D action=computeKbHeight details=grid=216.0 total=268.0 screen=466x678 landscape=false numberRow=false orientSource=lastScene sceneOrient=0 sceneScreen=466x678
+18:23:42.277 KBPROBE kb DidChangeFrame endScreen=0,320,466x358 inWindow=0,320,466x358 notifScreen=669x951
+18:23:42.279 KBPROBE kb DidShow endScreen=0,320,466x358 inWindow=0,320,466x358 notifScreen=669x951
+18:23:42.287 KeyboardViewController instanceID=11E21B1D action=computeKbHeight details=grid=216.0 total=268.0 screen=466x678 landscape=false numberRow=false orientSource=lastScene sceneOrient=0 sceneScreen=466x678
+18:23:42.304 KBPROBE viewWillTransition to=678x466
+18:23:42.313 KBPROBE kb DidChangeFrame endScreen=0,951,669x0 inWindow=0,951,669x0 notifScreen=678x466
+18:23:42.317 KBPROBE kb DidChangeFrame endScreen=0,108,466x358 inWindow=0,108,466x358 notifScreen=678x466
+18:23:42.318 KBPROBE kb DidShow endScreen=0,108,466x358 inWindow=0,108,466x358 notifScreen=678x466
+18:23:42.352 KBPROBE kb DidChangeFrame endScreen=0,365,472x101 inWindow=0,365,472x101 notifScreen=678x466
+18:23:42.353 KBPROBE kb DidShow endScreen=0,365,472x101 inWindow=0,365,472x101 notifScreen=678x466
+18:23:42.356 KBPROBE kb DidChangeFrame endScreen=0,365,472x101 inWindow=0,365,472x101 notifScreen=678x466
+18:23:42.357 KBPROBE kb DidShow endScreen=0,365,472x101 inWindow=0,365,472x101 notifScreen=678x466
+18:23:42.383 KBPROBE kb DidChangeFrame endScreen=0,365,472x101 inWindow=0,365,472x101 notifScreen=678x466
+18:23:42.384 KBPROBE kb DidShow endScreen=0,365,472x101 inWindow=0,365,472x101 notifScreen=678x466
+18:23:42.416 KBPROBE kb DidChangeFrame endScreen=0,466,678x0 inWindow=0,466,678x0 notifScreen=678x466
+18:23:42.417 KBPROBE kb DidShow endScreen=0,466,678x0 inWindow=0,466,678x0 notifScreen=678x466
+18:23:42.492 KeyboardViewController instanceID=11E21B1D action=viewWillTransition details=to=528x268 onScreen=true
+18:23:42.514 KBPROBE kb DidChangeFrame endScreen=0,177,678x289 inWindow=0,177,678x289 notifScreen=678x466
+18:23:42.515 KBPROBE kb DidShow endScreen=0,177,678x289 inWindow=0,177,678x289 notifScreen=678x466
+18:23:42.524 KeyboardViewController instanceID=11E21B1D action=orientationMismatchReload details=built=false current=true source=scene onScreen=true rebuild=transition duoPosture=cover>nil
+18:23:42.524 KeyboardViewController instanceID=11E21B1D action=reloadLayout_begin details=rebuild=transition keptPage=normal status=idle oldHosting=52.0 oldHeight=268.0 inputBounds=528x268
+18:23:42.529 KeyboardViewController instanceID=11E21B1D action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=678x466
+18:23:42.555 KeyboardViewController instanceID=11E21B1D action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=678x466
+18:23:42.582 KBPROBE kb DidChangeFrame endScreen=0,223,678x243 inWindow=0,223,678x243 notifScreen=678x466
+18:23:42.583 KBPROBE kb DidShow endScreen=0,223,678x243 inWindow=0,223,678x243 notifScreen=678x466
+18:23:43.031 KBPROBE viewWillTransition to=678x466
+18:23:43.043 KBPROBE kb DidChangeFrame endScreen=0,466,678x0 inWindow=0,466,678x0 notifScreen=678x466
+18:23:43.047 KBPROBE kb DidChangeFrame endScreen=0,223,678x243 inWindow=0,223,678x243 notifScreen=678x466
+18:23:43.048 KBPROBE kb DidShow endScreen=0,223,678x243 inWindow=0,223,678x243 notifScreen=678x466
+18:23:43.067 KBPROBE kb DidChangeFrame endScreen=0,223,678x243 inWindow=0,223,678x243 notifScreen=678x466
+18:23:43.068 KBPROBE kb DidShow endScreen=0,223,678x243 inWindow=0,223,678x243 notifScreen=678x466
+18:23:43.114 KeyboardViewController instanceID=11E21B1D action=viewWillTransition details=to=528x222 onScreen=true
+18:23:43.511 KBPROBE kb DidChangeFrame endScreen=0,466,678x243 inWindow=0,466,678x243 notifScreen=678x466
+18:23:43.746 KeyboardViewController instanceID=11E21B1D action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=lastScene sceneOrient=0 sceneScreen=none
+18:23:43.770 KBPROBE kb DidChangeFrame endScreen=0,223,678x243 inWindow=0,223,678x243 notifScreen=678x466
+18:23:43.771 KBPROBE kb DidShow endScreen=0,223,678x243 inWindow=0,223,678x243 notifScreen=678x466

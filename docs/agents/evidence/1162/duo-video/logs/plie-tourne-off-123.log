@@ -1,0 +1,16 @@
+18:22:37.241 KBPROBE viewWillTransition to=678x466
+18:22:37.251 KBPROBE kb DidChangeFrame endScreen=0,678,466x0 inWindow=0,678,466x0 notifScreen=678x466
+18:22:37.259 KBPROBE kb DidChangeFrame endScreen=0,161,466x305 inWindow=0,161,466x305 notifScreen=678x466
+18:22:37.260 KBPROBE kb DidShow endScreen=0,161,466x305 inWindow=0,161,466x305 notifScreen=678x466
+18:22:37.324 KeyboardViewController instanceID=63C9B6ED action=viewWillTransition details=to=528x268 onScreen=true
+18:22:37.350 KeyboardViewController instanceID=63C9B6ED action=orientationMismatchReload details=built=false current=true source=scene onScreen=true rebuild=transition duoPosture=nil>nil
+18:22:37.351 KeyboardViewController instanceID=63C9B6ED action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=268.0 inputBounds=528x268
+18:22:37.356 KeyboardViewController instanceID=63C9B6ED action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=3 sceneScreen=678x466
+18:22:37.376 KeyboardViewController instanceID=63C9B6ED action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=scene sceneOrient=3 sceneScreen=678x466
+18:22:37.380 KBPROBE kb DidChangeFrame endScreen=0,466,678x0 inWindow=0,466,678x0 notifScreen=678x466
+18:22:37.381 KBPROBE kb DidShow endScreen=0,466,678x0 inWindow=0,466,678x0 notifScreen=678x466
+18:22:37.712 KeyboardViewController instanceID=63C9B6ED action=computeKbHeight details=grid=170.0 total=222.0 screen=466x678 landscape=true numberRow=false orientSource=lastScene sceneOrient=0 sceneScreen=none
+18:22:37.741 KBPROBE kb DidChangeFrame endScreen=0,177,678x289 inWindow=0,177,678x289 notifScreen=678x466
+18:22:37.742 KBPROBE kb DidShow endScreen=0,177,678x289 inWindow=0,177,678x289 notifScreen=678x466
+18:22:37.764 KBPROBE kb DidChangeFrame endScreen=0,223,678x243 inWindow=0,223,678x243 notifScreen=678x466
+18:22:37.764 KBPROBE kb DidShow endScreen=0,223,678x243 inWindow=0,223,678x243 notifScreen=678x466
