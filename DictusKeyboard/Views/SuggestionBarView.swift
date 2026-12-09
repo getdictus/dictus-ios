@@ -32,6 +32,11 @@ struct SuggestionBarView: View {
     let mode: SuggestionMode
     let onTap: (Int) -> Void
 
+    /// The height of a slot's tap target, its capsule and the undo chip: 36 pt, the mic pill's
+    /// height beside it; 46 pt in the iPad bar (#1181), where the pill is 46 pt. The text keeps
+    /// its size: it is already Apple's.
+    var slotHeight: CGFloat = 36
+
     /// True during the brief flash of the undo chip right after a correction.
     /// The chip rises to a stronger tint + slight scale, then eases back to
     /// its resting tint (which persists while undo is available).
@@ -64,7 +69,7 @@ struct SuggestionBarView: View {
                     } label: {
                         slotLabel(suggestion, at: index)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 36)
+                            .frame(height: slotHeight)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -128,7 +133,7 @@ struct SuggestionBarView: View {
         }
         .foregroundColor(.dictusAccent)
         .frame(maxWidth: .infinity)
-        .frame(height: 36)
+        .frame(height: slotHeight)
         .background(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .fill(Color.dictusAccent.opacity(undoPulseActive ? 0.35 : 0.12))
@@ -219,10 +224,9 @@ private enum CapsuleMetrics {
     /// A long word shrinks to 15 pt before it truncates, as Hex's does: Dictus's slots are
     /// narrower than Apple's (the mic shares the bar).
     static let minimumScale: CGFloat = 15 / 17
-    /// Apple's capsule is about 37 pt (112 px at 3x), its ends fully round. Dictus draws it
-    /// 36 pt: the slot's tap target, and the height of the mic pill beside it in the same bar,
-    /// which a 37 pt capsule would overshoot by half a point at each end.
-    static let capsuleHeight: CGFloat = 36
+    // Apple's capsule is about 37 pt (112 px at 3x), its ends fully round. Dictus draws it
+    // at `slotHeight`, 36 pt: the slot's tap target, and the height of the mic pill beside
+    // it in the same bar, which a 37 pt capsule would overshoot by half a point at each end.
     /// Apple's dividers: 1 x 24 pt.
     static let dividerWidth: CGFloat = 1
     static let dividerHeight: CGFloat = 24
@@ -264,7 +268,7 @@ private extension SuggestionBarView {
                     capsuleSlot(suggestion, at: index)
                         .frame(maxWidth: .infinity)
                         // The classic bar's tap target, unchanged: the capsule is drawn inside it.
-                        .frame(height: 36)
+                        .frame(height: slotHeight)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -292,7 +296,7 @@ private extension SuggestionBarView {
                 .foregroundColor(pendingInk)
                 .padding(.horizontal, 10)
                 .frame(maxWidth: .infinity)
-                .frame(height: CapsuleMetrics.capsuleHeight)
+                .frame(height: slotHeight)
                 .background(Capsule().fill(pendingFill))
         case .undo:
             capsuleUndoChip(word: suggestion)
@@ -318,7 +322,7 @@ private extension SuggestionBarView {
         .foregroundColor(.dictusAccent)
         .padding(.horizontal, 10)
         .frame(maxWidth: .infinity)
-        .frame(height: CapsuleMetrics.capsuleHeight)
+        .frame(height: slotHeight)
         .background(
             Capsule().fill(Color.dictusAccent.opacity(undoPulseActive ? 0.35 : 0.12))
         )
