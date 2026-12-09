@@ -188,6 +188,15 @@ public struct DeviceCapabilities: Sendable, Equatable {
         case whisperKitDefault
         /// Force the audio encoder onto CPU + GPU.
         case cpuAndGPU
+
+        /// The value written to the debug log (#897), so a log says which compute units
+        /// the audio encoder was compiled for.
+        public var logLabel: String {
+            switch self {
+            case .whisperKitDefault: return "default"
+            case .cpuAndGPU: return "cpuAndGPU"
+            }
+        }
     }
 
     /// The compute policy this device needs.
@@ -209,6 +218,61 @@ public struct DeviceCapabilities: Sendable, Equatable {
     /// iPhone 11 by anyone here, and only the reporter's device can confirm it.
     public var audioEncoderComputePolicy: AudioEncoderComputePolicy {
         isPreA14 ? .cpuAndGPU : .whisperKitDefault
+    }
+
+    /// Whether this iPhone's Neural Engine is an A20 (`iPhone19,*`, the iPhone 18 family) or
+    /// later: a chip whose Core ML compiler target builds dual-ANE programs (#897).
+    ///
+    /// WHY this line: the A20's ANE compiler target is `h19`. An independent study of the
+    /// M6 Neural Engine compiled the same models for five targets and found that only `h18g`
+    /// (M6) and `h19` (A20) emit dual-ANE programs, and that the spatial-split "global
+    /// refinement" bug runs only in that dual-ANE step. That bug is what makes the Turbo
+    /// audio encoder take 20+ minutes and tens of GB of swap to compile on an M6
+    /// (argmax-oss-swift#560, Apple FB25427884). The A19 (`iPhone18,*`, target `h17`/`h18`
+    /// generation) is single-ANE and listed by Argmax for Turbo, so it is not included.
+    ///
+    /// WHAT IS NOT PROVEN: nobody here has watched a Turbo compile on an A20. The study
+    /// compiled for `h19` without running on the device, and Argmax's matrix does not list
+    /// `iPhone19` at all (read 2026-12-08). This names the chip the bug's code path runs
+    /// for, not a measured failure.
+    ///
+    /// Future iPhone families are included: a later chip is far more likely to inherit
+    /// this compiler path than to drop it, and the cost of being wrong is GPU latency on
+    /// Turbo, not a model that never finishes preparing.
+    ///
+    /// iPads are not included: the M5 iPads (`iPad17,*`) use the single-ANE `h17` target,
+    /// and no M6 iPad identifier is known yet.
+    ///
+    /// Source: https://751k.github.io/Apple-Neural-Engine-Microarchitecture-Study-M6/en/
+    /// (sections 5.7 and 5.9, read 2026-12-08).
+    public var hasDualANECompilerTarget: Bool {
+        guard let family = hardwareFamily(after: "iPhone") else { return false }
+        return family >= 19
+    }
+
+    /// The compute policy for the audio encoder of `modelIdentifier` on this device.
+    ///
+    /// Two rules, and only two:
+    ///   - a pre-A14 chip puts every Whisper audio encoder on CPU + GPU (#370, #612),
+    ///     which is `audioEncoderComputePolicy` above;
+    ///   - a dual-ANE chip (`hasDualANECompilerTarget`, A20 and later) puts the Turbo
+    ///     audio encoder on CPU + GPU (#897). The GPU path skips the ANE compiler, so the
+    ///     preparation no longer depends on the compile that #560 measured at 20+ minutes.
+    ///
+    /// WHY Turbo only on the A20: it is the only model reported stuck there, and its
+    /// encoder (32 layers, 1280 wide) is the one #560 measured. Small and Medium keep the
+    /// Neural Engine until a device shows they need otherwise; their encoders are a
+    /// fraction of the size, so the same bug costs them proportionally less.
+    ///
+    /// WHAT IT COSTS: the Turbo encoder runs on the GPU on these phones. Its latency there
+    /// is unmeasured. The text decoder, the mel spectrogram and the prefill keep
+    /// WhisperKit's defaults.
+    public func audioEncoderComputePolicy(forModel modelIdentifier: String) -> AudioEncoderComputePolicy {
+        if audioEncoderComputePolicy == .cpuAndGPU { return .cpuAndGPU }
+        if hasDualANECompilerTarget, ModelInfo.turboIdentifiers.contains(modelIdentifier) {
+            return .cpuAndGPU
+        }
+        return .whisperKitDefault
     }
 
     /// Number of concurrent decoding workers WhisperKit should use for parallel
