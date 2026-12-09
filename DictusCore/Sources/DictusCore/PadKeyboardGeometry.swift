@@ -3,8 +3,10 @@
 // rows Apple draws there, and the grid height those rows take (#1178, K1 of the plan in
 // docs/research/ipad-keyboard/README.md).
 //
-// Nothing reads this yet: the keyboard extension starts using it behind the « Clavier
-// iPad » Debug switch (`KeyboardFeatureSettings.isIPadLayoutEffective`) in K2 and K3.
+// The keyboard extension reads it behind the « Clavier iPad » Debug switch
+// (`KeyboardFeatureSettings.isIPadLayoutEffective`): the toolbar's sizes since K6a (#1181,
+// `KeyboardToolbarMetrics`, at the end of this file), the key plane and the heights in K2
+// and K3.
 //
 // The rules that tell the iPad and the pose apart (the screen's shorter side, floating
 // under 500 pt, the orientation from the keyboard's width) are the ones Hex uses
@@ -163,4 +165,145 @@ public struct PadKeyboardGeometry: Equatable, Sendable {
     /// pose, because Dictus shows its toolbar under iPadOS's shortcut bar where Apple shows
     /// one bar (study, gap 8, line 172): a design question for Pierre, not a measurement.
     public var targetGridHeight: CGFloat { gridHeight(rows: rowCount) }
+}
+
+// MARK: - The toolbar (#1181, K6a)
+
+/// The mic pill of the keyboard bar, and the ☰ capsule that mirrors it (#641): its size, its
+/// glyph, and where its halo goes.
+///
+/// `AnimatedMicButton` draws it in pill mode; its circle mode (DictusApp's Home mic) does not
+/// read this. Platform-neutral so `swift test` can pin the numbers on the Mac.
+public struct MicPillMetrics: Equatable, Sendable {
+    public let width: CGFloat
+    public let height: CGFloat
+    /// The mic glyph's point size.
+    public let glyphSize: CGFloat
+    /// Whether the halo is a ring just inside the pill's edge (iPad) rather than a glass ring
+    /// 5 pt outside it (iPhone). Outside, a 46 pt pill would need a 56 pt halo in a 52 pt bar
+    /// (study, "Proposed sizes").
+    public let ringsInside: Bool
+
+    public init(width: CGFloat, height: CGFloat, glyphSize: CGFloat, ringsInside: Bool) {
+        self.width = width
+        self.height = height
+        self.glyphSize = glyphSize
+        self.ringsInside = ringsInside
+    }
+
+    /// Where the Smart Mode badge's centre sits from the pill's centre: on the lower-right
+    /// corner, 4 pt in from the side and 5 pt from the bottom. (24, 13) on the iPhone's pill,
+    /// the values the badge had before this existed.
+    public var badgeOffset: CGSize { CGSize(width: width / 2 - 4, height: height / 2 - 5) }
+
+    /// Today's pill, unchanged: 56 × 36, glyph 14, halo outside.
+    public static let phone = MicPillMetrics(width: 56, height: 36, glyphSize: 14, ringsInside: false)
+    /// The iPad pill (study, "Proposed sizes"): 72 × 46, glyph 18, halo inside.
+    public static let pad = MicPillMetrics(width: 72, height: 46, glyphSize: 18, ringsInside: true)
+}
+
+/// Everything the keyboard's 52 pt bar draws at a size: its controls, its margins, its
+/// suggestion slots.
+///
+/// `.phone` is the bar as it has always been, on every iPhone and on an iPad with the
+/// « Clavier iPad » switch off. `.pad` is K6a (study, "The toolbar against Apple's bar
+/// (#1181)", "Proposed sizes"): against Apple's iPad keys, the controls keep the proportion
+/// they have on the iPhone (36 pt against 43 pt keys, 0.84), one size on every iPad and in
+/// both orientations, as Apple's own bar is. **The bar keeps its 52 pt in both**: the
+/// declared height (#166) does not move.
+public struct KeyboardToolbarMetrics: Equatable, Sendable {
+    /// The bar's height: 52 pt everywhere (#166).
+    public static let barHeight: CGFloat = 52
+
+    /// Above the controls, inside the bar. 4 on the iPhone (the mic's outside halo clears the
+    /// keyboard's top border); 0 on the iPad, where the 46 pt controls sit centred with 3 pt
+    /// above and 3 under.
+    public let topPadding: CGFloat
+    /// Between the screen's side edges and the first and last controls.
+    public let sideMargin: CGFloat
+    /// The mic pill, and the ☰ and ✕ capsules that take its footprint.
+    public let pill: MicPillMetrics
+    /// The height of every control in the bar: the gear's diameter, the Paste control, the
+    /// centre-slot pills (undo, recovered text, paste the transcription), the suggestions.
+    public let controlHeight: CGFloat
+    /// The ☰ and ✕ glyphs.
+    public let menuGlyphSize: CGFloat
+    /// The gear glyph.
+    public let gearGlyphSize: CGFloat
+    /// The « Dictus Pro » pill: height, text, side padding.
+    public let proPillHeight: CGFloat
+    public let proTextSize: CGFloat
+    public let proPillPadding: CGFloat
+    /// Each suggestion slot's width when the three slots are centred on the screen, as
+    /// Apple's are; nil for the iPhone's slots across the bar.
+    public let suggestionSlotWidth: CGFloat?
+
+    public init(
+        topPadding: CGFloat, sideMargin: CGFloat, pill: MicPillMetrics, controlHeight: CGFloat,
+        menuGlyphSize: CGFloat, gearGlyphSize: CGFloat, proPillHeight: CGFloat,
+        proTextSize: CGFloat, proPillPadding: CGFloat, suggestionSlotWidth: CGFloat?
+    ) {
+        self.topPadding = topPadding
+        self.sideMargin = sideMargin
+        self.pill = pill
+        self.controlHeight = controlHeight
+        self.menuGlyphSize = menuGlyphSize
+        self.gearGlyphSize = gearGlyphSize
+        self.proPillHeight = proPillHeight
+        self.proTextSize = proTextSize
+        self.proPillPadding = proPillPadding
+        self.suggestionSlotWidth = suggestionSlotWidth
+    }
+
+    /// The bar as it has always been: 12 pt margins, 4 pt above, the 56 × 36 pill, 36 pt
+    /// controls, glyphs 17 and 19, a 28 pt Pro pill in 14 pt text, slots across the bar.
+    public static let phone = KeyboardToolbarMetrics(
+        topPadding: 4, sideMargin: 12, pill: .phone, controlHeight: 36,
+        menuGlyphSize: 17, gearGlyphSize: 19, proPillHeight: 28,
+        proTextSize: 14, proPillPadding: 12, suggestionSlotWidth: nil
+    )
+
+    /// The bar on a docked iPad keyboard. Every size is the same on every iPad and in both
+    /// orientations; only the margin and the slot width follow the pose, because they follow
+    /// Apple's key plane and Apple's bar.
+    ///
+    /// - Controls 46 pt, the pill 72 × 46 (glyph 18), the ☰ glyph 22, the gear 46 (glyph 24).
+    /// - « Dictus Pro » 36 pt, text 17; its side padding grows with it (12 × 36 / 28 ≈ 15) so
+    ///   the text keeps clear of the round ends.
+    /// - Side margin: Apple's side inset, so the ☰ starts over the first key and the mic ends
+    ///   over the last one once K2 draws Apple's keys.
+    /// - Suggestion slots: Apple's slot width (`appleSuggestionSlotWidth`).
+    public static func pad(_ size: PadKeyboardSize, _ orientation: KeyPlaneOrientation) -> KeyboardToolbarMetrics {
+        KeyboardToolbarMetrics(
+            topPadding: 0, sideMargin: PadKeyboardGeometry.apple(size, orientation).sideInset,
+            pill: .pad, controlHeight: 46, menuGlyphSize: 22, gearGlyphSize: 24,
+            proPillHeight: 36, proTextSize: 17, proPillPadding: 15,
+            suggestionSlotWidth: appleSuggestionSlotWidth(size, orientation)
+        )
+    }
+
+    /// The bar for `pose`: `.pad` when docked, `.phone` when floating (iPadOS draws the
+    /// iPhone's keyboard there, K5) or while the pose is unknown.
+    public static func forPose(_ pose: PadKeyboardPose?) -> KeyboardToolbarMetrics {
+        guard case .docked(let size, let orientation)? = pose else { return .phone }
+        return .pad(size, orientation)
+    }
+
+    /// The width of one of the three suggestion slots Apple centres in its bar, between its
+    /// 1 × 29 pt dividers, measured with `barscan` (study, "What Apple's bar is", table).
+    public static func appleSuggestionSlotWidth(_ size: PadKeyboardSize, _ orientation: KeyPlaneOrientation) -> CGFloat {
+        switch (size, orientation) {
+        case (.mini, .portrait): return 151
+        case (.mini, .landscape): return 267
+        case (.elevenInch, .portrait): return 172
+        case (.elevenInch, .landscape): return 275
+        case (.thirteenInch, .portrait): return 155
+        case (.thirteenInch, .landscape): return 224
+        }
+    }
+
+    /// Space left above and under a control, inside the bar.
+    public var controlClearance: CGFloat {
+        (Self.barHeight - topPadding - controlHeight) / 2
+    }
 }

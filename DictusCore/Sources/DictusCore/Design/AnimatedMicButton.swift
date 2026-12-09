@@ -76,6 +76,11 @@ public struct AnimatedMicButton: View {
     /// press would keep the mic shrunk while the dial grows it.
     public let showsPressFeedback: Bool
 
+    /// The pill's size, glyph and halo placement (#1181): `.phone` everywhere but in the
+    /// keyboard bar on an iPad with the « Clavier iPad » switch on, which passes `.pad`.
+    /// Ignored in circle mode: the Home mic keeps its 72 pt circle and its outside halo.
+    public let pillMetrics: MicPillMetrics
+
     public let onTap: () -> Void
 
     public init(status: DictationStatus,
@@ -84,6 +89,7 @@ public struct AnimatedMicButton: View {
                 animatesIdleGlow: Bool = true,
                 face: MicFace? = nil,
                 showsPressFeedback: Bool = true,
+                pillMetrics: MicPillMetrics = .phone,
                 onTap: @escaping () -> Void) {
         self.status = status
         self.isPill = isPill
@@ -91,6 +97,7 @@ public struct AnimatedMicButton: View {
         self.animatesIdleGlow = animatesIdleGlow
         self.face = face
         self.showsPressFeedback = showsPressFeedback
+        self.pillMetrics = pillMetrics
         self.onTap = onTap
     }
 
@@ -122,9 +129,14 @@ public struct AnimatedMicButton: View {
     /// Reduce Motion stills the idle glow, as `animatesIdleGlow == false` does (#489).
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Circle mode: 72pt diameter. Pill mode: 56x36 capsule for keyboard toolbar.
-    private var buttonWidth: CGFloat { isPill ? 56 : 72 }
-    private var buttonHeight: CGFloat { isPill ? 36 : 72 }
+    /// Circle mode: 72pt diameter. Pill mode: `pillMetrics`, 56x36 in the keyboard toolbar
+    /// (72x46 on an iPad with the switch on, #1181).
+    private var buttonWidth: CGFloat { isPill ? pillMetrics.width : 72 }
+    private var buttonHeight: CGFloat { isPill ? pillMetrics.height : 72 }
+
+    /// Whether the halo is drawn as a ring inside the pill's edge, over the fill (#1181).
+    /// Never in circle mode.
+    private var ringsInside: Bool { isPill && pillMetrics.ringsInside }
 
     /// Returns Capsule or Circle based on isPill.
     /// WHY AnyShape: @ViewBuilder wraps conditionals in _ConditionalContent which
@@ -155,8 +167,11 @@ public struct AnimatedMicButton: View {
             onTap()
         } label: {
             ZStack {
-                // Background ring effects
-                ringEffect
+                // Background ring effects. An inside ring (#1181) is drawn over the fill
+                // instead, below: behind it, the fill would hide it.
+                if !ringsInside {
+                    ringEffect
+                }
 
                 // Main button shape (circle or pill)
                 mainShape()
@@ -175,6 +190,10 @@ public struct AnimatedMicButton: View {
                         .frame(width: buttonWidth, height: buttonHeight)
                 }
 
+                if ringsInside {
+                    ringEffect
+                }
+
                 // Mic icon, or the armed mode's face on the Home mic
                 if let restingFace {
                     VStack(spacing: 1) {
@@ -189,7 +208,7 @@ public struct AnimatedMicButton: View {
                     .foregroundColor(.white)
                 } else {
                     Image(systemName: "mic.fill")
-                        .font(.system(size: isPill ? 14 : 16, weight: .medium))
+                        .font(.system(size: isPill ? pillMetrics.glyphSize : 16, weight: .medium))
                         .foregroundColor(.white)
                         .scaleEffect(status == .recording ? pulseScale * 0.9 + 0.1 : 1.0)
                 }
@@ -263,13 +282,22 @@ public struct AnimatedMicButton: View {
     /// Placed against the corner of the *button*, not of the ring: the ring is a glow
     /// and has no edge the eye reads as the button's own.
     private var badgeOffset: CGSize {
-        isPill ? CGSize(width: 24, height: 13) : CGSize(width: 25, height: 25)
+        isPill ? pillMetrics.badgeOffset : CGSize(width: 25, height: 25)
     }
 
     // MARK: - Ring Effects
 
     @ViewBuilder
     private var ringEffect: some View {
+        if ringsInside {
+            insideRingEffect
+        } else {
+            outsideRingEffect
+        }
+    }
+
+    @ViewBuilder
+    private var outsideRingEffect: some View {
         switch status {
         case .idle, .ready, .failed:
             // Glass ring with soft glow pulsing 0.3-0.6 opacity over 2s
@@ -283,6 +311,28 @@ public struct AnimatedMicButton: View {
         case .transcribing, .processing, .requested:
             // Static glass ring during transcription and the LLM stage
             DictusHalo(isPill: isPill, color: .dictusAccent, opacity: 0.4, lineWidth: 2)
+        }
+    }
+
+    /// The iPad pill's halo (#1181): the same three states as a ring just inside the pill's
+    /// edge, so nothing overhangs the 72 × 46 pill in the 52 pt bar.
+    ///
+    /// - White, not the status colour: the ring now lies on the pill's own fill, which already
+    ///   carries the status (accent at rest, red recording), and an accent ring on an accent
+    ///   fill would not show.
+    /// - The recording pulse breathes the ring's opacity (0.5 to 0.95) instead of scaling it:
+    ///   scaled 1.3 times it would leave the pill, which is what this placement removes.
+    @ViewBuilder
+    private var insideRingEffect: some View {
+        let size = CGSize(width: buttonWidth, height: buttonHeight)
+        switch status {
+        case .idle, .ready, .failed:
+            DictusHalo(isPill: true, color: .white, opacity: glowOpacity, lineWidth: 2, insideOf: size)
+        case .recording:
+            DictusHalo(isPill: true, color: .white, opacity: 0.5 + Double(pulseScale - 1) * 1.5,
+                       lineWidth: 3, insideOf: size)
+        case .transcribing, .processing, .requested:
+            DictusHalo(isPill: true, color: .white, opacity: 0.4, lineWidth: 2, insideOf: size)
         }
     }
 
@@ -411,28 +461,51 @@ public struct AnimatedMicButton: View {
 /// behind — 66 × 46 around the 56 × 36 pill — with a coloured stroke on its edge.
 /// It is a *background*: the caller draws its button on top, centred, and the ring
 /// shows as a 5 pt rim around it.
+///
+/// With `insideOf` (#1181, the iPad bar), it is instead a bare stroke just inside the edge of
+/// a control of that size, with no glass: an *overlay*, drawn over the control.
 public struct DictusHalo: View {
     public let isPill: Bool
     public let color: Color
     public let opacity: Double
     public let lineWidth: CGFloat
+    /// The control the ring lies inside, or nil for the glass ring outside it.
+    public let insideSize: CGSize?
 
     /// The ring's size for each shape: 66 × 46 for the pill, 92 for the circle.
     public static func size(isPill: Bool) -> CGSize {
         isPill ? CGSize(width: 66, height: 46) : CGSize(width: 92, height: 92)
     }
 
-    public init(isPill: Bool, color: Color, opacity: Double, lineWidth: CGFloat) {
+    public init(isPill: Bool, color: Color, opacity: Double, lineWidth: CGFloat,
+                insideOf insideSize: CGSize? = nil) {
         self.isPill = isPill
         self.color = color
         self.opacity = opacity
         self.lineWidth = lineWidth
+        self.insideSize = insideSize
     }
 
     public var body: some View {
+        if let insideSize {
+            // `strokeBorder` keeps the whole line inside the shape's frame.
+            Group {
+                if isPill {
+                    Capsule().strokeBorder(color.opacity(opacity), lineWidth: lineWidth)
+                } else {
+                    Circle().strokeBorder(color.opacity(opacity), lineWidth: lineWidth)
+                }
+            }
+            .frame(width: insideSize.width, height: insideSize.height)
+        } else {
+            outsideRing
+        }
+    }
+
+    private var outsideRing: some View {
         let size = Self.size(isPill: isPill)
         let shape = isPill ? AnyShape(Capsule()) : AnyShape(Circle())
-        shape
+        return shape
             .fill(Color.clear)
             .frame(width: size.width, height: size.height)
             .dictusGlass(in: shape)
