@@ -93,8 +93,9 @@ public enum KnownAppSchemes {
     /// **Verified to resume:** `com.apple.mobilenotes`, `com.apple.MobileSMS`,
     /// `net.whatsapp.WhatsApp`, `com.apple.mobilemail`, `com.github.stormbreaker.prod`,
     /// `com.openai.chat`, `com.tinyspeck.chatlyio` (all on device, 2026-09-11), plus
-    /// `com.apple.reminders` on a simulator, and `com.t3tools.t3code` (on device, T3 Code
-    /// 1.2.0, 2026-09-22). `com.apple.MobileSMS` re-checked on device 2026-10-01.
+    /// `com.apple.reminders` on a simulator, `com.t3tools.t3code` (on device, T3 Code
+    /// 1.2.0, 2026-09-22), and `ai.opencode.mobilecode` (on device, OpenCode 1.0.2,
+    /// 2026-12-09). `com.apple.MobileSMS` re-checked on device 2026-10-01.
     /// **Rejected by measurement:** `com.apple.mobilesafari` and `com.anthropic.claude`,
     /// both now in `knownNoSchemeHosts`.
     ///
@@ -193,6 +194,11 @@ public enum KnownAppSchemes {
         // about this entry. NOT the `.dev`, `.preview` or `.swiftui` bundles: nobody
         // outside T3's team runs them, and none was tested.
         "com.t3tools.t3code": "t3code://",
+        // Verified on device, OpenCode 1.0.2, 2026-12-09: back on the same session with the
+        // draft intact. The app ignores a URL with no host, so the bare scheme only wakes
+        // it. NOT `opencode://last-session`, which navigates; its universal link on
+        // opencode.ai covers `/pair` only.
+        "ai.opencode.mobilecode": "opencode://",
         "ai.x.GrokApp": "grok://",
         "md.obsidian": "obsidian://",
         "im.monica.app.monica": "monica://",
