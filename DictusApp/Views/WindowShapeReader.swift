@@ -1,0 +1,104 @@
+// DictusApp/Views/WindowShapeReader.swift
+// Reads what the window says about the screen it is on, for the swipe-back screen (#1185).
+import SwiftUI
+import UIKit
+import DictusCore
+
+/// Reports the window's `WindowShape`: size, safe-area insets, concentric radius per corner
+/// and the camera hole. Placed behind a view with `.ignoresSafeArea()`, so its own bounds
+/// are the window's.
+///
+/// WHY UIKit: the per-corner radius (`cornerConfiguration`, iOS 26) and the camera region
+/// (`reservedRegions(kind: .occlusion)`, iOS 27.1) are UIView APIs with no SwiftUI
+/// counterpart. Both are public; neither reads the idiom or the model.
+struct WindowShapeReader: UIViewRepresentable {
+    let onChange: (WindowShape) -> Void
+
+    func makeUIView(context: Context) -> WindowShapeProbeView {
+        let view = WindowShapeProbeView()
+        view.onChange = onChange
+        return view
+    }
+
+    func updateUIView(_ uiView: WindowShapeProbeView, context: Context) {
+        uiView.onChange = onChange
+    }
+}
+
+final class WindowShapeProbeView: UIView {
+    var onChange: ((WindowShape) -> Void)?
+    private var lastReported: WindowShape?
+
+    /// A camera is a region this small; the occlusion regions also hold the whole status
+    /// strip (402 × 54 on an iPhone 17 Pro) and the Duo's column (84 × 174).
+    private static let cameraMaxSide: CGFloat = 60
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        backgroundColor = .clear
+        if #available(iOS 26.0, *) {
+            // Concentric with the window: on a view the window's size, that is the radius
+            // of the glass itself, per corner (the closed Duo's hinge side is 8, not 59).
+            cornerConfiguration = .corners(radius: .containerConcentric())
+        }
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not used")
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        setNeedsLayout()
+    }
+
+    override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        setNeedsLayout()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        report()
+    }
+
+    private func report() {
+        guard let window, window.bounds.width > 0, window.bounds.height > 0 else { return }
+        let insets = window.safeAreaInsets
+        let shape = WindowShape(
+            size: window.bounds.size,
+            safeArea: .init(top: insets.top, left: insets.left, bottom: insets.bottom, right: insets.right),
+            cornerRadii: cornerRadii(),
+            cameraHole: cameraHole()
+        )
+        guard shape != lastReported else { return }
+        lastReported = shape
+        // Not during layout: the callback writes SwiftUI state.
+        DispatchQueue.main.async { [onChange] in onChange?(shape) }
+    }
+
+    /// The window's radius per corner, or nil when the system cannot say (before iOS 26,
+    /// or before this view fills the window).
+    private func cornerRadii() -> WindowShape.Corners? {
+        guard #available(iOS 26.0, *), let window,
+              convert(bounds, to: window).equalTo(window.bounds) else { return nil }
+        return WindowShape.Corners(
+            topLeft: effectiveRadius(corner: .topLeft),
+            topRight: effectiveRadius(corner: .topRight),
+            bottomLeft: effectiveRadius(corner: .bottomLeft),
+            bottomRight: effectiveRadius(corner: .bottomRight)
+        )
+    }
+
+    /// The smallest active occlusion region of camera size, without its margins.
+    private func cameraHole() -> CGRect? {
+        guard #available(iOS 27.1, *) else { return nil }
+        return reservedRegions(kind: .occlusion)
+            .filter(\.isActive)
+            .map { $0.frame.inset(by: $0.margins) }
+            .filter { $0.width <= Self.cameraMaxSide && $0.height <= Self.cameraMaxSide }
+            .min { $0.width * $0.height < $1.width * $1.height }
+    }
+}
