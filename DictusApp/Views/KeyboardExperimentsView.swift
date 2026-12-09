@@ -47,6 +47,14 @@ struct KeyboardExperimentsView: View {
     private var iPadKeyboard = KeyboardFeatureSettings.Defaults.iPadLayout
     #endif
 
+    /// The Pro accent colour's two test switches (#1186). The rule they feed is
+    /// `AccentSettings.effective`; the page shows them in test builds only.
+    @AppStorage(AccentSettings.Keys.proPaletteSwitch, store: AccentSettings.switchStore)
+    private var proPalette = AccentSettings.Defaults.proPaletteSwitch
+
+    @AppStorage(AccentSettings.Keys.adjustedBlueSwitch, store: AccentSettings.switchStore)
+    private var adjustedBlue = AccentSettings.Defaults.adjustedBlueSwitch
+
     @State private var showAdaptiveTouchResetConfirmation = false
 
     /// What the keyboard has learned so far, from the App Group file it writes each time it
@@ -65,6 +73,9 @@ struct KeyboardExperimentsView: View {
             iPadKeyboardSection
             #endif
             spokenNumbersSection
+            if AccentSettings.forThisProcess().areSwitchesAvailable {
+                accentSection
+            }
         }
         .scrollContentBackground(.hidden)
         .background(Color.dictusBackground.ignoresSafeArea())
@@ -200,5 +211,20 @@ struct KeyboardExperimentsView: View {
         } footer: {
             Text("Dictated numbers, dates and times are written in digits: “twenty-three euros” becomes “23 euros”. French and English only.")
         }
+    }
+
+    /// The Pro accent colour (#1186). Each flip reloads `AccentTheme`, so the app repaints at
+    /// once; the keyboard reads the colour at its next start.
+    private var accentSection: some View {
+        Section {
+            Toggle("Pro accent colors", isOn: $proPalette)
+                .accessibilityIdentifier("settings.keyboard.experiments.proPalette")
+            Toggle("Adjusted blue", isOn: $adjustedBlue)
+                .accessibilityIdentifier("settings.keyboard.experiments.adjustedBlue")
+        } footer: {
+            Text("Pro accent colors: Appearance in Settings, where Dictus Pro subscribers pick their color. Adjusted blue: a blue that is easier to read in light mode, for everyone. TestFlight and Debug builds only.")
+        }
+        .onChange(of: proPalette) { _, _ in AccentTheme.shared.reload() }
+        .onChange(of: adjustedBlue) { _, _ in AccentTheme.shared.reload() }
     }
 }

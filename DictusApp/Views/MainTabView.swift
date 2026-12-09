@@ -335,6 +335,11 @@ struct MainTabView: View {
                 .onChange(of: proStatus.hasResolvedEntitlements) { _, resolved in
                     if resolved { trialCoordinator.evaluate(canPresent: mayRaiseTrialScreens) }
                 }
+                // The Pro accent colour (#1186) is drawn only while Pro is active: a trial
+                // that ends or a purchase that lands repaints the app without a relaunch.
+                .onChange(of: proStatus.isProActive) { _, _ in
+                    AccentTheme.shared.reload()
+                }
             }
 
             // Full-screen recording overlay covers everything including tab bar.
