@@ -208,6 +208,16 @@ struct SettingsView: View {
     }
     #endif
 
+    /// The Pro palette switch (#1186), on the Experiments page. Observed so the Appearance
+    /// row comes and goes with it.
+    @AppStorage(AccentSettings.Keys.proPaletteSwitch, store: AccentSettings.switchStore)
+    private var proPaletteSwitch = AccentSettings.Defaults.proPaletteSwitch
+
+    /// The switch acts in test builds only (`AccentSettings`): the App Store never lists the row.
+    private var appearanceRowVisible: Bool {
+        proPaletteSwitch && AccentSettings.forThisProcess().areSwitchesAvailable
+    }
+
     // MARK: - Body
 
     var body: some View {
@@ -337,6 +347,13 @@ struct SettingsView: View {
             Section {
                 pageRow("Keyboard", opens: .keyboard)
                     .accessibilityIdentifier("settings.keyboard")
+            }
+
+            if appearanceRowVisible {
+                Section {
+                    pageRow("Appearance", opens: .appearance)
+                        .accessibilityIdentifier("settings.appearance")
+                }
             }
 
             #if DEBUG

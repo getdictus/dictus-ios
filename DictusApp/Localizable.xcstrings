@@ -1148,6 +1148,29 @@
         }
       }
     },
+    "Accent color" : {
+      "comment" : "Settings › Appearance (#1186): header above the six color swatches.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akzentfarbe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color de acento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couleur d’accent"
+          }
+        }
+      }
+    },
     "Accept" : {
       "comment" : "Vocabulary suggestion row button: review, then add the variant to the term (#512 step 2).",
       "localizations" : {
@@ -1236,6 +1259,121 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toucher adaptatif"
+          }
+        }
+      }
+    },
+    "Adjusted blue" : {
+      "comment" : "Settings › Keyboard › Experiments (#1186): switch that draws the blue with values that pass the contrast checks, for every user. TestFlight and Debug builds only.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angepasstes Blau"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azul ajustado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleu ajusté"
+          }
+        }
+      }
+    },
+    "Appearance" : {
+      "comment" : "Settings › Appearance (#1186): the row in Settings and the page title. Shown only while the Pro accent colors switch is on.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erscheinungsbild"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apariencia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apparence"
+          }
+        }
+      }
+    },
+    "Blue" : {
+      "comment" : "Settings › Appearance (#1186): the accent color Bleu, the brand blue.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blau"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azul"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleu"
+          }
+        }
+      }
+    },
+    "Gold" : {
+      "comment" : "Settings › Appearance (#1186): the accent color Or.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gold"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Or"
+          }
+        }
+      }
+    },
+    "Graphite" : {
+      "comment" : "Settings › Appearance (#1186): the accent color Graphite, a blue grey.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafito"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphite"
           }
         }
       }
@@ -5455,6 +5593,29 @@
         }
       }
     },
+    "Orchid" : {
+      "comment" : "Settings › Appearance (#1186): the accent color Orchidée, a pink purple.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orchidee"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orquídea"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orchidée"
+          }
+        }
+      }
+    },
     "Paste transcription" : {
       "comment" : "Settings › Keyboard › Experiments: toggle for the keyboard pill that pastes a dictation the keyboard could not insert (#881).",
       "localizations" : {
@@ -5497,6 +5658,98 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Préparation…"
+          }
+        }
+      }
+    },
+    "Preview only. Your color applies to the app and the keyboard with Dictus Pro." : {
+      "comment" : "Settings › Appearance (#1186): footer under the swatches for a user without Dictus Pro: the swatches only change the preview.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Vorschau. Mit Dictus Pro gilt deine Farbe für die App und die Tastatur."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo vista previa. Tu color se aplica a la app y al teclado con Dictus Pro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aperçu uniquement. Votre couleur s’applique à l’app et au clavier avec Dictus Pro."
+          }
+        }
+      }
+    },
+    "Preview, %@" : {
+      "comment" : "Settings › Appearance (#1186): VoiceOver label of the preview card. %@ is the color's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschau, %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vista previa, %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aperçu, %@"
+          }
+        }
+      }
+    },
+    "Pro accent colors" : {
+      "comment" : "Settings › Keyboard › Experiments (#1186): switch that adds Appearance to Settings. TestFlight and Debug builds only.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro-Akzentfarben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colores de acento Pro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couleurs d’accent Pro"
+          }
+        }
+      }
+    },
+    "Pro accent colors: Appearance in Settings, where Dictus Pro subscribers pick their color. Adjusted blue: a blue that is easier to read in light mode, for everyone. TestFlight and Debug builds only." : {
+      "comment" : "Settings › Keyboard › Experiments (#1186): footer under the two accent color switches.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro-Akzentfarben: die Seite Erscheinungsbild in den Einstellungen, auf der Dictus-Pro-Abonnenten ihre Farbe wählen. Angepasstes Blau: ein Blau, das im hellen Modus besser lesbar ist, für alle. Nur in TestFlight- und Debug-Builds."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colores de acento Pro: la página Apariencia en Ajustes, donde quien está suscrito a Dictus Pro elige su color. Azul ajustado: un azul más legible en modo claro, para todos. Solo en compilaciones TestFlight y Debug."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couleurs d’accent Pro : la page Apparence dans Réglages, où un abonné Dictus Pro choisit sa couleur. Bleu ajusté : un bleu plus lisible en mode clair, pour tout le monde. Builds TestFlight et Debug uniquement."
           }
         }
       }
@@ -5773,6 +6026,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisie par glissement"
+          }
+        }
+      }
+    },
+    "Teal" : {
+      "comment" : "Settings › Appearance (#1186): the accent color Sarcelle, a blue green.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petrol"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verde azulado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sarcelle"
+          }
+        }
+      }
+    },
+    "The app and the keyboard use this color." : {
+      "comment" : "Settings › Appearance (#1186): footer under the swatches for a Dictus Pro user.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App und die Tastatur verwenden diese Farbe."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app y el teclado usan este color."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app et le clavier utilisent cette couleur."
           }
         }
       }
@@ -6999,6 +7298,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Type"
+          }
+        }
+      }
+    },
+    "Violet" : {
+      "comment" : "Settings › Appearance (#1186): the accent color Violet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Violett"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Violeta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Violet"
           }
         }
       }
