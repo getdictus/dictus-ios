@@ -14,6 +14,7 @@
 - `pro.trial`: A 14-day trial announced at the end of onboarding.
 - `pro.trial-end`: End-of-trial paywall (the paywall only, no hub), one screen since #913: « Votre essai est terminé », a one-line recap (« En 14 jours : 6 638 mots dictés, 1 h 22 min gagnées », each value left out at zero), the plans, « Garder Dictus Pro » and « Continuer gratuitement ».
 - `pro.demo`: « Voir la démonstration » on each Pro feature's page.
+- `pro.accent-color`: Réglages → Apparence (#1186, #1195), test builds only, while « Couleurs d’accent Pro » is on (Réglages → Clavier → Expériences): six swatches (Bleu, Violet, Orchidée, Sarcelle, Or, Graphite) and a preview. With Pro, a tap stores the colour and the whole app repaints at once; the keyboard takes it at its next start. Without Pro, a « PRO » badge and the preview only: nothing is stored, the app stays blue. « Bleu ajusté », the second switch, draws the contrast-passing blue for everyone.
 
 ## How to get to it (user POV)
 
@@ -46,6 +47,17 @@ Trial hub, then the paywall it opens (#913):
 
 Trial states can be forced from Réglages → Developer → « Reverse trial (#593) » (Debug builds).
 
+Accent colour (#1186), Debug or TestFlight build:
+
+```bash
+.claude/skills/verify-dictus-ios/scripts/drive.sh set-default dictus.accent.proPaletteEnabled -bool YES   # or the switch on the Experiments page
+.claude/skills/verify-dictus-ios/scripts/drive.sh relaunch
+.claude/skills/verify-dictus-ios/scripts/drive.sh tab Réglages
+.claude/skills/verify-dictus-ios/scripts/drive.sh tap-id settings.appearance        # scroll to « Clavier » first
+.claude/skills/verify-dictus-ios/scripts/drive.sh tap-id settings.appearance.swatch.violet   # blue, violet, orchid, teal, gold, graphite
+.claude/skills/verify-dictus-ios/scripts/evidence.sh appearance-violet
+```
+
 ## Gotchas
 
 - **Prices need simslim's `store` category.** On the slimmed device `launch.sh` creates, `loadProducts` fails with « Impossible de communiquer avec une application d'aide » (StoreKit's daemon is disabled) and the paywall's buy button stays at « … ». `simslim on <udid> --keep com.apple.remindd --except store` (reboots the device, keeps the install) brings the prices back: on 2026-10-22 an iPhone 17 / iOS 26.5 device showed Yearly $39.99 and Lifetime $79.99 (US storefront). That proves the paywall renders its plans, not that App Store Connect serves the real prices to a French account: that stays a device check.
@@ -62,3 +74,4 @@ Trial states can be forced from Réglages → Developer → « Reverse trial (#5
 - **Same hero on hub and paywall (#913):** measured hero frame, hub → offers: iPhone 17 Pro Max y = 70.0 on both, « Dictus Pro » bottom 214.1 on both; iPhone SE y = 22.0, bottom 104.0. Plan switching measured with the headline's frame (unchanged through Annuel → À vie → Annuel). Recordings: `docs/agents/evidence/913/plan-switch-iphone17promax.mp4`, `plan-switch-iphonese.mp4`.
 - **Label taps on an iPhone 17 Pro Max (2026-11-11):** `axe tap --label` on the Home Pro card (« Dictus Pro, 4 fonctionnalités actives ») did not open it there, while the same tap works on an iPhone SE. Open the hub from Réglages, or tap the centre of the element's frame.
 - **Captures (#913):** the current screens are in `docs/agents/evidence/913/`: `after-free-light-iphone17promax-fr.png`, `after-free-light-iphonese-fr.png`, `after-trial-ended-light-iphone17promax-fr.png`, `after-trial-ended-light-iphonese-fr.png`, `after-hero-trial-hub-iphone17promax-fr.png`, `after-hero-trial-offers-iphone17promax-fr.png` (and `-iphonese-`), `after-hub-forced-pro-light-iphone17promax-fr.png`, `after-hub-pushed-vocabulary-iphone17promax-fr.png`. The copies in `docs/agents/screens/` (`app.paywall.png`, `app.paywall.trial-ended.png`, `app.pro.hub.png`) still show the first #913 layout (small wordmark in the bar) and are to be re-captured.
+- **Accent colour (#1186):** the switches act in test builds only. A simulator Release build has no receipt, so it reads as the App Store: no Experiments section, no Appearance row, blue whatever is stored. The App Group keys are `dictus.accent.proPaletteEnabled`, `dictus.accent.adjustedBlueEnabled` and `dictus.accent.palette` (`blue`, `violet`, `orchid`, `teal`, `gold`, `graphite`). The keyboard reads the colour once per process until #1186's PR 3; reinstalling ends its process. Captures: `proofs/1195`, `docs/agents/evidence/1186-1195/`.
