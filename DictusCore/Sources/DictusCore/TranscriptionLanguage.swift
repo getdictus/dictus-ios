@@ -390,9 +390,12 @@ public struct TranscriptionLanguagePolicy: Equatable, Sendable, Codable {
     /// is the whole reason the engine is in the catalogue.
     ///
     /// Apple's recognizer takes exactly one locale, the chosen dictation language.
+    ///
+    /// Cohere Nano honours it too (#1164): the code is the language slot of its prompt, and
+    /// `nil` (`.autoDetect` only) lets the model detect. See `CohereNanoLanguage`.
     public var sttLanguageIsEffective: Bool {
         switch engine {
-        case .whisperKit, .nemotron, .apple:
+        case .whisperKit, .nemotron, .apple, .cohere:
             return true
         case .parakeet:
             return false

@@ -267,7 +267,9 @@ public struct ModelInfo: Identifiable {
             // Hide the FluidAudio models on iOS 16. Nemotron takes Parakeet's gate (#558):
             // iOS 17 is also FluidAudio 0.15.7's own floor.
             switch model.engine {
-            case .parakeet, .nemotron:
+            case .parakeet, .nemotron, .cohere:
+                // Cohere Nano (#1164): FluidAudio's floor again, and its bundles declare iOS 17.
+                // Whether the Models screen offers it is `CohereNanoExperiment`'s call.
                 return isIOS17OrLater
             case .whisperKit:
                 return true
@@ -449,6 +451,34 @@ public struct ModelInfo: Identifiable {
             // 665 MB model on an iPhone has never been watched, and it is the one reading
             // #558 exists to take: a default that cut it off would turn that measurement
             // into a failure. Same reasoning as Turbo's, see there.
+            prewarmTimeoutSeconds: 300
+            // No `firstPreparationSeconds` until a device reading exists (#432's rule).
+        ),
+        // Cohere Transcribe 2 Nano, INT8 encoder + FP16 decoder (#1164). An ADDED option behind
+        // `CohereNanoExperiment`, never a replacement: `recommendedIdentifier` never returns it.
+        // The study (docs/research/1164-cohere-transcribe-2-nano.md) measured it on a Mac only.
+        ModelInfo(
+            identifier: CohereNanoModelRepository.catalogueIdentifier,
+            displayName: "Cohere Nano",
+            // Measured 2026-12-09 from the repository tree at `98f452ae`: the three entries
+            // `CohereNanoModelRepository.downloadPrefixes` selects, encoder 361 MB, decoder
+            // 168 MB, vocabulary 0.3 MB. The downloader takes exactly those, so this is the
+            // download.
+            sizeBytes: 529_794_507,
+            engine: .cohere,
+            // HAND-ASSIGNED. On our French recordings the study measured 4.2 % WER against
+            // Whisper Small's 7.7 % and Parakeet's 12.5 % on the readings without drift [Mac];
+            // English within a point of both. Parakeet's 0.85 is the closest honest claim
+            // until a device run says otherwise.
+            accuracyScore: 0.85,
+            // UNMEASURED ON A PHONE. 43x real time on a Mac against Parakeet's 89x and Whisper
+            // Small's 29x: between the two.
+            speedScore: 0.8,
+            description: "Accurate in French, 14 languages (Cohere)",
+            visibility: .available,
+            // Nemotron's 300 s, for Nemotron's reason: a first compile of this model on an
+            // iPhone has never been watched, and a default that cut it off would turn the
+            // first device test into a failure.
             prewarmTimeoutSeconds: 300
             // No `firstPreparationSeconds` until a device reading exists (#432's rule).
         ),
@@ -825,8 +855,27 @@ public struct ModelInfo: Identifiable {
         // matrix (#931, see `DeviceCapabilities.isIPadProM4`). Same consequences: the
         // Available row is greyed, the recommendation falls back through `isSupported`,
         // and an installed Turbo stays usable from the Downloaded section.
+        if identifier == CohereNanoModelRepository.catalogueIdentifier {
+            return Self.cohereNanoIncompatibilityReason(on: capabilities)
+        }
         guard Self.turboIdentifiers.contains(identifier) else { return nil }
         if capabilities.isPreA15 || capabilities.isIPadProM4 { return .hardwareGeneration }
+        return capabilities.physicalMemoryGB >= 6 ? nil : .insufficientMemory(requiredGB: 6)
+    }
+
+    /// Cohere Nano's device floor (#1164): an A15 or later with 6 GB of memory or more,
+    /// Whisper Turbo's floor without Turbo's iPad Pro M4 exception, which is about a Turbo
+    /// compile.
+    ///
+    /// A DECISION, NOT A MEASUREMENT. Nobody has run Nano on an iPhone yet. What it rests on:
+    /// the download is Turbo's size (530 MB against 646 MB) and the Neural Engine holds the
+    /// weights outside the footprint a Mac reports (200 MB peak there); Hex, which ships Nano
+    /// on iPhone, asks for 1,000 MiB free before loading it in its app (`CohereNanoModelStore`,
+    /// anomalyco/hex#3548). A 4 GB A15 (iPhone 13, 13 mini) is left out until a device test
+    /// says it holds. The first iPhones offered it: iPhone 13 Pro and 13 Pro Max, iPhone 14
+    /// and 14 Plus.
+    static func cohereNanoIncompatibilityReason(on capabilities: DeviceCapabilities) -> IncompatibilityReason? {
+        if capabilities.isPreA15 { return .hardwareGeneration }
         return capabilities.physicalMemoryGB >= 6 ? nil : .insufficientMemory(requiredGB: 6)
     }
 
