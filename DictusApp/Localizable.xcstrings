@@ -1926,6 +1926,28 @@
         }
       }
     },
+    "Apple Intelligence isn't supported on this device. Polish requires an iPad with an M1 chip or later, or an iPad mini with an A17 Pro chip or later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence wird auf diesem Gerät nicht unterstützt. Zum Verfeinern des Transkripts brauchst du ein iPad mit M1 Chip oder neuer oder ein iPad mini mit A17 Pro Chip oder neuer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence no es compatible con este dispositivo. Pulir la transcripción requiere un iPad con chip M1 o posterior, o un iPad mini con chip A17 Pro o posterior."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence n’est pas prise en charge sur cet appareil. Polir la transcription nécessite un iPad doté d’une puce M1 ou ultérieure, ou un iPad mini doté d’une puce A17 Pro ou ultérieure."
+          }
+        }
+      }
+    },
     "Apple Intelligence isn't supported on this device. Polish requires an iPhone 15 Pro / 15 Pro Max or newer." : {
       "localizations" : {
         "de" : {

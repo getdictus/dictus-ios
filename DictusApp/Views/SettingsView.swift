@@ -654,7 +654,13 @@ struct SettingsView: View {
     /// no footer is shown (the toggle alone is enough).
     @ViewBuilder
     private var polishStateFooter: some View {
+        #if DEBUG
+        // #1058: the Debug "Simulate no Apple Intelligence" switch shows the
+        // unsupported-device notice, which no simulator reports on its own.
+        let state = appleIntelligenceUnsupported ? .deviceNotEligible : PolishAvailability.state
+        #else
         let state = PolishAvailability.state
+        #endif
         if state != .available {
             VStack(alignment: .leading, spacing: 6) {
                 Text(polishStateMessage(for: state))
@@ -690,6 +696,11 @@ struct SettingsView: View {
         case .modelNotReady:
             return "The Apple Intelligence model is downloading on your device. Try again in a few minutes."
         case .deviceNotEligible:
+            // #1058: an iPad has its own chip list (support.apple.com/121115). Read from the
+            // hardware identifier, since the iPhone-only app reports `.phone` on an iPad.
+            if DeviceCapabilities.current().isIPad {
+                return "Apple Intelligence isn't supported on this device. Polish requires an iPad with an M1 chip or later, or an iPad mini with an A17 Pro chip or later."
+            }
             return "Apple Intelligence isn't supported on this device. Polish requires an iPhone 15 Pro / 15 Pro Max or newer."
         case .osTooOld:
             return "Polish requires iOS 26 or later."
