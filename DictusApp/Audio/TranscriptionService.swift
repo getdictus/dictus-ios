@@ -119,8 +119,9 @@ class TranscriptionService {
 
         let config = WhisperKitConfig(
             modelFolder: modelPath,
-            // Issues #370/#612: pre-A14 chips need the audio encoder off the Neural Engine.
-            computeOptions: WhisperComputeOptions.current(),
+            // Issues #370/#612: pre-A14 chips need the audio encoder off the Neural Engine;
+            // #897: so does Turbo's on an A20 and later.
+            computeOptions: WhisperComputeOptions.current(forModel: URL(fileURLWithPath: modelPath).lastPathComponent),
             verbose: false,
             prewarm: true,
             load: true,

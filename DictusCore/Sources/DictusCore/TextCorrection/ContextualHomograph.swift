@@ -42,6 +42,23 @@ public struct ContextualHomograph: Sendable {
     /// `A demandé`, the letter (`A et B`) and initials (`E. T. A. Hoffmann`).
     public let accentedAtSentenceStart: Bool
 
+    // MARK: Right context (#980)
+
+    /// The word right after proves the accented spelling (`une machine a laver` -> `à
+    /// laver`). Read once that word is committed: `retroactiveForm`.
+    public let accentedBefore: Set<String>
+    /// The word right after proves the typed spelling, so an accented spelling this keyboard
+    /// wrote at the space is taken back (`la boulangerie à` -> `a fermé`).
+    public let typedBefore: Set<String>
+    /// When not empty, the right context acts only after one of these words: `il et parti`
+    /// -> `est`, where `et` after a subject pronoun is never the conjunction, while
+    /// `venu et parti` stays.
+    public let retroactiveAfter: Set<String>
+    /// The right context acts at a clause's start too, a sentence's capital kept: `Sa va` ->
+    /// `Ça va`, `Ou est` -> `Où est`. Only for a pair whose typed spelling the next word alone
+    /// rules out, whatever comes before.
+    public let retroactiveAtClauseStart: Bool
+
     public init(
         typed: String,
         accented: String,
@@ -49,7 +66,11 @@ public struct ContextualHomograph: Sendable {
         accentedAfter: Set<String>,
         accentedTwoAfter: Set<String>,
         clauseOpeners: Set<String>,
-        accentedAtSentenceStart: Bool = false
+        accentedAtSentenceStart: Bool = false,
+        accentedBefore: Set<String> = [],
+        typedBefore: Set<String> = [],
+        retroactiveAfter: Set<String> = [],
+        retroactiveAtClauseStart: Bool = false
     ) {
         self.typed = typed
         self.accented = accented
@@ -58,6 +79,10 @@ public struct ContextualHomograph: Sendable {
         self.accentedTwoAfter = accentedTwoAfter
         self.clauseOpeners = clauseOpeners
         self.accentedAtSentenceStart = accentedAtSentenceStart
+        self.accentedBefore = accentedBefore
+        self.typedBefore = typedBefore
+        self.retroactiveAfter = retroactiveAfter
+        self.retroactiveAtClauseStart = retroactiveAtClauseStart
     }
 
     /// The accented spelling when the text before the cursor calls for it, else nil.
@@ -93,6 +118,59 @@ public struct ContextualHomograph: Sendable {
             if Self.matches(twoBack, accentedTwoAfter) { return accented }
         }
         return nil
+    }
+
+    /// The spelling the word after calls for, for a word committed one space ago, or nil to
+    /// leave it (#980).
+    ///
+    /// - Parameters:
+    ///   - typed: the word as the user typed it.
+    ///   - written: the word as the space bar wrote it, which is what the document holds.
+    ///   - next: the word committed right after it, as written.
+    ///   - before: the text before `written`, up to and including the boundary before it.
+    ///
+    /// Two directions:
+    /// - `typed` was written as typed and `next` is in `accentedBefore`: the accented
+    ///   spelling, unless the words before prove the typed one, by the same refusals as
+    ///   `accentedForm` (a subject, a clause opener, a name), or `retroactiveAfter` is not met.
+    /// - this keyboard wrote the accented spelling for `typed` and `next` is in `typedBefore`:
+    ///   `typed` again, with the capital `written` has. Only over this keyboard's own
+    ///   accent: an `à` the user typed is the user's.
+    ///
+    /// Lowercase only, apart from a take-back's capital and a sentence's first word where
+    /// `retroactiveAtClauseStart` allows it: a capital inside a sentence is a name or an
+    /// initial.
+    public func retroactiveForm(typed: String, written: String, next: String, before: String) -> String? {
+        let nextWord = next.replacingOccurrences(of: "\u{2019}", with: "'").lowercased()
+        if typed.lowercased() == self.typed, written.lowercased() == accented, written != typed,
+           typedBefore.contains(nextWord) {
+            return written.first?.isUppercase == true ? self.typed.uppercased() : self.typed
+        }
+        guard typed.lowercased() == self.typed, written == typed, accentedBefore.contains(nextWord) else { return nil }
+        let capitalised = typed != self.typed
+        let words = Self.clauseWords(before: Substring(before))
+        // At a clause's start there is no word before to read. For `a` the sentence start is
+        // `accentedForm`'s, and after a comma nothing is known; a pair the next word alone
+        // decides acts there, with the sentence's capital.
+        guard let previous = words.last else {
+            guard retroactiveAtClauseStart else { return nil }
+            guard capitalised else { return accented }
+            guard typed == self.typed.prefix(1).uppercased() + self.typed.dropFirst(),
+                  ProperNounGuard.isAtSentenceStart(context: before + typed, word: typed) else { return nil }
+            return accented.prefix(1).uppercased() + accented.dropFirst()
+        }
+        guard !capitalised else { return nil }
+        // A name can be the subject of the typed spelling (`Marie a`), as in `accentedForm`,
+        // and here also as a sentence's first word: `Pierre a manger` is `mangé` typed badly,
+        // not `à manger`. Only where the typed spelling has a subject at all: `Marie ma dit`
+        // is `m'a`.
+        if !typedAfter.isEmpty, previous.first?.isUppercase == true { return nil }
+        let lowered = words.map { $0.lowercased() }
+        let previousLowered = lowered[lowered.count - 1]
+        if !retroactiveAfter.isEmpty { return Self.matches(previousLowered, retroactiveAfter) ? accented : nil }
+        if Self.matches(previousLowered, typedAfter) { return nil }
+        if lowered.suffix(4).contains(where: { Self.matches($0, clauseOpeners) }) { return nil }
+        return accented
     }
 
     /// The words of the clause `text` ends in: everything after its last
