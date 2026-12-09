@@ -1,0 +1,153 @@
+// DictusCore/Sources/DictusCore/CohereNanoCapRecovery.swift
+// #1164: what Cohere Nano does when a window runs out of decode budget.
+import Foundation
+
+/// Recovers the words Cohere Nano drops when a window runs out of decode budget.
+///
+/// WHY: FluidAudio decodes Nano in 35 s windows with a token budget per window (251
+/// tokens with the v3 decoder). Dense continuous speech can exhaust it before the window
+/// ends; the decoder then stops and the window's tail is silently dropped, reported only
+/// by `CoherePipeline.TranscriptionResult.cappedWindows`. For a long dictation that is
+/// words lost with nothing on screen to say so.
+///
+/// So a capped result is decoded again in shorter pieces, each ending at a pause: 15 s
+/// first (a budget of ~17 tokens per second, far above speech), then halves of any piece
+/// that is still capped, down to a 4 s floor. A first pass that is not capped is returned
+/// unchanged, decoded once. What is still capped at the floor is reported in
+/// `Outcome.cappedWindows`, never hidden.
+///
+/// Kept free of FluidAudio: the decoder is a closure, so the splitting and the recursion
+/// are tested in `swift test` and the bench runs the exact same code as the app.
+public enum CohereNanoCapRecovery {
+
+    /// One decode of some audio: its text, and how many of its windows were capped.
+    public struct Decoded: Equatable, Sendable {
+        public let text: String
+        public let cappedWindows: Int
+
+        public init(text: String, cappedWindows: Int) {
+            self.text = text
+            self.cappedWindows = cappedWindows
+        }
+    }
+
+    /// The transcript and what it took to get it.
+    public struct Outcome: Equatable, Sendable {
+        public let text: String
+        /// Capped windows left in `text`. Zero unless a piece was still capped at the floor.
+        public let cappedWindows: Int
+        /// Capped windows of the first, whole-audio pass. Zero means `text` is that pass.
+        public let firstPassCappedWindows: Int
+        /// Decoder calls, the first pass included.
+        public let decodes: Int
+    }
+
+    public static let sampleRate = 16_000
+    /// Length of the pieces of the first retry.
+    public static let retryChunkSeconds = 15.0
+    /// Below this a capped piece is not split again.
+    public static let floorSeconds = 4.0
+    /// The pause is searched for in the last third of each piece.
+    static let searchFraction = 3
+    /// Energy is compared over 100 ms frames.
+    static let frameSamples = 1_600
+
+    /// Decodes `samples`, and decodes again in shorter pause-aligned pieces whatever a
+    /// capped pass dropped.
+    public static func transcribe(
+        _ samples: [Float],
+        decode: ([Float]) async throws -> Decoded
+    ) async throws -> Outcome {
+        let first = try await decode(samples)
+        guard first.cappedWindows > 0 else {
+            return Outcome(text: first.text, cappedWindows: 0, firstPassCappedWindows: 0, decodes: 1)
+        }
+        var decodes = 1
+        let recovered = try await recover(
+            samples, range: 0..<samples.count, known: first, decodes: &decodes, decode: decode)
+        return Outcome(
+            text: join(recovered.texts),
+            cappedWindows: recovered.capped,
+            firstPassCappedWindows: first.cappedWindows,
+            decodes: decodes)
+    }
+
+    /// The texts of `range`, in order, and the capped windows left in them. `known` is the
+    /// decode of the whole range when the caller already has it.
+    private static func recover(
+        _ samples: [Float],
+        range: Range<Int>,
+        known: Decoded?,
+        decodes: inout Int,
+        decode: ([Float]) async throws -> Decoded
+    ) async throws -> (texts: [String], capped: Int) {
+        let decoded: Decoded
+        if let known {
+            decoded = known
+        } else {
+            decoded = try await decode(Array(samples[range]))
+            decodes += 1
+        }
+        guard decoded.cappedWindows > 0 else { return ([decoded.text], 0) }
+
+        let chunk = Int(retryChunkSeconds * Double(sampleRate))
+        let floor = Int(floorSeconds * Double(sampleRate))
+        // Longer than a retry piece: cut into retry pieces. Otherwise: halves.
+        let pieceMax = range.count > chunk ? chunk : (range.count + 1) / 2
+        guard pieceMax >= floor else { return ([decoded.text], decoded.cappedWindows) }
+
+        var texts: [String] = []
+        var capped = 0
+        let pieces = pauseAlignedRanges(
+            samples, within: range, maxSamples: pieceMax, searchSamples: pieceMax / searchFraction)
+        for piece in pieces {
+            let part = try await recover(samples, range: piece, known: nil, decodes: &decodes, decode: decode)
+            texts += part.texts
+            capped += part.capped
+        }
+        return (texts, capped)
+    }
+
+    /// Contiguous pieces covering `range`, each at most `maxSamples`, each but the last
+    /// ending at the middle of the quietest 100 ms frame of its last `searchSamples`.
+    static func pauseAlignedRanges(
+        _ samples: [Float],
+        within range: Range<Int>,
+        maxSamples: Int,
+        searchSamples: Int
+    ) -> [Range<Int>] {
+        guard maxSamples > 0 else { return [range] }
+        var pieces: [Range<Int>] = []
+        var start = range.lowerBound
+        while range.upperBound - start > maxSamples {
+            let limit = start + maxSamples
+            let searchStart = max(start + 1, limit - max(searchSamples, frameSamples))
+            var bestEnd = limit
+            var bestEnergy = Float.greatestFiniteMagnitude
+            var frameStart = searchStart
+            while frameStart + frameSamples <= limit {
+                var energy: Float = 0
+                for index in frameStart..<(frameStart + frameSamples) {
+                    energy += samples[index] * samples[index]
+                }
+                if energy < bestEnergy {
+                    bestEnergy = energy
+                    bestEnd = frameStart + frameSamples / 2
+                }
+                frameStart += frameSamples / 2
+            }
+            pieces.append(start..<bestEnd)
+            start = bestEnd
+        }
+        pieces.append(start..<range.upperBound)
+        return pieces
+    }
+
+    /// Pieces are joined with one space; an empty piece (silence) adds nothing.
+    static func join(_ texts: [String]) -> String {
+        texts
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+    }
+}

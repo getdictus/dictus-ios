@@ -4,10 +4,11 @@ import PackageDescription
 // Study tool for #1164, never shipped: nothing in Dictus.xcodeproj or CI references it.
 //
 // One binary per FluidAudio version, because a package resolves one version only:
-// - FLUIDAUDIO_VERSION=0.15.8 (what DictusApp resolves today) for Parakeet v3,
-//   so Parakeet decodes exactly as in the app;
-// - the default, 0.18.6, the first release with Cohere Transcribe 2.0 Nano
-//   (`CoherePipeline`, model `.transcribe2Nano`). It defines COHERE.
+// - FLUIDAUDIO_VERSION=0.15.8 (what DictusApp resolved before #1164) for the
+//   before side of the Parakeet v3 and Nemotron upgrade check;
+// - the default, 0.18.6 (what DictusApp resolves since #1164), the first release
+//   with Cohere Transcribe 2.0 Nano (`CoherePipeline`, model `.transcribe2Nano`).
+//   It defines COHERE.
 // WhisperKit is pinned to the app's 0.18.0 in both.
 import Foundation
 

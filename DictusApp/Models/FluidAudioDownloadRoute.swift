@@ -1,5 +1,5 @@
 // DictusApp/Models/FluidAudioDownloadRoute.swift
-// What differs between the two FluidAudio engines on the download and delete paths (#558).
+// What differs between the FluidAudio engines on the download and delete paths (#558).
 import Foundation
 import DictusCore
 import FluidAudio
@@ -14,6 +14,22 @@ import FluidAudio
 struct FluidAudioDownloadRoute {
     let engine: SpeechEngine
 
+    init(engine: SpeechEngine) {
+        self.engine = engine
+    }
+
+    /// The route of a catalogue model, or `nil` when it is not a FluidAudio download
+    /// (WhisperKit, Apple, an unknown identifier). The one switch callers branch on, so a
+    /// new FluidAudio engine is routed by adding it here (#1164).
+    init?(modelIdentifier: String) {
+        switch ModelInfo.forIdentifier(modelIdentifier)?.engine {
+        case .parakeet: engine = .parakeet
+        case .nemotron: engine = .nemotron
+        case .cohere: engine = .cohere
+        case .whisperKit, .apple, nil: return nil
+        }
+    }
+
     /// Where the downloader writes, as the repository root.
     var cacheDirectory: URL {
         switch engine {
@@ -21,6 +37,8 @@ struct FluidAudioDownloadRoute {
             return AsrModels.defaultCacheDirectory(for: .v3)
         case .nemotron:
             return NemotronEngine.repositoryCacheDirectory
+        case .cohere:
+            return CohereNanoEngine.repositoryCacheDirectory
         case .whisperKit, .apple:
             // Not a FluidAudio engine; `ModelManager` never builds a route for it. Answered
             // rather than trapped, and answered with WhisperKit's own location, so a mistake
@@ -36,6 +54,8 @@ struct FluidAudioDownloadRoute {
             return .parakeet()
         case .nemotron:
             return .nemotron()
+        case .cohere:
+            return .cohereNano()
         }
     }
 
@@ -46,6 +66,8 @@ struct FluidAudioDownloadRoute {
             return ParakeetEngine()
         case .nemotron:
             return NemotronEngine()
+        case .cohere:
+            return CohereNanoEngine()
         }
     }
 
@@ -56,6 +78,8 @@ struct FluidAudioDownloadRoute {
             return ParakeetCacheRepair.missingEntries()
         case .nemotron:
             return NemotronEngine.missingEntries()
+        case .cohere:
+            return CohereNanoEngine.missingEntries()
         }
     }
 
@@ -66,6 +90,8 @@ struct FluidAudioDownloadRoute {
             return "ParakeetCacheRepair"
         case .nemotron:
             return "NemotronCacheRepair"
+        case .cohere:
+            return "CohereNanoCacheRepair"
         }
     }
 
@@ -76,7 +102,7 @@ struct FluidAudioDownloadRoute {
     /// migrate is still the user's disk.
     /// Nemotron clears its whole repository directory, every ship and tier in it: Dictus only
     /// ever writes one variant there, and a stale one left by an older build is the user's
-    /// disk too.
+    /// disk too. Cohere Nano clears its whole repository directory for the same reason (#1164).
     func removeCachedFiles(fileManager: FileManager = .default) throws {
         switch engine {
         case .parakeet:
@@ -90,8 +116,10 @@ struct FluidAudioDownloadRoute {
                     try fileManager.removeItem(at: directory)
                 }
             }
-        case .nemotron:
-            let directory = NemotronEngine.repositoryCacheDirectory
+        case .nemotron, .cohere:
+            let directory = engine == .nemotron
+                ? NemotronEngine.repositoryCacheDirectory
+                : CohereNanoEngine.repositoryCacheDirectory
             if fileManager.fileExists(atPath: directory.path) {
                 try fileManager.removeItem(at: directory)
             }

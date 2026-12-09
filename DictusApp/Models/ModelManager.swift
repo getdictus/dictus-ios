@@ -462,7 +462,7 @@ class ModelManager: ObservableObject {
     /// 0.12 lacks a file 0.15 loads, and applies the same rule to Nemotron's cache.
     private static func hasIncompleteFiles(_ model: DictusCore.ModelInfo) -> Bool {
         switch model.engine {
-        case .parakeet, .nemotron:
+        case .parakeet, .nemotron, .cohere:
             return !FluidAudioDownloadRoute(engine: model.engine).missingEntries().isEmpty
         case .whisperKit, .apple:
             return false
@@ -658,14 +658,12 @@ class ModelManager: ObservableObject {
         let cancellationToken = Self.cancellations.token(for: identifier)
         BackgroundModelDownloadService.shared.allowRuns(for: identifier)
 
-        // Route by engine. Parakeet and Nemotron share the FluidAudio path (#558); every
-        // engine is named, so a new one cannot fall into WhisperKit's by accident.
-        switch ModelInfo.forIdentifier(identifier)?.engine {
-        case .parakeet:
-            try await downloadFluidAudioModel(identifier, engine: .parakeet, cancellationToken: cancellationToken)
-        case .nemotron:
-            try await downloadFluidAudioModel(identifier, engine: .nemotron, cancellationToken: cancellationToken)
-        case .whisperKit, .apple, nil:
+        // Route by engine. Parakeet, Nemotron (#558) and Cohere Nano (#1164) share the
+        // FluidAudio path; `FluidAudioDownloadRoute(modelIdentifier:)` names every engine, so
+        // a new one cannot fall into WhisperKit's by accident.
+        if let route = FluidAudioDownloadRoute(modelIdentifier: identifier) {
+            try await downloadFluidAudioModel(identifier, engine: route.engine, cancellationToken: cancellationToken)
+        } else {
             try await downloadWhisperKitModel(identifier, cancellationToken: cancellationToken)
         }
     }
@@ -1409,11 +1407,11 @@ class ModelManager: ObservableObject {
             }
         }
 
-        // Remove FluidAudio cached models (Parakeet, and Nemotron since #558).
+        // Remove FluidAudio cached models (Parakeet, Nemotron since #558, Cohere Nano since #1164).
         // FluidAudio stores downloaded + compiled CoreML models in Application Support/FluidAudio/Models/.
         // Every engine is named: WhisperKit's files were removed above.
         switch engine {
-        case .parakeet, .nemotron:
+        case .parakeet, .nemotron, .cohere:
             try FluidAudioDownloadRoute(engine: engine).removeCachedFiles()
         case .whisperKit, .apple:
             break
@@ -1459,15 +1457,9 @@ class ModelManager: ObservableObject {
             try? FileManager.default.removeItem(at: whisperKitDir)
         }
 
-        // Clean FluidAudio cached models (Parakeet: all versions; Nemotron: its repository, #558)
-        switch ModelInfo.allIncludingDeprecated.first(where: { $0.identifier == identifier })?.engine {
-        case .parakeet:
-            try? FluidAudioDownloadRoute(engine: .parakeet).removeCachedFiles()
-        case .nemotron:
-            try? FluidAudioDownloadRoute(engine: .nemotron).removeCachedFiles()
-        case .whisperKit, .apple, nil:
-            break
-        }
+        // Clean FluidAudio cached models (Parakeet: all versions; Nemotron, #558, and Cohere
+        // Nano, #1164: their repository)
+        try? FluidAudioDownloadRoute(modelIdentifier: identifier)?.removeCachedFiles()
 
         // The manifest, the partials and the chunks a resumable transfer keeps outside
         // the cache directory (issue #449). "Delete partial download" has to mean the
@@ -1690,6 +1682,8 @@ extension ModelManager {
             return FluidAudioDownloadRoute(engine: .parakeet).missingEntries().isEmpty
         case .nemotron:
             return FluidAudioDownloadRoute(engine: .nemotron).missingEntries().isEmpty
+        case .cohere:
+            return FluidAudioDownloadRoute(engine: .cohere).missingEntries().isEmpty
         case .whisperKit, .apple, nil:
             return WhisperModelRepository.hasCompleteDownload(identifier)
         }

@@ -388,6 +388,7 @@ struct DictusApp: App {
         Self.applyKeyboardDebugArgument("DictusDebugRetroactiveCorrection") { KeyboardFeatureSettings().retroactiveCorrection = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugFrenchEverydayWords") { KeyboardFeatureSettings().frenchEverydayWords = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugIPadLayout") { KeyboardFeatureSettings().iPadLayout = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugCohereNano") { AppGroup.defaults.set($0, forKey: CohereNanoExperiment.switchKey) }
         Self.applyAdaptiveTouchArguments()
         DictationCoordinator.shared.applyInjectedFailureArgument()
         #endif
@@ -418,6 +419,7 @@ struct DictusApp: App {
     /// - `DictusDebugRetroactiveCorrection`: the next word corrects the word before it (#980).
     /// - `DictusDebugIPadLayout`: the « iPad keyboard » switch (#1178), acting on an iPad only.
     /// - `DictusDebugSpokenNumbers`: dictated numbers in digits (#1068), read by this app.
+    /// - `DictusDebugCohereNano`: Cohere Nano on the Models screen (#1164), read by this app.
     ///
     /// It writes the Experiments page's own switch (`KeyboardFeatureSettings`), so the page
     /// shows what the argument set and the keyboard reads it at its next appearance, like a

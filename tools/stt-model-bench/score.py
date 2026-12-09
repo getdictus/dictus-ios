@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Scores stt-model-bench rows against the dictus-test-voices manifest (#1164).
 
-usage: score.py <dictus-test-voices> <rows.tsv>... [--lid <lid.tsv>]
+usage: score.py <dictus-test-voices> <rows.tsv>[@<label>]... [--lid <lid.tsv>]
+
+`rows.tsv@<label>` appends the label to the engine of every row of that file, so one
+engine run on two builds stays two columns: `parakeet-v3.tsv@0.15.8` and
+`parakeet-v3-186.tsv@0.18.6` are scored apart instead of pooled.
 
 Text is normalized by `tokens` from tools/closing-phrase-bench/score.py, the same
 function for every engine: lowercase, punctuation stripped, numbers not normalized
@@ -27,6 +31,8 @@ tokens, align = _score.tokens, _score.align
 def group(clip):
     if clip["file"].startswith("pierre/"):
         return "Pierre reading (real mic)"
+    if clip.get("category") == "dense":
+        return "TTS dense"
     return "TTS long" if clip.get("category") == "long-codeswitch" else "TTS short"
 
 
@@ -43,9 +49,12 @@ def main():
     wer = defaultdict(lambda: [0, 0])
     timing = defaultdict(lambda: defaultdict(list))
     loads, lifetime, texts = {}, {}, defaultdict(dict)
-    for path in paths:
+    for argument in paths:
+        path, _, label = argument.partition("@")
         for row in csv.DictReader(open(path), delimiter="\t"):
             engine, run, phase = row["engine"], row["run"], row["pass"]
+            if label:
+                engine = f"{engine} {label}"
             if phase == "load":
                 loads[(engine, run)] = row
                 continue
@@ -64,7 +73,7 @@ def main():
             texts[row["file"]][engine] = row["text"]
 
     engines = sorted({k[0] for k in wer})
-    groups = ["TTS short", "TTS long", "Pierre reading (real mic)", "all"]
+    groups = ["TTS short", "TTS long", "TTS dense", "Pierre reading (real mic)", "all"]
     print("## WER (warm pass of the `cached` run)\n")
     print("| language | clips | " + " | ".join(engines) + " |")
     print("|---|---|" + "---|" * len(engines))

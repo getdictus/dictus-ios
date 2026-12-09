@@ -556,11 +556,12 @@ public enum PolishPipeline {
     /// always Natural. Parakeet auto-detects → Repair when detected ≠ target.
     /// Nemotron is forced to the language upstream, as Whisper is (#558) → Natural.
     /// Apple's recognizer is given one locale, the chosen language → Natural.
+    /// Cohere Nano is forced to the language like Nemotron (#1164) → Natural.
     public static func mode(sttEngine: SpeechEngine,
                             detected: SupportedLanguage,
                             target: SupportedLanguage) -> PolishMode {
         switch sttEngine {
-        case .whisperKit, .nemotron, .apple:
+        case .whisperKit, .nemotron, .apple, .cohere:
             return .natural
         case .parakeet:
             return detected == target ? .natural : .repair

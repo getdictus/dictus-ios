@@ -150,6 +150,30 @@ final class ModelRepoDownloader {
             )
         }
 
+        /// Cohere Transcribe 2 Nano, INT8 encoder build (#1164).
+        ///
+        /// Three entries of `q8/`, not the folder: it also holds the `.mlpackage` sources,
+        /// later exports and an alignment head, about 2 GB that `CoherePipeline` never reads
+        /// (`CohereNanoModelRepository`). Downloaded into `CohereNanoEngine.repositoryCacheDirectory`
+        /// with the repository path kept, so the model lands in `CohereNanoEngine.modelDirectory`.
+        ///
+        /// NOT FluidAudio's `ModelHub.download(.cohereTranscribe2NanoCoreml)`, for Nemotron's
+        /// reason: it bypasses this downloader's progress and cancellation.
+        static func cohereNano() -> Configuration {
+            Configuration(
+                repoPath: CohereNanoModelRepository.repositoryID,
+                directoryPatterns: CohereNanoModelRepository.downloadPrefixes(
+                    requiredModelBundles: CohereNanoEngine.requiredModelBundles
+                ),
+                includesRootMetadata: false,
+                requiredPaths: { _ in
+                    CohereNanoModelRepository.requiredDownloadPaths(
+                        requiredModelBundles: CohereNanoEngine.requiredModelBundles
+                    )
+                }
+            )
+        }
+
         /// One WhisperKit variant from argmaxinc/whisperkit-coreml.
         ///
         /// WHY exact-folder matching is safe here: `WhisperKit.download` resolves the
@@ -342,6 +366,8 @@ final class ModelRepoDownloader {
             return AsrModels.defaultCacheDirectory(for: .v3)
         case .nemotron:
             return NemotronEngine.repositoryCacheDirectory
+        case .cohere:
+            return CohereNanoEngine.repositoryCacheDirectory
         case .whisperKit, .apple, nil:
             return WhisperModelRepository.repositoryURL()
         }

@@ -942,6 +942,29 @@
         }
       }
     },
+    "14 languages (multilingual)" : {
+      "comment" : "Model language sheet: coverage summary of Cohere Transcribe 2 Nano (#1164).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 Sprachen (mehrsprachig)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 idiomas (multilingüe)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 langues (multilingue)"
+          }
+        }
+      }
+    },
     "25 European languages" : {
       "comment" : "Language detail sheet: coverage summary for Parakeet v3 (issue #240).",
       "localizations" : {
@@ -1217,6 +1240,29 @@
         }
       }
     },
+    "Accurate in French, 14 languages (Cohere)" : {
+      "comment" : "Models screen: Cohere Transcribe 2 Nano card description (#1164).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Präzise auf Französisch, 14 Sprachen (Cohere)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preciso en francés, 14 idiomas (Cohere)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Précis en français, 14 langues (Cohere)"
+          }
+        }
+      }
+    },
     "Active: the keyboard reads your taps with your own key positions." : {
       "comment" : "Settings › Keyboard › Experiments: line under Adaptive touch once the keyboard uses the learned key positions (#1082).",
       "localizations" : {
@@ -1332,6 +1378,52 @@
         }
       }
     },
+    "Cohere Nano model" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle that offers Cohere Transcribe 2 Nano on the Models screen (#1164).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cohere-Nano-Modell"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelo Cohere Nano"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèle Cohere Nano"
+          }
+        }
+      }
+    },
+    "Cohere: transcription engine developed by Cohere that transcribes in the language chosen in Settings. Cohere Transcribe 2 Nano model, 14 languages." : {
+      "comment" : "Models screen: engine paragraph, shown while the Cohere Nano experiment is on (#1164).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cohere: Von Cohere entwickelte Transkriptions-Engine, die in der in den Einstellungen gewählten Sprache transkribiert. Modell Cohere Transcribe 2 Nano, 14 Sprachen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cohere: motor de transcripción desarrollado por Cohere que transcribe en el idioma elegido en Ajustes. Modelo Cohere Transcribe 2 Nano, 14 idiomas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cohere : moteur de transcription développé par Cohere, qui transcrit dans la langue choisie dans les Réglages. Modèle Cohere Transcribe 2 Nano, 14 langues."
+          }
+        }
+      }
+    },
     "Gold" : {
       "comment" : "Settings › Appearance (#1186): the accent color Or.",
       "localizations" : {
@@ -1374,6 +1466,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Graphite"
+          }
+        }
+      }
+    },
+    "Offers Cohere Transcribe 2 Nano in Models, to download and dictate with from the app and the keyboard. TestFlight and Debug builds only." : {
+      "comment" : "Settings › Keyboard › Experiments: footer under Cohere Nano model (#1164).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bietet Cohere Transcribe 2 Nano unter Modelle an, zum Laden und Diktieren in der App und auf der Tastatur. Nur in TestFlight- und Debug-Builds."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ofrece Cohere Transcribe 2 Nano en Modelos, para descargarlo y dictar desde la app y el teclado. Solo en compilaciones TestFlight y Debug."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propose Cohere Transcribe 2 Nano dans Modèles, à télécharger pour dicter depuis l’app et le clavier. Builds TestFlight et Debug uniquement."
           }
         }
       }

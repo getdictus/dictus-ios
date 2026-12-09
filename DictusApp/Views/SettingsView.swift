@@ -102,7 +102,7 @@ struct SettingsView: View {
         switch activeEngine {
         case .whisperKit, nil:
             return true
-        case .parakeet, .nemotron, .apple:
+        case .parakeet, .nemotron, .apple, .cohere:
             return false
         }
     }
