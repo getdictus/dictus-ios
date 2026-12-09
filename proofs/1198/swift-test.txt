@@ -1,0 +1,36 @@
+Test Suite 'KnownAppSchemesTests' started at 2026-12-09 11:58:10.414.
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testAnUnknownHostIsWorthReporting]' started.
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testAnUnknownHostIsWorthReporting]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testCatalogueIsNotEmpty]' started.
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testCatalogueIsNotEmpty]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testDictusIsNotItsOwnReturnTarget]' started.
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testDictusIsNotItsOwnReturnTarget]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testEverySchemeIsOpenable]' started.
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testEverySchemeIsOpenable]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testEverySchemeParsesAsAURL]' started.
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testEverySchemeParsesAsAURL]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testMessagesUsesTheSchemeThatResumesRatherThanComposes]' started.
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testMessagesUsesTheSchemeThatResumesRatherThanComposes]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testNoBundleIdIsBothMappedAndKnownDead]' started.
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testNoBundleIdIsBothMappedAndKnownDead]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testObservedSystemPseudoHostsAreNotReported]' started.
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testObservedSystemPseudoHostsAreNotReported]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testOpenCodeReturnsThroughItsBareScheme]' started.
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testOpenCodeReturnsThroughItsBareScheme]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testRemindersUsesTheRegisteredScheme]' started.
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testRemindersUsesTheRegisteredScheme]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testSafariHasNoWayBackRatherThanABadOne]' started.
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testSafariHasNoWayBackRatherThanABadOne]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testSwiftgramDoesNotShareTelegramsScheme]' started.
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testSwiftgramDoesNotShareTelegramsScheme]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testT3CodeReturnsThroughItsAppScheme]' started.
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testT3CodeReturnsThroughItsAppScheme]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testTheAcceptanceHostsAreAllMapped]' started.
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testTheAcceptanceHostsAreAllMapped]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testTheTwoUnrecognisableBundleIdsAreKept]' started.
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testTheTwoUnrecognisableBundleIdsAreKept]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testWhatsAppConsumerAndBusinessAreNotSwapped]' started.
+Test Case '-[DictusCoreTests.KnownAppSchemesTests testWhatsAppConsumerAndBusinessAreNotSwapped]' passed (0.000 seconds).
+Test Suite 'KnownAppSchemesTests' passed at 2026-12-09 11:58:10.416.
+	 Executed 4698 tests, with 4 tests skipped and 0 failures (0 unexpected) in 36.713 (36.905) seconds
+	 Executed 4698 tests, with 4 tests skipped and 0 failures (0 unexpected) in 36.713 (36.906) seconds
