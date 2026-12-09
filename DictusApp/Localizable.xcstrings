@@ -29,6 +29,29 @@
         }
       }
     },
+    "%@ is ready: Dictus now uses it for dictation." : {
+      "comment" : "Home, once, after the « Use <model> » card switched to a model that was already ready (#1057). The argument is the model's name, e.g. Parakeet v3.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist bereit: Dictus diktiert jetzt damit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ está listo: Dictus ya lo usa para dictar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ est prêt : Dictus l’utilise maintenant pour dicter."
+          }
+        }
+      }
+    },
     "%@ model, the best for your language on this %@. %@, downloaded as soon as you continue. You can change it in Models." : {
       "comment" : "Onboarding language screen, small type (#675). First argument: the model's name (Parakeet v3). Second: its size (~483 MB).",
       "localizations" : {
@@ -1125,25 +1148,48 @@
         }
       }
     },
-    "A tap on the edge between two letters types the one the word needs, as the iPhone keyboard does. The keys you see do not move. French, English, Spanish and German only." : {
-      "comment" : "Settings › Keyboard › Experiments: footer under Predictive key targets.",
+    "A tap on the edge between two letters types the one the word needs. Off in TestFlight and App Store builds." : {
+      "comment" : "Settings › Keyboard › Debug: the line under Predictive key targets (#949).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Tipp an der Grenze zwischen zwei Buchstaben schreibt den, den das Wort braucht, wie die iPhone-Tastatur. Die sichtbaren Tasten bewegen sich nicht. Nur Französisch, Englisch, Spanisch und Deutsch."
+            "value" : "Ein Tipp an der Grenze zwischen zwei Buchstaben schreibt den, den das Wort braucht. In TestFlight- und App-Store-Versionen aus."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un toque en el borde entre dos letras escribe la que necesita la palabra, como el teclado del iPhone. Las teclas que ves no se mueven. Solo francés, inglés, español y alemán."
+            "value" : "Un toque en el borde entre dos letras escribe la que necesita la palabra. Desactivado en las versiones de TestFlight y App Store."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une frappe à la limite entre deux lettres tape celle dont le mot a besoin, comme le clavier de l’iPhone. Les touches affichées ne bougent pas. Français, anglais, espagnol et allemand uniquement."
+            "value" : "Une frappe à la limite entre deux lettres tape celle dont le mot a besoin. Éteint dans les versions TestFlight et App Store."
+          }
+        }
+      }
+    },
+    "Accent color" : {
+      "comment" : "Settings › Appearance (#1186): header above the six color swatches.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akzentfarbe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color de acento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couleur d’accent"
           }
         }
       }
@@ -1194,6 +1240,29 @@
         }
       }
     },
+    "Active: the keyboard reads your taps with your own key positions." : {
+      "comment" : "Settings › Keyboard › Experiments: line under Adaptive touch once the keyboard uses the learned key positions (#1082).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiv: Die Tastatur liest deine Anschläge mit deinen eigenen Tastenpositionen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activo: el teclado lee tus pulsaciones con tus propias posiciones de teclas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actif : le clavier lit vos appuis avec vos propres positions de touches."
+          }
+        }
+      }
+    },
     "Adaptive touch" : {
       "comment" : "Settings › Keyboard › Experiments: toggle for personal key centres (#1014).",
       "localizations" : {
@@ -1213,6 +1282,165 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toucher adaptatif"
+          }
+        }
+      }
+    },
+    "Adjusted blue" : {
+      "comment" : "Settings › Keyboard › Experiments (#1186): switch that draws the blue with values that pass the contrast checks, for every user. TestFlight and Debug builds only.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angepasstes Blau"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azul ajustado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleu ajusté"
+          }
+        }
+      }
+    },
+    "Appearance" : {
+      "comment" : "Settings › Appearance (#1186): the row in Settings and the page title. Shown only while the Pro accent colors switch is on.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erscheinungsbild"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apariencia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apparence"
+          }
+        }
+      }
+    },
+    "Blue" : {
+      "comment" : "Settings › Appearance (#1186): the accent color Bleu, the brand blue.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blau"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azul"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleu"
+          }
+        }
+      }
+    },
+    "Gold" : {
+      "comment" : "Settings › Appearance (#1186): the accent color Or.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gold"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Or"
+          }
+        }
+      }
+    },
+    "Graphite" : {
+      "comment" : "Settings › Appearance (#1186): the accent color Graphite, a blue grey.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafito"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphite"
+          }
+        }
+      }
+    },
+    "iPad layout" : {
+      "comment" : "Settings › Keyboard › Experiments: switch for the app's sidebar on an iPad in a wide window (#1174).",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disposition iPad"
+          }
+        }
+      }
+    },
+    "On an iPad, in a wide window, the app shows a sidebar instead of the tab bar." : {
+      "comment" : "Settings › Keyboard › Experiments: footer of the iPad layout switch (#1174).",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur un iPad, dans une fenêtre large, l’app affiche une barre latérale à la place de la barre d’onglets."
+          }
+        }
+      }
+    },
+    "iPad keyboard" : {
+      "comment" : "Settings › Keyboard › Experiments, Debug builds only: switch for the keyboard's iPad layout (#1178).",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clavier iPad"
+          }
+        }
+      }
+    },
+    "On an iPad only. Nothing changes yet: the keyboard does not read this switch. Debug builds only." : {
+      "comment" : "Settings › Keyboard › Experiments, Debug builds only: footer of the iPad keyboard switch (#1178).",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur un iPad uniquement. Rien ne change encore : le clavier ne lit pas encore ce réglage. Builds Debug uniquement."
           }
         }
       }
@@ -1859,6 +2087,28 @@
         }
       }
     },
+    "Apple Intelligence isn't supported on this device. Polish requires an iPad with an M1 chip or later, or an iPad mini with an A17 Pro chip or later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence wird auf diesem Gerät nicht unterstützt. Zum Verfeinern des Transkripts brauchst du ein iPad mit M1 Chip oder neuer oder ein iPad mini mit A17 Pro Chip oder neuer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence no es compatible con este dispositivo. Pulir la transcripción requiere un iPad con chip M1 o posterior, o un iPad mini con chip A17 Pro o posterior."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence n’est pas prise en charge sur cet appareil. Polir la transcription nécessite un iPad doté d’une puce M1 ou ultérieure, ou un iPad mini doté d’une puce A17 Pro ou ultérieure."
+          }
+        }
+      }
+    },
     "Apple Intelligence isn't supported on this device. Polish requires an iPhone 15 Pro / 15 Pro Max or newer." : {
       "localizations" : {
         "de" : {
@@ -1927,6 +2177,29 @@
         }
       }
     },
+    "Apple's dictionary in English" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for keeping English words Apple's dictionary knows and taking its capital for names (#1102).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apples Wörterbuch auf Englisch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diccionario de Apple en inglés"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictionnaire d’Apple en anglais"
+          }
+        }
+      }
+    },
     "Apple's model could not be installed. Tap to try again." : {
       "comment" : "Apple engine card: iOS failed to install Apple's speech model.",
       "localizations" : {
@@ -1946,6 +2219,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le modèle d’Apple n’a pas pu être installé. Touchez pour réessayer."
+          }
+        }
+      }
+    },
+    "Apple's speech recognition for your language, built into iOS: Dictus downloads nothing. You can change it in Models." : {
+      "comment" : "Onboarding language screen, small type, when Apple's on-device model covers the language (#1057): confirming downloads no Dictus model.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apples Spracherkennung für deine Sprache, in iOS integriert: Dictus lädt nichts herunter. Änderbar unter „Modelle“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reconocimiento de voz de Apple para tu idioma, integrado en iOS: Dictus no descarga nada. Puedes cambiarlo en Modelos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La reconnaissance vocale d’Apple pour votre langue, intégrée à iOS : Dictus ne télécharge rien. Modifiable dans Modèles."
+          }
+        }
+      }
+    },
+    "Apple's speech recognition for your language, built into iOS: you can dictate at once. Dictus downloads Parakeet (%@), more accurate, in the background. You can change it in Models." : {
+      "comment" : "Onboarding language screen, small type, when Apple's on-device model covers the language and Parakeet is the recommended model (#1057): the user dictates with Apple while Parakeet downloads. The argument is Parakeet's size (~483 MB).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apples Spracherkennung für deine Sprache, in iOS integriert: Du kannst sofort diktieren. Dictus lädt Parakeet (%@), genauer, im Hintergrund. Änderbar unter „Modelle“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reconocimiento de voz de Apple para tu idioma, integrado en iOS: puedes dictar enseguida. Dictus descarga Parakeet (%@), más preciso, en segundo plano. Puedes cambiarlo en Modelos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La reconnaissance vocale d’Apple pour votre langue, intégrée à iOS : vous pouvez dicter tout de suite. Dictus télécharge Parakeet (%@), plus précis, en arrière-plan. Modifiable dans Modèles."
           }
         }
       }
@@ -2604,29 +2923,6 @@
         }
       }
     },
-    "Automatic detection transcribes each voice note in the language it was spoken in." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die automatische Erkennung transkribiert jede Sprachnachricht in der Sprache, in der sie gesprochen wurde."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La detección automática transcribe cada mensaje de voz en el idioma en que se dijo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La détection automatique transcrit chaque message vocal dans la langue où il a été dit."
-          }
-        }
-      }
-    },
     "Available" : {
       "localizations" : {
         "de" : {
@@ -2809,6 +3105,121 @@
         }
       }
     },
+    "Change the voice note language" : {
+      "comment" : "Voice note card: link to the voice note settings, under the line saying the language was assumed (#1084).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprache der Sprachnachrichten ändern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar el idioma de los mensajes de voz"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer la langue des messages vocaux"
+          }
+        }
+      }
+    },
+    "Corrections" : {
+      "comment" : "Settings › Keyboard: section header for how autocorrect reads a word (spatial, letter before the apostrophe, bilingual).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korrekturen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correcciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrections"
+          }
+        }
+      }
+    },
+    "Debug" : {
+      "comment" : "Settings › Keyboard: header of the Debug-builds-only section with the switches of the seven features always on in Release.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debug"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debug"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debug"
+          }
+        }
+      }
+    },
+    "Debug builds only. In TestFlight and App Store builds these features are always on, whatever is set here." : {
+      "comment" : "Settings › Keyboard: footer of the Debug-only section.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur in Debug-Builds. In TestFlight- und App-Store-Builds sind diese Funktionen immer aktiv, unabhängig von der Einstellung hier."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo en compilaciones Debug. En las compilaciones de TestFlight y App Store estas funciones están siempre activas, sea cual sea el ajuste aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uniquement dans les builds Debug. Dans les builds TestFlight et App Store, ces fonctions sont toujours actives, quel que soit le réglage ici."
+          }
+        }
+      }
+    },
+    "English contractions from context" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for English contractions chosen from the words around them, its → it's, well → we'll, and wont → won't (#1104).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Englische Kurzformen nach Kontext"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contracciones inglesas según el contexto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contractions anglaises selon le contexte"
+          }
+        }
+      }
+    },
     "Bug" : {
       "comment" : "Feedback form (#565).",
       "localizations" : {
@@ -2949,6 +3360,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler le téléchargement"
+          }
+        }
+      }
+    },
+    "Capital I in English" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for the English pronoun written with its capital, i → I, im → I'm (#1103).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Großes I im Englischen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I mayúscula en inglés"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Majuscule à I en anglais"
           }
         }
       }
@@ -3396,29 +3830,6 @@
         }
       }
     },
-    "Corrects a word from where your fingers landed on the keys, not only from the letters typed. French, English, Spanish and German only." : {
-      "comment" : "Settings › Keyboard › Experiments: footer under Spatial autocorrect.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Korrigiert ein Wort danach, wo deine Finger die Tasten getroffen haben, nicht nur nach den getippten Buchstaben. Nur Französisch, Englisch, Spanisch und Deutsch."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Corrige una palabra según dónde tocaron tus dedos las teclas, no solo según las letras escritas. Solo francés, inglés, español y alemán."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Corrige un mot d’après l’endroit où vos doigts ont touché les touches, pas seulement d’après les lettres tapées. Français, anglais, espagnol et allemand uniquement."
-          }
-        }
-      }
-    },
     "Corrects and suggests in your keyboard language and a second one at the same time, without switching keyboards. French and English only for now." : {
       "comment" : "Settings › Keyboard › Experiments: footer under Bilingual autocorrect.",
       "localizations" : {
@@ -3806,6 +4217,29 @@
         }
       }
     },
+    "Dictated numbers, dates and times are written in digits: “twenty-three euros” becomes “23 euros”. French and English only." : {
+      "comment" : "Settings › Keyboard › Experiments: footer under Numbers in digits (#1068).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diktierte Zahlen, Daten und Uhrzeiten werden als Ziffern geschrieben: „dreiundzwanzig Euro“ wird zu „23 Euro“. Nur Französisch und Englisch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los números, fechas y horas dictados se escriben en cifras: «veintitrés euros» pasa a «23 euros». Solo francés e inglés."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les nombres, dates et heures dictés s'écrivent en chiffres : « vingt-trois euros » devient « 23 euros ». Français et anglais uniquement."
+          }
+        }
+      }
+    },
     "Dictation" : {
       "comment" : "Onboarding language screen: under the spoken language, when Dictus has no keyboard in it (#675).",
       "localizations" : {
@@ -3951,6 +4385,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dictus n’a pas pu joindre le serveur. Votre message est conservé."
+          }
+        }
+      }
+    },
+    "Dictus is downloading Parakeet (%@), more accurate, in the background. It goes faster if Dictus stays open." : {
+      "comment" : "Onboarding popup message on Apple's route (#1057), under the title « You can already dictate ». The argument is Parakeet's size (~483 MB).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictus lädt Parakeet (%@), genauer, im Hintergrund. Es geht schneller, wenn Dictus geöffnet bleibt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictus descarga Parakeet (%@), más preciso, en segundo plano. Va más rápido si Dictus sigue abierto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictus télécharge Parakeet (%@), plus précis, en arrière-plan. Ça va plus vite si Dictus reste ouvert."
           }
         }
       }
@@ -4560,6 +5017,29 @@
         }
       }
     },
+    "Forget what it learned" : {
+      "comment" : "Settings › Keyboard › Experiments: destructive button of the Adaptive touch reset confirmation (#1014).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelerntes vergessen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olvidar lo aprendido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oublier ce qu’il a appris"
+          }
+        }
+      }
+    },
     "From" : {
       "comment" : "Feedback form (#565).",
       "localizations" : {
@@ -4790,48 +5270,71 @@
         }
       }
     },
-    "Inactive: turn on spatial autocorrect for adaptive touch to work." : {
-      "comment" : "Settings › Keyboard › Experiments: adaptive touch is on but has no effect because spatial autocorrect is off.",
+    "Everyday words in French" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for keeping everyday French slang and not replacing a long unknown French word by a far-fetched correction (#1078).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inaktiv: Schalte die räumliche Autokorrektur ein, damit die adaptive Berührung wirkt."
+            "value" : "Umgangssprache auf Französisch"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inactivo: activa la autocorrección espacial para que funcione el toque adaptativo."
+            "value" : "Palabras coloquiales en francés"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inactif : activez la correction spatiale pour que le toucher adaptatif fonctionne."
+            "value" : "Mots familiers en français"
           }
         }
       }
     },
-    "Keyboard features still being tested, off by default. Only in test versions of Dictus." : {
+    "Inactive: turn on spatial autocorrect (Keyboard settings) for adaptive touch to work." : {
+      "comment" : "Settings › Keyboard › Experiments: adaptive touch is on but has no effect because spatial autocorrect, on the Keyboard page, is off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inaktiv: Schalte die räumliche Autokorrektur ein (Tastatur-Einstellungen), damit die adaptive Berührung wirkt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inactivo: activa la autocorrección espacial (ajustes del teclado) para que funcione el toque adaptativo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inactif : activez la correction spatiale (réglages du clavier) pour que le toucher adaptatif fonctionne."
+          }
+        }
+      }
+    },
+    "Keyboard features still being tested, off by default." : {
       "comment" : "Settings › Keyboard: footer under the Experiments row.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tastaturfunktionen, die noch getestet werden, standardmäßig aus. Nur in Testversionen von Dictus."
+            "value" : "Tastaturfunktionen, die noch getestet werden, standardmäßig aus."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Funciones del teclado aún en pruebas, desactivadas por defecto. Solo en las versiones de prueba de Dictus."
+            "value" : "Funciones del teclado aún en pruebas, desactivadas por defecto."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fonctions du clavier encore en test, désactivées par défaut. Uniquement dans les versions de test de Dictus."
+            "value" : "Fonctions du clavier encore en test, désactivées par défaut."
           }
         }
       }
@@ -4859,6 +5362,29 @@
         }
       }
     },
+    "Learning: %lld/%lld taps, %lld/%lld sessions." : {
+      "comment" : "Settings › Keyboard › Experiments: line under Adaptive touch while it learns: taps learned / taps needed, keyboard sessions / sessions needed (#1082).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lernphase: %1$lld/%2$lld Anschläge, %3$lld/%4$lld Sitzungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprendiendo: %1$lld/%2$lld pulsaciones, %3$lld/%4$lld sesiones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apprentissage : %1$lld/%2$lld appuis, %3$lld/%4$lld sessions."
+          }
+        }
+      }
+    },
     "Learns where you actually tap each key, and reads your taps with those positions. Stays on this %@." : {
       "comment" : "Settings › Keyboard › Experiments: footer under Adaptive touch.",
       "localizations" : {
@@ -4882,6 +5408,52 @@
         }
       }
     },
+    "Letter before the apostrophe" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for the French letter before an apostrophe corrected like any other, k'experiéce → l'expérience (#1079).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buchstabe vor dem Apostroph"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letra antes del apóstrofo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lettre avant l'apostrophe"
+          }
+        }
+      }
+    },
+    "More accurate than Apple's model." : {
+      "comment" : "Home « Try <model> » card (#1057): why the recommended model.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genauer als das Modell von Apple."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más preciso que el modelo de Apple."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus précis que le modèle d’Apple."
+          }
+        }
+      }
+    },
     "Needs a transcription language, not automatic detection." : {
       "comment" : "Greyed Apple engine card: the transcription language is set to automatic detection.",
       "localizations" : {
@@ -4901,6 +5473,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nécessite une langue de transcription, pas la détection automatique."
+          }
+        }
+      }
+    },
+    "No" : {
+      "comment" : "Answer to the last onboarding step's question (#1057): stay on Apple's model.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nein"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non"
           }
         }
       }
@@ -4951,6 +5546,29 @@
         }
       }
     },
+    "Not available for this keyboard language: switch the keyboard to French or English to use it." : {
+      "comment" : "Settings › Keyboard › Experiments: footer line under Bilingual autocorrect on a Spanish or German keyboard, where the switch is greyed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Tastatursprache nicht verfügbar: Stelle die Tastatur auf Französisch oder Englisch um, um sie zu nutzen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No disponible para el idioma de este teclado: cambia el teclado a francés o inglés para usarla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indisponible pour la langue de ce clavier : passez le clavier en français ou en anglais pour l’utiliser."
+          }
+        }
+      }
+    },
     "Not available on this %@ or for this dictation language." : {
       "comment" : "Greyed Apple engine card: Apple's SpeechTranscriber is not available on this iPhone.",
       "localizations" : {
@@ -4970,6 +5588,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indisponible sur cet %@ ou pour cette langue de dictée."
+          }
+        }
+      }
+    },
+    "Numbers in digits" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle that writes dictated numbers in digits (#1068).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zahlen als Ziffern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Números en cifras"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombres en chiffres"
           }
         }
       }
@@ -4997,8 +5638,54 @@
         }
       }
     },
+    "Orchid" : {
+      "comment" : "Settings › Appearance (#1186): the accent color Orchidée, a pink purple.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orchidee"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orquídea"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orchidée"
+          }
+        }
+      }
+    },
+    "Paste transcription" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for the keyboard pill that pastes a dictation the keyboard could not insert (#881).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diktat einfügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pegar transcripción"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coller la transcription"
+          }
+        }
+      }
+    },
     "Predictive key targets" : {
-      "comment" : "Settings › Keyboard › Experiments: toggle for choosing the letter of a tap between two keys from the word being typed (#949).",
+      "comment" : "Settings › Keyboard › Debug (Debug builds only): switch for choosing the letter of a tap between two keys from the word being typed (#949).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5039,6 +5726,98 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Préparation…"
+          }
+        }
+      }
+    },
+    "Preview only. Your color applies to the app and the keyboard with Dictus Pro." : {
+      "comment" : "Settings › Appearance (#1186): footer under the swatches for a user without Dictus Pro: the swatches only change the preview.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Vorschau. Mit Dictus Pro gilt deine Farbe für die App und die Tastatur."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo vista previa. Tu color se aplica a la app y al teclado con Dictus Pro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aperçu uniquement. Votre couleur s’applique à l’app et au clavier avec Dictus Pro."
+          }
+        }
+      }
+    },
+    "Preview, %@" : {
+      "comment" : "Settings › Appearance (#1186): VoiceOver label of the preview card. %@ is the color's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschau, %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vista previa, %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aperçu, %@"
+          }
+        }
+      }
+    },
+    "Pro accent colors" : {
+      "comment" : "Settings › Keyboard › Experiments (#1186): switch that adds Appearance to Settings. TestFlight and Debug builds only.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro-Akzentfarben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colores de acento Pro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couleurs d’accent Pro"
+          }
+        }
+      }
+    },
+    "Pro accent colors: Appearance in Settings, where Dictus Pro subscribers pick their color. Adjusted blue: a blue that is easier to read in light mode, for everyone. TestFlight and Debug builds only." : {
+      "comment" : "Settings › Keyboard › Experiments (#1186): footer under the two accent color switches.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro-Akzentfarben: die Seite Erscheinungsbild in den Einstellungen, auf der Dictus-Pro-Abonnenten ihre Farbe wählen. Angepasstes Blau: ein Blau, das im hellen Modus besser lesbar ist, für alle. Nur in TestFlight- und Debug-Builds."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colores de acento Pro: la página Apariencia en Ajustes, donde quien está suscrito a Dictus Pro elige su color. Azul ajustado: un azul más legible en modo claro, para todos. Solo en compilaciones TestFlight y Debug."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couleurs d’accent Pro : la page Apparence dans Réglages, où un abonné Dictus Pro choisit sa couleur. Bleu ajusté : un bleu plus lisible en mode clair, pour tout le monde. Builds TestFlight et Debug uniquement."
           }
         }
       }
@@ -5108,6 +5887,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Idée"
+          }
+        }
+      }
+    },
+    "Reset adaptive touch" : {
+      "comment" : "Settings › Keyboard › Experiments: button that forgets what Adaptive touch learned (#1014).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptive Berührung zurücksetzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecer el toque adaptativo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialiser le toucher adaptatif"
+          }
+        }
+      }
+    },
+    "Reset adaptive touch?" : {
+      "comment" : "Settings › Keyboard › Experiments: title of the Adaptive touch reset confirmation (#1014).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptive Berührung zurücksetzen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Restablecer el toque adaptativo?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialiser le toucher adaptatif ?"
           }
         }
       }
@@ -5273,25 +6098,140 @@
         }
       }
     },
-    "Turn on spatial autocorrect first." : {
-      "comment" : "Settings › Keyboard › Experiments: why Adaptive touch is greyed out.",
+    "Teal" : {
+      "comment" : "Settings › Appearance (#1186): the accent color Sarcelle, a blue green.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schalte zuerst die räumliche Autokorrektur ein."
+            "value" : "Petrol"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activa primero la autocorrección espacial."
+            "value" : "Verde azulado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activez d’abord la correction spatiale."
+            "value" : "Sarcelle"
+          }
+        }
+      }
+    },
+    "The app and the keyboard use this color." : {
+      "comment" : "Settings › Appearance (#1186): footer under the swatches for a Dictus Pro user.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App und die Tastatur verwenden diese Farbe."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app y el teclado usan este color."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app et le clavier utilisent cette couleur."
+          }
+        }
+      }
+    },
+    "Transcribed in %@, your dictation language. Apple's model does not detect the language." : {
+      "comment" : "Voice note card: Apple's model, which cannot detect the language, read the note in the dictation language standing in for automatic detection (#1084). The argument is a language name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf %@ transkribiert, deiner Diktiersprache. Das Modell von Apple erkennt die Sprache nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcrito en %@, tu idioma de dictado. El modelo de Apple no detecta el idioma."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcrit en %@, votre langue de dictée. Le modèle d'Apple ne détecte pas la langue."
+          }
+        }
+      }
+    },
+    "Try %@" : {
+      "comment" : "Home card title (#1057), for a user who said No to the recommended model at the end of the onboarding. The argument is that model's name, e.g. Parakeet v3.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ausprobieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probar %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayer %@"
+          }
+        }
+      }
+    },
+    "Turn on spatial autocorrect first, in Keyboard settings." : {
+      "comment" : "Settings › Keyboard › Experiments: why Adaptive touch is greyed out; the spatial switch is on the Keyboard page.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte zuerst die räumliche Autokorrektur in den Tastatur-Einstellungen ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa primero la autocorrección espacial en los ajustes del teclado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activez d’abord la correction spatiale dans les réglages du clavier."
+          }
+        }
+      }
+    },
+    "The keyboard forgets where you tap each key and starts learning again from your next words." : {
+      "comment" : "Settings › Keyboard › Experiments: message of the Adaptive touch reset confirmation (#1014).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Tastatur vergisst, wo du jede Taste triffst, und lernt ab deinen nächsten Wörtern neu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El teclado olvida dónde pulsas cada tecla y vuelve a aprender a partir de tus próximas palabras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le clavier oublie où vous tapez sur chaque touche et recommence à apprendre à partir de vos prochains mots."
           }
         }
       }
@@ -6430,6 +7370,29 @@
         }
       }
     },
+    "Violet" : {
+      "comment" : "Settings › Appearance (#1186): the accent color Violet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Violett"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Violeta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Violet"
+          }
+        }
+      }
+    },
     "What happened, and what did you expect?" : {
       "comment" : "Feedback form (#565).",
       "localizations" : {
@@ -6499,6 +7462,52 @@
         }
       }
     },
+    "When a dictation could not be typed, the keyboard offers it for 10 minutes as a pill that pastes it into the current field. It is never typed later on its own." : {
+      "comment" : "Settings › Keyboard › Experiments: footer under the « Paste transcription » toggle (#881).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konnte ein Diktat nicht eingegeben werden, bietet die Tastatur es 10 Minuten lang als Taste an, die es in das aktuelle Feld einfügt. Es wird nie später von selbst eingegeben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si un dictado no se pudo escribir, el teclado lo ofrece durante 10 minutos con un botón que lo pega en el campo actual. Nunca se escribe más tarde por sí solo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand une dictée n’a pas pu être insérée, le clavier la propose pendant 10 minutes dans une pastille qui la colle dans le champ en cours. Elle n’est jamais tapée plus tard toute seule."
+          }
+        }
+      }
+    },
+    "With a downloaded model (Parakeet or Whisper), automatic detection transcribes each voice note in the language it was spoken in. Without one, Apple's model transcribes voice notes set to automatic detection in your dictation language." : {
+      "comment" : "Voice note settings, footer of the language picker: automatic detection needs a downloaded model; without one, Apple's model reads auto-detect voice notes in the dictation language (#1084).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit einem geladenen Modell (Parakeet oder Whisper) transkribiert die automatische Erkennung jede Sprachnachricht in der Sprache, in der sie gesprochen wurde. Ohne geladenes Modell transkribiert das Modell von Apple Sprachnachrichten mit automatischer Erkennung in deiner Diktiersprache."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con un modelo descargado (Parakeet o Whisper), la detección automática transcribe cada mensaje de voz en el idioma en que se dijo. Sin un modelo descargado, el modelo de Apple transcribe los mensajes de voz con detección automática en tu idioma de dictado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec un modèle téléchargé (Parakeet ou Whisper), la détection automatique transcrit chaque message vocal dans la langue où il a été dit. Sans modèle téléchargé, le modèle d'Apple transcrit les messages vocaux en détection automatique dans votre langue de dictée."
+          }
+        }
+      }
+    },
     "Without the log, most bugs cannot be diagnosed." : {
       "comment" : "Feedback form, question before sending a bug without the log (#981).",
       "localizations" : {
@@ -6518,6 +7527,75 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sans le journal, la plupart des bugs ne peuvent pas être analysés."
+          }
+        }
+      }
+    },
+    "Yes" : {
+      "comment" : "Answer to the last onboarding step's question (#1057): use the recommended model.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ja"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sí"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oui"
+          }
+        }
+      }
+    },
+    "You can already dictate" : {
+      "comment" : "Onboarding popup title on Apple's route (#1057): Apple's model dictates now while Parakeet downloads.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst schon diktieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya puedes dictar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez déjà dicter"
+          }
+        }
+      }
+    },
+    "You're using Apple's model. Do you want to use %@, more accurate?" : {
+      "comment" : "Last onboarding step on Apple's route (#1057): asks whether to switch to the recommended model once it is ready. The argument is that model's name, e.g. Parakeet v3.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du nutzt das Modell von Apple. Möchtest du %@ verwenden, genauer?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estás usando el modelo de Apple. ¿Quieres usar %@, más preciso?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous utilisez le modèle d’Apple. Voulez-vous utiliser %@, plus précis ?"
           }
         }
       }
@@ -10132,6 +11210,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouvelle dictée"
+          }
+        }
+      }
+    },
+    "New suggestion bar" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for the suggestion bar drawn as Apple's, with capsules (#502).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Vorschlagsleiste"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva barra de sugerencias"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle barre de suggestions"
           }
         }
       }

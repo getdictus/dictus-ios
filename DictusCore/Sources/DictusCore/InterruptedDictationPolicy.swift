@@ -1,5 +1,5 @@
 // DictusCore/Sources/DictusCore/InterruptedDictationPolicy.swift
-// What a dictation does when an audio interruption cuts it (#851).
+// What a dictation does when an audio interruption or a media services reset cuts it (#851, #933).
 // Testable in isolation -- the coordinator supplies the status and the captured audio.
 
 import Foundation
@@ -34,9 +34,14 @@ public enum InterruptedDictationPolicy {
     /// skips a recording on purpose (#353). Restarting the microphone after a call,
     /// behind the user's back, is the one thing worse than losing the audio.
     ///
-    /// WHY a media services reset still fails: the reset replaces the engine under a
-    /// tap that may be mid-write, and no device log has shown what the buffer holds
-    /// afterwards. The reset is rare; the call is not. Only the measured case changes.
+    /// WHY a media services reset keeps the audio too (#933): it used to fail whatever
+    /// was captured, for fear of a buffer the dying tap was still writing. The buffer is
+    /// only ever appended on the main thread, a whole tap buffer at a time and only while
+    /// recording, and the reset clears `isRecording` and retires the old tap before the
+    /// coordinator hears of it. What it holds is what a stop would have collected.
+    ///
+    /// WHY a reset with too little audio fails instead of showing the "no words" notice:
+    /// that notice says the user stopped a beat early, which is not what happened.
     ///
     /// - Parameters:
     ///   - capturedSeconds: the audio the engine holds, in seconds.
@@ -48,10 +53,10 @@ public enum InterruptedDictationPolicy {
         capturedSeconds: Double,
         minimum: Double
     ) -> InterruptedDictationDecision {
-        guard cause == .interruption else { return .fail }
         switch status {
         case .recording:
-            return capturedSeconds >= minimum ? .transcribeCaptured : .discardTooShort
+            if capturedSeconds >= minimum { return .transcribeCaptured }
+            return cause == .interruption ? .discardTooShort : .fail
         case .transcribing, .processing:
             return .letTranscriptionFinish
         case .idle, .requested, .ready, .failed:

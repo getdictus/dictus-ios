@@ -1,7 +1,6 @@
 // DictusCore/OnDeviceSpeech/OnDeviceRecognizer.swift
 // Apple's on-device speech recognizer behind a small protocol, for the app's
-// "Apple (on-device)" engine (Models screen), and for the share extension, which
-// transcribes a voice note with it when the app is closed (#1056).
+// "Apple (on-device)" engine (Models screen).
 import AVFAudio
 import Foundation
 import Speech
@@ -136,14 +135,7 @@ public final class AppleSpeechRecognizer: OnDeviceRecognizer {
         let status = await AssetInventory.status(forModules: [module.transcriber])
         let installed = await SpeechTranscriber.installedLocales
         let listed = installed.contains { $0.identifier(.bcp47) == module.locale.identifier(.bcp47) }
-        // Whether THIS bundle holds a reservation (#992, #1056): the share extension's and
-        // the app's are separate, which is what a device log has to show when the model
-        // reads missing from the extension.
-        let reserved = await AssetInventory.reservedLocales.contains { $0.identifier(.bcp47) == module.locale.identifier(.bcp47) }
-        OnDeviceSpeechLog.log(
-            "assetCheck",
-            "locale=\(module.locale.identifier) status=\(status) inInstalledLocales=\(listed) reservedByThisBundle=\(reserved)"
-        )
+        OnDeviceSpeechLog.log("assetCheck", "locale=\(module.locale.identifier) status=\(status) inInstalledLocales=\(listed)")
         return status == .installed || listed
     }
 
@@ -249,13 +241,7 @@ public final class SimulatorHostRecognizer: OnDeviceRecognizer {
     public init() {}
 
     public let engineName = "simulator-host-speechanalyzer"
-    /// 47811 unless the App Group says otherwise (`dictus.debugSimulatorHostPort`, #1056):
-    /// two agents on one Mac each run their own helper, and every simulator shares the
-    /// Mac's loopback. Read per call, so the share extension sees a value set after launch.
-    private var base: URL? {
-        let port = AppGroup.defaults.integer(forKey: "dictus.debugSimulatorHostPort")
-        return URL(string: "http://127.0.0.1:\(port > 0 ? port : 47811)")
-    }
+    private let base = URL(string: "http://127.0.0.1:47811")
 
     /// The host's `SpeechTranscriber.supportedLocales`, one per line. Nil when no helper
     /// answers, which greys the card as `SpeechTranscriber.isAvailable == false` would.
@@ -286,6 +272,44 @@ public final class SimulatorHostRecognizer: OnDeviceRecognizer {
         return status == 200
     }
 
+    /// Stands in for `AssetInventory`'s install of Apple's model (#1057): asks the host to
+    /// start installing the locale, then polls it for a fraction until it answers `done`
+    /// or `failed`. The host decides how long it takes and whether it fails, so a run can
+    /// show the onboarding's progress and its fallback to the download.
+    public func install(languageCode: String, onProgress: @escaping @MainActor (Double?) -> Void) async throws {
+        let locale = AppleSpeechLanguage.localeIdentifier(
+            languageCode: languageCode, deviceLocaleIdentifier: Locale.current.identifier
+        )
+        guard var components = base.flatMap({ URLComponents(url: $0.appendingPathComponent("install"), resolvingAgainstBaseURL: false) })
+        else { throw OnDeviceRecognizerError.unavailable }
+        components.queryItems = [URLQueryItem(name: "locale", value: locale)]
+        guard let url = components.url else { throw OnDeviceRecognizerError.unavailable }
+        var start = URLRequest(url: url, timeoutInterval: 3)
+        start.httpMethod = "POST"
+        guard let (_, response) = try? await URLSession.shared.data(for: start),
+              let status = (response as? HTTPURLResponse)?.statusCode, status == 200 || status == 202 else {
+            OnDeviceSpeechLog.log("hostInstall", "locale=\(locale) step=refused")
+            throw OnDeviceRecognizerError.unavailable
+        }
+        onProgress(nil)
+        while true {
+            try await Task.sleep(nanoseconds: 250_000_000)
+            guard let (data, _) = try? await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 3)) else {
+                throw OnDeviceRecognizerError.unavailable
+            }
+            let answer = (String(bytes: data, encoding: .utf8) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            if answer == "done" {
+                OnDeviceSpeechLog.log("hostInstall", "locale=\(locale) step=done")
+                return
+            }
+            guard let fraction = Double(answer) else {
+                OnDeviceSpeechLog.log("hostInstall", "locale=\(locale) step=failed answer=\(answer)")
+                throw OnDeviceRecognizerError.localeNotInstalled(languageCode)
+            }
+            onProgress(fraction)
+        }
+    }
+
     public func transcribe(_ recording: OnDeviceRecording, languageCode: String, contextualStrings: [String]) async throws -> String {
         guard let url = base?.appendingPathComponent("transcribe") else { throw OnDeviceRecognizerError.unavailable }
         var request = URLRequest(url: url, timeoutInterval: 30)
@@ -312,13 +336,7 @@ public final class SimulatorHostRecognizer: OnDeviceRecognizer {
 
 /// Where the on-device recognizer's lines go.
 public enum OnDeviceSpeechLog {
-    /// The process's own name in the log (#992, #1056): the app writes
-    /// `AppleSpeechRecognizer` lines, the share extension `VoiceNoteShare` ones. Set once,
-    /// before the first line.
-    nonisolated(unsafe) public static var component = "AppleSpeechRecognizer"
-    nonisolated(unsafe) public static var instanceID = "app"
-
     public static func log(_ action: String, _ details: String) {
-        PersistentLog.log(.diagnosticProbe(component: component, instanceID: instanceID, action: action, details: details))
+        PersistentLog.log(.diagnosticProbe(component: "AppleSpeechRecognizer", instanceID: "app", action: action, details: details))
     }
 }

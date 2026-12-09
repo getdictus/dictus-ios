@@ -209,6 +209,9 @@ public struct KeyDefinition: Codable {
             return NSLocalizedString("accessibility.backspace", comment: "")
         case .shift:
             return NSLocalizedString("accessibility.shift", comment: "")
+        case .keyboardMode:
+            // Dictus (#934): the iPad hide-keyboard key.
+            return NSLocalizedString("accessibility.hideKeyboard", comment: "")
         case .symbols:
             switch page {
             case .symbols1, .symbols2:

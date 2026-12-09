@@ -254,8 +254,12 @@ def cmd_build_dicts(args: argparse.Namespace) -> int:
         return rc
 
     print(f"\n=== dict_builder.py ===")
+    # Words the trie knows beyond the frequency list, written by the curate script
+    # when the language has some (French: accented forms below the cut, #1016).
+    trie_only = SCRIPTS / f"{code}_trie_only_words.json"
+    extra = [str(trie_only)] if trie_only.exists() else []
     rc = subprocess.call(
-        ["python3", str(TOOLS / "dict_builder.py"), str(freq_json), str(spellcheck)],
+        ["python3", str(TOOLS / "dict_builder.py"), str(freq_json), *extra, str(spellcheck)],
         cwd=REPO_ROOT,
     )
     if rc != 0:

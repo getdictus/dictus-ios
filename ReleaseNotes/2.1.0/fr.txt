@@ -1,0 +1,59 @@
+Nouveautés de la 2.1.0
+
+## Highlights
+
+Écrivez en glissant
+Glissez le doigt d'une lettre à l'autre pour taper un mot.
+
+Français et anglais ensemble
+Le clavier corrige dans les deux langues, sans changer de clavier.
+
+Suggestions comme chez Apple
+Le mot à corriger s'affiche dans une bulle claire.
+
+## All changes
+
+Écrivez en glissant
+Glissez le doigt d'une lettre à l'autre pour taper un mot, en français, anglais, espagnol et allemand.
+
+Français et anglais ensemble
+Le clavier corrige et propose des mots dans les deux langues à la fois, sans changer de clavier.
+
+Suggestions comme chez Apple
+Le mot à corriger s'affiche dans une bulle claire, et l'annulation dans une bulle bleue.
+
+Une correction qui suit vos doigts
+Le clavier corrige un mot d'après l'endroit où vos doigts ont touché les touches.
+
+La lettre avant l'apostrophe
+« k'expérience » devient « l'expérience », et « c'c'est » devient « c'est ».
+
+Les mots familiers gardés
+Le clavier ne corrige plus les mots familiers courants en français.
+
+Plus juste en anglais
+« I » en majuscule, « won't » et « we'll » au bon endroit, et les noms de marques avec leur majuscule.
+
+Coller la transcription
+Si une dictée n'a pas pu s'écrire, une bulle vous propose de la coller pendant 10 minutes.
+
+Dictez sans attendre
+Sur un iPhone compatible, le modèle d'Apple dicte tout de suite, puis Dictus vous propose d'installer Parakeet, plus précis (environ 2 minutes), et bascule dessus dès qu'il est prêt.
+
+Effacer en glissant
+Glissez vers la gauche depuis la touche Supprimer pour effacer mot par mot.
+
+Tous les accents
+Appui long pour œ, æ et les accents de chaque langue, dans l'ordre d'Apple.
+
+Le dernier mot gardé
+Arrêter la dictée juste à la fin de la phrase ne coupe plus le dernier mot.
+
+Une page Clavier
+Réglages > Clavier regroupe la disposition, la frappe, les vibrations et les mots appris.
+
+Une frappe plus sûre
+Moins de lettres doublées à deux pouces, et l'apostrophe ne déclenche plus la touche Retour.
+
+Une erreur qui reste
+Si une dictée échoue, le message reste affiché jusqu'à ce que vous agissiez.

@@ -1,21 +1,20 @@
 // DictusCore/Tests/DictusCoreTests/KeyboardExperimentsPageTests.swift
-// The Experiments row in Settings › Keyboard: a receipt StoreKit never names hides it.
+// The Experiments row in Settings › Keyboard: shown whatever the receipt says, since 2.1.
 import XCTest
 @testable import DictusCore
 
 /// `KeyboardFeatureSettingsTests` covers Debug, TestFlight, the App Store and a missing
-/// receipt URL. This adds the last doubt the settings screen relies on: a receipt file
-/// name that is neither `sandboxReceipt` nor `receipt` reads as the App Store build, so
-/// a Release binary that cannot tell where it came from never shows the row.
+/// receipt URL. This adds the receipt file names StoreKit never uses: since 2.1 the page
+/// is on every build (Pierre, 2026-12-02), so none of them hides it either.
 final class KeyboardExperimentsPageTests: XCTestCase {
 
-    func testAnUnknownReceiptNameHidesThePageInRelease() {
+    func testAnUnknownReceiptNameStillShowsThePageInRelease() {
         let storeKit = URL(fileURLWithPath: "/var/mobile/Containers/Data/Application/X/StoreKit")
         for name in ["unexpected", "Receipt", "sandboxreceipt", ""] {
             let channel = BuildChannel.detect(isDebug: false, receiptURL: storeKit.appendingPathComponent(name))
-            XCTAssertFalse(KeyboardFeatureSettings.isExperimentsPageVisible(on: channel), name)
+            XCTAssertTrue(KeyboardFeatureSettings.isExperimentsPageVisible(on: channel), name)
         }
-        XCTAssertFalse(KeyboardFeatureSettings.isExperimentsPageVisible(
+        XCTAssertTrue(KeyboardFeatureSettings.isExperimentsPageVisible(
             on: BuildChannel.detect(isDebug: false, receiptURL: URL(fileURLWithPath: "/"))))
     }
 }

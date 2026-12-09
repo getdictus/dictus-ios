@@ -330,7 +330,9 @@ final class KeyTargetModelTests: XCTestCase {
 
     // MARK: - The switch
 
-    func testTheSwitchIsOffByDefaultAndActsOnlyOnATestBuild() throws {
+    /// A Debug switch, off by default, and off in every Release build (TestFlight, App Store)
+    /// whatever is stored: the mirror of the seven `alwaysOnInRelease` switches.
+    func testTheSwitchIsOffByDefaultAndActsOnlyInADebugBuild() throws {
         let suite = "dictus.tests.keyTargets"
         let store = try XCTUnwrap(UserDefaults(suiteName: suite))
         store.removePersistentDomain(forName: suite)
@@ -338,14 +340,27 @@ final class KeyTargetModelTests: XCTestCase {
 
         XCTAssertEqual(SharedKeys.keyboardKeyTargets, "dictus.keyboard.keyTargets")
         XCTAssertFalse(KeyboardFeatureSettings.Defaults.keyTargets)
-        let test = KeyboardFeatureSettings(store: store, channel: .testBuild)
-        let appStore = KeyboardFeatureSettings(store: store, channel: .appStore)
-        XCTAssertFalse(test.keyTargets)
-        XCTAssertFalse(test.isKeyTargetsEffective)
+        let debug = KeyboardFeatureSettings(store: store, channel: .testBuild, configuration: .debug)
+        XCTAssertFalse(debug.keyTargets)
+        XCTAssertFalse(debug.isKeyTargetsEffective)
         XCTAssertNil(store.object(forKey: SharedKeys.keyboardKeyTargets), "reading the default stores nothing")
 
-        test.keyTargets = true
-        XCTAssertTrue(test.isKeyTargetsEffective)
-        XCTAssertFalse(appStore.isKeyTargetsEffective, "the App Store build has no Experiments page: off")
+        debug.keyTargets = true
+        XCTAssertTrue(debug.isKeyTargetsEffective)
+        for channel in [BuildChannel.testBuild, .appStore] {
+            let release = KeyboardFeatureSettings(store: store, channel: channel, configuration: .release)
+            XCTAssertFalse(release.isKeyTargetsEffective, "Release (\(channel)) is off whatever is stored")
+        }
+        XCTAssertTrue(KeyboardFeatureSettings.areDebugOnlySwitchesVisible(in: .debug), "the switch is shown in Debug")
+        XCTAssertFalse(KeyboardFeatureSettings.areDebugOnlySwitchesVisible(in: .release))
+    }
+
+    /// The rule reads the store in Debug only.
+    func testOffInReleaseNeverReadsTheStoreInRelease() {
+        var read = false
+        XCTAssertFalse(KeyboardFeatureSettings.offInRelease({ read = true; return true }(), in: .release))
+        XCTAssertFalse(read)
+        XCTAssertTrue(KeyboardFeatureSettings.offInRelease(true, in: .debug))
+        XCTAssertFalse(KeyboardFeatureSettings.offInRelease(false, in: .debug))
     }
 }

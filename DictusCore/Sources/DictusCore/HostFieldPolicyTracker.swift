@@ -1,5 +1,5 @@
 // DictusCore/Sources/DictusCore/HostFieldPolicyTracker.swift
-// Decides the host field policy (#200) across the readings of one field (#1004).
+// Decides the host field policy (#200) across the readings of one field (#1004, #1127).
 //
 // WHY a tracker and not a fresh `HostFieldPolicy.evaluate` on every reading:
 // WhatsApp switches its text view to `autocorrectionType = .no` while the text
@@ -7,6 +7,13 @@
 // every text change turned autocorrect off for the rest of the message. Apple's
 // keyboard keeps autocorrecting there (checked on device, 2026-11-20), so Dictus
 // keeps the policy the field had before the mention.
+//
+// #1127 widened it from mentions to any mid-field switch: after an iOS paste
+// (a tweet in Discord), autocorrect stopped until the keyboard reappeared, and the
+// only path in the keyboard that does that is a `.no` reading taken as the field's
+// new word (reproduced on a simulator by a host that turns `.no` after its paste).
+// Whatever the host's reason, a field that was prose at focus and keeps its
+// keyboard and content type is still prose.
 
 import Foundation
 
@@ -15,19 +22,38 @@ public struct HostFieldPolicyTracker {
     /// The `documentIdentifier` the readings belong to.
     private var document: String?
     /// The last reading the tracker honoured in this document; the focus reading
-    /// until the field changes its traits for a reason other than a mention.
+    /// until the field changes its traits other than by a mid-field `.no`.
     private var baseline: HostFieldTraits?
-    /// A mention made the host turn autocorrection off, and the tracker ignores it
-    /// until the host turns it back on or the document changes. Held so the policy
-    /// survives the mention scrolling out of the proxy's context window.
-    private var heldForMention = false
+    /// The host turned autocorrection off mid-field, and the tracker ignores it until
+    /// the host turns it back on, the document changes or the keyboard reappears. What
+    /// the text held when it started only names the hold in the log: a mention (#1004)
+    /// or not (#1127). Held so the name survives the mention scrolling out of the
+    /// proxy's context window.
+    private var hold: Hold?
+
+    /// How the last reading was decided, for the log (#1127). Never user text.
+    public private(set) var lastDecision: Decision = .focus
+
+    public enum Hold: String {
+        case mention = "after a mention"
+        case midField = "mid-field"
+    }
+
+    public enum Decision: String {
+        /// The field's focus reading: taken as it is.
+        case focus
+        /// A later reading taken as the field's new policy.
+        case adopted
+        /// A later reading that turned autocorrection off mid-field, ignored.
+        case kept
+    }
 
     public init() {}
 
     /// The keyboard appeared: the next reading is the field's focus reading.
     public mutating func fieldFocused() {
         baseline = nil
-        heldForMention = false
+        hold = nil
     }
 
     /// The policy for one reading of the field.
@@ -35,7 +61,7 @@ public struct HostFieldPolicyTracker {
     /// - Parameters:
     ///   - document: the proxy's `documentIdentifier`, nil when the host gives none.
     ///   - text: what the proxy shows around the caret, before and after it. Read
-    ///     only when the reading could be a mention's, not on every keystroke.
+    ///     only when a hold starts, to name it, not on every keystroke.
     public mutating func policy(
         for traits: HostFieldTraits,
         document: String?,
@@ -47,28 +73,31 @@ public struct HostFieldPolicyTracker {
         }
         guard let baseline else {
             self.baseline = traits
+            lastDecision = .focus
             return HostFieldPolicy.evaluate(traits)
         }
-        if Self.isMentionDowngrade(from: baseline, to: traits),
-           heldForMention || HostMention.isPresent(in: text()) {
-            heldForMention = true
+        if Self.isMidFieldDowngrade(from: baseline, to: traits) {
+            let hold = self.hold ?? (HostMention.isPresent(in: text()) ? .mention : .midField)
+            self.hold = hold
+            lastDecision = .kept
             let kept = HostFieldPolicy.evaluate(baseline)
             return HostFieldPolicy(
                 autocorrectAllowed: kept.autocorrectAllowed,
                 suggestionsAllowed: kept.suggestionsAllowed,
                 textReplacementsAllowed: kept.textReplacementsAllowed,
-                reason: "\(kept.reason) (autocorrectionType.no after a mention, ignored)"
+                reason: "\(kept.reason) (autocorrectionType.no \(hold.rawValue), ignored)"
             )
         }
-        heldForMention = false
+        hold = nil
         self.baseline = traits
+        lastDecision = .adopted
         return HostFieldPolicy.evaluate(traits)
     }
 
     /// The field turned autocorrection off mid-field and changed nothing that
     /// marks it as a token or secure field. Spell checking may switch off with it:
     /// the device log only shows the first rule that matched.
-    static func isMentionDowngrade(from baseline: HostFieldTraits, to reading: HostFieldTraits) -> Bool {
+    static func isMidFieldDowngrade(from baseline: HostFieldTraits, to reading: HostFieldTraits) -> Bool {
         guard !baseline.autocorrectionDisabled, reading.autocorrectionDisabled else { return false }
         guard !reading.isSecureEntry else { return false }
         return reading.keyboard == baseline.keyboard && reading.content == baseline.content

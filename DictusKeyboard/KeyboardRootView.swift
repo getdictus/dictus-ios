@@ -95,6 +95,10 @@ struct KeyboardRootView: View {
     /// Fixed toolbar height, matching `KeyboardViewController.toolbarHeight`.
     private let toolbarHeight: CGFloat = 52
 
+    /// The hardware, read once per process: whether this is an iPad, for the « Clavier
+    /// iPad » switch (#1181). The identifier does not change while the extension runs.
+    private static let device = DeviceCapabilities.current()
+
     /// What this view presents.
     ///
     /// The mode is owned by KeyboardState; what this adds is the presenter check
@@ -180,6 +184,48 @@ struct KeyboardRootView: View {
     /// The suggestion slots are only filled in `.keys`: every other presentation
     /// hides the key grid, so there is no word being typed to suggest for.
     private var toolbar: some View {
+        toolbarContent
+            // Emoji mode (#1027): the panel takes the whole keyboard, as Hex's does (its
+            // `openEmojiPanel` hides the strip, FullKeyboardView+Emoji.swift, github.com/anomalyco/hex,
+            // MIT). The bar stays in the hierarchy (#79: its identity must survive mode changes)
+            // and folds to 0 pt; the keyboard's height (#166) does not move.
+            .frame(height: presentedMode == .emoji ? 0 : toolbarHeight)
+            .clipped()
+            .opacity(presentedMode == .emoji ? 0 : 1)
+            .allowsHitTesting(presentedMode != .emoji)
+            .accessibilityHidden(presentedMode == .emoji)
+    }
+
+    /// The bar at its sizes (#1181, K6a of docs/research/ipad-keyboard/README.md).
+    ///
+    /// With the « Clavier iPad » switch off, and on every iPhone (where the rule reads
+    /// nothing, `isIPadLayoutEffective`), it is the bar as it has always been, `.phone`.
+    /// With it on, the bar takes the iPad sizes for the pose the keyboard is in, which needs
+    /// the keyboard's width: hence the `GeometryReader`, in that branch only. Floating, or
+    /// before the keyboard has a width, the pose resolves to the iPhone bar.
+    ///
+    /// The switch cannot change while this view is on screen (it is a DictusApp setting), so
+    /// the branch never swaps under a gesture in flight (#79).
+    @ViewBuilder
+    private var toolbarContent: some View {
+        if KeyboardFeatureSettings.isIPadLayoutEffective(on: Self.device) {
+            GeometryReader { geo in
+                toolbarView(metrics: Self.padToolbarMetrics(keyboardWidth: geo.size.width))
+            }
+        } else {
+            toolbarView(metrics: .phone)
+        }
+    }
+
+    /// The pose from the screen and the keyboard's width (`PadKeyboardPose`), and the bar
+    /// for it. `UIScreen.main`: the extension's screen, as `KeyboardMetrics` reads it; only
+    /// its shorter side counts here, which does not turn with the iPad.
+    private static func padToolbarMetrics(keyboardWidth: CGFloat) -> KeyboardToolbarMetrics {
+        let pose = PadKeyboardPose.resolve(screen: UIScreen.main.bounds.size, keyboardWidth: keyboardWidth)
+        return .forPose(pose)
+    }
+
+    private func toolbarView(metrics: KeyboardToolbarMetrics) -> some View {
         ToolbarView(
             hasFullAccess: state.controller?.hasFullAccess ?? false,
             dictationStatus: state.dictationStatus,
@@ -189,8 +235,9 @@ struct KeyboardRootView: View {
             messageProbeRootViewID: instanceID,
             messageProbeControllerID: controllerID,
             showsPolishUnavailable: state.polishUnavailable,
-            showsRecoveredTranscription: state.recoveredTranscriptionPending,
+            recoveredTranscription: state.recoveredTranscriptionOffer,
             onRecoveredTranscriptionTap: { state.openRecoveredTranscription() },
+            onPasteTranscriptionTap: { state.pasteRecoveredTranscription() },
             suggestions: presentedMode == .keys ? suggestionState.suggestions : [],
             suggestionMode: presentedMode == .keys ? suggestionState.mode : .idle,
             onSuggestionTap: { index in handleSuggestionTap(index: index) },
@@ -218,17 +265,9 @@ struct KeyboardRootView: View {
             // #639: the ☰'s tap is the voice note reader; its long press opens the
             // panel through `onPanelToggle` above and retires the panel hint here.
             onMenuTap: { voiceNotes.openFromTap() },
-            onMenuLongPress: { voiceNotes.menuLongPressRecognised() }
+            onMenuLongPress: { voiceNotes.menuLongPressRecognised() },
+            metrics: metrics
         )
-        // Emoji mode (#1027): the panel takes the whole keyboard, as Hex's does (its
-        // `openEmojiPanel` hides the strip, FullKeyboardView+Emoji.swift, github.com/anomalyco/hex,
-        // MIT). The bar stays in the hierarchy (#79: its identity must survive mode changes)
-        // and folds to 0 pt; the keyboard's height (#166) does not move.
-        .frame(height: presentedMode == .emoji ? 0 : toolbarHeight)
-        .clipped()
-        .opacity(presentedMode == .emoji ? 0 : 1)
-        .allowsHitTesting(presentedMode != .emoji)
-        .accessibilityHidden(presentedMode == .emoji)
     }
 
     /// What fills the keyboard area under the bar. `.keys` puts nothing here — the
@@ -683,6 +722,8 @@ struct KeyboardRootView: View {
         if suggestionState.mode == .undoAvailable {
             if index == 0, let undo = suggestionState.pendingUndo {
                 performUndo(undo: undo, proxy: proxy)
+                // The user kept what they typed over the correction: strong evidence (#1014).
+                bridge?.noteAdaptiveUndo(original: undo.originalWord)
                 suggestionState.pendingUndo = nil
                 suggestionState.clear()
             } else {
@@ -695,6 +736,12 @@ struct KeyboardRootView: View {
         // Candidates mode (#993) has the same row shape, minus the bold slot: slot 0
         // keeps the typed word, the others replace it.
         if suggestionState.mode == .corrections || suggestionState.mode == .candidates {
+            // #1014: slot 0 keeps the typed word, over the correction space would apply in
+            // `.corrections`; another slot puts a suggestion in its place.
+            bridge?.noteAdaptivePick(
+                replacement: index == 0 ? suggestionState.currentWord : suggestion,
+                overCorrection: index == 0 && suggestionState.mode == .corrections
+            )
             if index == 0 {
                 keepTypedWord(proxy: proxy, rowWord: suggestion)
                 // #548: reported, but deliberately NOT treated as a settling boundary.
@@ -719,6 +766,13 @@ struct KeyboardRootView: View {
         }
 
         let addSpace = suggestionState.mode == .completions
+        // A completion ends the word (#1014); an accent pick only changes a vowel, and its
+        // word keeps going without a tap for that letter.
+        if addSpace {
+            bridge?.noteAdaptivePick(replacement: suggestion, overCorrection: false)
+        } else {
+            AdaptiveTouchSwitch.current?.forget()
+        }
         replaceCurrentWord(
             proxy: proxy,
             currentWord: suggestionState.currentWord,

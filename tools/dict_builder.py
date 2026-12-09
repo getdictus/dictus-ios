@@ -6,7 +6,9 @@ Reads a frequency JSON file ({"word": count, ...}) and generates a binary .dict
 file with the DTRI format: 32-byte header + depth-first pre-order patricia trie nodes.
 
 Usage:
-    python3 tools/dict_builder.py INPUT.json OUTPUT.dict
+    python3 tools/dict_builder.py INPUT.json [MORE.json ...] OUTPUT.dict
+
+Further JSON files add words beyond the first (French: scripts/fr_trie_only_words.json).
 
 The binary format is designed for mmap-based read-only access from C++ on iOS,
 with no dynamic allocation needed for traversal.
@@ -231,21 +233,25 @@ def serialize_trie(root: TrieNode, max_freq: int) -> tuple[bytes, int, int]:
     return bytes(buf), node_count, word_count
 
 
-def build_dict(input_path: str, output_path: str) -> None:
-    """Build binary dictionary from frequency JSON."""
-    print(f"Reading {input_path}...")
-    with open(input_path, "r", encoding="utf-8") as f:
-        freq_data: dict[str, int] = json.load(f)
+def build_dict(input_paths: list[str], output_path: str) -> None:
+    """Build binary dictionary from one or more frequency JSON files.
 
-    print(f"  Loaded {len(freq_data)} words")
-
+    The first file is the language's frequency list; any further file adds words the
+    trie should know beyond it (`scripts/fr_trie_only_words.json`, #1016). A word in
+    several files keeps its highest count.
+    """
     # Filter: lowercase, no spaces/hyphens, non-empty
     filtered = {}
-    for word, count in freq_data.items():
-        w = word.lower().strip()
-        if not w or " " in w or "-" in w or count <= 0:
-            continue
-        filtered[w] = max(filtered.get(w, 0), count)
+    for input_path in input_paths:
+        print(f"Reading {input_path}...")
+        with open(input_path, "r", encoding="utf-8") as f:
+            freq_data: dict[str, int] = json.load(f)
+        print(f"  Loaded {len(freq_data)} words")
+        for word, count in freq_data.items():
+            w = word.lower().strip()
+            if not w or " " in w or "-" in w or count <= 0:
+                continue
+            filtered[w] = max(filtered.get(w, 0), count)
 
     print(f"  After filtering: {len(filtered)} words")
 
@@ -283,13 +289,13 @@ def build_dict(input_path: str, output_path: str) -> None:
 
 def main() -> None:
     if len(sys.argv) < 3:
-        print("Usage: python3 dict_builder.py INPUT.json OUTPUT.dict")
+        print("Usage: python3 dict_builder.py INPUT.json [MORE.json ...] OUTPUT.dict")
         print()
         print("Builds a compressed patricia trie binary dictionary from a")
         print("frequency JSON file (format: {\"word\": count, ...}).")
         sys.exit(1)
 
-    build_dict(sys.argv[1], sys.argv[2])
+    build_dict(sys.argv[1:-1], sys.argv[-1])
 
 
 if __name__ == "__main__":

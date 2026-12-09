@@ -1,0 +1,19 @@
+file,line,what,value,screen,follows a custom accent?
+DictusWidgets/DictusLiveActivity.swift,236 289 396 442 758,accent blue written as a literal (5 occurrences),#3D7EFF,Live Activity / Dynamic Island,"no today; lot 2 (read the palette from the App Group, dark values only)"
+DictusWidgets/DictusLiveActivity.swift,140 240 317 402 720 758,highlight blue written as a literal (6 occurrences),#6BA3FF,Live Activity / Dynamic Island,"no today; lot 2 (758 is the expanded waveform), except 720 (the logo's centre bar) which stays brand"
+DictusWidgets/DictusLiveActivity.swift,720,gradient end of the logo's centre bar,#2563EB,Live Activity / Dynamic Island,no: logo
+DictusKeyboard/Views/SwipeTrailView.swift,75,swipe trail in light mode: the accent rebuilt as UIColor RGB at 42 %,#3D7EFF @ 0.42,Keyboard,"no today; PR 3 makes it read the token (dark mode draws white and stays)"
+DictusKeyboard/Views/ToolbarView.swift,1162,UIPasteControl background: UIColor(Color.dictusAccent) set once in makeUIView,dictusAccent,Keyboard,"partly: takes the colour of the moment the control is created; PR 3 sets it again in updateUIView"
+DictusApp/Onboarding/GlobeKeyTutorialPage.swift,745,UITextView caret tint: UIColor(Color.dictusAccent) set once,dictusAccent,Onboarding,partly: set when the view is made
+DictusKeyboard/Vendored/Views/KeyView.swift,379,acting return key: UIColor.systemBlue,systemBlue,Keyboard,no: Apple's keyboard look (stays)
+DictusKeyboard/Vendored/Models/Theme.swift,377 417,long-press accent popup highlight: RGB 0/145/255 dark and 0/136/255 light,system blue,Keyboard,no: Apple's keyboard look (stays)
+DictusApp/Views/SoundSettingsView.swift,51 153,.accentColor (no AccentColor asset exists: system blue),system blue,Settings,"no; can switch to dictusAccent in PR 4 if wanted"
+DictusApp/Views/DebugLogView.swift,24,.accentColor for info lines,system blue,Debug log,no
+DictusApp/Onboarding/VoiceNotesScene.swift,573 626,iOS system blue drawn on purpose in an illustration of iOS,#007AFF / #0A84FF,Onboarding,no: depicts iOS
+DictusCore/Sources/DictusCore/Design/DictusIconTile.swift,49,icon tile background gradient,#0D2040 to #071020,Onboarding / Pro hub,no: brand
+DictusApp/Views/SwipeBackOverlayView.swift,31,icon tile background gradient,#0D2040 to #071020,Recording,no: brand
+DictusCore/Sources/DictusCore/Design/DictusLogo.swift,53,logo centre bar: reads dictusGradientStart/End today,#6BA3FF to #2563EB,"Home, Models, What's New",no: must be pinned to brand constants in PR 2 or the logo changes colour
+DictusCore/Sources/DictusCore/Design/DictusIconTile.swift,60,glow under the logo tile: reads dictusAccent today,#3D7EFF,Onboarding / Pro hub,no: must be pinned with the logo in PR 2
+DictusCore/Sources/DictusCore/Design/DictusColors.swift,26 29,dictusRecording and dictusSuccess,#EF4444 / #22C55E,everywhere,no: state colours
+DictusApp/Assets.xcassets/AppIcon.appiconset,-,app icon (light / dark / tinted PNG),bitmap,Home Screen,no (alternate icons: separate decision)
+DictusApp/Assets.xcassets/intro-a|b|c-still.imageset,-,onboarding intro stills (12 PNG: light/dark x fr/en x 3),bitmap,Onboarding,no: bitmaps

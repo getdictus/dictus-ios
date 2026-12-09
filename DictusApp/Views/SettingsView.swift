@@ -33,6 +33,10 @@ struct SettingsView: View {
     @AppStorage(SharedKeys.activeModel, store: UserDefaults(suiteName: AppGroup.identifier))
     private var activeModel = "openai_whisper-small"
 
+    /// Observed so picking Apple's engine on the Models screen redraws the language footer.
+    @AppStorage(SharedKeys.speechEngineChoice, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var speechEngineChoice = SpeechEngineChoice.downloadedModel.rawValue
+
     @AppStorage(SharedKeys.liveActivityEnabled, store: UserDefaults(suiteName: AppGroup.identifier))
     private var liveActivityEnabled = true
 
@@ -81,14 +85,21 @@ struct SettingsView: View {
     /// setting forces Nemotron's language, so the "only applies to Whisper models" caveat
     /// this drives must not show while it is active.
     private var isParakeetActive: Bool {
-        ModelInfo.forIdentifier(activeModel)?.engine == .parakeet
+        activeEngine == .parakeet
+    }
+
+    /// The engine that dictates now, Apple's included (#1083). Reads the three stored
+    /// values it depends on so that a change to any of them redraws the footer.
+    private var activeEngine: SpeechEngine? {
+        _ = (activeModel, speechEngineChoice, transcriptionLanguage)
+        return ActiveSpeechEngine.current()?.engine
     }
 
     /// Whether Auto-detect's "any language Whisper supports" sentence describes the active
     /// engine. Only Whisper's, or no model at all, which is how the footer read before #558.
     /// Parakeet already has its caveat, and Nemotron's auto-detect is not Whisper's.
     private var describesWhisperAutoDetect: Bool {
-        switch ModelInfo.forIdentifier(activeModel)?.engine {
+        switch activeEngine {
         case .whisperKit, nil:
             return true
         case .parakeet, .nemotron, .apple:
@@ -113,6 +124,15 @@ struct SettingsView: View {
     @State private var hasSomethingToClear = false
 
     @Environment(\.scenePhase) private var scenePhase
+
+    /// The page beside this list in the iPad's two columns (#1176), or nil in the single
+    /// column every iPhone draws. Set, a row that opens a page selects it instead of
+    /// pushing it (`SidebarNavigationView`).
+    private let columnSelection: Binding<SettingsPage>?
+
+    init(columnSelection: Binding<SettingsPage>? = nil) {
+        self.columnSelection = columnSelection
+    }
 
     /// The feedback sheet (#565). Its content lives in `FeedbackComposer` so a
     /// closed sheet keeps what the user typed.
@@ -150,10 +170,8 @@ struct SettingsView: View {
         // Read the revision so flipping the switch redraws this gate, the same
         // reason the binding below reads it.
         _ = proEntitlementRevision
-        return PremiumFlags.paywallVisible || PremiumFlags.debugProEntitlementForced
-        #else
-        return PremiumFlags.paywallVisible
         #endif
+        return ProEntry.isVisible
     }
 
     #if DEBUG
@@ -189,6 +207,16 @@ struct SettingsView: View {
         )
     }
     #endif
+
+    /// The Pro palette switch (#1186), on the Experiments page. Observed so the Appearance
+    /// row comes and goes with it.
+    @AppStorage(AccentSettings.Keys.proPaletteSwitch, store: AccentSettings.switchStore)
+    private var proPaletteSwitch = AccentSettings.Defaults.proPaletteSwitch
+
+    /// The switch acts in test builds only (`AccentSettings`): the App Store never lists the row.
+    private var appearanceRowVisible: Bool {
+        proPaletteSwitch && AccentSettings.forThisProcess().areSwitchesAvailable
+    }
 
     // MARK: - Body
 
@@ -317,10 +345,15 @@ struct SettingsView: View {
             // Section 2: Keyboard. One row since the page split: its settings, grouped
             // by kind, live in `KeyboardSettingsView`.
             Section {
-                NavigationLink("Keyboard") {
-                    KeyboardSettingsView()
+                pageRow("Keyboard", opens: .keyboard)
+                    .accessibilityIdentifier("settings.keyboard")
+            }
+
+            if appearanceRowVisible {
+                Section {
+                    pageRow("Appearance", opens: .appearance)
+                        .accessibilityIdentifier("settings.appearance")
                 }
-                .accessibilityIdentifier("settings.keyboard")
             }
 
             #if DEBUG
@@ -358,6 +391,10 @@ struct SettingsView: View {
             // The reverse trial's states, reachable on a device without waiting two
             // weeks or losing the Keychain record for good (#593).
             ProTrialDebugSection()
+
+            // #1081: what the keyboard learned of where this user taps, out of the App Group
+            // container, which devicectl cannot copy from the Mac.
+            AdaptiveTouchExportSection()
 
             // #637 decision 3: one build, both behaviours, for the device verdict.
             // Deleted with the losing branch once the verdict is in.
@@ -406,17 +443,19 @@ struct SettingsView: View {
                     // perform on the device than holding still on a List row,
                     // and the secret-gesture posture stays the same.
                     .onTapGesture(count: 5) {
-                        showPolishDebug = true
+                        if let columnSelection {
+                            columnSelection.wrappedValue = .polishDebug
+                        } else {
+                            showPolishDebug = true
+                        }
                     }
 
                 // Every change of the running version, the list App Store Connect gets;
                 // the sheet after the update shows only its highlights (#974). Absent on a
                 // version without notes.
-                if let releaseNotes {
-                    NavigationLink("What's new") {
-                        ReleaseNotesListView(notes: releaseNotes)
-                    }
-                    .accessibilityIdentifier("settings.whatsNew")
+                if releaseNotes != nil {
+                    pageRow("What's new", opens: .whatsNew)
+                        .accessibilityIdentifier("settings.whatsNew")
                 }
 
                 Button {
@@ -448,17 +487,11 @@ struct SettingsView: View {
                     }
                 }
 
-                NavigationLink("Licenses") {
-                    LicensesView()
-                }
+                pageRow("Licenses", opens: .licenses)
 
-                NavigationLink("Diagnostic") {
-                    diagnosticView
-                }
+                pageRow("Diagnostic", opens: .diagnostic)
 
-                NavigationLink("Debug Logs") {
-                    DebugLogView()
-                }
+                pageRow("Debug Logs", opens: .debugLogs)
 
                 Button {
                     exportLogs()
@@ -479,6 +512,7 @@ struct SettingsView: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .readableContentWidth()
         .background(Color.dictusBackground.ignoresSafeArea())
         .navigationTitle("Settings")
         .onAppear(perform: refreshHasSomethingToClear)
@@ -486,8 +520,12 @@ struct SettingsView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { refreshHasSomethingToClear() }
         }
+        // The pages the rows push in the single column, as values (`SettingsPage`).
+        .navigationDestination(for: SettingsPage.self) { page in
+            SettingsPageView(page: page)
+        }
         .navigationDestination(isPresented: $showPolishDebug) {
-            PolishDebugView()
+            SettingsPageView(page: .polishDebug)
         }
         .paywallCover(isPresented: $showPaywall)
         .sheet(isPresented: $showFeedback) {
@@ -569,6 +607,28 @@ struct SettingsView: View {
         }
     }
 
+    /// A row that opens `page`: pushed in the single column, shown beside the list in the
+    /// iPad's two columns, where the row stays highlighted while its page is up (#1176).
+    @ViewBuilder
+    private func pageRow(_ title: LocalizedStringKey, opens page: SettingsPage) -> some View {
+        if let columnSelection {
+            Button {
+                columnSelection.wrappedValue = page
+            } label: {
+                HStack {
+                    Text(title)
+                        .foregroundColor(.primary)
+                    Spacer()
+                    listDisclosureIndicator
+                }
+            }
+            .listRowBackground(columnSelection.wrappedValue == page ? Color.dictusAccent.opacity(0.2) : nil)
+            .accessibilityAddTraits(columnSelection.wrappedValue == page ? .isSelected : [])
+        } else {
+            NavigationLink(title, value: page)
+        }
+    }
+
     /// The chevron `NavigationLink` draws on a List row, for rows that open a
     /// cover instead and therefore have to draw it themselves.
     private var listDisclosureIndicator: some View {
@@ -611,7 +671,13 @@ struct SettingsView: View {
     /// no footer is shown (the toggle alone is enough).
     @ViewBuilder
     private var polishStateFooter: some View {
+        #if DEBUG
+        // #1058: the Debug "Simulate no Apple Intelligence" switch shows the
+        // unsupported-device notice, which no simulator reports on its own.
+        let state = appleIntelligenceUnsupported ? .deviceNotEligible : PolishAvailability.state
+        #else
         let state = PolishAvailability.state
+        #endif
         if state != .available {
             VStack(alignment: .leading, spacing: 6) {
                 Text(polishStateMessage(for: state))
@@ -647,6 +713,11 @@ struct SettingsView: View {
         case .modelNotReady:
             return "The Apple Intelligence model is downloading on your device. Try again in a few minutes."
         case .deviceNotEligible:
+            // #1058: an iPad has its own chip list (support.apple.com/121115). Read from the
+            // hardware identifier, since the iPhone-only app reports `.phone` on an iPad.
+            if DeviceCapabilities.current().isIPad {
+                return "Apple Intelligence isn't supported on this device. Polish requires an iPad with an M1 chip or later, or an iPad mini with an A17 Pro chip or later."
+            }
             return "Apple Intelligence isn't supported on this device. Polish requires an iPhone 15 Pro / 15 Pro Max or newer."
         case .osTooOld:
             return "Polish requires iOS 26 or later."
@@ -679,17 +750,6 @@ struct SettingsView: View {
         let marketing = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
         return "\(marketing) (\(build))"
-    }
-
-    /// Diagnostic detail view showing App Group health.
-    ///
-    /// WHY inline computation:
-    /// DiagnosticDetailView requires a DiagnosticResult, which we compute
-    /// on demand by running the diagnostic check. This is cheap (reads/writes
-    /// a single UserDefaults key) and always shows fresh results.
-    private var diagnosticView: some View {
-        DiagnosticDetailView(result: AppGroupDiagnostic.run())
-            .navigationTitle("Diagnostic")
     }
 }
 

@@ -107,11 +107,23 @@ func grid(_ page: [[KeyDefinition]], width: CGFloat, height: CGFloat) -> [Cell] 
 /// `GiellaKeyboardView.handleTouches`: clamp 4 pt inside the view, then the cell under
 /// the point, if any. The clamp only applies to touches the view receives: one above
 /// the grid lands in the toolbar, and on the simulator typed nothing.
-func hitTest(_ point: CGPoint, cells: [Cell], width: CGFloat, height: CGFloat) -> Cell? {
+///
+/// Then `GiellaKeyboardView.keyIndexPath(at:)`: a tap high on Return, under the AZERTY
+/// apostrophe key, after a word French elides is the apostrophe's (#1080).
+func hitTest(_ point: CGPoint, cells: [Cell], width: CGFloat, height: CGFloat, textBefore: () -> String) -> Cell? {
     guard CGRect(x: 0, y: 0, width: width, height: height).contains(point) else { return nil }
     let margin: CGFloat = 4
     let p = CGPoint(x: min(max(point.x, margin), width - margin), y: min(max(point.y, margin), height - margin))
-    return cells.first { $0.frame.contains(p) }
+    guard let hit = cells.first(where: { $0.frame.contains(p) }) else { return nil }
+    guard case .returnkey = hit.key.type,
+          let apostrophe = cells.first(where: { cell in
+              if case .input(_, let alternate) = cell.key.type { return alternate == "accent" }
+              return false
+          }) else { return hit }
+    let takes = ApostropheReturnBorder.takesApostrophe(
+        p, apostrophe: apostrophe.frame, returnKey: hit.frame, rowPitch: hit.rowHeight, textBeforeCursor: textBefore
+    )
+    return takes ? apostrophe : hit
 }
 
 /// The letter keys as `GiellaKeyboardView.spatialKeys()` reads them off the collection
@@ -201,11 +213,13 @@ func wait(_ what: String, timeout: TimeInterval = 30, until condition: () -> Boo
     }
 }
 
-let engine = TextPredictionEngine.shared
+/// The keyboard's engine. Computed so that the bilingual replay, which holds an engine
+/// per language, never loads it.
+var engine: TextPredictionEngine { TextPredictionEngine.shared }
 
 /// Same readiness checks as tools/split-pass-bench: the trie and the n-grams load on
 /// a background queue and report on the main one.
-func waitUntilLoaded(_ what: String) {
+func waitUntilLoaded(_ engine: TextPredictionEngine, _ what: String) {
     wait("trie \(what)") { engine.isUnknownToDictionary("qzxqzxwq") }
     let fallback = engine.predictNextWords(after: ["qzxqzxwq"])
     wait("n-grams \(what)") {
@@ -223,7 +237,7 @@ func load(_ lang: SupportedLanguage) {
         KeyboardLayoutPreference.setLayout(layout, for: lang)
     }
     engine.setLanguage(lang.rawValue)
-    waitUntilLoaded(lang.rawValue)
+    waitUntilLoaded(engine, lang.rawValue)
 }
 
 // `run.sh --lexicon a,ma`: those words as the iPhone's contacts and text replacements.
@@ -258,10 +272,93 @@ func microseconds(_ work: () -> Void) -> Int {
 
 // MARK: - Replay
 
+/// What the keyboard asks while a word is typed, and what the space bar proposes. The
+/// keyboard has one engine; the bilingual replay (#1009) routes between two.
+protocol Corrector: AnyObject {
+    /// The language the last committed word was corrected in, and the next one is typed in.
+    var language: SupportedLanguage { get }
+    /// Serves the correction preview and the suggestions while a word is typed, and the
+    /// next-word prediction after a space.
+    var typingEngine: TextPredictionEngine { get }
+    /// What the space bar decides for `word`: its autocorrection is applied, a suggestion
+    /// only offered. `spatial` holds the word's taps when the spatial decoder is on (#1011);
+    /// `context` is the document before the space.
+    func proposal(for word: String, previous: String?, isAtSentenceStart: Bool,
+                  spatial: SpatialCorrection.Input?, context: String) -> CorrectionProposal?
+    /// The correction preview a letter runs (`SuggestionState.updateAsync`).
+    func preview(_ partial: String, previous: String?, isAtSentenceStart: Bool, context: String)
+    /// What the space bar writes in place of the previous word and `word`, as the keyboard's
+    /// `replaceElisionAcrossSpace` does, or nil.
+    func acrossSpace(previous: String, word: String) -> String?
+    /// #1104: the English revision of the word before `word`, which the space bar keeps, as
+    /// the keyboard's `reviseContractionBeforeCursor` asks it. `anchor` is the field's text
+    /// right after the previous space.
+    func revision(context: String, word: String, anchor: String?) -> EnglishContextChoice.Revision?
+    /// The space bar wrote `repaired` across the space: the bilingual window hears its last
+    /// word (`BilingualKeyboard.commitAcrossSpace`, #1077).
+    func committedAcrossSpace(_ repaired: String)
+}
+
+extension Corrector {
+    /// None: the replay never had #1006's elisions across a space, and keeps its numbers.
+    /// The bilingual check replays its own (`its a` -> `it's a`, #1015).
+    func acrossSpace(previous: String, word: String) -> String? { nil }
+    func committedAcrossSpace(_ repaired: String) {}
+
+    /// None: #1010's detection policy never had the English context choice.
+    func revision(context: String, word: String, anchor: String?) -> EnglishContextChoice.Revision? { nil }
+
+    /// The bench's preview since #954: the engine's spell check of the partial word, with
+    /// Apple's dictionary in English as the keyboard's bar asks it (#1102).
+    func preview(_ partial: String, previous: String?, isAtSentenceStart: Bool, context: String) {
+        _ = typingEngine.correctionProposal(for: partial, previousWord: previous, isAtSentenceStart: isAtSentenceStart,
+                                            context: context, appleDictionary: benchAppleDictionary)
+    }
+}
+
+/// The keyboard as it ships: one engine for everything.
+final class SingleEngine: Corrector {
+    let language: SupportedLanguage
+    let typingEngine: TextPredictionEngine
+
+    init(_ engine: TextPredictionEngine, language: SupportedLanguage) {
+        typingEngine = engine
+        self.language = language
+    }
+
+    /// The engine's decision, then the English context choice (#1104), as the keyboard's
+    /// `SuggestionState.contractionChoice` runs it. The replay's field capitalises (it types a
+    /// sentence's first letter as a capital). Its switch off, the decision itself.
+    func proposal(for word: String, previous: String?, isAtSentenceStart: Bool,
+                  spatial: SpatialCorrection.Input?, context: String) -> CorrectionProposal? {
+        let decided = typingEngine.correctionProposal(for: word, previousWord: previous,
+                                                      isAtSentenceStart: isAtSentenceStart, spatial: spatial,
+                                                      context: context, appleDictionary: benchAppleDictionary,
+                                                      capitalI: benchCapitalI)
+        guard ContractionChoice.isOn else { return decided }
+        return typingEngine.contractionChoice(applyingTo: decided, for: word, context: context,
+                                              isAtSentenceStart: isAtSentenceStart, hostAddsCapitals: true)
+    }
+
+    func revision(context: String, word: String, anchor: String?) -> EnglishContextChoice.Revision? {
+        typingEngine.contractionRevision(context: context, word: word, anchor: anchor, hostAddsCapitals: true)
+    }
+}
+
+/// Whether the space bar lets `proposal` through as a change of case alone because it is
+/// Apple's capital for `word` (#1102), as `SuggestionState.allowsCasingChange` does. False
+/// with the switch off, so the replay's commits are develop's.
+func benchAllowsAppleCapital(_ proposal: String?, of word: String, engine: TextPredictionEngine) -> Bool {
+    guard let proposal, benchAppleDictionary.switchOn else { return false }
+    return engine.appleDictionarySpelling(of: word, conditions: benchAppleDictionary) == proposal
+}
+
 struct Commit {
     let intendedWords: [Int]
     let typed: String
-    let final: String
+    /// Var: a later word may revise it across the space (`Corrector.acrossSpace`).
+    var final: String
+    let language: SupportedLanguage
     /// The next-word predictions the bar shows after this commit, best first.
     let predicted: [String]
 }
@@ -278,12 +375,21 @@ func commitWord(in field: Field, memory: AutocorrectRejectionMemory,
     var final = word
     let ws = words(field.text)
     let previous = ws.count >= 2 ? ws[ws.count - 2] : nil
-    let proposal = engine.spellCheck(word, previousWord: previous,
-                                     isAtSentenceStart: ProperNounGuard.isAtSentenceStart(context: field.text, word: word),
-                                     context: field.text)?.correction
+    let isAtSentenceStart = ProperNounGuard.isAtSentenceStart(context: field.text, word: word)
+    var checked = engine.correctionProposal(for: word, previousWord: previous, isAtSentenceStart: isAtSentenceStart,
+                                            context: field.text, appleDictionary: benchAppleDictionary,
+                                            capitalI: benchCapitalI)
+    // #1104: as the keyboard's space bar, after the engine.
+    if ContractionChoice.isOn {
+        checked = engine.contractionChoice(applyingTo: checked, for: word, context: field.text,
+                                           isAtSentenceStart: isAtSentenceStart, hostAddsCapitals: true)
+    }
+    let proposal = checked?.autocorrection?.correction
     var applied = false
     if memory.commit(prefix: prefix, word: word, proposedCorrection: proposal,
-                     allowsCasingChange: proposal != nil && engine.lexiconDecision(for: word) != nil) == .correct,
+                     allowsCasingChange: proposal != nil && (engine.lexiconDecision(for: word) != nil
+                         || benchCapitalI.allowsCasingChange(proposal, of: word)
+                         || benchAllowsAppleCapital(proposal, of: word, engine: engine))) == .correct,
        let correction = proposal,
        case .applied = AutocorrectCountingSite.apply(editor: field, word: word, correction: correction,
                                                      trailing: " ", previousWord: previous, mirror: mirror) {
@@ -313,16 +419,23 @@ struct PickCost {
 /// triggers the suggestion work `SuggestionState.updateAsync` does, every space the
 /// autocorrect `DictusKeyboardBridge.autocorrectBeforeCursor` does.
 func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picker: Picker?, journal: Journal?,
-            spatial: Bool, tapRow: (Tap, String, CGPoint, Int, PickCost, Int) -> Void) -> (text: String, commits: [Commit]) {
+            spatial: Bool, corrector: Corrector, adaptive: AdaptiveTouch?,
+            tapRow: (Tap, String, CGPoint, Int, PickCost, Int, Int) -> Void) -> (text: String, commits: [Commit]) {
     let field = Field()
     // #1011: what `DictusKeyboardBridge` keeps for the spatial decoder while its switch is on.
     var touches = SpatialTouchBuffer()
     let keys = spatialKeys(cells)
+    // #1014: Adaptive touch, as the bridge drives it: a session per field, the run's clock.
+    let sentenceStart = benchClock
+    adaptive?.clock = { benchClock }
+    adaptive?.beginSession()
     let memory = AutocorrectRejectionMemory()
     let mirror = MirrorSyncState()
     var commits: [Commit] = []
     var wordIndex = 0
     var tokenWords: [Int] = []
+    // #1104: the field's text right after the last space, as the keyboard's `contractionAnchor`.
+    var anchor: String?
 
     for tap in taps {
         let aim = target(of: tap.key, in: cells)
@@ -336,7 +449,7 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
         let word = current.split(separator: "'", omittingEmptySubsequences: false).last.map(String.init) ?? ""
 
         let start = DispatchTime.now().uptimeNanoseconds
-        let plain = hitTest(point, cells: cells, width: width, height: height)
+        let plain = hitTest(point, cells: cells, width: width, height: height) { field.text }
         var hit = plain
         var visited = 0
         // A touch outside the grid never reaches the keyboard view: no model sees it.
@@ -346,6 +459,13 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
         let pickCost = PickCost(plain: label(plain), ns: Int(DispatchTime.now().uptimeNanoseconds - start),
                                 visited: visited)
         let resolved = label(hit)
+        benchClock = sentenceStart + tap.ms / 1000
+        var adaptiveNs = 0
+        func timedAdaptive(_ work: () -> Void) {
+            let start = DispatchTime.now().uptimeNanoseconds
+            work()
+            adaptiveNs += Int(DispatchTime.now().uptimeNanoseconds - start)
+        }
         if tap.key != "space", tokenWords.last != wordIndex { tokenWords.append(wordIndex) }
         // The keyboard records a tap where the touch resolves to a key, from the touch point.
         let journalNs = hit.map { journal?.tap($0, at: point, ms: tap.ms) ?? 0 } ?? 0
@@ -374,15 +494,22 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
                     touches.typed(typed, at: clamped(point, width: width, height: height), keys: keys,
                                   token: SpatialTouchBuffer.token(before: field.text))
                 }
+                // `noteSpatialTap`: a letter key's letter, never the accent key's.
+                if let adaptive, typed.count == 1, typed.first?.isLetter == true {
+                    timedAdaptive {
+                        adaptive.typed(typed, at: clamped(point, width: width, height: height), slid: false, keys: keys)
+                    }
+                }
             }
             let context = field.text
+            let engine = corrector.typingEngine
             cost = microseconds {
                 guard let (_, partial) = AutocorrectRejectionMemory.wordAtCursor(context: context) else { return }
                 let previous = words(context).dropLast().last
                 if memory.previewsCorrection(context: context) {
-                    _ = engine.spellCheck(partial, previousWord: previous,
-                                          isAtSentenceStart: ProperNounGuard.isAtSentenceStart(context: context, word: partial),
-                                          context: context)
+                    corrector.preview(partial, previous: previous,
+                                      isAtSentenceStart: ProperNounGuard.isAtSentenceStart(context: context, word: partial),
+                                      context: context)
                 }
                 _ = engine.suggestions(for: partial)
             }
@@ -390,6 +517,7 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
             var typed = ""
             var final = ""
             var predicted: [String] = []
+            var revisedPrevious: String?
             cost = microseconds {
                 guard let (prefix, word) = AutocorrectRejectionMemory.wordAtCursor(context: field.text) else {
                     field.insertText(" ")
@@ -402,18 +530,46 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
                 journal?.beginWord(word, previous: previous)
                 var offered = false
                 defer { journal?.endWord(final, offered: offered) }
+                if let previous, let joined = corrector.acrossSpace(previous: previous, word: word) {
+                    let span = "\(previous) \(word)"
+                    let spanPrefix = field.text.dropLast(span.count)
+                    if field.text.hasSuffix(span),
+                       memory.commit(prefix: spanPrefix, word: span, proposedCorrection: joined, countable: false) == .correct,
+                       case .applied = AutocorrectCountingSite.apply(editor: field, word: span, correction: joined,
+                                                                     trailing: " ", previousWord: nil, mirror: mirror) {
+                        memory.correctionApplied(prefix: spanPrefix, corrected: joined)
+                        corrector.committedAcrossSpace(joined)
+                        revisedPrevious = String(joined.dropLast(word.count + 1))
+                        predicted = corrector.typingEngine.predictNextWords(after: Array(words(field.text).suffix(2)))
+                        return
+                    }
+                }
                 // `spellCheck` is this proposal's autocorrection; the journal also needs to
                 // know when corrections were only offered, as the keyboard's commit does.
-                let input = spatial ? touches.taps(for: word).map { SpatialCorrection.Input(taps: $0, keys: keys) } : nil
-                let checked = engine.correctionProposal(
-                    for: word, previousWord: previous,
+                // #1014: `spatialInput(for:)` reads the taps with the personal centres when a
+                // profile is in use, the stock ones as the baseline.
+                let personal = adaptive?.personalKeys(for: keys)
+                let input = spatial ? touches.taps(for: word).map {
+                    SpatialCorrection.Input(taps: $0, keys: personal ?? keys,
+                                            baseline: personal == nil || !adaptiveGate ? nil : keys)
+                } : nil
+                let before = field.text
+                let checked = corrector.proposal(
+                    for: word, previous: previous,
                     isAtSentenceStart: ProperNounGuard.isAtSentenceStart(context: field.text, word: word),
                     spatial: input, context: field.text
                 )
                 let proposal = checked?.autocorrection?.correction
                 offered = checked?.suggestionRow(typedWord: word) != nil
                 var applied = false
-                if memory.commit(prefix: prefix, word: word, proposedCorrection: proposal) == .correct,
+                // The keyboard lets the English pronoun's capital (#1103) and Apple's capital
+                // (#1102) through as a casing change (`SuggestionState.allowsCasingChange`), the
+                // latter asked of the engine that decided.
+                let decision = memory.commit(prefix: prefix, word: word, proposedCorrection: proposal,
+                                             allowsCasingChange: benchCapitalI.allowsCasingChange(proposal, of: word)
+                                                 || benchAllowsAppleCapital(proposal, of: word,
+                                                                            engine: corrector.typingEngine))
+                if decision == .correct,
                    let correction = proposal,
                    case .applied = AutocorrectCountingSite.apply(editor: field, word: word, correction: correction,
                                                                  trailing: " ", previousWord: previous, mirror: mirror) {
@@ -421,14 +577,40 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
                     final = correction
                     applied = true
                 }
+                // #1104: the kept word may revise the one before, as `reviseContractionBeforeCursor`.
+                if !applied, ContractionChoice.isOn, case .keep = decision,
+                   let revision = corrector.revision(context: field.text, word: word, anchor: anchor),
+                   field.text.hasSuffix(revision.span) {
+                    let spanPrefix = field.text.dropLast(revision.span.count)
+                    if memory.commit(prefix: spanPrefix, word: revision.span, proposedCorrection: revision.replacement,
+                                     countable: false) == .correct,
+                       case .applied = AutocorrectCountingSite.apply(editor: field, word: revision.span,
+                                                                     correction: revision.replacement, trailing: " ",
+                                                                     previousWord: nil, mirror: mirror) {
+                        memory.correctionApplied(prefix: spanPrefix, corrected: revision.replacement)
+                        revisedPrevious = revision.revisedWord
+                        applied = true
+                    }
+                }
                 if !applied { field.insertText(" ") }
-                predicted = engine.predictNextWords(after: Array(words(field.text).suffix(2)))
+                predicted = corrector.typingEngine.predictNextWords(after: Array(words(field.text).suffix(2)))
+                // The defer at the end of `autocorrectBeforeCursor`.
+                if let adaptive {
+                    timedAdaptive { adaptive.finish(corrected: applied ? final : nil, before: before) }
+                }
             }
+            if ContractionChoice.isOn { anchor = field.text }
+            if let revisedPrevious, !commits.isEmpty { commits[commits.count - 1].final = revisedPrevious }
             if !typed.isEmpty {
-                commits.append(Commit(intendedWords: tokenWords, typed: typed, final: final, predicted: predicted))
+                commits.append(Commit(intendedWords: tokenWords, typed: typed, final: final, language: corrector.language,
+                                      predicted: predicted))
             }
             tokenWords = []
         case .backspace?:
+            if let adaptive {
+                let before = field.text
+                timedAdaptive { adaptive.willDelete(before: before) }
+            }
             field.deleteBackward()
             if spatial { touches.deleted(token: SpatialTouchBuffer.token(before: field.text)) }
         default:
@@ -436,7 +618,7 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
             break
         }
         if tap.key == "space" { wordIndex += 1 }
-        tapRow(tap, resolved, point, cost, pickCost, journalNs)
+        tapRow(tap, resolved, point, cost, pickCost, journalNs, adaptiveNs)
     }
     return (field.text.trimmingCharacters(in: .whitespaces), commits)
 }
@@ -467,6 +649,26 @@ let journal = Journal.start(toggle: env["KB_JOURNAL"] == "1")
 // #1011: the spatial decoder, as its Debug switch turns it on in the keyboard. KB_SPATIAL_TUNE
 // changes Hex's parameters for a sweep: `validMargin=inf,accentMargin=7`.
 let spatialOn = env["KB_SPATIAL"] == "1"
+// #1079: `run.sh --elision-letter`, the « Lettre avant l'apostrophe » switch, before any engine runs.
+ElisionLetterAutocorrect.isOn = env["KB_ELISION_LETTER"] == "1"
+// #1015: the bilingual check on the monolingual runs, as its Debug switch turns it on.
+let bilingualOn = env["KB_BILINGUAL"] == "1"
+// #1144: the partner as the keyboard decides it (`KeyboardFeatureSettings.bilingualPair(for:)`),
+// on a scratch store that stands for a fresh install with the switch on. KB_TYPES_FRENCH=1
+// (`run.sh --types-french`) adds a layout chosen for French, a sign that the user types it,
+// without which an English run has no partner.
+let bilingualSettings: KeyboardFeatureSettings = {
+    let suite = "dictus.keyboard-bench.bilingual"
+    guard let store = UserDefaults(suiteName: suite) else { fatalError("cannot open \(suite)") }
+    store.removePersistentDomain(forName: suite)
+    if env["KB_TYPES_FRENCH"] == "1" {
+        store.set([SupportedLanguage.french.rawValue: LayoutType.azerty.rawValue],
+                  forKey: SharedKeys.keyboardLayoutsByLanguage)
+    }
+    return KeyboardFeatureSettings(store: store)
+}()
+// #1104: English contractions from the word pairs, as its Experiments switch turns it on.
+ContractionChoice.isOn = env["KB_CONTRACTIONS"] == "1"
 if let tune = env["KB_SPATIAL_TUNE"], !tune.isEmpty {
     let pairs = tune.components(separatedBy: ",").map { $0.components(separatedBy: "=") }
     SpatialAutocorrect.tuning = { p in
@@ -483,13 +685,93 @@ if let tune = env["KB_SPATIAL_TUNE"], !tune.isEmpty {
             case "spaceTapCost": p.spaceTapCost = value
             case "spaceOmissionCost": p.spaceOmissionCost = value
             case "maxEdits": p.maxEdits = Int(value)
+            // #1110: two letters typed in the wrong order.
+            case "transpositionCost": p.transpositionCost = value
+            case "loneTranspositionCost": p.loneTranspositionCost = value
+            // #1109: the word before against a closer key.
+            case "contextFollowers": p.contextFollowers = Int(value)
+            case "contextEditDistance": p.contextEditDistance = Int(value)
+            case "contextMargin": p.contextMargin = value
+            case "strongPairCost": p.strongPairCost = value
             default: fatalError("unknown KB_SPATIAL_TUNE parameter \(pair[0])")
             }
         }
     }
 }
 
-var tapsOut = ["lang\tsentence\ttap\tintended\tresolved\tx\ty\tengine_us\tplain\thit_ns\tvisited\tjournal_ns"]
+// #1014: Adaptive touch, as its Debug switch turns it on in the keyboard. KB_ADAPTIVE is
+// learn (learns as the run types, from nothing or from KB_ADAPTIVE_LOAD), frozen (reads the
+// profile of KB_ADAPTIVE_LOAD and learns nothing) or monitor. KB_ADAPTIVE_SAVE writes the
+// profile at the end, and adaptive.tsv says what it learned per key (offsets, no text).
+var benchClock: TimeInterval = 0
+var adaptiveGate = true
+let adaptive: AdaptiveTouch? = {
+    guard let raw = env["KB_ADAPTIVE"], !raw.isEmpty else { return nil }
+    var touch = AdaptiveTouch(storage: .memory, defaults: nil)
+    if let path = env["KB_ADAPTIVE_LOAD"], !path.isEmpty {
+        guard let data = FileManager.default.contents(atPath: path), let model = AdaptiveTouchModel(data: data) else {
+            fatalError("cannot read the profile \(path)")
+        }
+        touch = AdaptiveTouch(model: model)
+    }
+    // KB_ADAPTIVE_TUNE changes the activation gate for a sweep: `activeTaps=100,activeSessions=1`,
+    // and `gate=0` drops the stock-centre baseline.
+    for pair in (env["KB_ADAPTIVE_TUNE"] ?? "").components(separatedBy: ",").map({ $0.components(separatedBy: "=") })
+    where pair.count == 2 {
+        guard let value = Int(pair[1]) else { fatalError("bad KB_ADAPTIVE_TUNE value \(pair[1])") }
+        switch pair[0] {
+        case "activeTaps": touch.activeTaps = value
+        case "activeSessions": touch.activeSessions = value
+        // gate=0 reads the personal centres alone, without Hex's baseline: a measurement of the
+        // gate, never what the keyboard does.
+        case "gate": adaptiveGate = value != 0
+        default: fatalError("unknown KB_ADAPTIVE_TUNE parameter \(pair[0])")
+        }
+    }
+    switch raw {
+    case "learn": touch.mode = .learn
+    case "frozen": touch.mode = .frozen
+    case "monitor": touch.mode = .monitor
+    default: fatalError("KB_ADAPTIVE must be learn, frozen or monitor")
+    }
+    return touch
+}()
+/// The letters of each letter page replayed, by geometry key, to name the keys of the report.
+var adaptiveLetters: [UInt64: [Character]] = [:]
+var adaptiveReport = ["lang\tcontext\tin_use\taccepted\tsessions\tweak\tpicked\tstrong\tpromotions\tletter\tweight\tdx\tdy"]
+
+/// What the profile holds for each key of `keys`, in keycaps: one row per letter per context.
+func adaptiveRows(_ touch: AdaptiveTouch, code: String, keys: SpatialDecoder.Keys) -> [String] {
+    guard let geometry = AdaptiveTouchGeometry(keys: keys) else { return [] }
+    var rows: [String] = []
+    for (c, ctx) in touch.model.contexts.enumerated() where ctx.geometry == geometry.key {
+        for (slot, letter) in geometry.letters.enumerated() {
+            let o = touch.model.offset(context: c, slot: slot)
+            rows.append("\(code)\t\(c)\t\(ctx.inUse)\t\(ctx.accepted)\t\(ctx.sessions)\t\(ctx.weak)\t\(ctx.picked)\t"
+                        + "\(ctx.strong)\t\(ctx.promotions)\t\(letter)\t\(String(format: "%.1f", touch.model.weight(context: c, slot: slot)))\t"
+                        + "\(String(format: "%+.3f", o.x))\t\(String(format: "%+.3f", o.y))")
+        }
+    }
+    return rows
+}
+
+// #1009: a bilingual keyboard instead of the shipping one. KB_PAIR is "primary,secondary".
+if let pairArg = env["KB_PAIR"] {
+    let codes = pairArg.components(separatedBy: ",").compactMap(SupportedLanguage.init(rawValue:))
+    guard codes.count == 2, let pair = KeyboardLanguagePair(primary: codes[0], secondary: codes[1]) else {
+        fatalError("KB_PAIR \(pairArg) is not a pair the keyboard offers")
+    }
+    restoringKeyboardPreferences {
+        if let probe = env["KB_PROBE"] {
+            probePair(pair, probe)
+        } else {
+            replayPair(pair, runs: langs, corpusDir: corpusDir, runsDir: runsDir, outDir: outDir, width: w, height: h)
+        }
+    }
+    exit(0)
+}
+
+var tapsOut = ["lang\tsentence\ttap\tintended\tresolved\tx\ty\tengine_us\tplain\thit_ns\tvisited\tjournal_ns\tadaptive_ns"]
 var commitsOut = ["lang\tsentence\tintended\ttyped\tfinal\tnext\tpredicted"]
 var textsOut = ["lang\tsentence\tintended\tfinal"]
 var registerOut = ["lang\tbefore\ttyped\texpected\treported\tlexicon\tfinal"]
@@ -505,7 +787,7 @@ let layoutsBefore = [SharedKeys.keyboardLayoutsByLanguage, SharedKeys.keyboardLa
 // The engine starts loading French as soon as it exists. A `setLanguage` issued before
 // that load lands overlaps it: in an English-only run the French load then reported
 // the English trie's word count (40000; the French file holds 39627).
-waitUntilLoaded("initial")
+waitUntilLoaded(engine, "initial")
 
 for code in langs {
     // "fr-learned" is the French keyboard on the fr-learned corpus and its learned words.
@@ -532,6 +814,18 @@ for code in langs {
         { (m.pick($0, plain: $1, cells: cells, word: $2, previous: $3), m.visited) }
     }
 
+    // #1015: KB_BILINGUAL=1 types the run on the bilingual check, the run's language
+    // primary and its partner as the keyboard reads it (`bilingualSettings`, #1144), as the
+    // keyboard's switch does. The partner loads after `load`, for the layout the run types on.
+    let corrector: Corrector
+    if bilingualOn, let pair = bilingualSettings.bilingualPair(for: lang) {
+        let secondary = pair.secondary
+        let partner = TextPredictionEngine(language: secondary.rawValue)
+        waitUntilLoaded(partner, "partner \(secondary.rawValue)")
+        corrector = CheckingCorrector(pair: pair, engines: [lang: engine, secondary: partner])
+    } else {
+        corrector = SingleEngine(engine, language: lang)
+    }
     var order: [Int] = []
     for tap in run where order.last != tap.sentence { order.append(tap.sentence) }
     for s in order {
@@ -540,10 +834,13 @@ for code in langs {
         let intendedWords = intended.components(separatedBy: " ")
         journal?.startSentence(keyboard: "\(langCode)-\(LayoutType.active.rawValue)", document: "\(code)-\(s)")
         let (text, commits) = replay(run.filter { $0.sentence == s }, cells: cells, width: w, height: h,
-                                     picker: picker, journal: journal, spatial: spatialOn) { tap, resolved, p, us, pick, journalNs in
+                                     picker: picker, journal: journal, spatial: spatialOn,
+                                     corrector: corrector, adaptive: adaptive) { tap, resolved, p, us, pick, journalNs, adaptiveNs in
             tapsOut.append("\(code)\t\(s)\t\(tap.index)\t\(tap.key)\t\(resolved)\t\(String(format: "%.2f", p.x))\t"
-                           + "\(String(format: "%.2f", p.y))\t\(us)\t\(pick.plain)\t\(pick.ns)\t\(pick.visited)\t\(journalNs)")
+                           + "\(String(format: "%.2f", p.y))\t\(us)\t\(pick.plain)\t\(pick.ns)\t\(pick.visited)\t\(journalNs)\t\(adaptiveNs)")
         }
+        // A gap between two fields, longer than the labels' timeout.
+        benchClock += 60
         for c in commits {
             let meant = c.intendedWords.map { intendedWords[$0] }.joined(separator: " ")
             // The word the typist types next, which the prediction bar should offer.
@@ -570,6 +867,23 @@ for code in langs {
     // phys_footprint, what iOS holds the keyboard's ~50 MB to. The spatial models are mapped
     // clean pages, which it does not count (#1011).
     FileHandle.standardError.write(Data("\(code): footprint \(MemoryFootprint.residentKB()) KB\n".utf8))
+    if let adaptive {
+        adaptiveReport.append(contentsOf: adaptiveRows(adaptive, code: code, keys: spatialKeys(cells)))
+        if let geometry = AdaptiveTouchGeometry(keys: spatialKeys(cells)) { adaptiveLetters[geometry.key] = geometry.letters }
+    }
+}
+if let adaptive {
+    try? (adaptiveReport.joined(separator: "\n") + "\n").write(toFile: "\(outDir)/adaptive.tsv", atomically: true, encoding: .utf8)
+    // #1081: the summary the keyboard logs at each appearance, and the Debug export's report.
+    try? AdaptiveTouchStatus.report(model: adaptive.model, letters: adaptiveLetters)
+        .write(toFile: "\(outDir)/adaptive-status.txt", atomically: true, encoding: .utf8)
+    if let path = env["KB_ADAPTIVE_SAVE"], !path.isEmpty {
+        do {
+            try adaptive.model.serialized().write(to: URL(fileURLWithPath: path))
+        } catch {
+            fatalError("cannot write \(path): \(error)")
+        }
+    }
 }
 
 // The user dictionary is the simulator's App Group store: leave it as empty as it was found.

@@ -1,6 +1,6 @@
 // DictusKeyboard/DictusKeyboardBridge+KeyTargets.swift
 // Key-target resizing (#949): installs the key picker on the keyboard view when its
-// Experiments switch acts, and removes it otherwise.
+// Debug switch acts, and removes it otherwise.
 import DictusCore
 import UIKit
 
@@ -10,8 +10,8 @@ extension DictusKeyboardBridge {
     /// otherwise. Called for every new keyboard view and at every appearance, which is when
     /// a switch changed in the app can first be seen; never per tap.
     ///
-    /// Off (its default), in the App Store build, or for a language that ships no
-    /// dictionary, the view holds no picker: its hit test is exactly today's.
+    /// Off (its default), in any Release build (TestFlight, App Store), or for a language
+    /// that ships no dictionary, the view holds no picker: its hit test is exactly develop's.
     func refreshKeyTargets(trigger: String) {
         guard let view = keyboardView else { return }
         let language = SupportedLanguage.active

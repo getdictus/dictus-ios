@@ -7,8 +7,8 @@ public struct CorrectionCandidate: Equatable, Sendable {
     /// The dictionary word, lowercased, without any apostrophe prefix.
     public let word: String
     /// Weighted edit cost from the typed word, as the trie scores it: about 0.4 for a
-    /// neighbouring key, 0.15 for a missing accent, 0.7 for two swapped letters, 1.0 for
-    /// a letter too many or too few.
+    /// neighbouring key, 0.15 for a missing accent, 0.35 for two swapped letters alone
+    /// (0.7 with another edit, #1110), 1.0 for a letter too many or too few.
     public let cost: Double
     /// The trie's frequency, log-normalized to 0...65535.
     public let frequency: UInt16
@@ -61,6 +61,10 @@ public struct CorrectionCandidate: Equatable, Sendable {
 ///   `bookes` gives `booked` (0.40) over `books` (1.00).
 /// - **Total order.** Ties fall to the cheaper candidate, then to the word itself.
 ///
+/// `decide(_:evidence:)` adds another language model's word pairs where the n-grams have
+/// no context (English, #1106, `EnglishPairRanking`): a score each candidate gains, with no
+/// window, as Hex's decoder weighs a reading's pair cost against its own.
+///
 /// The constants were fitted on the #954 bench runs (fr, en, en-typos) and checked on
 /// the runs they were not fitted on. `plausibleScore` and `maxCloseReadings` were set on
 /// the words those runs keep and on the typos of the #997 device test.
@@ -102,19 +106,41 @@ public enum CorrectionRanking {
     }
 
     public static func decide(_ candidates: [CorrectionCandidate]) -> Decision {
-        let scored = scoredWithContext(candidates)
-        guard !scored.isEmpty else { return Decision(replacement: nil, ranked: []) }
+        decide(candidates, evidence: nil)
+    }
 
-        let ranked = scored.map(\.candidate.word)
-        let close = closeReadings(scored)
+    /// `decide(_:)` with `evidence`, what each candidate's score gains from the word before
+    /// when the n-grams have no context (`EnglishPairRanking.evidence`, #1106), keyed by
+    /// word; a candidate it lacks gains 0. Nil or empty decides as `decide(_:)`. Between
+    /// close readings, the one the evidence favours comes before the more frequent.
+    public static func decide(_ candidates: [CorrectionCandidate], evidence: [String: Double]?) -> Decision {
+        let evidence = evidence ?? [:]
+        let ordered = sorted(scoredWithContext(candidates).map { candidate, score in
+            (candidate: candidate, score: score + (evidence[candidate.word] ?? 0))
+        })
+        guard !ordered.isEmpty else { return Decision(replacement: nil, ranked: []) }
+
+        let ranked = ordered.map(\.candidate.word)
+        let close = closeReadings(ordered)
         guard close.count > 1 else { return Decision(replacement: ranked[0], ranked: ranked) }
 
         let readings = Set(close.map { folded($0.candidate.word) })
+        let isBetter: (Scored, Scored) -> Bool = { lhs, rhs in
+            let l = evidence[lhs.candidate.word] ?? 0, r = evidence[rhs.candidate.word] ?? 0
+            if lhs.candidate.context == rhs.candidate.context, l != r { return l > r }
+            return isBetterPick(lhs, rhs)
+        }
         guard readings.count <= maxCloseReadings,
-              let pick = close.min(by: isBetterPick),
+              let pick = close.min(by: isBetter),
               pick.score >= plausibleScore
         else { return Decision(replacement: nil, ranked: ranked) }
         return Decision(replacement: pick.candidate.word, ranked: ranked)
+    }
+
+    /// `candidates` best first by frequency and cost alone, before any context: the order
+    /// `EnglishPairRanking` spends its lookups in.
+    static func byPrior(_ candidates: [CorrectionCandidate]) -> [CorrectionCandidate] {
+        sorted(candidates.map { ($0, priorScore($0)) }).map(\.candidate)
     }
 
     /// The best candidate and every other one as easy to reach and about as likely, when

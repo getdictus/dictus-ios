@@ -17,6 +17,8 @@ text section alone.
 Comparison is case-insensitive (auto-capitalisation is not under test) and
 accent-sensitive ("tres" for "très" is a wrong word). The typographic apostrophe
 Apple's keyboard writes (’) counts as the straight one ('): "don’t" is "don't".
+One exception, its own section (#1103): the English pronoun `I` and its contractions
+mid-sentence, where a lowercase `i` is on screen in nearly every message.
 
 A device run has no files of its own: what was typed is pasted into one text file per
 language, one sentence per line in corpus order, and passed with --typed.
@@ -28,6 +30,7 @@ Usage:
 
 import argparse
 import csv
+import difflib
 import os
 import unicodedata
 from collections import Counter, defaultdict
@@ -95,6 +98,44 @@ def text_section(rows):
     out += ["", "Word errors are a word-level edit distance against the intended sentence; a glued word is a "
             "final token that is two consecutive intended words without the space. Ignoring accents leaves the errors "
             "that are not a missing accent: with no autocorrect at work, they are the keyboard's wrong keys.", ""]
+    return out
+
+
+# The English pronoun and its contractions, as the corpus writes them (lowercase).
+PRONOUN_I = {"i", "i'm", "i'll", "i've", "i'd"}
+
+
+def capital_i_counts(rows):
+    """Per language: the pronoun words mid-sentence that came out right, and how many of
+    them with their capital. Case-sensitive, unlike the rest of the report. A word is
+    counted only where the final text has it (aligned, case aside): a wrong word is the
+    other sections' to count. The first word of a sentence is left out, the shift's capital."""
+    counts = defaultdict(lambda: [0, 0])
+    for r in rows:
+        meant = norm(r["intended"]).split()
+        final = r["final"].replace("\u2019", "'").split()
+        got = [w.lower() for w in final]
+        matcher = difflib.SequenceMatcher(a=meant, b=got, autojunk=False)
+        for tag, i1, i2, j1, _ in matcher.get_opcodes():
+            if tag != "equal":
+                continue
+            for k in range(i2 - i1):
+                if i1 + k > 0 and meant[i1 + k] in PRONOUN_I:
+                    counts[r["lang"]][0] += 1
+                    counts[r["lang"]][1] += final[j1 + k].startswith("I")
+    return counts
+
+
+def capital_i_section(rows):
+    counts = capital_i_counts(rows)
+    if not counts:
+        return []
+    out = ["## Capital I mid-sentence (#1103)", "",
+           "| lang | `i`, `i'm`, `i'll`, `i've`, `i'd` mid-sentence, right | with the capital | lowercase |",
+           "|---|---:|---:|---:|"]
+    for lang, (words, capital) in counts.items():
+        out.append(f"| {lang} | {words} | {capital} | {words - capital} |")
+    out += ["", "Case-sensitive, unlike the sections above: Apple's keyboard writes `I` and `I'm` there.", ""]
     return out
 
 
@@ -259,12 +300,14 @@ def main():
     lines = [f"# Keyboard measurement: {args.keyboard}", "", f"commit: `{args.commit}`", ""]
     if args.typed:
         lines += text_section(typed_rows(args.typed))
+        lines += capital_i_section(typed_rows(args.typed))
         print("\n".join(lines))
         return
     texts = read(os.path.join(args.dir, "texts.tsv"))
     if texts is None:
         raise SystemExit(f"no texts.tsv in {args.dir}")
     lines += text_section(texts)
+    lines += capital_i_section(texts)
     taps = read(os.path.join(args.dir, "taps.tsv"))
     if taps:
         lines += tap_section(taps)

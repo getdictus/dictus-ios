@@ -356,16 +356,32 @@ enum KeyboardLayouts {
     /// space bar starts where Apple's does (#877): at 1.5 a tap on the left end of Apple's space
     /// bar opened the emoji picker. The globe row (needsInputModeSwitchKey, App Store 4.4.1)
     /// keeps its 1.5 split: it was not measured against Apple's.
+    ///
+    /// On an iPad, a hide-keyboard key ends the row, after return, as on Apple's iPad keyboard
+    /// (#934). Its unit comes out of the space bar, so every other key keeps its frame. The
+    /// widths live in `KeyboardBottomRowWidths` (DictusCore), where they are tested.
     private static func bottomRow(lang: SupportedLanguage, needsGlobe: Bool) -> [KeyDefinition] {
+        let widths = KeyboardBottomRowWidths.make(needsGlobe: needsGlobe,
+                                                  showsHideKey: HideKeyboardKey.isShownOnThisDevice)
         var row: [KeyDefinition] = needsGlobe ? [globeKey()] : []
-        let sideKeyWidth: CGFloat = needsGlobe ? 1.5 : 1.25
         row.append(contentsOf: [
-            KeyDefinition(type: .symbols, size: CGSize(width: sideKeyWidth, height: 1)),
-            KeyDefinition(type: .input(key: emojiKeyGlyph, alternate: nil), size: CGSize(width: sideKeyWidth, height: 1)),
-            KeyDefinition(type: .spacebar(name: lang.spaceName), size: CGSize(width: needsGlobe ? 4.0 : 5.5, height: 1)),
-            KeyDefinition(type: .returnkey(name: lang.returnName), size: CGSize(width: 2.0, height: 1))
+            KeyDefinition(type: .symbols, size: CGSize(width: widths.pageSwitch, height: 1)),
+            KeyDefinition(type: .input(key: emojiKeyGlyph, alternate: nil), size: CGSize(width: widths.emoji, height: 1)),
+            KeyDefinition(type: .spacebar(name: lang.spaceName), size: CGSize(width: widths.space, height: 1)),
+            KeyDefinition(type: .returnkey(name: lang.returnName), size: CGSize(width: widths.returnKey, height: 1))
         ])
+        if let hideWidth = widths.hideKeyboard {
+            row.append(hideKeyboardKey(width: hideWidth))
+        }
         return row
+    }
+
+    /// The hide-keyboard key (#934). It is the vendored `.keyboardMode` key, which giellakbd
+    /// already draws with Apple's `keyboard.chevron.compact.down` glyph and the function-key
+    /// background, and which clicks as a modifier (`KeySound.category(for:)`). The bridge wires
+    /// it to `UIInputViewController.dismissKeyboard()`.
+    private static func hideKeyboardKey(width: Double) -> KeyDefinition {
+        KeyDefinition(type: .keyboardMode, size: CGSize(width: width, height: 1))
     }
 
     // MARK: - Helper Functions

@@ -19,8 +19,8 @@ Each file has the same four sections: **Sub-features** (each with its own stable
 | [`voice-notes`](voice-notes.md) | Voice notes transcription | Pro | Keyboard reader and settings; no share sheet |
 | [`typing.autocorrect`](typing.autocorrect.md) | Autocorrect and suggestions | Gratuit | Yes, keys by coordinate |
 | [`typing.learned-words`](typing.learned-words.md) | Learned words | Gratuit | Yes |
-| [`typing.swipe`](typing.swipe.md) | Swipe typing (Experiments, test builds) | Gratuit | Yes, `axe` strokes; timing and memory are device figures |
-| [`typing.key-targets`](typing.key-targets.md) | Predictive key targets (Experiments, test builds) | Gratuit | Yes, taps by coordinate; real fingers and timing are device figures |
+| [`typing.swipe`](typing.swipe.md) | Swipe typing (on by default since 2.1, Réglages → Clavier) | Gratuit | Yes, `axe` strokes; timing and memory are device figures |
+| [`typing.key-targets`](typing.key-targets.md) | Predictive key targets (Debug switch, Debug builds only) | Gratuit | Yes, taps by coordinate; real fingers and timing are device figures |
 | [`keyboard.languages`](keyboard.languages.md) | Keyboard languages and layouts | Gratuit | Yes |
 | [`keyboard.emoji`](keyboard.emoji.md) | Emoji | Gratuit | Yes |
 | [`feedback.sounds-haptics`](feedback.sounds-haptics.md) | Sounds and haptics | Gratuit | Settings only; no sound, no haptic |
@@ -33,7 +33,7 @@ Out of the map on purpose: the "Developer" section of Réglages (Debug builds on
 
 ## All IDs
 
-Every ID in this map, in one table: the 20 features first, then their 134 sub-features (in the order of the feature files), then the 58 screens of [screens.md](screens.md) — 212 IDs in all. **Gratuit/Pro** is the tier of the feature the ID belongs to. **Spécifique iOS** is « oui » when the ID has no Android equivalent to compare against: the keyboard-to-app hand-off and Full Access (an iOS keyboard extension cannot record and must ask for Full Access), return to the host app, Apple Intelligence (polish), the Dynamic Island (Live Activity, stopping standby), and the App Group check.
+Every ID in this map, in one table: the 20 features first, then their 140 sub-features (in the order of the feature files), then the 59 screens of [screens.md](screens.md) — 219 IDs in all. **Gratuit/Pro** is the tier of the feature the ID belongs to. **Spécifique iOS** is « oui » when the ID has no Android equivalent to compare against: the keyboard-to-app hand-off and Full Access (an iOS keyboard extension cannot record and must ask for Full Access), return to the host app, Apple Intelligence (polish), the Dynamic Island (Live Activity, stopping standby), and the App Group check.
 
 | ID | Gratuit/Pro | Spécifique iOS |
 | --- | --- | --- |
@@ -131,14 +131,18 @@ Every ID in this map, in one table: the 20 features first, then their 134 sub-fe
 | `typing.contacts-and-replacements` | Gratuit | non |
 | `typing.curated-names` | Gratuit | non |
 | `typing.spatial-autocorrect` | Gratuit | non |
+| `typing.adaptive-touch` | Gratuit | non |
+| `typing.bilingual-autocorrect` | Gratuit | non |
 | `typing.cursor-trackpad` | Gratuit | non |
 | `typing.delete-swipe` | Gratuit | non |
 | `learned-words.learn` | Gratuit | non |
+| `learned-words.casing` | Gratuit | non |
 | `learned-words.reset` | Gratuit | non |
 | `typing.swipe-gesture` | Gratuit | non |
 | `typing.swipe-trail` | Gratuit | non |
 | `typing.swipe-readings` | Gratuit | non |
 | `typing.swipe-german` | Gratuit | non |
+| `typing.swipe-own-words` | Gratuit | non |
 | `typing.swipe-take-back` | Gratuit | non |
 | `typing.swipe-toggle` | Gratuit | non |
 | `typing.swipe-spanish` | Gratuit | non |
@@ -152,6 +156,7 @@ Every ID in this map, in one table: the 20 features first, then their 134 sub-fe
 | `keyboard.transcription-language` | Gratuit | non |
 | `keyboard.open-app` | Gratuit | non |
 | `keyboard.return-key-type` | Gratuit | non |
+| `keyboard.hide-ipad` | Gratuit | non |
 | `emoji.picker` | Gratuit | non |
 | `emoji.recents` | Gratuit | non |
 | `emoji.search` | Gratuit | non |
@@ -162,6 +167,7 @@ Every ID in this map, in one table: the 20 features first, then their 134 sub-fe
 | `sounds.volume` | Gratuit | non |
 | `sounds.per-event` | Gratuit | non |
 | `haptics.toggle` | Gratuit | non |
+| `sounds.key-click` | Gratuit | non |
 | `live-activity.standby` | Gratuit | oui |
 | `live-activity.states` | Gratuit | oui |
 | `live-activity.stop-standby` | Gratuit | oui |
@@ -188,6 +194,7 @@ Every ID in this map, in one table: the 20 features first, then their 134 sub-fe
 | `pro.trial` | Pro | non |
 | `pro.trial-end` | Pro | non |
 | `pro.demo` | Pro | non |
+| `pro.accent-color` | Pro | non |
 | `diagnostics.log-view` | Gratuit | non |
 | `diagnostics.log-export` | Gratuit | non |
 | `diagnostics.app-group-check` | Gratuit | oui |
@@ -217,6 +224,7 @@ Every ID in this map, in one table: the 20 features first, then their 134 sub-fe
 | `app.models.languages` | Gratuit | non |
 | `app.models.loading` | Gratuit | non |
 | `app.settings` | Gratuit | non |
+| `app.settings.appearance` | Pro | non |
 | `app.settings.sounds` | Gratuit | non |
 | `app.settings.diagnostic` | Gratuit | oui |
 | `app.settings.debug-logs` | Gratuit | non |

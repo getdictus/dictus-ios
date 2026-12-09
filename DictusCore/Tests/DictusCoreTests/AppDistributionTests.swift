@@ -77,64 +77,49 @@ final class AppDistributionTests: XCTestCase {
 
     // MARK: - Swipe typing as the keyboard applies it
 
-    private func keyboard() -> KeyboardFeatureSettings { .forKeyboard(store: defaults) }
+    /// Debug configuration: spatial autocorrect's switch acts only there since 2026-11-30
+    /// (`alwaysOnInRelease`; Release is `DebugOnlySwitchesTests`). Swipe typing does not depend on it.
+    private func keyboard() -> KeyboardFeatureSettings { .forKeyboard(store: defaults, configuration: .debug) }
 
-    /// Switched on in TestFlight, then the App Store build: ignored, its default acts
-    /// (Pierre, 2026-11-24).
-    func testAnAppStoreBuildIgnoresSwipeTypingSwitchedOnInTestFlight() {
-        keyboard().swipeTyping = true
-        keyboard().swipeTrail = false
-        AppDistribution.record(.appStore, in: defaults)
-        XCTAssertTrue(keyboard().swipeTyping, "the choice is kept")
-        XCTAssertFalse(keyboard().isSwipeTypingEffective)
-        XCTAssertEqual(keyboard().isSwipeTypingEffective, KeyboardFeatureSettings.Defaults.swipeTyping)
-        XCTAssertEqual(keyboard().isSwipeTrailEffective, KeyboardFeatureSettings.Defaults.swipeTrail)
-    }
-
-    func testATestBuildActsOnTheSwitches() {
-        keyboard().swipeTyping = true
-        keyboard().swipeTrail = false
-        for distribution in [AppDistribution.debug, .testFlight] {
-            AppDistribution.record(distribution, in: defaults)
-            XCTAssertTrue(keyboard().isSwipeTypingEffective, distribution.rawValue)
-            XCTAssertFalse(keyboard().isSwipeTrailEffective, distribution.rawValue)
-        }
-    }
-
-    func testWithoutARecordedDistributionSwipeTypingStaysOff() {
-        keyboard().swipeTyping = true
-        XCTAssertFalse(keyboard().isSwipeTypingEffective)
-    }
-
-    func testAnUntouchedInstallHasSwipeTypingOffOnEveryDistribution() {
+    /// Since 2.1 (Pierre, 2026-11-29) swipe typing is a Keyboard page setting: the stored
+    /// switch acts on every build, the App Store one included.
+    func testSwipeTypingActsAsStoredOnEveryBuild() {
         for distribution in AppDistribution.allCases {
             AppDistribution.record(distribution, in: defaults)
+            keyboard().swipeTyping = false
+            keyboard().swipeTrail = false
             XCTAssertFalse(keyboard().isSwipeTypingEffective, distribution.rawValue)
+            XCTAssertFalse(keyboard().isSwipeTrailEffective, distribution.rawValue)
+            keyboard().swipeTyping = true
+            XCTAssertTrue(keyboard().isSwipeTypingEffective, distribution.rawValue)
         }
+    }
+
+    func testAnUntouchedInstallHasSwipeTypingOnOnEveryDistribution() {
+        for distribution in AppDistribution.allCases {
+            AppDistribution.record(distribution, in: defaults)
+            XCTAssertTrue(keyboard().isSwipeTypingEffective, distribution.rawValue)
+            XCTAssertTrue(keyboard().isSwipeTrailEffective, distribution.rawValue)
+        }
+        defaults.removeObject(forKey: SharedKeys.appDistribution)
+        XCTAssertTrue(keyboard().isSwipeTypingEffective, "no distribution recorded")
     }
 
     /// The keyboard builds its swipe controller only on `.on`: every other answer is the
     /// keyboard without swipe typing.
-    func testTheKeyboardSwipesOnlyWithTheSwitchOnATestBuildInEnglishFrenchSpanishOrGerman() {
+    func testTheKeyboardSwipesWithTheSwitchOnInEnglishFrenchSpanishOrGerman() {
         func availability(_ language: SupportedLanguage) -> SwipeTypingText.Availability {
             SwipeTypingText.availability(keyboard(), language: language)
         }
-        AppDistribution.record(.testFlight, in: defaults)
         for language in SupportedLanguage.allCases {
-            XCTAssertEqual(availability(language), .off, "untouched install, \(language)")
+            XCTAssertEqual(availability(language), .on, "untouched install, \(language)")
         }
-        keyboard().swipeTyping = true
-        XCTAssertEqual(availability(.english), .on)
-        XCTAssertEqual(availability(.french), .on)
-        XCTAssertEqual(availability(.spanish), .on)
-        XCTAssertEqual(availability(.german), .on)
         AppDistribution.record(.appStore, in: defaults)
-        XCTAssertEqual(availability(.english), .appStore)
-        defaults.removeObject(forKey: SharedKeys.appDistribution)
-        XCTAssertEqual(availability(.french), .appStore, "no distribution recorded")
+        XCTAssertEqual(availability(.english), .on, "the App Store build swipes too")
         keyboard().swipeTyping = false
-        AppDistribution.record(.debug, in: defaults)
-        XCTAssertEqual(availability(.english), .off)
+        for language in SupportedLanguage.allCases {
+            XCTAssertEqual(availability(language), .off, "switched off, \(language)")
+        }
     }
 
     // MARK: - Spatial autocorrect as the keyboard applies it
@@ -154,41 +139,19 @@ final class AppDistributionTests: XCTestCase {
         return buffer
     }
 
-    /// The Experiments switch off (its default) on every build: the space bar asks the
-    /// decoder nothing, though the buffer holds every tap of the word.
-    func testSpatialAutocorrectOffGivesTheDecoderNothing() {
+    /// Untouched, the switch is on (2.1) on every build; switched off, the space bar asks
+    /// the decoder nothing, though the buffer holds every tap of the word.
+    func testSpatialAutocorrectActsAsStoredOnEveryBuild() {
         let buffer = typedBuffer("ab")
-        XCTAssertNotNil(buffer.decoderInput(for: "ab", isOn: true), "the buffer holds the word")
         for distribution in AppDistribution.allCases {
             AppDistribution.record(distribution, in: defaults)
-            XCTAssertFalse(keyboard().isSpatialAutocorrectEffective, "untouched, \(distribution.rawValue)")
+            XCTAssertTrue(keyboard().isSpatialAutocorrectEffective, "untouched, \(distribution.rawValue)")
+            let input = buffer.decoderInput(for: "ab", isOn: keyboard().isSpatialAutocorrectEffective)
+            XCTAssertEqual(input?.taps, [CGPoint(x: 1, y: 0), CGPoint(x: 2, y: 0)], distribution.rawValue)
             keyboard().spatialAutocorrect = false
             XCTAssertFalse(keyboard().isSpatialAutocorrectEffective, "off, \(distribution.rawValue)")
             XCTAssertNil(buffer.decoderInput(for: "ab", isOn: keyboard().isSpatialAutocorrectEffective))
             defaults.removeObject(forKey: SharedKeys.keyboardSpatialAutocorrect)
-        }
-    }
-
-    /// Switched on in TestFlight, then the App Store build: ignored, as swipe typing is.
-    func testAnAppStoreBuildIgnoresSpatialAutocorrectSwitchedOn() {
-        let buffer = typedBuffer("ab")
-        keyboard().spatialAutocorrect = true
-        AppDistribution.record(.appStore, in: defaults)
-        XCTAssertTrue(keyboard().spatialAutocorrect, "the choice is kept")
-        XCTAssertFalse(keyboard().isSpatialAutocorrectEffective)
-        XCTAssertNil(buffer.decoderInput(for: "ab", isOn: keyboard().isSpatialAutocorrectEffective))
-        defaults.removeObject(forKey: SharedKeys.appDistribution)
-        XCTAssertFalse(keyboard().isSpatialAutocorrectEffective, "no distribution recorded")
-    }
-
-    func testATestBuildWithSpatialAutocorrectOnGivesTheDecoderTheTaps() {
-        let buffer = typedBuffer("ab")
-        keyboard().spatialAutocorrect = true
-        for distribution in [AppDistribution.debug, .testFlight] {
-            AppDistribution.record(distribution, in: defaults)
-            XCTAssertTrue(keyboard().isSpatialAutocorrectEffective, distribution.rawValue)
-            let input = buffer.decoderInput(for: "ab", isOn: keyboard().isSpatialAutocorrectEffective)
-            XCTAssertEqual(input?.taps, [CGPoint(x: 1, y: 0), CGPoint(x: 2, y: 0)], distribution.rawValue)
         }
     }
 
@@ -204,10 +167,12 @@ final class AppDistributionTests: XCTestCase {
         }
     }
 
+    /// Since 2.1 the Experiments page is on every build (Pierre, 2026-12-02): the stored
+    /// switch acts on both channels, the App Store one included.
     func testTheExperimentRule() {
-        XCTAssertTrue(KeyboardFeatureSettings.experiment(true, default: false, on: .testBuild))
-        XCTAssertFalse(KeyboardFeatureSettings.experiment(true, default: false, on: .appStore))
-        XCTAssertTrue(KeyboardFeatureSettings.experiment(false, default: true, on: .appStore))
-        XCTAssertFalse(KeyboardFeatureSettings.experiment(false, default: true, on: .testBuild))
+        for channel in [BuildChannel.testBuild, .appStore] {
+            XCTAssertTrue(KeyboardFeatureSettings.experiment(true, default: false, on: channel), "\(channel)")
+            XCTAssertFalse(KeyboardFeatureSettings.experiment(false, default: true, on: channel), "\(channel)")
+        }
     }
 }
