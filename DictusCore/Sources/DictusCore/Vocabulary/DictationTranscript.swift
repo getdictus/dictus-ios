@@ -31,7 +31,8 @@ public struct DictationTranscript: Equatable, Sendable {
     /// The text every stage after transcription works on.
     public let text: String
 
-    /// The engine's own output when the vocabulary pass rewrote it, else nil.
+    /// The engine's own output when the vocabulary pass or the spoken-number pass rewrote
+    /// it, else nil.
     public let engineRaw: String?
 
     /// Build the pair from the engine's output, running the custom-vocabulary pass
@@ -43,6 +44,18 @@ public struct DictationTranscript: Equatable, Sendable {
     /// one would be silently skipped by the other.
     public static func corrected(_ engineText: String) -> DictationTranscript {
         DictationTranscript(engine: engineText, corrected: CustomVocabulary.corrected(engineText))
+    }
+
+    /// The same dictation with its spoken numbers written in digits (`SpokenNumbers`,
+    /// #1068), run on the corrected text. `engineRaw` stays what the engine returned, so
+    /// the record keeps the words the model wrote.
+    ///
+    /// - Parameter languageCode: the dictation's language; any language other than French
+    ///   or English leaves the transcript as it is.
+    public func withSpokenNumbers(languageCode: String?) -> DictationTranscript {
+        let converted = SpokenNumbers.converted(text, languageCode: languageCode)
+        guard converted != text else { return self }
+        return DictationTranscript(engine: engineRaw ?? text, corrected: converted)
     }
 
     /// - Parameters:

@@ -73,6 +73,9 @@ public struct KeyboardFeatureSettings {
         public static let englishContractions = true
         /// 2.1 (#1078, Pierre, 2026-11-30).
         public static let frenchEverydayWords = true
+        /// Still an experiment (#1068, Titus, 2026-12-08): off, and on the Experiments page
+        /// only. A dictation feature, read by DictusApp.
+        public static let spokenNumbersToDigits = false
     }
 
     private let store: UserDefaults
@@ -181,6 +184,12 @@ public struct KeyboardFeatureSettings {
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardFrenchEverydayWords) }
     }
 
+    /// The user's choice only. Whether it acts is `isSpokenNumbersToDigitsEffective`.
+    public var spokenNumbersToDigits: Bool {
+        get { bool(SharedKeys.dictationSpokenNumbersToDigits, default: Defaults.spokenNumbersToDigits) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.dictationSpokenNumbersToDigits) }
+    }
+
     // MARK: - Rules
 
     /// Whether Adaptive touch acts: its Experiments switch, off by default and the user's
@@ -192,6 +201,13 @@ public struct KeyboardFeatureSettings {
     /// (`AdaptiveTouchRuntime.refresh`).
     public var isAdaptiveTouchEffective: Bool {
         Self.experiment(adaptiveTouch, default: Defaults.adaptiveTouch, on: channel) && isSpatialAutocorrectEffective
+    }
+
+    /// Whether dictated numbers are written in digits (`SpokenNumbers`, #1068): its
+    /// Experiments switch, off by default. DictusApp reads it once per dictation, right after
+    /// the transcript exists (`DictationTranscript.withSpokenNumbers`).
+    public var isSpokenNumbersToDigitsEffective: Bool {
+        Self.experiment(spokenNumbersToDigits, default: Defaults.spokenNumbersToDigits, on: channel)
     }
 
     /// Spatial autocorrect as it acts in this build, from a stored value the caller already

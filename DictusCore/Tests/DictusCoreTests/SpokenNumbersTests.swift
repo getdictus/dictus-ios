@@ -1,0 +1,217 @@
+// DictusCore/Tests/DictusCoreTests/SpokenNumbersTests.swift
+// The #1068 case table: every row of the diagnosis, Nemotron's word outputs as inputs, and
+// the false positives the diagnosis measured on NeMo's full grammar.
+
+import XCTest
+@testable import DictusCore
+
+final class SpokenNumbersTests: XCTestCase {
+
+    private func assertFrench(_ input: String, _ expected: String, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertEqual(SpokenNumbers.converted(input, language: .french), expected, file: file, line: line)
+    }
+
+    private func assertEnglish(_ input: String, _ expected: String, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertEqual(SpokenNumbers.converted(input, language: .english), expected, file: file, line: line)
+    }
+
+    // MARK: - French, the diagnosis rows (Nemotron's outputs)
+
+    func testFrenchDiagnosisRows() {
+        assertFrench("J'ai compté mille soixante cinq personnes", "J'ai compté 1065 personnes")               // f01
+        assertFrench("Ça coûte vingt-trois euros", "Ça coûte 23 euros")                                       // f02
+        assertFrench("Rendez vous le sept décembre deux mille vingt-six", "Rendez vous le 7 décembre 2026")   // f03
+        assertFrench("Le taux est de trois virgule cinq pour cent", "Le taux est de 3,5 %")                   // f04
+        assertFrench("J'ai deux ou trois choses à faire", "J'ai deux ou trois choses à faire")                // f05
+        assertFrench("Je vais voir un ami", "Je vais voir un ami")                                            // f06
+        assertFrench(
+            "Mon numéro est le zéro six douze trente-quatre cinquante-six soixante-dix-huit",
+            "Mon numéro est le 06 12 34 56 78")                                                               // f07
+        assertFrench("On se retrouve à quatorze heures trente", "On se retrouve à 14 h 30")                    // f08
+        assertFrench("J'ai ouvert trois P R ce matin", "J'ai ouvert 3 P R ce matin")                           // f09
+        assertFrench("Mille excuses pour le retard", "Mille excuses pour le retard")                          // f10
+        assertFrench(
+            "Il est arrivé premier, elle est arrivée deuxième",
+            "Il est arrivé premier, elle est arrivée deuxième")                                               // f11
+        assertFrench(
+            "La réunion est le vingt-cinq novembre à neuf heures",
+            "La réunion est le 25 novembre à 9 heures")                                                       // f12
+        assertFrench("Mille soixante-cinq.", "1065.")                                                         // v01
+        assertFrench(
+            "Alors le total c'est mille soixante cinq. Voilà",
+            "Alors le total c'est 1065. Voilà")                                                               // v03
+        assertFrench(
+            "Il me faut vingt-trois peut être vingt quatre exemplaires",
+            "Il me faut 23 peut être 24 exemplaires")                                                         // v04
+        assertFrench(
+            "On a fait trois cent quarante deux ventes et quinze retours",
+            "On a fait 342 ventes et 15 retours")                                                             // v06
+    }
+
+    func testFrenchParakeetOutputsAreLeftAlone() {
+        for text in [
+            "J'ai compté 1065 personnes.", "Ça coûte 23 euros.", "Rendez-vous le 7 décembre 2026.",
+            "Le taux est de 3,5%.", "Mon numéro est le 06 12 34 56 78.", "On se retrouve à 14h30.",
+            "J'ai ouvert 3 PR ce matin.", "La réunion est le 25 novembre à 9h."
+        ] {
+            assertFrench(text, text)
+        }
+    }
+
+    // MARK: - French, false positives
+
+    func testFrenchWordsThatStayWords() {
+        assertFrench("J'ai deux ou trois choses à faire.", "J'ai deux ou trois choses à faire.")
+        assertFrench("Mille excuses.", "Mille excuses.")
+        assertFrench("Le premier ministre a parlé.", "Le premier ministre a parlé.")
+        assertFrench("Je te l'ai dit cent fois.", "Je te l'ai dit cent fois.")
+        assertFrench("Les quatre cents coups.", "Les quatre cents coups.")
+        assertFrench("J'ai vu trente-six chandelles.", "J'ai vu trente-six chandelles.")
+        assertFrench("En deux temps trois mouvements.", "En deux temps trois mouvements.")
+        assertFrench("Il fait les cent pas.", "Il fait les cent pas.")
+        assertFrench("Un quatre-quarts.", "Un quatre-quarts.")
+        assertFrench("Il y a plus de monde.", "Il y a plus de monde.")
+        assertFrench("C'est le point important.", "C'est le point important.")
+        assertFrench("Un deuxième essai, une quatrième fois.", "Un deuxième essai, une quatrième fois.")
+        assertFrench("Pendant une heure, d'une minute à l'autre.", "Pendant une heure, d'une minute à l'autre.")
+        assertFrench("Deux baguettes et trois comme ça.", "Deux baguettes et trois comme ça.")
+        assertFrench("Dans deux minutes.", "Dans deux minutes.")
+        assertFrench("Il a un an.", "Il a un an.")
+        assertFrench("Un million de fois merci.", "Un million de fois merci.")
+    }
+
+    // MARK: - French, numbers
+
+    func testFrenchCardinals() {
+        assertFrench("Elle a vingt et un ans", "Elle a 21 ans")
+        assertFrench("vingt-quatre", "24")
+        assertFrench("dix-sept, dix huit et dix-neuf", "17, 18 et 19")
+        assertFrench("soixante et onze", "71")
+        assertFrench("quatre-vingts", "80")
+        assertFrench("quatre-vingt-dix-neuf", "99")
+        assertFrench("quatre vingt onze", "91")
+        assertFrench("deux cents", "200")
+        assertFrench("deux mille cinq cents euros", "2500 euros")
+        assertFrench("douze mille cinq cents", "12 500")
+        assertFrench("trois millions", "3 millions")
+        assertFrench("deux millions trois cent mille", "2 300 000")
+        assertFrench("trois euros", "3 euros")
+        assertFrench("cinq kilos", "5 kilos")
+        assertFrench("quinze", "15")
+        assertFrench("douze", "douze")
+        assertFrench("cent pour cent", "100 %")
+        assertFrench("trois pour cent", "3 %")
+        assertFrench("Vingt-trois euros.", "23 euros.")
+    }
+
+    func testFrenchDatesAndTimes() {
+        assertFrench("le premier décembre", "le 1er décembre")
+        assertFrench("le premier ministre", "le premier ministre")
+        assertFrench("le trois mars", "le 3 mars")
+        assertFrench("le trente et un décembre deux mille vingt-cinq", "le 31 décembre 2025")
+        assertFrench("à neuf heures trente", "à 9 h 30")
+        assertFrench("à quatorze heures cinq", "à 14 h 05")
+        assertFrench("à une heure trente", "à 1 h 30")
+        assertFrench("deux heures trente minutes", "2 heures 30 minutes")
+        assertFrench("à quatorze heures", "à 14 heures")
+        assertFrench("vers vingt heures", "vers 20 heures")
+    }
+
+    func testFrenchDecimals() {
+        assertFrench("deux virgule cinq kilos", "2,5 kilos")
+        assertFrench("zéro virgule zéro cinq pour cent", "0,05 %")
+        // A lone "virgule" is the user's spoken comma, left for the polish.
+        assertFrench("j'en ai deux virgule trois aussi", "j'en ai deux virgule trois aussi")
+    }
+
+    func testFrenchPhoneNumbers() {
+        assertFrench("zéro six douze trente-quatre cinquante-six soixante-dix-huit", "06 12 34 56 78")
+        assertFrench("zéro un quarante-deux zéro cinq dix", "01 42 05 10")
+        assertFrench("zéro six, douze", "zéro six, douze")
+    }
+
+    // MARK: - English, the diagnosis rows (Nemotron's outputs, and Parakeet's gaps)
+
+    func testEnglishDiagnosisRows() {
+        assertEnglish("We counted one thousand sixty five people", "We counted 1065 people")                 // e01
+        assertEnglish("It costs twenty three dollars", "It costs 23 dollars")                                 // e02
+        assertEnglish("See you on December seven twenty twenty six", "See you on December 7, 2026")          // e03
+        assertEnglish("The rate is three point five percent", "The rate is 3.5%")                             // e04
+        assertEnglish("I have two or three things to do", "I have two or three things to do")                // e05
+        assertEnglish("Meeting one friend", "Meeting one friend")                                             // e06
+        assertEnglish(
+            "My number is five five five one two three four five six seven.",
+            "My number is 555 123 4567.")                                                                     // e07
+        assertEnglish("Let's meet a two thirty PM", "Let's meet a 2:30 PM")                                   // e08
+        assertEnglish("She finished first and he came second", "She finished first and he came second")       // e09
+        assertEnglish("I opened three PRs this morning", "I opened 3 PRs this morning")                       // e10
+    }
+
+    func testEnglishWordsThatStayWords() {
+        assertEnglish("I'm meeting one friend.", "I'm meeting one friend.")
+        assertEnglish("A hundred people came.", "A hundred people came.")
+        assertEnglish("First of all, thanks.", "First of all, thanks.")
+        assertEnglish("Meet me at the station.", "Meet me at the station.")
+        assertEnglish("It's open twenty four seven.", "It's open twenty four seven.")
+        assertEnglish("I need forty winks.", "I need forty winks.")
+        assertEnglish("Three thirty-page reports.", "Three 30-page reports.")
+        assertEnglish("You may two-step.", "You may two-step.")
+        assertEnglish("one, two, three, go", "one, two, three, go")
+    }
+
+    func testEnglishNumbersDatesAndTimes() {
+        assertEnglish("one hundred and five", "105")
+        assertEnglish("twelve thousand five hundred", "12,500")
+        assertEnglish("twenty-one years old", "21 years old")
+        assertEnglish("five percent", "5%")
+        assertEnglish("move it to three thirty in the afternoon", "move it to 3:30 in the afternoon")
+        assertEnglish("three thirty", "three 30")
+        assertEnglish("move it at three thirty", "move it at 3:30")
+        assertEnglish("by ten fifteen a.m.", "by 10:15 a.m.")
+        assertEnglish("March seventh", "March 7")
+        assertEnglish("on May twenty-first", "on May 21")
+        assertEnglish("December seven two thousand twenty six", "December 7, 2026")
+        assertEnglish("back in nineteen eighty four", "back in 1984")
+        assertEnglish("two dollars", "2 dollars")
+    }
+
+    // MARK: - Shape of the call
+
+    func testOtherLanguagesAreUntouched() {
+        XCTAssertEqual(SpokenNumbers.converted("vingt-trois euros", languageCode: "de"), "vingt-trois euros")
+        XCTAssertEqual(SpokenNumbers.converted("vingt-trois euros", languageCode: nil), "vingt-trois euros")
+        XCTAssertEqual(SpokenNumbers.converted("vingt-trois euros", languageCode: "fr-FR"), "23 euros")
+    }
+
+    func testEverySeparatorIsKept() {
+        assertFrench("  Bonjour,\nvingt-trois euros !  ", "  Bonjour,\n23 euros !  ")
+        assertFrench("", "")
+    }
+
+    // MARK: - The transcript and the switch
+
+    func testTranscriptKeepsTheEngineWords() {
+        let transcript = DictationTranscript(engine: "vingt-trois euros", corrected: "vingt-trois euros")
+            .withSpokenNumbers(languageCode: "fr")
+        XCTAssertEqual(transcript.text, "23 euros")
+        XCTAssertEqual(transcript.engineRaw, "vingt-trois euros")
+
+        let vocabulary = DictationTranscript(engine: "vingt-trois euros chez dictus", corrected: "vingt-trois euros chez Dictus")
+            .withSpokenNumbers(languageCode: "fr")
+        XCTAssertEqual(vocabulary.text, "23 euros chez Dictus")
+        XCTAssertEqual(vocabulary.engineRaw, "vingt-trois euros chez dictus")
+
+        let unchanged = DictationTranscript(engine: "Bonjour", corrected: "Bonjour").withSpokenNumbers(languageCode: "fr")
+        XCTAssertNil(unchanged.engineRaw)
+    }
+
+    func testTheSwitchIsOffByDefault() throws {
+        let suite = "SpokenNumbersTests.\(UUID().uuidString)"
+        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { store.removePersistentDomain(forName: suite) }
+        let settings = KeyboardFeatureSettings(store: store, channel: .appStore, configuration: .release)
+        XCTAssertFalse(settings.isSpokenNumbersToDigitsEffective)
+        settings.spokenNumbersToDigits = true
+        XCTAssertTrue(settings.isSpokenNumbersToDigitsEffective)
+    }
+}

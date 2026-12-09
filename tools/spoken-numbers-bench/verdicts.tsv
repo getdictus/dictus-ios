@@ -1,0 +1,12 @@
+# file	engine	hash of the converted text	verdict	changed words (numbers only)
+elevenlabs/en/en-01-move-meeting.wav	parakeet-v3	6d0971aacc26	improved	three thirty → 3:30
+elevenlabs/fr/fr-02-appointment-numbers.wav	nemotron	01955d8a1841	improved	quatorze → 14 | neuf heures trente → 9 h 30 | deux cent douze → 212
+elevenlabs/en/en-01-move-meeting.wav	nemotron	4e8b287cafdc	improved	three thirty → 3:30
+elevenlabs/fr/fr-long-01-workday-sync-fix.wav	nemotron	f440744a1fe8	improved	quatorze → 14
+elevenlabs/en/en-long-01-workday-retry-fix.wav	nemotron	0a3a69960410	improved	forty → 40
+pierre/fr/fr-01-reading-text-bloc1.wav	nemotron	b0c708e17ab6	improved	six → 6 | vingt → 20
+pierre/fr/fr-03-reading-wikipedia-swift-part2.wav	nemotron	6b99eb2a6376	improved	deux mille vingt-trois → 2023 | deux mille vingt quatre → 2024 | deux mille vingt quatre → 2024 | vingt quatre → 24
+pierre/fr/fr-04-reading-wikipedia-swift-part3.wav	nemotron	e09678a88e65	improved	deux mille dix → 2010 | deux → 2 | deux mille quatorze → 2014 | deux mille quatorze. → 2014. | deux mille quinze, → 2015, | deux mille quinze → 2015 | deux mille seize. → 2016. | deux mille dix-sept → 2017 | deux mille dix-neuf → 2019
+pierre/fr/fr-37-issue-triage-bot.wav	nemotron	036c8d4a1076	improved	deux cent cinquante → 250
+pierre/fr/fr-40-memory-limit-question.wav	nemotron	f25a7df883ac	improved	cent trente cinq → 135 | cent quatre-vingt → 180 | cinquante → 50
+pierre/fr/fr-41-competitor-keyboard-test.wav	nemotron	f9b1e73a737c	improved	vingt quatre → 24

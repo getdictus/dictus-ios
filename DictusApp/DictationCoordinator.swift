@@ -958,9 +958,15 @@ class DictationCoordinator: ObservableObject {
                 // mutes its input (#430), so there is no separate engine-stop step.
                 // Nil is a cancel (or another teardown) that took the recording during the
                 // post-roll: that path owns the status and the cleanup.
-                guard let samples = await audioEngine.collectSamples(
+                guard let recordedSamples = await audioEngine.collectSamples(
                     after: postRoll, sessionID: stopTrace?.sessionID ?? "app"
                 ) else { return }
+                #if DEBUG
+                // `-DictusDebugInjectAudio <wav>`: a simulator proof on known speech (#1068).
+                let samples = Self.injectedAudio(replacing: recordedSamples)
+                #else
+                let samples = recordedSamples
+                #endif
                 stopTrace?.log("samplesCollected")
 
                 guard !samples.isEmpty else {
@@ -1066,9 +1072,30 @@ class DictationCoordinator: ObservableObject {
                 // the back door #414 and #466 closed. With an empty vocabulary the
                 // transcript is handed straight back, which is why this wraps the
                 // call instead of adding a step of its own.
-                let transcript = DictationTranscript.corrected(
+                var transcript = DictationTranscript.corrected(
                     try await transcriptionService.transcribe(audioSamples: samples, languagePolicy: languagePolicy)
                 )
+                // Numbers dictated in words, written in digits (#1068), behind its
+                // Experiments switch, off by default. Here for the vocabulary's reason: one
+                // call serves both origins, before the hand-off and before the polish. The
+                // language is the dictation's, or the keyboard's when the engine detects
+                // (Parakeet ignores the code; auto-detect passes none).
+                if KeyboardFeatureSettings().isSpokenNumbersToDigitsEffective {
+                    let before = transcript.text
+                    transcript = transcript.withSpokenNumbers(
+                        languageCode: languagePolicy.sttLanguageCode ?? languagePolicy.keyboardLanguage.rawValue
+                    )
+                    // Whether it changed the text, never the text: the log is exported.
+                    PersistentLog.log(.diagnosticProbe(
+                        component: "SpokenNumbers", instanceID: "dictation",
+                        action: transcript.text == before ? "unchanged" : "converted",
+                        details: "chars=\(before.count)->\(transcript.text.count)"
+                    ))
+                    #if DEBUG
+                    // Both texts in a Debug build's unified log, for the simulator proof.
+                    DictusLogger.app.info("SpokenNumbers raw=\(before, privacy: .public) final=\(transcript.text, privacy: .public)")
+                    #endif
+                }
                 // Counted here, for every user and both origins (#726): the keyboard's
                 // dictations transcribe in this process too, and this is the one line
                 // both tails below share. Counted once the transcript exists, so a
