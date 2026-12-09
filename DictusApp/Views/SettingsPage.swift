@@ -10,6 +10,8 @@ import DictusCore
 /// from leading to one screen in one layout and another screen in the other.
 enum SettingsPage: Hashable {
     case keyboard
+    /// The Pro accent colour (#1186), listed only while its test switch is on.
+    case appearance
     case whatsNew
     case licenses
     case diagnostic
@@ -26,6 +28,8 @@ struct SettingsPageView: View {
         switch page {
         case .keyboard:
             KeyboardSettingsView()
+        case .appearance:
+            AppearanceSettingsView()
         case .whatsNew:
             // The row is drawn only when the running version has notes, and the bundle
             // does not change while the app runs, so this reads the same notes it did.
