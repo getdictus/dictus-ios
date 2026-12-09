@@ -30,6 +30,9 @@ struct SoundSettingsView: View {
     @AppStorage(SharedKeys.soundVolume, store: UserDefaults(suiteName: AppGroup.identifier))
     private var soundVolume = 0.5
 
+    /// Read once: the hardware does not change while the page is up.
+    private static let isIPad = DeviceCapabilities.current().isIPad
+
     // MARK: - Body
 
     var body: some View {
@@ -38,7 +41,14 @@ struct SoundSettingsView: View {
             Section {
                 Toggle("Enable sounds", isOn: $soundFeedbackEnabled)
             } footer: {
-                Text("Sounds follow the iPhone silent switch.")
+                // No footer on an iPad (#1059): it has no silent switch, and its Silent mode
+                // in Control Center does not cut these sounds either. They play while the
+                // session is `.playAndRecord`, which Apple documents as continuing in Silent
+                // mode. Same hardware-identifier check as `DeviceNoun` (#1055): in
+                // compatibility mode the interface idiom says `.phone` on an iPad.
+                if !Self.isIPad {
+                    Text("Sounds follow the iPhone silent switch.")
+                }
             }
 
             // Section 2: Volume slider
