@@ -13,9 +13,14 @@ tables.
 | `--engine` | build | what runs |
 |---|---|---|
 | `whisper-small` | either | WhisperKit 0.18.0, `openai_whisper-small`, `WhisperKitEngine.transcribe`'s options, language forced |
-| `parakeet-v3` | `FLUIDAUDIO_VERSION=0.15.8` | FluidAudio 0.15.8 as in DictusApp, first pass of `ParakeetEngine.transcribe` (no #623 drift retry) |
-| `nano` | default (FluidAudio 0.18.6) | Cohere Transcribe 2.0 Nano, FluidInference `q8`, `CoherePipeline.transcribeLong`, language forced |
+| `whisper-turbo` | either | the same, `openai_whisper-large-v3-v20240930_turbo_632MB` (the app's Turbo) |
+| `parakeet-v3` | either | first pass of `ParakeetEngine.transcribe` (no #623 drift retry) |
+| `nemotron` | either | `NemotronEngine`'s session (reset, language forced, process, finish), multilingual 2240 ms |
+| `nano` | default (FluidAudio 0.18.6) | Cohere Transcribe 2.0 Nano, FluidInference `q8`, the files the app downloads, `CoherePipeline.transcribeLong`, language forced |
 | `nano-auto` | default | the same, language left to the model |
+
+Parakeet v3 and Nemotron run on both builds: 0.15.8 is what DictusApp resolved before
+#1164, 0.18.6 what it resolves since, so the two runs are the upgrade's regression check.
 
 `--lid <tsv>` (Nano only) runs the language-slot probe on every clip of the corpus,
 all languages.
@@ -37,8 +42,14 @@ $P --engine parakeet-v3 --run first-ever --corpus $C --models $M --out $O/parake
 $P --engine parakeet-v3 --run cached --corpus $C --models $M --out $O/parakeet-cached.tsv
 $A --engine whisper-small --run first-ever --corpus $C --models $M --out $O/whisper-first-ever.tsv
 $A --engine whisper-small --run cached --corpus $C --models $M --out $O/whisper-cached.tsv
+$A --engine whisper-turbo --run first-ever --corpus $C --models $M --out $O/turbo-first-ever.tsv
+$A --engine whisper-turbo --run cached --corpus $C --models $M --out $O/turbo-cached.tsv
+# upgrade check: the same engine on 0.15.8 ($P) and 0.18.6 ($A)
+$P --engine nemotron --run cached --corpus $C --models $M --out $O/nemotron-158-cached.tsv
+$A --engine nemotron --run cached --corpus $C --models $M --out $O/nemotron-186-cached.tsv
+$A --engine parakeet-v3 --run cached --corpus $C --models $M --out $O/parakeet-186-cached.tsv
 python3 -I score.py $C $O/*-first-ever.tsv $O/*-cached.tsv --lid $O/nano-lid.tsv
-rm -r /tmp/stt-bench   # ~1.5 GB of models
+rm -r /tmp/stt-bench   # ~4 GB of models
 ```
 
 Models download into `--models`, never into FluidAudio's or WhisperKit's shared

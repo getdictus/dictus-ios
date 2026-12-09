@@ -7,9 +7,13 @@
 // Engines:
 //   whisper-small   WhisperKit 0.18.0, `openai_whisper-small`, the decoding options of
 //                   `WhisperKitEngine.transcribe` in DictusApp, language forced.
-//   parakeet-v3     FluidAudio 0.15.8 (build with FLUIDAUDIO_VERSION=0.15.8), the
-//                   first pass of `ParakeetEngine.transcribe` in DictusApp.
-//   nano            FluidAudio 0.18.6, Cohere Transcribe 2.0 Nano q8, language forced.
+//   whisper-turbo   the same, `openai_whisper-large-v3-v20240930_turbo_632MB`, the app's Turbo.
+//   parakeet-v3     either FluidAudio build, the first pass of `ParakeetEngine.transcribe`.
+//                   Built against 0.15.8 and 0.18.6 for #1164's upgrade regression check.
+//   nemotron        either FluidAudio build, `NemotronEngine`'s session (reset, language
+//                   forced, process, finish), multilingual 2240 ms ship, the app's files.
+//   nano            FluidAudio 0.18.6, Cohere Transcribe 2.0 Nano q8, language forced,
+//                   the three entries of `q8/` the app downloads (`CohereNanoModelRepository`).
 //   nano-auto       the same model, language left to the model (`<|unklang|>`).
 // `--lid <tsv>` (nano only) also probes, on every clip of the corpus (all languages), what the
 // decoder predicts at the language slot of the prompt (see `languageProbe`).
@@ -158,7 +162,6 @@ struct WhisperEngine: Engine {
     }
 }
 
-#if !COHERE
 /// The first pass of `ParakeetEngine.transcribe` in DictusApp. The drift retry (#623)
 /// re-decodes drifted spans only and is not run here.
 struct ParakeetEngine: Engine {
@@ -170,7 +173,48 @@ struct ParakeetEngine: Engine {
         return try await manager.transcribe(samples, decoderState: &state).text
     }
 }
-#endif
+
+/// `NemotronEngine.runSession` in DictusApp: reset, force the language, feed, finish.
+struct NemotronEngine: Engine {
+    let manager: StreamingNemotronMultilingualAsrManager
+
+    func transcribe(_ samples: [Float], language: String) async throws -> String {
+        guard samples.count >= sampleRate else { return "" }
+        await manager.reset()
+        await manager.setLanguage(language)
+        _ = try await manager.process(samples: samples)
+        return try await manager.finish()
+    }
+}
+
+/// Downloads the files of `repo` under the given prefixes, keeping the repository path, the
+/// way `ModelRepoDownloader` selects them in the app (prefix match, trailing slash for a folder).
+func downloadSelected(repo: String, prefixes: [String], to root: URL) async throws {
+    struct Item: Decodable { let type: String; let path: String }
+    var pending = [""]
+    var files: [String] = []
+    while let directory = pending.first {
+        pending.removeFirst()
+        let api = "https://huggingface.co/api/models/\(repo)/tree/main" + (directory.isEmpty ? "" : "/\(directory)")
+        let (data, _) = try await URLSession.shared.data(from: URL(string: api)!)
+        for item in try JSONDecoder().decode([Item].self, from: data) {
+            if item.type == "directory",
+               prefixes.contains(where: { item.path.hasPrefix($0) || $0.hasPrefix(item.path + "/") }) {
+                pending.append(item.path)
+            } else if item.type == "file", prefixes.contains(where: { item.path.hasPrefix($0) }) {
+                files.append(item.path)
+            }
+        }
+    }
+    for path in files {
+        let destination = root.appendingPathComponent(path)
+        if FileManager.default.fileExists(atPath: destination.path) { continue }
+        try FileManager.default.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let (temporary, _) = try await URLSession.shared.download(
+            from: URL(string: "https://huggingface.co/\(repo)/resolve/main/\(path)")!)
+        try FileManager.default.moveItem(at: temporary, to: destination)
+    }
+}
 
 #if COHERE
 struct NanoEngine: Engine {
@@ -274,27 +318,37 @@ func languageProbe(_ samples: [Float], models: CoherePipeline.LoadedModels) thro
 /// Downloads into `models` (a scratch directory) so the size is what this engine pulls.
 func makeEngine(_ spec: String, models: URL) async throws -> (engine: Engine, folder: URL, nano: Any?) {
     switch spec {
-    case "whisper-small":
-        let folder = try await WhisperKit.download(variant: "openai_whisper-small", downloadBase: models)
+    case "whisper-small", "whisper-turbo":
+        let variant = spec == "whisper-small" ? "openai_whisper-small" : "openai_whisper-large-v3-v20240930_turbo_632MB"
+        let folder = try await WhisperKit.download(variant: variant, downloadBase: models)
         let config = WhisperKitConfig(
-            model: "openai_whisper-small", modelFolder: folder.path, verbose: false, logLevel: .error,
+            model: variant, modelFolder: folder.path, verbose: false, logLevel: .error,
             prewarm: true, load: true, download: false)
         return (WhisperEngine(kit: try await WhisperKit(config)), folder, nil)
-    #if !COHERE
     case "parakeet-v3":
         let folder = models.appendingPathComponent("parakeet-tdt-0.6b-v3")
         let loaded = try await AsrModels.downloadAndLoad(to: folder, version: .v3)
         let manager = AsrManager(config: ASRConfig(parallelChunkConcurrency: 1))
         try await manager.loadModels(loaded)
         return (ParakeetEngine(manager: manager), folder, nil)
-    #endif
+    case "nemotron":
+        let root = models.appendingPathComponent("nemotron-multilingual")
+        try await downloadSelected(repo: NemotronModelRepository.repositoryID,
+                                   prefixes: ["\(NemotronModelRepository.variantDirectory)/"], to: root)
+        let folder = root.appendingPathComponent(NemotronModelRepository.variantDirectory)
+        let manager = StreamingNemotronMultilingualAsrManager()
+        try await manager.loadModels(from: folder)
+        return (NemotronEngine(manager: manager), folder, nil)
     #if COHERE
     case "nano", "nano-auto":
-        let repo = Repo.cohereTranscribe2NanoCoreml
-        let folder = models.appendingPathComponent(repo.folderName)
-        if !FileManager.default.fileExists(atPath: folder.appendingPathComponent("vocab.json").path) {
-            try await ModelHub.download(repo, to: models)
-        }
+        let root = models.appendingPathComponent("cohere-transcribe-2.0-nano-coreml")
+        try await downloadSelected(
+            repo: CohereNanoModelRepository.repositoryID,
+            prefixes: CohereNanoModelRepository.downloadPrefixes(requiredModelBundles: [
+                ModelNames.CohereTranscribe.encoderCompiledFile, CoherePipeline.DecoderVariant.v3.compiledFileName
+            ]),
+            to: root)
+        let folder = root.appendingPathComponent(CohereNanoModelRepository.variantDirectory)
         let loaded = try await CoherePipeline.loadModels(
             encoderDir: folder, decoderDir: folder, vocabDir: folder, model: .transcribe2Nano)
         return (NanoEngine(pipeline: CoherePipeline(), models: loaded, detectsLanguage: spec == "nano-auto"),
@@ -324,7 +378,7 @@ func format(_ value: Double) -> String { String(format: "%.3f", value) }
 guard let corpusPath = argument("--corpus"), let spec = argument("--engine"),
       let modelsPath = argument("--models"), let outPath = argument("--out") else {
     FileHandle.standardError.write(Data(
-        "usage: stt-model-bench --engine <whisper-small|parakeet-v3|nano|nano-auto> --corpus <dictus-test-voices> --models <scratch dir> --out <tsv> [--run <label>] [--lid <tsv>]\n".utf8))
+        "usage: stt-model-bench --engine <whisper-small|whisper-turbo|parakeet-v3|nemotron|nano|nano-auto> --corpus <dictus-test-voices> --models <scratch dir> --out <tsv> [--run <label>] [--lid <tsv>]\n".utf8))
     exit(2)
 }
 let corpus = URL(fileURLWithPath: corpusPath)
