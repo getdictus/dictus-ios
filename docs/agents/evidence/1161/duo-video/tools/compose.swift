@@ -1,7 +1,7 @@
 // compose: throwaway helper for the #1161 proofs. Chains simulator recordings into one video,
 // each segment turned upright (0, 90, 180 or 270 degrees clockwise) and fitted into a square
 // canvas, so recordings of the cover and of the inner panel, in either pose, play in a row.
-//   compose <out.mp4> <side px> <file>:<degrees> [<file>:<degrees> ...]
+//   compose <out.mp4> <side px> <file>:<degrees>[:<last seconds kept>] ...
 import AVFoundation
 import CoreGraphics
 
@@ -23,9 +23,13 @@ Task {
         let asset = AVURLAsset(url: URL(fileURLWithPath: String(parts[0])))
         let degrees = Double(parts.count > 1 ? String(parts[1]) : "0") ?? 0
         guard let source = try await asset.loadTracks(withMediaType: .video).first else { continue }
-        let duration = try await asset.load(.duration)
+        let full = try await asset.load(.duration)
+        // Optional third field: keep only the last N seconds of the segment.
+        let keep = parts.count > 2 ? Double(String(parts[2])) ?? full.seconds : full.seconds
+        let start = CMTime(seconds: max(0, full.seconds - keep), preferredTimescale: 600)
+        let duration = full - start
         let size = try await source.load(.naturalSize)
-        try track.insertTimeRange(CMTimeRange(start: .zero, duration: duration), of: source, at: cursor)
+        try track.insertTimeRange(CMTimeRange(start: start, duration: duration), of: source, at: cursor)
         // Rotate about the origin, move back into positive space, then fit and centre.
         let radians = degrees * .pi / 180
         let rotated = CGRect(origin: .zero, size: size).applying(CGAffineTransform(rotationAngle: radians))
