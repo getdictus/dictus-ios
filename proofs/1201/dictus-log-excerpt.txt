@@ -1,0 +1,27 @@
+[2026-12-09T17:48:15Z] INFO    [model] <APP> modelDownloadStarted name=cohere-transcribe-2-nano-q8 size=529MB
+[2026-12-09T17:48:58Z] INFO    [model] <APP> modelDownloadCompleted name=cohere-transcribe-2-nano-q8
+[2026-12-09T17:48:58Z] INFO    [model] <APP> modelPrewarmStarted name=cohere-transcribe-2-nano-q8
+[2026-12-09T17:49:00Z] INFO    [model] <APP> modelCompilationCompleted name=cohere-transcribe-2-nano-q8 duration=2533ms
+[2026-12-09T17:49:00Z] INFO    [model] <APP> modelPrewarmPeakMemory model=cohere-transcribe-2-nano-q8 peakMB=0
+[2026-12-09T17:49:00Z] INFO    [model] <APP> modelSelected name=cohere-transcribe-2-nano-q8
+[2026-12-09T17:49:00Z] DEBUG   [keyboard] <APP> diagnosticProbe component=CohereNanoLoad instanceID=cohere-transcribe-2-nano-q8 action=localModelResolved details=folder=q8 download=false
+[2026-12-09T17:49:01Z] INFO    [model] <APP> modelCompilationCompleted name=cohere-transcribe-2-nano-q8 duration=138ms
+[2026-12-09T17:49:02Z] DEBUG   [keyboard] <APP> diagnosticProbe component=WarmInference instanceID=cohere-transcribe-2-nano-q8 action=completed details=ms=1874 engine=CohereNano samples=32000 warmthRecorded=true
+[2026-12-09T17:49:02Z] INFO    [lifecycle] <APP> appWhisperKitLoaded model=cohere-transcribe-2-nano-q8
+[2026-12-09T17:49:40Z] INFO    [lifecycle] <APP> appWhisperKitLoaded model=cohere-transcribe-2-nano-q8
+[2026-12-09T17:49:55Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=276973 injectedSamples=86154
+[2026-12-09T17:49:55Z] INFO    [transcription] <APP> transcriptionStarted model=cohere-transcribe-2-nano-q8
+[2026-12-09T17:49:55Z] DEBUG   [keyboard] <APP> diagnosticProbe component=TranscriptionService instanceID=languageResolution action=resolved details=mode=followKeyboard keyboard=fr engine=CO stt=fr sttEffective=yes
+[2026-12-09T17:49:58Z] INFO    [transcription] <APP> transcriptionPerformance model=cohere-transcribe-2-nano-q8 audioMs=5384 transcribeMs=3033 peakMB=0
+[2026-12-09T17:49:58Z] DEBUG   [keyboard] <APP> diagnosticProbe component=TranscriptionService instanceID=CohereNano action=resources details=outcome=completed appState=foreground elapsedMs=3033 footprintMB=76 peakFootprintMB=426
+[2026-12-09T17:51:07Z] DEBUG   [keyboard] <APP> diagnosticProbe component=CohereNanoLoad instanceID=cohere-transcribe-2-nano-q8 action=localModelResolved details=folder=q8 download=false
+[2026-12-09T17:51:07Z] INFO    [model] <APP> modelCompilationCompleted name=cohere-transcribe-2-nano-q8 duration=195ms
+[2026-12-09T17:51:09Z] DEBUG   [keyboard] <APP> diagnosticProbe component=WarmInference instanceID=cohere-transcribe-2-nano-q8 action=completed details=ms=2125 engine=CohereNano samples=32000 warmthRecorded=true
+[2026-12-09T17:51:10Z] INFO    [lifecycle] <APP> appWhisperKitLoaded model=cohere-transcribe-2-nano-q8
+[2026-12-09T17:51:34Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-09T17:51:48Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=227342 injectedSamples=86154
+[2026-12-09T17:51:48Z] INFO    [transcription] <APP> transcriptionStarted model=cohere-transcribe-2-nano-q8
+[2026-12-09T17:51:48Z] DEBUG   [keyboard] <APP> diagnosticProbe component=TranscriptionService instanceID=languageResolution action=resolved details=mode=followKeyboard keyboard=fr engine=CO stt=fr sttEffective=yes
+[2026-12-09T17:51:51Z] INFO    [transcription] <APP> transcriptionPerformance model=cohere-transcribe-2-nano-q8 audioMs=5384 transcribeMs=3094 peakMB=0
+[2026-12-09T17:51:51Z] DEBUG   [keyboard] <APP> diagnosticProbe component=TranscriptionService instanceID=CohereNano action=resources details=outcome=completed appState=background elapsedMs=3095 footprintMB=50 peakFootprintMB=174
+[2026-12-09T17:51:51Z] INFO    [transcription] <APP> polishHandoff step=finished outcome=inserted chars=82

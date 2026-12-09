@@ -1,0 +1,1 @@
+swiftlint exit=0

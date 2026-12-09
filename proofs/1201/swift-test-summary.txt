@@ -1,0 +1,7 @@
+cd DictusCore && swift test, at 57ef1657 (summary of the full run; the full log is not committed because GitHub push protection flags a test name as a Cohere API key).
+
+	 Executed 4730 tests, with 4 tests skipped and 0 failures (0 unexpected) in 36.612 (36.802) seconds
+Test Suite 'All tests' passed at 2026-12-09 18:53:24.009.
+	 Executed 4730 tests, with 4 tests skipped and 0 failures (0 unexpected) in 36.612 (36.803) seconds
+
+CohereNanoTests: 19 test cases passed, 0 failed.
