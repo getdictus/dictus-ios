@@ -1,0 +1,1 @@
+{   "GitBranch" => "study/hex-js-repro"   "GitCommitSHA" => "23595b70" } 

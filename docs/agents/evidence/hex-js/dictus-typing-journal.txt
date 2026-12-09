@@ -1,0 +1,73 @@
+TJ FIELD kb=en-azerty
+TJ SWITCHES spatial=on adaptive=off bilingual=on source=default
+TJ FIELD kb=en-azerty
+TJ FIELD kb=en-azerty
+TJ SWITCHES spatial=on adaptive=off bilingual=on source=default
+TJ FIELD kb=en-azerty
+TJ FIELD kb=en-azerty
+TJ SWITCHES spatial=on adaptive=off bilingual=on source=default
+TJ FIELD kb=en-qwerty
+TJ SWITCHES spatial=on adaptive=off bilingual=on source=default
+TJ WORD #1 typed="Hello" prev=nil final="Hello" outcome=kept by=space bar=completions["Hello","Hello's","Hellos"] previews=5
+TJ WHY #1 AUTOCORRECT-SKIP word="Hello" reason=already-valid
+TJ WORD #2 typed="js" prev="Hello" final="js" outcome=kept by=space bar=idle[] previews=2
+TJ WHY #2 AUTOCORRECT-SKIP word="js" reason=already-valid
+TJ WORD #3 typed="Hello" prev=nil final="Hello" outcome=kept by=space bar=completions["Hello","Hello's","Hellos"] previews=5
+TJ WHY #3 AUTOCORRECT-SKIP word="Hello" reason=already-valid
+TJ WORD #4 typed="ts" prev="Hello" final="ts" outcome=kept by=space bar=completions["tsunami","tsar","tsunamis"] previews=2
+TJ WHY #4 AUTOCORRECT-SKIP word="ts" reason=already-valid
+TJ WORD #5 typed="Hello" prev=nil final="Hello" outcome=kept by=space bar=completions["Hello","Hello's","Hellos"] previews=5
+TJ WHY #5 AUTOCORRECT-SKIP word="Hello" reason=already-valid
+TJ WORD #6 typed="ny" prev="Hello" final="by" outcome=autocorrected by=space branch=spatial bar=completions["nylon","nymph","nymphs"] previews=2
+TJ WHY #6 AUTOCORRECT-SKIP word="ny" reason=already-valid
+TJ WHY #6 AUTOCORRECT branch=spatial orig="ny" corr="by" prev="Hello"
+TJ WHY #6 AUTOCORRECT-APPLY-BEFORE word="ny" corr="by" prev="Hello" ctx="Hello ny"
+TJ WHY #6 APPLIED orig="ny" → "by" prev="Hello"
+TJ WORD #7 typed="Hello" prev=nil final="Hello" outcome=kept by=space bar=completions["Hello","Hello's","Hellos"] previews=5
+TJ WHY #7 AUTOCORRECT-SKIP word="Hello" reason=already-valid
+TJ WORD #8 typed="ig" prev="Hello" final="ig" outcome=kept by=space bar=completions["ignore","ignored","ignoring"] previews=3
+TJ WHY #8 AUTOCORRECT-SKIP word="ig" reason=already-valid
+TJ WORD #9 typed="Hello" prev=nil final="Hello" outcome=kept by=space bar=completions["Hello","Hello's","Hellos"] previews=5
+TJ WHY #9 AUTOCORRECT-SKIP word="Hello" reason=already-valid
+TJ WORD #10 typed="rb" prev="Hello" final="rb" outcome=kept by=space bar=idle[] previews=2
+TJ WHY #10 AUTOCORRECT-SKIP word="rb" reason=already-valid
+TJ WORD #11 typed="Hello" prev=nil final="Hello" outcome=kept by=space bar=completions["Hello","Hello's","Hellos"] previews=5
+TJ WHY #11 AUTOCORRECT-SKIP word="Hello" reason=already-valid
+TJ WORD #12 typed="py" prev="Hello" final="py" outcome=kept by=space bar=completions["python","pyramid","pyrotechnics"] previews=2
+TJ WHY #12 AUTOCORRECT-SKIP word="py" reason=already-valid
+TJ WORD #13 typed="Hello" prev=nil final="Hello" outcome=kept by=space bar=completions["Hello","Hello's","Hellos"] previews=5
+TJ WHY #13 AUTOCORRECT-SKIP word="Hello" reason=already-valid
+TJ WORD #14 typed="tx" prev="Hello" final="tx" outcome=kept by=space bar=idle[] previews=2
+TJ WHY #14 AUTOCORRECT-SKIP word="tx" reason=already-valid
+TJ WORD #15 typed="Hello" prev=nil final="Hello" outcome=kept by=space bar=completions["Hello","Hello's","Hellos"] previews=5
+TJ WHY #15 AUTOCORRECT-SKIP word="Hello" reason=already-valid
+TJ WORD #16 typed="mf" prev="Hello" final="mf" outcome=kept by=space bar=idle[] previews=2
+TJ WHY #16 AUTOCORRECT-SKIP word="mf" reason=already-valid
+TJ WORD #17 typed="Hello" prev=nil final="Hello" outcome=kept by=space bar=completions["Hello","Hello's","Hellos"] previews=5
+TJ WHY #17 AUTOCORRECT-SKIP word="Hello" reason=already-valid
+TJ WORD #18 typed="ux" prev="Hello" final="ux" outcome=kept by=space bar=idle[] previews=2
+TJ WHY #18 AUTOCORRECT-SKIP word="ux" reason=already-valid
+TJ WORD #19 typed="Hello" prev=nil final="Hello" outcome=kept by=space bar=completions["Hello","Hello's","Hellos"] previews=5
+TJ WHY #19 AUTOCORRECT-SKIP word="Hello" reason=already-valid
+TJ WORD #20 typed="ios" prev="Hello" final="ios" outcome=kept by=space bar=idle[] previews=4
+TJ WHY #20 AUTOCORRECT-SKIP word="ios" reason=already-valid
+TJ WORD #21 typed="Hello" prev=nil final="Hello" outcome=kept by=space bar=completions["Hello","Hello's","Hellos"] previews=5
+TJ WHY #21 AUTOCORRECT-SKIP word="Hello" reason=already-valid
+TJ WORD #22 typed="qz" prev="Hello" final="qz" outcome=kept by=space bar=idle[] previews=2
+TJ WHY #22 AUTOCORRECT-SKIP word="qz" reason=already-valid
+TJ WORD #23 typed="Hello" prev=nil final="Hello" outcome=kept by=space bar=completions["Hello","Hello's","Hellos"] previews=5
+TJ WHY #23 AUTOCORRECT-SKIP word="Hello" reason=already-valid
+TJ WORD #24 typed="xj" prev="Hello" final="xj" outcome=kept by=space bar=idle[] previews=2
+TJ WHY #24 AUTOCORRECT-SKIP word="xj" reason=already-valid
+TJ WORD #25 typed="Hello" prev=nil final="Hello" outcome=kept by=space bar=completions["Hello","Hello's","Hellos"] previews=5
+TJ WHY #25 AUTOCORRECT-SKIP word="Hello" reason=already-valid
+TJ WORD #26 typed="zq" prev="Hello" final="Zq" outcome=autocorrected by=space branch=apple-dictionary bar=corrections["zq","Zq"] previews=2
+TJ WHY #26 AUTOCORRECT branch=apple-dictionary orig="zq" corr="Zq" prev="Hello"
+TJ WHY #26 AUTOCORRECT-APPLY-BEFORE word="zq" corr="Zq" prev="Hello" ctx="Hello zq"
+TJ WHY #26 APPLIED orig="zq" → "Zq" prev="Hello"
+TJ WORD #27 typed="Hello" prev=nil final="Hello" outcome=kept by=space bar=completions["Hello","Hello's","Hellos"] previews=5
+TJ WHY #27 AUTOCORRECT-SKIP word="Hello" reason=already-valid
+TJ WORD #28 typed="jq" prev="Hello" final="Jq" outcome=autocorrected by=space branch=apple-dictionary bar=corrections["jq","Jq"] previews=2
+TJ WHY #28 AUTOCORRECT branch=apple-dictionary orig="jq" corr="Jq" prev="Hello"
+TJ WHY #28 AUTOCORRECT-APPLY-BEFORE word="jq" corr="Jq" prev="Hello" ctx="Hello jq"
+TJ WHY #28 APPLIED orig="jq" → "Jq" prev="Hello"

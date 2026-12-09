@@ -1,0 +1,82 @@
+available: true
+js	misspelled	is,us
+Js	valid	
+ts	misspelled	tsp
+Ts	valid	
+css	valid	
+Css	valid	
+npm	misspelled	nom,nam,nem,bpm
+Npm	misspelled	Nom,Nam,Nem,Bpm
+uk	valid	
+Uk	valid	
+eu	valid	
+Eu	valid	
+nyc	misspelled	nye,niece,nbc,npc
+Nyc	misspelled	NYC,Nya,Nye,Nic
+dc	valid	
+Dc	valid	
+ny	misspelled	my,by,nigh
+Ny	valid	
+la	valid	
+La	valid	
+fb	valid	
+Fb	valid	
+ig	misspelled	if,it
+Ig	valid	
+gb	valid	
+Gb	valid	
+ml	valid	
+Ml	valid	
+rb	misspelled	rbi
+Rb	valid	
+py	misspelled	pi,pie
+Py	valid	
+kb	valid	
+Kb	valid	
+mb	valid	
+Mb	valid	
+ps	valid	
+Ps	valid	
+pc	valid	
+Pc	valid	
+tx	misspelled	tax,tux
+Tx	valid	
+fl	valid	
+Fl	valid	
+sf	valid	
+Sf	valid	
+hr	valid	
+Hr	valid	
+qz	misspelled	
+Qz	valid	
+xj	misspelled	
+Xj	valid	
+zq	misspelled	
+Zq	valid	
+wk	valid	
+Wk	valid	
+jq	misspelled	
+Jq	valid	
+mf	misspelled	
+Mf	valid	
+ok	valid	
+Ok	valid	
+ai	valid	
+Ai	valid	
+ux	misspelled	us,ux.
+Ux	valid	
+id	valid	
+Id	valid	
+tv	valid	
+Tv	valid	
+ios	misspelled	its,is,iOS,ins
+Ios	misspelled	Its,Los,iOS,Ins
+pr	valid	
+Pr	valid	
+ui	valid	
+Ui	valid	
+venmo	misspelled	venom,Venmo
+Venmo	valid	
+hulu	misspelled	Hulu,hula,Lulu,sulu
+Hulu	valid	
+calls 80 p50 35.208 us p95 14168.125 us max 2519376.375 us
