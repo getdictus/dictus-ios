@@ -1,0 +1,365 @@
+spatial	set	lang	sentence	expected	develop	branch	verdict
+off	committed	en	13	been	bern	been	better
+off	held-out	en	0	ten	ren	ten	better
+off	held-out	en	2	in	i'm	in	better
+off	held-out	en	2	the	thr	the	better
+off	held-out	en	2	station	tation	ration	both wrong
+off	held-out	en	6	we	wd	we	better
+off	held-out	en	7	you	you	tou	worse
+off	held-out	en	9	the	Ths	The	better
+off	held-out	en	15	do	dl	do	better
+off	held-out	en	19	me	mw	me	better
+off	held-out	en	22	let	Ket	Let	better
+off	held-out	en	25	is	id	is	better
+off	held-out	en	30	still have	stilkhave	still have	better
+off	held-out	en	32	could	Coils	Could	better
+off	held-out	en	35	not	not	mot	worse
+off	held-out	en	39	can	cab	can	better
+off	held-out	en	47	i	j	i	better
+off	held-out	en	53	kids	kidd	kids	better
+off	held-out	en	56	out	our	out	better
+off	held-out	en	79	see	swe	see	better
+off	held-out	en	98	on	om	on	better
+off	held-out	en	121	up some	upvsome	upbsome	both wrong
+off	held-out	en	154	to	ti	to	better
+off	held-out	en	162	of	od	of	better
+off	held-out	en	179	can	van	can	better
+off	held-out	en	180	minutes late	monuteslate	moniteslate	both wrong
+off	held-out	en	182	us	us	is	worse
+off	held-out	en	197	we	Ws	We	better
+off	held-out	en	199	see	see	ser	worse
+off	held-out	fr	7	reçu	deux	reçu	better
+off	held-out	fr	8	pour	pouf	pour	better
+off	held-out	fr	9	de retard	retard	regard	both wrong
+off	held-out	fr	63	te	re	te	better
+off	held-out	fr	102	midi	midi	moi	worse
+off	held-out	fr	104	décalée	décalée	décaler	worse
+off	held-out	fr	105	fait	faut	fait	better
+off	held-out	fr	139	médecin	mère	même	both wrong
+off	held-out	fr	152	du	tu	du	better
+off	held-out	fr	184	décalée	decalde	décalée	better
+off	held-out	fr	184	matin	matin	marin	worse
+off	held-out	fr	198	tu	T'i	Tu	better
+off	sloppy	en	0	i am	Iam	Ian	both wrong
+off	sloppy	en	2	station	station	strion	worse
+off	sloppy	en	5	is	id	is	better
+off	sloppy	en	7	i	u	i	better
+off	sloppy	en	11	found	find	fond	both wrong
+off	sloppy	en	16	battery	bttrty	bytety	both wrong
+off	sloppy	en	18	on	ln	on	better
+off	sloppy	en	19	the	Rhs	Ths	both wrong
+off	sloppy	en	19	on	ob	on	better
+off	sloppy	en	19	monday	obo day	ono day	both wrong
+off	sloppy	en	20	late	aye	ate	both wrong
+off	sloppy	en	22	around noon	snpon	soon	both wrong
+off	sloppy	en	25	is	ia	is	better
+off	sloppy	en	25	nice	nice	mice	worse
+off	sloppy	en	30	to	tp	go	both wrong
+off	sloppy	en	30	my	my	mu	worse
+off	sloppy	en	31	the city	theory	thecjty	both wrong
+off	sloppy	en	33	kids have	kudshave	kids have	better
+off	sloppy	en	34	cheese	chess	chees	both wrong
+off	sloppy	en	38	your	you'd	your	better
+off	sloppy	en	38	the	the	thd	worse
+off	sloppy	en	41	pick	pico	pick	better
+off	sloppy	en	41	up	up	ip	worse
+off	sloppy	en	44	has	had	has	better
+off	sloppy	en	47	you	you	tou	worse
+off	sloppy	en	51	city centre	citycentrd	cotycentrd	both wrong
+off	sloppy	en	52	the	thr	the	better
+off	sloppy	en	55	come	ci	co	both wrong
+off	sloppy	en	57	next	nd	ne	both wrong
+off	sloppy	en	62	front of	drontof	printf	both wrong
+off	sloppy	en	64	thursday	thursday	thirsty	worse
+off	sloppy	en	70	still have	stilkhave	stolkhave	both wrong
+off	sloppy	en	75	not	npt	not	better
+off	sloppy	en	75	know yet	knoqyet	knoayet	both wrong
+off	sloppy	en	76	of	kf	of	better
+off	sloppy	en	77	the	thd	the	better
+off	sloppy	en	79	can	am	an	both wrong
+off	sloppy	en	80	running about	runnungabout	run inhabit	both wrong
+off	sloppy	en	81	the	the	ths	worse
+off	sloppy	en	82	us	uz	us	better
+off	sloppy	en	83	for	for	cor	worse
+off	sloppy	en	84	been	een	ern	both wrong
+off	sloppy	en	88	four	four	cour	worse
+off	sloppy	en	96	my	Mt	My	better
+off	sloppy	en	97	we	Wr	We	better
+off	sloppy	en	97	will	opl	opp	both wrong
+off	sloppy	en	99	monday	money	mon du	both wrong
+off	sloppy	fr	0	retard	retard	fêtard	worse
+off	sloppy	fr	4	décalée	décalez	décalée	better
+off	sloppy	fr	6	que	que	sue	worse
+off	sloppy	fr	6	allons	au	all	both wrong
+off	sloppy	fr	11	appartement	appzfyrlnt	apparurent	both wrong
+off	sloppy	fr	12	cinéma	cobra	cinéma	better
+off	sloppy	fr	14	du	si	su	both wrong
+off	sloppy	fr	17	budget	bydcet	budget	better
+off	sloppy	fr	22	la	ma	la	better
+off	sloppy	fr	24	la	La	Ma	worse
+off	sloppy	fr	24	décalée	fecalee	décalée	better
+off	sloppy	fr	27	document	souvent	socuent	both wrong
+off	sloppy	fr	28	pour	pouf	pour	better
+off	sloppy	fr	31	centre	cette	centre	better
+off	sloppy	fr	34	faut	faut	fait	worse
+off	sloppy	fr	35	je	Hé	Je	better
+off	sloppy	fr	35	je	je	ne	worse
+off	sloppy	fr	37	la semaine	semaine	laqemaine	both wrong
+off	sloppy	fr	40	de	se	de	better
+off	sloppy	fr	42	retrouve devant	rerrouvevddvant	retrouvevddvant	both wrong
+off	sloppy	fr	42	la gare	lqgar	laver	both wrong
+off	sloppy	fr	44	décalée	decqlde	décalée	better
+off	sloppy	fr	45	très	grès	très	better
+off	sloppy	fr	50	dois	vos	dos	both wrong
+off	sloppy	fr	56	était presque	eyaitvpresqie	etaitvpresqie	both wrong
+off	sloppy	fr	59	fin	fin	d'in	worse
+off	sloppy	fr	60	retard	regard	retard	better
+off	sloppy	fr	61	passer	paqsze	passez	both wrong
+off	sloppy	fr	62	se retrouve devant	dzretrouvede	deregrouvede	both wrong
+off	sloppy	fr	65	fait	faut	fait	better
+off	sloppy	fr	66	pense	le	se	both wrong
+off	sloppy	fr	66	allons partir	allpnqparrir	allo partir	both wrong
+off	sloppy	fr	69	le	La	Le	better
+off	sloppy	fr	77	du	d'y	du	better
+off	sloppy	fr	78	oublié	oublié	oublie	worse
+off	sloppy	fr	81	passer prendre	pasderprender	paswerprender	both wrong
+off	sloppy	fr	83	soir	soif	soir	better
+off	sloppy	fr	84	décalée	devalde	dévalée	both wrong
+off	sloppy	fr	85	fait	faut	fait	better
+off	sloppy	fr	95	encore si	zncoresi	encore	both wrong
+off	sloppy	fr	99	me	le	me	better
+off	sloppy	fr	99	fin	fi	c'o	both wrong
+off	rare	en	5	the	thr	the	better
+off	rare	en	25	oxbow	oxbow	know	worse
+off	rare	en	28	on	ob	on	better
+off	rare	en	29	kombucha	Kombucha	Kim ucla	worse
+off	rare	en	31	of	oc	of	better
+off	rare	en	40	fjord	fjotd	filed	both wrong
+off	rare	en	47	wonky	only	windy	both wrong
+off	rare	en	85	oxbow	oxbow	oxbkw	worse
+off	rare	en	87	xylophone	xylophpne	xylolhpne	both wrong
+off	rare	fr	31	zygote	zygote	aygote	worse
+off	rare	fr	53	au	du	au	better
+off	rare	fr	64	lynx	lynx	lune	worse
+off	rare	fr	81	le	La	Le	better
+off	rare	fr	87	xylophone	xylophone	cylophone	worse
+off	rare	fr	94	pixel	pixek	miel	both wrong
+off	committed	es	19	de	fe	de	better
+off	held-out	de	2	vier	vier	hier	worse
+off	held-out	de	12	an	ab	an	better
+off	held-out	de	17	in	on	in	better
+off	held-out	de	19	im	im	in	worse
+off	held-out	de	49	rufe	rüde	rufe	better
+off	held-out	de	51	mir	nur	mir	better
+off	held-out	de	52	ruf	Ruf	Auf	worse
+off	held-out	de	54	heiß	heows	heiws	both wrong
+off	held-out	de	62	vier	vier	hier	worse
+off	held-out	de	64	zug	zig	zug	better
+off	held-out	de	106	du	su	du	better
+off	held-out	de	109	dich	doch	dich	better
+off	held-out	de	116	zu	tu	zu	better
+off	held-out	de	144	in zehn	zehn	unten	both wrong
+off	held-out	de	148	es	Ed	Es	better
+off	held-out	de	153	kino	nino	nimm	both wrong
+off	held-out	de	184	der	Dee	Der	better
+off	held-out	de	196	uns	und	uns	better
+off	held-out	es	3	la	ka	la	better
+off	held-out	es	8	estaré	estate	estaré	better
+off	held-out	es	10	te	Ye	Te	better
+off	held-out	es	41	te	Re	Te	better
+off	held-out	es	51	mañana	magna	mañana	better
+off	held-out	es	56	es	ed	es	better
+off	held-out	es	65	la	ka	la	better
+off	held-out	es	67	sé	ss	se	both wrong
+off	held-out	es	81	por	pot	por	better
+off	held-out	es	103	la	ka	la	better
+off	held-out	es	110	el	ep	el	better
+off	held-out	es	189	esta	está	esta	better
+off	held-out	es	192	puede dar	heredar	puedes	both wrong
+off	sloppy	de	3	ich werde	Icjwerde	Ich werde	better
+off	sloppy	de	5	wann	Wenn	Wann	better
+off	sloppy	de	10	ist zeit	uhrzeit	istzekt	both wrong
+off	sloppy	de	13	ins	ina	ins	better
+off	sloppy	de	13	gehen	gegen	gehen	better
+off	sloppy	de	14	ist sehr	ostsee	istaehr	both wrong
+off	sloppy	de	20	ich komme	Icvjomme	Ichjomme	both wrong
+off	sloppy	de	22	tisch für	tischler	toschfür	both wrong
+off	sloppy	de	25	den	dem	den	better
+off	sloppy	de	27	weiß	wird	wiss	both wrong
+off	sloppy	de	27	ich	u	i	both wrong
+off	sloppy	de	29	rufe	eine	euce	both wrong
+off	sloppy	de	29	nach	nach	bach	worse
+off	sloppy	de	33	ins kino	anakin	inskino	both wrong
+off	sloppy	de	34	heute	hatte	heute	better
+off	sloppy	de	34	wahr	wahr	wage	worse
+off	sloppy	de	42	ich habe	Ighgabe	Ichgabe	both wrong
+off	sloppy	de	43	früh	früh	frag	worse
+off	sloppy	de	44	in	on	in	better
+off	sloppy	de	49	ich	ich	ch	worse
+off	sloppy	de	53	ins	in	und	both wrong
+off	sloppy	de	53	kino	kino	kono	worse
+off	sloppy	de	57	der stadt	vorstadt	der stadt	better
+off	sloppy	de	65	den	dem	den	better
+off	sloppy	de	72	mich	noch	mich	better
+off	sloppy	de	76	geburtstag	es	ge	both wrong
+off	sloppy	de	77	in	un	in	better
+off	sloppy	de	82	tisch	tisch	tusch	worse
+off	sloppy	de	82	vier	hier	vorr	both wrong
+off	sloppy	de	83	werde	werfe	werde	better
+off	sloppy	de	83	dich morgen	dicgmotgen	dich offen	both wrong
+off	sloppy	de	85	ich	och	ich	better
+off	sloppy	de	88	ich	och	ich	better
+off	sloppy	de	94	heiß	hause	heiß	better
+off	sloppy	de	95	dass	dads	dass	better
+off	sloppy	de	99	sie	Sue	Sie	better
+off	sloppy	es	2	minutos	cincoknutps	cincoinutps	both wrong
+off	sloppy	es	6	minuto	minuto	niñito	worse
+off	sloppy	es	7	sé	z	s	both wrong
+off	sloppy	es	7	haremos	harris	haremos	better
+off	sloppy	es	7	el	ek	el	better
+off	sloppy	es	8	estaré ocupado	estareocupado	estareocjpado	both wrong
+off	sloppy	es	15	ir	ie	ir	better
+off	sloppy	es	22	minutos de la	minutpsvdela	minutosvdela	both wrong
+off	sloppy	es	23	llegué	pegue	leche	both wrong
+off	sloppy	es	26	minuto	ni uno	minuto	better
+off	sloppy	es	31	tengo intención	Tengointemcion	Tengoingemcion	both wrong
+off	sloppy	es	36	es	ea	es	better
+off	sloppy	es	41	llamaré	llamas	llamaré	better
+off	sloppy	es	42	está	está	esta	worse
+off	sloppy	es	47	sé	zé	se	both wrong
+off	sloppy	es	50	el	w	s	both wrong
+off	sloppy	es	51	mañana si	mana sai	mana así	both wrong
+off	sloppy	es	54	hoy	hoy	joy	worse
+off	sloppy	es	58	está	es	est	both wrong
+off	sloppy	es	61	llamaré mañana	llwmarevmsnans	llamarevmsnans	both wrong
+off	sloppy	es	66	estará	waters	estará	better
+off	sloppy	es	66	aquí en	quién	aquí en	better
+off	sloppy	es	69	puedes venir	Luedesvenir	Puedesvenir	both wrong
+off	sloppy	es	70	te llamo	Gebllamo	Te llamo	better
+off	sloppy	es	78	preparando	prsarando	preparando	better
+off	sloppy	es	81	te	Ge	Te	better
+off	sloppy	es	82	apartamento está	apattamentoesta	aparta entierra	both wrong
+off	sloppy	es	83	estación	está	esta	both wrong
+off	sloppy	es	85	están	está	esta	both wrong
+off	sloppy	es	95	ir	if	ir	better
+off	sloppy	es	98	ocupada	para	puede	both wrong
+off	sloppy	es	99	tu	yu	tu	better
+off	sloppy	es	99	número	pero	nero	both wrong
+on	held-out	en	2	in	i'm	in	better
+on	held-out	en	32	could	Coils	Could	better
+on	held-out	en	47	i	j	i	better
+on	held-out	en	56	out	our	out	better
+on	held-out	en	182	us	us	is	worse
+on	held-out	fr	7	reçu	deux	reçu	better
+on	held-out	fr	9	de retard	retard	regard	both wrong
+on	held-out	fr	152	du	tu	du	better
+on	held-out	fr	198	tu	T'i	Tu	better
+on	sloppy	en	0	i am	Iam	Ian	both wrong
+on	sloppy	en	7	i	u	i	better
+on	sloppy	en	11	found	found	fond	worse
+on	sloppy	en	20	late	aye	ate	both wrong
+on	sloppy	en	22	around noon	snpon	soon	both wrong
+on	sloppy	en	24	moved to	moveto	moved to	better
+on	sloppy	en	38	your	you'd	your	better
+on	sloppy	en	44	has	had	has	better
+on	sloppy	en	55	come	ci	co	both wrong
+on	sloppy	en	62	front of	front of	printf	worse
+on	sloppy	en	64	thursday	thursday	thirsty	worse
+on	sloppy	en	79	can	am	an	both wrong
+on	sloppy	en	97	will	ill	opp	both wrong
+on	sloppy	en	99	monday	money	mon du	both wrong
+on	sloppy	fr	4	décalée	décalez	déclaré	both wrong
+on	sloppy	fr	6	allons	au	al	both wrong
+on	sloppy	fr	11	appartement	appzfyrlnt	apparurent	both wrong
+on	sloppy	fr	12	cinéma	cobra	cinéma	better
+on	sloppy	fr	14	du	si	su	both wrong
+on	sloppy	fr	22	la	ma	la	better
+on	sloppy	fr	24	la	La	Ma	worse
+on	sloppy	fr	34	faut	faut	fait	worse
+on	sloppy	fr	35	je	je	ne	worse
+on	sloppy	fr	40	de	se	de	better
+on	sloppy	fr	42	la gare	lqgar	laver	both wrong
+on	sloppy	fr	50	dois	vos	dos	both wrong
+on	sloppy	fr	56	était presque	eyaitvpresqie	etaitvpresqie	both wrong
+on	sloppy	fr	59	fin	fin	d'in	worse
+on	sloppy	fr	62	se retrouve devant	dzretrouvede	deregrouvede	both wrong
+on	sloppy	fr	66	pense	le	se	both wrong
+on	sloppy	fr	66	allons partir	allons partir	allo partir	worse
+on	sloppy	fr	69	le	La	Le	better
+on	sloppy	fr	77	du	d'y	du	better
+on	sloppy	fr	78	oublié	oublié	oublie	worse
+on	sloppy	fr	81	passer prendre	pasderprender	paswerprender	both wrong
+on	sloppy	fr	84	décalée	décalée	dévalée	worse
+on	sloppy	fr	85	fait	faut	fait	better
+on	sloppy	fr	99	fin	fi	c'o	both wrong
+on	rare	en	29	kombucha	Kombucha	Kim ucla	worse
+on	rare	en	40	fjord	fjord	filed	worse
+on	rare	en	47	wonky	only	windy	both wrong
+on	rare	en	86	kudzu	Kids	Kudzu	better
+on	rare	fr	45	bretzel	bretzel	bretzels	worse
+on	rare	fr	53	au	du	au	better
+on	rare	fr	64	lynx	lynx	lune	worse
+on	rare	fr	81	le	La	Le	better
+on	rare	fr	94	pixel	pixel	miel	worse
+on	held-out	de	12	an	ab	an	better
+on	held-out	de	19	im	im	in	worse
+on	held-out	de	51	mir	nur	mir	better
+on	held-out	de	52	ruf	Ruf	Auf	worse
+on	held-out	de	54	heiß	heows	heiws	both wrong
+on	held-out	de	62	vier	vier	hier	worse
+on	held-out	de	64	zug	zig	zug	better
+on	held-out	de	109	dich	doch	dich	better
+on	held-out	de	127	nicht was	nicht was	nichts	worse
+on	held-out	de	144	in zehn	zehn	in zehn	better
+on	held-out	de	153	kino	kino	nimm	worse
+on	held-out	es	8	estaré	estate	estaré	better
+on	held-out	es	10	te	Ye	Te	better
+on	held-out	es	41	te	Re	Te	better
+on	held-out	es	51	mañana	magna	mañana	better
+on	held-out	es	189	esta	está	esta	better
+on	held-out	es	192	puede dar	puede dar	puedes	worse
+on	sloppy	de	5	wann	Wenn	Wann	better
+on	sloppy	de	10	ist zeit	uhrzeit	ist zeit	better
+on	sloppy	de	13	ins	ina	ins	better
+on	sloppy	de	13	gehen	gegen	gehen	better
+on	sloppy	de	25	den	dem	den	better
+on	sloppy	de	27	weiß	wird	wies	both wrong
+on	sloppy	de	27	ich	u	i	both wrong
+on	sloppy	de	29	rufe	eine	rufe	better
+on	sloppy	de	29	nach	nach	bach	worse
+on	sloppy	de	33	ins kino	anakin	ins kino	better
+on	sloppy	de	34	heute	hatte	heute	better
+on	sloppy	de	43	früh	früh	frag	worse
+on	sloppy	de	53	kino	kino	kono	worse
+on	sloppy	de	57	der stadt	vorstadt	der stadt	better
+on	sloppy	de	65	den	dem	den	better
+on	sloppy	de	72	mich	noch	mich	better
+on	sloppy	de	76	geburtstag	es	ge	both wrong
+on	sloppy	de	83	werde	werfe	werde	better
+on	sloppy	de	83	dich morgen	dicgmotgen	dich offen	both wrong
+on	sloppy	de	94	heiß	hause	heiß	better
+on	sloppy	es	2	minutos	cincoknutps	cincoinutps	both wrong
+on	sloppy	es	6	minuto	minuto	niñito	worse
+on	sloppy	es	7	sé	z	s	both wrong
+on	sloppy	es	7	haremos	harris	haremos	better
+on	sloppy	es	8	estaré ocupado	estareocupado	estareocjpado	both wrong
+on	sloppy	es	22	minutos de la	minutpsvdela	minutosvdela	both wrong
+on	sloppy	es	23	llegué	pegue	leche	both wrong
+on	sloppy	es	26	minuto	ni uno	minuto	better
+on	sloppy	es	30	desde el	desde	desde el	better
+on	sloppy	es	31	tengo intención	Tengointemcion	Tengoingemcion	both wrong
+on	sloppy	es	42	está	está	esta	worse
+on	sloppy	es	47	sé	zé	se	both wrong
+on	sloppy	es	50	el	w	s	both wrong
+on	sloppy	es	51	mañana si	mana sai	mana así	both wrong
+on	sloppy	es	54	hoy	hoy	joy	worse
+on	sloppy	es	58	está	está	est	worse
+on	sloppy	es	61	llamaré mañana	llwmarevmsnans	llamarevmsnans	both wrong
+on	sloppy	es	66	estará	waters	estará	better
+on	sloppy	es	66	aquí en	a quien	aquí en	better
+on	sloppy	es	75	mañana	Manan	Mañana	better
+on	sloppy	es	81	te	Ge	Te	better
+on	sloppy	es	83	estación	está	esta	both wrong
+on	sloppy	es	85	están	está	esta	both wrong
+on	sloppy	es	98	ocupada	para	puede	both wrong
+on	sloppy	es	99	número	pero	nero	both wrong

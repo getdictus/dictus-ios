@@ -1,0 +1,14 @@
+spatial off  committed fr,en  switch off vs develop: IDENTICAL
+spatial off  held-out  fr,en  switch off vs develop: IDENTICAL
+spatial off  sloppy    fr,en  switch off vs develop: IDENTICAL
+spatial off  rare      fr,en  switch off vs develop: IDENTICAL
+spatial off  committed es,de  switch off vs develop: IDENTICAL
+spatial off  held-out  es,de  switch off vs develop: IDENTICAL
+spatial off  sloppy    es,de  switch off vs develop: IDENTICAL
+spatial on  committed fr,en  switch off vs develop: IDENTICAL
+spatial on  held-out  fr,en  switch off vs develop: IDENTICAL
+spatial on  sloppy    fr,en  switch off vs develop: IDENTICAL
+spatial on  rare      fr,en  switch off vs develop: IDENTICAL
+spatial on  committed es,de  switch off vs develop: IDENTICAL
+spatial on  held-out  es,de  switch off vs develop: IDENTICAL
+spatial on  sloppy    es,de  switch off vs develop: IDENTICAL

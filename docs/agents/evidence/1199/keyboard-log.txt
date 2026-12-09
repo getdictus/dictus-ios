@@ -1,0 +1,7 @@
+[2026-12-09T16:28:05Z] DEBUG   [keyboard] <KBD> KEY-TARGETS on=false lang=fr reason=viewWillAppear:off
+[2026-12-09T16:28:31Z] DEBUG   [keyboard] <KBD> KEY-TARGETS on=true lang=fr reason=newView:on
+[2026-12-09T16:29:02Z] DEBUG   [keyboard] <KBD> KEY-TARGET changed plain=o typed=p prefix="tem" us=469.6 readUs=41.0 nodes=577
+[2026-12-09T16:29:30Z] DEBUG   [keyboard] <KBD> KEY-TARGET changed plain=o typed=p prefix="tem" us=129.2 readUs=23.8 nodes=577
+[2026-12-09T16:29:53Z] DEBUG   [keyboard] <KBD> KEY-TARGET changed plain=o typed=p prefix="tem" us=120.5 readUs=21.4 nodes=577
+[2026-12-09T16:30:17Z] DEBUG   [keyboard] <KBD> KEY-TARGET changed plain=o typed=p prefix="tem" us=119.8 readUs=21.5 nodes=577
+[2026-12-09T16:30:40Z] DEBUG   [keyboard] <KBD> KEY-TARGET changed plain=o typed=p prefix="tem" us=118.6 readUs=20.7 nodes=577
