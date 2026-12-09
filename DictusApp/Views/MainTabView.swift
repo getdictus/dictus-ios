@@ -78,6 +78,18 @@ struct MainTabView: View {
 
     @Environment(\.scenePhase) private var scenePhase
 
+    /// The « iPad layout » experiment (#1174), off by default.
+    @AppStorage(SidebarNavigationView.experimentKey, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var iPadLayoutExperiment = false
+
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    /// Whether the root navigation is the sidebar rather than the tab bar: never on an
+    /// iPhone, never in today's iPad compatibility window (`AdaptiveLayout.isWide`).
+    private var usesSidebar: Bool {
+        SidebarNavigationView.isUsed(experimentOn: iPadLayoutExperiment, horizontalSizeClass: horizontalSizeClass)
+    }
+
     /// Seeds the presentation state from the URL this process was launched with (issue #264).
     ///
     /// WHY in init rather than in `.onOpenURL`:
@@ -226,43 +238,56 @@ struct MainTabView: View {
                 // in a separate file follows "one file = one responsibility".
                 SwipeBackOverlayView(isPreparingMicrophone: coordinator.isRecoveringAudioSession)
             } else {
-                // Main tab navigation (normal launch path)
-                TabView(selection: $selectedTab) {
-                    // Tab 0: Home dashboard
-                    NavigationStack {
-                        HomeView(modelManager: modelManager)
-                    }
-                    // On the Home stack rather than the TabView, which already carries
-                    // the trial's sheet: one sheet per view is what SwiftUI honours.
-                    // Shown only from the ordinary navigation — never over the cold
-                    // start overlay or the preparation screen, which replace it.
-                    .sheet(item: voiceNotePresentation) { request in
-                        VoiceNoteStackView(request: request)
-                            // A new request is a new screen, never the previous one kept.
-                            .id(request.id)
-                    }
-                    .tabItem {
-                        Label("Home", systemImage: "house.fill")
-                    }
-                    .tag(0)
+                // Main navigation (normal launch path): the tab bar, or on an iPad in a wide
+                // window with the « iPad layout » experiment on, a sidebar (#1174). The tab bar
+                // is untouched; every presentation below hangs off whichever is drawn.
+                Group {
+                    if usesSidebar {
+                        SidebarNavigationView(
+                            modelManager: modelManager,
+                            selectedTab: $selectedTab,
+                            showsPaywall: $showsPaywall,
+                            voiceNotePresentation: voiceNotePresentation
+                        )
+                    } else {
+                        TabView(selection: $selectedTab) {
+                            // Tab 0: Home dashboard
+                            NavigationStack {
+                                HomeView(modelManager: modelManager)
+                            }
+                            // On the Home stack rather than the TabView, which already carries
+                            // the trial's sheet: one sheet per view is what SwiftUI honours.
+                            // Shown only from the ordinary navigation — never over the cold
+                            // start overlay or the preparation screen, which replace it.
+                            .sheet(item: voiceNotePresentation) { request in
+                                VoiceNoteStackView(request: request)
+                                    // A new request is a new screen, never the previous one kept.
+                                    .id(request.id)
+                            }
+                            .tabItem {
+                                Label("Home", systemImage: "house.fill")
+                            }
+                            .tag(0)
 
-                    // Tab 1: Model management
-                    NavigationStack {
-                        ModelManagerView(modelManager: modelManager)
-                    }
-                    .tabItem {
-                        Label("Models", systemImage: "cpu")
-                    }
-                    .tag(1)
+                            // Tab 1: Model management
+                            NavigationStack {
+                                ModelManagerView(modelManager: modelManager)
+                            }
+                            .tabItem {
+                                Label("Models", systemImage: "cpu")
+                            }
+                            .tag(1)
 
-                    // Tab 2: Settings
-                    NavigationStack {
-                        SettingsView()
+                            // Tab 2: Settings
+                            NavigationStack {
+                                SettingsView()
+                            }
+                            .tabItem {
+                                Label("Settings", systemImage: "gearshape.fill")
+                            }
+                            .tag(2)
+                        }
                     }
-                    .tabItem {
-                        Label("Settings", systemImage: "gearshape.fill")
-                    }
-                    .tag(2)
                 }
                 .tint(.dictusAccent)
                 // The voice note sheet hangs off the Home tab; a sheet on a tab that is
@@ -309,6 +334,11 @@ struct MainTabView: View {
                 // evaluation that runs when it lands.
                 .onChange(of: proStatus.hasResolvedEntitlements) { _, resolved in
                     if resolved { trialCoordinator.evaluate(canPresent: mayRaiseTrialScreens) }
+                }
+                // The Pro accent colour (#1186) is drawn only while Pro is active: a trial
+                // that ends or a purchase that lands repaints the app without a relaunch.
+                .onChange(of: proStatus.isProActive) { _, _ in
+                    AccentTheme.shared.reload()
                 }
             }
 

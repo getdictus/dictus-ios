@@ -1,0 +1,51 @@
+// DictusApp/Views/SettingsPage.swift
+// The pages Settings opens, one list for the iPhone stack and the iPad's two columns.
+import SwiftUI
+import DictusCore
+
+/// A page Settings opens (#1176, iPad plan #783).
+///
+/// One list for both layouts: the iPhone layout pushes the page from a `NavigationLink`,
+/// the two columns show it beside the list. Naming the pages once is what keeps a row
+/// from leading to one screen in one layout and another screen in the other.
+enum SettingsPage: Hashable {
+    case keyboard
+    /// The Pro accent colour (#1186), listed only while its test switch is on.
+    case appearance
+    case whatsNew
+    case licenses
+    case diagnostic
+    case debugLogs
+    /// The hidden polish debug page, five taps on Version (#141).
+    case polishDebug
+}
+
+/// The screen a `SettingsPage` opens: the same view in both layouts.
+struct SettingsPageView: View {
+    let page: SettingsPage
+
+    var body: some View {
+        switch page {
+        case .keyboard:
+            KeyboardSettingsView()
+        case .appearance:
+            AppearanceSettingsView()
+        case .whatsNew:
+            // The row is drawn only when the running version has notes, and the bundle
+            // does not change while the app runs, so this reads the same notes it did.
+            if let notes = ReleaseNotes.current() {
+                ReleaseNotesListView(notes: notes)
+            }
+        case .licenses:
+            LicensesView()
+        case .diagnostic:
+            // Run on demand: one App Group read and write, so the page is always fresh.
+            DiagnosticDetailView(result: AppGroupDiagnostic.run())
+                .navigationTitle("Diagnostic")
+        case .debugLogs:
+            DebugLogView()
+        case .polishDebug:
+            PolishDebugView()
+        }
+    }
+}

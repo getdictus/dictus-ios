@@ -55,6 +55,7 @@
 		AA001083 /* DictationCoordinator+EnginePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA101083 /* DictationCoordinator+EnginePolicy.swift */; };
 		AA000775 /* DictationCoordinator+SessionActivation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100775 /* DictationCoordinator+SessionActivation.swift */; };
 		AA000380 /* DictationCoordinator+WarmEngineTimeout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100380 /* DictationCoordinator+WarmEngineTimeout.swift */; };
+		AA0010680 /* DictationCoordinator+InjectedAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1010680 /* DictationCoordinator+InjectedAudio.swift */; };
 		AA000851 /* DictationCoordinator+StageWatchdog.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100851 /* DictationCoordinator+StageWatchdog.swift */; };
 		AE0E0006 /* DictationCoordinator+KeyboardSignals.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0E0005 /* DictationCoordinator+KeyboardSignals.swift */; };
 		AA000007 /* KeyboardState.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10000B /* KeyboardState.swift */; };
@@ -108,6 +109,9 @@
 		AA000071 /* TestDictationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100071 /* TestDictationView.swift */; };
 		AA000090 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100090 /* MainTabView.swift */; };
 		AA000091 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100091 /* HomeView.swift */; };
+		AA0B1168 /* AdaptiveLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1B1168 /* AdaptiveLayout.swift */; };
+		AA0B1174 /* SidebarNavigationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1B1174 /* SidebarNavigationView.swift */; };
+		AA0B1176 /* SettingsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1B1176 /* SettingsPage.swift */; };
 		AA000092 /* DiagnosticDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100092 /* DiagnosticDetailView.swift */; };
 		AA0000A0 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000A0 /* OnboardingView.swift */; };
 		AA0000A1 /* WelcomePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000A1 /* WelcomePage.swift */; };
@@ -184,6 +188,7 @@
 		AA0000F3 /* SoundSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000F3 /* SoundSettingsView.swift */; };
 		KB5E7701 /* KeyboardSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = KB5E7711 /* KeyboardSettingsView.swift */; };
 		KB5E7702 /* KeyboardExperimentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = KB5E7712 /* KeyboardExperimentsView.swift */; };
+		AC1186A1 /* AppearanceSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC1186A2 /* AppearanceSettingsView.swift */; };
 		AA0000F4 /* Sounds in Resources */ = {isa = PBXBuildFile; fileRef = AA1000F4 /* Sounds */; };
 		AB097401 /* ReleaseNotes in Resources */ = {isa = PBXBuildFile; fileRef = AB097402 /* ReleaseNotes */; };
 		AA0000F5 /* LiveActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000F5 /* LiveActivityManager.swift */; };
@@ -348,6 +353,7 @@
 		AA101083 /* DictationCoordinator+EnginePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictationCoordinator+EnginePolicy.swift"; sourceTree = "<group>"; };
 		AA100775 /* DictationCoordinator+SessionActivation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictationCoordinator+SessionActivation.swift"; sourceTree = "<group>"; };
 		AA100380 /* DictationCoordinator+WarmEngineTimeout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictationCoordinator+WarmEngineTimeout.swift"; sourceTree = "<group>"; };
+		AA1010680 /* DictationCoordinator+InjectedAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictationCoordinator+InjectedAudio.swift"; sourceTree = "<group>"; };
 		AA100851 /* DictationCoordinator+StageWatchdog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictationCoordinator+StageWatchdog.swift"; sourceTree = "<group>"; };
 		AE0E0005 /* DictationCoordinator+KeyboardSignals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictationCoordinator+KeyboardSignals.swift"; sourceTree = "<group>"; };
 		AA10000B /* KeyboardState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardState.swift; sourceTree = "<group>"; };
@@ -401,6 +407,9 @@
 		AA100071 /* TestDictationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestDictationView.swift; sourceTree = "<group>"; };
 		AA100090 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
 		AA100091 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		AA1B1168 /* AdaptiveLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveLayout.swift; sourceTree = "<group>"; };
+		AA1B1174 /* SidebarNavigationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarNavigationView.swift; sourceTree = "<group>"; };
+		AA1B1176 /* SettingsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPage.swift; sourceTree = "<group>"; };
 		AA100092 /* DiagnosticDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticDetailView.swift; sourceTree = "<group>"; };
 		AA1000A0 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		AA1000A1 /* WelcomePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomePage.swift; sourceTree = "<group>"; };
@@ -483,6 +492,7 @@
 		AA1000F3 /* SoundSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundSettingsView.swift; sourceTree = "<group>"; };
 		KB5E7711 /* KeyboardSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardSettingsView.swift; sourceTree = "<group>"; };
 		KB5E7712 /* KeyboardExperimentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardExperimentsView.swift; sourceTree = "<group>"; };
+		AC1186A2 /* AppearanceSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceSettingsView.swift; sourceTree = "<group>"; };
 		AA1000F4 /* Sounds */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Sounds; path = Dictus/Sounds; sourceTree = SOURCE_ROOT; };
 		AB097402 /* ReleaseNotes */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ReleaseNotes; path = ReleaseNotes; sourceTree = SOURCE_ROOT; };
 		AA1000F5 /* LiveActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityManager.swift; sourceTree = "<group>"; };
@@ -691,6 +701,7 @@
 				AA101083 /* DictationCoordinator+EnginePolicy.swift */,
 				AA100775 /* DictationCoordinator+SessionActivation.swift */,
 				AA100380 /* DictationCoordinator+WarmEngineTimeout.swift */,
+				AA1010680 /* DictationCoordinator+InjectedAudio.swift */,
 				AA100851 /* DictationCoordinator+StageWatchdog.swift */,
 				AE0E0005 /* DictationCoordinator+KeyboardSignals.swift */,
 				AA1000F5 /* LiveActivityManager.swift */,
@@ -855,6 +866,9 @@
 			children = (
 				AA100090 /* MainTabView.swift */,
 				AA100091 /* HomeView.swift */,
+				AA1B1168 /* AdaptiveLayout.swift */,
+				AA1B1174 /* SidebarNavigationView.swift */,
+				AA1B1176 /* SettingsPage.swift */,
 				AA100043 /* RecordingView.swift */,
 				AA100051 /* ModelManagerView.swift */,
 				AA100071 /* TestDictationView.swift */,
@@ -871,6 +885,7 @@
 				AA1000F3 /* SoundSettingsView.swift */,
 				KB5E7711 /* KeyboardSettingsView.swift */,
 				KB5E7712 /* KeyboardExperimentsView.swift */,
+				AC1186A2 /* AppearanceSettingsView.swift */,
 				AA100300 /* ModelPreparationParts.swift */,
 				AA100301 /* ModelLoadingOverlay.swift */,
 				AA100484 /* ModelPreparationPresentation.swift */,
@@ -1535,6 +1550,7 @@
 				AA001083 /* DictationCoordinator+EnginePolicy.swift in Sources */,
 				AA000775 /* DictationCoordinator+SessionActivation.swift in Sources */,
 				AA000380 /* DictationCoordinator+WarmEngineTimeout.swift in Sources */,
+				AA0010680 /* DictationCoordinator+InjectedAudio.swift in Sources */,
 				AA000851 /* DictationCoordinator+StageWatchdog.swift in Sources */,
 				AE0E0006 /* DictationCoordinator+KeyboardSignals.swift in Sources */,
 				AA0000F5 /* LiveActivityManager.swift in Sources */,
@@ -1565,6 +1581,9 @@
 				AA000071 /* TestDictationView.swift in Sources */,
 				AA000090 /* MainTabView.swift in Sources */,
 				AA000091 /* HomeView.swift in Sources */,
+				AA0B1168 /* AdaptiveLayout.swift in Sources */,
+				AA0B1174 /* SidebarNavigationView.swift in Sources */,
+				AA0B1176 /* SettingsPage.swift in Sources */,
 				AA000092 /* DiagnosticDetailView.swift in Sources */,
 				AA0000A0 /* OnboardingView.swift in Sources */,
 				AA000675 /* OnboardingShell.swift in Sources */,
@@ -1621,6 +1640,7 @@
 				AA0000F3 /* SoundSettingsView.swift in Sources */,
 				KB5E7701 /* KeyboardSettingsView.swift in Sources */,
 				KB5E7702 /* KeyboardExperimentsView.swift in Sources */,
+				AC1186A1 /* AppearanceSettingsView.swift in Sources */,
 				AA0000F6 /* StopStandbyIntent.swift in Sources */,
 				AA0000L0 /* ModelInfo+Localized.swift in Sources */,
 				SS000001 /* SubscriptionManager.swift in Sources */,
@@ -2281,8 +2301,8 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/devicekit/DeviceKit.git";
 			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 5.8.0;
+				kind = exactVersion;
+				version = 5.10.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

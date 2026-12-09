@@ -139,9 +139,7 @@ struct KeyboardSettingsView: View {
             // adaptive touch ships there as an opt-in experiment, off by default.
             if KeyboardFeatureSettings().isExperimentsPageVisible {
                 Section {
-                    NavigationLink("Experiments") {
-                        KeyboardExperimentsView()
-                    }
+                    NavigationLink("Experiments", value: Page.experiments)
                     .accessibilityIdentifier("settings.keyboard.experiments")
                 } footer: {
                     Text("Keyboard features still being tested, off by default.")
@@ -152,6 +150,20 @@ struct KeyboardSettingsView: View {
         .background(Color.dictusBackground.ignoresSafeArea())
         .navigationTitle("Keyboard")
         .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(for: Page.self) { page in
+            switch page {
+            case .experiments: KeyboardExperimentsView()
+            case .sounds: SoundSettingsView()
+            }
+        }
+    }
+
+    /// The pages this one opens (#1176). Pushed as values rather than views so that the
+    /// stack holding them can be emptied: the iPad's Settings column does, when another
+    /// page is chosen beside the list (`SidebarNavigationView`).
+    enum Page: Hashable {
+        case experiments
+        case sounds
     }
 
     // MARK: - Sections
@@ -326,9 +338,7 @@ struct KeyboardSettingsView: View {
         Section {
             Toggle("Haptic feedback", isOn: $hapticsEnabled)
 
-            NavigationLink("Sounds") {
-                SoundSettingsView()
-            }
+            NavigationLink("Sounds", value: Page.sounds)
         } header: {
             Text("Feedback")
         }

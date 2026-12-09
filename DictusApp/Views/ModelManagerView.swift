@@ -299,6 +299,7 @@ struct ModelManagerView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .navigationTitle("Models")
+        .readableContentWidth()
         .background(Color.dictusBackground.ignoresSafeArea())
         // Sync state from onboarding's separate ModelManager instance (Bug #25 fix).
         // WHY onAppear loadState:

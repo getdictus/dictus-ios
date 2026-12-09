@@ -69,6 +69,10 @@ public enum SharedKeys {
     /// effect only with `keyboardSpatialAutocorrect` on — see
     /// `KeyboardFeatureSettings.isAdaptiveTouchEffective`.
     public static let keyboardAdaptiveTouch = "dictus.keyboard.adaptiveTouch"
+    /// Bool, default false: the « Clavier iPad » Debug switch, Apple's iPad keyboard on an
+    /// iPad (#1178, `PadKeyboardGeometry`). Read on iPad hardware only, in Debug builds only:
+    /// off in Release whatever is stored. See `KeyboardFeatureSettings.isIPadLayoutEffective`.
+    public static let keyboardIPadLayout = "dictus.keyboard.iPadLayout"
     /// Bool, default false: the keyboard also corrects its partner language (#1015).
     public static let keyboardBilingualAutocorrect = "dictus.keyboard.bilingualAutocorrect"
     /// String, a `SupportedLanguage` raw value: the second language the bilingual check
@@ -107,6 +111,10 @@ public enum SharedKeys {
     /// from the word pairs, and `wont` written `won't` (#1104). See
     /// `KeyboardFeatureSettings.isEnglishContractionsEffective`.
     public static let keyboardEnglishContractions = "dictus.keyboard.englishContractions"
+    /// Bool, default false: numbers dictated in words are written in digits (#1068), see
+    /// `SpokenNumbers`. On the Experiments page although it is a dictation feature, read by
+    /// DictusApp only: the app is where the transcript is made.
+    public static let dictationSpokenNumbersToDigits = "dictus.dictation.spokenNumbersToDigits"
     /// Bool, default false: in French, everyday slang the list lacks (`kiffe`, `chelou`) is
     /// kept, and an unknown word of five letters or more is not replaced by a far-fetched
     /// correction, `kiffe` → `livre` (#1078). See `KeyboardFeatureSettings.isFrenchEverydayWordsEffective`.

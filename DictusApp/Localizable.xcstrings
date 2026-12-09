@@ -1148,6 +1148,29 @@
         }
       }
     },
+    "Accent color" : {
+      "comment" : "Settings › Appearance (#1186): header above the six color swatches.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akzentfarbe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color de acento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couleur d’accent"
+          }
+        }
+      }
+    },
     "Accept" : {
       "comment" : "Vocabulary suggestion row button: review, then add the variant to the term (#512 step 2).",
       "localizations" : {
@@ -1236,6 +1259,165 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toucher adaptatif"
+          }
+        }
+      }
+    },
+    "Adjusted blue" : {
+      "comment" : "Settings › Keyboard › Experiments (#1186): switch that draws the blue with values that pass the contrast checks, for every user. TestFlight and Debug builds only.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angepasstes Blau"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azul ajustado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleu ajusté"
+          }
+        }
+      }
+    },
+    "Appearance" : {
+      "comment" : "Settings › Appearance (#1186): the row in Settings and the page title. Shown only while the Pro accent colors switch is on.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erscheinungsbild"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apariencia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apparence"
+          }
+        }
+      }
+    },
+    "Blue" : {
+      "comment" : "Settings › Appearance (#1186): the accent color Bleu, the brand blue.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blau"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azul"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleu"
+          }
+        }
+      }
+    },
+    "Gold" : {
+      "comment" : "Settings › Appearance (#1186): the accent color Or.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gold"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Or"
+          }
+        }
+      }
+    },
+    "Graphite" : {
+      "comment" : "Settings › Appearance (#1186): the accent color Graphite, a blue grey.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafito"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphite"
+          }
+        }
+      }
+    },
+    "iPad layout" : {
+      "comment" : "Settings › Keyboard › Experiments: switch for the app's sidebar on an iPad in a wide window (#1174).",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disposition iPad"
+          }
+        }
+      }
+    },
+    "On an iPad, in a wide window, the app shows a sidebar instead of the tab bar." : {
+      "comment" : "Settings › Keyboard › Experiments: footer of the iPad layout switch (#1174).",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur un iPad, dans une fenêtre large, l’app affiche une barre latérale à la place de la barre d’onglets."
+          }
+        }
+      }
+    },
+    "iPad keyboard" : {
+      "comment" : "Settings › Keyboard › Experiments, Debug builds only: switch for the keyboard's iPad layout (#1178).",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clavier iPad"
+          }
+        }
+      }
+    },
+    "On an iPad only. Nothing changes yet: the keyboard does not read this switch. Debug builds only." : {
+      "comment" : "Settings › Keyboard › Experiments, Debug builds only: footer of the iPad keyboard switch (#1178).",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur un iPad uniquement. Rien ne change encore : le clavier ne lit pas encore ce réglage. Builds Debug uniquement."
           }
         }
       }
@@ -1878,6 +2060,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Intelligence n’est pas disponible (%@)."
+          }
+        }
+      }
+    },
+    "Apple Intelligence isn't supported on this device. Polish requires an iPad with an M1 chip or later, or an iPad mini with an A17 Pro chip or later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence wird auf diesem Gerät nicht unterstützt. Zum Verfeinern des Transkripts brauchst du ein iPad mit M1 Chip oder neuer oder ein iPad mini mit A17 Pro Chip oder neuer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence no es compatible con este dispositivo. Pulir la transcripción requiere un iPad con chip M1 o posterior, o un iPad mini con chip A17 Pro o posterior."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence n’est pas prise en charge sur cet appareil. Polir la transcription nécessite un iPad doté d’une puce M1 ou ultérieure, ou un iPad mini doté d’une puce A17 Pro ou ultérieure."
           }
         }
       }
@@ -3990,6 +4194,29 @@
         }
       }
     },
+    "Dictated numbers, dates and times are written in digits: “twenty-three euros” becomes “23 euros”. French and English only." : {
+      "comment" : "Settings › Keyboard › Experiments: footer under Numbers in digits (#1068).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diktierte Zahlen, Daten und Uhrzeiten werden als Ziffern geschrieben: „dreiundzwanzig Euro“ wird zu „23 Euro“. Nur Französisch und Englisch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los números, fechas y horas dictados se escriben en cifras: «veintitrés euros» pasa a «23 euros». Solo francés e inglés."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les nombres, dates et heures dictés s'écrivent en chiffres : « vingt-trois euros » devient « 23 euros ». Français et anglais uniquement."
+          }
+        }
+      }
+    },
     "Dictation" : {
       "comment" : "Onboarding language screen: under the spoken language, when Dictus has no keyboard in it (#675).",
       "localizations" : {
@@ -5388,6 +5615,29 @@
         }
       }
     },
+    "Numbers in digits" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle that writes dictated numbers in digits (#1068).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zahlen als Ziffern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Números en cifras"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombres en chiffres"
+          }
+        }
+      }
+    },
     "Off by default. These features can change or disappear." : {
       "comment" : "Settings › Keyboard › Experiments: header above the first switch.",
       "localizations" : {
@@ -5407,6 +5657,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Désactivées par défaut. Ces fonctions peuvent changer ou disparaître."
+          }
+        }
+      }
+    },
+    "Orchid" : {
+      "comment" : "Settings › Appearance (#1186): the accent color Orchidée, a pink purple.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orchidee"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orquídea"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orchidée"
           }
         }
       }
@@ -5453,6 +5726,98 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Préparation…"
+          }
+        }
+      }
+    },
+    "Preview only. Your color applies to the app and the keyboard with Dictus Pro." : {
+      "comment" : "Settings › Appearance (#1186): footer under the swatches for a user without Dictus Pro: the swatches only change the preview.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Vorschau. Mit Dictus Pro gilt deine Farbe für die App und die Tastatur."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo vista previa. Tu color se aplica a la app y al teclado con Dictus Pro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aperçu uniquement. Votre couleur s’applique à l’app et au clavier avec Dictus Pro."
+          }
+        }
+      }
+    },
+    "Preview, %@" : {
+      "comment" : "Settings › Appearance (#1186): VoiceOver label of the preview card. %@ is the color's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschau, %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vista previa, %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aperçu, %@"
+          }
+        }
+      }
+    },
+    "Pro accent colors" : {
+      "comment" : "Settings › Keyboard › Experiments (#1186): switch that adds Appearance to Settings. TestFlight and Debug builds only.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro-Akzentfarben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colores de acento Pro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couleurs d’accent Pro"
+          }
+        }
+      }
+    },
+    "Pro accent colors: Appearance in Settings, where Dictus Pro subscribers pick their color. Adjusted blue: a blue that is easier to read in light mode, for everyone. TestFlight and Debug builds only." : {
+      "comment" : "Settings › Keyboard › Experiments (#1186): footer under the two accent color switches.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro-Akzentfarben: die Seite Erscheinungsbild in den Einstellungen, auf der Dictus-Pro-Abonnenten ihre Farbe wählen. Angepasstes Blau: ein Blau, das im hellen Modus besser lesbar ist, für alle. Nur in TestFlight- und Debug-Builds."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colores de acento Pro: la página Apariencia en Ajustes, donde quien está suscrito a Dictus Pro elige su color. Azul ajustado: un azul más legible en modo claro, para todos. Solo en compilaciones TestFlight y Debug."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couleurs d’accent Pro : la page Apparence dans Réglages, où un abonné Dictus Pro choisit sa couleur. Bleu ajusté : un bleu plus lisible en mode clair, pour tout le monde. Builds TestFlight et Debug uniquement."
           }
         }
       }
@@ -5729,6 +6094,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisie par glissement"
+          }
+        }
+      }
+    },
+    "Teal" : {
+      "comment" : "Settings › Appearance (#1186): the accent color Sarcelle, a blue green.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petrol"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verde azulado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sarcelle"
+          }
+        }
+      }
+    },
+    "The app and the keyboard use this color." : {
+      "comment" : "Settings › Appearance (#1186): footer under the swatches for a Dictus Pro user.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App und die Tastatur verwenden diese Farbe."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app y el teclado usan este color."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app et le clavier utilisent cette couleur."
           }
         }
       }
@@ -6955,6 +7366,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Type"
+          }
+        }
+      }
+    },
+    "Violet" : {
+      "comment" : "Settings › Appearance (#1186): the accent color Violet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Violett"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Violeta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Violet"
           }
         }
       }

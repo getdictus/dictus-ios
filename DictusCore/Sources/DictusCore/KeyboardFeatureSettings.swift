@@ -48,6 +48,9 @@ public struct KeyboardFeatureSettings {
         public static let spatialAutocorrect = true
         /// Still an experiment: off, and on the Experiments page only.
         public static let adaptiveTouch = false
+        /// Off, and a Debug-only switch (#1178): Apple's iPad keyboard, built step by step
+        /// behind it (docs/research/ipad-keyboard/README.md, "## Plan").
+        public static let iPadLayout = false
         /// 2.1. Acts on a French or English keyboard only (`bilingualPair(for:)`).
         public static let bilingualAutocorrect = true
         /// On: Pierre's decision, 2026-11-24 (#609).
@@ -73,6 +76,9 @@ public struct KeyboardFeatureSettings {
         /// An experiment (#980): off, on the Experiments page only, until a device test and
         /// the bench say otherwise.
         public static let retroactiveCorrection = false
+        /// Still an experiment (#1068, Titus, 2026-12-08): off, and on the Experiments page
+        /// only. A dictation feature, read by DictusApp.
+        public static let spokenNumbersToDigits = false
     }
 
     private let store: UserDefaults
@@ -117,6 +123,13 @@ public struct KeyboardFeatureSettings {
     public var adaptiveTouch: Bool {
         get { bool(SharedKeys.keyboardAdaptiveTouch, default: Defaults.adaptiveTouch) }
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardAdaptiveTouch) }
+    }
+
+    /// The « Clavier iPad » switch, the stored choice only. Whether it acts is
+    /// `isIPadLayoutEffective(on:)`.
+    public var iPadLayout: Bool {
+        get { bool(SharedKeys.keyboardIPadLayout, default: Defaults.iPadLayout) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardIPadLayout) }
     }
 
     public var bilingualAutocorrect: Bool {
@@ -180,6 +193,12 @@ public struct KeyboardFeatureSettings {
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardRetroactiveCorrection) }
     }
 
+    /// The user's choice only. Whether it acts is `isSpokenNumbersToDigitsEffective`.
+    public var spokenNumbersToDigits: Bool {
+        get { bool(SharedKeys.dictationSpokenNumbersToDigits, default: Defaults.spokenNumbersToDigits) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.dictationSpokenNumbersToDigits) }
+    }
+
     // MARK: - Rules
 
     /// Whether Adaptive touch acts: its Experiments switch, off by default and the user's
@@ -191,6 +210,13 @@ public struct KeyboardFeatureSettings {
     /// (`AdaptiveTouchRuntime.refresh`).
     public var isAdaptiveTouchEffective: Bool {
         Self.experiment(adaptiveTouch, default: Defaults.adaptiveTouch, on: channel) && isSpatialAutocorrectEffective
+    }
+
+    /// Whether dictated numbers are written in digits (`SpokenNumbers`, #1068): its
+    /// Experiments switch, off by default. DictusApp reads it once per dictation, right after
+    /// the transcript exists (`DictationTranscript.withSpokenNumbers`).
+    public var isSpokenNumbersToDigitsEffective: Bool {
+        Self.experiment(spokenNumbersToDigits, default: Defaults.spokenNumbersToDigits, on: channel)
     }
 
     /// Spatial autocorrect as it acts in this build, from a stored value the caller already
@@ -362,6 +388,42 @@ public struct KeyboardFeatureSettings {
     /// goes through it any more.
     public static func experiment(_ stored: Bool, default fallback: Bool, on channel: BuildChannel) -> Bool {
         isExperimentsPageVisible(on: channel) ? stored : fallback
+    }
+
+    // MARK: - iPad keyboard
+
+    /// Whether the keyboard draws Apple's iPad keyboard (#1178, `PadKeyboardGeometry`): the
+    /// « Clavier iPad » switch, on iPad hardware, in a Debug build. Nothing reads it yet; the
+    /// keyboard starts to in K2 of the plan (docs/research/ipad-keyboard/README.md).
+    public func isIPadLayoutEffective(on device: DeviceCapabilities) -> Bool {
+        Self.isIPadLayoutEffective(store: store, on: device, in: configuration)
+    }
+
+    /// The same rule read straight from `store`, for the keyboard's layout pass. The model is
+    /// « Disposition iPhone Duo »'s (#1161), plus the hardware:
+    ///
+    /// - Not an iPad (`DeviceCapabilities.isIPad`, the identifier rule `HideKeyboardKey`
+    ///   uses): false, and the store is not read. Every iPhone keeps today's path, whatever
+    ///   is stored and whatever the build.
+    /// - A Release build (TestFlight and App Store): false, whatever is stored, and the store
+    ///   is not read either: the switch is shown in Debug builds only, so a Release build
+    ///   behaves as if nobody had touched it.
+    /// - A Debug build on an iPad: the stored switch, off when never written.
+    ///
+    /// WHY the hardware and not `userInterfaceIdiom`: the idiom follows the host app, `.phone`
+    /// in an iPhone-only app on an iPad (study, line 10); the identifier says iPad in both.
+    ///
+    /// `store` is an autoclosure, so the two "false" cases never touch it.
+    public static func isIPadLayoutEffective(
+        store: @autoclosure () -> UserDefaults = AppGroup.defaults,
+        on device: DeviceCapabilities,
+        in configuration: BuildConfiguration = .current
+    ) -> Bool {
+        guard device.isIPad else { return false }
+        switch configuration {
+        case .debug: return store().object(forKey: SharedKeys.keyboardIPadLayout) as? Bool ?? Defaults.iPadLayout
+        case .release: return false
+        }
     }
 
     // MARK: - Partner language

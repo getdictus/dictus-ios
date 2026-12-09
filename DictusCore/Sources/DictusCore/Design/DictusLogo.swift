@@ -46,11 +46,13 @@ public struct DictusLogo: View {
             ForEach(0..<3, id: \.self) { index in
                 let barHeight = DictusLogoGeometry.barHeightRatios[index] * height
                 if index == 1 {
-                    // Center bar: brand blue gradient
+                    // Center bar: brand blue gradient. The brand constants, not the
+                    // accent tokens: the logo stays blue whatever colour a Pro
+                    // subscriber picks (#1186).
                     Capsule()
                         .fill(
                             LinearGradient(
-                                colors: [.dictusGradientStart, .dictusGradientEnd],
+                                colors: [.dictusBrandGradientStart, .dictusBrandGradientEnd],
                                 startPoint: .top,
                                 endPoint: .bottom
                             )
