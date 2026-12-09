@@ -1,0 +1,41 @@
+# Pixel diffs, PR 4 of #1186
+ImageMagick 'compare -metric AE' at fuzz 0, on full-resolution simulator captures (iPhone 17, iOS 26.5, 1206x2622).
+'y<2330' crops out the Liquid Glass tab bar and the home indicator (y >= 2330 px).
+
+## Release builds (the App Store path: no receipt, BuildChannel reads appStore)
+develop adba3c52 vs this branch 974eb79f.
+rel-off  home-light           full=0 (0)                  y<2330=0 (0)
+rel-off  settings-light       full=0 (0)                  y<2330=0 (0)
+rel-off  settings-dark        full=1.03939e+08 (1586)     y<2330=0 (0)
+rel-off  settings-mid-light   full=7.74624e+07 (1182)     y<2330=0 (0)
+rel-off  settings-mid-dark    full=1.94639e+07 (297)      y<2330=0 (0)
+rel-off  experiments-light    full=1.70391e+06 (26)       y<2330=0 (0)
+rel-off  experiments-dark     full=4.56124e+07 (696)      y<2330=131070 (2)
+rel-on   home-light           full=0 (0)                  y<2330=0 (0)
+rel-on   settings-light       full=0 (0)                  y<2330=0 (0)
+rel-on   settings-dark        full=1.24582e+08 (1901)     y<2330=0 (0)
+rel-on   settings-mid-light   full=7.74624e+07 (1182)     y<2330=0 (0)
+rel-on   settings-mid-dark    full=0 (0)                  y<2330=0 (0)
+rel-on   experiments-light    full=1.70391e+06 (26)       y<2330=0 (0)
+rel-on   experiments-dark     full=131070 (2)             y<2330=131070 (2)
+rel-off: switches never written. rel-on: Pro palette switch on, adjusted blue on, palette violet stored.
+rel-off experiments-dark, first take: 39504 px, a system pill in the Dynamic Island during the capture; the line above is the retake.
+
+## Noise floor: develop Release against itself (two installs, same flow)
+develop2 home-light           full=0 (0)                  y<2330=0 (0)
+develop2 settings-light       full=1.0713e+09 (16347)     y<2330=4.38429e+07 (669)
+develop2 settings-dark        full=1.28311e+09 (19579)    y<2330=0 (0)
+develop2 settings-mid-light   full=1.20447e+09 (18379)    y<2330=3.86656e+06 (59)
+develop2 settings-mid-dark    full=1.46386e+09 (22337)    y<2330=1.04856e+06 (16)
+develop2 experiments-light    full=9.82566e+08 (14993)    y<2330=7.99527e+06 (122)
+develop2 experiments-dark     full=9.85319e+08 (15035)    y<2330=0 (0)
+
+## Debug builds, switch off (develop adba3c52 vs this branch 974eb79f)
+debug-off home-light           y<2330=0 (0)
+debug-off settings-light       y<2330=0 (0)
+debug-off settings-dark        y<2330=0 (0)
+debug-off settings-mid-light   y<2330=0 (0)
+debug-off settings-mid-dark    y<2330=0 (0)
+debug-off experiments-light    y<2150=0 (0)
+debug-off experiments-dark     y<2150=131070 (2)
+A Debug build is a test build, so the Experiments page lists the new section at the end of the list (below y=2150): compared above it. The 2 px are at the corner of the glass back button, the same place as the develop-vs-develop noise.
