@@ -1,0 +1,15 @@
+start: mic #795000, kbd pid 47612
+== round 1: tapped violet, stored=violet, 16:45:23Z
+mic: #6932CC, kbd pid 47612 
+[2026-12-10T16:45:20Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=AccentRefresh instanceID=process action=reload details=reason=darwin changed=true palette=violet adjustedBlue=false
+[2026-12-10T16:45:23Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=C533C9EC action=viewDidLoad details=controllerClass=KeyboardViewController memMB=45 live=4
+[2026-12-10T16:45:23Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=C533C9EC action=viewWillAppear_entry
+== round 2: tapped teal, stored=teal, 16:45:38Z
+mic: #006078, kbd pid 50509 
+[2026-12-10T16:45:39Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=991ABD90 action=viewDidLoad details=controllerClass=KeyboardViewController memMB=18 live=1
+[2026-12-10T16:45:40Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=991ABD90 action=viewWillAppear_entry
+== round 3: tapped orchid, stored=orchid, 16:45:53Z
+mic: #9500A6, kbd pid 50509 
+[2026-12-10T16:45:50Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=AccentRefresh instanceID=process action=reload details=reason=darwin changed=true palette=orchid adjustedBlue=false
+[2026-12-10T16:45:54Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=77E9C11C action=viewDidLoad details=controllerClass=KeyboardViewController memMB=30 live=1
+[2026-12-10T16:45:54Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=77E9C11C action=viewWillAppear_entry

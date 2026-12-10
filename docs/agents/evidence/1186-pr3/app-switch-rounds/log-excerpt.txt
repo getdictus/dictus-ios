@@ -1,0 +1,14 @@
+# dictus_debug.log, 2026-12-10, times UTC. Keyboard open in Safari's address bar; three rounds to DictusApp › Réglages › Apparence and back.
+# Round 2 has no AccentRefresh line: iOS relaunched the keyboard process (memMB 18, live=1, pid 47612 → 50509), which read teal when it started, so the appearance reread found no change and logs nothing.
+[2026-12-10T16:44:35Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=9A35EA46 action=viewDidLoad details=controllerClass=KeyboardViewController memMB=43 live=4
+[2026-12-10T16:44:35Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=9A35EA46 action=viewWillAppear_entry
+[2026-12-10T16:44:45Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=9E661D19 action=viewDidLoad details=controllerClass=KeyboardViewController memMB=44 live=4
+[2026-12-10T16:44:45Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=9E661D19 action=viewWillAppear_entry
+[2026-12-10T16:45:20Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=AccentRefresh instanceID=process action=reload details=reason=darwin changed=true palette=violet adjustedBlue=false
+[2026-12-10T16:45:23Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=C533C9EC action=viewDidLoad details=controllerClass=KeyboardViewController memMB=45 live=4
+[2026-12-10T16:45:23Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=C533C9EC action=viewWillAppear_entry
+[2026-12-10T16:45:39Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=991ABD90 action=viewDidLoad details=controllerClass=KeyboardViewController memMB=18 live=1
+[2026-12-10T16:45:40Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=991ABD90 action=viewWillAppear_entry
+[2026-12-10T16:45:50Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=AccentRefresh instanceID=process action=reload details=reason=darwin changed=true palette=orchid adjustedBlue=false
+[2026-12-10T16:45:54Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=77E9C11C action=viewDidLoad details=controllerClass=KeyboardViewController memMB=30 live=1
+[2026-12-10T16:45:54Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=77E9C11C action=viewWillAppear_entry
