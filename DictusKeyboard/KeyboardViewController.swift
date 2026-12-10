@@ -56,6 +56,12 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     /// height inside a keyboard declared at the landscape height. nil = never built yet.
     private var builtLandscape: Bool?
 
+    /// The iPhone Duo posture the grid's height was chosen for (#1158), nil when none applies:
+    /// not a Duo, or « Hauteurs iPhone Duo » off, so nil everywhere by default. A fold, an
+    /// unfold or the switch can move the height without moving the orientation (the cover and
+    /// the open panel turned are both portrait), so `reloadIfOrientationChanged` compares it too.
+    private var builtDuoPosture: KeyPlaneDuoPosture?
+
     /// Delegate adapter that translates giellakbd-ios key events into Dictus actions.
     private var bridge: DictusKeyboardBridge?
 
@@ -202,6 +208,7 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         let needsGlobe = needsInputModeSwitchKey
         builtNeedsGlobe = needsGlobe
         (builtNumberRow, builtLandscape) = (KeyboardLayouts.drawsDigitRow, DeviceContext.current.isLandscape)
+        builtDuoPosture = KeyboardHeightProvider.duoPosture(for: DeviceContext.current)
         let definition = KeyboardLayouts.current(needsGlobe: needsGlobe)
         let theme = Theme.current(for: traitCollection)
         let keyboard = GiellaKeyboardView(definition: definition, theme: theme)
@@ -1481,6 +1488,7 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         let needsGlobe = needsInputModeSwitchKey
         builtNeedsGlobe = needsGlobe
         (builtNumberRow, builtLandscape) = (KeyboardLayouts.drawsDigitRow, DeviceContext.current.isLandscape)
+        builtDuoPosture = KeyboardHeightProvider.duoPosture(for: DeviceContext.current)
         let definition = KeyboardLayouts.current(needsGlobe: needsGlobe)
         let theme = Theme.current(for: traitCollection)
         let keyboard = GiellaKeyboardView(definition: definition, theme: theme)
@@ -1599,14 +1607,18 @@ extension KeyboardViewController {
     /// sets the declared height (#166), so it never runs for nothing.
     private func reloadIfOrientationChanged(rebuild: KeyboardRebuild = .appearance) {
         let orientation = KeyboardSceneOrientation.current
-        guard let builtLandscape, builtLandscape != orientation.isLandscape else { return }
+        // #1158: nil on every device but a Duo with its heights switch on, where it is nil too
+        // when built, so the condition is the orientation's alone anywhere else.
+        let duoPosture = KeyboardHeightProvider.duoPosture(for: DeviceContext.current)
+        guard let builtLandscape, builtLandscape != orientation.isLandscape || builtDuoPosture != duoPosture else { return }
 
         PersistentLog.log(.diagnosticProbe(
             component: "KeyboardViewController",
             instanceID: controllerID,
             action: "orientationMismatchReload",
             details: "built=\(builtLandscape) current=\(orientation.isLandscape) source=\(orientation.source.rawValue) "
-                + "onScreen=\(isOnScreen) rebuild=\(rebuild.rawValue)"
+                + "onScreen=\(isOnScreen) rebuild=\(rebuild.rawValue) "
+                + "duoPosture=\(builtDuoPosture?.rawValue ?? "nil")>\(duoPosture?.rawValue ?? "nil")"
         ))
         reloadKeyboardLayout(for: rebuild)
     }

@@ -94,6 +94,11 @@ struct KeyboardSettingsView: View {
     @AppStorage(SharedKeys.keyboardDuoKeyPlane, store: UserDefaults(suiteName: AppGroup.identifier))
     private var duoKeyPlane = KeyboardFeatureSettings.Defaults.duoKeyPlane
 
+    /// The iPhone Duo's grid heights (#1158): Debug builds only, off by default, and off in
+    /// Release whatever is stored (`KeyboardFeatureSettings.isDuoGridHeightsEffective`).
+    @AppStorage(SharedKeys.keyboardDuoGridHeights, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var duoGridHeights = KeyboardFeatureSettings.Defaults.duoGridHeights
+
     /// Bumped whenever the Layout picker writes, to re-evaluate the body. Since #272 the
     /// layout is stored per keyboard language, so there is no single key to observe.
     @State private var layoutRevision = 0
@@ -139,6 +144,7 @@ struct KeyboardSettingsView: View {
             if KeyboardFeatureSettings().areDebugOnlySwitchesVisible {
                 debugOnlySection
                 duoKeyPlaneSection
+                duoGridHeightsSection
             }
 
             // Every build since 2.1, the App Store one included (`isExperimentsPageVisible`):
@@ -348,6 +354,18 @@ struct KeyboardSettingsView: View {
                 .accessibilityIdentifier("settings.keyboard.duoKeyPlane")
         } footer: {
             Text("iPhone Duo only: Apple's key sizes, folded and open. Debug builds only; off in TestFlight and App Store builds.")
+        }
+    }
+
+    /// The iPhone Duo's grid heights (#1158), right under the key plane's switch. A switch of
+    /// its own because it moves the keyboard's declared height (#166), which the key plane
+    /// does not (`KeyboardFeatureSettings.isDuoGridHeightsEffective` says why).
+    private var duoGridHeightsSection: some View {
+        Section {
+            Toggle("iPhone Duo heights", isOn: $duoGridHeights)
+                .accessibilityIdentifier("settings.keyboard.duoGridHeights")
+        } footer: {
+            Text("iPhone Duo only: the keyboard's height for each posture, so Apple's rows fit. Debug builds only; off in TestFlight and App Store builds.")
         }
     }
 

@@ -82,6 +82,9 @@ public struct KeyboardFeatureSettings {
         /// Off, and a Debug-only switch (#1157, Pierre, 2026-12-07): the iPhone Duo's own key
         /// plane, still to be checked on a device.
         public static let duoKeyPlane = false
+        /// Off, and a Debug-only switch of its own (#1158, Pierre, 2026-12-07): the iPhone Duo's
+        /// grid heights, which set the keyboard's declared height (#166).
+        public static let duoGridHeights = false
     }
 
     private let store: UserDefaults
@@ -206,6 +209,12 @@ public struct KeyboardFeatureSettings {
     public var duoKeyPlane: Bool {
         get { bool(SharedKeys.keyboardDuoKeyPlane, default: Defaults.duoKeyPlane) }
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardDuoKeyPlane) }
+    }
+
+    /// The user's choice only. Whether it acts is `isDuoGridHeightsEffective`.
+    public var duoGridHeights: Bool {
+        get { bool(SharedKeys.keyboardDuoGridHeights, default: Defaults.duoGridHeights) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardDuoGridHeights) }
     }
 
     // MARK: - Rules
@@ -397,6 +406,28 @@ public struct KeyboardFeatureSettings {
     ) -> Bool {
         offInRelease(
             store().object(forKey: SharedKeys.keyboardDuoKeyPlane) as? Bool ?? Defaults.duoKeyPlane,
+            in: configuration
+        )
+    }
+
+    /// The iPhone Duo grid heights (#1158, `DuoGridHeight`): the stored switch in a Debug
+    /// build, off in Release. The keyboard reads it each time it computes its height.
+    ///
+    /// WHY a switch of its own and not « Disposition iPhone Duo » (#1157): this one moves the
+    /// declared height (#166), the zone that has regressed three times, and the key plane does
+    /// not. Apart, a device test can turn the heights off and keep the plane, and tell which
+    /// of the two a fault comes from; each one alone is safe (the plane falls back to its even
+    /// grid where the grid is too short, and a taller grid keeps its keys at the bottom).
+    public var isDuoGridHeightsEffective: Bool { Self.offInRelease(duoGridHeights, in: configuration) }
+
+    /// The same rule read straight from `store`, for the keyboard's height computation: a
+    /// Release build reads nothing at all.
+    public static func isDuoGridHeightsEffective(
+        store: @autoclosure () -> UserDefaults = AppGroup.defaults,
+        in configuration: BuildConfiguration = .current
+    ) -> Bool {
+        offInRelease(
+            store().object(forKey: SharedKeys.keyboardDuoGridHeights) as? Bool ?? Defaults.duoGridHeights,
             in: configuration
         )
     }

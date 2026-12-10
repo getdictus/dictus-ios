@@ -17378,6 +17378,52 @@
           }
         }
       }
+    },
+    "iPhone Duo heights" : {
+      "comment" : "Settings › Keyboard, Debug builds only: switch for the iPhone Duo's grid heights per posture (#1158).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone-Duo-Höhen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alturas iPhone Duo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hauteurs iPhone Duo"
+          }
+        }
+      }
+    },
+    "iPhone Duo only: the keyboard's height for each posture, so Apple's rows fit. Debug builds only; off in TestFlight and App Store builds." : {
+      "comment" : "Settings › Keyboard, Debug builds only: footer of the iPhone Duo heights switch (#1158).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur iPhone Duo: die Tastaturhöhe für jede Haltung, damit Apples Tastenreihen passen. Nur in Debug-Builds; in TestFlight- und App-Store-Builds aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo iPhone Duo: la altura del teclado en cada postura, para que quepan las filas de Apple. Solo en compilaciones Debug; desactivado en las compilaciones de TestFlight y App Store."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo uniquement : la hauteur du clavier dans chaque posture, pour que les rangées d’Apple y tiennent. Builds Debug uniquement ; désactivé dans les builds TestFlight et App Store."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
