@@ -32,10 +32,15 @@ struct SuggestionBarView: View {
     let mode: SuggestionMode
     let onTap: (Int) -> Void
 
-    /// The height of a slot's tap target, its capsule and the undo chip: 36 pt, the mic pill's
-    /// height beside it; 46 pt in the iPad bar (#1181), where the pill is 46 pt. The text keeps
-    /// its size: it is already Apple's.
+    /// The height of a slot's capsule and of the undo chip: 36 pt, the mic pill's height beside
+    /// it; 46 pt in the iPad bar (#1181), where the pill is 46 pt. The text keeps its size: it
+    /// is already Apple's. The tap target is the whole bar (`slotHitArea`), not this.
     var slotHeight: CGFloat = 36
+
+    /// How far past the bar its outer slots take taps: the toolbar's own margins around it,
+    /// so that every point of the strip above the keys belongs to a slot, as on Apple's
+    /// keyboard. Zero where nothing but the bar's edge is there to reach.
+    var hitOutsets = EdgeInsets()
 
     /// True during the brief flash of the undo chip right after a correction.
     /// The chip rises to a stronger tint + slight scale, then eases back to
@@ -68,9 +73,8 @@ struct SuggestionBarView: View {
                         onTap(index)
                     } label: {
                         slotLabel(suggestion, at: index)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: slotHeight)
-                            .contentShape(Rectangle())
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .touchTarget(slotHitArea(at: index))
                     }
                     .buttonStyle(.plain)
                 }
@@ -88,6 +92,24 @@ struct SuggestionBarView: View {
                 if newMode == .undoAvailable { triggerUndoPulse() }
             }
         }
+    }
+
+    // MARK: - Tap areas
+
+    /// A slot takes every tap from its neighbours' edges to its own, as Apple's do: the whole
+    /// height of the bar (the slot is as tall as the bar; only what it draws is `slotHeight`),
+    /// the divider beside it, and for the first and last slot the bar's margins
+    /// (`hitOutsets`).
+    private func slotHitArea(at index: Int) -> SlotHitArea {
+        // Wider than either look's divider (1 pt and 0.5 pt), so it is always covered: two
+        // slots then share a sliver, and the one drawn later takes it.
+        let divider: CGFloat = 1
+        return SlotHitArea(outsets: EdgeInsets(
+            top: hitOutsets.top,
+            leading: index == 0 ? hitOutsets.leading : divider,
+            bottom: hitOutsets.bottom,
+            trailing: index == suggestions.count - 1 ? hitOutsets.trailing : divider
+        ))
     }
 
     // MARK: - Slot rendering
@@ -186,6 +208,35 @@ struct SuggestionBarView: View {
     }
 }
 
+/// A slot's frame pushed out by `outsets`: the area that takes its taps (`touchTarget`).
+private struct SlotHitArea: Shape {
+    let outsets: EdgeInsets
+
+    func path(in rect: CGRect) -> Path {
+        Path(CGRect(
+            x: rect.minX - outsets.leading,
+            y: rect.minY - outsets.top,
+            width: rect.width + outsets.leading + outsets.trailing,
+            height: rect.height + outsets.top + outsets.bottom
+        ))
+    }
+}
+
+private extension View {
+    /// Makes `area` take this view's taps, every point of it.
+    ///
+    /// WHY a fill and not only `contentShape`: iOS hands a keyboard extension only the touches
+    /// that land on a pixel it draws. A touch on a clear pixel never reaches the extension, so
+    /// no content shape of ours is ever asked: the slots took a tap only on the glyphs of the
+    /// word and on the capsule. The fill is the one the keys (`KeyView`), the emoji panel
+    /// (`UIColor.keyboardTouchFill`, #503) and the voice note reader already use: 0.1% black,
+    /// which no one can see. The content shape then gives the touch to this slot.
+    func touchTarget(_ area: SlotHitArea) -> some View {
+        background(area.fill(Color.black.opacity(0.001)))
+            .contentShape(area)
+    }
+}
+
 // MARK: - The capsule look (#502)
 
 /// Whether the bar draws the capsule look, as the keyboard last read its Experiments switch.
@@ -225,8 +276,8 @@ private enum CapsuleMetrics {
     /// narrower than Apple's (the mic shares the bar).
     static let minimumScale: CGFloat = 15 / 17
     // Apple's capsule is about 37 pt (112 px at 3x), its ends fully round. Dictus draws it
-    // at `slotHeight`, 36 pt: the slot's tap target, and the height of the mic pill beside
-    // it in the same bar, which a 37 pt capsule would overshoot by half a point at each end.
+    // at `slotHeight`, 36 pt: the height of the mic pill beside it in the same bar, which a
+    // 37 pt capsule would overshoot by half a point at each end.
     /// Apple's dividers: 1 x 24 pt.
     static let dividerWidth: CGFloat = 1
     static let dividerHeight: CGFloat = 24
@@ -266,10 +317,8 @@ private extension SuggestionBarView {
                     onTap(index)
                 } label: {
                     capsuleSlot(suggestion, at: index)
-                        .frame(maxWidth: .infinity)
-                        // The classic bar's tap target, unchanged: the capsule is drawn inside it.
-                        .frame(height: slotHeight)
-                        .contentShape(Rectangle())
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .touchTarget(slotHitArea(at: index))
                 }
                 .buttonStyle(.plain)
             }
