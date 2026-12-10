@@ -85,6 +85,10 @@ struct HomeView: View {
     /// written by the dictation pipeline, which publishes nothing.
     @State private var dictationStats: DictationStats?
 
+    /// The stats screen's languages, measured on the History's texts (#728). Computed off
+    /// the main actor when the History changes, never in a view body.
+    @State private var dictationLanguages: DictationStats.LanguageBreakdown = .empty
+
     /// Drives the Pro stats screen (#728).
     @State private var showStats = false
 
@@ -261,8 +265,7 @@ struct HomeView: View {
         .sheet(isPresented: $showStats) {
             if let dictationStats {
                 NavigationStack {
-                    DictationStatsView(stats: dictationStats,
-                                       languages: DictationStats.languages(in: history.records))
+                    DictationStatsView(stats: dictationStats, languages: dictationLanguages)
                 }
             }
         }
@@ -286,6 +289,16 @@ struct HomeView: View {
             }
         }
         .onChange(of: dictationStatsSwitch) { _, _ in refreshDictationStats() }
+        // The languages, once per History change rather than in the sheet's body: an old
+        // record is measured from its text, a few milliseconds each (#728).
+        .task(id: dictationStats == nil ? nil : history.records) {
+            guard dictationStats != nil else { return }
+            let records = history.records
+            let breakdown = await Task.detached(priority: .utility) {
+                DictationLanguageCache.shared.breakdown(of: records)
+            }.value
+            if !Task.isCancelled { dictationLanguages = breakdown }
+        }
         // A dictation made from this screen adds to the tally before its result shows.
         .onChange(of: coordinator.lastResult) { _, _ in refreshDictationStats() }
         .onChange(of: proStatus.isProActive) { _, _ in refreshSmartMode() }
@@ -378,9 +391,10 @@ struct HomeView: View {
 
     /// Reads the dictation figures again, or drops them while the switch is off (#728).
     private func refreshDictationStats() {
-        let isOn = KeyboardFeatureSettings.experiment(dictationStatsSwitch,
-                                                      default: KeyboardFeatureSettings.Defaults.dictationStats,
-                                                      on: .current)
+        // The core's rule, not `experiment(_:default:on:)`: off in the App Store build
+        // whatever the switch says (65d0b270). The read keeps `dictationStatsSwitch` as
+        // this view's dependency, so a flip still lands here.
+        let isOn = dictationStatsSwitch && KeyboardFeatureSettings().isDictationStatsEffective
         dictationStats = isOn ? DictationStats.current() : nil
     }
 

@@ -115,15 +115,30 @@ final class DictationStatsTests: XCTestCase {
             TranscriptionRecord(text: "someone else speaking here", language: "de", durationSeconds: 2,
                                 sttProvider: "PK", source: .sharedFile)
         ]
-        let languages = DictationStats.languages(in: records)
+        // The stub reads the setting so the arithmetic is tested alone; the real measure is
+        // `DictationLanguageDetectorTests`.
+        let languages = DictationStats.languages(in: records, language: \.language).shares
 
         XCTAssertEqual(languages.map(\.code), ["fr", "en"], "a shared voice note is not the user's dictation")
         XCTAssertEqual(languages.map(\.words), [5, 3])
         XCTAssertEqual(languages.first?.fraction ?? 0, 5.0 / 8.0, accuracy: 0.0001)
     }
 
+    func testUndeterminedDictationsAreCountedApartAndLeftOutOfTheShares() {
+        let records = [
+            TranscriptionRecord(text: "un deux trois", language: "fr", durationSeconds: 2, sttProvider: "PK"),
+            TranscriptionRecord(text: "ok", language: DictationLanguageDetector.undetermined,
+                                durationSeconds: 1, sttProvider: "PK")
+        ]
+        let breakdown = DictationStats.languages(in: records, language: \.language)
+
+        XCTAssertEqual(breakdown.shares.map(\.code), ["fr"])
+        XCTAssertEqual(breakdown.shares.first?.fraction, 1, "the undetermined one is not in the denominator")
+        XCTAssertEqual(breakdown.unclassifiedDictations, 1)
+    }
+
     func testNoHistoryMeansNoLanguages() {
-        XCTAssertEqual(DictationStats.languages(in: []), [])
+        XCTAssertEqual(DictationStats.languages(in: [], language: \.language), .empty)
     }
 
     // MARK: - Debug seed

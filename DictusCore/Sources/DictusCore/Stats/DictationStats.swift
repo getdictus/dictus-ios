@@ -115,30 +115,53 @@ public struct DictationStats: Equatable, Sendable {
 
     /// One language's part of the dictations in the History.
     public struct LanguageShare: Equatable, Sendable {
-        /// `TranscriptionRecord.language`: `"fr"`, `"en"`… or `autoDetectedCode`.
+        /// The language measured on the text (`DictationLanguageDetector`): `"fr"`, `"en"`,
+        /// any code the recognizer knows. Never `TranscriptionRecord.autoDetectedCode`.
         public let code: String
         public let words: Int
-        /// `words` over every language's words, 0 to 1.
+        /// `words` over every classified dictation's words, 0 to 1.
         public let fraction: Double
     }
 
-    /// Words per language over `records`, most dictated first.
+    /// The languages of the History's dictations, and how many were too short to tell.
+    public struct LanguageBreakdown: Equatable, Sendable {
+        /// Most dictated first. Empty when no dictation could be classified.
+        public let shares: [LanguageShare]
+        /// Dictations left out of `shares`: too short, or too unsure, to classify.
+        public let unclassifiedDictations: Int
+
+        public static let empty = LanguageBreakdown(shares: [], unclassifiedDictations: 0)
+    }
+
+    /// Words per language over `records`, most dictated first, the language being the one
+    /// `language` gives for each record: measured on its text, never the language setting
+    /// (`DictationLanguageCache`).
     ///
     /// From the History, because the tally stores no language: so the languages cover
     /// the dictations the History kept (Pro, History on, its last 200), not the tally's
     /// days. The screen says so. Shared voice notes are left out for the tally's reason:
-    /// they are often someone else's voice.
-    public static func languages(in records: [TranscriptionRecord]) -> [LanguageShare] {
+    /// they are often someone else's voice. An undetermined dictation is counted apart,
+    /// in neither the words nor the denominator.
+    public static func languages(in records: [TranscriptionRecord],
+                                 language: (TranscriptionRecord) -> String) -> LanguageBreakdown {
         var words: [String: Int] = [:]
+        var unclassified = 0
         for record in records where record.source == .dictation {
-            words[record.language, default: 0] += DictationTally.wordCount(of: record.text)
+            let code = language(record)
+            guard code != DictationLanguageDetector.undetermined,
+                  code != TranscriptionRecord.autoDetectedCode else {
+                unclassified += 1
+                continue
+            }
+            words[code, default: 0] += DictationTally.wordCount(of: record.text)
         }
         let total = words.values.reduce(0, +)
-        guard total > 0 else { return [] }
-        return words
-            .filter { $0.value > 0 }
-            .sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
-            .map { LanguageShare(code: $0.key, words: $0.value, fraction: Double($0.value) / Double(total)) }
+        guard total > 0 else { return LanguageBreakdown(shares: [], unclassifiedDictations: unclassified) }
+        let shares = words
+            .filter { _, count in count > 0 }
+            .sorted { lhs, rhs in lhs.value != rhs.value ? lhs.value > rhs.value : lhs.key < rhs.key }
+            .map { code, count in LanguageShare(code: code, words: count, fraction: Double(count) / Double(total)) }
+        return LanguageBreakdown(shares: shares, unclassifiedDictations: unclassified)
     }
 
     #if DEBUG

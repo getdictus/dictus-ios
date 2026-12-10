@@ -440,21 +440,26 @@ struct DictusApp: App {
     /// protected data is available.
     /// The seeded history behind #728's screenshots. The tally is replaced whole; the
     /// History only filled when it is empty, so relaunching with the argument does not
-    /// stack copies, and only when entitled, since `append` refuses otherwise.
+    /// stack copies, and only when entitled, since `append` refuses otherwise. Saved as
+    /// automatic detection and unmeasured, like a record from before #728's measure: the
+    /// stats screen must find French and English in the texts, and leave the last one out
+    /// as too short to classify.
     private static func seedDictationStats() {
         let now = Date()
         DictationTally.replaceForDebug(DictationStats.debugSeedDays(now: now, calendar: .current))
         let history = TranscriptionHistoryStore.shared
         guard history.isEmpty, HistoryAvailability.isEntitled else { return }
-        let samples: [(String, String)] = [
-            ("fr", "Bonjour à tous, la réunion de demain est décalée à quinze heures, pensez à apporter vos notes."),
-            ("fr", "Penser à acheter du pain, des tomates et du fromage en rentrant ce soir."),
-            ("en", "Thanks for the update, I will review the draft tonight and send my comments tomorrow morning."),
-            ("fr", "Je serai en retard de dix minutes, commencez sans moi."),
-            ("en", "Can we move our call to Thursday afternoon?")
+        let samples = [
+            "Bonjour à tous, la réunion de demain est décalée à quinze heures, pensez à apporter vos notes.",
+            "Penser à acheter du pain, des tomates et du fromage en rentrant ce soir.",
+            "Thanks for the update, I will review the draft tonight and send my comments tomorrow morning.",
+            "Je serai en retard de dix minutes, commencez sans moi.",
+            "Can we move our call to Thursday afternoon?",
+            "Oui, merci !"
         ]
         for (index, sample) in samples.enumerated() {
-            history.append(TranscriptionRecord(text: sample.1, language: sample.0, durationSeconds: 6,
+            history.append(TranscriptionRecord(text: sample, language: TranscriptionRecord.autoDetectedCode,
+                                               durationSeconds: 6,
                                                createdAt: now.addingTimeInterval(-Double(index) * 3_600),
                                                sttProvider: SpeechEngine.parakeet.rawValue))
         }

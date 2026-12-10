@@ -9,8 +9,9 @@ import DictusCore
 /// The screen does not check the entitlement again; the card is its only way in.
 struct DictationStatsView: View {
     let stats: DictationStats
-    /// From the History, which keeps text only for a subscriber with History on.
-    let languages: [DictationStats.LanguageShare]
+    /// From the History, which keeps text only for a subscriber with History on; each
+    /// dictation's language is measured on its text (`DictationLanguageCache`).
+    let languages: DictationStats.LanguageBreakdown
 
     @Environment(\.dismiss) private var dismiss
 
@@ -20,7 +21,7 @@ struct DictationStatsView: View {
             streakSection
             paceSection
             lifetimeSection
-            if !languages.isEmpty {
+            if !languages.shares.isEmpty {
                 languagesSection
             }
             Section {
@@ -121,15 +122,21 @@ struct DictationStatsView: View {
 
     private var languagesSection: some View {
         Section {
-            ForEach(languages, id: \.code) { share in
-                row(Text(verbatim: languageName(share.code)),
+            ForEach(languages.shares, id: \.code) { share in
+                row(Text(verbatim: Self.languageName(share.code)),
                     value: share.fraction.formatted(.percent.precision(.fractionLength(0))))
             }
         } header: {
             Text("Languages", comment: "Dictation stats screen (#728): section header.")
         } footer: {
-            Text("Share of the words in your History, by dictation language.",
-                 comment: "Dictation stats screen (#728): where the languages come from.")
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Share of the words in your History, by the language detected in the text of each dictation.",
+                     comment: "Dictation stats screen (#728): where the languages come from. Detected on the device from the text, not taken from the language setting.")
+                if languages.unclassifiedDictations > 0 {
+                    Text("\(languages.unclassifiedDictations) dictations too short to classify",
+                         comment: "Dictation stats screen (#728): dictations left out of the languages because their text is too short or too ambiguous to tell the language.")
+                }
+            }
         }
     }
 
@@ -148,13 +155,12 @@ struct DictationStatsView: View {
         String(localized: "\(count) days", comment: "Dictation stats screen (#728): a streak length, in days.")
     }
 
-    private func languageName(_ code: String) -> String {
-        if let language = SupportedLanguage(rawValue: code) { return language.displayName }
-        if code == TranscriptionRecord.autoDetectedCode {
-            return String(localized: "Detected automatically",
-                          comment: "Dictation stats screen (#728): dictations made with the language left to auto-detect.")
-        }
-        return code.uppercased()
+    /// The language's name in the app's language (« Français », « Italien »), for any code
+    /// the recognizer returns, not only Dictus's four. Never « auto »: the breakdown holds
+    /// measured languages only.
+    private static func languageName(_ code: String) -> String {
+        guard let name = Locale.current.localizedString(forLanguageCode: code) else { return code.uppercased() }
+        return name.prefix(1).uppercased(with: Locale.current) + name.dropFirst()
     }
 }
 

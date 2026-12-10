@@ -516,6 +516,47 @@
         }
       }
     },
+    "%lld dictations too short to classify" : {
+      "comment" : "Dictation stats screen (#728): dictations left out of the languages because their text is too short or too ambiguous to tell the language.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dictation too short to classify"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dictations too short to classify"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dictée trop courte pour être classée"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dictées trop courtes pour être classées"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld features on" : {
       "comment" : "Home Pro card for a subscriber: how many Pro features are switched on (#216 decision 16).",
       "localizations" : {
@@ -1567,17 +1608,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jours avec une dictée"
-          }
-        }
-      }
-    },
-    "Detected automatically" : {
-      "comment" : "Dictation stats screen (#728): dictations made with the language left to auto-detect.",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Détectée automatiquement"
           }
         }
       }
@@ -6299,13 +6329,13 @@
         }
       }
     },
-    "Share of the words in your History, by dictation language." : {
-      "comment" : "Dictation stats screen (#728): where the languages come from.",
+    "Share of the words in your History, by the language detected in the text of each dictation." : {
+      "comment" : "Dictation stats screen (#728): where the languages come from. Detected on the device from the text, not taken from the language setting.",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Part des mots de votre Historique, par langue de dictée."
+            "value" : "Part des mots de votre Historique, selon la langue détectée dans le texte de chaque dictée."
           }
         }
       }
