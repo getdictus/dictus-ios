@@ -1,0 +1,54 @@
+12:49:39.070 instanceID=1F7B62F0 action=appearanceKind details=rebuild=appearance sinceTransition=nil sinceDisappearance=nil page=normal
+12:49:39.070 instanceID=1F7B62F0 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=466x678 hostingConst=52.0 heightConst=268.0 memMB=21
+12:49:45.325 [kbprobe:probe] KBPROBE focus action=1
+12:49:51.719 [kbprobe:probe] KBPROBE focus action=2
+12:49:55.953 [kbprobe:probe] KBPROBE focus action=1
+12:50:00.144 [kbprobe:probe] KBPROBE focus action=0
+12:50:00.189 instanceID=1F7B62F0 action=viewDidDisappear details=animated=true memMB=23 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=false kbAppear=0 appPhase=unknown appPhaseAgeMs=-1 coldStar
+12:50:02.500 [kbprobe:probe] KBPROBE focus action=1
+12:50:02.608 instanceID=9F6CFCFC action=appearanceKind details=rebuild=appearance sinceTransition=nil sinceDisappearance=nil page=normal
+12:50:02.608 instanceID=9F6CFCFC action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=466x678 hostingConst=52.0 heightConst=222.0 memMB=22
+12:50:08.880 [kbprobe:probe] KBPROBE focus action=0
+12:50:08.918 instanceID=9F6CFCFC action=viewDidDisappear details=animated=true memMB=22 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=false kbAppear=0 appPhase=unknown appPhaseAgeMs=-1 coldStar
+12:50:11.167 [kbprobe:probe] KBPROBE focus action=2
+12:50:11.289 instanceID=4243E5D6 action=appearanceKind details=rebuild=appearance sinceTransition=nil sinceDisappearance=nil page=shifted
+12:50:11.289 instanceID=4243E5D6 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=466x678 hostingConst=52.0 heightConst=222.0 memMB=22
+12:50:14.519 [kbprobe:probe] KBPROBE focus action=1
+12:50:20.872 [kbprobe:probe] KBPROBE focus action=2
+12:50:25.108 [kbprobe:probe] KBPROBE focus action=1
+12:50:29.257 [kbprobe:probe] KBPROBE focus action=0
+12:50:29.301 instanceID=4243E5D6 action=viewDidDisappear details=animated=true memMB=22 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=false kbAppear=0 appPhase=unknown appPhaseAgeMs=-1 coldStar
+12:50:31.573 [kbprobe:probe] KBPROBE focus action=1
+12:50:31.671 instanceID=F742F506 action=appearanceKind details=rebuild=appearance sinceTransition=nil sinceDisappearance=nil page=normal
+12:50:31.672 instanceID=F742F506 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=466x678 hostingConst=52.0 heightConst=222.0 memMB=22
+12:50:37.850 [kbprobe:probe] KBPROBE focus action=0
+12:50:37.893 instanceID=F742F506 action=viewDidDisappear details=animated=true memMB=22 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=false kbAppear=0 appPhase=unknown appPhaseAgeMs=-1 coldStar
+12:50:40.205 [kbprobe:probe] KBPROBE focus action=2
+12:50:40.367 instanceID=702E9920 action=appearanceKind details=rebuild=appearance sinceTransition=nil sinceDisappearance=nil page=shifted
+12:50:40.367 instanceID=702E9920 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=466x678 hostingConst=52.0 heightConst=222.0 memMB=22
+12:50:43.450 [kbprobe:probe] KBPROBE focus action=1
+12:50:49.842 [kbprobe:probe] KBPROBE focus action=2
+12:50:54.090 [kbprobe:probe] KBPROBE focus action=1
+12:50:58.365 [kbprobe:probe] KBPROBE focus action=0
+12:50:58.408 instanceID=702E9920 action=viewDidDisappear details=animated=true memMB=22 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=false kbAppear=0 appPhase=unknown appPhaseAgeMs=-1 coldStar
+12:51:00.697 [kbprobe:probe] KBPROBE focus action=1
+12:51:00.801 instanceID=B49198D5 action=appearanceKind details=rebuild=appearance sinceTransition=nil sinceDisappearance=nil page=normal
+12:51:00.801 instanceID=B49198D5 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=466x678 hostingConst=52.0 heightConst=222.0 memMB=22
+12:51:06.964 [kbprobe:probe] KBPROBE focus action=0
+12:51:07.006 instanceID=B49198D5 action=viewDidDisappear details=animated=true memMB=22 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=false kbAppear=0 appPhase=unknown appPhaseAgeMs=-1 coldStar
+12:51:09.277 [kbprobe:probe] KBPROBE focus action=2
+12:51:09.418 instanceID=059C256F action=appearanceKind details=rebuild=appearance sinceTransition=nil sinceDisappearance=nil page=shifted
+12:51:09.418 instanceID=059C256F action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=466x678 hostingConst=52.0 heightConst=222.0 memMB=22
+12:51:12.624 [kbprobe:probe] KBPROBE focus action=1
+12:51:18.944 [kbprobe:probe] KBPROBE focus action=2
+12:51:23.194 [kbprobe:probe] KBPROBE focus action=1
+12:51:27.411 [kbprobe:probe] KBPROBE focus action=0
+12:51:27.455 instanceID=059C256F action=viewDidDisappear details=animated=true memMB=22 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=false kbAppear=0 appPhase=unknown appPhaseAgeMs=-1 coldStar
+12:51:29.745 [kbprobe:probe] KBPROBE focus action=1
+12:51:29.846 instanceID=1CF1FBB4 action=appearanceKind details=rebuild=appearance sinceTransition=nil sinceDisappearance=nil page=normal
+12:51:29.847 instanceID=1CF1FBB4 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=466x678 hostingConst=52.0 heightConst=222.0 memMB=22
+12:51:36.013 [kbprobe:probe] KBPROBE focus action=0
+12:51:36.053 instanceID=1CF1FBB4 action=viewDidDisappear details=animated=true memMB=22 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=false kbAppear=0 appPhase=unknown appPhaseAgeMs=-1 coldStar
+12:51:38.320 [kbprobe:probe] KBPROBE focus action=2
+12:51:38.478 instanceID=F0D8241F action=appearanceKind details=rebuild=appearance sinceTransition=nil sinceDisappearance=nil page=shifted
+12:51:38.478 instanceID=F0D8241F action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=466x678 hostingConst=52.0 heightConst=222.0 memMB=22

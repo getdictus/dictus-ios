@@ -1,0 +1,18 @@
+# develop 99ba10a1, open upright -> open turned (lost)
+12:22:08.589 instanceID=1A8ACB99 action=viewWillTransition details=to=655x222 onScreen=true
+12:22:08.621 instanceID=1A8ACB99 action=orientationMismatchReload details=built=true current=false source=scene onScreen=true rebuild=transition duoPosture=nil>nil
+12:22:08.626 instanceID=1A8ACB99 action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=222.0 inputBounds=655x222
+12:22:09.229 instanceID=1A8ACB99 action=viewDidDisappear details=animated=true memMB=30 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=false kbAppear=2 appPhase=unknown appPhaseAgeMs=-1 coldStar
+12:22:09.234 instanceID=1A8ACB99 action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=655x222 hostingConst=52.0 heightConst=268.0 memMB=30
+
+# develop, folded -> folded turned, try 1 (kept: no re-presentation)
+12:22:31.423 instanceID=1A8ACB99 action=viewWillTransition details=to=528x268 onScreen=true
+12:22:31.979 instanceID=1A8ACB99 action=orientationMismatchReload details=built=false current=true source=scene onScreen=true rebuild=transition duoPosture=nil>nil
+12:22:31.980 instanceID=1A8ACB99 action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=268.0 inputBounds=528x268
+
+# develop, folded -> folded turned, try 2 (lost: re-presentation)
+12:23:29.491 instanceID=1A8ACB99 action=viewWillTransition details=to=528x268 onScreen=true
+12:23:29.517 instanceID=1A8ACB99 action=orientationMismatchReload details=built=false current=true source=scene onScreen=true rebuild=transition duoPosture=nil>nil
+12:23:29.517 instanceID=1A8ACB99 action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=268.0 inputBounds=528x268
+12:23:29.858 instanceID=1A8ACB99 action=viewDidDisappear details=animated=true memMB=29 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=false kbAppear=2 appPhase=unknown appPhaseAgeMs=-1 coldStar
+12:23:29.860 instanceID=1A8ACB99 action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=528x268 hostingConst=52.0 heightConst=222.0 memMB=29

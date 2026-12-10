@@ -1,0 +1,109 @@
+12:45:22.393 instanceID=4D6AEBDF action=appearanceKind details=rebuild=appearance sinceTransition=nil sinceDisappearance=nil page=normal
+12:45:22.393 instanceID=4D6AEBDF action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=466x678 hostingConst=52.0 heightConst=268.0 memMB=21
+12:45:22.396 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=appearance keptPage=none status=idle oldHosting=52.0 oldHeight=268.0 inputBounds=466x678
+12:45:37.674 instanceID=4D6AEBDF action=viewWillTransition details=to=655x222 onScreen=true
+12:45:37.710 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=222.0 inputBounds=655x222
+12:45:38.351 instanceID=4D6AEBDF action=viewDidDisappear details=animated=true memMB=28 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=false kbAppear=2 appPhase=unknown appPhaseAgeMs=-1 coldStar
+12:45:38.354 instanceID=4D6AEBDF action=appearanceKind details=rebuild=transition sinceTransition=0.681 sinceDisappearance=0.004 page=symbols1
+12:45:38.355 instanceID=4D6AEBDF action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=655x222 hostingConst=52.0 heightConst=268.0 memMB=28
+12:45:44.546 instanceID=4D6AEBDF action=viewWillTransition details=to=801x268 onScreen=true
+12:45:44.573 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=268.0 inputBounds=801x268
+12:45:45.221 instanceID=4D6AEBDF action=viewDidDisappear details=animated=true memMB=30 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=false kbAppear=2 appPhase=unknown appPhaseAgeMs=-1 coldStar
+12:45:45.225 instanceID=4D6AEBDF action=appearanceKind details=rebuild=transition sinceTransition=0.679 sinceDisappearance=0.005 page=symbols1
+12:45:45.226 instanceID=4D6AEBDF action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=801x268 hostingConst=52.0 heightConst=222.0 memMB=30
+12:45:50.705 instanceID=4D6AEBDF action=viewWillTransition details=to=452x222 onScreen=true
+12:45:50.741 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=222.0 inputBounds=452x222
+12:45:55.944 instanceID=4D6AEBDF action=viewWillTransition details=to=528x268 onScreen=true
+12:45:55.975 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=268.0 inputBounds=528x268
+12:45:56.387 instanceID=4D6AEBDF action=viewDidDisappear details=animated=true memMB=29 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=false kbAppear=2 appPhase=unknown appPhaseAgeMs=-1 coldStar
+12:45:56.389 instanceID=4D6AEBDF action=appearanceKind details=rebuild=transition sinceTransition=0.446 sinceDisappearance=0.002 page=symbols1
+12:45:56.390 instanceID=4D6AEBDF action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=528x268 hostingConst=52.0 heightConst=222.0 memMB=29
+12:46:02.742 instanceID=4D6AEBDF action=viewWillTransition details=to=452x222 onScreen=true
+12:46:02.773 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=222.0 inputBounds=452x222
+12:46:03.167 instanceID=4D6AEBDF action=viewDidDisappear details=animated=true memMB=29 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=false kbAppear=2 appPhase=unknown appPhaseAgeMs=-1 coldStar
+12:46:03.170 instanceID=4D6AEBDF action=appearanceKind details=rebuild=transition sinceTransition=0.428 sinceDisappearance=0.003 page=symbols1
+12:46:03.170 instanceID=4D6AEBDF action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=452x222 hostingConst=52.0 heightConst=268.0 memMB=29
+12:46:09.548 instanceID=4D6AEBDF action=viewWillTransition details=to=801x268 onScreen=true
+12:46:09.580 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=268.0 inputBounds=801x268
+12:46:16.436 instanceID=4D6AEBDF action=viewWillTransition details=to=452x222 onScreen=true
+12:46:16.474 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=222.0 inputBounds=452x222
+12:46:26.612 instanceID=4D6AEBDF action=viewWillTransition details=to=801x268 onScreen=true
+12:46:26.646 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=268.0 inputBounds=801x268
+12:46:32.009 instanceID=4D6AEBDF action=viewWillTransition details=to=655x222 onScreen=true
+12:46:32.034 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=222.0 inputBounds=655x222
+12:46:32.601 instanceID=4D6AEBDF action=viewDidDisappear details=animated=true memMB=30 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=false kbAppear=2 appPhase=unknown appPhaseAgeMs=-1 coldStar
+12:46:32.603 instanceID=4D6AEBDF action=appearanceKind details=rebuild=transition sinceTransition=0.594 sinceDisappearance=0.003 page=symbols1
+12:46:32.603 instanceID=4D6AEBDF action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=655x222 hostingConst=52.0 heightConst=268.0 memMB=30
+12:46:38.762 instanceID=4D6AEBDF action=viewWillTransition details=to=801x268 onScreen=true
+12:46:38.791 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=268.0 inputBounds=801x268
+12:46:39.267 instanceID=4D6AEBDF action=viewDidDisappear details=animated=true memMB=30 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=false kbAppear=2 appPhase=unknown appPhaseAgeMs=-1 coldStar
+12:46:39.269 instanceID=4D6AEBDF action=appearanceKind details=rebuild=transition sinceTransition=0.507 sinceDisappearance=0.003 page=symbols1
+12:46:39.269 instanceID=4D6AEBDF action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=801x268 hostingConst=52.0 heightConst=222.0 memMB=30
+12:46:44.841 instanceID=4D6AEBDF action=viewWillTransition details=to=452x222 onScreen=true
+12:46:44.875 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=222.0 inputBounds=452x222
+12:46:50.086 instanceID=4D6AEBDF action=viewWillTransition details=to=528x268 onScreen=true
+12:46:50.559 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=268.0 inputBounds=528x268
+12:46:56.786 instanceID=4D6AEBDF action=viewWillTransition details=to=452x222 onScreen=true
+12:46:57.241 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=222.0 inputBounds=452x222
+12:47:03.562 instanceID=4D6AEBDF action=viewWillTransition details=to=801x268 onScreen=true
+12:47:03.592 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=268.0 inputBounds=801x268
+12:47:10.454 instanceID=4D6AEBDF action=viewWillTransition details=to=452x222 onScreen=true
+12:47:10.487 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=222.0 inputBounds=452x222
+12:47:21.179 instanceID=4D6AEBDF action=viewWillTransition details=to=801x268 onScreen=true
+12:47:21.207 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=268.0 inputBounds=801x268
+12:47:26.805 instanceID=4D6AEBDF action=viewWillTransition details=to=655x222 onScreen=true
+12:47:26.842 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=222.0 inputBounds=655x222
+12:47:27.350 instanceID=4D6AEBDF action=viewDidDisappear details=animated=true memMB=29 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=false kbAppear=2 appPhase=unknown appPhaseAgeMs=-1 coldStar
+12:47:27.352 instanceID=4D6AEBDF action=appearanceKind details=rebuild=transition sinceTransition=0.547 sinceDisappearance=0.002 page=symbols1
+12:47:27.353 instanceID=4D6AEBDF action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=655x222 hostingConst=52.0 heightConst=268.0 memMB=29
+12:47:33.589 instanceID=4D6AEBDF action=viewWillTransition details=to=801x268 onScreen=true
+12:47:33.615 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=268.0 inputBounds=801x268
+12:47:34.083 instanceID=4D6AEBDF action=viewDidDisappear details=animated=true memMB=29 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=false kbAppear=2 appPhase=unknown appPhaseAgeMs=-1 coldStar
+12:47:34.086 instanceID=4D6AEBDF action=appearanceKind details=rebuild=transition sinceTransition=0.496 sinceDisappearance=0.002 page=symbols1
+12:47:34.086 instanceID=4D6AEBDF action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=801x268 hostingConst=52.0 heightConst=222.0 memMB=29
+12:47:39.704 instanceID=4D6AEBDF action=viewWillTransition details=to=452x222 onScreen=true
+12:47:39.737 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=222.0 inputBounds=452x222
+12:47:44.905 instanceID=4D6AEBDF action=viewWillTransition details=to=528x268 onScreen=true
+12:47:44.931 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=268.0 inputBounds=528x268
+12:47:45.348 instanceID=4D6AEBDF action=viewDidDisappear details=animated=true memMB=29 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=false kbAppear=2 appPhase=unknown appPhaseAgeMs=-1 coldStar
+12:47:45.350 instanceID=4D6AEBDF action=appearanceKind details=rebuild=transition sinceTransition=0.445 sinceDisappearance=0.002 page=symbols1
+12:47:45.350 instanceID=4D6AEBDF action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=528x268 hostingConst=52.0 heightConst=222.0 memMB=29
+12:47:51.709 instanceID=4D6AEBDF action=viewWillTransition details=to=452x222 onScreen=true
+12:47:51.738 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=222.0 inputBounds=452x222
+12:47:52.099 instanceID=4D6AEBDF action=viewDidDisappear details=animated=true memMB=29 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=false kbAppear=2 appPhase=unknown appPhaseAgeMs=-1 coldStar
+12:47:52.103 instanceID=4D6AEBDF action=appearanceKind details=rebuild=transition sinceTransition=0.394 sinceDisappearance=0.003 page=symbols1
+12:47:52.103 instanceID=4D6AEBDF action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=452x222 hostingConst=52.0 heightConst=268.0 memMB=29
+12:47:58.784 instanceID=4D6AEBDF action=viewWillTransition details=to=801x268 onScreen=true
+12:47:58.821 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=268.0 inputBounds=801x268
+12:48:05.732 instanceID=4D6AEBDF action=viewWillTransition details=to=452x222 onScreen=true
+12:48:05.762 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=222.0 inputBounds=452x222
+12:48:16.078 instanceID=4D6AEBDF action=viewWillTransition details=to=801x268 onScreen=true
+12:48:16.114 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=268.0 inputBounds=801x268
+12:48:21.503 instanceID=4D6AEBDF action=viewWillTransition details=to=655x222 onScreen=true
+12:48:21.529 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=222.0 inputBounds=655x222
+12:48:22.034 instanceID=4D6AEBDF action=viewDidDisappear details=animated=true memMB=29 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=false kbAppear=2 appPhase=unknown appPhaseAgeMs=-1 coldStar
+12:48:22.036 instanceID=4D6AEBDF action=appearanceKind details=rebuild=transition sinceTransition=0.533 sinceDisappearance=0.002 page=symbols1
+12:48:22.036 instanceID=4D6AEBDF action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=655x222 hostingConst=52.0 heightConst=268.0 memMB=29
+12:48:28.320 instanceID=4D6AEBDF action=viewWillTransition details=to=801x268 onScreen=true
+12:48:28.347 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=268.0 inputBounds=801x268
+12:48:28.851 instanceID=4D6AEBDF action=viewDidDisappear details=animated=true memMB=29 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=false kbAppear=2 appPhase=unknown appPhaseAgeMs=-1 coldStar
+12:48:28.854 instanceID=4D6AEBDF action=appearanceKind details=rebuild=transition sinceTransition=0.534 sinceDisappearance=0.003 page=symbols1
+12:48:28.854 instanceID=4D6AEBDF action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=801x268 hostingConst=52.0 heightConst=222.0 memMB=29
+12:48:34.489 instanceID=4D6AEBDF action=viewWillTransition details=to=452x222 onScreen=true
+12:48:34.520 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=222.0 inputBounds=452x222
+12:48:39.733 instanceID=4D6AEBDF action=viewWillTransition details=to=528x268 onScreen=true
+12:48:39.762 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=268.0 inputBounds=528x268
+12:48:40.212 instanceID=4D6AEBDF action=viewDidDisappear details=animated=true memMB=29 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=false kbAppear=2 appPhase=unknown appPhaseAgeMs=-1 coldStar
+12:48:40.215 instanceID=4D6AEBDF action=appearanceKind details=rebuild=transition sinceTransition=0.483 sinceDisappearance=0.004 page=symbols1
+12:48:40.216 instanceID=4D6AEBDF action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=528x268 hostingConst=52.0 heightConst=222.0 memMB=29
+12:48:46.494 instanceID=4D6AEBDF action=viewWillTransition details=to=452x222 onScreen=true
+12:48:46.522 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=222.0 inputBounds=452x222
+12:48:46.878 instanceID=4D6AEBDF action=viewDidDisappear details=animated=true memMB=29 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=false kbAppear=2 appPhase=unknown appPhaseAgeMs=-1 coldStar
+12:48:46.880 instanceID=4D6AEBDF action=appearanceKind details=rebuild=transition sinceTransition=0.386 sinceDisappearance=0.003 page=symbols1
+12:48:46.880 instanceID=4D6AEBDF action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=452x222 hostingConst=52.0 heightConst=268.0 memMB=29
+12:48:53.535 instanceID=4D6AEBDF action=viewWillTransition details=to=801x268 onScreen=true
+12:48:53.567 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=268.0 inputBounds=801x268
+12:49:00.368 instanceID=4D6AEBDF action=viewWillTransition details=to=452x222 onScreen=true
+12:49:00.420 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=222.0 inputBounds=452x222
+12:49:10.552 instanceID=4D6AEBDF action=viewWillTransition details=to=801x268 onScreen=true
+12:49:10.582 instanceID=4D6AEBDF action=reloadLayout_begin details=rebuild=transition keptPage=symbols1 status=idle oldHosting=52.0 oldHeight=268.0 inputBounds=801x268
