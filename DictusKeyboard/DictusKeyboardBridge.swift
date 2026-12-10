@@ -95,6 +95,10 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         }
     }
 
+    /// The « . » key's Experiments switch (#1148) as last read, by `refreshExperiments` at each
+    /// appearance. Where the key shows is `refreshFieldPeriodKey()`.
+    var fieldPeriodKeySwitchOn = KeyboardFeatureSettings.Defaults.fieldPeriodKey
+
     /// Reference to the suggestion state for triggering prediction updates.
     /// WHY weak: The controller owns SuggestionState. Bridge must not create a retain cycle.
     weak var suggestionState: SuggestionState?
@@ -472,6 +476,9 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         AppleDictionaryAutocorrect.readHostField(proxy.autocapitalizationType)
         state.englishCapitalI.hostAddsCapitals = SuggestionState.addsCapitals(proxy)
         let policy = state.readHostPolicy(from: proxy, fieldFocused: fieldFocused)
+        // Before the guard: a URL field and an e-mail field can share a policy and still be
+        // two fields, and the row follows the field, not the policy (#1148).
+        refreshFieldPeriodKey()
         guard policy != state.hostPolicy else { return }
 
         // In every build (#1127): TestFlight logs could not say whether a host had turned

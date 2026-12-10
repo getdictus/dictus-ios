@@ -1470,6 +1470,29 @@
         }
       }
     },
+    "In web address, e-mail and web search fields, a « . » key appears next to the space bar, as on Apple's keyboard. Other fields keep the whole space bar." : {
+      "comment" : "Settings › Keyboard › Experiments: footer of the « Period key for addresses » toggle (#1148).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Feldern für Webadressen, E-Mail und Websuche erscheint neben der Leertaste eine « . »-Taste, wie auf der Tastatur von Apple. Andere Felder behalten die ganze Leertaste."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En los campos de dirección web, correo y búsqueda web, aparece una tecla « . » junto a la barra espaciadora, como en el teclado de Apple. Los demás campos conservan toda la barra espaciadora."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans les champs d'adresse web, d'e-mail et de recherche web, une touche « . » apparaît à côté de la barre d'espace, comme sur le clavier d'Apple. Les autres champs gardent toute la barre d'espace."
+          }
+        }
+      }
+    },
     "Offers Cohere Transcribe 2 Nano in Models, to download and dictate with from the app and the keyboard. TestFlight and Debug builds only." : {
       "comment" : "Settings › Keyboard › Experiments: footer under Cohere Nano model (#1164).",
       "localizations" : {
@@ -5818,6 +5841,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Coller la transcription"
+          }
+        }
+      }
+    },
+    "Period key for addresses" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle that adds a « . » key next to the space bar in web address, e-mail and web search fields (#1148).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Punkt-Taste für Adressen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tecla de punto para direcciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche point pour les adresses"
           }
         }
       }
