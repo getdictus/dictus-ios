@@ -62,6 +62,17 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     /// the open panel turned are both portrait), so `reloadIfOrientationChanged` compares it too.
     private var builtDuoPosture: KeyPlaneDuoPosture?
 
+    /// When this controller last began a size transition and last left the screen, in
+    /// `systemUptime` seconds (#1200). Together they tell iOS re-presenting the keyboard after
+    /// a rotation from a real new appearance; see `KeyboardRepresentation`.
+    private var lastTransitionAt: TimeInterval?
+    private var lastDisappearedAt: TimeInterval?
+
+    /// What the current appearance stands for (#1200): `.transition` when it is iOS putting the
+    /// keyboard back after a rotation, fold or unfold, which keeps the page; `.appearance`
+    /// otherwise, which opens on the letters (#889). Set at the top of `viewWillAppear`.
+    private var appearanceRebuild: KeyboardRebuild = .appearance
+
     /// Delegate adapter that translates giellakbd-ios key events into Dictus actions.
     private var bridge: DictusKeyboardBridge?
 
@@ -398,6 +409,9 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         // to appear is the one on screen; see `KeyboardSceneOrientation`.
         KeyboardSceneOrientation.track(self)
 
+        // #1200: a re-presentation after a rotation keeps the page; read before anything below.
+        noteAppearanceKind()
+
         // #530: a new appearance is a new input context — iOS builds the proxy's
         // mirror afresh, so whatever it was over-reporting is gone and the surplus
         // accounting starts from zero. This is a reset, not the thing that makes the
@@ -487,12 +501,12 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         // moment we can find out. Same guarded shape as the globe above: the rebuild is a full
         // ~200 ms UICollectionView teardown, so it only runs when the answer actually moved.
         // With the setting off the value is false in both orientations and this never fires.
-        reloadIfNumberRowChanged(trigger: "viewWillAppear")
+        reloadIfNumberRowChanged(trigger: "viewWillAppear", rebuild: appearanceRebuild)
 
         // #982: the grid built in viewDidLoad may have read a different orientation than the
         // window scene now gives (iPhone Duo inner panel). Checked after the number row, whose
         // rebuild, if it ran, already refreshed the marker, so this never rebuilds twice.
-        reloadIfOrientationChanged()
+        reloadIfOrientationChanged(rebuild: appearanceRebuild)
 
         // Experiments (spatial autocorrect #1011, swipe typing #948): their switches live in
         // the app, so an appearance is the first moment a change can be seen. Off, swipe
@@ -585,8 +599,11 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         }
 
         // Back to the letters if the keyboard was hidden on 123 or #+= (#889), before
-        // the shift state below is computed for the letters page.
-        bridge?.showLettersOnAppearance()
+        // the shift state below is computed for the letters page. Not when iOS is only
+        // putting the keyboard back after a rotation, fold or unfold (#1200).
+        if !appearanceRebuild.keepsPage {
+            bridge?.showLettersOnAppearance()
+        }
 
         // Set initial shift state based on the text field's autocapitalization setting.
         // WHY here and not viewDidLoad: The textDocumentProxy is not fully connected
@@ -665,7 +682,7 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
 
         // #982: `viewWillAppear` may have run outside a window (the re-presentation after a
         // rotation), so its orientation was not the scene's. The view is in a window now.
-        if isOnScreen { reloadIfOrientationChanged() }
+        if isOnScreen { reloadIfOrientationChanged(rebuild: appearanceRebuild) }
 
         // #281: record which text field we settled into. Emitted here rather than
         // from viewWillAppear because reading the proxy costs a synchronous round
@@ -780,6 +797,7 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         // We are off screen from here on, whether or not we keep ownership below
         // (#260): a detached controller must not adopt an ownerless dictation.
         isAttached = false
+        lastDisappearedAt = ProcessInfo.processInfo.systemUptime // #1200
 
         // A finger held on backspace when iOS takes the keyboard away never produces a
         // touchesEnded, and the repeat timer was cleared by nothing else (#390).
@@ -928,6 +946,8 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     /// mismatch. `onScreen=` is logged so a device capture can say which controllers got here.
     override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
         super.viewWillTransition(to: size, with: coordinator)
+        // #1200: on or off screen, iOS may follow this with a re-presentation of this controller.
+        lastTransitionAt = ProcessInfo.processInfo.systemUptime
         PersistentLog.log(.diagnosticProbe(
             component: "KeyboardViewController",
             instanceID: controllerID,
@@ -1621,5 +1641,36 @@ extension KeyboardViewController {
                 + "duoPosture=\(builtDuoPosture?.rawValue ?? "nil")>\(duoPosture?.rawValue ?? "nil")"
         ))
         reloadKeyboardLayout(for: rebuild)
+    }
+}
+
+// MARK: - Re-presentation after a rotation (#1200)
+
+// An extension for the same reason as the one above: the class body's length.
+extension KeyboardViewController {
+
+    /// Decides what this appearance stands for (#1200), from when this controller last began
+    /// a size transition and last left the screen (`KeyboardRepresentation`), and logs it.
+    ///
+    /// After some rotations iOS takes the keyboard off screen and puts the same controller
+    /// straight back (every turn of the iPhone Duo's open panel). That appearance is part of
+    /// the rotation: it keeps the page #982's rebuild kept, instead of opening on the letters
+    /// as a real appearance does (#889). `rebuild=` and both intervals are logged so a device
+    /// capture can say which kind each appearance was.
+    fileprivate func noteAppearanceKind() {
+        let now = ProcessInfo.processInfo.systemUptime
+        let sinceTransition = lastTransitionAt.map { now - $0 }
+        let sinceDisappearance = lastDisappearedAt.map { now - $0 }
+        appearanceRebuild = KeyboardRepresentation.rebuild(
+            sinceTransition: sinceTransition, sinceDisappearance: sinceDisappearance)
+        PersistentLog.log(.diagnosticProbe(
+            component: "KeyboardViewController",
+            instanceID: controllerID,
+            action: "appearanceKind",
+            details: "rebuild=\(appearanceRebuild.rawValue) "
+                + "sinceTransition=\(sinceTransition.map { String(format: "%.3f", $0) } ?? "nil") "
+                + "sinceDisappearance=\(sinceDisappearance.map { String(format: "%.3f", $0) } ?? "nil") "
+                + "page=\(giellaKeyboard.map { "\($0.page)" } ?? "none")"
+        ))
     }
 }
