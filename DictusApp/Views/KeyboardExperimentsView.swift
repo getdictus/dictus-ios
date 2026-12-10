@@ -36,6 +36,10 @@ struct KeyboardExperimentsView: View {
     @AppStorage(SharedKeys.keyboardRetroactiveCorrection, store: UserDefaults(suiteName: AppGroup.identifier))
     private var retroactiveCorrection = KeyboardFeatureSettings.Defaults.retroactiveCorrection
 
+    /// #1222: another text field, keyboard up, brings back the letters. Off by default.
+    @AppStorage(SharedKeys.keyboardLettersOnFieldSwitch, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var lettersOnFieldSwitch = KeyboardFeatureSettings.Defaults.lettersOnFieldSwitch
+
     @AppStorage(SharedKeys.dictationSpokenNumbersToDigits, store: UserDefaults(suiteName: AppGroup.identifier))
     private var spokenNumbersToDigits = KeyboardFeatureSettings.Defaults.spokenNumbersToDigits
 
@@ -79,6 +83,7 @@ struct KeyboardExperimentsView: View {
         List {
             adaptiveTouchSection
             retroactiveCorrectionSection
+            lettersOnFieldSwitchSection
             iPadLayoutSection
             #if DEBUG
             iPadKeyboardSection
@@ -143,6 +148,18 @@ struct KeyboardExperimentsView: View {
                 .accessibilityIdentifier("settings.keyboard.experiments.retroactiveCorrection")
         } footer: {
             Text("In French, the next word can correct the one before it: « une machine a laver » becomes « une machine à laver ». Undo puts both words back.")
+        }
+    }
+
+    /// #1222: with the keyboard up, tapping another text field goes back to the letters, as
+    /// Apple's keyboard does; a turn, a fold or an unfold keeps the page (#1160, #1200). The
+    /// keyboard reads the switch at its next appearance.
+    private var lettersOnFieldSwitchSection: some View {
+        Section {
+            Toggle("Letters when switching fields", isOn: $lettersOnFieldSwitch)
+                .accessibilityIdentifier("settings.keyboard.experiments.lettersOnFieldSwitch")
+        } footer: {
+            Text("On the 123 page, tapping another text field brings back the letters, like Apple's keyboard. Turning the phone keeps the page.")
         }
     }
 

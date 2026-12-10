@@ -5569,6 +5569,29 @@
         }
       }
     },
+    "Letters when switching fields" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle that brings the keyboard back to the letters when another text field is tapped with the keyboard up (#1222).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buchstaben beim Feldwechsel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letras al cambiar de campo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lettres au changement de champ"
+          }
+        }
+      }
+    },
     "More accurate than Apple's model." : {
       "comment" : "Home « Try <model> » card (#1057): why the recommended model.",
       "localizations" : {
@@ -11850,6 +11873,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activé"
+          }
+        }
+      }
+    },
+    "On the 123 page, tapping another text field brings back the letters, like Apple's keyboard. Turning the phone keeps the page." : {
+      "comment" : "Settings › Keyboard › Experiments: footer of the « Letters when switching fields » toggle (#1222).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf der Seite 123 bringt das Tippen auf ein anderes Textfeld die Buchstaben zurück, wie bei der Tastatur von Apple. Beim Drehen des Telefons bleibt die Seite."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la página 123, tocar otro campo de texto vuelve a las letras, como el teclado de Apple. Girar el teléfono mantiene la página."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur la page 123, toucher un autre champ de texte remet les lettres, comme le clavier d'Apple. Tourner le téléphone garde la page."
           }
         }
       }
