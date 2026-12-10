@@ -279,3 +279,25 @@ In `iphone-plan/`:
 - `score_multi.py`: WER/CER per engine and language, with the same normalisation as above.
 
 The step-by-step plan is in the study's hand-off.
+
+## 7. Addendum (2026-12-10): de, es, it, pt, nl, pl, el
+
+The European languages both Nano and Parakeet cover, left unmeasured above. Same Mac, same tool copy (`scored` unfiltered, the app's drift retry behind `parakeet-v3-retry`), FluidAudio 0.18.6, warm pass, same scoring (no Arabic or CJK rule applies here).
+
+- **Corpus:** FLEURS revision `70bb2e84`, test split, the first 20 distinct sentences of `de_de`, `es_419`, `it_it`, `pt_br`, `nl_nl`, `pl_pl`, `el_gr`. 140 clips, 27.5 min. Not added to dictus-test-voices.
+
+| FLEURS | clips | nano | parakeet-v3 | parakeet-v3-retry (app) |
+|---|---|---|---|---|
+| de | 20 | **3.3 %** (15/450) | 4.0 % (18/450) | 4.0 % (18/450) |
+| es | 20 | 2.5 % (12/479) | **2.1 %** (10/479) | **2.1 %** (10/479) |
+| it | 20 | 3.1 % (15/490) | **2.9 %** (14/490) | **2.9 %** (14/490) |
+| pt | 20 | **3.5 %** (19/545) | 4.8 % (26/545) | 4.8 % (26/545) |
+| nl | 20 | **5.9 %** (26/442) | 8.4 % (37/442) | 8.4 % (37/442) |
+| pl | 20 | **5.8 %** (19/325) | 8.9 % (29/325) | 8.9 % (29/325) |
+| el | 20 | **7.1 %** (35/495) | 33.7 % (167/495) | 34.5 % (171/495) |
+| pooled | 140 | **4.4 %** (141/3226) | 9.3 % (301/3226) | 9.5 % (305/3226) |
+
+- **es and it:** a tie. Nano is 2 and 1 errors behind, within the noise of 20 clips.
+- **Greek:** Parakeet's output stays in Greek script (16 Latin letters in 20 clips), so this is not the drift #623 retries. It drops word endings, final `-ς` above all ("όλου του άντρε" for "όλους τους άνδρες"). The retry does not fix it, and is 4 tokens worse.
+- **The retry:** it fired on 20 of 140 decodes and changed nothing in de, es, it, pt, nl or pl.
+- **Mac speed (× real time):** nano 43, parakeet-v3 167, parakeet-v3-retry 114.
