@@ -1,0 +1,12 @@
+branch1 light: #3D7EFF #3D7EFF #FFFFFF 
+branch1 dark: #3D7EFF #3D7EFF #3D3D3D 
+branch1 trail: #DADADE #3D7EFF #AEC9FF 
+branch2 light: #3D7EFF #3D7EFF #FFFFFF 
+branch2 dark: #3D7EFF #3D7EFF #3D3D3D 
+branch2 trail: #DADADE #3D7EFF #FFFFFF 
+develop1 light: #3D7EFF #3D7EFF #FFFFFF 
+develop1 dark: #3D7EFF #3D7EFF #3D3D3D 
+develop1 trail: #DADADE #3D7EFF #AEC9FF 
+develop2 light: #3D7EFF #3D7EFF #FFFFFF 
+develop2 dark: #3D7EFF #3D7EFF #3D3D3D 
+develop2 trail: #DADADE #3D7EFF #FFFFFF 

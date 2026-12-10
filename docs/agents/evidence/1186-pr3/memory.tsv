@@ -1,0 +1,7 @@
+build	pid	shown	peak	after10changes	peak	after10appearances	peak
+base-run1	31899	32.4	33.5	32.4	33.5	31.6	33.5
+branch-run1	32762	32.2	33.3	32.3	33.3	31.7	33.5
+base-run2	33422	32.2	33.4	32.2	33.4	31.5	33.4
+branch-run2	34092	32.3	33.5	32.3	33.5	31.8	33.5
+base-run3	34734	32.0	33.2	32.0	33.2	31.7	33.6
+branch-run3	35394	32.3	33.5	32.4	33.5	31.8	33.6

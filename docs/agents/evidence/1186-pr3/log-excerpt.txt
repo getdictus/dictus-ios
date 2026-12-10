@@ -1,0 +1,39 @@
+# dictus_debug.log excerpts, branch Debug build, simulator iPhone 17 / iOS 26.5
+# Times are UTC. Keyboard process 17620 started 14:07:59Z (ps lstart 15:07:59 local).
+
+## Live changes, one keyboard process, five controllers (viewDidLoad), one line per post
+[2026-12-10T14:07:04Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=74769BE4 action=viewDidLoad details=controllerClass=KeyboardViewController memMB=13 live=1
+[2026-12-10T14:07:04Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=74769BE4 action=viewWillAppear_entry
+[2026-12-10T14:08:00Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=5EFC890F action=viewDidLoad details=controllerClass=KeyboardViewController memMB=13 live=1
+[2026-12-10T14:08:00Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=5EFC890F action=viewWillAppear_entry
+[2026-12-10T14:08:21Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=AccentRefresh instanceID=process action=reload details=reason=darwin changed=true palette=violet adjustedBlue=false
+[2026-12-10T14:08:26Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=AccentRefresh instanceID=process action=reload details=reason=darwin changed=true palette=orchid adjustedBlue=false
+[2026-12-10T14:08:48Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=398A11EC action=viewDidLoad details=controllerClass=KeyboardViewController memMB=21 live=1
+[2026-12-10T14:08:48Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=398A11EC action=viewWillAppear_entry
+[2026-12-10T14:08:48Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=AccentRefresh instanceID=process action=reload details=reason=appearance changed=true palette=teal adjustedBlue=false
+[2026-12-10T14:09:05Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=FD36CE2E action=viewDidLoad details=controllerClass=KeyboardViewController memMB=22 live=1
+[2026-12-10T14:09:05Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=FD36CE2E action=viewWillAppear_entry
+[2026-12-10T14:09:10Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=503751BA action=viewDidLoad details=controllerClass=KeyboardViewController memMB=27 live=1
+[2026-12-10T14:09:10Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=503751BA action=viewWillAppear_entry
+[2026-12-10T14:09:16Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=88A87E0B action=viewDidLoad details=controllerClass=KeyboardViewController memMB=27 live=1
+[2026-12-10T14:09:16Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=88A87E0B action=viewWillAppear_entry
+[2026-12-10T14:09:19Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=AccentRefresh instanceID=process action=reload details=reason=darwin changed=true palette=graphite adjustedBlue=false
+[2026-12-10T14:09:46Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=AccentRefresh instanceID=process action=reload details=reason=darwin changed=true palette=violet adjustedBlue=false
+[2026-12-10T14:09:55Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=9A5AED8D action=viewDidLoad details=controllerClass=KeyboardViewController memMB=28 live=1
+[2026-12-10T14:09:55Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=9A5AED8D action=viewWillAppear_entry
+
+## Paste pill, live (14:2x)
+[2026-12-10T14:22:13Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=AccentRefresh instanceID=process action=reload details=reason=darwin changed=true palette=teal adjustedBlue=false
+[2026-12-10T14:22:29Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=AccentRefresh instanceID=process action=reload details=reason=darwin changed=true palette=graphite adjustedBlue=false
+[2026-12-10T14:22:57Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=AccentRefresh instanceID=process action=reload details=reason=darwin changed=true palette=teal adjustedBlue=false
+[2026-12-10T14:24:44Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=AccentRefresh instanceID=process action=reload details=reason=appearance changed=true palette=blue adjustedBlue=false
+
+## Memory runs: darwin lines per branch run (10 posts each)
+  10 2026-12-10T14:33
+   2 2026-12-10T14:39
+   8 2026-12-10T14:40
+  10 2026-12-10T14:46
+   1 2026-12-10T14:50
+
+## Real flow: Réglages > Apparence > Violet tapped in DictusApp, keyboard hidden then shown in Safari
+[2026-12-10T14:50:34Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=AccentRefresh instanceID=process action=reload details=reason=darwin changed=true palette=violet adjustedBlue=false

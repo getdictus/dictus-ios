@@ -1,0 +1,10 @@
+off-branch1-light.png vs off-develop1-light.png, rows 1530-2621: 0 of 1316952 px differ
+off-branch2-light.png vs off-develop2-light.png, rows 1530-2621: 0 of 1316952 px differ
+off-branch1-light.png vs off-develop2-light.png, rows 1530-2621: 0 of 1316952 px differ
+off-branch1-light.png vs off-branch2-light.png, rows 1530-2621: 0 of 1316952 px differ
+off-develop1-light.png vs off-develop2-light.png, rows 1530-2621: 0 of 1316952 px differ
+off-branch1-dark.png vs off-develop1-dark.png, rows 1530-2621: 0 of 1316952 px differ
+off-branch2-dark.png vs off-develop2-dark.png, rows 1530-2621: 24 of 1316952 px differ, bounding box (41, 1613, 1167, 1740)
+off-branch1-dark.png vs off-develop2-dark.png, rows 1530-2621: 42 of 1316952 px differ, bounding box (36, 1608, 1167, 1730)
+off-branch1-dark.png vs off-branch2-dark.png, rows 1530-2621: 22 of 1316952 px differ, bounding box (36, 1608, 1159, 1740)
+off-develop1-dark.png vs off-develop2-dark.png, rows 1530-2621: 42 of 1316952 px differ, bounding box (36, 1608, 1167, 1730)
