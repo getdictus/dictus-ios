@@ -84,6 +84,10 @@
 # #980: --retroactive lets the next word correct the word before it (`une machine a laver` ->
 # `à laver`), as its Experiments switch does, in the monolingual and --bilingual replays. Off,
 # the replay is develop's.
+# #1148: --field <standard|url|email|webSearch> types the monolingual runs in that field, and
+# --period-key turns on the « . » key's Experiments switch: the letter page then gets the key
+# right of the space bar where the keyboard's rule (`FieldPeriodKey.isShown`) puts it, carved
+# out of the bar. Default: a standard field, the switch off, which is develop's row.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -117,6 +121,8 @@ FRENCH_EVERYDAY=0
 CAPITAL_I=0
 CONTRACTIONS=0
 RETROACTIVE=0
+FIELD="standard"
+PERIOD_KEY=0
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --udid) UDID="$2"; shift 2 ;;
@@ -149,6 +155,8 @@ while [[ $# -gt 0 ]]; do
         --french-everyday) FRENCH_EVERYDAY=1; shift ;;
         --contractions) CONTRACTIONS=1; shift ;;
         --retroactive) RETROACTIVE=1; shift ;;
+        --field) FIELD="$2"; shift 2 ;;
+        --period-key) PERIOD_KEY=1; shift ;;
         *) echo "unknown argument: $1" >&2; exit 2 ;;
     esac
 done
@@ -251,9 +259,9 @@ SIMCTL_CHILD_KB_CORPUS="$CORPUS" SIMCTL_CHILD_KB_RUNS="$RUNS" SIMCTL_CHILD_KB_HI
 SIMCTL_CHILD_BENCH_LEXICON="$LEXICON" SIMCTL_CHILD_KB_APPLE_DICTIONARY="$APPLE_DICTIONARY" \
 SIMCTL_CHILD_KB_CAPITAL_I="$CAPITAL_I" SIMCTL_CHILD_KB_CONTRACTIONS="$CONTRACTIONS" \
 SIMCTL_CHILD_KB_ELISION_LETTER="$ELISION_LETTER" SIMCTL_CHILD_KB_FRENCH_EVERYDAY="$FRENCH_EVERYDAY" \
-SIMCTL_CHILD_KB_RETROACTIVE="$RETROACTIVE" \
+SIMCTL_CHILD_KB_RETROACTIVE="$RETROACTIVE" SIMCTL_CHILD_KB_FIELD="$FIELD" SIMCTL_CHILD_KB_PERIOD_KEY="$PERIOD_KEY" \
     xcrun simctl spawn "$UDID" "$BIN/keyboard-bench" "$BENCH" "$LANGS" "$OUT" "$WIDTH" "$HEIGHT" \
     2> >(grep -v "Lexicon creation for" >&2) >&2
 
 python3 -I "$BENCH/score.py" --commit "$(git -C "$ROOT" rev-parse HEAD)" \
-    --keyboard "Dictus (replay, ${WIDTH}x${HEIGHT} pt grid, hit test: $HIT${MODEL:+ $MODEL}$([[ $SPATIAL == 1 ]] && echo ", spatial decoder${SPATIAL_TUNE:+ $SPATIAL_TUNE}" || true)${ADAPTIVE:+, adaptive touch $ADAPTIVE${ADAPTIVE_TUNE:+ $ADAPTIVE_TUNE}}$([[ $BILINGUAL == 1 ]] && echo ", bilingual check" || true)$([[ $APPLE_DICTIONARY == 1 ]] && echo ", Apple's dictionary in English" || true)$([[ $CAPITAL_I == 1 ]] && echo ", English capital I" || true)$([[ $CONTRACTIONS == 1 ]] && echo ", English contractions" || true)$([[ $ELISION_LETTER == 1 ]] && echo ", letter before the apostrophe" || true)$([[ $FRENCH_EVERYDAY == 1 ]] && echo ", everyday French words" || true)$([[ $RETROACTIVE == 1 ]] && echo ", retroactive correction" || true)$([[ $DEBUG == 1 ]] && echo ", DEBUG, journal $([[ $JOURNAL == 1 ]] && echo on || echo off)" || true))" --dir "$OUT"
+    --keyboard "Dictus (replay, ${WIDTH}x${HEIGHT} pt grid, hit test: $HIT${MODEL:+ $MODEL}$([[ $SPATIAL == 1 ]] && echo ", spatial decoder${SPATIAL_TUNE:+ $SPATIAL_TUNE}" || true)${ADAPTIVE:+, adaptive touch $ADAPTIVE${ADAPTIVE_TUNE:+ $ADAPTIVE_TUNE}}$([[ $BILINGUAL == 1 ]] && echo ", bilingual check" || true)$([[ $APPLE_DICTIONARY == 1 ]] && echo ", Apple's dictionary in English" || true)$([[ $CAPITAL_I == 1 ]] && echo ", English capital I" || true)$([[ $CONTRACTIONS == 1 ]] && echo ", English contractions" || true)$([[ $ELISION_LETTER == 1 ]] && echo ", letter before the apostrophe" || true)$([[ $FRENCH_EVERYDAY == 1 ]] && echo ", everyday French words" || true)$([[ $RETROACTIVE == 1 ]] && echo ", retroactive correction" || true), field $FIELD, period key switch $([[ $PERIOD_KEY == 1 ]] && echo on || echo off)$([[ $DEBUG == 1 ]] && echo ", DEBUG, journal $([[ $JOURNAL == 1 ]] && echo on || echo off)" || true))" --dir "$OUT"
