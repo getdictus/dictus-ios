@@ -1,0 +1,3 @@
+pierre/fr/fr-02-reading-wikipedia-swift-part1.wav
+pierre/fr/fr-04-reading-wikipedia-swift-part3.wav
+elevenlabs/fr/fr-long-01-workday-sync-fix.wav

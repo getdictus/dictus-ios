@@ -1,0 +1,5 @@
+fleurs/ja/ja-01-fleurs-1828.wav
+fleurs/ja/ja-02-fleurs-1834.wav
+fleurs/ja/ja-03-fleurs-1813.wav
+fleurs/ja/ja-04-fleurs-1869.wav
+fleurs/ja/ja-05-fleurs-1744.wav

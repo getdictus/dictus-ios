@@ -1,0 +1,5 @@
+fleurs/zh/zh-01-fleurs-1906.wav
+fleurs/zh/zh-02-fleurs-2006.wav
+fleurs/zh/zh-03-fleurs-1883.wav
+fleurs/zh/zh-04-fleurs-1852.wav
+fleurs/zh/zh-05-fleurs-1734.wav
