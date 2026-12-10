@@ -32,7 +32,7 @@ Out of the map on purpose: the "Developer" section of Réglages (Debug builds on
 
 ## All IDs
 
-Every ID in this map, in one table: the 19 features first, then their 136 sub-features (in the order of the feature files), then the 58 screens of [screens.md](screens.md) — 213 IDs in all. **Gratuit/Pro** is the tier of the feature the ID belongs to. **Spécifique iOS** is « oui » when the ID has no Android equivalent to compare against: the keyboard-to-app hand-off and Full Access (an iOS keyboard extension cannot record and must ask for Full Access), return to the host app, Apple Intelligence (polish), the Dynamic Island (Live Activity, stopping standby), and the App Group check.
+Every ID in this map, in one table: the 19 features first, then their 138 sub-features (in the order of the feature files), then the 59 screens of [screens.md](screens.md) — 216 IDs in all. **Gratuit/Pro** is the tier of the feature the ID belongs to. **Spécifique iOS** is « oui » when the ID has no Android equivalent to compare against: the keyboard-to-app hand-off and Full Access (an iOS keyboard extension cannot record and must ask for Full Access), return to the host app, Apple Intelligence (polish), the Dynamic Island (Live Activity, stopping standby), and the App Group check.
 
 | ID | Gratuit/Pro | Spécifique iOS |
 | --- | --- | --- |
@@ -152,6 +152,7 @@ Every ID in this map, in one table: the 19 features first, then their 136 sub-fe
 | `keyboard.transcription-language` | Gratuit | non |
 | `keyboard.open-app` | Gratuit | non |
 | `keyboard.return-key-type` | Gratuit | non |
+| `keyboard.hide-ipad` | Gratuit | non |
 | `emoji.picker` | Gratuit | non |
 | `emoji.recents` | Gratuit | non |
 | `emoji.search` | Gratuit | non |
@@ -189,6 +190,7 @@ Every ID in this map, in one table: the 19 features first, then their 136 sub-fe
 | `pro.trial` | Pro | non |
 | `pro.trial-end` | Pro | non |
 | `pro.demo` | Pro | non |
+| `pro.accent-color` | Pro | non |
 | `diagnostics.log-view` | Gratuit | non |
 | `diagnostics.log-export` | Gratuit | non |
 | `diagnostics.app-group-check` | Gratuit | oui |
@@ -218,6 +220,7 @@ Every ID in this map, in one table: the 19 features first, then their 136 sub-fe
 | `app.models.languages` | Gratuit | non |
 | `app.models.loading` | Gratuit | non |
 | `app.settings` | Gratuit | non |
+| `app.settings.appearance` | Pro | non |
 | `app.settings.sounds` | Gratuit | non |
 | `app.settings.diagnostic` | Gratuit | oui |
 | `app.settings.debug-logs` | Gratuit | non |

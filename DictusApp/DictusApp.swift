@@ -381,10 +381,16 @@ struct DictusApp: App {
         Self.applyKeyboardDebugArgument("DictusDebugSpatialAutocorrect") { KeyboardFeatureSettings().spatialAutocorrect = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugBilingualAutocorrect") { KeyboardFeatureSettings().bilingualAutocorrect = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugPasteTranscription") { KeyboardFeatureSettings().pasteTranscription = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugSpokenNumbers") { KeyboardFeatureSettings().spokenNumbersToDigits = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugAppleDictionary") { KeyboardFeatureSettings().appleDictionary = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugEnglishCapitalI") { KeyboardFeatureSettings().englishCapitalI = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugEnglishContractions") { KeyboardFeatureSettings().englishContractions = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugRetroactiveCorrection") { KeyboardFeatureSettings().retroactiveCorrection = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugFrenchEverydayWords") { KeyboardFeatureSettings().frenchEverydayWords = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugIPadLayout") { KeyboardFeatureSettings().iPadLayout = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugCohereNano") { AppGroup.defaults.set($0, forKey: CohereNanoExperiment.switchKey) }
+        Self.applyKeyboardDebugArgument("DictusDebugDuoKeyPlane") { KeyboardFeatureSettings().duoKeyPlane = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugDuoGridHeights") { KeyboardFeatureSettings().duoGridHeights = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugDictationStats") { KeyboardFeatureSettings().dictationStats = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugForcePro") { PremiumFlags.debugProEntitlementForced = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugSeedDictationStats") { if $0 { Self.seedDictationStats() } }
@@ -415,6 +421,12 @@ struct DictusApp: App {
     /// - `DictusDebugAppleDictionary`: Apple's dictionary in English (#1102).
     /// - `DictusDebugEnglishCapitalI`: the English pronoun's capital (#1103).
     /// - `DictusDebugEnglishContractions`: English contractions from the word pairs (#1104).
+    /// - `DictusDebugRetroactiveCorrection`: the next word corrects the word before it (#980).
+    /// - `DictusDebugIPadLayout`: the « iPad keyboard » switch (#1178), acting on an iPad only.
+    /// - `DictusDebugSpokenNumbers`: dictated numbers in digits (#1068), read by this app.
+    /// - `DictusDebugCohereNano`: Cohere Nano on the Models screen (#1164), read by this app.
+    /// - `DictusDebugDuoKeyPlane`: the iPhone Duo's key plane (#1157).
+    /// - `DictusDebugDuoGridHeights`: the iPhone Duo's grid heights (#1158).
     /// - `DictusDebugDictationStats`: the dictation stats on Home (#728);
     /// - `DictusDebugForcePro`: Settings' forced Pro entitlement (#460), for the stats screen;
     /// - `DictusDebugSeedDictationStats`: `YES` replaces the dictation tally with 21 made-up

@@ -14,13 +14,34 @@ import SwiftUI
 /// SwiftUI re-evaluates computed properties when colorScheme changes, so the colors
 /// automatically adapt to light/dark mode without manual observation.
 public extension Color {
+    // MARK: - Accent (follows the Pro palette, #1186)
+    //
+    // WHY `static var` and not `static let`: a `let` is computed once per process, so a
+    // colour chosen later would never reach a screen. Each read goes to
+    // `AccentTheme.shared.colors`, an `@Observable` value: a view that draws a token
+    // redraws when the theme changes. With both test switches off, or on the App Store,
+    // the theme is the shipped blue, built as the same `Color(hex:)` values as before.
+    //
+    // The logo, the icon tile and the bitmaps are the brand, not the accent: they use the
+    // `dictusBrand…` constants below and stay blue whatever is chosen.
+
+    /// Primary accent: shipped blue #3D7EFF unless a Pro colour or the adjusted blue is on.
+    static var dictusAccent: Color { AccentTheme.shared.colors.accent }
+
+    /// Lighter companion of the accent: shipped #6BA3FF.
+    static var dictusAccentHighlight: Color { AccentTheme.shared.colors.highlight }
+
     // MARK: - Brand Colors (fixed, non-adaptive)
 
-    /// Primary accent blue (#3D7EFF)
-    static let dictusAccent = Color(hex: 0x3D7EFF)
+    /// The brand blue (#3D7EFF), for what draws the brand rather than the accent: the
+    /// icon tile's rim. Never follows the palette.
+    static let dictusBrandAccent = Color(hex: 0x3D7EFF)
 
-    /// Lighter accent highlight (#6BA3FF)
-    static let dictusAccentHighlight = Color(hex: 0x6BA3FF)
+    /// The logo's centre bar, top (#6BA3FF). Never follows the palette.
+    static let dictusBrandGradientStart = Color(hex: 0x6BA3FF)
+
+    /// The logo's centre bar, bottom (#2563EB). Never follows the palette.
+    static let dictusBrandGradientEnd = Color(hex: 0x2563EB)
 
     /// Recording state red (#EF4444)
     static let dictusRecording = Color(hex: 0xEF4444)
@@ -60,13 +81,13 @@ public extension Color {
         )
     }
 
-    // MARK: - Gradient Colors (for BrandWaveform)
+    // MARK: - Gradient Colors (for BrandWaveform, the gradient mics)
 
-    /// Gradient start for center bar (#6BA3FF)
-    static let dictusGradientStart = Color(hex: 0x6BA3FF)
+    /// Gradient start: shipped #6BA3FF. Follows the palette, like `dictusAccent`.
+    static var dictusGradientStart: Color { AccentTheme.shared.colors.gradientStart }
 
-    /// Gradient end for center bar (#2563EB)
-    static let dictusGradientEnd = Color(hex: 0x2563EB)
+    /// Gradient end: shipped #2563EB. Follows the palette, like `dictusAccent`.
+    static var dictusGradientEnd: Color { AccentTheme.shared.colors.gradientEnd }
 
     // MARK: - Hex Initializer
 

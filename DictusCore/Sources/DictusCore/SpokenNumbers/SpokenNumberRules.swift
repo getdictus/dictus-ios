@@ -1,0 +1,351 @@
+// DictusCore/Sources/DictusCore/SpokenNumbers/SpokenNumberRules.swift
+// The rewrite itself: which spans convert, and the small rules for dates, times, decimals,
+// percents and phone numbers (#1068).
+import Foundation
+
+/// One pass over a sentence, left to right. At each word it tries, in order, a French "premier"
+/// before a month, an English date after its month, then a span of number words; anything else
+/// is copied as written.
+struct SpokenNumberRules {
+
+    let sentence: SpokenNumberSentence
+    let lexicon: SpokenNumberLexicon
+    let isFrench: Bool
+
+    private var words: [SpokenNumberSentence.Word] { sentence.words }
+    private var parser: SpokenNumberParser {
+        SpokenNumberParser(lexicon: lexicon, isFrench: isFrench, words: sentence.words.map(\.key))
+    }
+
+    /// A rewrite of the words from an index up to `end` (excluded).
+    private struct Rewrite {
+        let end: Int
+        let text: String
+    }
+
+    func rewritten() -> String {
+        var output = ""
+        var index = 0
+        while index < words.count {
+            if let rewrite = firstOfMonth(at: index) ?? englishDate(at: index) ?? span(at: index) {
+                output += words[index].gapBefore + rewrite.text
+                index = rewrite.end
+            } else {
+                output += words[index].gapBefore + words[index].text
+                index += 1
+            }
+        }
+        return output + sentence.trailing
+    }
+
+    // MARK: - Spans
+
+    /// The end of the run of number words starting at `start`: words joined by spaces or one
+    /// hyphen, with the joiner allowed between two number words ("vingt et un").
+    private func spanEnd(from start: Int) -> Int {
+        var end = start + 1
+        while end < words.count, sentence.joinsNumber(end) {
+            let key = words[end].key
+            if lexicon.isNumberWord(key) {
+                end += 1
+            } else if key == lexicon.joiner, end + 1 < words.count, sentence.joinsNumber(end + 1),
+                      lexicon.isNumberWord(words[end + 1].key) {
+                end += 2
+            } else {
+                break
+            }
+        }
+        return end
+    }
+
+    private func pieces(from start: Int) -> [SpokenNumberPiece] {
+        guard start < words.count, lexicon.isNumberWord(words[start].key) else { return [] }
+        return parser.pieces(in: start..<spanEnd(from: start))
+    }
+
+    private func span(at start: Int) -> Rewrite? {
+        let pieces = pieces(from: start)
+        guard let last = pieces.last else { return nil }
+        if let phone = phoneNumber(pieces) {
+            return Rewrite(end: last.range.upperBound, text: phone)
+        }
+        var text = ""
+        var position = 0
+        var end = start
+        while position < pieces.count {
+            let piece = pieces[position]
+            let gap = position == 0 ? "" : words[piece.range.lowerBound].gapBefore
+            if let time = englishTime(pieces, at: position) {
+                text += gap + time.text
+                end = time.end
+                position += 2
+                continue
+            }
+            if let year = englishYear(pieces, at: position) {
+                text += gap + year.text
+                end = year.end
+                position += 2
+                continue
+            }
+            let isLast = position == pieces.count - 1
+            if isLast, let rewrite = tail(of: piece) {
+                return Rewrite(end: rewrite.end, text: text + gap + rewrite.text)
+            }
+            let triggered = isLast && trigger(at: piece.range.upperBound) != nil
+            text += gap + (shouldConvert(piece, triggered: triggered) ? rendered(piece) : sentence.original(piece.range))
+            end = piece.range.upperBound
+            position += 1
+        }
+        return Rewrite(end: end, text: text)
+    }
+
+    /// The guard of the #1068 diagnosis.
+    private func shouldConvert(_ piece: SpokenNumberPiece, triggered: Bool) -> Bool {
+        let keys = piece.range.map { words[$0].key }
+        if keys.count == 1, lexicon.neverAlone.contains(keys[0]) { return false }
+        // "un million de fois", "one thousand thanks": the article and a scale word.
+        if keys.count == 2, lexicon.units[keys[0]] == 1, lexicon.scales[keys[1]] != nil { return false }
+        if isIdiom(piece) { return false }
+        return keys.count >= 2 || piece.value >= 13 || triggered
+    }
+
+    private func isIdiom(_ piece: SpokenNumberPiece) -> Bool {
+        lexicon.idioms.contains { idiom in
+            let start = piece.range.lowerBound - idiom.numberAt
+            guard start >= 0, start + idiom.words.count <= words.count else { return false }
+            return idiom.words.indices.allSatisfy { words[start + $0].key == idiom.words[$0] }
+        }
+    }
+
+    // MARK: - What follows a number
+
+    private enum Trigger {
+        /// A percent phrase ending before `end`.
+        case percent(end: Int)
+        /// A unit, a month (French) or an acronym, kept as written.
+        case kept
+    }
+
+    /// What the word at `index` makes of the number before it, if anything.
+    private func trigger(at index: Int) -> Trigger? {
+        guard index < words.count, words[index].gapBefore.allSatisfy({ $0 == " " }) else { return nil }
+        for phrase in lexicon.percentWords {
+            let end = index + phrase.count
+            guard end <= words.count else { continue }
+            let matches = phrase.indices.allSatisfy { offset in
+                words[index + offset].key == phrase[offset] && (offset == 0 || sentence.joinsNumber(index + offset))
+            }
+            if matches { return .percent(end: end) }
+        }
+        let word = words[index]
+        if lexicon.unitWords.contains(word.key) { return .kept }
+        if isFrench, lexicon.months.contains(word.key) { return .kept }
+        if isAcronym(at: index) { return .kept }
+        return nil
+    }
+
+    /// "PR", "PRs", "API"; or Nemotron's spelled "P R".
+    private func isAcronym(at index: Int) -> Bool {
+        let text = words[index].text
+        let letters = text.hasSuffix("s") ? String(text.dropLast()) : text
+        if letters.count >= 2, letters.allSatisfy(\.isUppercase) { return true }
+        guard text.count == 1, text.allSatisfy(\.isUppercase), index + 1 < words.count, sentence.joinsNumber(index + 1) else {
+            return false
+        }
+        let next = words[index + 1].text
+        return next.count == 1 && next.allSatisfy(\.isUppercase)
+    }
+
+    /// The rules that may take words after the last piece of a span: a French time, a
+    /// decimal, a percent.
+    private func tail(of piece: SpokenNumberPiece) -> Rewrite? {
+        if let time = frenchTime(piece) { return time }
+        if let decimal = decimal(piece) { return decimal }
+        if case let .percent(end) = trigger(at: piece.range.upperBound), !isIdiom(piece),
+           !(piece.range.count == 1 && lexicon.neverAlone.contains(words[piece.range.lowerBound].key)) {
+            return Rewrite(end: end, text: rendered(piece) + lexicon.percentSign)
+        }
+        return nil
+    }
+
+    /// "quatorze heures trente" → "14 h 30", "une heure cinq" → "1 h 05". Not when the
+    /// minutes are counted ("deux heures trente minutes"). Without minutes, the hour stays a
+    /// number before a unit: "neuf heures" → "9 heures".
+    private func frenchTime(_ hour: SpokenNumberPiece) -> Rewrite? {
+        let hourWord = hour.range.upperBound
+        guard isFrench, (0...24).contains(hour.value), hourWord < words.count,
+              lexicon.hourWords.contains(words[hourWord].key), sentence.joinsNumber(hourWord),
+              hourWord + 1 < words.count, sentence.joinsNumber(hourWord + 1),
+              let minutes = pieces(from: hourWord + 1).first, (1...59).contains(minutes.value) else {
+            return nil
+        }
+        let after = minutes.range.upperBound
+        if after < words.count, lexicon.durationWords.contains(words[after].key) { return nil }
+        return Rewrite(end: after, text: "\(hour.value) h " + twoDigits(minutes.value))
+    }
+
+    /// "trois virgule cinq pour cent" → "3,5 %", "three point five percent" → "3.5%". Only
+    /// before a unit or a percent: a lone "virgule" is the user's spoken comma.
+    private func decimal(_ whole: SpokenNumberPiece) -> Rewrite? {
+        let mark = whole.range.upperBound
+        guard mark + 1 < words.count, words[mark].key == lexicon.decimalMark, sentence.joinsNumber(mark),
+              sentence.joinsNumber(mark + 1) else {
+            return nil
+        }
+        let fraction = pieces(from: mark + 1)
+        guard let last = fraction.last else { return nil }
+        let digits = fraction.map { String($0.value) }.joined()
+        let number = "\(whole.value)" + lexicon.decimalSeparator + digits
+        switch trigger(at: last.range.upperBound) {
+        case let .percent(end):
+            return Rewrite(end: end, text: number + lexicon.percentSign)
+        case .kept:
+            return Rewrite(end: last.range.upperBound, text: number)
+        case nil:
+            return nil
+        }
+    }
+
+    // MARK: - Phone numbers
+
+    /// French: "zéro six douze trente-quatre cinquante-six soixante-dix-huit" → "06 12 34 56
+    /// 78". English: seven digits or more read one by one, "five five five one two three four
+    /// five six seven" → "555 123 4567".
+    private func phoneNumber(_ pieces: [SpokenNumberPiece]) -> String? {
+        if isFrench {
+            guard pieces.count >= 4, pieces[0].value == 0, pieces.allSatisfy({ $0.value <= 99 }) else { return nil }
+            var groups: [String] = []
+            var position = 0
+            while position < pieces.count {
+                if pieces[position].value == 0, position + 1 < pieces.count, pieces[position + 1].value <= 9 {
+                    groups.append("0\(pieces[position + 1].value)")
+                    position += 2
+                } else {
+                    groups.append(String(pieces[position].value))
+                    position += 1
+                }
+            }
+            return groups.joined(separator: " ")
+        }
+        guard pieces.count >= 7, pieces.allSatisfy({ $0.range.count == 1 && $0.value <= 9 }) else { return nil }
+        let digits = pieces.map { String($0.value) }.joined()
+        guard digits.count == 10 else { return digits }
+        let characters = Array(digits)
+        return String(characters[0..<3]) + " " + String(characters[3..<6]) + " " + String(characters[6...])
+    }
+
+    // MARK: - Dates
+
+    /// French "premier" before a month: "le premier décembre" → "le 1er décembre". The only
+    /// ordinal the pass writes in French.
+    private func firstOfMonth(at index: Int) -> Rewrite? {
+        guard let first = lexicon.firstOfMonth, words[index].key == first, index + 1 < words.count,
+              sentence.joinsNumber(index + 1), words[index + 1].gapBefore != "-",
+              lexicon.months.contains(words[index + 1].key) else {
+            return nil
+        }
+        return Rewrite(end: index + 1, text: "1er")
+    }
+
+    /// English day after a capitalised month, with its year: "December seven twenty twenty
+    /// six" → "December 7, 2026", "March seventh" → "March 7". Capitalised because "may" is
+    /// also a verb.
+    private func englishDate(at index: Int) -> Rewrite? {
+        guard !isFrench, index > 0, sentence.joinsNumber(index) else { return nil }
+        let month = words[index - 1]
+        guard lexicon.months.contains(month.key), month.text.first?.isUppercase == true,
+              let day = englishDay(at: index) else {
+            return nil
+        }
+        if day.end < words.count, sentence.joinsNumber(day.end) {
+            let year = pieces(from: day.end)
+            if let first = year.first, (1000...2999).contains(first.value) {
+                return Rewrite(end: first.range.upperBound, text: day.text + ", \(first.value)")
+            }
+            if let pair = englishYear(year, at: 0) {
+                return Rewrite(end: pair.end, text: day.text + ", " + pair.text)
+            }
+        }
+        return day
+    }
+
+    /// "seven", "seventh", "twenty-first", as the day of a date.
+    private func englishDay(at index: Int) -> Rewrite? {
+        let key = words[index].key
+        if let ordinal = lexicon.dayOrdinals[key] {
+            return Rewrite(end: index + 1, text: String(ordinal))
+        }
+        if let tens = lexicon.tens[key], tens <= 30, index + 1 < words.count, sentence.joinsNumber(index + 1),
+           let unit = lexicon.dayOrdinals[words[index + 1].key], unit <= 9, tens + unit <= 31 {
+            return Rewrite(end: index + 2, text: String(tens + unit))
+        }
+        guard let day = pieces(from: index).first, (1...31).contains(day.value) else { return nil }
+        return Rewrite(end: day.range.upperBound, text: String(day.value))
+    }
+
+    /// English year read in two halves: "twenty twenty-six" → "2026", "nineteen eighty-four" →
+    /// "1984". Only 19xx and 20xx, the years a dictation names.
+    private func englishYear(_ pieces: [SpokenNumberPiece], at position: Int) -> Rewrite? {
+        guard !isFrench, position + 1 < pieces.count else { return nil }
+        let century = pieces[position]
+        let rest = pieces[position + 1]
+        guard century.value == 19 || century.value == 20, century.range.count == 1, (10...99).contains(rest.value) else {
+            return nil
+        }
+        return Rewrite(end: rest.range.upperBound, text: String(century.value * 100 + rest.value))
+    }
+
+    // MARK: - English clock times
+
+    /// "at two thirty" → "at 2:30", "two thirty PM" → "2:30 PM". Needs the word before
+    /// ("at", "by", "around"…) or "am"/"pm" after: "three thirty-page reports" stays.
+    private func englishTime(_ pieces: [SpokenNumberPiece], at position: Int) -> Rewrite? {
+        guard !isFrench, position + 1 < pieces.count else { return nil }
+        let hour = pieces[position]
+        let minutes = pieces[position + 1]
+        guard (1...12).contains(hour.value), hour.range.count == 1, (10...59).contains(minutes.value) else { return nil }
+        let start = hour.range.lowerBound
+        let hasPrefix = position == 0 && start > 0 && lexicon.timePrefixes.contains(words[start - 1].key)
+        let hasSuffix = position + 1 == pieces.count - 1 && isMeridiem(at: minutes.range.upperBound)
+        guard hasPrefix || hasSuffix else { return nil }
+        return Rewrite(end: minutes.range.upperBound, text: "\(hour.value):" + twoDigits(minutes.value))
+    }
+
+    /// "am", "pm", "PM", "a.m.", "p.m.".
+    private func isMeridiem(at index: Int) -> Bool {
+        guard index < words.count, words[index].gapBefore == " " else { return false }
+        let key = words[index].key
+        if key == "am" || key == "pm" { return true }
+        return (key == "a" || key == "p") && index + 1 < words.count && words[index + 1].key == "m"
+            && words[index + 1].gapBefore == "."
+    }
+
+    // MARK: - Writing
+
+    /// Digits, grouped by thousands from 10 000 up ("12 500", "12,500"). A round number of
+    /// millions keeps its scale word: "trois millions" → "3 millions".
+    private func rendered(_ piece: SpokenNumberPiece) -> String {
+        let lastWord = words[piece.range.upperBound - 1]
+        if let scale = lexicon.scales[lastWord.key], scale >= 1_000_000, piece.value % scale == 0 {
+            return grouped(piece.value / scale) + " " + lastWord.text
+        }
+        return grouped(piece.value)
+    }
+
+    private func grouped(_ value: Int) -> String {
+        let digits = String(value)
+        guard value >= 10_000 else { return digits }
+        var groups: [String] = []
+        var remaining = Substring(digits)
+        while remaining.count > 3 {
+            groups.insert(String(remaining.suffix(3)), at: 0)
+            remaining = remaining.dropLast(3)
+        }
+        groups.insert(String(remaining), at: 0)
+        return groups.joined(separator: lexicon.thousandsSeparator)
+    }
+
+    private func twoDigits(_ value: Int) -> String {
+        value < 10 ? "0\(value)" : String(value)
+    }
+}

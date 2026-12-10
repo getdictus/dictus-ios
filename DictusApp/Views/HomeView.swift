@@ -198,13 +198,16 @@ struct HomeView: View {
             .homeSmartModeRingBackdrop(ringSession != nil)
         }
         .padding()
-        .background(Color.dictusBackground.ignoresSafeArea())
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.size.width
         } action: { width in
             dashboardWidth = width
         }
         .coordinateSpace(.named(Self.dashboardSpace))
+        // After the width read and the coordinate space, so the Smart Mode dial is sized
+        // from the capped column, and before the background, which fills the window.
+        .readableContentWidth()
+        .background(Color.dictusBackground.ignoresSafeArea())
         // The swipe itself. Attached to the whole dashboard rather than to the hint,
         // because the issue asks for a swipe up "from the home screen" — the hint
         // says where, it is not the only place the gesture is allowed to start.

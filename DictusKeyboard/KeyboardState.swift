@@ -832,6 +832,7 @@ class KeyboardState: ObservableObject {
             // nothing to insert.
             defaults.removeObject(forKey: SharedKeys.lastTranscription)
             defaults.synchronize()
+            clearLostRecordingVerdictOnTextArrival(reason: "transcriptionArrived")
 
             // `assumeIsolated` rather than a `Task` hop: every path into this method
             // is already on the main queue (the Darwin observers below dispatch there
@@ -850,6 +851,7 @@ class KeyboardState: ObservableObject {
                    !transcription.isEmpty {
                     self.defaults.removeObject(forKey: SharedKeys.lastTranscription)
                     self.defaults.synchronize()
+                    self.clearLostRecordingVerdictOnTextArrival(reason: "transcriptionArrived")
 
                     MainActor.assumeIsolated { self.takeTranscription(transcription) }
                 } else {
@@ -1702,6 +1704,9 @@ private extension KeyboardState {
             String(localized: "Recording interrupted. Please try again."),
             reason: "reconciled-\(source)"
         )
+        // A verdict, not a report: DictusApp may still be transcribing what it
+        // captured, and the text arriving withdraws it (#1152).
+        messageLifetime.markCurrentAsLostRecordingVerdict()
     }
 }
 
@@ -1800,6 +1805,15 @@ extension KeyboardState {
     func presentHeldStatusMessage(_ message: String, reason: String) {
         assignStatusMessage(message, reason: reason)
         messageLifetime.holdCurrentUntilUserAction()
+    }
+
+    /// Text arrived for the dictation: take down the keyboard's "Recording
+    /// interrupted" verdict, which the text has just disproved (#1152). Called when the
+    /// transcription is handed over and when the recovered-text pill appears; any other
+    /// message stays.
+    func clearLostRecordingVerdictOnTextArrival(reason: String) {
+        guard statusMessage != nil, messageLifetime.clearsOnTranscriptionArrival else { return }
+        assignStatusMessage(nil, reason: reason)
     }
 
     /// The user acted: take down a failure held for them (#933). A timed notice is
@@ -2097,6 +2111,9 @@ extension KeyboardState {
             pastes: KeyboardFeatureSettings.forKeyboard().isPasteTranscriptionEffective
         )
         if offer != recoveredTranscriptionOffer { recoveredTranscriptionOffer = offer }
+        // The text is waiting, so the recording was not lost; the pill ranks below an
+        // error and would stay hidden behind the verdict (#1152).
+        if offer != .none { clearLostRecordingVerdictOnTextArrival(reason: "recoveredTranscriptionOffered") }
         scheduleRecoveredTranscriptionExpiry(
             in: offer == .paste ? RecoveredTranscriptionChannel.remainingPasteTime() : nil
         )

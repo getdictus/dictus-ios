@@ -52,10 +52,23 @@ final class InterruptedDictationPolicyTests: XCTestCase {
         }
     }
 
-    func testMediaServicesResetStillFailsWhateverWasCaptured() {
-        for status in DictationStatus.allCases {
-            XCTAssertEqual(decide(status, seconds: 30, cause: .mediaServicesReset), .fail, "\(status)")
-        }
+    // MARK: - Media services reset (#933)
+
+    func testMediaServicesResetDuringRecordingTranscribesWhatWasCaptured() {
+        XCTAssertEqual(decide(.recording, seconds: 31.62, cause: .mediaServicesReset), .transcribeCaptured)
+        XCTAssertEqual(decide(.recording, seconds: 0.5, cause: .mediaServicesReset), .transcribeCaptured)
+    }
+
+    func testMediaServicesResetDuringTranscriptionLetsItFinish() {
+        XCTAssertEqual(decide(.transcribing, seconds: 0, cause: .mediaServicesReset), .letTranscriptionFinish)
+        XCTAssertEqual(decide(.processing, seconds: 0, cause: .mediaServicesReset), .letTranscriptionFinish)
+    }
+
+    func testMediaServicesResetWithNothingCapturedFailsRatherThanSayingNoWords() {
+        // "No words" tells the user they stopped a beat early; after a reset they did not.
+        XCTAssertEqual(decide(.recording, seconds: 0.3, cause: .mediaServicesReset), .fail)
+        XCTAssertEqual(decide(.recording, seconds: 0, cause: .mediaServicesReset), .fail)
+        XCTAssertEqual(decide(.requested, seconds: 0, cause: .mediaServicesReset), .fail)
     }
 
     // MARK: - Never resumed

@@ -99,6 +99,13 @@ final class KnownAppSchemesTests: XCTestCase {
         }
     }
 
+    /// OpenCode resumes on its bare scheme because it ignores a URL with no host (#1197).
+    /// `opencode://last-session` navigates, so the entry must stay host-less.
+    func testOpenCodeReturnsThroughItsBareScheme() {
+        XCTAssertEqual(KnownAppSchemes.returnURL(forHostId: "ai.opencode.mobilecode"), URL(string: "opencode://"))
+        XCTAssertFalse(KnownAppSchemes.knownNoSchemeHosts.contains("ai.opencode.mobilecode"))
+    }
+
     // MARK: - The three hosts the acceptance criteria name
 
     func testTheAcceptanceHostsAreAllMapped() {

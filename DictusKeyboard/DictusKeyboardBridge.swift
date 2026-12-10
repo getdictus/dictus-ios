@@ -178,6 +178,16 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     /// word after it (review of #1114).
     fileprivate var lastCommitWasTextReplacement = false
 
+    /// The word the last space bar press committed, as typed and as written, while the
+    /// retroactive correction is on (#980): the next word may correct it
+    /// (`RetroactiveCountingSite.revise`). Nil while the switch is off.
+    fileprivate var retroactivePrevious: RetroactiveCorrection.CommittedWord?
+
+    /// The word the space bar press in progress commits, as typed and as written, for
+    /// `retroactivePrevious`. Nil when the press commits no single word (a digit, a swiped word,
+    /// an elision across the space, a text replacement's phrase).
+    fileprivate var spaceCommit: (typed: String, written: String)?
+
     /// The document, behind the seam the counting sites are tested through (#530).
     /// Rebuilt on demand because `controller` is weak and may be swapped out.
     var documentEditor: TextDocumentEditing { ProxyDocumentEditor(controller: controller) }
@@ -278,7 +288,15 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             // Globe/next keyboard button -- advance to next input method
             controller?.advanceToNextInputMode()
 
-        case .keyboardMode, .splitKeyboard, .normalKeyboard,
+        case .keyboardMode:
+            // The iPad hide-keyboard key (#934), drawn only on an iPad
+            // (`HideKeyboardKey`). `dismissKeyboard()` is UIInputViewController's own,
+            // public API and needs no Full Access; the user taps the field to bring the
+            // keyboard back. Same call as Hex's (MIT, anomalyco/hex `FullKeyboardView`,
+            // `onDismissKey`).
+            controller?.dismissKeyboard()
+
+        case .splitKeyboard, .normalKeyboard,
              .sideKeyboardLeft, .sideKeyboardRight:
             // iPad keyboard mode keys -- not supported on iPhone, no-op.
             // The click still plays on touchDown, from KeySound.category(for:).
@@ -678,7 +696,12 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     /// Correcting mid-word would be disorienting as the text changes while typing.
     private func handleSpace() {
         // #1104: what the space bar left, whichever path below writes the space.
-        defer { noteContractionAnchor() }
+        // #980: and the word it committed, for the next word's retroactive correction.
+        spaceCommit = nil
+        defer {
+            noteContractionAnchor()
+            noteRetroactivePrevious()
+        }
         secondToLastInsertedCharacter = lastInsertedCharacter
         learnWordMovedPast()
         closeUndoWindowAtSpace()
@@ -1027,6 +1050,8 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
 
         // #1014: the word ends here, corrected or not, and the one before it stood.
         var adaptiveEnd = AdaptiveWordEnd()
+        // #980: kept as typed unless a branch below writes something else.
+        spaceCommit = (freshWord, freshWord)
         defer { noteAdaptiveFinish(before: context, adaptiveEnd) }
 
         // The user's text replacement shortcut (#1022) is looked up first: on Apple's
@@ -1115,6 +1140,8 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             journalFinal = elision
             #endif
             adaptiveEnd = AdaptiveWordEnd(correction: elision, revisesPrevious: true)
+            // #980: two words became one span; the next word revises neither.
+            spaceCommit = nil
             return true
         }
 
@@ -1179,6 +1206,8 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
                 }
                 // #1104: a shortcut's phrase is the user's own text; no revision after it.
                 lastCommitWasTextReplacement = expansion != nil && trailing == " "
+                // #980: the same for the retroactive correction.
+                spaceCommit = expansion == nil ? (freshWord, correction) : nil
                 #if DEBUG
                 journalFinal = correction
                 #endif
@@ -1239,6 +1268,11 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
                reviseContractionBeforeCursor(context: context, word: freshWord, trailing: trailing) {
                 return true
             }
+            // #980: or correct the word before it (`une machine a laver` -> `à laver`), when
+            // nothing else changed at this space. Its switch off, nothing.
+            if autocorrectRuns, RetroactiveChoice.isOn, reviseRetroactively(word: freshWord, trailing: trailing) {
+                return true
+            }
             return false
         }
     }
@@ -1274,14 +1308,21 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             mirror: mirrorSync
         )
         guard case .applied = outcome else { return outcome }
+        didReplaceBeforeCursor(state: state, original: freshWord, corrected: correction, trailing: trailing)
+        return outcome
+    }
 
+    /// What follows a replacement the space bar wrote before the cursor: the undo chip, then,
+    /// after a space, the bar's predictions, the shift and the accent key. Shared by
+    /// `applyAutocorrect` and the retroactive correction (#980).
+    private func didReplaceBeforeCursor(state: SuggestionState, original: String, corrected: String, trailing: String) {
         // Store undo state — user can tap suggestion bar to revert
         state.pendingUndo = AutocorrectState(
-            originalWord: freshWord,
-            correctedWord: correction,
+            originalWord: original,
+            correctedWord: corrected,
             insertedSpace: !trailing.isEmpty
         )
-        guard !trailing.isEmpty else { return outcome }
+        guard !trailing.isEmpty else { return }
         lastInsertedCharacter = " "
         // No haptic on autocorrect (#224): the spacebar touchDown tick already fired
         // ~100ms earlier, and stacking a second haptic reads as a keyboard glitch.
@@ -1296,7 +1337,6 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         state.updatePredictions(context: correctedContext)
         updateCapitalization()
         updateAccentKeyDisplay()
-        return outcome
     }
 
     // MARK: - Auto-full-stop
@@ -1590,6 +1630,40 @@ extension DictusKeyboardBridge {
             #endif
             return false
         }
+    }
+
+    /// `une machine a laver` -> `une machine à laver` (#980): the word the space bar keeps
+    /// corrects the one the last space committed, both words rewritten, with the usual undo
+    /// chip (it restores both). The rule, the anchor check, the mirror's refusals (suspect or
+    /// dormant surplus) and the rejection memory are all `RetroactiveCountingSite.revise`'s.
+    /// Called only where this press changed nothing else: one visible change per space.
+    /// Returns whether the two were replaced.
+    fileprivate func reviseRetroactively(word: String, trailing: String) -> Bool {
+        guard let state = suggestionState, let memory = rejectionMemory, let previous = retroactivePrevious
+        else { return false }
+        guard let revision = RetroactiveCountingSite.revise(
+            editor: documentEditor,
+            at: .init(word: word, previous: previous, rules: state.retroactiveRules(previous: previous.typed, word: word),
+                      changedText: false, trailing: trailing),
+            memory: memory, mirror: mirrorSync
+        ) else { return false }
+        didReplaceBeforeCursor(state: state, original: revision.span, corrected: revision.replacement, trailing: trailing)
+        return true
+    }
+
+    /// Records the word the space bar committed and the text it left, for the next word's
+    /// retroactive correction (#980). Nothing while the switch is off.
+    fileprivate func noteRetroactivePrevious() {
+        let commit = spaceCommit
+        spaceCommit = nil
+        guard RetroactiveChoice.isOn, let commit,
+              let context = controller?.textDocumentProxy.documentContextBeforeInput else {
+            retroactivePrevious = nil
+            return
+        }
+        retroactivePrevious = RetroactiveCorrection.CommittedWord(
+            anchor: context, typed: commit.typed, written: commit.written
+        )
     }
 
     /// Records what the space bar left before the cursor, for the next word's revision

@@ -1,28 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Languages" : {
-      "comment" : "Dictation stats screen (#728): section header.",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Langues"
-          }
-        }
-      }
-    },
-    "Last 7 days" : {
-      "comment" : "Dictation stats (#728): the window of the Home figure and of the per-day bars.",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "7 derniers jours"
-          }
-        }
-      }
-    },
     "" : {},
     " " : {
       "comment" : "A placeholder text that maintains layout without consuming space.",
@@ -1016,6 +994,29 @@
         }
       }
     },
+    "14 languages (multilingual)" : {
+      "comment" : "Model language sheet: coverage summary of Cohere Transcribe 2 Nano (#1164).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 Sprachen (mehrsprachig)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 idiomas (multilingüe)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 langues (multilingue)"
+          }
+        }
+      }
+    },
     "25 European languages" : {
       "comment" : "Language detail sheet: coverage summary for Parakeet v3 (issue #240).",
       "localizations" : {
@@ -1284,6 +1285,29 @@
         }
       }
     },
+    "Accent color" : {
+      "comment" : "Settings › Appearance (#1186): header above the six color swatches.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akzentfarbe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color de acento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couleur d’accent"
+          }
+        }
+      }
+    },
     "Accept" : {
       "comment" : "Vocabulary suggestion row button: review, then add the variant to the term (#512 step 2).",
       "localizations" : {
@@ -1330,6 +1354,29 @@
         }
       }
     },
+    "Accurate in French, 14 languages (Cohere)" : {
+      "comment" : "Models screen: Cohere Transcribe 2 Nano card description (#1164).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Präzise auf Französisch, 14 Sprachen (Cohere)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preciso en francés, 14 idiomas (Cohere)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Précis en français, 14 langues (Cohere)"
+          }
+        }
+      }
+    },
     "Active: the keyboard reads your taps with your own key positions." : {
       "comment" : "Settings › Keyboard › Experiments: line under Adaptive touch once the keyboard uses the learned key positions (#1082).",
       "localizations" : {
@@ -1372,6 +1419,333 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toucher adaptatif"
+          }
+        }
+      }
+    },
+    "Adjusted blue" : {
+      "comment" : "Settings › Keyboard › Experiments (#1186): switch that draws the blue with values that pass the contrast checks, for every user. TestFlight and Debug builds only.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angepasstes Blau"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azul ajustado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleu ajusté"
+          }
+        }
+      }
+    },
+    "Appearance" : {
+      "comment" : "Settings › Appearance (#1186): the row in Settings and the page title. Shown only while the Pro accent colors switch is on.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erscheinungsbild"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apariencia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apparence"
+          }
+        }
+      }
+    },
+    "Blue" : {
+      "comment" : "Settings › Appearance (#1186): the accent color Bleu, the brand blue.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blau"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azul"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleu"
+          }
+        }
+      }
+    },
+    "Cohere Nano model" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle that offers Cohere Transcribe 2 Nano on the Models screen (#1164).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cohere-Nano-Modell"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelo Cohere Nano"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèle Cohere Nano"
+          }
+        }
+      }
+    },
+    "Cohere: transcription engine developed by Cohere that transcribes in the language chosen in Settings. Cohere Transcribe 2 Nano model, 14 languages." : {
+      "comment" : "Models screen: engine paragraph, shown while the Cohere Nano experiment is on (#1164).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cohere: Von Cohere entwickelte Transkriptions-Engine, die in der in den Einstellungen gewählten Sprache transkribiert. Modell Cohere Transcribe 2 Nano, 14 Sprachen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cohere: motor de transcripción desarrollado por Cohere que transcribe en el idioma elegido en Ajustes. Modelo Cohere Transcribe 2 Nano, 14 idiomas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cohere : moteur de transcription développé par Cohere, qui transcrit dans la langue choisie dans les Réglages. Modèle Cohere Transcribe 2 Nano, 14 langues."
+          }
+        }
+      }
+    },
+    "Computed on this %@ from your dictations. Nothing leaves it." : {
+      "comment" : "Dictation stats screen (#728): the privacy line. The argument is « iPhone » or « iPad ».",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculé sur cet %@ à partir de vos dictées. Rien n’en sort."
+          }
+        }
+      }
+    },
+    "Current streak" : {
+      "comment" : "Dictation stats screen (#728): consecutive days with a dictation, ending today.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Série en cours"
+          }
+        }
+      }
+    },
+    "Days with a dictation" : {
+      "comment" : "Dictation stats screen (#728): number of days with at least one word.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours avec une dictée"
+          }
+        }
+      }
+    },
+    "Detected automatically" : {
+      "comment" : "Dictation stats screen (#728): dictations made with the language left to auto-detect.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Détectée automatiquement"
+          }
+        }
+      }
+    },
+    "Dictation stats on Home" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle for the dictation figure on Home (#728).",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statistiques de dictée sur l’Accueil"
+          }
+        }
+      }
+    },
+    "Gold" : {
+      "comment" : "Settings › Appearance (#1186): the accent color Or.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gold"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Or"
+          }
+        }
+      }
+    },
+    "Graphite" : {
+      "comment" : "Settings › Appearance (#1186): the accent color Graphite, a blue grey.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafito"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphite"
+          }
+        }
+      }
+    },
+    "Languages" : {
+      "comment" : "Dictation stats screen (#728): section header.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langues"
+          }
+        }
+      }
+    },
+    "Last 7 days" : {
+      "comment" : "Dictation stats (#728): the window of the Home figure and of the per-day bars.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 derniers jours"
+          }
+        }
+      }
+    },
+    "Longest streak" : {
+      "comment" : "Dictation stats screen (#728): the longest run of consecutive days with a dictation.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus longue série"
+          }
+        }
+      }
+    },
+    "My week with Dictus" : {
+      "comment" : "Dictation stats (#728): the share sheet's title for the image.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ma semaine avec Dictus"
+          }
+        }
+      }
+    },
+    "Offers Cohere Transcribe 2 Nano in Models, to download and dictate with from the app and the keyboard. TestFlight and Debug builds only." : {
+      "comment" : "Settings › Keyboard › Experiments: footer under Cohere Nano model (#1164).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bietet Cohere Transcribe 2 Nano unter Modelle an, zum Laden und Diktieren in der App und auf der Tastatur. Nur in TestFlight- und Debug-Builds."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ofrece Cohere Transcribe 2 Nano en Modelos, para descargarlo y dictar desde la app y el teclado. Solo en compilaciones TestFlight y Debug."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propose Cohere Transcribe 2 Nano dans Modèles, à télécharger pour dicter depuis l’app et le clavier. Builds TestFlight et Debug uniquement."
+          }
+        }
+      }
+    },
+    "iPad layout" : {
+      "comment" : "Settings › Keyboard › Experiments: switch for the app's sidebar on an iPad in a wide window (#1174).",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disposition iPad"
+          }
+        }
+      }
+    },
+    "On an iPad, in a wide window, the app shows a sidebar instead of the tab bar." : {
+      "comment" : "Settings › Keyboard › Experiments: footer of the iPad layout switch (#1174).",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur un iPad, dans une fenêtre large, l’app affiche une barre latérale à la place de la barre d’onglets."
+          }
+        }
+      }
+    },
+    "iPad keyboard" : {
+      "comment" : "Settings › Keyboard › Experiments, Debug builds only: switch for the keyboard's iPad layout (#1178).",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clavier iPad"
+          }
+        }
+      }
+    },
+    "On an iPad only. Nothing changes yet: the keyboard does not read this switch. Debug builds only." : {
+      "comment" : "Settings › Keyboard › Experiments, Debug builds only: footer of the iPad keyboard switch (#1178).",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur un iPad uniquement. Rien ne change encore : le clavier ne lit pas encore ce réglage. Builds Debug uniquement."
           }
         }
       }
@@ -2014,6 +2388,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Intelligence n’est pas disponible (%@)."
+          }
+        }
+      }
+    },
+    "Apple Intelligence isn't supported on this device. Polish requires an iPad with an M1 chip or later, or an iPad mini with an A17 Pro chip or later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence wird auf diesem Gerät nicht unterstützt. Zum Verfeinern des Transkripts brauchst du ein iPad mit M1 Chip oder neuer oder ein iPad mini mit A17 Pro Chip oder neuer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence no es compatible con este dispositivo. Pulir la transcripción requiere un iPad con chip M1 o posterior, o un iPad mini con chip A17 Pro o posterior."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence n’est pas prise en charge sur cet appareil. Polir la transcription nécessite un iPad doté d’une puce M1 ou ultérieure, ou un iPad mini doté d’une puce A17 Pro ou ultérieure."
           }
         }
       }
@@ -3014,17 +3410,6 @@
         }
       }
     },
-    "Computed on this %@ from your dictations. Nothing leaves it." : {
-      "comment" : "Dictation stats screen (#728): the privacy line. The argument is « iPhone » or « iPad ».",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calculé sur cet %@ à partir de vos dictées. Rien n’en sort."
-          }
-        }
-      }
-    },
     "Change the voice note language" : {
       "comment" : "Voice note card: link to the voice note settings, under the line saying the language was assumed (#1084).",
       "localizations" : {
@@ -3067,50 +3452,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Corrections"
-          }
-        }
-      }
-    },
-    "Current streak" : {
-      "comment" : "Dictation stats screen (#728): consecutive days with a dictation, ending today.",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Série en cours"
-          }
-        }
-      }
-    },
-    "Days with a dictation" : {
-      "comment" : "Dictation stats screen (#728): number of days with at least one word.",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jours avec une dictée"
-          }
-        }
-      }
-    },
-    "Detected automatically" : {
-      "comment" : "Dictation stats screen (#728): dictations made with the language left to auto-detect.",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Détectée automatiquement"
-          }
-        }
-      }
-    },
-    "Dictation stats on Home" : {
-      "comment" : "Settings › Keyboard › Experiments: toggle for the dictation figure on Home (#728).",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Statistiques de dictée sur l’Accueil"
           }
         }
       }
@@ -4181,6 +4522,29 @@
         }
       }
     },
+    "Dictated numbers, dates and times are written in digits: “twenty-three euros” becomes “23 euros”. French and English only." : {
+      "comment" : "Settings › Keyboard › Experiments: footer under Numbers in digits (#1068).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diktierte Zahlen, Daten und Uhrzeiten werden als Ziffern geschrieben: „dreiundzwanzig Euro“ wird zu „23 Euro“. Nur Französisch und Englisch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los números, fechas y horas dictados se escriben en cifras: «veintitrés euros» pasa a «23 euros». Solo francés e inglés."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les nombres, dates et heures dictés s'écrivent en chiffres : « vingt-trois euros » devient « 23 euros ». Français et anglais uniquement."
+          }
+        }
+      }
+    },
     "Dictation" : {
       "comment" : "Onboarding language screen: under the spoken language, when Dictus has no keyboard in it (#675).",
       "localizations" : {
@@ -4958,6 +5322,29 @@
         }
       }
     },
+    "Fix the previous word" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle that lets the next word correct the one before it (#980).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorheriges Wort korrigieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corregir la palabra anterior"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corriger le mot précédent"
+          }
+        }
+      }
+    },
     "Forget what it learned" : {
       "comment" : "Settings › Keyboard › Experiments: destructive button of the Adaptive touch reset confirmation (#1014).",
       "localizations" : {
@@ -5234,6 +5621,29 @@
         }
       }
     },
+    "In French, the next word can correct the one before it: « une machine a laver » becomes « une machine à laver ». Undo puts both words back." : {
+      "comment" : "Settings › Keyboard › Experiments: footer of the « Fix the previous word » toggle (#980). Keep the French example as is.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf Französisch kann das nächste Wort das vorherige korrigieren: « une machine a laver » wird zu « une machine à laver ». Widerrufen stellt beide Wörter wieder her."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En francés, la palabra siguiente puede corregir la anterior: « une machine a laver » pasa a « une machine à laver ». Deshacer devuelve las dos palabras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En français, le mot suivant peut corriger celui d'avant : « une machine a laver » devient « une machine à laver ». Annuler remet les deux mots."
+          }
+        }
+      }
+    },
     "Inactive: turn on spatial autocorrect (Keyboard settings) for adaptive touch to work." : {
       "comment" : "Settings › Keyboard › Experiments: adaptive touch is on but has no effect because spatial autocorrect, on the Keyboard page, is off.",
       "localizations" : {
@@ -5368,28 +5778,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lettre avant l'apostrophe"
-          }
-        }
-      }
-    },
-    "Longest streak" : {
-      "comment" : "Dictation stats screen (#728): the longest run of consecutive days with a dictation.",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plus longue série"
-          }
-        }
-      }
-    },
-    "My week with Dictus" : {
-      "comment" : "Dictation stats (#728): the share sheet's title for the image.",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ma semaine avec Dictus"
           }
         }
       }
@@ -5555,6 +5943,29 @@
         }
       }
     },
+    "Numbers in digits" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle that writes dictated numbers in digits (#1068).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zahlen als Ziffern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Números en cifras"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombres en chiffres"
+          }
+        }
+      }
+    },
     "Off by default. These features can change or disappear." : {
       "comment" : "Settings › Keyboard › Experiments: header above the first switch.",
       "localizations" : {
@@ -5574,6 +5985,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Désactivées par défaut. Ces fonctions peuvent changer ou disparaître."
+          }
+        }
+      }
+    },
+    "Orchid" : {
+      "comment" : "Settings › Appearance (#1186): the accent color Orchidée, a pink purple.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orchidee"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orquídea"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orchidée"
           }
         }
       }
@@ -5620,6 +6054,98 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Préparation…"
+          }
+        }
+      }
+    },
+    "Preview only. Your color applies to the app and the keyboard with Dictus Pro." : {
+      "comment" : "Settings › Appearance (#1186): footer under the swatches for a user without Dictus Pro: the swatches only change the preview.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Vorschau. Mit Dictus Pro gilt deine Farbe für die App und die Tastatur."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo vista previa. Tu color se aplica a la app y al teclado con Dictus Pro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aperçu uniquement. Votre couleur s’applique à l’app et au clavier avec Dictus Pro."
+          }
+        }
+      }
+    },
+    "Preview, %@" : {
+      "comment" : "Settings › Appearance (#1186): VoiceOver label of the preview card. %@ is the color's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschau, %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vista previa, %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aperçu, %@"
+          }
+        }
+      }
+    },
+    "Pro accent colors" : {
+      "comment" : "Settings › Keyboard › Experiments (#1186): switch that adds Appearance to Settings. TestFlight and Debug builds only.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro-Akzentfarben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colores de acento Pro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couleurs d’accent Pro"
+          }
+        }
+      }
+    },
+    "Pro accent colors: Appearance in Settings, where Dictus Pro subscribers pick their color. Adjusted blue: a blue that is easier to read in light mode, for everyone. TestFlight and Debug builds only." : {
+      "comment" : "Settings › Keyboard › Experiments (#1186): footer under the two accent color switches.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro-Akzentfarben: die Seite Erscheinungsbild in den Einstellungen, auf der Dictus-Pro-Abonnenten ihre Farbe wählen. Angepasstes Blau: ein Blau, das im hellen Modus besser lesbar ist, für alle. Nur in TestFlight- und Debug-Builds."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colores de acento Pro: la página Apariencia en Ajustes, donde quien está suscrito a Dictus Pro elige su color. Azul ajustado: un azul más legible en modo claro, para todos. Solo en compilaciones TestFlight y Debug."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couleurs d’accent Pro : la page Apparence dans Réglages, où un abonné Dictus Pro choisit sa couleur. Bleu ajusté : un bleu plus lisible en mode clair, pour tout le monde. Builds TestFlight et Debug uniquement."
           }
         }
       }
@@ -5962,6 +6488,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisie par glissement"
+          }
+        }
+      }
+    },
+    "Teal" : {
+      "comment" : "Settings › Appearance (#1186): the accent color Sarcelle, a blue green.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petrol"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verde azulado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sarcelle"
+          }
+        }
+      }
+    },
+    "The app and the keyboard use this color." : {
+      "comment" : "Settings › Appearance (#1186): footer under the swatches for a Dictus Pro user.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App und die Tastatur verwenden diese Farbe."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app y el teclado usan este color."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app et le clavier utilisent cette couleur."
           }
         }
       }
@@ -7210,6 +7782,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Type"
+          }
+        }
+      }
+    },
+    "Violet" : {
+      "comment" : "Settings › Appearance (#1186): the accent color Violet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Violett"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Violeta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Violet"
           }
         }
       }
@@ -17082,7 +17677,99 @@
         }
       }
     },
-    "😊" : {}
+    "😊" : {},
+    "iPhone Duo layout" : {
+      "comment" : "Settings › Keyboard, Debug builds only: switch for the iPhone Duo's own key plane (#1157).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone-Duo-Layout"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disposición iPhone Duo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disposition iPhone Duo"
+          }
+        }
+      }
+    },
+    "iPhone Duo only: Apple's key sizes, folded and open. Debug builds only; off in TestFlight and App Store builds." : {
+      "comment" : "Settings › Keyboard, Debug builds only: footer of the iPhone Duo layout switch (#1157).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur iPhone Duo: Apples Tastengröße, zugeklappt und aufgeklappt. Nur in Debug-Builds; in TestFlight- und App-Store-Builds aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo iPhone Duo: el tamaño de las teclas de Apple, plegado y desplegado. Solo en compilaciones Debug; desactivado en las compilaciones de TestFlight y App Store."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo uniquement : la taille des touches d’Apple, plié et déplié. Builds Debug uniquement ; désactivé dans les builds TestFlight et App Store."
+          }
+        }
+      }
+    },
+    "iPhone Duo heights" : {
+      "comment" : "Settings › Keyboard, Debug builds only: switch for the iPhone Duo's grid heights per posture (#1158).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone-Duo-Höhen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alturas iPhone Duo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hauteurs iPhone Duo"
+          }
+        }
+      }
+    },
+    "iPhone Duo only: the keyboard's height for each posture, so Apple's rows fit. Debug builds only; off in TestFlight and App Store builds." : {
+      "comment" : "Settings › Keyboard, Debug builds only: footer of the iPhone Duo heights switch (#1158).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur iPhone Duo: die Tastaturhöhe für jede Haltung, damit Apples Tastenreihen passen. Nur in Debug-Builds; in TestFlight- und App-Store-Builds aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo iPhone Duo: la altura del teclado en cada postura, para que quepan las filas de Apple. Solo en compilaciones Debug; desactivado en las compilaciones de TestFlight y App Store."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo uniquement : la hauteur du clavier dans chaque posture, pour que les rangées d’Apple y tiennent. Builds Debug uniquement ; désactivé dans les builds TestFlight et App Store."
+          }
+        }
+      }
+    }
   },
   "version" : "1.1"
 }

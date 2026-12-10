@@ -1,5 +1,5 @@
 // DictusApp/Views/KeyboardExperimentsView.swift
-// Settings › Keyboard › Experiments: keyboard features under test, off by default, the user's opt-in.
+// Settings › Keyboard › Experiments: features under test, off by default, the user's opt-in.
 import SwiftUI
 import DictusCore
 
@@ -11,10 +11,19 @@ import DictusCore
 /// `KeyboardFeatureSettings.Defaults`; the one rule between them, adaptive touch acting
 /// only on top of spatial autocorrect, is the type's `isAdaptiveTouchEffective`.
 ///
-/// Since 2.1 only adaptive touch, and the app's dictation stats (#728), are left here: spatial autocorrect, the bilingual check,
+/// Numbers in digits (#1068) is a dictation feature, here because this is the page for
+/// features under test; DictusApp reads it, not the keyboard.
+///
+/// The dictation stats (#728) are the app's too: Home's figure and its stats screen.
+///
+/// Since 2.1 only adaptive touch was left here among the keyboard features, and the
+/// retroactive correction (#980) joined it: spatial autocorrect, the bilingual check,
 /// the English settings, the letter before the apostrophe, everyday French words, the
 /// suggestion bar, swipe typing and the paste pill are on by default and switched on the
-/// Keyboard page (`KeyboardSettingsView`), on every build.
+/// Keyboard page (`KeyboardSettingsView`), on every build. The « iPad layout » switch
+/// (#1174) is the app's, not the keyboard's: it lives here because this is the one
+/// Experiments page. The « iPad keyboard » switch (#1178) is the keyboard's, Debug builds
+/// only.
 struct KeyboardExperimentsView: View {
 
     /// Read, not switched, here: adaptive touch acts only on top of it, and its switch is
@@ -24,6 +33,39 @@ struct KeyboardExperimentsView: View {
 
     @AppStorage(SharedKeys.keyboardAdaptiveTouch, store: UserDefaults(suiteName: AppGroup.identifier))
     private var adaptiveTouch = KeyboardFeatureSettings.Defaults.adaptiveTouch
+
+    /// #980: the next word may correct the word before it. Off by default, like adaptive touch.
+    @AppStorage(SharedKeys.keyboardRetroactiveCorrection, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var retroactiveCorrection = KeyboardFeatureSettings.Defaults.retroactiveCorrection
+
+    @AppStorage(SharedKeys.dictationSpokenNumbersToDigits, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var spokenNumbersToDigits = KeyboardFeatureSettings.Defaults.spokenNumbersToDigits
+
+    /// The « iPad layout » switch (#1174): read by `MainTabView`, acting only on an iPad in
+    /// a wide window (`SidebarNavigationView.isUsed`).
+    @AppStorage(SidebarNavigationView.experimentKey, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var iPadLayout = false
+
+    #if DEBUG
+    /// The « iPad keyboard » switch (#1178): Apple's iPad keyboard, built step by step behind
+    /// it. Acts only on iPad hardware in a Debug build (`KeyboardFeatureSettings.isIPadLayoutEffective`);
+    /// nothing reads it yet.
+    @AppStorage(SharedKeys.keyboardIPadLayout, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var iPadKeyboard = KeyboardFeatureSettings.Defaults.iPadLayout
+    #endif
+
+    /// The Pro accent colour's two test switches (#1186). The rule they feed is
+    /// `AccentSettings.effective`; the page shows them in test builds only.
+    @AppStorage(AccentSettings.Keys.proPaletteSwitch, store: AccentSettings.switchStore)
+    private var proPalette = AccentSettings.Defaults.proPaletteSwitch
+
+    @AppStorage(AccentSettings.Keys.adjustedBlueSwitch, store: AccentSettings.switchStore)
+    private var adjustedBlue = AccentSettings.Defaults.adjustedBlueSwitch
+
+    /// The « Cohere Nano model » switch (#1164): offers Cohere Transcribe 2 Nano on the Models
+    /// screen. Read by `ModelManagerView` through `CohereNanoExperiment`; test builds only.
+    @AppStorage(CohereNanoExperiment.switchKey, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var cohereNano = CohereNanoExperiment.defaultValue
 
     @AppStorage(SharedKeys.experimentDictationStats, store: UserDefaults(suiteName: AppGroup.identifier))
     private var dictationStats = KeyboardFeatureSettings.Defaults.dictationStats
@@ -41,7 +83,23 @@ struct KeyboardExperimentsView: View {
     var body: some View {
         List {
             adaptiveTouchSection
-            dictationStatsSection
+            retroactiveCorrectionSection
+            iPadLayoutSection
+            #if DEBUG
+            iPadKeyboardSection
+            #endif
+            spokenNumbersSection
+            if CohereNanoExperiment.isSwitchAvailable(on: .current) {
+                cohereNanoSection
+            }
+            if AccentSettings.forThisProcess().areSwitchesAvailable {
+                accentSection
+            }
+            // #728: test builds only, like the two above; the App Store build's stats stay
+            // off whatever the switch says (`isDictationStatsEffective`).
+            if BuildChannel.current != .appStore {
+                dictationStatsSection
+            }
         }
         .scrollContentBackground(.hidden)
         .background(Color.dictusBackground.ignoresSafeArea())
@@ -86,6 +144,43 @@ struct KeyboardExperimentsView: View {
     }
 
     // MARK: - Sections
+
+    /// #980: `une machine a laver` becomes `une machine à laver` once `laver` is typed. French
+    /// only; the keyboard reads the switch at its next appearance.
+    private var retroactiveCorrectionSection: some View {
+        Section {
+            Toggle("Fix the previous word", isOn: $retroactiveCorrection)
+                .accessibilityIdentifier("settings.keyboard.experiments.retroactiveCorrection")
+        } footer: {
+            Text("In French, the next word can correct the one before it: « une machine a laver » becomes « une machine à laver ». Undo puts both words back.")
+        }
+    }
+
+    /// The app's sidebar on an iPad (#1174). Shown on every device: on an iPhone it changes
+    /// nothing, which its footer says.
+    private var iPadLayoutSection: some View {
+        Section {
+            Toggle("iPad layout", isOn: $iPadLayout)
+                .accessibilityIdentifier("settings.keyboard.experiments.iPadLayout")
+        } footer: {
+            Text("On an iPad, in a wide window, the app shows a sidebar instead of the tab bar.")
+        }
+    }
+
+    #if DEBUG
+    /// The keyboard's iPad layout (#1178), compiled into Debug builds only: a TestFlight or
+    /// App Store build has no row, and its keyboard ignores whatever is stored. Shown on every
+    /// device, like the « iPad layout » row above: on an iPhone it changes nothing, which its
+    /// footer says.
+    private var iPadKeyboardSection: some View {
+        Section {
+            Toggle("iPad keyboard", isOn: $iPadKeyboard)
+                .accessibilityIdentifier("settings.keyboard.experiments.iPadKeyboard")
+        } footer: {
+            Text("On an iPad only. Nothing changes yet: the keyboard does not read this switch. Debug builds only.")
+        }
+    }
+    #endif
 
     /// Greyed while spatial autocorrect is off: adaptive touch moves the key centres the
     /// spatial decoder reads, and without the decoder it acts on nothing. The switch keeps
@@ -140,6 +235,45 @@ struct KeyboardExperimentsView: View {
                 Text("Learns where you actually tap each key, and reads your taps with those positions. Stays on this \(DeviceNoun.current).")
             }
         }
+    }
+
+    /// Dictated numbers written in digits (`SpokenNumbers`, #1068). Read by the app at each
+    /// dictation, so a flip acts from the next one.
+    private var spokenNumbersSection: some View {
+        Section {
+            Toggle("Numbers in digits", isOn: $spokenNumbersToDigits)
+                .accessibilityIdentifier("settings.keyboard.experiments.spokenNumbers")
+        } footer: {
+            Text("Dictated numbers, dates and times are written in digits: “twenty-three euros” becomes “23 euros”. French and English only.")
+        }
+    }
+
+    /// Cohere Transcribe 2 Nano on the Models screen (#1164). A dictation model, here because
+    /// this is the page for features under test; DictusApp reads it, not the keyboard. Once a
+    /// Nano is downloaded it stays in the Models screen's « Downloaded » section whatever
+    /// this switch says (`CohereNanoExperiment`).
+    private var cohereNanoSection: some View {
+        Section {
+            Toggle("Cohere Nano model", isOn: $cohereNano)
+                .accessibilityIdentifier("settings.keyboard.experiments.cohereNano")
+        } footer: {
+            Text("Offers Cohere Transcribe 2 Nano in Models, to download and dictate with from the app and the keyboard. TestFlight and Debug builds only.")
+        }
+    }
+
+    /// The Pro accent colour (#1186). Each flip reloads `AccentTheme`, so the app repaints at
+    /// once; the keyboard reads the colour at its next start.
+    private var accentSection: some View {
+        Section {
+            Toggle("Pro accent colors", isOn: $proPalette)
+                .accessibilityIdentifier("settings.keyboard.experiments.proPalette")
+            Toggle("Adjusted blue", isOn: $adjustedBlue)
+                .accessibilityIdentifier("settings.keyboard.experiments.adjustedBlue")
+        } footer: {
+            Text("Pro accent colors: Appearance in Settings, where Dictus Pro subscribers pick their color. Adjusted blue: a blue that is easier to read in light mode, for everyone. TestFlight and Debug builds only.")
+        }
+        .onChange(of: proPalette) { _, _ in AccentTheme.shared.reload() }
+        .onChange(of: adjustedBlue) { _, _ in AccentTheme.shared.reload() }
     }
 
     /// #728: not a keyboard feature, but an app one under test, switched here like the rest.

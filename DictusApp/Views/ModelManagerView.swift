@@ -74,6 +74,16 @@ struct ModelManagerView: View {
     /// RAM) cannot change while the view is alive.
     private let deviceCapabilities = DeviceCapabilities.current()
 
+    /// The « Cohere Nano model » switch on the Experiments page (#1164). Read here so a flip
+    /// redraws the list; `CohereNanoExperiment` decides what it means in this build.
+    @AppStorage(CohereNanoExperiment.switchKey, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var cohereNanoSwitch = CohereNanoExperiment.defaultValue
+
+    /// Whether the experiment is on in this build: the switch, never in an App Store build.
+    private var isCohereNanoOffered: Bool {
+        CohereNanoExperiment.isOn(switchValue: cohereNanoSwitch, channel: .current)
+    }
+
     // MARK: - Computed model lists
 
     /// Downloaded models — includes deprecated (Tiny/Base) if user has them on device,
@@ -101,8 +111,12 @@ struct ModelManagerView: View {
     /// nothing and read as Dictus being thin rather than their phone being limited.
     /// The "Downloaded" section above stays ungated so a user who obtained a gated
     /// model under a permissive build can still manage/delete it.
+    ///
+    /// Cohere Nano is offered only while its experiment is on (#1164).
     private var availableModels: [ModelInfo] {
-        ModelInfo.available(on: deviceCapabilities).filter { model in
+        let offersCohereNano = isCohereNanoOffered
+        return ModelInfo.available(on: deviceCapabilities).filter { model in
+            guard CohereNanoExperiment.isOffered(model, experimentOn: offersCohereNano) else { return false }
             let state = modelManager.modelStates[model.identifier] ?? .notDownloaded
             switch state {
             case .downloading, .prewarming, .ready, .error:
@@ -286,6 +300,12 @@ struct ModelManagerView: View {
                         icon: "character.bubble",
                         text: "Nemotron: transcription engine developed by NVIDIA that transcribes in the language chosen in Settings. Nemotron 3.5 ASR model."
                     )
+                    if isCohereNanoOffered {
+                        engineParagraph(
+                            icon: "globe",
+                            text: "Cohere: transcription engine developed by Cohere that transcribes in the language chosen in Settings. Cohere Transcribe 2 Nano model, 14 languages."
+                        )
+                    }
                     engineParagraph(
                         icon: "iphone",
                         text: "Apple: speech recognition built into iOS 26, on the device, in the dictation language chosen in Settings. iOS installs its model."
@@ -299,6 +319,7 @@ struct ModelManagerView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .navigationTitle("Models")
+        .readableContentWidth()
         .background(Color.dictusBackground.ignoresSafeArea())
         // Sync state from onboarding's separate ModelManager instance (Bug #25 fix).
         // WHY onAppear loadState:

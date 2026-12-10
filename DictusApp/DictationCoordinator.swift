@@ -958,9 +958,15 @@ class DictationCoordinator: ObservableObject {
                 // mutes its input (#430), so there is no separate engine-stop step.
                 // Nil is a cancel (or another teardown) that took the recording during the
                 // post-roll: that path owns the status and the cleanup.
-                guard let samples = await audioEngine.collectSamples(
+                guard let recordedSamples = await audioEngine.collectSamples(
                     after: postRoll, sessionID: stopTrace?.sessionID ?? "app"
                 ) else { return }
+                #if DEBUG
+                // `-DictusDebugInjectAudio <wav>`: a simulator proof on known speech (#1068).
+                let samples = Self.injectedAudio(replacing: recordedSamples)
+                #else
+                let samples = recordedSamples
+                #endif
                 stopTrace?.log("samplesCollected")
 
                 guard !samples.isEmpty else {
@@ -1066,9 +1072,30 @@ class DictationCoordinator: ObservableObject {
                 // the back door #414 and #466 closed. With an empty vocabulary the
                 // transcript is handed straight back, which is why this wraps the
                 // call instead of adding a step of its own.
-                let transcript = DictationTranscript.corrected(
+                var transcript = DictationTranscript.corrected(
                     try await transcriptionService.transcribe(audioSamples: samples, languagePolicy: languagePolicy)
                 )
+                // Numbers dictated in words, written in digits (#1068), behind its
+                // Experiments switch, off by default. Here for the vocabulary's reason: one
+                // call serves both origins, before the hand-off and before the polish. The
+                // language is the dictation's, or the keyboard's when the engine detects
+                // (Parakeet ignores the code; auto-detect passes none).
+                if KeyboardFeatureSettings().isSpokenNumbersToDigitsEffective {
+                    let before = transcript.text
+                    transcript = transcript.withSpokenNumbers(
+                        languageCode: languagePolicy.sttLanguageCode ?? languagePolicy.keyboardLanguage.rawValue
+                    )
+                    // Whether it changed the text, never the text: the log is exported.
+                    PersistentLog.log(.diagnosticProbe(
+                        component: "SpokenNumbers", instanceID: "dictation",
+                        action: transcript.text == before ? "unchanged" : "converted",
+                        details: "chars=\(before.count)->\(transcript.text.count)"
+                    ))
+                    #if DEBUG
+                    // Both texts in a Debug build's unified log, for the simulator proof.
+                    DictusLogger.app.info("SpokenNumbers raw=\(before, privacy: .public) final=\(transcript.text, privacy: .public)")
+                    #endif
+                }
                 // Counted here, for every user and both origins (#726): the keyboard's
                 // dictations transcribe in this process too, and this is the one line
                 // both tails below share. Counted once the transcript exists, so a
@@ -1611,6 +1638,9 @@ extension DictationCoordinator {
             // No iOS 16 fallback to write: the app's floor is iOS 17, which is also
             // FluidAudio 0.15.7's, and the catalogue hides Nemotron below it (#558).
             try await ensureNemotronReady(modelName: modelName)
+        case .cohere:
+            // iOS 17, like Nemotron: FluidAudio's floor and the catalogue's gate (#1164).
+            try await ensureCohereNanoReady(modelName: modelName)
         case .whisperKit, .apple:
             // `.apple` is unreachable here: no catalogue entry has that engine, and the
             // Apple choice was resolved above, before any model name.
@@ -1709,11 +1739,22 @@ private extension DictationCoordinator {
                 DictusLogger.app.info("Initializing WhisperKit with model: \(modelName, privacy: .public)")
             }
 
+            // #897: the debug log names the audio encoder's compute units at every load,
+            // so a slow or stuck load on an A20 can be tied to the policy that ran.
+            let audioEncoderPolicy = DeviceCapabilities.current().audioEncoderComputePolicy(forModel: modelName)
+            PersistentLog.log(.diagnosticProbe(
+                component: "WhisperKitLoad",
+                instanceID: modelName,
+                action: "computePolicy",
+                details: "audioEncoder=\(audioEncoderPolicy.logLabel)"
+            ))
+
             let config = WhisperKitConfig(
                 model: modelName,
                 modelFolder: modelFolder.path,
-                // Issues #370/#612: pre-A14 chips need the audio encoder off the Neural Engine.
-                computeOptions: WhisperComputeOptions.current(),
+                // Issues #370/#612: pre-A14 chips need the audio encoder off the Neural Engine;
+                // #897: so does Turbo's on an A20 and later.
+                computeOptions: WhisperComputeOptions.options(for: audioEncoderPolicy),
                 verbose: false,
                 prewarm: true,
                 load: true,
@@ -1833,7 +1874,22 @@ private extension DictationCoordinator {
         )
     }
 
-    /// Load a FluidAudio engine (Parakeet or Nemotron) under the coordinator's rules.
+    /// Initialize the Cohere Transcribe 2 Nano engine (#1164). Nemotron's path, for
+    /// Nemotron's reasons: local-only load, one compile on the Neural Engine at a time.
+    @available(iOS 17.0, *)
+    func ensureCohereNanoReady(modelName: String) async throws {
+        if currentModelName == modelName, whisperKit == nil {
+            return
+        }
+        try await ensureFluidAudioEngineReady(
+            modelName: modelName,
+            component: "CohereNanoLoad",
+            installedDirectory: { CohereNanoEngine.installedModelDirectory() },
+            loadWarmedEngine: { try await self.warmedCohereNanoEngine(modelName: modelName) }
+        )
+    }
+
+    /// Load a FluidAudio engine (Parakeet, Nemotron or Cohere Nano) under the coordinator's rules.
     ///
     /// ONE PATH FOR BOTH (#558). It was Parakeet's alone, and every line of it answers an
     /// issue: the init lock (finding 2), the fail-fast on a missing cache (#249, #252), the
@@ -1986,10 +2042,11 @@ extension DictationCoordinator {
 /// and the class body is at its length budget (#146).
 extension DictationCoordinator {
 
-    /// Handle an audio session interruption that fired while dictation was active.
+    /// Handle an audio session interruption, or a media services reset, that fired
+    /// while dictation was active.
     ///
     /// UnifiedAudioEngine has already stopped the engine and posted the in-process
-    /// notification. The captured audio is still in the engine (#851): a recording
+    /// notification. The captured audio is still in the engine (#851, #933): a recording
     /// is stopped as if the user had tapped stop, and transcribed; a transcription
     /// already running goes on, it no longer needs the microphone. Only a dictation
     /// with nothing to keep fails: cancel the in-flight task, write a "failed"
@@ -2040,10 +2097,17 @@ extension DictationCoordinator {
         cleanupRecordingKeys()
         endPolishHandoff(abandonedAs: "interrupted")
 
-        // updateStatus(.failed) handles both the App Group write and the Darwin
-        // statusChanged post — no manual duplication needed (issue #106 review).
-        updateStatus(.failed)
         LiveActivityManager.shared.endDictationActivityForAudioInterruption()
+        if cause == .mediaServicesReset {
+            // #933: a bare `.failed` is silent, because `startDictation` cleared the error
+            // channel and the keyboard shows only what it finds there. A reset is not the
+            // user's doing, so it says so, held until the user acts like every other failure.
+            handleError(DictationFailureMessage.unexplainedFailure)
+        } else {
+            // updateStatus(.failed) handles both the App Group write and the Darwin
+            // statusChanged post — no manual duplication needed (issue #106 review).
+            updateStatus(.failed)
+        }
 
         if #available(iOS 14.0, *) {
             DictusLogger.app.warning("Dictation cancelled by audio session interruption")

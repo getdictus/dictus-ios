@@ -52,10 +52,12 @@ final class PreA14ParakeetRuleTests: XCTestCase {
         }
     }
 
+    /// Cohere Nano (#1164) has a floor of its own, tested in `CohereNanoTests`.
     func testA14AndLaterGatingIsUnchanged() {
         for (identifier, ram) in a14AndLater {
             let capabilities = device(identifier, ramGB: ram)
-            for model in ModelInfo.allIncludingDeprecated where !ModelInfo.turboIdentifiers.contains(model.identifier) {
+            for model in ModelInfo.allIncludingDeprecated
+            where !ModelInfo.turboIdentifiers.contains(model.identifier) && model.engine != .cohere {
                 XCTAssertNil(model.incompatibilityReason(on: capabilities), "\(identifier) \(model.identifier)")
             }
         }
