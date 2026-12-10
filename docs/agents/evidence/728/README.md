@@ -30,3 +30,15 @@ Merge commit `177e4327` on `feature/728-dictation-stats`, new simulator, same re
 | `12-home-switch-off-after-merge.png` | switch off, Pro (14-day trial) | Home without the figure |
 
 `12` against the pre-merge capture in the same state (the run's `01-home-switch-off.png`, not kept here): the cards are pixel-identical; only rows 2247 to 2620 of 2622 differ, the floating tab bar, which this PR does not touch.
+
+## Languages detected from the text, after merging `develop` (99ba10a1), 2026-12-10
+
+Commit `e414877f` on `feature/728-dictation-stats` (merge `499b65c1`), new simulator, Debug build, `-DictusDebugDictationStats YES -DictusDebugSeedDictationStats YES`, Pro through a running 14-day trial. The seed saves six dictations as automatic detection (`AUTO` in the History) and unmeasured, like records from before the measure: three French, two English, and « Oui, merci ! » (2 words).
+
+| File | State | What it shows |
+| --- | --- | --- |
+| `13-home-trial-badge-stats-card.png` | switch on, trial | Home: the « Pro · 14 jours restants » badge under the wordmark (7bd68a5a) and the stats card |
+| `14-stats-screen-top.png` | same | The stats screen, top |
+| `15-stats-screen-languages.png` | same, scrolled | Langues: Français 63 %, Anglais 37 %, and « 1 dictée trop courte pour être classée » |
+
+None of the six records carries a language: the shares come from `NLLanguageRecognizer` on each stored text, measured when the stats read them (`DictationLanguageCache`), and the History file was left as seeded (checked: `measuredLanguage` absent from all six).
