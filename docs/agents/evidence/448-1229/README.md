@@ -39,3 +39,17 @@ Debug build of the CodeRabbit fix (working tree on a3739461 plus the change comm
 ```text
 [2026-12-11T22:12:34Z] INFO    [lifecycle] <APP> reviewPromptRequested version=2.1.1
 ```
+
+## After CodeRabbit's follow-up (b8a88acf): a sheet opened and closed inside the delay
+
+Same setup, build of the working tree that became b8a88acf. History swiped open about 1 s after activation and closed with its chevron 0.8 s later, both inside the first 2 s:
+
+8. `08-history-opened-closed-in-delay-sheet.png`: the sheet, after a fresh 2 s counted from the close.
+
+```text
+[2026-12-11T22:15:45Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+history opened 22:15:46.9 UTC, closed 22:15:47.8 UTC (driver timestamps)
+[2026-12-11T22:15:50Z] INFO    [lifecycle] <APP> reviewPromptRequested version=2.1.1
+```
+
+Before b8a88acf the request would have gone out about 2 s after activation, at 22:15:47, right as history was closing.
