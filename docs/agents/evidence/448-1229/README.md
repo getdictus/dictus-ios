@@ -28,3 +28,14 @@ Also seen, not captured:
 - A first request (21:31:40, 2 s after the trial announcement was closed) logged the line but no sheet appeared: the simulator was slimmed with simslim's `store` category off, which also removes Apple's review UI. Re-slimmed with `--except store`, the sheet appears (03, 05). A simulator meant to show this sheet needs `simslim on <udid> --except store`.
 
 Not shown here: the keyboard dictation round trip (#23). Starting it records the Mac's microphone; it is covered by `ReviewPromptTests.testAnAppOpenedByAKeyboardDictationIsNotAsked` and by the same `.onOpenURL` path as capture 04, which sets the reason from `KeyboardDictationURL`.
+
+## After CodeRabbit (f199a96f): Home's own sheets
+
+Debug build of the CodeRabbit fix (working tree on a3739461 plus the change committed as f199a96f), new `verify-dictus-ios` simulator, slimmed with `--except store`. Trial announcement closed in a launch without the argument first, then a relaunch with `-DictusDebugReviewPromptUsage YES` and history swiped open within the first second.
+
+6. `06-history-open-no-prompt.png`: history open (a sheet Home presents), 8 s later: no `reviewPromptRequested` line.
+7. `07-history-closed-sheet.png`: history closed with its chevron at 22:12:31 UTC; the request follows a fresh 2 s delay:
+
+```text
+[2026-12-11T22:12:34Z] INFO    [lifecycle] <APP> reviewPromptRequested version=2.1.1
+```
