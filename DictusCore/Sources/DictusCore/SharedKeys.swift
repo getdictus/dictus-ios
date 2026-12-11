@@ -123,6 +123,14 @@ public enum SharedKeys {
     /// `une machine a laver` -> `à laver`, `il ma dit` -> `m'a dit`. See
     /// `KeyboardFeatureSettings.isRetroactiveCorrectionEffective`.
     public static let keyboardRetroactiveCorrection = "dictus.keyboard.retroactiveCorrection"
+    /// Bool, default false: Apple's key plane on the iPhone Duo, read from the keyboard's own
+    /// screen (#1157). Debug builds only, off in Release whatever is stored. See
+    /// `KeyboardFeatureSettings.isDuoKeyPlaneEffective`.
+    public static let keyboardDuoKeyPlane = "dictus.keyboard.duoKeyPlane"
+    /// Bool, default false: the iPhone Duo's grid heights per posture, so the keyboard declares
+    /// the height Apple's rows need there (#1158). Debug builds only, off in Release whatever is
+    /// stored. See `KeyboardFeatureSettings.isDuoGridHeightsEffective`.
+    public static let keyboardDuoGridHeights = "dictus.keyboard.duoGridHeights"
     /// String, an `AppDistribution` raw value (`debug`, `testFlight`, `appStore`): where the
     /// app says it was installed from, written by the app at each activation. The keyboard
     /// reads it to know whether the Experiments page exists, which its own receipt cannot

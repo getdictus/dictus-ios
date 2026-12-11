@@ -705,7 +705,9 @@ final internal class GiellaKeyboardView: UIView,
     /// Whether the finger slid onto that key from another (#1014).
     private(set) var lastTriggerSlid = false
 
-    private var spatialKeysCache: (size: CGSize, rows: Int, keys: SpatialDecoder.Keys)?
+    /// Keyed by the key plane too: the Duo switch (#1157) can change the plane at the same
+    /// size, and the cells' frames with it.
+    private var spatialKeysCache: (size: CGSize, rows: Int, plane: KeyPlaneGeometry?, keys: SpatialDecoder.Keys)?
 
     /// The letter keys of the letter page, where the collection view draws them: what the
     /// spatial decoder scores each tap against. Nil off the letter pages. The normal and
@@ -714,7 +716,8 @@ final internal class GiellaKeyboardView: UIView,
         guard page == .normal || page == .shifted || page == .capslock else { return nil }
         let size = collectionView.bounds.size
         // The rows are part of the key: the number row (#331) moves every letter down.
-        if let cache = spatialKeysCache, cache.size == size, cache.rows == currentPage.count { return cache.keys }
+        if let cache = spatialKeysCache, cache.size == size, cache.rows == currentPage.count,
+           cache.plane == planeGeometry { return cache.keys }
         var centres: [Character: CGPoint] = [:]
         var pitch = CGSize.zero
         var bottom: CGFloat = 0
@@ -740,7 +743,7 @@ final internal class GiellaKeyboardView: UIView,
         }
         guard !centres.isEmpty, pitch.width > 0, pitch.height > 0 else { return nil }
         let keys = SpatialDecoder.Keys(centres: centres, pitch: pitch, bottomRowY: bottom, space: space)
-        spatialKeysCache = (size, currentPage.count, keys)
+        spatialKeysCache = (size, currentPage.count, planeGeometry, keys)
         return keys
     }
 
@@ -1439,9 +1442,17 @@ final internal class GiellaKeyboardView: UIView,
     private func keyPlaneSlots() -> [[KeyPlaneSlot]]? {
         let device = DeviceContext.current
         guard device.isPhone, !shouldUseiPadLayout, bounds.width > 0, bounds.height > 0 else { return nil }
-        let geometry = KeyPlaneGeometry.apple(
-            .forScreen(UIScreen.main.bounds.size),
-            device.isLandscape ? .landscape : .portrait
+        // The Duo switch (#1157, Debug builds only, off by default): off, the plane comes
+        // from `UIScreen.main` as it always did; on, from the screen this view's window is on,
+        // or, outside a window, the last screen a window gave (the height path's memory, so
+        // both follow one posture after a rotation, #1162).
+        let duoLayout = KeyboardFeatureSettings.isDuoKeyPlaneEffective()
+        let geometry = KeyPlaneGeometry.forKeyboard(
+            mainScreen: UIScreen.main.bounds.size,
+            sceneScreen: duoLayout ? KeyboardSceneOrientation.screenSize(seen: window?.windowScene?.screen.bounds.size) : nil,
+            orientation: device.isLandscape ? .landscape : .portrait,
+            isFoldable: device.isFoldable,
+            duoLayout: duoLayout
         )
         planeGeometry = geometry
         return geometry.layout(

@@ -79,6 +79,12 @@ public struct KeyboardFeatureSettings {
         /// Still an experiment (#1068, Titus, 2026-12-08): off, and on the Experiments page
         /// only. A dictation feature, read by DictusApp.
         public static let spokenNumbersToDigits = false
+        /// Off, and a Debug-only switch (#1157, Pierre, 2026-12-07): the iPhone Duo's own key
+        /// plane, still to be checked on a device.
+        public static let duoKeyPlane = false
+        /// Off, and a Debug-only switch of its own (#1158, Pierre, 2026-12-07): the iPhone Duo's
+        /// grid heights, which set the keyboard's declared height (#166).
+        public static let duoGridHeights = false
     }
 
     private let store: UserDefaults
@@ -197,6 +203,18 @@ public struct KeyboardFeatureSettings {
     public var spokenNumbersToDigits: Bool {
         get { bool(SharedKeys.dictationSpokenNumbersToDigits, default: Defaults.spokenNumbersToDigits) }
         nonmutating set { store.set(newValue, forKey: SharedKeys.dictationSpokenNumbersToDigits) }
+    }
+
+    /// The user's choice only. Whether it acts is `isDuoKeyPlaneEffective`.
+    public var duoKeyPlane: Bool {
+        get { bool(SharedKeys.keyboardDuoKeyPlane, default: Defaults.duoKeyPlane) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardDuoKeyPlane) }
+    }
+
+    /// The user's choice only. Whether it acts is `isDuoGridHeightsEffective`.
+    public var duoGridHeights: Bool {
+        get { bool(SharedKeys.keyboardDuoGridHeights, default: Defaults.duoGridHeights) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardDuoGridHeights) }
     }
 
     // MARK: - Rules
@@ -372,6 +390,59 @@ public struct KeyboardFeatureSettings {
         switch configuration {
         case .debug: return stored()
         case .release: return true
+        }
+    }
+
+    /// The iPhone Duo key plane (#1157, `KeyPlaneGeometry.forKeyboard`): the stored switch in a
+    /// Debug build, off in Release. The keyboard reads it each time it lays out its keys.
+    public var isDuoKeyPlaneEffective: Bool { Self.offInRelease(duoKeyPlane, in: configuration) }
+
+    /// The same rule read straight from `store`, for the keyboard's layout pass, which runs
+    /// on every page change: a Release build reads nothing at all, not even the channel
+    /// `forKeyboard` would read.
+    public static func isDuoKeyPlaneEffective(
+        store: @autoclosure () -> UserDefaults = AppGroup.defaults,
+        in configuration: BuildConfiguration = .current
+    ) -> Bool {
+        offInRelease(
+            store().object(forKey: SharedKeys.keyboardDuoKeyPlane) as? Bool ?? Defaults.duoKeyPlane,
+            in: configuration
+        )
+    }
+
+    /// The iPhone Duo grid heights (#1158, `DuoGridHeight`): the stored switch in a Debug
+    /// build, off in Release. The keyboard reads it each time it computes its height.
+    ///
+    /// WHY a switch of its own and not « Disposition iPhone Duo » (#1157): this one moves the
+    /// declared height (#166), the zone that has regressed three times, and the key plane does
+    /// not. Apart, a device test can turn the heights off and keep the plane, and tell which
+    /// of the two a fault comes from; each one alone is safe (the plane falls back to its even
+    /// grid where the grid is too short, and a taller grid keeps its keys at the bottom).
+    public var isDuoGridHeightsEffective: Bool { Self.offInRelease(duoGridHeights, in: configuration) }
+
+    /// The same rule read straight from `store`, for the keyboard's height computation: a
+    /// Release build reads nothing at all.
+    public static func isDuoGridHeightsEffective(
+        store: @autoclosure () -> UserDefaults = AppGroup.defaults,
+        in configuration: BuildConfiguration = .current
+    ) -> Bool {
+        offInRelease(
+            store().object(forKey: SharedKeys.keyboardDuoGridHeights) as? Bool ?? Defaults.duoGridHeights,
+            in: configuration
+        )
+    }
+
+    /// A Debug-only switch for a change still being checked: the stored switch in a Debug
+    /// build, off in a Release build (TestFlight and App Store), whatever is stored. The
+    /// opposite of `alwaysOnInRelease(_:in:)`, which is for features that ship.
+    ///
+    /// WHY off rather than the stored value: the switch is shown in Debug builds only, so a
+    /// Release build must behave as if nobody had touched it, byte for byte as before the
+    /// change. `stored` is an autoclosure, so Release never reads the store.
+    public static func offInRelease(_ stored: @autoclosure () -> Bool, in configuration: BuildConfiguration) -> Bool {
+        switch configuration {
+        case .debug: return stored()
+        case .release: return false
         }
     }
 

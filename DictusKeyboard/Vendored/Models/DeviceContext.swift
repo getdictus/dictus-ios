@@ -17,6 +17,8 @@ struct DeviceContext {
     var isPad: Bool { device.isPad }
     var isPhone: Bool { device.isPhone }
     var hasSensorHousing: Bool { device.hasSensorHousing }
+    /// The iPhone Duo (`iPhone19,4`), and its simulator. DeviceKit 5.10.0 (#1156).
+    var isFoldable: Bool { device.isFoldable }
 
     var screenInches: CGFloat {
         let maxSupportedInches = 13.0
@@ -115,6 +117,28 @@ enum KeyboardSceneOrientation {
             screenSize: UIScreen.main.bounds.size
         )
     }
+
+    /// The screen the keyboard is on, for the iPhone Duo's grid heights (#1158): the window
+    /// scene's, else the last one a scene gave, else `UIScreen.main` (before any scene was
+    /// seen, the first `viewDidLoad` of the process). The order is `KeyboardScreenMemory`'s,
+    /// tested in DictusCore.
+    ///
+    /// Read by the height path only on a foldable iPhone with « Hauteurs iPhone Duo » on
+    /// (`KeyboardHeightProvider.duoPosture(for:)`), and by the key plane only with
+    /// « Disposition iPhone Duo » on (`screenSize(seen:)`), so neither switch off reads it.
+    static var screenSize: CGSize { screenSize(seen: nil) }
+
+    /// The same memory, given the screen of the window a caller is in when it has one: the
+    /// key grid's own window, which the plane read before (#1157). Both paths share this one
+    /// memory, so a plane computed outside a window (the re-presentation after a rotation,
+    /// `viewWillAppear` → `updateTheme`) picks the posture the height was chosen for, not the
+    /// cover `UIScreen.main` reports on the open panel (CodeRabbit on #1162).
+    static func screenSize(seen: CGSize?) -> CGSize {
+        screenMemory.resolve(sceneScreen: seen ?? scene?.screen.bounds.size, mainScreen: UIScreen.main.bounds.size)
+    }
+
+    /// One per extension process, like `memory`, for the same reason.
+    private static var screenMemory = KeyboardScreenMemory()
 
     /// For the `computeKbHeight` log: the source, the scene's raw orientation
     /// (0 = none or unknown, 1 portrait, 3 / 4 landscape) and the scene's screen, which
