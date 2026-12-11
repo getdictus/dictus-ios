@@ -254,9 +254,12 @@ final class SpokenNumbersTests: XCTestCase {
         let suite = "SpokenNumbersTests.\(UUID().uuidString)"
         let store = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { store.removePersistentDomain(forName: suite) }
-        let settings = KeyboardFeatureSettings(store: store, channel: .appStore, configuration: .release)
-        XCTAssertFalse(settings.isSpokenNumbersToDigitsEffective)
-        settings.spokenNumbersToDigits = true
-        XCTAssertTrue(settings.isSpokenNumbersToDigitsEffective)
+        let testFlight = KeyboardFeatureSettings(store: store, channel: .testBuild, configuration: .release)
+        XCTAssertFalse(testFlight.isSpokenNumbersToDigitsEffective)
+        testFlight.spokenNumbersToDigits = true
+        XCTAssertTrue(testFlight.isSpokenNumbersToDigitsEffective)
+        // The App Store build reads the default whatever is stored (#1203).
+        let appStore = KeyboardFeatureSettings(store: store, channel: .appStore, configuration: .release)
+        XCTAssertFalse(appStore.isSpokenNumbersToDigitsEffective)
     }
 }

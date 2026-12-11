@@ -1,5 +1,5 @@
 // DictusApp/Views/KeyboardSettingsView.swift
-// Settings › Keyboard: layout, typing, feedback, learned words, and the test builds' Experiments row.
+// Settings › Keyboard: layout, typing, feedback, learned words.
 import SwiftUI
 import DictusCore
 
@@ -147,16 +147,8 @@ struct KeyboardSettingsView: View {
                 duoGridHeightsSection
             }
 
-            // Every build since 2.1, the App Store one included (`isExperimentsPageVisible`):
-            // adaptive touch ships there as an opt-in experiment, off by default.
-            if KeyboardFeatureSettings().isExperimentsPageVisible {
-                Section {
-                    NavigationLink("Experiments", value: Page.experiments)
-                    .accessibilityIdentifier("settings.keyboard.experiments")
-                } footer: {
-                    Text("Keyboard features still being tested, off by default.")
-                }
-            }
+            // The Experiments row left this page for Settings in #1203 (`ExperimentsMenu`):
+            // test builds only, and several of its switches are not the keyboard's.
         }
         .scrollContentBackground(.hidden)
         .background(Color.dictusBackground.ignoresSafeArea())
@@ -164,7 +156,6 @@ struct KeyboardSettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(for: Page.self) { page in
             switch page {
-            case .experiments: KeyboardExperimentsView()
             case .sounds: SoundSettingsView()
             }
         }
@@ -174,7 +165,6 @@ struct KeyboardSettingsView: View {
     /// stack holding them can be emptied: the iPad's Settings column does, when another
     /// page is chosen beside the list (`SidebarNavigationView`).
     enum Page: Hashable {
-        case experiments
         case sounds
     }
 

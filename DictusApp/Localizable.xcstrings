@@ -5041,7 +5041,7 @@
       }
     },
     "Experiments" : {
-      "comment" : "Settings › Keyboard: the row and page title for keyboard features under test (TestFlight and Debug only).",
+      "comment" : "Settings: the row and page title for features under test (#1203, TestFlight and Debug only).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5059,6 +5059,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Expériences"
+          }
+        }
+      }
+    },
+    "Features still being tested, off by default. TestFlight and Debug builds only." : {
+      "comment" : "Settings: footer under the Experiments row (#1203), shown in TestFlight and Debug builds only.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funktionen, die noch getestet werden, standardmäßig aus. Nur in TestFlight- und Debug-Builds."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciones aún en pruebas, desactivadas por defecto. Solo en compilaciones TestFlight y Debug."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonctions encore en test, désactivées par défaut. Builds TestFlight et Debug uniquement."
           }
         }
       }
@@ -5450,29 +5473,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inactif : activez la correction spatiale (réglages du clavier) pour que le toucher adaptatif fonctionne."
-          }
-        }
-      }
-    },
-    "Keyboard features still being tested, off by default." : {
-      "comment" : "Settings › Keyboard: footer under the Experiments row.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tastaturfunktionen, die noch getestet werden, standardmäßig aus."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Funciones del teclado aún en pruebas, desactivadas por defecto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fonctions du clavier encore en test, désactivées par défaut."
           }
         }
       }
