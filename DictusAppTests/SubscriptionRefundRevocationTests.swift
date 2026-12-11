@@ -68,12 +68,25 @@ final class SubscriptionRefundRevocationTests: XCTestCase {
             proStatus.isPaid && manager.refundableTransactionID == transaction.id
         }
 
+        // Watches what StoreKit delivers, beside the manager's own listener, so a failure
+        // says whether the revocation never arrived or arrived and was not acted on.
+        let delivered = RevocationDelivery(transactionID: transaction.id)
+        let watcher = Task { await delivered.watch() }
+        defer { watcher.cancel() }
+
         // Apple grants the refund: the transaction is revoked.
         try session.refundTransaction(identifier: UInt(transaction.id))
 
         // No scan asked from here on.
-        try await Self.waitUntil("Pro off after the refund of \(productID)") {
-            !proStatus.isPaid
+        let deadline = Date().addingTimeInterval(10)
+        while proStatus.isPaid, Date() < deadline {
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        if proStatus.isPaid {
+            XCTFail("Pro still on 10 s after the refund of \(productID). "
+                    + "\(await Self.storeKitView(of: transaction.id, productID: productID)), "
+                    + "Transaction.updates delivered the revocation: \(delivered.seen)",
+                    file: file, line: line)
         }
         XCTAssertFalse(proStatus.isProActive, "no trial in this test, so nothing else grants Pro",
                        file: file, line: line)
@@ -82,6 +95,21 @@ final class SubscriptionRefundRevocationTests: XCTestCase {
                      file: file, line: line)
         XCTAssertFalse(AppGroup.defaults.bool(forKey: SharedKeys.proActive),
                        "the keyboard would still read Pro", file: file, line: line)
+    }
+
+    /// What StoreKit answers about the transaction right now, for a failure message.
+    private static func storeKitView(of id: UInt64, productID: String) async -> String {
+        var latest = "none"
+        if case .verified(let transaction)? = await Transaction.latest(for: productID) {
+            latest = "id=\(transaction.id) revoked=\(transaction.revocationDate != nil)"
+        }
+        var listed: [String] = []
+        for await result in Transaction.currentEntitlements {
+            if case .verified(let transaction) = result {
+                listed.append("\(transaction.productID) id=\(transaction.id) revoked=\(transaction.revocationDate != nil)")
+            }
+        }
+        return "Transaction.latest: \(latest); currentEntitlements: \(listed.isEmpty ? "none" : listed.joined(separator: ", "))"
     }
 
     private static func storeKitOwns(_ productID: String) async -> Bool {
@@ -102,5 +130,25 @@ final class SubscriptionRefundRevocationTests: XCTestCase {
             try await Task.sleep(for: .milliseconds(100))
         }
         XCTFail("timed out: \(what)")
+    }
+}
+
+/// Whether `Transaction.updates` delivered the revocation of one transaction.
+@MainActor
+private final class RevocationDelivery {
+    let transactionID: UInt64
+    private(set) var seen = false
+
+    init(transactionID: UInt64) {
+        self.transactionID = transactionID
+    }
+
+    func watch() async {
+        for await result in Transaction.updates {
+            if case .verified(let transaction) = result, transaction.id == transactionID,
+               transaction.revocationDate != nil {
+                seen = true
+            }
+        }
     }
 }
