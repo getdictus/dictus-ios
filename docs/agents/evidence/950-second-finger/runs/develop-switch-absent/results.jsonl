@@ -1,0 +1,13 @@
+{"wall":1797005040.9318161,"op":"tap","name":"caret-end","readout":"R:t 140-140 len=140 «amp de test.|»","t":1.4334149360656738}
+{"op":"gesture-start","name":"sel-tap","wall":1797005040.931978,"t":1.4335780143737793}
+{"wall":1797005042.551199,"op":"gesture-end","name":"sel-tap","ok":true,"t":3.052791953086853}
+{"t":4.224856972694397,"op":"after","wall":1797005043.7232571,"name":"sel-tap","readout":"R:t 127-127 len=140 «ernière du c|hamp de »","log":"L:13343:140 41762:134 42170:127"}
+{"wall":1797005044.8403859,"op":"tap","name":"caret-end-2","readout":"R:t 140-140 len=140 «amp de test.|»","t":5.3419849872589111}
+{"op":"gesture-start","name":"sel-hold","wall":1797005044.840451,"t":5.3420519828796387}
+{"wall":1797005046.562923,"op":"gesture-end","name":"sel-hold","ok":true,"t":7.064518928527832}
+{"t":8.2402030229568481,"op":"after","wall":1797005047.7386031,"name":"sel-hold","readout":"R:t 24-24 len=140 «ne du texte.|⏎Deuxièm»","log":"L:13343:140 41762:134 42170:127 43806:140 45659:134 45973:127 46279:58 46313:24"}
+{"wall":1797005048.8444541,"op":"tap","name":"caret-end-3","readout":"R:t 140-140 len=140 «amp de test.|»","t":9.3460530042648315}
+{"op":"gesture-start","name":"sel-tap-up","wall":1797005048.8445311,"t":9.3461309671401978}
+{"wall":1797005050.9592719,"op":"gesture-end","name":"sel-tap-up","ok":true,"t":11.460868000984192}
+{"t":12.646332979202271,"op":"after","wall":1797005052.144732,"name":"sel-tap-up","readout":"R:t 76-76 len=140 «la première.|⏎Troisiè»","log":"L:13343:140 41762:134 42170:127 43806:140 45659:134 45973:127 46279:58 46313:24 47821:140 50551:76"}
+{"op":"done","t":12.646368980407715,"wall":1797005052.144768}

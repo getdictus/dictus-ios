@@ -1,0 +1,540 @@
+getpwuid_r did not find a match for uid 501
+Filtering the log data using "composedMessage CONTAINS "TP950""
+Timestamp               Ty Process[PID:TID]
+17:04:01.347 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=1 n=1 loc=(218.0, 190.99999999999994) tp=0
+17:04:01.347 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 trackpad init touch=-5445
+17:04:01.698 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=2 n=1 loc=(178.0, 190.99999999999994) tp=1
+17:04:01.700 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.moved n=1 pts=["-5445:(178.0, 190.99999999999994)"]
+17:04:01.701 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(218.0, 190.99999999999994) offset=0
+17:04:01.701 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(217.33333333333331, 190.99999999999994) offset=0
+17:04:01.701 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(216.66666666666666, 190.99999999999994) offset=0
+17:04:01.701 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(216.0, 190.99999999999994) offset=0
+17:04:01.701 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(215.33333333333331, 190.99999999999994) offset=-1
+17:04:01.701 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:01.704 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(214.66666666666666, 190.99999999999994) offset=0
+17:04:01.704 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(214.0, 190.99999999999994) offset=0
+17:04:01.704 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(213.33333333333331, 190.99999999999994) offset=0
+17:04:01.704 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(212.66666666666666, 190.99999999999994) offset=0
+17:04:01.705 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(212.0, 190.99999999999994) offset=0
+17:04:01.705 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(211.33333333333331, 190.99999999999994) offset=0
+17:04:01.705 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(210.66666666666666, 190.99999999999994) offset=0
+17:04:01.705 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(210.0, 190.99999999999994) offset=-1
+17:04:01.705 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:01.705 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(209.33333333333331, 190.99999999999994) offset=0
+17:04:01.705 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(208.66666666666666, 190.99999999999994) offset=0
+17:04:01.705 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(208.0, 190.99999999999994) offset=0
+17:04:01.705 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(207.33333333333331, 190.99999999999994) offset=0
+17:04:01.706 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(206.66666666666666, 190.99999999999994) offset=0
+17:04:01.706 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(206.0, 190.99999999999994) offset=0
+17:04:01.706 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(205.33333333333331, 190.99999999999994) offset=0
+17:04:01.706 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(204.66666666666666, 190.99999999999994) offset=0
+17:04:01.706 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(204.0, 190.99999999999994) offset=0
+17:04:01.706 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(203.33333333333331, 190.99999999999994) offset=-1
+17:04:01.706 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:01.706 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(202.66666666666666, 190.99999999999994) offset=0
+17:04:01.707 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(202.0, 190.99999999999994) offset=0
+17:04:01.707 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(201.33333333333331, 190.99999999999994) offset=0
+17:04:01.707 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(200.66666666666666, 190.99999999999994) offset=0
+17:04:01.707 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(200.0, 190.99999999999994) offset=0
+17:04:01.707 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(199.33333333333331, 190.99999999999994) offset=0
+17:04:01.707 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(198.66666666666666, 190.99999999999994) offset=0
+17:04:01.707 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(198.0, 190.99999999999994) offset=0
+17:04:01.707 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(197.33333333333331, 190.99999999999994) offset=0
+17:04:01.707 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(196.66666666666666, 190.99999999999994) offset=0
+17:04:01.708 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(196.0, 190.99999999999994) offset=0
+17:04:01.708 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(195.33333333333331, 190.99999999999994) offset=0
+17:04:01.708 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(194.66666666666666, 190.99999999999994) offset=0
+17:04:01.708 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(194.0, 190.99999999999994) offset=-1
+17:04:01.708 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:01.708 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(193.33333333333331, 190.99999999999994) offset=0
+17:04:01.708 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(192.66666666666666, 190.99999999999994) offset=0
+17:04:01.708 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(192.0, 190.99999999999994) offset=0
+17:04:01.708 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(191.33333333333331, 190.99999999999994) offset=0
+17:04:01.708 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(190.66666666666666, 190.99999999999994) offset=0
+17:04:01.709 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(190.0, 190.99999999999994) offset=0
+17:04:01.709 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(189.33333333333331, 190.99999999999994) offset=0
+17:04:01.709 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(188.66666666666666, 190.99999999999994) offset=0
+17:04:01.709 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(188.0, 190.99999999999994) offset=0
+17:04:01.709 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(187.33333333333331, 190.99999999999994) offset=0
+17:04:01.709 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(186.66666666666666, 190.99999999999994) offset=-1
+17:04:01.709 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:01.709 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(186.0, 190.99999999999994) offset=0
+17:04:01.709 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(185.33333333333331, 190.99999999999994) offset=0
+17:04:01.710 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(184.66666666666666, 190.99999999999994) offset=0
+17:04:01.710 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(184.0, 190.99999999999994) offset=0
+17:04:01.710 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(183.33333333333331, 190.99999999999994) offset=0
+17:04:01.710 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(182.66666666666666, 190.99999999999994) offset=0
+17:04:01.710 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(182.0, 190.99999999999994) offset=0
+17:04:01.710 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(181.33333333333331, 190.99999999999994) offset=-1
+17:04:01.710 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:01.711 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(180.66666666666666, 190.99999999999994) offset=0
+17:04:01.711 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(180.0, 190.99999999999994) offset=0
+17:04:01.711 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(179.33333333333331, 190.99999999999994) offset=0
+17:04:01.711 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(178.66666666666666, 190.99999999999994) offset=0
+17:04:01.711 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(178.0, 190.99999999999994) offset=0
+17:04:01.712 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=2 n=1 loc=(178.0, 190.99999999999994) tp=1
+17:04:01.712 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.began n=1 pts=["-1697:(138.0, 29.99999999999997)"]
+17:04:01.713 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.ended tp=1 n=1 pts=["-1697:(138.0, 29.99999999999997)"]
+17:04:01.742 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 refresh offset=0
+17:04:01.833 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 refresh offset=0
+17:04:01.865 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=2 n=1 loc=(178.0, 190.99999999999994) tp=1
+17:04:01.865 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.began n=1 pts=["-1697:(138.0, 29.99999999999997)"]
+17:04:01.947 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.ended tp=1 n=1 pts=["-1697:(138.0, 29.99999999999997)"]
+17:04:02.132 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=2 n=1 loc=(143.66666666666666, 190.99999999999994) tp=1
+17:04:02.133 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.moved n=1 pts=["-5445:(143.66666666666666, 190.99999999999994)"]
+17:04:02.133 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(178.0, 190.99999999999994) offset=0
+17:04:02.133 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(177.33333333333331, 190.99999999999994) offset=0
+17:04:02.134 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(176.66666666666666, 190.99999999999994) offset=0
+17:04:02.134 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(176.0, 190.99999999999994) offset=0
+17:04:02.135 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(175.66666666666666, 190.99999999999994) offset=0
+17:04:02.135 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(175.0, 190.99999999999994) offset=-1
+17:04:02.135 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:02.135 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(174.33333333333331, 190.99999999999994) offset=0
+17:04:02.136 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(173.66666666666666, 190.99999999999994) offset=0
+17:04:02.136 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(173.0, 190.99999999999994) offset=0
+17:04:02.136 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(172.33333333333331, 190.99999999999994) offset=0
+17:04:02.136 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(171.66666666666666, 190.99999999999994) offset=0
+17:04:02.136 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(171.0, 190.99999999999994) offset=0
+17:04:02.137 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(170.66666666666666, 190.99999999999994) offset=0
+17:04:02.137 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(170.0, 190.99999999999994) offset=0
+17:04:02.137 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(169.33333333333331, 190.99999999999994) offset=0
+17:04:02.137 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(168.66666666666666, 190.99999999999994) offset=0
+17:04:02.137 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(168.0, 190.99999999999994) offset=0
+17:04:02.137 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(167.33333333333331, 190.99999999999994) offset=0
+17:04:02.138 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(166.66666666666666, 190.99999999999994) offset=0
+17:04:02.138 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(166.0, 190.99999999999994) offset=0
+17:04:02.138 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(165.66666666666666, 190.99999999999994) offset=0
+17:04:02.138 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(165.0, 190.99999999999994) offset=-1
+17:04:02.138 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:02.139 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(164.33333333333331, 190.99999999999994) offset=0
+17:04:02.139 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(163.66666666666666, 190.99999999999994) offset=0
+17:04:02.139 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(163.0, 190.99999999999994) offset=0
+17:04:02.139 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(162.33333333333331, 190.99999999999994) offset=0
+17:04:02.139 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(161.66666666666666, 190.99999999999994) offset=0
+17:04:02.139 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(161.0, 190.99999999999994) offset=0
+17:04:02.140 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(160.66666666666666, 190.99999999999994) offset=0
+17:04:02.140 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(160.0, 190.99999999999994) offset=0
+17:04:02.140 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(159.33333333333331, 190.99999999999994) offset=0
+17:04:02.140 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(158.66666666666666, 190.99999999999994) offset=0
+17:04:02.140 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(158.0, 190.99999999999994) offset=-1
+17:04:02.140 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:02.141 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(157.33333333333331, 190.99999999999994) offset=0
+17:04:02.141 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(156.66666666666666, 190.99999999999994) offset=0
+17:04:02.141 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(156.0, 190.99999999999994) offset=0
+17:04:02.141 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(155.66666666666666, 190.99999999999994) offset=0
+17:04:02.141 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(155.0, 190.99999999999994) offset=0
+17:04:02.141 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(154.33333333333331, 190.99999999999994) offset=0
+17:04:02.142 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(153.66666666666666, 190.99999999999994) offset=0
+17:04:02.142 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(153.0, 190.99999999999994) offset=0
+17:04:02.142 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(152.33333333333331, 190.99999999999994) offset=0
+17:04:02.142 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(151.66666666666666, 190.99999999999994) offset=0
+17:04:02.142 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(151.0, 190.99999999999994) offset=-1
+17:04:02.142 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:02.143 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(150.66666666666666, 190.99999999999994) offset=0
+17:04:02.143 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(150.0, 190.99999999999994) offset=0
+17:04:02.143 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(149.33333333333331, 190.99999999999994) offset=0
+17:04:02.143 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(148.66666666666666, 190.99999999999994) offset=0
+17:04:02.143 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(148.0, 190.99999999999994) offset=0
+17:04:02.144 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(147.33333333333331, 190.99999999999994) offset=0
+17:04:02.144 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(146.66666666666666, 190.99999999999994) offset=0
+17:04:02.144 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(146.0, 190.99999999999994) offset=0
+17:04:02.144 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(145.66666666666666, 190.99999999999994) offset=0
+17:04:02.144 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(145.0, 190.99999999999994) offset=0
+17:04:02.144 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(144.33333333333331, 190.99999999999994) offset=0
+17:04:02.145 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(143.66666666666666, 190.99999999999994) offset=0
+17:04:02.148 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=2 n=1 loc=(118.0, 190.99999999999994) tp=1
+17:04:02.148 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.moved n=1 pts=["-5445:(118.0, 190.99999999999994)"]
+17:04:02.149 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(143.0, 190.99999999999994) offset=0
+17:04:02.149 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(142.33333333333331, 190.99999999999994) offset=0
+17:04:02.149 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(141.66666666666666, 190.99999999999994) offset=0
+17:04:02.149 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(141.0, 190.99999999999994) offset=0
+17:04:02.149 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(140.66666666666666, 190.99999999999994) offset=0
+17:04:02.149 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(140.0, 190.99999999999994) offset=0
+17:04:02.149 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(139.33333333333331, 190.99999999999994) offset=0
+17:04:02.150 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(138.66666666666666, 190.99999999999994) offset=-1
+17:04:02.150 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:02.150 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(138.0, 190.99999999999994) offset=0
+17:04:02.150 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(137.33333333333331, 190.99999999999994) offset=0
+17:04:02.150 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(136.66666666666666, 190.99999999999994) offset=0
+17:04:02.150 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(136.0, 190.99999999999994) offset=0
+17:04:02.151 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(135.66666666666666, 190.99999999999994) offset=0
+17:04:02.151 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(135.0, 190.99999999999994) offset=0
+17:04:02.151 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(134.33333333333331, 190.99999999999994) offset=0
+17:04:02.151 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(133.66666666666666, 190.99999999999994) offset=0
+17:04:02.151 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(133.0, 190.99999999999994) offset=0
+17:04:02.151 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(132.33333333333331, 190.99999999999994) offset=0
+17:04:02.152 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(131.66666666666666, 190.99999999999994) offset=0
+17:04:02.152 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(131.0, 190.99999999999994) offset=0
+17:04:02.152 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(130.66666666666666, 190.99999999999994) offset=0
+17:04:02.152 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(130.0, 190.99999999999994) offset=0
+17:04:02.152 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(129.33333333333331, 190.99999999999994) offset=0
+17:04:02.152 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(128.66666666666666, 190.99999999999994) offset=0
+17:04:02.153 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(128.0, 190.99999999999994) offset=0
+17:04:02.153 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(127.33333333333333, 190.99999999999994) offset=-1
+17:04:02.153 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:02.153 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(126.66666666666666, 190.99999999999994) offset=0
+17:04:02.153 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(126.0, 190.99999999999994) offset=0
+17:04:02.153 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(125.66666666666666, 190.99999999999994) offset=0
+17:04:02.154 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(125.0, 190.99999999999994) offset=0
+17:04:02.154 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(124.33333333333333, 190.99999999999994) offset=0
+17:04:02.154 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(123.66666666666666, 190.99999999999994) offset=0
+17:04:02.154 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(123.0, 190.99999999999994) offset=0
+17:04:02.154 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(122.33333333333333, 190.99999999999994) offset=0
+17:04:02.155 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(121.66666666666666, 190.99999999999994) offset=0
+17:04:02.155 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(121.0, 190.99999999999994) offset=0
+17:04:02.155 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(120.66666666666666, 190.99999999999994) offset=0
+17:04:02.155 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(120.0, 190.99999999999994) offset=0
+17:04:02.155 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(119.33333333333333, 190.99999999999994) offset=0
+17:04:02.155 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(118.66666666666666, 190.99999999999994) offset=0
+17:04:02.155 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(118.0, 190.99999999999994) offset=-1
+17:04:02.156 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:02.156 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(118.0, 190.99999999999994) offset=0
+17:04:02.156 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(118.0, 190.99999999999994) offset=0
+17:04:02.156 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(118.0, 190.99999999999994) offset=0
+17:04:02.187 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 refresh offset=0
+17:04:02.277 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 refresh offset=0
+17:04:02.348 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=3 n=1 loc=(118.0, 190.99999999999994) tp=1
+17:04:02.349 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.ended tp=1 n=1 pts=["-5445:(118.0, 190.99999999999994)"]
+17:04:02.349 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lift offset=0
+17:04:05.266 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=1 n=1 loc=(218.0, 190.99999999999994) tp=0
+17:04:05.267 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 trackpad init touch=-5445
+17:04:05.631 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=2 n=1 loc=(178.0, 190.99999999999994) tp=1
+17:04:05.632 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.moved n=1 pts=["-5445:(178.0, 190.99999999999994)"]
+17:04:05.632 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(217.33333333333331, 190.99999999999994) offset=0
+17:04:05.632 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(216.66666666666666, 190.99999999999994) offset=0
+17:04:05.632 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(216.0, 190.99999999999994) offset=0
+17:04:05.632 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(215.33333333333331, 190.99999999999994) offset=-1
+17:04:05.632 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:05.633 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(214.66666666666666, 190.99999999999994) offset=0
+17:04:05.633 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(214.0, 190.99999999999994) offset=0
+17:04:05.633 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(213.33333333333331, 190.99999999999994) offset=0
+17:04:05.633 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(212.66666666666666, 190.99999999999994) offset=0
+17:04:05.633 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(212.0, 190.99999999999994) offset=0
+17:04:05.633 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(211.33333333333331, 190.99999999999994) offset=0
+17:04:05.633 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(210.66666666666666, 190.99999999999994) offset=0
+17:04:05.633 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(210.0, 190.99999999999994) offset=-1
+17:04:05.634 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:05.634 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(209.33333333333331, 190.99999999999994) offset=0
+17:04:05.634 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(208.66666666666666, 190.99999999999994) offset=0
+17:04:05.634 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(208.0, 190.99999999999994) offset=0
+17:04:05.634 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(207.33333333333331, 190.99999999999994) offset=0
+17:04:05.634 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(206.66666666666666, 190.99999999999994) offset=0
+17:04:05.634 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(206.0, 190.99999999999994) offset=0
+17:04:05.634 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(205.33333333333331, 190.99999999999994) offset=0
+17:04:05.635 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(204.66666666666666, 190.99999999999994) offset=0
+17:04:05.635 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(204.0, 190.99999999999994) offset=0
+17:04:05.635 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(203.33333333333331, 190.99999999999994) offset=-1
+17:04:05.635 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:05.635 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(202.66666666666666, 190.99999999999994) offset=0
+17:04:05.635 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(202.0, 190.99999999999994) offset=0
+17:04:05.635 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(201.33333333333331, 190.99999999999994) offset=0
+17:04:05.635 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(200.66666666666666, 190.99999999999994) offset=0
+17:04:05.635 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(200.0, 190.99999999999994) offset=0
+17:04:05.636 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(199.33333333333331, 190.99999999999994) offset=0
+17:04:05.636 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(198.66666666666666, 190.99999999999994) offset=0
+17:04:05.636 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(198.0, 190.99999999999994) offset=0
+17:04:05.636 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(197.33333333333331, 190.99999999999994) offset=0
+17:04:05.636 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(196.66666666666666, 190.99999999999994) offset=0
+17:04:05.636 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(196.0, 190.99999999999994) offset=0
+17:04:05.636 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(195.33333333333331, 190.99999999999994) offset=0
+17:04:05.636 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(194.66666666666666, 190.99999999999994) offset=0
+17:04:05.636 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(194.0, 190.99999999999994) offset=-1
+17:04:05.637 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:05.637 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(193.33333333333331, 190.99999999999994) offset=0
+17:04:05.637 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(192.66666666666666, 190.99999999999994) offset=0
+17:04:05.637 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(192.0, 190.99999999999994) offset=0
+17:04:05.637 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(191.33333333333331, 190.99999999999994) offset=0
+17:04:05.637 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(190.66666666666666, 190.99999999999994) offset=0
+17:04:05.637 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(190.0, 190.99999999999994) offset=0
+17:04:05.637 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(189.33333333333331, 190.99999999999994) offset=0
+17:04:05.638 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(188.66666666666666, 190.99999999999994) offset=0
+17:04:05.638 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(188.0, 190.99999999999994) offset=0
+17:04:05.638 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(187.33333333333331, 190.99999999999994) offset=0
+17:04:05.638 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(186.66666666666666, 190.99999999999994) offset=-1
+17:04:05.638 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:05.638 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(186.0, 190.99999999999994) offset=0
+17:04:05.638 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(185.33333333333331, 190.99999999999994) offset=0
+17:04:05.638 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(184.66666666666666, 190.99999999999994) offset=0
+17:04:05.638 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(184.0, 190.99999999999994) offset=0
+17:04:05.639 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(183.33333333333331, 190.99999999999994) offset=0
+17:04:05.639 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(182.66666666666666, 190.99999999999994) offset=0
+17:04:05.639 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(182.0, 190.99999999999994) offset=0
+17:04:05.639 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(181.33333333333331, 190.99999999999994) offset=-1
+17:04:05.639 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:05.639 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(180.66666666666666, 190.99999999999994) offset=0
+17:04:05.639 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(180.0, 190.99999999999994) offset=0
+17:04:05.639 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(179.33333333333331, 190.99999999999994) offset=0
+17:04:05.639 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(178.66666666666666, 190.99999999999994) offset=0
+17:04:05.640 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(178.0, 190.99999999999994) offset=0
+17:04:05.640 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=2 n=1 loc=(178.0, 190.99999999999994) tp=1
+17:04:05.641 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.began n=1 pts=["-1697:(138.0, 29.99999999999997)"]
+17:04:05.641 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.ended tp=1 n=1 pts=["-1697:(138.0, 29.99999999999997)"]
+17:04:05.670 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 refresh offset=0
+17:04:05.748 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=2 n=1 loc=(178.0, 190.99999999999994) tp=1
+17:04:05.749 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.began n=1 pts=["-1697:(138.0, 29.99999999999997)"]
+17:04:05.762 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 refresh offset=0
+17:04:05.933 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=2 n=1 loc=(177.33333333333331, 190.99999999999994) tp=1
+17:04:05.933 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.moved n=1 pts=["-5445:(177.33333333333331, 190.99999999999994)"]
+17:04:05.934 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(178.0, 190.99999999999994) offset=0
+17:04:05.934 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(177.33333333333331, 190.99999999999994) offset=0
+17:04:05.948 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=2 n=1 loc=(118.0, 190.99999999999994) tp=1
+17:04:05.949 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.moved n=1 pts=["-5445:(118.0, 190.99999999999994)"]
+17:04:05.949 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(176.66666666666666, 190.99999999999994) offset=0
+17:04:05.949 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(176.0, 190.99999999999994) offset=0
+17:04:05.949 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(175.66666666666666, 190.99999999999994) offset=0
+17:04:05.949 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(175.0, 190.99999999999994) offset=-1
+17:04:05.949 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:05.950 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(174.33333333333331, 190.99999999999994) offset=0
+17:04:05.950 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(173.66666666666666, 190.99999999999994) offset=0
+17:04:05.950 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(173.0, 190.99999999999994) offset=0
+17:04:05.950 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(172.33333333333331, 190.99999999999994) offset=0
+17:04:05.950 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(171.66666666666666, 190.99999999999994) offset=0
+17:04:05.950 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(171.0, 190.99999999999994) offset=0
+17:04:05.950 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(170.66666666666666, 190.99999999999994) offset=0
+17:04:05.950 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(170.0, 190.99999999999994) offset=0
+17:04:05.951 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(169.33333333333331, 190.99999999999994) offset=0
+17:04:05.951 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(168.66666666666666, 190.99999999999994) offset=0
+17:04:05.951 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(168.0, 190.99999999999994) offset=0
+17:04:05.951 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(167.33333333333331, 190.99999999999994) offset=0
+17:04:05.951 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(166.66666666666666, 190.99999999999994) offset=0
+17:04:05.951 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(166.0, 190.99999999999994) offset=0
+17:04:05.951 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(165.66666666666666, 190.99999999999994) offset=0
+17:04:05.952 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(165.0, 190.99999999999994) offset=-1
+17:04:05.952 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:05.952 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(164.33333333333331, 190.99999999999994) offset=0
+17:04:05.952 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(163.66666666666666, 190.99999999999994) offset=0
+17:04:05.952 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(163.0, 190.99999999999994) offset=0
+17:04:05.952 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(162.33333333333331, 190.99999999999994) offset=0
+17:04:05.952 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(161.66666666666666, 190.99999999999994) offset=0
+17:04:05.952 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(161.0, 190.99999999999994) offset=0
+17:04:05.953 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(160.66666666666666, 190.99999999999994) offset=0
+17:04:05.953 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(160.0, 190.99999999999994) offset=0
+17:04:05.953 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(159.33333333333331, 190.99999999999994) offset=0
+17:04:05.953 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(158.66666666666666, 190.99999999999994) offset=0
+17:04:05.953 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(158.0, 190.99999999999994) offset=-1
+17:04:05.953 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:05.953 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(157.33333333333331, 190.99999999999994) offset=0
+17:04:05.953 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(156.66666666666666, 190.99999999999994) offset=0
+17:04:05.954 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(156.0, 190.99999999999994) offset=0
+17:04:05.954 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(155.66666666666666, 190.99999999999994) offset=0
+17:04:05.954 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(155.0, 190.99999999999994) offset=0
+17:04:05.954 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(154.33333333333331, 190.99999999999994) offset=0
+17:04:05.954 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(153.66666666666666, 190.99999999999994) offset=0
+17:04:05.954 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(153.0, 190.99999999999994) offset=0
+17:04:05.954 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(152.33333333333331, 190.99999999999994) offset=0
+17:04:05.954 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(151.66666666666666, 190.99999999999994) offset=0
+17:04:05.954 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(151.0, 190.99999999999994) offset=-1
+17:04:05.955 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:05.955 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(150.66666666666666, 190.99999999999994) offset=0
+17:04:05.955 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(150.0, 190.99999999999994) offset=0
+17:04:05.955 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(149.33333333333331, 190.99999999999994) offset=0
+17:04:05.955 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(148.66666666666666, 190.99999999999994) offset=0
+17:04:05.955 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(148.0, 190.99999999999994) offset=0
+17:04:05.955 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(147.33333333333331, 190.99999999999994) offset=0
+17:04:05.955 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(146.66666666666666, 190.99999999999994) offset=0
+17:04:05.956 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(146.0, 190.99999999999994) offset=0
+17:04:05.956 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(145.66666666666666, 190.99999999999994) offset=0
+17:04:05.956 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(145.0, 190.99999999999994) offset=0
+17:04:05.956 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(144.33333333333331, 190.99999999999994) offset=0
+17:04:05.956 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(143.66666666666666, 190.99999999999994) offset=0
+17:04:05.956 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(143.0, 190.99999999999994) offset=0
+17:04:05.956 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(142.33333333333331, 190.99999999999994) offset=0
+17:04:05.956 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(141.66666666666666, 190.99999999999994) offset=0
+17:04:05.957 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(141.0, 190.99999999999994) offset=0
+17:04:05.957 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(140.66666666666666, 190.99999999999994) offset=0
+17:04:05.957 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(140.0, 190.99999999999994) offset=0
+17:04:05.957 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(139.33333333333331, 190.99999999999994) offset=0
+17:04:05.957 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(138.66666666666666, 190.99999999999994) offset=-1
+17:04:05.957 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:05.957 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(138.0, 190.99999999999994) offset=0
+17:04:05.957 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(137.33333333333331, 190.99999999999994) offset=0
+17:04:05.957 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(136.66666666666666, 190.99999999999994) offset=0
+17:04:05.958 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(136.0, 190.99999999999994) offset=0
+17:04:05.958 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(135.66666666666666, 190.99999999999994) offset=0
+17:04:05.958 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(135.0, 190.99999999999994) offset=0
+17:04:05.958 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(134.33333333333331, 190.99999999999994) offset=0
+17:04:05.958 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(133.66666666666666, 190.99999999999994) offset=0
+17:04:05.958 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(133.0, 190.99999999999994) offset=0
+17:04:05.958 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(132.33333333333331, 190.99999999999994) offset=0
+17:04:05.958 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(131.66666666666666, 190.99999999999994) offset=0
+17:04:05.958 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(131.0, 190.99999999999994) offset=0
+17:04:05.959 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(130.66666666666666, 190.99999999999994) offset=0
+17:04:05.959 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(130.0, 190.99999999999994) offset=0
+17:04:05.959 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(129.33333333333331, 190.99999999999994) offset=0
+17:04:05.959 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(128.66666666666666, 190.99999999999994) offset=0
+17:04:05.959 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(128.0, 190.99999999999994) offset=0
+17:04:05.959 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(127.33333333333333, 190.99999999999994) offset=-1
+17:04:05.959 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:05.959 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(126.66666666666666, 190.99999999999994) offset=0
+17:04:05.960 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(126.0, 190.99999999999994) offset=0
+17:04:05.960 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(125.66666666666666, 190.99999999999994) offset=0
+17:04:05.960 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(125.0, 190.99999999999994) offset=0
+17:04:05.960 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(124.33333333333333, 190.99999999999994) offset=0
+17:04:05.960 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(123.66666666666666, 190.99999999999994) offset=0
+17:04:05.960 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(123.0, 190.99999999999994) offset=0
+17:04:05.960 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(122.33333333333333, 190.99999999999994) offset=0
+17:04:05.960 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(121.66666666666666, 190.99999999999994) offset=0
+17:04:05.960 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(121.0, 190.99999999999994) offset=0
+17:04:05.961 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(120.66666666666666, 190.99999999999994) offset=0
+17:04:05.961 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(120.0, 190.99999999999994) offset=0
+17:04:05.961 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(119.33333333333333, 190.99999999999994) offset=0
+17:04:05.961 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(118.66666666666666, 190.99999999999994) offset=0
+17:04:05.961 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(118.0, 190.99999999999994) offset=-1
+17:04:05.961 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:05.961 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(118.0, 190.99999999999994) offset=0
+17:04:05.961 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(118.0, 190.99999999999994) offset=0
+17:04:05.992 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 refresh offset=0
+17:04:06.083 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 refresh offset=0
+17:04:06.265 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.ended tp=1 n=1 pts=["-1697:(118.0, 190.99999999999994)"]
+17:04:06.265 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=2 n=1 loc=(121.0, 166.99999999999997) tp=1
+17:04:06.265 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.moved n=1 pts=["-5445:(121.0, 166.99999999999997)"]
+17:04:06.266 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(118.0, 190.99999999999994) offset=0
+17:04:06.266 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(118.0, 190.99999999999994) offset=0
+17:04:06.266 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(121.0, 166.99999999999997) offset=-69
+17:04:06.266 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -69
+17:04:06.298 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=2 n=1 loc=(124.66666666666666, 137.66666666666663) tp=1
+17:04:06.298 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.moved n=1 pts=["-5445:(124.66666666666666, 137.66666666666663)"]
+17:04:06.298 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(124.66666666666666, 137.66666666666663) offset=-34
+17:04:06.298 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -34
+17:04:06.314 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=2 n=1 loc=(128.33333333333331, 106.66666666666663) tp=1
+17:04:06.314 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.moved n=1 pts=["-5445:(128.33333333333331, 106.66666666666663)"]
+17:04:06.315 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(128.33333333333331, 106.66666666666663) offset=-25
+17:04:06.315 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -25
+17:04:06.331 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=2 n=1 loc=(132.33333333333331, 76.33333333333329) tp=1
+17:04:06.331 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.moved n=1 pts=["-5445:(132.33333333333331, 76.33333333333329)"]
+17:04:06.331 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(132.33333333333331, 76.33333333333329) offset=-25
+17:04:06.331 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -25
+17:04:06.348 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=2 n=1 loc=(135.66666666666666, 48.66666666666663) tp=1
+17:04:06.348 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.moved n=1 pts=["-5445:(135.66666666666666, 48.66666666666663)"]
+17:04:06.348 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(135.66666666666666, 48.66666666666663) offset=-25
+17:04:06.348 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -25
+17:04:06.364 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=2 n=1 loc=(138.0, 29.99999999999997) tp=1
+17:04:06.364 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.moved n=1 pts=["-5445:(138.0, 29.99999999999997)"]
+17:04:06.365 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(138.0, 29.99999999999997) offset=-25
+17:04:06.365 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -25
+17:04:06.365 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(138.0, 29.99999999999997) offset=0
+17:04:06.365 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=3 n=1 loc=(138.0, 29.99999999999997) tp=1
+17:04:06.365 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.ended tp=1 n=1 pts=["-5445:(138.0, 29.99999999999997)"]
+17:04:06.365 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lift offset=25
+17:04:06.365 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved 25
+17:04:09.244 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=1 n=1 loc=(218.0, 190.99999999999994) tp=0
+17:04:09.244 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 trackpad init touch=-5445
+17:04:09.916 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=2 n=1 loc=(218.0, 190.99999999999994) tp=1
+17:04:09.917 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.began n=1 pts=["-5264:(138.0, 29.99999999999997)"]
+17:04:09.917 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.ended tp=1 n=1 pts=["-5264:(138.0, 29.99999999999997)"]
+17:04:10.133 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=2 n=1 loc=(218.0, 190.99999999999994) tp=1
+17:04:10.134 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.began n=1 pts=["-5264:(138.0, 29.99999999999997)"]
+17:04:10.198 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.ended tp=1 n=1 pts=["-5264:(138.0, 29.99999999999997)"]
+17:04:10.531 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=2 n=1 loc=(194.33333333333331, 159.3333333333333) tp=1
+17:04:10.532 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.moved n=1 pts=["-5445:(194.33333333333331, 159.3333333333333)"]
+17:04:10.532 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(218.0, 190.99999999999994) offset=0
+17:04:10.532 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(217.66666666666666, 190.66666666666663) offset=0
+17:04:10.532 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(217.33333333333331, 190.3333333333333) offset=0
+17:04:10.532 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(217.0, 189.66666666666663) offset=0
+17:04:10.532 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(216.66666666666666, 189.3333333333333) offset=0
+17:04:10.532 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(216.33333333333331, 188.99999999999994) offset=0
+17:04:10.532 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(216.0, 188.66666666666663) offset=0
+17:04:10.532 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(215.66666666666666, 187.99999999999994) offset=-1
+17:04:10.532 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -1
+17:04:10.533 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(215.66666666666666, 187.66666666666663) offset=0
+17:04:10.533 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(215.33333333333331, 187.3333333333333) offset=0
+17:04:10.533 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(215.0, 186.66666666666663) offset=0
+17:04:10.533 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(214.66666666666666, 186.3333333333333) offset=0
+17:04:10.533 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(214.33333333333331, 185.99999999999994) offset=0
+17:04:10.533 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(214.0, 185.66666666666663) offset=0
+17:04:10.533 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(213.66666666666666, 185.3333333333333) offset=0
+17:04:10.533 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(213.33333333333331, 184.66666666666663) offset=0
+17:04:10.533 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(213.0, 184.3333333333333) offset=0
+17:04:10.534 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(212.66666666666666, 183.99999999999997) offset=0
+17:04:10.534 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(212.33333333333331, 183.66666666666663) offset=0
+17:04:10.534 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(212.0, 182.99999999999997) offset=0
+17:04:10.534 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(211.66666666666666, 182.66666666666663) offset=0
+17:04:10.534 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(211.33333333333331, 182.3333333333333) offset=0
+17:04:10.534 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(211.0, 181.66666666666663) offset=0
+17:04:10.534 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(210.66666666666666, 181.3333333333333) offset=0
+17:04:10.534 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(210.66666666666666, 180.99999999999997) offset=0
+17:04:10.534 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(210.33333333333331, 180.66666666666663) offset=-46
+17:04:10.534 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -46
+17:04:10.534 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(210.0, 180.3333333333333) offset=0
+17:04:10.535 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(209.66666666666666, 179.66666666666663) offset=0
+17:04:10.535 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(209.33333333333331, 179.3333333333333) offset=0
+17:04:10.535 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(209.0, 178.99999999999997) offset=0
+17:04:10.535 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(208.66666666666666, 178.66666666666663) offset=0
+17:04:10.535 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(208.33333333333331, 177.99999999999997) offset=0
+17:04:10.535 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(208.0, 177.66666666666663) offset=0
+17:04:10.535 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(207.66666666666666, 177.3333333333333) offset=0
+17:04:10.535 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(207.33333333333331, 176.66666666666663) offset=0
+17:04:10.535 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(207.0, 176.3333333333333) offset=0
+17:04:10.535 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(206.66666666666666, 175.99999999999997) offset=0
+17:04:10.535 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(206.33333333333331, 175.66666666666663) offset=0
+17:04:10.535 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(206.0, 175.3333333333333) offset=0
+17:04:10.535 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(205.66666666666666, 174.66666666666663) offset=0
+17:04:10.535 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(205.66666666666666, 174.3333333333333) offset=0
+17:04:10.535 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(205.33333333333331, 173.99999999999997) offset=0
+17:04:10.535 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(205.0, 173.3333333333333) offset=0
+17:04:10.536 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(204.66666666666666, 172.99999999999997) offset=0
+17:04:10.536 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(204.33333333333331, 172.66666666666663) offset=0
+17:04:10.536 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(204.0, 172.3333333333333) offset=0
+17:04:10.536 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(203.66666666666666, 171.66666666666663) offset=0
+17:04:10.536 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(203.33333333333331, 171.3333333333333) offset=0
+17:04:10.536 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(203.0, 170.99999999999997) offset=0
+17:04:10.536 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(202.66666666666666, 170.66666666666663) offset=0
+17:04:10.536 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(202.33333333333331, 170.3333333333333) offset=0
+17:04:10.536 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(202.0, 169.66666666666663) offset=0
+17:04:10.536 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(201.66666666666666, 169.3333333333333) offset=0
+17:04:10.536 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(201.33333333333331, 168.99999999999997) offset=0
+17:04:10.536 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(201.0, 168.66666666666663) offset=0
+17:04:10.536 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(200.66666666666666, 167.99999999999997) offset=0
+17:04:10.536 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(200.66666666666666, 167.66666666666663) offset=0
+17:04:10.536 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(200.33333333333331, 167.3333333333333) offset=0
+17:04:10.536 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(200.0, 166.66666666666663) offset=0
+17:04:10.537 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(199.66666666666666, 166.3333333333333) offset=0
+17:04:10.537 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(199.33333333333331, 165.99999999999997) offset=0
+17:04:10.537 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(199.0, 165.66666666666663) offset=0
+17:04:10.537 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(198.66666666666666, 165.3333333333333) offset=0
+17:04:10.537 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(198.33333333333331, 164.66666666666663) offset=0
+17:04:10.537 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(198.0, 164.3333333333333) offset=0
+17:04:10.537 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(197.66666666666666, 163.99999999999997) offset=0
+17:04:10.537 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(197.33333333333331, 163.66666666666663) offset=0
+17:04:10.537 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(197.0, 162.99999999999997) offset=0
+17:04:10.537 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(196.66666666666666, 162.66666666666663) offset=0
+17:04:10.537 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(196.33333333333331, 162.3333333333333) offset=0
+17:04:10.537 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(196.0, 161.66666666666663) offset=0
+17:04:10.537 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(195.66666666666666, 161.3333333333333) offset=0
+17:04:10.537 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(195.66666666666666, 160.99999999999997) offset=0
+17:04:10.537 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(195.33333333333331, 160.66666666666663) offset=0
+17:04:10.538 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(195.0, 160.3333333333333) offset=-17
+17:04:10.538 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 moved -17
+17:04:10.538 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(194.66666666666666, 159.66666666666663) offset=0
+17:04:10.538 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(194.33333333333331, 159.3333333333333) offset=0
+17:04:10.548 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=2 n=1 loc=(188.0, 150.99999999999997) tp=1
+17:04:10.548 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.moved n=1 pts=["-5445:(188.0, 150.99999999999997)"]
+17:04:10.548 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(194.0, 158.99999999999997) offset=0
+17:04:10.548 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(193.66666666666666, 158.66666666666663) offset=0
+17:04:10.548 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(193.33333333333331, 157.99999999999997) offset=0
+17:04:10.548 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(193.0, 157.66666666666663) offset=0
+17:04:10.548 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(192.66666666666666, 157.3333333333333) offset=0
+17:04:10.549 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(192.33333333333331, 156.66666666666663) offset=0
+17:04:10.549 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(192.0, 156.3333333333333) offset=0
+17:04:10.549 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(191.66666666666666, 155.99999999999997) offset=0
+17:04:10.549 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(191.33333333333331, 155.66666666666663) offset=0
+17:04:10.549 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(191.0, 155.3333333333333) offset=0
+17:04:10.550 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(190.66666666666666, 154.66666666666663) offset=0
+17:04:10.550 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(190.66666666666666, 154.3333333333333) offset=0
+17:04:10.550 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(190.33333333333331, 153.99999999999997) offset=0
+17:04:10.550 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(190.0, 153.66666666666663) offset=0
+17:04:10.550 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(189.66666666666666, 152.99999999999997) offset=0
+17:04:10.550 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(189.33333333333331, 152.66666666666663) offset=0
+17:04:10.550 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(189.0, 152.3333333333333) offset=0
+17:04:10.550 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(188.66666666666666, 151.66666666666663) offset=0
+17:04:10.550 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(188.33333333333331, 151.3333333333333) offset=0
+17:04:10.550 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(188.0, 150.99999999999997) offset=0
+17:04:10.550 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(188.0, 150.99999999999997) offset=0
+17:04:10.550 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(188.0, 150.99999999999997) offset=0
+17:04:10.551 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 move point=(188.0, 150.99999999999997) offset=0
+17:04:10.581 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 refresh offset=0
+17:04:10.672 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 refresh offset=0
+17:04:10.748 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lp state=3 n=1 loc=(188.0, 150.99999999999997) tp=1
+17:04:10.749 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 view.ended tp=1 n=1 pts=["-5445:(188.0, 150.99999999999997)"]
+17:04:10.749 Df DictusKeyboard[37947:2df4f8b] (Foundation) TP950 lift offset=0
+Child process terminated with signal 15: Terminated

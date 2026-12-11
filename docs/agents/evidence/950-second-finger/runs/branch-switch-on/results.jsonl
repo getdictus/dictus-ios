@@ -1,0 +1,13 @@
+{"wall":1797005524.298943,"op":"tap","name":"caret-end","readout":"R:t 140-140 len=140 «amp de test.|»","t":1.2914760112762451}
+{"op":"gesture-start","name":"sel-tap","wall":1797005524.299051,"t":1.2915849685668945}
+{"wall":1797005525.9085121,"op":"gesture-end","name":"sel-tap","ok":true,"t":2.9010399580001831}
+{"t":4.0912970304489136,"op":"after","wall":1797005527.098763,"name":"sel-tap","readout":"R:t 127-127 len=140 «ernière du c|hamp de »","log":"L:15351:140 25094:134 25496:133 25512:127"}
+{"wall":1797005528.210037,"op":"tap","name":"caret-end-2","readout":"R:t 140-140 len=140 «amp de test.|»","t":5.2025710344314575}
+{"op":"gesture-start","name":"sel-hold","wall":1797005528.210135,"t":5.2026699781417847}
+{"wall":1797005529.9236929,"op":"gesture-end","name":"sel-hold","ok":true,"t":6.9162160158157349}
+{"t":8.1096899509429932,"op":"after","wall":1797005531.117156,"name":"sel-hold","readout":"R:t 127-127 len=140 «ernière du c|hamp de »","log":"L:15351:140 25094:134 25496:133 25512:127 27184:140 29016:134 29311:130 29327:127"}
+{"wall":1797005532.221025,"op":"tap","name":"caret-end-3","readout":"R:t 140-140 len=140 «amp de test.|»","t":9.2135579586029053}
+{"op":"gesture-start","name":"sel-tap-up","wall":1797005532.2211099,"t":9.2136440277099609}
+{"wall":1797005534.331574,"op":"gesture-end","name":"sel-tap-up","ok":true,"t":11.324102997779846}
+{"t":12.506903052330017,"op":"after","wall":1797005535.514369,"name":"sel-tap-up","readout":"R:t 76-76 len=140 «la première.|⏎Troisiè»","log":"L:15351:140 25094:134 25496:133 25512:127 27184:140 29016:134 29311:130 29327:127 31200:140 33937:76"}
+{"op":"done","t":12.506976008415222,"wall":1797005535.514442}
