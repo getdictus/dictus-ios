@@ -104,6 +104,40 @@ final class SpokenNumbersTests: XCTestCase {
         assertFrench("Vingt-trois euros.", "23 euros.")
     }
 
+    // MARK: - After a numbering word (#1215)
+
+    func testFrenchNumberAfterANumberingWord() {
+        assertFrench("numéro cinq", "numéro 5")
+        assertFrench("le numéro cinq cent dix", "le numéro 510")
+        assertFrench("cinq cent dix euros", "510 euros")
+        assertFrench("l'issue numéro cinq ?", "l'issue numéro 5 ?")
+        assertFrench("Numéro cinq.", "Numéro 5.")
+        assertFrench("le n° trois", "le n° 3")
+        assertFrench("la PR douze", "la PR 12")
+        assertFrench("l'issue sept", "l'issue 7")
+        assertFrench("à la page trois", "à la page 3")
+        assertFrench("le chapitre deux", "le chapitre 2")
+        // Only the first number of the span: "page trois" is numbered, "quatre" is not.
+        assertFrench("page trois quatre fois", "page 3 quatre fois")
+    }
+
+    func testFrenchNumberingWordKeepsTheGuards() {
+        assertFrench("un numéro de téléphone", "un numéro de téléphone")
+        assertFrench("Donne-moi ton numéro, deux minutes.", "Donne-moi ton numéro, deux minutes.")
+        // The article and a scale word alone stay words, after a numbering word too.
+        assertFrench("l'ennemi public numéro un", "l'ennemi public numéro un")
+        assertFrench("page mille", "page mille")
+        // An idiom stays an idiom.
+        assertFrench("la page cent fois relue", "la page cent fois relue")
+        // A comma or a full stop in between: the number is not the numbering word's.
+        assertFrench("C'est la page. Trois amis", "C'est la page. Trois amis")
+        assertFrench("le numéro, cinq", "le numéro, cinq")
+        // A phone number keeps its own rule.
+        assertFrench(
+            "mon numéro zéro six douze trente-quatre cinquante-six soixante-dix-huit",
+            "mon numéro 06 12 34 56 78")
+    }
+
     func testFrenchDatesAndTimes() {
         assertFrench("le premier décembre", "le 1er décembre")
         assertFrench("le premier ministre", "le premier ministre")
@@ -173,6 +207,17 @@ final class SpokenNumbersTests: XCTestCase {
         assertEnglish("December seven two thousand twenty six", "December 7, 2026")
         assertEnglish("back in nineteen eighty four", "back in 1984")
         assertEnglish("two dollars", "2 dollars")
+    }
+
+    func testEnglishNumberAfterANumberingWord() {
+        assertEnglish("number five", "number 5")
+        assertEnglish("see issue five?", "see issue 5?")
+        assertEnglish("on page three", "on page 3")
+        assertEnglish("chapter two", "chapter 2")
+        assertEnglish("number five hundred ten", "number 510")
+        assertEnglish("my phone number is private", "my phone number is private")
+        assertEnglish("public enemy number one", "public enemy number one")
+        assertEnglish("a number of things", "a number of things")
     }
 
     // MARK: - Shape of the call
