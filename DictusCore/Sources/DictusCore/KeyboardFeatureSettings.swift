@@ -76,9 +76,6 @@ public struct KeyboardFeatureSettings {
         /// An experiment (#980): off, on the Experiments page only, until a device test and
         /// the bench say otherwise.
         public static let retroactiveCorrection = false
-        /// An experiment (#1148, Pierre, 2026-12-10): off, on the Experiments page only. The
-        /// « . » key next to the space bar in URL, e-mail and web search fields (`FieldPeriodKey`).
-        public static let fieldPeriodKey = false
         /// Still an experiment (#1068, Titus, 2026-12-08): off, and on the Experiments page
         /// only. A dictation feature, read by DictusApp.
         public static let spokenNumbersToDigits = false
@@ -202,12 +199,6 @@ public struct KeyboardFeatureSettings {
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardRetroactiveCorrection) }
     }
 
-    /// The user's choice only. Whether it acts is `isFieldPeriodKeyEffective`.
-    public var fieldPeriodKey: Bool {
-        get { bool(SharedKeys.keyboardFieldPeriodKey, default: Defaults.fieldPeriodKey) }
-        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardFieldPeriodKey) }
-    }
-
     /// The user's choice only. Whether it acts is `isSpokenNumbersToDigitsEffective`.
     public var spokenNumbersToDigits: Bool {
         get { bool(SharedKeys.dictationSpokenNumbersToDigits, default: Defaults.spokenNumbersToDigits) }
@@ -272,14 +263,6 @@ public struct KeyboardFeatureSettings {
     /// stay off unless the user turns it on.
     public var isRetroactiveCorrectionEffective: Bool {
         Self.experiment(retroactiveCorrection, default: Defaults.retroactiveCorrection, on: channel)
-    }
-
-    /// Whether the keyboard may put a « . » key next to the space bar (#1148): its Experiments
-    /// switch, off by default and the user's choice on every build, as the retroactive
-    /// correction's. Where the key then appears is `FieldPeriodKey.isShown(in:switchOn:)`:
-    /// URL, e-mail and web search fields only.
-    public var isFieldPeriodKeyEffective: Bool {
-        Self.experiment(fieldPeriodKey, default: Defaults.fieldPeriodKey, on: channel)
     }
 
     /// Whether the app shows its Experiments page: on every build since 2.1, the App Store

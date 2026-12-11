@@ -87,8 +87,7 @@ extension DictusKeyboardBridge {
         // once per appearance and never per keystroke.
         PersistentLog.log(AdaptiveTouchSwitch.statusEvent())
         refreshSwipeTyping(trigger: trigger)
-        // #1148: read at each appearance; the row follows at once, for the field in focus.
-        fieldPeriodKeySwitchOn = settings.isFieldPeriodKeyEffective
+        // #1148: a new view starts without the « . » key; it gets it back for the field in focus.
         refreshFieldPeriodKey()
     }
 }

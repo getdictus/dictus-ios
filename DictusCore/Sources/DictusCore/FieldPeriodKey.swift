@@ -4,7 +4,8 @@
 import Foundation
 
 /// A « . » key right of the space bar, in the fields that type addresses, as Apple's keyboard
-/// has one there (#1148). Behind an Experiments switch, off by default.
+/// has one there (#1148). No switch: on in those fields on every build, since the 2026-12-11
+/// rule that a small visible change ships without one, as Apple's keyboard does.
 ///
 /// What Apple does, measured on the iOS 27.2 simulator (French AZERTY and English QWERTY give
 /// the same rows; widths are keycaps in points on a 402 pt screen):
@@ -37,21 +38,16 @@ public enum FieldPeriodKey {
     /// a letter-wide space), with Dictus's own floor of two letters.
     public static let minimumSpaceWidth = 2.0
 
-    /// The fields that get the key: the ones where Apple's keyboard has a « . » next to the
-    /// bottom row's space bar, or in place of it (URL).
-    public static func isField(_ kind: HostFieldPolicy.KeyboardKind) -> Bool {
+    /// Whether the bottom row carries the key: in the fields where Apple's keyboard has a « . »
+    /// next to the bottom row's space bar, or in place of it (URL). Every other field keeps
+    /// today's row.
+    public static func isShown(in kind: HostFieldPolicy.KeyboardKind) -> Bool {
         switch kind {
         case .url, .email, .webSearch:
             return true
         case .standard, .asciiCapable, .twitter, .numeric, .phone, .namePhone:
             return false
         }
-    }
-
-    /// Whether the bottom row carries the key: the switch is on and the field is one of
-    /// `isField`'s. Anything else keeps today's row.
-    public static func isShown(in kind: HostFieldPolicy.KeyboardKind, switchOn: Bool) -> Bool {
-        switchOn && isField(kind)
     }
 
     /// The space bar's width once the key is taken out of it, or nil when that would leave

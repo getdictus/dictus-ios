@@ -391,7 +391,6 @@ struct DictusApp: App {
         Self.applyKeyboardDebugArgument("DictusDebugCohereNano") { AppGroup.defaults.set($0, forKey: CohereNanoExperiment.switchKey) }
         Self.applyKeyboardDebugArgument("DictusDebugDuoKeyPlane") { KeyboardFeatureSettings().duoKeyPlane = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugDuoGridHeights") { KeyboardFeatureSettings().duoGridHeights = $0 }
-        Self.applyKeyboardDebugArgument("DictusDebugFieldPeriodKey") { KeyboardFeatureSettings().fieldPeriodKey = $0 }
         Self.applyAdaptiveTouchArguments()
         DictationCoordinator.shared.applyInjectedFailureArgument()
         #endif
@@ -425,7 +424,6 @@ struct DictusApp: App {
     /// - `DictusDebugCohereNano`: Cohere Nano on the Models screen (#1164), read by this app.
     /// - `DictusDebugDuoKeyPlane`: the iPhone Duo's key plane (#1157).
     /// - `DictusDebugDuoGridHeights`: the iPhone Duo's grid heights (#1158).
-    /// - `DictusDebugFieldPeriodKey`: the « . » key in URL, e-mail and web search fields (#1148).
     ///
     /// It writes the Experiments page's own switch (`KeyboardFeatureSettings`), so the page
     /// shows what the argument set and the keyboard reads it at its next appearance, like a

@@ -95,10 +95,6 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         }
     }
 
-    /// The « . » key's Experiments switch (#1148) as last read, by `refreshExperiments` at each
-    /// appearance. Where the key shows is `refreshFieldPeriodKey()`.
-    var fieldPeriodKeySwitchOn = KeyboardFeatureSettings.Defaults.fieldPeriodKey
-
     /// Reference to the suggestion state for triggering prediction updates.
     /// WHY weak: The controller owns SuggestionState. Bridge must not create a retain cycle.
     weak var suggestionState: SuggestionState?

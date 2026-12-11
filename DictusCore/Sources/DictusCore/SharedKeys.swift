@@ -123,10 +123,6 @@ public enum SharedKeys {
     /// `une machine a laver` -> `à laver`, `il ma dit` -> `m'a dit`. See
     /// `KeyboardFeatureSettings.isRetroactiveCorrectionEffective`.
     public static let keyboardRetroactiveCorrection = "dictus.keyboard.retroactiveCorrection"
-    /// Bool, default false: a « . » key next to the space bar in URL, e-mail and web search
-    /// fields, as Apple's keyboard has (#1148). See `FieldPeriodKey` and
-    /// `KeyboardFeatureSettings.isFieldPeriodKeyEffective`.
-    public static let keyboardFieldPeriodKey = "dictus.keyboard.fieldPeriodKey"
     /// Bool, default false: Apple's key plane on the iPhone Duo, read from the keyboard's own
     /// screen (#1157). Debug builds only, off in Release whatever is stored. See
     /// `KeyboardFeatureSettings.isDuoKeyPlaneEffective`.

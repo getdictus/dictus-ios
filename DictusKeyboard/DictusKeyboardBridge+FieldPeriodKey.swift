@@ -9,8 +9,8 @@ import DictusCore
 extension DictusKeyboardBridge {
 
     /// Puts the « . » key next to the space bar, or takes it away, for the field the last
-    /// host reading saw (`FieldPeriodKey.isShown`): URL, e-mail and web search, with the
-    /// Experiments switch on. Anything else keeps the row as it was built.
+    /// host reading saw (`FieldPeriodKey.isShown`): URL, e-mail and web search. No switch
+    /// (2026-12-11). Anything else keeps the row as it was built.
     ///
     /// Called from `refreshHostPolicy` (appearance, `textDidChange`, `selectionDidChange`:
     /// another field can take the focus under the keyboard) and from `refreshExperiments`
@@ -20,7 +20,7 @@ extension DictusKeyboardBridge {
     func refreshFieldPeriodKey() {
         guard let view = keyboardView else { return }
         let field = suggestionState?.lastHostReading?.traits.keyboard ?? .standard
-        let shown = FieldPeriodKey.isShown(in: field, switchOn: fieldPeriodKeySwitchOn)
+        let shown = FieldPeriodKey.isShown(in: field)
         guard shown != KeyboardLayouts.hasFieldPeriodKey(view.definition) else { return }
         let swapped = view.replaceDefinitionInPlace(KeyboardLayouts.withFieldPeriodKey(shown, in: view.definition))
         // Field kind and outcome only, never the field's text.

@@ -653,15 +653,15 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
     return (field.text.trimmingCharacters(in: .whitespaces), commits)
 }
 
-/// The letter page as the keyboard draws it in the run's field (#1148): `run.sh --field` and
-/// `--period-key`, through the keyboard's own rule and row transform. A standard field with
-/// the switch off, the default, is `KeyboardLayouts.current` unchanged.
+/// The letter page as the keyboard draws it in the run's field (#1148): `run.sh --field`,
+/// through the keyboard's own rule and row transform. A standard field, the default, is
+/// `KeyboardLayouts.current` unchanged.
 func benchLetterPage() -> KeyboardDefinition {
     let env = ProcessInfo.processInfo.environment
     guard let field = HostFieldPolicy.KeyboardKind(rawValue: env["KB_FIELD"] ?? "standard") else {
         fatalError("unknown KB_FIELD \(env["KB_FIELD"] ?? "")")
     }
-    let shown = FieldPeriodKey.isShown(in: field, switchOn: env["KB_PERIOD_KEY"] == "1")
+    let shown = FieldPeriodKey.isShown(in: field)
     return KeyboardLayouts.withFieldPeriodKey(shown, in: KeyboardLayouts.current(needsGlobe: false))
 }
 

@@ -23,7 +23,7 @@ import DictusCore
 /// Keyboard page (`KeyboardSettingsView`), on every build. The « iPad layout » switch
 /// (#1174) is the app's, not the keyboard's: it lives here because this is the one
 /// Experiments page. The « iPad keyboard » switch (#1178) is the keyboard's, Debug builds
-/// only. The « . » key in address fields (#1148) is the keyboard's, on every build.
+/// only.
 struct KeyboardExperimentsView: View {
 
     /// Read, not switched, here: adaptive touch acts only on top of it, and its switch is
@@ -37,11 +37,6 @@ struct KeyboardExperimentsView: View {
     /// #980: the next word may correct the word before it. Off by default, like adaptive touch.
     @AppStorage(SharedKeys.keyboardRetroactiveCorrection, store: UserDefaults(suiteName: AppGroup.identifier))
     private var retroactiveCorrection = KeyboardFeatureSettings.Defaults.retroactiveCorrection
-
-    /// #1148: a « . » key next to the space bar in URL, e-mail and web search fields. Off by
-    /// default; the keyboard reads it at its next appearance.
-    @AppStorage(SharedKeys.keyboardFieldPeriodKey, store: UserDefaults(suiteName: AppGroup.identifier))
-    private var fieldPeriodKey = KeyboardFeatureSettings.Defaults.fieldPeriodKey
 
     @AppStorage(SharedKeys.dictationSpokenNumbersToDigits, store: UserDefaults(suiteName: AppGroup.identifier))
     private var spokenNumbersToDigits = KeyboardFeatureSettings.Defaults.spokenNumbersToDigits
@@ -86,7 +81,6 @@ struct KeyboardExperimentsView: View {
         List {
             adaptiveTouchSection
             retroactiveCorrectionSection
-            fieldPeriodKeySection
             iPadLayoutSection
             #if DEBUG
             iPadKeyboardSection
@@ -151,18 +145,6 @@ struct KeyboardExperimentsView: View {
                 .accessibilityIdentifier("settings.keyboard.experiments.retroactiveCorrection")
         } footer: {
             Text("In French, the next word can correct the one before it: « une machine a laver » becomes « une machine à laver ». Undo puts both words back.")
-        }
-    }
-
-    /// The « . » key next to the space bar (#1148), where Apple's keyboard has one: web
-    /// address, e-mail and web search fields (`FieldPeriodKey`). Every other field keeps the
-    /// whole space bar.
-    private var fieldPeriodKeySection: some View {
-        Section {
-            Toggle("Period key for addresses", isOn: $fieldPeriodKey)
-                .accessibilityIdentifier("settings.keyboard.experiments.fieldPeriodKey")
-        } footer: {
-            Text("In web address, e-mail and web search fields, a « . » key appears next to the space bar, as on Apple's keyboard. Other fields keep the whole space bar.")
         }
     }
 

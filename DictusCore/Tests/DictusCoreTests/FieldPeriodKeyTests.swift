@@ -10,26 +10,23 @@ final class FieldPeriodKeyTests: XCTestCase {
         .standard, .asciiCapable, .url, .email, .webSearch, .twitter, .numeric, .phone, .namePhone
     ]
 
-    // MARK: - Field and switch → key
+    // MARK: - Field → key
 
     /// Pierre's rule (2026-12-10): URL, e-mail and web search, where Apple's keyboard has a
-    /// « . » in its bottom row, and only with the switch on.
-    func testTheKeyShowsInAddressFieldsOnlyWithTheSwitchOn() {
+    /// « . » in its bottom row. No switch since 2026-12-11.
+    func testTheKeyShowsInAddressFieldsOnly() {
         for kind in allKinds {
             let addressField = [.url, .email, .webSearch].contains(kind)
-            XCTAssertEqual(FieldPeriodKey.isShown(in: kind, switchOn: true), addressField, "\(kind) on")
-            XCTAssertFalse(FieldPeriodKey.isShown(in: kind, switchOn: false), "\(kind) off")
+            XCTAssertEqual(FieldPeriodKey.isShown(in: kind), addressField, "\(kind)")
         }
     }
 
-    /// The fields the user types prose in keep their row whatever the switch says: that is
-    /// where the double space already types « . », and where Apple shows no key.
+    /// The fields the user types prose in keep their row: that is where the double space
+    /// already types « . », and where Apple shows no key.
     func testATextFieldNeverGetsTheKey() {
-        for switchOn in [false, true] {
-            XCTAssertFalse(FieldPeriodKey.isShown(in: .standard, switchOn: switchOn))
-            XCTAssertFalse(FieldPeriodKey.isShown(in: .asciiCapable, switchOn: switchOn))
-            XCTAssertFalse(FieldPeriodKey.isShown(in: .twitter, switchOn: switchOn))
-        }
+        XCTAssertFalse(FieldPeriodKey.isShown(in: .standard))
+        XCTAssertFalse(FieldPeriodKey.isShown(in: .asciiCapable))
+        XCTAssertFalse(FieldPeriodKey.isShown(in: .twitter))
     }
 
     // MARK: - Width taken from the space bar
@@ -60,30 +57,5 @@ final class FieldPeriodKeyTests: XCTestCase {
                                accuracy: 1e-9, "globe \(needsGlobe) hide \(showsHideKey)")
             }
         }
-    }
-
-    // MARK: - The switch
-
-    func testTheSwitchIsOffByDefaultAndTheUsersChoiceOnEveryBuild() throws {
-        let suite = "dictus.tests.fieldPeriodKey"
-        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
-        store.removePersistentDomain(forName: suite)
-        defer { store.removePersistentDomain(forName: suite) }
-        XCTAssertFalse(KeyboardFeatureSettings.Defaults.fieldPeriodKey)
-        for channel in [BuildChannel.testBuild, .appStore] {
-            for configuration in [BuildConfiguration.debug, .release] {
-                let settings = KeyboardFeatureSettings(store: store, channel: channel, configuration: configuration)
-                XCTAssertFalse(settings.isFieldPeriodKeyEffective, "\(channel) \(configuration)")
-            }
-        }
-        XCTAssertNil(store.object(forKey: SharedKeys.keyboardFieldPeriodKey), "reading must not store it")
-        KeyboardFeatureSettings(store: store).fieldPeriodKey = true
-        for channel in [BuildChannel.testBuild, .appStore] {
-            for configuration in [BuildConfiguration.debug, .release] {
-                let settings = KeyboardFeatureSettings(store: store, channel: channel, configuration: configuration)
-                XCTAssertTrue(settings.isFieldPeriodKeyEffective, "\(channel) \(configuration)")
-            }
-        }
-        XCTAssertEqual(SharedKeys.keyboardFieldPeriodKey, "dictus.keyboard.fieldPeriodKey")
     }
 }
