@@ -25,10 +25,9 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 //
-// What the port changed: the colour is Dictus's (the accent in light mode, white in dark,
-// at Hex's opacities) and is read from the view's trait collection instead of Hex's palette.
-// The drawing, the tail and the fade are Hex's.
-import DictusCore
+// What the port changed: the colour is the grey of Apple's own keyboard trail, measured on
+// iOS 27.2 (one grey, 40% in light mode, 50% in dark), read from the view's trait collection
+// instead of Hex's palette. The drawing, the tail and the fade are Hex's.
 import QuartzCore
 import UIKit
 
@@ -67,23 +66,16 @@ final class SwipeTrailView: UIView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    /// Hex's colours on Dictus's palette: white at 50% on the dark keyboard, the accent
-    /// at 42% on the light one.
+    /// Apple's trail colour: #9EA2AB at 40% on the light keyboard, at 50% on the dark one.
     ///
-    /// WHY the light value of the theme's choice, rebuilt from its hex, and not
-    /// `UIColor(Color.dictusAccent)`: the trail is a layer, not a SwiftUI body, so it reads
-    /// the theme at each `begin` (#1186), and the light half is the only one it draws. The
-    /// shipped blue's light value is #3D7EFF, so with the switches off this is the same
-    /// arithmetic, and the same pixels, as the literal it replaces.
+    /// WHY a fixed grey and not the accent: the system keyboard's trail is grey whatever the
+    /// tint, and a trail is a trace of the finger, not a control, so it has no reason to
+    /// carry the brand colour (#1218). The values were solved, not eyeballed: the same
+    /// trail over three known backgrounds (white key, keyboard grey, black glyph) fixes
+    /// both the colour and the opacity, with under half a level of residual per channel.
     private func strokeColor() -> CGColor {
-        if traitCollection.userInterfaceStyle == .dark {
-            return UIColor(white: 1, alpha: 0.5).cgColor
-        }
-        let hex = AccentTheme.shared.choice.swatch(.light).accent
-        return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255,
-                       green: CGFloat((hex >> 8) & 0xFF) / 255,
-                       blue: CGFloat(hex & 0xFF) / 255,
-                       alpha: 0.42).cgColor
+        let alpha: CGFloat = traitCollection.userInterfaceStyle == .dark ? 0.5 : 0.4
+        return UIColor(red: 0x9E / 255, green: 0xA2 / 255, blue: 0xAB / 255, alpha: alpha).cgColor
     }
 
     override func layoutSubviews() {
