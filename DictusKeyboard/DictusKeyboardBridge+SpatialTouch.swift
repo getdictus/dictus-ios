@@ -75,6 +75,8 @@ extension DictusKeyboardBridge {
         ContractionChoice.refresh(settings)
         // #980: read here, it holds from the next word.
         RetroactiveChoice.refresh(settings)
+        // #950: read here, it holds from the next trackpad.
+        LongPressCursorMovementController.followsOwnFingerOnly = settings.isTrackpadOwnFingerEffective
         // The partner engine follows at the next `SuggestionState.setLanguage` (#1015).
         BilingualAutocorrect.refresh(settings)
         // Taps recorded under the other answer belong to no decode now.
