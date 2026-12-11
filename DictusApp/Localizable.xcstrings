@@ -942,6 +942,29 @@
         }
       }
     },
+    "14 languages (multilingual)" : {
+      "comment" : "Model language sheet: coverage summary of Cohere Transcribe 2 Nano (#1164).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 Sprachen (mehrsprachig)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 idiomas (multilingüe)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 langues (multilingue)"
+          }
+        }
+      }
+    },
     "25 European languages" : {
       "comment" : "Language detail sheet: coverage summary for Parakeet v3 (issue #240).",
       "localizations" : {
@@ -1240,6 +1263,29 @@
         }
       }
     },
+    "Accurate in French, 14 languages (Cohere)" : {
+      "comment" : "Models screen: Cohere Transcribe 2 Nano card description (#1164).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Präzise auf Französisch, 14 Sprachen (Cohere)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preciso en francés, 14 idiomas (Cohere)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Précis en français, 14 langues (Cohere)"
+          }
+        }
+      }
+    },
     "Active: the keyboard reads your taps with your own key positions." : {
       "comment" : "Settings › Keyboard › Experiments: line under Adaptive touch once the keyboard uses the learned key positions (#1082).",
       "localizations" : {
@@ -1355,6 +1401,52 @@
         }
       }
     },
+    "Cohere Nano model" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle that offers Cohere Transcribe 2 Nano on the Models screen (#1164).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cohere-Nano-Modell"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelo Cohere Nano"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèle Cohere Nano"
+          }
+        }
+      }
+    },
+    "Cohere: transcription engine developed by Cohere that transcribes in the language chosen in Settings. Cohere Transcribe 2 Nano model, 14 languages." : {
+      "comment" : "Models screen: engine paragraph, shown while the Cohere Nano experiment is on (#1164).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cohere: Von Cohere entwickelte Transkriptions-Engine, die in der in den Einstellungen gewählten Sprache transkribiert. Modell Cohere Transcribe 2 Nano, 14 Sprachen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cohere: motor de transcripción desarrollado por Cohere que transcribe en el idioma elegido en Ajustes. Modelo Cohere Transcribe 2 Nano, 14 idiomas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cohere : moteur de transcription développé par Cohere, qui transcrit dans la langue choisie dans les Réglages. Modèle Cohere Transcribe 2 Nano, 14 langues."
+          }
+        }
+      }
+    },
     "Gold" : {
       "comment" : "Settings › Appearance (#1186): the accent color Or.",
       "localizations" : {
@@ -1397,6 +1489,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Graphite"
+          }
+        }
+      }
+    },
+    "Offers Cohere Transcribe 2 Nano in Models, to download and dictate with from the app and the keyboard. TestFlight and Debug builds only." : {
+      "comment" : "Settings › Keyboard › Experiments: footer under Cohere Nano model (#1164).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bietet Cohere Transcribe 2 Nano unter Modelle an, zum Laden und Diktieren in der App und auf der Tastatur. Nur in TestFlight- und Debug-Builds."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ofrece Cohere Transcribe 2 Nano en Modelos, para descargarlo y dictar desde la app y el teclado. Solo en compilaciones TestFlight y Debug."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propose Cohere Transcribe 2 Nano dans Modèles, à télécharger pour dicter depuis l’app et le clavier. Builds TestFlight et Debug uniquement."
           }
         }
       }
@@ -5017,6 +5132,29 @@
         }
       }
     },
+    "Fix the previous word" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle that lets the next word correct the one before it (#980).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorheriges Wort korrigieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corregir la palabra anterior"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corriger le mot précédent"
+          }
+        }
+      }
+    },
     "Forget what it learned" : {
       "comment" : "Settings › Keyboard › Experiments: destructive button of the Adaptive touch reset confirmation (#1014).",
       "localizations" : {
@@ -5289,6 +5427,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mots familiers en français"
+          }
+        }
+      }
+    },
+    "In French, the next word can correct the one before it: « une machine a laver » becomes « une machine à laver ». Undo puts both words back." : {
+      "comment" : "Settings › Keyboard › Experiments: footer of the « Fix the previous word » toggle (#980). Keep the French example as is.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf Französisch kann das nächste Wort das vorherige korrigieren: « une machine a laver » wird zu « une machine à laver ». Widerrufen stellt beide Wörter wieder her."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En francés, la palabra siguiente puede corregir la anterior: « une machine a laver » pasa a « une machine à laver ». Deshacer devuelve las dos palabras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En français, le mot suivant peut corriger celui d'avant : « une machine a laver » devient « une machine à laver ». Annuler remet les deux mots."
           }
         }
       }
@@ -17217,7 +17378,99 @@
         }
       }
     },
-    "😊" : {}
+    "😊" : {},
+    "iPhone Duo layout" : {
+      "comment" : "Settings › Keyboard, Debug builds only: switch for the iPhone Duo's own key plane (#1157).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone-Duo-Layout"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disposición iPhone Duo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disposition iPhone Duo"
+          }
+        }
+      }
+    },
+    "iPhone Duo only: Apple's key sizes, folded and open. Debug builds only; off in TestFlight and App Store builds." : {
+      "comment" : "Settings › Keyboard, Debug builds only: footer of the iPhone Duo layout switch (#1157).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur iPhone Duo: Apples Tastengröße, zugeklappt und aufgeklappt. Nur in Debug-Builds; in TestFlight- und App-Store-Builds aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo iPhone Duo: el tamaño de las teclas de Apple, plegado y desplegado. Solo en compilaciones Debug; desactivado en las compilaciones de TestFlight y App Store."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo uniquement : la taille des touches d’Apple, plié et déplié. Builds Debug uniquement ; désactivé dans les builds TestFlight et App Store."
+          }
+        }
+      }
+    },
+    "iPhone Duo heights" : {
+      "comment" : "Settings › Keyboard, Debug builds only: switch for the iPhone Duo's grid heights per posture (#1158).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone-Duo-Höhen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alturas iPhone Duo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hauteurs iPhone Duo"
+          }
+        }
+      }
+    },
+    "iPhone Duo only: the keyboard's height for each posture, so Apple's rows fit. Debug builds only; off in TestFlight and App Store builds." : {
+      "comment" : "Settings › Keyboard, Debug builds only: footer of the iPhone Duo heights switch (#1158).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur iPhone Duo: die Tastaturhöhe für jede Haltung, damit Apples Tastenreihen passen. Nur in Debug-Builds; in TestFlight- und App-Store-Builds aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo iPhone Duo: la altura del teclado en cada postura, para que quepan las filas de Apple. Solo en compilaciones Debug; desactivado en las compilaciones de TestFlight y App Store."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo uniquement : la hauteur du clavier dans chaque posture, pour que les rangées d’Apple y tiennent. Builds Debug uniquement ; désactivé dans les builds TestFlight et App Store."
+          }
+        }
+      }
+    }
   },
   "version" : "1.1"
 }

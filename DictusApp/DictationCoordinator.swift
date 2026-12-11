@@ -1638,6 +1638,9 @@ extension DictationCoordinator {
             // No iOS 16 fallback to write: the app's floor is iOS 17, which is also
             // FluidAudio 0.15.7's, and the catalogue hides Nemotron below it (#558).
             try await ensureNemotronReady(modelName: modelName)
+        case .cohere:
+            // iOS 17, like Nemotron: FluidAudio's floor and the catalogue's gate (#1164).
+            try await ensureCohereNanoReady(modelName: modelName)
         case .whisperKit, .apple:
             // `.apple` is unreachable here: no catalogue entry has that engine, and the
             // Apple choice was resolved above, before any model name.
@@ -1736,11 +1739,22 @@ private extension DictationCoordinator {
                 DictusLogger.app.info("Initializing WhisperKit with model: \(modelName, privacy: .public)")
             }
 
+            // #897: the debug log names the audio encoder's compute units at every load,
+            // so a slow or stuck load on an A20 can be tied to the policy that ran.
+            let audioEncoderPolicy = DeviceCapabilities.current().audioEncoderComputePolicy(forModel: modelName)
+            PersistentLog.log(.diagnosticProbe(
+                component: "WhisperKitLoad",
+                instanceID: modelName,
+                action: "computePolicy",
+                details: "audioEncoder=\(audioEncoderPolicy.logLabel)"
+            ))
+
             let config = WhisperKitConfig(
                 model: modelName,
                 modelFolder: modelFolder.path,
-                // Issues #370/#612: pre-A14 chips need the audio encoder off the Neural Engine.
-                computeOptions: WhisperComputeOptions.current(),
+                // Issues #370/#612: pre-A14 chips need the audio encoder off the Neural Engine;
+                // #897: so does Turbo's on an A20 and later.
+                computeOptions: WhisperComputeOptions.options(for: audioEncoderPolicy),
                 verbose: false,
                 prewarm: true,
                 load: true,
@@ -1860,7 +1874,22 @@ private extension DictationCoordinator {
         )
     }
 
-    /// Load a FluidAudio engine (Parakeet or Nemotron) under the coordinator's rules.
+    /// Initialize the Cohere Transcribe 2 Nano engine (#1164). Nemotron's path, for
+    /// Nemotron's reasons: local-only load, one compile on the Neural Engine at a time.
+    @available(iOS 17.0, *)
+    func ensureCohereNanoReady(modelName: String) async throws {
+        if currentModelName == modelName, whisperKit == nil {
+            return
+        }
+        try await ensureFluidAudioEngineReady(
+            modelName: modelName,
+            component: "CohereNanoLoad",
+            installedDirectory: { CohereNanoEngine.installedModelDirectory() },
+            loadWarmedEngine: { try await self.warmedCohereNanoEngine(modelName: modelName) }
+        )
+    }
+
+    /// Load a FluidAudio engine (Parakeet, Nemotron or Cohere Nano) under the coordinator's rules.
     ///
     /// ONE PATH FOR BOTH (#558). It was Parakeet's alone, and every line of it answers an
     /// issue: the init lock (finding 2), the fail-fast on a missing cache (#249, #252), the

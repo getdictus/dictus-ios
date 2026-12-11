@@ -7,18 +7,20 @@ final class ModelInfoTests: XCTestCase {
     // MARK: - Catalog visibility
 
     func testAllContainsOnlyAvailableModels() {
-        // ModelInfo.all should contain 6 available models (4 WhisperKit + 1 Parakeet
-        // + 1 Nemotron, #558).
+        // ModelInfo.all should contain 7 available models (4 WhisperKit + 1 Parakeet
+        // + 1 Nemotron, #558, + 1 Cohere Nano, #1164, offered by the Models screen only
+        // behind `CohereNanoExperiment`).
         // Phase 37 (issue #104) re-introduced Whisper Turbo to the catalog with per-device
         // gating — it is present here regardless of device; UI filtering happens via
         // `available(on:)` using `isSupported(on:)` in the view layer.
-        XCTAssertEqual(ModelInfo.all.count, 6)
+        XCTAssertEqual(ModelInfo.all.count, 7)
         let ids = Set(ModelInfo.all.map(\.identifier))
         XCTAssertTrue(ids.contains("openai_whisper-small"))
         XCTAssertTrue(ids.contains("openai_whisper-small_216MB"))
         XCTAssertTrue(ids.contains("openai_whisper-medium"))
         XCTAssertTrue(ids.contains("parakeet-tdt-0.6b-v3"))
         XCTAssertTrue(ids.contains("nemotron-3.5-asr-multilingual-2240ms"))
+        XCTAssertTrue(ids.contains("cohere-transcribe-2-nano-q8"))
         XCTAssertTrue(ids.contains("openai_whisper-large-v3-v20240930_turbo_632MB"))
         XCTAssertFalse(ids.contains("openai_whisper-tiny"))
         XCTAssertFalse(ids.contains("openai_whisper-base"))
@@ -26,14 +28,14 @@ final class ModelInfoTests: XCTestCase {
         XCTAssertFalse(ids.contains("openai_whisper-large-v3_turbo_954MB"))
     }
 
-    func testAllIncludingDeprecatedContainsNine() {
-        // allIncludingDeprecated should contain all 9 models (3 deprecated + 6 available):
+    func testAllIncludingDeprecatedContainsTen() {
+        // allIncludingDeprecated should contain all 10 models (3 deprecated + 7 available):
         // Tiny, Base, and the `_954MB` Turbo superseded by issue #408.
-        XCTAssertEqual(ModelInfo.allIncludingDeprecated.count, 9)
+        XCTAssertEqual(ModelInfo.allIncludingDeprecated.count, 10)
         let deprecated = ModelInfo.allIncludingDeprecated.filter { $0.visibility == .deprecated }
         XCTAssertEqual(deprecated.count, 3)
         let available = ModelInfo.allIncludingDeprecated.filter { $0.visibility == .available }
-        XCTAssertEqual(available.count, 6)
+        XCTAssertEqual(available.count, 7)
     }
 
     func testDeprecatedModelStillResolvable() {
@@ -205,9 +207,11 @@ final class ModelInfoTests: XCTestCase {
 
     func testNonTurboModelsNotGated() {
         // Every non-Turbo model must remain visible regardless of RAM tier — Phase 37
-        // must not silently shrink the catalog for existing users.
+        // must not silently shrink the catalog for existing users. Cohere Nano (#1164) is
+        // gated by design, on Turbo's floor: it is new, so no existing user loses it.
         let lowRam = makeCapabilities(ramGB: 4)
-        for model in ModelInfo.all where model.identifier != "openai_whisper-large-v3-v20240930_turbo_632MB" {
+        let gated: Set<String> = ["openai_whisper-large-v3-v20240930_turbo_632MB", "cohere-transcribe-2-nano-q8"]
+        for model in ModelInfo.all where !gated.contains(model.identifier) {
             XCTAssertTrue(model.isSupported(on: lowRam),
                           "\(model.identifier) must not be gated on low-RAM devices")
         }
@@ -467,10 +471,11 @@ final class ModelInfoTests: XCTestCase {
 
         let m1 = makeCapabilities(ramGB: 8, model: "iPad13,4")
         XCTAssertEqual(ModelInfo.available(on: m1).map(\.identifier), ModelInfo.all.map(\.identifier))
-        // #660: Argmax's M1 entry omits Turbo, so that row alone is listed disabled.
+        // #660: Argmax's M1 entry omits Turbo, so that row is listed disabled. Cohere Nano
+        // (#1164) asks for an A15 or later, which an M1 is not in `DeviceCapabilities`' reading.
         for model in ModelInfo.available(on: m1) {
             let expected: ModelInfo.IncompatibilityReason? =
-                model.identifier == turbo632 ? .hardwareGeneration : nil
+                [turbo632, "cohere-transcribe-2-nano-q8"].contains(model.identifier) ? .hardwareGeneration : nil
             XCTAssertEqual(model.incompatibilityReason(on: m1), expected, model.identifier)
         }
     }
@@ -975,9 +980,12 @@ final class ModelInfoTests: XCTestCase {
     ///
     /// Nemotron is the one other exception (#558), and for Turbo's reason: its first
     /// compile on a phone has never been watched, and the budget must let it finish.
+    /// Cohere Nano (#1164) takes the same exception for the same reason.
     func testEveryNonTurboModelKeepsTheDefaultBudget() {
         XCTAssertEqual(ModelInfo.defaultPrewarmTimeoutSeconds, 120)
-        let longCompileIdentifiers: Set<String> = [turbo632, turbo954, "nemotron-3.5-asr-multilingual-2240ms"]
+        let longCompileIdentifiers: Set<String> = [
+            turbo632, turbo954, "nemotron-3.5-asr-multilingual-2240ms", "cohere-transcribe-2-nano-q8"
+        ]
         for model in ModelInfo.allIncludingDeprecated where !longCompileIdentifiers.contains(model.identifier) {
             XCTAssertEqual(
                 model.prewarmTimeoutSeconds,

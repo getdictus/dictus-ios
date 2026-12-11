@@ -31,6 +31,11 @@ public enum SpeechEngine: String, Codable, Sendable {
     /// Apple's asset. Forced to the chosen dictation language, like Whisper and Nemotron.
     /// See `SpeechEngineChoice`.
     case apple = "AP"
+    /// Cohere Transcribe 2 Nano, through FluidAudio's `CoherePipeline` (#1164). Its own case
+    /// for Nemotron's reason: it takes the language as a prompt and is forced to it, so every
+    /// rule keyed on the engine answers as for Whisper and Nemotron, not as for Parakeet.
+    /// Listed only while `CohereNanoExperiment` is on.
+    case cohere = "CO"
 
     /// Human-readable name for UI display.
     public var displayName: String {
@@ -39,6 +44,7 @@ public enum SpeechEngine: String, Codable, Sendable {
         case .parakeet: return "Parakeet"
         case .nemotron: return "Nemotron"
         case .apple: return "Apple"
+        case .cohere: return "Cohere"
         }
     }
 }

@@ -73,6 +73,8 @@ extension DictusKeyboardBridge {
         let isOn = SpatialAutocorrect.refresh(settings)
         // #1104: read here, it holds from the next word.
         ContractionChoice.refresh(settings)
+        // #980: read here, it holds from the next word.
+        RetroactiveChoice.refresh(settings)
         // The partner engine follows at the next `SuggestionState.setLanguage` (#1015).
         BilingualAutocorrect.refresh(settings)
         // Taps recorded under the other answer belong to no decode now.

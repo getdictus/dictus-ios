@@ -56,6 +56,12 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     /// height inside a keyboard declared at the landscape height. nil = never built yet.
     private var builtLandscape: Bool?
 
+    /// The iPhone Duo posture the grid's height was chosen for (#1158), nil when none applies:
+    /// not a Duo, or « Hauteurs iPhone Duo » off, so nil everywhere by default. A fold, an
+    /// unfold or the switch can move the height without moving the orientation (the cover and
+    /// the open panel turned are both portrait), so `reloadIfOrientationChanged` compares it too.
+    private var builtDuoPosture: KeyPlaneDuoPosture?
+
     /// Delegate adapter that translates giellakbd-ios key events into Dictus actions.
     private var bridge: DictusKeyboardBridge?
 
@@ -202,6 +208,7 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         let needsGlobe = needsInputModeSwitchKey
         builtNeedsGlobe = needsGlobe
         (builtNumberRow, builtLandscape) = (KeyboardLayouts.drawsDigitRow, DeviceContext.current.isLandscape)
+        builtDuoPosture = KeyboardHeightProvider.duoPosture(for: DeviceContext.current)
         let definition = KeyboardLayouts.current(needsGlobe: needsGlobe)
         let theme = Theme.current(for: traitCollection)
         let keyboard = GiellaKeyboardView(definition: definition, theme: theme)
@@ -656,6 +663,10 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         // where iOS imposed a different height than we asked for.
         logLayoutSnapshot(action: "viewDidAppear_settled")
 
+        // #982: `viewWillAppear` may have run outside a window (the re-presentation after a
+        // rotation), so its orientation was not the scene's. The view is in a window now.
+        if isOnScreen { reloadIfOrientationChanged() }
+
         // #281: record which text field we settled into. Emitted here rather than
         // from viewWillAppear because reading the proxy costs a synchronous round
         // trip to the host app, and viewWillAppear is the timing-sensitive path the
@@ -903,8 +914,11 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     /// when this method is entered. `size` here is the input view's, not the screen's, so
     /// it cannot stand in for it either.
     ///
-    /// With the number row off, `drawsDigitRow` is false in both orientations, the guard
-    /// inside never opens, and this override adds nothing but a `super` call.
+    /// With the number row off, `drawsDigitRow` is false in both orientations and the number
+    /// row's check never opens. The orientation's does since #982: the grid height differs
+    /// between orientations even with four rows, and a fold or unfold on the iPhone Duo is
+    /// that case every time. Both are guarded by a real mismatch, so a transition that changes
+    /// neither (an iPad resize, a hot rotation back and forth) rebuilds nothing.
     ///
     /// WHY the `isOnScreen` guard: iOS caches UIInputViewController instances and rarely
     /// deallocates them (#128), so a rotation must not be taken as licence for a stale
@@ -914,9 +928,18 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     /// mismatch. `onScreen=` is logged so a device capture can say which controllers got here.
     override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
         super.viewWillTransition(to: size, with: coordinator)
+        PersistentLog.log(.diagnosticProbe(
+            component: "KeyboardViewController",
+            instanceID: controllerID,
+            action: "viewWillTransition",
+            details: "to=\(Int(size.width))x\(Int(size.height)) onScreen=\(isOnScreen)"
+        ))
         coordinator.animate(alongsideTransition: nil) { [weak self] _ in
             guard let self, self.isOnScreen else { return }
-            self.reloadIfNumberRowChanged(trigger: "rotation")
+            // A rotation, fold or unfold keeps the page and caps lock, as Apple's does (#982).
+            self.reloadIfNumberRowChanged(trigger: "rotation", rebuild: .transition)
+            // #982: after the number row, whose rebuild refreshes the marker, so never twice.
+            self.reloadIfOrientationChanged(rebuild: .transition)
         }
     }
 
@@ -1012,7 +1035,7 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
             // grid was built from, so a log where it disagrees with the height is the #331
             // failure mode (five rows in a four-row box, or the reverse). screen= is still
             // UIScreen.main; orientSource= says whether landscape= came from the window
-            // scene or fell back to that screen (#982).
+            // scene, from the last one read (`lastScene`), or from that screen (#982).
             details: "grid=\(keyGridHeight) total=\(total) screen=\(Int(screen.width))x\(Int(screen.height)) landscape=\(deviceContext.isLandscape) numberRow=\(KeyboardLayouts.drawsDigitRow) \(KeyboardSceneOrientation.probeDetails)"
         ))
         return total
@@ -1421,7 +1444,7 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     ///
     /// `trigger` names the caller in the log so a device capture says whether the change was
     /// noticed on appearance or on rotation.
-    private func reloadIfNumberRowChanged(trigger: String) {
+    private func reloadIfNumberRowChanged(trigger: String, rebuild: KeyboardRebuild = .appearance) {
         let drawsDigitRow = KeyboardLayouts.drawsDigitRow
         guard builtNumberRow != drawsDigitRow else { return }
 
@@ -1432,19 +1455,25 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
             details: "trigger=\(trigger) built=\(builtNumberRow.map(String.init(describing:)) ?? "nil") "
                 + "current=\(drawsDigitRow) landscape=\(DeviceContext.current.isLandscape) onScreen=\(isOnScreen)"
         ))
-        reloadKeyboardLayout()
+        reloadKeyboardLayout(for: rebuild)
     }
 
     /// Destroys the current GiellaKeyboardView and creates a new one
     /// with the current language and layout preferences from App Group.
-    private func reloadKeyboardLayout() {
+    ///
+    /// `rebuild` says whether the page on screen (123, `#+=`, caps lock, shift) is put back
+    /// on the new grid: only for a rotation, fold or unfold (#982, `KeyboardRebuild`). The
+    /// shift and symbols state the bridge keeps (`isManualShift`, caps lock before 123)
+    /// lives on the bridge, which outlives the grid, so the page is all that has to move.
+    private func reloadKeyboardLayout(for rebuild: KeyboardRebuild = .keysChanged) {
         guard let kbInputView = inputView else { return }
+        let keptPage = rebuild.pageToRestore(giellaKeyboard?.page)
 
         PersistentLog.log(.diagnosticProbe(
             component: "KeyboardViewController",
             instanceID: controllerID,
             action: "reloadLayout_begin",
-            details: "status=\(KeyboardState.shared.dictationStatus.rawValue) oldHosting=\(hostingHeightConstraint?.constant ?? -1) oldHeight=\(heightConstraint?.constant ?? -1) inputBounds=\(Int(kbInputView.bounds.width))x\(Int(kbInputView.bounds.height))"
+            details: "rebuild=\(rebuild.rawValue) keptPage=\(keptPage.map { "\($0)" } ?? "none") status=\(KeyboardState.shared.dictationStatus.rawValue) oldHosting=\(hostingHeightConstraint?.constant ?? -1) oldHeight=\(heightConstraint?.constant ?? -1) inputBounds=\(Int(kbInputView.bounds.width))x\(Int(kbInputView.bounds.height))"
         ))
 
         // Remove old keyboard. Stop its auto-repeat first: this controller and its
@@ -1459,10 +1488,14 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         let needsGlobe = needsInputModeSwitchKey
         builtNeedsGlobe = needsGlobe
         (builtNumberRow, builtLandscape) = (KeyboardLayouts.drawsDigitRow, DeviceContext.current.isLandscape)
+        builtDuoPosture = KeyboardHeightProvider.duoPosture(for: DeviceContext.current)
         let definition = KeyboardLayouts.current(needsGlobe: needsGlobe)
         let theme = Theme.current(for: traitCollection)
         let keyboard = GiellaKeyboardView(definition: definition, theme: theme)
         keyboard.translatesAutoresizingMaskIntoConstraints = false
+        if let keptPage {
+            keyboard.page = keptPage
+        }
 
         // Re-wire the bridge
         bridge?.keyboardView = keyboard
@@ -1566,22 +1599,27 @@ extension KeyboardViewController {
     /// Rebuilds the grid when it was built in another orientation than the keyboard's window
     /// scene now reports (#982), and only then.
     ///
-    /// Called from `viewWillAppear` only. A live rotation is left to `viewWillTransition`, which
-    /// behaves as it did before #982; this covers the one moment the orientation source itself
-    /// changes, from `UIScreen.main` (no window yet) to the window scene. On an ordinary iPhone
-    /// both give the same answer and this never fires (measured: no `orientationMismatchReload`
-    /// in portrait, landscape or rotation runs on an iPhone 17 simulator).
-    private func reloadIfOrientationChanged() {
+    /// Called from `viewWillAppear`, where the grid built in `viewDidLoad` meets the window
+    /// scene; from `viewWillTransition`'s completion, so a rotation, fold or unfold with the
+    /// number row off gets the other orientation's grid height too; and once from
+    /// `viewDidAppear`, in case `viewWillAppear` ran outside a window. The last two are guarded
+    /// by `isOnScreen` at the call site (#128), and every call by a real mismatch: the rebuild
+    /// sets the declared height (#166), so it never runs for nothing.
+    private func reloadIfOrientationChanged(rebuild: KeyboardRebuild = .appearance) {
         let orientation = KeyboardSceneOrientation.current
-        guard let builtLandscape, builtLandscape != orientation.isLandscape else { return }
+        // #1158: nil on every device but a Duo with its heights switch on, where it is nil too
+        // when built, so the condition is the orientation's alone anywhere else.
+        let duoPosture = KeyboardHeightProvider.duoPosture(for: DeviceContext.current)
+        guard let builtLandscape, builtLandscape != orientation.isLandscape || builtDuoPosture != duoPosture else { return }
 
         PersistentLog.log(.diagnosticProbe(
             component: "KeyboardViewController",
             instanceID: controllerID,
             action: "orientationMismatchReload",
             details: "built=\(builtLandscape) current=\(orientation.isLandscape) source=\(orientation.source.rawValue) "
-                + "onScreen=\(isOnScreen)"
+                + "onScreen=\(isOnScreen) rebuild=\(rebuild.rawValue) "
+                + "duoPosture=\(builtDuoPosture?.rawValue ?? "nil")>\(duoPosture?.rawValue ?? "nil")"
         ))
-        reloadKeyboardLayout()
+        reloadKeyboardLayout(for: rebuild)
     }
 }

@@ -234,3 +234,41 @@ final class StatusMessageLifetimeTests: XCTestCase {
         XCTAssertEqual(lifetime.clearDecision(next, dictationIsActive: false), .clear)
     }
 }
+
+// MARK: - The keyboard's "recording lost" verdict (#1152)
+
+/// The keyboard says "Recording interrupted" when it stops hearing from DictusApp,
+/// which is a guess: on device (build 63) the text arrived eleven seconds later. The
+/// text arriving withdraws that guess, and only that one.
+final class StatusMessageLostRecordingVerdictTests: XCTestCase {
+
+    func testTheVerdictClearsWhenTextArrives() {
+        var lifetime = StatusMessageLifetime()
+        lifetime.advance()
+        lifetime.holdCurrentUntilUserAction()
+        lifetime.markCurrentAsLostRecordingVerdict()
+
+        XCTAssertTrue(lifetime.clearsOnTranscriptionArrival)
+    }
+
+    /// A failure DictusApp reported (`appError`) is a fact, not a guess: text arriving
+    /// for some other dictation does not take it down.
+    func testAReportedFailureStaysWhenTextArrives() {
+        var lifetime = StatusMessageLifetime()
+        lifetime.advance()
+        lifetime.holdCurrentUntilUserAction()
+
+        XCTAssertFalse(lifetime.clearsOnTranscriptionArrival)
+    }
+
+    /// The mark belongs to one message: the next one, of any kind, starts unmarked.
+    func testTheNextMessageIsNotAVerdict() {
+        var lifetime = StatusMessageLifetime()
+        lifetime.advance()
+        lifetime.markCurrentAsLostRecordingVerdict()
+
+        lifetime.advance()
+
+        XCTAssertFalse(lifetime.clearsOnTranscriptionArrival)
+    }
+}

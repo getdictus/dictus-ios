@@ -297,6 +297,9 @@ protocol Corrector: AnyObject {
     /// The space bar wrote `repaired` across the space: the bilingual window hears its last
     /// word (`BilingualKeyboard.commitAcrossSpace`, #1077).
     func committedAcrossSpace(_ repaired: String)
+    /// #980: the rules the word after decides, for `previous` then `word` (both as typed), as
+    /// the keyboard's `SuggestionState.retroactiveRules` asks them.
+    func retroactiveRules(previous: String, word: String) -> [ContextualHomograph]
 }
 
 extension Corrector {
@@ -307,6 +310,11 @@ extension Corrector {
 
     /// None: #1010's detection policy never had the English context choice.
     func revision(context: String, word: String, anchor: String?) -> EnglishContextChoice.Revision? { nil }
+
+    /// One engine: its language's rules.
+    func retroactiveRules(previous: String, word: String) -> [ContextualHomograph] {
+        typingEngine.retroactiveRules
+    }
 
     /// The bench's preview since #954: the engine's spell check of the partial word, with
     /// Apple's dictionary in English as the keyboard's bar asks it (#1102).
@@ -436,6 +444,9 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
     var tokenWords: [Int] = []
     // #1104: the field's text right after the last space, as the keyboard's `contractionAnchor`.
     var anchor: String?
+    // #980: the word the last space committed, as the keyboard's `retroactivePrevious`. Kept
+    // only while the switch is on.
+    var retroPrevious: RetroactiveCorrection.CommittedWord?
 
     for tap in taps {
         let aim = target(of: tap.key, in: cells)
@@ -518,6 +529,7 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
             var final = ""
             var predicted: [String] = []
             var revisedPrevious: String?
+            var wroteAcrossSpace = false
             cost = microseconds {
                 guard let (prefix, word) = AutocorrectRejectionMemory.wordAtCursor(context: field.text) else {
                     field.insertText(" ")
@@ -540,6 +552,7 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
                         memory.correctionApplied(prefix: spanPrefix, corrected: joined)
                         corrector.committedAcrossSpace(joined)
                         revisedPrevious = String(joined.dropLast(word.count + 1))
+                        wroteAcrossSpace = true
                         predicted = corrector.typingEngine.predictNextWords(after: Array(words(field.text).suffix(2)))
                         return
                     }
@@ -592,6 +605,19 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
                         applied = true
                     }
                 }
+                // #980: the kept word may correct the one before, as the keyboard's
+                // `reviseRetroactively`, when this space changed nothing else. French words both.
+                if RetroactiveChoice.isOn, case .keep = decision, let retroPrevious,
+                   let revision = RetroactiveCountingSite.revise(
+                       editor: field,
+                       at: .init(word: word, previous: retroPrevious,
+                                 rules: corrector.retroactiveRules(previous: retroPrevious.typed, word: word),
+                                 changedText: applied),
+                       memory: memory, mirror: mirror
+                   ) {
+                    revisedPrevious = revision.revised
+                    applied = true
+                }
                 if !applied { field.insertText(" ") }
                 predicted = corrector.typingEngine.predictNextWords(after: Array(words(field.text).suffix(2)))
                 // The defer at the end of `autocorrectBeforeCursor`.
@@ -600,6 +626,10 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
                 }
             }
             if ContractionChoice.isOn { anchor = field.text }
+            if RetroactiveChoice.isOn {
+                retroPrevious = typed.isEmpty || wroteAcrossSpace ? nil
+                    : RetroactiveCorrection.CommittedWord(anchor: field.text, typed: typed, written: final)
+            }
             if let revisedPrevious, !commits.isEmpty { commits[commits.count - 1].final = revisedPrevious }
             if !typed.isEmpty {
                 commits.append(Commit(intendedWords: tokenWords, typed: typed, final: final, language: corrector.language,
@@ -669,6 +699,8 @@ let bilingualSettings: KeyboardFeatureSettings = {
 }()
 // #1104: English contractions from the word pairs, as its Experiments switch turns it on.
 ContractionChoice.isOn = env["KB_CONTRACTIONS"] == "1"
+// #980: the next word corrects the word before it, as its Experiments switch turns it on.
+RetroactiveChoice.isOn = env["KB_RETROACTIVE"] == "1"
 if let tune = env["KB_SPATIAL_TUNE"], !tune.isEmpty {
     let pairs = tune.components(separatedBy: ",").map { $0.components(separatedBy: "=") }
     SpatialAutocorrect.tuning = { p in

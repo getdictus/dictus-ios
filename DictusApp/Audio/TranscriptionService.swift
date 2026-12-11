@@ -119,8 +119,9 @@ class TranscriptionService {
 
         let config = WhisperKitConfig(
             modelFolder: modelPath,
-            // Issues #370/#612: pre-A14 chips need the audio encoder off the Neural Engine.
-            computeOptions: WhisperComputeOptions.current(),
+            // Issues #370/#612: pre-A14 chips need the audio encoder off the Neural Engine;
+            // #897: so does Turbo's on an A20 and later.
+            computeOptions: WhisperComputeOptions.current(forModel: URL(fileURLWithPath: modelPath).lastPathComponent),
             verbose: false,
             prewarm: true,
             load: true,
@@ -194,6 +195,13 @@ class TranscriptionService {
                 guard !text.isEmpty else {
                     throw TranscriptionError.noSpeechDetected(
                         context: "non-speech markers only (\(result.text.count) chars)")
+                }
+                if result.cappedWindows > 0 {
+                    // Words are missing from this text (#1164): said in the record rather
+                    // than passed off as a complete transcript.
+                    PersistentLog.log(.diagnosticProbe(
+                        component: "TranscriptionService", instanceID: activeEngine.engineName,
+                        action: "transcriptionIncomplete", details: "cappedWindows=\(result.cappedWindows)"))
                 }
                 let durationMs = Int(Date().timeIntervalSince(transcriptionStart) * 1000)
                 let wordCount = text.split(separator: " ").count

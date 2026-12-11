@@ -76,18 +76,26 @@ struct SpeechTranscription {
     /// dictation whose retry failed and fell back to the first pass.
     let retry: DriftRetryStats?
 
+    /// Decode windows that ran out of budget and whose tail is missing from `text`
+    /// (Cohere Nano, #1164). Zero on every other engine, and on a Nano dictation whose
+    /// capped windows `CohereNanoCapRecovery` decoded again in full. Non-zero means the
+    /// text is incomplete, and `TranscriptionService` logs it as such.
+    let cappedWindows: Int
+
     init(text: String,
          confidence: Float?,
          language: String? = nil,
          promptId: Int? = nil,
          detectedLanguage: String? = nil,
-         retry: DriftRetryStats? = nil) {
+         retry: DriftRetryStats? = nil,
+         cappedWindows: Int = 0) {
         self.text = text
         self.confidence = confidence
         self.language = language
         self.promptId = promptId
         self.detectedLanguage = detectedLanguage
         self.retry = retry
+        self.cappedWindows = cappedWindows
     }
 }
 
@@ -217,8 +225,9 @@ class WhisperKitEngine: SpeechModelProtocol {
         let config = WhisperKitConfig(
             model: modelIdentifier,
             modelFolder: modelFolder.path,
-            // Issues #370/#612: pre-A14 chips need the audio encoder off the Neural Engine.
-            computeOptions: WhisperComputeOptions.current(),
+            // Issues #370/#612: pre-A14 chips need the audio encoder off the Neural Engine;
+            // #897: so does Turbo's on an A20 and later.
+            computeOptions: WhisperComputeOptions.current(forModel: modelIdentifier),
             verbose: false,
             prewarm: true,
             load: true,
