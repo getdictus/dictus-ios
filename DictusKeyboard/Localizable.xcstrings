@@ -692,6 +692,52 @@
         }
       }
     },
+    "Joined" : {
+      "comment" : "Pill in the keyboard panel: the keyboard in one piece (iPhone Duo split keyboard, issue #1190).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Joint"
+          }
+        }
+      }
+    },
+    "Keyboard" : {
+      "comment" : "Row title in the keyboard panel, beside the Joined / Split pills of the iPhone Duo split keyboard (issue #1190).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastatur"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teclado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clavier"
+          }
+        }
+      }
+    },
     "Keyboard language" : {
       "localizations" : {
         "de" : {
@@ -1563,6 +1609,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Smileys"
+          }
+        }
+      }
+    },
+    "Split" : {
+      "comment" : "Pill in the keyboard panel: the keyboard in two halves when the iPhone Duo is open and upright (issue #1190).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geteilt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séparé"
           }
         }
       }

@@ -18,13 +18,13 @@ extension DictusKeyboardBridge {
     func noteSpatialTap(_ typed: String, context: String?, replacing: Bool = false) {
         guard SpatialAutocorrect.isOn else { return }
         spatialTouches.typed(
-            typed, at: keyboardView?.lastTriggerPoint, keys: keyboardView?.spatialKeys(),
+            typed, at: keyboardView?.spatialTriggerPoint, keys: keyboardView?.spatialKeys(),
             token: SpatialTouchBuffer.token(before: context), replacing: replacing
         )
         // #1014: a letter key's letter. The accent key's vowel keeps the vowel key's tap, and
         // its apostrophe is no letter.
         guard !replacing, typed.count == 1, typed.first?.isLetter == true, let adaptive = adaptiveLearner else { return }
-        adaptive.typed(typed, at: keyboardView?.lastTriggerPoint, slid: keyboardView?.lastTriggerSlid ?? false,
+        adaptive.typed(typed, at: keyboardView?.spatialTriggerPoint, slid: keyboardView?.lastTriggerSlid ?? false,
                        keys: keyboardView?.spatialKeys())
     }
 

@@ -84,7 +84,10 @@ final internal class GiellaKeyboardView: UIView,
 
     private var ghostKeyView: GhostKeyView?
 
+    /// The page as drawn: the joined page, or its split rows on the iPhone Duo open upright
+    /// (#1190, `splitPage`).
     private var currentPage: [[KeyDefinition]] {
+        if let splitPage, splitPage.page == page { return splitPage.rows }
         return keyDefinitionsForPage(page)
     }
 
@@ -749,14 +752,34 @@ final internal class GiellaKeyboardView: UIView,
         // The rows are part of the key: the number row (#331) moves every letter down.
         if let cache = spatialKeysCache, cache.size == size, cache.rows == currentPage.count,
            cache.plane == planeGeometry { return cache.keys }
+        let keys: SpatialDecoder.Keys?
+        if let splitPlane {
+            // Split (#1190): the decoder scores against the joined page, where the key drawn
+            // on both halves is one key, and reads each touch through `spatialPoint`.
+            keys = Self.spatialKeys(of: keyDefinitionsForPage(page)) { section, item in
+                guard section < splitPlane.joined.count, item < splitPlane.joined[section].count else { return nil }
+                return splitPlane.joined[section][item].hit
+            }
+        } else {
+            keys = Self.spatialKeys(of: currentPage) { [collectionView] section, item in
+                collectionView.layoutAttributesForItem(at: IndexPath(item: item, section: section))?.frame
+            }
+        }
+        guard let keys else { return nil }
+        spatialKeysCache = (size, currentPage.count, planeGeometry, keys)
+        return keys
+    }
+
+    /// The letter keys of `rows` at the cells `frame` gives (section, item), as the spatial
+    /// decoder scores them.
+    private static func spatialKeys(of rows: [[KeyDefinition]], frame: (Int, Int) -> CGRect?) -> SpatialDecoder.Keys? {
         var centres: [Character: CGPoint] = [:]
         var pitch = CGSize.zero
         var bottom: CGFloat = 0
         var space: CGRect?
-        for (section, row) in currentPage.enumerated() {
+        for (section, row) in rows.enumerated() {
             for (item, key) in row.enumerated() {
-                guard let frame = collectionView.layoutAttributesForItem(at: IndexPath(item: item, section: section))?.frame
-                else { continue }
+                guard let frame = frame(section, item) else { continue }
                 switch key.type {
                 case .spacebar:
                     space = frame
@@ -773,9 +796,19 @@ final internal class GiellaKeyboardView: UIView,
             }
         }
         guard !centres.isEmpty, pitch.width > 0, pitch.height > 0 else { return nil }
-        let keys = SpatialDecoder.Keys(centres: centres, pitch: pitch, bottomRowY: bottom, space: space)
-        spatialKeysCache = (size, currentPage.count, planeGeometry, keys)
-        return keys
+        return SpatialDecoder.Keys(centres: centres, pitch: pitch, bottomRowY: bottom, space: space)
+    }
+
+    /// Where the key the delegate is being told about was touched, as the spatial decoder and
+    /// Adaptive touch read it: `lastTriggerPoint`, on the joined page when the keyboard is
+    /// split (#1190, `spatialPoint`).
+    var spatialTriggerPoint: CGPoint? { lastTriggerPoint.map(spatialPoint) }
+
+    /// `point` of the collection view as the spatial decoder and swipe typing read it: itself
+    /// on the joined keyboard, its place on the joined page when split, so the key drawn on
+    /// both halves is one key (`SplitKeyPlane.unsplit`, Hex's `KeyboardLayout.unsplitX`).
+    func spatialPoint(_ point: CGPoint) -> CGPoint {
+        splitPlane?.unsplit(point) ?? point
     }
 
     // MARK: - Key targets (#949)
@@ -861,6 +894,8 @@ final internal class GiellaKeyboardView: UIView,
             // Read against the keys as they are drawn now: the page, the number row and the
             // bounds all move them. Nil off the letter pages, where no swipe starts.
             swipe.keys = { [weak self] in self?.spatialKeys() }
+            // Split (#1190): the decoder reads the stroke on the joined page.
+            swipe.unsplit = { [weak self] point in self?.spatialPoint(point) ?? point }
             swipe.keyAt = { [weak self] point in self?.key(at: point) }
             if let trail = swipe.trail {
                 // The collection view fills this view, so its coordinates are the trail's.
@@ -1549,24 +1584,90 @@ final internal class GiellaKeyboardView: UIView,
     private func keyPlaneSlots() -> [[KeyPlaneSlot]]? {
         let device = DeviceContext.current
         guard device.isPhone, !shouldUseiPadLayout, bounds.width > 0, bounds.height > 0 else { return nil }
-        // The Duo switch (#1157, Debug builds only, off by default): off, the plane comes
-        // from `UIScreen.main` as it always did; on, from the screen this view's window is on,
-        // or, outside a window, the last screen a window gave (the height path's memory, so
-        // both follow one posture after a rotation, #1162).
-        let duoLayout = KeyboardFeatureSettings.isDuoKeyPlaneEffective()
-        let geometry = KeyPlaneGeometry.forKeyboard(
-            mainScreen: UIScreen.main.bounds.size,
-            sceneScreen: duoLayout ? KeyboardSceneOrientation.screenSize(seen: window?.windowScene?.screen.bounds.size) : nil,
-            orientation: device.isLandscape ? .landscape : .portrait,
-            isFoldable: device.isFoldable,
-            duoLayout: duoLayout
-        )
+        let geometry = keyPlaneGeometry(device)
         planeGeometry = geometry
         return geometry.layout(
             rows: currentPage.map { row in row.map { $0.size.width } },
             width: bounds.width,
             height: bounds.height
         )
+    }
+
+    /// Apple's key plane for this device and screen, before it is laid out.
+    private func keyPlaneGeometry(_ device: DeviceContext) -> KeyPlaneGeometry {
+        // The Duo switch (#1157, Debug builds only, off by default): off, the plane comes
+        // from `UIScreen.main` as it always did; on, from the screen this view's window is on,
+        // or, outside a window, the last screen a window gave (the height path's memory, so
+        // both follow one posture after a rotation, #1162).
+        let duoLayout = KeyboardFeatureSettings.isDuoKeyPlaneEffective()
+        return KeyPlaneGeometry.forKeyboard(
+            mainScreen: UIScreen.main.bounds.size,
+            sceneScreen: duoLayout ? KeyboardSceneOrientation.screenSize(seen: window?.windowScene?.screen.bounds.size) : nil,
+            orientation: device.isLandscape ? .landscape : .portrait,
+            isFoldable: device.isFoldable,
+            duoLayout: duoLayout
+        )
+    }
+
+    // MARK: - iPhone Duo split keyboard (#1190)
+
+    /// The split page's geometry while the keyboard is split, nil otherwise: every device but
+    /// the iPhone Duo, and the Duo unless it is open upright with the Experiments switch on
+    /// and « Séparé » chosen in the ☰ panel (`DuoSplitKeyboard.applies`).
+    private var splitPlane: SplitKeyPlane?
+    /// The split rows of `page`, item for item with `splitPlane.rows`: each half's keys, the
+    /// key across the middle on both halves, the space bar cut in two, and a spacer between
+    /// the halves that types nothing.
+    private var splitPage: (page: KeyboardPage, rows: [[KeyDefinition]])?
+
+    /// Decides the split for the page about to be drawn, from the same inputs as the key
+    /// plane. Any device but a foldable iPhone stops at `isFoldable` and reads nothing.
+    private func updateSplit() {
+        splitPlane = nil
+        splitPage = nil
+        let device = DeviceContext.current
+        guard device.isFoldable, device.isPhone, !shouldUseiPadLayout, bounds.width > 0, bounds.height > 0 else { return }
+        let settings = KeyboardFeatureSettings.forKeyboard()
+        guard DuoSplitKeyboard.applies(
+            isFoldable: device.isFoldable,
+            enabled: settings.isDuoSplitEffective,
+            selected: settings.duoSplitSelected,
+            screen: KeyboardSceneOrientation.screenSize(seen: window?.windowScene?.screen.bounds.size)
+        ) else { return }
+        let joined = keyDefinitionsForPage(page)
+        guard let plane = SplitKeyPlane(
+            rows: joined.map { row in row.map(Self.splitKey) },
+            width: bounds.width, height: bounds.height, base: keyPlaneGeometry(device)
+        ) else { return }
+        let rows = plane.rows.enumerated().map { section, items in
+            items.map { item -> KeyDefinition in
+                guard let source = item.source else {
+                    return KeyDefinition(type: .spacer, size: CGSize(width: item.units, height: 1))
+                }
+                let key = joined[section][source]
+                var type = key.type
+                // A space bar cut at the middle: only the wider piece keeps its label, which the
+                // narrower one (a single unit with the globe row) cannot hold.
+                if case .spacebar = type, items.contains(where: { $0.source == source && $0.units > item.units }) {
+                    type = .spacebar(name: "")
+                }
+                return KeyDefinition(type: type, size: CGSize(width: item.units, height: key.size.height))
+            }
+        }
+        splitPlane = plane
+        splitPage = (page, rows)
+    }
+
+    /// A key of the joined page as the split sees it.
+    private static func splitKey(_ key: KeyDefinition) -> SplitKeyPlane.Key {
+        let kind: SplitKeyPlane.Kind
+        switch key.type {
+        case .input: kind = .character
+        case .spacebar: kind = .space
+        case .spacer: kind = .spacer
+        default: kind = .other
+        }
+        return SplitKeyPlane.Key(units: key.size.width, kind: kind)
     }
 
     /// Where the keycap sits inside its cell (the touch target), or nil for the theme's even
@@ -1584,6 +1685,7 @@ final internal class GiellaKeyboardView: UIView,
     }
 
     private func calculateRows() {
+        updateSplit()
         var mutableWidths = [CGFloat]()
 
         for row in currentPage {
@@ -1594,7 +1696,12 @@ final internal class GiellaKeyboardView: UIView,
         }
 
         rowNumberOfUnits = mutableWidths
-        planeSlots = keyPlaneSlots()
+        if let splitPlane {
+            planeGeometry = splitPlane.geometry
+            planeSlots = splitPlane.slots
+        } else {
+            planeSlots = keyPlaneSlots()
+        }
 
         collectionView.reloadData()
     }

@@ -36,6 +36,18 @@ struct KeyboardPanelView: View {
     /// active one; the other rows are stored for the next time they are selected.
     var onLayoutChanged: ((LayoutType, SupportedLanguage) -> Void)?
 
+    /// Whether the panel offers « Joint » / « Séparé » (#1190): on a foldable iPhone with the
+    /// Experiments switch on (`KeyboardFeatureSettings.isDuoSplitEffective`). False everywhere
+    /// else, where the panel is exactly what it was before.
+    var showsSplitControl = false
+
+    /// Notifies that the user chose joined (false) or split (true). The choice is already in
+    /// the App Group; the caller redraws the key grid, whose height does not change.
+    var onSplitChanged: ((Bool) -> Void)?
+
+    /// The ☰ choice, mirrored so the pill fills in on touch-up, like `layouts`.
+    @State private var splitSelected = KeyboardFeatureSettings.Defaults.duoSplitSelected
+
     /// Mirrors the App Group value so the checkmark moves the instant the row is
     /// tapped, without waiting for the ~200 ms grid rebuild that follows.
     @State private var language: SupportedLanguage = .active
@@ -60,6 +72,11 @@ struct KeyboardPanelView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Divider()
+
+            if showsSplitControl {
+                splitRow
+                Divider()
+            }
 
             // Two column headers: the rows carry two independent choices since #272,
             // and without the second label the pills read as a state badge.
@@ -94,6 +111,9 @@ struct KeyboardPanelView: View {
             // The language and the layouts can have been changed in DictusApp since this
             // view was last built; the panel is cheap to re-read on every open.
             language = .active
+            if showsSplitControl {
+                splitSelected = KeyboardFeatureSettings.forKeyboard().duoSplitSelected
+            }
             layouts = Dictionary(
                 uniqueKeysWithValues: SupportedLanguage.allCases.map {
                     ($0, KeyboardLayoutPreference.layout(for: $0))
@@ -153,32 +173,79 @@ struct KeyboardPanelView: View {
         .frame(height: rowHeight)
     }
 
+    /// The split keyboard's row (#1190): « Clavier » and two pills, first in the panel so the
+    /// short open-upright keyboard area shows it without scrolling. The choice is applied only
+    /// on the Duo open and upright; folded or turned the keyboard stays joined, whatever it is.
+    private var splitRow: some View {
+        HStack(spacing: 8) {
+            Text("Keyboard")
+                .font(.system(size: 17))
+                .foregroundColor(Color(.label))
+                .lineLimit(1)
+            Spacer(minLength: 8)
+            pill("Joined", isSelected: !splitSelected, identifier: "keyboard.panel.split.joined") { selectSplit(false) }
+            pill("Split", isSelected: splitSelected, identifier: "keyboard.panel.split.split") { selectSplit(true) }
+        }
+        .padding(.horizontal, 16)
+        .frame(height: rowHeight)
+    }
+
+    private func selectSplit(_ split: Bool) {
+        HapticFeedback.keyTapped()
+        guard split != splitSelected else { return }
+        KeyboardFeatureSettings.forKeyboard().duoSplitSelected = split
+        splitSelected = split
+        PersistentLog.log(.diagnosticProbe(
+            component: "KeyboardPanelView",
+            instanceID: "",
+            action: "duoSplitSelected",
+            details: "split=\(split)"
+        ))
+        onSplitChanged?(split)
+    }
+
+    /// A pill of the split row, drawn as the layout pills are.
+    private func pill(
+        _ title: LocalizedStringKey, isSelected: Bool, identifier: String, action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            pillLabel(Text(title), isSelected: isSelected)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(identifier)
+        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+    }
+
     private func layoutPill(_ layout: LayoutType, for entry: SupportedLanguage) -> some View {
         let isSelected = layouts[entry] == layout
         return Button {
             selectLayout(layout, for: entry)
         } label: {
-            Text(layout.displayName)
-                .font(.system(size: 11, weight: .semibold))
-                .lineLimit(1)
-                // The three pills plus a language name have to fit a 320 pt row.
-                .minimumScaleFactor(0.75)
-                .foregroundColor(isSelected ? .white : .secondary)
-                .padding(.horizontal, 8)
-                .frame(height: 28)
-                .background(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(isSelected ? Color.dictusAccent : Color(.tertiarySystemFill))
-                )
-                // Visually 28 pt, tappable over the full row: a 28 pt target in a
-                // keyboard panel is small enough to miss, and the row has the height
-                // to give away.
-                .frame(height: rowHeight)
-                .contentShape(Rectangle())
+            pillLabel(Text(layout.displayName), isSelected: isSelected)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: "\(entry.displayName), \(layout.displayName)"))
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+    }
+
+    private func pillLabel(_ text: Text, isSelected: Bool) -> some View {
+        text
+            .font(.system(size: 11, weight: .semibold))
+            .lineLimit(1)
+            // The three pills plus a language name have to fit a 320 pt row.
+            .minimumScaleFactor(0.75)
+            .foregroundColor(isSelected ? .white : .secondary)
+            .padding(.horizontal, 8)
+            .frame(height: 28)
+            .background(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(isSelected ? Color.dictusAccent : Color(.tertiarySystemFill))
+            )
+            // Visually 28 pt, tappable over the full row: a 28 pt target in a
+            // keyboard panel is small enough to miss, and the row has the height
+            // to give away.
+            .frame(height: rowHeight)
+            .contentShape(Rectangle())
     }
 
     /// Applies the language. The panel stays open (#272): a row now carries two
