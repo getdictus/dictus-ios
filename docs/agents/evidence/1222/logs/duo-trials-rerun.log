@@ -1,0 +1,62 @@
+20:13:51.566 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=viewDidLoad details=controllerClass=KeyboardViewController memMB=10 live=1
+20:13:51.819 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=viewDidLoad_exit details=memMB=15 delta=5
+20:13:52.716 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=appearanceKind details=rebuild=appearance sinceTransition=nil sinceDisappearance=nil page=normal
+20:13:52.717 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=466x678 hostingConst=52.0 heightConst=268.0
+20:13:52.763 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=fieldBaseline details=doc=0E7FE27C rebuild=appearance
+20:14:23.589 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=viewWillTransition details=to=655x222 onScreen=true
+20:14:41.003 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=viewWillTransition details=to=801x268 onScreen=true
+20:14:47.659 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=viewWillTransition details=to=452x222 onScreen=true
+20:14:52.355 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=viewWillTransition details=to=528x268 onScreen=true
+20:14:59.009 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=viewWillTransition details=to=452x222 onScreen=true
+20:15:05.983 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=viewWillTransition details=to=801x268 onScreen=true
+20:15:12.855 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=viewWillTransition details=to=452x222 onScreen=true
+20:15:26.977 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=viewWillTransition details=to=801x268 onScreen=true
+20:15:31.129 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=viewWillTransition details=to=655x222 onScreen=true
+20:15:31.887 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=viewDidDisappear details=animated=true memMB=30 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=
+20:15:31.933 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=appearanceKind details=rebuild=transition sinceTransition=0.801 sinceDisappearance=0.049 page=symbols1
+20:15:31.933 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=655x222 hostingConst=52.0 heightConst=268.0 
+20:15:32.046 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=fieldBaseline details=doc=0E7FE27C rebuild=transition
+20:15:38.533 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=viewWillTransition details=to=801x268 onScreen=true
+20:15:39.048 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=viewDidDisappear details=animated=true memMB=30 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=
+20:15:39.057 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=appearanceKind details=rebuild=transition sinceTransition=0.524 sinceDisappearance=0.009 page=symbols1
+20:15:39.057 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=801x268 hostingConst=52.0 heightConst=222.0 
+20:15:39.064 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=fieldBaseline details=doc=0E7FE27C rebuild=transition
+20:15:46.039 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=viewWillTransition details=to=452x222 onScreen=true
+20:15:46.666 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=viewDidDisappear details=animated=true memMB=30 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=
+20:15:46.678 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=appearanceKind details=rebuild=transition sinceTransition=0.635 sinceDisappearance=0.008 page=symbols1
+20:15:46.678 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=viewWillAppear_entry details=animated=true status=idle storedStatus=nil coldStart=false inputBounds=452x268 hostingConst=52.0 heightConst=268.0 
+20:15:46.765 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=fieldBaseline details=doc=nil rebuild=transition
+20:15:47.012 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=AAFAC14D action=viewDidDisappear details=animated=false memMB=30 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow
+20:15:47.189 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=0B56ADB7 action=viewDidLoad details=controllerClass=KeyboardViewController memMB=30 live=2
+20:15:47.209 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=0B56ADB7 action=viewDidLoad_exit details=memMB=30 delta=0
+20:15:47.453 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=0B56ADB7 action=appearanceKind details=rebuild=appearance sinceTransition=nil sinceDisappearance=nil page=normal
+20:15:47.453 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=0B56ADB7 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=466x678 hostingConst=52.0 heightConst=268.0
+20:15:47.458 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=0B56ADB7 action=fieldBaseline details=doc=BCA68DC2 rebuild=appearance
+20:15:52.759 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=0B56ADB7 action=viewWillTransition details=to=528x268 onScreen=true
+20:15:59.749 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=0B56ADB7 action=viewWillTransition details=to=452x222 onScreen=true
+20:16:06.584 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=0B56ADB7 action=viewWillTransition details=to=801x268 onScreen=true
+20:16:13.801 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=0B56ADB7 action=viewWillTransition details=to=452x222 onScreen=true
+20:16:23.793 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=0B56ADB7 action=viewWillTransition details=to=801x268 onScreen=true
+20:16:29.181 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=0B56ADB7 action=viewWillTransition details=to=655x222 onScreen=true
+20:16:35.969 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=0B56ADB7 action=viewWillTransition details=to=801x268 onScreen=true
+20:16:43.186 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=0B56ADB7 action=viewWillTransition details=to=452x222 onScreen=true
+20:16:47.872 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=0B56ADB7 action=viewWillTransition details=to=528x268 onScreen=true
+20:16:54.684 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=0B56ADB7 action=viewWillTransition details=to=452x222 onScreen=true
+20:17:01.619 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=0B56ADB7 action=viewWillTransition details=to=801x268 onScreen=true
+20:17:08.470 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=0B56ADB7 action=viewWillTransition details=to=452x222 onScreen=true
+20:17:18.738 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=0B56ADB7 action=viewWillTransition details=to=801x268 onScreen=true
+20:17:24.882 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=0B56ADB7 action=viewWillTransition details=to=655x222 onScreen=true
+20:17:31.816 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=0B56ADB7 action=viewWillTransition details=to=801x268 onScreen=true
+20:17:38.668 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=0B56ADB7 action=viewWillTransition details=to=452x222 onScreen=true
+20:17:39.319 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=0B56ADB7 action=fieldSwitch details=trigger=textDidChange from=BCA68DC2 to=6F2D4BAB page=symbols1
+20:17:39.395 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=0B56ADB7 action=viewDidDisappear details=animated=true memMB=30 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=
+20:17:39.583 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=EF197D8E action=viewDidLoad details=controllerClass=KeyboardViewController memMB=30 live=2
+20:17:39.607 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=EF197D8E action=viewDidLoad_exit details=memMB=30 delta=0
+20:17:40.015 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=EF197D8E action=appearanceKind details=rebuild=appearance sinceTransition=nil sinceDisappearance=nil page=normal
+20:17:40.016 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=EF197D8E action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=466x678 hostingConst=52.0 heightConst=268.0
+20:17:40.027 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=EF197D8E action=fieldBaseline details=doc=6F2D4BAB rebuild=appearance
+20:17:46.057 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=EF197D8E action=viewWillTransition details=to=528x268 onScreen=true
+20:17:53.904 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=EF197D8E action=viewWillTransition details=to=452x222 onScreen=true
+20:18:02.793 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=EF197D8E action=viewWillTransition details=to=801x268 onScreen=true
+20:18:09.213 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=EF197D8E action=viewWillTransition details=to=452x222 onScreen=true
+20:18:19.823 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=EF197D8E action=viewWillTransition details=to=801x268 onScreen=true

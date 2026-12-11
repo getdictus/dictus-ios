@@ -1,0 +1,72 @@
+21:31:40.681 [kbprobe:probe] KBPROBE requestGeometry mask=2
+21:31:46.434 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=F47E64FB action=appearanceKind details=rebuild=appearance sinceTransition=nil sinceDisappearance=nil page=normal
+21:31:46.435 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=F47E64FB action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=402x874 hostingConst=52.0 heightConst=268.0
+21:31:53.805 [kbprobe:probe] KBPROBE focus action=1
+21:32:00.281 [kbprobe:probe] KBPROBE focus action=2
+21:32:04.763 [kbprobe:probe] KBPROBE focus action=1
+21:32:09.479 [kbprobe:probe] KBPROBE focus action=0
+21:32:09.894 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=F47E64FB action=viewDidDisappear details=animated=true memMB=23 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=
+21:32:11.955 [kbprobe:probe] KBPROBE focus action=1
+21:32:12.028 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=5CAD3170 action=appearanceKind details=rebuild=appearance sinceTransition=nil sinceDisappearance=nil page=normal
+21:32:12.029 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=5CAD3170 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=402x874 hostingConst=52.0 heightConst=268.0
+21:32:19.062 [kbprobe:probe] KBPROBE focus action=0
+21:32:19.474 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=5CAD3170 action=viewDidDisappear details=animated=true memMB=22 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=
+21:32:21.548 [kbprobe:probe] KBPROBE focus action=2
+21:32:21.622 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=4D497734 action=appearanceKind details=rebuild=appearance sinceTransition=nil sinceDisappearance=nil page=shifted
+21:32:21.623 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=4D497734 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=402x874 hostingConst=52.0 heightConst=268.0
+21:32:24.914 [kbprobe:probe] KBPROBE focus action=1
+21:32:31.757 [kbprobe:probe] KBPROBE focus action=2
+21:32:37.003 [kbprobe:probe] KBPROBE focus action=1
+21:32:41.804 [kbprobe:probe] KBPROBE focus action=0
+21:32:42.217 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=4D497734 action=viewDidDisappear details=animated=true memMB=23 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=
+21:32:44.286 [kbprobe:probe] KBPROBE focus action=1
+21:32:44.357 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=DE73C042 action=appearanceKind details=rebuild=appearance sinceTransition=nil sinceDisappearance=nil page=normal
+21:32:44.357 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=DE73C042 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=402x874 hostingConst=52.0 heightConst=268.0
+21:32:50.976 [kbprobe:probe] KBPROBE focus action=0
+21:32:51.392 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=DE73C042 action=viewDidDisappear details=animated=true memMB=22 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=
+21:32:53.478 [kbprobe:probe] KBPROBE focus action=2
+21:32:53.550 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=A6D3D4F2 action=appearanceKind details=rebuild=appearance sinceTransition=nil sinceDisappearance=nil page=shifted
+21:32:53.551 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=A6D3D4F2 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=402x874 hostingConst=52.0 heightConst=268.0
+21:32:56.848 [kbprobe:probe] KBPROBE focus action=1
+21:33:03.967 [kbprobe:probe] KBPROBE focus action=2
+21:33:09.110 [kbprobe:probe] KBPROBE focus action=1
+21:33:13.271 [kbprobe:probe] KBPROBE focus action=0
+21:33:13.685 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=A6D3D4F2 action=viewDidDisappear details=animated=true memMB=22 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=
+21:33:15.773 [kbprobe:probe] KBPROBE focus action=1
+21:33:15.843 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=E912C939 action=appearanceKind details=rebuild=appearance sinceTransition=nil sinceDisappearance=nil page=normal
+21:33:15.844 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=E912C939 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=402x874 hostingConst=52.0 heightConst=268.0
+21:33:23.540 [kbprobe:probe] KBPROBE focus action=0
+21:33:23.955 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=E912C939 action=viewDidDisappear details=animated=true memMB=22 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=
+21:33:26.029 [kbprobe:probe] KBPROBE focus action=2
+21:33:26.102 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=8B2C75BE action=appearanceKind details=rebuild=appearance sinceTransition=nil sinceDisappearance=nil page=shifted
+21:33:26.103 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=8B2C75BE action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=402x874 hostingConst=52.0 heightConst=268.0
+21:33:29.389 [kbprobe:probe] KBPROBE focus action=1
+21:33:36.078 [kbprobe:probe] KBPROBE focus action=2
+21:33:40.238 [kbprobe:probe] KBPROBE focus action=1
+21:33:45.110 [kbprobe:probe] KBPROBE focus action=0
+21:33:45.535 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=8B2C75BE action=viewDidDisappear details=animated=true memMB=22 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=
+21:33:47.625 [kbprobe:probe] KBPROBE focus action=1
+21:33:47.700 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=288BD383 action=appearanceKind details=rebuild=appearance sinceTransition=nil sinceDisappearance=nil page=normal
+21:33:47.700 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=288BD383 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=402x874 hostingConst=52.0 heightConst=268.0
+21:33:55.344 [kbprobe:probe] KBPROBE focus action=0
+21:33:55.764 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=288BD383 action=viewDidDisappear details=animated=true memMB=22 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=
+21:33:57.837 [kbprobe:probe] KBPROBE focus action=2
+21:33:57.914 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=BC389005 action=appearanceKind details=rebuild=appearance sinceTransition=nil sinceDisappearance=nil page=shifted
+21:33:57.914 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=BC389005 action=viewWillAppear_entry details=animated=false status=idle storedStatus=nil coldStart=false inputBounds=402x874 hostingConst=52.0 heightConst=268.0
+21:34:01.136 [kbprobe:probe] KBPROBE focus action=1
+21:34:08.262 [kbprobe:probe] KBPROBE requestGeometry mask=8
+21:34:08.329 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=BC389005 action=viewWillTransition details=to=724x268 onScreen=true
+21:34:18.670 [kbprobe:probe] KBPROBE requestGeometry mask=2
+21:34:18.736 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=BC389005 action=viewWillTransition details=to=402x227 onScreen=true
+21:34:26.096 [kbprobe:probe] KBPROBE requestGeometry mask=8
+21:34:26.160 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=BC389005 action=viewWillTransition details=to=724x268 onScreen=true
+21:34:33.094 [kbprobe:probe] KBPROBE requestGeometry mask=2
+21:34:33.159 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=BC389005 action=viewWillTransition details=to=402x227 onScreen=true
+21:34:41.103 [kbprobe:probe] KBPROBE requestGeometry mask=8
+21:34:41.168 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=BC389005 action=viewWillTransition details=to=724x268 onScreen=true
+21:34:47.313 [kbprobe:probe] KBPROBE requestGeometry mask=2
+21:34:47.376 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=BC389005 action=viewWillTransition details=to=402x227 onScreen=true
+21:34:55.140 [kbprobe:probe] KBPROBE requestGeometry mask=8
+21:34:55.206 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=BC389005 action=viewWillTransition details=to=724x268 onScreen=true
+21:35:01.486 [kbprobe:probe] KBPROBE requestGeometry mask=2
+21:35:01.557 [com.pivi.dictus:keyboard] diagnosticProbe component=KeyboardViewController instanceID=BC389005 action=viewWillTransition details=to=402x227 onScreen=true
