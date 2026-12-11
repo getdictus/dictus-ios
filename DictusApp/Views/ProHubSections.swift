@@ -1,6 +1,7 @@
 // DictusApp/Views/ProHubSections.swift
 // The Dictus Pro hub's pieces for users who have Pro: hero, active feature cards, and the membership block (#216).
 import SwiftUI
+import StoreKit
 import DictusCore
 
 /// The Dictus Pro brand hero: app-icon style tile (fixed dark gradient from the brand
@@ -246,7 +247,16 @@ struct ProHubMembershipCard: View {
     /// called from the purchasable shape of the row.
     var buyLifetime: () -> Void = {}
 
+    /// The transaction "Request a refund" opens Apple's sheet for, or nil for no
+    /// button (#1224). Decided by `ProRefund.transactionToRefund`: only a paid
+    /// subscription or the lifetime, never a trial.
+    var refundTransactionID: UInt64?
+
+    /// Called when Apple's refund sheet closes, with its result.
+    var refundSheetClosed: (Result<StoreKit.Transaction.RefundRequestStatus, StoreKit.Transaction.RefundRequestError>) -> Void = { _ in }
+
     @State private var showsManageSheet = false
+    @State private var showsRefundSheet = false
 
     var body: some View {
         Group {
@@ -282,6 +292,9 @@ struct ProHubMembershipCard: View {
                 refresh()
             }
         }
+        .modifier(RefundSheet(transactionID: refundTransactionID,
+                              isPresented: $showsRefundSheet,
+                              onDismiss: refundSheetClosed))
     }
 
     private func card(title: Text, detail: Text?, managed: Bool, loading: Bool = false,
@@ -326,6 +339,10 @@ struct ProHubMembershipCard: View {
                         )
                 }
                 .buttonStyle(GlassPressStyle())
+            }
+
+            if refundTransactionID != nil {
+                refundRow
             }
 
             // The purchasable row needs the lifetime price; the "cancel first" line
@@ -396,6 +413,32 @@ struct ProHubMembershipCard: View {
         }
     }
 
+    /// "Request a refund" (#1224): a plain text button under Manage subscription, with
+    /// one line saying who decides. Quieter than Manage subscription and not hidden:
+    /// a customer looking for a refund finds it, and nobody is pushed toward one.
+    private var refundRow: some View {
+        VStack(spacing: 4) {
+            Button {
+                showsRefundSheet = true
+            } label: {
+                Text("Request a refund")
+                    .font(.dictusBody)
+                    .foregroundColor(.dictusAccent)
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("proHub.requestRefund")
+
+            Text("Apple reviews refund requests.")
+                .font(.dictusCaption)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
     private func planTitle(_ period: ProPlanPeriod) -> Text {
         switch period {
         case .monthly: return Text("Dictus Pro Monthly")
@@ -432,5 +475,24 @@ struct ProHubMembershipCard: View {
         #else
         EmptyView()
         #endif
+    }
+}
+
+/// Apple's refund sheet for one transaction (#1224), attached only while there is a
+/// transaction to refund.
+///
+/// WHY a modifier: `refundRequestSheet(for:)` takes a transaction id, not an optional,
+/// and the card exists for owners with nothing refundable too.
+private struct RefundSheet: ViewModifier {
+    let transactionID: UInt64?
+    @Binding var isPresented: Bool
+    let onDismiss: (Result<StoreKit.Transaction.RefundRequestStatus, StoreKit.Transaction.RefundRequestError>) -> Void
+
+    func body(content: Content) -> some View {
+        if let transactionID {
+            content.refundRequestSheet(for: transactionID, isPresented: $isPresented, onDismiss: onDismiss)
+        } else {
+            content
+        }
     }
 }
