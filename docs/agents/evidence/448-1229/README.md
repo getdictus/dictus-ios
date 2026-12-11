@@ -53,3 +53,17 @@ history opened 22:15:46.9 UTC, closed 22:15:47.8 UTC (driver timestamps)
 ```
 
 Before b8a88acf the request would have gone out about 2 s after activation, at 22:15:47, right as history was closing.
+
+## After CodeRabbit's second follow-up (e7f47eb3): the delay runs from the first clear check
+
+Same setup and scenario, build of the working tree that became e7f47eb3. The delay is now measured on a `ContinuousClock` from the first check that finds nothing presented, so the 500 ms before that check is no longer credited.
+
+9. `09-delay-from-first-clear-check-sheet.png`: the sheet.
+
+```text
+[2026-12-11T22:21:47Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+history opened 22:21:48.0 UTC, close tapped 22:21:48.9 UTC (driver timestamps)
+[2026-12-11T22:21:51Z] INFO    [lifecycle] <APP> reviewPromptRequested version=2.1.1
+```
+
+The log has one-second resolution: the request came in the second starting 2.1 s after the close tap, consistent with 2 s counted from the first clear check (at most 0.5 s after the sheet is gone).
