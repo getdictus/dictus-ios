@@ -1,0 +1,3 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-11 22:03:57.283 Db DictusKeyboard[28477:2e9b98a] [com.pivi.dictus:keyboard] keyRepeatStarted
+2026-12-11 22:04:03.657 Db DictusKeyboard[28477:2e9b98a] [com.pivi.dictus:keyboard] keyRepeatStopped ticks=33 reason=touch

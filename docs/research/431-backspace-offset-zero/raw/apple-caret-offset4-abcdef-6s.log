@@ -1,0 +1,25 @@
+1824407221.3	launch
+1824407353.1	selection	loc=7	len=0
+1824407353.4	selection	loc=4	len=0
+1824407353.5	seeded	len=7	caret=4	text="abc def"
+1824407466.3	firstResponder	field=text	value=true	selection=4+0
+1824411239.2	shouldChange	loc=3	len=1	repl=""
+1824411246.7	deleteBackward.in	len=7
+1824411249.0	selection	loc=3	len=0
+1824411250.6	didChange	len=6	tail="abcdef"
+1824411251.0	deleteBackward.out	len=6	deleted=1
+1824411741.7	shouldChange	loc=2	len=1	repl=""
+1824411743.1	deleteBackward.in	len=6
+1824411745.2	selection	loc=2	len=0
+1824411747.4	didChange	len=5	tail="abdef"
+1824411748.1	deleteBackward.out	len=5	deleted=1
+1824411858.5	shouldChange	loc=1	len=1	repl=""
+1824411859.9	deleteBackward.in	len=5
+1824411861.5	selection	loc=1	len=0
+1824411862.7	didChange	len=4	tail="adef"
+1824411863.0	deleteBackward.out	len=4	deleted=1
+1824411957.6	shouldChange	loc=0	len=1	repl=""
+1824411958.2	deleteBackward.in	len=4
+1824411958.9	selection	loc=0	len=0
+1824411959.8	didChange	len=3	tail="def"
+1824411960.0	deleteBackward.out	len=3	deleted=1

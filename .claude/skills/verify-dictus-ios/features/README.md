@@ -132,6 +132,7 @@ Every ID in this map, in one table: the 19 features first, then their 138 sub-fe
 | `typing.adaptive-touch` | Gratuit | non |
 | `typing.bilingual-autocorrect` | Gratuit | non |
 | `typing.cursor-trackpad` | Gratuit | non |
+| `typing.held-delete` | Gratuit | non |
 | `typing.delete-swipe` | Gratuit | non |
 | `learned-words.learn` | Gratuit | non |
 | `learned-words.casing` | Gratuit | non |

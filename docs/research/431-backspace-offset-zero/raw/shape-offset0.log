@@ -1,0 +1,71 @@
+1824739092.0	launch
+1824739264.9	selection	loc=3	len=0
+1824739265.3	selection	loc=0	len=0
+1824739265.4	seeded	len=3	caret=0	text="abc"
+1824739425.8	firstResponder	field=text	value=true	selection=0+0
+1824745997.0	shouldChange	loc=0	len=0	repl=""
+1824746011.8	deleteBackward.in	len=3
+1824746012.0	deleteBackward.out	len=3	deleted=0
+1824746501.6	shouldChange	loc=0	len=0	repl=""
+1824746502.7	deleteBackward.in	len=3
+1824746502.9	deleteBackward.out	len=3	deleted=0
+1824746604.6	shouldChange	loc=0	len=0	repl=""
+1824746606.5	deleteBackward.in	len=3
+1824746606.9	deleteBackward.out	len=3	deleted=0
+1824746706.4	shouldChange	loc=0	len=0	repl=""
+1824746707.7	deleteBackward.in	len=3
+1824746707.9	deleteBackward.out	len=3	deleted=0
+1824746809.5	shouldChange	loc=0	len=0	repl=""
+1824746810.5	deleteBackward.in	len=3
+1824746810.6	deleteBackward.out	len=3	deleted=0
+1824746906.3	shouldChange	loc=0	len=0	repl=""
+1824746907.2	deleteBackward.in	len=3
+1824746907.4	deleteBackward.out	len=3	deleted=0
+1824747003.8	shouldChange	loc=0	len=0	repl=""
+1824747004.9	deleteBackward.in	len=3
+1824747005.0	deleteBackward.out	len=3	deleted=0
+1824747103.0	shouldChange	loc=0	len=0	repl=""
+1824747103.5	deleteBackward.in	len=3
+1824747103.5	deleteBackward.out	len=3	deleted=0
+1824747202.2	shouldChange	loc=0	len=0	repl=""
+1824747202.9	deleteBackward.in	len=3
+1824747203.0	deleteBackward.out	len=3	deleted=0
+1824747302.3	shouldChange	loc=0	len=0	repl=""
+1824747303.0	deleteBackward.in	len=3
+1824747303.1	deleteBackward.out	len=3	deleted=0
+1824747402.7	shouldChange	loc=0	len=0	repl=""
+1824747403.5	deleteBackward.in	len=3
+1824747403.7	deleteBackward.out	len=3	deleted=0
+1824747504.2	shouldChange	loc=0	len=0	repl=""
+1824747505.8	deleteBackward.in	len=3
+1824747506.1	deleteBackward.out	len=3	deleted=0
+1824747604.2	shouldChange	loc=0	len=0	repl=""
+1824747605.6	deleteBackward.in	len=3
+1824747605.7	deleteBackward.out	len=3	deleted=0
+1824747705.7	shouldChange	loc=0	len=0	repl=""
+1824747706.7	deleteBackward.in	len=3
+1824747706.9	deleteBackward.out	len=3	deleted=0
+1824747806.1	shouldChange	loc=0	len=0	repl=""
+1824747807.0	deleteBackward.in	len=3
+1824747807.2	deleteBackward.out	len=3	deleted=0
+1824747903.2	shouldChange	loc=0	len=0	repl=""
+1824747904.1	deleteBackward.in	len=3
+1824747904.2	deleteBackward.out	len=3	deleted=0
+1824748012.4	shouldChange	loc=0	len=0	repl=""
+1824748014.1	deleteBackward.in	len=3
+1824748014.4	deleteBackward.out	len=3	deleted=0
+1824748104.7	shouldChange	loc=0	len=0	repl=""
+1824748106.2	deleteBackward.in	len=3
+1824748106.3	deleteBackward.out	len=3	deleted=0
+1824748206.6	shouldChange	loc=0	len=0	repl=""
+1824748207.4	deleteBackward.in	len=3
+1824748207.6	deleteBackward.out	len=3	deleted=0
+1824748306.1	shouldChange	loc=0	len=0	repl=""
+1824748306.8	deleteBackward.in	len=3
+1824748306.8	deleteBackward.out	len=3	deleted=0
+1824748406.5	shouldChange	loc=0	len=0	repl=""
+1824748407.9	deleteBackward.in	len=3
+1824748408.1	deleteBackward.out	len=3	deleted=0
+1824748502.2	shouldChange	loc=0	len=0	repl=""
+1824748502.9	deleteBackward.in	len=3
+1824748503.1	deleteBackward.out	len=3	deleted=0
