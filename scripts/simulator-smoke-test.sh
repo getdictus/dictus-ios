@@ -250,7 +250,8 @@ tap() {
   shift 2
   frame=$(stable_frame "$kind" "$value") || fail "no element with $kind '$value' on screen"
   read -r x y w h <<<"$frame"
-  axe tap -x "$(center "$x" "$w")" -y "$(center "$y" "$h")" --udid "$UDID" "$@" >/dev/null \
+  # Physical style on every tap: on axe 1.8.0 and Xcode 27.2 the simulator loses the default tap.
+  axe tap -x "$(center "$x" "$w")" -y "$(center "$y" "$h")" --tap-style physical --udid "$UDID" "$@" >/dev/null \
     || fail "axe could not tap $kind '$value'"
 }
 
@@ -591,7 +592,7 @@ sleep 1
 xcrun simctl io "$UDID" screenshot "$RUN_DIR/keyboard.png" >/dev/null 2>&1 || fail "could not take the keyboard screenshot"
 LOG_FROM=$(($(wc -l <"$LOG_FILE") + 1))
 axe tap -x "$(python3 -c "print(round($x + $w - 45))")" -y "$(python3 -c "print(round($y + 28))")" \
-  --udid "$UDID" >/dev/null || fail "could not tap the mic"
+  --tap-style physical --udid "$UDID" >/dev/null || fail "could not tap the mic"
 
 # --- 9. Assertions -----------------------------------------------------------
 step "9 assert the no-model failure"
