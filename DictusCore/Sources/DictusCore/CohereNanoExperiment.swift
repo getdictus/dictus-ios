@@ -6,7 +6,7 @@ import Foundation
 ///
 /// Off by default. While it is off, nothing changes for the user: the model is not offered
 /// for download and no engine paragraph names it. It is a test switch, so an App Store build
-/// neither shows nor honours it, whatever is stored (`AccentSettings`'s rule, #1186).
+/// neither shows nor honours it, whatever is stored (`ExperimentsMenu`, #1203).
 ///
 /// WHAT IT DOES NOT HIDE: a Nano already downloaded stays in the Models screen's
 /// « Downloaded » section after the switch goes off, like every model a device holds
@@ -22,10 +22,7 @@ public enum CohereNanoExperiment {
 
     /// Whether this build shows the switch at all: Debug and TestFlight builds.
     public static func isSwitchAvailable(on channel: BuildChannel) -> Bool {
-        switch channel {
-        case .testBuild: return true
-        case .appStore: return false
-        }
+        ExperimentsMenu.isVisible(on: channel)
     }
 
     /// Whether the experiment is on: the switch, in a build that has it.
@@ -35,7 +32,7 @@ public enum CohereNanoExperiment {
     ///   - channel: the running build. `BuildChannel.current` in DictusApp; never read it in
     ///     an extension, whose receipt Apple does not document.
     public static func isOn(switchValue: Bool, channel: BuildChannel) -> Bool {
-        isSwitchAvailable(on: channel) && switchValue
+        ExperimentsMenu.value(switchValue, default: defaultValue, on: channel)
     }
 
     /// `isOn` from the App Group, `defaultValue` when nothing is stored.

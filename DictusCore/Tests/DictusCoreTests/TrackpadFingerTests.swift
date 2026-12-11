@@ -194,23 +194,27 @@ final class TrackpadFingerTests: XCTestCase {
 
     // MARK: - The switch
 
+    /// Off by default everywhere. Turned on, it acts in Debug and TestFlight builds; the App
+    /// Store build reads its default (off) whatever is stored (`ExperimentsMenu.value`, #1203).
     func testTheSwitchIsOffByDefaultOnEveryBuild() throws {
         let suite = "dictus.tests.trackpadOwnFinger"
         let store = try XCTUnwrap(UserDefaults(suiteName: suite))
         store.removePersistentDomain(forName: suite)
         defer { store.removePersistentDomain(forName: suite) }
-        for channel in [BuildChannel.testBuild, .appStore] {
-            for configuration in [BuildConfiguration.debug, .release] {
-                let settings = KeyboardFeatureSettings(store: store, channel: channel, configuration: configuration)
-                XCTAssertFalse(settings.isTrackpadOwnFingerEffective, "\(channel) \(configuration)")
-            }
+        let builds: [(name: String, channel: BuildChannel, configuration: BuildConfiguration)] = [
+            ("Debug", .testBuild, .debug),
+            ("TestFlight", .testBuild, .release),
+            ("App Store", .appStore, .release),
+        ]
+        for build in builds {
+            let settings = KeyboardFeatureSettings(store: store, channel: build.channel, configuration: build.configuration)
+            XCTAssertFalse(settings.isTrackpadOwnFingerEffective, "\(build.name), never touched")
         }
         KeyboardFeatureSettings(store: store).trackpadOwnFinger = true
-        for channel in [BuildChannel.testBuild, .appStore] {
-            for configuration in [BuildConfiguration.debug, .release] {
-                let settings = KeyboardFeatureSettings(store: store, channel: channel, configuration: configuration)
-                XCTAssertTrue(settings.isTrackpadOwnFingerEffective, "\(channel) \(configuration)")
-            }
+        for build in builds {
+            let settings = KeyboardFeatureSettings(store: store, channel: build.channel, configuration: build.configuration)
+            XCTAssertTrue(settings.trackpadOwnFinger, "\(build.name): the choice stays stored")
+            XCTAssertEqual(settings.isTrackpadOwnFingerEffective, build.name != "App Store", "\(build.name), turned on")
         }
         XCTAssertEqual(SharedKeys.keyboardTrackpadOwnFinger, "dictus.keyboard.trackpadOwnFinger")
     }

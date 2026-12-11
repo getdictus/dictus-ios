@@ -1,13 +1,15 @@
 // DictusApp/Views/KeyboardExperimentsView.swift
-// Settings › Keyboard › Experiments: features under test, off by default, the user's opt-in.
+// Settings › Experiments: features under test, off by default, test builds only (#1203).
 import SwiftUI
 import DictusCore
 
-/// The switches for keyboard features still being measured.
+/// The switches for features still being measured, the keyboard's and the app's.
 ///
-/// Reached only from `KeyboardSettingsView`, while
-/// `KeyboardFeatureSettings.isExperimentsPageVisible` is true (every build since 2.1). Each
-/// switch takes its key from `SharedKeys` and its default from
+/// Reached only from Settings (`SettingsPage.experiments`), in Debug and TestFlight builds
+/// (`ExperimentsMenu`, #1203). From 2.1 to #1203 it sat under Settings › Keyboard and showed
+/// on every build, the App Store one included. Its switch identifiers keep the
+/// `settings.keyboard.experiments.` prefix they had there, so scripted tests still find
+/// them, and every switch keeps its App Group key and stored value. Each switch takes its key from `SharedKeys` and its default from
 /// `KeyboardFeatureSettings.Defaults`; the one rule between them, adaptive touch acting
 /// only on top of spatial autocorrect, is the type's `isAdaptiveTouchEffective`.
 ///
