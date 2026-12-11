@@ -1,0 +1,19 @@
+Switch off: the branch (merged with develop 803f9451) against develop 803f9451, plain hit test,
+taps.tsv (timing columns aside), texts.tsv, commits.tsv, register.tsv. sp- = spatial decoder on.
+
+committed              1607 taps  IDENTICAL
+esde-committed         1524 taps  IDENTICAL
+esde-held-out         15240 taps  IDENTICAL
+esde-sloppy            7620 taps  IDENTICAL
+held-out              16070 taps  IDENTICAL
+rare                   4190 taps  IDENTICAL
+sloppy                 8035 taps  IDENTICAL
+sp-committed           1607 taps  IDENTICAL
+sp-esde-committed      1524 taps  IDENTICAL
+sp-esde-held-out      15240 taps  IDENTICAL
+sp-esde-sloppy         7620 taps  IDENTICAL
+sp-held-out           16070 taps  IDENTICAL
+sp-rare                4190 taps  IDENTICAL
+sp-sloppy              8035 taps  IDENTICAL
+
+108572 taps. ALL IDENTICAL

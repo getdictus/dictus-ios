@@ -1,0 +1,2 @@
+[2026-12-11T19:18:12Z] DEBUG   [keyboard] <KBD> KEY-TARGETS on=true lang=fr reason=newView:on
+[2026-12-11T19:18:17Z] DEBUG   [keyboard] <KBD> KEY-TARGET changed plain=o typed=p prefix="tem" us=1958.9 readUs=578.5 nodes=577

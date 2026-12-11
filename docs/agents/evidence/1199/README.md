@@ -35,3 +35,18 @@ Branch `feature/949-key-targets` at `3e6ec2ea`, against develop `d32922b9`, 2026
 `us` is a Debug build (DictusCore unoptimised) on the simulator: about 120 µs once warm (the
 first pick of a fresh keyboard process: 470 µs, the dictionary's pages read in), 21 µs of it
 reading the host's text.
+
+## 2026-12-11: the switch moves to the Experiments menu (#1204)
+
+Pierre's rule: no switch for this in the Keyboard settings. Since #1204 the Experiments menu is
+Réglages › Expériences, in Debug and TestFlight builds only, and every switch on it follows
+`ExperimentsMenu.value`: the stored choice in a Debug or TestFlight build, the default (off) in
+the App Store build. Branch merged with develop `803f9451`; iPhone 17, iOS 26.5, French, Debug.
+
+| File | What |
+|---|---|
+| `07-experiments-menu-switch-off.png` | Réglages › Expériences: « Zones de touche prédictives » between « Corriger le mot précédent » and « Disposition iPad », off |
+| `08-experiments-menu-switch-on.png` | The same switch on (`dictus.keyboard.keyTargets` = 1 in the App Group) |
+| `09-keyboard-settings-without-the-switch.png` | Réglages › Clavier, its Debug section: the seven switches, then the iPhone Duo sections; no key-target switch any more |
+| `10-on-temps-via-experiments.png`, `keyboard-log-2026-12-11.txt` | With the switch turned on from the Experiments menu, the keyboard logs `KEY-TARGETS on=true` and the boundary tap after `tem` types `p`: `Temps` |
+| `identity-2026-12-11.txt` | Switch off: the branch's 14 bench replays against develop `803f9451`'s |
