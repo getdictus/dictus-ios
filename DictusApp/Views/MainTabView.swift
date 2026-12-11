@@ -566,11 +566,11 @@ struct MainTabView: View {
 /// has seen what they came for.
 ///
 /// WHY ALSO ASK UIKIT (CodeRabbit on PR #1229): Home presents its own sheets (history, its
-/// paywall) from state `MainTabView` cannot see. So the delay is counted in steps of
-/// `presentationPoll`, and any step that finds something presented over the window starts
-/// it again from zero: a sheet still up holds the request back, and one opened and closed
-/// within the delay still earns a fresh delay after it. A presentation shorter than one
-/// step, opened and closed between two checks, can be missed.
+/// paywall) from state `MainTabView` cannot see. So the window is checked every
+/// `presentationPoll`, and the delay runs from the first check that finds nothing presented
+/// over it: a sheet still up holds the request back, and one opened and closed within the
+/// delay still earns a full delay counted from the check that saw it gone. A presentation
+/// opened and closed between two checks can be missed.
 ///
 /// Never in DictusKeyboard: the request needs a window scene, which the extension lacks.
 private struct ReviewPromptTrigger: ViewModifier {
@@ -612,10 +612,18 @@ private struct ReviewPromptTrigger: ViewModifier {
         )) {
             // No StoreKit call under the unit-test host: see `DictusApp.isUnitTestHost`.
             guard homeIsAloneOnScreen, !DictusApp.isUnitTestHost else { return }
-            var unobstructed: Duration = .zero
-            while unobstructed < Self.delay {
+            let clock = ContinuousClock()
+            // When the window was last seen clear with nothing in between, nil while presented.
+            var clearSince: ContinuousClock.Instant? = clock.now
+            while true {
                 do { try await Task.sleep(for: Self.presentationPoll) } catch { return }
-                unobstructed = Self.somethingIsPresented ? .zero : unobstructed + Self.presentationPoll
+                if Self.somethingIsPresented {
+                    clearSince = nil
+                    continue
+                }
+                let since = clearSince ?? clock.now
+                clearSince = since
+                if since.duration(to: clock.now) >= Self.delay { break }
             }
             let version = WhatsNew.runningVersion
             guard ReviewPrompt.shouldRequest(
