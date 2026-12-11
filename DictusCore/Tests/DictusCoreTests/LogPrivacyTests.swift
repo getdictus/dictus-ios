@@ -148,6 +148,7 @@ final class LogPrivacyTests: XCTestCase {
             .appWillResignActive,
             .appDidEnterBackground,
             .appWhisperKitLoaded(modelName: "base"),
+            .reviewPromptRequested(version: "2.2.0"),
         ]
     }
 
