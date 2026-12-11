@@ -356,6 +356,18 @@ struct SettingsView: View {
                 }
             }
 
+            // The switches of features under test (#1203): Debug and TestFlight builds only,
+            // never the App Store one (`ExperimentsMenu`, which hides it on any doubt). Its own
+            // section, out of Keyboard: several of its switches are not the keyboard's.
+            if ExperimentsMenu.isVisibleInThisApp {
+                Section {
+                    pageRow("Experiments", opens: .experiments)
+                        .accessibilityIdentifier("settings.experiments")
+                } footer: {
+                    Text("Features still being tested, off by default. TestFlight and Debug builds only.")
+                }
+            }
+
             #if DEBUG
             // Section: Developer (visible ONLY in Debug builds — not in Release/TestFlight/App Store).
             // WHY #if DEBUG: Code inside is compile-time excluded from production builds.

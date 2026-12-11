@@ -12,6 +12,9 @@ enum SettingsPage: Hashable {
     case keyboard
     /// The Pro accent colour (#1186), listed only while its test switch is on.
     case appearance
+    /// The switches of features under test (#1203), listed in Debug and TestFlight builds only
+    /// (`ExperimentsMenu`).
+    case experiments
     case whatsNew
     case licenses
     case diagnostic
@@ -30,6 +33,8 @@ struct SettingsPageView: View {
             KeyboardSettingsView()
         case .appearance:
             AppearanceSettingsView()
+        case .experiments:
+            KeyboardExperimentsView()
         case .whatsNew:
             // The row is drawn only when the running version has notes, and the bundle
             // does not change while the app runs, so this reads the same notes it did.
