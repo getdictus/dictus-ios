@@ -53,4 +53,14 @@ enum KeyTapSignposter {
     static func endTouchUp(_ state: OSSignpostIntervalState) {
         signposter.endInterval("touchUp", state)
     }
+
+    /// Begin the key-target pick of a touch (#949): the model choosing between two letter
+    /// keys. Budget: under 1 ms on the slowest supported device.
+    static func beginKeyTarget() -> OSSignpostIntervalState {
+        signposter.beginInterval("keyTarget", id: signposter.makeSignpostID())
+    }
+
+    static func endKeyTarget(_ state: OSSignpostIntervalState) {
+        signposter.endInterval("keyTarget", state)
+    }
 }

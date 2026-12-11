@@ -88,6 +88,8 @@ public struct KeyboardFeatureSettings {
         /// Off, and a Debug-only switch of its own (#1158, Pierre, 2026-12-07): the iPhone Duo's
         /// grid heights, which set the keyboard's declared height (#166).
         public static let duoGridHeights = false
+        /// Off, on the Experiments menu (#949; Titus, 2026-12-11): `isKeyTargetsEffective`.
+        public static let keyTargets = false
     }
 
     private let store: UserDefaults
@@ -224,6 +226,12 @@ public struct KeyboardFeatureSettings {
     public var duoGridHeights: Bool {
         get { bool(SharedKeys.keyboardDuoGridHeights, default: Defaults.duoGridHeights) }
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardDuoGridHeights) }
+    }
+
+    /// The user's choice only. Whether it acts is `isKeyTargetsEffective`.
+    public var keyTargets: Bool {
+        get { bool(SharedKeys.keyboardKeyTargets, default: Defaults.keyTargets) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardKeyTargets) }
     }
 
     // MARK: - Rules
@@ -469,6 +477,12 @@ public struct KeyboardFeatureSettings {
     public func autocorrectRuns(hostAllowsAutocorrect: Bool) -> Bool {
         autocorrect && hostAllowsAutocorrect
     }
+
+    /// Key-target resizing (#949) as it acts, by the Experiments menu's rule
+    /// (`ExperimentsMenu.value`, #1203): the stored switch in a Debug or TestFlight build, its
+    /// default (off) in the App Store build, whatever is stored. Its switch is on the
+    /// Experiments menu. The keyboard reads it at each appearance, never per tap.
+    public var isKeyTargetsEffective: Bool { Self.experiment(keyTargets, default: Defaults.keyTargets, on: channel) }
 
     /// An Experiments switch as it acts: `stored` in a test build, `fallback` (its default)
     /// in the App Store build, whatever is stored (`ExperimentsMenu.value`, #1203). For a

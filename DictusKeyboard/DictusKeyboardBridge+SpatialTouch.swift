@@ -59,8 +59,8 @@ extension DictusKeyboardBridge {
     /// Reads the Experiments switches the app may have changed while the keyboard was away:
     /// the suggestion bar's look, Apple's dictionary in English, the English capital I,
     /// spatial autocorrect, Adaptive touch and the bilingual check here, from the same
-    /// settings, then swipe typing. Called for every new keyboard view and at every
-    /// appearance.
+    /// settings, then swipe typing and key targets (#949). Called for every new keyboard view
+    /// and at every appearance.
     func refreshExperiments(trigger: String) {
         let settings = KeyboardFeatureSettings.forKeyboard()
         SuggestionBarLook.shared.refresh(settings)
@@ -89,6 +89,7 @@ extension DictusKeyboardBridge {
         // once per appearance and never per keystroke.
         PersistentLog.log(AdaptiveTouchSwitch.statusEvent())
         refreshSwipeTyping(trigger: trigger)
+        refreshKeyTargets(trigger: trigger)
         // #1148: a new view starts without the « . » key; it gets it back for the field in focus.
         refreshFieldPeriodKey()
     }

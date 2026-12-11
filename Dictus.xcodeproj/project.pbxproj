@@ -259,6 +259,8 @@
 		SW0948A1 /* DictusKeyboardBridge+SwipeTyping.swift in Sources */ = {isa = PBXBuildFile; fileRef = SW0948B1 /* DictusKeyboardBridge+SwipeTyping.swift */; };
 		PK1148A1 /* DictusKeyboardBridge+FieldPeriodKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = PK1148B1 /* DictusKeyboardBridge+FieldPeriodKey.swift */; };
 		SW0948A2 /* SwipeTypingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = SW0948B2 /* SwipeTypingController.swift */; };
+		KT0949A1 /* DictusKeyboardBridge+KeyTargets.swift in Sources */ = {isa = PBXBuildFile; fileRef = KT0949B1 /* DictusKeyboardBridge+KeyTargets.swift */; };
+		KT0949A2 /* KeyTargetPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = KT0949B2 /* KeyTargetPicker.swift */; };
 		SW0948A3 /* SwipeTrailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = SW0948B3 /* SwipeTrailView.swift */; };
 		CC000040 /* HostInputTraits.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100040 /* HostInputTraits.swift */; };
 		VN6200000001 /* VoiceNoteProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = VN6201000001 /* VoiceNoteProcessor.swift */; };
@@ -550,6 +552,8 @@
 		SW0948B1 /* DictusKeyboardBridge+SwipeTyping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictusKeyboardBridge+SwipeTyping.swift"; sourceTree = "<group>"; };
 		PK1148B1 /* DictusKeyboardBridge+FieldPeriodKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictusKeyboardBridge+FieldPeriodKey.swift"; sourceTree = "<group>"; };
 		SW0948B2 /* SwipeTypingController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeTypingController.swift; sourceTree = "<group>"; };
+		KT0949B1 /* DictusKeyboardBridge+KeyTargets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictusKeyboardBridge+KeyTargets.swift"; sourceTree = "<group>"; };
+		KT0949B2 /* KeyTargetPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyTargetPicker.swift; sourceTree = "<group>"; };
 		SW0948B3 /* SwipeTrailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeTrailView.swift; sourceTree = "<group>"; };
 		CC100040 /* HostInputTraits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostInputTraits.swift; sourceTree = "<group>"; };
 		CC100001 /* GiellaUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GiellaUtils.swift; sourceTree = "<group>"; };
@@ -765,6 +769,7 @@
 				SW0948B1 /* DictusKeyboardBridge+SwipeTyping.swift */,
 				PK1148B1 /* DictusKeyboardBridge+FieldPeriodKey.swift */,
 				AT1014B2 /* DictusKeyboardBridge+SpatialTouch.swift */,
+				KT0949B1 /* DictusKeyboardBridge+KeyTargets.swift */,
 				CC100040 /* HostInputTraits.swift */,
 				CC400001 /* Vendored */,
 				AA400005 /* Views */,
@@ -1064,6 +1069,7 @@
 			children = (
 				AA1000G0 /* KeyTapSignposter.swift */,
 				SW0948B2 /* SwipeTypingController.swift */,
+				KT0949B2 /* KeyTargetPicker.swift */,
 			);
 			path = TouchHandling;
 			sourceTree = "<group>";
@@ -1745,6 +1751,8 @@
 				PK1148A1 /* DictusKeyboardBridge+FieldPeriodKey.swift in Sources */,
 				AT1014A2 /* DictusKeyboardBridge+SpatialTouch.swift in Sources */,
 				SW0948A2 /* SwipeTypingController.swift in Sources */,
+				KT0949A1 /* DictusKeyboardBridge+KeyTargets.swift in Sources */,
+				KT0949A2 /* KeyTargetPicker.swift in Sources */,
 				SW0948A3 /* SwipeTrailView.swift in Sources */,
 				CC000040 /* HostInputTraits.swift in Sources */,
 				CC000001 /* GiellaUtils.swift in Sources */,

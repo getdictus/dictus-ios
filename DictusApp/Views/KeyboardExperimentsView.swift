@@ -17,7 +17,7 @@ import DictusCore
 /// features under test; DictusApp reads it, not the keyboard.
 ///
 /// Since 2.1 only adaptive touch was left here among the keyboard features, and the
-/// retroactive correction (#980) joined it: spatial autocorrect, the bilingual check,
+/// retroactive correction (#980) and predictive key targets (#949) joined it: spatial autocorrect, the bilingual check,
 /// the English settings, the letter before the apostrophe, everyday French words, the
 /// suggestion bar, swipe typing and the paste pill are on by default and switched on the
 /// Keyboard page (`KeyboardSettingsView`), on every build. The trackpad's one-finger rule
@@ -38,6 +38,11 @@ struct KeyboardExperimentsView: View {
     /// #980: the next word may correct the word before it. Off by default, like adaptive touch.
     @AppStorage(SharedKeys.keyboardRetroactiveCorrection, store: UserDefaults(suiteName: AppGroup.identifier))
     private var retroactiveCorrection = KeyboardFeatureSettings.Defaults.retroactiveCorrection
+
+    /// #949: a tap on the edge between two letters types the one the word needs. Off by
+    /// default; the keyboard reads it at its next appearance (`isKeyTargetsEffective`).
+    @AppStorage(SharedKeys.keyboardKeyTargets, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var keyTargets = KeyboardFeatureSettings.Defaults.keyTargets
 
     /// #950: while the space bar is a trackpad, a second finger moves nothing. Off by default.
     @AppStorage(SharedKeys.keyboardTrackpadOwnFinger, store: UserDefaults(suiteName: AppGroup.identifier))
@@ -86,6 +91,7 @@ struct KeyboardExperimentsView: View {
         List {
             adaptiveTouchSection
             retroactiveCorrectionSection
+            keyTargetsSection
             trackpadOwnFingerSection
             iPadLayoutSection
             #if DEBUG
@@ -151,6 +157,17 @@ struct KeyboardExperimentsView: View {
                 .accessibilityIdentifier("settings.keyboard.experiments.retroactiveCorrection")
         } footer: {
             Text("In French, the next word can correct the one before it: « une machine a laver » becomes « une machine à laver ». Undo puts both words back.")
+        }
+    }
+
+    /// #949: the letter of a tap on the edge between two keys, from the word being typed.
+    /// French, English, Spanish and German (the languages that ship a dictionary).
+    private var keyTargetsSection: some View {
+        Section {
+            Toggle("Predictive key targets", isOn: $keyTargets)
+                .accessibilityIdentifier("settings.keyboard.experiments.keyTargets")
+        } footer: {
+            Text("A tap on the edge between two letters types the one the word needs, as the iPhone keyboard does. The keys you see do not move. French, English, Spanish and German only.")
         }
     }
 

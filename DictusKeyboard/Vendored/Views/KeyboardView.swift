@@ -776,6 +776,74 @@ final internal class GiellaKeyboardView: UIView,
         return keys
     }
 
+    // MARK: - Key targets (#949)
+
+    /// Set by the bridge only while key-target resizing acts (its Experiments switch, in a
+    /// Debug or TestFlight build, for a language with a dictionary). Nil otherwise, which is
+    /// every App Store build and every test build with the switch off: `hitIndexPath` is then
+    /// `keyIndexPath(at:)` and nothing else.
+    ///
+    /// Order on a touch: a tap within 0.25 key of a keycap's centre types that key (inside
+    /// the model); a finger that drifts after touch-down keeps its key through
+    /// `KeyBorderCushion` (#1136), whichever way that key was chosen; the model decides the
+    /// touch-down at a border between two letters, and a move that leaves the cushion.
+    var keyTargetPicker: KeyTargetPicker? {
+        didSet { keyTargetsCache.clear() }
+    }
+
+    /// Kept while the size, the page, its rows and the keycaps it was measured on stay the
+    /// same: a key plane redrawn at the same size (the iPhone Duo switch, #1157) rebuilds it.
+    private var keyTargetsCache = KeyTargetCache<KeyboardPage, KeyTargetPicker.Targets>()
+
+    /// The letter keys of the letter page, at their keycap centres, in the units the bench's
+    /// runs and the typing journal use (`recordJournalTap`). Nil off the letter pages, where
+    /// the hit test stays today's.
+    private func keyTargets() -> KeyTargetPicker.Targets? {
+        guard page == .normal || page == .shifted || page == .capslock else { return nil }
+        let signature = KeyTargetCache<KeyboardPage, KeyTargetPicker.Targets>.Signature(
+            size: collectionView.bounds.size, page: page, rows: currentPage.count,
+            keycaps: planeSlots.map { rows in rows.map { row in row.map(\.cap) } }
+        )
+        return keyTargetsCache.value(for: signature, build: buildKeyTargets)
+    }
+
+    private func buildKeyTargets() -> KeyTargetPicker.Targets? {
+        var targets: [KeyTarget] = []
+        var paths: [IndexPath] = []
+        for (section, row) in currentPage.enumerated() {
+            for (item, key) in row.enumerated() {
+                guard case .input(let label, let alternate) = key.type, KeyTarget.isLetter(label, alternate: alternate),
+                      let letter = label.first else { continue }
+                let indexPath = IndexPath(item: item, section: section)
+                let units = max(key.size.width, 0.01)
+                if let geometry = planeGeometry, let slots = planeSlots, section < slots.count, item < slots[section].count {
+                    let cap = slots[section][item].cap
+                    targets.append(KeyTarget(letter: letter, centre: CGPoint(x: cap.midX, y: cap.midY),
+                                             unitWidth: (cap.width + geometry.keyGap) / units, rowHeight: geometry.rowPitch))
+                } else if let frame = collectionView.layoutAttributesForItem(at: indexPath)?.frame,
+                          frame.width > 0, frame.height > 0 {
+                    targets.append(KeyTarget(letter: letter, centre: CGPoint(x: frame.midX, y: frame.midY),
+                                             unitWidth: frame.width / units, rowHeight: frame.height))
+                } else {
+                    continue
+                }
+                paths.append(indexPath)
+            }
+        }
+        guard !targets.isEmpty else { return nil }
+        return KeyTargetPicker.Targets(targets: targets, paths: paths)
+    }
+
+    /// The key a touch at `point` (its own location in the collection view, not clamped)
+    /// types: `keyIndexPath` at the clamped point, as always, and with key targets on, the
+    /// model's choice from it for a letter or a gap. `newTouch` is false for a finger that
+    /// moved, which reuses the word read when it went down.
+    private func hitIndexPath(raw point: CGPoint, newTouch: Bool) -> IndexPath? {
+        let plain = keyIndexPath(at: clampedPoint(point))
+        guard let picker = keyTargetPicker, let targets = keyTargets() else { return plain }
+        return picker.resolve(point, plain: plain, in: targets, newTouch: newTouch)
+    }
+
     // MARK: - Swipe typing (#948)
 
     /// Swipe typing's touch side, set by the bridge only while it acts
@@ -995,7 +1063,7 @@ final internal class GiellaKeyboardView: UIView,
     private func handleTouches(_ touches: Set<UITouch>) {
         for touch in touches {
             let touchPoint = clampedPoint(touch.location(in: collectionView))
-            if let indexPath = keyIndexPath(at: touchPoint) {
+            if let indexPath = hitIndexPath(raw: touch.location(in: collectionView), newTouch: true) {
                 let key = currentPage[indexPath.section][indexPath.row]
                 #if DEBUG
                 recordJournalTap(touch, key: key, at: indexPath)
@@ -1205,7 +1273,9 @@ final internal class GiellaKeyboardView: UIView,
                KeyBorderCushion.holds(frame, at: movePoint) {
                 return
             }
-            let keyUnder = keyIndexPath(at: movePoint).map { indexPath in
+            // Past the cushion, the key under the finger is read as at touch-down (#949: with
+            // key targets on, the model's pick, from the word read when the finger went down).
+            let keyUnder = hitIndexPath(raw: touch.location(in: collectionView), newTouch: false).map { indexPath in
                 ActiveKey(key: currentPage[indexPath.section][indexPath.row], indexPath: indexPath, point: movePoint, touch: touch,
                           slid: active.slid || active.indexPath != indexPath)
             }

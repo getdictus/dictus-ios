@@ -135,6 +135,9 @@ public enum SharedKeys {
     /// the height Apple's rows need there (#1158). Debug builds only, off in Release whatever is
     /// stored. See `KeyboardFeatureSettings.isDuoGridHeightsEffective`.
     public static let keyboardDuoGridHeights = "dictus.keyboard.duoGridHeights"
+    /// Bool, default false: a tap near the edge between two letters types the one the word
+    /// being typed needs next (#949). Read through `KeyboardFeatureSettings.isKeyTargetsEffective`.
+    public static let keyboardKeyTargets = "dictus.keyboard.keyTargets"
     /// String, an `AppDistribution` raw value (`debug`, `testFlight`, `appStore`): where the
     /// app says it was installed from, written by the app at each activation. The keyboard
     /// reads it to know whether the Experiments page exists, which its own receipt cannot

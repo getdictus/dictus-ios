@@ -21,10 +21,11 @@
 # held upright: 402 pt wide, and the 216 pt KeyboardHeightProvider gives a 6.3" screen.
 # Writes taps.tsv, commits.tsv and texts.tsv to <dir>; prints the report on stdout.
 #
-# #949 spike: --corpus and --runs replay other runs than the committed ones, --hit model
-# picks each letter with tools/keyboard-bench/KeyTargetModel.swift instead of today's hit
-# test, --model sets its parameters (`sx=0.25,sy=0.25,core=0.25,w=1,floor=0.1,ngram=1,nw=1`),
-# and --no-build reuses the binary the previous run compiled.
+# #949: --corpus and --runs replay other runs than the committed ones, --hit model picks
+# each letter with DictusCore's KeyTargetModel (glue: tools/keyboard-bench/KeyTargetModel.swift)
+# instead of today's hit test, --model sets its parameters (`sx=0.25,sy=0.25,core=0.25,w=1,floor=0.1`),
+# and --no-build reuses the binary the previous run compiled. The spike's n-gram options
+# (`ngram=1,nw=1`) are gone since step 2; replay them at df3b1dcf.
 #
 # #1001: --debug compiles DictusCore, the engine and the bench with DEBUG, as a Debug
 # build of the keyboard is, so the typing journal exists; its toggle stays off.
