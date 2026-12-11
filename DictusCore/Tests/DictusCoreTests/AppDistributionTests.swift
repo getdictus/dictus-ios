@@ -167,12 +167,12 @@ final class AppDistributionTests: XCTestCase {
         }
     }
 
-    /// Since 2.1 the Experiments page is on every build (Pierre, 2026-12-02): the stored
-    /// switch acts on both channels, the App Store one included.
+    /// Since #1203 the stored switch acts in test builds only; the App Store build reads
+    /// the default, whatever is stored.
     func testTheExperimentRule() {
-        for channel in [BuildChannel.testBuild, .appStore] {
-            XCTAssertTrue(KeyboardFeatureSettings.experiment(true, default: false, on: channel), "\(channel)")
-            XCTAssertFalse(KeyboardFeatureSettings.experiment(false, default: true, on: channel), "\(channel)")
-        }
+        XCTAssertTrue(KeyboardFeatureSettings.experiment(true, default: false, on: .testBuild))
+        XCTAssertFalse(KeyboardFeatureSettings.experiment(false, default: true, on: .testBuild))
+        XCTAssertFalse(KeyboardFeatureSettings.experiment(true, default: false, on: .appStore))
+        XCTAssertTrue(KeyboardFeatureSettings.experiment(false, default: true, on: .appStore))
     }
 }

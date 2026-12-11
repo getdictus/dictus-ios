@@ -20,7 +20,9 @@ import Foundation
 /// - it is compound: two words or more ("vingt-trois", "trois cents");
 /// - its value is 13 or more ("quinze", "vingt");
 /// - it is followed by a unit, a percent, a month or an acronym ("trois euros", "trois
-///   PR"), or it is the day of an English date ("December seven").
+///   PR"), or it is the day of an English date ("December seven");
+/// - it comes right after a numbering word ("numéro cinq", "page trois", "issue five",
+///   `SpokenNumberLexicon.numberingWords`).
 ///
 /// Never: the article ("un", "une", "one") or a scale word alone ("Mille excuses", "a
 /// hundred"), an ordinal outside a date ("premier ministre"), or an idiom of

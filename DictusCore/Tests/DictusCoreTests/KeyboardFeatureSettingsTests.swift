@@ -125,15 +125,14 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
         XCTAssertTrue(stored.isAdaptiveTouchEffective)
     }
 
-    /// The Experiments page is on every build since 2.1: the App Store build follows the switch.
-    func testAdaptiveTouchFollowsItsSwitchOnTheAppStoreChannel() {
+    /// Since #1203 the App Store build reads adaptive touch at its default, off, whatever is
+    /// stored; a test build follows the switch.
+    func testAdaptiveTouchIgnoresItsSwitchOnTheAppStoreChannel() {
         let appStore = settings(.appStore)
         appStore.adaptiveTouch = true
         appStore.spatialAutocorrect = true
-        XCTAssertTrue(appStore.isAdaptiveTouchEffective, "the App Store build follows a stored true")
+        XCTAssertFalse(appStore.isAdaptiveTouchEffective, "the App Store build ignores a stored true")
         XCTAssertTrue(settings(.testBuild).isAdaptiveTouchEffective)
-        appStore.adaptiveTouch = false
-        XCTAssertFalse(appStore.isAdaptiveTouchEffective)
     }
 
     /// A TestFlight build is a Release build on the test channel: Adaptive touch follows its
@@ -146,7 +145,7 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
         testFlight.adaptiveTouch = true
         XCTAssertTrue(testFlight.isAdaptiveTouchEffective)
         let appStore = KeyboardFeatureSettings(store: defaults, channel: .appStore, configuration: .release)
-        XCTAssertTrue(appStore.isAdaptiveTouchEffective, "the App Store build follows the switch since 2.1")
+        XCTAssertFalse(appStore.isAdaptiveTouchEffective, "the App Store build reads the default (#1203)")
     }
 
     // MARK: - Partner language
@@ -260,10 +259,10 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
 
     // MARK: - Experiments page
 
-    /// Since 2.1 (Pierre, 2026-12-02): adaptive touch ships there as an opt-in experiment.
-    func testTheExperimentsPageIsShownInTheAppStoreBuild() {
-        XCTAssertTrue(KeyboardFeatureSettings.isExperimentsPageVisible(on: .appStore))
-        XCTAssertTrue(settings(.appStore).isExperimentsPageVisible)
+    /// Since #1203 (Pierre, 2026-12-09): test builds only.
+    func testTheExperimentsPageIsHiddenInTheAppStoreBuild() {
+        XCTAssertFalse(KeyboardFeatureSettings.isExperimentsPageVisible(on: .appStore))
+        XCTAssertFalse(settings(.appStore).isExperimentsPageVisible)
     }
 
     func testTheExperimentsPageIsShownOnATestBuild() {
@@ -283,17 +282,19 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
         XCTAssertTrue(visible(isDebug: true, receipt: nil), "Debug")
         XCTAssertTrue(visible(isDebug: true, receipt: "receipt"), "Debug, whatever its receipt")
         XCTAssertTrue(visible(isDebug: false, receipt: "sandboxReceipt"), "TestFlight")
-        XCTAssertTrue(visible(isDebug: false, receipt: "receipt"), "App Store, since 2.1")
-        XCTAssertTrue(visible(isDebug: false, receipt: nil), "no receipt URL")
+        XCTAssertFalse(visible(isDebug: false, receipt: "receipt"), "App Store, since #1203")
+        XCTAssertFalse(visible(isDebug: false, receipt: nil), "no receipt URL")
     }
 
     /// The page is a property of the binary, not of the store: nothing in the App Group
-    /// hides it in the App Store build.
-    func testNoStoredValueHidesThePageInTheAppStoreBuild() {
-        let stored = settings(.appStore)
-        stored.spatialAutocorrect = false
-        stored.bilingualAutocorrect = false
-        stored.adaptiveTouch = false
-        XCTAssertTrue(stored.isExperimentsPageVisible)
+    /// shows it in the App Store build, nor hides it in a test build.
+    func testNoStoredValueMovesThePage() {
+        for channel in [BuildChannel.testBuild, .appStore] {
+            let stored = settings(channel)
+            stored.spatialAutocorrect = false
+            stored.bilingualAutocorrect = false
+            stored.adaptiveTouch = true
+            XCTAssertEqual(stored.isExperimentsPageVisible, channel == .testBuild, "\(channel)")
+        }
     }
 }

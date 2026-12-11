@@ -78,7 +78,8 @@ struct MainTabView: View {
 
     @Environment(\.scenePhase) private var scenePhase
 
-    /// The « iPad layout » experiment (#1174), off by default.
+    /// The « iPad layout » experiment (#1174), off by default. The stored value only: it acts
+    /// through `usesSidebar`, which reads it at its default in the App Store build (#1203).
     @AppStorage(SidebarNavigationView.experimentKey, store: UserDefaults(suiteName: AppGroup.identifier))
     private var iPadLayoutExperiment = false
 
@@ -87,7 +88,10 @@ struct MainTabView: View {
     /// Whether the root navigation is the sidebar rather than the tab bar: never on an
     /// iPhone, never in today's iPad compatibility window (`AdaptiveLayout.isWide`).
     private var usesSidebar: Bool {
-        SidebarNavigationView.isUsed(experimentOn: iPadLayoutExperiment, horizontalSizeClass: horizontalSizeClass)
+        SidebarNavigationView.isUsed(
+            experimentOn: ExperimentsMenu.value(iPadLayoutExperiment, default: false, on: .current),
+            horizontalSizeClass: horizontalSizeClass
+        )
     }
 
     /// Seeds the presentation state from the URL this process was launched with (issue #264).

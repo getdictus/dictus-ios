@@ -29,7 +29,7 @@ struct SidebarNavigationView: View {
     /// The voice note sheet (#620), on the Home stack in the tab bar layout.
     @Binding var voiceNotePresentation: VoiceNoteStackRequest?
 
-    /// The key of the « iPad layout » switch (Settings › Keyboard › Experiments), in the
+    /// The key of the « iPad layout » switch (Settings › Experiments), in the
     /// App Group. Off by default.
     static let experimentKey = "dictus.experiments.iPadLayout"
 
@@ -58,7 +58,7 @@ struct SidebarNavigationView: View {
     /// and on an iPad mini in portrait three do not fit.
     @State private var settingsColumns: NavigationSplitViewVisibility = .doubleColumn
 
-    /// What is pushed over that page (Experiments, Sounds, a sound picker), emptied when
+    /// What is pushed over that page (Sounds, a sound picker), emptied when
     /// another page is chosen.
     @State private var settingsPagePath = NavigationPath()
 

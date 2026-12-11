@@ -1194,9 +1194,38 @@ struct ToolbarView: View {
 ///
 /// Lives here rather than in its own file because it has no other caller and a new
 /// file would mean editing `project.pbxproj`.
-private struct ToolbarPasteControl: UIViewRepresentable {
+///
+/// WHY an identity keyed on the accent drawn (#1186): `UIPasteControl` cannot be
+/// recoloured. Its configuration is immutable once built, and setting
+/// `configuration.baseBackgroundColor` afterwards raises an assertion
+/// (`_UIImmutablePasteControlConfiguration`) that ended the keyboard on the simulator. It
+/// also resolves a light/dark colour once, when built. A control swapped by hand inside a
+/// container stayed blank until the next trait change (simulator, iOS 26.5). So a change of
+/// the value drawn (a new colour, or an appearance whose value differs) gives the
+/// representable a new identity, and SwiftUI builds a new control through `makeUIView`, the
+/// path that draws at once. The shipped blue is one value in both appearances, so with the
+/// switches off the key never moves and the control lives as it did before #1186.
+private struct ToolbarPasteControl: View {
     /// The pill's height. The width stays the control's own, which fits its title.
     let height: CGFloat
+    let onPaste: ([NSItemProvider]) -> Void
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        // Reading the theme here makes this body depend on it (Observation).
+        let appearance: AccentAppearance = colorScheme == .dark ? .dark : .light
+        let drawn = AccentTheme.shared.choice.swatch(appearance).accent
+        PasteControlRepresentable(height: height, appearance: appearance, onPaste: onPaste)
+            .id(drawn)
+    }
+}
+
+/// The `UIPasteControl` itself, built once per identity of `ToolbarPasteControl`.
+private struct PasteControlRepresentable: UIViewRepresentable {
+    let height: CGFloat
+    /// The appearance the colour is resolved for (see `ToolbarPasteControl`).
+    let appearance: AccentAppearance
     let onPaste: ([NSItemProvider]) -> Void
 
     func makeCoordinator() -> PasteTarget {
@@ -1204,10 +1233,11 @@ private struct ToolbarPasteControl: UIViewRepresentable {
     }
 
     func makeUIView(context: Context) -> UIPasteControl {
+        let traits = UITraitCollection(userInterfaceStyle: appearance == .dark ? .dark : .light)
         let configuration = UIPasteControl.Configuration()
         configuration.displayMode = .iconAndLabel
         configuration.cornerStyle = .capsule
-        configuration.baseBackgroundColor = UIColor(Color.dictusAccent)
+        configuration.baseBackgroundColor = UIColor(Color.dictusAccent).resolvedColor(with: traits)
         configuration.baseForegroundColor = .white
         let control = UIPasteControl(configuration: configuration)
         // `target` is weak; SwiftUI keeps the coordinator alive as long as the view.
