@@ -1,0 +1,26 @@
+Dictus simulator smoke test
+commit: b3a2c98d (fix/smoke-test-physical-tap)
+xcode: Xcode 27.2 Build version 27B52 
+frontmost app at start: loginwindow
+[00:37:42] step 1 device
+device: Dictus Smoke 130552F2-674C-44D8-B0B0-64539642780B (iOS-26-5 iPhone-17)
+[00:38:08] step 2 build
+[00:38:24] step 3 install and launch
+launched com.pivi.dictus pid 27346
+[00:38:29] step 4 liveness
+pid 27346 alive, appLaunched logged
+[00:38:31] step 5 navigation
+intro -> language -> intro
+[00:38:42] step 6 full access
+[00:39:13] step 7 select the Dictus keyboard
+DictusApp terminated: the mic tap will cold-start it
+[00:39:37] step 8 tap the mic
+[00:39:41] step 9 assert the no-model failure
+chain at log lines: tap 76, app launch 90, cold start 106, app failure 114, keyboard failure 111
+[00:39:46] step 10 evidence
+screenshots: <artifacts>/keyboard.png <artifacts>/final.png
+evidence: <artifacts>/evidence.log
+[00:39:48] step 11 cleanup
+frontmost app at end: loginwindow
+artifacts: <artifacts>
+SMOKE PASS commit=b3a2c98d device=130552F2-674C-44D8-B0B0-64539642780B runtime=iOS-26-5 iPhone-17

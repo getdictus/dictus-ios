@@ -1,0 +1,7 @@
+delay=0 page_at_tap="Page 3 sur 3" result=reached
+delay=2.5 page_at_tap="Page 2 sur 3" result=reached
+delay=0 page_at_tap="Page 2 sur 3" result=reached
+delay=2.5 page_at_tap="Page 2 sur 3" result=reached
+delay=0 page_at_tap="Page 2 sur 3" result=reached
+delay=2.5 page_at_tap="Page 2 sur 3" result=reached
+delay=0 page_at_tap="Page 2 sur 3" result=reached

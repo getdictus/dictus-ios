@@ -1,0 +1,22 @@
+00:19:25 tap 1 toward intro LOST
+00:19:43 tap 4 toward intro LOST
+00:19:56 tap 6 toward lang LOST
+00:20:06 tap 7 toward lang LOST
+00:20:15 tap 8 toward lang LOST
+00:20:28 tap 10 toward intro LOST
+00:20:42 tap 12 toward lang LOST
+00:20:59 tap 15 toward lang LOST
+00:21:12 tap 17 toward intro LOST
+00:21:26 tap 19 toward lang LOST
+00:21:35 tap 20 toward lang LOST
+00:21:44 tap 21 toward lang LOST
+00:21:53 tap 22 toward lang LOST
+00:22:03 tap 23 toward lang LOST
+00:22:12 tap 24 toward lang LOST
+00:22:21 tap 25 toward lang LOST
+00:22:30 tap 26 toward lang LOST
+00:22:40 tap 27 toward lang LOST
+00:22:49 tap 28 toward lang LOST
+00:22:58 tap 29 toward lang LOST
+00:23:08 tap 30 toward lang LOST
+total=30 lost=21

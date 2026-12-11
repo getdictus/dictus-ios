@@ -1,0 +1,5 @@
+style=default taps=10 lost=10
+style=physical taps=10 lost=0
+settings default taps=5 lost=5
+settings physical taps=3 lost=3
+settings default taps=3 lost=3
