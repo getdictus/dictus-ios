@@ -1,0 +1,30 @@
+# Evidence for #1229 (#448)
+
+Debug build of `feature/448-review-request` at a3739461, `verify-dictus-ios` simulator (iPhone 17, iOS 26.5, French UI), onboarding skipped by the skill, no model, 2026-12-11. The tally is the simulator's real one (empty); captures 03 and 05 use the Debug-only `-DictusDebugReviewPromptUsage YES`, which reads the usage as at the thresholds without writing to the tally.
+
+1. `01-home-real-tally-no-prompt.png`: plain launch, real tally empty. Home, no sheet, no `reviewPromptRequested` line.
+2. `02-trial-announcement-no-prompt.png`: relaunch with the Debug argument. The Pro trial announcement (#593) is over Home, so Home is not alone on screen: no request while it is up.
+3. `03-rating-sheet.png`: relaunch with the Debug argument, Home alone: Apple's « Vous aimez Dictus ? » sheet, 2 s after `appDidBecomeActive`.
+4. `04-opened-by-link-no-prompt.png`: version key cleared, usage override set, app launched by `dictus://open?intent=transcription` (an « other link »): Home, no sheet, no request line in the following 27 s.
+5. `05-reopened-from-background-sheet.png`: same process sent home (`appDidEnterBackground`), reopened without a URL: the reason is back to a voluntary visit, and the sheet comes 2 s later.
+
+Log lines (App Group `dictus_debug.log`):
+
+```text
+[2026-12-11T21:32:49Z] INFO    [lifecycle] <APP> appLaunched version=2.1.1 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-11T21:32:49Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+[2026-12-11T21:32:51Z] INFO    [lifecycle] <APP> reviewPromptRequested version=2.1.1          <- capture 03
+[2026-12-11T21:34:32Z] INFO    [lifecycle] <APP> appLaunched version=2.1.1 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-11T21:34:32Z] DEBUG   [keyboard] <APP> diagnosticProbe component=sourceApp instanceID=0 action=urlComponents details=host=open query=intent=transcription
+[2026-12-11T21:34:32Z] DEBUG   [lifecycle] <APP> appDidBecomeActive                           <- capture 04, no request
+[2026-12-11T21:35:47Z] DEBUG   [lifecycle] <APP> appDidEnterBackground
+[2026-12-11T21:35:48Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+[2026-12-11T21:35:50Z] INFO    [lifecycle] <APP> reviewPromptRequested version=2.1.1          <- capture 05
+```
+
+Also seen, not captured:
+
+- Between 03's first attempt and 03, a relaunch with the key still at `2.1.1` made no request: the once-per-version guard.
+- A first request (21:31:40, 2 s after the trial announcement was closed) logged the line but no sheet appeared: the simulator was slimmed with simslim's `store` category off, which also removes Apple's review UI. Re-slimmed with `--except store`, the sheet appears (03, 05). A simulator meant to show this sheet needs `simslim on <udid> --except store`.
+
+Not shown here: the keyboard dictation round trip (#23). Starting it records the Mac's microphone; it is covered by `ReviewPromptTests.testAnAppOpenedByAKeyboardDictationIsNotAsked` and by the same `.onOpenURL` path as capture 04, which sets the reason from `KeyboardDictationURL`.
