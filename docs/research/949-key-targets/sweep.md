@@ -2,6 +2,8 @@
 
 Each row: `key_targets.sh --no-build --sets committed,held-out,rare --model <parameters>`; `sx=0.25,sy=0.25` throughout. **Broken**: taps today's hit test typed right and the model typed wrong. Wrong words are counted after autocorrect. The default is `w=1,floor=0.1,core=0.25`. Read with [README.md](README.md).
 
+The rows with `ngram=1` were measured with the spike's own model, which step 2 replaced (#1199): the bench no longer takes `ngram` or `nw`. To replay them, check out `df3b1dcf`, the last revision with the spike's `tools/keyboard-bench/KeyTargetModel.swift`.
+
 | parameters | set | lang | wrong letters, today | wrong letters, model | fixed | broken | wrong words, today | wrong words, model |
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | `w=1,floor=0.01,core=0.25` | committed | fr |  13  |  8  |  8  |  **3**  |  9 of 152  |  10 of 152  |

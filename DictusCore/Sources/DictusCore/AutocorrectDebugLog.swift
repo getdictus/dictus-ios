@@ -39,6 +39,25 @@ public enum AutocorrectDebugLog {
 
     // MARK: - Event API
 
+    /// Key-target resizing (#949) weighed two letter keys for a tap: the key under the
+    /// finger and the one typed, the word before the tap, the pick's time (`micros` in all,
+    /// `readMicros` of it reading the host's text, zero when the touch had read it already)
+    /// and the trie nodes it visited. Pairs, as `bigramRerank` passes its candidates.
+    public static func keyTarget(
+        keys: (plain: String, typed: String), prefix: String, time: (micros: Double, readMicros: Double), nodes: Int
+    ) {
+        guard enabled else { return }
+        let changed = keys.plain == keys.typed ? "same" : "changed"
+        write("KEY-TARGET \(changed) plain=\(keys.plain) typed=\(keys.typed) prefix=\"\(prefix)\" "
+              + "us=\(String(format: "%.1f", time.micros)) readUs=\(String(format: "%.1f", time.readMicros)) nodes=\(nodes)")
+    }
+
+    /// Key-target resizing was switched on or off for this keyboard view, and why.
+    public static func keyTargetsConfigured(on: Bool, language: String, reason: String) {
+        guard enabled else { return }
+        write("KEY-TARGETS on=\(on) lang=\(language) reason=\(reason)")
+    }
+
     /// An autocorrect decision was made on spacebar press.
     /// - Parameters:
     ///   - original: the word as typed by the user

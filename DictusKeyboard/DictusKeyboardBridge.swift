@@ -1014,6 +1014,9 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     /// came back there only some of the time. The #504 state goes with the page: a
     /// space must not count characters typed on symbols before the keyboard was
     /// hidden, and caps lock is not given back, as on Android (#291).
+    ///
+    /// Also called when the keyboard, still up, moves to another text field (#1222,
+    /// `KeyboardFieldSwitch`).
     func showLettersOnAppearance() {
         typedOnSymbols = false
         capsLockBeforeSymbols = false
