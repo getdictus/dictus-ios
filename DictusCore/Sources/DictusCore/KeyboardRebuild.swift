@@ -17,9 +17,10 @@
 /// The page type is the keyboard's own (`KeyboardPage`, vendored in DictusKeyboard), so
 /// it is generic here and the rule stays testable without UIKit.
 public enum KeyboardRebuild: String, Sendable, CaseIterable {
-    /// A rotation, fold or unfold with the keyboard up (`viewWillTransition`).
+    /// A rotation, fold or unfold with the keyboard up (`viewWillTransition`), and the
+    /// re-presentation iOS follows some of them with (#1200, `KeyboardRepresentation`).
     case transition
-    /// The keyboard appearing (`viewWillAppear`, `viewDidAppear`).
+    /// The keyboard appearing (`viewWillAppear`, `viewDidAppear`), other than a re-presentation.
     case appearance
     /// A language, layout or globe change.
     case keysChanged
