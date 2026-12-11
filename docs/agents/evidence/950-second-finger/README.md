@@ -23,6 +23,7 @@ at 2.6 s; the second finger lifts at 2.7 s. `harness/second.json` (three gesture
 | PR #1223 | on | 127 | **127** | 76 | `runs/branch-switch-on/` |
 | PR #1223, video | on | | **127** | | `runs/branch-switch-on-video/`, `video/switch-on.mp4` |
 | PR #1223, video | off | | **49** (127 → 58 → 24 → 49) | | `runs/branch-switch-off-video/`, `video/switch-off.mp4` |
+| PR #1223 + #1204 (da648d66) | on | 127 | **127** | 76 | `runs/merged-1204-switch-on/` |
 
 The `log` field of each `after` line is the host's caret changes (`time:offset`).
 
@@ -49,7 +50,11 @@ Develop follows the touch object, so the cursor followed the second finger. With
 - `frames/switch-on.png`, `frames/switch-off.png`: the videos at 9.4 s (trackpad on, keys blank)
   then 10.0 to 13.0 s. On, the caret stays at « c|hamp ». Off, it ends on line 2, « p|lus ».
 - `frames/switch-on-trackpad-mid-gesture.png`: switch on, trackpad under way.
-- `screens/app.settings.keyboard.experiments.png`: Réglages → Clavier → Expériences, switch on.
+- `screens/app.settings.keyboard.experiments.png`: Réglages → Clavier → Expériences, switch on
+  (before #1204).
+- Since #1204 (merged into the PR at da648d66): `screens/app.settings.experiments.png`, the page
+  at its new place, Réglages → Expériences (Debug and TestFlight builds only), switch on; and
+  `screens/app.settings-experiments-row.png`, the « Expériences » row in Réglages.
 - The videos compress time: XCTest delivers a path's moves in bursts.
 
 ## Harness
