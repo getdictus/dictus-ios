@@ -29,50 +29,45 @@ final class KeyTargetPicker {
     }
 
     let language: SupportedLanguage
-    private let model: KeyTargetModel
     /// The host's text before the cursor. Read at most once per touch, and only when the
     /// model has to weigh two keys: a tap inside a key's core never reads it.
     private let contextBefore: () -> String?
-    /// The word read for the touch under way, reused while that finger moves.
-    private var prefix: [UInt16]?
+    /// The word read for the touch under way, reused while that finger moves, and forgotten
+    /// by every new touch, whatever key it goes down on (`KeyTargetTouch`).
+    private var touch: KeyTargetTouch
 
     init(language: SupportedLanguage, model: KeyTargetModel, contextBefore: @escaping () -> String?) {
         self.language = language
-        self.model = model
+        self.touch = KeyTargetTouch(model: model)
         self.contextBefore = contextBefore
     }
 
     func resolve(_ point: CGPoint, plain: IndexPath?, in targets: Targets, newTouch: Bool) -> IndexPath? {
         let hit: KeyTargetModel.Hit
         if let plain {
-            guard let index = targets.index[plain] else { return plain }
-            hit = .letter(index)
+            hit = targets.index[plain].map { .letter($0) } ?? .other
         } else {
             hit = .none
         }
-        if newTouch { prefix = nil }
 
         let signpost = KeyTapSignposter.beginKeyTarget()
         #if DEBUG
         let started = CACurrentMediaTime()
         var readSeconds = 0.0
         #endif
-        let result = KeyTargetModel.resolve(model, point: point, plain: hit, targets: targets.targets) {
-            if let prefix = self.prefix { return prefix }
+        let result = touch.resolve(point: point, plain: hit, targets: targets.targets, newTouch: newTouch) {
             #if DEBUG
             let readStarted = CACurrentMediaTime()
             defer { readSeconds = CACurrentMediaTime() - readStarted }
             #endif
-            let read = KeyTargetModel.prefix(before: self.contextBefore())
-            self.prefix = read
-            return read
+            return self.contextBefore()
         }
         KeyTapSignposter.endKeyTarget(signpost)
         #if DEBUG
         if let pick = result.pick, pick.consulted {
             AutocorrectDebugLog.keyTarget(
                 keys: (Self.letter(hit, targets), Self.letter(result.hit, targets)),
-                prefix: String(decoding: prefix ?? [], as: UTF16.self),
+                prefix: String(decoding: touch.prefix ?? [], as: UTF16.self),
                 time: ((CACurrentMediaTime() - started) * 1_000_000, readSeconds * 1_000_000),
                 nodes: pick.visited
             )
@@ -103,6 +98,8 @@ final class KeyTargetPicker {
 /// milliseconds that have no place on the keystroke path.
 enum KeyTargetPriors {
     private static var cached: (language: SupportedLanguage, prior: NextLetterPrior)?
+    /// A load still running when the feature goes off must not map the dictionary again.
+    private static var loads = KeyTargetLoadGate()
     private static let queue = DispatchQueue(label: "com.pivi.dictus.keytargets-load", qos: .userInitiated)
 
     /// Calls `completion` on the main thread with the language's prior, or nil when it
@@ -112,11 +109,12 @@ enum KeyTargetPriors {
             completion(cached.prior)
             return
         }
+        let ticket = loads.begin()
         queue.async {
             let path = Bundle.main.path(forResource: "\(language.rawValue)_spellcheck", ofType: "dict")
             let prior = path.flatMap { NextLetterPrior(path: $0) }
             DispatchQueue.main.async {
-                if let prior { cached = (language, prior) }
+                if let prior, loads.isCurrent(ticket) { cached = (language, prior) }
                 completion(prior)
             }
         }
@@ -124,6 +122,7 @@ enum KeyTargetPriors {
 
     /// Drops the mapping, when the feature is off: memory is then what it was without it.
     static func release() {
+        loads.cancel()
         cached = nil
     }
 }

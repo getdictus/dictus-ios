@@ -246,7 +246,7 @@ public final class NextLetterPrior: @unchecked Sendable {
 }
 
 /// Lowercase, accents removed, one UTF-16 unit in and one out, over Latin-1 and Latin
-/// Extended-A; any other unit is its own fold. `ß` stays `ß`: it folds to two letters.
+/// Extended-A, and `ẞ` to `ß`; any other unit is its own fold. `ß` stays `ß`: it folds to two letters.
 public enum KeyTargetFold {
     private static let table: [UInt16] = (0..<0x180).map { (code: Int) -> UInt16 in
         guard let scalar = Unicode.Scalar(code) else { return UInt16(code) }
@@ -254,8 +254,14 @@ public enum KeyTargetFold {
         return base.count == 1 ? base[base.startIndex] : UInt16(code)
     }
 
+    /// Capital sharp S (U+1E9E), which a shifted long press on `s` types: outside the table,
+    /// it would stay itself, and `STRAẞ` would match no `straße` of the German trie.
+    private static let capitalSharpS: UInt16 = 0x1E9E
+    private static let sharpS: UInt16 = 0x00DF
+
     public static func fold(_ unit: UInt16) -> UInt16 {
-        Int(unit) < table.count ? table[Int(unit)] : unit
+        if unit == capitalSharpS { return sharpS }
+        return Int(unit) < table.count ? table[Int(unit)] : unit
     }
 
     public static func folded(_ text: String) -> [UInt16] {

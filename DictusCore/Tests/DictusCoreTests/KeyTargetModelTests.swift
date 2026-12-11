@@ -236,6 +236,81 @@ final class KeyTargetModelTests: XCTestCase {
         XCTAssertFalse(KeyTarget.isLetter("ab", alternate: nil))
     }
 
+    // MARK: - Review of #1199
+
+    /// The capital sharp S a shifted long press types folds like `ß`: `STRAẞ` reads the
+    /// German trie's `straße`.
+    func testCapitalSharpSFoldsToSharpS() throws {
+        XCTAssertEqual(KeyTargetFold.fold(0x1E9E), 0x00DF)
+        XCTAssertEqual(KeyTargetFold.folded("STRAẞ"), f("straß"))
+        let trie = try prior(["straße": 100, "strand": 10])
+        XCTAssertEqual(trie.mass(f("STRAẞ")).value, 100, accuracy: 1)
+        XCTAssertEqual(trie.mass(f("STRAẞ")), trie.mass(f("straß")))
+    }
+
+    /// A touch that goes down on a key that is not a letter (space) still forgets the word
+    /// the touch before it read: its slide onto a letter border reads the text as it is now.
+    func testANewTouchOnANonLetterKeyForgetsThePreviousWord() throws {
+        let model = KeyTargetModel(prior: try prior(["temps": 1000, "tempo": 10]))
+        var touch = KeyTargetTouch(model: model)
+        var reads = 0
+        var text = "tem"
+        let context = { () -> String? in reads += 1; return text }
+        // A letter touch on the o|p border reads `tem`.
+        _ = touch.resolve(point: point(0.45), plain: .letter(0), targets: targets, newTouch: true, contextBefore: context)
+        XCTAssertEqual(touch.prefix, f("tem"))
+        XCTAssertEqual(reads, 1)
+        // `p` went in; the next finger goes down on space, which the model never sees.
+        text = "temp"
+        let space = touch.resolve(point: CGPoint(x: 120, y: 175), plain: .other, targets: targets,
+                                  newTouch: true, contextBefore: context)
+        XCTAssertEqual(space.hit, .other)
+        XCTAssertNil(touch.prefix, "the new touch forgot `tem`")
+        // It slides onto the o|p border: the word is read again, as it is now.
+        _ = touch.resolve(point: point(0.45), plain: .letter(0), targets: targets, newTouch: false, contextBefore: context)
+        XCTAssertEqual(touch.prefix, f("temp"))
+        XCTAssertEqual(reads, 2)
+        // A further move of the same finger reuses it.
+        _ = touch.resolve(point: point(0.44), plain: .letter(0), targets: targets, newTouch: false, contextBefore: context)
+        XCTAssertEqual(reads, 2)
+    }
+
+    /// A load the switch overtook completes as stale: turning the feature off, or a newer
+    /// request, invalidates every earlier ticket.
+    func testTheLoadGateTurnsAwayALoadTheSwitchOvertook() {
+        var gate = KeyTargetLoadGate()
+        let first = gate.begin()
+        XCTAssertTrue(gate.isCurrent(first))
+        gate.cancel()
+        XCTAssertFalse(gate.isCurrent(first), "switched off while loading: nothing installed")
+        let second = gate.begin()
+        let third = gate.begin()
+        XCTAssertFalse(gate.isCurrent(second), "a newer request replaces it")
+        XCTAssertTrue(gate.isCurrent(third))
+    }
+
+    /// The targets are rebuilt when the keycaps move at the same size, page and rows (a key
+    /// plane switch), and reused when nothing they were built from changed.
+    func testTheTargetCacheRebuildsWhenTheKeyPlaneChanges() {
+        typealias Cache = KeyTargetCache<String, Int>
+        var cache = Cache()
+        var builds = 0
+        let build = { () -> Int? in builds += 1; return builds }
+        let size = CGSize(width: 402, height: 216)
+        let caps = [[CGRect(x: 6.5, y: 8, width: 33.5, height: 43)]]
+        let moved = [[CGRect(x: 7, y: 8, width: 32, height: 43)]]
+        XCTAssertEqual(cache.value(for: .init(size: size, page: "normal", rows: 4, keycaps: caps), build: build), 1)
+        XCTAssertEqual(cache.value(for: .init(size: size, page: "normal", rows: 4, keycaps: caps), build: build), 1, "reused")
+        XCTAssertEqual(cache.value(for: .init(size: size, page: "normal", rows: 4, keycaps: moved), build: build), 2,
+                       "same size, page and rows, keycaps moved: rebuilt")
+        XCTAssertEqual(cache.value(for: .init(size: size, page: "normal", rows: 4, keycaps: nil), build: build), 3)
+        cache.clear()
+        XCTAssertEqual(cache.value(for: .init(size: size, page: "normal", rows: 4, keycaps: nil), build: build), 4)
+        XCTAssertNil(cache.value(for: .init(size: size, page: "symbols", rows: 4, keycaps: nil), build: { nil }))
+        XCTAssertEqual(cache.value(for: .init(size: size, page: "symbols", rows: 4, keycaps: nil), build: build), 5,
+                       "nothing kept from a build that gave nothing")
+    }
+
     // MARK: - The word being typed
 
     func testThePrefixIsTheWordAtTheEndOfTheText() {

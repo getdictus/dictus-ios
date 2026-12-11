@@ -25,7 +25,7 @@ $D set-default dictus.autocorrectDebugLogging -bool YES # for the KEY-TARGET lin
 # the AZERTY top row at 0.45 key right of "o"'s centre.
 ```
 
-The proof is the field's text and the Debug log (`dictus_debug.log` in the App Group): `KEY-TARGETS on=true lang=fr reason=viewWillAppear:on` at each appearance, then for each tap the model weighed, `KEY-TARGET changed plain=o typed=p prefix="tem" us=… nodes=…` (or `same` when it kept the key under the finger). With the switch off the line reads `KEY-TARGETS on=false … reason=…:off`, no `KEY-TARGET` line is ever written and the same tap types `o`. Captures: the `proofs/` branch named in the PR.
+The proof is the field's text, then the Debug log (`dictus_debug.log` in the App Group). `KEY-TARGETS on=true lang=fr reason=…:on` is an installation line: it is written when a picker is installed (a new keyboard view, or the first appearance after the switch or the language changed), and an appearance that finds the picker already installed writes nothing, although the feature still acts. Then, for each tap the model weighed, `KEY-TARGET changed plain=o typed=p prefix="tem" us=… readUs=… nodes=…` (or `same` when it kept the key under the finger). With the switch off, each appearance writes `KEY-TARGETS on=false … reason=…:off`, no `KEY-TARGET` line is ever written and the same tap types `o`. Captures: the `proofs/` branch named in the PR.
 
 ## Gotchas
 

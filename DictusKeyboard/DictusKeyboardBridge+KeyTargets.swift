@@ -4,6 +4,10 @@
 import DictusCore
 import UIKit
 
+/// The picker requests of the keyboard process: turning the feature off makes a request still
+/// loading stale, so its completion installs nothing. Main thread only.
+private var keyTargetRequests = KeyTargetLoadGate()
+
 extension DictusKeyboardBridge {
 
     /// Gives the keyboard view a key-target picker when the feature acts, and takes it away
@@ -17,6 +21,7 @@ extension DictusKeyboardBridge {
         guard let view = keyboardView else { return }
         let language = SupportedLanguage.active
         guard KeyboardFeatureSettings.forKeyboard().isKeyTargetsEffective else {
+            keyTargetRequests.cancel()
             if view.keyTargetPicker != nil { view.keyTargetPicker = nil }
             KeyTargetPriors.release()
             #if DEBUG
@@ -27,8 +32,11 @@ extension DictusKeyboardBridge {
         if view.keyTargetPicker?.language == language { return }
         // Never the previous language's letters while this one's prior is built.
         view.keyTargetPicker = nil
+        let ticket = keyTargetRequests.begin()
         KeyTargetPriors.prior(for: language) { [weak self, weak view] prior in
-            guard let self, let view, self.keyboardView === view, SupportedLanguage.active == language else { return }
+            // A refresh that turned the feature off, or asked again, since: this load is stale.
+            guard keyTargetRequests.isCurrent(ticket), let self, let view, self.keyboardView === view,
+                  SupportedLanguage.active == language else { return }
             #if DEBUG
             AutocorrectDebugLog.keyTargetsConfigured(
                 on: prior != nil, language: language.rawValue, reason: "\(trigger):\(prior == nil ? "noDictionary" : "on")"

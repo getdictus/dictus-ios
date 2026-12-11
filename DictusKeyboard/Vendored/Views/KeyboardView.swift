@@ -759,20 +759,26 @@ final internal class GiellaKeyboardView: UIView,
     /// `KeyBorderCushion` (#1136), whichever way that key was chosen; the model decides the
     /// touch-down at a border between two letters, and a move that leaves the cushion.
     var keyTargetPicker: KeyTargetPicker? {
-        didSet { keyTargetsCache = nil }
+        didSet { keyTargetsCache.clear() }
     }
 
-    private var keyTargetsCache: (size: CGSize, page: KeyboardPage, rows: Int, targets: KeyTargetPicker.Targets)?
+    /// Kept while the size, the page, its rows and the keycaps it was measured on stay the
+    /// same: a key plane redrawn at the same size (the iPhone Duo switch, #1157) rebuilds it.
+    private var keyTargetsCache = KeyTargetCache<KeyboardPage, KeyTargetPicker.Targets>()
 
     /// The letter keys of the letter page, at their keycap centres, in the units the bench's
     /// runs and the typing journal use (`recordJournalTap`). Nil off the letter pages, where
     /// the hit test stays today's.
     private func keyTargets() -> KeyTargetPicker.Targets? {
         guard page == .normal || page == .shifted || page == .capslock else { return nil }
-        let size = collectionView.bounds.size
-        if let cache = keyTargetsCache, cache.size == size, cache.page == page, cache.rows == currentPage.count {
-            return cache.targets
-        }
+        let signature = KeyTargetCache<KeyboardPage, KeyTargetPicker.Targets>.Signature(
+            size: collectionView.bounds.size, page: page, rows: currentPage.count,
+            keycaps: planeSlots.map { rows in rows.map { row in row.map(\.cap) } }
+        )
+        return keyTargetsCache.value(for: signature, build: buildKeyTargets)
+    }
+
+    private func buildKeyTargets() -> KeyTargetPicker.Targets? {
         var targets: [KeyTarget] = []
         var paths: [IndexPath] = []
         for (section, row) in currentPage.enumerated() {
@@ -796,9 +802,7 @@ final internal class GiellaKeyboardView: UIView,
             }
         }
         guard !targets.isEmpty else { return nil }
-        let built = KeyTargetPicker.Targets(targets: targets, paths: paths)
-        keyTargetsCache = (size, page, currentPage.count, built)
-        return built
+        return KeyTargetPicker.Targets(targets: targets, paths: paths)
     }
 
     /// The key a touch at `point` (its own location in the collection view, not clamped)
