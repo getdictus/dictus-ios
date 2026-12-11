@@ -947,6 +947,10 @@ final internal class GiellaKeyboardView: UIView,
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with _: UIEvent?) {
+        // « Trackpad : un seul doigt » (#950): a finger landing while the trackpad is on is
+        // ignored altogether, its haptic included. Off, it still gets the haptic below.
+        if let trackpad = longpressController as? LongPressCursorMovementController, trackpad.followsOwnFingerOnly { return }
+
         // Fire haptic on touchDown for ALL keys (not just triggersOnTouchDown).
         // The delegate's didTriggerKey() may fire on touchUp for input keys,
         // but the user should FEEL the tap immediately on finger contact.
@@ -1218,7 +1222,8 @@ final internal class GiellaKeyboardView: UIView,
 
     override func touchesEnded(_ touches: Set<UITouch>, with _: UIEvent?) {
         // Another finger lifting leaves the trackpad on (#950).
-        if let trackpad = longpressController as? LongPressCursorMovementController, !trackpad.owns(touches) { return }
+        if let trackpad = longpressController as? LongPressCursorMovementController,
+           !trackpad.ends(lifting: touches, in: collectionView) { return }
         if let longpressController = self.longpressController, let touch = touches.first {
             swipeTyping?.forget(touches)
             longpressController.touchesEnded(touch.location(in: collectionView))

@@ -20,7 +20,8 @@ import DictusCore
 /// retroactive correction (#980) joined it: spatial autocorrect, the bilingual check,
 /// the English settings, the letter before the apostrophe, everyday French words, the
 /// suggestion bar, swipe typing and the paste pill are on by default and switched on the
-/// Keyboard page (`KeyboardSettingsView`), on every build. The « iPad layout » switch
+/// Keyboard page (`KeyboardSettingsView`), on every build. The trackpad's one-finger rule
+/// (#950) is the third keyboard experiment. The « iPad layout » switch
 /// (#1174) is the app's, not the keyboard's: it lives here because this is the one
 /// Experiments page. The « iPad keyboard » switch (#1178) is the keyboard's, Debug builds
 /// only.
@@ -37,6 +38,10 @@ struct KeyboardExperimentsView: View {
     /// #980: the next word may correct the word before it. Off by default, like adaptive touch.
     @AppStorage(SharedKeys.keyboardRetroactiveCorrection, store: UserDefaults(suiteName: AppGroup.identifier))
     private var retroactiveCorrection = KeyboardFeatureSettings.Defaults.retroactiveCorrection
+
+    /// #950: while the space bar is a trackpad, a second finger moves nothing. Off by default.
+    @AppStorage(SharedKeys.keyboardTrackpadOwnFinger, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var trackpadOwnFinger = KeyboardFeatureSettings.Defaults.trackpadOwnFinger
 
     @AppStorage(SharedKeys.dictationSpokenNumbersToDigits, store: UserDefaults(suiteName: AppGroup.identifier))
     private var spokenNumbersToDigits = KeyboardFeatureSettings.Defaults.spokenNumbersToDigits
@@ -81,6 +86,7 @@ struct KeyboardExperimentsView: View {
         List {
             adaptiveTouchSection
             retroactiveCorrectionSection
+            trackpadOwnFingerSection
             iPadLayoutSection
             #if DEBUG
             iPadKeyboardSection
@@ -145,6 +151,17 @@ struct KeyboardExperimentsView: View {
                 .accessibilityIdentifier("settings.keyboard.experiments.retroactiveCorrection")
         } footer: {
             Text("In French, the next word can correct the one before it: « une machine a laver » becomes « une machine à laver ». Undo puts both words back.")
+        }
+    }
+
+    /// #950: the space-bar trackpad follows only the finger that started it. The keyboard
+    /// reads the switch at its next appearance.
+    private var trackpadOwnFingerSection: some View {
+        Section {
+            Toggle("Trackpad: one finger only", isOn: $trackpadOwnFinger)
+                .accessibilityIdentifier("settings.keyboard.experiments.trackpadOwnFinger")
+        } footer: {
+            Text("While you hold the space bar to move the cursor, another finger on the keyboard does nothing: the cursor stays where your thumb puts it.")
         }
     }
 
