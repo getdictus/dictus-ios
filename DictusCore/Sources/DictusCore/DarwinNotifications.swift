@@ -78,6 +78,12 @@ public enum DarwinNotificationName {
     /// best-effort like every Darwin signal: a suspended app misses it, and every
     /// app entry point reconciles anyway.
     public static let voiceNoteKeyboardReceipt = "com.pivi.dictus.voiceNoteKeyboardReceipt" as CFString
+
+    /// DictusApp -> keyboard: the accent colour's App Group keys changed (#1186). A
+    /// keyboard on screen rereads them and repaints at once (`AccentRefresh`).
+    /// Payload-free and best-effort: a suspended keyboard misses it, so the keyboard
+    /// rereads on every appearance anyway.
+    public static let accentChanged = "com.pivi.dictus.accentChanged" as CFString
 }
 
 /// Global callback registry for Darwin notifications.

@@ -45,9 +45,8 @@ public struct AccentColors {
 /// environment to receive a value from. One instance per process, read once at the first
 /// token drawn (in practice at launch) and again whenever a caller asks (`reload()`).
 ///
-/// Who reloads: nobody yet. The keyboard rereads at each appearance and on a Darwin ping
-/// in PR 3 of the study; the app's Appearance page calls it after a choice in PR 4. Until
-/// then a process draws the accent it read at launch, as it drew the fixed blue.
+/// Who reloads: the app, after a choice, a switch or a change of Pro status; the keyboard
+/// at each appearance and on the app's Darwin ping (`AccentRefresh`).
 @Observable
 public final class AccentTheme {
 
