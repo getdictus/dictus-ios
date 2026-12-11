@@ -190,8 +190,9 @@ established: the replay's own gaps between cells are 1/9 pt, the measured bands 
 
 The model now lives in DictusCore (`KeyTargets/KeyTargetModel.swift`,
 `KeyTargets/NextLetterPrior.swift`) and runs in the keyboard's hit test behind the switch
-« Zones de touche prédictives » in Réglages › Clavier › Debug: off by default, shown and
-acting in Debug builds only (Pierre, 2026-12-09; it was on the Experiments page until then).
+« Zones de touche prédictives » on the Experiments menu (Réglages › Expériences, #1203): off by
+default, acting on the stored choice in Debug and TestFlight builds, at its default in the App
+Store build (Titus, 2026-12-11; a Debug-only switch of the Keyboard page from 2026-12-09).
 Pierre read the rare-word bar as criterion A: no net increase in wrong words on the bench
 (2026-12-09). The numbers against develop of that day are on the PR's `proofs/` branch.
 `run.sh --hit model` replays that code; the spike's copy is in `df3b1dcf`.

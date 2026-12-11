@@ -1,20 +1,20 @@
 // DictusCore/Tests/DictusCoreTests/KeyboardExperimentsPageTests.swift
-// The Experiments row in Settings › Keyboard: shown whatever the receipt says, since 2.1.
+// The Experiments page: hidden in a Release build whose receipt is not TestFlight's (#1203).
 import XCTest
 @testable import DictusCore
 
 /// `KeyboardFeatureSettingsTests` covers Debug, TestFlight, the App Store and a missing
-/// receipt URL. This adds the receipt file names StoreKit never uses: since 2.1 the page
-/// is on every build (Pierre, 2026-12-02), so none of them hides it either.
+/// receipt URL. This adds the receipt file names StoreKit never uses: since #1203 the page
+/// is in test builds only, and every doubt reads as the App Store, so none of them shows it.
 final class KeyboardExperimentsPageTests: XCTestCase {
 
-    func testAnUnknownReceiptNameStillShowsThePageInRelease() {
+    func testAnUnknownReceiptNameHidesThePageInRelease() {
         let storeKit = URL(fileURLWithPath: "/var/mobile/Containers/Data/Application/X/StoreKit")
         for name in ["unexpected", "Receipt", "sandboxreceipt", ""] {
             let channel = BuildChannel.detect(isDebug: false, receiptURL: storeKit.appendingPathComponent(name))
-            XCTAssertTrue(KeyboardFeatureSettings.isExperimentsPageVisible(on: channel), name)
+            XCTAssertFalse(KeyboardFeatureSettings.isExperimentsPageVisible(on: channel), name)
         }
-        XCTAssertTrue(KeyboardFeatureSettings.isExperimentsPageVisible(
+        XCTAssertFalse(KeyboardFeatureSettings.isExperimentsPageVisible(
             on: BuildChannel.detect(isDebug: false, receiptURL: URL(fileURLWithPath: "/"))))
     }
 }

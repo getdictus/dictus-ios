@@ -1171,25 +1171,25 @@
         }
       }
     },
-    "A tap on the edge between two letters types the one the word needs. Off in TestFlight and App Store builds." : {
-      "comment" : "Settings › Keyboard › Debug: the line under Predictive key targets (#949).",
+    "A tap on the edge between two letters types the one the word needs, as the iPhone keyboard does. The keys you see do not move. French, English, Spanish and German only." : {
+      "comment" : "Settings › Experiments: footer under Predictive key targets (#949).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Tipp an der Grenze zwischen zwei Buchstaben schreibt den, den das Wort braucht. In TestFlight- und App-Store-Versionen aus."
+            "value" : "Ein Tipp an der Grenze zwischen zwei Buchstaben schreibt den, den das Wort braucht, wie die iPhone-Tastatur. Die sichtbaren Tasten bewegen sich nicht. Nur Französisch, Englisch, Spanisch und Deutsch."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un toque en el borde entre dos letras escribe la que necesita la palabra. Desactivado en las versiones de TestFlight y App Store."
+            "value" : "Un toque en el borde entre dos letras escribe la que necesita la palabra, como el teclado del iPhone. Las teclas que ves no se mueven. Solo francés, inglés, español y alemán."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une frappe à la limite entre deux lettres tape celle dont le mot a besoin. Éteint dans les versions TestFlight et App Store."
+            "value" : "Une frappe à la limite entre deux lettres tape celle dont le mot a besoin, comme le clavier de l’iPhone. Les touches affichées ne bougent pas. Français, anglais, espagnol et allemand uniquement."
           }
         }
       }
@@ -5064,7 +5064,7 @@
       }
     },
     "Experiments" : {
-      "comment" : "Settings › Keyboard: the row and page title for keyboard features under test (TestFlight and Debug only).",
+      "comment" : "Settings: the row and page title for features under test (#1203, TestFlight and Debug only).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5082,6 +5082,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Expériences"
+          }
+        }
+      }
+    },
+    "Features still being tested, off by default. TestFlight and Debug builds only." : {
+      "comment" : "Settings: footer under the Experiments row (#1203), shown in TestFlight and Debug builds only.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funktionen, die noch getestet werden, standardmäßig aus. Nur in TestFlight- und Debug-Builds."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciones aún en pruebas, desactivadas por defecto. Solo en compilaciones TestFlight y Debug."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonctions encore en test, désactivées par défaut. Builds TestFlight et Debug uniquement."
           }
         }
       }
@@ -5477,29 +5500,6 @@
         }
       }
     },
-    "Keyboard features still being tested, off by default." : {
-      "comment" : "Settings › Keyboard: footer under the Experiments row.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tastaturfunktionen, die noch getestet werden, standardmäßig aus."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Funciones del teclado aún en pruebas, desactivadas por defecto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fonctions du clavier encore en test, désactivées par défaut."
-          }
-        }
-      }
-    },
     "Learned words" : {
       "comment" : "Settings › Keyboard: section header for the learned-words dictionary.",
       "localizations" : {
@@ -5846,7 +5846,7 @@
       }
     },
     "Predictive key targets" : {
-      "comment" : "Settings › Keyboard › Debug (Debug builds only): switch for choosing the letter of a tap between two keys from the word being typed (#949).",
+      "comment" : "Settings › Experiments (test builds only): switch for choosing the letter of a tap between two keys from the word being typed (#949).",
       "localizations" : {
         "de" : {
           "stringUnit" : {

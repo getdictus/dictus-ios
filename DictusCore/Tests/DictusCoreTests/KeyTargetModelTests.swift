@@ -330,9 +330,10 @@ final class KeyTargetModelTests: XCTestCase {
 
     // MARK: - The switch
 
-    /// A Debug switch, off by default, and off in every Release build (TestFlight, App Store)
-    /// whatever is stored: the mirror of the seven `alwaysOnInRelease` switches.
-    func testTheSwitchIsOffByDefaultAndActsOnlyInADebugBuild() throws {
+    /// An Experiments switch (#1203's rule, `ExperimentsMenu.value`): off by default; a Debug
+    /// or TestFlight build acts on the stored choice; the App Store build reads the default,
+    /// whatever is stored, and writes nothing.
+    func testTheSwitchFollowsTheExperimentsMenuRule() throws {
         let suite = "dictus.tests.keyTargets"
         let store = try XCTUnwrap(UserDefaults(suiteName: suite))
         store.removePersistentDomain(forName: suite)
@@ -341,26 +342,28 @@ final class KeyTargetModelTests: XCTestCase {
         XCTAssertEqual(SharedKeys.keyboardKeyTargets, "dictus.keyboard.keyTargets")
         XCTAssertFalse(KeyboardFeatureSettings.Defaults.keyTargets)
         let debug = KeyboardFeatureSettings(store: store, channel: .testBuild, configuration: .debug)
-        XCTAssertFalse(debug.keyTargets)
-        XCTAssertFalse(debug.isKeyTargetsEffective)
+        let testFlight = KeyboardFeatureSettings(store: store, channel: .testBuild, configuration: .release)
+        let appStore = KeyboardFeatureSettings(store: store, channel: .appStore, configuration: .release)
+        for settings in [debug, testFlight, appStore] {
+            XCTAssertFalse(settings.isKeyTargetsEffective, "off by default")
+        }
         XCTAssertNil(store.object(forKey: SharedKeys.keyboardKeyTargets), "reading the default stores nothing")
 
         debug.keyTargets = true
-        XCTAssertTrue(debug.isKeyTargetsEffective)
-        for channel in [BuildChannel.testBuild, .appStore] {
-            let release = KeyboardFeatureSettings(store: store, channel: channel, configuration: .release)
-            XCTAssertFalse(release.isKeyTargetsEffective, "Release (\(channel)) is off whatever is stored")
-        }
-        XCTAssertTrue(KeyboardFeatureSettings.areDebugOnlySwitchesVisible(in: .debug), "the switch is shown in Debug")
-        XCTAssertFalse(KeyboardFeatureSettings.areDebugOnlySwitchesVisible(in: .release))
+        XCTAssertTrue(debug.isKeyTargetsEffective, "Debug: the stored choice")
+        XCTAssertTrue(testFlight.isKeyTargetsEffective, "TestFlight: the stored choice")
+        XCTAssertFalse(appStore.isKeyTargetsEffective, "App Store: the default, whatever is stored")
+        XCTAssertEqual(store.object(forKey: SharedKeys.keyboardKeyTargets) as? Bool, true, "the choice is kept, not reset")
     }
 
-    /// The rule reads the store in Debug only.
-    func testOffInReleaseNeverReadsTheStoreInRelease() {
-        var read = false
-        XCTAssertFalse(KeyboardFeatureSettings.offInRelease({ read = true; return true }(), in: .release))
-        XCTAssertFalse(read)
-        XCTAssertTrue(KeyboardFeatureSettings.offInRelease(true, in: .debug))
-        XCTAssertFalse(KeyboardFeatureSettings.offInRelease(false, in: .debug))
+    /// The keyboard reads the channel the app recorded: nothing recorded reads as the App
+    /// Store, so the switch is at its default there.
+    func testTheKeyboardWithNoRecordedChannelReadsTheDefault() throws {
+        let suite = "dictus.tests.keyTargets.keyboard"
+        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
+        store.removePersistentDomain(forName: suite)
+        defer { store.removePersistentDomain(forName: suite) }
+        store.set(true, forKey: SharedKeys.keyboardKeyTargets)
+        XCTAssertFalse(KeyboardFeatureSettings.forKeyboard(store: store).isKeyTargetsEffective)
     }
 }

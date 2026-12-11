@@ -1,13 +1,15 @@
 // DictusApp/Views/KeyboardExperimentsView.swift
-// Settings › Keyboard › Experiments: features under test, off by default, the user's opt-in.
+// Settings › Experiments: features under test, off by default, test builds only (#1203).
 import SwiftUI
 import DictusCore
 
-/// The switches for keyboard features still being measured.
+/// The switches for features still being measured, the keyboard's and the app's.
 ///
-/// Reached only from `KeyboardSettingsView`, while
-/// `KeyboardFeatureSettings.isExperimentsPageVisible` is true (every build since 2.1). Each
-/// switch takes its key from `SharedKeys` and its default from
+/// Reached only from Settings (`SettingsPage.experiments`), in Debug and TestFlight builds
+/// (`ExperimentsMenu`, #1203). From 2.1 to #1203 it sat under Settings › Keyboard and showed
+/// on every build, the App Store one included. Its switch identifiers keep the
+/// `settings.keyboard.experiments.` prefix they had there, so scripted tests still find
+/// them, and every switch keeps its App Group key and stored value. Each switch takes its key from `SharedKeys` and its default from
 /// `KeyboardFeatureSettings.Defaults`; the one rule between them, adaptive touch acting
 /// only on top of spatial autocorrect, is the type's `isAdaptiveTouchEffective`.
 ///
@@ -15,7 +17,7 @@ import DictusCore
 /// features under test; DictusApp reads it, not the keyboard.
 ///
 /// Since 2.1 only adaptive touch was left here among the keyboard features, and the
-/// retroactive correction (#980) joined it: spatial autocorrect, the bilingual check,
+/// retroactive correction (#980) and predictive key targets (#949) joined it: spatial autocorrect, the bilingual check,
 /// the English settings, the letter before the apostrophe, everyday French words, the
 /// suggestion bar, swipe typing and the paste pill are on by default and switched on the
 /// Keyboard page (`KeyboardSettingsView`), on every build. The « iPad layout » switch
@@ -35,6 +37,11 @@ struct KeyboardExperimentsView: View {
     /// #980: the next word may correct the word before it. Off by default, like adaptive touch.
     @AppStorage(SharedKeys.keyboardRetroactiveCorrection, store: UserDefaults(suiteName: AppGroup.identifier))
     private var retroactiveCorrection = KeyboardFeatureSettings.Defaults.retroactiveCorrection
+
+    /// #949: a tap on the edge between two letters types the one the word needs. Off by
+    /// default; the keyboard reads it at its next appearance (`isKeyTargetsEffective`).
+    @AppStorage(SharedKeys.keyboardKeyTargets, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var keyTargets = KeyboardFeatureSettings.Defaults.keyTargets
 
     @AppStorage(SharedKeys.dictationSpokenNumbersToDigits, store: UserDefaults(suiteName: AppGroup.identifier))
     private var spokenNumbersToDigits = KeyboardFeatureSettings.Defaults.spokenNumbersToDigits
@@ -79,6 +86,7 @@ struct KeyboardExperimentsView: View {
         List {
             adaptiveTouchSection
             retroactiveCorrectionSection
+            keyTargetsSection
             iPadLayoutSection
             #if DEBUG
             iPadKeyboardSection
@@ -143,6 +151,17 @@ struct KeyboardExperimentsView: View {
                 .accessibilityIdentifier("settings.keyboard.experiments.retroactiveCorrection")
         } footer: {
             Text("In French, the next word can correct the one before it: « une machine a laver » becomes « une machine à laver ». Undo puts both words back.")
+        }
+    }
+
+    /// #949: the letter of a tap on the edge between two keys, from the word being typed.
+    /// French, English, Spanish and German (the languages that ship a dictionary).
+    private var keyTargetsSection: some View {
+        Section {
+            Toggle("Predictive key targets", isOn: $keyTargets)
+                .accessibilityIdentifier("settings.keyboard.experiments.keyTargets")
+        } footer: {
+            Text("A tap on the edge between two letters types the one the word needs, as the iPhone keyboard does. The keys you see do not move. French, English, Spanish and German only.")
         }
     }
 

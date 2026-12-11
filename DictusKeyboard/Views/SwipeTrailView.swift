@@ -28,6 +28,7 @@
 // What the port changed: the colour is Dictus's (the accent in light mode, white in dark,
 // at Hex's opacities) and is read from the view's trait collection instead of Hex's palette.
 // The drawing, the tail and the fade are Hex's.
+import DictusCore
 import QuartzCore
 import UIKit
 
@@ -67,12 +68,22 @@ final class SwipeTrailView: UIView {
     }
 
     /// Hex's colours on Dictus's palette: white at 50% on the dark keyboard, the accent
-    /// (#3D7EFF) at 42% on the light one.
+    /// at 42% on the light one.
+    ///
+    /// WHY the light value of the theme's choice, rebuilt from its hex, and not
+    /// `UIColor(Color.dictusAccent)`: the trail is a layer, not a SwiftUI body, so it reads
+    /// the theme at each `begin` (#1186), and the light half is the only one it draws. The
+    /// shipped blue's light value is #3D7EFF, so with the switches off this is the same
+    /// arithmetic, and the same pixels, as the literal it replaces.
     private func strokeColor() -> CGColor {
         if traitCollection.userInterfaceStyle == .dark {
             return UIColor(white: 1, alpha: 0.5).cgColor
         }
-        return UIColor(red: 0x3D / 255, green: 0x7E / 255, blue: 1, alpha: 0.42).cgColor
+        let hex = AccentTheme.shared.choice.swatch(.light).accent
+        return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255,
+                       green: CGFloat((hex >> 8) & 0xFF) / 255,
+                       blue: CGFloat(hex & 0xFF) / 255,
+                       alpha: 0.42).cgColor
     }
 
     override func layoutSubviews() {

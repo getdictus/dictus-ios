@@ -1,6 +1,6 @@
 // DictusKeyboard/TouchHandling/KeyTargetPicker.swift
 // Key-target resizing (#949) on the keystroke path: what `GiellaKeyboardView.hitIndexPath`
-// asks when its Debug switch is on, and the per-language prior it asks with.
+// asks when its Experiments switch is on, and the per-language prior it asks with.
 import DictusCore
 import Foundation
 import QuartzCore

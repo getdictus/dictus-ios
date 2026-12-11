@@ -749,9 +749,9 @@ final internal class GiellaKeyboardView: UIView,
 
     // MARK: - Key targets (#949)
 
-    /// Set by the bridge only while key-target resizing acts (its Debug switch, in a Debug
-    /// build, for a language with a dictionary). Nil otherwise, which is every TestFlight and
-    /// App Store build and every Debug build with the switch off: `hitIndexPath` is then
+    /// Set by the bridge only while key-target resizing acts (its Experiments switch, in a
+    /// Debug or TestFlight build, for a language with a dictionary). Nil otherwise, which is
+    /// every App Store build and every test build with the switch off: `hitIndexPath` is then
     /// `keyIndexPath(at:)` and nothing else.
     ///
     /// Order on a touch: a tap within 0.25 key of a keycap's centre types that key (inside

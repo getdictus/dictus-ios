@@ -85,7 +85,7 @@ public struct KeyboardFeatureSettings {
         /// Off, and a Debug-only switch of its own (#1158, Pierre, 2026-12-07): the iPhone Duo's
         /// grid heights, which set the keyboard's declared height (#166).
         public static let duoGridHeights = false
-        /// Off, and a Debug switch only (#949, Pierre, 2026-12-09): `isKeyTargetsEffective`.
+        /// Off, on the Experiments menu (#949; Titus, 2026-12-11): `isKeyTargetsEffective`.
         public static let keyTargets = false
     }
 
@@ -278,16 +278,11 @@ public struct KeyboardFeatureSettings {
     /// From 2026-11-24 to then it was test builds (Debug, TestFlight) only.
     public var isExperimentsPageVisible: Bool { Self.isExperimentsPageVisible(on: channel) }
 
-    /// The rule behind `isExperimentsPageVisible`.
-    ///
-    /// WHY it still takes a `BuildChannel`: a future experiment may again be meant for
-    /// test builds only, and the channel is the one detection the app and the keyboard
-    /// share (#861). Both channels answer true today, so the keyboard's view of the
-    /// channel, which may read `.appStore` from a TestFlight install, changes nothing.
+    /// The rule behind `isExperimentsPageVisible`. Since #1203 it is `ExperimentsMenu`'s:
+    /// test builds (Debug, TestFlight) only, the App Store build never, whatever the summary
+    /// above says of 2.1.
     public static func isExperimentsPageVisible(on channel: BuildChannel) -> Bool {
-        switch channel {
-        case .testBuild, .appStore: return true
-        }
+        ExperimentsMenu.isVisible(on: channel)
     }
 
     // MARK: - Experiments as the keyboard applies them
@@ -462,17 +457,17 @@ public struct KeyboardFeatureSettings {
         autocorrect && hostAllowsAutocorrect
     }
 
-    /// Key-target resizing (#949) as it acts: the stored switch in a Debug build, off in a
-    /// Release build (TestFlight and App Store) whatever is stored. Its switch is in the
-    /// Keyboard page's Debug section, shown in Debug builds only (`areDebugOnlySwitchesVisible`).
-    /// The keyboard reads it at each appearance, never per tap.
-    public var isKeyTargetsEffective: Bool { Self.offInRelease(keyTargets, in: configuration) }
+    /// Key-target resizing (#949) as it acts, by the Experiments menu's rule
+    /// (`ExperimentsMenu.value`, #1203): the stored switch in a Debug or TestFlight build, its
+    /// default (off) in the App Store build, whatever is stored. Its switch is on the
+    /// Experiments menu. The keyboard reads it at each appearance, never per tap.
+    public var isKeyTargetsEffective: Bool { Self.experiment(keyTargets, default: Defaults.keyTargets, on: channel) }
 
-    /// An Experiments switch as it acts: `stored` where the page exists, `fallback` where it
-    /// does not. For a feature still on the Experiments page; none of the 2.1 features
-    /// goes through it any more.
+    /// An Experiments switch as it acts: `stored` in a test build, `fallback` (its default)
+    /// in the App Store build, whatever is stored (`ExperimentsMenu.value`, #1203). For a
+    /// feature still on the Experiments page; none of the 2.1 features goes through it any more.
     public static func experiment(_ stored: Bool, default fallback: Bool, on channel: BuildChannel) -> Bool {
-        isExperimentsPageVisible(on: channel) ? stored : fallback
+        ExperimentsMenu.value(stored, default: fallback, on: channel)
     }
 
     // MARK: - iPad keyboard
