@@ -319,6 +319,9 @@ final class VoiceNoteProcessor: ObservableObject {
         let record = TranscriptionRecord(id: note.id, text: transcript, policy: policy, duration: duration,
                                          createdAt: note.receivedAt, source: .sharedFile)
         let saved = TranscriptionHistoryStore.shared.append(record) != nil
+        // Measured like a dictation's (#728), though the stats leave voice notes out:
+        // every record the app writes carries the measure, so none is measured twice.
+        if saved { TranscriptionHistoryStore.shared.recordMeasuredLanguage(id: record.id, rawText: transcript) }
         var evicted: [UUID] = []
         store.mutate {
             evicted = $0.complete(note.id, transcript: transcript, language: record.language,

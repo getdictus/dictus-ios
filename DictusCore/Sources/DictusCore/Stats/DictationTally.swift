@@ -101,6 +101,23 @@ public enum DictationTally {
         )
     }
 
+    /// Every day stored, by its `dayKey`. What `DictationStats` is computed from (#728).
+    public static func dailyTotals(in defaults: UserDefaults = AppGroup.defaults) -> [String: Totals] {
+        storedDays(in: defaults).mapValues {
+            Totals(words: $0[wordsField] ?? 0, audioSeconds: $0[audioSecondsField] ?? 0)
+        }
+    }
+
+    #if DEBUG
+    /// Debug only: replace the whole tally with `days`, keyed by `dayKey`. For the seeded
+    /// screenshots of #728 (`-DictusDebugSeedDictationStats`); a Release build has no way
+    /// to overwrite the user's counts.
+    public static func replaceForDebug(_ days: [String: Totals], in defaults: UserDefaults = AppGroup.defaults) {
+        defaults.set(days.mapValues { [wordsField: $0.words, audioSecondsField: $0.audioSeconds] },
+                     forKey: SharedKeys.dictationTally)
+    }
+    #endif
+
     /// Words in a transcript, by the system's word boundaries.
     ///
     /// WHY not a split on spaces, which is what the log's `words=` uses: Mandarin
@@ -126,7 +143,7 @@ public enum DictationTally {
     ///
     /// The cost left is the time zone: each key is the day where it was written, the
     /// window the day where it is read. After a flight, a window edge can move by a day.
-    static func dayKey(for date: Date, calendar: Calendar) -> String {
+    public static func dayKey(for date: Date, calendar: Calendar) -> String {
         var gregorian = Calendar(identifier: .gregorian)
         gregorian.timeZone = calendar.timeZone
         let parts = gregorian.dateComponents([.year, .month, .day], from: date)

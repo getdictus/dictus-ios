@@ -210,6 +210,29 @@ public final class TranscriptionHistoryStore: ObservableObject {
         }
     }
 
+    /// Measure the language of a record just saved, off the main actor, and store it
+    /// (#728). `text` is the raw text the caller saved, passed rather than read back so a
+    /// polished text that replaced it in between is not what gets measured.
+    ///
+    /// Ungated for `updateText`'s reason. Only a record not measured yet is written, and
+    /// one that has gone in between is left alone. Called by the app only: the keyboard
+    /// never measures, so its memory budget pays nothing for it.
+    public func recordMeasuredLanguage(id: UUID, rawText text: String) {
+        Task.detached(priority: .utility) {
+            let code = DictationLanguageDetector.measure(text)
+            await self.storeMeasuredLanguage(code, id: id)
+        }
+    }
+
+    func storeMeasuredLanguage(_ code: String, id: UUID) {
+        mutate { records in
+            guard let index = records.firstIndex(where: { $0.id == id }),
+                  records[index].measuredLanguage == nil else { return false }
+            records[index] = records[index].withMeasuredLanguage(code)
+            return true
+        }
+    }
+
     /// Voice notes never opened, oldest first: the order they were shared in.
     ///
     /// The history stores dates to the second, so notes shared in the same second tie.

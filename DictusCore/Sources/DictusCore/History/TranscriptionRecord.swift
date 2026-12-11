@@ -68,6 +68,13 @@ public struct TranscriptionRecord: Identifiable, Codable, Hashable, Sendable {
     /// open. An unread voice note is what the result screen stacks.
     public private(set) var openedAt: Date?
 
+    /// The language the raw text was written in, measured on the device when the app saved
+    /// it (`DictationLanguageDetector`, #728): `"fr"`, `"en"`, any code the recognizer
+    /// knows, or `DictationLanguageDetector.undetermined`. Nil in every record written
+    /// before, and absent from its JSON: the stats measure those from their stored text
+    /// when they read them, without rewriting the file.
+    public private(set) var measuredLanguage: String?
+
     /// The value `language` carries when the user let the engine detect it (#226's
     /// auto-detect mode). Not a language code, deliberately: the record must not
     /// claim a language nobody chose and nothing measured.
@@ -92,6 +99,7 @@ public struct TranscriptionRecord: Identifiable, Codable, Hashable, Sendable {
         self.summary = nil
         self.summaryModeIdentifier = nil
         self.openedAt = nil
+        self.measuredLanguage = nil
     }
 
     /// Build a record from the per-dictation snapshot the pipeline already carries.
@@ -129,6 +137,7 @@ public struct TranscriptionRecord: Identifiable, Codable, Hashable, Sendable {
         case sourceMarker = "source"
         case summary, summaryModeIdentifier, openedAt
         case languageAssumedMarker = "languageAssumed"
+        case measuredLanguage
     }
 
     /// What to record as the language of a dictation run under `policy`.
@@ -204,6 +213,13 @@ public struct TranscriptionRecord: Identifiable, Codable, Hashable, Sendable {
     func withOpened(at date: Date) -> TranscriptionRecord {
         var copy = self
         copy.openedAt = date
+        return copy
+    }
+
+    /// Store the language measured on this record's raw text (#728).
+    func withMeasuredLanguage(_ code: String) -> TranscriptionRecord {
+        var copy = self
+        copy.measuredLanguage = code
         return copy
     }
 

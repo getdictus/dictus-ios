@@ -14,6 +14,8 @@ import DictusCore
 /// Numbers in digits (#1068) is a dictation feature, here because this is the page for
 /// features under test; DictusApp reads it, not the keyboard.
 ///
+/// The dictation stats (#728) are the app's too: Home's figure and its stats screen.
+///
 /// Since 2.1 only adaptive touch was left here among the keyboard features, and the
 /// retroactive correction (#980) joined it: spatial autocorrect, the bilingual check,
 /// the English settings, the letter before the apostrophe, everyday French words, the
@@ -65,6 +67,9 @@ struct KeyboardExperimentsView: View {
     @AppStorage(CohereNanoExperiment.switchKey, store: UserDefaults(suiteName: AppGroup.identifier))
     private var cohereNano = CohereNanoExperiment.defaultValue
 
+    @AppStorage(SharedKeys.experimentDictationStats, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var dictationStats = KeyboardFeatureSettings.Defaults.dictationStats
+
     @State private var showAdaptiveTouchResetConfirmation = false
 
     /// What the keyboard has learned so far, from the App Group file it writes each time it
@@ -89,6 +94,11 @@ struct KeyboardExperimentsView: View {
             }
             if AccentSettings.forThisProcess().areSwitchesAvailable {
                 accentSection
+            }
+            // #728: test builds only, like the two above; the App Store build's stats stay
+            // off whatever the switch says (`isDictationStatsEffective`).
+            if BuildChannel.current != .appStore {
+                dictationStatsSection
             }
         }
         .scrollContentBackground(.hidden)
@@ -264,5 +274,18 @@ struct KeyboardExperimentsView: View {
         }
         .onChange(of: proPalette) { _, _ in AccentTheme.shared.reload() }
         .onChange(of: adjustedBlue) { _, _ in AccentTheme.shared.reload() }
+    }
+
+    /// #728: not a keyboard feature, but an app one under test, switched here like the rest.
+    private var dictationStatsSection: some View {
+        Section {
+            Toggle(String(localized: "Dictation stats on Home",
+                          comment: "Settings › Keyboard › Experiments: toggle for the dictation figure on Home (#728)."),
+                   isOn: $dictationStats)
+                .accessibilityIdentifier("settings.keyboard.experiments.dictationStats")
+        } footer: {
+            Text("Shows the words you dictated over the last 7 days on Home, with the time saved, a detailed stats screen in Dictus Pro, and an image to share. Computed on this \(DeviceNoun.current) only.",
+                 comment: "Settings › Keyboard › Experiments: footer of the dictation stats toggle (#728). The argument is « iPhone » or « iPad ».")
+        }
     }
 }

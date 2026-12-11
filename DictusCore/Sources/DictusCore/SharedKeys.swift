@@ -520,6 +520,10 @@ public enum SharedKeys {
     /// not, from the first dictation on 2.0.0. Integers only, never text. See
     /// `DictationTally`.
     public static let dictationTally = "dictus.dictationTally"
+    /// Bool, default false: the dictation stats (#728) on Home, their Pro screen and their
+    /// share image. An Experiments switch: off, and unreachable, in the App Store build.
+    /// See `KeyboardFeatureSettings.isDictationStatsEffective`.
+    public static let experimentDictationStats = "dictus.experiments.dictationStats"
 
     // MARK: - Speech engine choice
     /// String: which engine the app dictates with, "model" (the downloaded

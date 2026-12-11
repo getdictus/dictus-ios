@@ -150,9 +150,13 @@ extension DictationCoordinator {
         // `append` rather than here — see `TranscriptionHistoryStore`. Without it
         // this call stores nothing and returns nil; there is no path on which a
         // non-subscriber's dictation reaches the file.
-        TranscriptionHistoryStore.shared.append(TranscriptionRecord(
+        if let saved = TranscriptionHistoryStore.shared.append(TranscriptionRecord(
             text: finalText, policy: languagePolicy, duration: audioDuration
-        ))
+        )) {
+            // The language actually spoken, for the stats (#728): measured on the
+            // engine's text, before any Smart Mode rewrote or translated it.
+            TranscriptionHistoryStore.shared.recordMeasuredLanguage(id: saved.id, rawText: transcript.text)
+        }
         status = .ready
         defaults.set(finalText, forKey: SharedKeys.lastTranscription)
         defaults.set(Date().timeIntervalSince1970, forKey: SharedKeys.lastTranscriptionTimestamp)
@@ -236,6 +240,11 @@ extension DictationCoordinator {
         polishHandoffHistoryID = TranscriptionHistoryStore.shared.append(TranscriptionRecord(
             text: rawText, policy: languagePolicy, duration: audioDuration
         ))?.id
+        // The language actually spoken, for the stats (#728). Measured here, in the app,
+        // on the raw: the keyboard never measures, so its memory budget pays nothing.
+        if let historyID = polishHandoffHistoryID {
+            TranscriptionHistoryStore.shared.recordMeasuredLanguage(id: historyID, rawText: rawText)
+        }
         status = .ready
         defaults.set(rawText, forKey: SharedKeys.lastTranscription)
         // Only when the vocabulary pass actually changed something (#80). Absent is

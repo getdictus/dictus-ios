@@ -85,6 +85,8 @@ public struct KeyboardFeatureSettings {
         /// Off, and a Debug-only switch of its own (#1158, Pierre, 2026-12-07): the iPhone Duo's
         /// grid heights, which set the keyboard's declared height (#166).
         public static let duoGridHeights = false
+        /// Off: the stats ship in 2.1.1 at the earliest (#728).
+        public static let dictationStats = false
     }
 
     private let store: UserDefaults
@@ -215,6 +217,14 @@ public struct KeyboardFeatureSettings {
     public var duoGridHeights: Bool {
         get { bool(SharedKeys.keyboardDuoGridHeights, default: Defaults.duoGridHeights) }
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardDuoGridHeights) }
+    }
+
+    /// Not a keyboard feature: the dictation stats on Home (#728). Here because this type
+    /// owns the Experiments page's switches and the rule that turns them off outside a
+    /// test build; a second type would be a second copy of that rule.
+    public var dictationStats: Bool {
+        get { bool(SharedKeys.experimentDictationStats, default: Defaults.dictationStats) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.experimentDictationStats) }
     }
 
     // MARK: - Rules
@@ -452,6 +462,14 @@ public struct KeyboardFeatureSettings {
     /// whatever their `is…Effective` says, in Debug as in Release.
     public func autocorrectRuns(hostAllowsAutocorrect: Bool) -> Bool {
         autocorrect && hostAllowsAutocorrect
+    }
+
+    /// The dictation stats (#728) as they act. Still an Experiments switch, unlike the 2.1
+    /// keyboard features above: off outside a test build. The Experiments page shows on
+    /// every build since #1082, so the channel is checked here rather than through
+    /// `experiment(_:default:on:)`. Read by the app only.
+    public var isDictationStatsEffective: Bool {
+        channel != .appStore && dictationStats
     }
 
     /// An Experiments switch as it acts: `stored` where the page exists, `fallback` where it
