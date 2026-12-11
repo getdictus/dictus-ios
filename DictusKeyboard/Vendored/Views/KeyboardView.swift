@@ -10,9 +10,11 @@ import DictusCore
 enum KeyRepeatOutcome {
     /// A deletion was issued into a live document.
     case deleted
-    /// The document is provably empty and nothing is selected, so the hold has nothing
-    /// left to do. Apple's keyboard stops repeating here rather than ticking on in
-    /// silence, measured in docs/research/419-backspace-cadence/ (#419).
+    /// Nothing is selected and nothing is before the caret -- the document is empty
+    /// (#419), or the caret sits at its very start (#431) -- so the hold has nothing left
+    /// to do. Apple's keyboard stops repeating in both cases rather than ticking on in
+    /// silence, measured in docs/research/419-backspace-cadence/ and
+    /// docs/research/431-backspace-offset-zero/.
     case nothingToDelete
     /// There is no document to delete into -- the controller went away mid-hold. Stay
     /// silent; the teardown paths that own this case are what stop the timer (#390).
@@ -1381,9 +1383,10 @@ final internal class GiellaKeyboardView: UIView,
             // A hold that has eaten the whole field used to keep ticking for as long as
             // the finger stayed down -- measured at 73 further ticks over 7.4 s, each
             // one a haptic and a click for a deletion that deleted nothing (#419).
-            // Apple stops instead, so this stops. The finger is still down, so
+            // Apple stops instead, so this stops. A caret parked at the start of a field
+            // that still holds text lands here too (#431). The finger is still down, so
             // `activeKey` stays as it is and the touch that ends the hold clears it.
-            stopKeyRepeat(reason: "documentEmpty")
+            stopKeyRepeat(reason: "nothingToDelete")
             return
 
         case .unavailable:
