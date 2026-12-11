@@ -1,0 +1,4 @@
+# Debug unified log, simulator iPhone 17 / iOS 27.2, build 85540530, switch on (-DictusDebugSpokenNumbers YES),
+# recording replaced by a macOS `say -v Thomas` clip of « L'issue numéro cinq. » (-DictusDebugInjectAudio).
+2026-12-11 18:23:22.759 I  DictusApp [com.pivi.dictus:app] SpokenNumbers raw=l'issue numéro 5 final=l'issue numéro 5      (Whisper Small, action=unchanged chars=16->16)
+2026-12-11 18:25:18.440 I  DictusApp [com.pivi.dictus:app] SpokenNumbers raw=L'issue numéro 5. final=L'issue numéro 5.    (Parakeet v3, action=unchanged chars=17->17)

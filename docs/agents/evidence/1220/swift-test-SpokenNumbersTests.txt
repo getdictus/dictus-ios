@@ -1,0 +1,43 @@
+Test Suite 'Selected tests' started at 2026-12-11 18:26:23.696.
+Test Suite 'DictusCoreTests.xctest' started at 2026-12-11 18:26:23.698.
+Test Suite 'SpokenNumbersTests' started at 2026-12-11 18:26:23.698.
+Test Case '-[DictusCoreTests.SpokenNumbersTests testEnglishDiagnosisRows]' started.
+Test Case '-[DictusCoreTests.SpokenNumbersTests testEnglishDiagnosisRows]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.SpokenNumbersTests testEnglishNumberAfterANumberingWord]' started.
+Test Case '-[DictusCoreTests.SpokenNumbersTests testEnglishNumberAfterANumberingWord]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.SpokenNumbersTests testEnglishNumbersDatesAndTimes]' started.
+Test Case '-[DictusCoreTests.SpokenNumbersTests testEnglishNumbersDatesAndTimes]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.SpokenNumbersTests testEnglishWordsThatStayWords]' started.
+Test Case '-[DictusCoreTests.SpokenNumbersTests testEnglishWordsThatStayWords]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.SpokenNumbersTests testEverySeparatorIsKept]' started.
+Test Case '-[DictusCoreTests.SpokenNumbersTests testEverySeparatorIsKept]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.SpokenNumbersTests testFrenchCardinals]' started.
+Test Case '-[DictusCoreTests.SpokenNumbersTests testFrenchCardinals]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.SpokenNumbersTests testFrenchDatesAndTimes]' started.
+Test Case '-[DictusCoreTests.SpokenNumbersTests testFrenchDatesAndTimes]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.SpokenNumbersTests testFrenchDecimals]' started.
+Test Case '-[DictusCoreTests.SpokenNumbersTests testFrenchDecimals]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.SpokenNumbersTests testFrenchDiagnosisRows]' started.
+Test Case '-[DictusCoreTests.SpokenNumbersTests testFrenchDiagnosisRows]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.SpokenNumbersTests testFrenchNumberAfterANumberingWord]' started.
+Test Case '-[DictusCoreTests.SpokenNumbersTests testFrenchNumberAfterANumberingWord]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.SpokenNumbersTests testFrenchNumberingWordKeepsTheGuards]' started.
+Test Case '-[DictusCoreTests.SpokenNumbersTests testFrenchNumberingWordKeepsTheGuards]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.SpokenNumbersTests testFrenchParakeetOutputsAreLeftAlone]' started.
+Test Case '-[DictusCoreTests.SpokenNumbersTests testFrenchParakeetOutputsAreLeftAlone]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.SpokenNumbersTests testFrenchPhoneNumbers]' started.
+Test Case '-[DictusCoreTests.SpokenNumbersTests testFrenchPhoneNumbers]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.SpokenNumbersTests testFrenchWordsThatStayWords]' started.
+Test Case '-[DictusCoreTests.SpokenNumbersTests testFrenchWordsThatStayWords]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.SpokenNumbersTests testOtherLanguagesAreUntouched]' started.
+Test Case '-[DictusCoreTests.SpokenNumbersTests testOtherLanguagesAreUntouched]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.SpokenNumbersTests testTheSwitchIsOffByDefault]' started.
+Test Case '-[DictusCoreTests.SpokenNumbersTests testTheSwitchIsOffByDefault]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.SpokenNumbersTests testTranscriptKeepsTheEngineWords]' started.
+Test Case '-[DictusCoreTests.SpokenNumbersTests testTranscriptKeepsTheEngineWords]' passed (0.000 seconds).
+Test Suite 'SpokenNumbersTests' passed at 2026-12-11 18:26:23.706.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+Test Suite 'DictusCoreTests.xctest' passed at 2026-12-11 18:26:23.706.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+Test Suite 'Selected tests' passed at 2026-12-11 18:26:23.706.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.007 (0.010) seconds
