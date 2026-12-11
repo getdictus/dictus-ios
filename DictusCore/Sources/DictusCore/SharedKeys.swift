@@ -123,10 +123,6 @@ public enum SharedKeys {
     /// `une machine a laver` -> `à laver`, `il ma dit` -> `m'a dit`. See
     /// `KeyboardFeatureSettings.isRetroactiveCorrectionEffective`.
     public static let keyboardRetroactiveCorrection = "dictus.keyboard.retroactiveCorrection"
-    /// Bool, default false: with the keyboard up, moving to another text field brings the
-    /// keyboard back to the letters, as Apple's does (#1222). See
-    /// `KeyboardFeatureSettings.isLettersOnFieldSwitchEffective`.
-    public static let keyboardLettersOnFieldSwitch = "dictus.keyboard.lettersOnFieldSwitch"
     /// Bool, default false: Apple's key plane on the iPhone Duo, read from the keyboard's own
     /// screen (#1157). Debug builds only, off in Release whatever is stored. See
     /// `KeyboardFeatureSettings.isDuoKeyPlaneEffective`.

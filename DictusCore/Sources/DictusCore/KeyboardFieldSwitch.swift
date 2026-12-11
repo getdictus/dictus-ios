@@ -53,15 +53,13 @@ public enum KeyboardPageEvent: Equatable, Sendable {
     /// The keyboard, still up, now types into another text field (`KeyboardFieldSwitch`).
     case fieldSwitched
 
-    /// Whether the page on screen survives this event.
-    ///
-    /// - Parameter lettersOnFieldSwitch: the Experiments switch « Letters when switching
-    ///   fields » as it acts (`KeyboardFeatureSettings.isLettersOnFieldSwitchEffective`).
-    ///   Off, a field change keeps the page, as on develop; it changes no rebuild's answer.
-    public func keepsPage(lettersOnFieldSwitch: Bool) -> Bool {
+    /// Whether the page on screen survives this event: a rebuild answers as
+    /// `KeyboardRebuild` does (a turn, a fold or an unfold keeps it, an appearance does not),
+    /// and a field change never keeps it, as on Apple's keyboard.
+    public var keepsPage: Bool {
         switch self {
         case .rebuild(let rebuild): return rebuild.keepsPage
-        case .fieldSwitched: return !lettersOnFieldSwitch
+        case .fieldSwitched: return false
         }
     }
 }

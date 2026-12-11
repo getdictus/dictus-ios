@@ -73,9 +73,8 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     /// otherwise, which opens on the letters (#889). Set at the top of `viewWillAppear`.
     private var appearanceRebuild: KeyboardRebuild = .appearance
 
-    /// « Letters when switching fields » (#1222) as it acts, read at each appearance, and the
-    /// field the keyboard types into, read only while it is on: see `KeyboardFieldSwitch`.
-    private var lettersOnFieldSwitch = KeyboardFeatureSettings.Defaults.lettersOnFieldSwitch
+    /// The field the keyboard types into, to tell a move to another field with the keyboard
+    /// up (#1222): see `KeyboardFieldSwitch`.
     private var fieldSwitch = KeyboardFieldSwitch()
 
     /// Delegate adapter that translates giellakbd-ios key events into Dictus actions.
@@ -518,7 +517,7 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         // typing leaves the view with no swipe controller and the space bar asks the spatial
         // decoder nothing.
         bridge?.refreshExperiments(trigger: "viewWillAppear")
-        // #1222: the switch, and the field this appearance is in, a re-presentation's included.
+        // #1222: the field this appearance is in, a re-presentation's included.
         noteFieldOnAppearance()
 
         // (Re)subscribe to the keyboard area mode here, not in viewDidLoad.
@@ -1353,7 +1352,7 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         bridge?.hostTextChanged()
         bridge?.noteAdaptiveHostChange()
         // Another field with the keyboard up: back to the letters, before the shift below is
-        // computed for them (#1222, off by default).
+        // computed for them (#1222).
         showLettersIfFieldSwitched(trigger: "textDidChange")
         // When text changes externally (paste, cursor move, autocorrect by host app),
         // recheck autocapitalization. This ensures shift state stays correct even when
@@ -1693,18 +1692,14 @@ extension KeyboardViewController {
     }
 }
 
-// MARK: - Letters when switching fields (#1222)
+// MARK: - Letters on a field change (#1222)
 
 extension KeyboardViewController {
 
-    /// Reads « Letters when switching fields » and, while it is on, takes the field this
-    /// appearance is in as the one the keyboard types into. A re-presentation after a turn
-    /// (#1200) takes the same field again, so the turn is never read as a field change.
-    ///
-    /// Off, it reads nothing from the proxy: the keyboard is develop's.
+    /// Takes the field this appearance is in as the one the keyboard types into. A
+    /// re-presentation after a turn (#1200) takes the same field again, so the turn is never
+    /// read as a field change.
     fileprivate func noteFieldOnAppearance() {
-        lettersOnFieldSwitch = KeyboardFeatureSettings.forKeyboard().isLettersOnFieldSwitchEffective
-        guard lettersOnFieldSwitch else { return }
         fieldSwitch.appeared(in: currentDocument())
         PersistentLog.log(.diagnosticProbe(
             component: "KeyboardViewController",
@@ -1715,18 +1710,17 @@ extension KeyboardViewController {
     }
 
     /// Sends the keyboard back to the letters when the host now edits another document than
-    /// the one it was last seen in, with the switch on (`KeyboardFieldSwitch`,
-    /// `KeyboardPageEvent.fieldSwitched`). The reset is #889's, with its #504 state.
+    /// the one it was last seen in (`KeyboardFieldSwitch`, `KeyboardPageEvent.fieldSwitched`),
+    /// as Apple's keyboard does. The reset is #889's, with its #504 state.
     ///
     /// - Returns: whether the field changed, so a caller that computes no shift of its own
     ///   can compute it for the letters.
     @discardableResult
     fileprivate func showLettersIfFieldSwitched(trigger: String) -> Bool {
-        guard lettersOnFieldSwitch else { return false }
         let previous = fieldSwitch.document
         guard fieldSwitch.hostChanged(document: currentDocument()) else { return false }
         let page = giellaKeyboard.map { "\($0.page)" } ?? "none"
-        if !KeyboardPageEvent.fieldSwitched.keepsPage(lettersOnFieldSwitch: lettersOnFieldSwitch) {
+        if !KeyboardPageEvent.fieldSwitched.keepsPage {
             bridge?.showLettersOnAppearance()
         }
         PersistentLog.log(.diagnosticProbe(

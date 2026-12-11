@@ -18,7 +18,7 @@ final class KeyboardFieldSwitchTests: XCTestCase {
         XCTAssertTrue(tracker.hostChanged(document: fieldB), "another field")
         XCTAssertFalse(tracker.hostChanged(document: fieldB), "typing in it")
         XCTAssertTrue(tracker.hostChanged(document: fieldA), "back to the first field")
-        XCTAssertFalse(KeyboardPageEvent.fieldSwitched.keepsPage(lettersOnFieldSwitch: true))
+        XCTAssertFalse(KeyboardPageEvent.fieldSwitched.keepsPage)
     }
 
     /// A host that has no session yet answers nil: never a change, and the first document known
@@ -36,8 +36,15 @@ final class KeyboardFieldSwitchTests: XCTestCase {
 
     // MARK: - Rotation, fold and unfold keep the page (#1160, #1200)
 
-    func testRotationFoldAndUnfoldKeepThePageWithTheSwitchOn() {
-        XCTAssertTrue(KeyboardPageEvent.rebuild(.transition).keepsPage(lettersOnFieldSwitch: true))
+    func testRotationFoldAndUnfoldKeepThePage() {
+        XCTAssertTrue(KeyboardPageEvent.rebuild(.transition).keepsPage)
+    }
+
+    /// The page rule is `KeyboardRebuild`'s for every rebuild: only a field change is new.
+    func testEveryRebuildAnswersAsKeyboardRebuild() {
+        for rebuild in KeyboardRebuild.allCases {
+            XCTAssertEqual(KeyboardPageEvent.rebuild(rebuild).keepsPage, rebuild.keepsPage, "\(rebuild)")
+        }
     }
 
     /// The re-presentation after a turn (the measured timings of #1213) is a `.transition`, and
@@ -46,7 +53,7 @@ final class KeyboardFieldSwitchTests: XCTestCase {
         var tracker = KeyboardFieldSwitch()
         tracker.appeared(in: fieldA)
         let rebuild = KeyboardRepresentation.rebuild(sinceTransition: 0.64, sinceDisappearance: 0.005)
-        XCTAssertTrue(KeyboardPageEvent.rebuild(rebuild).keepsPage(lettersOnFieldSwitch: true))
+        XCTAssertTrue(KeyboardPageEvent.rebuild(rebuild).keepsPage)
         tracker.appeared(in: fieldA)
         XCTAssertFalse(tracker.hostChanged(document: fieldA))
     }
@@ -54,9 +61,7 @@ final class KeyboardFieldSwitchTests: XCTestCase {
     // MARK: - A keyboard shown again opens on the letters (#889)
 
     func testAnAppearanceStillOpensOnTheLetters() {
-        for on in [true, false] {
-            XCTAssertFalse(KeyboardPageEvent.rebuild(.appearance).keepsPage(lettersOnFieldSwitch: on))
-        }
+        XCTAssertFalse(KeyboardPageEvent.rebuild(.appearance).keepsPage)
     }
 
     /// Hidden in one field, shown in another: the appearance resets the page, and the new field
@@ -66,42 +71,5 @@ final class KeyboardFieldSwitchTests: XCTestCase {
         tracker.appeared(in: fieldA)
         tracker.appeared(in: fieldB)
         XCTAssertFalse(tracker.hostChanged(document: fieldB))
-    }
-
-    // MARK: - Switch off: develop's behaviour
-
-    func testSwitchOffAFieldChangeKeepsThePage() {
-        XCTAssertTrue(KeyboardPageEvent.fieldSwitched.keepsPage(lettersOnFieldSwitch: false))
-    }
-
-    /// The switch changes the answer for a field change and for nothing else.
-    func testTheSwitchChangesNoRebuild() {
-        for rebuild in KeyboardRebuild.allCases {
-            XCTAssertEqual(
-                KeyboardPageEvent.rebuild(rebuild).keepsPage(lettersOnFieldSwitch: true),
-                KeyboardPageEvent.rebuild(rebuild).keepsPage(lettersOnFieldSwitch: false), "\(rebuild)")
-            XCTAssertEqual(KeyboardPageEvent.rebuild(rebuild).keepsPage(lettersOnFieldSwitch: false), rebuild.keepsPage)
-        }
-    }
-
-    func testTheSwitchIsOffByDefaultOnEveryBuild() throws {
-        let suite = "dictus.tests.lettersOnFieldSwitch"
-        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
-        store.removePersistentDomain(forName: suite)
-        defer { store.removePersistentDomain(forName: suite) }
-        for channel in [BuildChannel.testBuild, .appStore] {
-            for configuration in [BuildConfiguration.debug, .release] {
-                let settings = KeyboardFeatureSettings(store: store, channel: channel, configuration: configuration)
-                XCTAssertFalse(settings.isLettersOnFieldSwitchEffective, "\(channel) \(configuration)")
-            }
-        }
-        KeyboardFeatureSettings(store: store).lettersOnFieldSwitch = true
-        for channel in [BuildChannel.testBuild, .appStore] {
-            for configuration in [BuildConfiguration.debug, .release] {
-                let settings = KeyboardFeatureSettings(store: store, channel: channel, configuration: configuration)
-                XCTAssertTrue(settings.isLettersOnFieldSwitchEffective, "\(channel) \(configuration)")
-            }
-        }
-        XCTAssertEqual(SharedKeys.keyboardLettersOnFieldSwitch, "dictus.keyboard.lettersOnFieldSwitch")
     }
 }

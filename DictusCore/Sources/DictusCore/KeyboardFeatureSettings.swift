@@ -76,9 +76,6 @@ public struct KeyboardFeatureSettings {
         /// An experiment (#980): off, on the Experiments page only, until a device test and
         /// the bench say otherwise.
         public static let retroactiveCorrection = false
-        /// An experiment (#1222): off, on the Experiments page only, until a device test
-        /// says the field change is read right in third-party apps.
-        public static let lettersOnFieldSwitch = false
         /// Still an experiment (#1068, Titus, 2026-12-08): off, and on the Experiments page
         /// only. A dictation feature, read by DictusApp.
         public static let spokenNumbersToDigits = false
@@ -202,12 +199,6 @@ public struct KeyboardFeatureSettings {
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardRetroactiveCorrection) }
     }
 
-    /// The user's choice only. Whether it has an effect is `isLettersOnFieldSwitchEffective`.
-    public var lettersOnFieldSwitch: Bool {
-        get { bool(SharedKeys.keyboardLettersOnFieldSwitch, default: Defaults.lettersOnFieldSwitch) }
-        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardLettersOnFieldSwitch) }
-    }
-
     /// The user's choice only. Whether it acts is `isSpokenNumbersToDigitsEffective`.
     public var spokenNumbersToDigits: Bool {
         get { bool(SharedKeys.dictationSpokenNumbersToDigits, default: Defaults.spokenNumbersToDigits) }
@@ -272,14 +263,6 @@ public struct KeyboardFeatureSettings {
     /// stay off unless the user turns it on.
     public var isRetroactiveCorrectionEffective: Bool {
         Self.experiment(retroactiveCorrection, default: Defaults.retroactiveCorrection, on: channel)
-    }
-
-    /// Whether moving to another text field with the keyboard up brings back the letters
-    /// (#1222, `KeyboardFieldSwitch`): its Experiments switch, off by default and the user's
-    /// choice on every build, as the retroactive correction's. Off, a field change keeps the
-    /// page, as before. The keyboard reads it at each appearance.
-    public var isLettersOnFieldSwitchEffective: Bool {
-        Self.experiment(lettersOnFieldSwitch, default: Defaults.lettersOnFieldSwitch, on: channel)
     }
 
     /// Whether the app shows its Experiments page: on every build since 2.1, the App Store
