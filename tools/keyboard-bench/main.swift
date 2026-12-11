@@ -653,6 +653,18 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
     return (field.text.trimmingCharacters(in: .whitespaces), commits)
 }
 
+/// The letter page as the keyboard draws it in the run's field (#1148): `run.sh --field`,
+/// through the keyboard's own rule and row transform. A standard field, the default, is
+/// `KeyboardLayouts.current` unchanged.
+func benchLetterPage() -> KeyboardDefinition {
+    let env = ProcessInfo.processInfo.environment
+    guard let field = HostFieldPolicy.KeyboardKind(rawValue: env["KB_FIELD"] ?? "standard") else {
+        fatalError("unknown KB_FIELD \(env["KB_FIELD"] ?? "")")
+    }
+    let shown = FieldPeriodKey.isShown(in: field)
+    return KeyboardLayouts.withFieldPeriodKey(shown, in: KeyboardLayouts.current(needsGlobe: false))
+}
+
 // MARK: - Main
 
 let args = CommandLine.arguments
@@ -827,7 +839,7 @@ for code in langs {
     guard let lang = SupportedLanguage(rawValue: langCode) else { fatalError("unknown language \(code)") }
     load(lang)
     seedLearnedWords("\(benchDir)/corpus/\(code).words")
-    guard let page = KeyboardLayouts.current(needsGlobe: false).currentDeviceLayout?.normal else {
+    guard let page = benchLetterPage().currentDeviceLayout?.normal else {
         fatalError("no letter page for \(code)")
     }
     let cells = grid(page, width: w, height: h)

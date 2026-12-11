@@ -6305,6 +6305,29 @@
         }
       }
     },
+    "Trackpad: one finger only" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle that makes the space-bar trackpad follow only the finger that started it (#950).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad: nur ein Finger"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad: un solo dedo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad : un seul doigt"
+          }
+        }
+      }
+    },
     "Transcribed in %@, your dictation language. Apple's model does not detect the language." : {
       "comment" : "Voice note card: Apple's model, which cannot detect the language, read the note in the dictation language standing in for automatic detection (#1084). The argument is a language name.",
       "localizations" : {
@@ -7642,6 +7665,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quand une dictée n’a pas pu être insérée, le clavier la propose pendant 10 minutes dans une pastille qui la colle dans le champ en cours. Elle n’est jamais tapée plus tard toute seule."
+          }
+        }
+      }
+    },
+    "While you hold the space bar to move the cursor, another finger on the keyboard does nothing: the cursor stays where your thumb puts it." : {
+      "comment" : "Settings › Keyboard › Experiments: footer of the « Trackpad: one finger only » toggle (#950).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Während Sie die Leertaste halten, um den Cursor zu bewegen, bewirkt ein weiterer Finger auf der Tastatur nichts: Der Cursor bleibt, wo Ihr Daumen ihn hinsetzt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras mantiene pulsada la barra espaciadora para mover el cursor, otro dedo sobre el teclado no hace nada: el cursor se queda donde lo pone el pulgar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendant que vous maintenez la barre d'espace pour déplacer le curseur, un autre doigt posé sur le clavier ne fait rien : le curseur reste là où votre pouce le met."
           }
         }
       }

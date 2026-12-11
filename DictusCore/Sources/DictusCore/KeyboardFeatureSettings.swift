@@ -76,6 +76,9 @@ public struct KeyboardFeatureSettings {
         /// An experiment (#980): off, on the Experiments page only, until a device test and
         /// the bench say otherwise.
         public static let retroactiveCorrection = false
+        /// An experiment (#950, Pierre, 2026-12-11): off, on the Experiments menu only (test
+        /// builds), until a device test says the second finger no longer moves the cursor.
+        public static let trackpadOwnFinger = false
         /// Still an experiment (#1068, Titus, 2026-12-08): off, and on the Experiments page
         /// only. A dictation feature, read by DictusApp.
         public static let spokenNumbersToDigits = false
@@ -201,6 +204,12 @@ public struct KeyboardFeatureSettings {
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardRetroactiveCorrection) }
     }
 
+    /// The user's choice only. Whether it acts is `isTrackpadOwnFingerEffective`.
+    public var trackpadOwnFinger: Bool {
+        get { bool(SharedKeys.keyboardTrackpadOwnFinger, default: Defaults.trackpadOwnFinger) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardTrackpadOwnFinger) }
+    }
+
     /// The user's choice only. Whether it acts is `isSpokenNumbersToDigitsEffective`.
     public var spokenNumbersToDigits: Bool {
         get { bool(SharedKeys.dictationSpokenNumbersToDigits, default: Defaults.spokenNumbersToDigits) }
@@ -271,6 +280,18 @@ public struct KeyboardFeatureSettings {
     /// stay off unless the user turns it on.
     public var isRetroactiveCorrectionEffective: Bool {
         Self.experiment(retroactiveCorrection, default: Defaults.retroactiveCorrection, on: channel)
+    }
+
+    /// Whether the space-bar trackpad follows only the finger that started it (#950,
+    /// `TrackpadFinger`): its Experiments switch, off by default, the user's choice in Debug and
+    /// TestFlight builds and its default in the App Store build, as every Experiments switch
+    /// (`experiment(_:default:on:)`, `ExperimentsMenu.value`, #1203). Off, the trackpad reads
+    /// its touches as develop did before the switch existed.
+    ///
+    /// WHY the Experiments menu and not `offInRelease`: the fix needs a device test, which
+    /// happens on a TestFlight build, where an `offInRelease` switch would do nothing.
+    public var isTrackpadOwnFingerEffective: Bool {
+        Self.experiment(trackpadOwnFinger, default: Defaults.trackpadOwnFinger, on: channel)
     }
 
     /// Whether the app shows its Experiments page: on every build since 2.1, the App Store

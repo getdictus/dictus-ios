@@ -20,7 +20,8 @@ import DictusCore
 /// retroactive correction (#980) and predictive key targets (#949) joined it: spatial autocorrect, the bilingual check,
 /// the English settings, the letter before the apostrophe, everyday French words, the
 /// suggestion bar, swipe typing and the paste pill are on by default and switched on the
-/// Keyboard page (`KeyboardSettingsView`), on every build. The « iPad layout » switch
+/// Keyboard page (`KeyboardSettingsView`), on every build. The trackpad's one-finger rule
+/// (#950) is the third keyboard experiment. The « iPad layout » switch
 /// (#1174) is the app's, not the keyboard's: it lives here because this is the one
 /// Experiments page. The « iPad keyboard » switch (#1178) is the keyboard's, Debug builds
 /// only.
@@ -42,6 +43,10 @@ struct KeyboardExperimentsView: View {
     /// default; the keyboard reads it at its next appearance (`isKeyTargetsEffective`).
     @AppStorage(SharedKeys.keyboardKeyTargets, store: UserDefaults(suiteName: AppGroup.identifier))
     private var keyTargets = KeyboardFeatureSettings.Defaults.keyTargets
+
+    /// #950: while the space bar is a trackpad, a second finger moves nothing. Off by default.
+    @AppStorage(SharedKeys.keyboardTrackpadOwnFinger, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var trackpadOwnFinger = KeyboardFeatureSettings.Defaults.trackpadOwnFinger
 
     @AppStorage(SharedKeys.dictationSpokenNumbersToDigits, store: UserDefaults(suiteName: AppGroup.identifier))
     private var spokenNumbersToDigits = KeyboardFeatureSettings.Defaults.spokenNumbersToDigits
@@ -87,6 +92,7 @@ struct KeyboardExperimentsView: View {
             adaptiveTouchSection
             retroactiveCorrectionSection
             keyTargetsSection
+            trackpadOwnFingerSection
             iPadLayoutSection
             #if DEBUG
             iPadKeyboardSection
@@ -162,6 +168,17 @@ struct KeyboardExperimentsView: View {
                 .accessibilityIdentifier("settings.keyboard.experiments.keyTargets")
         } footer: {
             Text("A tap on the edge between two letters types the one the word needs, as the iPhone keyboard does. The keys you see do not move. French, English, Spanish and German only.")
+        }
+    }
+
+    /// #950: the space-bar trackpad follows only the finger that started it. The keyboard
+    /// reads the switch at its next appearance.
+    private var trackpadOwnFingerSection: some View {
+        Section {
+            Toggle("Trackpad: one finger only", isOn: $trackpadOwnFinger)
+                .accessibilityIdentifier("settings.keyboard.experiments.trackpadOwnFinger")
+        } footer: {
+            Text("While you hold the space bar to move the cursor, another finger on the keyboard does nothing: the cursor stays where your thumb puts it.")
         }
     }
 

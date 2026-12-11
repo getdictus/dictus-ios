@@ -472,6 +472,9 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         AppleDictionaryAutocorrect.readHostField(proxy.autocapitalizationType)
         state.englishCapitalI.hostAddsCapitals = SuggestionState.addsCapitals(proxy)
         let policy = state.readHostPolicy(from: proxy, fieldFocused: fieldFocused)
+        // Before the guard: a URL field and an e-mail field can share a policy and still be
+        // two fields, and the row follows the field, not the policy (#1148).
+        refreshFieldPeriodKey()
         guard policy != state.hostPolicy else { return }
 
         // In every build (#1127): TestFlight logs could not say whether a host had turned
@@ -1007,6 +1010,9 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     /// came back there only some of the time. The #504 state goes with the page: a
     /// space must not count characters typed on symbols before the keyboard was
     /// hidden, and caps lock is not given back, as on Android (#291).
+    ///
+    /// Also called when the keyboard, still up, moves to another text field (#1222,
+    /// `KeyboardFieldSwitch`).
     func showLettersOnAppearance() {
         typedOnSymbols = false
         capsLockBeforeSymbols = false

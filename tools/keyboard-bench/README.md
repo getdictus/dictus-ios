@@ -52,6 +52,18 @@ tools/keyboard-bench/run.sh --udid <udid> > report.md
 About two minutes, most of it compiling DictusCore. Writes `taps.tsv`, `commits.tsv`,
 `texts.tsv` and `register.tsv` to `build/keyboard-bench/out/` and prints the report.
 
+## Field and « . » key (#1148)
+
+```bash
+tools/keyboard-bench/run.sh --udid <udid> --spatial --field url > report.md
+```
+
+`--field` types the monolingual runs in a `standard` (default), `url`, `email` or `webSearch`
+field. The letter page is then the keyboard's own (`KeyboardLayouts.withFieldPeriodKey`,
+decided by `FieldPeriodKey.isShown`, no switch): the key right of a space bar one unit shorter
+in an address field, today's row anywhere else. The runs aim at letters and the space bar only, so a run in an address field
+measures what the shorter bar does to the space taps, not the key itself.
+
 ## Bilingual replay (#1009)
 
 ```bash
