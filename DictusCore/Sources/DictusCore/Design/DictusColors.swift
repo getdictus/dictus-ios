@@ -61,6 +61,35 @@ public extension Color {
         Color(light: Color(hex: 0xFFFFFF), dark: Color(hex: 0x161C2C))
     }
 
+    // MARK: - Swipe-back screen (#1185)
+    //
+    // The screen a cold start from the keyboard shows while the user goes back to the app
+    // they were typing in. Dark is the navy gradient it has always had (the icon's
+    // background); light is the system grouped background, so it follows the phone's mode.
+
+    /// Top of the swipe-back screen's background: #0D2040 dark / white light.
+    static var dictusSwipeBackGradientStart: Color {
+        Color(light: Color(hex: 0xFFFFFF), dark: Color(hex: 0x0D2040))
+    }
+
+    /// Bottom of the swipe-back screen's background: #071020 dark / #F2F2F7 light.
+    static var dictusSwipeBackGradientEnd: Color {
+        Color(light: Color(hex: 0xF2F2F7), dark: Color(hex: 0x071020))
+    }
+
+    /// Text and line drawings on the swipe-back screen (title, outline, hand, status
+    /// items): white dark / the brand navy #0A1628 light. Weaker strokes take it with an
+    /// opacity at the call site.
+    static var dictusSwipeBackForeground: Color {
+        Color(light: Color(hex: 0x0A1628), dark: Color.white)
+    }
+
+    /// The drawn device's camera (Dynamic Island, hole, bezel dot): white at 25 % dark, as
+    /// the drawing always had it, and the brand navy light, where a camera reads as black.
+    static var dictusSwipeBackCamera: Color {
+        Color(light: Color(hex: 0x0A1628), dark: Color.white.opacity(0.25))
+    }
+
     // MARK: - Keyboard pill controls
 
     /// Icon tint for a secondary pill control in the keyboard area: the panel

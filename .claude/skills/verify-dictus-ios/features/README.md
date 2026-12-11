@@ -154,6 +154,7 @@ Every ID in this map, in one table: the 19 features first, then their 139 sub-fe
 | `keyboard.open-app` | Gratuit | non |
 | `keyboard.return-key-type` | Gratuit | non |
 | `keyboard.hide-ipad` | Gratuit | non |
+| `keyboard.field-period-key` | Gratuit | non |
 | `emoji.picker` | Gratuit | non |
 | `emoji.recents` | Gratuit | non |
 | `emoji.search` | Gratuit | non |

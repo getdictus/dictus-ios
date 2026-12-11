@@ -176,6 +176,8 @@
 		AA0000E2 /* GaugeBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000E2 /* GaugeBarView.swift */; };
 		AA0000E3 /* ModelCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000E3 /* ModelCardView.swift */; };
 		AA0000E4 /* SwipeBackOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000E4 /* SwipeBackOverlayView.swift */; };
+		AC1185A1 /* RecordingStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC1185A2 /* RecordingStage.swift */; };
+		AC1185A3 /* WindowShapeReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC1185A4 /* WindowShapeReader.swift */; };
 		AA000300 /* ModelPreparationParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100300 /* ModelPreparationParts.swift */; };
 		AA000301 /* ModelLoadingOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100301 /* ModelLoadingOverlay.swift */; };
 		AA000484 /* ModelPreparationPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100484 /* ModelPreparationPresentation.swift */; };
@@ -255,6 +257,7 @@
 		CC00000F /* DeviceKit in Frameworks */ = {isa = PBXBuildFile; productRef = CC900001 /* DeviceKit */; };
 		CC000020 /* DictusKeyboardBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100020 /* DictusKeyboardBridge.swift */; };
 		SW0948A1 /* DictusKeyboardBridge+SwipeTyping.swift in Sources */ = {isa = PBXBuildFile; fileRef = SW0948B1 /* DictusKeyboardBridge+SwipeTyping.swift */; };
+		PK1148A1 /* DictusKeyboardBridge+FieldPeriodKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = PK1148B1 /* DictusKeyboardBridge+FieldPeriodKey.swift */; };
 		SW0948A2 /* SwipeTypingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = SW0948B2 /* SwipeTypingController.swift */; };
 		SW0948A3 /* SwipeTrailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = SW0948B3 /* SwipeTrailView.swift */; };
 		CC000040 /* HostInputTraits.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100040 /* HostInputTraits.swift */; };
@@ -481,6 +484,8 @@
 		AA1000E2 /* GaugeBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GaugeBarView.swift; sourceTree = "<group>"; };
 		AA1000E3 /* ModelCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelCardView.swift; sourceTree = "<group>"; };
 		AA1000E4 /* SwipeBackOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeBackOverlayView.swift; sourceTree = "<group>"; };
+		AC1185A2 /* RecordingStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingStage.swift; sourceTree = "<group>"; };
+		AC1185A4 /* WindowShapeReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowShapeReader.swift; sourceTree = "<group>"; };
 		AA100300 /* ModelPreparationParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelPreparationParts.swift; sourceTree = "<group>"; };
 		AA100301 /* ModelLoadingOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelLoadingOverlay.swift; sourceTree = "<group>"; };
 		AA100484 /* ModelPreparationPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelPreparationPresentation.swift; sourceTree = "<group>"; };
@@ -543,6 +548,7 @@
 		CC100010 /* KeyboardLayouts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardLayouts.swift; sourceTree = "<group>"; };
 		CC100020 /* DictusKeyboardBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictusKeyboardBridge.swift; sourceTree = "<group>"; };
 		SW0948B1 /* DictusKeyboardBridge+SwipeTyping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictusKeyboardBridge+SwipeTyping.swift"; sourceTree = "<group>"; };
+		PK1148B1 /* DictusKeyboardBridge+FieldPeriodKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictusKeyboardBridge+FieldPeriodKey.swift"; sourceTree = "<group>"; };
 		SW0948B2 /* SwipeTypingController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeTypingController.swift; sourceTree = "<group>"; };
 		SW0948B3 /* SwipeTrailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeTrailView.swift; sourceTree = "<group>"; };
 		CC100040 /* HostInputTraits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostInputTraits.swift; sourceTree = "<group>"; };
@@ -757,6 +763,7 @@
 				CC100010 /* KeyboardLayouts.swift */,
 				CC100020 /* DictusKeyboardBridge.swift */,
 				SW0948B1 /* DictusKeyboardBridge+SwipeTyping.swift */,
+				PK1148B1 /* DictusKeyboardBridge+FieldPeriodKey.swift */,
 				AT1014B2 /* DictusKeyboardBridge+SpatialTouch.swift */,
 				CC100040 /* HostInputTraits.swift */,
 				CC400001 /* Vendored */,
@@ -885,6 +892,8 @@
 				AE0E0003 /* AppleEngineCardView.swift */,
 				AA100302 /* ModelLanguageDetailView.swift */,
 				AA1000E4 /* SwipeBackOverlayView.swift */,
+				AC1185A2 /* RecordingStage.swift */,
+				AC1185A4 /* WindowShapeReader.swift */,
 				AA1000F3 /* SoundSettingsView.swift */,
 				KB5E7711 /* KeyboardSettingsView.swift */,
 				KB5E7712 /* KeyboardExperimentsView.swift */,
@@ -1635,6 +1644,8 @@
 				AA0000E2 /* GaugeBarView.swift in Sources */,
 				AA0000E3 /* ModelCardView.swift in Sources */,
 				AA0000E4 /* SwipeBackOverlayView.swift in Sources */,
+				AC1185A1 /* RecordingStage.swift in Sources */,
+				AC1185A3 /* WindowShapeReader.swift in Sources */,
 				AA000300 /* ModelPreparationParts.swift in Sources */,
 				AA000301 /* ModelLoadingOverlay.swift in Sources */,
 				AA000484 /* ModelPreparationPresentation.swift in Sources */,
@@ -1731,6 +1742,7 @@
 				CC000010 /* KeyboardLayouts.swift in Sources */,
 				CC000020 /* DictusKeyboardBridge.swift in Sources */,
 				SW0948A1 /* DictusKeyboardBridge+SwipeTyping.swift in Sources */,
+				PK1148A1 /* DictusKeyboardBridge+FieldPeriodKey.swift in Sources */,
 				AT1014A2 /* DictusKeyboardBridge+SpatialTouch.swift in Sources */,
 				SW0948A2 /* SwipeTypingController.swift in Sources */,
 				SW0948A3 /* SwipeTrailView.swift in Sources */,

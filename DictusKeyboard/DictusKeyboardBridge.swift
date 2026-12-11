@@ -472,6 +472,9 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         AppleDictionaryAutocorrect.readHostField(proxy.autocapitalizationType)
         state.englishCapitalI.hostAddsCapitals = SuggestionState.addsCapitals(proxy)
         let policy = state.readHostPolicy(from: proxy, fieldFocused: fieldFocused)
+        // Before the guard: a URL field and an e-mail field can share a policy and still be
+        // two fields, and the row follows the field, not the policy (#1148).
+        refreshFieldPeriodKey()
         guard policy != state.hostPolicy else { return }
 
         // In every build (#1127): TestFlight logs could not say whether a host had turned

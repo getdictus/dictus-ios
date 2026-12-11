@@ -322,8 +322,18 @@ struct ToolbarView: View {
             suggestions: suggestions,
             mode: suggestionMode,
             onTap: { index in onSuggestionTap?(index) },
-            slotHeight: metrics.controlHeight
+            slotHeight: metrics.controlHeight,
+            hitOutsets: suggestionHitOutsets
         )
+    }
+
+    /// On the iPhone the slots run from the bar's leading margin to the mic, and the space
+    /// around them is theirs to take taps on too: the top padding above them, the side margin
+    /// before the first, and the `HStack`'s gap before the mic (8 pt, its default spacing).
+    /// The iPad's centred slots (`centredSuggestions`) reach only their own edges.
+    private var suggestionHitOutsets: EdgeInsets {
+        guard metrics.suggestionSlotWidth == nil else { return EdgeInsets() }
+        return EdgeInsets(top: metrics.topPadding, leading: metrics.sideMargin, bottom: 0, trailing: 8)
     }
 
     /// The one occupant of the centre slot, resolved by the priority table in

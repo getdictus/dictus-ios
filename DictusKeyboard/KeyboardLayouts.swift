@@ -12,6 +12,8 @@ import DictusCore
 /// normal, shifted, capslock (same visual as shifted), symbols1 (numbers), symbols2 (symbols).
 ///
 /// Bottom row on letter pages: [123] [emoji] [space] [return] -- emoji key added in Phase 20.
+/// In URL, e-mail and web search fields, a « . » key follows the space bar (#1148,
+/// `withFieldPeriodKey`).
 /// Globe key is provided by iOS below third-party keyboards -- not part of our layout.
 ///
 /// Letter pages are four rows, or five when the number row is on (#331) -- see
@@ -384,6 +386,73 @@ enum KeyboardLayouts {
         KeyDefinition(type: .keyboardMode, size: CGSize(width: width, height: 1))
     }
 
+    // MARK: - Field period key (#1148)
+
+    /// The « . » key right of the space bar in URL, e-mail and web search fields
+    /// (`FieldPeriodKey`). A plain input key: it types « . » through `handleInputKey`, as the
+    /// « . » of the 123 page does, clicks like a letter, shows its popup, reads « . » to
+    /// VoiceOver, and the spatial decoder skips it (letters only, `spatialKeys()`).
+    static let fieldPeriodKey = KeyDefinition(
+        type: .input(key: ".", alternate: nil),
+        size: CGSize(width: FieldPeriodKey.unitWidth, height: 1)
+    )
+
+    /// `definition` with the field « . » key in (`shown`) or out of the bottom row of every
+    /// page.
+    ///
+    /// WHY every page, the symbols pages too: the bottom row is identical on the letters and
+    /// symbols pages so that nothing resizes on 123/ABC (`bottomRow`). The key stays with it.
+    ///
+    /// WHY a transform of the definition on screen rather than a fresh `current(needsGlobe:)`:
+    /// the bridge swaps the result into the view that is already there, without the rebuild
+    /// that writes the keyboard's declared height (#166). A fresh build would also pick up any
+    /// setting changed since the view was built — the number row (#331) above all, which adds
+    /// a row — and a row added outside the rebuild is the 20% key shrink #331 measured. This
+    /// touches the bottom row only, and nothing else of the page.
+    static func withFieldPeriodKey(_ shown: Bool, in definition: KeyboardDefinition) -> KeyboardDefinition {
+        guard let layout = definition.currentDeviceLayout else { return definition }
+        func apply(_ page: [[KeyDefinition]]) -> [[KeyDefinition]] {
+            guard let bottom = page.last else { return page }
+            return page.dropLast() + [bottomRow(bottom, withFieldPeriodKey: shown)]
+        }
+        return definition.copy(
+            normal: apply(layout.normal),
+            shifted: apply(layout.shifted),
+            symbols1: apply(layout.symbols1),
+            symbols2: apply(layout.symbols2)
+        )
+    }
+
+    /// Whether the letters page's bottom row carries the field « . » key.
+    static func hasFieldPeriodKey(_ definition: KeyboardDefinition) -> Bool {
+        guard let bottom = definition.currentDeviceLayout?.normal.last,
+              let space = bottom.firstIndex(where: \.isSpaceBar) else { return false }
+        return bottom.indices.contains(space + 1) && bottom[space + 1].type == fieldPeriodKey.type
+    }
+
+    /// One bottom row with the key in or out. The key always sits right after the space bar
+    /// and is always carved out of it, so taking it out gives its width back to the bar and
+    /// the row returns to the widths `KeyboardBottomRowWidths` gave it.
+    private static func bottomRow(_ row: [KeyDefinition], withFieldPeriodKey shown: Bool) -> [KeyDefinition] {
+        guard let spaceIndex = row.firstIndex(where: \.isSpaceBar) else { return row }
+        var row = row
+        var spaceWidth = Double(row[spaceIndex].size.width)
+        let keyIndex = spaceIndex + 1
+        if row.indices.contains(keyIndex), row[keyIndex].type == fieldPeriodKey.type {
+            spaceWidth += Double(row[keyIndex].size.width)
+            row.remove(at: keyIndex)
+        }
+        if shown, let carved = FieldPeriodKey.spaceWidth(carving: spaceWidth) {
+            spaceWidth = carved
+            row.insert(fieldPeriodKey, at: keyIndex)
+        }
+        row[spaceIndex] = KeyDefinition(
+            type: row[spaceIndex].type,
+            size: CGSize(width: spaceWidth, height: row[spaceIndex].size.height)
+        )
+        return row
+    }
+
     // MARK: - Helper Functions
 
     /// Create a standard 1x1 input key.
@@ -400,5 +469,13 @@ enum KeyboardLayouts {
     /// Create a row of standard input keys from variadic strings.
     private static func inputRow(_ keys: String...) -> [KeyDefinition] {
         keys.map { KeyDefinition(type: .input(key: $0, alternate: nil)) }
+    }
+}
+
+private extension KeyDefinition {
+    /// The space bar, whatever its label.
+    var isSpaceBar: Bool {
+        if case .spacebar = type { return true }
+        return false
     }
 }

@@ -74,7 +74,9 @@ final internal class GiellaKeyboardView: UIView,
     private static let wordModeRepeatTimeInterval: TimeInterval = 0.35
     private var theme: Theme
 
-    private let definition: KeyboardDefinition
+    /// Var since #1148, for `replaceDefinitionInPlace` only: a field's « . » key comes and
+    /// goes without a new view.
+    private(set) var definition: KeyboardDefinition
 
     weak var delegate: (GiellaKeyboardViewDelegate & GiellaKeyboardViewKeyboardKeyDelegate)?
 
@@ -241,6 +243,33 @@ final internal class GiellaKeyboardView: UIView,
         hapticFeedback.prepare()
 
         isMultipleTouchEnabled = true
+    }
+
+    /// Puts `newDefinition` on screen in this view, the way a page change does (`page.didSet`
+    /// → `update()`), and returns whether it did (#1148, the field « . » key).
+    ///
+    /// WHY in place and not through the controller's `reloadKeyboardLayout`: that rebuild
+    /// writes the keyboard's declared height constraint, the zone #166 keeps out of every change
+    /// that does not need it. A bottom row that gains or loses a key keeps the grid's height,
+    /// so it needs nothing the rebuild does beyond what `update()` already does.
+    ///
+    /// Refused when any page would change its row count: that would change the key height
+    /// inside an unchanged grid, which is the rebuild's job (the number row, #331).
+    ///
+    /// The spatial decoder's keys are cached by grid size, row count and plane, and none of
+    /// the three moves here, so the cache goes: the next tap reads the narrower space bar.
+    @discardableResult
+    func replaceDefinitionInPlace(_ newDefinition: KeyboardDefinition) -> Bool {
+        let rowCounts = { (layout: KeyboardDefinition.Layout?) in
+            [layout?.normal.count, layout?.shifted.count, layout?.symbols1.count, layout?.symbols2.count]
+        }
+        guard rowCounts(newDefinition.currentDeviceLayout) == rowCounts(definition.currentDeviceLayout) else {
+            return false
+        }
+        definition = newDefinition
+        spatialKeysCache = nil
+        update()
+        return true
     }
 
     func updateTheme(theme: Theme) {
@@ -918,6 +947,10 @@ final internal class GiellaKeyboardView: UIView,
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with _: UIEvent?) {
+        // « Trackpad : un seul doigt » (#950): a finger landing while the trackpad is on is
+        // ignored altogether, its haptic included. Off, it still gets the haptic below.
+        if let trackpad = longpressController as? LongPressCursorMovementController, trackpad.followsOwnFingerOnly { return }
+
         // Fire haptic on touchDown for ALL keys (not just triggersOnTouchDown).
         // The delegate's didTriggerKey() may fire on touchUp for input keys,
         // but the user should FEEL the tap immediately on finger contact.
@@ -1189,7 +1222,8 @@ final internal class GiellaKeyboardView: UIView,
 
     override func touchesEnded(_ touches: Set<UITouch>, with _: UIEvent?) {
         // Another finger lifting leaves the trackpad on (#950).
-        if let trackpad = longpressController as? LongPressCursorMovementController, !trackpad.owns(touches) { return }
+        if let trackpad = longpressController as? LongPressCursorMovementController,
+           !trackpad.ends(lifting: touches, in: collectionView) { return }
         if let longpressController = self.longpressController, let touch = touches.first {
             swipeTyping?.forget(touches)
             longpressController.touchesEnded(touch.location(in: collectionView))

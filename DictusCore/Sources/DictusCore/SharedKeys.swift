@@ -123,6 +123,10 @@ public enum SharedKeys {
     /// `une machine a laver` -> `à laver`, `il ma dit` -> `m'a dit`. See
     /// `KeyboardFeatureSettings.isRetroactiveCorrectionEffective`.
     public static let keyboardRetroactiveCorrection = "dictus.keyboard.retroactiveCorrection"
+    /// Bool, default false: while the space bar is a trackpad, only the finger that started it
+    /// moves the cursor or ends it; any other finger is ignored (#950). See
+    /// `KeyboardFeatureSettings.isTrackpadOwnFingerEffective`.
+    public static let keyboardTrackpadOwnFinger = "dictus.keyboard.trackpadOwnFinger"
     /// Bool, default false: Apple's key plane on the iPhone Duo, read from the keyboard's own
     /// screen (#1157). Debug builds only, off in Release whatever is stored. See
     /// `KeyboardFeatureSettings.isDuoKeyPlaneEffective`.
