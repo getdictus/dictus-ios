@@ -11,6 +11,10 @@ iPhone 17 simulator, iOS 26.5, Xcode 27.2, 2026-12-11. Host: #419's `BackspacePr
   `*.kbd.log` is the keyboard's os_log (`keyRepeatStarted` / `keyRepeatStopped`).
   `shape-*` runs carried a temporary, uncommitted log of the proxy's shape (lengths only).
 
+The `dictus-fix-*` logs were re-run on 2026-12-11 after the review on #1228 put the `""`
+before-context back on #419's `hasText` guard and develop was merged in (head `10ecd5c5`'s
+tree). Same counts as the first run.
+
 The key pair:
 
 - `dictus-literal-rule-caret-offset0-abc-6s.*`: the brief's literal nil/empty rule.

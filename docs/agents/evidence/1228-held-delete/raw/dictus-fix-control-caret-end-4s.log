@@ -1,144 +1,144 @@
-1825080803.5	launch
-1825081049.3	selection	loc=86	len=0
-1825081049.6	seeded	len=86	caret=86	text="alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november"
-1825081305.4	firstResponder	field=text	value=true	selection=86+0
-1825087471.6	shouldChange	loc=85	len=1	repl=""
-1825087475.9	deleteBackward.in	len=86
-1825087478.7	selection	loc=85	len=0
-1825087480.1	didChange	len=85	tail="uliet kilo lima mike novembe"
-1825087480.5	deleteBackward.out	len=85	deleted=1
-1825087975.1	shouldChange	loc=84	len=1	repl=""
-1825087975.7	deleteBackward.in	len=85
-1825087977.6	selection	loc=84	len=0
-1825087978.8	didChange	len=84	tail="juliet kilo lima mike novemb"
-1825087979.1	deleteBackward.out	len=84	deleted=1
-1825088079.9	shouldChange	loc=83	len=1	repl=""
-1825088081.3	deleteBackward.in	len=84
-1825088083.5	selection	loc=83	len=0
-1825088084.5	didChange	len=83	tail=" juliet kilo lima mike novem"
-1825088084.7	deleteBackward.out	len=83	deleted=1
-1825088178.1	shouldChange	loc=82	len=1	repl=""
-1825088179.3	deleteBackward.in	len=83
-1825088181.4	selection	loc=82	len=0
-1825088182.5	didChange	len=82	tail="a juliet kilo lima mike nove"
-1825088182.8	deleteBackward.out	len=82	deleted=1
-1825088279.8	shouldChange	loc=81	len=1	repl=""
-1825088281.0	deleteBackward.in	len=82
-1825088282.7	selection	loc=81	len=0
-1825088283.9	didChange	len=81	tail="ia juliet kilo lima mike nov"
-1825088284.4	deleteBackward.out	len=81	deleted=1
-1825088380.6	shouldChange	loc=80	len=1	repl=""
-1825088382.1	deleteBackward.in	len=81
-1825088384.3	selection	loc=80	len=0
-1825088385.5	didChange	len=80	tail="dia juliet kilo lima mike no"
-1825088385.9	deleteBackward.out	len=80	deleted=1
-1825088478.1	shouldChange	loc=79	len=1	repl=""
-1825088479.4	deleteBackward.in	len=80
-1825088481.3	selection	loc=79	len=0
-1825088482.3	didChange	len=79	tail="ndia juliet kilo lima mike n"
-1825088482.5	deleteBackward.out	len=79	deleted=1
-1825088579.0	shouldChange	loc=78	len=1	repl=""
-1825088579.5	deleteBackward.in	len=79
-1825088581.1	selection	loc=78	len=0
-1825088582.0	didChange	len=78	tail="india juliet kilo lima mike "
-1825088582.3	deleteBackward.out	len=78	deleted=1
-1825088678.1	shouldChange	loc=77	len=1	repl=""
-1825088679.1	deleteBackward.in	len=78
-1825088682.9	selection	loc=77	len=0
-1825088684.3	didChange	len=77	tail=" india juliet kilo lima mike"
-1825088684.7	deleteBackward.out	len=77	deleted=1
-1825088777.8	shouldChange	loc=76	len=1	repl=""
-1825088778.4	deleteBackward.in	len=77
-1825088780.2	selection	loc=76	len=0
-1825088781.4	didChange	len=76	tail="l india juliet kilo lima mik"
-1825088781.7	deleteBackward.out	len=76	deleted=1
-1825088878.0	shouldChange	loc=75	len=1	repl=""
-1825088879.5	deleteBackward.in	len=76
-1825088882.0	selection	loc=75	len=0
-1825088883.8	didChange	len=75	tail="el india juliet kilo lima mi"
-1825088884.6	deleteBackward.out	len=75	deleted=1
-1825088977.1	shouldChange	loc=74	len=1	repl=""
-1825088978.3	deleteBackward.in	len=75
-1825088981.1	selection	loc=74	len=0
-1825088982.7	didChange	len=74	tail="tel india juliet kilo lima m"
-1825088983.1	deleteBackward.out	len=74	deleted=1
-1825089080.5	shouldChange	loc=73	len=1	repl=""
-1825089082.2	deleteBackward.in	len=74
-1825089084.8	selection	loc=73	len=0
-1825089086.8	didChange	len=73	tail="otel india juliet kilo lima "
-1825089087.4	deleteBackward.out	len=73	deleted=1
-1825089181.9	shouldChange	loc=72	len=1	repl=""
-1825089182.9	deleteBackward.in	len=73
-1825089185.3	selection	loc=72	len=0
-1825089187.1	didChange	len=72	tail="hotel india juliet kilo lima"
-1825089187.4	deleteBackward.out	len=72	deleted=1
-1825089279.9	shouldChange	loc=71	len=1	repl=""
-1825089281.4	deleteBackward.in	len=72
-1825089283.8	selection	loc=71	len=0
-1825089285.8	didChange	len=71	tail=" hotel india juliet kilo lim"
-1825089286.4	deleteBackward.out	len=71	deleted=1
-1825089376.0	shouldChange	loc=70	len=1	repl=""
-1825089381.8	deleteBackward.in	len=71
-1825089383.6	selection	loc=70	len=0
-1825089384.6	didChange	len=70	tail="f hotel india juliet kilo li"
-1825089384.9	deleteBackward.out	len=70	deleted=1
-1825089479.3	shouldChange	loc=69	len=1	repl=""
-1825089480.4	deleteBackward.in	len=70
-1825089482.5	selection	loc=69	len=0
-1825089483.7	didChange	len=69	tail="lf hotel india juliet kilo l"
-1825089484.1	deleteBackward.out	len=69	deleted=1
-1825089576.7	shouldChange	loc=68	len=1	repl=""
-1825089577.8	deleteBackward.in	len=69
-1825089579.5	selection	loc=68	len=0
-1825089580.6	didChange	len=68	tail="olf hotel india juliet kilo "
-1825089580.9	deleteBackward.out	len=68	deleted=1
-1825089676.3	shouldChange	loc=67	len=1	repl=""
-1825089677.3	deleteBackward.in	len=68
-1825089681.1	selection	loc=67	len=0
-1825089682.6	didChange	len=67	tail="golf hotel india juliet kilo"
-1825089683.2	deleteBackward.out	len=67	deleted=1
-1825089779.0	shouldChange	loc=66	len=1	repl=""
-1825089781.0	deleteBackward.in	len=67
-1825089784.0	selection	loc=66	len=0
-1825089785.8	didChange	len=66	tail=" golf hotel india juliet kil"
-1825089786.4	deleteBackward.out	len=66	deleted=1
-1825089879.8	shouldChange	loc=65	len=1	repl=""
-1825089880.8	deleteBackward.in	len=66
-1825089882.8	selection	loc=65	len=0
-1825089884.5	didChange	len=65	tail="t golf hotel india juliet ki"
-1825089884.9	deleteBackward.out	len=65	deleted=1
-1825089979.2	shouldChange	loc=63	len=2	repl=""
-1825089982.5	deleteBackward.in	len=64
-1825089985.1	selection	loc=63	len=0
-1825089986.8	didChange	len=63	tail="rot golf hotel india juliet "
-1825089987.3	deleteBackward.out	len=63	deleted=1
-1825090331.1	shouldChange	loc=56	len=7	repl=""
-1825090351.5	deleteBackward.in	len=57
-1825090353.9	selection	loc=56	len=0
-1825090355.4	didChange	len=56	tail="ho foxtrot golf hotel india "
-1825090355.9	deleteBackward.out	len=56	deleted=1
-1825090681.6	shouldChange	loc=50	len=6	repl=""
-1825090696.9	deleteBackward.in	len=51
-1825090698.7	selection	loc=50	len=0
-1825090700.4	didChange	len=50	tail="lta echo foxtrot golf hotel "
-1825090700.8	deleteBackward.out	len=50	deleted=1
-1825091033.4	shouldChange	loc=44	len=6	repl=""
-1825091042.4	deleteBackward.in	len=45
-1825091044.1	selection	loc=44	len=0
-1825091045.2	didChange	len=44	tail="lie delta echo foxtrot golf "
-1825091045.6	deleteBackward.out	len=44	deleted=1
-1825091382.7	shouldChange	loc=39	len=5	repl=""
-1825091388.7	deleteBackward.in	len=40
-1825091390.3	selection	loc=39	len=0
-1825091391.2	didChange	len=39	tail=" charlie delta echo foxtrot "
-1825091391.5	deleteBackward.out	len=39	deleted=1
-1825091732.7	shouldChange	loc=31	len=8	repl=""
-1825091742.1	deleteBackward.in	len=32
-1825091743.5	selection	loc=31	len=0
-1825091744.7	didChange	len=31	tail="ha bravo charlie delta echo "
-1825091745.2	deleteBackward.out	len=31	deleted=1
-1825092085.3	shouldChange	loc=26	len=5	repl=""
-1825092093.3	deleteBackward.in	len=27
-1825092094.2	selection	loc=26	len=0
-1825092095.1	didChange	len=26	tail="alpha bravo charlie delta "
-1825092095.4	deleteBackward.out	len=26	deleted=1
+1830174455.0	launch
+1830174590.8	selection	loc=86	len=0
+1830174591.2	seeded	len=86	caret=86	text="alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november"
+1830174700.7	firstResponder	field=text	value=true	selection=86+0
+1830181325.9	shouldChange	loc=85	len=1	repl=""
+1830181329.8	deleteBackward.in	len=86
+1830181332.6	selection	loc=85	len=0
+1830181334.0	didChange	len=85	tail="uliet kilo lima mike novembe"
+1830181334.4	deleteBackward.out	len=85	deleted=1
+1830181830.5	shouldChange	loc=84	len=1	repl=""
+1830181831.9	deleteBackward.in	len=85
+1830181834.1	selection	loc=84	len=0
+1830181835.4	didChange	len=84	tail="juliet kilo lima mike novemb"
+1830181835.8	deleteBackward.out	len=84	deleted=1
+1830181937.3	shouldChange	loc=83	len=1	repl=""
+1830181939.0	deleteBackward.in	len=84
+1830181941.7	selection	loc=83	len=0
+1830181945.8	didChange	len=83	tail=" juliet kilo lima mike novem"
+1830181946.5	deleteBackward.out	len=83	deleted=1
+1830182034.1	shouldChange	loc=82	len=1	repl=""
+1830182035.6	deleteBackward.in	len=83
+1830182038.2	selection	loc=82	len=0
+1830182040.4	didChange	len=82	tail="a juliet kilo lima mike nove"
+1830182041.1	deleteBackward.out	len=82	deleted=1
+1830182134.6	shouldChange	loc=81	len=1	repl=""
+1830182136.4	deleteBackward.in	len=82
+1830182139.6	selection	loc=81	len=0
+1830182141.4	didChange	len=81	tail="ia juliet kilo lima mike nov"
+1830182141.8	deleteBackward.out	len=81	deleted=1
+1830182238.3	shouldChange	loc=80	len=1	repl=""
+1830182239.9	deleteBackward.in	len=81
+1830182242.5	selection	loc=80	len=0
+1830182244.4	didChange	len=80	tail="dia juliet kilo lima mike no"
+1830182244.8	deleteBackward.out	len=80	deleted=1
+1830182331.8	shouldChange	loc=79	len=1	repl=""
+1830182333.1	deleteBackward.in	len=80
+1830182335.4	selection	loc=79	len=0
+1830182337.0	didChange	len=79	tail="ndia juliet kilo lima mike n"
+1830182337.4	deleteBackward.out	len=79	deleted=1
+1830182436.0	shouldChange	loc=78	len=1	repl=""
+1830182437.4	deleteBackward.in	len=79
+1830182439.6	selection	loc=78	len=0
+1830182441.0	didChange	len=78	tail="india juliet kilo lima mike "
+1830182441.4	deleteBackward.out	len=78	deleted=1
+1830182534.4	shouldChange	loc=77	len=1	repl=""
+1830182536.1	deleteBackward.in	len=78
+1830182540.2	selection	loc=77	len=0
+1830182541.8	didChange	len=77	tail=" india juliet kilo lima mike"
+1830182542.2	deleteBackward.out	len=77	deleted=1
+1830182636.3	shouldChange	loc=76	len=1	repl=""
+1830182637.7	deleteBackward.in	len=77
+1830182640.3	selection	loc=76	len=0
+1830182641.9	didChange	len=76	tail="l india juliet kilo lima mik"
+1830182642.3	deleteBackward.out	len=76	deleted=1
+1830182734.0	shouldChange	loc=75	len=1	repl=""
+1830182735.1	deleteBackward.in	len=76
+1830182737.8	selection	loc=75	len=0
+1830182739.9	didChange	len=75	tail="el india juliet kilo lima mi"
+1830182740.3	deleteBackward.out	len=75	deleted=1
+1830182835.8	shouldChange	loc=74	len=1	repl=""
+1830182837.4	deleteBackward.in	len=75
+1830182841.0	selection	loc=74	len=0
+1830182842.6	didChange	len=74	tail="tel india juliet kilo lima m"
+1830182843.0	deleteBackward.out	len=74	deleted=1
+1830182935.0	shouldChange	loc=73	len=1	repl=""
+1830182936.8	deleteBackward.in	len=74
+1830182940.8	selection	loc=73	len=0
+1830182943.2	didChange	len=73	tail="otel india juliet kilo lima "
+1830182944.1	deleteBackward.out	len=73	deleted=1
+1830183034.5	shouldChange	loc=72	len=1	repl=""
+1830183036.0	deleteBackward.in	len=73
+1830183039.0	selection	loc=72	len=0
+1830183041.7	didChange	len=72	tail="hotel india juliet kilo lima"
+1830183042.5	deleteBackward.out	len=72	deleted=1
+1830183134.4	shouldChange	loc=71	len=1	repl=""
+1830183135.9	deleteBackward.in	len=72
+1830183138.6	selection	loc=71	len=0
+1830183140.9	didChange	len=71	tail=" hotel india juliet kilo lim"
+1830183141.7	deleteBackward.out	len=71	deleted=1
+1830183236.3	shouldChange	loc=70	len=1	repl=""
+1830183237.6	deleteBackward.in	len=71
+1830183239.9	selection	loc=70	len=0
+1830183241.3	didChange	len=70	tail="f hotel india juliet kilo li"
+1830183241.7	deleteBackward.out	len=70	deleted=1
+1830183330.8	shouldChange	loc=69	len=1	repl=""
+1830183331.4	deleteBackward.in	len=70
+1830183333.0	selection	loc=69	len=0
+1830183334.0	didChange	len=69	tail="lf hotel india juliet kilo l"
+1830183334.4	deleteBackward.out	len=69	deleted=1
+1830183431.0	shouldChange	loc=68	len=1	repl=""
+1830183431.7	deleteBackward.in	len=69
+1830183433.2	selection	loc=68	len=0
+1830183434.1	didChange	len=68	tail="olf hotel india juliet kilo "
+1830183434.4	deleteBackward.out	len=68	deleted=1
+1830183531.5	shouldChange	loc=67	len=1	repl=""
+1830183532.4	deleteBackward.in	len=68
+1830183534.5	selection	loc=67	len=0
+1830183535.9	didChange	len=67	tail="golf hotel india juliet kilo"
+1830183536.3	deleteBackward.out	len=67	deleted=1
+1830183631.5	shouldChange	loc=66	len=1	repl=""
+1830183632.2	deleteBackward.in	len=67
+1830183634.4	selection	loc=66	len=0
+1830183635.7	didChange	len=66	tail=" golf hotel india juliet kil"
+1830183636.2	deleteBackward.out	len=66	deleted=1
+1830183730.9	shouldChange	loc=65	len=1	repl=""
+1830183731.6	deleteBackward.in	len=66
+1830183733.4	selection	loc=65	len=0
+1830183734.5	didChange	len=65	tail="t golf hotel india juliet ki"
+1830183734.9	deleteBackward.out	len=65	deleted=1
+1830183831.4	shouldChange	loc=63	len=2	repl=""
+1830183833.9	deleteBackward.in	len=64
+1830183835.5	selection	loc=63	len=0
+1830183836.5	didChange	len=63	tail="rot golf hotel india juliet "
+1830183837.0	deleteBackward.out	len=63	deleted=1
+1830184188.3	shouldChange	loc=56	len=7	repl=""
+1830184204.7	deleteBackward.in	len=57
+1830184207.1	selection	loc=56	len=0
+1830184208.6	didChange	len=56	tail="ho foxtrot golf hotel india "
+1830184209.1	deleteBackward.out	len=56	deleted=1
+1830184538.1	shouldChange	loc=50	len=6	repl=""
+1830184549.3	deleteBackward.in	len=51
+1830184551.3	selection	loc=50	len=0
+1830184552.9	didChange	len=50	tail="lta echo foxtrot golf hotel "
+1830184553.3	deleteBackward.out	len=50	deleted=1
+1830184885.4	shouldChange	loc=44	len=6	repl=""
+1830184896.5	deleteBackward.in	len=45
+1830184898.7	selection	loc=44	len=0
+1830184900.3	didChange	len=44	tail="lie delta echo foxtrot golf "
+1830184900.8	deleteBackward.out	len=44	deleted=1
+1830185232.2	shouldChange	loc=39	len=5	repl=""
+1830185238.7	deleteBackward.in	len=40
+1830185239.8	selection	loc=39	len=0
+1830185240.7	didChange	len=39	tail=" charlie delta echo foxtrot "
+1830185241.0	deleteBackward.out	len=39	deleted=1
+1830185586.2	shouldChange	loc=31	len=8	repl=""
+1830185598.9	deleteBackward.in	len=32
+1830185600.9	selection	loc=31	len=0
+1830185602.6	didChange	len=31	tail="ha bravo charlie delta echo "
+1830185603.1	deleteBackward.out	len=31	deleted=1
+1830185937.3	shouldChange	loc=26	len=5	repl=""
+1830185944.2	deleteBackward.in	len=27
+1830185945.2	selection	loc=26	len=0
+1830185946.1	didChange	len=26	tail="alpha bravo charlie delta "
+1830185946.4	deleteBackward.out	len=26	deleted=1
