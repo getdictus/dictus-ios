@@ -1,0 +1,14 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-11 22:05:07.859 Db DictusKeyboard[28774:2e9c7d0] [com.pivi.dictus:keyboard] keyRepeatStarted
+2026-12-11 22:05:07.859 Df DictusKeyboard[28774:2e9c7d0] [com.pivi.dictus:keyboard] TEMP431 hasText=true selected=nil before=len1 after=len1
+2026-12-11 22:05:07.961 Df DictusKeyboard[28774:2e9c7d0] [com.pivi.dictus:keyboard] TEMP431 hasText=true selected=nil before=nil after=len1
+2026-12-11 22:05:08.061 Df DictusKeyboard[28774:2e9c7d0] [com.pivi.dictus:keyboard] TEMP431 hasText=true selected=nil before=nil after=len1
+2026-12-11 22:05:08.161 Df DictusKeyboard[28774:2e9c7d0] [com.pivi.dictus:keyboard] TEMP431 hasText=true selected=nil before=nil after=len1
+2026-12-11 22:05:08.261 Df DictusKeyboard[28774:2e9c7d0] [com.pivi.dictus:keyboard] TEMP431 hasText=true selected=nil before=nil after=len1
+2026-12-11 22:05:08.361 Df DictusKeyboard[28774:2e9c7d0] [com.pivi.dictus:keyboard] TEMP431 hasText=true selected=nil before=nil after=len1
+2026-12-11 22:05:08.462 Df DictusKeyboard[28774:2e9c7d0] [com.pivi.dictus:keyboard] TEMP431 hasText=true selected=nil before=nil after=len1
+2026-12-11 22:05:08.561 Df DictusKeyboard[28774:2e9c7d0] [com.pivi.dictus:keyboard] TEMP431 hasText=true selected=nil before=nil after=len1
+2026-12-11 22:05:08.662 Df DictusKeyboard[28774:2e9c7d0] [com.pivi.dictus:keyboard] TEMP431 hasText=true selected=nil before=nil after=len1
+2026-12-11 22:05:08.761 Df DictusKeyboard[28774:2e9c7d0] [com.pivi.dictus:keyboard] TEMP431 hasText=true selected=nil before=nil after=len1
+2026-12-11 22:05:08.861 Df DictusKeyboard[28774:2e9c7d0] [com.pivi.dictus:keyboard] TEMP431 hasText=true selected=nil before=nil after=len1
+2026-12-11 22:05:08.911 Db DictusKeyboard[28774:2e9c7d0] [com.pivi.dictus:keyboard] keyRepeatStopped ticks=11 reason=touch

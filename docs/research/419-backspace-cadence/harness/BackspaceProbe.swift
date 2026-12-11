@@ -18,7 +18,7 @@
 //
 // Run:
 //   xcrun simctl install <udid> /tmp/BackspaceProbe.app
-//   xcrun simctl launch  <udid> solutions.pivi.backspaceprobe -probeText "..."
+//   xcrun simctl launch  <udid> solutions.pivi.backspaceprobe -probeText "..." [-caretOffset 0] [-singleLine 1]
 //   xcrun simctl get_app_container <udid> solutions.pivi.backspaceprobe data
 //   -> Documents/probe.log
 
@@ -93,6 +93,17 @@ final class ProbeSecureField: UITextField {
     }
 }
 
+/// A single-line field, the other common host shape (#431). `-singleLine 1` focuses this
+/// instead of the text view.
+final class ProbeLineField: UITextField {
+    override func deleteBackward() {
+        let before = (text ?? "").count
+        ProbeLog.log("line.deleteBackward.in\tlen=\(before)")
+        super.deleteBackward()
+        ProbeLog.log("line.deleteBackward.out\tlen=\((text ?? "").count)\tdeleted=\(before - (text ?? "").count)")
+    }
+}
+
 final class ProbeViewController: UIViewController, UITextViewDelegate {
     /// The control arm. `-plainField 1` swaps the instrumented subclass for a stock
     /// `UITextView`, so a result can be checked against a field that overrides nothing.
@@ -103,6 +114,7 @@ final class ProbeViewController: UIViewController, UITextViewDelegate {
         ? UITextView()
         : ProbeTextView()
     private let secureField = ProbeSecureField()
+    private let lineField = ProbeLineField()
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -128,6 +140,20 @@ final class ProbeViewController: UIViewController, UITextViewDelegate {
             textView.heightAnchor.constraint(equalToConstant: 240)
         ])
 
+        if UserDefaults.standard.bool(forKey: "singleLine") {
+            lineField.borderStyle = .roundedRect
+            lineField.autocorrectionType = .no
+            lineField.spellCheckingType = .no
+            lineField.accessibilityIdentifier = "probeLineField"
+            lineField.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(lineField)
+            NSLayoutConstraint.activate([
+                lineField.topAnchor.constraint(equalTo: textView.bottomAnchor, constant: 16),
+                lineField.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+                lineField.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16)
+            ])
+        }
+
         // Only mounted when asked for. A secure field present in the hierarchy is a
         // candidate explanation for iOS declining to offer third-party keyboards to
         // this app at all, so it must not be there by default.
@@ -148,9 +174,21 @@ final class ProbeViewController: UIViewController, UITextViewDelegate {
         super.viewDidAppear(animated)
         let seed = UserDefaults.standard.string(forKey: "probeText") ?? "hello world"
         textView.text = seed
-        textView.selectedRange = NSRange(location: seed.count, length: 0)
-        ProbeLog.log("seeded\tlen=\(seed.count)\ttext=\(seed.debugDescription)")
-        if UserDefaults.standard.bool(forKey: "secureField") {
+        // `-caretOffset N` parks the caret at offset N instead of the end: 0 builds the
+        // state of #431, a caret at the start of a field that still holds text.
+        let caret = UserDefaults.standard.object(forKey: "caretOffset") == nil
+            ? seed.count
+            : min(max(UserDefaults.standard.integer(forKey: "caretOffset"), 0), seed.count)
+        textView.selectedRange = NSRange(location: caret, length: 0)
+        ProbeLog.log("seeded\tlen=\(seed.count)\tcaret=\(caret)\ttext=\(seed.debugDescription)")
+        if UserDefaults.standard.bool(forKey: "singleLine") {
+            lineField.text = seed
+            lineField.becomeFirstResponder()
+            if let position = lineField.position(from: lineField.beginningOfDocument, offset: caret) {
+                lineField.selectedTextRange = lineField.textRange(from: position, to: position)
+            }
+            ProbeLog.log("firstResponder\tfield=line\tvalue=\(lineField.isFirstResponder)\tcaret=\(caret)")
+        } else if UserDefaults.standard.bool(forKey: "secureField") {
             secureField.text = seed
             secureField.becomeFirstResponder()
             ProbeLog.log("firstResponder\tfield=secure\tvalue=\(secureField.isFirstResponder)")
@@ -163,7 +201,11 @@ final class ProbeViewController: UIViewController, UITextViewDelegate {
                 textView.selectedRange = NSRange(location: 0, length: seed.count)
                 ProbeLog.log("selectedAll\trange=0..<\(seed.count)")
             }
-            ProbeLog.log("firstResponder\tfield=text\tvalue=\(textView.isFirstResponder)")
+            // becomeFirstResponder can move the caret; put it back where it was asked for.
+            if !UserDefaults.standard.bool(forKey: "selectAll") {
+                textView.selectedRange = NSRange(location: caret, length: 0)
+            }
+            ProbeLog.log("firstResponder\tfield=text\tvalue=\(textView.isFirstResponder)\tselection=\(textView.selectedRange.location)+\(textView.selectedRange.length)")
         }
     }
 
@@ -172,6 +214,11 @@ final class ProbeViewController: UIViewController, UITextViewDelegate {
                   replacementText text: String) -> Bool {
         ProbeLog.log("shouldChange\tloc=\(range.location)\tlen=\(range.length)\trepl=\(text.debugDescription)")
         return true
+    }
+
+    /// Where the caret is after every move, so a log shows it stayed where it was parked.
+    func textViewDidChangeSelection(_ textView: UITextView) {
+        ProbeLog.log("selection\tloc=\(textView.selectedRange.location)\tlen=\(textView.selectedRange.length)")
     }
 
     func textViewDidChange(_ textView: UITextView) {

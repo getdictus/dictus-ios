@@ -1,0 +1,7 @@
+1830137430.3	launch
+1830137564.4	selection	loc=3	len=0
+1830137564.7	selection	loc=0	len=0
+1830137564.8	seeded	len=3	caret=0	text="abc"
+1830137678.0	firstResponder	field=line	value=true	caret=0
+1830144306.2	line.deleteBackward.in	len=3
+1830144309.9	line.deleteBackward.out	len=3	deleted=0

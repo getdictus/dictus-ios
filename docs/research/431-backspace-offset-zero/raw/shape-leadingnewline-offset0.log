@@ -1,0 +1,8 @@
+1824872862.0	launch
+1824873004.4	selection	loc=4	len=0
+1824873004.8	selection	loc=0	len=0
+1824873005.0	seeded	len=4	caret=0	text="\nabc"
+1824873131.9	firstResponder	field=text	value=true	selection=0+0
+1824879757.9	shouldChange	loc=0	len=0	repl=""
+1824879769.7	deleteBackward.in	len=4
+1824879769.9	deleteBackward.out	len=4	deleted=0
