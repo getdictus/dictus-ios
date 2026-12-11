@@ -1,0 +1,37 @@
+1824817485.9	launch
+1824817675.3	selection	loc=3	len=0
+1824817675.7	selection	loc=0	len=0
+1824817675.7	seeded	len=3	caret=0	text="abc"
+1824817946.3	firstResponder	field=line	value=true	caret=0
+1824824446.6	line.deleteBackward.in	len=3
+1824824450.3	line.deleteBackward.out	len=3	deleted=0
+1824824956.3	line.deleteBackward.in	len=3
+1824824956.6	line.deleteBackward.out	len=3	deleted=0
+1824825052.9	line.deleteBackward.in	len=3
+1824825053.2	line.deleteBackward.out	len=3	deleted=0
+1824825153.1	line.deleteBackward.in	len=3
+1824825153.4	line.deleteBackward.out	len=3	deleted=0
+1824825253.3	line.deleteBackward.in	len=3
+1824825253.7	line.deleteBackward.out	len=3	deleted=0
+1824825354.0	line.deleteBackward.in	len=3
+1824825354.3	line.deleteBackward.out	len=3	deleted=0
+1824825452.2	line.deleteBackward.in	len=3
+1824825452.5	line.deleteBackward.out	len=3	deleted=0
+1824825534.0	line.deleteBackward.in	len=3
+1824825534.3	line.deleteBackward.out	len=3	deleted=0
+1824825653.0	line.deleteBackward.in	len=3
+1824825653.4	line.deleteBackward.out	len=3	deleted=0
+1824825756.7	line.deleteBackward.in	len=3
+1824825756.9	line.deleteBackward.out	len=3	deleted=0
+1824825854.3	line.deleteBackward.in	len=3
+1824825854.7	line.deleteBackward.out	len=3	deleted=0
+1824825954.8	line.deleteBackward.in	len=3
+1824825955.1	line.deleteBackward.out	len=3	deleted=0
+1824826052.4	line.deleteBackward.in	len=3
+1824826052.7	line.deleteBackward.out	len=3	deleted=0
+1824826151.9	line.deleteBackward.in	len=3
+1824826152.2	line.deleteBackward.out	len=3	deleted=0
+1824826251.8	line.deleteBackward.in	len=3
+1824826252.1	line.deleteBackward.out	len=3	deleted=0
+1824826352.3	line.deleteBackward.in	len=3
+1824826352.7	line.deleteBackward.out	len=3	deleted=0

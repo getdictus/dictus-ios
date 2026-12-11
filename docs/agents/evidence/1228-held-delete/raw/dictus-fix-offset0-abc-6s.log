@@ -1,0 +1,8 @@
+1825007846.6	launch
+1825008001.3	selection	loc=3	len=0
+1825008001.6	selection	loc=0	len=0
+1825008001.7	seeded	len=3	caret=0	text="abc"
+1825008215.1	firstResponder	field=text	value=true	selection=0+0
+1825014711.7	shouldChange	loc=0	len=0	repl=""
+1825014720.3	deleteBackward.in	len=3
+1825014720.7	deleteBackward.out	len=3	deleted=0
