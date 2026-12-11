@@ -565,6 +565,11 @@ struct MainTabView: View {
 /// WHY A DELAY: the sheet would otherwise cover Home the instant it opens, before the user
 /// has seen what they came for.
 ///
+/// WHY ALSO ASK UIKIT (CodeRabbit on PR #1229): Home presents its own sheets (history, its
+/// paywall) from state `MainTabView` cannot see. So once the delay is over, anything still
+/// presented over the window holds the request back until it is dismissed, and a fresh
+/// delay starts from there.
+///
 /// Never in DictusKeyboard: the request needs a window scene, which the extension lacks.
 private struct ReviewPromptTrigger: ViewModifier {
     let homeIsAloneOnScreen: Bool
@@ -576,6 +581,20 @@ private struct ReviewPromptTrigger: ViewModifier {
 
     /// How long Home must stay alone on screen before the request.
     private static let delay: Duration = .seconds(2)
+
+    /// How often a presentation Home owns is checked for dismissal.
+    private static let presentationPoll: Duration = .milliseconds(500)
+
+    /// Whether a sheet or cover is presented over the app's key window, whoever presented it.
+    @MainActor
+    private static var somethingIsPresented: Bool {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .first(where: \.isKeyWindow)?
+            .rootViewController?
+            .presentedViewController != nil
+    }
 
     private struct Moment: Equatable {
         let homeIsAloneOnScreen: Bool
@@ -591,7 +610,12 @@ private struct ReviewPromptTrigger: ViewModifier {
         )) {
             // No StoreKit call under the unit-test host: see `DictusApp.isUnitTestHost`.
             guard homeIsAloneOnScreen, !DictusApp.isUnitTestHost else { return }
-            do { try await Task.sleep(for: Self.delay) } catch { return }
+            do {
+                repeat {
+                    while Self.somethingIsPresented { try await Task.sleep(for: Self.presentationPoll) }
+                    try await Task.sleep(for: Self.delay)
+                } while Self.somethingIsPresented
+            } catch { return }
             let version = WhatsNew.runningVersion
             guard ReviewPrompt.shouldRequest(
                 usage: Self.usage(),
