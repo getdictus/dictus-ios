@@ -1,6 +1,7 @@
 // DictusApp/Views/MainTabView.swift
 // Root navigation container with 3 tabs and full-screen recording overlay.
 import SwiftUI
+import StoreKit
 import DictusCore
 
 /// Root view presenting the 3-tab navigation structure.
@@ -72,6 +73,15 @@ struct MainTabView: View {
     /// when the app goes to the background.
     @State private var activationOpenedByURL: Bool
 
+    /// Why the app is in the foreground this activation, for the rating request (#448).
+    /// Seeded from the launch, set by `.onOpenURL`, back to a voluntary visit when the app
+    /// goes to the background.
+    @State private var foregroundReason: ReviewPrompt.ForegroundReason
+
+    /// Whether this process launched before onboarding was complete: the install's first
+    /// launch, which never asks for a rating, even once onboarding ends (#448).
+    private let launchedBeforeOnboarding: Bool
+
     /// The shared voice notes (#620): what the Live Activity link or the cold path
     /// asked to show.
     @ObservedObject private var voiceNotes = VoiceNoteProcessor.shared
@@ -129,6 +139,10 @@ struct MainTabView: View {
         let openedByURL = ColdStartLaunch.carriedURL
         let launchedInForeground = UIApplication.shared.applicationState != .background
         _activationOpenedByURL = State(initialValue: openedByURL)
+        _foregroundReason = State(
+            initialValue: launchIntent != nil ? .keyboardDictation : openedByURL ? .otherLink : .voluntaryVisit
+        )
+        launchedBeforeOnboarding = !onboarded
         _whatsNewNotes = State(
             initialValue: launchedInForeground
                 && WhatsNew.mayAppear(displayIsFree: true, activationOpenedByURL: openedByURL)
@@ -212,6 +226,18 @@ struct MainTabView: View {
             get: { whatsNewNotes != nil },
             set: { if !$0 { whatsNewNotes = nil } }
         )
+    }
+
+    /// Whether Home is what the user sees, alone: the Home tab, the app active, and nothing
+    /// over it (no dictation, preparation, paywall, What's new, trial screen or voice note).
+    /// The only moment the rating request may come (#448).
+    private var homeIsAloneOnScreen: Bool {
+        selectedTab == 0
+            && scenePhase == .active
+            && mayRaiseTrialScreens
+            && trialCoordinator.announcement == nil
+            && !trialCoordinator.showsEndOfTrialPaywall
+            && voiceNotes.presentation == nil
     }
 
     /// The voice note sheet's presentation, read from and written back to the
@@ -334,6 +360,14 @@ struct MainTabView: View {
                 .onAppear {
                     trialCoordinator.evaluate(canPresent: mayRaiseTrialScreens)
                 }
+                // The App Store rating request (#448): only here, with the tabs, so never
+                // over the cold-start overlay of a keyboard dictation.
+                .modifier(ReviewPromptTrigger(
+                    homeIsAloneOnScreen: homeIsAloneOnScreen,
+                    foregroundReason: foregroundReason,
+                    dictationInProgress: coordinator.status != .idle,
+                    isFirstLaunch: launchedBeforeOnboarding
+                ))
                 // The trial screens wait for StoreKit's first scan; this is the
                 // evaluation that runs when it lands.
                 .onChange(of: proStatus.hasResolvedEntitlements) { _, resolved in
@@ -377,6 +411,7 @@ struct MainTabView: View {
             // If it was already on screen and recorded, it steps aside all the same: the
             // screen the URL asks for cannot come up over its sheet.
             activationOpenedByURL = true
+            foregroundReason = KeyboardDictationURL.intent(from: url) != nil ? .keyboardDictation : .otherLink
             if whatsNewNotes != nil {
                 whatsNewNotes = nil
             }
@@ -508,12 +543,89 @@ struct MainTabView: View {
             if newPhase == .background {
                 isColdStartMode = false
                 activationOpenedByURL = false
+                foregroundReason = .voluntaryVisit
                 // The launch intent describes the frame this process launched into.
                 // Forgetting it here keeps a view rebuilt later in the same process
                 // from replaying the cold-start overlay (issue #264).
                 ColdStartLaunch.clear()
             }
         }
+    }
+}
+
+/// Asks the system for an App Store rating once Home has been alone on screen for a moment,
+/// when `ReviewPrompt.shouldRequest` allows it (#448).
+///
+/// WHY A TASK KEYED ON THE MOMENT: `.task(id:)` starts when the moment begins and is
+/// cancelled the instant any part of it changes: the user leaves Home, a sheet comes up, a
+/// dictation starts, a URL arrives (a URL handled just after activation turns the reason
+/// to `.keyboardDictation` inside the delay). So the request only goes out if the whole
+/// moment held for `delay`.
+///
+/// WHY A DELAY: the sheet would otherwise cover Home the instant it opens, before the user
+/// has seen what they came for.
+///
+/// Never in DictusKeyboard: the request needs a window scene, which the extension lacks.
+private struct ReviewPromptTrigger: ViewModifier {
+    let homeIsAloneOnScreen: Bool
+    let foregroundReason: ReviewPrompt.ForegroundReason
+    let dictationInProgress: Bool
+    let isFirstLaunch: Bool
+
+    @Environment(\.requestReview) private var requestReview
+
+    /// How long Home must stay alone on screen before the request.
+    private static let delay: Duration = .seconds(2)
+
+    private struct Moment: Equatable {
+        let homeIsAloneOnScreen: Bool
+        let foregroundReason: ReviewPrompt.ForegroundReason
+        let dictationInProgress: Bool
+    }
+
+    func body(content: Content) -> some View {
+        content.task(id: Moment(
+            homeIsAloneOnScreen: homeIsAloneOnScreen,
+            foregroundReason: foregroundReason,
+            dictationInProgress: dictationInProgress
+        )) {
+            // No StoreKit call under the unit-test host: see `DictusApp.isUnitTestHost`.
+            guard homeIsAloneOnScreen, !DictusApp.isUnitTestHost else { return }
+            do { try await Task.sleep(for: Self.delay) } catch { return }
+            let version = WhatsNew.runningVersion
+            guard ReviewPrompt.shouldRequest(
+                usage: Self.usage(),
+                moment: .init(
+                    foregroundReason: foregroundReason,
+                    dictationInProgress: dictationInProgress,
+                    isFirstLaunch: isFirstLaunch,
+                    onboardingCompleted: KeyboardOnboardingGate.isOnboardingCompleted()
+                ),
+                lastRequestedVersion: ReviewPrompt.lastRequestedVersion(),
+                currentVersion: version
+            ) else { return }
+            ReviewPrompt.recordRequested(version: version)
+            requestReview()
+            PersistentLog.log(.reviewPromptRequested(version: version))
+        }
+    }
+
+    /// The user's real usage from `DictationTally`.
+    ///
+    /// Debug builds only: `-DictusDebugReviewPromptUsage YES` on the launch line reads the
+    /// usage as just over the thresholds, so a simulator can show the sheet without a fake
+    /// tally written over the user's real one. Nothing of it is in TestFlight or App Store
+    /// builds. `xcrun simctl launch <udid> com.pivi.dictus -DictusDebugReviewPromptUsage YES`
+    private static func usage() -> ReviewPrompt.Usage {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "DictusDebugReviewPromptUsage") {
+            return ReviewPrompt.Usage(
+                daysWithDictation: ReviewPrompt.minimumDaysWithDictation,
+                words: ReviewPrompt.minimumWords
+            )
+        }
+        #endif
+        return ReviewPrompt.usage()
     }
 }
 
