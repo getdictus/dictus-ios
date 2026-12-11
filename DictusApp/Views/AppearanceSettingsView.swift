@@ -106,12 +106,14 @@ struct AppearanceSettingsView: View {
     }
 
     /// A subscriber's choice is written to the App Group and drawn by the whole app at once.
-    /// The keyboard reads it at its next start.
+    /// The Darwin ping repaints a keyboard that is on screen; a keyboard that is not rereads
+    /// the colour at its next appearance (`AccentRefresh`).
     private func select(_ palette: AccentPalette) {
         shown = palette
         guard proStatus.isProActive else { return }
         settings.palette = palette
         AccentTheme.shared.reload()
+        DarwinNotificationCenter.post(DarwinNotificationName.accentChanged)
     }
 }
 

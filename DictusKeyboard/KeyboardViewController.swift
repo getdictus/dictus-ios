@@ -627,6 +627,9 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         let lang = AppGroup.defaults.string(forKey: SharedKeys.language) ?? "fr"
         suggestionState.setLanguage(lang)
 
+        // #1186: the accent colour, reread at each appearance and live on the app's ping.
+        AccentRefresh.shared.keyboardWillAppear()
+
         PersistentLog.log(.diagnosticProbe(
             component: "KeyboardViewController",
             instanceID: controllerID,
