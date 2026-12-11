@@ -40,8 +40,18 @@ final class HeldDeleteTargetTests: XCTestCase {
         XCTAssertTrue(nothingToDelete(hasText: true, before: nil, after: "abc"))
     }
 
-    func testCaretAtStartWithAnExplicitlyEmptyBeforeContextHasNothingToDelete() {
-        XCTAssertTrue(nothingToDelete(hasText: true, before: "", after: "abc"))
+    // MARK: - An empty "" before-context keeps #419's guard
+
+    func testEmptyStringBeforeWithTextKeepsRepeating() {
+        // UIKit never reported "" at offset 0. A host that bounds its context to the
+        // paragraph could report "" with text further back: the repeat must go on.
+        XCTAssertFalse(nothingToDelete(hasText: true, before: "", after: "abc"))
+        XCTAssertFalse(nothingToDelete(hasText: true, before: "", after: nil))
+        XCTAssertFalse(nothingToDelete(hasText: true, before: "", after: ""))
+    }
+
+    func testEmptyStringBeforeWithoutTextHasNothingToDelete() {
+        XCTAssertTrue(nothingToDelete(hasText: false, before: "", after: nil))
     }
 
     func testCaretAtStartBeforeALeadingLineBreakHasNothingToDelete() {
@@ -98,31 +108,37 @@ final class HeldDeleteTargetTests: XCTestCase {
         XCTAssertTrue(nothingToDelete(hasText: false, before: nil, after: nil))
     }
 
-    // MARK: - Unchanged from #419 outside the cases #431 adds
+    // MARK: - Unchanged from #419 outside the one case #431 adds
 
-    func testMatchesTheRule419ShippedOutsideTheCaretAtStartCases() {
+    /// #419's predicate, verbatim, as it shipped on develop.
+    private func rule419(hasText: Bool, selected: String?, before: String?) -> Bool {
+        guard !hasText else { return false }
+        guard (selected ?? "").isEmpty else { return false }
+        return (before ?? "").isEmpty
+    }
+
+    func testDiffersFrom419OnlyWithNilBeforeAndTextAfter() {
         let strings: [String?] = [nil, "", "abc"]
+        var differing: [String] = []
         for hasText in [false, true] {
             for selected in strings {
                 for before in strings {
                     for after in strings {
-                        // #419's predicate, verbatim.
-                        let shipped = !hasText
-                            && (selected ?? "").isEmpty
-                            && (before ?? "").isEmpty
-                        // #431: nothing selected, and the host says nothing is before the
-                        // caret -- with "" or with nil next to a non-empty after-context.
-                        let caretAtStart = (selected ?? "").isEmpty
-                            && (before?.isEmpty == true || (before == nil && !(after ?? "").isEmpty))
-                        XCTAssertEqual(
-                            nothingToDelete(hasText: hasText, selected: selected, before: before, after: after),
-                            shipped || caretAtStart,
+                        let now = nothingToDelete(hasText: hasText, selected: selected, before: before, after: after)
+                        guard now != rule419(hasText: hasText, selected: selected, before: before) else { continue }
+                        differing.append(
                             "hasText=\(hasText) selected=\(String(describing: selected)) "
-                                + "before=\(String(describing: before)) after=\(String(describing: after))"
+                                + "before=\(String(describing: before)) after=\(String(describing: after)) -> \(now)"
                         )
                     }
                 }
             }
         }
+        // Out of 54 combinations, exactly these two: nothing selected, nil before, text
+        // after, hasText true -- the caret at the start of "abc" as UIKit reports it.
+        XCTAssertEqual(differing, [
+            "hasText=true selected=nil before=nil after=Optional(\"abc\") -> true",
+            "hasText=true selected=Optional(\"\") before=nil after=Optional(\"abc\") -> true"
+        ])
     }
 }

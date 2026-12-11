@@ -400,8 +400,9 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     /// tested: a selection is a pending deletion (the select-all case that reverted the
     /// first attempt at #419); a `nil` before-context with text shared after the caret is a
     /// caret at the start of a field that still holds text, which is how UIKit reports it
-    /// (#431, measured); and a `nil` context on both sides means the host is withholding it
-    /// (a secure field, #286), so `hasText` alone decides there, as before.
+    /// (#431, measured); everything else is #419's rule unchanged, so an empty `""`
+    /// before-context with `hasText == true` keeps repeating, and a `nil` context on both
+    /// sides (a secure field, #286) lets `hasText` alone decide.
     ///
     /// `hasText` comes from `UIKeyInput`, which `UITextDocumentProxy` inherits. It answers
     /// with a boolean rather than with content, so a host that withholds the context can

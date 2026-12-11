@@ -1,3 +1,3 @@
 Timestamp               Ty Process[PID:TID]
-2026-12-11 22:10:18.638 Db DictusKeyboard[30924:2ea164c] [com.pivi.dictus:keyboard] keyRepeatStarted
-2026-12-11 22:10:18.638 Db DictusKeyboard[30924:2ea164c] [com.pivi.dictus:keyboard] keyRepeatStopped ticks=1 reason=nothingToDelete
+2026-12-11 23:34:35.677 Db DictusKeyboard[39529:2ec03d2] [com.pivi.dictus:keyboard] keyRepeatStarted
+2026-12-11 23:34:35.679 Db DictusKeyboard[39529:2ec03d2] [com.pivi.dictus:keyboard] keyRepeatStopped ticks=1 reason=nothingToDelete

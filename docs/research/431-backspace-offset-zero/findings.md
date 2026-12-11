@@ -52,6 +52,15 @@ after the caret is not withholding its context, so its `nil` before the caret is
 host that withholds everything, as a secure field is expected to, answers `nil` on both sides
 and keeps #419's rule.
 
+The rule that shipped is therefore #419's rule plus exactly one case: nothing selected, `nil`
+before the caret and non-empty text after it means nothing to delete. An explicit `""` before
+the caret still goes through #419's `hasText` guard: UIKit never reported it at offset 0, and a
+host that bounds its context to the paragraph (WebKit, rich editors, a run of empty lines) could
+report `""` while text sits further back, where stopping would cost a deletion. Across the 54
+combinations of `hasText` × nil / `""` / text for the selection, the before- and the
+after-context, the rule differs from #419's in two, both `hasText == true`, nothing selected,
+`nil` before, "abc" after (`HeldDeleteTargetTests.testDiffersFrom419OnlyWithNilBeforeAndTextAfter`).
+
 Two details:
 
 - `hasText` is not ground truth: "\nabc" with the caret at 0 reports `hasText == false`. #419's
@@ -61,7 +70,9 @@ Two details:
 
 ## 3. Dictus with the fix
 
-`HeldDeleteTarget.hasNothingToDelete` (DictusCore), 6 s holds unless stated:
+`HeldDeleteTarget.hasNothingToDelete` (DictusCore), 6 s holds unless stated. Re-measured on
+2026-12-11 after the `""` case went back to #419's guard and develop was merged in (same rows,
+same counts):
 
 | Case | `deleteBackward` calls | Keyboard log |
 | --- | --- | --- |
