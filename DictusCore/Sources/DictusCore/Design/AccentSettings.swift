@@ -91,14 +91,11 @@ public struct AccentSettings {
     // MARK: - Rules
 
     /// Whether the two switches act in this build, and so whether a settings screen shows
-    /// them: test builds only.
+    /// them: test builds only (`ExperimentsMenu`, #1203).
     public var areSwitchesAvailable: Bool { Self.areSwitchesAvailable(on: channel) }
 
     public static func areSwitchesAvailable(on channel: BuildChannel) -> Bool {
-        switch channel {
-        case .testBuild: return true
-        case .appStore: return false
-        }
+        ExperimentsMenu.isVisible(on: channel)
     }
 
     /// The accent that is drawn, with the real entitlement
