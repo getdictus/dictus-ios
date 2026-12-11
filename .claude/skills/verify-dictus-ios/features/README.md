@@ -23,6 +23,7 @@ Each file has the same four sections: **Sub-features** (each with its own stable
 | [`typing.key-targets`](typing.key-targets.md) | Predictive key targets (Experiments, test builds) | Gratuit | Yes, taps by coordinate; real fingers and timing are device figures |
 | [`keyboard.languages`](keyboard.languages.md) | Keyboard languages and layouts | Gratuit | Yes |
 | [`keyboard.emoji`](keyboard.emoji.md) | Emoji | Gratuit | Yes |
+| [`keyboard.duo-split`](keyboard.duo-split.md) | iPhone Duo split keyboard (Experiments, test builds) | Gratuit | Yes on the Duo simulator with the hinge helper; two thumbs are a device check |
 | [`feedback.sounds-haptics`](feedback.sounds-haptics.md) | Sounds and haptics | Gratuit | Settings only; no sound, no haptic |
 | [`live-activity`](live-activity.md) | Live Activity and Dynamic Island | Gratuit | Not reproduced by this skill |
 | [`onboarding`](onboarding.md) | Onboarding and What's new | Gratuit | Every step displayable; download/mic steps not completed |
@@ -33,7 +34,7 @@ Out of the map on purpose: the "Developer" section of Réglages (Debug builds on
 
 ## All IDs
 
-Every ID in this map, in one table: the 20 features first, then their 141 sub-features (in the order of the feature files), then the 59 screens of [screens.md](screens.md) — 220 IDs in all. **Gratuit/Pro** is the tier of the feature the ID belongs to. **Spécifique iOS** is « oui » when the ID has no Android equivalent to compare against: the keyboard-to-app hand-off and Full Access (an iOS keyboard extension cannot record and must ask for Full Access), return to the host app, Apple Intelligence (polish), the Dynamic Island (Live Activity, stopping standby), and the App Group check.
+Every ID in this map, in one table: the 21 features first, then their 144 sub-features (in the order of the feature files), then the 60 screens of [screens.md](screens.md) — 225 IDs in all. **Gratuit/Pro** is the tier of the feature the ID belongs to. **Spécifique iOS** is « oui » when the ID has no Android equivalent to compare against: the keyboard-to-app hand-off and Full Access (an iOS keyboard extension cannot record and must ask for Full Access), return to the host app, Apple Intelligence (polish), the Dynamic Island (Live Activity, stopping standby), and the App Group check.
 
 | ID | Gratuit/Pro | Spécifique iOS |
 | --- | --- | --- |
@@ -52,6 +53,7 @@ Every ID in this map, in one table: the 20 features first, then their 141 sub-fe
 | [`typing.key-targets`](typing.key-targets.md) | Gratuit | non |
 | [`keyboard.languages`](keyboard.languages.md) | Gratuit | non |
 | [`keyboard.emoji`](keyboard.emoji.md) | Gratuit | non |
+| [`keyboard.duo-split`](keyboard.duo-split.md) | Gratuit | non |
 | [`feedback.sounds-haptics`](feedback.sounds-haptics.md) | Gratuit | non |
 | [`live-activity`](live-activity.md) | Gratuit | oui |
 | [`onboarding`](onboarding.md) | Gratuit | non |
@@ -166,6 +168,9 @@ Every ID in this map, in one table: the 20 features first, then their 141 sub-fe
 | `emoji.back-to-letters` | Gratuit | non |
 | `emoji.skin-tones` | Gratuit | non |
 | `emoji.suggestions` | Gratuit | non |
+| `keyboard.duo-split-halves` | Gratuit | non |
+| `keyboard.duo-split-choice` | Gratuit | non |
+| `keyboard.duo-split-toggle` | Gratuit | non |
 | `sounds.toggle` | Gratuit | non |
 | `sounds.volume` | Gratuit | non |
 | `sounds.per-event` | Gratuit | non |
@@ -255,6 +260,7 @@ Every ID in this map, in one table: the 20 features first, then their 141 sub-fe
 | `kbd.numbers` | Gratuit | non |
 | `kbd.symbols` | Gratuit | non |
 | `kbd.panel` | Gratuit | non |
+| `kbd.split` | Gratuit | non |
 | `kbd.emoji` | Gratuit | non |
 | `kbd.voice-note-reader` | Pro | non |
 | `kbd.smart-mode-fan` | Pro | non |
