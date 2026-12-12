@@ -397,6 +397,13 @@ struct MainTabView: View {
         // state is a no-op. It remains the only path for every URL that arrives while the
         // process is already alive.
         .paywallCover(isPresented: $showsPaywall)
+        // History is a sidebar screen only (#1179); the tab bar has no tab for it. A window
+        // that narrows on it (Split View, Stage Manager) lands on Home, where History is the
+        // sheet again. On the ZStack, which never leaves the tree, so a narrowing that
+        // happens behind the preparation screen or the cold-start overlay is caught too.
+        .onChange(of: usesSidebar) { _, sidebar in
+            if !sidebar && selectedTab == SidebarNavigationView.historyTab { selectedTab = 0 }
+        }
         // The preparation screen and the cold-start overlay replace the tab bar without
         // being sheets; the voice note stack waits for them to go.
         // What's new's sheet would sit on the same tabs (#974).
