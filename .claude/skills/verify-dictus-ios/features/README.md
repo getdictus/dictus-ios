@@ -34,7 +34,7 @@ Out of the map on purpose: the "Developer" section of Réglages (Debug builds on
 
 ## All IDs
 
-Every ID in this map, in one table: the 21 features first, then their 146 sub-features (in the order of the feature files), then the 62 screens of [screens.md](screens.md) — 229 IDs in all. **Gratuit/Pro** is the tier of the feature the ID belongs to. **Spécifique iOS** is « oui » when the ID has no Android equivalent to compare against: the keyboard-to-app hand-off and Full Access (an iOS keyboard extension cannot record and must ask for Full Access), return to the host app, Apple Intelligence (polish), the Dynamic Island (Live Activity, stopping standby), and the App Group check.
+Every ID in this map, in one table: the 21 features first, then their 147 sub-features (in the order of the feature files), then the 63 screens of [screens.md](screens.md) — 231 IDs in all. **Gratuit/Pro** is the tier of the feature the ID belongs to. **Spécifique iOS** is « oui » when the ID has no Android equivalent to compare against: the keyboard-to-app hand-off and Full Access (an iOS keyboard extension cannot record and must ask for Full Access), return to the host app, Apple Intelligence (polish), the Dynamic Island (Live Activity, stopping standby), and the App Group check.
 
 | ID | Gratuit/Pro | Spécifique iOS |
 | --- | --- | --- |
@@ -205,6 +205,7 @@ Every ID in this map, in one table: the 21 features first, then their 146 sub-fe
 | `pro.trial-end` | Pro | non |
 | `pro.demo` | Pro | non |
 | `pro.accent-color` | Pro | non |
+| `pro.app-icon` | Pro | non |
 | `diagnostics.log-view` | Gratuit | non |
 | `diagnostics.log-export` | Gratuit | non |
 | `diagnostics.app-group-check` | Gratuit | oui |
@@ -237,6 +238,7 @@ Every ID in this map, in one table: the 21 features first, then their 146 sub-fe
 | `app.models.loading` | Gratuit | non |
 | `app.settings` | Gratuit | non |
 | `app.settings.appearance` | Pro | non |
+| `app.settings.app-icon` | Pro | non |
 | `app.settings.sounds` | Gratuit | non |
 | `app.settings.diagnostic` | Gratuit | oui |
 | `app.settings.debug-logs` | Gratuit | non |
