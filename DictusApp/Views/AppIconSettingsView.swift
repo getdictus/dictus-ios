@@ -47,8 +47,10 @@ struct AppIconSettingsView: View {
     private func iconButton(_ icon: AppIconColor) -> some View {
         let isChosen = icon == chosen
         return Button {
+            let previous = chosen
             chosen = icon
-            AppIconSwitcher.apply()
+            // A refused change leaves the old icon on the Home Screen: show that one again.
+            AppIconSwitcher.apply { chosen = previous }
         } label: {
             VStack(spacing: 6) {
                 AppIconTile(icon: icon, side: 64)

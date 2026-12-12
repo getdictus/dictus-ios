@@ -18,7 +18,9 @@ import DictusCore
 @MainActor
 enum AppIconSwitcher {
 
-    static func apply() {
+    /// - Parameter onFailure: called on the main actor when iOS refuses the change, so the
+    ///   screen that asked can put back the icon that is still shown.
+    static func apply(onFailure: (@MainActor () -> Void)? = nil) {
         let application = UIApplication.shared
         guard application.supportsAlternateIcons else { return }
         let wanted = AppIconColor.alternateIconName(
@@ -32,6 +34,8 @@ enum AppIconSwitcher {
                 component: "AppIconSwitcher", instanceID: "app", action: "setAlternateIconName",
                 details: "icon=\(wanted ?? "primary") " + (error.map { "error=\($0.localizedDescription)" } ?? "ok")
             ))
+            guard error != nil, let onFailure else { return }
+            Task { @MainActor in onFailure() }
         }
     }
 }
