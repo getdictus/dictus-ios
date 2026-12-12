@@ -48,7 +48,7 @@ Trial hub, then the paywall it opens (#913):
 
 Trial states can be forced from Réglages → Developer → « Reverse trial (#593) » (Debug builds).
 
-Accent colour and app icon (#1186, #1235), Debug or TestFlight build. Every step needs « Couleurs d’accent Pro » on and Pro active: without the switch there is no Apparence row, and without Pro nothing is stored.
+Accent colour and app icon (#1186, #1235), Debug build in the simulator. Every step needs « Couleurs d’accent Pro » on and Pro active: without the switch there is no Apparence row, and without Pro nothing is stored. A TestFlight build does not read `dictus.debugProEntitlementForced`, and `drive.sh` does not reach a physical device: there, Pro comes from a real entitlement (a sandbox subscription or the trial), the switch is turned on by hand in Réglages → Expériences, and the steps below are followed by hand (« Personnalisée » through the system picker, then « Icône de l’app »).
 
 ```bash
 .claude/skills/verify-dictus-ios/scripts/drive.sh set-default dictus.debugProEntitlementForced -bool YES
@@ -69,10 +69,11 @@ Accent colour and app icon (#1186, #1235), Debug or TestFlight build. Every step
 .claude/skills/verify-dictus-ios/scripts/drive.sh tab Réglages
 .claude/skills/verify-dictus-ios/scripts/drive.sh tap-id settings.appearance
 .claude/skills/verify-dictus-ios/scripts/evidence.sh appearance-custom             # « Personnalisée » selected, chips under the tiles (settings.appearance.customDerived)
-.claude/skills/verify-dictus-ios/scripts/drive.sh tap-id settings.appearance.customPicker   # opens the system picker (live pick by hand)
 ```
 
-App icon (#1237), from the Apparence screen:
+A live pick goes through `drive.sh tap-id settings.appearance.customPicker`, which opens Apple's colour sheet over the screen. Close that sheet with its own close control before any other step: while it is up, taps land on the sheet, not on Apparence.
+
+App icon (#1237), from the Apparence screen, no sheet open. A fresh install starts on Bleu Dictus, so Rose is a change and iOS shows its alert; if Rose is already the icon, `AppIconSwitcher` makes no call and no alert comes: pick another icon first and dismiss its alert.
 
 ```bash
 .claude/skills/verify-dictus-ios/scripts/drive.sh tap-id settings.appearance.appIcon
