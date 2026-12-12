@@ -134,4 +134,16 @@ public struct AccentChoice: Equatable, Hashable, Sendable {
     public func swatch(_ appearance: AccentAppearance) -> AccentSwatch {
         usesAdjustedBlue ? AccentPalette.adjustedBlue(appearance) : palette.swatch(appearance)
     }
+
+    /// The four tokens the Live Activity and the Dynamic Island draw with (#1235).
+    ///
+    /// - **Dark values, always**: both sit on a dark surface whatever the phone's mode (the
+    ///   island is black, the Lock Screen banner is filled with #0A1628), and the dark
+    ///   values are the ones checked for contrast on dark backgrounds.
+    /// - **Never the adjusted blue**: on blue, the shipped values, as the logo
+    ///   (`Color.dictusLogoGradientStart`). With the Pro palette off or on blue, the
+    ///   activity draws what it always has.
+    public var liveActivitySwatch: AccentSwatch {
+        palette.swatch(.dark)
+    }
 }
