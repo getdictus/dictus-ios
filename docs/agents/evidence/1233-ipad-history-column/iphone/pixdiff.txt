@@ -1,0 +1,32 @@
+# iPhone 17 (iOS 26.5), develop f656cb8c vs branch 8d6a7224
+# magick compare -metric AE, status bar (top 200 px) cropped; Reduce Transparency + Reduce Motion on
+home  develop(1st) vs r2/base-off: 0 px
+home  develop(1st) vs r1/base-on: 0 px
+home  develop(1st) vs r1/after-off: 0 px
+home  develop(1st) vs r1/after-on: 0 px
+home  develop(1st) vs r2/after-off: 0 px
+home  develop(1st) vs r2/after-on: 0 px
+history  develop(1st) vs r2/base-off: 30045 px
+history  develop(1st) vs r1/base-on: 28970 px
+history  develop(1st) vs r1/after-off: 44423 px
+history  develop(1st) vs r1/after-on: 33778 px
+history  develop(1st) vs r2/after-off: 68797 px
+history  develop(1st) vs r2/after-on: 27218 px
+detail  develop(1st) vs r2/base-off: 0 px
+detail  develop(1st) vs r1/base-on: 0 px
+detail  develop(1st) vs r1/after-off: 0 px
+detail  develop(1st) vs r1/after-on: 0 px
+detail  develop(1st) vs r2/after-off: 0 px
+detail  develop(1st) vs r2/after-on: 0 px
+
+# Peak per-pixel difference on the History sheet (PAE, 0..1)
+history develop(1st) vs r2/base-off: 0.0470588
+history develop(1st) vs r1/after-off: 0.0627451
+history develop(1st) vs r1/after-on: 0.0627451
+history develop(1st) vs r2/after-off: 0.0666667
+history develop(1st) vs r2/after-on: 0.027451
+
+# Accessibility tree of the open History sheet (axe describe-ui, pid removed, keys sorted): every element's frame and label
+develop switch off vs develop-YES: identical (179 elements)
+develop switch off vs after-NO: identical (179 elements)
+develop switch off vs after-YES: identical (179 elements)
