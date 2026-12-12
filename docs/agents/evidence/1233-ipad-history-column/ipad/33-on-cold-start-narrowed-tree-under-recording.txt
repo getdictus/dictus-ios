@@ -1,0 +1,27 @@
+Application 'Dictus' {'width': 375, 'y': 0, 'height': 756, 'x': 0}
+StaticText 'Dictus Pro' {'height': 33.5, 'y': 181.5, 'x': 120.25, 'width': 134.5}
+StaticText 'Pro · 14 jours restants' {'height': 14.5, 'y': 226, 'x': 123, 'width': 129}
+Image 'Cercle Avec Une Flèche Vers Le Bas' {'height': 40, 'y': 295, 'x': 168, 'width': 40}
+StaticText 'Télécharger un modèle pour commencer' {'height': 49, 'y': 350.5, 'x': 81.75, 'width': 212}
+StaticText 'Allez dans l’onglet Modèles pour télécharger votre premier modèle de transcription.' {'height': 30.5, 'y': 411.5, 'x': 44, 'width': 287.5}
+Button 'Dictus Pro, 4 fonctionnalités actives' {'height': 72.5, 'y': 482, 'width': 343, 'x': 16}
+Image 'Couronne, Icône Pleine' {'height': 19.5, 'y': 508.5, 'x': 34.5, 'width': 25.5}
+StaticText 'Dictus Pro' {'height': 24, 'y': 498, 'width': 94.5, 'x': 74.5}
+StaticText '4 fonctionnalités actives' {'height': 14.5, 'y': 524, 'x': 74.5, 'width': 138.5}
+Image 'Suivant' {'height': 10.5, 'y': 513, 'x': 336.5, 'width': 6}
+Button 'Historique' {'height': 27, 'y': 636, 'width': 343, 'x': 16}
+Image 'Chevron Compact Pointant Vers Le Haut' {'height': 6.5, 'y': 634.7650146484375, 'x': 177, 'width': 21.5}
+StaticText 'Balayez pour l’historique' {'height': 14.5, 'y': 648.5, 'x': 117.75, 'width': 139.5}
+Group 'Barre d’outils' {'height': 756, 'y': 0, 'width': 375, 'x': 0}
+Group 'Barre d’onglets' {'x': 0, 'height': 77, 'y': 679, 'width': 375}
+RadioButton 'Accueil' {'x': 54.5, 'height': 54, 'y': 683, 'width': 94}
+Image 'accueil' {'x': 85, 'height': 28, 'y': 689, 'width': 33.5}
+RadioButton 'Modèles' {'x': 140.5, 'height': 54, 'y': 683, 'width': 94}
+Image 'Puce CPU, icône pleine' {'x': 173, 'height': 27, 'y': 689.5, 'width': 29}
+RadioButton 'Réglages' {'x': 226.5, 'height': 54, 'y': 683, 'width': 94}
+Image 'Forme de roue dentée, icône pleine' {'x': 259.5, 'height': 28, 'y': 689, 'width': 28}
+Button 'Fermer' {'x': 22, 'height': 40, 'y': 42, 'width': 40}
+Image 'Avertissement' {'x': 171, 'height': 30, 'y': 217, 'width': 33}
+StaticText 'Aucun modèle téléchargé. Ouvrez Dictus pour télécharger un modèle.' {'x': 55.5, 'height': 30.5, 'y': 261.75, 'width': 264}
+StaticText ' ' {'x': 185.75, 'height': 14.5, 'y': 557.75, 'width': 3.5}
+Button 'Micro' {'width': 94, 'y': 599, 'height': 94, 'x': 140.5}
