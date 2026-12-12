@@ -1378,6 +1378,29 @@
         }
       }
     },
+    "Apple reviews refund requests." : {
+      "comment" : "Dictus Pro hub: line under Request a refund (#1224). Only Apple can refund an App Store purchase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple prüft Rückerstattungsanfragen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple revisa las solicitudes de reembolso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple examine les demandes de remboursement."
+          }
+        }
+      }
+    },
     "Blue" : {
       "comment" : "Settings › Appearance (#1186): the accent color Bleu, the brand blue.",
       "localizations" : {
@@ -6025,6 +6048,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couleurs d’accent Pro : la page Apparence dans Réglages, où un abonné Dictus Pro choisit sa couleur. Bleu ajusté : un bleu plus lisible en mode clair, pour tout le monde. Builds TestFlight et Debug uniquement."
+          }
+        }
+      }
+    },
+    "Request a refund" : {
+      "comment" : "Dictus Pro hub button opening Apple's refund request sheet for the latest paid purchase (#1224). Only shown for a paid subscription or the lifetime.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückerstattung anfordern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitar un reembolso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander un remboursement"
           }
         }
       }
