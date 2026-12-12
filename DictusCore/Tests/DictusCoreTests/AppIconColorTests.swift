@@ -84,6 +84,67 @@ final class AppIconColorTests: XCTestCase {
         ])
     }
 
+    // MARK: - Entitlement refresh (#1239)
+
+    private func changeAfterRefresh(shown: String?, isPro: Bool, resolved: Bool = true,
+                                    channel: BuildChannel = .testBuild) -> AppIconColor.IconChange {
+        AppIconColor.changeAfterEntitlementRefresh(
+            shown: shown, entitlementsResolved: resolved, store: store, channel: channel, isPro: isPro
+        )
+    }
+
+    func testProEndingWithAPastelShownBringsThePrimaryIconBack() {
+        choose(.lagoon)
+        XCTAssertEqual(changeAfterRefresh(shown: "AppIcon-Lagoon", isPro: false), .switchTo(nil))
+        // The choice is kept for Pro's return.
+        XCTAssertEqual(AppIconColor.stored(in: store), .lagoon)
+    }
+
+    func testProEndedWithThePrimaryIconShownAsksNothing() {
+        // Every later launch without Pro: no call, so no iOS alert.
+        choose(.lagoon)
+        XCTAssertEqual(changeAfterRefresh(shown: nil, isPro: false), .keep)
+    }
+
+    func testProComingBackRestoresTheStoredPastel() {
+        choose(.lagoon)
+        XCTAssertEqual(changeAfterRefresh(shown: nil, isPro: true), .switchTo("AppIcon-Lagoon"))
+    }
+
+    func testProStillActiveWithItsPastelShownAsksNothing() {
+        choose(.lagoon)
+        XCTAssertEqual(changeAfterRefresh(shown: "AppIcon-Lagoon", isPro: true), .keep)
+    }
+
+    func testNothingIsAskedBeforeStoreKitHasAnswered() {
+        choose(.lagoon)
+        XCTAssertEqual(changeAfterRefresh(shown: "AppIcon-Lagoon", isPro: false, resolved: false), .keep)
+        XCTAssertEqual(changeAfterRefresh(shown: nil, isPro: true, resolved: false), .keep)
+    }
+
+    func testWithTheSwitchOffARefreshKeepsThePrimaryIcon() {
+        choose(.lagoon, proSwitch: false)
+        XCTAssertEqual(changeAfterRefresh(shown: nil, isPro: true), .keep)
+        XCTAssertEqual(changeAfterRefresh(shown: nil, isPro: false), .keep)
+    }
+
+    func testAnUntouchedInstallAsksNothingWhateverTheEntitlement() {
+        XCTAssertEqual(changeAfterRefresh(shown: nil, isPro: true), .keep)
+        XCTAssertEqual(changeAfterRefresh(shown: nil, isPro: false), .keep)
+    }
+
+    func testTheAppStoreAsksNothing() {
+        choose(.lagoon)
+        XCTAssertEqual(changeAfterRefresh(shown: nil, isPro: true, channel: .appStore), .keep)
+    }
+
+    func testChangeComparesTheShownIconWithTheWantedOne() {
+        XCTAssertEqual(AppIconColor.change(shown: nil, wanted: nil), .keep)
+        XCTAssertEqual(AppIconColor.change(shown: "AppIcon-Rose", wanted: "AppIcon-Rose"), .keep)
+        XCTAssertEqual(AppIconColor.change(shown: "AppIcon-Rose", wanted: nil), .switchTo(nil))
+        XCTAssertEqual(AppIconColor.change(shown: "AppIcon-Rose", wanted: "AppIcon-Mint"), .switchTo("AppIcon-Mint"))
+    }
+
     // MARK: - Colours
 
     func testDictusBlueIsDrawnWithTheBrandColoursInBothAppearances() {
