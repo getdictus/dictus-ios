@@ -23,6 +23,11 @@ struct AppearanceSettingsView: View {
     /// or the one a user without Pro is trying.
     @State private var shown: AccentPalette
 
+    /// The matching icon switch (#1235). Observed through the shared instance, as the
+    /// Experiments switches are (`AccentSettings.switchStore`).
+    @AppStorage(AccentSettings.Keys.matchingIconSwitch, store: AccentSettings.switchStore)
+    private var matchingIcon = AccentSettings.Defaults.matchingIconSwitch
+
     init() {
         _shown = State(initialValue: AccentSettings.forThisProcess().palette)
     }
@@ -58,11 +63,26 @@ struct AppearanceSettingsView: View {
                     Text("Preview only. Your color applies to the app and the keyboard with Dictus Pro.")
                 }
             }
+
+            matchingIconSection
         }
         .scrollContentBackground(.hidden)
         .background(Color.dictusBackground.ignoresSafeArea())
         .navigationTitle("Appearance")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// The Home Screen icon in the accent colour (#1235), off by default: the blue icon is the
+    /// brand. Locked without Pro, as the colour is.
+    private var matchingIconSection: some View {
+        Section {
+            Toggle("Matching icon", isOn: $matchingIcon)
+                .disabled(!proStatus.isProActive)
+                .accessibilityIdentifier("settings.appearance.matchingIcon")
+        } footer: {
+            Text("The Dictus icon on the Home Screen takes your accent color. With blue, it stays the usual icon. iOS confirms each change.")
+        }
+        .onChange(of: matchingIcon) { _, _ in MatchingAppIcon.apply() }
     }
 
     /// What is drawn for `palette` in the current appearance, the adjusted blue included
@@ -114,6 +134,7 @@ struct AppearanceSettingsView: View {
         settings.palette = palette
         AccentTheme.shared.reload()
         DarwinNotificationCenter.post(DarwinNotificationName.accentChanged)
+        MatchingAppIcon.apply()
     }
 }
 
