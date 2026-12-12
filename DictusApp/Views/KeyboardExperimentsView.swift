@@ -316,7 +316,11 @@ struct KeyboardExperimentsView: View {
         } footer: {
             Text("Pro accent colors: Appearance in Settings, where Dictus Pro subscribers pick their color. Adjusted blue: a blue that is easier to read in light mode, for everyone. TestFlight and Debug builds only.")
         }
-        .onChange(of: proPalette) { _, _ in AccentTheme.shared.reload() }
+        .onChange(of: proPalette) { _, _ in
+            AccentTheme.shared.reload()
+            // Off brings the primary icon back; on restores the pastel icon chosen before.
+            AppIconSwitcher.apply()
+        }
         .onChange(of: adjustedBlue) { _, _ in AccentTheme.shared.reload() }
     }
 }
