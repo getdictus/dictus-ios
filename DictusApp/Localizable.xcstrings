@@ -1766,6 +1766,28 @@
         }
       }
     },
+    "The icon could not be changed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Symbol konnte nicht geändert werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cambiar el icono."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’icône n’a pas pu être changée."
+          }
+        }
+      }
+    },
     "iPhone Duo: split keyboard" : {
       "comment" : "Experiments switch (issue #1190).",
       "localizations" : {

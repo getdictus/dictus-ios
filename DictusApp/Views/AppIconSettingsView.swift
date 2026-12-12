@@ -18,6 +18,9 @@ struct AppIconSettingsView: View {
     @AppStorage(AppIconColor.storeKey, store: AccentSettings.switchStore)
     private var chosen: AppIconColor = .dictusBlue
 
+    /// iOS refused the last change: the alert below says so.
+    @State private var changeFailed = false
+
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 3)
 
     var body: some View {
@@ -42,6 +45,9 @@ struct AppIconSettingsView: View {
         .background(Color.dictusBackground.ignoresSafeArea())
         .navigationTitle("App icon")
         .navigationBarTitleDisplayMode(.inline)
+        .alert("The icon could not be changed.", isPresented: $changeFailed) {
+            Button("OK", role: .cancel) {}
+        }
     }
 
     private func iconButton(_ icon: AppIconColor) -> some View {
@@ -49,8 +55,11 @@ struct AppIconSettingsView: View {
         return Button {
             let previous = chosen
             chosen = icon
-            // A refused change leaves the old icon on the Home Screen: show that one again.
-            AppIconSwitcher.apply { chosen = previous }
+            // A refused change leaves the old icon on the Home Screen: show that one again, and say so.
+            AppIconSwitcher.apply {
+                chosen = previous
+                changeFailed = true
+            }
         } label: {
             VStack(spacing: 6) {
                 AppIconTile(icon: icon, side: 64)
