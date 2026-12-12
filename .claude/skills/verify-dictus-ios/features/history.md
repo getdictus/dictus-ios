@@ -3,7 +3,7 @@
 - **ID:** `history`
 - **Tier:** Pro
 - **Targets:** DictusApp + DictusCore
-- **Screens:** `app.history`, `app.pro.history`, `app.history.detail` (not captured) — see [screens.md](screens.md)
+- **Screens:** `app.history`, `app.pro.history`, `app.history.detail` (not captured), `app.history.ipad-column` (not captured) — see [screens.md](screens.md)
 
 ## Sub-features
 
@@ -14,6 +14,7 @@
 - `history.clear`: « Effacer l'historique » in Réglages → Transcription. Since #906 it empties the history **and** the polish journal (`polish_events.jsonl` in the App Group, every dictation of the last 7 days, Pro or not). The row shows for a subscriber, and for anyone with saved transcriptions or a non-empty journal, so a free user who dictated this week sees it; it is enabled while either store holds something, and the count is drawn only when the history is not empty.
 - `history.toggle`: « Historique » on/off switch.
 - `history.home-entry`: « Historique » button on Home (swipe up).
+- `history.ipad-column` (#1179, #1233): on an iPad in a regular-width window with the Experiments switch « Disposition iPad » on, History is a column of the sidebar layout instead of a sheet: a « Historique » row under Accueil, the list in the middle column, the chosen record beside it (`TranscriptionDetailView`, or `VoiceNoteResultView` for a shared voice note), the newest one by default, the shown row outlined in the accent colour. A deleted choice falls back to the newest; empty or locked History shows nothing beside the list (`HistoryColumnSelection`, DictusCore). Home's hint and swipe open the column; the row is gone while History is switched off in the Pro hub. A window that narrows while History is shown (Split View, Stage Manager) lands on Accueil, where History is today's sheet again, even when the narrowing happens behind the preparation screen or the cold-start overlay. Everywhere else (every iPhone, the iPad compatibility window, a compact window, the switch off, the App Store build) it is today's sheet.
 
 ## How to get to it (user POV)
 
@@ -54,6 +55,8 @@ cat "$GROUP_DIR/transcription_history.json"              # []
 Seed lines are easiest to produce with `PolishEventStore.encoder` and `TranscriptionHistoryStore.encoder` from a throwaway test in `DictusCore` (delete it afterwards). After the clear, a free user's row disappears (nothing left to delete); a Pro user's stays, disabled, with no count.
 
 ## Gotchas
+
+- **`history.ipad-column` needs the iPad device family,** which the app does not ship yet (#1179 plan row 7): apply `TARGETED_DEVICE_FAMILY = "1,2"` on DictusApp's two lines of `project.pbxproj` locally, build into a separate derived-data folder, revert, then run on an iPad simulator with `dictus.experiments.iPadLayout` true in the App Group. A non-empty list needs records: write a JSON array of `TranscriptionRecord` to `transcription_history.json` in the App Group while the app is stopped, which also gets past the « not drivable without a real dictation » limit below for the list, search, delete and detail. Not captured in `docs/agents/screens/`, whose captures are iPhone 17; the iPad captures (portrait, landscape, a compact and a regular window, the switch off, deep links, the narrowing behind the cold-start overlay) are on `proofs/1233`, its README describing the seed,, `docs/agents/evidence/1233-ipad-history-column/`. A narrowing behind the preparation screen cannot be followed to its end on a simulator: no model downloads there, and the screen never closes.
 
 - **Not drivable in the simulator without a real dictation:** a non-empty list, the detail screen, search results. Entries come only from a transcription (model + recording). The empty state is what an agent can show.
 - `Historique` also labels the Pro hub row and the switch on its page: use the Home tab first so the right one is on top.

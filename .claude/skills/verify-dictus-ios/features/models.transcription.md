@@ -3,7 +3,7 @@
 - **ID:** `models.transcription`
 - **Tier:** Gratuit (Free)
 - **Targets:** DictusApp + DictusCore
-- **Screens:** `app.models`, `app.models.languages`, `app.models.loading` — see [screens.md](screens.md)
+- **Screens:** `app.models`, `app.models.languages`, `app.models.loading`, `app.models.ipad-grid` (not captured) — see [screens.md](screens.md)
 
 ## Sub-features
 
@@ -15,6 +15,7 @@
 - `models.retry`: Retry a failed download, or delete a partial one.
 - `models.languages`: ⓘ shows the languages a model supports.
 - `models.preparation`: A full-screen overlay while a model is prepared for on-device acceleration.
+- `models.ipad-grid` (#1179, #1227): on an iPad in a regular-width window with the Experiments switch « Disposition iPad » on, the model cards sit in an adaptive grid (`GridItem(.adaptive(minimum: 320))`, two columns in portrait beside the sidebar, three in landscape) with the same sections; there is no swipe to delete there, the card's « … » menu carries the same delete and confirmation. `ModelsScreenLayout.resolve(isWide:iPadLayoutSwitch:channel:)` (DictusCore) decides: the grid only when the window is wide and the switch acts. Everywhere else (every iPhone, the iPad compatibility window, a compact window, the switch off, the App Store build) it is today's list, swipe to delete included.
 - `models.device-gating`: Models too heavy for the device are refused (memory, chip). On a pre-A14 iPhone or iPad Parakeet v3 is the only selectable model and the recommended one; every other row, Tiny and Base included, reads « Non compatible avec cet iPhone/iPad » (#963).
 
 ## How to get to it (user POV)
@@ -56,6 +57,8 @@ The smallest model that downloads and transcribes is **Small (quantifié)**, `op
 `app.models.loading` (« On prépare votre modèle ») covers the screen until the model is ready. Measured on 2026-10-20: `modelDownloadStarted size=217MB` → `modelDownloadCompleted` 14 s, `modelCompilationCompleted duration=7658ms`, ready 24 s after the tap.
 
 ## Gotchas
+
+- **`models.ipad-grid` needs the iPad device family,** which the app does not ship yet (#1179 plan row 7): apply `TARGETED_DEVICE_FAMILY = "1,2"` on DictusApp's two lines of `project.pbxproj` locally, build, revert, then run on an iPad simulator with `dictus.experiments.iPadLayout` true in the App Group. Not captured in `docs/agents/screens/` (iPhone 17 captures); the iPad captures (portrait, landscape, a Split View half, a compact window, the switch off, every card action in the grid) are on `proofs/1227`, `docs/agents/evidence/1179-1227/`.
 
 - A download is real network traffic (217 MB to 1.5 GB). Do it only when the task needs a model.
 - **Not drivable in the simulator:** the `>= 6 GB` Turbo gate and `insufficientMemory` (the simulator reports the Mac's RAM), compile times and Neural Engine behaviour (Mac silicon), the Core ML cache surviving an install.
