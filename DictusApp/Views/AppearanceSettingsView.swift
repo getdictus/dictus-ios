@@ -68,6 +68,24 @@ struct AppearanceSettingsView: View {
                     }
                     footnote
                 }
+
+                // The Home Screen icon (#1235), a setting of its own, independent of the accent.
+                // A row outside a List: the chevron and the card a List row would draw are
+                // drawn here, and the whole card takes the tap.
+                AppIconSettingsRow()
+                    .buttonStyle(.plain)
+                    .contentShape(Rectangle())
+                    .padding(.leading, 16)
+                    .padding(.trailing, 36)
+                    .padding(.vertical, 10)
+                    .overlay(alignment: .trailing) {
+                        Image(systemName: "chevron.right")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.tertiary)
+                            .padding(.trailing, 16)
+                            .allowsHitTesting(false)
+                    }
+                    .dictusGlass(in: RoundedRectangle(cornerRadius: 16))
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)

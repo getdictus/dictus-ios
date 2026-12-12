@@ -1355,6 +1355,28 @@
         }
       }
     },
+    "App icon" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App-Symbol"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icono de la app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icône de l’app"
+          }
+        }
+      }
+    },
     "Appearance" : {
       "comment" : "Settings › Appearance (#1186): the row in Settings and the page title. Shown only while the Pro accent colors switch is on.",
       "localizations" : {
@@ -1374,6 +1396,51 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apparence"
+          }
+        }
+      }
+    },
+    "Apricot" : {
+      "comment" : "Settings › App icon: a pastel orange icon (#1235).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprikose"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Albaricoque"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abricot"
+          }
+        }
+      }
+    },
+    "Available with Dictus Pro." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verfügbar mit Dictus Pro."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disponible con Dictus Pro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disponible avec Dictus Pro."
           }
         }
       }
@@ -1493,6 +1560,29 @@
         }
       }
     },
+    "Dictus blue" : {
+      "comment" : "Settings › App icon: the default icon, the brand blue (#1235).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictus-Blau"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azul Dictus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleu Dictus"
+          }
+        }
+      }
+    },
     "Dictus keeps the hue and adjusts the lightness so text on the color stays readable, in light and dark mode." : {
       "comment" : "Settings › Appearance (#1235): footer under the swatches when the custom color is selected.",
       "localizations" : {
@@ -1517,7 +1607,7 @@
       }
     },
     "Honey" : {
-      "comment" : "Settings › Appearance (#1235): the pastel accent color Miel, a soft yellow.",
+      "comment" : "A pastel yellow (#1235): an accent color in Settings › Appearance, and an icon in Settings › App icon.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1539,31 +1629,8 @@
         }
       }
     },
-    "iPhone Duo: split keyboard" : {
-      "comment" : "Experiments switch (issue #1190).",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iPhone Duo: geteilte Tastatur"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iPhone Duo: teclado dividido"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iPhone Duo : clavier séparé"
-          }
-        }
-      }
-    },
     "Lagoon" : {
-      "comment" : "Settings › Appearance (#1235): the pastel accent color Lagon, a soft cyan.",
+      "comment" : "A pastel blue-green (#1235): an accent color in Settings › Appearance, and an icon in Settings › App icon.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1586,7 +1653,7 @@
       }
     },
     "Lavender" : {
-      "comment" : "Settings › Appearance (#1235): the pastel accent color Lavande.",
+      "comment" : "A pastel blue-violet (#1235): an accent color in Settings › Appearance, and an icon in Settings › App icon.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1631,8 +1698,31 @@
         }
       }
     },
+    "Lilac" : {
+      "comment" : "Settings › App icon: a pastel pink-violet icon (#1235).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flieder"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lila"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lilas"
+          }
+        }
+      }
+    },
     "Mint" : {
-      "comment" : "Settings › Appearance (#1235): the pastel accent color Menthe, a soft green.",
+      "comment" : "A pastel green (#1235): an accent color in Settings › Appearance, and an icon in Settings › App icon.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1650,6 +1740,234 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menthe"
+          }
+        }
+      }
+    },
+    "Only the icon on the Home Screen changes, not the colors of the app. iOS confirms each change." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur das Symbol auf dem Home-Bildschirm ändert sich, nicht die Farben der App. iOS bestätigt jede Änderung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo cambia el icono de la pantalla de inicio, no los colores de la app. iOS confirma cada cambio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seule l’icône de l’écran d’accueil change, pas les couleurs de l’app. iOS confirme chaque changement."
+          }
+        }
+      }
+    },
+    "Peach" : {
+      "comment" : "Settings › Appearance (#1235): the pastel accent color Pêche.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pfirsich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melocotón"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pêche"
+          }
+        }
+      }
+    },
+    "Pick a custom color" : {
+      "comment" : "Settings › Appearance (#1235): VoiceOver label of the system color well on the Custom tile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Farbe wählen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir un color personalizado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir une couleur personnalisée"
+          }
+        }
+      }
+    },
+    "Picked" : {
+      "comment" : "Settings › Appearance (#1235): chip showing the color picked for Custom.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewählt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisie"
+          }
+        }
+      }
+    },
+    "Pistachio" : {
+      "comment" : "Settings › App icon: a pastel yellow-green icon (#1235).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pistazie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pistacho"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pistache"
+          }
+        }
+      }
+    },
+    "Rose" : {
+      "comment" : "A pastel pink (#1235): an accent color in Settings › Appearance, and an icon in Settings › App icon.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosé"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rose"
+          }
+        }
+      }
+    },
+    "Text" : {
+      "comment" : "Settings › Appearance (#1235): chip showing the custom color's light-mode text tone.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte"
+          }
+        }
+      }
+    },
+    "The app, the keyboard, the logo and the Live Activity use this color." : {
+      "comment" : "Settings › Appearance (#1235): footer under the swatches for a Dictus Pro subscriber.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App, die Tastatur, das Logo und die Live-Aktivität verwenden diese Farbe."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app, el teclado, el logo y la Actividad en vivo usan este color."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app, le clavier, le logo et la Live Activity prennent cette couleur."
+          }
+        }
+      }
+    },
+    "The icon could not be changed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Symbol konnte nicht geändert werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cambiar el icono."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’icône n’a pas pu être changée."
+          }
+        }
+      }
+    },
+    "iPhone Duo: split keyboard" : {
+      "comment" : "Experiments switch (issue #1190).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo: geteilte Tastatur"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo: teclado dividido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo : clavier séparé"
           }
         }
       }
@@ -6006,75 +6324,6 @@
         }
       }
     },
-    "Peach" : {
-      "comment" : "Settings › Appearance (#1235): the pastel accent color Pêche.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pfirsich"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Melocotón"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pêche"
-          }
-        }
-      }
-    },
-    "Pick a custom color" : {
-      "comment" : "Settings › Appearance (#1235): VoiceOver label of the system color well on the Custom tile.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eigene Farbe wählen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elegir un color personalizado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisir une couleur personnalisée"
-          }
-        }
-      }
-    },
-    "Picked" : {
-      "comment" : "Settings › Appearance (#1235): chip showing the color picked for Custom.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gewählt"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elegido"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisie"
-          }
-        }
-      }
-    },
     "Predictive key targets" : {
       "comment" : "Settings › Experiments (test builds only): switch for choosing the letter of a tap between two keys from the word being typed (#949).",
       "localizations" : {
@@ -6328,29 +6577,6 @@
         }
       }
     },
-    "Rose" : {
-      "comment" : "Settings › Appearance (#1235): the pastel accent color Rose, a soft pink.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rosa"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rosa"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rose"
-          }
-        }
-      }
-    },
     "Second language" : {
       "comment" : "Settings › Keyboard › Experiments: picker for the bilingual partner language.",
       "localizations" : {
@@ -6508,52 +6734,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisie par glissement"
-          }
-        }
-      }
-    },
-    "Text" : {
-      "comment" : "Settings › Appearance (#1235): chip showing the custom color's light-mode text tone.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Text"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Texto"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Texte"
-          }
-        }
-      }
-    },
-    "The app, the keyboard, the logo and the Live Activity use this color." : {
-      "comment" : "Settings › Appearance (#1235): footer under the swatches for a Dictus Pro subscriber.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die App, die Tastatur, das Logo und die Live-Aktivität verwenden diese Farbe."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La app, el teclado, el logo y la Actividad en vivo usan este color."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’app, le clavier, le logo et la Live Activity prennent cette couleur."
           }
         }
       }
