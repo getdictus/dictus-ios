@@ -3,7 +3,7 @@
 - **ID:** `pro.subscription`
 - **Tier:** Pro
 - **Targets:** DictusApp + DictusCore
-- **Screens:** `app.pro.hub`, `app.paywall`, `app.pro.trial-announcement` — see [screens.md](screens.md)
+- **Screens:** `app.pro.hub`, `app.paywall`, `app.pro.trial-announcement`, `app.settings.appearance`, `app.settings.app-icon` — see [screens.md](screens.md)
 
 ## Sub-features
 
@@ -14,7 +14,8 @@
 - `pro.trial`: A 14-day trial announced at the end of onboarding.
 - `pro.trial-end`: End-of-trial paywall (the paywall only, no hub), one screen since #913: « Votre essai est terminé », a one-line recap (« En 14 jours : 6 638 mots dictés, 1 h 22 min gagnées », each value left out at zero), the plans, « Garder Dictus Pro » and « Continuer gratuitement ».
 - `pro.demo`: « Voir la démonstration » on each Pro feature's page.
-- `pro.accent-color`: Réglages → Apparence (#1186, #1195), test builds only, while « Couleurs d’accent Pro » is on (Réglages → Clavier → Expériences): six swatches (Bleu, Violet, Orchidée, Sarcelle, Or, Graphite) and a preview. With Pro, a tap stores the colour and the whole app repaints at once. The keyboard follows (#1186 PR 3, `AccentRefresh`): a keyboard on screen repaints on the app's Darwin ping (`com.pivi.dictus.accentChanged`), one passage per ping; a hidden one rereads at its next appearance. The Paste pill follows too; the swipe trail does not, it stays Apple's grey (#1218). Without Pro, a « PRO » badge and the preview only: nothing is stored, the app stays blue. « Bleu ajusté », the second switch, draws the contrast-passing blue for everyone.
+- `pro.accent-color`: Réglages → Apparence (#1186, #1195, picker reworked in #1235), test builds only, while « Couleurs d’accent Pro » is on (Réglages → Expériences): a preview card (the logo, a Dynamic Island sample, the keyboard's top bar with its mic pill, a filled button; `settings.appearance.preview`), then « Couleur d’accent » with eight tiles in this order: Bleu, Lavande, Rose, Pêche, Miel, Menthe, Lagon, « Personnalisée » (#1238). Each colour has two tones in light mode: a pastel fill with a navy ink on it (mic pill, buttons, badges, « Coller ») and a dark shade of the same hue for text and thin lines; in dark mode the pastel serves both. Blue keeps the shipped values, ink white. « Personnalisée » opens the system colour picker from the well in the middle of its tile; once a colour is picked, the footnote shows the pick and its derived « Clair », « Texte » and « Sombre » chips (`settings.appearance.customDerived`), and Dictus keeps the hue and adjusts the lightness so the ink stays readable. With Pro, a tap stores the colour and the whole app repaints at once: the logo's centre bar too (Accueil, model preparation, What's new; #1236), and the Live Activity (the island's mini logo, the processing sparkles and labels, the lock screen banner's mic button; red recording and green done unchanged) at its next update, not instantly. The keyboard follows (#1186 PR 3, `AccentRefresh`): a keyboard on screen repaints on the app's Darwin ping (`com.pivi.dictus.accentChanged`), one passage per ping; a hidden one rereads at its next appearance. The Paste pill (« Coller », `UIPasteControl`) draws the fill and its ink, rebuilt when either changes (#1238); the swipe trail does not follow, it stays Apple's grey (#1218). Without Pro, a « PRO » badge, and a tap tries the colour on the preview and in the app only until the screen is left: nothing is stored, the keyboard stays blue. « Bleu ajusté », the second switch, draws the contrast-passing blue for everyone.
+- `pro.app-icon`: Réglages → Apparence → « Icône de l’app » (#1237), a setting of its own, independent of the accent, behind the same switch: the row under the colours shows the chosen icon and its name (`settings.appearance.appIcon`) and opens nine tiles, Bleu Dictus (default, the primary and App Store icon) then Rose, Abricot, Miel, Pistache, Menthe, Lagon, Lavande, Lilas (`settings.appIcon.<dictusBlue|rose|apricot|honey|pistachio|mint|lagoon|lavender|lilac>`). With Pro, a tap stores the choice and iOS switches the Home Screen icon after its own alert (« Vous avez modifié l’icône de « Dictus » »), which no public API hides. A refused change puts the previous tile back and says « L’icône n’a pas pu être changée. ». Without Pro the tiles are locked, footer « Disponible avec Dictus Pro ». Turning « Couleurs d’accent Pro » off brings the primary icon back (one alert) and hides the row; turning it back on restores the pastel.
 
 ## How to get to it (user POV)
 
@@ -47,15 +48,39 @@ Trial hub, then the paywall it opens (#913):
 
 Trial states can be forced from Réglages → Developer → « Reverse trial (#593) » (Debug builds).
 
-Accent colour (#1186), Debug or TestFlight build:
+Accent colour and app icon (#1186, #1235), Debug or TestFlight build. Every step needs « Couleurs d’accent Pro » on and Pro active: without the switch there is no Apparence row, and without Pro nothing is stored.
 
 ```bash
-.claude/skills/verify-dictus-ios/scripts/drive.sh set-default dictus.accent.proPaletteEnabled -bool YES   # or the switch on the Experiments page
+.claude/skills/verify-dictus-ios/scripts/drive.sh set-default dictus.debugProEntitlementForced -bool YES
+.claude/skills/verify-dictus-ios/scripts/drive.sh set-default dictus.accent.proPaletteEnabled -bool YES   # or Réglages → Expériences (tap-id settings.experiments) → « Couleurs d’accent Pro »
 .claude/skills/verify-dictus-ios/scripts/drive.sh relaunch
 .claude/skills/verify-dictus-ios/scripts/drive.sh tab Réglages
 .claude/skills/verify-dictus-ios/scripts/drive.sh tap-id settings.appearance        # scroll to « Clavier » first
-.claude/skills/verify-dictus-ios/scripts/drive.sh tap-id settings.appearance.swatch.violet   # blue, violet, orchid, teal, gold, graphite
-.claude/skills/verify-dictus-ios/scripts/evidence.sh appearance-violet
+.claude/skills/verify-dictus-ios/scripts/evidence.sh appearance-picker              # preview card, eight tiles, « Icône de l’app » row
+.claude/skills/verify-dictus-ios/scripts/drive.sh tap-id settings.appearance.swatch.honey   # blue, lavender, rose, peach, honey, mint, lagoon
+.claude/skills/verify-dictus-ios/scripts/evidence.sh appearance-honey              # pastel fill, navy mic glyph, dark gold text
+```
+
+« Personnalisée » (#1238). The system colour picker is Apple's sheet; to set a pick without driving it, write the colour to the App Group and relaunch:
+
+```bash
+.claude/skills/verify-dictus-ios/scripts/drive.sh set-default dictus.accent.customColor -int 16710877   # 0xFEFCDD, very pale; 0x11053B = 1115451, very dark
+.claude/skills/verify-dictus-ios/scripts/drive.sh set-default dictus.accent.palette -string custom    # set-default relaunches the app
+.claude/skills/verify-dictus-ios/scripts/drive.sh tab Réglages
+.claude/skills/verify-dictus-ios/scripts/drive.sh tap-id settings.appearance
+.claude/skills/verify-dictus-ios/scripts/evidence.sh appearance-custom             # « Personnalisée » selected, chips under the tiles (settings.appearance.customDerived)
+.claude/skills/verify-dictus-ios/scripts/drive.sh tap-id settings.appearance.customPicker   # opens the system picker (live pick by hand)
+```
+
+App icon (#1237), from the Apparence screen:
+
+```bash
+.claude/skills/verify-dictus-ios/scripts/drive.sh tap-id settings.appearance.appIcon
+.claude/skills/verify-dictus-ios/scripts/drive.sh tap-id settings.appIcon.rose      # dictusBlue, rose, apricot, honey, pistachio, mint, lagoon, lavender, lilac
+.claude/skills/verify-dictus-ios/scripts/evidence.sh app-icon-alert                 # iOS alert with the rose icon
+.claude/skills/verify-dictus-ios/scripts/drive.sh tap-label OK                               # the alert belongs to iOS, not to Dictus
+axe button home --udid <udid>
+.claude/skills/verify-dictus-ios/scripts/evidence.sh home-icon-rose
 ```
 
 ## Gotchas
@@ -74,4 +99,6 @@ Accent colour (#1186), Debug or TestFlight build:
 - **Same hero on hub and paywall (#913):** measured hero frame, hub → offers: iPhone 17 Pro Max y = 70.0 on both, « Dictus Pro » bottom 214.1 on both; iPhone SE y = 22.0, bottom 104.0. Plan switching measured with the headline's frame (unchanged through Annuel → À vie → Annuel). Recordings: `docs/agents/evidence/913/plan-switch-iphone17promax.mp4`, `plan-switch-iphonese.mp4`.
 - **Label taps on an iPhone 17 Pro Max (2026-11-11):** `axe tap --label` on the Home Pro card (« Dictus Pro, 4 fonctionnalités actives ») did not open it there, while the same tap works on an iPhone SE. Open the hub from Réglages, or tap the centre of the element's frame.
 - **Captures (#913):** the current screens are in `docs/agents/evidence/913/`: `after-free-light-iphone17promax-fr.png`, `after-free-light-iphonese-fr.png`, `after-trial-ended-light-iphone17promax-fr.png`, `after-trial-ended-light-iphonese-fr.png`, `after-hero-trial-hub-iphone17promax-fr.png`, `after-hero-trial-offers-iphone17promax-fr.png` (and `-iphonese-`), `after-hub-forced-pro-light-iphone17promax-fr.png`, `after-hub-pushed-vocabulary-iphone17promax-fr.png`. The copies in `docs/agents/screens/` (`app.paywall.png`, `app.paywall.trial-ended.png`, `app.pro.hub.png`) still show the first #913 layout (small wordmark in the bar) and are to be re-captured.
-- **Accent colour (#1186):** the switches act in test builds only. A simulator Release build has no receipt, so it reads as the App Store: no Experiments section, no Appearance row, blue whatever is stored. The App Group keys are `dictus.accent.proPaletteEnabled`, `dictus.accent.adjustedBlueEnabled` and `dictus.accent.palette` (`blue`, `violet`, `orchid`, `teal`, `gold`, `graphite`). The keyboard rereads the colour at each `viewWillAppear` and on the Darwin ping; each reread that changes it, and every ping, logs `AccentRefresh … reason=<appearance|darwin> changed=<bool> palette=<id>`. To change it from outside with the keyboard on screen: `xcrun simctl spawn <udid> defaults write <group plist> dictus.accent.palette -string teal`, then `xcrun simctl spawn <udid> notifyutil -p com.pivi.dictus.accentChanged`. Keyboard captures: `docs/agents/evidence/1186-pr3/` on the proofs branch of #1186 PR 3. Captures: `proofs/1195`, `docs/agents/evidence/1186-1195/`.
+- **Accent colour (#1186, #1235):** the switches act in test builds only. A simulator Release build has no receipt, so it reads as the App Store: no Experiments section, no Appearance row, blue whatever is stored, primary icon. The App Group keys are `dictus.accent.proPaletteEnabled`, `dictus.accent.adjustedBlueEnabled`, `dictus.accent.palette` (`blue`, `lavender`, `rose`, `peach`, `honey`, `mint`, `lagoon`, `custom`) and `dictus.accent.customColor` (24-bit RGB as an Int, 0…0xFFFFFF; `custom` without a valid colour draws blue). The values of #1186 are mapped on read and left as stored (#1238): `violet` → Lavande, `orchid` → Rose, `teal` → Lagon, `gold` → Miel, `graphite` and anything unknown → Bleu; to check the upgrade path, `set-default dictus.accent.palette -string violet` (it relaunches the app), and Apparence shows Lavande selected. The keyboard rereads the colour at each `viewWillAppear` and on the Darwin ping; each reread that changes it, and every ping, logs `AccentRefresh … reason=<appearance|darwin> changed=<bool> palette=<id>`. To change it from outside with the keyboard on screen: `xcrun simctl spawn <udid> defaults write <group plist> dictus.accent.palette -string lagoon`, then `xcrun simctl spawn <udid> notifyutil -p com.pivi.dictus.accentChanged`. « Coller » needs copied text to show; flip the appearance and change the colour with the keyboard left open, it follows each time. Captures: `proofs/1195` (`docs/agents/evidence/1186-1195/`, the old six swatches), `docs/agents/evidence/1186-pr3/` (keyboard), `proofs/1238` (`docs/agents/evidence/1238-accent-picker/`: the picker, Accueil and the keyboard pill for every preset in light and dark, « Personnalisée », the `violet` migration, « Coller »).
+- **Logo and Live Activity in the accent (#1236):** the widget reads the App Group at each render (`AccentSettings.forThisProcess().effective.liveActivitySwatch`, always the dark values, never the adjusted blue), so a running activity takes a new colour at its next update, not when the colour is picked. The icon tile drawn in the app (`DictusIconTile`, hub and paywall heroes) keeps the brand blue on purpose. This skill does not reproduce the Live Activity (see `live-activity.md`); the captures in `proofs/1236` (`docs/agents/evidence/1236-accent-logo-live-activity/`) came from a harness that is not in the app.
+- **App icon (#1237):** `dictus.appIcon` in the App Group holds the choice (`dictusBlue` default). The icon is a pastel only in a test build, with the switch on, Pro active and a pastel chosen (`AppIconColor.alternateIconName`); otherwise the primary one. `AppIconSwitcher` calls iOS only when that answer differs from the icon shown, since iOS alerts on every call, and logs `AppIconSwitcher … setAlternateIconName details=icon=<AppIcon-Rose|primary> ok` (or `error=…`). The simulator shows the alert and the Home Screen icon; it does not show the Sombre and Teinté Home Screen variants (Modifier → Personnaliser), a device check. If Pro lapses while a pastel is shown, the icon stays until the next change of the icon or of the switch. Captures: `proofs/1237`, `docs/agents/evidence/1237-app-icon-setting/`.
