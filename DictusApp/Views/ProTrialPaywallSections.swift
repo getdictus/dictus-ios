@@ -112,7 +112,7 @@ struct MonthlyPlanOfferSheet: View {
                     Group {
                         if isPurchasing {
                             ProgressView()
-                                .tint(.white)
+                                .tint(.dictusOnAccent)
                         } else {
                             ctaLabel
                                 .font(.dictusSubheading)
@@ -120,8 +120,8 @@ struct MonthlyPlanOfferSheet: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Color.dictusAccent)
-                    .foregroundColor(.white)
+                    .background(Color.dictusAccentSurface)
+                    .foregroundColor(.dictusOnAccent)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
                 .buttonStyle(GlassPressStyle())

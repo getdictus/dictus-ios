@@ -769,10 +769,10 @@ private struct VoiceNotesReader: View {
 
             Text(verbatim: KeyboardStrings.text("Insert"))
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundColor(.white)
+                .foregroundColor(.dictusOnAccent)
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)
-                .background(Capsule().fill(Color.dictusAccent))
+                .background(Capsule().fill(Color.dictusAccentSurface))
         }
         .padding(.horizontal, 12)
         .padding(.top, 4)

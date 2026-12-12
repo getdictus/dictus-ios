@@ -296,8 +296,8 @@ struct HomeSmartModeRing: View {
     @ViewBuilder
     private func segmentSurface(_ shape: SegmentShape, isLit: Bool) -> some View {
         if isLit {
-            shape.fill(Color.dictusAccent)
-                .shadow(color: .dictusAccent.opacity(0.35), radius: 14)
+            shape.fill(Color.dictusAccentSurface)
+                .shadow(color: .dictusAccentSurface.opacity(0.35), radius: 14)
         } else {
             glass(shape)
         }
@@ -356,7 +356,7 @@ struct HomeSmartModeRing: View {
     }
 
     private func labelStyle(isLit: Bool) -> AnyShapeStyle {
-        if isLit { return AnyShapeStyle(Color.white) }
+        if isLit { return AnyShapeStyle(Color.dictusOnAccent) }
         return AnyShapeStyle(Color.primary.opacity(Style.labelOpacity))
     }
 }
@@ -485,7 +485,7 @@ enum HomeSmartModeCopy {
         guard SmartModeMicTint.tint(for: entry) == .deep, let mode = entry.smartMode else { return nil }
         let caption: String?
         if case .text(let code) = mode.badge { caption = code } else { caption = nil }
-        return AnimatedMicButton.MicFace(symbol: mode.icon, caption: caption, fill: .dictusGradientEnd)
+        return AnimatedMicButton.MicFace(symbol: mode.icon, caption: caption, fill: .dictusAccentSurfaceGradientEnd)
     }
 
     /// Why no mode may be armed, in the app's words.

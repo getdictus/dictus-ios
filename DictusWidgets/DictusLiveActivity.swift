@@ -287,9 +287,9 @@ struct DictusLiveActivity: Widget {
                 Link(destination: URL(string: "dictus://dictate")!) {
                     Image(systemName: "mic.fill")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(accent.onSurface)
                         .frame(width: 32, height: 32)
-                        .background(accent.accent)
+                        .background(accent.surface)
                         .clipShape(Circle())
                 }
             case .recording:
@@ -441,9 +441,9 @@ struct DictusLiveActivity: Widget {
                     Link(destination: URL(string: "dictus://dictate")!) {
                         Image(systemName: "mic.fill")
                             .font(.system(size: 14, weight: .semibold))
-                            .foregroundColor(.white)
+                            .foregroundColor(accent.onSurface)
                             .frame(width: 36, height: 36)
-                            .background(accent.accent)
+                            .background(accent.surface)
                             .clipShape(Circle())
                     }
                 }
@@ -705,12 +705,17 @@ struct ActivityAccent {
     let highlight: Color
     let gradientStart: Color
     let gradientEnd: Color
+    /// The mic buttons' fill and the glyph on it: white on blue, navy on a pastel.
+    let surface: Color
+    let onSurface: Color
 
     init(_ swatch: AccentSwatch) {
         accent = Color(hex: swatch.accent)
         highlight = Color(hex: swatch.highlight)
         gradientStart = Color(hex: swatch.gradientStart)
         gradientEnd = Color(hex: swatch.gradientEnd)
+        surface = Color(hex: swatch.surface)
+        onSurface = swatch.onSurface == AccentSwatch.white ? .white : Color(hex: swatch.onSurface)
     }
 
     /// The colours to draw now. A few App Group reads (`AccentSettings.effective`).
