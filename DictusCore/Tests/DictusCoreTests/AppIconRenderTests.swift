@@ -1,10 +1,10 @@
-// DictusCore/Tests/DictusCoreTests/AccentAppIconRenderTests.swift
-// Renders the matching app icons (#1235) from `DictusLogoGeometry` and `AccentAppIcon`,
+// DictusCore/Tests/DictusCoreTests/AppIconRenderTests.swift
+// Renders the app icon colours (#1235) from `DictusLogoGeometry` and `AppIconColor`,
 // and checks the committed PNGs against the render.
 //
-// Regenerate the PNGs after a change to the palette or the geometry:
+// Regenerate the PNGs after a change to the colours or the geometry:
 //
-//     cd DictusCore && DICTUS_RENDER_APP_ICONS=1 swift test --filter AccentAppIconRenderTests
+//     cd DictusCore && DICTUS_RENDER_APP_ICONS=1 swift test --filter AppIconRenderTests
 //
 // The run writes `DictusApp/Assets.xcassets/AppIcon-<Colour>.appiconset/` (three PNGs and
 // `Contents.json` each), then compares them as any run does.
@@ -14,7 +14,7 @@ import ImageIO
 import XCTest
 @testable import DictusCore
 
-final class AccentAppIconRenderTests: XCTestCase {
+final class AppIconRenderTests: XCTestCase {
 
     /// The three Home Screen appearances an icon set carries.
     enum Variant: CaseIterable {
@@ -55,23 +55,23 @@ final class AccentAppIconRenderTests: XCTestCase {
     func testTheRendererDrawsTheShippedBrandIcon() throws {
         for variant in Variant.allCases {
             let shipped = try Self.pixels(of: Self.pngURL(set: "AppIcon", variant: variant))
-            let rendered = try Self.pixels(of: try Self.render(.blue, variant))
+            let rendered = try Self.pixels(of: try Self.render(.dictusBlue, variant))
             Self.assertClose(rendered, shipped, "brand \(variant)", edgeShare: 0.012)
         }
     }
 
-    /// Every committed matching icon is what the renderer draws today. Fails when the palette
+    /// Every committed pastel icon is what the renderer draws today. Fails when the colours
     /// or the geometry changed without the PNGs being regenerated (see the file header).
-    func testTheCommittedMatchingIconsMatchTheRenderer() throws {
+    func testTheCommittedIconsMatchTheRenderer() throws {
         let regenerate = ProcessInfo.processInfo.environment["DICTUS_RENDER_APP_ICONS"] == "1"
-        for palette in AccentPalette.allCases {
-            guard let set = palette.alternateIconName else { continue }
-            if regenerate { try Self.write(palette, set: set) }
+        for icon in AppIconColor.allCases {
+            guard let set = icon.alternateIconName else { continue }
+            if regenerate { try Self.write(icon, set: set) }
             for variant in Variant.allCases {
                 let url = Self.pngURL(set: set, variant: variant)
                 XCTAssertTrue(FileManager.default.fileExists(atPath: url.path), "missing \(url.lastPathComponent)")
                 let committed = try Self.pixels(of: url)
-                let rendered = try Self.pixels(of: try Self.render(palette, variant))
+                let rendered = try Self.pixels(of: try Self.render(icon, variant))
                 Self.assertClose(rendered, committed, "\(set) \(variant)", edgeShare: 0.001)
             }
         }
@@ -79,7 +79,7 @@ final class AccentAppIconRenderTests: XCTestCase {
 
     // MARK: - Drawing
 
-    /// The icon of `palette` in `variant`, 1024 × 1024, opaque (App Store icons carry no
+    /// The icon of `icon` in `variant`, 1024 × 1024, opaque (App Store icons carry no
     /// alpha), sRGB. Drawn in the SVG's 80-unit space, as `assets/brand/appicon-dark.svg`:
     ///
     /// - light and dark: black canvas, the tile (corner radius 18) in its 135° gradient, the
@@ -88,7 +88,7 @@ final class AccentAppIconRenderTests: XCTestCase {
     ///   set does: the tile is already dark.
     /// - tinted: three white bars on black, the same for every colour, because iOS draws the
     ///   tinted icon from its luminance in the user's tint.
-    static func render(_ palette: AccentPalette, _ variant: Variant) throws -> CGImage {
+    static func render(_ icon: AppIconColor, _ variant: Variant) throws -> CGImage {
         let space = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
         guard let context = CGContext(
             data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0,
@@ -121,7 +121,7 @@ final class AccentAppIconRenderTests: XCTestCase {
         let tile = CGRect(x: 0, y: 0, width: tileSide, height: tileSide)
         let tilePath = CGPath(roundedRect: tile, cornerWidth: corner, cornerHeight: corner, transform: nil)
         let diagonal = (CGPoint(x: 0, y: 0), CGPoint(x: tileSide, y: tileSide))
-        let colors = AccentAppIcon.colors(palette)
+        let colors = icon.colors(dark: variant == .dark)
 
         context.setFillColor(color(0x000000))
         context.fill(tile)
@@ -163,7 +163,7 @@ final class AccentAppIconRenderTests: XCTestCase {
                 try fillGradient((colors.barStart, 1), (colors.barEnd, 1),
                              start: CGPoint(x: bar.minX, y: bar.minY), end: CGPoint(x: bar.maxX, y: bar.maxY))
             } else {
-                context.setFillColor(color(0xFFFFFF, sideOpacities[index]))
+                context.setFillColor(color(colors.sideBar, sideOpacities[index]))
                 context.fill(bar)
             }
             context.restoreGState()
@@ -217,7 +217,7 @@ final class AccentAppIconRenderTests: XCTestCase {
 
     // MARK: - Files
 
-    private static func write(_ palette: AccentPalette, set: String) throws {
+    private static func write(_ icon: AppIconColor, set: String) throws {
         let folder = assetCatalog.appendingPathComponent("\(set).appiconset")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         for variant in Variant.allCases {
@@ -225,7 +225,7 @@ final class AccentAppIconRenderTests: XCTestCase {
             guard let destination = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil) else {
                 throw RenderError.write(url)
             }
-            CGImageDestinationAddImage(destination, try render(palette, variant), nil)
+            CGImageDestinationAddImage(destination, try render(icon, variant), nil)
             guard CGImageDestinationFinalize(destination) else { throw RenderError.write(url) }
         }
         try contentsJSON(set: set).write(to: folder.appendingPathComponent("Contents.json"), atomically: true, encoding: .utf8)

@@ -38,16 +38,12 @@ public struct AccentSettings {
         public static let proPaletteSwitch = "dictus.accent.proPaletteEnabled"
         /// Bool, default false: the adjusted blue switch. Test builds only.
         public static let adjustedBlueSwitch = "dictus.accent.adjustedBlueEnabled"
-        /// Bool, default false: the Home Screen icon follows the colour (`AccentAppIcon`,
-        /// #1235). Shown on the Appearance screen, so behind the Pro palette switch.
-        public static let matchingIconSwitch = "dictus.accent.matchingIconEnabled"
     }
 
     /// The value of each switch on an install that never touched it.
     public enum Defaults {
         public static let proPaletteSwitch = false
         public static let adjustedBlueSwitch = false
-        public static let matchingIconSwitch = false
     }
 
     private let store: UserDefaults
@@ -90,19 +86,6 @@ public struct AccentSettings {
     public var adjustedBlueSwitch: Bool {
         get { store.object(forKey: Keys.adjustedBlueSwitch) as? Bool ?? Defaults.adjustedBlueSwitch }
         nonmutating set { store.set(newValue, forKey: Keys.adjustedBlueSwitch) }
-    }
-
-    /// The matching icon switch, the stored value only. What is shown is
-    /// `AccentAppIcon.alternateIconName`.
-    public var matchingIconSwitch: Bool {
-        get { store.object(forKey: Keys.matchingIconSwitch) as? Bool ?? Defaults.matchingIconSwitch }
-        nonmutating set { store.set(newValue, forKey: Keys.matchingIconSwitch) }
-    }
-
-    /// The alternate icon the Home Screen should show, with the real entitlement; `nil` for
-    /// the brand icon.
-    public var alternateIconName: String? {
-        AccentAppIcon.alternateIconName(store: store, channel: channel, isPro: ProStatusManager.isProActiveStatic)
     }
 
     // MARK: - Rules

@@ -6351,29 +6351,6 @@
         }
       }
     },
-    "The Dictus icon on the Home Screen takes your accent color. With blue, it stays the usual icon. iOS confirms each change." : {
-      "comment" : "Settings › Appearance (#1235): footer under the Matching icon switch. iOS shows a system alert on every icon change.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Dictus-Symbol auf dem Home-Bildschirm übernimmt deine Akzentfarbe. Mit Blau bleibt es das gewohnte Symbol. iOS bestätigt jede Änderung."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El icono de Dictus en la pantalla de inicio toma tu color de acento. Con el azul, sigue siendo el icono de siempre. iOS confirma cada cambio."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’icône de Dictus sur l’écran d’accueil prend votre couleur d’accent. Avec le bleu, elle reste l’icône habituelle. iOS confirme chaque changement."
-          }
-        }
-      }
-    },
     "Trackpad: one finger only" : {
       "comment" : "Settings › Keyboard › Experiments: toggle that makes the space-bar trackpad follow only the finger that started it (#950).",
       "localizations" : {
@@ -11245,29 +11222,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cartographie du modèle en RAM…"
-          }
-        }
-      }
-    },
-    "Matching icon" : {
-      "comment" : "Settings › Appearance (#1235): switch that gives the Home Screen icon the accent color. Off by default.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passendes Symbol"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Icono a juego"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Icône assortie"
           }
         }
       }
