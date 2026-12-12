@@ -32,6 +32,27 @@ public extension Color {
     /// Lighter companion of the accent: shipped #6BA3FF.
     static var dictusAccentHighlight: Color { AccentTheme.shared.colors.highlight }
 
+    // MARK: - Accent as a fill (#1235)
+    //
+    // WHY a second tone: a pastel accent is a soft fill with navy on it, and too pale to be
+    // read as text on a light background. So in light mode `dictusAccent` is a deep shade
+    // of the hue, for text and thin lines, and these tokens are the pastel, for what the
+    // accent fills: the mic pill, tiles, selected states, buttons. Whatever sits on them is
+    // drawn in `dictusOnAccent`. On blue all of them are the shipped values and the ink is
+    // white, so a call site moved to them draws what it drew.
+
+    /// The accent as a fill: shipped #3D7EFF, a pastel on a Pro colour.
+    static var dictusAccentSurface: Color { AccentTheme.shared.colors.surface }
+
+    /// Top of a filled accent gradient: shipped #6BA3FF.
+    static var dictusAccentSurfaceGradientStart: Color { AccentTheme.shared.colors.surfaceGradientStart }
+
+    /// Bottom of a filled accent gradient, the Smart Mode mic face: shipped #2563EB.
+    static var dictusAccentSurfaceGradientEnd: Color { AccentTheme.shared.colors.surfaceGradientEnd }
+
+    /// Text and glyphs on the accent's fills: white on blue, navy #0A1628 on a pastel.
+    static var dictusOnAccent: Color { AccentTheme.shared.colors.onSurface }
+
     // MARK: - Brand Colors (fixed, non-adaptive)
 
     /// The brand blue (#3D7EFF), for what draws the brand rather than the accent: the

@@ -35,8 +35,8 @@ struct ShareStatusView: View {
                         .font(.dictusBody.weight(.semibold))
                         .frame(maxWidth: .infinity)
                         .padding()
-                        .background(Color.dictusAccent)
-                        .foregroundColor(.white)
+                        .background(Color.dictusAccentSurface)
+                        .foregroundColor(.dictusOnAccent)
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
             }

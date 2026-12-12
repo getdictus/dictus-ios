@@ -1,230 +1,193 @@
 // DictusCore/Tests/DictusCoreTests/AccentPaletteTests.swift
-// The Pro accent palette (#1186): its values against the study's palette.csv, every
-// contrast ratio of the study's section 2 recomputed, and the rule that decides the colour.
+// The Pro accent palette (#1186, pastels #1235): the readability rule recomputed from the
+// values alone, the blues against the #1186 study, the migration of stored values, and the
+// rule that decides the colour.
 import XCTest
 @testable import DictusCore
 
 final class AccentPaletteTests: XCTestCase {
 
-    // MARK: - WCAG 2.x contrast, as scripts/palette.py computes it
+    private let contrast = AccentDerivation.contrast
+    private let text = AccentDerivation.minimumContrast
+    private let navy = AccentDerivation.navy
 
-    private typealias RGB = (r: Double, g: Double, b: Double)
+    private func hex(_ value: UInt) -> String { String(format: "#%06X", value) }
 
-    private func rgb(_ hex: UInt) -> RGB {
-        (Double((hex >> 16) & 0xFF) / 255, Double((hex >> 8) & 0xFF) / 255, Double(hex & 0xFF) / 255)
-    }
-
-    private func linear(_ v: Double) -> Double {
-        v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
-    }
-
-    private func luminance(_ c: RGB) -> Double {
-        0.2126 * linear(c.r) + 0.7152 * linear(c.g) + 0.0722 * linear(c.b)
-    }
-
-    private func contrast(_ a: RGB, _ b: RGB) -> Double {
-        let la = luminance(a), lb = luminance(b)
-        return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
-    }
-
-    private func contrast(_ a: UInt, _ b: UInt) -> Double { contrast(rgb(a), rgb(b)) }
-
-    /// A translucent fill composited over its background: the 12 % pills.
-    private func over(_ fg: UInt, alpha: Double, _ bg: UInt) -> RGB {
-        let f = rgb(fg), b = rgb(bg)
-        return (f.r * alpha + b.r * (1 - alpha), f.g * alpha + b.g * (1 - alpha), f.b * alpha + b.b * (1 - alpha))
-    }
-
-    // MARK: - The study's backgrounds and thresholds (README, section 2, "Method")
-
-    private let text = 4.5
-    private let icon = 3.0
-    private let white: UInt = 0xFFFFFF
-    /// `Color.dictusAccent.opacity(0.12)`: the toolbar and suggestion pills.
-    private let pillTint = 0.12
-
-    /// One checked pair: what the table's column is, its ratio and its threshold.
-    private struct Check {
-        let label: String
-        let ratio: Double
-        let threshold: Double
-    }
-
-    /// Every pair of the study's tables for `swatch` in `appearance`, in the tables' column
-    /// order.
-    private func checks(_ swatch: AccentSwatch, _ appearance: AccentAppearance) -> [Check] {
-        let accent = swatch.accent
-        switch appearance {
-        case .light:
-            let backdrop: UInt = 0xDDDFE3
-            return [
-                Check(label: "text on #F2F2F7", ratio: contrast(accent, 0xF2F2F7), threshold: text),
-                Check(label: "text on #FFFFFF", ratio: contrast(accent, 0xFFFFFF), threshold: text),
-                Check(label: "text on backdrop #DDDFE3", ratio: contrast(accent, backdrop), threshold: text),
-                Check(label: "text on its 12 % pill", ratio: contrast(rgb(accent), over(accent, alpha: pillTint, backdrop)), threshold: text),
-                Check(label: "icon on key #FFFFFF", ratio: contrast(accent, 0xFFFFFF), threshold: icon),
-                Check(label: "white on accent", ratio: contrast(white, accent), threshold: icon),
-                Check(label: "white on gradientEnd", ratio: contrast(white, swatch.gradientEnd), threshold: icon)
-            ]
-        case .dark:
-            let backdrop: UInt = 0x171717
-            return [
-                Check(label: "text on #0A1628", ratio: contrast(accent, 0x0A1628), threshold: text),
-                Check(label: "text on #161C2C", ratio: contrast(accent, 0x161C2C), threshold: text),
-                Check(label: "text on #1C1C1E", ratio: contrast(accent, 0x1C1C1E), threshold: text),
-                Check(label: "text on backdrop #171717", ratio: contrast(accent, backdrop), threshold: text),
-                Check(label: "text on its 12 % pill", ratio: contrast(rgb(accent), over(accent, alpha: pillTint, backdrop)), threshold: text),
-                Check(label: "icon on key #3D3D3D", ratio: contrast(accent, 0x3D3D3D), threshold: icon),
-                Check(label: "white on accent", ratio: contrast(white, accent), threshold: icon),
-                Check(label: "white on gradientEnd", ratio: contrast(white, swatch.gradientEnd), threshold: icon)
-            ]
-        }
-    }
-
-    /// The study's tables, "Contrast, light appearance" and "Contrast, dark appearance",
-    /// as printed (two decimals), same column order as `checks`.
-    private let studyLight: [(String, [Double])] = [
-        ("Bleu, as shipped", [3.34, 3.73, 2.80, 2.49, 3.73, 3.73, 5.17]),
-        ("Bleu, adjusted", [6.42, 7.16, 5.37, 4.50, 7.16, 7.16, 9.94]),
-        ("Violet", [6.43, 7.17, 5.37, 4.51, 7.17, 7.17, 10.13]),
-        ("Orchidée", [6.65, 7.42, 5.56, 4.51, 7.42, 7.42, 10.04]),
-        ("Sarcelle", [6.39, 7.13, 5.35, 4.51, 7.13, 7.13, 9.95]),
-        ("Or", [6.36, 7.09, 5.32, 4.51, 7.09, 7.09, 9.70]),
-        ("Graphite", [6.31, 7.04, 5.28, 4.51, 7.04, 7.04, 9.75])
-    ]
-
-    private let studyDark: [(String, [Double])] = [
-        ("Bleu, as shipped", [4.86, 4.55, 4.56, 4.80, 4.20, 2.91, 3.73, 5.17]),
-        ("Bleu, adjusted", [5.29, 4.96, 4.97, 5.23, 4.52, 3.17, 3.43, 4.70]),
-        ("Violet", [5.30, 4.97, 4.98, 5.24, 4.52, 3.18, 3.42, 4.70]),
-        ("Orchidée", [5.19, 4.86, 4.87, 5.13, 4.51, 3.11, 3.49, 4.81]),
-        ("Sarcelle", [5.25, 4.92, 4.92, 5.19, 4.50, 3.14, 3.45, 4.70]),
-        ("Or", [6.02, 5.64, 5.65, 5.96, 5.06, 3.61, 3.01, 4.03]),
-        ("Graphite", [5.36, 5.02, 5.03, 5.30, 4.53, 3.21, 3.39, 4.63])
-    ]
-
-    private struct UnknownStudyRow: Error { let name: String }
-
-    /// The swatch each row of the study's tables is about.
-    private func swatch(forStudyRow name: String, _ appearance: AccentAppearance) throws -> AccentSwatch {
-        switch name {
-        case "Bleu, as shipped": return AccentPalette.shippedBlue
-        case "Bleu, adjusted": return AccentPalette.adjustedBlue(appearance)
-        case "Violet": return AccentPalette.violet.swatch(appearance)
-        case "Orchidée": return AccentPalette.orchid.swatch(appearance)
-        case "Sarcelle": return AccentPalette.teal.swatch(appearance)
-        case "Or": return AccentPalette.gold.swatch(appearance)
-        case "Graphite": return AccentPalette.graphite.swatch(appearance)
-        default: throw UnknownStudyRow(name: name)
-        }
-    }
-
-    // MARK: - Every ratio of section 2
-
-    /// Each ratio recomputed from the values in `AccentPalette` equals the study's table to
-    /// its printed precision: the code carries the colours the study checked.
-    func testEveryRatioMatchesTheStudysTables() throws {
-        for (appearance, table) in [(AccentAppearance.light, studyLight), (.dark, studyDark)] {
-            for (name, expected) in table {
-                let computed = checks(try swatch(forStudyRow: name, appearance), appearance)
-                XCTAssertEqual(computed.count, expected.count, "\(name) \(appearance)")
-                for (check, printed) in zip(computed, expected) {
-                    XCTAssertEqual(check.ratio, printed, accuracy: 0.005,
-                                   "\(name), \(appearance), \(check.label): \(check.ratio) is not the study's \(printed)")
-                }
-            }
-        }
-    }
-
-    /// Every colour a subscriber can pick, and the adjusted blue, at 4.5:1 or more for text
-    /// and 3:1 or more for icons, on every background, in both appearances.
-    func testEveryPickableColourAndTheAdjustedBluePassEveryCheck() {
-        var swatches: [(String, AccentAppearance, AccentSwatch)] = []
-        for appearance in AccentAppearance.allCases {
-            for palette in AccentPalette.allCases where palette != .blue {
-                swatches.append(("\(palette)", appearance, palette.swatch(appearance)))
-            }
-            swatches.append(("adjusted blue", appearance, AccentPalette.adjustedBlue(appearance)))
-        }
-        XCTAssertEqual(swatches.count, 12)
-        for (name, appearance, swatch) in swatches {
-            for check in checks(swatch, appearance) {
-                XCTAssertGreaterThanOrEqual(check.ratio, check.threshold,
-                                            "\(name), \(appearance), \(check.label): \(check.ratio) < \(check.threshold)")
-            }
-        }
-    }
-
-    /// The shipped blue keeps the failures the study found (section 2, "Pre-existing
-    /// finding"): it is not held to the thresholds, and it is not changed here. If one of
-    /// these starts passing, its values changed, which is a visible change for every user.
-    func testTheShippedBlueKeepsTheFailuresTheStudyFound() {
-        let failing = { (appearance: AccentAppearance) in
-            self.checks(AccentPalette.shippedBlue, appearance).filter { $0.ratio < $0.threshold }.map(\.label)
-        }
-        XCTAssertEqual(failing(.light), ["text on #F2F2F7", "text on #FFFFFF", "text on backdrop #DDDFE3", "text on its 12 % pill"])
-        XCTAssertEqual(failing(.dark), ["text on its 12 % pill", "icon on key #3D3D3D"])
-    }
-
-    // MARK: - The values against palette.csv
-
-    /// The study's `palette.csv`, read from the repository: every `kept` row of the six
-    /// colours, and both blue rows, equal the values in `AccentPalette`.
-    func testTheValuesAreTheKeptRowsOfPaletteCSV() throws {
-        let csv = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .appendingPathComponent("docs/research/1186-accent-colour/palette.csv")
-        let lines = try String(contentsOf: csv, encoding: .utf8).split(separator: "\n").dropFirst()
-        let names: [String: AccentPalette] = [
-            "Violet": .violet, "Orchidée": .orchid, "Sarcelle": .teal, "Or": .gold, "Graphite": .graphite
+    /// Every check the two-tone rule promises, recomputed from the swatch alone. Empty when
+    /// everything reads at 4.5:1.
+    private func failures(_ s: AccentSwatch, _ appearance: AccentAppearance) -> [String] {
+        var checks: [(String, Double)] = [
+            ("ink is navy", s.onSurface == navy ? text : 0),
+            ("ink on surface", contrast(s.onSurface, s.surface)),
+            ("ink on surfaceGradientStart", contrast(s.onSurface, s.surfaceGradientStart)),
+            ("ink on surfaceGradientEnd", contrast(s.onSurface, s.surfaceGradientEnd))
         ]
-        var compared = 0
-        for line in lines {
-            let fields = line.split(separator: ",", omittingEmptySubsequences: false).map(String.init)
-            guard fields.count >= 10, fields[9] == "kept" else { continue }
-            let appearance: AccentAppearance = fields[1] == "dark" ? .dark : .light
-            let fromCSV = AccentSwatch(accent: try hex(fields[4]), highlight: try hex(fields[6]),
-                                       gradientStart: try hex(fields[7]), gradientEnd: try hex(fields[8]))
-            let inCode: AccentSwatch
-            switch (fields[0], fields[2]) {
-            case ("Bleu (shipped)", "shipped"): inCode = AccentPalette.blue.swatch(appearance)
-            case ("Bleu (shipped)", "solved"): inCode = AccentPalette.adjustedBlue(appearance)
-            case (let name, _):
-                inCode = try XCTUnwrap(names[name], "a kept colour the code does not have: \(name)").swatch(appearance)
-            }
-            XCTAssertEqual(inCode, fromCSV, "\(fields[0]) \(fields[1]) \(fields[2])")
-            compared += 1
+        let backgrounds = appearance == .light ? AccentDerivation.lightBackgrounds : AccentDerivation.darkBackgrounds
+        for background in backgrounds {
+            checks.append(("text on \(hex(background))", contrast(s.accent, background)))
+            checks.append(("highlight on \(hex(background))", contrast(s.highlight, background)))
         }
-        // 2 shipped blue + 2 adjusted blue + 5 colours × 2 appearances.
-        XCTAssertEqual(compared, 14)
+        if appearance == .dark {
+            checks.append(("dark text is the surface", s.accent == s.surface ? text : 0))
+        }
+        return checks.filter { $0.1 < text }.map { "\($0.0) \(String(format: "%.2f", $0.1))" }
     }
 
-    private func hex(_ field: String) throws -> UInt {
-        try XCTUnwrap(UInt(field.dropFirst(), radix: 16), "not a colour: \(field)")
+    // MARK: - The palette
+
+    func testThePaletteIsBlueThenTheSixPastelsThenCustom() {
+        XCTAssertEqual(AccentPalette.allCases.map(\.rawValue),
+                       ["blue", "lavender", "rose", "peach", "honey", "mint", "lagoon", "custom"])
     }
 
-    func testThePaletteIsTheSixColoursPierreKept() {
-        XCTAssertEqual(AccentPalette.allCases.map(\.rawValue), ["blue", "violet", "orchid", "teal", "gold", "graphite"])
+    func testEveryPastelReadsInBothModes() {
+        for palette in AccentPalette.allCases where palette.seedHue != nil {
+            for appearance in AccentAppearance.allCases {
+                XCTAssertEqual(failures(palette.swatch(appearance), appearance), [], "\(palette) \(appearance)")
+            }
+        }
     }
 
-    /// Blue is the shipped blue in both appearances: the default draws today's pixels.
+    /// Light mode has two tones: a pastel surface lighter than any background, and a text
+    /// tone darker than the surface. Dark mode has one.
+    func testLightModeHasAPastelSurfaceAndADeepTextTone() {
+        for palette in AccentPalette.allCases where palette.seedHue != nil {
+            let light = palette.swatch(.light)
+            XCTAssertNotEqual(light.surface, light.accent, "\(palette)")
+            XCTAssertGreaterThan(OKLCH(rgb: light.surface).lightness, 0.78, "\(palette) surface is a pastel")
+            XCTAssertLessThan(OKLCH(rgb: light.accent).lightness, 0.62, "\(palette) text is deep")
+            XCTAssertEqual(light.surface, palette.swatch(.dark).surface, "\(palette) one pastel in both modes")
+        }
+    }
+
+    /// Each pastel keeps its seed hue (within the rounding of 8-bit channels).
+    func testEveryPastelKeepsItsHue() {
+        for palette in AccentPalette.allCases {
+            guard let hue = palette.seedHue else { continue }
+            for value in [palette.swatch(.light).accent, palette.swatch(.light).surface] {
+                let delta = abs(OKLCH(rgb: value).hue - hue)
+                XCTAssertLessThan(min(delta, 360 - delta), 4, "\(palette) \(hex(value))")
+            }
+        }
+    }
+
+    /// Blue is the shipped blue in both appearances, white on it: the default draws today's
+    /// pixels, its fills included.
     func testBlueIsTheShippedBlueInBothAppearances() {
-        let shipped = AccentSwatch(accent: 0x3D7EFF, highlight: 0x6BA3FF, gradientStart: 0x6BA3FF, gradientEnd: 0x2563EB)
+        let shipped = AccentSwatch(accent: 0x3D7EFF, highlight: 0x6BA3FF, gradientStart: 0x6BA3FF, gradientEnd: 0x2563EB,
+                                   surface: 0x3D7EFF, surfaceGradientStart: 0x6BA3FF, surfaceGradientEnd: 0x2563EB,
+                                   onSurface: 0xFFFFFF)
         XCTAssertEqual(AccentPalette.blue.swatch(.light), shipped)
         XCTAssertEqual(AccentPalette.blue.swatch(.dark), shipped)
         XCTAssertEqual(AccentChoice.shippedBlue.swatch(.light), shipped)
         XCTAssertEqual(AccentChoice.shippedBlue.swatch(.dark), shipped)
+        XCTAssertEqual(AccentPalette.shippedBlue, shipped)
     }
 
-    func testTheAdjustedBlueIsKeptOnlyOnBlue() {
+    /// The adjusted blue keeps its #1186 values (`palette.csv`, "Bleu (shipped), solved").
+    func testTheAdjustedBlueKeepsItsValuesAndActsOnlyOnBlue() {
+        XCTAssertEqual(AccentPalette.adjustedBlue(.light),
+                       AccentSwatch(accent: 0x0D4DCA, highlight: 0x3E74CB, gradientStart: 0x3E74CB, gradientEnd: 0x0035AD))
+        XCTAssertEqual(AccentPalette.adjustedBlue(.dark),
+                       AccentSwatch(accent: 0x4886FF, highlight: 0x76AAFF, gradientStart: 0x76AAFF, gradientEnd: 0x306CEB))
         XCTAssertTrue(AccentChoice(palette: .blue, usesAdjustedBlue: true).usesAdjustedBlue)
-        XCTAssertEqual(AccentChoice(palette: .blue, usesAdjustedBlue: true).swatch(.light).accent, 0x0D4DCA)
         for palette in AccentPalette.allCases where palette != .blue {
-            let choice = AccentChoice(palette: palette, usesAdjustedBlue: true)
+            let choice = AccentChoice(palette: palette, usesAdjustedBlue: true, customColor: 0xF5B8D0)
             XCTAssertFalse(choice.usesAdjustedBlue, "\(palette)")
-            XCTAssertEqual(choice.swatch(.light), palette.swatch(.light))
+            XCTAssertNotEqual(choice.swatch(.light), AccentPalette.adjustedBlue(.light), "\(palette)")
         }
+    }
+
+    // MARK: - « Personnalisée »
+
+    /// Any pick, in both modes, passes every check: a 6 × 6 × 6 grid of sRGB and the
+    /// extremes (white, black, very pale yellows, near-blacks, primaries).
+    func testAnyPickReadsInBothModes() {
+        var picks: [UInt] = [0xFFFFFF, 0x000000, 0xFEFCDD, 0xFFFDE0, 0xFFF4B0, 0x101010, 0x0B0B0B, 0x11053B,
+                             0x1A0033, 0x808080, 0xFF0000, 0x00FF00, 0x0000FF, 0xFFFF00, 0x00FFFF, 0xFF00FF]
+        for r in stride(from: 0, through: 255, by: 51) {
+            for g in stride(from: 0, through: 255, by: 51) {
+                for b in stride(from: 0, through: 255, by: 51) { picks.append(UInt(r << 16 | g << 8 | b)) }
+            }
+        }
+        XCTAssertEqual(picks.count, 232)
+        for pick in picks {
+            for appearance in AccentAppearance.allCases {
+                let swatch = AccentChoice(palette: .custom, customColor: pick).swatch(appearance)
+                XCTAssertEqual(failures(swatch, appearance), [], "\(hex(pick)) \(appearance)")
+            }
+        }
+    }
+
+    /// The custom colour goes through the same rule as the presets: a pick on a preset's
+    /// seed gives that preset.
+    func testACustomColourFollowsThePresetsRule() {
+        let pick = AccentPalette.mint.swatch(.light).surface
+        let custom = AccentChoice(palette: .custom, customColor: pick).swatch(.light)
+        XCTAssertEqual(custom.surface, pick)
+        XCTAssertEqual(failures(custom, .light), [])
+    }
+
+    /// A very pale pick is darkened for light-mode text and kept (nearly) as the surface; a very dark
+    /// pick is kept as light-mode text and lightened into a pastel surface.
+    func testAVeryPaleAndAVeryDarkPick() {
+        let pale = AccentChoice(palette: .custom, customColor: 0xFEFCDD)
+        // Kept as the surface, up to the lightness cap (0.97) that leaves its gradient a lighter end.
+        XCTAssertGreaterThanOrEqual(OKLCH(rgb: pale.swatch(.light).surface).lightness, 0.965)
+        XCTAssertLessThan(OKLCH(rgb: pale.swatch(.light).accent).lightness, 0.6)
+        let dark = AccentChoice(palette: .custom, customColor: 0x11053B)
+        XCTAssertEqual(dark.swatch(.light).accent, 0x11053B, "a dark pick is already a text tone")
+        XCTAssertGreaterThan(OKLCH(rgb: dark.swatch(.dark).surface).lightness, 0.78)
+    }
+
+    func testCustomWithoutAColourIsBlue() {
+        XCTAssertEqual(AccentChoice(palette: .custom), .shippedBlue)
+        XCTAssertNil(AccentChoice(palette: .lavender, customColor: 0x123456).customColor)
+        XCTAssertEqual(AccentChoice(palette: .custom, customColor: 0x1_F5B8D0).customColor, 0xF5B8D0)
+    }
+
+    // MARK: - Migration of the #1186 colours
+
+    func testEveryOldStoredValueReadsAsItsPastel() {
+        XCTAssertEqual(AccentPalette(storedValue: "violet"), .lavender)
+        XCTAssertEqual(AccentPalette(storedValue: "rose"), .rose)
+        XCTAssertEqual(AccentPalette(storedValue: "teal"), .lagoon)
+        XCTAssertEqual(AccentPalette(storedValue: "gold"), .honey)
+        XCTAssertEqual(AccentPalette(storedValue: "graphite"), .blue)
+    }
+
+    func testAnUnknownStoredValueReadsAsBlue() {
+        for value in ["", "purple", "Blue", "LAVENDER", "🎨", "violet ", "1"] {
+            XCTAssertEqual(AccentPalette(storedValue: value), .blue, "'\(value)'")
+        }
+    }
+
+    func testEveryCurrentValueReadsAsItself() {
+        for palette in AccentPalette.allCases {
+            XCTAssertEqual(AccentPalette(storedValue: palette.rawValue), palette)
+        }
+    }
+
+    // MARK: - The README's table
+
+    /// Prints the table the proof README quotes:
+    /// `swift test --filter AccentPaletteTests/testPrintTheTable`.
+    func testPrintTheTable() {
+        func row(_ name: String, _ light: AccentSwatch, _ dark: AccentSwatch) -> String {
+            func ink(_ s: AccentSwatch) -> String { s.onSurface == navy ? "navy" : "white" }
+            return "| \(name) | \(hex(light.surface)) | \(ink(light)) \(String(format: "%.1f", contrast(light.onSurface, light.surface))) | "
+                + "\(hex(light.accent)) | \(String(format: "%.1f", AccentDerivation.lightBackgrounds.map { contrast(light.accent, $0) }.min() ?? 0)) | "
+                + "\(hex(dark.surface)) | \(ink(dark)) \(String(format: "%.1f", contrast(dark.onSurface, dark.surface))) |"
+        }
+        var lines: [String] = []
+        for palette in AccentPalette.allCases where palette != .custom {
+            lines.append(row("\(palette)", palette.swatch(.light), palette.swatch(.dark)))
+        }
+        for pick: UInt in [0xFEFCDD, 0x11053B] {
+            let choice = AccentChoice(palette: .custom, customColor: pick)
+            lines.append(row("custom \(hex(pick))", choice.swatch(.light), choice.swatch(.dark)))
+        }
+        print(lines.joined(separator: "\n"))
     }
 }
 
@@ -278,6 +241,61 @@ final class AccentSettingsTests: XCTestCase {
         XCTAssertEqual(AccentSettings.Keys.palette, "dictus.accent.palette")
         XCTAssertEqual(AccentSettings.Keys.proPaletteSwitch, "dictus.accent.proPaletteEnabled")
         XCTAssertEqual(AccentSettings.Keys.adjustedBlueSwitch, "dictus.accent.adjustedBlueEnabled")
+        XCTAssertEqual(AccentSettings.Keys.customColor, "dictus.accent.customColor")
+    }
+
+    // MARK: Migration (#1235)
+
+    /// A subscriber who picked a #1186 colour gets its pastel, with nothing rewritten.
+    func testAnOldStoredColourDrawsItsPastel() {
+        let expected: [String: AccentPalette] = [
+            "violet": .lavender, "rose": .rose, "teal": .lagoon, "gold": .honey, "graphite": .blue
+        ]
+        for (old, pastel) in expected {
+            defaults.set(old, forKey: AccentSettings.Keys.palette)
+            defaults.set(true, forKey: AccentSettings.Keys.proPaletteSwitch)
+            XCTAssertEqual(AccentSettings(store: defaults, channel: .testBuild).palette, pastel, old)
+            XCTAssertEqual(effective(.testBuild, pro: true), AccentChoice(palette: pastel), old)
+            XCTAssertEqual(defaults.string(forKey: AccentSettings.Keys.palette), old, "the stored value is left as is")
+        }
+    }
+
+    /// A stored value of the wrong type reads as blue, never crashes.
+    func testAStoredValueOfTheWrongTypeReadsAsBlue() {
+        defaults.set(true, forKey: AccentSettings.Keys.proPaletteSwitch)
+        defaults.set(42, forKey: AccentSettings.Keys.palette)
+        XCTAssertEqual(effective(.testBuild, pro: true), .shippedBlue)
+        defaults.set(Data([1, 2]), forKey: AccentSettings.Keys.palette)
+        XCTAssertEqual(effective(.testBuild, pro: true), .shippedBlue)
+    }
+
+    // MARK: « Personnalisée »
+
+    func testTheCustomColourIsStoredAndDrawn() {
+        let settings = AccentSettings(store: defaults, channel: .testBuild)
+        XCTAssertNil(settings.customColor)
+        settings.customColor = 0xF5B8D0
+        store(palette: .custom, proSwitch: true)
+        XCTAssertEqual(defaults.object(forKey: AccentSettings.Keys.customColor) as? Int, 0xF5B8D0)
+        XCTAssertEqual(effective(.testBuild, pro: true), AccentChoice(palette: .custom, customColor: 0xF5B8D0))
+        // Another colour keeps the pick for later.
+        store(palette: .mint)
+        XCTAssertEqual(effective(.testBuild, pro: true), AccentChoice(palette: .mint))
+        XCTAssertEqual(settings.customColor, 0xF5B8D0)
+        settings.customColor = nil
+        XCTAssertNil(defaults.object(forKey: AccentSettings.Keys.customColor))
+    }
+
+    /// Custom selected but no pick, or a pick out of range: blue.
+    func testCustomWithoutAValidPickDrawsBlue() {
+        store(palette: .custom, proSwitch: true)
+        XCTAssertEqual(effective(.testBuild, pro: true), .shippedBlue)
+        defaults.set(0x1000000, forKey: AccentSettings.Keys.customColor)
+        XCTAssertEqual(effective(.testBuild, pro: true), .shippedBlue)
+        defaults.set(-1, forKey: AccentSettings.Keys.customColor)
+        XCTAssertEqual(effective(.testBuild, pro: true), .shippedBlue)
+        defaults.set("pink", forKey: AccentSettings.Keys.customColor)
+        XCTAssertEqual(effective(.testBuild, pro: true), .shippedBlue)
     }
 
     func testBothSwitchesAreOffAndThePaletteIsBlueWhenNothingIsStored() {
@@ -288,7 +306,7 @@ final class AccentSettingsTests: XCTestCase {
     }
 
     func testAnUnknownStoredColourReadsAsBlue() {
-        defaults.set("rose", forKey: AccentSettings.Keys.palette)
+        defaults.set("magenta", forKey: AccentSettings.Keys.palette)
         defaults.set(true, forKey: AccentSettings.Keys.proPaletteSwitch)
         XCTAssertEqual(AccentSettings(store: defaults, channel: .testBuild).palette, .blue)
         XCTAssertEqual(effective(.testBuild, pro: true), .shippedBlue)
@@ -304,7 +322,7 @@ final class AccentSettingsTests: XCTestCase {
 
     /// A colour stored but its switch off: blue, and the entitlement is not even read.
     func testAStoredColourWithItsSwitchOffDrawsBlue() {
-        store(palette: .violet, proSwitch: false)
+        store(palette: .lavender, proSwitch: false)
         XCTAssertEqual(effective(.testBuild, pro: true), .shippedBlue)
         XCTAssertEqual(proReads, 0)
     }
@@ -312,17 +330,17 @@ final class AccentSettingsTests: XCTestCase {
     // MARK: The Pro palette
 
     func testTheStoredColourActsWithItsSwitchOnAndPro() {
-        store(palette: .teal, proSwitch: true)
-        XCTAssertEqual(effective(.testBuild, pro: true), AccentChoice(palette: .teal))
+        store(palette: .lagoon, proSwitch: true)
+        XCTAssertEqual(effective(.testBuild, pro: true), AccentChoice(palette: .lagoon))
     }
 
     /// Not Pro (never subscribed, or Pro lapsed): blue, and the choice is kept for when Pro
     /// comes back.
     func testWithoutProTheColourIsBlueAndTheChoiceIsKept() {
-        store(palette: .orchid, proSwitch: true)
+        store(palette: .rose, proSwitch: true)
         XCTAssertEqual(effective(.testBuild, pro: false), .shippedBlue)
-        XCTAssertEqual(defaults.string(forKey: AccentSettings.Keys.palette), "orchid")
-        XCTAssertEqual(effective(.testBuild, pro: true), AccentChoice(palette: .orchid))
+        XCTAssertEqual(defaults.string(forKey: AccentSettings.Keys.palette), "rose")
+        XCTAssertEqual(effective(.testBuild, pro: true), AccentChoice(palette: .rose))
     }
 
     // MARK: The adjusted blue
@@ -336,8 +354,8 @@ final class AccentSettingsTests: XCTestCase {
 
     /// Both switches on: a subscriber's colour wins, and the adjusted blue is what blue is.
     func testTheAdjustedBlueAppliesToBlueOnly() {
-        store(palette: .gold, proSwitch: true, adjustedSwitch: true)
-        XCTAssertEqual(effective(.testBuild, pro: true), AccentChoice(palette: .gold))
+        store(palette: .honey, proSwitch: true, adjustedSwitch: true)
+        XCTAssertEqual(effective(.testBuild, pro: true), AccentChoice(palette: .honey))
         // Pro lapses: back to blue, the adjusted one.
         XCTAssertEqual(effective(.testBuild, pro: false), AccentChoice(palette: .blue, usesAdjustedBlue: true))
         // A subscriber who kept blue.
@@ -350,7 +368,7 @@ final class AccentSettingsTests: XCTestCase {
     /// The App Store build draws today's blue whatever is stored, and reads neither the
     /// store nor the entitlement.
     func testTheAppStoreDrawsTheShippedBlueWhateverIsStored() {
-        store(palette: .violet, proSwitch: true, adjustedSwitch: true)
+        store(palette: .lavender, proSwitch: true, adjustedSwitch: true)
         XCTAssertEqual(effective(.appStore, pro: true), .shippedBlue)
         XCTAssertEqual(effective(.appStore, pro: false), .shippedBlue)
         XCTAssertEqual(storeReads, 0)
@@ -367,7 +385,7 @@ final class AccentSettingsTests: XCTestCase {
     /// The instance API gives the same answer as the rule (Pro read from the real
     /// entitlement, so only the App Store case is pinned here).
     func testTheInstanceRuleIsTheStaticOne() {
-        store(palette: .violet, proSwitch: true, adjustedSwitch: true)
+        store(palette: .lavender, proSwitch: true, adjustedSwitch: true)
         XCTAssertEqual(AccentSettings(store: defaults, channel: .appStore).effective, .shippedBlue)
     }
 
@@ -423,8 +441,10 @@ final class AccentSettingsTests: XCTestCase {
     /// Every other colour draws its dark values: the island and the banner are dark in
     /// light mode too.
     func testTheLiveActivityDrawsAProColourInItsDarkValues() {
-        for palette in AccentPalette.allCases where palette != .blue {
+        for palette in AccentPalette.allCases where palette.seedHue != nil {
             XCTAssertEqual(AccentChoice(palette: palette).liveActivitySwatch, palette.swatch(.dark), "\(palette)")
         }
+        let custom = AccentChoice(palette: .custom, customColor: 0x11053B)
+        XCTAssertEqual(custom.liveActivitySwatch, AccentDerivation.swatch(from: 0x11053B, .dark))
     }
 }

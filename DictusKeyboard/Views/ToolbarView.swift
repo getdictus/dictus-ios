@@ -1215,6 +1215,9 @@ struct ToolbarView: View {
 /// representable a new identity, and SwiftUI builds a new control through `makeUIView`, the
 /// path that draws at once. The shipped blue is one value in both appearances, so with the
 /// switches off the key never moves and the control lives as it did before #1186.
+///
+/// The key holds both values drawn, fill and ink (#1235): a pastel fill carries navy, blue
+/// carries white, and a change of either must build a new control.
 private struct ToolbarPasteControl: View {
     /// The pill's height. The width stays the control's own, which fits its title.
     let height: CGFloat
@@ -1225,10 +1228,17 @@ private struct ToolbarPasteControl: View {
     var body: some View {
         // Reading the theme here makes this body depend on it (Observation).
         let appearance: AccentAppearance = colorScheme == .dark ? .dark : .light
-        let drawn = AccentTheme.shared.choice.swatch(appearance).accent
+        let swatch = AccentTheme.shared.choice.swatch(appearance)
+        let drawn = PasteControlColours(background: swatch.surface, foreground: swatch.onSurface)
         PasteControlRepresentable(height: height, appearance: appearance, onPaste: onPaste)
             .id(drawn)
     }
+}
+
+/// The two values a `UIPasteControl` freezes at creation, as the identity that rebuilds it.
+private struct PasteControlColours: Hashable {
+    let background: UInt
+    let foreground: UInt
 }
 
 /// The `UIPasteControl` itself, built once per identity of `ToolbarPasteControl`.
@@ -1247,8 +1257,9 @@ private struct PasteControlRepresentable: UIViewRepresentable {
         let configuration = UIPasteControl.Configuration()
         configuration.displayMode = .iconAndLabel
         configuration.cornerStyle = .capsule
-        configuration.baseBackgroundColor = UIColor(Color.dictusAccent).resolvedColor(with: traits)
-        configuration.baseForegroundColor = .white
+        // The accent as a fill and its ink (#1235): white on blue, navy on a pastel.
+        configuration.baseBackgroundColor = UIColor(Color.dictusAccentSurface).resolvedColor(with: traits)
+        configuration.baseForegroundColor = UIColor(Color.dictusOnAccent).resolvedColor(with: traits)
         let control = UIPasteControl(configuration: configuration)
         // `target` is weak; SwiftUI keeps the coordinator alive as long as the view.
         control.target = context.coordinator

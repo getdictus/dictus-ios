@@ -234,12 +234,12 @@ struct KeyboardPanelView: View {
             .lineLimit(1)
             // The three pills plus a language name have to fit a 320 pt row.
             .minimumScaleFactor(0.75)
-            .foregroundColor(isSelected ? .white : .secondary)
+            .foregroundColor(isSelected ? .dictusOnAccent : .secondary)
             .padding(.horizontal, 8)
             .frame(height: 28)
             .background(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(isSelected ? Color.dictusAccent : Color(.tertiarySystemFill))
+                    .fill(isSelected ? Color.dictusAccentSurface : Color(.tertiarySystemFill))
             )
             // Visually 28 pt, tappable over the full row: a 28 pt target in a
             // keyboard panel is small enough to miss, and the row has the height

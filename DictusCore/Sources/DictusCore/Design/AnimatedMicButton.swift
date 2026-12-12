@@ -205,11 +205,11 @@ public struct AnimatedMicButton: View {
                                 .lineLimit(1)
                         }
                     }
-                    .foregroundColor(.white)
+                    .foregroundColor(glyphColor)
                 } else {
                     Image(systemName: "mic.fill")
                         .font(.system(size: isPill ? pillMetrics.glyphSize : 16, weight: .medium))
-                        .foregroundColor(.white)
+                        .foregroundColor(glyphColor)
                         .scaleEffect(status == .recording ? pulseScale * 0.9 + 0.1 : 1.0)
                 }
 
@@ -250,12 +250,22 @@ public struct AnimatedMicButton: View {
     private var armedBadge: some View {
         if let badge {
             badgeContent(badge)
-                .foregroundColor(.dictusAccent)
+                .foregroundColor(badgeGlyphColor)
                 .frame(width: badgeDiameter, height: badgeDiameter)
                 .background(Circle().fill(.white))
                 .shadow(color: .black.opacity(0.18), radius: 1.5, y: 0.5)
                 .offset(x: badgeOffset.width, y: badgeOffset.height)
         }
+    }
+
+    /// The badge glyph on its white disc. Blue draws the accent, as it always has. A Pro
+    /// colour draws its light-mode text tone in both appearances (#1235): in dark mode the
+    /// accent is the pastel, too pale on white, while the text tone reads at 4.5:1 or more
+    /// on #FFFFFF.
+    private var badgeGlyphColor: Color {
+        let choice = AccentTheme.shared.choice
+        guard choice.palette != .blue else { return .dictusAccent }
+        return Color(hex: choice.swatch(.light).accent)
     }
 
     /// Text rides smaller than a glyph, and rounded.
@@ -368,7 +378,18 @@ public struct AnimatedMicButton: View {
         case .transcribing, .processing:
             return .dictusAccentHighlight.opacity(0.5)
         default:
-            return restingFace?.fill ?? .dictusAccent
+            return restingFace?.fill ?? .dictusAccentSurface
+        }
+    }
+
+    /// The glyph: white on red and on the post-recording stages, as always; at rest the ink
+    /// of the accent's fill (#1235), white on blue and navy on a pastel.
+    private var glyphColor: Color {
+        switch status {
+        case .recording, .transcribing, .processing:
+            return .white
+        default:
+            return .dictusOnAccent
         }
     }
 

@@ -372,10 +372,10 @@ struct VoiceNoteReaderView: View {
                 } label: {
                     Text("Insert", comment: "Primary button of the keyboard's voice note reader: writes the transcript into the text field (#637).")
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(.dictusOnAccent)
                         .frame(maxWidth: .infinity)
                         .frame(height: 44)
-                        .background(Capsule().fill(Color.dictusAccent))
+                        .background(Capsule().fill(Color.dictusAccentSurface))
                         .contentShape(Capsule())
                 }
                 .buttonStyle(GlassPressStyle())

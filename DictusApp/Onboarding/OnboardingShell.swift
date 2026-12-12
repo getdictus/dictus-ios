@@ -482,7 +482,7 @@ struct OnboardingPrimaryButton: View {
         Button(action: action) {
             title
                 .font(.title3.weight(.semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.dictusOnAccent)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity)
@@ -496,31 +496,32 @@ struct OnboardingPrimaryButton: View {
     }
 }
 
-/// The blue capsule behind `OnboardingPrimaryButton`.
+/// The blue capsule behind `OnboardingPrimaryButton`: the accent's fill (#1235), a pastel on a
+/// Pro colour, with `dictusOnAccent` on it.
 private struct PrimaryCapsuleBackground: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 26, *) {
             content
-                .glassEffect(.regular.tint(.dictusAccent).interactive(), in: Capsule())
+                .glassEffect(.regular.tint(.dictusAccentSurface).interactive(), in: Capsule())
         } else {
             content
                 .background(
                     Capsule().fill(
                         LinearGradient(
-                            colors: [Self.topColor, .dictusAccent],
+                            colors: [Self.topColor, .dictusAccentSurface],
                             startPoint: .top,
                             endPoint: .bottom
                         )
                     )
                 )
-                .shadow(color: .dictusAccent.opacity(0.3), radius: 12, y: 4)
+                .shadow(color: .dictusAccentSurface.opacity(0.3), radius: 12, y: 4)
         }
     }
 
     /// The gradient's top: the lighter blue it has always had (#5C9BFF) on blue, the accent's
-    /// lighter companion on a Pro colour (#1235), so the capsule never runs from blue into it.
+    /// fill's lighter end on a Pro colour (#1235), so the capsule never runs from blue into it.
     private static var topColor: Color {
-        AccentTheme.shared.choice.palette == .blue ? Color(hex: 0x5C9BFF) : .dictusAccentHighlight
+        AccentTheme.shared.choice.palette == .blue ? Color(hex: 0x5C9BFF) : .dictusAccentSurfaceGradientStart
     }
 }
 
@@ -801,9 +802,9 @@ struct OnboardingStepBadge: View {
     var body: some View {
         Text(verbatim: "\(number)")
             .font(.footnote.weight(.semibold))
-            .foregroundStyle(isLit ? Color.white : Color.secondary)
+            .foregroundStyle(isLit ? Color.dictusOnAccent : Color.secondary)
             .frame(width: 26, height: 26)
-            .background(Circle().fill(isLit ? Color.dictusAccent : Color.primary.opacity(0.08)))
+            .background(Circle().fill(isLit ? Color.dictusAccentSurface : Color.primary.opacity(0.08)))
             .animation(.easeInOut(duration: 0.25), value: isLit)
     }
 }

@@ -1195,7 +1195,7 @@
       }
     },
     "Accent color" : {
-      "comment" : "Settings › Appearance (#1186): header above the six color swatches.",
+      "comment" : "Settings › Appearance (#1186): header above the color tiles.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1514,6 +1514,52 @@
         }
       }
     },
+    "Custom" : {
+      "comment" : "Settings › Appearance (#1235): the accent color the user picks with the system color picker.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personnalisée"
+          }
+        }
+      }
+    },
+    "Dark" : {
+      "comment" : "Settings › Appearance (#1235): chip showing the custom color's dark-mode fill.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dunkel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscuro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sombre"
+          }
+        }
+      }
+    },
     "Dictus blue" : {
       "comment" : "Settings › App icon: the default icon, the brand blue (#1235).",
       "localizations" : {
@@ -1537,54 +1583,31 @@
         }
       }
     },
-    "Gold" : {
-      "comment" : "Settings › Appearance (#1186): the accent color Or.",
+    "Dictus keeps the hue and adjusts the lightness so text on the color stays readable, in light and dark mode." : {
+      "comment" : "Settings › Appearance (#1235): footer under the swatches when the custom color is selected.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gold"
+            "value" : "Dictus behält den Farbton und passt die Helligkeit an, damit Text auf der Farbe im hellen und im dunklen Modus lesbar bleibt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oro"
+            "value" : "Dictus conserva el tono y ajusta la luminosidad para que el texto sobre el color siga siendo legible, en modo claro y oscuro."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Or"
-          }
-        }
-      }
-    },
-    "Graphite" : {
-      "comment" : "Settings › Appearance (#1186): the accent color Graphite, a blue grey.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Graphit"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grafito"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Graphite"
+            "value" : "Dictus garde la teinte et ajuste la clarté pour que le texte sur la couleur reste lisible, en mode clair comme en mode sombre."
           }
         }
       }
     },
     "Honey" : {
-      "comment" : "Settings › App icon: a pastel yellow icon (#1235).",
+      "comment" : "A pastel yellow (#1235): an accent color in Settings › Appearance, and an icon in Settings › App icon.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1607,7 +1630,7 @@
       }
     },
     "Lagoon" : {
-      "comment" : "Settings › App icon: a pastel blue-green icon (#1235).",
+      "comment" : "A pastel blue-green (#1235): an accent color in Settings › Appearance, and an icon in Settings › App icon.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1630,7 +1653,7 @@
       }
     },
     "Lavender" : {
-      "comment" : "Settings › App icon: a pastel blue-violet icon (#1235).",
+      "comment" : "A pastel blue-violet (#1235): an accent color in Settings › Appearance, and an icon in Settings › App icon.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1648,6 +1671,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lavande"
+          }
+        }
+      }
+    },
+    "Light" : {
+      "comment" : "Settings › Appearance (#1235): chip showing the custom color's light-mode fill.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hell"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clair"
           }
         }
       }
@@ -1676,7 +1722,7 @@
       }
     },
     "Mint" : {
-      "comment" : "Settings › App icon: a pastel green icon (#1235).",
+      "comment" : "A pastel green (#1235): an accent color in Settings › Appearance, and an icon in Settings › App icon.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1720,6 +1766,75 @@
         }
       }
     },
+    "Peach" : {
+      "comment" : "Settings › Appearance (#1235): the pastel accent color Pêche.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pfirsich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melocotón"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pêche"
+          }
+        }
+      }
+    },
+    "Pick a custom color" : {
+      "comment" : "Settings › Appearance (#1235): VoiceOver label of the system color well on the Custom tile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Farbe wählen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir un color personalizado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir une couleur personnalisée"
+          }
+        }
+      }
+    },
+    "Picked" : {
+      "comment" : "Settings › Appearance (#1235): chip showing the color picked for Custom.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewählt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisie"
+          }
+        }
+      }
+    },
     "Pistachio" : {
       "comment" : "Settings › App icon: a pastel yellow-green icon (#1235).",
       "localizations" : {
@@ -1744,7 +1859,7 @@
       }
     },
     "Rose" : {
-      "comment" : "Settings › App icon: a pastel pink icon (#1235).",
+      "comment" : "A pastel pink (#1235): an accent color in Settings › Appearance, and an icon in Settings › App icon.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1762,6 +1877,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rose"
+          }
+        }
+      }
+    },
+    "Text" : {
+      "comment" : "Settings › Appearance (#1235): chip showing the custom color's light-mode text tone.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte"
+          }
+        }
+      }
+    },
+    "The app, the keyboard, the logo and the Live Activity use this color." : {
+      "comment" : "Settings › Appearance (#1235): footer under the swatches for a Dictus Pro subscriber.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App, die Tastatur, das Logo und die Live-Aktivität verwenden diese Farbe."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app, el teclado, el logo y la Actividad en vivo usan este color."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app, le clavier, le logo et la Live Activity prennent cette couleur."
           }
         }
       }
@@ -6140,29 +6301,6 @@
         }
       }
     },
-    "Orchid" : {
-      "comment" : "Settings › Appearance (#1186): the accent color Orchidée, a pink purple.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Orchidee"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Orquídea"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Orchidée"
-          }
-        }
-      }
-    },
     "Paste transcription" : {
       "comment" : "Settings › Keyboard › Experiments: toggle for the keyboard pill that pastes a dictation the keyboard could not insert (#881).",
       "localizations" : {
@@ -6596,52 +6734,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisie par glissement"
-          }
-        }
-      }
-    },
-    "Teal" : {
-      "comment" : "Settings › Appearance (#1186): the accent color Sarcelle, a blue green.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Petrol"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verde azulado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sarcelle"
-          }
-        }
-      }
-    },
-    "The app and the keyboard use this color." : {
-      "comment" : "Settings › Appearance (#1186): footer under the swatches for a Dictus Pro user.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die App und die Tastatur verwenden diese Farbe."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La app y el teclado usan este color."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’app et le clavier utilisent cette couleur."
           }
         }
       }
@@ -7891,29 +7983,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Type"
-          }
-        }
-      }
-    },
-    "Violet" : {
-      "comment" : "Settings › Appearance (#1186): the accent color Violet.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Violett"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Violeta"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Violet"
           }
         }
       }

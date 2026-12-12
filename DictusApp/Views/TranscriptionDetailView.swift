@@ -84,8 +84,8 @@ struct TranscriptionDetailView: View {
                 )
                 .frame(maxWidth: .infinity)
                 .padding()
-                .background(showCopiedFeedback ? Color.dictusSuccess : Color.dictusAccent)
-                .foregroundColor(.white)
+                .background(showCopiedFeedback ? Color.dictusSuccess : Color.dictusAccentSurface)
+                .foregroundColor(showCopiedFeedback ? .white : .dictusOnAccent)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
             }
             .buttonStyle(GlassPressStyle())

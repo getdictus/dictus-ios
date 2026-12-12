@@ -110,11 +110,11 @@ struct SmartModePickPage: View {
             HStack(spacing: 14) {
                 Image(systemName: mode.icon)
                     .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(isSelected ? Color.white : Color.dictusAccent)
+                    .foregroundStyle(isSelected ? Color.dictusOnAccent : Color.dictusAccent)
                     .frame(width: 40, height: 40)
                     .background(
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(isSelected ? Color.dictusAccent : Color.dictusBackground)
+                            .fill(isSelected ? Color.dictusAccentSurface : Color.dictusBackground)
                     )
 
                 VStack(alignment: .leading, spacing: 2) {
@@ -218,13 +218,13 @@ struct SmartModePickPage: View {
         } label: {
             Text(verbatim: mode.displayName)
                 .font(.body.weight(isSelected ? .semibold : .regular))
-                .foregroundStyle(isSelected ? Color.white : Color.primary)
+                .foregroundStyle(isSelected ? Color.dictusOnAccent : Color.primary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)
                 .background(
-                    Capsule().fill(isSelected ? Color.dictusAccent : Color.dictusBackground)
+                    Capsule().fill(isSelected ? Color.dictusAccentSurface : Color.dictusBackground)
                 )
                 .overlay(
                     Capsule().strokeBorder(isSelected ? Color.clear : Color.primary.opacity(0.08), lineWidth: 1)
@@ -275,10 +275,10 @@ private struct SelectionMark: View {
         ZStack {
             if isSelected {
                 Circle()
-                    .fill(Color.dictusAccent)
+                    .fill(Color.dictusAccentSurface)
                 Image(systemName: "checkmark")
                     .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.dictusOnAccent)
             } else {
                 Circle()
                     .strokeBorder(Color.secondary.opacity(0.5), lineWidth: 2)
