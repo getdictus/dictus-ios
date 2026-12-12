@@ -1493,6 +1493,29 @@
         }
       }
     },
+    "iPhone Duo: split keyboard" : {
+      "comment" : "Experiments switch (issue #1190).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo: geteilte Tastatur"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo: teclado dividido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo : clavier séparé"
+          }
+        }
+      }
+    },
     "Offers Cohere Transcribe 2 Nano in Models, to download and dictate with from the app and the keyboard. TestFlight and Debug builds only." : {
       "comment" : "Settings › Keyboard › Experiments: footer under Cohere Nano model (#1164).",
       "localizations" : {
@@ -5795,6 +5818,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Désactivées par défaut. Ces fonctions peuvent changer ou disparaître."
+          }
+        }
+      }
+    },
+    "On an iPhone Duo open and held upright, the keyboard's ☰ menu can split the keyboard in two halves for your thumbs. Folded or turned, the keyboard stays joined." : {
+      "comment" : "Footer of the iPhone Duo split keyboard switch on the Experiments page (issue #1190).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf einem aufgeklappten, aufrecht gehaltenen iPhone Duo kann das ☰-Menü der Tastatur sie für die Daumen in zwei Hälften teilen. Zugeklappt oder gedreht bleibt die Tastatur verbunden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En un iPhone Duo abierto y en vertical, el menú ☰ del teclado puede dividirlo en dos mitades para los pulgares. Plegado o girado, el teclado queda unido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur un iPhone Duo ouvert et tenu droit, le menu ☰ du clavier peut le séparer en deux moitiés pour les pouces. Plié ou tourné, le clavier reste joint."
           }
         }
       }

@@ -138,6 +138,13 @@ public enum SharedKeys {
     /// Bool, default false: a tap near the edge between two letters types the one the word
     /// being typed needs next (#949). Read through `KeyboardFeatureSettings.isKeyTargetsEffective`.
     public static let keyboardKeyTargets = "dictus.keyboard.keyTargets"
+    /// Bool, default false: the iPhone Duo's split keyboard (#1190), the Experiments switch. On,
+    /// the ☰ panel offers « Séparé » on a foldable iPhone. Read through
+    /// `KeyboardFeatureSettings.isDuoSplitEffective`.
+    public static let keyboardDuoSplit = "dictus.keyboard.duoSplit"
+    /// Bool, default false (joined): the ☰ panel's « Joint » / « Séparé » choice (#1190). Acts
+    /// only with `keyboardDuoSplit` on, and only on the Duo open upright (`DuoSplitKeyboard`).
+    public static let keyboardDuoSplitSelected = "dictus.keyboard.duoSplitSelected"
     /// String, an `AppDistribution` raw value (`debug`, `testFlight`, `appStore`): where the
     /// app says it was installed from, written by the app at each activation. The keyboard
     /// reads it to know whether the Experiments page exists, which its own receipt cannot
