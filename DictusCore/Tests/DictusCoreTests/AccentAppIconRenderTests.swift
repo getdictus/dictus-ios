@@ -55,7 +55,7 @@ final class AccentAppIconRenderTests: XCTestCase {
     func testTheRendererDrawsTheShippedBrandIcon() throws {
         for variant in Variant.allCases {
             let shipped = try Self.pixels(of: Self.pngURL(set: "AppIcon", variant: variant))
-            let rendered = try Self.pixels(of: Self.render(.blue, variant))
+            let rendered = try Self.pixels(of: try Self.render(.blue, variant))
             Self.assertClose(rendered, shipped, "brand \(variant)", edgeShare: 0.012)
         }
     }
@@ -71,7 +71,7 @@ final class AccentAppIconRenderTests: XCTestCase {
                 let url = Self.pngURL(set: set, variant: variant)
                 XCTAssertTrue(FileManager.default.fileExists(atPath: url.path), "missing \(url.lastPathComponent)")
                 let committed = try Self.pixels(of: url)
-                let rendered = try Self.pixels(of: Self.render(palette, variant))
+                let rendered = try Self.pixels(of: try Self.render(palette, variant))
                 Self.assertClose(rendered, committed, "\(set) \(variant)", edgeShare: 0.001)
             }
         }
@@ -88,13 +88,12 @@ final class AccentAppIconRenderTests: XCTestCase {
     ///   set does: the tile is already dark.
     /// - tinted: three white bars on black, the same for every colour, because iOS draws the
     ///   tinted icon from its luminance in the user's tint.
-    static func render(_ palette: AccentPalette, _ variant: Variant) -> CGImage {
+    static func render(_ palette: AccentPalette, _ variant: Variant) throws -> CGImage {
         let space = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
-        // swiftlint:disable:next force_unwrapping
-        let context = CGContext(
+        guard let context = CGContext(
             data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0,
             space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
-        )!
+        ) else { throw RenderError.draw("bitmap context") }
         // SVG space: origin top-left, 80 units across.
         let scale = CGFloat(side) / DictusLogoGeometry.referenceTileSide
         context.translateBy(x: 0, y: CGFloat(side))
@@ -107,8 +106,8 @@ final class AccentAppIconRenderTests: XCTestCase {
         }
         /// Fills the current clip with a linear gradient. Not `drawLinearGradient`: that one
         /// dithers, and the noise made each PNG twelve times the brand one's size.
-        func fillGradient(_ from: (UInt, CGFloat), _ to: (UInt, CGFloat), start: CGPoint, end: CGPoint) {
-            let image = gradientImage(from: from, to: to, start: start, end: end, scale: scale, space: space)
+        func fillGradient(_ from: (UInt, CGFloat), _ to: (UInt, CGFloat), start: CGPoint, end: CGPoint) throws {
+            let image = try gradientImage(from: from, to: to, start: start, end: end, scale: scale, space: space)
             context.saveGState()
             // The image is drawn in an unflipped space; the clip stays where it was set.
             context.translateBy(x: 0, y: DictusLogoGeometry.referenceTileSide)
@@ -131,7 +130,7 @@ final class AccentAppIconRenderTests: XCTestCase {
             context.saveGState()
             context.addPath(tilePath)
             context.clip()
-            fillGradient((colors.tileStart, 1), (colors.tileEnd, 1), start: diagonal.0, end: diagonal.1)
+            try fillGradient((colors.tileStart, 1), (colors.tileEnd, 1), start: diagonal.0, end: diagonal.1)
             context.restoreGState()
 
             context.saveGState()
@@ -139,7 +138,7 @@ final class AccentAppIconRenderTests: XCTestCase {
             context.setLineWidth(DictusLogoGeometry.referenceTileStrokeWidth)
             context.replacePathWithStrokedPath()
             context.clip()
-            fillGradient((colors.rim, 0.5), (colors.rim, 0), start: diagonal.0, end: diagonal.1)
+            try fillGradient((colors.rim, 0.5), (colors.rim, 0), start: diagonal.0, end: diagonal.1)
             context.restoreGState()
         }
 
@@ -161,7 +160,7 @@ final class AccentAppIconRenderTests: XCTestCase {
                 context.fill(bar)
             } else if index == 1 {
                 // The SVG's gradient runs from the bar's top-left to its bottom-right.
-                fillGradient((colors.barStart, 1), (colors.barEnd, 1),
+                try fillGradient((colors.barStart, 1), (colors.barEnd, 1),
                              start: CGPoint(x: bar.minX, y: bar.minY), end: CGPoint(x: bar.maxX, y: bar.maxY))
             } else {
                 context.setFillColor(color(0xFFFFFF, sideOpacities[index]))
@@ -169,8 +168,8 @@ final class AccentAppIconRenderTests: XCTestCase {
             }
             context.restoreGState()
         }
-        // swiftlint:disable:next force_unwrapping
-        return context.makeImage()!
+        guard let image = context.makeImage() else { throw RenderError.draw("icon image") }
+        return image
     }
 
     /// A `side` × `side` image of a linear gradient from `start` to `end` (SVG units, top-left
@@ -179,7 +178,7 @@ final class AccentAppIconRenderTests: XCTestCase {
     private static func gradientImage(
         from: (rgb: UInt, alpha: CGFloat), to: (rgb: UInt, alpha: CGFloat),
         start: CGPoint, end: CGPoint, scale: CGFloat, space: CGColorSpace
-    ) -> CGImage {
+    ) throws -> CGImage {
         func channels(_ rgb: UInt) -> [CGFloat] {
             [CGFloat((rgb >> 16) & 0xFF), CGFloat((rgb >> 8) & 0xFF), CGFloat(rgb & 0xFF)]
         }
@@ -208,12 +207,12 @@ final class AccentAppIconRenderTests: XCTestCase {
             }
         }
         let bytes = pixels.withUnsafeBytes { Data($0) }
-        // swiftlint:disable:next force_unwrapping
-        let provider = CGDataProvider(data: bytes as CFData)!
-        // swiftlint:disable:next force_unwrapping
-        return CGImage(width: side, height: side, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: side * 4, space: space,
-                       bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
-                       provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)!
+        guard let provider = CGDataProvider(data: bytes as CFData),
+              let image = CGImage(width: side, height: side, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: side * 4, space: space,
+                                  bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
+                                  provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)
+        else { throw RenderError.draw("gradient image") }
+        return image
     }
 
     // MARK: - Files
@@ -226,7 +225,7 @@ final class AccentAppIconRenderTests: XCTestCase {
             guard let destination = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil) else {
                 throw RenderError.write(url)
             }
-            CGImageDestinationAddImage(destination, render(palette, variant), nil)
+            CGImageDestinationAddImage(destination, try render(palette, variant), nil)
             guard CGImageDestinationFinalize(destination) else { throw RenderError.write(url) }
         }
         try contentsJSON(set: set).write(to: folder.appendingPathComponent("Contents.json"), atomically: true, encoding: .utf8)
@@ -274,6 +273,7 @@ final class AccentAppIconRenderTests: XCTestCase {
     }
 
     enum RenderError: Error {
+        case draw(String)
         case read(URL)
         case write(URL)
     }
