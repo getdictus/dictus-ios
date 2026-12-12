@@ -1,0 +1,3 @@
+[2026-12-12T17:33:55Z] DEBUG   [keyboard] <APP> diagnosticProbe component=AppIconSwitcher instanceID=app action=setAlternateIconName details=icon=AppIcon-Lagoon reason=entitlement isPro=true ok
+[2026-12-12T17:34:37Z] DEBUG   [keyboard] <APP> diagnosticProbe component=AppIconSwitcher instanceID=app action=setAlternateIconName details=icon=primary reason=entitlement isPro=false ok
+[2026-12-12T17:35:26Z] DEBUG   [keyboard] <APP> diagnosticProbe component=AppIconSwitcher instanceID=app action=setAlternateIconName details=icon=AppIcon-Lagoon reason=entitlement isPro=true ok
