@@ -205,11 +205,11 @@ public struct AnimatedMicButton: View {
                                 .lineLimit(1)
                         }
                     }
-                    .foregroundColor(.white)
+                    .foregroundColor(glyphColor)
                 } else {
                     Image(systemName: "mic.fill")
                         .font(.system(size: isPill ? pillMetrics.glyphSize : 16, weight: .medium))
-                        .foregroundColor(.white)
+                        .foregroundColor(glyphColor)
                         .scaleEffect(status == .recording ? pulseScale * 0.9 + 0.1 : 1.0)
                 }
 
@@ -368,7 +368,18 @@ public struct AnimatedMicButton: View {
         case .transcribing, .processing:
             return .dictusAccentHighlight.opacity(0.5)
         default:
-            return restingFace?.fill ?? .dictusAccent
+            return restingFace?.fill ?? .dictusAccentSurface
+        }
+    }
+
+    /// The glyph: white on red and on the post-recording stages, as always; at rest the ink
+    /// of the accent's fill (#1235), white on blue and navy on a pastel.
+    private var glyphColor: Color {
+        switch status {
+        case .recording, .transcribing, .processing:
+            return .white
+        default:
+            return .dictusOnAccent
         }
     }
 

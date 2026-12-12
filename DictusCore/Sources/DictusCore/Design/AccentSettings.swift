@@ -30,10 +30,15 @@ public struct AccentSettings {
     /// The App Group keys. Their values are what a test writes with
     /// `xcrun simctl spawn <udid> defaults write group.solutions.pivi.dictus <key> …`.
     public enum Keys {
-        /// String, an `AccentPalette` raw value (`blue`, `violet`, `orchid`, `teal`, `gold`,
-        /// `graphite`). The colour a subscriber picked. Absent or unknown: blue. Kept when
-        /// Pro lapses, so the colour comes back with Pro.
+        /// String, an `AccentPalette` raw value (`blue`, `lavender`, `rose`, `peach`,
+        /// `honey`, `mint`, `lagoon`, `custom`). The colour a subscriber picked. Kept when Pro
+        /// lapses, so the colour comes back with Pro. Absent: blue. A value of the first
+        /// palette (`violet`, `orchid`, `teal`, `gold`, `graphite`, #1186) reads as its
+        /// pastel (`AccentPalette.init(storedValue:)`); anything else unknown, as blue.
         public static let palette = "dictus.accent.palette"
+        /// Int, a 24-bit RGB value (`0xF5B8D0`): the colour picked for `custom`. Kept when
+        /// another colour is chosen, so « Personnalisée » shows it again.
+        public static let customColor = "dictus.accent.customColor"
         /// Bool, default false: the Pro palette switch. Test builds only.
         public static let proPaletteSwitch = "dictus.accent.proPaletteEnabled"
         /// Bool, default false: the adjusted blue switch. Test builds only.
@@ -74,6 +79,18 @@ public struct AccentSettings {
     public var palette: AccentPalette {
         get { Self.storedPalette(in: store) }
         nonmutating set { store.set(newValue.rawValue, forKey: Keys.palette) }
+    }
+
+    /// The colour picked for « Personnalisée », whatever is selected. Nil until a pick.
+    public var customColor: UInt? {
+        get { Self.storedCustomColor(in: store) }
+        nonmutating set {
+            if let newValue {
+                store.set(Int(newValue & 0xFFFFFF), forKey: Keys.customColor)
+            } else {
+                store.removeObject(forKey: Keys.customColor)
+            }
+        }
     }
 
     /// The Pro palette switch, the stored value only.
@@ -126,12 +143,22 @@ public struct AccentSettings {
         let defaults = store()
         let proSwitch = defaults.object(forKey: Keys.proPaletteSwitch) as? Bool ?? Defaults.proPaletteSwitch
         let adjustedSwitch = defaults.object(forKey: Keys.adjustedBlueSwitch) as? Bool ?? Defaults.adjustedBlueSwitch
-        let palette: AccentPalette = proSwitch && isPro() ? storedPalette(in: defaults) : .blue
-        return AccentChoice(palette: palette, usesAdjustedBlue: adjustedSwitch)
+        guard proSwitch && isPro() else { return AccentChoice(palette: .blue, usesAdjustedBlue: adjustedSwitch) }
+        let palette = storedPalette(in: defaults)
+        return AccentChoice(palette: palette, usesAdjustedBlue: adjustedSwitch,
+                            customColor: palette == .custom ? storedCustomColor(in: defaults) : nil)
     }
 
     static func storedPalette(in store: UserDefaults) -> AccentPalette {
-        store.string(forKey: Keys.palette).flatMap(AccentPalette.init(rawValue:)) ?? .blue
+        store.string(forKey: Keys.palette).map(AccentPalette.init(storedValue:)) ?? .blue
+    }
+
+    /// The stored pick. Anything but an integer in 0…0xFFFFFF reads as no pick.
+    static func storedCustomColor(in store: UserDefaults) -> UInt? {
+        guard let value = store.object(forKey: Keys.customColor) as? Int, (0...0xFFFFFF).contains(value) else {
+            return nil
+        }
+        return UInt(value)
     }
 
     // MARK: - Which build this process is
