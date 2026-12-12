@@ -97,6 +97,13 @@ struct AppearanceSettingsView: View {
         .onChange(of: picked) { _, newValue in
             pickCustom(newValue.rgb24)
         }
+        .onAppear {
+            // A user without Pro sees the colour the screen names: the stored one on the
+            // first visit (a lapsed subscriber's saved colour), the one they were trying on
+            // a return from App icon, whose push cleared the preview below.
+            guard !proStatus.isProActive else { return }
+            AccentTheme.shared.preview(choice(shown))
+        }
         .onDisappear {
             // A user without Pro leaves with the colour they had: the blue.
             AccentTheme.shared.preview(nil)
@@ -202,7 +209,9 @@ struct AppearanceSettingsView: View {
             return
         }
         settings.palette = palette
-        AccentTheme.shared.reload()
+        // Clears a preview left from before Pro arrived on this screen, then reloads the
+        // stored choice; a preview would otherwise keep drawing over it.
+        AccentTheme.shared.preview(nil)
         DarwinNotificationCenter.post(DarwinNotificationName.accentChanged)
     }
 

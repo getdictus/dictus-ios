@@ -250,12 +250,22 @@ public struct AnimatedMicButton: View {
     private var armedBadge: some View {
         if let badge {
             badgeContent(badge)
-                .foregroundColor(.dictusAccent)
+                .foregroundColor(badgeGlyphColor)
                 .frame(width: badgeDiameter, height: badgeDiameter)
                 .background(Circle().fill(.white))
                 .shadow(color: .black.opacity(0.18), radius: 1.5, y: 0.5)
                 .offset(x: badgeOffset.width, y: badgeOffset.height)
         }
+    }
+
+    /// The badge glyph on its white disc. Blue draws the accent, as it always has. A Pro
+    /// colour draws its light-mode text tone in both appearances (#1235): in dark mode the
+    /// accent is the pastel, too pale on white, while the text tone reads at 4.5:1 or more
+    /// on #FFFFFF.
+    private var badgeGlyphColor: Color {
+        let choice = AccentTheme.shared.choice
+        guard choice.palette != .blue else { return .dictusAccent }
+        return Color(hex: choice.swatch(.light).accent)
     }
 
     /// Text rides smaller than a glyph, and rounded.
