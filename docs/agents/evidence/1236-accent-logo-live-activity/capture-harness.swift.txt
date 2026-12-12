@@ -1,0 +1,38 @@
+// CAPTURE HARNESS for #1235 evidence. Never committed: copied into scratch builds only.
+// `-DictusCaptureLA <phase>` ends every Dictus activity and requests one in that phase,
+// so the widget draws it; the app then skips its own standby on going to the background.
+#if DEBUG
+import ActivityKit
+import DictusCore
+import Foundation
+
+enum CaptureHarness {
+    static var phase: String? { UserDefaults.standard.string(forKey: "DictusCaptureLA") }
+    static var isActive: Bool { phase != nil }
+
+    static func run() {
+        guard let raw = phase, let phase = DictusLiveActivityAttributes.Phase(rawValue: raw) else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(2))
+            for activity in Activity<DictusLiveActivityAttributes>.activities {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+            var state = DictusLiveActivityAttributes.ContentState(phase: phase)
+            if phase == .recording {
+                state.recordingStartDate = Date().addingTimeInterval(-7)
+                state.waveformLevels = [0.55, 1.0, 0.7]
+            }
+            if phase == .ready { state.transcriptionPreview = "Bonjour, ceci est un test de dictée." }
+            do {
+                let activity = try Activity.request(
+                    attributes: DictusLiveActivityAttributes(),
+                    content: .init(state: state, staleDate: nil),
+                    pushType: nil)
+                NSLog("CAPTUREHARNESS requested %@ phase=%@", activity.id, raw)
+            } catch {
+                NSLog("CAPTUREHARNESS failed %@", String(describing: error))
+            }
+        }
+    }
+}
+#endif

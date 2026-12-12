@@ -1,0 +1,37 @@
+config	mode	state	view	diff_pixels	bbox
+violet-off	light	recording	island	0	-
+violet-off	light	recording	expanded	879	(1007, 150, 1061, 186)
+violet-off	light	recording	lock	0	-
+violet-off	light	processing	island	0	-
+violet-off	light	processing	expanded	0	-
+violet-off	light	processing	lock	0	-
+violet-off	light	ready	island	0	-
+violet-off	light	ready	expanded	0	-
+violet-off	light	ready	lock	0	-
+violet-off	dark	recording	island	0	-
+violet-off	dark	recording	expanded	0	-
+violet-off	dark	recording	lock	0	-
+violet-off	dark	processing	island	0	-
+violet-off	dark	processing	expanded	0	-
+violet-off	dark	processing	lock	0	-
+violet-off	dark	ready	island	0	-
+violet-off	dark	ready	expanded	0	-
+violet-off	dark	ready	lock	0	-
+blue-on	light	recording	island	0	-
+blue-on	light	recording	expanded	935	(1007, 150, 1062, 185)
+blue-on	light	recording	lock	0	-
+blue-on	light	processing	island	0	-
+blue-on	light	processing	expanded	0	-
+blue-on	light	processing	lock	0	-
+blue-on	light	ready	island	0	-
+blue-on	light	ready	expanded	0	-
+blue-on	light	ready	lock	0	-
+blue-on	dark	recording	island	0	-
+blue-on	dark	recording	expanded	0	-
+blue-on	dark	recording	lock	0	-
+blue-on	dark	processing	island	0	-
+blue-on	dark	processing	expanded	0	-
+blue-on	dark	processing	lock	0	-
+blue-on	dark	ready	island	0	-
+blue-on	dark	ready	expanded	0	-
+blue-on	dark	ready	lock	0	-

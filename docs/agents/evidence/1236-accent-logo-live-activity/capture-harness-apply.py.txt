@@ -1,0 +1,14 @@
+import sys
+root=sys.argv[1]; harness=open(sys.argv[2]).read()
+p=root+'/DictusApp/DictusApp.swift'
+s=open(p).read()
+assert 'CaptureHarness' not in s
+s=s.replace("        LiveActivityManager.shared.cleanupStaleActivities()\n",
+ "        LiveActivityManager.shared.cleanupStaleActivities()\n        CaptureHarness.run()\n",1)
+old="                        if !isRecordingActive {\n                            LiveActivityManager.shared.startStandbyActivity()"
+assert s.count(old)==1
+s=s.replace(old,"                        if !isRecordingActive && !CaptureHarness.isActive {\n                            LiveActivityManager.shared.startStandbyActivity()")
+body=harness.replace("import ActivityKit\nimport DictusCore\nimport Foundation\n","")
+s="import ActivityKit\n"+s+"\n"+body
+open(p,'w').write(s)
+print("applied", p)

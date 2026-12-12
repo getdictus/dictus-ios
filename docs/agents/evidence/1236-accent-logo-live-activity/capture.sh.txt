@@ -1,0 +1,46 @@
+#!/bin/bash
+# capture.sh <build: branch|develop> <outdir> <config>...   config = <palette>:<on|off>:<light|dark>
+. "$(dirname "$0")/env.sh"
+BUILD=$1; OUT=$2; shift 2
+mkdir -p "$OUT"
+shot() { axe screenshot --udid "$UDID" --output "$1" >/dev/null 2>&1 || xcrun simctl io "$UDID" screenshot "$1" >/dev/null 2>&1; }
+ui() { axe describe-ui --udid "$UDID" 2>/dev/null; }
+go_home() { for _ in 1 2 3 4; do axe button home --duration 0.3 --udid "$UDID" >/dev/null; sleep 2.5; ui | grep -q "Home screen icons" && return 0; done; echo "WARN home failed"; return 1; }
+go_lock() { for _ in 1 2 3; do axe button lock --duration 0.3 --udid "$UDID" >/dev/null; sleep 3; ui | grep -q "Home screen icons" || { ui | grep -q "Toujours autoriser" && { tap label "Toujours autoriser" --tap-style physical; sleep 2; }; return 0; }; done; echo "WARN lock failed"; return 1; }
+unlock() { for _ in 1 2 3 4; do axe button home --duration 0.3 --udid "$UDID" >/dev/null; sleep 2; ui | grep -q "Home screen icons" && return 0; done; echo "WARN unlock failed"; }
+xcrun simctl terminate "$UDID" com.pivi.dictus 2>/dev/null
+xcrun simctl install "$UDID" "$S/apps/$BUILD/DictusApp.app" || exit 1
+for cfg in "$@"; do
+  IFS=: read -r pal sw mode <<<"$cfg"
+  name="$BUILD-$pal-$sw-$mode"
+  echo "== $name"
+  gset dictus.accent.palette -string "$pal"
+  if [ "$sw" = on ]; then gset dictus.accent.proPaletteEnabled -bool YES; else gset dictus.accent.proPaletteEnabled -bool NO; fi
+  xcrun simctl ui "$UDID" appearance "$mode"
+  first=yes
+  for st in recording processing ready; do
+    xcrun simctl terminate "$UDID" com.pivi.dictus 2>/dev/null
+    sleep 1
+    xcrun simctl launch "$UDID" com.pivi.dictus -DictusCaptureLA "$st" >/dev/null
+    sleep 7
+    [ "$first" = yes ] && { shot "$OUT/$name-app.png"; first=no; }
+    go_home
+    shot "$OUT/$name-$st-island.png"
+    axe batch --udid "$UDID" --step "touch -x 201 -y 37 --down" --step "sleep 1.2" --step "touch -x 201 -y 37 --up" >/dev/null; sleep 2
+    shot "$OUT/$name-$st-expanded.png"
+    axe tap -x 200 -y 620 --udid "$UDID" >/dev/null; sleep 1
+    go_lock
+    shot "$OUT/$name-$st-lock.png"
+    unlock
+  done
+  # keyboard in Safari
+  xcrun simctl terminate "$UDID" com.apple.mobilesafari 2>/dev/null; sleep 1
+  xcrun simctl launch "$UDID" com.apple.mobilesafari >/dev/null; sleep 3
+  f=$(stable_frame id TabBarItemTitle) && read -r x y w h <<<"$f" && axe tap -x $(center $x $w) -y $(center $y $h) --tap-style physical --udid "$UDID" >/dev/null
+  sleep 2
+  for _ in 1 2 3; do is_present label Continuer || break; tap label Continuer --tap-style physical; sleep 1; done
+  sleep 3
+  shot "$OUT/$name-keyboard.png"
+  xcrun simctl terminate "$UDID" com.apple.mobilesafari 2>/dev/null
+done
+echo DONE

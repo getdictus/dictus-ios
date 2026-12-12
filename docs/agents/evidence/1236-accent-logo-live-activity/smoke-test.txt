@@ -1,0 +1,19 @@
+scripts/simulator-smoke-test.sh on 7fce3a90, 2026-12-12
+
+7fce3a90
+  File "/Users/pierreviviere/.pyenv/versions/3.11.5/lib/python3.11/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+[12:45:48] step 7 select the Dictus keyboard
+DictusApp terminated: the mic tap will cold-start it
+[12:46:13] step 8 tap the mic
+[12:46:17] step 9 assert the no-model failure
+chain at log lines: tap 76, app launch 90, cold start 107, app failure 115, keyboard failure 110
+[12:46:22] step 10 evidence
+screenshots: /private/var/folders/_b/q29bwvcj7n15586gwdbqwnmc0000gn/T/dictus-smoke/20261212-124357-7fce3a90/keyboard.png /private/var/folders/_b/q29bwvcj7n15586gwdbqwnmc0000gn/T/dictus-smoke/20261212-124357-7fce3a90/final.png
+evidence: /private/var/folders/_b/q29bwvcj7n15586gwdbqwnmc0000gn/T/dictus-smoke/20261212-124357-7fce3a90/evidence.log
+[12:46:24] step 11 cleanup
+frontmost app at end: loginwindow
+artifacts: /private/var/folders/_b/q29bwvcj7n15586gwdbqwnmc0000gn/T/dictus-smoke/20261212-124357-7fce3a90
+SMOKE PASS commit=7fce3a90 device=130552F2-674C-44D8-B0B0-64539642780B runtime=iOS-26-5 iPhone-17
+
