@@ -22,8 +22,14 @@ public struct DictusLogo: View {
     /// Height of the tallest bar (center). The logo is as wide as it is tall.
     public var height: CGFloat = 80
 
-    public init(height: CGFloat = 80) {
+    /// Whether the centre bar takes a Pro colour (#1235). False only for the drawing of
+    /// the app icon (`DictusIconTile`): the Home Screen icon stays blue, so its picture
+    /// does too.
+    public var followsAccent: Bool
+
+    public init(height: CGFloat = 80, followsAccent: Bool = true) {
         self.height = height
+        self.followsAccent = followsAccent
     }
 
     /// WHY @Environment colorScheme:
@@ -46,13 +52,15 @@ public struct DictusLogo: View {
             ForEach(0..<3, id: \.self) { index in
                 let barHeight = DictusLogoGeometry.barHeightRatios[index] * height
                 if index == 1 {
-                    // Center bar: brand blue gradient. The brand constants, not the
-                    // accent tokens: the logo stays blue whatever colour a Pro
-                    // subscriber picks (#1186).
+                    // Center bar: the brand blue gradient, or a Pro subscriber's colour
+                    // (#1235). Blue stays the brand constants, adjusted blue or not
+                    // (`dictusLogoGradientStart`).
                     Capsule()
                         .fill(
                             LinearGradient(
-                                colors: [.dictusBrandGradientStart, .dictusBrandGradientEnd],
+                                colors: followsAccent
+                                    ? [.dictusLogoGradientStart, .dictusLogoGradientEnd]
+                                    : [.dictusBrandGradientStart, .dictusBrandGradientEnd],
                                 startPoint: .top,
                                 endPoint: .bottom
                             )

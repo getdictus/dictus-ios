@@ -15,26 +15,28 @@ struct DictusLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: DictusLiveActivityAttributes.self) { context in
             // Lock Screen / StandBy banner
-            lockScreenView(context: context)
+            lockScreenView(context: context, accent: .current())
         } dynamicIsland: { context in
-            DynamicIsland {
+            // Read once per render, for every region of the island (#1235).
+            let accent = ActivityAccent.current()
+            return DynamicIsland {
                 // Expanded view (long press on Dynamic Island)
                 DynamicIslandExpandedRegion(.leading) {
-                    expandedLeading(context: context)
+                    expandedLeading(context: context, accent: accent)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    expandedTrailing(context: context)
+                    expandedTrailing(context: context, accent: accent)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     expandedBottom(context: context)
                 }
             } compactLeading: {
-                compactLeading(context: context)
+                compactLeading(context: context, accent: accent)
             } compactTrailing: {
-                compactTrailing(context: context)
+                compactTrailing(context: context, accent: accent)
             } minimal: {
                 // Minimal view when multiple Live Activities compete for space
-                minimalView(context: context)
+                minimalView(context: context, accent: accent)
             }
             .widgetURL(tapURL(context: context))
         }
@@ -64,32 +66,32 @@ struct DictusLiveActivity: Widget {
 
     /// Compact leading: logo bars (static in standby, animated heights in recording)
     @ViewBuilder
-    private func compactLeading(context: ActivityViewContext<DictusLiveActivityAttributes>) -> some View {
+    private func compactLeading(context: ActivityViewContext<DictusLiveActivityAttributes>, accent: ActivityAccent) -> some View {
         if voiceNotes(context) != nil {
             // The Dictus logo, whatever the notes are doing (#620 decision 11).
-            MiniLogoBars(levels: [0.43, 1.0, 0.64], animated: false)
+            MiniLogoBars(levels: [0.43, 1.0, 0.64], animated: false, accent: accent)
                 .frame(width: 20, height: 14)
         } else {
         switch context.state.phase {
         case .standby:
             // Static 3-bar logo at mini size
-            MiniLogoBars(levels: [0.43, 1.0, 0.64], animated: false)
+            MiniLogoBars(levels: [0.43, 1.0, 0.64], animated: false, accent: accent)
                 .frame(width: 20, height: 14)
         case .recording:
             // Animated bars driven by waveform data
             let levels = normalizedLevels(context.state.waveformLevels, count: 3)
-            MiniLogoBars(levels: levels, animated: true)
+            MiniLogoBars(levels: levels, animated: true, accent: accent)
                 .frame(width: 20, height: 14)
         case .transcribing:
             // Pulsing bars at medium height
-            MiniLogoBars(levels: [0.4, 0.6, 0.4], animated: true)
+            MiniLogoBars(levels: [0.4, 0.6, 0.4], animated: true, accent: accent)
                 .frame(width: 20, height: 14)
         case .processing:
             // A pronounced centre peak, echoing the localized peak the keyboard
             // overlay sweeps in this stage (#267). Three bars cannot carry the
             // sweep itself -- ActivityKit's update budget is ~1/s -- so the shape
             // and the colour of the trailing label do the distinguishing here.
-            MiniLogoBars(levels: [0.25, 0.85, 0.25], animated: true)
+            MiniLogoBars(levels: [0.25, 0.85, 0.25], animated: true, accent: accent)
                 .frame(width: 20, height: 14)
         case .ready:
             Image(systemName: "checkmark.circle.fill")
@@ -105,7 +107,7 @@ struct DictusLiveActivity: Widget {
 
     /// Compact trailing: "On" text in standby, timer in recording
     @ViewBuilder
-    private func compactTrailing(context: ActivityViewContext<DictusLiveActivityAttributes>) -> some View {
+    private func compactTrailing(context: ActivityViewContext<DictusLiveActivityAttributes>, accent: ActivityAccent) -> some View {
         if let note = voiceNotes(context) {
             VoiceNoteCompactTrailing(note: note)
         } else {
@@ -134,10 +136,10 @@ struct DictusLiveActivity: Widget {
         case .processing:
             // Different glyph AND different colour from transcribing: at compact
             // size the pill shows one icon, so it has to carry the whole
-            // distinction on its own (#267). The lighter accent blue keeps it
-            // apart from transcribing without leaving the brand's blues (#789).
+            // distinction on its own (#267). The accent's lighter companion keeps it
+            // apart from transcribing without leaving the accent (#789, #1235).
             Image(systemName: "sparkles")
-                .foregroundColor(Color(hex: 0x6BA3FF))
+                .foregroundColor(accent.highlight)
                 .font(.system(size: 14))
         case .ready:
             Text("Done")
@@ -154,7 +156,7 @@ struct DictusLiveActivity: Widget {
     // MARK: - Minimal View
 
     @ViewBuilder
-    private func minimalView(context: ActivityViewContext<DictusLiveActivityAttributes>) -> some View {
+    private func minimalView(context: ActivityViewContext<DictusLiveActivityAttributes>, accent: ActivityAccent) -> some View {
         if let note = voiceNotes(context) {
             // Smaller than the compact ring: the minimal circle is tighter still.
             VoiceNoteRing(note: note, diameter: 14, lineWidth: 2, countSize: 7)
@@ -166,11 +168,11 @@ struct DictusLiveActivity: Widget {
                 .font(.system(size: 12))
         case .standby:
             // Full 3-bar logo even in minimal — single bar was invisible
-            MiniLogoBars(levels: [0.43, 1.0, 0.64], animated: false)
+            MiniLogoBars(levels: [0.43, 1.0, 0.64], animated: false, accent: accent)
                 .frame(width: 14, height: 12)
         case .recording:
             let levels = normalizedLevels(context.state.waveformLevels, count: 3)
-            MiniLogoBars(levels: levels, animated: true)
+            MiniLogoBars(levels: levels, animated: true, accent: accent)
                 .frame(width: 14, height: 12)
         case .ready:
             Image(systemName: "checkmark")
@@ -187,11 +189,11 @@ struct DictusLiveActivity: Widget {
     // MARK: - Expanded Views (long press)
 
     @ViewBuilder
-    private func expandedLeading(context: ActivityViewContext<DictusLiveActivityAttributes>) -> some View {
+    private func expandedLeading(context: ActivityViewContext<DictusLiveActivityAttributes>, accent: ActivityAccent) -> some View {
         if voiceNotes(context) != nil {
             // Logo on the left, on the alert and on a long-press alike (decision 10).
             HStack(spacing: 8) {
-                MiniLogoBars(levels: [0.43, 1.0, 0.64], animated: false)
+                MiniLogoBars(levels: [0.43, 1.0, 0.64], animated: false, accent: accent)
                     .frame(width: 24, height: 18)
                 Text(verbatim: "Dictus")
                     .font(.system(size: 14, weight: .semibold))
@@ -207,7 +209,8 @@ struct DictusLiveActivity: Widget {
                     : [0.43, 1.0, 0.64],
                 animated: context.state.phase == .recording
                     || context.state.phase == .transcribing
-                    || context.state.phase == .processing
+                    || context.state.phase == .processing,
+                accent: accent
             )
             .frame(width: 24, height: 18)
 
@@ -233,11 +236,11 @@ struct DictusLiveActivity: Widget {
                 case .transcribing:
                     Text("Transcribing...")
                         .font(.system(size: 12))
-                        .foregroundColor(Color(hex: 0x3D7EFF))
+                        .foregroundColor(accent.accent)
                 case .processing:
                     Text("Processing...")
                         .font(.system(size: 12))
-                        .foregroundColor(Color(hex: 0x6BA3FF))
+                        .foregroundColor(accent.highlight)
                 case .ready:
                     Text("Transcription ready")
                         .font(.system(size: 12))
@@ -257,7 +260,7 @@ struct DictusLiveActivity: Widget {
     }
 
     @ViewBuilder
-    private func expandedTrailing(context: ActivityViewContext<DictusLiveActivityAttributes>) -> some View {
+    private func expandedTrailing(context: ActivityViewContext<DictusLiveActivityAttributes>, accent: ActivityAccent) -> some View {
         if let note = voiceNotes(context), note.isAlerting {
             // The alert's layout (#620 decision 10): the ring, large, on the right.
             VoiceNoteRing(note: note, diameter: 44, lineWidth: 5, countSize: 18)
@@ -286,7 +289,7 @@ struct DictusLiveActivity: Widget {
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundColor(.white)
                         .frame(width: 32, height: 32)
-                        .background(Color(hex: 0x3D7EFF))
+                        .background(accent.accent)
                         .clipShape(Circle())
                 }
             case .recording:
@@ -314,7 +317,7 @@ struct DictusLiveActivity: Widget {
                     .tint(.white)
             case .processing:
                 ProgressView()
-                    .tint(Color(hex: 0x6BA3FF))
+                    .tint(accent.highlight)
             case .ready, .failed:
                 EmptyView()
             }
@@ -351,10 +354,10 @@ struct DictusLiveActivity: Widget {
     // MARK: - Lock Screen Banner
 
     @ViewBuilder
-    private func lockScreenView(context: ActivityViewContext<DictusLiveActivityAttributes>) -> some View {
+    private func lockScreenView(context: ActivityViewContext<DictusLiveActivityAttributes>, accent: ActivityAccent) -> some View {
         if let note = voiceNotes(context) {
             // iPhones without a Dynamic Island get the same design here (decision 12).
-            VoiceNoteLockScreen(note: note)
+            VoiceNoteLockScreen(note: note, accent: accent)
                 .widgetURL(tapURL(context: context))
         } else {
         HStack(spacing: 12) {
@@ -363,7 +366,8 @@ struct DictusLiveActivity: Widget {
                 levels: context.state.phase == .recording
                     ? normalizedLevels(context.state.waveformLevels, count: 3)
                     : [0.43, 1.0, 0.64],
-                animated: context.state.phase == .recording
+                animated: context.state.phase == .recording,
+                accent: accent
             )
             .frame(width: 28, height: 20)
 
@@ -393,13 +397,13 @@ struct DictusLiveActivity: Widget {
                     // Same one-line rule as the expanded island (#664).
                     Text("Transcribing...")
                         .font(.system(size: 13))
-                        .foregroundColor(Color(hex: 0x3D7EFF))
+                        .foregroundColor(accent.accent)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 case .processing:
                     Text("Processing...")
                         .font(.system(size: 13))
-                        .foregroundColor(Color(hex: 0x6BA3FF))
+                        .foregroundColor(accent.highlight)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 case .ready:
@@ -439,7 +443,7 @@ struct DictusLiveActivity: Widget {
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundColor(.white)
                             .frame(width: 36, height: 36)
-                            .background(Color(hex: 0x3D7EFF))
+                            .background(accent.accent)
                             .clipShape(Circle())
                     }
                 }
@@ -655,10 +659,11 @@ private struct VoiceNoteLine: View {
 /// design, logo, line, ring (decision 12).
 private struct VoiceNoteLockScreen: View {
     let note: VoiceNoteActivityContent
+    let accent: ActivityAccent
 
     var body: some View {
         HStack(spacing: 12) {
-            MiniLogoBars(levels: [0.43, 1.0, 0.64], animated: false)
+            MiniLogoBars(levels: [0.43, 1.0, 0.64], animated: false, accent: accent)
                 .frame(width: 28, height: 20)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: "Dictus")
@@ -677,6 +682,40 @@ private struct VoiceNoteLockScreen: View {
         }
         .padding(16)
         .background(Color(hex: 0x0A1628))
+    }
+}
+
+// MARK: - Accent (#1235)
+
+/// The accent colours the Live Activity draws: the brand blue, or a Dictus Pro
+/// subscriber's colour behind the « Couleurs d'accent Pro » switch.
+///
+/// WHY read from the App Group at render time, and not passed in `ContentState`:
+/// iOS asks this extension to draw the activity again at every update the app pushes, so
+/// a colour read here is the colour of that moment. A colour in `ContentState` would only
+/// reach the activity through the same push, and would add a field every update carries,
+/// a second copy of the rule (`AccentSettings.effective`) on the app side, and a schema
+/// change for activities already running. Either way, a running activity takes a new
+/// colour at its next update (the next dictation), not the instant the colour is picked.
+///
+/// WHY not `AccentTheme.shared`: it reads the App Group once per process, and this
+/// extension's process outlives many renders, so a later pick would never show.
+struct ActivityAccent {
+    let accent: Color
+    let highlight: Color
+    let gradientStart: Color
+    let gradientEnd: Color
+
+    init(_ swatch: AccentSwatch) {
+        accent = Color(hex: swatch.accent)
+        highlight = Color(hex: swatch.highlight)
+        gradientStart = Color(hex: swatch.gradientStart)
+        gradientEnd = Color(hex: swatch.gradientEnd)
+    }
+
+    /// The colours to draw now. A few App Group reads (`AccentSettings.effective`).
+    static func current() -> ActivityAccent {
+        ActivityAccent(AccentSettings.forThisProcess().effective.liveActivitySwatch)
     }
 }
 
@@ -699,6 +738,7 @@ private struct VoiceNoteLockScreen: View {
 struct MiniLogoBars: View {
     let levels: [Float]
     let animated: Bool
+    let accent: ActivityAccent
 
     var body: some View {
         GeometryReader { geo in
@@ -714,10 +754,10 @@ struct MiniLogoBars: View {
                 ForEach(0..<min(levels.count, 3), id: \.self) { index in
                     let height = CGFloat(levels[index]) * geo.size.height
                     if index == 1 {
-                        // Center bar: brand gradient
+                        // Center bar: the logo's gradient, brand blue or a Pro colour
                         RoundedRectangle(cornerRadius: barWidth / 2)
                             .fill(LinearGradient(
-                                colors: [Color(hex: 0x6BA3FF), Color(hex: 0x2563EB)],
+                                colors: [accent.gradientStart, accent.gradientEnd],
                                 startPoint: .top, endPoint: .bottom
                             ))
                             .frame(width: barWidth, height: max(2, height))
@@ -734,35 +774,6 @@ struct MiniLogoBars: View {
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .center)
             .animation(animated ? .easeInOut(duration: 0.3) : nil, value: levels)
-        }
-    }
-}
-
-// MARK: - Waveform Bars (Expanded View)
-
-/// 5-bar waveform for the expanded Dynamic Island view.
-struct WaveformBars: View {
-    let levels: [Float]
-
-    var body: some View {
-        GeometryReader { geo in
-            let barWidth: CGFloat = 6
-            let spacing: CGFloat = 4  // Fixed tight spacing
-
-            HStack(spacing: spacing) {
-                ForEach(0..<min(levels.count, 5), id: \.self) { index in
-                    let height = max(4, CGFloat(levels[index]) * geo.size.height)
-
-                    RoundedRectangle(cornerRadius: barWidth / 2)
-                        .fill(LinearGradient(
-                            colors: [Color(hex: 0x6BA3FF), Color(hex: 0x3D7EFF)],
-                            startPoint: .top, endPoint: .bottom
-                        ))
-                        .frame(width: barWidth, height: height)
-                }
-            }
-            .frame(width: geo.size.width, height: geo.size.height, alignment: .center)
-            .animation(.easeInOut(duration: 0.3), value: levels)
         }
     }
 }

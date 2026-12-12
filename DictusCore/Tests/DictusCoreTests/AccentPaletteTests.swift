@@ -409,4 +409,22 @@ final class AccentSettingsTests: XCTestCase {
                                               appChannel: .appStore,
                                               recorded: AppDistribution.recordedChannel(in: defaults)), .testBuild)
     }
+
+    // MARK: - Live Activity (#1235)
+
+    /// On blue the activity draws the shipped values, adjusted blue or not: with the Pro
+    /// palette off or on blue it is what it has always been.
+    func testTheLiveActivityDrawsTheShippedBlueOnBlue() {
+        XCTAssertEqual(AccentChoice.shippedBlue.liveActivitySwatch, AccentPalette.shippedBlue)
+        XCTAssertEqual(AccentChoice(palette: .blue, usesAdjustedBlue: true).liveActivitySwatch,
+                       AccentPalette.shippedBlue)
+    }
+
+    /// Every other colour draws its dark values: the island and the banner are dark in
+    /// light mode too.
+    func testTheLiveActivityDrawsAProColourInItsDarkValues() {
+        for palette in AccentPalette.allCases where palette != .blue {
+            XCTAssertEqual(AccentChoice(palette: palette).liveActivitySwatch, palette.swatch(.dark), "\(palette)")
+        }
+    }
 }
