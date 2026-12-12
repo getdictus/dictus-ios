@@ -508,6 +508,14 @@ struct DictusApp: App {
                 .onOpenURL { url in
                     handleIncomingURL(url)
                 }
+                // Every entitlement refresh (StoreKit's launch scan, the return to the
+                // foreground, a purchase, an expiry, the debug override) re-checks the
+                // Home Screen icon, so Pro ending brings Dictus blue back (#1239).
+                // `@Published` emits on each assignment, equal or not, and the switcher
+                // calls iOS only when the icon has to change.
+                .onReceive(proStatus.$isProActive.combineLatest(proStatus.$hasResolvedEntitlements)) { _, resolved in
+                    AppIconSwitcher.entitlementRefreshed(entitlementsResolved: resolved)
+                }
                 .onReceive(NotificationCenter.default.publisher(
                     for: UIApplication.protectedDataDidBecomeAvailableNotification
                 )) { _ in

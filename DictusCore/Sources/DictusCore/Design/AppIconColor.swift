@@ -112,4 +112,47 @@ public enum AppIconColor: String, CaseIterable, Sendable {
         guard proSwitch, isPro() else { return nil }
         return stored(in: defaults).alternateIconName
     }
+
+    // MARK: - Keeping the Home Screen in step
+
+    /// What to ask iOS for: nothing, or a switch to one icon (`nil`, the primary icon).
+    public enum IconChange: Equatable, Sendable {
+        case keep
+        case switchTo(String?)
+    }
+
+    /// Compare the icon iOS shows with the one the rule wants.
+    ///
+    /// WHY `.keep` matters: iOS shows its alert (« Vous avez modifié l'icône de Dictus »)
+    /// on every `setAlternateIconName` call, even one that keeps the same icon. So a
+    /// call is made only when the two differ.
+    public static func change(shown: String?, wanted: String?) -> IconChange {
+        shown == wanted ? .keep : .switchTo(wanted)
+    }
+
+    /// What an entitlement refresh asks for (#1239): launch, return to the foreground,
+    /// a purchase, an expiry, the debug override.
+    ///
+    /// Pro ending while a pastel is shown brings the primary icon back once; Pro coming
+    /// back restores the stored pastel, which the reset leaves untouched, as the Pro
+    /// palette switch does. Already on the right icon, nothing is asked, so a launch
+    /// shows no alert.
+    ///
+    /// - Parameter entitlementsResolved: `ProStatusManager.hasResolvedEntitlements`.
+    ///   Before StoreKit's first scan of the launch the paid half is the App Group's
+    ///   leftover, and acting on it could switch the icon one way and back seconds later,
+    ///   two alerts for nothing. Until then, `.keep`.
+    public static func changeAfterEntitlementRefresh(
+        shown: String?,
+        entitlementsResolved: Bool,
+        store: @autoclosure () -> UserDefaults,
+        channel: BuildChannel,
+        isPro: @autoclosure () -> Bool
+    ) -> IconChange {
+        guard entitlementsResolved else { return .keep }
+        return change(
+            shown: shown,
+            wanted: alternateIconName(store: store(), channel: channel, isPro: isPro())
+        )
+    }
 }
