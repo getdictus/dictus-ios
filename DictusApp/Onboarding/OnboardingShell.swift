@@ -507,7 +507,7 @@ private struct PrimaryCapsuleBackground: ViewModifier {
                 .background(
                     Capsule().fill(
                         LinearGradient(
-                            colors: [Color(hex: 0x5C9BFF), .dictusAccent],
+                            colors: [Self.topColor, .dictusAccent],
                             startPoint: .top,
                             endPoint: .bottom
                         )
@@ -515,6 +515,12 @@ private struct PrimaryCapsuleBackground: ViewModifier {
                 )
                 .shadow(color: .dictusAccent.opacity(0.3), radius: 12, y: 4)
         }
+    }
+
+    /// The gradient's top: the lighter blue it has always had (#5C9BFF) on blue, the accent's
+    /// lighter companion on a Pro colour (#1235), so the capsule never runs from blue into it.
+    private static var topColor: Color {
+        AccentTheme.shared.choice.palette == .blue ? Color(hex: 0x5C9BFF) : .dictusAccentHighlight
     }
 }
 

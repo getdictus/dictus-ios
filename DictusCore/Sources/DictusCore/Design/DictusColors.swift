@@ -22,8 +22,9 @@ public extension Color {
     // redraws when the theme changes. With both test switches off, or on the App Store,
     // the theme is the shipped blue, built as the same `Color(hex:)` values as before.
     //
-    // The logo, the icon tile and the bitmaps are the brand, not the accent: they use the
-    // `dictusBrand…` constants below and stay blue whatever is chosen.
+    // The icon tile and the bitmaps are the brand, not the accent: they use the
+    // `dictusBrand…` constants below and stay blue whatever is chosen. The logo follows a
+    // Pro colour (`dictusLogoGradient…`, #1235) but not the adjusted blue.
 
     /// Primary accent: shipped blue #3D7EFF unless a Pro colour or the adjusted blue is on.
     static var dictusAccent: Color { AccentTheme.shared.colors.accent }
@@ -37,11 +38,33 @@ public extension Color {
     /// icon tile's rim. Never follows the palette.
     static let dictusBrandAccent = Color(hex: 0x3D7EFF)
 
-    /// The logo's centre bar, top (#6BA3FF). Never follows the palette.
+    /// The brand logo's centre bar, top (#6BA3FF): the icon tile's logo, and the logo's
+    /// colour on blue. Never follows the palette.
     static let dictusBrandGradientStart = Color(hex: 0x6BA3FF)
 
-    /// The logo's centre bar, bottom (#2563EB). Never follows the palette.
+    /// The brand logo's centre bar, bottom (#2563EB). Never follows the palette.
     static let dictusBrandGradientEnd = Color(hex: 0x2563EB)
+
+    // MARK: - Logo (follows a Pro colour, #1235)
+    //
+    // WHY blue reads the brand constants and not the accent tokens: on blue, the logo has
+    // to stay what it has always been, and the accent tokens are the adjusted blue when its
+    // switch is on. The adjusted blue is a contrast fix for text, a question the logo does
+    // not have. Any other colour is a subscriber's pick, and the logo takes it.
+
+    /// The logo's centre bar, top: the brand #6BA3FF on blue, the Pro colour's
+    /// `gradientStart` otherwise.
+    static var dictusLogoGradientStart: Color {
+        let theme = AccentTheme.shared
+        return theme.choice.palette == .blue ? .dictusBrandGradientStart : theme.colors.gradientStart
+    }
+
+    /// The logo's centre bar, bottom: the brand #2563EB on blue, the Pro colour's
+    /// `gradientEnd` otherwise.
+    static var dictusLogoGradientEnd: Color {
+        let theme = AccentTheme.shared
+        return theme.choice.palette == .blue ? .dictusBrandGradientEnd : theme.colors.gradientEnd
+    }
 
     /// Recording state red (#EF4444)
     static let dictusRecording = Color(hex: 0xEF4444)
