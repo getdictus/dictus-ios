@@ -58,6 +58,11 @@ struct AppearanceSettingsView: View {
                     Text("Preview only. Your color applies to the app and the keyboard with Dictus Pro.")
                 }
             }
+
+            // The Home Screen icon (#1235), a setting of its own, independent of the accent.
+            Section {
+                AppIconSettingsRow()
+            }
         }
         .scrollContentBackground(.hidden)
         .background(Color.dictusBackground.ignoresSafeArea())

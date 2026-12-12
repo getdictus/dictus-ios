@@ -318,8 +318,8 @@ struct KeyboardExperimentsView: View {
         }
         .onChange(of: proPalette) { _, _ in
             AccentTheme.shared.reload()
-            // Off brings the blue icon back; on restores a matching icon left switched on.
-            MatchingAppIcon.apply()
+            // Off brings the primary icon back; on restores the pastel icon chosen before.
+            AppIconSwitcher.apply()
         }
         .onChange(of: adjustedBlue) { _, _ in AccentTheme.shared.reload() }
     }

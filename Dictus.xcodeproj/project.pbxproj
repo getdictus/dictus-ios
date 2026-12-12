@@ -192,7 +192,8 @@
 		KB5E7701 /* KeyboardSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = KB5E7711 /* KeyboardSettingsView.swift */; };
 		KB5E7702 /* KeyboardExperimentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = KB5E7712 /* KeyboardExperimentsView.swift */; };
 		AC1186A1 /* AppearanceSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC1186A2 /* AppearanceSettingsView.swift */; };
-		AC1235A1 /* MatchingAppIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC1235A2 /* MatchingAppIcon.swift */; };
+		AC1235A1 /* AppIconSwitcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC1235A2 /* AppIconSwitcher.swift */; };
+		AC1235A3 /* AppIconSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC1235A4 /* AppIconSettingsView.swift */; };
 		AA0000F4 /* Sounds in Resources */ = {isa = PBXBuildFile; fileRef = AA1000F4 /* Sounds */; };
 		AB097401 /* ReleaseNotes in Resources */ = {isa = PBXBuildFile; fileRef = AB097402 /* ReleaseNotes */; };
 		AA0000F5 /* LiveActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000F5 /* LiveActivityManager.swift */; };
@@ -503,7 +504,8 @@
 		KB5E7711 /* KeyboardSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardSettingsView.swift; sourceTree = "<group>"; };
 		KB5E7712 /* KeyboardExperimentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardExperimentsView.swift; sourceTree = "<group>"; };
 		AC1186A2 /* AppearanceSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceSettingsView.swift; sourceTree = "<group>"; };
-		AC1235A2 /* MatchingAppIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchingAppIcon.swift; sourceTree = "<group>"; };
+		AC1235A2 /* AppIconSwitcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIconSwitcher.swift; sourceTree = "<group>"; };
+		AC1235A4 /* AppIconSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIconSettingsView.swift; sourceTree = "<group>"; };
 		AA1000F4 /* Sounds */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Sounds; path = Dictus/Sounds; sourceTree = SOURCE_ROOT; };
 		AB097402 /* ReleaseNotes */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ReleaseNotes; path = ReleaseNotes; sourceTree = SOURCE_ROOT; };
 		AA1000F5 /* LiveActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityManager.swift; sourceTree = "<group>"; };
@@ -905,7 +907,8 @@
 				KB5E7711 /* KeyboardSettingsView.swift */,
 				KB5E7712 /* KeyboardExperimentsView.swift */,
 				AC1186A2 /* AppearanceSettingsView.swift */,
-				AC1235A2 /* MatchingAppIcon.swift */,
+				AC1235A2 /* AppIconSwitcher.swift */,
+				AC1235A4 /* AppIconSettingsView.swift */,
 				AA100300 /* ModelPreparationParts.swift */,
 				AA100301 /* ModelLoadingOverlay.swift */,
 				AA100484 /* ModelPreparationPresentation.swift */,
@@ -1665,7 +1668,8 @@
 				KB5E7701 /* KeyboardSettingsView.swift in Sources */,
 				KB5E7702 /* KeyboardExperimentsView.swift in Sources */,
 				AC1186A1 /* AppearanceSettingsView.swift in Sources */,
-				AC1235A1 /* MatchingAppIcon.swift in Sources */,
+				AC1235A1 /* AppIconSwitcher.swift in Sources */,
+				AC1235A3 /* AppIconSettingsView.swift in Sources */,
 				AA0000F6 /* StopStandbyIntent.swift in Sources */,
 				AA0000L0 /* ModelInfo+Localized.swift in Sources */,
 				SS000001 /* SubscriptionManager.swift in Sources */,
@@ -2013,7 +2017,7 @@
 		AA720001 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Violet AppIcon-Orchid AppIcon-Teal AppIcon-Gold AppIcon-Graphite";
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Rose AppIcon-Apricot AppIcon-Honey AppIcon-Pistachio AppIcon-Mint AppIcon-Lagoon AppIcon-Lavender AppIcon-Lilac";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = DictusApp/DictusApp.entitlements;
@@ -2041,7 +2045,7 @@
 		AA720002 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Violet AppIcon-Orchid AppIcon-Teal AppIcon-Gold AppIcon-Graphite";
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Rose AppIcon-Apricot AppIcon-Honey AppIcon-Pistachio AppIcon-Mint AppIcon-Lagoon AppIcon-Lavender AppIcon-Lilac";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = DictusApp/DictusApp.entitlements;
