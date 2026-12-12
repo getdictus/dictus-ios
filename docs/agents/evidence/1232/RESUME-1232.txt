@@ -1,0 +1,20 @@
+#1232 measurements, develop f656cb8c, simulator iPhone Duo (iPhone19,4, iOS 27.2 24B91016s), Debug, Full Access.
+Frame = keyboard top (kbtop, first non-white line at 3/4 width) to screen bottom; host = KbProbe keyboardFrameEnd (2 decimals).
+A = launched folded and turned; B = open upright -> fold -> turn; C = folded upright -> turn.
+
+page    | A              | B              | C
+letters | 245.7 (h 245)  | 243.7 (h 243)  | 243.7 (h 243)
+123     | 245.7 (h 245)  | 243.7 (h 243)  | 243.7 (h 243)
+Keys: first row 294-326 pt (letters 294-309/309.3-326 glyph split), rows 334/374/414, identical in all six.
+
+Dictus side, A vs C (temporary log of the input view chain, reverted): window 528x222, every superview 528x222,
+safe area bottom 18, heightConstraint 222, computeKbHeight total=222 landscape=true, in both.
+
+Same rotation, other postures (Dictus, host frame): open upright fresh 245 / from open turned 243;
+open turned fresh 343 / from open upright 345; cover fresh 305 / from cover turned 307.
+C, then the field refocused (KbProbe relaunched, same extension process): 245.
+
+Probe keyboard (HingeKbd, fixed 216, no height logic): A 239, B 237, C 237 (view 528x216 in all).
+  + height nudged +1 then back after appearance: host follows (238, 237), stays 237.
+  + UIInputView.allowsSelfSizing = true: 239 / 237.   + preferredContentSize = 216 (Hex): 239 / 237.
+Apple AZERTY: A 229-230, B 230, C 230 (stable).
