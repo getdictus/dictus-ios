@@ -35,6 +35,10 @@ struct HomeView: View {
     /// Drives the history sheet (#70).
     @State private var showHistory = false
 
+    /// Set by the iPad sidebar layout, which shows History as a column instead of this
+    /// screen's sheet (#1179). Nil everywhere else.
+    @Environment(\.openHistoryColumn) private var openHistoryColumn
+
     /// Drives the Dictus Pro hub: from the Pro banner, or when a non-subscriber
     /// reaches for the history. One cover on a view that never leaves the screen (#216).
     @State private var showPaywall = false
@@ -97,6 +101,16 @@ struct HomeView: View {
     /// while reaching for one of them must not open another screen.
     private let swipeUpThreshold: CGFloat = 60
 
+    /// The history: a column beside the sidebar on an iPad in the « iPad layout » (#1179),
+    /// the sheet everywhere else.
+    private func openHistory() {
+        if let openHistoryColumn {
+            openHistoryColumn()
+        } else {
+            showHistory = true
+        }
+    }
+
     var body: some View {
         VStack(spacing: 24) {
             // The cards scroll only when they do not fit: a short screen (iPhone SE, or
@@ -140,7 +154,7 @@ struct HomeView: View {
             Group {
                 switch entryPoint {
                 case .open:
-                    SwipeUpHintView { showHistory = true }
+                    SwipeUpHintView { openHistory() }
                 case .locked:
                     SwipeUpHintView(isLocked: true) { showPaywall = true }
                 case .hidden:
@@ -186,7 +200,7 @@ struct HomeView: View {
                     let travelled = min(value.translation.height, value.predictedEndTranslation.height)
                     guard travelled < -swipeUpThreshold else { return }
                     if entryPoint == .open {
-                        showHistory = true
+                        openHistory()
                     } else {
                         showPaywall = true
                     }

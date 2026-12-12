@@ -3,8 +3,8 @@
 import SwiftUI
 import DictusCore
 
-/// Home, Models, Settings and Dictus Pro in a sidebar, with the chosen screen beside it
-/// (#1174, iPad plan #783).
+/// Home, History, Models, Settings and Dictus Pro in a sidebar, with the chosen screen beside
+/// it (#1174, iPad plan #783).
 ///
 /// `MainTabView` draws this instead of its `TabView` only when `usesSidebar(...)` is true:
 /// a wide window and the « iPad layout » experiment on. Everywhere else, every iPhone
@@ -32,6 +32,17 @@ struct SidebarNavigationView: View {
     /// The key of the « iPad layout » switch (Settings › Experiments), in the
     /// App Group. Off by default.
     static let experimentKey = "dictus.experiments.iPadLayout"
+
+    /// History's tag in `selectedTab` (#1179). The tab bar has no such tab: History is
+    /// Home's sheet there, so `MainTabView` brings Home back if the window narrows on it.
+    static let historyTab = 3
+
+    @EnvironmentObject private var history: TranscriptionHistoryStore
+    @EnvironmentObject private var proStatus: ProStatusManager
+
+    /// Observed so the History row and column follow the feature's switch in the Pro hub:
+    /// the switch writes the App Group, which publishes nothing.
+    @ObservedObject private var switches = ProFeatureSwitches.shared
 
     /// Whether the root navigation is this sidebar: a wide window (`AdaptiveLayout.isWide`,
     /// which is false on every iPhone and in today's iPad compatibility window) and the
@@ -62,6 +73,49 @@ struct SidebarNavigationView: View {
     /// another page is chosen.
     @State private var settingsPagePath = NavigationPath()
 
+    /// The record the user chose in History's list (#1179), kept here for the reason
+    /// `settingsPage` is. What the next column shows is derived from it
+    /// (`shownHistoryRecord`), so a deleted or locked record never stays on screen.
+    @State private var historyChoice: UUID?
+
+    /// History's list and record side by side when it opens, as Settings does.
+    @State private var historyColumns: NavigationSplitViewVisibility = .doubleColumn
+
+    /// Whether History may be read: Pro and the feature switched on. Touches the observed
+    /// objects so the column relocks or unlocks as they move (as `HistoryView` does).
+    private var historyIsAvailable: Bool {
+        _ = switches.isOn(.history)
+        _ = proStatus.isProActive
+        return HistoryAvailability.isEntitled
+    }
+
+    private var shownHistoryRecord: TranscriptionRecord? {
+        HistoryColumnSelection.shown(
+            chosen: historyChoice,
+            records: history.records,
+            isAvailable: historyIsAvailable
+        )
+    }
+
+    /// What History's list highlights and writes: it reads the record shown, and a tap
+    /// records the choice.
+    private var historyColumnSelection: Binding<UUID?> {
+        Binding(
+            get: { shownHistoryRecord?.id },
+            set: { historyChoice = $0 }
+        )
+    }
+
+    /// The History row: wherever Home offers the history open (`HistoryEntryPoint.open`),
+    /// and for as long as History is on screen, so a subscription that lapses there does
+    /// not leave the column without its row. Locked, Home's hint opens the paywall as on
+    /// an iPhone; hidden, nothing in the app names History (#236).
+    private var historyRowIsVisible: Bool {
+        _ = switches.isOn(.history)
+        _ = proStatus.isProActive
+        return HistoryAvailability.entryPoint == .open || selectedTab == Self.historyTab
+    }
+
     var body: some View {
         Group {
             if selectedTab == 2 {
@@ -89,6 +143,28 @@ struct SidebarNavigationView: View {
                 .onChange(of: settingsPage) { _, _ in
                     settingsPagePath = NavigationPath()
                 }
+            } else if selectedTab == Self.historyTab {
+                // History as a column (#1179), laid out as Settings is and for the same
+                // reasons: the list in the content column, the record in the detail.
+                NavigationSplitView(columnVisibility: $historyColumns) {
+                    sidebar
+                } content: {
+                    HistoryView(columnSelection: historyColumnSelection)
+                        .navigationSplitViewColumnWidth(min: 300, ideal: 340, max: 380)
+                } detail: {
+                    NavigationStack {
+                        if let record = shownHistoryRecord {
+                            HistoryRecordDetail(record: record)
+                        } else {
+                            // Empty or locked: the list says why, in its own column.
+                            Color.dictusBackground.ignoresSafeArea()
+                        }
+                    }
+                    // Another record is another screen: its copy confirmation and its
+                    // vocabulary sheet do not carry over.
+                    .id(shownHistoryRecord?.id)
+                }
+                .navigationSplitViewStyle(.balanced)
             } else {
                 NavigationSplitView {
                     sidebar
@@ -102,6 +178,10 @@ struct SidebarNavigationView: View {
                     // One stack per screen, as each tab has its own: without the id a
                     // screen pushed in Models would stay on top after choosing Home.
                     .id(selectedTab)
+                    // Home's hint and swipe open History's column, not its sheet.
+                    .environment(\.openHistoryColumn, OpenHistoryColumnAction {
+                        selectedTab = Self.historyTab
+                    })
                 }
             }
         }
@@ -114,6 +194,9 @@ struct SidebarNavigationView: View {
     private var sidebar: some View {
         List(selection: sidebarSelection) {
             Label("Home", systemImage: "house.fill").tag(0)
+            if historyRowIsVisible {
+                Label("History", systemImage: ProFeature.history.icon).tag(Self.historyTab)
+            }
             Label("Models", systemImage: "cpu").tag(1)
             Label("Settings", systemImage: "gearshape.fill").tag(2)
             // The same gate as Settings' Dictus Pro row.

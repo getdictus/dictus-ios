@@ -326,6 +326,12 @@ struct MainTabView: View {
                 .onChange(of: voiceNotes.presentation) { _, presentation in
                     if presentation != nil { selectedTab = 0 }
                 }
+                // History is a sidebar screen only (#1179); the tab bar has no tab for it.
+                // A window that narrows on it (Split View, Stage Manager) lands on Home,
+                // where History is the sheet again.
+                .onChange(of: usesSidebar) { _, sidebar in
+                    if !sidebar && selectedTab == SidebarNavigationView.historyTab { selectedTab = 0 }
+                }
                 // Dismissing a sheet is the app becoming idle again: a voice note that
                 // waited behind it may come up now (`VoiceNoteStackPresentationPolicy`).
                 .onChange(of: showsPaywall) { _, shown in
