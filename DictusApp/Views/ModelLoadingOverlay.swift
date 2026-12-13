@@ -491,8 +491,11 @@ struct ModelLoadingOverlay: View {
     /// background throttle (#472), so it is the stronger of the two sentences and the right
     /// one there.
     ///
-    /// THE THIRD is the onboarding variant (#675, #649 decision 6): while the onboarding's
-    /// download runs, it survives leaving the app, so the screen says that instead.
+    /// THE THIRD is said while a download runs, on the onboarding (#675, #649 decision 6)
+    /// and, since #1242, on the Models screen: the download survives leaving the app, so the
+    /// screen says that instead. The `comment:` below still names the onboarding only; it is
+    /// the translators' note in `Localizable.xcstrings`, left as is so this fix reuses the
+    /// existing string without touching the catalogue.
     ///
     /// WHY ALL THREE IN THE ACCENT COLOUR NOW (#708): the mock-up draws the caption's second
     /// line as one style, whatever it says. It used to be the onboarding line alone, drawn
