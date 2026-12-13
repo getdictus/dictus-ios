@@ -89,7 +89,8 @@ final class SubscriptionRefundRevocationTests: XCTestCase {
         try session.refundTransaction(identifier: UInt(transaction.id))
 
         // No scan asked from here on.
-        let deadline = refundedAt.addingTimeInterval(10)
+        // 30 s: iOS 26.2 CI delivered a revocation 10.2 s late, Pro off 0.2 s later (run 49144073744).
+        let deadline = refundedAt.addingTimeInterval(30)
         while proStatus.isPaid, Date() < deadline {
             try await Task.sleep(for: .milliseconds(100))
         }
@@ -97,15 +98,8 @@ final class SubscriptionRefundRevocationTests: XCTestCase {
             + "\(scans.isEmpty ? "none" : scans.joined(separator: ", "))" }
         if proStatus.isPaid {
             let storeKitNow = await Self.storeKitView(of: transaction.id, productID: productID)
-            // Not part of the verdict: how late, if at all, Pro ends on its own.
-            let grace = Date().addingTimeInterval(30)
-            while proStatus.isPaid, Date() < grace {
-                try await Task.sleep(for: .milliseconds(100))
-            }
-            let ended = proStatus.isPaid ? "still on 40 s after"
-                : String(format: "ended %.1f s after", Date().timeIntervalSince(refundedAt))
-            XCTFail("Pro still on 10 s after the refund of \(productID) (\(ended)). "
-                    + "At 10 s, \(storeKitNow). \(report())", file: file, line: line)
+            XCTFail("Pro still on 30 s after the refund of \(productID). "
+                    + "\(storeKitNow). \(report())", file: file, line: line)
         } else {
             print(String(format: "REFUND-TIMING %@: Pro off %.1f s after the refund; ", productID,
                          Date().timeIntervalSince(refundedAt)) + report())
