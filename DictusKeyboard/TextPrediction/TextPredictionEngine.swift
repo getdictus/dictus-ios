@@ -637,64 +637,6 @@ class TextPredictionEngine {
         }
     }
 
-    /// The trie pass of `checkWord`. `CorrectionRanking` keeps the typed word when two
-    /// candidates are equally good, rather than letting whichever the trie listed
-    /// first win (#993). In English, when the n-grams know none of the candidates after
-    /// the previous word, the typing model's word pairs rank them (#1106, `pairEvidence`).
-    /// With the language model on (#996), it reranks a correction from `textBefore`.
-    private func trieCorrection(
-        of word: String,
-        wordToCheck: String,
-        apostrophePrefix: String?,
-        previousWord: String?,
-        frenchEverydayWords: Bool = false,
-        textBefore: String? = nil
-    ) -> CheckedWord? {
-        let isCapitalized = word.first?.isUppercase == true
-        let written = { (candidate: String) -> String in
-            let full = (apostrophePrefix ?? "") + candidate
-            return isCapitalized ? full.capitalized : full
-        }
-        // French never elides before a consonant: `d'cirre` is not `d'votre`. With
-        // every candidate dropped, the decision keeps the typed word.
-        var candidates = rankedCandidates(for: wordToCheck, previousWord: previousWord)
-            .filter { allowsElided($0.word, after: apostrophePrefix) }
-        let evidence = pairEvidence(for: candidates, previousWord: previousWord)
-        var decision = decided(candidates, word: wordToCheck, frenchEverydayWords: frenchEverydayWords,
-                               evidence: evidence)
-        if let modelled = languageModelVerdict(on: candidates, decision: decision, textBefore: textBefore,
-                                               written: written) {
-            candidates = modelled.candidates
-            decision = decided(candidates, word: wordToCheck, frenchEverydayWords: frenchEverydayWords,
-                               evidence: evidence, languageModelWeight: modelled.weight)
-        }
-        #if DEBUG
-        AutocorrectDebugLog.trieCandidates(word: word, candidates: candidates, decision: decision)
-        #endif
-        // The corrected word gets the accents a typed one would (#1006): `est zrrive`
-        // is corrected to `arrive`, and after `est` that is `arrivé`.
-        let accented = decision.proposal.map {
-            CorrectedWordAccents.restored($0) { aospTrieEngine.accentRestoration($0, previousWord: previousWord) }
-        }
-        guard let proposal = accented?.mapWords(written) else {
-            #if DEBUG
-            AutocorrectDebugLog.autocorrectSkipped(word: word, reason: "no-trie-candidate")
-            #endif
-            return nil
-        }
-        #if DEBUG
-        if let correction = proposal.autocorrection?.correction {
-            AutocorrectDebugLog.autocorrectDecision(
-                original: word, corrected: correction, branch: "trie", prevWord: previousWord
-            )
-        } else {
-            AutocorrectDebugLog.autocorrectSkipped(word: word, reason: "ambiguous-candidates")
-        }
-        #endif
-        // A trie result is ranked with the previous word already, a suggestion included.
-        return CheckedWord(proposal)
-    }
-
     /// The trie's candidates for `word` (lowercased, no apostrophe prefix), each with
     /// its bigram score after `previousWord` when the n-gram data is loaded.
     func rankedCandidates(for word: String, previousWord: String?) -> [CorrectionCandidate] {
@@ -1461,6 +1403,70 @@ extension TextPredictionEngine {
         }
         #endif
         return evidence
+    }
+}
+
+// MARK: - Trie pass
+
+// WHY an extension: the class body is at SwiftLint's 650-line budget; the language model's
+// rerank (#996) took it over. In the same file, it still reads the engine's private rules.
+extension TextPredictionEngine {
+    /// The trie pass of `checkWord`. `CorrectionRanking` keeps the typed word when two
+    /// candidates are equally good, rather than letting whichever the trie listed
+    /// first win (#993). In English, when the n-grams know none of the candidates after
+    /// the previous word, the typing model's word pairs rank them (#1106, `pairEvidence`).
+    /// With the language model on (#996), it reranks a correction from `textBefore`.
+    fileprivate func trieCorrection(
+        of word: String,
+        wordToCheck: String,
+        apostrophePrefix: String?,
+        previousWord: String?,
+        frenchEverydayWords: Bool = false,
+        textBefore: String? = nil
+    ) -> CheckedWord? {
+        let isCapitalized = word.first?.isUppercase == true
+        let written = { (candidate: String) -> String in
+            let full = (apostrophePrefix ?? "") + candidate
+            return isCapitalized ? full.capitalized : full
+        }
+        // French never elides before a consonant: `d'cirre` is not `d'votre`. With
+        // every candidate dropped, the decision keeps the typed word.
+        var candidates = rankedCandidates(for: wordToCheck, previousWord: previousWord)
+            .filter { allowsElided($0.word, after: apostrophePrefix) }
+        let evidence = pairEvidence(for: candidates, previousWord: previousWord)
+        var decision = decided(candidates, word: wordToCheck, frenchEverydayWords: frenchEverydayWords,
+                               evidence: evidence)
+        if let modelled = languageModelVerdict(on: candidates, decision: decision, textBefore: textBefore,
+                                               written: written) {
+            candidates = modelled.candidates
+            decision = decided(candidates, word: wordToCheck, frenchEverydayWords: frenchEverydayWords,
+                               evidence: evidence, languageModelWeight: modelled.weight)
+        }
+        #if DEBUG
+        AutocorrectDebugLog.trieCandidates(word: word, candidates: candidates, decision: decision)
+        #endif
+        // The corrected word gets the accents a typed one would (#1006): `est zrrive`
+        // is corrected to `arrive`, and after `est` that is `arrivé`.
+        let accented = decision.proposal.map {
+            CorrectedWordAccents.restored($0) { aospTrieEngine.accentRestoration($0, previousWord: previousWord) }
+        }
+        guard let proposal = accented?.mapWords(written) else {
+            #if DEBUG
+            AutocorrectDebugLog.autocorrectSkipped(word: word, reason: "no-trie-candidate")
+            #endif
+            return nil
+        }
+        #if DEBUG
+        if let correction = proposal.autocorrection?.correction {
+            AutocorrectDebugLog.autocorrectDecision(
+                original: word, corrected: correction, branch: "trie", prevWord: previousWord
+            )
+        } else {
+            AutocorrectDebugLog.autocorrectSkipped(word: word, reason: "ambiguous-candidates")
+        }
+        #endif
+        // A trie result is ranked with the previous word already, a suggestion included.
+        return CheckedWord(proposal)
     }
 }
 
