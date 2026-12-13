@@ -18,7 +18,7 @@
 
 ## Driving it with axe + Argent
 
-Needs the iPhone Duo simulator (runtime `iOS-27-2-iPhone19-4`) and the hinge helper of the #785 study (`docs/research/785-keyboard-iphone-duo/README.md`, Appendix A). `axe` taps only the cover's display on the Duo; the #1190 proofs used `hosttap` (#1160, on the proofs branch), which reaches the inner panel, on a simulator without simslim.
+Needs the iPhone Duo simulator (runtime `iOS-27-2-iPhone19-4`) and the hinge helper of the #785 study (`docs/research/785-keyboard-iphone-duo/README.md`, Appendix A). `axe` taps only the cover's display on the Duo; the #1190 proofs used `hosttap` (#1160, on the proofs branch), which reaches the inner panel, on a simulator without simslim. Under Xcode 27.2 `hosttap` no longer works: the official signed AXe 2.2.0 binary replaces it for simulator taps (2026-12-12).
 
 ```bash
 D=.claude/skills/verify-dictus-ios/scripts/drive.sh

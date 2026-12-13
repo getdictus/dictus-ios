@@ -3,7 +3,7 @@
 // Dictus's changes (#1027): French, public API, no force unwraps.
 //
 // NOT ENABLED in the keyboard. Hex builds it in its app (HEXMobile); Dictus's emoji panel lives
-// in the keyboard extension, whose memory ceiling is about 50 MB, and loading Apple's word
+// in the keyboard extension, whose memory ceiling is ~177 MB measured on iPhone 15 Pro Max (#992) and varies by device, and loading Apple's word
 // embedding there has not been measured on a device. `EmojiPanelView.neighbors` takes it the
 // day it is.
 import Accelerate

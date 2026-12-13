@@ -6,7 +6,7 @@ import Foundation
 /// `Product.SubscriptionPeriod.Unit`.
 ///
 /// WHY it is mirrored rather than imported: DictusCore is linked by the
-/// keyboard extension, which lives under a ~50 MB ceiling and has no business
+/// keyboard extension, which lives under a memory ceiling (~177 MB measured on iPhone 15 Pro Max (#992), varies by device) and has no business
 /// with StoreKit. Only DictusApp links the framework, so the rule that decides
 /// the suffix is expressed over these cases and the view maps StoreKit's enum
 /// onto them at the one call site.

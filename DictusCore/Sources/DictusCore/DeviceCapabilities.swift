@@ -178,7 +178,7 @@ public struct DeviceCapabilities: Sendable, Equatable {
     /// WHY this enum carries no WhisperKit type:
     /// `ModelComputeOptions` lives in WhisperKit, which DictusCore deliberately does
     /// not link — pulling it in here would drag the dependency into the keyboard
-    /// extension's link graph, and that extension runs under a ~50 MB ceiling nobody
+    /// extension's link graph, and that extension runs under a memory ceiling (~177 MB measured on iPhone 15 Pro Max (#992), varies by device) nobody
     /// has measured this against. Keeping the decision as a plain enum lets it be
     /// unit tested by `swift test` (the repo's only suite, DictusCore-only) while
     /// DictusApp does the one-line translation at the initialisation sites.

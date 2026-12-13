@@ -60,7 +60,7 @@ struct KeyboardRootView: View {
     /// the extension reads Pro status from the App Group, and a subscription
     /// cannot be bought while the keyboard is the frontmost surface — so a read
     /// each time the panel opens is both sufficient and cheaper than keeping an
-    /// ObservableObject alive in a 50 MB process.
+    /// ObservableObject alive in a memory-capped process (~177 MB measured on iPhone 15 Pro Max (#992), varies by device).
     @State private var proPromotion: ProPromotionEntry = .hidden
 
     /// Whether the toolbar offers Paste (#634). Refreshed on appearance, when the

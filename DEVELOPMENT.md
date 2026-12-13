@@ -261,7 +261,7 @@ Faire ça *après* avoir ouvert un champ texte et activé le clavier Dictus sur 
 
 ### Erreur de mémoire (crash silencieux)
 
-Si l'extension crash sans message d'erreur clair, c'est souvent un dépassement mémoire (~50MB). Vérifier avec Instruments :
+Si l'extension crash sans message d'erreur clair, c'est souvent un dépassement mémoire (limite mesurée ~177 Mo sur iPhone 15 Pro Max, #992, variable selon l'iPhone). Vérifier avec Instruments :
 
 ```
 Product → Profile → Allocations
@@ -361,7 +361,7 @@ Dictus — iOS keyboard extension pour dictation vocale offline (WhisperKit)
 - Commentaires en anglais, UI strings en français
 
 ## Contraintes importantes
-- DictusKeyboard : mémoire max ~50MB → tiny/base/small uniquement
+- DictusKeyboard : limite mémoire mesurée ~177 Mo (iPhone 15 Pro Max, #992), variable selon l'iPhone → tiny/base/small uniquement
 - Pas d'UIApplication.shared dans l'extension
 - Toutes les données partagées passent par App Group
 
