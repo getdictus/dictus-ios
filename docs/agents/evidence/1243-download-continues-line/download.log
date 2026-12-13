@@ -1,0 +1,33 @@
+[2026-12-13T13:48:02Z] INFO    [model] <APP> modelDownloadStarted name=openai_whisper-medium size=1529MB
+[2026-12-13T13:48:03Z] INFO    [model] <APP> modelDownloadProgress name=openai_whisper-medium percent=0 downloaded=0MB total=1529MB
+[2026-12-13T13:48:20Z] DEBUG   [lifecycle] <APP> appDidEnterBackground
+[2026-12-13T13:48:27Z] INFO    [lifecycle] <APP> appLaunched version=2.1.1 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-13T13:48:27Z] INFO    [model] <APP> modelDownloadSessionRestored tasks=2 models=1
+[2026-12-13T13:48:28Z] INFO    [lifecycle] <APP> appBackgroundSessionEvents identifier=com.pivi.dictus.model-download
+[2026-12-13T13:48:35Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+[2026-12-13T13:48:36Z] INFO    [model] <APP> modelDownloadProgress name=openai_whisper-medium percent=13 downloaded=203MB total=1529MB
+[2026-12-13T13:48:45Z] INFO    [model] <APP> modelDownloadProgress name=openai_whisper-medium percent=20 downloaded=306MB total=1529MB
+[2026-12-13T13:48:53Z] INFO    [model] <APP> modelDownloadProgress name=openai_whisper-medium percent=30 downloaded=462MB total=1529MB
+[2026-12-13T13:49:00Z] INFO    [model] <APP> modelDownloadProgress name=openai_whisper-medium percent=40 downloaded=615MB total=1529MB
+[2026-12-13T13:49:09Z] INFO    [model] <APP> modelDownloadProgress name=openai_whisper-medium percent=50 downloaded=766MB total=1529MB
+[2026-12-13T13:49:18Z] INFO    [model] <APP> modelDownloadProgress name=openai_whisper-medium percent=60 downloaded=919MB total=1529MB
+[2026-12-13T13:49:20Z] INFO    [lifecycle] <APP> appLaunched version=2.1.1 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-13T13:49:20Z] INFO    [model] <APP> modelDownloadSessionRestored tasks=2 models=1
+[2026-12-13T13:49:20Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+[2026-12-13T13:49:22Z] INFO    [model] <APP> modelDownloadProgress name=openai_whisper-medium percent=63 downloaded=972MB total=1529MB
+[2026-12-13T13:49:28Z] INFO    [model] <APP> modelDownloadProgress name=openai_whisper-medium percent=70 downloaded=1074MB total=1529MB
+[2026-12-13T13:49:36Z] DEBUG   [lifecycle] <APP> appDidEnterBackground
+[2026-12-13T13:49:38Z] INFO    [lifecycle] <APP> appLaunched version=2.1.1 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-13T13:49:38Z] INFO    [model] <APP> modelDownloadSessionRestored tasks=1 models=1
+[2026-12-13T13:49:38Z] INFO    [lifecycle] <APP> appBackgroundSessionEvents identifier=com.pivi.dictus.model-download
+[2026-12-13T13:52:48Z] INFO    [model] <APP> modelDownloadStarted name=openai_whisper-small size=486MB
+[2026-12-13T13:52:49Z] INFO    [model] <APP> modelDownloadProgress name=openai_whisper-small percent=0 downloaded=0MB total=486MB
+[2026-12-13T13:52:53Z] DEBUG   [lifecycle] <APP> appDidEnterBackground
+[2026-12-13T13:52:58Z] INFO    [lifecycle] <APP> appBackgroundSessionEvents identifier=com.pivi.dictus.model-download
+[2026-12-13T13:52:58Z] INFO    [model] <APP> modelDownloadProgress name=openai_whisper-small percent=14 downloaded=69MB total=486MB
+[2026-12-13T13:53:01Z] INFO    [lifecycle] <APP> appLaunched version=2.1.1 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-13T13:53:01Z] INFO    [model] <APP> modelDownloadSessionRestored tasks=2 models=1
+[2026-12-13T13:53:02Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+[2026-12-13T13:53:03Z] INFO    [model] <APP> modelDownloadProgress name=openai_whisper-small percent=16 downloaded=79MB total=486MB
+[2026-12-13T13:53:05Z] INFO    [model] <APP> modelDownloadProgress name=openai_whisper-small percent=20 downloaded=97MB total=486MB
+[2026-12-13T13:53:09Z] INFO    [model] <APP> modelDownloadProgress name=openai_whisper-small percent=30 downloaded=147MB total=486MB
