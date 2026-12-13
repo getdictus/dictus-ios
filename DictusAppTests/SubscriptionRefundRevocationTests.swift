@@ -1,6 +1,7 @@
 // DictusAppTests/SubscriptionRefundRevocationTests.swift
 // A refund granted by Apple revokes the purchase, and Pro ends with no scan asked (#1224).
 import XCTest
+import Combine
 import StoreKitTest
 import DictusCore
 @testable import DictusApp
@@ -70,23 +71,44 @@ final class SubscriptionRefundRevocationTests: XCTestCase {
 
         // Watches what StoreKit delivers, beside the manager's own listener, so a failure
         // says whether the revocation never arrived or arrived and was not acted on.
-        let delivered = RevocationDelivery(transactionID: transaction.id)
+        let refundedAt = Date()
+        let delivered = RevocationDelivery(transactionID: transaction.id, since: refundedAt)
         let watcher = Task { await delivered.watch() }
         defer { watcher.cancel() }
+        // Every scan that publishes assigns `refundableTransactionID`, equal or not, so
+        // this lists the manager's published scans after the refund: whether one ran,
+        // and whether it still read the purchase as owned.
+        var scans: [String] = []
+        let scanWatch = manager.$refundableTransactionID.dropFirst().sink { id in
+            scans.append(String(format: "%.1fs:%@", Date().timeIntervalSince(refundedAt),
+                                id.map(String.init) ?? "nil"))
+        }
+        defer { scanWatch.cancel() }
 
         // Apple grants the refund: the transaction is revoked.
         try session.refundTransaction(identifier: UInt(transaction.id))
 
         // No scan asked from here on.
-        let deadline = Date().addingTimeInterval(10)
+        let deadline = refundedAt.addingTimeInterval(10)
         while proStatus.isPaid, Date() < deadline {
             try await Task.sleep(for: .milliseconds(100))
         }
+        let report = { "delivered \(delivered.summary); published scans after the refund: "
+            + "\(scans.isEmpty ? "none" : scans.joined(separator: ", "))" }
         if proStatus.isPaid {
-            XCTFail("Pro still on 10 s after the refund of \(productID). "
-                    + "\(await Self.storeKitView(of: transaction.id, productID: productID)), "
-                    + "Transaction.updates delivered the revocation: \(delivered.seen)",
-                    file: file, line: line)
+            let storeKitNow = await Self.storeKitView(of: transaction.id, productID: productID)
+            // Not part of the verdict: how late, if at all, Pro ends on its own.
+            let grace = Date().addingTimeInterval(30)
+            while proStatus.isPaid, Date() < grace {
+                try await Task.sleep(for: .milliseconds(100))
+            }
+            let ended = proStatus.isPaid ? "still on 40 s after"
+                : String(format: "ended %.1f s after", Date().timeIntervalSince(refundedAt))
+            XCTFail("Pro still on 10 s after the refund of \(productID) (\(ended)). "
+                    + "At 10 s, \(storeKitNow). \(report())", file: file, line: line)
+        } else {
+            print(String(format: "REFUND-TIMING %@: Pro off %.1f s after the refund; ", productID,
+                         Date().timeIntervalSince(refundedAt)) + report())
         }
         XCTAssertFalse(proStatus.isProActive, "no trial in this test, so nothing else grants Pro",
                        file: file, line: line)
@@ -137,17 +159,23 @@ final class SubscriptionRefundRevocationTests: XCTestCase {
 @MainActor
 private final class RevocationDelivery {
     let transactionID: UInt64
-    private(set) var seen = false
+    let since: Date
+    private(set) var seenAfter: TimeInterval?
 
-    init(transactionID: UInt64) {
+    init(transactionID: UInt64, since: Date) {
         self.transactionID = transactionID
+        self.since = since
+    }
+
+    var summary: String {
+        seenAfter.map { String(format: "after %.1f s", $0) } ?? "never"
     }
 
     func watch() async {
         for await result in Transaction.updates {
             if case .verified(let transaction) = result, transaction.id == transactionID,
-               transaction.revocationDate != nil {
-                seen = true
+               transaction.revocationDate != nil, seenAfter == nil {
+                seenAfter = Date().timeIntervalSince(since)
             }
         }
     }
