@@ -477,7 +477,7 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
         if tap.key.hasPrefix("sym:") {
             field.insertText(String(tap.key.dropFirst(4)))
             if tokenWords.last != wordIndex { tokenWords.append(wordIndex) }
-            tapRow(tap, tap.key, .zero, letterWork(), PickCost(plain: tap.key, ns: 0, visited: 0), 0)
+            tapRow(tap, tap.key, .zero, letterWork(), PickCost(plain: tap.key, ns: 0, visited: 0), 0, 0)
             continue
         }
         let aim = target(of: tap.key, in: cells)
