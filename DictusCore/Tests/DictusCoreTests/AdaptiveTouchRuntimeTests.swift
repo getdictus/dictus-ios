@@ -114,15 +114,15 @@ final class AdaptiveTouchRuntimeTests: XCTestCase {
         XCTAssertNil(runtime.decoderInput(stockInput)?.baseline)
     }
 
-    /// Since 2.1 the user's opt-in acts in the App Store build too (Pierre, 2026-12-02).
-    func testTheAppStoreChannelFollowsAStoredTrue() {
+    /// Since #1203 the App Store build reads the switch at its default, off, whatever is
+    /// stored: a 2.1.0 user's stored true no longer makes the keyboard learn there.
+    func testTheAppStoreChannelIgnoresAStoredTrue() {
         let runtime = runtime()
-        let stored = settings(adaptive: true, spatial: true, channel: .appStore)
-        XCTAssertTrue(runtime.refresh(stored))
-        XCTAssertNotNil(runtime.current, "the keyboard learns")
-        XCTAssertFalse(runtime.refresh(settings(adaptive: false, spatial: true, channel: .appStore)))
+        XCTAssertTrue(runtime.refresh(settings(adaptive: true, spatial: true, channel: .testBuild)))
+        XCTAssertNotNil(runtime.current, "a test build learns")
+        XCTAssertFalse(runtime.refresh(settings(adaptive: true, spatial: true, channel: .appStore)))
         XCTAssertFalse(runtime.isOn)
-        XCTAssertNil(runtime.current, "turned off, the learner is dropped")
+        XCTAssertNil(runtime.current, "the App Store build drops the learner")
     }
 
     // MARK: - On

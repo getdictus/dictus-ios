@@ -20,8 +20,10 @@ Each file has the same four sections: **Sub-features** (each with its own stable
 | [`typing.autocorrect`](typing.autocorrect.md) | Autocorrect and suggestions | Gratuit | Yes, keys by coordinate |
 | [`typing.learned-words`](typing.learned-words.md) | Learned words | Gratuit | Yes |
 | [`typing.swipe`](typing.swipe.md) | Swipe typing (on by default since 2.1, Réglages → Clavier) | Gratuit | Yes, `axe` strokes; timing and memory are device figures |
+| [`typing.key-targets`](typing.key-targets.md) | Predictive key targets (Experiments, test builds) | Gratuit | Yes, taps by coordinate; real fingers and timing are device figures |
 | [`keyboard.languages`](keyboard.languages.md) | Keyboard languages and layouts | Gratuit | Yes |
 | [`keyboard.emoji`](keyboard.emoji.md) | Emoji | Gratuit | Yes |
+| [`keyboard.duo-split`](keyboard.duo-split.md) | iPhone Duo split keyboard (Experiments, test builds) | Gratuit | Yes on the Duo simulator with the hinge helper; two thumbs are a device check |
 | [`feedback.sounds-haptics`](feedback.sounds-haptics.md) | Sounds and haptics | Gratuit | Settings only; no sound, no haptic |
 | [`live-activity`](live-activity.md) | Live Activity and Dynamic Island | Gratuit | Not reproduced by this skill |
 | [`onboarding`](onboarding.md) | Onboarding and What's new | Gratuit | Every step displayable; download/mic steps not completed |
@@ -32,7 +34,7 @@ Out of the map on purpose: the "Developer" section of Réglages (Debug builds on
 
 ## All IDs
 
-Every ID in this map, in one table: the 19 features first, then their 138 sub-features (in the order of the feature files), then the 59 screens of [screens.md](screens.md) — 216 IDs in all. **Gratuit/Pro** is the tier of the feature the ID belongs to. **Spécifique iOS** is « oui » when the ID has no Android equivalent to compare against: the keyboard-to-app hand-off and Full Access (an iOS keyboard extension cannot record and must ask for Full Access), return to the host app, Apple Intelligence (polish), the Dynamic Island (Live Activity, stopping standby), and the App Group check.
+Every ID in this map, in one table: the 21 features first, then their 147 sub-features (in the order of the feature files), then the 63 screens of [screens.md](screens.md) — 231 IDs in all. **Gratuit/Pro** is the tier of the feature the ID belongs to. **Spécifique iOS** is « oui » when the ID has no Android equivalent to compare against: the keyboard-to-app hand-off and Full Access (an iOS keyboard extension cannot record and must ask for Full Access), return to the host app, Apple Intelligence (polish), the Dynamic Island (Live Activity, stopping standby), and the App Group check.
 
 | ID | Gratuit/Pro | Spécifique iOS |
 | --- | --- | --- |
@@ -48,8 +50,10 @@ Every ID in this map, in one table: the 19 features first, then their 138 sub-fe
 | [`typing.autocorrect`](typing.autocorrect.md) | Gratuit | non |
 | [`typing.learned-words`](typing.learned-words.md) | Gratuit | non |
 | [`typing.swipe`](typing.swipe.md) | Gratuit | non |
+| [`typing.key-targets`](typing.key-targets.md) | Gratuit | non |
 | [`keyboard.languages`](keyboard.languages.md) | Gratuit | non |
 | [`keyboard.emoji`](keyboard.emoji.md) | Gratuit | non |
+| [`keyboard.duo-split`](keyboard.duo-split.md) | Gratuit | non |
 | [`feedback.sounds-haptics`](feedback.sounds-haptics.md) | Gratuit | non |
 | [`live-activity`](live-activity.md) | Gratuit | oui |
 | [`onboarding`](onboarding.md) | Gratuit | non |
@@ -79,6 +83,7 @@ Every ID in this map, in one table: the 19 features first, then their 138 sub-fe
 | `models.retry` | Gratuit | non |
 | `models.languages` | Gratuit | non |
 | `models.preparation` | Gratuit | non |
+| `models.ipad-grid` | Gratuit | non |
 | `models.device-gating` | Gratuit | non |
 | `polish.toggle` | Gratuit | oui |
 | `polish.clean-up` | Gratuit | oui |
@@ -100,6 +105,7 @@ Every ID in this map, in one table: the 19 features first, then their 138 sub-fe
 | `history.clear` | Gratuit (journal), Pro (history) | non |
 | `history.toggle` | Pro | non |
 | `history.home-entry` | Pro | non |
+| `history.ipad-column` | Pro | non |
 | `vocabulary.add` | Pro | non |
 | `vocabulary.edit` | Pro | non |
 | `vocabulary.delete` | Pro | non |
@@ -132,6 +138,7 @@ Every ID in this map, in one table: the 19 features first, then their 138 sub-fe
 | `typing.adaptive-touch` | Gratuit | non |
 | `typing.bilingual-autocorrect` | Gratuit | non |
 | `typing.cursor-trackpad` | Gratuit | non |
+| `typing.held-delete` | Gratuit | non |
 | `typing.delete-swipe` | Gratuit | non |
 | `learned-words.learn` | Gratuit | non |
 | `learned-words.casing` | Gratuit | non |
@@ -144,21 +151,28 @@ Every ID in this map, in one table: the 19 features first, then their 138 sub-fe
 | `typing.swipe-take-back` | Gratuit | non |
 | `typing.swipe-toggle` | Gratuit | non |
 | `typing.swipe-spanish` | Gratuit | non |
+| `typing.key-targets-pick` | Gratuit | non |
+| `typing.key-targets-toggle` | Gratuit | non |
 | `keyboard.language-switch` | Gratuit | non |
 | `keyboard.layout` | Gratuit | non |
 | `keyboard.number-row` | Gratuit | non |
 | `keyboard.default-page` (retired, #888) | Gratuit | non |
 | `keyboard.reopen-letters` | Gratuit | non |
+| `keyboard.field-switch-letters` | Gratuit | non |
 | `keyboard.transcription-language` | Gratuit | non |
 | `keyboard.open-app` | Gratuit | non |
 | `keyboard.return-key-type` | Gratuit | non |
 | `keyboard.hide-ipad` | Gratuit | non |
+| `keyboard.field-period-key` | Gratuit | non |
 | `emoji.picker` | Gratuit | non |
 | `emoji.recents` | Gratuit | non |
 | `emoji.search` | Gratuit | non |
 | `emoji.back-to-letters` | Gratuit | non |
 | `emoji.skin-tones` | Gratuit | non |
 | `emoji.suggestions` | Gratuit | non |
+| `keyboard.duo-split-halves` | Gratuit | non |
+| `keyboard.duo-split-choice` | Gratuit | non |
+| `keyboard.duo-split-toggle` | Gratuit | non |
 | `sounds.toggle` | Gratuit | non |
 | `sounds.volume` | Gratuit | non |
 | `sounds.per-event` | Gratuit | non |
@@ -191,6 +205,7 @@ Every ID in this map, in one table: the 19 features first, then their 138 sub-fe
 | `pro.trial-end` | Pro | non |
 | `pro.demo` | Pro | non |
 | `pro.accent-color` | Pro | non |
+| `pro.app-icon` | Pro | non |
 | `diagnostics.log-view` | Gratuit | non |
 | `diagnostics.log-export` | Gratuit | non |
 | `diagnostics.app-group-check` | Gratuit | oui |
@@ -215,12 +230,15 @@ Every ID in this map, in one table: the 19 features first, then their 138 sub-fe
 | `app.home.smart-mode-ring` | Pro | non |
 | `app.recording` | Gratuit | non |
 | `app.history` | Pro | non |
+| `app.history.ipad-column` | Pro | non |
 | `app.history.detail` | Pro | non |
 | `app.models` | Gratuit | non |
+| `app.models.ipad-grid` | Gratuit | non |
 | `app.models.languages` | Gratuit | non |
 | `app.models.loading` | Gratuit | non |
 | `app.settings` | Gratuit | non |
 | `app.settings.appearance` | Pro | non |
+| `app.settings.app-icon` | Pro | non |
 | `app.settings.sounds` | Gratuit | non |
 | `app.settings.diagnostic` | Gratuit | oui |
 | `app.settings.debug-logs` | Gratuit | non |
@@ -248,6 +266,7 @@ Every ID in this map, in one table: the 19 features first, then their 138 sub-fe
 | `kbd.numbers` | Gratuit | non |
 | `kbd.symbols` | Gratuit | non |
 | `kbd.panel` | Gratuit | non |
+| `kbd.split` | Gratuit | non |
 | `kbd.emoji` | Gratuit | non |
 | `kbd.voice-note-reader` | Pro | non |
 | `kbd.smart-mode-fan` | Pro | non |

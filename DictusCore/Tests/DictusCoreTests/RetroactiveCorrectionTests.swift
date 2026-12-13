@@ -262,11 +262,13 @@ final class RetroactiveCorrectionTests: XCTestCase {
                 XCTAssertFalse(settings.isRetroactiveCorrectionEffective, "\(channel) \(configuration)")
             }
         }
+        // Turned on: it acts in a test build, and the App Store build reads the default
+        // whatever is stored (#1203).
         KeyboardFeatureSettings(store: store).retroactiveCorrection = true
         for channel in [BuildChannel.testBuild, .appStore] {
             for configuration in [BuildConfiguration.debug, .release] {
                 let settings = KeyboardFeatureSettings(store: store, channel: channel, configuration: configuration)
-                XCTAssertTrue(settings.isRetroactiveCorrectionEffective, "\(channel) \(configuration)")
+                XCTAssertEqual(settings.isRetroactiveCorrectionEffective, channel == .testBuild, "\(channel) \(configuration)")
             }
         }
         XCTAssertEqual(SharedKeys.keyboardRetroactiveCorrection, "dictus.keyboard.retroactiveCorrection")

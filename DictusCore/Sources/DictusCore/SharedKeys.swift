@@ -123,6 +123,10 @@ public enum SharedKeys {
     /// `une machine a laver` -> `à laver`, `il ma dit` -> `m'a dit`. See
     /// `KeyboardFeatureSettings.isRetroactiveCorrectionEffective`.
     public static let keyboardRetroactiveCorrection = "dictus.keyboard.retroactiveCorrection"
+    /// Bool, default false: while the space bar is a trackpad, only the finger that started it
+    /// moves the cursor or ends it; any other finger is ignored (#950). See
+    /// `KeyboardFeatureSettings.isTrackpadOwnFingerEffective`.
+    public static let keyboardTrackpadOwnFinger = "dictus.keyboard.trackpadOwnFinger"
     /// Bool, default false: Apple's key plane on the iPhone Duo, read from the keyboard's own
     /// screen (#1157). Debug builds only, off in Release whatever is stored. See
     /// `KeyboardFeatureSettings.isDuoKeyPlaneEffective`.
@@ -131,6 +135,16 @@ public enum SharedKeys {
     /// the height Apple's rows need there (#1158). Debug builds only, off in Release whatever is
     /// stored. See `KeyboardFeatureSettings.isDuoGridHeightsEffective`.
     public static let keyboardDuoGridHeights = "dictus.keyboard.duoGridHeights"
+    /// Bool, default false: a tap near the edge between two letters types the one the word
+    /// being typed needs next (#949). Read through `KeyboardFeatureSettings.isKeyTargetsEffective`.
+    public static let keyboardKeyTargets = "dictus.keyboard.keyTargets"
+    /// Bool, default false: the iPhone Duo's split keyboard (#1190), the Experiments switch. On,
+    /// the ☰ panel offers « Séparé » on a foldable iPhone. Read through
+    /// `KeyboardFeatureSettings.isDuoSplitEffective`.
+    public static let keyboardDuoSplit = "dictus.keyboard.duoSplit"
+    /// Bool, default false (joined): the ☰ panel's « Joint » / « Séparé » choice (#1190). Acts
+    /// only with `keyboardDuoSplit` on, and only on the Duo open upright (`DuoSplitKeyboard`).
+    public static let keyboardDuoSplitSelected = "dictus.keyboard.duoSplitSelected"
     /// String, an `AppDistribution` raw value (`debug`, `testFlight`, `appStore`): where the
     /// app says it was installed from, written by the app at each activation. The keyboard
     /// reads it to know whether the Experiments page exists, which its own receipt cannot

@@ -52,6 +52,19 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
     /// cannot make), and lifting one does not end the trackpad.
     private weak var touch: UITouch?
 
+    /// The « Trackpad : un seul doigt » Experiments switch as it acts (#950,
+    /// `KeyboardFeatureSettings.isTrackpadOwnFingerEffective`), read at each appearance like
+    /// `RetroactiveChoice.isOn`. Off, this class reads its touches exactly as before the
+    /// switch existed (`ownTouch(in:)`, `owns(_:)`). Main thread only.
+    static var followsOwnFingerOnly = KeyboardFeatureSettings.Defaults.trackpadOwnFinger
+
+    /// Whether this trackpad follows only its own finger (`TrackpadFinger`): the switch as it
+    /// was when the trackpad started, so a flip never changes a gesture under way.
+    let followsOwnFingerOnly: Bool
+
+    /// The finger this trackpad follows, set when it starts, while `followsOwnFingerOnly`.
+    private var finger: TrackpadFinger<ObjectIdentifier>?
+
     private let wrapWidth: CGFloat
     private var gesture: TrackpadCursor.Gesture?
 
@@ -66,6 +79,7 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
     ///   - keyboardWidth: the keyboard's width, which the host's lines are guessed from.
     init(touch: UITouch?, keyboardWidth: CGFloat) {
         self.touch = touch
+        followsOwnFingerOnly = Self.followsOwnFingerOnly
         wrapWidth = TrackpadCursor.wrapWidth(forWidth: keyboardWidth)
     }
 
@@ -83,6 +97,9 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
             width: Self.width
         )
         gesture = TrackpadCursor.Gesture(state: state, at: point, time: touch?.timestamp ?? CACurrentMediaTime())
+        if followsOwnFingerOnly {
+            finger = TrackpadFinger(owner: touch.map(ObjectIdentifier.init), at: point)
+        }
     }
 
     /// Fallback for a caller that has only a point: the time is now.
@@ -93,7 +110,8 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
     /// The trackpad finger's moves among `touches`, each coalesced sample at its own time,
     /// so the speed reads the finger as the screen sampled it (120 Hz on ProMotion).
     func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?, in view: UIView) {
-        guard let own = ownTouch(in: touches) else { return }
+        let own = followsOwnFingerOnly ? followedTouch(in: touches, in: view) : ownTouch(in: touches)
+        guard let own else { return }
         let samples = event?.coalescedTouches(for: own) ?? [own]
         for sample in samples {
             move(to: sample.location(in: view), at: sample.timestamp)
@@ -104,6 +122,15 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
     /// trackpad which finger it is gets the first one, as before.
     func owns(_ touches: Set<UITouch>) -> Bool {
         ownTouch(in: touches) != nil
+    }
+
+    /// Whether `touches` lifting ends the trackpad: `owns(_:)` with the switch off; with it on,
+    /// only the trackpad's own finger, even when UIKit names it with another touch
+    /// (`TrackpadFinger.isLifted(by:at:)`).
+    func ends(lifting touches: Set<UITouch>, in view: UIView) -> Bool {
+        guard followsOwnFingerOnly, var finger else { return owns(touches) }
+        defer { self.finger = finger }
+        return touches.contains { finger.isLifted(by: ObjectIdentifier($0), at: $0.location(in: view)) }
     }
 
     /// The finger lifts: the cursor goes where the point is, among the rows known.
@@ -151,6 +178,14 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
         return touches.contains(touch) ? touch : nil
     }
 
+    /// The trackpad's own finger among `touches`, with the switch on: never another finger,
+    /// even when the view does not know which one is the trackpad's (`TrackpadFinger`).
+    private func followedTouch(in touches: Set<UITouch>, in view: UIView) -> UITouch? {
+        guard var finger else { return nil }
+        defer { self.finger = finger }
+        return touches.first { finger.follows(ObjectIdentifier($0), at: $0.location(in: view)) }
+    }
+
     private func move(to point: CGPoint, at time: TimeInterval) {
         guard var gesture, let delegate else { return }
         let offset = gesture.move(to: point, at: time, context: delegate.longpressTextContext, width: Self.width)
@@ -185,6 +220,7 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
         refreshes.forEach { $0.cancel() }
         refreshes = []
         gesture = nil
+        finger = nil
         blankKeys?.removeFromSuperview()
         blankKeys = nil
         delegate?.longpressDidCancel()

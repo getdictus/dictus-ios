@@ -10,9 +10,11 @@ import DictusCore
 enum KeyRepeatOutcome {
     /// A deletion was issued into a live document.
     case deleted
-    /// The document is provably empty and nothing is selected, so the hold has nothing
-    /// left to do. Apple's keyboard stops repeating here rather than ticking on in
-    /// silence, measured in docs/research/419-backspace-cadence/ (#419).
+    /// Nothing is selected and nothing is before the caret -- the document is empty
+    /// (#419), or the caret sits at its very start (#431) -- so the hold has nothing left
+    /// to do. Apple's keyboard stops repeating in both cases rather than ticking on in
+    /// silence, measured in docs/research/419-backspace-cadence/ and
+    /// docs/research/431-backspace-offset-zero/.
     case nothingToDelete
     /// There is no document to delete into -- the controller went away mid-hold. Stay
     /// silent; the teardown paths that own this case are what stop the timer (#390).
@@ -74,13 +76,18 @@ final internal class GiellaKeyboardView: UIView,
     private static let wordModeRepeatTimeInterval: TimeInterval = 0.35
     private var theme: Theme
 
-    private let definition: KeyboardDefinition
+    /// Var since #1148, for `replaceDefinitionInPlace` only: a field's « . » key comes and
+    /// goes without a new view.
+    private(set) var definition: KeyboardDefinition
 
     weak var delegate: (GiellaKeyboardViewDelegate & GiellaKeyboardViewKeyboardKeyDelegate)?
 
     private var ghostKeyView: GhostKeyView?
 
+    /// The page as drawn: the joined page, or its split rows on the iPhone Duo open upright
+    /// (#1190, `splitPage`).
     private var currentPage: [[KeyDefinition]] {
+        if let splitPage, splitPage.page == page { return splitPage.rows }
         return keyDefinitionsForPage(page)
     }
 
@@ -241,6 +248,33 @@ final internal class GiellaKeyboardView: UIView,
         hapticFeedback.prepare()
 
         isMultipleTouchEnabled = true
+    }
+
+    /// Puts `newDefinition` on screen in this view, the way a page change does (`page.didSet`
+    /// → `update()`), and returns whether it did (#1148, the field « . » key).
+    ///
+    /// WHY in place and not through the controller's `reloadKeyboardLayout`: that rebuild
+    /// writes the keyboard's declared height constraint, the zone #166 keeps out of every change
+    /// that does not need it. A bottom row that gains or loses a key keeps the grid's height,
+    /// so it needs nothing the rebuild does beyond what `update()` already does.
+    ///
+    /// Refused when any page would change its row count: that would change the key height
+    /// inside an unchanged grid, which is the rebuild's job (the number row, #331).
+    ///
+    /// The spatial decoder's keys are cached by grid size, row count and plane, and none of
+    /// the three moves here, so the cache goes: the next tap reads the narrower space bar.
+    @discardableResult
+    func replaceDefinitionInPlace(_ newDefinition: KeyboardDefinition) -> Bool {
+        let rowCounts = { (layout: KeyboardDefinition.Layout?) in
+            [layout?.normal.count, layout?.shifted.count, layout?.symbols1.count, layout?.symbols2.count]
+        }
+        guard rowCounts(newDefinition.currentDeviceLayout) == rowCounts(definition.currentDeviceLayout) else {
+            return false
+        }
+        definition = newDefinition
+        spatialKeysCache = nil
+        update()
+        return true
     }
 
     func updateTheme(theme: Theme) {
@@ -718,14 +752,34 @@ final internal class GiellaKeyboardView: UIView,
         // The rows are part of the key: the number row (#331) moves every letter down.
         if let cache = spatialKeysCache, cache.size == size, cache.rows == currentPage.count,
            cache.plane == planeGeometry { return cache.keys }
+        let keys: SpatialDecoder.Keys?
+        if let splitPlane {
+            // Split (#1190): the decoder scores against the joined page, where the key drawn
+            // on both halves is one key, and reads each touch through `spatialPoint`.
+            keys = Self.spatialKeys(of: keyDefinitionsForPage(page)) { section, item in
+                guard section < splitPlane.joined.count, item < splitPlane.joined[section].count else { return nil }
+                return splitPlane.joined[section][item].hit
+            }
+        } else {
+            keys = Self.spatialKeys(of: currentPage) { [collectionView] section, item in
+                collectionView.layoutAttributesForItem(at: IndexPath(item: item, section: section))?.frame
+            }
+        }
+        guard let keys else { return nil }
+        spatialKeysCache = (size, currentPage.count, planeGeometry, keys)
+        return keys
+    }
+
+    /// The letter keys of `rows` at the cells `frame` gives (section, item), as the spatial
+    /// decoder scores them.
+    private static func spatialKeys(of rows: [[KeyDefinition]], frame: (Int, Int) -> CGRect?) -> SpatialDecoder.Keys? {
         var centres: [Character: CGPoint] = [:]
         var pitch = CGSize.zero
         var bottom: CGFloat = 0
         var space: CGRect?
-        for (section, row) in currentPage.enumerated() {
+        for (section, row) in rows.enumerated() {
             for (item, key) in row.enumerated() {
-                guard let frame = collectionView.layoutAttributesForItem(at: IndexPath(item: item, section: section))?.frame
-                else { continue }
+                guard let frame = frame(section, item) else { continue }
                 switch key.type {
                 case .spacebar:
                     space = frame
@@ -742,9 +796,87 @@ final internal class GiellaKeyboardView: UIView,
             }
         }
         guard !centres.isEmpty, pitch.width > 0, pitch.height > 0 else { return nil }
-        let keys = SpatialDecoder.Keys(centres: centres, pitch: pitch, bottomRowY: bottom, space: space)
-        spatialKeysCache = (size, currentPage.count, planeGeometry, keys)
-        return keys
+        return SpatialDecoder.Keys(centres: centres, pitch: pitch, bottomRowY: bottom, space: space)
+    }
+
+    /// Where the key the delegate is being told about was touched, as the spatial decoder and
+    /// Adaptive touch read it: `lastTriggerPoint`, on the joined page when the keyboard is
+    /// split (#1190, `spatialPoint`).
+    var spatialTriggerPoint: CGPoint? { lastTriggerPoint.map(spatialPoint) }
+
+    /// `point` of the collection view as the spatial decoder and swipe typing read it: itself
+    /// on the joined keyboard, its place on the joined page when split, so the key drawn on
+    /// both halves is one key (`SplitKeyPlane.unsplit`, Hex's `KeyboardLayout.unsplitX`).
+    func spatialPoint(_ point: CGPoint) -> CGPoint {
+        splitPlane?.unsplit(point) ?? point
+    }
+
+    // MARK: - Key targets (#949)
+
+    /// Set by the bridge only while key-target resizing acts (its Experiments switch, in a
+    /// Debug or TestFlight build, for a language with a dictionary). Nil otherwise, which is
+    /// every App Store build and every test build with the switch off: `hitIndexPath` is then
+    /// `keyIndexPath(at:)` and nothing else.
+    ///
+    /// Order on a touch: a tap within 0.25 key of a keycap's centre types that key (inside
+    /// the model); a finger that drifts after touch-down keeps its key through
+    /// `KeyBorderCushion` (#1136), whichever way that key was chosen; the model decides the
+    /// touch-down at a border between two letters, and a move that leaves the cushion.
+    var keyTargetPicker: KeyTargetPicker? {
+        didSet { keyTargetsCache.clear() }
+    }
+
+    /// Kept while the size, the page, its rows and the keycaps it was measured on stay the
+    /// same: a key plane redrawn at the same size (the iPhone Duo switch, #1157) rebuilds it.
+    private var keyTargetsCache = KeyTargetCache<KeyboardPage, KeyTargetPicker.Targets>()
+
+    /// The letter keys of the letter page, at their keycap centres, in the units the bench's
+    /// runs and the typing journal use (`recordJournalTap`). Nil off the letter pages, where
+    /// the hit test stays today's.
+    private func keyTargets() -> KeyTargetPicker.Targets? {
+        guard page == .normal || page == .shifted || page == .capslock else { return nil }
+        let signature = KeyTargetCache<KeyboardPage, KeyTargetPicker.Targets>.Signature(
+            size: collectionView.bounds.size, page: page, rows: currentPage.count,
+            keycaps: planeSlots.map { rows in rows.map { row in row.map(\.cap) } }
+        )
+        return keyTargetsCache.value(for: signature, build: buildKeyTargets)
+    }
+
+    private func buildKeyTargets() -> KeyTargetPicker.Targets? {
+        var targets: [KeyTarget] = []
+        var paths: [IndexPath] = []
+        for (section, row) in currentPage.enumerated() {
+            for (item, key) in row.enumerated() {
+                guard case .input(let label, let alternate) = key.type, KeyTarget.isLetter(label, alternate: alternate),
+                      let letter = label.first else { continue }
+                let indexPath = IndexPath(item: item, section: section)
+                let units = max(key.size.width, 0.01)
+                if let geometry = planeGeometry, let slots = planeSlots, section < slots.count, item < slots[section].count {
+                    let cap = slots[section][item].cap
+                    targets.append(KeyTarget(letter: letter, centre: CGPoint(x: cap.midX, y: cap.midY),
+                                             unitWidth: (cap.width + geometry.keyGap) / units, rowHeight: geometry.rowPitch))
+                } else if let frame = collectionView.layoutAttributesForItem(at: indexPath)?.frame,
+                          frame.width > 0, frame.height > 0 {
+                    targets.append(KeyTarget(letter: letter, centre: CGPoint(x: frame.midX, y: frame.midY),
+                                             unitWidth: frame.width / units, rowHeight: frame.height))
+                } else {
+                    continue
+                }
+                paths.append(indexPath)
+            }
+        }
+        guard !targets.isEmpty else { return nil }
+        return KeyTargetPicker.Targets(targets: targets, paths: paths)
+    }
+
+    /// The key a touch at `point` (its own location in the collection view, not clamped)
+    /// types: `keyIndexPath` at the clamped point, as always, and with key targets on, the
+    /// model's choice from it for a letter or a gap. `newTouch` is false for a finger that
+    /// moved, which reuses the word read when it went down.
+    private func hitIndexPath(raw point: CGPoint, newTouch: Bool) -> IndexPath? {
+        let plain = keyIndexPath(at: clampedPoint(point))
+        guard let picker = keyTargetPicker, let targets = keyTargets() else { return plain }
+        return picker.resolve(point, plain: plain, in: targets, newTouch: newTouch)
     }
 
     // MARK: - Swipe typing (#948)
@@ -762,6 +894,8 @@ final internal class GiellaKeyboardView: UIView,
             // Read against the keys as they are drawn now: the page, the number row and the
             // bounds all move them. Nil off the letter pages, where no swipe starts.
             swipe.keys = { [weak self] in self?.spatialKeys() }
+            // Split (#1190): the decoder reads the stroke on the joined page.
+            swipe.unsplit = { [weak self] point in self?.spatialPoint(point) ?? point }
             swipe.keyAt = { [weak self] point in self?.key(at: point) }
             if let trail = swipe.trail {
                 // The collection view fills this view, so its coordinates are the trail's.
@@ -918,6 +1052,10 @@ final internal class GiellaKeyboardView: UIView,
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with _: UIEvent?) {
+        // « Trackpad : un seul doigt » (#950): a finger landing while the trackpad is on is
+        // ignored altogether, its haptic included. Off, it still gets the haptic below.
+        if let trackpad = longpressController as? LongPressCursorMovementController, trackpad.followsOwnFingerOnly { return }
+
         // Fire haptic on touchDown for ALL keys (not just triggersOnTouchDown).
         // The delegate's didTriggerKey() may fire on touchUp for input keys,
         // but the user should FEEL the tap immediately on finger contact.
@@ -962,7 +1100,7 @@ final internal class GiellaKeyboardView: UIView,
     private func handleTouches(_ touches: Set<UITouch>) {
         for touch in touches {
             let touchPoint = clampedPoint(touch.location(in: collectionView))
-            if let indexPath = keyIndexPath(at: touchPoint) {
+            if let indexPath = hitIndexPath(raw: touch.location(in: collectionView), newTouch: true) {
                 let key = currentPage[indexPath.section][indexPath.row]
                 #if DEBUG
                 recordJournalTap(touch, key: key, at: indexPath)
@@ -1172,7 +1310,9 @@ final internal class GiellaKeyboardView: UIView,
                KeyBorderCushion.holds(frame, at: movePoint) {
                 return
             }
-            let keyUnder = keyIndexPath(at: movePoint).map { indexPath in
+            // Past the cushion, the key under the finger is read as at touch-down (#949: with
+            // key targets on, the model's pick, from the word read when the finger went down).
+            let keyUnder = hitIndexPath(raw: touch.location(in: collectionView), newTouch: false).map { indexPath in
                 ActiveKey(key: currentPage[indexPath.section][indexPath.row], indexPath: indexPath, point: movePoint, touch: touch,
                           slid: active.slid || active.indexPath != indexPath)
             }
@@ -1189,7 +1329,8 @@ final internal class GiellaKeyboardView: UIView,
 
     override func touchesEnded(_ touches: Set<UITouch>, with _: UIEvent?) {
         // Another finger lifting leaves the trackpad on (#950).
-        if let trackpad = longpressController as? LongPressCursorMovementController, !trackpad.owns(touches) { return }
+        if let trackpad = longpressController as? LongPressCursorMovementController,
+           !trackpad.ends(lifting: touches, in: collectionView) { return }
         if let longpressController = self.longpressController, let touch = touches.first {
             swipeTyping?.forget(touches)
             longpressController.touchesEnded(touch.location(in: collectionView))
@@ -1347,9 +1488,10 @@ final internal class GiellaKeyboardView: UIView,
             // A hold that has eaten the whole field used to keep ticking for as long as
             // the finger stayed down -- measured at 73 further ticks over 7.4 s, each
             // one a haptic and a click for a deletion that deleted nothing (#419).
-            // Apple stops instead, so this stops. The finger is still down, so
+            // Apple stops instead, so this stops. A caret parked at the start of a field
+            // that still holds text lands here too (#431). The finger is still down, so
             // `activeKey` stays as it is and the touch that ends the hold clears it.
-            stopKeyRepeat(reason: "documentEmpty")
+            stopKeyRepeat(reason: "nothingToDelete")
             return
 
         case .unavailable:
@@ -1442,24 +1584,90 @@ final internal class GiellaKeyboardView: UIView,
     private func keyPlaneSlots() -> [[KeyPlaneSlot]]? {
         let device = DeviceContext.current
         guard device.isPhone, !shouldUseiPadLayout, bounds.width > 0, bounds.height > 0 else { return nil }
-        // The Duo switch (#1157, Debug builds only, off by default): off, the plane comes
-        // from `UIScreen.main` as it always did; on, from the screen this view's window is on,
-        // or, outside a window, the last screen a window gave (the height path's memory, so
-        // both follow one posture after a rotation, #1162).
-        let duoLayout = KeyboardFeatureSettings.isDuoKeyPlaneEffective()
-        let geometry = KeyPlaneGeometry.forKeyboard(
-            mainScreen: UIScreen.main.bounds.size,
-            sceneScreen: duoLayout ? KeyboardSceneOrientation.screenSize(seen: window?.windowScene?.screen.bounds.size) : nil,
-            orientation: device.isLandscape ? .landscape : .portrait,
-            isFoldable: device.isFoldable,
-            duoLayout: duoLayout
-        )
+        let geometry = keyPlaneGeometry(device)
         planeGeometry = geometry
         return geometry.layout(
             rows: currentPage.map { row in row.map { $0.size.width } },
             width: bounds.width,
             height: bounds.height
         )
+    }
+
+    /// Apple's key plane for this device and screen, before it is laid out.
+    private func keyPlaneGeometry(_ device: DeviceContext) -> KeyPlaneGeometry {
+        // The Duo switch (#1157, Debug builds only, off by default): off, the plane comes
+        // from `UIScreen.main` as it always did; on, from the screen this view's window is on,
+        // or, outside a window, the last screen a window gave (the height path's memory, so
+        // both follow one posture after a rotation, #1162).
+        let duoLayout = KeyboardFeatureSettings.isDuoKeyPlaneEffective()
+        return KeyPlaneGeometry.forKeyboard(
+            mainScreen: UIScreen.main.bounds.size,
+            sceneScreen: duoLayout ? KeyboardSceneOrientation.screenSize(seen: window?.windowScene?.screen.bounds.size) : nil,
+            orientation: device.isLandscape ? .landscape : .portrait,
+            isFoldable: device.isFoldable,
+            duoLayout: duoLayout
+        )
+    }
+
+    // MARK: - iPhone Duo split keyboard (#1190)
+
+    /// The split page's geometry while the keyboard is split, nil otherwise: every device but
+    /// the iPhone Duo, and the Duo unless it is open upright with the Experiments switch on
+    /// and « Séparé » chosen in the ☰ panel (`DuoSplitKeyboard.applies`).
+    private var splitPlane: SplitKeyPlane?
+    /// The split rows of `page`, item for item with `splitPlane.rows`: each half's keys, the
+    /// key across the middle on both halves, the space bar cut in two, and a spacer between
+    /// the halves that types nothing.
+    private var splitPage: (page: KeyboardPage, rows: [[KeyDefinition]])?
+
+    /// Decides the split for the page about to be drawn, from the same inputs as the key
+    /// plane. Any device but a foldable iPhone stops at `isFoldable` and reads nothing.
+    private func updateSplit() {
+        splitPlane = nil
+        splitPage = nil
+        let device = DeviceContext.current
+        guard device.isFoldable, device.isPhone, !shouldUseiPadLayout, bounds.width > 0, bounds.height > 0 else { return }
+        let settings = KeyboardFeatureSettings.forKeyboard()
+        guard DuoSplitKeyboard.applies(
+            isFoldable: device.isFoldable,
+            enabled: settings.isDuoSplitEffective,
+            selected: settings.duoSplitSelected,
+            screen: KeyboardSceneOrientation.screenSize(seen: window?.windowScene?.screen.bounds.size)
+        ) else { return }
+        let joined = keyDefinitionsForPage(page)
+        guard let plane = SplitKeyPlane(
+            rows: joined.map { row in row.map(Self.splitKey) },
+            width: bounds.width, height: bounds.height, base: keyPlaneGeometry(device)
+        ) else { return }
+        let rows = plane.rows.enumerated().map { section, items in
+            items.map { item -> KeyDefinition in
+                guard let source = item.source else {
+                    return KeyDefinition(type: .spacer, size: CGSize(width: item.units, height: 1))
+                }
+                let key = joined[section][source]
+                var type = key.type
+                // A space bar cut at the middle: only the wider piece keeps its label, which the
+                // narrower one (a single unit with the globe row) cannot hold.
+                if case .spacebar = type, items.contains(where: { $0.source == source && $0.units > item.units }) {
+                    type = .spacebar(name: "")
+                }
+                return KeyDefinition(type: type, size: CGSize(width: item.units, height: key.size.height))
+            }
+        }
+        splitPlane = plane
+        splitPage = (page, rows)
+    }
+
+    /// A key of the joined page as the split sees it.
+    private static func splitKey(_ key: KeyDefinition) -> SplitKeyPlane.Key {
+        let kind: SplitKeyPlane.Kind
+        switch key.type {
+        case .input: kind = .character
+        case .spacebar: kind = .space
+        case .spacer: kind = .spacer
+        default: kind = .other
+        }
+        return SplitKeyPlane.Key(units: key.size.width, kind: kind)
     }
 
     /// Where the keycap sits inside its cell (the touch target), or nil for the theme's even
@@ -1477,6 +1685,7 @@ final internal class GiellaKeyboardView: UIView,
     }
 
     private func calculateRows() {
+        updateSplit()
         var mutableWidths = [CGFloat]()
 
         for row in currentPage {
@@ -1487,7 +1696,12 @@ final internal class GiellaKeyboardView: UIView,
         }
 
         rowNumberOfUnits = mutableWidths
-        planeSlots = keyPlaneSlots()
+        if let splitPlane {
+            planeGeometry = splitPlane.geometry
+            planeSlots = splitPlane.slots
+        } else {
+            planeSlots = keyPlaneSlots()
+        }
 
         collectionView.reloadData()
     }

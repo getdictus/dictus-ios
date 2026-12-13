@@ -64,8 +64,8 @@ struct ProTrialAnnouncementView: View {
                         .font(.dictusSubheading)
                         .frame(maxWidth: .infinity)
                         .padding()
-                        .background(Color.dictusAccent)
-                        .foregroundColor(.white)
+                        .background(Color.dictusAccentSurface)
+                        .foregroundColor(.dictusOnAccent)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
                 .buttonStyle(GlassPressStyle())

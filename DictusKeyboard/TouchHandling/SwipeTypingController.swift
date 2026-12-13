@@ -79,6 +79,10 @@ final class SwipeTypingController {
     var keys: () -> SpatialDecoder.Keys? = { nil }
     /// The key under a point of the keyboard view, for a tap that slid.
     var keyAt: (CGPoint) -> KeyDefinition? = { _ in nil }
+    /// A point of the keyboard view as `keys` reads it: itself, except on the iPhone Duo's
+    /// split keyboard (#1190), whose strokes are read on the joined page so the key drawn on
+    /// both halves is one key. The trail and `keyAt` keep the touch's own points.
+    var unsplit: (CGPoint) -> CGPoint = { $0 }
     /// Whether the focused field takes swipes now; set by the bridge.
     var allowsSwipes: () -> Bool = { false }
 
@@ -223,8 +227,8 @@ final class SwipeTypingController {
         pending[id] = stroke
         // Any sample past the threshold, not only the last: a finger that went out and came
         // back within one batch of coalesced touches is a swipe as much as one reported in two.
-        guard let first = stroke.points.first, let keys = keys(),
-              stroke.points.contains(where: { SwipeTypingText.isSwipe(from: first, to: $0, pitch: keys.pitch) })
+        guard let first = stroke.points.first.map(unsplit), let keys = keys(),
+              stroke.points.contains(where: { SwipeTypingText.isSwipe(from: first, to: unsplit($0), pitch: keys.pitch) })
         else { return false }
         pending[id] = nil
         syncOwnWords()
@@ -271,7 +275,7 @@ final class SwipeTypingController {
         trail?.fade()
         let started = clock()
         let candidates = decoder.decode(
-            stroke.points, times: stroke.times, keys: keys,
+            stroke.points.map(unsplit), times: stroke.times, keys: keys,
             previous: SwipeTypingText.previousWord(before: output?.swipeTypingContextBefore()), limit: 8
         )
         let readings = SwipeTypingText.unique(candidates.map(\.text))
@@ -297,7 +301,7 @@ final class SwipeTypingController {
     /// unless the best reading starts and ends on that key ("pop").
     private func slidTap(_ stroke: Stroke, keys: SpatialDecoder.Keys, best: String?) -> (key: KeyDefinition, point: CGPoint)? {
         guard let first = stroke.points.first, let last = stroke.points.last,
-              SwipeTypingText.staysNearStart(stroke.points, pitch: keys.pitch),
+              SwipeTypingText.staysNearStart(stroke.points.map(unsplit), pitch: keys.pitch),
               keyAt(last)?.type == stroke.key.type,
               case let .input(letter, _) = stroke.key.type else { return nil }
         if let best, SwipeTypingText.word(best, startsAndEndsWith: letter) { return nil }
@@ -315,7 +319,7 @@ final class SwipeTypingController {
         previewInFlight = true
         lastPreviewAt = now
         let decoder = decoder, keys = swipe.keys, generation = generation
-        let points = swipe.stroke.points, times = swipe.stroke.times
+        let points = swipe.stroke.points.map(unsplit), times = swipe.stroke.times
         let previous = SwipeTypingText.previousWord(before: output?.swipeTypingContextBefore())
         Self.previewQueue.async { [weak self] in
             let candidates = decoder.decode(points, times: times, keys: keys, previous: previous, limit: 3)

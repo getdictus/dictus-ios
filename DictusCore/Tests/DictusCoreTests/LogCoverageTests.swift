@@ -48,6 +48,7 @@ final class LogCoverageTests: XCTestCase {
             .appWillResignActive,
             .appDidEnterBackground,
             .appWhisperKitLoaded(modelName: "base"),
+            .reviewPromptRequested(version: "2.2.0"),
         ]
     }
 

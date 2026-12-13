@@ -653,6 +653,18 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
     return (field.text.trimmingCharacters(in: .whitespaces), commits)
 }
 
+/// The letter page as the keyboard draws it in the run's field (#1148): `run.sh --field`,
+/// through the keyboard's own rule and row transform. A standard field, the default, is
+/// `KeyboardLayouts.current` unchanged.
+func benchLetterPage() -> KeyboardDefinition {
+    let env = ProcessInfo.processInfo.environment
+    guard let field = HostFieldPolicy.KeyboardKind(rawValue: env["KB_FIELD"] ?? "standard") else {
+        fatalError("unknown KB_FIELD \(env["KB_FIELD"] ?? "")")
+    }
+    let shown = FieldPeriodKey.isShown(in: field)
+    return KeyboardLayouts.withFieldPeriodKey(shown, in: KeyboardLayouts.current(needsGlobe: false))
+}
+
 // MARK: - Main
 
 let args = CommandLine.arguments
@@ -672,7 +684,7 @@ let corpusDir = env["KB_CORPUS"] ?? "\(benchDir)/corpus"
 let runsDir = env["KB_RUNS"] ?? "\(benchDir)/runs"
 let hitMode = env["KB_HIT"] ?? "plain"
 guard ["plain", "model"].contains(hitMode) else { fatalError("KB_HIT must be plain or model") }
-let modelParameters = ModelParameters(env["KB_MODEL"] ?? "")
+let parameters = modelParameters(env["KB_MODEL"] ?? "")
 // #1001: the typing journal. A bench built with DEBUG (`run.sh --debug`) records it, its
 // toggle on with KB_JOURNAL=1 and off without; the default build has none.
 let journal = Journal.start(toggle: env["KB_JOURNAL"] == "1")
@@ -827,29 +839,20 @@ for code in langs {
     guard let lang = SupportedLanguage(rawValue: langCode) else { fatalError("unknown language \(code)") }
     load(lang)
     seedLearnedWords("\(benchDir)/corpus/\(code).words")
-    guard let page = KeyboardLayouts.current(needsGlobe: false).currentDeviceLayout?.normal else {
+    guard let page = benchLetterPage().currentDeviceLayout?.normal else {
         fatalError("no letter page for \(code)")
     }
     let cells = grid(page, width: w, height: h)
     let sentences = readLines("\(corpusDir)/\(code).txt")
     let run = readRun("\(runsDir)/\(code).tsv")
 
-    var model: KeyTargetModel?
+    var model: BenchKeyTargets?
     if hitMode == "model" {
         // Bundle.main is the directory run.sh copied the shipped dictionaries into.
-        guard let trie = PrefixMass(path: "\(Bundle.main.bundlePath)/\(code)_spellcheck.dict") else {
+        guard let prior = NextLetterPrior(path: "\(Bundle.main.bundlePath)/\(code)_spellcheck.dict") else {
             fatalError("cannot read \(code)_spellcheck.dict")
         }
-        // The engine keeps its n-grams private: the spike opens the same file a second time.
-        var ngrams: AOSPTrieBridge?
-        if modelParameters.ngram {
-            let bridge = AOSPTrieBridge()
-            guard bridge.loadNgrams(atPath: "\(Bundle.main.bundlePath)/\(code)_ngrams.dict") else {
-                fatalError("cannot read \(code)_ngrams.dict")
-            }
-            ngrams = bridge
-        }
-        model = KeyTargetModel(parameters: modelParameters, trie: trie, ngrams: ngrams)
+        model = BenchKeyTargets(model: KeyTargetModel(prior: prior, parameters: parameters), cells: cells)
     }
     let picker: Picker? = model.map { m in
         { (m.pick($0, plain: $1, cells: cells, word: $2, previous: $3), m.visited) }

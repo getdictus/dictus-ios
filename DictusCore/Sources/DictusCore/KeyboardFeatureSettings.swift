@@ -76,6 +76,9 @@ public struct KeyboardFeatureSettings {
         /// An experiment (#980): off, on the Experiments page only, until a device test and
         /// the bench say otherwise.
         public static let retroactiveCorrection = false
+        /// An experiment (#950, Pierre, 2026-12-11): off, on the Experiments menu only (test
+        /// builds), until a device test says the second finger no longer moves the cursor.
+        public static let trackpadOwnFinger = false
         /// Still an experiment (#1068, Titus, 2026-12-08): off, and on the Experiments page
         /// only. A dictation feature, read by DictusApp.
         public static let spokenNumbersToDigits = false
@@ -85,6 +88,13 @@ public struct KeyboardFeatureSettings {
         /// Off, and a Debug-only switch of its own (#1158, Pierre, 2026-12-07): the iPhone Duo's
         /// grid heights, which set the keyboard's declared height (#166).
         public static let duoGridHeights = false
+        /// Off, on the Experiments menu (#949; Titus, 2026-12-11): `isKeyTargetsEffective`.
+        public static let keyTargets = false
+        /// Off, on the Experiments menu (#1190; Titus, 2026-12-11): the iPhone Duo's split
+        /// keyboard, `isDuoSplitEffective`.
+        public static let duoSplit = false
+        /// Joined (#1190): the ☰ panel's choice before the user makes one.
+        public static let duoSplitSelected = false
     }
 
     private let store: UserDefaults
@@ -199,6 +209,12 @@ public struct KeyboardFeatureSettings {
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardRetroactiveCorrection) }
     }
 
+    /// The user's choice only. Whether it acts is `isTrackpadOwnFingerEffective`.
+    public var trackpadOwnFinger: Bool {
+        get { bool(SharedKeys.keyboardTrackpadOwnFinger, default: Defaults.trackpadOwnFinger) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardTrackpadOwnFinger) }
+    }
+
     /// The user's choice only. Whether it acts is `isSpokenNumbersToDigitsEffective`.
     public var spokenNumbersToDigits: Bool {
         get { bool(SharedKeys.dictationSpokenNumbersToDigits, default: Defaults.spokenNumbersToDigits) }
@@ -215,6 +231,25 @@ public struct KeyboardFeatureSettings {
     public var duoGridHeights: Bool {
         get { bool(SharedKeys.keyboardDuoGridHeights, default: Defaults.duoGridHeights) }
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardDuoGridHeights) }
+    }
+
+    /// The user's choice only. Whether it acts is `isKeyTargetsEffective`.
+    public var keyTargets: Bool {
+        get { bool(SharedKeys.keyboardKeyTargets, default: Defaults.keyTargets) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardKeyTargets) }
+    }
+
+    /// The user's choice only. Whether it acts is `isDuoSplitEffective`.
+    public var duoSplit: Bool {
+        get { bool(SharedKeys.keyboardDuoSplit, default: Defaults.duoSplit) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardDuoSplit) }
+    }
+
+    /// The ☰ panel's « Séparé » (true) or « Joint » (false). It splits the keyboard only with
+    /// `isDuoSplitEffective`, on the Duo open upright (`DuoSplitKeyboard.applies`).
+    public var duoSplitSelected: Bool {
+        get { bool(SharedKeys.keyboardDuoSplitSelected, default: Defaults.duoSplitSelected) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardDuoSplitSelected) }
     }
 
     // MARK: - Rules
@@ -265,21 +300,28 @@ public struct KeyboardFeatureSettings {
         Self.experiment(retroactiveCorrection, default: Defaults.retroactiveCorrection, on: channel)
     }
 
+    /// Whether the space-bar trackpad follows only the finger that started it (#950,
+    /// `TrackpadFinger`): its Experiments switch, off by default, the user's choice in Debug and
+    /// TestFlight builds and its default in the App Store build, as every Experiments switch
+    /// (`experiment(_:default:on:)`, `ExperimentsMenu.value`, #1203). Off, the trackpad reads
+    /// its touches as develop did before the switch existed.
+    ///
+    /// WHY the Experiments menu and not `offInRelease`: the fix needs a device test, which
+    /// happens on a TestFlight build, where an `offInRelease` switch would do nothing.
+    public var isTrackpadOwnFingerEffective: Bool {
+        Self.experiment(trackpadOwnFinger, default: Defaults.trackpadOwnFinger, on: channel)
+    }
+
     /// Whether the app shows its Experiments page: on every build since 2.1, the App Store
     /// one included (Pierre, 2026-12-02: adaptive touch ships as an opt-in experiment).
     /// From 2026-11-24 to then it was test builds (Debug, TestFlight) only.
     public var isExperimentsPageVisible: Bool { Self.isExperimentsPageVisible(on: channel) }
 
-    /// The rule behind `isExperimentsPageVisible`.
-    ///
-    /// WHY it still takes a `BuildChannel`: a future experiment may again be meant for
-    /// test builds only, and the channel is the one detection the app and the keyboard
-    /// share (#861). Both channels answer true today, so the keyboard's view of the
-    /// channel, which may read `.appStore` from a TestFlight install, changes nothing.
+    /// The rule behind `isExperimentsPageVisible`. Since #1203 it is `ExperimentsMenu`'s:
+    /// test builds (Debug, TestFlight) only, the App Store build never, whatever the summary
+    /// above says of 2.1.
     public static func isExperimentsPageVisible(on channel: BuildChannel) -> Bool {
-        switch channel {
-        case .testBuild, .appStore: return true
-        }
+        ExperimentsMenu.isVisible(on: channel)
     }
 
     // MARK: - Experiments as the keyboard applies them
@@ -454,11 +496,23 @@ public struct KeyboardFeatureSettings {
         autocorrect && hostAllowsAutocorrect
     }
 
-    /// An Experiments switch as it acts: `stored` where the page exists, `fallback` where it
-    /// does not. For a feature still on the Experiments page; none of the 2.1 features
-    /// goes through it any more.
+    /// Key-target resizing (#949) as it acts, by the Experiments menu's rule
+    /// (`ExperimentsMenu.value`, #1203): the stored switch in a Debug or TestFlight build, its
+    /// default (off) in the App Store build, whatever is stored. Its switch is on the
+    /// Experiments menu. The keyboard reads it at each appearance, never per tap.
+    public var isKeyTargetsEffective: Bool { Self.experiment(keyTargets, default: Defaults.keyTargets, on: channel) }
+
+    /// The iPhone Duo's split keyboard (#1190) as it acts, by the Experiments menu's rule
+    /// (`ExperimentsMenu.value`, #1203): the stored switch in a Debug or TestFlight build, its
+    /// default (off) in the App Store build, whatever is stored. On, the ☰ panel offers the
+    /// choice; the keyboard reads both only on a foldable iPhone (`DuoSplitKeyboard.applies`).
+    public var isDuoSplitEffective: Bool { Self.experiment(duoSplit, default: Defaults.duoSplit, on: channel) }
+
+    /// An Experiments switch as it acts: `stored` in a test build, `fallback` (its default)
+    /// in the App Store build, whatever is stored (`ExperimentsMenu.value`, #1203). For a
+    /// feature still on the Experiments page; none of the 2.1 features goes through it any more.
     public static func experiment(_ stored: Bool, default fallback: Bool, on channel: BuildChannel) -> Bool {
-        isExperimentsPageVisible(on: channel) ? stored : fallback
+        ExperimentsMenu.value(stored, default: fallback, on: channel)
     }
 
     // MARK: - iPad keyboard

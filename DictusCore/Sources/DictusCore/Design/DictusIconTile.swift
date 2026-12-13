@@ -38,8 +38,9 @@ public struct DictusIconTile: View {
         )
 
         // Forcing the dark color scheme keeps DictusLogo's side bars white on the
-        // dark tile in light mode too, matching the app icon.
-        DictusLogo(height: logoHeight)
+        // dark tile in light mode too, matching the app icon. The brand blue bar, not a
+        // Pro colour: this is a picture of the Home Screen icon, which stays blue (#1235).
+        DictusLogo(height: logoHeight, followsAccent: false)
             .environment(\.colorScheme, .dark)
             .frame(width: side, height: side)
             .background(

@@ -386,6 +386,7 @@ struct DictusApp: App {
         Self.applyKeyboardDebugArgument("DictusDebugEnglishCapitalI") { KeyboardFeatureSettings().englishCapitalI = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugEnglishContractions") { KeyboardFeatureSettings().englishContractions = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugRetroactiveCorrection") { KeyboardFeatureSettings().retroactiveCorrection = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugTrackpadOwnFinger") { KeyboardFeatureSettings().trackpadOwnFinger = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugFrenchEverydayWords") { KeyboardFeatureSettings().frenchEverydayWords = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugIPadLayout") { KeyboardFeatureSettings().iPadLayout = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugCohereNano") { AppGroup.defaults.set($0, forKey: CohereNanoExperiment.switchKey) }
@@ -419,6 +420,7 @@ struct DictusApp: App {
     /// - `DictusDebugEnglishCapitalI`: the English pronoun's capital (#1103).
     /// - `DictusDebugEnglishContractions`: English contractions from the word pairs (#1104).
     /// - `DictusDebugRetroactiveCorrection`: the next word corrects the word before it (#980).
+    /// - `DictusDebugTrackpadOwnFinger`: the trackpad follows only its own finger (#950).
     /// - `DictusDebugIPadLayout`: the « iPad keyboard » switch (#1178), acting on an iPad only.
     /// - `DictusDebugSpokenNumbers`: dictated numbers in digits (#1068), read by this app.
     /// - `DictusDebugCohereNano`: Cohere Nano on the Models screen (#1164), read by this app.
@@ -505,6 +507,14 @@ struct DictusApp: App {
                 .environmentObject(trialCoordinator)
                 .onOpenURL { url in
                     handleIncomingURL(url)
+                }
+                // Every entitlement refresh (StoreKit's launch scan, the return to the
+                // foreground, a purchase, an expiry, the debug override) re-checks the
+                // Home Screen icon, so Pro ending brings Dictus blue back (#1239).
+                // `@Published` emits on each assignment, equal or not, and the switcher
+                // calls iOS only when the icon has to change.
+                .onReceive(proStatus.$isProActive.combineLatest(proStatus.$hasResolvedEntitlements)) { _, resolved in
+                    AppIconSwitcher.entitlementRefreshed(entitlementsResolved: resolved)
                 }
                 .onReceive(NotificationCenter.default.publisher(
                     for: UIApplication.protectedDataDidBecomeAvailableNotification
