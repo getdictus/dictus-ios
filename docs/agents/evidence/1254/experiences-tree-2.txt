@@ -1,0 +1,29 @@
+'Dictus' Application 233 339 None None
+'Barre d’outils' Group 233 339 Toolbar None
+"Pendant que vous maintenez la barre d'espace pour déplacer le curseur, un autre doigt posé sur le clavier ne fait rien : le curseur reste là où votre pouce le met." StaticText 201 7 None None
+'Disposition iPad' CheckBox 201 89 settings.keyboard.experiments.iPadLayout 0
+'Disposition iPad' StaticText 101 89 None None
+'Sur un iPad, dans une fenêtre large, l’app affiche une barre latérale à la place de la barre d’onglets.' StaticText 201 138 None None
+'Clavier iPad' CheckBox 201 205 settings.keyboard.experiments.iPadKeyboard 0
+'Clavier iPad' StaticText 85 205 None None
+'Sur un iPad uniquement. Rien ne change encore : le clavier ne lit pas encore ce réglage. Builds Debug uniquement.' StaticText 201 262 None None
+'Nombres en chiffres' CheckBox 201 336 settings.keyboard.experiments.spokenNumbers 0
+'Nombres en chiffres' StaticText 117 336 None None
+"Les nombres, dates et heures dictés s'écrivent en chiffres : « vingt-trois euros » devient « 23 euros ». Français et anglais uniquement." StaticText 201 393 None None
+'Modèle Cohere Nano' CheckBox 201 467 settings.keyboard.experiments.cohereNano 0
+'Modèle Cohere Nano' StaticText 120 467 None None
+'Propose Cohere Transcribe 2 Nano dans Modèles, à télécharger pour dicter depuis l’app et le clavier. Builds TestFlight et Debug uniquement.' StaticText 201 524 None None
+'Couleurs d’accent Pro' CheckBox 201 598 settings.keyboard.experiments.proPalette 0
+'Couleurs d’accent Pro' StaticText 124 598 None None
+'Bleu ajusté' CheckBox 201 650 settings.keyboard.experiments.adjustedBlue 0
+'Bleu ajusté' StaticText 82 650 None None
+'Couleurs d’accent Pro : la page Apparence dans Réglages, où un abonné Dictus Pro choisit sa couleur. Bleu ajusté : un bleu plus lisible en mode clair, pour tout le monde. Builds TestFlight et Debug uniquement.' StaticText 201 723 None None
+'Barre de défilement verticale, 3 pages' Slider 448 350 None 83 %
+'Barre de défilement verticale, 3 pages' Slider 448 350 None 83 %
+'Barre d’outils' Group 233 339 Toolbar None
+'Accueil' RadioButton 418 523 house.fill 0
+'accueil' Image 418 523 house.fill None
+'Modèles' RadioButton 418 573 cpu 0
+'Puce CPU, icône pleine' Image 418 573 cpu.fill None
+'Réglages' RadioButton 418 623 gearshape.fill 1
+'Forme de roue dentée, icône pleine' Image 418 623 gearshape.fill None
