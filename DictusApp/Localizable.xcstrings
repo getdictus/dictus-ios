@@ -1859,7 +1859,7 @@
       }
     },
     "Slate" : {
-      "comment" : "Settings › Appearance (#1248): the accent color Ardoise, a slate gray for people who want no color.",
+      "comment" : "A slate gray (#1248), for people who want no color: an accent color in Settings › Appearance, and an icon in Settings › App icon.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
