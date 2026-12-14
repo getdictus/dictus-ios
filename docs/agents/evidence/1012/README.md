@@ -1,8 +1,9 @@
 # #1012: the keyboard's local language model, switch off then on
 
-**Filmed SHA: `c954f90e`** (`c954f90e8af43519e1723315a7a5a0ce7fc8f9d8`), the head of
-`feature/996-llm-rerank` (PR #1012) after merging `develop`. Both bundles' `DictusBuildInfo.plist` give
-`GitCommitSHA = c954f90e`. A first take at `39e2df5c`, before the merge, showed the same; this one replaces it.
+**Filmed SHA: `83b09a75`** (`83b09a7596a8da946cb0af234563f393808557a8`), the head of
+`feature/996-llm-rerank` (PR #1012). Both bundles' `DictusBuildInfo.plist` give
+`GitCommitSHA = 83b09a75`. Earlier takes at `39e2df5c` and `c954f90e` (after merging `develop`)
+showed the same; this one replaces them.
 
 Simulator: iPhone 17, **iOS 27.2 (24B8117)**, slimmed (simslim), Debug build with
 llama.cpp (`tools/keyboard-lm/build-llama.sh`). Dictus keyboard added with Full Access,
@@ -21,7 +22,7 @@ instead (`--key-pause-ms`, table below).
 
 | File | What it shows |
 |---|---|
-| `1012-switch-off-then-on.mp4` | 3 min 24 s, 440 × 960, one take, not edited. Dictus › Réglages › Expériences, « Modèle de langue local » off. Rappels: `J'ak fini et je vais au ` in French, then `See you at the ` in English. Back in Dictus, the switch is turned on. Rappels again, same two sentences. |
+| `1012-switch-off-then-on.mp4` | 3 min 23 s, 440 × 960, one take, not edited. Dictus › Réglages › Expériences, « Modèle de langue local » off. Rappels: `J'ak fini et je vais au ` in French, then `See you at the ` in English. Back in Dictus, the switch is turned on. Rappels again, same two sentences. |
 | `01-switch-off.png` | « Modèle de langue local » off (the default). |
 | `02-off-fr.png` | Switch off: `J'ak ` becomes **`J'au`**. Bar after `au `: moins, cours, milieu. |
 | `03-off-en.png` | Switch off, English: bar after `the `: same, end, time. |
@@ -31,13 +32,15 @@ instead (`--key-pause-ms`, table below).
 | `memory-footprint.tsv` | The keyboard's `phys_footprint`, 3 passes, from `tools/keyboard-lm/sim-memory.sh`. |
 
 The keyboard's log for the "on" French take: `language model
-qwen2.5-0.5b-instruct-q4_k_m.gguf: loaded in 534 ms`.
+qwen2.5-0.5b-instruct-q4_k_m.gguf: loaded in 487 ms`.
 
 ## Measurements (simulator on a Mac: never a device number)
 
-Memory at `b8c47e34`, the bench at `39e2df5c`. Since then the branch only added notes and merged
-`develop`: `develop`'s 17 commits change no line of the model's path (two comments about the
-177 MB limit in `TextPredictionEngine.swift` and the bench).
+Memory at `b8c47e34`, the bench at `39e2df5c`. Since then the branch added notes, merged
+`develop` (its 17 commits change no line of the model's path: two comments about the 177 MB
+limit in `TextPredictionEngine.swift` and the bench), and let `KeyboardLanguageModel` take its
+callback queue and deadline scheduler from the caller, with the same defaults as before, so the
+tests can drive them (`83b09a75`).
 
 **Memory**, the keyboard process, 3 passes (`memory-footprint.tsv`):
 
@@ -74,7 +77,7 @@ on the PR branch.
 
 ## Smoke test
 
-`SMOKE PASS commit=c954f90e device=B1576DA7-… runtime=iOS-27-2 iPhone-17` (and before the merge `SMOKE PASS commit=39e2df5c`), all 11 steps, on a
+`SMOKE PASS commit=83b09a75 device=1A87146B-… runtime=iOS-27-2 iPhone-17` (and earlier `SMOKE PASS` at `c954f90e` and `39e2df5c`), all 11 steps, on a
 slimmed iPhone 17 iOS 27.2 device created for the run and deleted after it.
 
 The committed `scripts/simulator-smoke-test.sh` taps iOS 26.5's Settings identifiers, and
