@@ -104,14 +104,13 @@ struct AppIconSettingsRow: View {
 }
 
 /// An icon drawn from `DictusLogoGeometry` and `AppIconColor`, as `AppIconRenderTests`
-/// draws the PNGs: the light icon in light mode, the dark one in dark mode.
+/// draws the PNGs: the same dark tile in light and dark mode (#1248).
 struct AppIconTile: View {
     let icon: AppIconColor
     let side: CGFloat
-    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        let colors = icon.colors(dark: colorScheme == .dark)
+        let colors = icon.colors
         let unit = side / DictusLogoGeometry.referenceTileSide
         let height = DictusLogoGeometry.referenceBarHeight * unit
         let corner = DictusLogoGeometry.tileCornerRadius(forSide: side)
