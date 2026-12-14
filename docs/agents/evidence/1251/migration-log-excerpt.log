@@ -1,0 +1,18 @@
+[2026-12-14T08:31:52Z] INFO    [model] <APP> modelDownloadStarted name=cohere-transcribe-2-nano-q8 size=529MB
+[2026-12-14T08:32:34Z] INFO    [model] <APP> modelDownloadCompleted name=cohere-transcribe-2-nano-q8
+[2026-12-14T08:32:37Z] INFO    [model] <APP> modelSelected name=cohere-transcribe-2-nano-q8
+[2026-12-14T08:32:37Z] DEBUG   [keyboard] <APP> diagnosticProbe component=CohereNanoLoad instanceID=cohere-transcribe-2-nano-q8 action=localModelResolved details=folder=q8 download=false
+[2026-12-14T08:32:39Z] DEBUG   [keyboard] <APP> diagnosticProbe component=WarmInference instanceID=cohere-transcribe-2-nano-q8 action=completed details=ms=1930 engine=CohereNano samples=32000 warmthRecorded=true
+[2026-12-14T08:32:39Z] INFO    [model] <APP> modelLoadStateChanged from=loading to=ready reason=selectModel-proactive-success
+[2026-12-14T08:53:15Z] INFO    [lifecycle] <APP> appLaunched version=2.1.1 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-14T08:53:16Z] DEBUG   [keyboard] <APP> diagnosticProbe component=CohereNanoLoad instanceID=cohere-transcribe-2-nano-q8 action=localModelResolved details=folder=q8 download=false
+[2026-12-14T08:53:22Z] DEBUG   [keyboard] <APP> diagnosticProbe component=WarmInference instanceID=cohere-transcribe-2-nano-q8 action=completed details=ms=1918 engine=CohereNano samples=32000 warmthRecorded=true
+[2026-12-14T08:53:22Z] INFO    [model] <APP> modelLoadStateChanged from=loading to=ready reason=didBecomeActive-success
+[2026-12-14T08:54:32Z] INFO    [lifecycle] <APP> appLaunched version=2.1.1 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-14T08:54:33Z] DEBUG   [keyboard] <APP> diagnosticProbe component=CohereNanoLoad instanceID=cohere-transcribe-2-nano-q8 action=localModelResolved details=folder=q8 download=false
+[2026-12-14T08:54:35Z] DEBUG   [keyboard] <APP> diagnosticProbe component=WarmInference instanceID=cohere-transcribe-2-nano-q8 action=completed details=ms=1854 engine=CohereNano samples=32000 warmthRecorded=true
+[2026-12-14T08:54:35Z] INFO    [model] <APP> modelLoadStateChanged from=loading to=ready reason=didBecomeActive-success
+[2026-12-14T08:55:20Z] INFO    [lifecycle] <APP> appLaunched version=2.1.1 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-14T08:55:20Z] DEBUG   [keyboard] <APP> diagnosticProbe component=CohereNanoLoad instanceID=cohere-transcribe-2-nano-q8 action=localModelResolved details=folder=q8 download=false
+[2026-12-14T08:55:22Z] DEBUG   [keyboard] <APP> diagnosticProbe component=WarmInference instanceID=cohere-transcribe-2-nano-q8 action=completed details=ms=1852 engine=CohereNano samples=32000 warmthRecorded=true
+[2026-12-14T08:55:22Z] INFO    [model] <APP> modelLoadStateChanged from=loading to=ready reason=didBecomeActive-success
