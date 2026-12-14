@@ -22,3 +22,14 @@ Log line proving the keyboard took the colour change from the app's Darwin ping 
 ```
 
 Not shown by the simulator: the Home Screen icon in Dark and Tinted (device only), the Live Activity (not reproduced by this skill).
+
+## Review fixes (`04588914`)
+
+Debug build of `04588914` (CodeRabbit's two threads), same simulator setup (verify-dictus-ios run `20261214-105257`), charcoal picked.
+
+| File | What it shows |
+| --- | --- |
+| `picker-anthracite-fr-light.png`, `picker-anthracite-fr-dark.png` | Appearance in French: the eighth tile and the preview read « Anthracite », not « Charcoal » |
+| `experiments-no-adjusted-blue.png` | Settings › Expériences, bottom: the accent section has only « Couleurs d’accent Pro », and its footer no longer mentions the adjusted blue. The page's accessibility tree has no `adjustedBlue` identifier and no « Bleu ajusté » label |
+
+The earlier captures above still show « Charcoal » because they come from `f583b1ed4`, before the translation.
