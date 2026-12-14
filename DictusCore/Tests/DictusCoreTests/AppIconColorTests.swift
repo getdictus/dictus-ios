@@ -80,7 +80,7 @@ final class AppIconColorTests: XCTestCase {
     func testIconNames() {
         XCTAssertEqual(AppIconColor.allCases.compactMap(\.alternateIconName), [
             "AppIcon-Rose", "AppIcon-Apricot", "AppIcon-Honey", "AppIcon-Pistachio",
-            "AppIcon-Mint", "AppIcon-Lagoon", "AppIcon-Lavender", "AppIcon-Lilac",
+            "AppIcon-Mint", "AppIcon-Lagoon", "AppIcon-Lavender", "AppIcon-Lilac", "AppIcon-Slate",
         ])
     }
 

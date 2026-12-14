@@ -2,8 +2,8 @@
 // The Home Screen icon colour (#1235), a setting of its own, independent of the accent.
 import Foundation
 
-/// The app icon colours: Dictus blue, the brand and App Store icon (default), and eight
-/// pastels around the colour wheel.
+/// The app icon colours: Dictus blue, the brand and App Store icon (default), eight
+/// pastels around the colour wheel, and Ardoise, the slate gray of the accent (#1248).
 ///
 /// iOS cannot recolour an app icon at run time: it can only switch to one of the icons
 /// shipped in the bundle (`UIApplication.setAlternateIconName`). So each pastel has its own
@@ -28,6 +28,9 @@ public enum AppIconColor: String, CaseIterable, Sendable {
     case lagoon
     case lavender
     case lilac
+    /// Ardoise, the icon of the slate accent (#1248). A case of its own, added last: the raw
+    /// value is what the App Group stores, so the existing choices keep theirs.
+    case slate
 
     /// The alternate icon's name in the asset catalog; nil for Dictus blue.
     public var alternateIconName: String? {
@@ -59,6 +62,9 @@ public enum AppIconColor: String, CaseIterable, Sendable {
     /// approved as mock-ups on 2026-12-12 (proofs/1235-picker, `1235-picker-round2`):
     /// tile L 0.27 → 0.19, centre bar L 0.90 → 0.74, rim L 0.70. The values are written
     /// out in sRGB so that the icon never depends on a colour conversion.
+    ///
+    /// Ardoise (#1248) takes the same lightness steps at the hue and chroma of the slate
+    /// accent `#70757C` (OKLCH 257°, C 0.012): a blue-gray, not a pastel.
     public var colors: Colors {
         switch self {
         case .dictusBlue: return Self.brandColors
@@ -70,6 +76,7 @@ public enum AppIconColor: String, CaseIterable, Sendable {
         case .lagoon: return Colors(tileStart: 0x042C35, tileEnd: 0x00171E, barStart: 0xA5EBFF, barEnd: 0x36BDDD, sideBar: 0xFFFFFF, rim: 0x48ADC8)
         case .lavender: return Colors(tileStart: 0x25233B, tileEnd: 0x131123, barStart: 0xDCD9FF, barEnd: 0xA79EF2, sideBar: 0xFFFFFF, rim: 0x9B94D9)
         case .lilac: return Colors(tileStart: 0x331E31, tileEnd: 0x1C0E1B, barStart: 0xFDCBF8, barEnd: 0xD58ECF, sideBar: 0xFFFFFF, rim: 0xC287BC)
+        case .slate: return Colors(tileStart: 0x23272C, tileEnd: 0x101419, barStart: 0xD9DEE6, barEnd: 0xA6ABB3, sideBar: 0xFFFFFF, rim: 0x9A9FA6)
         }
     }
 
