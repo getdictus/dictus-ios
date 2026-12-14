@@ -1,6 +1,7 @@
 // DictusCore/Sources/DictusCore/UserDictionary.swift
 // Persistent user-learned words dictionary stored in App Group.
 import Foundation
+import os
 
 /// Stores words the user has taught the keyboard through usage patterns.
 ///
@@ -53,7 +54,49 @@ import Foundation
 /// WHY a separate class in DictusCore:
 /// Both the keyboard extension (for learning + lookup) and the main app
 /// (for a future "manage learned words" UI) need access to the same data.
-public final class UserDictionary {
+///
+/// WHY ONE LOCK AROUND ALL OF ITS STATE (#364):
+/// The keyboard writes this store on the main thread (`learn` at the undo site,
+/// `recordUsage` at every word boundary, `reload` on every appearance, the one-shot
+/// prune) and reads it on the suggestion queue (`isLearned` inside `spellCheck`,
+/// `learnedWordsByLastUsed` for the completions and the corrections row). Swift
+/// `Dictionary` is not safe against concurrent access, so an unguarded read that
+/// overlaps a write is undefined behaviour, and it fails as a keyboard crash
+/// (`UserDictionaryConcurrencyTests`, under Thread Sanitizer, crashed in `isLearned`
+/// before this). The whole mutable state therefore lives in one value, `Store`, and
+/// that value lives *inside* the lock (`store`). No field can be reached without
+/// taking it, so a future accessor cannot forget to. Each read, each write and the
+/// UserDefaults write that persists it run in one critical section, so what is
+/// saved is always a state a critical section left behind, saved in the order the
+/// writes ran.
+///
+/// WHY a lock, and not an `actor` or a serial queue: `isLearned` is answered
+/// synchronously from inside `spellCheck`, on the main thread at space and on the
+/// suggestion queue while typing. An actor would turn every call site async. A queue
+/// used with `sync` gives the same exclusion at the price of a thread hop. Every
+/// critical section is short. A read is one hash lookup, or a copy-on-write handle on a
+/// map (O(1), no copy of the dictionary). The longest write is the serialisation into
+/// UserDefaults that every word boundary already paid (`UserDictionaryWriteCostTests`).
+/// `OSAllocatedUnfairLock` because it owns the value it guards, and because a thread
+/// waiting on it lends its priority to the owner. A main thread blocked behind the
+/// suggestion queue's read does not wait on a lower QoS.
+///
+/// The two rules that keep it a single, deadlock-free boundary:
+/// 1. **No code outside this file runs under the lock.** Log lines are collected
+///    while it is held and written after (`Reports`). The trie is asked before it
+///    is taken (`pruneTrieDuplicatesIfNeeded`). So there is no lock order to get
+///    wrong. UserDefaults, the store's own persistence, is the one exception.
+/// 2. **A `Store` method never calls back into `UserDictionary`.** The lock is not
+///    recursive, and `Store` cannot see the class to call it.
+///
+/// WHY this boundary is drawn for #103 too: iCloud key-value sync will add a third
+/// writer, arriving from outside the process on a queue of its own. It is a `write`
+/// like the others: merge the remote map into `Store` under the lock, persist in the
+/// same critical section. Nothing here has to be redrawn for it, and the concurrency
+/// test already runs a second writer on its own queue. What this lock does not cover is
+/// the *other process*: DictusApp and the keyboard share the store through the App
+/// Group, and `reload()` stays the way one picks up the other's writes.
+public final class UserDictionary: @unchecked Sendable {
 
     /// Singleton shared instance. Uses App Group storage.
     public static let shared = UserDictionary()
@@ -145,44 +188,51 @@ public final class UserDictionary {
     /// only exit, so a wrong entry the user cannot see has no other way out.
     static let staleAfterDays = 300
 
-    /// In-memory cache of learned words. Synced to UserDefaults on mutation.
-    private var learnedWords: [String: Int] = [:]
-
-    /// Last-used timestamp per learned word, in seconds since 1970.
-    ///
-    /// INVARIANT: every key of `learnedWords` has an entry here. The invariant
-    /// is repaired on load rather than assumed — see `stampEntriesMissingATimestamp()`.
-    private var lastUsed: [String: Int] = [:]
-
-    /// Temporary counter for words being observed (not yet learned).
-    private var pendingWords: [String: Int] = [:]
-
-    /// The form each learned word was typed in, as `LearnedWordCasing` keeps it (#1090).
-    ///
-    /// INVARIANT: its keys are learned words. Every path that drops a learned word
-    /// drops its casing, and the load repairs the rest.
-    private var casings: [String: String] = [:]
-
-    /// Whether `casings` changed since it was last written. Typing a learned word
-    /// in the form already kept changes nothing, and is the common case on every
-    /// word boundary, so it costs no write.
-    private var casingsChanged = false
+    /// All of the mutable state, inside the one lock that guards it (#364). See the
+    /// type's header for why, and `read` and `write` for the only two ways in.
+    private let store: OSAllocatedUnfairLock<Store>
 
     private init() {
-        loadFromDefaults()
+        var reports = Reports()
+        var initial = Store()
+        initial.load(reporting: &reports)
+        store = OSAllocatedUnfairLock(initialState: initial)
+        reports.emit()
+    }
+
+    // MARK: - The synchronisation point
+
+    /// Runs `body` with the lock held, for a read.
+    private func read<T>(_ body: (Store) -> T) -> T {
+        store.withLockUnchecked { body($0) }
+    }
+
+    /// Runs `body` with the lock held, for a write, then writes the log lines it
+    /// collected once the lock is released. Every writer, today's and #103's, goes
+    /// through here.
+    private func write<T>(_ body: (inout Store, inout Reports) -> T) -> T {
+        var reports = Reports()
+        let result = store.withLockUnchecked { body(&$0, &reports) }
+        reports.emit()
+        return result
     }
 
     // MARK: - Public API
 
     /// Whether a word has been learned by the user.
     public func isLearned(_ word: String) -> Bool {
-        learnedWords[word.lowercased()] != nil
+        // Lowercased before the lock is taken, so the critical section is one lookup.
+        let key = word.lowercased()
+        return read { $0.learnedWords[key] != nil }
     }
 
     /// All learned words with their usage counts.
     /// Useful for a future "manage dictionary" UI in the app.
+    ///
+    /// A snapshot: copy-on-write makes it O(1) to take, and a later write copies
+    /// the map instead of changing the snapshot under its reader.
     public var allLearnedWords: [String: Int] {
-        learnedWords
+        read { $0.learnedWords }
     }
 
     /// All learned words with the epoch-second stamp of their last use.
@@ -193,17 +243,20 @@ public final class UserDictionary {
     /// the wrong number and asking it not to use it. The two maps carry the same
     /// keys — that is the invariant `lastUsed` states and
     /// `stampEntriesMissingATimestamp()` repairs on every load.
+    ///
+    /// A snapshot, as `allLearnedWords` is.
     public var learnedWordsByLastUsed: [String: Int] {
-        lastUsed
+        read { $0.lastUsed }
     }
 
     /// Number of learned words.
-    public var count: Int { learnedWords.count }
+    public var count: Int { read { $0.learnedWords.count } }
 
     /// How the learned word `word` is written, as the user typed it (`LearnedWordCasing`),
     /// or nil when it is not learned or was learned before casings were kept (#1090).
     public func casing(of word: String) -> String? {
-        casings[word.lowercased()]
+        let key = word.lowercased()
+        return read { $0.casings[key] }
     }
 
     /// Whether the one-shot duplicate prune has already run on this install.
@@ -214,7 +267,7 @@ public final class UserDictionary {
     /// they can stay silent once there is not, and report when there is and they
     /// cannot.
     public var hasPrunedTrieDuplicates: Bool {
-        AppGroup.defaults.bool(forKey: Self.prunedTrieDuplicatesKey)
+        read { $0.hasPrunedTrieDuplicates }
     }
 
     /// Learn a word on this single occurrence, bypassing the repetition counter.
@@ -231,20 +284,7 @@ public final class UserDictionary {
     public func learn(_ word: String) -> Bool {
         let key = word.lowercased()
         guard !key.isEmpty, key.count > 1 else { return false }
-        // A word already in the dictionary is a usage bump, not a learning event,
-        // so only a first entry is reported below.
-        let isNew = learnedWords[key] == nil
-        learnedWords[key, default: 0] += 1
-        let usageCount = learnedWords[key] ?? 1
-        lastUsed[key] = Self.nowStamp()
-        noteCasing(of: key, typed: word)
-        // Remove from pending if it was being tracked
-        pendingWords.removeValue(forKey: key)
-        saveToDefaults()
-        if isNew {
-            logLearned(key, usageCount: usageCount)
-        }
-        return isNew
+        return write { $0.learn(key, typed: word, reporting: &$1) }
     }
 
     /// Record that a word the base dictionary does not know was typed. If it
@@ -261,212 +301,28 @@ public final class UserDictionary {
     public func recordUsage(_ word: String) -> Bool {
         let key = word.lowercased()
         guard !key.isEmpty, key.count > 1 else { return false }
-
-        // Already learned — just bump usage count
-        if let learnedCount = learnedWords[key] {
-            learnedWords[key] = learnedCount + 1
-            lastUsed[key] = Self.nowStamp()
-            noteCasing(of: key, typed: word)
-            saveToDefaults()
-            return false
-        }
-
-        // Increment pending counter, keeping the new value to decide below.
-        let pendingCount = (pendingWords[key] ?? 0) + 1
-        pendingWords[key] = pendingCount
-
-        if pendingCount >= Self.repetitionThreshold {
-            // Threshold reached — promote to learned
-            learnedWords[key] = pendingCount
-            lastUsed[key] = Self.nowStamp()
-            noteCasing(of: key, typed: word)
-            pendingWords.removeValue(forKey: key)
-            saveToDefaults()
-            logLearned(key, usageCount: pendingCount)
-            return true
-        }
-
-        boundPendingWords()
-        savePendingToDefaults()
-        return false
-    }
-
-    /// Keeps the probation pad bounded — see `maxPendingWords`.
-    ///
-    /// WHY it empties the pad instead of picking victims: at a threshold of 2
-    /// every pending entry has been seen exactly once, so there is nothing to
-    /// rank them by. The alternative would be a second timestamp map for entries
-    /// that are not even vocabulary yet. Emptying costs the words in flight one
-    /// extra occurrence, which is the cheapest possible failure for a memo pad.
-    private func boundPendingWords() {
-        guard pendingWords.count > Self.maxPendingWords else { return }
-        pendingWords.removeAll()
-    }
-
-    /// Keeps the form `typed` was written in for the learned word `key` (#1090).
-    private func noteCasing(of key: String, typed: String) {
-        let merged = LearnedWordCasing.merged(kept: casings[key], typed: typed)
-        guard merged != casings[key] else { return }
-        casings[key] = merged
-        casingsChanged = true
-    }
-
-    /// Drops the casings of words no longer learned. Called by every path that
-    /// removes learned words, so `casings` cannot outgrow the dictionary.
-    private func dropCasings(of words: some Sequence<String>) {
-        for word in words where casings.removeValue(forKey: word) != nil {
-            casingsChanged = true
-        }
+        return write { $0.recordUsage(key, typed: word, reporting: &$1) }
     }
 
     /// Remove a learned word (e.g., user removes it from dictionary management UI).
     public func forget(_ word: String) {
         let key = word.lowercased()
-        learnedWords.removeValue(forKey: key)
-        lastUsed.removeValue(forKey: key)
-        pendingWords.removeValue(forKey: key)
-        dropCasings(of: [key])
-        saveToDefaults()
+        write { $0.forget(key, reporting: &$1) }
     }
 
     /// Remove all learned words and pending observations.
     /// Useful for a "Reset keyboard dictionary" option in settings.
     public func resetAll() {
-        let clearedCount = learnedWords.count
-        // Snapshotting the words costs an allocation the size of the dictionary,
-        // so it happens in Debug builds only — the count above is what every
-        // build reports.
-        #if DEBUG
-        let clearedWords = Array(learnedWords.keys)
-        #endif
-
-        learnedWords.removeAll()
-        lastUsed.removeAll()
-        pendingWords.removeAll()
-        casings.removeAll()
-        casingsChanged = true
-        saveToDefaults()
-        // The prune flag describes the stored dictionary — "this one has been
-        // cleaned" — so destroying that dictionary leaves it describing nothing,
-        // and it is re-armed with everything else (#287). Re-arming costs the
-        // user nothing: every entry learned after a reset is absent from the base
-        // dictionary by construction, at both call sites, so the prune that
-        // follows has nothing it could take. What it buys is that the migration
-        // stays observable — without this, a device that has pruned once can
-        // never show that the mechanism still works, and "already done" and
-        // "broken" read identically in an export forever after.
-        AppGroup.defaults.removeObject(forKey: Self.prunedTrieDuplicatesKey)
+        write { $0.resetAll(reporting: &$1) }
         // Where the user lands on each key is learned from their typing too (#1014):
         // "Reset learned words" is its exit as well, file and running keyboards alike.
+        // Outside the lock: it is another store's, with its own file.
         AdaptiveTouchStore.requestReset()
-
-        PersistentLog.log(.userDictionaryReset(clearedCount: clearedCount))
-        #if DEBUG
-        AutocorrectDebugLog.userDictionaryReset(words: clearedWords)
-        #endif
     }
 
     /// Reload from App Group (useful if the other process updated the dictionary).
     public func reload() {
-        loadFromDefaults()
-    }
-
-    // MARK: - Reporting
-
-    /// Report a word entering the dictionary (#307).
-    ///
-    /// WHY two loggers and not one: `LogEvent` is privacy-safe by construction and
-    /// ships in every build, so it carries the counts — which is what an exported
-    /// log needs to answer "how big did this dictionary get, and did it evict".
-    /// The word itself is user content and goes only to `AutocorrectDebugLog`,
-    /// which does not exist in a Release binary and is a no-op until the Developer
-    /// toggle is on. Every reporting site in this file follows that split.
-    ///
-    /// Called after `saveToDefaults()` so `learnedWords.count` is the size the
-    /// dictionary settled at, eviction included.
-    private func logLearned(_ key: String, usageCount: Int) {
-        PersistentLog.log(.userDictionaryWordLearned(learnedCount: learnedWords.count))
-        #if DEBUG
-        AutocorrectDebugLog.userDictionaryLearned(
-            word: key,
-            usageCount: usageCount,
-            learnedCount: learnedWords.count
-        )
-        #endif
-    }
-
-    // MARK: - Persistence
-
-    /// Current time as stored in `lastUsed`. Second resolution: the eviction
-    /// order only needs to tell days apart, and same-second ties have a defined
-    /// tiebreak anyway.
-    private static func nowStamp() -> Int {
-        Int(Date().timeIntervalSince1970)
-    }
-
-    private func loadFromDefaults() {
-        let defaults = AppGroup.defaults
-        learnedWords = defaults.dictionary(forKey: Self.storageKey) as? [String: Int] ?? [:]
-        pendingWords = defaults.dictionary(forKey: Self.pendingKey) as? [String: Int] ?? [:]
-        lastUsed = defaults.dictionary(forKey: Self.lastUsedKey) as? [String: Int] ?? [:]
-        casings = defaults.dictionary(forKey: Self.casingKey) as? [String: String] ?? [:]
-        casingsChanged = false
-        stampEntriesMissingATimestamp()
-        discardStaleEntries()
-        dropCasingsOfWordsNoLongerLearned()
-    }
-
-    /// Repairs `casings`' invariant on load: an older build of the other process
-    /// may have dropped a word without knowing about its casing. Writes only when
-    /// something was dropped.
-    private func dropCasingsOfWordsNoLongerLearned() {
-        dropCasings(of: casings.keys.filter { learnedWords[$0] == nil })
-        guard casingsChanged else { return }
-        AppGroup.defaults.set(casings, forKey: Self.casingKey)
-        casingsChanged = false
-    }
-
-    /// Drops entries unused for `staleAfterDays` (#287 decision 7).
-    ///
-    /// WHY it runs after `stampEntriesMissingATimestamp()` and not before: that
-    /// migration stamps a legacy entry with **the moment the gap was noticed**,
-    /// not with a maximally old value, so a dictionary written before recency
-    /// existed arrives here fully stamped as of now and nothing in it is old
-    /// enough to discard. Running this first would delete the entire cohort on
-    /// the first launch after the update.
-    ///
-    /// WHY on every load rather than once: this is a standing policy, not a
-    /// version step. It is also the only thing that ever removes a wrong entry
-    /// below the cap, since #287 decision 6 deliberately ships no per-word
-    /// removal UI.
-    private func discardStaleEntries() {
-        let cutoff = Self.nowStamp() - Self.staleAfterDays * 86_400
-        // `<=` and not `<`: an entry stamped exactly at the cutoff has had the
-        // full period elapse, so it goes. `?? 0` cannot fire — every learned word
-        // carries a stamp by the time this runs. Treating an unstamped entry as
-        // maximally old is the safe reading if that ever breaks: it discards an
-        // entry rather than keeping one forever with no way to remove it.
-        let stale = learnedWords.keys.filter { (lastUsed[$0] ?? 0) <= cutoff }
-        guard !stale.isEmpty else { return }
-
-        for word in stale {
-            learnedWords.removeValue(forKey: word)
-            lastUsed.removeValue(forKey: word)
-        }
-        // Their casings go with them in `dropCasingsOfWordsNoLongerLearned`, which
-        // the load runs next.
-        let defaults = AppGroup.defaults
-        defaults.set(learnedWords, forKey: Self.storageKey)
-        defaults.set(lastUsed, forKey: Self.lastUsedKey)
-
-        PersistentLog.log(.userDictionaryStaleDiscarded(
-            removed: stale.count,
-            learnedCount: learnedWords.count,
-            days: Self.staleAfterDays
-        ))
-        #if DEBUG
-        AutocorrectDebugLog.userDictionaryStaleDiscarded(words: stale)
-        #endif
+        write { $0.load(reporting: &$1) }
     }
 
     /// Removes, once ever, every entry the base dictionary already knows
@@ -485,43 +341,357 @@ public final class UserDictionary {
     /// running once bounds the exposure to a single pass, and normal learning
     /// puts back anything it took (see the PR for the full argument).
     ///
+    /// WHY the trie is asked outside the lock (#364): it is code from another
+    /// file, and a thousand lookups is the longest thing this type would ever hold
+    /// the lock for. The words are snapshotted, asked about, then removed under the
+    /// lock, which checks the one-shot flag again so two concurrent prunes cannot
+    /// both run. A word learned in between is not a duplicate: both learning paths
+    /// only ever admit words the base dictionary does not know.
+    ///
     /// - Parameter provider: the loaded base dictionary. A provider that is not
     ///   ready is not asked and the flag is not set, so the prune simply waits
     ///   for a load that can answer.
     @discardableResult
     public func pruneTrieDuplicatesIfNeeded(using provider: FrequencyProvider) -> Int {
-        let defaults = AppGroup.defaults
-        guard !hasPrunedTrieDuplicates, provider.isReady else {
-            return 0
-        }
+        guard provider.isReady,
+              let words = read({ store in
+                  store.hasPrunedTrieDuplicates
+                      ? nil
+                      : (learned: Array(store.learnedWords.keys), pending: Array(store.pendingWords.keys))
+              })
+        else { return 0 }
 
-        let duplicates = learnedWords.keys.filter { provider.knowsWord($0) }
-        for word in duplicates {
-            learnedWords.removeValue(forKey: word)
-            lastUsed.removeValue(forKey: word)
-        }
-        dropCasings(of: duplicates)
+        let duplicates = words.learned.filter { provider.knowsWord($0) }
         // The pad holds the same class of entry and is subject to the same rule,
         // so a word about to be promoted into a duplicate is dropped with them.
-        pendingWords = pendingWords.filter { !provider.knowsWord($0.key) }
+        let pendingDuplicates = words.pending.filter { provider.knowsWord($0) }
+        return write { $0.prune(duplicates, pendingDuplicates: pendingDuplicates, reporting: &$1) }
+    }
+}
 
-        defaults.set(true, forKey: Self.prunedTrieDuplicatesKey)
-        defaults.set(learnedWords, forKey: Self.storageKey)
-        defaults.set(lastUsed, forKey: Self.lastUsedKey)
-        defaults.set(pendingWords, forKey: Self.pendingKey)
+// MARK: - Reports
+
+/// Log lines a critical section produced, written once the lock is released.
+///
+/// WHY deferred (#364): logging is code from other files, with its own locks and
+/// queues. Running it under the dictionary's lock would make a suggestion-queue read
+/// wait on it, and would add a lock order nothing here needs. The lines still go out
+/// before the public call returns, so their order and timing match what they report.
+private struct Reports {
+    private var pending: [() -> Void] = []
+
+    mutating func add(_ report: @escaping () -> Void) {
+        pending.append(report)
+    }
+
+    func emit() {
+        for report in pending { report() }
+    }
+}
+
+// MARK: - Store
+
+/// Everything `UserDictionary` holds in memory, and everything that changes it.
+///
+/// WHY a value type with the logic on it (#364): it is what the lock owns, so the
+/// only way to reach these fields is through `UserDictionary.read` or `.write`.
+/// Persistence lives here too, because a save must see the same state the
+/// mutation left. It runs under the lock, in the same critical section.
+private struct Store {
+
+    /// In-memory cache of learned words. Synced to UserDefaults on mutation.
+    var learnedWords: [String: Int] = [:]
+
+    /// Last-used timestamp per learned word, in seconds since 1970.
+    ///
+    /// INVARIANT: every key of `learnedWords` has an entry here. The invariant
+    /// is repaired on load rather than assumed — see `stampEntriesMissingATimestamp()`.
+    var lastUsed: [String: Int] = [:]
+
+    /// Temporary counter for words being observed (not yet learned).
+    var pendingWords: [String: Int] = [:]
+
+    /// The form each learned word was typed in, as `LearnedWordCasing` keeps it (#1090).
+    ///
+    /// INVARIANT: its keys are learned words. Every path that drops a learned word
+    /// drops its casing, and the load repairs the rest.
+    var casings: [String: String] = [:]
+
+    /// Whether `casings` changed since it was last written. Typing a learned word
+    /// in the form already kept changes nothing, and is the common case on every
+    /// word boundary, so it costs no write.
+    var casingsChanged = false
+
+    /// The one-shot prune flag. It lives in UserDefaults rather than in memory, but
+    /// it is read and written only under the lock, like the rest of the state, so
+    /// the check and the set of a prune are one step.
+    var hasPrunedTrieDuplicates: Bool {
+        AppGroup.defaults.bool(forKey: UserDictionary.prunedTrieDuplicatesKey)
+    }
+
+    // MARK: Learning
+
+    mutating func learn(_ key: String, typed word: String, reporting reports: inout Reports) -> Bool {
+        // A word already in the dictionary is a usage bump, not a learning event,
+        // so only a first entry is reported below.
+        let isNew = learnedWords[key] == nil
+        learnedWords[key, default: 0] += 1
+        let usageCount = learnedWords[key] ?? 1
+        lastUsed[key] = Self.nowStamp()
+        noteCasing(of: key, typed: word)
+        // Remove from pending if it was being tracked
+        pendingWords.removeValue(forKey: key)
+        save(reporting: &reports)
+        if isNew {
+            reportLearned(key, usageCount: usageCount, to: &reports)
+        }
+        return isNew
+    }
+
+    mutating func recordUsage(_ key: String, typed word: String, reporting reports: inout Reports) -> Bool {
+        // Already learned — just bump usage count
+        if let learnedCount = learnedWords[key] {
+            learnedWords[key] = learnedCount + 1
+            lastUsed[key] = Self.nowStamp()
+            noteCasing(of: key, typed: word)
+            save(reporting: &reports)
+            return false
+        }
+
+        // Increment pending counter, keeping the new value to decide below.
+        let pendingCount = (pendingWords[key] ?? 0) + 1
+        pendingWords[key] = pendingCount
+
+        if pendingCount >= UserDictionary.repetitionThreshold {
+            // Threshold reached — promote to learned
+            learnedWords[key] = pendingCount
+            lastUsed[key] = Self.nowStamp()
+            noteCasing(of: key, typed: word)
+            pendingWords.removeValue(forKey: key)
+            save(reporting: &reports)
+            reportLearned(key, usageCount: pendingCount, to: &reports)
+            return true
+        }
+
+        boundPendingWords()
+        AppGroup.defaults.set(pendingWords, forKey: UserDictionary.pendingKey)
+        return false
+    }
+
+    /// Keeps the probation pad bounded — see `maxPendingWords`.
+    ///
+    /// WHY it empties the pad instead of picking victims: at a threshold of 2
+    /// every pending entry has been seen exactly once, so there is nothing to
+    /// rank them by. The alternative would be a second timestamp map for entries
+    /// that are not even vocabulary yet. Emptying costs the words in flight one
+    /// extra occurrence, which is the cheapest possible failure for a memo pad.
+    private mutating func boundPendingWords() {
+        guard pendingWords.count > UserDictionary.maxPendingWords else { return }
+        pendingWords.removeAll()
+    }
+
+    /// Keeps the form `typed` was written in for the learned word `key` (#1090).
+    private mutating func noteCasing(of key: String, typed: String) {
+        let merged = LearnedWordCasing.merged(kept: casings[key], typed: typed)
+        guard merged != casings[key] else { return }
+        casings[key] = merged
+        casingsChanged = true
+    }
+
+    /// Drops the casings of words no longer learned. Called by every path that
+    /// removes learned words, so `casings` cannot outgrow the dictionary.
+    private mutating func dropCasings(of words: some Sequence<String>) {
+        for word in words where casings.removeValue(forKey: word) != nil {
+            casingsChanged = true
+        }
+    }
+
+    // MARK: Forgetting
+
+    mutating func forget(_ key: String, reporting reports: inout Reports) {
+        learnedWords.removeValue(forKey: key)
+        lastUsed.removeValue(forKey: key)
+        pendingWords.removeValue(forKey: key)
+        dropCasings(of: [key])
+        save(reporting: &reports)
+    }
+
+    mutating func resetAll(reporting reports: inout Reports) {
+        let clearedCount = learnedWords.count
+        // Snapshotting the words costs an allocation the size of the dictionary,
+        // so it happens in Debug builds only — the count above is what every
+        // build reports.
+        #if DEBUG
+        let clearedWords = Array(learnedWords.keys)
+        #endif
+
+        learnedWords.removeAll()
+        lastUsed.removeAll()
+        pendingWords.removeAll()
+        casings.removeAll()
+        casingsChanged = true
+        save(reporting: &reports)
+        // The prune flag describes the stored dictionary — "this one has been
+        // cleaned" — so destroying that dictionary leaves it describing nothing,
+        // and it is re-armed with everything else (#287). Re-arming costs the
+        // user nothing: every entry learned after a reset is absent from the base
+        // dictionary by construction, at both call sites, so the prune that
+        // follows has nothing it could take. What it buys is that the migration
+        // stays observable — without this, a device that has pruned once can
+        // never show that the mechanism still works, and "already done" and
+        // "broken" read identically in an export forever after.
+        AppGroup.defaults.removeObject(forKey: UserDictionary.prunedTrieDuplicatesKey)
+
+        reports.add {
+            PersistentLog.log(.userDictionaryReset(clearedCount: clearedCount))
+            #if DEBUG
+            AutocorrectDebugLog.userDictionaryReset(words: clearedWords)
+            #endif
+        }
+    }
+
+    /// The prune's write half: `duplicates` and `pendingDuplicates` were found by
+    /// asking the base dictionary outside the lock (see
+    /// `UserDictionary.pruneTrieDuplicatesIfNeeded`). Returns how many learned
+    /// entries were dropped, and 0 without touching anything when another prune
+    /// got here first.
+    mutating func prune(
+        _ duplicates: [String],
+        pendingDuplicates: [String],
+        reporting reports: inout Reports
+    ) -> Int {
+        guard !hasPrunedTrieDuplicates else { return 0 }
+
+        // Only the words still here count: one could have been forgotten since the
+        // snapshot was taken.
+        var removed: [String] = []
+        for word in duplicates where learnedWords.removeValue(forKey: word) != nil {
+            lastUsed.removeValue(forKey: word)
+            removed.append(word)
+        }
+        dropCasings(of: removed)
+        for word in pendingDuplicates {
+            pendingWords.removeValue(forKey: word)
+        }
+
+        let defaults = AppGroup.defaults
+        defaults.set(true, forKey: UserDictionary.prunedTrieDuplicatesKey)
+        defaults.set(learnedWords, forKey: UserDictionary.storageKey)
+        defaults.set(lastUsed, forKey: UserDictionary.lastUsedKey)
+        defaults.set(pendingWords, forKey: UserDictionary.pendingKey)
         if casingsChanged {
-            defaults.set(casings, forKey: Self.casingKey)
+            defaults.set(casings, forKey: UserDictionary.casingKey)
             casingsChanged = false
         }
 
-        PersistentLog.log(.userDictionaryPruned(
-            removed: duplicates.count,
-            learnedCount: learnedWords.count
-        ))
-        #if DEBUG
-        AutocorrectDebugLog.userDictionaryPruned(words: duplicates)
-        #endif
-        return duplicates.count
+        let learnedCount = learnedWords.count
+        reports.add {
+            PersistentLog.log(.userDictionaryPruned(removed: removed.count, learnedCount: learnedCount))
+            #if DEBUG
+            AutocorrectDebugLog.userDictionaryPruned(words: removed)
+            #endif
+        }
+        return removed.count
+    }
+
+    // MARK: Reporting
+
+    /// Report a word entering the dictionary (#307).
+    ///
+    /// WHY two loggers and not one: `LogEvent` is privacy-safe by construction and
+    /// ships in every build, so it carries the counts — which is what an exported
+    /// log needs to answer "how big did this dictionary get, and did it evict".
+    /// The word itself is user content and goes only to `AutocorrectDebugLog`,
+    /// which does not exist in a Release binary and is a no-op until the Developer
+    /// toggle is on. Every reporting site in this file follows that split.
+    ///
+    /// Called after `save()` so `learnedWords.count` is the size the dictionary
+    /// settled at, eviction included.
+    private func reportLearned(_ key: String, usageCount: Int, to reports: inout Reports) {
+        let learnedCount = learnedWords.count
+        reports.add {
+            PersistentLog.log(.userDictionaryWordLearned(learnedCount: learnedCount))
+            #if DEBUG
+            AutocorrectDebugLog.userDictionaryLearned(word: key, usageCount: usageCount, learnedCount: learnedCount)
+            #endif
+        }
+    }
+
+    // MARK: Persistence
+
+    /// Current time as stored in `lastUsed`. Second resolution: the eviction
+    /// order only needs to tell days apart, and same-second ties have a defined
+    /// tiebreak anyway.
+    private static func nowStamp() -> Int {
+        Int(Date().timeIntervalSince1970)
+    }
+
+    mutating func load(reporting reports: inout Reports) {
+        let defaults = AppGroup.defaults
+        learnedWords = defaults.dictionary(forKey: UserDictionary.storageKey) as? [String: Int] ?? [:]
+        pendingWords = defaults.dictionary(forKey: UserDictionary.pendingKey) as? [String: Int] ?? [:]
+        lastUsed = defaults.dictionary(forKey: UserDictionary.lastUsedKey) as? [String: Int] ?? [:]
+        casings = defaults.dictionary(forKey: UserDictionary.casingKey) as? [String: String] ?? [:]
+        casingsChanged = false
+        stampEntriesMissingATimestamp(reporting: &reports)
+        discardStaleEntries(reporting: &reports)
+        dropCasingsOfWordsNoLongerLearned()
+    }
+
+    /// Repairs `casings`' invariant on load: an older build of the other process
+    /// may have dropped a word without knowing about its casing. Writes only when
+    /// something was dropped.
+    private mutating func dropCasingsOfWordsNoLongerLearned() {
+        dropCasings(of: casings.keys.filter { learnedWords[$0] == nil })
+        guard casingsChanged else { return }
+        AppGroup.defaults.set(casings, forKey: UserDictionary.casingKey)
+        casingsChanged = false
+    }
+
+    /// Drops entries unused for `staleAfterDays` (#287 decision 7).
+    ///
+    /// WHY it runs after `stampEntriesMissingATimestamp()` and not before: that
+    /// migration stamps a legacy entry with **the moment the gap was noticed**,
+    /// not with a maximally old value, so a dictionary written before recency
+    /// existed arrives here fully stamped as of now and nothing in it is old
+    /// enough to discard. Running this first would delete the entire cohort on
+    /// the first launch after the update.
+    ///
+    /// WHY on every load rather than once: this is a standing policy, not a
+    /// version step. It is also the only thing that ever removes a wrong entry
+    /// below the cap, since #287 decision 6 deliberately ships no per-word
+    /// removal UI.
+    private mutating func discardStaleEntries(reporting reports: inout Reports) {
+        let cutoff = Self.nowStamp() - UserDictionary.staleAfterDays * 86_400
+        // `<=` and not `<`: an entry stamped exactly at the cutoff has had the
+        // full period elapse, so it goes. `?? 0` cannot fire — every learned word
+        // carries a stamp by the time this runs. Treating an unstamped entry as
+        // maximally old is the safe reading if that ever breaks: it discards an
+        // entry rather than keeping one forever with no way to remove it.
+        let stale = learnedWords.keys.filter { (lastUsed[$0] ?? 0) <= cutoff }
+        guard !stale.isEmpty else { return }
+
+        for word in stale {
+            learnedWords.removeValue(forKey: word)
+            lastUsed.removeValue(forKey: word)
+        }
+        // Their casings go with them in `dropCasingsOfWordsNoLongerLearned`, which
+        // the load runs next.
+        let defaults = AppGroup.defaults
+        defaults.set(learnedWords, forKey: UserDictionary.storageKey)
+        defaults.set(lastUsed, forKey: UserDictionary.lastUsedKey)
+
+        let learnedCount = learnedWords.count
+        reports.add {
+            PersistentLog.log(.userDictionaryStaleDiscarded(
+                removed: stale.count,
+                learnedCount: learnedCount,
+                days: UserDictionary.staleAfterDays
+            ))
+            #if DEBUG
+            AutocorrectDebugLog.userDictionaryStaleDiscarded(words: stale)
+            #endif
+        }
     }
 
     /// MIGRATION RULE for entries written before recency existed: a learned word
@@ -551,7 +721,7 @@ public final class UserDictionary {
     /// is an invariant repair, not a version step. It also covers an entry
     /// written by an older build of the other process, which knows nothing about
     /// `lastUsedKey`.
-    private func stampEntriesMissingATimestamp() {
+    private mutating func stampEntriesMissingATimestamp(reporting reports: inout Reports) {
         let before = lastUsed
         let stamp = Self.nowStamp()
         // Collecting the stamped words costs nothing in the steady state, which is
@@ -572,16 +742,19 @@ public final class UserDictionary {
         // load: `reload()` runs on every keyboard appearance, and a store that is
         // already fully stamped changes nothing and reports nothing.
         guard lastUsed != before else { return }
-        AppGroup.defaults.set(lastUsed, forKey: Self.lastUsedKey)
+        AppGroup.defaults.set(lastUsed, forKey: UserDictionary.lastUsedKey)
 
-        PersistentLog.log(.userDictionaryMigrated(
-            stamped: stampedWords.count,
-            droppedStamps: droppedStamps,
-            learnedCount: learnedWords.count
-        ))
-        #if DEBUG
-        AutocorrectDebugLog.userDictionaryMigrated(words: stampedWords)
-        #endif
+        let learnedCount = learnedWords.count
+        reports.add {
+            PersistentLog.log(.userDictionaryMigrated(
+                stamped: stampedWords.count,
+                droppedStamps: droppedStamps,
+                learnedCount: learnedCount
+            ))
+            #if DEBUG
+            AutocorrectDebugLog.userDictionaryMigrated(words: stampedWords)
+            #endif
+        }
     }
 
     /// One entry as the eviction order sees it. Materialised once per eviction so
@@ -623,8 +796,8 @@ public final class UserDictionary {
 
     /// The `limit` words that should be evicted first.
     ///
-    /// WHY repeated minimum scans and not a sort: `saveToDefaults()` runs on
-    /// every word boundary, and the dictionary overflows one word at a time, so
+    /// WHY repeated minimum scans and not a sort: `save()` runs on every word
+    /// boundary, and the dictionary overflows one word at a time, so
     /// `limit` is 1 in normal use. That makes this a single O(n) pass over the
     /// entries, where sorting the whole dictionary to read one element off the
     /// front is O(n log n). A larger `limit` only happens if something dumps many
@@ -649,39 +822,38 @@ public final class UserDictionary {
         return candidates
     }
 
-    private func saveToDefaults() {
+    private mutating func save(reporting reports: inout Reports) {
         // Evict least-recently-used words if we exceed the cap.
         // Keeps the dictionary bounded so it can't grow indefinitely from
         // accidental learning.
-        if learnedWords.count > Self.maxLearnedWords {
-            let toRemove = learnedWords.count - Self.maxLearnedWords
+        if learnedWords.count > UserDictionary.maxLearnedWords {
+            let toRemove = learnedWords.count - UserDictionary.maxLearnedWords
             let evicted = evictionCandidates(limit: toRemove)
             for key in evicted {
                 learnedWords.removeValue(forKey: key)
                 lastUsed.removeValue(forKey: key)
             }
             dropCasings(of: evicted)
-            PersistentLog.log(.userDictionaryEvicted(
-                removed: evicted.count,
-                learnedCount: learnedWords.count,
-                cap: Self.maxLearnedWords
-            ))
-            #if DEBUG
-            AutocorrectDebugLog.userDictionaryEvicted(words: evicted)
-            #endif
+            let learnedCount = learnedWords.count
+            reports.add {
+                PersistentLog.log(.userDictionaryEvicted(
+                    removed: evicted.count,
+                    learnedCount: learnedCount,
+                    cap: UserDictionary.maxLearnedWords
+                ))
+                #if DEBUG
+                AutocorrectDebugLog.userDictionaryEvicted(words: evicted)
+                #endif
+            }
         }
 
         let defaults = AppGroup.defaults
-        defaults.set(learnedWords, forKey: Self.storageKey)
-        defaults.set(lastUsed, forKey: Self.lastUsedKey)
-        defaults.set(pendingWords, forKey: Self.pendingKey)
+        defaults.set(learnedWords, forKey: UserDictionary.storageKey)
+        defaults.set(lastUsed, forKey: UserDictionary.lastUsedKey)
+        defaults.set(pendingWords, forKey: UserDictionary.pendingKey)
         if casingsChanged {
-            defaults.set(casings, forKey: Self.casingKey)
+            defaults.set(casings, forKey: UserDictionary.casingKey)
             casingsChanged = false
         }
-    }
-
-    private func savePendingToDefaults() {
-        AppGroup.defaults.set(pendingWords, forKey: Self.pendingKey)
     }
 }
