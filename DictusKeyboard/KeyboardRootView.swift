@@ -716,6 +716,8 @@ struct KeyboardRootView: View {
             return
         }
         if suggestionState.mode == .swipePreview { return }
+        // Every tap from here writes a word, except the undo chip (counted as an undo).
+        if !(suggestionState.mode == .undoAvailable && index == 0) { TypingSessionLog.counters.suggestionPicked() }
 
         // Prediction mode: insert word + trailing space, bypass autocorrect, chain predictions.
         if suggestionState.mode == .predictions {
@@ -865,6 +867,7 @@ struct KeyboardRootView: View {
             proxy.insertText(" ")
         }
         proxy.insertText(afterCorrection)
+        TypingSessionLog.counters.correctionUndone()
         bridge?.observeMirror(
             before: mirrorBefore,
             deleted: deleteCount,
