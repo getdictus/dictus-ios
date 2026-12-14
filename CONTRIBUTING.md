@@ -36,7 +36,7 @@ Dictus is built with **Swift 5.9+** and **SwiftUI**.
 
 ### Important Constraints
 
-- **DictusKeyboard** has a ~50 MB memory limit. Only tiny, base, and small models run in the extension.
+- **DictusKeyboard** has a memory limit, measured at ~177 MB on an iPhone 15 Pro Max (#992), that varies by iPhone. Only tiny, base, and small models run in the extension.
 - **No `UIApplication.shared`** in the keyboard extension -- iOS does not allow it.
 - All shared data goes through the **App Group** (`group.solutions.pivi.dictus`).
 

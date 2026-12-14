@@ -19,7 +19,7 @@ let package = Package(
     ],
     targets: [
         // The emoji panel's search indexes (#1027): memory-mapped at run time, so their pages
-        // stay clean and do not count against the keyboard extension's ~50 MB. Copied as files,
+        // stay clean and do not count against the keyboard extension's memory limit (~177 MB measured on iPhone 15 Pro Max (#992), varies by device). Copied as files,
         // not processed, so they keep the exact bytes `EmojiLibrary` searches in place. The
         // folder must not be called "Resources": in a flat iOS bundle codesign then takes the
         // bundle for a macOS one and refuses it ("bundle format unrecognized").
@@ -34,7 +34,7 @@ let package = Package(
         //
         // WHY its own target rather than a folder in DictusCore or a file in the
         // harness. It is measurement code, not product code, so it has no business
-        // shipping inside the keyboard extension's ~50 MB — but the harness is a
+        // shipping inside the keyboard extension's memory limit (~177 MB measured on iPhone 15 Pro Max (#992), varies by device) — but the harness is a
         // macOS-only executable and a test target cannot import one without breaking
         // the iOS Simulator destination `swift test` also runs on (#301). A plain
         // library both can depend on is the only shape that is testable AND absent

@@ -85,7 +85,7 @@ final class AppIconRenderTests: XCTestCase {
     /// - light and dark: black canvas, the tile (corner radius 18) in its 135° gradient, the
     ///   rim stroke fading from half-opaque accent to clear, the three bars (side bars white at
     ///   45 % and 65 %, centre bar in the accent gradient). Dark repeats light, as the brand
-    ///   set does: the tile is already dark.
+    ///   set does: the tile is already dark (every colour since #1248).
     /// - tinted: three white bars on black, the same for every colour, because iOS draws the
     ///   tinted icon from its luminance in the user's tint.
     static func render(_ icon: AppIconColor, _ variant: Variant) throws -> CGImage {
@@ -121,7 +121,7 @@ final class AppIconRenderTests: XCTestCase {
         let tile = CGRect(x: 0, y: 0, width: tileSide, height: tileSide)
         let tilePath = CGPath(roundedRect: tile, cornerWidth: corner, cornerHeight: corner, transform: nil)
         let diagonal = (CGPoint(x: 0, y: 0), CGPoint(x: tileSide, y: tileSide))
-        let colors = icon.colors(dark: variant == .dark)
+        let colors = icon.colors
 
         context.setFillColor(color(0x000000))
         context.fill(tile)

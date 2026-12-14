@@ -326,7 +326,7 @@ public enum PolishGrounding {
     /// It is written as a literal rather than loaded from the frequency dictionaries
     /// this repo already ships (`FrequencyDictionary`): those are 10 000-word bundle
     /// resources loaded one language at a time, and this check runs inside the
-    /// keyboard extension (#361), where the budget is ~50 MB.
+    /// keyboard extension (#361), where the budget is ~177 MB measured on iPhone 15 Pro Max (#992) and varies by device.
     private static let functionWords: Set<String> = {
         let list = """
         le la les un une des du de d au aux et ou ni mais donc or car que qui quoi dont a en y

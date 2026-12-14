@@ -18,7 +18,7 @@ Local source checkout: `~/Library/Developer/Xcode/DerivedData/Dictus-*/SourcePac
 
 ## 2. Architecture context — why we are stuck in batch mode
 
-Dictus runs Whisper inference in the **main app**, not in the keyboard extension (~50 MB memory ceiling). The pipeline is:
+Dictus runs Whisper inference in the **main app**, not in the keyboard extension (memory ceiling ~177 MB measured on an iPhone 15 Pro Max, #992, varies by iPhone). The pipeline is:
 
 1. Keyboard extension sends a Darwin notification to the app.
 2. App captures audio in `UnifiedAudioEngine` and accumulates samples in `audioSamples: [Float]`.

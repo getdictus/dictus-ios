@@ -971,7 +971,7 @@ for code in langs {
     }
     engine.setSupplementaryLexicon(benchLexicon)
     FileHandle.standardError.write(Data("\(code): \(order.count) sentences replayed, hit test \(hitMode)\n".utf8))
-    // phys_footprint, what iOS holds the keyboard's ~50 MB to. The spatial models are mapped
+    // phys_footprint, what iOS holds the keyboard's memory limit (~177 MB measured on iPhone 15 Pro Max (#992), varies by device) to. The spatial models are mapped
     // clean pages, which it does not count (#1011).
     FileHandle.standardError.write(Data("\(code): footprint \(MemoryFootprint.residentKB()) KB\n".utf8))
     if let adaptive {

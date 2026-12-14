@@ -68,7 +68,7 @@ class TextPredictionEngine {
     ///
     /// WHY reload on language change:
     /// We only keep one language's frequency data in memory at a time
-    /// to stay within the keyboard extension's ~50MB memory budget.
+    /// to stay within the keyboard extension's memory budget (~177 MB measured on iPhone 15 Pro Max (#992), varies by device).
     ///
     /// WHY nothing happens when neither the language nor the layout changed (#555):
     /// `viewWillAppear` calls this on every keyboard appearance. Each load parses

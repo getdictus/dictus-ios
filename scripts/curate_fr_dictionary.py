@@ -289,7 +289,7 @@ def main():
     # most frequent words of fr_frequency.json (`FrequencyDictionary.maxWords`), and no
     # accented form below the cut reaches them, so in the JSON they would change nothing
     # but the parse: measured with `FrequencyDictionary.load`, its peak goes from 3.0 MB
-    # to 7.4 MB above the baseline, in the keyboard's ~50 MB budget. The trie, memory-
+    # to 7.4 MB above the baseline, in the keyboard's memory budget (~177 MB measured on iPhone 15 Pro Max (#992), varies by device). The trie, memory-
     # mapped, is where they act.
     accented = accented_forms_below_cut(word_freq, freq_dict)
     with open(os.path.abspath(TRIE_ONLY_OUTPUT), "w", encoding="utf-8") as f:

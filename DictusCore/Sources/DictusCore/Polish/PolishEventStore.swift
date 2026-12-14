@@ -86,7 +86,7 @@ public struct PolishDebugEntry: Identifiable, Sendable, Codable {
 /// single-writer and the concurrency story does not change. The keyboard's whole
 /// interaction with this file is `append`, which deliberately does not bootstrap:
 /// a read of the seven-day window would pull the entire file into a process living
-/// under a ~50 MB ceiling, which is the one thing the extension cannot afford.
+/// under a memory ceiling (~177 MB measured on iPhone 15 Pro Max (#992), varies by device), which is the one thing the extension cannot afford.
 ///
 /// Appends go through `NSFileCoordinator`, for the reason `PersistentLog` does:
 /// `FileHandle(forWritingTo:)` seeks and writes as two steps, and two processes

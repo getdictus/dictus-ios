@@ -463,7 +463,7 @@ struct DictusLiveActivity: Widget {
             }
         }
         .padding(16)
-        .background(Color(hex: 0x0A1628))
+        .background(accent.background)
         }
     }
 
@@ -681,7 +681,7 @@ private struct VoiceNoteLockScreen: View {
             VoiceNoteRing(note: note, diameter: 40, lineWidth: 4.5, countSize: 16)
         }
         .padding(16)
-        .background(Color(hex: 0x0A1628))
+        .background(accent.background)
     }
 }
 
@@ -703,19 +703,23 @@ private struct VoiceNoteLockScreen: View {
 struct ActivityAccent {
     let accent: Color
     let highlight: Color
-    let gradientStart: Color
-    let gradientEnd: Color
-    /// The mic buttons' fill and the glyph on it: white on blue, navy on a pastel.
+    /// The mic buttons' fill and the glyph on it: white on blue and slate, the ink on a pastel.
     let surface: Color
     let onSurface: Color
+    /// The banner's fill: navy on blue, the colour's darkest tone otherwise (#1248 v2).
+    let background: Color
+    /// The logo's centre bar: the colour as a fill, as in the app (#1248 v2).
+    let logoStart: Color
+    let logoEnd: Color
 
     init(_ swatch: AccentSwatch) {
         accent = Color(hex: swatch.accent)
         highlight = Color(hex: swatch.highlight)
-        gradientStart = Color(hex: swatch.gradientStart)
-        gradientEnd = Color(hex: swatch.gradientEnd)
         surface = Color(hex: swatch.surface)
         onSurface = swatch.onSurface == AccentSwatch.white ? .white : Color(hex: swatch.onSurface)
+        background = Color(hex: swatch.darkBackground)
+        logoStart = Color(hex: swatch.surfaceGradientStart)
+        logoEnd = Color(hex: swatch.surfaceGradientEnd)
     }
 
     /// The colours to draw now. A few App Group reads (`AccentSettings.effective`).
@@ -762,7 +766,7 @@ struct MiniLogoBars: View {
                         // Center bar: the logo's gradient, brand blue or a Pro colour
                         RoundedRectangle(cornerRadius: barWidth / 2)
                             .fill(LinearGradient(
-                                colors: [accent.gradientStart, accent.gradientEnd],
+                                colors: [accent.logoStart, accent.logoEnd],
                                 startPoint: .top, endPoint: .bottom
                             ))
                             .frame(width: barWidth, height: max(2, height))

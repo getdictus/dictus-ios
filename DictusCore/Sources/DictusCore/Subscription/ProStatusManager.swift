@@ -62,7 +62,7 @@ public struct ProTrialEnvironment {
 /// WHY separate from SubscriptionManager:
 /// ProStatusManager lives in DictusCore (shared framework) so both the
 /// main app AND the keyboard extension can read Pro status. SubscriptionManager
-/// lives in DictusApp only (StoreKit is too heavy for the ~50MB keyboard extension).
+/// lives in DictusApp only (StoreKit is too heavy for the keyboard extension, whose memory limit is ~177 MB measured on iPhone 15 Pro Max (#992) and varies by device).
 ///
 /// **Entitlement is "paid or trial running" since #593.** Paid is driven entirely by
 /// StoreKit entitlements, tested through the local StoreKitConfig.storekit in
