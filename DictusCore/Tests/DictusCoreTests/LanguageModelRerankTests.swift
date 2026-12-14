@@ -134,6 +134,79 @@ final class LanguageModelRerankTests: XCTestCase {
         XCTAssertFalse(model.isLoaded)
     }
 
+    // MARK: - Next words, without waiting (#996, 14/12)
+
+    func testTheNextWordsComeLaterAndTheCallerDoesNotWait() {
+        let fake = FakeModel()
+        fake.delay = 0.02
+        let model = loaded(fake)
+        let answered = expectation(description: "the model's words")
+        let start = Date()
+        model.nextWords(after: "Je vais au ", limit: 2, budget: 0.05, isCurrent: { true }) { words in
+            XCTAssertFalse(Thread.isMainThread, "the answer came on the main thread")
+            XCTAssertEqual(words, ["la", "le"])
+            answered.fulfill()
+        }
+        XCTAssertLessThan(Date().timeIntervalSince(start), 0.01, "the caller waited for the model")
+        wait(for: [answered], timeout: 1)
+    }
+
+    func testTheNextWordsPastTheBudgetComeAsNothingOnce() {
+        let fake = FakeModel()
+        fake.delay = 0.1
+        let model = loaded(fake)
+        let answered = expectation(description: "nil at the deadline")
+        // Fulfilled twice, the expectation fails the test: the late answer must not follow.
+        model.nextWords(after: "Je vais au ", limit: 2, budget: 0.02, isCurrent: { true }) { words in
+            XCTAssertNil(words)
+            answered.fulfill()
+        }
+        wait(for: [answered], timeout: 1)
+        model.waitForQueue()
+        Thread.sleep(forTimeInterval: 0.05)
+    }
+
+    func testAnAnswerForAKeystrokeTypedPastIsDropped() {
+        let fake = FakeModel()
+        fake.delay = 0.03
+        let model = loaded(fake)
+        let generation = KeystrokeGeneration()
+        let ticket = generation.advance()
+        let dropped = expectation(description: "a stale answer")
+        dropped.isInverted = true
+        model.nextWords(after: "Je vais au ", limit: 2, budget: 0.05,
+                        isCurrent: { generation.isCurrent(ticket) }) { _ in dropped.fulfill() }
+        // The user types a letter before the model answers.
+        generation.advance()
+        wait(for: [dropped], timeout: 0.2)
+    }
+
+    func testTheLatestKeystrokesAnswerStillComes() {
+        let fake = FakeModel()
+        fake.delay = 0.01
+        let model = loaded(fake)
+        let generation = KeystrokeGeneration()
+        let stale = generation.advance()
+        let ticket = generation.advance()
+        XCTAssertFalse(generation.isCurrent(stale))
+        let answered = expectation(description: "the current answer")
+        model.nextWords(after: "Je vais au ", limit: 1, budget: 0.05,
+                        isCurrent: { generation.isCurrent(ticket) }) { words in
+            XCTAssertEqual(words, ["la"])
+            answered.fulfill()
+        }
+        wait(for: [answered], timeout: 1)
+    }
+
+    func testNoNextWordsBeforeTheModelIsLoaded() {
+        let answered = expectation(description: "nil at once")
+        KeyboardLanguageModel().nextWords(after: "Je vais au ", limit: 2, isCurrent: { true }) { words in
+            XCTAssertNil(words)
+            answered.fulfill()
+        }
+        wait(for: [answered], timeout: 0.1)
+    }
+
     // MARK: - LanguageModelContext
 
     private let secure = HostFieldPolicy.evaluate(keyboard: .standard, content: .none, autocorrectionDisabled: false,

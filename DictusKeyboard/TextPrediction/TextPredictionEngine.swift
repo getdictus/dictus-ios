@@ -1513,12 +1513,44 @@ extension TextPredictionEngine {
     /// `predictNextWords(after:)`, with the language model's words first when it is on:
     /// those of its likeliest next words the dictionary or the user knows, then the n-gram
     /// predictions. The model does not read the dictionary (another thread may be swapping
-    /// it), so the filter runs here, on the caller's thread.
-    /// - Parameter textBefore: the text the language model reads, nil to leave it out.
-    func predictNextWords(after words: [String], textBefore: String?) -> [String] {
+    /// it), so the filter runs here, on the caller's thread. Waits for the model: the
+    /// bench's entry; the keyboard's bar uses the variant that does not wait.
+    /// - Parameters:
+    ///   - textBefore: the text the language model reads, nil to leave it out.
+    ///   - budget: what the model may take, nil for the model's own budget.
+    func predictNextWords(after words: [String], textBefore: String?, budget: TimeInterval? = nil) -> [String] {
         let ngram = predictNextWords(after: words)
-        guard let textBefore, let (model, _) = languageModelSlot.current,
-              let modelled = model.nextWords(after: textBefore, limit: Self.languageModelNextWords) else { return ngram }
+        guard let textBefore, let (model, _) = languageModelSlot.current else { return ngram }
+        return merged(model.nextWords(after: textBefore, limit: Self.languageModelNextWords, budget: budget), ngram)
+    }
+
+    /// The bar's next words without making the caller wait for the model (#996, 14/12).
+    /// Without a model, `deliver` runs at once with the n-gram's words, on the caller's
+    /// thread. With one, the call returns at once and `deliver` runs on `queue`, the
+    /// caller's serial queue, within `KeyboardLanguageModel.nextWordsBudget`: the model's
+    /// words merged in, or the n-gram's alone past the budget. Not at all once `isCurrent`
+    /// turns false: a newer keystroke publishes its own words.
+    func predictNextWords(
+        after words: [String], textBefore: String?, on queue: DispatchQueue,
+        isCurrent: @escaping () -> Bool, deliver: @escaping ([String]) -> Void
+    ) {
+        let ngram = predictNextWords(after: words)
+        guard let textBefore, let (model, _) = languageModelSlot.current else {
+            deliver(ngram)
+            return
+        }
+        model.nextWords(after: textBefore, limit: Self.languageModelNextWords, isCurrent: isCurrent) { [weak self] modelled in
+            queue.async {
+                guard let self, isCurrent() else { return }
+                deliver(self.merged(modelled, ngram))
+            }
+        }
+    }
+
+    /// The model's words the dictionary or the user knows, then `ngram`, three at most.
+    /// On the thread that owns the dictionary.
+    private func merged(_ modelled: [String]?, _ ngram: [String]) -> [String] {
+        guard let modelled else { return ngram }
         let known = modelled.filter {
             let lowered = $0.lowercased()
             return aospTrieEngine.wordExists(lowered) || UserDictionary.shared.isLearned(lowered)

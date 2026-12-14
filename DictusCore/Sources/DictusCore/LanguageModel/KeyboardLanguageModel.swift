@@ -9,6 +9,11 @@ import Foundation
 /// waits at most `budget` for an answer and gets nil past it, or when no model is
 /// loaded, and keeps the decision it would have made without the model.
 ///
+/// The next words after a space do not wait at all: the bar asks for them with
+/// `nextWords(after:limit:budget:isCurrent:completion:)`, which returns at once and
+/// answers later, within `nextWordsBudget`, on a background queue. Typing never waits
+/// for them.
+///
 /// WHY a cache: the bar asks about the word at every keystroke, so by the time the space
 /// bar asks about the finished word, the bar's last request has usually answered it and
 /// the space bar reads the answer without waiting. An answer that came too late for its
@@ -20,6 +25,10 @@ public final class KeyboardLanguageModel: @unchecked Sendable {
 
     /// What a caller waits at most, in seconds (#996 brief: 15 ms).
     public static let defaultBudget: TimeInterval = 0.015
+
+    /// What the bar's next words may take after a space, in seconds (#996, 14/12: 50 ms).
+    /// The bar keeps what it shows meanwhile, and the n-gram's words past it.
+    public static let nextWordsBudget: TimeInterval = 0.050
 
     /// One request's run on the model's queue, for the bench (#996).
     public struct Timing: Equatable, Sendable {
@@ -38,6 +47,12 @@ public final class KeyboardLanguageModel: @unchecked Sendable {
         case words([String])
     }
 
+    private enum Submission {
+        case none
+        case answered(Answer)
+        case queued(Job)
+    }
+
     private final class Job {
         let request: Request
         let done = DispatchGroup()
@@ -52,6 +67,26 @@ public final class KeyboardLanguageModel: @unchecked Sendable {
         func finish(_ answer: Answer?) {
             self.answer = answer
             done.leave()
+        }
+    }
+
+    /// Calls its closure once, with the answer or with nil at the deadline, whichever
+    /// comes first.
+    private final class Delivery: @unchecked Sendable {
+        private let lock = NSLock()
+        private var delivered = false
+        private let body: (Answer?) -> Void
+
+        init(_ body: @escaping (Answer?) -> Void) {
+            self.body = body
+        }
+
+        func deliver(_ answer: Answer?) {
+            lock.lock()
+            let first = !delivered
+            delivered = true
+            lock.unlock()
+            if first { body(answer) }
         }
     }
 
@@ -122,9 +157,39 @@ public final class KeyboardLanguageModel: @unchecked Sendable {
     }
 
     /// `LanguageModelScoring.nextWords`, or nil without a model or past the budget.
-    public func nextWords(after context: String, limit: Int) -> [String]? {
-        guard case let .words(words)? = ask(.nextWords(context: context, limit: limit)) else { return nil }
+    /// - Parameter budget: overrides the model's own budget, for this call only.
+    public func nextWords(after context: String, limit: Int, budget: TimeInterval? = nil) -> [String]? {
+        guard case let .words(words)? = ask(.nextWords(context: context, limit: limit), budget: budget) else {
+            return nil
+        }
         return words
+    }
+
+    /// `LanguageModelScoring.nextWords` without waiting: returns at once, and calls
+    /// `completion` once, on a background queue, with the words or with nil (no model,
+    /// no answer within `budget`, or replaced by a newer request).
+    ///
+    /// WHY `isCurrent`: an answer for a keystroke the user has already typed past is
+    /// stale. `completion` is not called for it at all, so the caller's bar keeps what it
+    /// shows until the latest keystroke's own answer comes.
+    public func nextWords(
+        after context: String, limit: Int, budget: TimeInterval = KeyboardLanguageModel.nextWordsBudget,
+        isCurrent: @escaping () -> Bool, completion: @escaping ([String]?) -> Void
+    ) {
+        let delivery = Delivery { answer in
+            guard isCurrent() else { return }
+            if case let .words(words)? = answer { completion(words) } else { completion(nil) }
+        }
+        switch submit(.nextWords(context: context, limit: limit)) {
+        case .none:
+            delivery.deliver(nil)
+        case let .answered(answer):
+            delivery.deliver(answer)
+        case let .queued(job):
+            let callbacks = DispatchQueue.global(qos: .userInitiated)
+            job.done.notify(queue: callbacks) { delivery.deliver(job.answer) }
+            callbacks.asyncAfter(deadline: .now() + budget) { delivery.deliver(nil) }
+        }
     }
 
     /// Every request run since the last call, oldest first. Empty unless `recordsTimings`.
@@ -136,10 +201,26 @@ public final class KeyboardLanguageModel: @unchecked Sendable {
         return taken
     }
 
-    private func ask(_ request: Request) -> Answer? {
+    private func ask(_ request: Request, budget callBudget: TimeInterval? = nil) -> Answer? {
+        switch submit(request) {
+        case .none:
+            return nil
+        case let .answered(answer):
+            return answer
+        case let .queued(job):
+            let deadline: DispatchTime = (callBudget ?? budget).map { .now() + $0 } ?? .distantFuture
+            guard job.done.wait(timeout: deadline) == .success else { return nil }
+            return job.answer
+        }
+    }
+
+    /// Queues `request` unless the cache has it: the job running or waiting for the same
+    /// request is shared, and a different waiting one is replaced (latest wins).
+    private func submit(_ request: Request) -> Submission {
         lock.lock()
-        guard loaded else { lock.unlock(); return nil }
-        if let answer = cache[request] { lock.unlock(); return answer }
+        defer { lock.unlock() }
+        guard loaded else { return .none }
+        if let answer = cache[request] { return .answered(answer) }
         let job: Job
         if let same = [running, pending].compactMap({ $0 }).first(where: { $0.request == request }) {
             job = same
@@ -152,11 +233,7 @@ public final class KeyboardLanguageModel: @unchecked Sendable {
                 queue.async { [self] in drain() }
             }
         }
-        lock.unlock()
-
-        let deadline: DispatchTime = budget.map { .now() + $0 } ?? .distantFuture
-        guard job.done.wait(timeout: deadline) == .success else { return nil }
-        return job.answer
+        return .queued(job)
     }
 
     private func drain() {

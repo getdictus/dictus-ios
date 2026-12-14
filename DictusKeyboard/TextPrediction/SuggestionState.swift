@@ -138,11 +138,13 @@ class SuggestionState: ObservableObject {
     /// all running to completion. With coalescing, only the latest keystroke runs.
     private var currentSuggestionWork: DispatchWorkItem?
 
-    /// Bumped by every request and by a swipe's bar (#948), main thread only. Each queued
-    /// publication carries the value its request took and publishes only while it is still
-    /// the latest: `currentSuggestionWork?.isCancelled` alone reads the newest request's
-    /// state, not its own, so an older result could still land after a newer request.
-    private var publication = 0
+    /// Advanced by every request and by a swipe's bar (#948), on the main thread. Each
+    /// queued publication carries the value its request took and publishes only while it
+    /// is still the latest: `currentSuggestionWork?.isCancelled` alone reads the newest
+    /// request's state, not its own, so an older result could still land after a newer
+    /// request. Thread-safe, because the language model's next words (#996) read it on
+    /// another thread too.
+    private let publication = KeystrokeGeneration()
 
     /// The host field's policy for the proxy's current traits (#200, #1004).
     /// Returns it without storing it: callers compare it to `hostPolicy` first.
@@ -316,8 +318,7 @@ class SuggestionState: ObservableObject {
         let previewsCorrection = rejectionMemory.previewsCorrection(context: context)
         let policy = hostPolicy
 
-        publication += 1
-        let ticket = publication
+        let ticket = publication.advance()
         let work = DispatchWorkItem { [weak self] in
             guard let self = self else { return }
 
@@ -336,7 +337,7 @@ class SuggestionState: ObservableObject {
                 DispatchQueue.main.async { [weak self] in
                     guard let self = self else { return }
                     // Superseded by a newer request or a swipe's bar (#948).
-                    guard self.publication == ticket else { return }
+                    guard self.publication.isCurrent(ticket) else { return }
                     self.currentWord = partial
                     self.suggestions = completions.isEmpty ? [] : completions
                     self.mode = completions.isEmpty ? .idle : .completions
@@ -370,7 +371,7 @@ class SuggestionState: ObservableObject {
                 guard let self = self else { return }
                 // Check cancellation before publishing stale results
                 guard !(self.currentSuggestionWork?.isCancelled ?? true) else { return }
-                guard self.publication == ticket else { return }
+                guard self.publication.isCurrent(ticket) else { return }
 
                 self.currentWord = partial
 
@@ -566,7 +567,7 @@ class SuggestionState: ObservableObject {
     /// still being computed for the word before the swipe is dropped.
     func showSwipePreview(_ word: String?) {
         currentSuggestionWork?.cancel()
-        publication += 1
+        publication.advance()
         currentWord = ""
         suggestions = word.map { [$0] } ?? []
         mode = .swipePreview
@@ -575,7 +576,7 @@ class SuggestionState: ObservableObject {
     /// A swipe typed its word: the bar offers its other readings, already in slot order.
     func showSwipeAlternatives(_ words: [String]) {
         currentSuggestionWork?.cancel()
-        publication += 1
+        publication.advance()
         currentWord = ""
         suggestions = words
         mode = words.isEmpty ? .idle : .swipeAlternatives
@@ -584,7 +585,7 @@ class SuggestionState: ObservableObject {
     /// A background computation found nothing to show: the bar empties, unless a newer
     /// request or a swipe's bar (#948) has replaced that computation since. Main thread.
     private func clearUnlessSuperseded(_ ticket: Int) {
-        guard publication == ticket else { return }
+        guard publication.isCurrent(ticket) else { return }
         clear()
     }
 
@@ -593,7 +594,7 @@ class SuggestionState: ObservableObject {
     /// `updateAsync`, which leaves a pending prediction to arrive.
     func clearDroppingPending() {
         currentSuggestionWork?.cancel()
-        publication += 1
+        publication.advance()
         clear()
     }
 
@@ -652,8 +653,7 @@ class SuggestionState: ObservableObject {
         // What the language model may read (#996), decided on the main thread.
         let modelText = LanguageModelContext.text(beforeCursor: context, policy: hostPolicy)
 
-        publication += 1
-        let ticket = publication
+        let ticket = publication.advance()
         let work = DispatchWorkItem { [weak self] in
             guard let self = self else { return }
 
@@ -664,31 +664,44 @@ class SuggestionState: ObservableObject {
                 return
             }
 
-            let predictions = self.typingEngine.predictNextWords(after: words, textBefore: modelText)
-            print("[SuggestionState] updatePredictions context=\(words) results=\(predictions)")
-
-            DispatchQueue.main.async { [weak self] in
-                guard let self = self else { return }
-                guard !(self.currentSuggestionWork?.isCancelled ?? true) else { return }
-                guard self.publication == ticket else { return }
-
-                if let undo = self.pendingUndo {
-                    var undoSuggestions = [undo.originalWord]
-                    undoSuggestions.append(contentsOf: predictions.prefix(2))
-                    self.suggestions = undoSuggestions
-                    self.mode = .undoAvailable
-                } else if predictions.isEmpty {
-                    self.suggestions = []
-                    self.mode = .idle
-                } else {
-                    self.suggestions = Array(predictions.prefix(3))
-                    self.mode = .predictions
+            // With the language model on (#996), its words come later, within 50 ms,
+            // and this queue is free meanwhile. The bar keeps what it shows until then:
+            // one publication, never the n-gram's words replaced a moment later. A
+            // keystroke typed before they come drops them.
+            let publication = self.publication
+            self.typingEngine.predictNextWords(
+                after: words, textBefore: modelText, on: self.suggestionQueue,
+                isCurrent: { publication.isCurrent(ticket) },
+                deliver: { [weak self] predictions in
+                    print("[SuggestionState] updatePredictions context=\(words) results=\(predictions)")
+                    DispatchQueue.main.async { self?.publishPredictions(predictions, ticket: ticket) }
                 }
-            }
+            )
         }
 
         currentSuggestionWork = work
         suggestionQueue.async(execute: work)
+    }
+
+    /// Shows `predictions` after a space, unless a newer request has replaced theirs.
+    /// Main thread.
+    private func publishPredictions(_ predictions: [String], ticket: Int) {
+        // The work item, not the model's answer, is what a newer keystroke cancels.
+        guard !(currentSuggestionWork?.isCancelled ?? true) else { return }
+        guard publication.isCurrent(ticket) else { return }
+
+        if let undo = pendingUndo {
+            var undoSuggestions = [undo.originalWord]
+            undoSuggestions.append(contentsOf: predictions.prefix(2))
+            suggestions = undoSuggestions
+            mode = .undoAvailable
+        } else if predictions.isEmpty {
+            suggestions = []
+            mode = .idle
+        } else {
+            suggestions = Array(predictions.prefix(3))
+            mode = .predictions
+        }
     }
 
     /// Extracts the last N complete words from text context.
