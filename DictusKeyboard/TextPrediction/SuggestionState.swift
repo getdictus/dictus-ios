@@ -113,13 +113,14 @@ class SuggestionState: ObservableObject {
         let atStart = ProperNounGuard.isAtSentenceStart(context: context, word: partial)
         let appleDictionary = AppleDictionaryAutocorrect.conditions
         let capitalI = englishCapitalI
+        let textBefore = LanguageModelContext.text(before: partial, in: context, policy: policy)
         if let bilingual = BilingualAutocorrect.current {
             return bilingual.preview(partial, previousWord: previousWord, isAtSentenceStart: atStart, context: context,
-                                     appleDictionary: appleDictionary, capitalI: capitalI)
+                                     appleDictionary: appleDictionary, capitalI: capitalI, textBefore: textBefore)
         }
         return engine.correctionProposal(for: partial, previousWord: previousWord, isAtSentenceStart: atStart,
                                          context: context, appleDictionary: appleDictionary, capitalI: capitalI,
-                                         textBefore: LanguageModelContext.text(before: partial, in: context, policy: policy))
+                                         textBefore: textBefore)
     }
 
     private init() {}
@@ -457,15 +458,15 @@ class SuggestionState: ObservableObject {
         context: String
     ) -> CorrectionProposal? {
         let appleDictionary = AppleDictionaryAutocorrect.conditions
+        let textBefore = LanguageModelContext.text(before: word, in: context, policy: hostPolicy)
         if let bilingual = BilingualAutocorrect.current {
             return bilingual.commit(word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
                                     spatial: spatial, context: context, appleDictionary: appleDictionary,
-                                    capitalI: englishCapitalI)
+                                    capitalI: englishCapitalI, textBefore: textBefore)
         }
         return engine.correctionProposal(
             for: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart, spatial: spatial,
-            context: context, appleDictionary: appleDictionary, capitalI: englishCapitalI,
-            textBefore: LanguageModelContext.text(before: word, in: context, policy: hostPolicy)
+            context: context, appleDictionary: appleDictionary, capitalI: englishCapitalI, textBefore: textBefore
         )
     }
 

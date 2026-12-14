@@ -1518,7 +1518,10 @@ extension TextPredictionEngine {
         guard decision.replacement != nil, let textBefore, let (model, weight) = languageModelSlot.current else {
             return nil
         }
-        let best = Array(decision.ranked.prefix(Self.languageModelCandidates))
+        // In a fixed order: the space bar reads the taps and the bar's preview does not, so
+        // they can rank the same candidates differently, and the model's cache would then
+        // miss the preview's answer and leave the space bar without one past its budget.
+        let best = decision.ranked.prefix(Self.languageModelCandidates).sorted()
         guard let scores = model.logProbabilities(of: best.map(written), after: textBefore),
               let top = scores.max(), let bottom = scores.min() else { return nil }
         let verdict = Dictionary(zip(best, scores.map { $0 - top }), uniquingKeysWith: { first, _ in first })
