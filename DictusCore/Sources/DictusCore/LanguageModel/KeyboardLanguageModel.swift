@@ -90,7 +90,13 @@ public final class KeyboardLanguageModel: @unchecked Sendable {
         }
     }
 
+    /// Schedules `fire` once `delay` seconds have passed: the async next words' deadline.
+    public typealias DeadlineScheduler = (_ delay: TimeInterval, _ fire: @escaping () -> Void) -> Void
+
     private let queue = DispatchQueue(label: "com.pivi.dictus.language-model", qos: .userInitiated)
+    /// Where the async next words' answer and deadline call back.
+    private let callbacks: DispatchQueue
+    private let scheduleDeadline: DeadlineScheduler
     /// nil waits for every answer: the bench, which measures quality and time apart.
     private let budget: TimeInterval?
     private let cacheCapacity: Int
@@ -109,11 +115,25 @@ public final class KeyboardLanguageModel: @unchecked Sendable {
     private var cacheOrder: [Request] = []
     private var timings: [Timing] = []
 
+    /// - Parameters:
+    ///   - callbackQueue: where the async next words' completion runs.
+    ///   - deadline: schedules the async next words' deadline; nil uses the wall clock on
+    ///     `callbackQueue`.
+    ///
+    /// WHY both can be injected: a test passes a serial queue it can drain and a deadline it
+    /// fires by hand, so "the answer comes later" and "nil at the deadline, once" are checked
+    /// in a fixed order instead of racing real milliseconds on a loaded machine.
     public init(budget: TimeInterval? = KeyboardLanguageModel.defaultBudget, cacheCapacity: Int = 32,
-                recordsTimings: Bool = false) {
+                recordsTimings: Bool = false,
+                callbackQueue: DispatchQueue = .global(qos: .userInitiated),
+                deadline: DeadlineScheduler? = nil) {
         self.budget = budget
         self.cacheCapacity = cacheCapacity
         self.recordsTimings = recordsTimings
+        self.callbacks = callbackQueue
+        self.scheduleDeadline = deadline ?? { delay, fire in
+            callbackQueue.asyncAfter(deadline: .now() + delay, execute: fire)
+        }
     }
 
     /// Loads a model on the model's queue; callers get nil until it is in.
@@ -186,9 +206,8 @@ public final class KeyboardLanguageModel: @unchecked Sendable {
         case let .answered(answer):
             delivery.deliver(answer)
         case let .queued(job):
-            let callbacks = DispatchQueue.global(qos: .userInitiated)
             job.done.notify(queue: callbacks) { delivery.deliver(job.answer) }
-            callbacks.asyncAfter(deadline: .now() + budget) { delivery.deliver(nil) }
+            scheduleDeadline(budget) { delivery.deliver(nil) }
         }
     }
 

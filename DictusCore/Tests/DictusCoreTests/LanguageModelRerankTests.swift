@@ -135,76 +135,181 @@ final class LanguageModelRerankTests: XCTestCase {
     }
 
     // MARK: - Next words, without waiting (#996, 14/12)
+    //
+    // No real milliseconds here: the model answers when the test opens its gate, the
+    // deadline fires when the test fires it, and the answers come on a serial queue the
+    // test drains. Each step happens in the order the test writes, on any machine.
+
+    /// A model that answers only once the test opens its gate.
+    private final class GatedModel: LanguageModelScoring, @unchecked Sendable {
+        let gate = DispatchSemaphore(value: 0)
+        private let lock = NSLock()
+        private var answeredCount = 0
+
+        var answered: Int {
+            lock.lock()
+            defer { lock.unlock() }
+            return answeredCount
+        }
+
+        func logProbabilities(of readings: [String], after context: String) -> [Double]? {
+            gate.wait()
+            markAnswered()
+            return readings.map { -Double($0.count) }
+        }
+
+        func nextWords(after context: String, limit: Int) -> [String] {
+            gate.wait()
+            markAnswered()
+            return Array(["la", "le", "les", "un"].prefix(limit))
+        }
+
+        private func markAnswered() {
+            lock.lock()
+            answeredCount += 1
+            lock.unlock()
+        }
+    }
+
+    /// The async next words' deadline, fired by the test.
+    private final class ManualDeadline: @unchecked Sendable {
+        private let lock = NSLock()
+        private var pending: [() -> Void] = []
+
+        var scheduler: KeyboardLanguageModel.DeadlineScheduler {
+            { [self] _, fire in
+                lock.lock()
+                pending.append(fire)
+                lock.unlock()
+            }
+        }
+
+        var scheduled: Int {
+            lock.lock()
+            defer { lock.unlock() }
+            return pending.count
+        }
+
+        func fire() {
+            lock.lock()
+            let due = pending
+            pending = []
+            lock.unlock()
+            due.forEach { $0() }
+        }
+    }
+
+    /// What a completion received, in order, from whichever thread called it.
+    private final class Deliveries: @unchecked Sendable {
+        private let lock = NSLock()
+        private var received: [[String]?] = []
+
+        var all: [[String]?] {
+            lock.lock()
+            defer { lock.unlock() }
+            return received
+        }
+
+        func record(_ words: [String]?) {
+            lock.lock()
+            received.append(words)
+            lock.unlock()
+        }
+    }
+
+    private struct Gated {
+        let fake = GatedModel()
+        let deadline = ManualDeadline()
+        let callbacks = DispatchQueue(label: "com.pivi.dictus.tests.language-model-callbacks")
+        let model: KeyboardLanguageModel
+
+        init() {
+            model = KeyboardLanguageModel(callbackQueue: callbacks, deadline: deadline.scheduler)
+            model.load { [fake] in fake }
+            model.waitForQueue()
+        }
+
+        /// Lets every request the model holds through, then waits until each answer has
+        /// gone through the callbacks queue.
+        func settle(requests: Int) {
+            for _ in 0..<requests { fake.gate.signal() }
+            model.waitForQueue()
+            callbacks.sync {}
+        }
+    }
 
     func testTheNextWordsComeLaterAndTheCallerDoesNotWait() {
-        let fake = FakeModel()
-        fake.delay = 0.02
-        let model = loaded(fake)
+        let gated = Gated()
+        let deliveries = Deliveries()
         let answered = expectation(description: "the model's words")
-        let start = Date()
-        model.nextWords(after: "Je vais au ", limit: 2, budget: 0.05, isCurrent: { true }) { words in
+        gated.model.nextWords(after: "Je vais au ", limit: 2, isCurrent: { true }) { words in
             XCTAssertFalse(Thread.isMainThread, "the answer came on the main thread")
-            XCTAssertEqual(words, ["la", "le"])
+            deliveries.record(words)
             answered.fulfill()
         }
-        XCTAssertLessThan(Date().timeIntervalSince(start), 0.01, "the caller waited for the model")
-        wait(for: [answered], timeout: 1)
+        // The call is back while the model is still held at its gate: the caller did not
+        // wait for it, and nothing was delivered yet.
+        XCTAssertEqual(gated.fake.answered, 0)
+        XCTAssertTrue(deliveries.all.isEmpty)
+        XCTAssertEqual(gated.deadline.scheduled, 1, "no deadline was set")
+
+        gated.settle(requests: 1)
+        wait(for: [answered], timeout: 5)
+        XCTAssertEqual(deliveries.all.count, 1)
+        XCTAssertEqual(deliveries.all.first ?? nil, ["la", "le"])
     }
 
     func testTheNextWordsPastTheBudgetComeAsNothingOnce() {
-        let fake = FakeModel()
-        fake.delay = 0.1
-        let model = loaded(fake)
-        let answered = expectation(description: "nil at the deadline")
-        // Fulfilled twice, the expectation fails the test: the late answer must not follow.
-        model.nextWords(after: "Je vais au ", limit: 2, budget: 0.02, isCurrent: { true }) { words in
-            XCTAssertNil(words)
-            answered.fulfill()
-        }
-        wait(for: [answered], timeout: 1)
-        model.waitForQueue()
-        Thread.sleep(forTimeInterval: 0.05)
+        let gated = Gated()
+        let deliveries = Deliveries()
+        gated.model.nextWords(after: "Je vais au ", limit: 2, isCurrent: { true }) { deliveries.record($0) }
+
+        // The budget runs out while the model is still at its gate.
+        gated.deadline.fire()
+        XCTAssertEqual(deliveries.all.count, 1)
+        XCTAssertNil(deliveries.all.first ?? ["not nil"])
+
+        // The model answers late: its words must not follow the nil.
+        gated.settle(requests: 1)
+        XCTAssertEqual(gated.fake.answered, 1)
+        XCTAssertEqual(deliveries.all.count, 1, "the late answer was delivered after the nil")
     }
 
     func testAnAnswerForAKeystrokeTypedPastIsDropped() {
-        let fake = FakeModel()
-        fake.delay = 0.03
-        let model = loaded(fake)
+        let gated = Gated()
+        let deliveries = Deliveries()
         let generation = KeystrokeGeneration()
         let ticket = generation.advance()
-        let dropped = expectation(description: "a stale answer")
-        dropped.isInverted = true
-        model.nextWords(after: "Je vais au ", limit: 2, budget: 0.05,
-                        isCurrent: { generation.isCurrent(ticket) }) { _ in dropped.fulfill() }
+        gated.model.nextWords(after: "Je vais au ", limit: 2,
+                              isCurrent: { generation.isCurrent(ticket) }) { deliveries.record($0) }
         // The user types a letter before the model answers.
         generation.advance()
-        wait(for: [dropped], timeout: 0.2)
+        gated.settle(requests: 1)
+        gated.deadline.fire()
+        XCTAssertEqual(gated.fake.answered, 1)
+        XCTAssertTrue(deliveries.all.isEmpty, "a stale answer reached the bar")
     }
 
     func testTheLatestKeystrokesAnswerStillComes() {
-        let fake = FakeModel()
-        fake.delay = 0.01
-        let model = loaded(fake)
+        let gated = Gated()
+        let deliveries = Deliveries()
         let generation = KeystrokeGeneration()
         let stale = generation.advance()
         let ticket = generation.advance()
         XCTAssertFalse(generation.isCurrent(stale))
-        let answered = expectation(description: "the current answer")
-        model.nextWords(after: "Je vais au ", limit: 1, budget: 0.05,
-                        isCurrent: { generation.isCurrent(ticket) }) { words in
-            XCTAssertEqual(words, ["la"])
-            answered.fulfill()
-        }
-        wait(for: [answered], timeout: 1)
+        gated.model.nextWords(after: "Je vais au ", limit: 1,
+                              isCurrent: { generation.isCurrent(ticket) }) { deliveries.record($0) }
+        gated.settle(requests: 1)
+        XCTAssertEqual(deliveries.all.count, 1)
+        XCTAssertEqual(deliveries.all.first ?? nil, ["la"])
     }
 
     func testNoNextWordsBeforeTheModelIsLoaded() {
-        let answered = expectation(description: "nil at once")
-        KeyboardLanguageModel().nextWords(after: "Je vais au ", limit: 2, isCurrent: { true }) { words in
-            XCTAssertNil(words)
-            answered.fulfill()
-        }
-        wait(for: [answered], timeout: 0.1)
+        let deliveries = Deliveries()
+        KeyboardLanguageModel().nextWords(after: "Je vais au ", limit: 2, isCurrent: { true }) { deliveries.record($0) }
+        // Delivered before the call returns: there is no model to wait for.
+        XCTAssertEqual(deliveries.all.count, 1)
+        XCTAssertNil(deliveries.all.first ?? ["not nil"])
     }
 
     // MARK: - LanguageModelContext
