@@ -340,3 +340,12 @@ tools/keyboard-bench/run.sh --udid $U --langs fr-pierre-device --lm $M --no-buil
     --lm-budget-ms 15 --key-pause-ms 150 --out build/1214/jak/p150
 tools/keyboard-lm/sim-memory.sh --udid $U --model $M --out build/1214/memory
 ```
+
+### On an iPhone, the model goes in `Library/keyboard-lm/`
+
+On an iPhone, `xcrun devicectl device copy to --domain-type appGroupDataContainer` reaches
+only the App Group's `Library/`. Listing or writing `keyboard-lm/` at the root fails with
+CoreDeviceError 7000 (iPhone 15 Pro Max, 2026-12-14). So the keyboard looks in
+`keyboard-lm/` first, then in `Library/keyboard-lm/`, and the first folder that holds the
+file wins (`KeyboardLanguageModelSwitch.url(of:in:)`). The simulator and the tools here keep
+using `keyboard-lm/`.
