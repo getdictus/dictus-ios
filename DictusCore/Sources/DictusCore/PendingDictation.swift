@@ -238,6 +238,28 @@ public struct PendingDictation: Codable, Equatable, Sendable {
     public func isExpired(now: TimeInterval = Date().timeIntervalSince1970) -> Bool {
         now - claimedAt > Self.recoveryWindow
     }
+
+    /// What the keyboard's recovery path does with a record it may recover (#391).
+    public enum Recovery: Equatable, Sendable {
+        /// Type this text: the raw, tailed exactly as the other insertion sites tail it.
+        case insert(String)
+        /// Type nothing, and tell the user this mode did not run.
+        case refuse(SmartMode)
+    }
+
+    /// The recovery decision, kept here rather than in the keyboard so a test can pin it.
+    ///
+    /// A record carrying an armed mode is a dictation whose transformation never ran.
+    /// Typing its raw would insert French under "→ EN", which `PolishTask.isSmart`
+    /// forbids: a Smart Mode must never silently insert untransformed text (#79). The
+    /// keyboard target has no test bundle, so before this the rule held at the third
+    /// insertion site with nothing to say if it stopped holding.
+    public var recovery: Recovery {
+        if let smartMode {
+            return .refuse(smartMode)
+        }
+        return .insert(DictationTail.apply(raw, policy: policy))
+    }
 }
 
 /// Read and write the pending record in the App Group.
