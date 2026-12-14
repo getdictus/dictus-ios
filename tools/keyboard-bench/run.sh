@@ -15,6 +15,7 @@
 #       [--capital-i] [--contractions] [--elision-letter] [--french-everyday] [--retroactive]
 #       [--adaptive learn|frozen|monitor] [--adaptive-load <profile>] [--adaptive-save <profile>]
 #       [--lm <model.gguf>] [--lm-weights <w,w,...>] [--lm-budget-ms <ms>] [--lm-next-budget-ms <ms>]
+#       [--key-pause-ms <ms>]
 #
 # --lexicon loads those words as contacts / text replacements (#873), the way an iPhone
 # hands its lexicon to the keyboard. The default is none, as on a fresh simulator.
@@ -97,7 +98,9 @@
 # model, --lm-next-budget-ms how long the bar's next words do (the keyboard's 50 ms when
 # only --lm-budget-ms is given; the space's engine_us leaves that wait out, as the keyboard
 # does not make the space wait for them); unset, it waits for every answer, and taps.tsv's
-# lm_ms column holds the model's time. The monolingual replay only: --pair and --bilingual never ask the model.
+# lm_ms column holds the model's time. --key-pause-ms waits that long before each key, as a
+# typist's gap, outside every time measured (default 0: the keys back to back). The
+# monolingual replay only: --pair and --bilingual never ask the model.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -136,6 +139,7 @@ LM=""
 LM_WEIGHTS=""
 LM_BUDGET_MS=""
 LM_NEXT_BUDGET_MS=""
+KEY_PAUSE_MS=""
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --udid) UDID="$2"; shift 2 ;;
@@ -173,6 +177,7 @@ while [[ $# -gt 0 ]]; do
         --lm-weights) LM_WEIGHTS="$2"; shift 2 ;;
         --lm-budget-ms) LM_BUDGET_MS="$2"; shift 2 ;;
         --lm-next-budget-ms) LM_NEXT_BUDGET_MS="$2"; shift 2 ;;
+        --key-pause-ms) KEY_PAUSE_MS="$2"; shift 2 ;;
         *) echo "unknown argument: $1" >&2; exit 2 ;;
     esac
 done
@@ -292,7 +297,7 @@ SIMCTL_CHILD_SWIFT_DETERMINISTIC_HASHING=1 SIMCTL_CHILD_KB_JOURNAL="$JOURNAL" \
 SIMCTL_CHILD_KB_ADAPTIVE="$ADAPTIVE" SIMCTL_CHILD_KB_ADAPTIVE_TUNE="$ADAPTIVE_TUNE" SIMCTL_CHILD_KB_ADAPTIVE_LOAD="$ADAPTIVE_LOAD" SIMCTL_CHILD_KB_ADAPTIVE_SAVE="$ADAPTIVE_SAVE" \
 SIMCTL_CHILD_KB_SPATIAL="$SPATIAL" SIMCTL_CHILD_KB_LAYOUT="$LAYOUT" SIMCTL_CHILD_KB_SPATIAL_TUNE="$SPATIAL_TUNE" \
 SIMCTL_CHILD_KB_BILINGUAL="$BILINGUAL" SIMCTL_CHILD_KB_TYPES_FRENCH="$TYPES_FRENCH" SIMCTL_CHILD_KB_TRACE="${KB_TRACE:-0}" \
-SIMCTL_CHILD_KB_LM="$LM" SIMCTL_CHILD_KB_LM_WEIGHT="$WEIGHT" SIMCTL_CHILD_KB_LM_BUDGET_MS="$LM_BUDGET_MS" SIMCTL_CHILD_KB_LM_NEXT_BUDGET_MS="$LM_NEXT_BUDGET_MS" \
+SIMCTL_CHILD_KB_LM="$LM" SIMCTL_CHILD_KB_LM_WEIGHT="$WEIGHT" SIMCTL_CHILD_KB_LM_BUDGET_MS="$LM_BUDGET_MS" SIMCTL_CHILD_KB_LM_NEXT_BUDGET_MS="$LM_NEXT_BUDGET_MS" SIMCTL_CHILD_KB_KEY_PAUSE_MS="$KEY_PAUSE_MS" \
 SIMCTL_CHILD_KB_CORPUS="$CORPUS" SIMCTL_CHILD_KB_RUNS="$RUNS" SIMCTL_CHILD_KB_HIT="$HIT" SIMCTL_CHILD_KB_MODEL="$MODEL" \
 SIMCTL_CHILD_BENCH_LEXICON="$LEXICON" SIMCTL_CHILD_KB_APPLE_DICTIONARY="$APPLE_DICTIONARY" \
 SIMCTL_CHILD_KB_CAPITAL_I="$CAPITAL_I" SIMCTL_CHILD_KB_CONTRACTIONS="$CONTRACTIONS" \

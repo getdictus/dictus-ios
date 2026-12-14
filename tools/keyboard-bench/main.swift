@@ -473,6 +473,9 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
     }
 
     for tap in taps {
+        // #996: a typist's gap before each key, outside every time measured: the model's
+        // late answers land in its cache meanwhile, as on a phone.
+        if keyPause > 0 { Thread.sleep(forTimeInterval: keyPause) }
         // A character typed from the symbols page (`sym:'`, #996): the letter page has no key for it.
         if tap.key.hasPrefix("sym:") {
             field.insertText(String(tap.key.dropFirst(4)))
@@ -834,6 +837,8 @@ func adaptiveRows(_ touch: AdaptiveTouch, code: String, keys: SpatialDecoder.Key
 // only the first is set); unset, every answer is awaited, so the words measure the model and
 // taps.tsv's lm_ms its time. The monolingual replay only: the keyboard's bilingual check
 // never asks the model.
+/// KB_KEY_PAUSE_MS: the gap before each key, in ms; 0, the default, replays the keys back to back.
+let keyPause: TimeInterval = (env["KB_KEY_PAUSE_MS"].flatMap(Double.init) ?? 0) / 1000
 let languageModelNextBudget: TimeInterval? = env["KB_LM_NEXT_BUDGET_MS"].flatMap(Double.init).map { $0 / 1000 }
     ?? (env["KB_LM_BUDGET_MS"].flatMap(Double.init) == nil ? nil : KeyboardLanguageModel.nextWordsBudget)
 let languageModel: KeyboardLanguageModel? = env["KB_LM"].flatMap { path in
