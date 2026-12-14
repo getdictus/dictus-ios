@@ -57,6 +57,8 @@ final class KeyView: UIView {
                     : regularColor
             }
 
+            refreshReturnGlyph()
+
             if !active {
                 percentageAlternative = 0.0
             }
@@ -368,6 +370,19 @@ final class KeyView: UIView {
             return theme.textColor.withAlphaComponent(Self.offGlyphAlpha)
         }
         return returnKey.style.isAction ? Self.returnActionInk : theme.textColor
+    }
+
+    /// The acting return key's glyph with « Couleurs d'accent Pro » on (#1248): the key's
+    /// own text colour while pressed, since the pastel's dark ink would vanish on the pressed
+    /// fill; the accent's ink at rest, read again so a colour picked while the keyboard
+    /// stays open never leaves the previous palette's ink on the new fill. Switch off, the
+    /// glyph stays as it was set up (white on the system blue).
+    private func refreshReturnGlyph() {
+        guard case .returnkey = key.type, returnKey.style.isAction, returnKey.isEnabled,
+              AccentTheme.shared.isProPaletteSwitchOn else { return }
+        let color = active ? theme.textColor : returnGlyphColor
+        imageView?.tintColor = color
+        if imageView == nil { label.textColor = color }
     }
 
     /// Apple's off return key keeps a faint trace of its glyph (Hex measured 10% on
