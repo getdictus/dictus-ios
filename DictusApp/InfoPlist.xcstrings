@@ -30,6 +30,36 @@
           }
         }
       }
+    },
+    "Ogg Audio" : {
+      "comment" : "UTTypeDescription of the imported org.xiph.ogg-audio type (voice messages shared to Dictus). iOS looks up a type description in InfoPlist.strings by its English value (#746).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogg-Audio"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogg Audio"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio Ogg"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio Ogg"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
