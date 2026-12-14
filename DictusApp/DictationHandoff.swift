@@ -454,7 +454,14 @@ extension DictationCoordinator {
             outcome: ending.logOutcome,
             chars: ending.text?.count ?? 0
         ))
-        LiveActivityManager.shared.endWithResult(preview: ending.text ?? raw ?? lastResult)
+        // The ending reaches the Island too (#532). A refusal used to get the same
+        // one-second "Done" as an insertion, on an Island the user is by definition not
+        // watching: they dismissed the keyboard or left the field. It now says the text
+        // was not inserted and is kept here, for long enough to be seen.
+        LiveActivityManager.shared.endWithResult(
+            preview: ending.text ?? raw ?? lastResult,
+            ending: LiveActivityReadyEnding(handoff: ending)
+        )
         // And this process has nothing left to show (#467). The `.ready` written at
         // hand-off was true about the app and never taken back, so `MainTabView` —
         // which mounts `RecordingView` for every status but `.idle` — left the

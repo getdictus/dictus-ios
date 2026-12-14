@@ -678,13 +678,15 @@ class LiveActivityManager {
         }
     }
 
-    /// Show transcription result, then return to standby after 1 second.
+    /// Show transcription result, then return to standby after the ending's dwell:
+    /// 1 second for an ordinary result, longer for a dictation the keyboard refused to
+    /// type (#532, see `LiveActivityReadyEnding`).
     ///
     /// WHY return to standby instead of ending:
     /// The user expects the Dynamic Island to persist as long as the app is alive.
     /// After showing the result briefly, we go back to the "On" standby state
     /// so they can start another recording from the Dynamic Island.
-    func endWithResult(preview: String?) {
+    func endWithResult(preview: String?, ending: LiveActivityReadyEnding = .result) {
         guard isEnabled else { return }
 
         // WHY: State machine guard prevents DI desync from concurrent transitions (#42)
@@ -701,24 +703,22 @@ class LiveActivityManager {
         PersistentLog.log(.liveActivityTransition(from: currentPhase.rawValue, to: "ready"))
         currentPhase = .ready  // Update BEFORE async work to prevent races (#49)
         Task {
-            let truncatedPreview = preview.map { String($0.prefix(100)) }
             // The ring rides along so a voice note failure can take the island over
             // the success flash (#620 decision 1); with no failure the flash is drawn
             // exactly as before. See `LiveActivityRenderOwner`.
-            let state = DictusLiveActivityAttributes.ContentState(
-                phase: .ready,
-                transcriptionPreview: truncatedPreview,
-                voiceNote: self.voiceNoteContent
+            let state = DictusLiveActivityAttributes.ContentState.ready(
+                preview: preview, ending: ending, voiceNote: self.voiceNoteContent
             )
             await activity.update(.init(state: state, staleDate: Date().addingTimeInterval(self.staleInterval)))
             DictusLogger.app.info("Live Activity -> ready")
         }
 
-        // Return to standby after 1 second (fast turnaround for chaining dictations)
+        // Return to standby after the dwell: 1 s on a result (fast turnaround for
+        // chaining dictations), longer on a refused insertion the user must see (#532).
         autoDismissTask = Task {
-            try? await Task.sleep(nanoseconds: 1_000_000_000) // 1s
+            try? await Task.sleep(for: .seconds(ending.displayDuration))
             guard !Task.isCancelled else { return }
-            // WHY phase check after sleep: If user started a new recording during the 1s
+            // WHY phase check after sleep: If user started a new recording during the
             // delay, the auto-dismiss must NOT fire -- it would flash DI back to standby
             // mid-recording, causing desync (#42).
             guard currentPhase == .ready else {
