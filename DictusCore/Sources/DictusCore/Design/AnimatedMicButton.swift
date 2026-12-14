@@ -54,7 +54,7 @@ public struct AnimatedMicButton: View {
     /// for Apple's keyboard in the same field. Disabling this one line dropped it to
     /// 10.5 fps, twice in a row, with nothing else changed. The maintainer's call is
     /// that a 56×36 pill is too small for the effect to be perceptible anyway, so a
-    /// keyboard extension under a ~50 MB ceiling should not hold a compositing loop
+    /// keyboard extension under a memory ceiling (~177 MB measured on iPhone 15 Pro Max (#992), varies by device) should not hold a compositing loop
     /// open for its whole lifetime to draw it.
     ///
     /// It gates the idle glow only. `startRecordingAnimation` and

@@ -15,7 +15,7 @@ import DictusCore
 ///
 /// WHY `Application Support` and not the App Group container: only DictusApp downloads
 /// models. The keyboard extension has no business seeing a half-downloaded file, and
-/// the extension's 50 MB budget has no business paying for the directory scan.
+/// the extension's memory budget (~177 MB measured on iPhone 15 Pro Max (#992), varies by device) has no business paying for the directory scan.
 enum ManifestStore {
 
     private static let folderName = "DictusModelDownloads"

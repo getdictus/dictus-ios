@@ -4,7 +4,7 @@ import Darwin
 
 /// Reads the resident memory footprint of the current process via Mach task info.
 ///
-/// Keyboard extensions have a hard ~50 MB budget — iOS terminates the process
+/// Keyboard extensions have a hard memory budget (~177 MB measured on iPhone 15 Pro Max (#992), varies by device) — iOS terminates the process
 /// when it gets close. Logging RSS at lifecycle boundaries lets us see where
 /// the spend goes (baseline vs transient peaks during rebuild) so we can
 /// target reductions instead of guessing.
@@ -19,7 +19,7 @@ public enum MemoryFootprint {
     /// The same number in KB, for measuring something smaller than a megabyte.
     ///
     /// WHY it exists (issue #483): the question "what does linking CallKit cost the keyboard
-    /// against its ~50 MB budget" cannot be answered in whole megabytes — an answer of `0`
+    /// against its memory budget (~177 MB measured on iPhone 15 Pro Max (#992), varies by device)" cannot be answered in whole megabytes — an answer of `0`
     /// and an answer of `900 KB` round to the same integer and mean very different things.
     /// The call-observer probe brackets its own construction with this, so the cost is read
     /// off the log on a real device instead of being asserted.

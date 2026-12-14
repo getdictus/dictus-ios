@@ -10,7 +10,7 @@ import Foundation
 /// from a `.hextm` file `tools/typing-model/build-typing-model.py` writes.
 ///
 /// WHY memory-mapped: mapped pages are clean and file-backed, so iOS can drop them under
-/// pressure instead of counting them against the keyboard's ~50 MB. Only the pages a
+/// pressure instead of counting them against the keyboard's memory limit (~177 MB measured on iPhone 15 Pro Max (#992), varies by device). Only the pages a
 /// search touches are ever read in.
 public final class SpatialDecoderModel: @unchecked Sendable {
     public let wordCount: Int

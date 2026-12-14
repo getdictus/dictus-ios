@@ -234,7 +234,7 @@ German's capitals table adds 95 KB in the keyboard (one byte per model word), re
   3.43 MB in French. They do not count toward the footprint, and iOS can drop them under
   pressure.
 
-For the keyboard's ~50 MB, that is up to about 6 MB more at the moment of a swipe, against a
+For the keyboard's memory limit (~177 MB measured on iPhone 15 Pro Max (#992), varies by device), that is up to about 6 MB more at the moment of a swipe, against a
 budget the keyboard already shares with the spatial decoder's model (#1011) and the
 dictation path. Not at risk on these numbers, but PR B should read the real footprint on a
 device while swiping (Xcode's memory gauge).

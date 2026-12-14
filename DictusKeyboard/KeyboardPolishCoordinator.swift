@@ -595,7 +595,7 @@ final class KeyboardPolishCoordinator {
     /// **It also answers the open question the stage rule leaves.** Once the keyboard
     /// is in another document the overlay comes down, but the generation keeps running
     /// on purpose — it may still be typed if the user comes back. Something has to
-    /// bound that, or a session sits in a ~50 MB process for as long as the generation
+    /// bound that, or a session sits in a memory-capped process (~177 MB measured on iPhone 15 Pro Max (#992), varies by device) for as long as the generation
     /// takes.
     ///
     private func startStageWatchdog(for pending: PendingDictation) {
