@@ -1332,29 +1332,6 @@
         }
       }
     },
-    "Adjusted blue" : {
-      "comment" : "Settings › Keyboard › Experiments (#1186): switch that draws the blue with values that pass the contrast checks, for every user. TestFlight and Debug builds only.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Angepasstes Blau"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Azul ajustado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bleu ajusté"
-          }
-        }
-      }
-    },
     "App icon" : {
       "localizations" : {
         "de" : {
@@ -1881,6 +1858,35 @@
         }
       }
     },
+    "Slate" : {
+      "comment" : "A slate gray (#1248), for people who want no color: an accent color in Settings › Appearance, and an icon in Settings › App icon.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schiefer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slate"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pizarra"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ardoise"
+          }
+        }
+      }
+    },
     "Text" : {
       "comment" : "Settings › Appearance (#1235): chip showing the custom color's light-mode text tone.",
       "localizations" : {
@@ -1945,29 +1951,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’icône n’a pas pu être changée."
-          }
-        }
-      }
-    },
-    "iPhone Duo: split keyboard" : {
-      "comment" : "Experiments switch (issue #1190).",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iPhone Duo: geteilte Tastatur"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iPhone Duo: teclado dividido"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iPhone Duo : clavier séparé"
           }
         }
       }
@@ -6278,29 +6261,6 @@
         }
       }
     },
-    "On an iPhone Duo open and held upright, the keyboard's ☰ menu can split the keyboard in two halves for your thumbs. Folded or turned, the keyboard stays joined." : {
-      "comment" : "Footer of the iPhone Duo split keyboard switch on the Experiments page (issue #1190).",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf einem aufgeklappten, aufrecht gehaltenen iPhone Duo kann das ☰-Menü der Tastatur sie für die Daumen in zwei Hälften teilen. Zugeklappt oder gedreht bleibt die Tastatur verbunden."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En un iPhone Duo abierto y en vertical, el menú ☰ del teclado puede dividirlo en dos mitades para los pulgares. Plegado o girado, el teclado queda unido."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sur un iPhone Duo ouvert et tenu droit, le menu ☰ du clavier peut le séparer en deux moitiés pour les pouces. Plié ou tourné, le clavier reste joint."
-          }
-        }
-      }
-    },
     "Paste transcription" : {
       "comment" : "Settings › Keyboard › Experiments: toggle for the keyboard pill that pastes a dictation the keyboard could not insert (#881).",
       "localizations" : {
@@ -6439,25 +6399,25 @@
         }
       }
     },
-    "Pro accent colors: Appearance in Settings, where Dictus Pro subscribers pick their color. Adjusted blue: a blue that is easier to read in light mode, for everyone. TestFlight and Debug builds only." : {
-      "comment" : "Settings › Keyboard › Experiments (#1186): footer under the two accent color switches.",
+    "Pro accent colors: Appearance in Settings, where Dictus Pro subscribers pick their color. TestFlight and Debug builds only." : {
+      "comment" : "Settings › Keyboard › Experiments (#1186): footer under the Pro accent colors switch.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro-Akzentfarben: die Seite Erscheinungsbild in den Einstellungen, auf der Dictus-Pro-Abonnenten ihre Farbe wählen. Angepasstes Blau: ein Blau, das im hellen Modus besser lesbar ist, für alle. Nur in TestFlight- und Debug-Builds."
+            "value" : "Pro-Akzentfarben: die Seite Erscheinungsbild in den Einstellungen, auf der Dictus-Pro-Abonnenten ihre Farbe wählen. Nur in TestFlight- und Debug-Builds."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Colores de acento Pro: la página Apariencia en Ajustes, donde quien está suscrito a Dictus Pro elige su color. Azul ajustado: un azul más legible en modo claro, para todos. Solo en compilaciones TestFlight y Debug."
+            "value" : "Colores de acento Pro: la página Apariencia en Ajustes, donde quien está suscrito a Dictus Pro elige su color. Solo en compilaciones TestFlight y Debug."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couleurs d’accent Pro : la page Apparence dans Réglages, où un abonné Dictus Pro choisit sa couleur. Bleu ajusté : un bleu plus lisible en mode clair, pour tout le monde. Builds TestFlight et Debug uniquement."
+            "value" : "Couleurs d’accent Pro : la page Apparence dans Réglages, où un abonné Dictus Pro choisit sa couleur. Builds TestFlight et Debug uniquement."
           }
         }
       }

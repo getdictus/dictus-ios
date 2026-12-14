@@ -310,8 +310,9 @@ public struct AnimatedMicButton: View {
     private var outsideRingEffect: some View {
         switch status {
         case .idle, .ready, .failed:
-            // Glass ring with soft glow pulsing 0.3-0.6 opacity over 2s
-            DictusHalo(isPill: isPill, color: .dictusAccent, opacity: glowOpacity, lineWidth: 2)
+            // Glass ring with soft glow pulsing 0.3-0.6 opacity over 2s. The colour's fill, not
+            // its text tone: a glow is not text, and stays the colour in light mode (#1248).
+            DictusHalo(isPill: isPill, color: .dictusAccentSurface, opacity: glowOpacity, lineWidth: 2)
 
         case .recording:
             // Red pulse ring scaling 1.0-1.3 over 0.8s
@@ -320,7 +321,7 @@ public struct AnimatedMicButton: View {
 
         case .transcribing, .processing, .requested:
             // Static glass ring during transcription and the LLM stage
-            DictusHalo(isPill: isPill, color: .dictusAccent, opacity: 0.4, lineWidth: 2)
+            DictusHalo(isPill: isPill, color: .dictusAccentSurface, opacity: 0.4, lineWidth: 2)
         }
     }
 

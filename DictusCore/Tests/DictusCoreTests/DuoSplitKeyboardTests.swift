@@ -80,17 +80,17 @@ final class DuoSplitKeyboardTests: XCTestCase {
 
     // MARK: - When it applies
 
-    func testSplitsOnlyOnTheDuoOpenUprightWithTheSwitchAndTheChoice() {
-        XCTAssertTrue(DuoSplitKeyboard.applies(isFoldable: true, enabled: true, selected: true, screen: openUpright))
+    /// No settings switch (Pierre, 2026-12-14): on the Duo open upright, « Séparé » splits.
+    func testSplitsOnlyOnTheDuoOpenUprightWithTheChoice() {
+        XCTAssertTrue(DuoSplitKeyboard.applies(isFoldable: true, selected: true, screen: openUpright))
         for screen in [cover, coverTurned, openTurned] {
             XCTAssertFalse(
-                DuoSplitKeyboard.applies(isFoldable: true, enabled: true, selected: true, screen: screen),
+                DuoSplitKeyboard.applies(isFoldable: true, selected: true, screen: screen),
                 "joined at \(screen): folded, turned"
             )
         }
-        XCTAssertFalse(DuoSplitKeyboard.applies(isFoldable: true, enabled: false, selected: true, screen: openUpright), "switch off")
-        XCTAssertFalse(DuoSplitKeyboard.applies(isFoldable: true, enabled: true, selected: false, screen: openUpright), "joined chosen")
-        XCTAssertFalse(DuoSplitKeyboard.applies(isFoldable: true, enabled: true, selected: true, screen: .zero), "no screen yet")
+        XCTAssertFalse(DuoSplitKeyboard.applies(isFoldable: true, selected: false, screen: openUpright), "joined chosen")
+        XCTAssertFalse(DuoSplitKeyboard.applies(isFoldable: true, selected: true, screen: .zero), "no screen yet")
     }
 
     /// Any other iPhone or iPad stops at `isFoldable`: whatever is stored and whatever the
@@ -103,53 +103,45 @@ final class DuoSplitKeyboardTests: XCTestCase {
         }
         let screens = [openUpright, CGSize(width: 1180, height: 820), CGSize(width: 874, height: 402), CGSize(width: 402, height: 874)]
         for screen in screens {
-            XCTAssertFalse(DuoSplitKeyboard.applies(
-                isFoldable: false, enabled: read(true), selected: read(true), screen: read(screen)
-            ))
+            XCTAssertFalse(DuoSplitKeyboard.applies(isFoldable: false, selected: read(true), screen: read(screen)))
         }
         XCTAssertEqual(reads, 0)
 
-        // On the Duo with the switch off, neither the choice nor the screen is read.
-        XCTAssertFalse(DuoSplitKeyboard.applies(isFoldable: true, enabled: false, selected: read(true), screen: read(openUpright)))
-        XCTAssertEqual(reads, 0)
+        // On the Duo with « Joint » chosen, the screen is not read.
+        XCTAssertFalse(DuoSplitKeyboard.applies(isFoldable: true, selected: read(false), screen: read(openUpright)))
+        XCTAssertEqual(reads, 1, "the choice only")
     }
 
-    // MARK: - The switch and the choice
+    // MARK: - The choice
 
-    /// An Experiments switch (#1203's rule, `ExperimentsMenu.value`): off by default; a Debug
-    /// or TestFlight build acts on the stored choice; the App Store build reads the default,
-    /// whatever is stored, and writes nothing. The ☰ choice is joined by default.
-    func testTheSwitchFollowsTheExperimentsMenuRuleAndTheChoiceIsJoinedByDefault() throws {
+    /// The ☰ choice is joined by default, the same on every build (no Experiments rule), and
+    /// reading the default stores nothing. The retired switch's key is not read.
+    func testTheChoiceIsJoinedByDefaultOnEveryBuild() throws {
         let suite = "dictus.tests.duoSplit"
         let store = try XCTUnwrap(UserDefaults(suiteName: suite))
         store.removePersistentDomain(forName: suite)
         defer { store.removePersistentDomain(forName: suite) }
 
-        XCTAssertEqual(SharedKeys.keyboardDuoSplit, "dictus.keyboard.duoSplit")
         XCTAssertEqual(SharedKeys.keyboardDuoSplitSelected, "dictus.keyboard.duoSplitSelected")
-        XCTAssertFalse(KeyboardFeatureSettings.Defaults.duoSplit)
         XCTAssertFalse(KeyboardFeatureSettings.Defaults.duoSplitSelected)
 
         let debug = KeyboardFeatureSettings(store: store, channel: .testBuild, configuration: .debug)
         let testFlight = KeyboardFeatureSettings(store: store, channel: .testBuild, configuration: .release)
         let appStore = KeyboardFeatureSettings(store: store, channel: .appStore, configuration: .release)
         for settings in [debug, testFlight, appStore] {
-            XCTAssertFalse(settings.isDuoSplitEffective, "off by default")
             XCTAssertFalse(settings.duoSplitSelected, "joined by default")
         }
-        XCTAssertNil(store.object(forKey: SharedKeys.keyboardDuoSplit), "reading the default stores nothing")
-        XCTAssertNil(store.object(forKey: SharedKeys.keyboardDuoSplitSelected))
+        XCTAssertNil(store.object(forKey: SharedKeys.keyboardDuoSplitSelected), "reading the default stores nothing")
 
-        debug.duoSplit = true
+        // The old switch left on and « Joint » chosen: still joined; the switch decides nothing.
+        store.set(true, forKey: SharedKeys.retiredKeyboardDuoSplit)
+        XCTAssertFalse(appStore.duoSplitSelected)
+
         debug.duoSplitSelected = true
-        XCTAssertTrue(debug.isDuoSplitEffective, "Debug: the stored choice")
-        XCTAssertTrue(testFlight.isDuoSplitEffective, "TestFlight: the stored choice")
-        XCTAssertFalse(appStore.isDuoSplitEffective, "App Store: the default, whatever is stored")
-        XCTAssertEqual(store.object(forKey: SharedKeys.keyboardDuoSplit) as? Bool, true, "the choice is kept, not reset")
-        XCTAssertTrue(testFlight.duoSplitSelected, "the ☰ choice is kept in the App Group")
-
-        // The keyboard reads the channel the app recorded: nothing recorded is the App Store.
-        XCTAssertFalse(KeyboardFeatureSettings.forKeyboard(store: store).isDuoSplitEffective)
+        for settings in [debug, testFlight, appStore] {
+            XCTAssertTrue(settings.duoSplitSelected, "« Séparé » acts on every build, the App Store's too")
+        }
+        XCTAssertTrue(KeyboardFeatureSettings.forKeyboard(store: store).duoSplitSelected)
     }
 
     // MARK: - Which half

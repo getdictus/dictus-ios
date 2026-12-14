@@ -48,12 +48,6 @@ struct KeyboardExperimentsView: View {
     @AppStorage(SharedKeys.keyboardTrackpadOwnFinger, store: UserDefaults(suiteName: AppGroup.identifier))
     private var trackpadOwnFinger = KeyboardFeatureSettings.Defaults.trackpadOwnFinger
 
-    /// #1190: the iPhone Duo's split keyboard. On, the keyboard's ☰ panel offers « Joint » /
-    /// « Séparé » on a foldable iPhone; the keyboard reads it at its next layout
-    /// (`isDuoSplitEffective`). Off by default.
-    @AppStorage(SharedKeys.keyboardDuoSplit, store: UserDefaults(suiteName: AppGroup.identifier))
-    private var duoSplit = KeyboardFeatureSettings.Defaults.duoSplit
-
     @AppStorage(SharedKeys.dictationSpokenNumbersToDigits, store: UserDefaults(suiteName: AppGroup.identifier))
     private var spokenNumbersToDigits = KeyboardFeatureSettings.Defaults.spokenNumbersToDigits
 
@@ -70,13 +64,10 @@ struct KeyboardExperimentsView: View {
     private var iPadKeyboard = KeyboardFeatureSettings.Defaults.iPadLayout
     #endif
 
-    /// The Pro accent colour's two test switches (#1186). The rule they feed is
-    /// `AccentSettings.effective`; the page shows them in test builds only.
+    /// The Pro accent colour's test switch (#1186). The rule it feeds is
+    /// `AccentSettings.effective`; the page shows it in test builds only.
     @AppStorage(AccentSettings.Keys.proPaletteSwitch, store: AccentSettings.switchStore)
     private var proPalette = AccentSettings.Defaults.proPaletteSwitch
-
-    @AppStorage(AccentSettings.Keys.adjustedBlueSwitch, store: AccentSettings.switchStore)
-    private var adjustedBlue = AccentSettings.Defaults.adjustedBlueSwitch
 
     /// The « Cohere Nano model » switch (#1164): offers Cohere Transcribe 2 Nano on the Models
     /// screen. Read by `ModelManagerView` through `CohereNanoExperiment`; test builds only.
@@ -99,7 +90,6 @@ struct KeyboardExperimentsView: View {
             retroactiveCorrectionSection
             keyTargetsSection
             trackpadOwnFingerSection
-            duoSplitSection
             iPadLayoutSection
             #if DEBUG
             iPadKeyboardSection
@@ -186,17 +176,6 @@ struct KeyboardExperimentsView: View {
                 .accessibilityIdentifier("settings.keyboard.experiments.trackpadOwnFinger")
         } footer: {
             Text("While you hold the space bar to move the cursor, another finger on the keyboard does nothing: the cursor stays where your thumb puts it.")
-        }
-    }
-
-    /// The iPhone Duo's split keyboard (#1190). Shown on every device, like « iPad layout »: on
-    /// any other iPhone it changes nothing, which its footer says.
-    private var duoSplitSection: some View {
-        Section {
-            Toggle("iPhone Duo: split keyboard", isOn: $duoSplit)
-                .accessibilityIdentifier("settings.keyboard.experiments.duoSplit")
-        } footer: {
-            Text("On an iPhone Duo open and held upright, the keyboard's ☰ menu can split the keyboard in two halves for your thumbs. Folded or turned, the keyboard stays joined.")
         }
     }
 
@@ -311,16 +290,13 @@ struct KeyboardExperimentsView: View {
         Section {
             Toggle("Pro accent colors", isOn: $proPalette)
                 .accessibilityIdentifier("settings.keyboard.experiments.proPalette")
-            Toggle("Adjusted blue", isOn: $adjustedBlue)
-                .accessibilityIdentifier("settings.keyboard.experiments.adjustedBlue")
         } footer: {
-            Text("Pro accent colors: Appearance in Settings, where Dictus Pro subscribers pick their color. Adjusted blue: a blue that is easier to read in light mode, for everyone. TestFlight and Debug builds only.")
+            Text("Pro accent colors: Appearance in Settings, where Dictus Pro subscribers pick their color. TestFlight and Debug builds only.")
         }
         .onChange(of: proPalette) { _, _ in
             AccentTheme.shared.reload()
             // Off brings the primary icon back; on restores the pastel icon chosen before.
             AppIconSwitcher.apply()
         }
-        .onChange(of: adjustedBlue) { _, _ in AccentTheme.shared.reload() }
     }
 }
