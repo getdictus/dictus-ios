@@ -19,14 +19,14 @@ public extension Color {
     // WHY `static var` and not `static let`: a `let` is computed once per process, so a
     // colour chosen later would never reach a screen. Each read goes to
     // `AccentTheme.shared.colors`, an `@Observable` value: a view that draws a token
-    // redraws when the theme changes. With both test switches off, or on the App Store,
+    // redraws when the theme changes. With the Pro palette switch off, or on the App Store,
     // the theme is the shipped blue, built as the same `Color(hex:)` values as before.
     //
     // The icon tile and the bitmaps are the brand, not the accent: they use the
     // `dictusBrand…` constants below and stay blue whatever is chosen. The logo follows a
-    // Pro colour (`dictusLogoGradient…`, #1235) but not the adjusted blue.
+    // Pro colour (`dictusLogoGradient…`, #1235).
 
-    /// Primary accent: shipped blue #3D7EFF unless a Pro colour or the adjusted blue is on.
+    /// Primary accent, text and thin lines: shipped blue #3D7EFF unless a Pro colour is on.
     static var dictusAccent: Color { AccentTheme.shared.colors.accent }
 
     /// Lighter companion of the accent: shipped #6BA3FF.
@@ -35,11 +35,11 @@ public extension Color {
     // MARK: - Accent as a fill (#1235)
     //
     // WHY a second tone: a pastel accent is a soft fill with navy on it, and too pale to be
-    // read as text on a light background. So in light mode `dictusAccent` is a deep shade
-    // of the hue, for text and thin lines, and these tokens are the pastel, for what the
-    // accent fills: the mic pill, tiles, selected states, buttons. Whatever sits on them is
-    // drawn in `dictusOnAccent`. On blue all of them are the shipped values and the ink is
-    // white, so a call site moved to them draws what it drew.
+    // read as text on a light background (#1248's contrast rule, `AccentDerivation`). So in
+    // light mode `dictusAccent` is navy for text and thin lines, and these tokens are the
+    // pastel, for what the accent fills: the mic pill, tiles, selected states, buttons.
+    // Whatever sits on them is drawn in `dictusOnAccent`. On blue all of them are the
+    // shipped values and the ink is white, so a call site moved to them draws what it drew.
 
     /// The accent as a fill: shipped #3D7EFF, a pastel on a Pro colour.
     static var dictusAccentSurface: Color { AccentTheme.shared.colors.surface }
@@ -51,6 +51,7 @@ public extension Color {
     static var dictusAccentSurfaceGradientEnd: Color { AccentTheme.shared.colors.surfaceGradientEnd }
 
     /// Text and glyphs on the accent's fills: white on blue, navy #0A1628 on a pastel.
+    /// Charcoal: white on its light-mode fill, navy on its dark-mode light gray.
     static var dictusOnAccent: Color { AccentTheme.shared.colors.onSurface }
 
     // MARK: - Brand Colors (fixed, non-adaptive)
@@ -69,9 +70,9 @@ public extension Color {
     // MARK: - Logo (follows a Pro colour, #1235)
     //
     // WHY blue reads the brand constants and not the accent tokens: on blue, the logo has
-    // to stay what it has always been, and the accent tokens are the adjusted blue when its
-    // switch is on. The adjusted blue is a contrast fix for text, a question the logo does
-    // not have. Any other colour is a subscriber's pick, and the logo takes it.
+    // to stay what it has always been, whatever the accent tokens become. Any other colour
+    // is a subscriber's pick, and the logo takes its text tones: the pastel in dark mode,
+    // navy in light mode, where a pastel bar would not read on the light background.
 
     /// The logo's centre bar, top: the brand #6BA3FF on blue, the Pro colour's
     /// `gradientStart` otherwise.

@@ -1,5 +1,5 @@
 // DictusCore/Sources/DictusCore/Design/AccentPalette.swift
-// The accent colours a Dictus Pro subscriber can pick, in light and dark (#1186, #1235).
+// The accent colours a Dictus Pro subscriber can pick, in light and dark (#1186, #1235, #1248).
 import Foundation
 
 /// One appearance of the system: the accent has its own values in each.
@@ -14,7 +14,8 @@ public enum AccentAppearance: Sendable, CaseIterable {
 /// Two tones (#1235): the **text** family (`accent`, `highlight`, `gradientStart`,
 /// `gradientEnd`) is the accent drawn as text, a thin line or a glyph on the app's
 /// backgrounds; the **surface** family is the accent as a fill, with `onSurface` drawn on
-/// it. On blue both families are the shipped blue and the ink is white.
+/// it. On blue both families are the shipped blue and the ink is white. On a pastel the
+/// surface is the pastel in both modes and the text family is navy in light mode (#1248).
 ///
 /// WHY plain integers rather than `Color`: this file is the palette's data, and the
 /// tests that recompute its contrast ratios run on the Mac (`swift test`), where the
@@ -35,8 +36,8 @@ public struct AccentSwatch: Equatable, Hashable, Sendable {
     public let surfaceGradientStart: UInt
     /// `dictusAccentSurfaceGradientEnd`: bottom of the filled gradients, the mode face.
     public let surfaceGradientEnd: UInt
-    /// `dictusOnAccent`: text and glyphs on the surface family. White on blue, navy on
-    /// the pastels.
+    /// `dictusOnAccent`: text and glyphs on the surface family. White on blue and on
+    /// light-mode charcoal, navy on the pastels and on dark-mode charcoal.
     public let onSurface: UInt
 
     public init(accent: UInt, highlight: UInt, gradientStart: UInt, gradientEnd: UInt,
@@ -62,21 +63,30 @@ public struct AccentSwatch: Equatable, Hashable, Sendable {
     public static let white: UInt = 0xFFFFFF
 }
 
-/// The accent colours of the Pro palette (#1235): brand blue, six pastels, and a colour the
-/// subscriber picks.
+/// The accent colours of the Pro palette (#1235, reshaped by #1248): brand blue, six pastels
+/// around the colour wheel, and charcoal for people who want no colour.
 ///
-/// Each pastel is only a hue (`seedHue`). `AccentDerivation` computes its values, the same
-/// rule as for a custom colour, so every text on the accent and every accent used as text
-/// reads at 4.5:1 or more. `AccentDerivationTests` recomputes every ratio.
+/// One value per colour, the same in light and dark mode (#1248): no adjusted blue, no
+/// darkened shade of a pastel. What changes with the mode is only where the colour may be
+/// drawn, the contrast rule of `AccentDerivation`:
+///
+/// - a **pastel is a fill** (mic pill, tiles, filled buttons, selected states) with navy
+///   on it. Drawn as text or a thin line on a light background it would not read (honey on
+///   white is 1.9:1), so in light mode the text tokens are navy; in dark mode they are the
+///   pastel, which reads on the dark backgrounds;
+/// - **charcoal** is the one exception to "the same in both modes": a charcoal fill
+///   disappears on a black background, so in dark mode it turns into a light gray fill with
+///   navy on it (`charcoalDark`), as iOS's own monochrome controls do.
+///
+/// Each pastel is only a hue (`seedHue`); `AccentDerivation` computes its value.
+/// `AccentPaletteTests` recomputes every contrast ratio.
 ///
 /// The raw value is what the App Group stores (`AccentSettings.Keys.palette`), so a case
-/// is never renamed. The colours of the first palette (#1186) map to their nearest pastel
-/// (`init(storedValue:)`); any other unknown value reads as `.blue`.
+/// is never renamed. Older stored values map to their nearest colour (`init(storedValue:)`);
+/// any other unknown value reads as `.blue`.
 public enum AccentPalette: String, CaseIterable, Sendable {
     /// Bleu, the brand blue every install has today. Its values are the shipped ones.
     case blue
-    /// Lavande.
-    case lavender
     case rose
     /// Pêche.
     case peach
@@ -86,13 +96,17 @@ public enum AccentPalette: String, CaseIterable, Sendable {
     case mint
     /// Lagon.
     case lagoon
-    /// Personnalisée: a colour picked with the system colour picker, stored as RGB
-    /// (`AccentSettings.Keys.customColor`). Drawn as blue until a colour is stored.
-    case custom
+    /// Lavande.
+    case lavender
+    /// Anthracite: a charcoal gray, the colour for people who want none.
+    case charcoal
 
-    /// The palette a stored string names. The six colours of #1186 were replaced by the
-    /// pastels on 12/12: each old value reads as its nearest pastel, graphite (no pastel
-    /// near it) as blue. Anything else unknown, as blue.
+    /// The palette a stored string names.
+    ///
+    /// - The six colours of #1186 were replaced by the pastels on 12/12: each reads as its
+    ///   nearest pastel, graphite as charcoal.
+    /// - `custom`, the free colour picker removed by #1248, reads as blue.
+    /// - Anything else unknown, as blue.
     public init(storedValue: String) {
         if let palette = AccentPalette(rawValue: storedValue) {
             self = palette
@@ -103,20 +117,21 @@ public enum AccentPalette: String, CaseIterable, Sendable {
         case "orchid": self = .rose
         case "teal": self = .lagoon
         case "gold": self = .honey
+        case "graphite": self = .charcoal
         default: self = .blue
         }
     }
 
-    /// The seed hue (OKLCH degrees) of a pastel; nil for blue and the custom colour.
+    /// The seed hue (OKLCH degrees) of a pastel; nil for blue and charcoal.
     public var seedHue: Double? {
         switch self {
-        case .blue, .custom: return nil
-        case .lavender: return 300
+        case .blue, .charcoal: return nil
         case .rose: return 355
         case .peach: return 55
         case .honey: return 88
         case .mint: return 170
         case .lagoon: return 222
+        case .lavender: return 300
         }
     }
 
@@ -126,82 +141,71 @@ public enum AccentPalette: String, CaseIterable, Sendable {
     /// The tokens of this colour in `appearance`.
     ///
     /// Blue is the shipped blue in both appearances, the same values `DictusColors` has
-    /// always had. Its adjusted variant is `AccentPalette.adjustedBlue(_:)`, used only behind
-    /// its own switch (`AccentSettings`). `.custom` has no values of its own: without a
-    /// stored colour it is blue (`AccentChoice.swatch(_:)` derives it from the pick).
+    /// always had. A pastel is its one pastel in both, with navy text in light mode.
+    /// Charcoal is charcoal in light mode and light gray in dark mode.
     public func swatch(_ appearance: AccentAppearance) -> AccentSwatch {
-        guard let hue = seedHue else { return Self.shippedBlue }
-        let seedLightness = appearance == .light ? AccentDerivation.textStart : AccentDerivation.surfaceStart
-        return AccentDerivation.swatch(lightness: seedLightness, chroma: Self.seedChroma, hue: hue, appearance)
+        switch self {
+        case .blue: return Self.shippedBlue
+        case .charcoal: return appearance == .light ? Self.charcoalLight : Self.charcoalDark
+        default:
+            return AccentDerivation.swatch(hue: seedHue ?? 0, chroma: Self.seedChroma, appearance)
+        }
     }
 
     /// The blue as it has shipped since 1.0, in both appearances: `#3D7EFF`, `#6BA3FF`,
-    /// `#6BA3FF`, `#2563EB`, white on it. It fails 4.5:1 for text in light mode (study,
-    /// section 2, "Pre-existing finding"), which is why `adjustedBlue(_:)` exists.
+    /// `#6BA3FF`, `#2563EB`, white on it. Kept as it is in light mode too (#1248), although
+    /// `#3D7EFF` reads at 3.7:1 as text on white: it is the brand, and the adjusted blue
+    /// that fixed it was refused.
     public static let shippedBlue = AccentSwatch(
         accent: 0x3D7EFF, highlight: 0x6BA3FF, gradientStart: 0x6BA3FF, gradientEnd: 0x2563EB
     )
 
-    /// The blue with the #1186 palette's rule applied (`palette.csv`, "Bleu (shipped),
-    /// solved"): same hue and chroma, lightness moved just enough to pass every check.
-    /// Darker in light mode (`#0D4DCA`), barely lighter in dark mode (`#4886FF`).
+    /// Charcoal in light mode: a charcoal fill with white on it, and charcoal text, which
+    /// reads on every light background.
+    public static let charcoalLight = AccentSwatch(
+        accent: 0x2E3238, highlight: 0x4A4F57, gradientStart: 0x4A4F57, gradientEnd: 0x1E2126,
+        surface: 0x2E3238, surfaceGradientStart: 0x464B53, surfaceGradientEnd: 0x1E2126,
+        onSurface: AccentSwatch.white
+    )
+
+    /// Charcoal in dark mode: a light gray fill with navy on it, and light gray text.
     ///
-    /// Pierre wants to compare it on TestFlight before deciding (2026-12-08), so it acts
-    /// only behind its own switch (`AccentSettings.Keys.adjustedBlueSwitch`).
-    public static func adjustedBlue(_ appearance: AccentAppearance) -> AccentSwatch {
-        switch appearance {
-        case .light:
-            return AccentSwatch(accent: 0x0D4DCA, highlight: 0x3E74CB, gradientStart: 0x3E74CB, gradientEnd: 0x0035AD)
-        case .dark:
-            return AccentSwatch(accent: 0x4886FF, highlight: 0x76AAFF, gradientStart: 0x76AAFF, gradientEnd: 0x306CEB)
-        }
-    }
+    /// WHY not the charcoal of light mode: `#2E3238` on the keyboard's `#171717` or on black
+    /// is 1.6:1 or less, so the mic pill and every selected state would vanish. A light gray
+    /// keeps "no colour" and stays visible, with no outline to add at every call site.
+    public static let charcoalDark = AccentSwatch(
+        accent: 0xD5D8DD, highlight: 0xE6E8EB, gradientStart: 0xE6E8EB, gradientEnd: 0xB9BDC4,
+        surface: 0xD5D8DD, surfaceGradientStart: 0xE6E8EB, surfaceGradientEnd: 0xB9BDC4,
+        onSurface: AccentDerivation.navy
+    )
 }
 
-/// The accent that is drawn: a colour of the palette, for blue whether it is the adjusted
-/// one, and for « Personnalisée » the colour picked. What `AccentSettings.effective`
+/// The accent that is drawn: a colour of the palette. What `AccentSettings.effective`
 /// answers and what the `Color` cache is keyed on.
 ///
-/// WHY a separate type and not more palette cases: the adjusted blue is not a colour a
-/// subscriber picks. It is another value of the same blue, chosen by a switch that also
-/// applies to users without Pro. The custom colour is a value, not a case.
+/// WHY a type of its own around one palette case: it is the value every reader of the
+/// rule passes around (the theme, its cache, the Live Activity), and the place the Live
+/// Activity's values are decided.
 public struct AccentChoice: Equatable, Hashable, Sendable {
     public let palette: AccentPalette
-    /// True only on `.blue`: the initializer drops it on any other colour.
-    public let usesAdjustedBlue: Bool
-    /// The 24-bit RGB picked for `.custom`; nil on every other colour.
-    public let customColor: UInt?
 
-    /// - Parameters:
-    ///   - usesAdjustedBlue: kept only on `.blue`.
-    ///   - customColor: kept only on `.custom`. `.custom` without a colour is blue, so a
-    ///     choice that cannot be drawn never exists.
-    public init(palette: AccentPalette, usesAdjustedBlue: Bool = false, customColor: UInt? = nil) {
-        let resolved: AccentPalette = palette == .custom && customColor == nil ? .blue : palette
-        self.palette = resolved
-        self.usesAdjustedBlue = usesAdjustedBlue && resolved == .blue
-        self.customColor = resolved == .custom ? customColor.map { $0 & 0xFFFFFF } : nil
+    public init(palette: AccentPalette) {
+        self.palette = palette
     }
 
-    /// Today's blue, as shipped: what every install draws with both switches off.
+    /// Today's blue, as shipped: what every install draws with the Pro palette switch off.
     public static let shippedBlue = AccentChoice(palette: .blue)
 
     /// The tokens of this choice in `appearance`.
     public func swatch(_ appearance: AccentAppearance) -> AccentSwatch {
-        if usesAdjustedBlue { return AccentPalette.adjustedBlue(appearance) }
-        if let customColor { return AccentDerivation.swatch(from: customColor, appearance) }
-        return palette.swatch(appearance)
+        palette.swatch(appearance)
     }
 
-    /// The tokens the Live Activity and the Dynamic Island draw with (#1235).
-    ///
-    /// - **Dark values, always**: both sit on a dark surface whatever the phone's mode (the
-    ///   island is black, the Lock Screen banner is filled with #0A1628), and the dark
-    ///   values are the ones checked for contrast on dark backgrounds.
-    /// - **Never the adjusted blue**: on blue, the shipped values, as the logo
-    ///   (`Color.dictusLogoGradientStart`). With the Pro palette off or on blue, the
-    ///   activity draws what it always has.
+    /// The tokens the Live Activity and the Dynamic Island draw with (#1235): the dark
+    /// values, always. Both sit on a dark surface whatever the phone's mode (the island is
+    /// black, the Lock Screen banner is filled with #0A1628), and the dark values are the
+    /// ones checked for contrast on dark backgrounds. On blue, the shipped values.
     public var liveActivitySwatch: AccentSwatch {
-        AccentChoice(palette: palette, customColor: customColor).swatch(.dark)
+        swatch(.dark)
     }
 }

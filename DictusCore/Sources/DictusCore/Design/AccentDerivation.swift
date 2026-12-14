@@ -1,37 +1,37 @@
 // DictusCore/Sources/DictusCore/Design/AccentDerivation.swift
-// One rule that turns a hue into every accent value, light and dark, with readable text on
-// and with the accent (#1235). Shared by the pastel presets and the custom colour.
+// One rule that turns a hue into a pastel accent, the same in light and dark mode, with
+// readable text on it and a readable text tone in each mode (#1235, #1248).
 import Foundation
 
-/// Derives an `AccentSwatch` from a colour, so that every text on the accent and every
+/// Derives an `AccentSwatch` from a pastel's hue, so that every text on the accent and every
 /// accent used as text reads at 4.5:1 or more (WCAG 2.x).
 ///
-/// Two tones per colour:
+/// **The contrast rule (#1248).** One pastel per hue, identical in light and dark mode. A
+/// pastel is for fills only: the mic pill, the icon, tiles, filled buttons, selected
+/// states. Text and glyphs on it are navy `#0A1628` (`AccentSwatch.onSurface`). The pastel
+/// is never thin text on a light background, where it does not read (honey on white is
+/// about 1.9:1). So the **text** tokens (`accent`, `highlight`, the text gradients) are:
 ///
-/// - **Surface**, a pastel: what the accent fills (the mic pill, tiles, selected states,
-///   buttons). Navy `#0A1628` text and glyphs sit on it (`AccentSwatch.onSurface`).
-/// - **Text**: the accent drawn as text or as a thin line on the app's and the keyboard's
-///   backgrounds. In dark mode the pastel already reads on the dark backgrounds, so both
-///   tones are the pastel. In light mode the text tone is a deep shade of the same hue.
+/// - **dark mode**: the pastel itself, which the rule makes readable on every dark
+///   background;
+/// - **light mode**: navy, a neutral ink rather than a darkened shade of the hue.
 ///
-/// The rule:
+/// The pastel:
 ///
 /// 1. Work in OKLCH, where lightness is perceptual: one step looks the same in every hue.
-///    Keep the hue. Cap the chroma, so no pick is louder than the pastel set.
-/// 2. **Surface** (both modes): start at lightness max(pick, `surfaceStart`), lighten in
-///    `step`s until navy reads on the surface and on both ends of its gradient. In dark mode
-///    the surface must also read on the dark backgrounds, because it is the text tone too.
-/// 3. **Light text**: start at lightness min(pick, `textStart`), darken until the text tone
-///    and its lighter companion (`highlight`, L + `highlightOffset`) read on `#F2F2F7`,
-///    `#FFFFFF` and the keyboard's `#DDDFE3`.
-/// 4. A colour outside sRGB is brought back by lowering its chroma, never its hue.
+///    Keep the hue. Cap the chroma, so no colour is louder than the set.
+/// 2. Start at lightness `surfaceStart` and lighten in `step`s until navy reads on the
+///    pastel and on both ends of its gradient, and the pastel reads on the dark
+///    backgrounds (it is the dark-mode text tone).
+/// 3. A colour outside sRGB is brought back by lowering its chroma, never its hue.
 ///
-/// No pick can give unreadable text: each loop stops only on a pass, and the tests check
-/// every preset, a 6 × 6 × 6 grid of picks and the extremes (`AccentDerivationTests`).
+/// The loop stops only on a pass, and the tests check every pastel (`AccentPaletteTests`).
 public enum AccentDerivation {
 
-    /// Text and glyphs on a pastel surface: the brand background.
+    /// Text and glyphs on a pastel surface, and the light-mode text tone: the brand background.
     public static let navy: UInt = 0x0A1628
+    /// The lighter companion of navy, the top of light-mode text gradients.
+    public static let navyHighlight: UInt = 0x2B3A55
 
     /// WCAG 2.x, normal text.
     public static let minimumContrast = 4.5
@@ -42,79 +42,49 @@ public enum AccentDerivation {
     public static let darkBackgrounds: [UInt] = [0x0A1628, 0x161C2C, 0x1C1C1E, 0x171717]
 
     static let surfaceStart = 0.80
-    static let textStart = 0.62
     static let surfaceChromaCap = 0.11
-    static let textChromaCap = 0.13
     /// Surface gradient: lighter end above the surface, darker end below.
     static let surfaceLighter = 0.05
     static let surfaceDarker = 0.08
-    /// Light text: its lighter companion (`highlight`, `gradientStart`) and darker end.
-    static let highlightOffset = 0.07
     static let step = 0.005
     static let maxLightness = 0.97
-    static let minLightness = 0.10
 
-    /// The swatch of a colour picked as 24-bit RGB (« Personnalisée »).
-    public static func swatch(from rgb: UInt, _ appearance: AccentAppearance) -> AccentSwatch {
-        let seed = OKLCH(rgb: rgb)
-        return swatch(lightness: seed.lightness, chroma: seed.chroma, hue: seed.hue, appearance)
-    }
-
-    /// The swatch of a seed: lightness 0…1, chroma, hue in degrees.
-    public static func swatch(lightness: Double, chroma: Double, hue: Double,
-                              _ appearance: AccentAppearance) -> AccentSwatch {
-        let surface = surfaceLightness(lightness, chroma, hue, appearance)
-        let sc = min(chroma, surfaceChromaCap)
-        let surfaceRGB = rgb(surface, sc, hue)
-        let surfaceStartRGB = rgb(min(surface + surfaceLighter, maxLightness), sc, hue)
-        let surfaceEndRGB = rgb(surface - surfaceDarker, sc, hue)
+    /// The swatch of a pastel: hue in degrees, chroma before the cap.
+    public static func swatch(hue: Double, chroma: Double, _ appearance: AccentAppearance) -> AccentSwatch {
+        let c = min(chroma, surfaceChromaCap)
+        let l = pastelLightness(c, hue)
+        let surface = rgb(l, c, hue)
+        let surfaceStartRGB = rgb(min(l + surfaceLighter, maxLightness), c, hue)
+        let surfaceEndRGB = rgb(l - surfaceDarker, c, hue)
         switch appearance {
         case .dark:
             return AccentSwatch(
-                accent: surfaceRGB, highlight: surfaceStartRGB,
+                accent: surface, highlight: surfaceStartRGB,
                 gradientStart: surfaceStartRGB, gradientEnd: surfaceEndRGB,
-                surface: surfaceRGB, surfaceGradientStart: surfaceStartRGB,
+                surface: surface, surfaceGradientStart: surfaceStartRGB,
                 surfaceGradientEnd: surfaceEndRGB, onSurface: navy
             )
         case .light:
-            let tc = min(chroma, textChromaCap)
-            let text = textLightness(lightness, tc, hue)
             return AccentSwatch(
-                accent: rgb(text, tc, hue), highlight: rgb(text + highlightOffset, tc, hue),
-                gradientStart: rgb(text + highlightOffset, tc, hue), gradientEnd: rgb(text - highlightOffset, tc, hue),
-                surface: surfaceRGB, surfaceGradientStart: surfaceStartRGB,
+                accent: navy, highlight: navyHighlight,
+                gradientStart: navyHighlight, gradientEnd: navy,
+                surface: surface, surfaceGradientStart: surfaceStartRGB,
                 surfaceGradientEnd: surfaceEndRGB, onSurface: navy
             )
         }
     }
 
-    static func surfaceLightness(_ seed: Double, _ chroma: Double, _ hue: Double,
-                                 _ appearance: AccentAppearance) -> Double {
-        let c = min(chroma, surfaceChromaCap)
-        var l = max(seed, surfaceStart)
-        while l < maxLightness, !surfacePasses(l, c, hue, appearance) { l += step }
+    static func pastelLightness(_ c: Double, _ hue: Double) -> Double {
+        var l = surfaceStart
+        while l < maxLightness, !pastelPasses(l, c, hue) { l += step }
         return min(l, maxLightness)
     }
 
-    static func surfacePasses(_ l: Double, _ c: Double, _ h: Double, _ appearance: AccentAppearance) -> Bool {
+    static func pastelPasses(_ l: Double, _ c: Double, _ h: Double) -> Bool {
         let surface = rgb(l, c, h)
         let ends = [rgb(min(l + surfaceLighter, maxLightness), c, h), rgb(l - surfaceDarker, c, h)]
         guard ([surface] + ends).allSatisfy({ contrast(navy, $0) >= minimumContrast }) else { return false }
-        guard appearance == .dark else { return true }
         return darkBackgrounds.allSatisfy { contrast(surface, $0) >= minimumContrast }
-    }
-
-    static func textLightness(_ seed: Double, _ c: Double, _ h: Double) -> Double {
-        var l = min(seed, textStart)
-        while l > minLightness, !textPasses(l, c, h) { l -= step }
-        return max(l, minLightness)
-    }
-
-    static func textPasses(_ l: Double, _ c: Double, _ h: Double) -> Bool {
-        let tones = [rgb(l, c, h), rgb(l + highlightOffset, c, h)]
-        return tones.allSatisfy { tone in
-            lightBackgrounds.allSatisfy { contrast(tone, $0) >= minimumContrast }
-        }
     }
 
     // MARK: - WCAG 2.x contrast

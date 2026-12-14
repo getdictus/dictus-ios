@@ -1,20 +1,20 @@
 // DictusCore/Sources/DictusCore/Design/AccentSettings.swift
-// The accent colour's App Group keys, its two test switches, and the rule that decides
-// which colour is drawn (#1186).
+// The accent colour's App Group keys, its test switch, and the rule that decides which
+// colour is drawn (#1186, #1248).
 import Foundation
 
 /// Which accent colour Dictus draws, and the stored values that decide it.
 ///
-/// Two switches, both off by default, both test builds only:
+/// One switch, off by default, test builds only: **Pro palette** (`Keys.proPaletteSwitch`),
+/// a Dictus Pro subscriber's colour (`Keys.palette`) replaces the blue. It stays off by
+/// default until Pierre validates the palette (build 71 test, #1248).
 ///
-/// - **Pro palette** (`Keys.proPaletteSwitch`): a Dictus Pro subscriber's colour
-///   (`Keys.palette`) replaces the blue.
-/// - **Adjusted blue** (`Keys.adjustedBlueSwitch`): the blue is drawn with the values that
-///   pass the contrast checks (`AccentPalette.adjustedBlue(_:)`), for everyone, Pro or not.
-///   Pierre compares it on TestFlight before deciding (2026-12-08).
+/// The adjusted blue switch of #1186 was removed by #1248: Dictus blue is one value in
+/// light and dark mode. Its key is kept only because the Experiments page still shows its
+/// toggle (see `Keys.adjustedBlueSwitch`); the value is never read.
 ///
 /// WHY test builds (Debug and TestFlight) and not Debug only, as « Clavier iPad » (#1178)
-/// and « Disposition iPhone Duo » (#1161) are: the point of both switches is to be seen on
+/// and « Disposition iPhone Duo » (#1161) are: the point of the switch is to be seen on
 /// Pierre's phone in a TestFlight build. The split used is the one the project already has
 /// for that question, `BuildChannel` (#861): `.testBuild` is Debug or TestFlight,
 /// `.appStore` is the App Store, and every doubt reads `.appStore`.
@@ -30,24 +30,26 @@ public struct AccentSettings {
     /// The App Group keys. Their values are what a test writes with
     /// `xcrun simctl spawn <udid> defaults write group.solutions.pivi.dictus <key> …`.
     public enum Keys {
-        /// String, an `AccentPalette` raw value (`blue`, `lavender`, `rose`, `peach`,
-        /// `honey`, `mint`, `lagoon`, `custom`). The colour a subscriber picked. Kept when Pro
-        /// lapses, so the colour comes back with Pro. Absent: blue. A value of the first
-        /// palette (`violet`, `orchid`, `teal`, `gold`, `graphite`, #1186) reads as its
-        /// pastel (`AccentPalette.init(storedValue:)`); anything else unknown, as blue.
+        /// String, an `AccentPalette` raw value (`blue`, `rose`, `peach`, `honey`, `mint`,
+        /// `lagoon`, `lavender`, `charcoal`). The colour a subscriber picked. Kept when Pro
+        /// lapses, so the colour comes back with Pro. Absent: blue. Older values (the #1186
+        /// palette, the removed `custom`) read as `AccentPalette.init(storedValue:)` says.
+        ///
+        /// The removed custom colour's key (`dictus.accent.customColor`, #1235) may still
+        /// hold a value on a test install; nothing reads it.
         public static let palette = "dictus.accent.palette"
-        /// Int, a 24-bit RGB value (`0xF5B8D0`): the colour picked for `custom`. Kept when
-        /// another colour is chosen, so « Personnalisée » shows it again.
-        public static let customColor = "dictus.accent.customColor"
         /// Bool, default false: the Pro palette switch. Test builds only.
         public static let proPaletteSwitch = "dictus.accent.proPaletteEnabled"
-        /// Bool, default false: the adjusted blue switch. Test builds only.
+        /// Bool: the adjusted blue switch of #1186, removed by #1248. **Inert**: nothing
+        /// reads it. Kept only so the Experiments page (`KeyboardExperimentsView`), which an
+        /// open PR also edits, still compiles; its toggle goes with that page's next change.
         public static let adjustedBlueSwitch = "dictus.accent.adjustedBlueEnabled"
     }
 
     /// The value of each switch on an install that never touched it.
     public enum Defaults {
         public static let proPaletteSwitch = false
+        /// Inert, see `Keys.adjustedBlueSwitch`.
         public static let adjustedBlueSwitch = false
     }
 
@@ -81,33 +83,15 @@ public struct AccentSettings {
         nonmutating set { store.set(newValue.rawValue, forKey: Keys.palette) }
     }
 
-    /// The colour picked for « Personnalisée », whatever is selected. Nil until a pick.
-    public var customColor: UInt? {
-        get { Self.storedCustomColor(in: store) }
-        nonmutating set {
-            if let newValue {
-                store.set(Int(newValue & 0xFFFFFF), forKey: Keys.customColor)
-            } else {
-                store.removeObject(forKey: Keys.customColor)
-            }
-        }
-    }
-
     /// The Pro palette switch, the stored value only.
     public var proPaletteSwitch: Bool {
         get { store.object(forKey: Keys.proPaletteSwitch) as? Bool ?? Defaults.proPaletteSwitch }
         nonmutating set { store.set(newValue, forKey: Keys.proPaletteSwitch) }
     }
 
-    /// The adjusted blue switch, the stored value only.
-    public var adjustedBlueSwitch: Bool {
-        get { store.object(forKey: Keys.adjustedBlueSwitch) as? Bool ?? Defaults.adjustedBlueSwitch }
-        nonmutating set { store.set(newValue, forKey: Keys.adjustedBlueSwitch) }
-    }
-
     // MARK: - Rules
 
-    /// Whether the two switches act in this build, and so whether a settings screen shows
+    /// Whether the switch acts in this build, and so whether a settings screen shows
     /// them: test builds only (`ExperimentsMenu`, #1203).
     public var areSwitchesAvailable: Bool { Self.areSwitchesAvailable(on: channel) }
 
@@ -124,14 +108,11 @@ public struct AccentSettings {
     /// The rule, with each input passed in so tests can drive it:
     ///
     /// - **App Store**: the shipped blue, whatever is stored. Neither the store nor the
-    ///   entitlement is read: the switches have no screen there, so the build behaves as if
-    ///   nobody had touched them.
+    ///   entitlement is read: the switch has no screen there, so the build behaves as if
+    ///   nobody had touched it.
     /// - **Colour**: the stored one only while the Pro palette switch is on and Pro is
     ///   active; otherwise blue. The stored choice is left as it is, so it comes back with
     ///   Pro. The entitlement is read only when the switch is on.
-    /// - **Adjusted blue**: only while its switch is on, and only on blue. It applies
-    ///   whether or not the user has Pro: a non-Pro user, or a subscriber who kept blue,
-    ///   both draw it.
     ///
     /// `store` and `isPro` are autoclosures, so the App Store case touches neither.
     public static func effective(
@@ -142,23 +123,12 @@ public struct AccentSettings {
         guard areSwitchesAvailable(on: channel) else { return .shippedBlue }
         let defaults = store()
         let proSwitch = defaults.object(forKey: Keys.proPaletteSwitch) as? Bool ?? Defaults.proPaletteSwitch
-        let adjustedSwitch = defaults.object(forKey: Keys.adjustedBlueSwitch) as? Bool ?? Defaults.adjustedBlueSwitch
-        guard proSwitch && isPro() else { return AccentChoice(palette: .blue, usesAdjustedBlue: adjustedSwitch) }
-        let palette = storedPalette(in: defaults)
-        return AccentChoice(palette: palette, usesAdjustedBlue: adjustedSwitch,
-                            customColor: palette == .custom ? storedCustomColor(in: defaults) : nil)
+        guard proSwitch && isPro() else { return .shippedBlue }
+        return AccentChoice(palette: storedPalette(in: defaults))
     }
 
     static func storedPalette(in store: UserDefaults) -> AccentPalette {
         store.string(forKey: Keys.palette).map(AccentPalette.init(storedValue:)) ?? .blue
-    }
-
-    /// The stored pick. Anything but an integer in 0…0xFFFFFF reads as no pick.
-    static func storedCustomColor(in store: UserDefaults) -> UInt? {
-        guard let value = store.object(forKey: Keys.customColor) as? Int, (0...0xFFFFFF).contains(value) else {
-            return nil
-        }
-        return UInt(value)
     }
 
     // MARK: - Which build this process is

@@ -48,7 +48,7 @@ public struct AccentColors {
 }
 
 /// The accent the running process draws, read from the App Group through
-/// `AccentSettings` (its two switches, the stored colour, Pro, the build).
+/// `AccentSettings` (its switch, the stored colour, Pro, the build).
 ///
 /// WHY `@Observable` (iOS 17's Observation, the project's minimum): SwiftUI records every
 /// observable property a `body` reads, whatever the path. `Color.dictusAccent` reads
@@ -74,7 +74,7 @@ public final class AccentTheme {
     public private(set) var colors: AccentColors
 
     /// One `AccentColors` per choice already drawn by this process: a choice seen once is
-    /// not rebuilt when it comes back (a handful of choices, eight colours each).
+    /// not rebuilt when it comes back (eight choices at most, eight colours each).
     @ObservationIgnored private var cache: [AccentChoice: AccentColors] = [:]
 
     @ObservationIgnored private let read: () -> AccentChoice

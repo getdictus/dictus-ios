@@ -1,12 +1,10 @@
 // DictusApp/Views/AppearanceSettingsView.swift
-// Settings › Appearance: the Dictus Pro accent colour (#1186, picker #1235).
+// Settings › Appearance: the Dictus Pro accent colour (#1186, picker #1235, #1248).
 import SwiftUI
-import UIKit
 import DictusCore
 
 /// A live preview (the logo, the top of the keyboard, the Dynamic Island, a button) over a
-/// grid of gradient tiles: blue, the six pastels and « Personnalisée », a colour picked with
-/// the system colour picker.
+/// grid of gradient tiles: blue, six pastels and charcoal. No free colour picker (#1248).
 ///
 /// Reached from Settings only while the Pro palette switch is on in a test build
 /// (`AccentSettings.areSwitchesAvailable`, the Experiments page).
@@ -28,22 +26,7 @@ struct AppearanceSettingsView: View {
 
     /// The colour the preview and the selection ring show: a subscriber's stored colour, or
     /// the one a user without Pro is trying.
-    @State private var shown: AccentPalette
-    /// The colour picked for « Personnalisée », nil until the first pick.
-    @State private var customColor: UInt?
-    /// The system colour picker's value, seeded with the stored pick.
-    @State private var picked: Color
-
-    init() {
-        let settings = AccentSettings.forThisProcess()
-        let custom = settings.customColor
-        _customColor = State(initialValue: custom)
-        _shown = State(initialValue: AccentChoice(palette: settings.palette, customColor: custom).palette)
-        _picked = State(initialValue: Color(hex: custom ?? Self.firstPick))
-    }
-
-    /// Where the system colour picker opens before any pick: a soft pink, a pastel.
-    private static let firstPick: UInt = 0xF5B8D0
+    @State private var shown = AccentSettings.forThisProcess().palette
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 4)
 
@@ -61,10 +44,9 @@ struct AppearanceSettingsView: View {
                     }
                     .padding(.leading, 4)
                     LazyVGrid(columns: columns, spacing: 12) {
-                        ForEach(AccentPalette.allCases.filter { $0 != .custom }, id: \.self) { palette in
+                        ForEach(AccentPalette.allCases, id: \.self) { palette in
                             presetTile(palette)
                         }
-                        customTile
                     }
                     footnote
                 }
@@ -94,9 +76,6 @@ struct AppearanceSettingsView: View {
         .navigationTitle("Appearance")
         .navigationBarTitleDisplayMode(.inline)
         .animation(.smooth(duration: 0.25), value: shown)
-        .onChange(of: picked) { _, newValue in
-            pickCustom(newValue.rgb24)
-        }
         .onAppear {
             // A user without Pro sees the colour the screen names: the stored one on the
             // first visit (a lapsed subscriber's saved colour), the one they were trying on
@@ -114,14 +93,13 @@ struct AppearanceSettingsView: View {
 
     private var appearance: AccentAppearance { colorScheme == .dark ? .dark : .light }
 
-    /// What is drawn for `palette` in the current appearance, the adjusted blue included
-    /// when its switch is on.
+    /// What is drawn for `palette` in the current appearance.
     private func swatch(of palette: AccentPalette) -> AccentSwatch {
-        choice(palette).swatch(appearance)
+        palette.swatch(appearance)
     }
 
     private func choice(_ palette: AccentPalette) -> AccentChoice {
-        AccentChoice(palette: palette, usesAdjustedBlue: settings.adjustedBlueSwitch, customColor: customColor)
+        AccentChoice(palette: palette)
     }
 
     private func presetTile(_ palette: AccentPalette) -> some View {
@@ -141,39 +119,14 @@ struct AppearanceSettingsView: View {
         .accessibilityIdentifier("settings.appearance.swatch.\(palette.rawValue)")
     }
 
-    /// « Personnalisée »: the colour wheel until a colour is picked, then its derived
-    /// gradient. The system colour picker's well in the middle opens the picker; a tap
-    /// elsewhere on the tile selects the stored pick again.
-    private var customTile: some View {
-        let isShown = shown == .custom
-        let values = customColor.map { _ in swatch(of: .custom) }
-        return VStack(spacing: 6) {
-            AccentTileFace(swatch: values, isShown: isShown)
-                .overlay {
-                    ColorPicker(selection: $picked, supportsOpacity: false) { EmptyView() }
-                        .labelsHidden()
-                        .scaleEffect(1.25)
-                        .accessibilityLabel(Text("Pick a custom color",
-                                                 comment: "Settings › Appearance (#1235): VoiceOver label of the system color well on the Custom tile."))
-                        .accessibilityIdentifier("settings.appearance.customPicker")
-                }
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    if customColor != nil { select(.custom) }
-                }
-            tileName(.custom, isShown: isShown, color: values?.accent)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityAddTraits(isShown ? .isSelected : [])
-        .accessibilityIdentifier("settings.appearance.swatch.custom")
-    }
-
-    private func tileName(_ palette: AccentPalette, isShown: Bool, color: UInt?) -> some View {
+    /// The name under a tile, in the colour's text tone when selected: the pastel in dark
+    /// mode, navy in light mode, never a pastel on the light background (#1248).
+    private func tileName(_ palette: AccentPalette, isShown: Bool, color: UInt) -> some View {
         Text(palette.displayName)
             .font(.caption.weight(isShown ? .semibold : .regular))
-            .foregroundStyle(isShown ? (color.map { Color(hex: $0) } ?? Color.primary) : Color.primary)
+            .foregroundStyle(isShown ? Color(hex: color) : Color.primary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
     }
 
     // MARK: - Footnote
@@ -181,11 +134,7 @@ struct AppearanceSettingsView: View {
     @ViewBuilder
     private var footnote: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if shown == .custom, let customColor {
-                CustomDerivationChips(pick: customColor)
-                Text("Dictus keeps the hue and adjusts the lightness so text on the color stays readable, in light and dark mode.",
-                     comment: "Settings › Appearance (#1235): footer under the swatches when the custom color is selected.")
-            } else if proStatus.isProActive {
+            if proStatus.isProActive {
                 Text("The app, the keyboard, the logo and the Live Activity use this color.",
                      comment: "Settings › Appearance (#1235): footer under the swatches for a Dictus Pro subscriber.")
             } else {
@@ -213,17 +162,6 @@ struct AppearanceSettingsView: View {
         // stored choice; a preview would otherwise keep drawing over it.
         AccentTheme.shared.preview(nil)
         DarwinNotificationCenter.post(DarwinNotificationName.accentChanged)
-    }
-
-    /// A colour from the system picker: stored for a subscriber (the keyboard and the Live
-    /// Activity read it from the App Group), kept on this screen only otherwise.
-    private func pickCustom(_ rgb: UInt) {
-        guard rgb != customColor else { return }
-        customColor = rgb
-        if proStatus.isProActive {
-            settings.customColor = rgb
-        }
-        select(.custom)
     }
 }
 
@@ -296,9 +234,9 @@ private struct IslandSample: View {
 // MARK: - Tile pieces
 
 /// A tile's face: the colour's filled gradient with a check in its ink when selected, and a
-/// ring in its text tone. Nil swatch: the colour wheel of a « Personnalisée » not yet picked.
+/// ring in its text tone.
 private struct AccentTileFace: View {
-    let swatch: AccentSwatch?
+    let swatch: AccentSwatch
     let isShown: Bool
 
     var body: some View {
@@ -306,7 +244,7 @@ private struct AccentTileFace: View {
             .frame(height: 62)
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .overlay(alignment: .topTrailing) {
-                if isShown, let swatch {
+                if isShown {
                     Image(systemName: "checkmark")
                         .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(Color(hex: swatch.onSurface))
@@ -317,66 +255,13 @@ private struct AccentTileFace: View {
             .padding(3)
             .overlay(
                 RoundedRectangle(cornerRadius: 19)
-                    .strokeBorder(swatch.map { Color(hex: $0.accent) } ?? .secondary, lineWidth: isShown ? 2.5 : 0)
+                    .strokeBorder(Color(hex: swatch.accent), lineWidth: isShown ? 2.5 : 0)
             )
     }
 
-    @ViewBuilder
     private var fill: some View {
-        if let swatch {
-            LinearGradient(colors: [Color(hex: swatch.surfaceGradientStart), Color(hex: swatch.surfaceGradientEnd)],
-                           startPoint: .topLeading, endPoint: .bottomTrailing)
-        } else {
-            AngularGradient(colors: [.red, .orange, .yellow, .green, .cyan, .blue, .purple, .pink, .red],
-                            center: .center)
-                .opacity(0.55)
-        }
-    }
-}
-
-/// The readability rule made visible for a custom colour: the pick, then the light surface,
-/// the light text tone and the dark tone, each with its text on it.
-private struct CustomDerivationChips: View {
-    let pick: UInt
-
-    var body: some View {
-        let choice = AccentChoice(palette: .custom, customColor: pick)
-        let light = choice.swatch(.light)
-        let dark = choice.swatch(.dark)
-        HStack(spacing: 6) {
-            chip(pick, label: Text("Picked", comment: "Settings › Appearance (#1235): chip showing the color picked for Custom."),
-                 ink: readableInk(on: pick))
-            Image(systemName: "arrow.right")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            chip(light.surface, label: Text("Light", comment: "Settings › Appearance (#1235): chip showing the custom color's light-mode fill."),
-                 ink: light.onSurface)
-            chip(light.accent, label: Text("Text", comment: "Settings › Appearance (#1235): chip showing the custom color's light-mode text tone."),
-                 ink: AccentSwatch.white)
-            chip(dark.surface, label: Text("Dark", comment: "Settings › Appearance (#1235): chip showing the custom color's dark-mode fill."),
-                 ink: dark.onSurface)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("settings.appearance.customDerived")
-    }
-
-    /// White or navy, whichever reads better on a colour shown as picked.
-    private func readableInk(on rgb: UInt) -> UInt {
-        AccentDerivation.contrast(rgb, AccentSwatch.white) >= AccentDerivation.contrast(rgb, AccentDerivation.navy)
-            ? AccentSwatch.white : AccentDerivation.navy
-    }
-
-    private func chip(_ rgb: UInt, label: Text, ink: UInt) -> some View {
-        VStack(spacing: 1) {
-            label.font(.system(size: 10, weight: .semibold))
-            Text(verbatim: String(format: "#%06X", rgb))
-                .font(.system(size: 10, weight: .medium).monospaced())
-        }
-        .foregroundStyle(Color(hex: ink))
-        .padding(.vertical, 4)
-        .padding(.horizontal, 6)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Color(hex: rgb)))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.primary.opacity(0.12), lineWidth: 1))
+        LinearGradient(colors: [Color(hex: swatch.surfaceGradientStart), Color(hex: swatch.surfaceGradientEnd)],
+                       startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 }
 
@@ -399,24 +284,14 @@ private extension AccentPalette {
     var displayName: String {
         switch self {
         case .blue: return String(localized: "Blue", comment: "Settings › Appearance (#1186): the accent color Bleu, the brand blue.")
-        case .lavender: return String(localized: "Lavender", comment: "Settings › Appearance (#1235): the pastel accent color Lavande.")
         case .rose: return String(localized: "Rose", comment: "Settings › Appearance (#1235): the pastel accent color Rose, a soft pink.")
         case .peach: return String(localized: "Peach", comment: "Settings › Appearance (#1235): the pastel accent color Pêche.")
         case .honey: return String(localized: "Honey", comment: "Settings › Appearance (#1235): the pastel accent color Miel, a soft yellow.")
         case .mint: return String(localized: "Mint", comment: "Settings › Appearance (#1235): the pastel accent color Menthe, a soft green.")
         case .lagoon: return String(localized: "Lagoon", comment: "Settings › Appearance (#1235): the pastel accent color Lagon, a soft cyan.")
-        case .custom: return String(localized: "Custom", comment: "Settings › Appearance (#1235): the accent color the user picks with the system color picker.")
+        case .lavender: return String(localized: "Lavender", comment: "Settings › Appearance (#1235): the pastel accent color Lavande.")
+        case .charcoal: return String(localized: "Charcoal", comment: "Settings › Appearance (#1248): the accent color Anthracite, a charcoal gray for people who want no color.")
         }
-    }
-}
-
-private extension Color {
-    /// The 24-bit sRGB value of a colour the system colour picker returned.
-    var rgb24: UInt {
-        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
-        UIColor(self).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
-        func byte(_ value: CGFloat) -> UInt { UInt((min(max(value, 0), 1) * 255).rounded()) }
-        return byte(red) << 16 | byte(green) << 8 | byte(blue)
     }
 }
 
