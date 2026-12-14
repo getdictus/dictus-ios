@@ -1,0 +1,7 @@
+H416 probe displayLinkStarted status=recording energyCount=10 renderTick=0
+H416 attached: renderTick=31 link=live
+H416 detached 1.0s: renderTick=92 ticksWhileDetached=61 link=live hostFreed=true viewFreed=true
+H416 reattached 0.5s: ticksAfterReattach=32 link=live
+H416 probe displayLinkStopped status=idle renderTick=124
+H416 closed: link=nil
+H416 done
