@@ -48,7 +48,7 @@ Trial hub, then the paywall it opens (#913):
 
 Trial states can be forced from Réglages → Developer → « Reverse trial (#593) » (Debug builds).
 
-Accent colour and app icon (#1186, #1235), Debug build in the simulator. Every step needs « Couleurs d’accent Pro » on and Pro active: without the switch there is no Apparence row, and without Pro nothing is stored. A TestFlight build does not read `dictus.debugProEntitlementForced`, and `drive.sh` does not reach a physical device: there, Pro comes from a real entitlement (a sandbox subscription or the trial), the switch is turned on by hand in Réglages → Expériences, and the steps below are followed by hand (« Personnalisée » through the system picker, then « Icône de l’app »).
+Accent colour and app icon (#1186, #1235), Debug build in the simulator. Every step needs « Couleurs d’accent Pro » on and Pro active: without the switch there is no Apparence row, and without Pro nothing is stored. A TestFlight build does not read `dictus.debugProEntitlementForced`, and `drive.sh` does not reach a physical device: there, Pro comes from a real entitlement (a sandbox subscription or the trial), the switch is turned on by hand in Réglages → Expériences, and the steps below are followed by hand: the eight tiles of Apparence (Ardoise last) in light and dark mode, the keyboard's return key, mic pill and « Coller » in the colour, then « Icône de l’app ».
 
 ```bash
 .claude/skills/verify-dictus-ios/scripts/drive.sh set-default dictus.debugProEntitlementForced -bool YES
@@ -66,20 +66,22 @@ Stored values from before #1248 (#1238 mapping, extended): write one and relaunc
 ```bash
 .claude/skills/verify-dictus-ios/scripts/drive.sh set-default dictus.accent.palette -string charcoal  # set-default relaunches the app
 .claude/skills/verify-dictus-ios/scripts/drive.sh tab Réglages
+axe swipe --start-x 200 --start-y 650 --end-x 200 --end-y 300 --udid <udid>          # Réglages opens at its top: bring « Apparence » on screen, or tap-id refuses it
 .claude/skills/verify-dictus-ios/scripts/drive.sh tap-id settings.appearance
 .claude/skills/verify-dictus-ios/scripts/evidence.sh appearance-charcoal-reads-slate   # « Ardoise » selected
 ```
 
-Return key and pill in the colour (#1248): `drive.sh select-keyboard` in Safari's address bar, type one letter so the return key acts (Go), screenshot. The return key, the mic pill and « Coller » are drawn in the fill with the colour's ink, in light and in dark mode. The keys are inside the keyboard's remote view, so the screenshot is the evidence. A colour changed while the keyboard stays open moves the pill at once (Darwin ping) and the return key after its next press, or at the next opening.
+Return key and pill in the colour (#1248): `drive.sh select-keyboard` in Safari's address bar, type one letter so the return key acts (Go), screenshot: the return key and the mic pill are drawn in the fill with the colour's ink, in light and in dark mode. « Coller » needs a capture of its own: suggestions take the bar's centre before it (`ToolbarCentreSlot`), so the letter typed above hides it. With Full Access on, copy fresh text (`xcrun simctl pbcopy <udid>`), open the keyboard on an empty field with no suggestion showing, then screenshot the pill. The keys are inside the keyboard's remote view, so the screenshot is the evidence. A colour changed while the keyboard stays open moves the pill at once (Darwin ping) and the return key after its next press, or at the next opening.
 
 App icon (#1237), from the Apparence screen. A fresh install starts on Bleu Dictus, so Rose is a change and iOS shows its alert; if Rose is already the icon, `AppIconSwitcher` makes no call and no alert comes: pick another icon first and dismiss its alert.
 
 ```bash
 .claude/skills/verify-dictus-ios/scripts/drive.sh tap-id settings.appearance.appIcon
+M=$(.claude/skills/verify-dictus-ios/scripts/drive.sh log-mark)
 .claude/skills/verify-dictus-ios/scripts/drive.sh tap-id settings.appIcon.rose      # dictusBlue, rose, apricot, honey, pistachio, mint, lagoon, lavender, lilac, slate (#1255)
 .claude/skills/verify-dictus-ios/scripts/evidence.sh app-icon-alert                 # iOS alert with the rose icon
 axe tap -x 201 -y 506 --udid <udid>                                                 # « OK »: the alert is SpringBoard's and not in the app's tree, so tap-label OK fails (iPhone 17, 2026-12-14)
-.claude/skills/verify-dictus-ios/scripts/drive.sh wait-log 'AppIconSwitcher.*icon=AppIcon-Rose.* ok' 10
+.claude/skills/verify-dictus-ios/scripts/drive.sh wait-log 'AppIconSwitcher.*icon=AppIcon-Rose.* ok' 10 "$M"   # only lines after this change
 xcrun simctl terminate <udid> com.pivi.dictus                                       # back to the Home Screen; `axe button home` and a bottom-edge swipe left Dictus in front (2026-12-14)
 .claude/skills/verify-dictus-ios/scripts/evidence.sh home-icon-rose
 ```
