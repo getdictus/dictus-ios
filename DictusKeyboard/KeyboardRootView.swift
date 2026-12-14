@@ -324,11 +324,10 @@ struct KeyboardRootView: View {
                     // only way out.
                     onLanguageChanged: { language in onLanguageChanged?(language) },
                     onLayoutChanged: { layout, language in onLayoutChanged?(layout, language) },
-                    // #1190: the Duo's split keyboard, offered on a foldable iPhone with its
-                    // Experiments switch on. The choice only redraws the key grid in place:
-                    // the split keeps the joined keyboard's height (#166).
-                    showsSplitControl: DeviceContext.current.isFoldable
-                        && KeyboardFeatureSettings.forKeyboard().isDuoSplitEffective,
+                    // #1190: the Duo's split keyboard, offered on every foldable iPhone. The
+                    // choice only redraws the key grid in place: the split keeps the joined
+                    // keyboard's height (#166).
+                    showsSplitControl: DeviceContext.current.isFoldable,
                     onSplitChanged: { _ in bridge?.keyboardView?.update() }
                 )
             }
