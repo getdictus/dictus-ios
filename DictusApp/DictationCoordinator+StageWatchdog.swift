@@ -99,8 +99,20 @@ extension DictationCoordinator {
     /// the failure every other lost dictation already reports, which the keyboard
     /// holds until the user acts.
     func endStuckStage() {
+        // `watchdogReset` names the stage, not the model (#1247): said here, before the
+        // cancel, so a timed-out dictation carries the model it was waiting on.
+        PersistentLog.log(.diagnosticProbe(
+            component: "DictationCoordinator", instanceID: status.rawValue,
+            action: "stageTimedOut", details: "model=\(failureModelLabel)"
+        ))
         cancelDictation()
         handleError(DictationFailureMessage.unexplainedFailure)
+    }
+
+    /// The model a failed dictation was using, for its log line (#1247): the published
+    /// engine's, else the active model the dictation was about to load.
+    var failureModelLabel: String {
+        currentModelName ?? defaults.string(forKey: SharedKeys.activeModel) ?? "unknown"
     }
 
     func stopStageWatchdog() {

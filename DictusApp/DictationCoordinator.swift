@@ -953,6 +953,8 @@ class DictationCoordinator: ObservableObject {
 
         dictationTask = Task {
             defer { self.isTranscribingInFlight = false }
+            // Where a failure happened, for the log line the catch writes (#1247).
+            var stage = DictationFailureStage.beforeTranscription
             do {
                 // Also where the engine goes quiet: it stays warm, and `collectSamples`
                 // mutes its input (#430), so there is no separate engine-stop step.
@@ -1072,9 +1074,11 @@ class DictationCoordinator: ObservableObject {
                 // the back door #414 and #466 closed. With an empty vocabulary the
                 // transcript is handed straight back, which is why this wraps the
                 // call instead of adding a step of its own.
+                stage = .transcription
                 var transcript = DictationTranscript.corrected(
                     try await transcriptionService.transcribe(audioSamples: samples, languagePolicy: languagePolicy)
                 )
+                stage = .afterTranscription
                 // Numbers dictated in words, written in digits (#1068), behind its
                 // Experiments switch, off by default. Here for the vocabulary's reason: one
                 // call serves both origins, before the hand-off and before the polish. The
@@ -1156,6 +1160,15 @@ class DictationCoordinator: ObservableObject {
                 if #available(iOS 14.0, *) {
                     DictusLogger.app.error(
                         "Transcription failed: \(DictationFailureMessage.diagnostic(for: error), privacy: .public)")
+                }
+                // `TranscriptionService` writes `transcriptionFailed` for an error of its own.
+                // Any other one (a cancellation while waiting for the engine, a model load
+                // that never published, a step after the transcript) reached the user with
+                // no persistent line before #1247. Written before the session gate, like
+                // `recordingTooShort`: an abandoned run still failed.
+                if stage != .transcription {
+                    PersistentLog.log(.dictationFailed(error: "stage=\(stage.rawValue) model=\(failureModelLabel) "
+                        + DictationFailureMessage.diagnostic(for: error)))
                 }
                 // A cancelled task lands here, and so does one that failed for its
                 // own reasons after the session ended. Either way the failure

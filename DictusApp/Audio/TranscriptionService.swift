@@ -215,8 +215,11 @@ class TranscriptionService {
             } catch {
                 // The diagnostic, not `localizedDescription`: since #313 the latter is the
                 // sentence written for the user, and a log line that carried it would say
-                // nothing about what actually failed.
-                PersistentLog.log(.transcriptionFailed(error: DictationFailureMessage.diagnostic(for: error)))
+                // nothing about what actually failed. The model and engine are on the line
+                // itself (#1247): an empty Cohere Nano result could not be told from another
+                // engine's once `transcriptionStarted` had scrolled out of the exported log.
+                PersistentLog.log(.transcriptionFailed(error: "model=\(modelName) engine=\(activeEngine.engineName) "
+                    + DictationFailureMessage.diagnostic(for: error)))
                 await logResources(engine: activeEngine.engineName, outcome: "failed", start: transcriptionStart)
                 throw error
             }
