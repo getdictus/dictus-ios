@@ -1484,6 +1484,21 @@ extension TextPredictionEngine {
     static let languageModelCandidates = 5
     /// How many of the model's likeliest next tokens the bar looks through for words.
     static let languageModelNextWords = 24
+    /// The trie frequency a one-letter word needs to be offered: `a`, `à`, `y` are above it
+    /// in French and Spanish (56,700 to 63,900), the fragments the model starts words with
+    /// below it in French, Spanish and German (25,500 to 44,900).
+    static let languageModelLetterFrequency: UInt16 = 56_000
+    /// The languages whose bar takes the model's next words. Not German: there the model
+    /// offers Spanish and English words the German dictionary also lists (`Es` → `una`,
+    /// `un`, `la`; `Wir` → `have`), and the right word in the top 3 falls from 18.0% to
+    /// 16.4% on the #954 run (14/12). Its corrections still apply in German.
+    static let languageModelNextWordLanguages: Set<String> = ["fr", "en", "es"]
+
+    /// The model, when it is on and the bar may take its next words in this language.
+    private var nextWordsModel: KeyboardLanguageModel? {
+        guard Self.languageModelNextWordLanguages.contains(languageCode) else { return nil }
+        return languageModelSlot.current?.model
+    }
 
     /// Turns the language model on with `model`, or off with nil. The bench's entry; the
     /// keyboard goes through `refreshLanguageModel`.
@@ -1520,7 +1535,7 @@ extension TextPredictionEngine {
     ///   - budget: what the model may take, nil for the model's own budget.
     func predictNextWords(after words: [String], textBefore: String?, budget: TimeInterval? = nil) -> [String] {
         let ngram = predictNextWords(after: words)
-        guard let textBefore, let (model, _) = languageModelSlot.current else { return ngram }
+        guard let textBefore, let model = nextWordsModel else { return ngram }
         return merged(model.nextWords(after: textBefore, limit: Self.languageModelNextWords, budget: budget), ngram)
     }
 
@@ -1535,7 +1550,7 @@ extension TextPredictionEngine {
         isCurrent: @escaping () -> Bool, deliver: @escaping ([String]) -> Void
     ) {
         let ngram = predictNextWords(after: words)
-        guard let textBefore, let (model, _) = languageModelSlot.current else {
+        guard let textBefore, let model = nextWordsModel else {
             deliver(ngram)
             return
         }
@@ -1553,6 +1568,11 @@ extension TextPredictionEngine {
         guard let modelled else { return ngram }
         let known = modelled.filter {
             let lowered = $0.lowercased()
+            // A one-letter token is mostly the start of a longer word (` w`, ` n`): it is a
+            // word only where the language uses it as one, often (`a`, `à`, `y`).
+            if lowered.count == 1 {
+                return aospTrieEngine.wordFrequency(lowered) >= Self.languageModelLetterFrequency
+            }
             return aospTrieEngine.wordExists(lowered) || UserDictionary.shared.isLearned(lowered)
         }
         var seen = Set<String>()
