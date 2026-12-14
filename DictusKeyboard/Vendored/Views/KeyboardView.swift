@@ -1612,8 +1612,8 @@ final internal class GiellaKeyboardView: UIView,
     // MARK: - iPhone Duo split keyboard (#1190)
 
     /// The split page's geometry while the keyboard is split, nil otherwise: every device but
-    /// the iPhone Duo, and the Duo unless it is open upright with the Experiments switch on
-    /// and « Séparé » chosen in the ☰ panel (`DuoSplitKeyboard.applies`).
+    /// the iPhone Duo, and the Duo unless it is open upright with « Séparé » chosen in the ☰
+    /// panel (`DuoSplitKeyboard.applies`).
     private var splitPlane: SplitKeyPlane?
     /// The split rows of `page`, item for item with `splitPlane.rows`: each half's keys, the
     /// key across the middle on both halves, the space bar cut in two, and a spacer between
@@ -1627,11 +1627,9 @@ final internal class GiellaKeyboardView: UIView,
         splitPage = nil
         let device = DeviceContext.current
         guard device.isFoldable, device.isPhone, !shouldUseiPadLayout, bounds.width > 0, bounds.height > 0 else { return }
-        let settings = KeyboardFeatureSettings.forKeyboard()
         guard DuoSplitKeyboard.applies(
             isFoldable: device.isFoldable,
-            enabled: settings.isDuoSplitEffective,
-            selected: settings.duoSplitSelected,
+            selected: KeyboardFeatureSettings.forKeyboard().duoSplitSelected,
             screen: KeyboardSceneOrientation.screenSize(seen: window?.windowScene?.screen.bounds.size)
         ) else { return }
         let joined = keyDefinitionsForPage(page)
