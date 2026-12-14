@@ -203,3 +203,140 @@ w = 0.01 (`qwen-w0.01-report.md`) give the numbers above, word for word: no chan
 `swift test` 3741 tests, 0 failures, 8 skipped (the five model tests among them, no
 `KEYBOARD_LM_MODEL`); `swiftlint lint --strict` clean; DictusApp builds for the simulator
 in Debug and Release; `scripts/simulator-smoke-test.sh` passed (`SMOKE PASS commit=3eed7b70`).
+
+## 2026-12-14: iOS 27.2, a 15 ms correction and next words that never block
+
+The numbers in this section supersede the ones above wherever they differ.
+
+**Why iOS 27.2.** On the iOS 26.5 runtime (23F77), Réglages → Général → Clavier stays
+blank (`PreferencesPluginError 0`, the plug-in's path doubled), so the keyboard can be
+neither added nor given Full Access there. Every measurement and capture below is on a
+slimmed iPhone 17 simulator with iOS 27.2 (24B8117), Debug build. The simulator applies no
+memory limit, and an iPhone's limit varies by model.
+
+### What changed
+
+- **Correction, 15 ms.** The space bar waits for the model 15 ms at most
+  (`KeyboardLanguageModel.defaultBudget`), as before.
+- **Next words, 50 ms, off the main thread.** After a space the bar shows the n-gram words
+  at once. The model's next words come later, from the suggestion queue, merged with them
+  (`TextPredictionEngine.predictNextWords(after:textBefore:on:isCurrent:deliver:)`). If the
+  model hasn't answered within 50 ms (`nextWordsBudget`), the bar keeps the n-gram words.
+  An answer for a keystroke that's no longer the latest is dropped
+  (`KeystrokeGeneration`): the bar doesn't change twice for one keystroke. The rule is
+  tested in `LanguageModelRerankTests` ("Next words, without waiting").
+- **Same question at the bar and the space.** The suggestion bar and the space bar rank
+  their candidates with different inputs (the space reads the taps' positions), so their
+  five best readings could come in a different order. The model is now asked about the
+  five sorted, so the space finds the bar's answer in the cache.
+- **Bilingual keyboard.** `BilingualAutocorrect` didn't pass the text before the word to
+  the active language's engine, so with two languages (the default) the model was never
+  asked. It now gets the text; the other language's engine still doesn't.
+- **One-letter next words.** A one-letter word the model proposes reaches the bar only if
+  the dictionary gives it a frequency of 56,000 or more (`à`, `a`, `y`). This alone took
+  the bar's top 3 from 27.3 % to 30.3 % in fr and from 32.5 % to 34.2 % in es.
+
+### German keeps the model off for next words
+
+With the model on, the next word in German fell from 18.0 % to 16.4 % in the top 3
+(11 next words lost, 9 gained). Cause: Qwen2.5-0.5B's German next words are often not
+German. It proposes single letters (`w`, `n`, `a`, `C`, `g`, `b`) and Spanish, French or
+English words (`una`, `un`, `la`, `have`, `is`) that the German dictionary also lists, and
+they push the n-gram's words out of the top 3. A frequency floor can't separate them: in
+the German dictionary `n` (44,938) is more frequent than `Tage` (43,212), and the French
+`cinéma` is 38,666. With the one-letter rule, German was still at 16.4 %. So the model
+gives no next words in German
+(`TextPredictionEngine.languageModelNextWordLanguages` = fr, en, es); German keeps the
+n-gram's 18.0 %. The correction's rerank still runs in German: it changes no word there.
+
+### #954 bench, head of the branch
+
+`tools/keyboard-bench/run.sh`, same simulator, six corpora, 3,988 taps. Pooled engine time
+per keystroke, run one after the other on the replay's thread (a Mac, load 5 to 18 on
+14 cores: compare runs with each other, never with a device):
+
+| | off | 15 / 50 ms | 60 / 50 ms | 100 / 50 ms |
+|---|---|---|---|---|
+| all keys p50 / p95 | 0.18 / 2.26 ms | 0.26 / 18.21 ms | 0.26 / 62.93 ms | 0.25 / 62.57 ms |
+| space p50 / p95 | 0.12 / 1.03 ms | 0.13 / 17.96 ms | 0.13 / 2.25 ms | 0.13 / 1.12 ms |
+| next word top 3, fr | 17.4 % | 29.5 % | 34.1 % | 35.6 % |
+| en | 20.1 % | 45.5 % | 44.0 % | 45.5 % |
+| en-typos | 27.5 % | 46.8 % | 46.8 % | 46.8 % |
+| es | 22.5 % | 33.3 % | 36.7 % | 37.5 % |
+| de | 18.0 % | 18.0 % | 18.0 % | 18.0 % |
+| broken words, new miscorrections | 0, 0 | 0, 0 | 0, 0 | 0, 0 |
+
+The first number is the correction's budget, the second the next words'. Every committed
+word is the same as off, except in fr-pierre-device at 100 ms: `J'as` and `J'au` become
+`J'ai`, and `Monstre` becomes `Contre` (`honnête` was meant: still wrong, as off). The bench asks
+for the next words after the space's timed block, as the keyboard does off the main
+thread, so the space's time doesn't include them. With no budget at all (`final-qwen`,
+before the bilingual fix) the top 3 was fr 35.6 %, en 45.5 %, en-typos 47.7 %, es 37.5 %.
+
+### `J'ak` → `J'ai` at 15 ms
+
+The model needs 113 to 175 ms of work on this Mac to score `J'ak`'s readings. The
+suggestion bar asks it at the `k`, and the space finds the answer in the cache only if it
+has come by then. The bench replays keys back to back (0 ms between them), so 15 ms isn't
+enough there. A typist leaves a gap between keys. `--key-pause-ms` replays one
+(fr-pierre-device, 15 ms budget):
+
+| gap between keys | `J'as` (case 4) | `J'au` (case 5) | `Monstre` (case 23) |
+|---|---|---|---|
+| 0 ms | kept | kept | kept |
+| 100 ms | kept 3 of 3 | **J'ai** 2 of 3 | **Contre** 3 of 3 |
+| 150 ms | **J'ai** 3 of 3 | **J'ai** 3 of 3 | **Contre** 3 of 3 |
+| 250 ms | **J'ai** 3 of 3 | **J'ai** 3 of 3 | **Contre** 3 of 3 |
+
+Back to back, the smallest budget that keeps `J'au` → `J'ai`: 60 ms fixed it in 3 of 4
+replays (the miss was at load 15 to 18), 100 ms in 3 of 3 (all three cases), plus the full replay above. Its cost: all keys p95
+62.6 ms (off 2.3 ms), space p95 1.1 ms (off 1.0 ms). The space's p95 stays low because
+the bar's question at the last letter has usually finished by then; the letters pay for it.
+A letter's time here is the suggestion bar's work, which the keyboard runs on its
+suggestion queue (`SuggestionState.updateAsync`), not on the main thread: a slow answer
+delays the bar, not the next key. The space bar's wait is the only one on the main thread. An iPhone's
+CPU is not this Mac's, so none of these is a device number.
+
+In the 27.2 simulator, typed through `axe` (one tap about every second), `J'ak ` becomes
+`J'ai` with the switch on and stays `J'au` with it off (`proofs/1012`).
+
+### Memory (`build/1214/memory`, `tools/keyboard-lm/sim-memory.sh`, 3 passes)
+
+| reading | footprint | peak |
+|---|---|---|
+| at rest, switch off | 31.7 to 32.0 MB | ≤ 32.8 MB |
+| 40 keys, switch off | 32.1 to 32.4 MB | ≤ 32.9 MB |
+| model loaded | 71.7 to 72.3 MB | ≤ 73.4 MB |
+| 40 keys, switch on | 76.5 to 76.9 MB | ≤ 77.4 MB |
+
+A run on the build before the bilingual fix peaked at 85.7 MB once after 40 keys (the other
+two at 75). Against the 177 MB measured on an iPhone 15 Pro Max (#992): 91.3 MB (52 %) of
+margin at that worst peak, 99.6 MB (56 %) at this build's. The limit varies by iPhone and
+the simulator applies none.
+
+### Size, Release for iOS devices (`b8c47e34`)
+
+| | without llama.cpp | with | added |
+|---|---|---|---|
+| DictusKeyboard binary | 17.4 MB | 21.3 MB | +3.9 MB |
+| DictusApp binary | 70.9 MB | 73.2 MB | +2.3 MB |
+| DictusWidgets, DictusShare | 12.9, 12.6 MB | 17.1, 16.7 MB | +4.2, +4.2 MB |
+| app bundle | 181 MB | 195 MB | +14 MB |
+
+Without the xcframework (as on CI) both configurations build and no `llama_` symbol is
+linked. With it, the Release binaries contain neither the switch's key nor the model's
+name. The build without llama.cpp was made from a `git archive` export: a worktree
+that resolved its packages with the xcframework can't resolve them without it (Xcode's
+manifest cache, above).
+
+### Reproduce
+
+```bash
+U=<27.2 simulator>; M=~/dev/swipe-models/qwen2.5-0.5b-instruct-q4_k_m.gguf
+L=fr,en,en-typos,es,de,fr-pierre-device
+tools/keyboard-bench/run.sh --udid $U --langs $L --out build/1214/off-272
+tools/keyboard-bench/run.sh --udid $U --langs $L --lm $M --lm-budget-ms 15 --out build/1214/head-15
+tools/keyboard-bench/run.sh --udid $U --langs fr-pierre-device --lm $M --no-build \
+    --lm-budget-ms 15 --key-pause-ms 150 --out build/1214/jak/p150
+tools/keyboard-lm/sim-memory.sh --udid $U --model $M --out build/1214/memory
+```
