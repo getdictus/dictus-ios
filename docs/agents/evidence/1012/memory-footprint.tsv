@@ -1,0 +1,13 @@
+pass	reading	pid	footprint_mb	peak_mb	note
+1	rest	75568	31.7	32.7	switch off
+1	40 keys, off	75568	32.1	32.7	switch off
+1	load	75738	72.2	73.4	loaded in 330 ms
+1	40 keys, on	75738	76.8	77.4	switch on
+2	rest	75953	31.9	32.3	switch off
+2	40 keys, off	75953	32.3	32.9	switch off
+2	load	76134	72.3	73.4	loaded in 288 ms
+2	40 keys, on	76134	76.9	77.4	switch on
+3	rest	76379	32.0	32.8	switch off
+3	40 keys, off	76379	32.4	32.9	switch off
+3	load	76560	71.7	73.1	loaded in 366 ms
+3	40 keys, on	76560	76.5	77.0	switch on
