@@ -1,0 +1,20 @@
+$ plutil -p DictusApp.app/en.lproj/InfoPlist.strings
+{
+  "NSMicrophoneUsageDescription" => "Dictus needs microphone access to transcribe your voice."
+  "Ogg Audio" => "Ogg Audio"
+}
+$ plutil -p DictusApp.app/fr.lproj/InfoPlist.strings
+{
+  "NSMicrophoneUsageDescription" => "Dictus a besoin du micro pour transcrire votre voix."
+  "Ogg Audio" => "Audio Ogg"
+}
+$ plutil -p DictusApp.app/de.lproj/InfoPlist.strings
+{
+  "NSMicrophoneUsageDescription" => "Dictus braucht Zugriff auf das Mikrofon, um deine Stimme zu transkribieren."
+  "Ogg Audio" => "Ogg-Audio"
+}
+$ plutil -p DictusApp.app/es.lproj/InfoPlist.strings
+{
+  "NSMicrophoneUsageDescription" => "Dictus necesita acceso al micrófono para transcribir tu voz."
+  "Ogg Audio" => "Audio Ogg"
+}

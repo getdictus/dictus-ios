@@ -1,0 +1,29 @@
+# iOS 26.5 runtime (23F77), System/Library/CoreServices/MobileCoreTypes.bundle
+# Info.plist: the org.xiph.ogg-audio entry, and the array it sits in
+UTImportedTypeDeclarations
+{
+  "UTTypeIdentifier": "org.xiph.ogg-audio",
+  "UTTypeConformsTo": [
+    "public.audio"
+  ],
+  "UTTypeTagSpecification": {
+    "public.mime-type": [
+      "audio/ogg"
+    ],
+    "public.filename-extension": [
+      "ogg",
+      "oga",
+      "opus"
+    ]
+  },
+  "UTTypeReferenceURL": "https://xiph.org/ogg/",
+  "UTTypeDescription": "Ogg Audio"
+}
+$ plutil -p en.lproj/InfoPlist.strings | grep '"Ogg Audio"'
+  "Ogg Audio" => "Ogg Audio"
+$ plutil -p fr.lproj/InfoPlist.strings | grep '"Ogg Audio"'
+  "Ogg Audio" => "Audio Ogg"
+$ plutil -p de.lproj/InfoPlist.strings | grep '"Ogg Audio"'
+  "Ogg Audio" => "Ogg-Audio"
+$ plutil -p es.lproj/InfoPlist.strings | grep '"Ogg Audio"'
+  "Ogg Audio" => "Audio Ogg"
