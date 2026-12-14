@@ -2,6 +2,7 @@
 // The long-press fan's state, in the process that owns the gesture (issue #79).
 import Foundation
 import SwiftUI
+import UIKit
 import DictusCore
 
 /// What the fan is showing, as one value.
@@ -158,6 +159,16 @@ final class KeyboardSmartModeState: ObservableObject {
     /// that changes about twice in a device's lifetime.
     @Published private(set) var offersHint = false
 
+    /// The fan rows the mic pill offers VoiceOver as custom actions (#397): one per
+    /// mode row, in the fan's order, then Normal as "Disarm" while a mode is armed.
+    ///
+    /// `SmartModeAccessibilityActions` owns the rule. Cached here and refreshed by
+    /// `refresh(status:)` for `armedMode`'s reason: the pinned list is a `UserDefaults`
+    /// read, and nine live root views would pay it on every layout pass. A stale list
+    /// can only mislabel a rotor item, never arm the wrong thing: invoking one
+    /// re-resolves the fan as a long press would (`performAccessibilityAction`).
+    @Published private(set) var accessibilityEntries: [SmartModeFanEntry] = []
+
     /// Height of the area the fan draws into, i.e. everything below the toolbar.
     ///
     /// Written by `KeyboardViewController.applyLayout` in the same synchronous turn
@@ -230,6 +241,14 @@ final class KeyboardSmartModeState: ObservableObject {
             deviceCanRunModes: SmartModeAvailability.deviceCanRunModes,
             fanIsReachable: fanIsReachable
         )
+        // Published only on a change, so a refresh does not redraw the bar for nothing.
+        let actions = SmartModeAccessibilityActions.entries(
+            pinned: SmartModeCatalogue.pinnedModes,
+            armed: armed,
+            reason: dictation.reason,
+            paywallVisible: PremiumFlags.paywallVisible
+        )
+        if actions != accessibilityEntries { accessibilityEntries = actions }
         // Through `close()` rather than by clearing the value, so the backstop timer
         // goes with it. `presentAreaMode` refuses while a dictation owns the area,
         // which is the correct no-op here — the overlay already has the area.
@@ -274,10 +293,30 @@ final class KeyboardSmartModeState: ObservableObject {
     /// never becomes `.smartModeFan`, so no layout pass is asked for.
     @discardableResult
     func open() -> Bool {
+        guard let resolved = resolveFan() else { return false }
+        fan = resolved.fan
+        let keyboard = KeyboardState.shared
+        keyboard.presentAreaMode(.smartModeFan)
+        armIdleTimer()
+        HapticFeedback.keyTapped()
+        keyboard.logProbe(
+            "smartModeFanOpened",
+            details: "entries=\(resolved.fan.entries.count) reason=\(resolved.reasonSlug)"
+        )
+        return true
+    }
+
+    /// The fan a long press would open right now, or nil after logging why it would not.
+    ///
+    /// `open()`'s refusals and its state, without putting anything on screen, so the
+    /// mic pill's VoiceOver actions (#397) choose from the very rows a long press would
+    /// show, under the very same refusals. `reasonSlug` rides along for the open log
+    /// line, so it costs no second availability read.
+    private func resolveFan() -> (fan: SmartModeFanState, reasonSlug: String)? {
         let keyboard = KeyboardState.shared
         guard !keyboard.dictationStatus.ownsKeyboardArea else {
             keyboard.logProbe("smartModeFanRefused", details: "reason=dictation-in-flight")
-            return false
+            return nil
         }
         // Read once, at open. The armability of a mode cannot change between the
         // long-press and the release a second later, and re-reading it per drag
@@ -289,7 +328,7 @@ final class KeyboardSmartModeState: ObservableObject {
         )
         guard entryPoint != .hidden else {
             keyboard.logProbe("smartModeFanRefused", details: "reason=paywall-hidden")
-            return false
+            return nil
         }
         // The store rather than the published `armedMode` beside it: that copy is a
         // cache for view bodies and can be one `refreshFromDefaults` behind the app,
@@ -315,10 +354,10 @@ final class KeyboardSmartModeState: ObservableObject {
                 reason: "smartModeFan-empty",
                 timeoutReason: "smartModeFan-empty-timeout"
             )
-            return false
+            return nil
         }
         let reason = armability.reason.map { Self.localizedReason($0, sellsPro: offersPro) }
-        fan = SmartModeFanState(
+        let state = SmartModeFanState(
             entries: entries,
             highlightedIndex: nil,
             // The Dictus Pro row carries the message in the non-subscriber's fan, so
@@ -336,14 +375,7 @@ final class KeyboardSmartModeState: ObservableObject {
                 : SmartModeFanEntry.normal.id,
             marksTrialPro: ProStatusManager.showsTrialProMarks(now: Date())
         )
-        keyboard.presentAreaMode(.smartModeFan)
-        armIdleTimer()
-        HapticFeedback.keyTapped()
-        keyboard.logProbe(
-            "smartModeFanOpened",
-            details: "entries=\(fan?.entries.count ?? 0) reason=\(armability.reason?.slug ?? "-")"
-        )
-        return true
+        return (state, armability.reason?.slug ?? "-")
     }
 
     // MARK: - Dragging
@@ -407,9 +439,25 @@ final class KeyboardSmartModeState: ObservableObject {
     /// gesture would be unbearable.
     func commit() {
         guard let current = fan else { return }
-        let keyboard = KeyboardState.shared
         defer { close() }
+        // Recording starts through the same entry point the mic tap uses, debounce
+        // and all. A gesture refused there leaves the mode armed and the user taps
+        // the mic — the arming is the durable half, and re-doing the long-press to
+        // recover a swallowed tap would be the worse outcome.
+        if choose(in: current) { KeyboardState.shared.startRecording() }
+    }
 
+    /// Act on the highlighted row of `current`: arm it, disarm, leave for the paywall,
+    /// or refuse. Returns whether a mode or Normal was armed, i.e. whether the release
+    /// goes on to record.
+    ///
+    /// The one arming path in the keyboard. `commit()` reaches it with the row under
+    /// the finger, `performAccessibilityAction` with the row VoiceOver named (#397), and
+    /// everything after the choice — the store write, the discovery note, the refresh,
+    /// the `smartModeArmed` line, the refusal and its sentence — is the same for both.
+    @discardableResult
+    private func choose(in current: SmartModeFanState) -> Bool {
+        let keyboard = KeyboardState.shared
         guard current.canCommitHighlighted,
               let index = current.highlightedIndex,
               current.entries.indices.contains(index) else {
@@ -429,7 +477,7 @@ final class KeyboardSmartModeState: ObservableObject {
                 "smartModeFanAborted",
                 details: "highlight=\(current.highlightedIndex.map(String.init) ?? "none")"
             )
-            return
+            return false
         }
 
         let entry = current.entries[index]
@@ -456,7 +504,7 @@ final class KeyboardSmartModeState: ObservableObject {
             // finds nothing to do.
             close()
             keyboard.openDictusApp(intent: .pro)
-            return
+            return false
         case .normal:
             SmartModeStore.disarm()
         case .mode(let mode):
@@ -465,12 +513,62 @@ final class KeyboardSmartModeState: ObservableObject {
         SmartModeDiscovery.noteGestureUsed()
         refresh(status: keyboard.dictationStatus)
         keyboard.logProbe("smartModeArmed", details: "mode=\(entry.smartMode?.id ?? "normal")")
+        return true
+    }
 
-        // Recording starts through the same entry point the mic tap uses, debounce
-        // and all. A gesture refused there leaves the mode armed and the user taps
-        // the mic — the arming is the durable half, and re-doing the long-press to
-        // recover a swallowed tap would be the worse outcome.
-        keyboard.startRecording()
+    // MARK: - VoiceOver
+
+    /// Arm `entry` — or disarm, for Normal — from the mic pill's accessibility action
+    /// (#397).
+    ///
+    /// **The fan without the drag.** VoiceOver takes the long-press-and-drag for
+    /// itself, so the rotor names the row instead. Everything else is the gesture's:
+    /// the fan is resolved by `resolveFan()` under `open()`'s refusals, the named row is
+    /// highlighted, and `choose(in:)` does what a release on it does. Nothing goes on
+    /// screen, so no layout pass and nothing near the declared height (#166).
+    ///
+    /// **It arms and stops there**, unlike the release, which also records. The
+    /// release is one physical act and splitting it would cost a sighted user a second
+    /// gesture; under VoiceOver the double-tap that follows is already a second act,
+    /// and the user should hear what they picked before anything records — the same
+    /// call the app's Home mic made for its own actions (#489).
+    ///
+    /// The outcome is announced, because the rotor gives no other feedback: the badge
+    /// changing is invisible, and the mic's new value is read only when focus returns
+    /// to it.
+    func performAccessibilityAction(_ entry: SmartModeFanEntry) {
+        guard var resolved = resolveFan()?.fan,
+              let index = resolved.entries.firstIndex(of: entry) else {
+            // The fan would not open, or no longer holds this row — the list was
+            // cached one refresh ago. Nothing was written, and silence would leave a
+            // VoiceOver user believing it worked.
+            refresh(status: KeyboardState.shared.dictationStatus)
+            announce(Self.unavailableNow)
+            return
+        }
+        resolved.highlightedIndex = index
+        if choose(in: resolved) {
+            announce(MicPillSpeech.armedAnnouncement(for: entry.smartMode))
+        } else if let refusal = resolved.refusalMessage {
+            announce(refusal)
+        }
+    }
+
+    /// Name the armed mode when a dictation starts (#397), so a VoiceOver user hears
+    /// what this dictation will run instead of having to find the badge.
+    ///
+    /// Called from `KeyboardState.markRequested()`, the one place every dictation the
+    /// keyboard starts goes through, and before the recording has begun: speech that
+    /// overlapped the microphone could end up in the transcript. Silent for Normal,
+    /// which is what the user gets when nothing was chosen.
+    func announceDictationStart() {
+        guard let phrase = MicPillSpeech.modePhrase(armed: armedMode, effective: effectiveMode) else { return }
+        announce(phrase)
+    }
+
+    private func announce(_ text: String) {
+        guard UIAccessibility.isVoiceOverRunning else { return }
+        UIAccessibility.post(notification: .announcement, argument: text)
     }
 
     /// Put the keys back without arming anything. Also the path a cancelled gesture

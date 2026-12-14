@@ -1559,6 +1559,8 @@ class KeyboardState: ObservableObject {
         dictationStatus = .requested
         startWatchdog()
         HapticFeedback.recordingStarted()
+        // VoiceOver hears the armed mode before the microphone opens (#397).
+        MainActor.assumeIsolated { KeyboardSmartModeState.shared.announceDictationStart() }
     }
 
     private func waveformStatsDetails(_ values: [Float]) -> String {
