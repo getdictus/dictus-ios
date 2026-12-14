@@ -573,9 +573,7 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
                         corrector.committedAcrossSpace(joined)
                         revisedPrevious = String(joined.dropLast(word.count + 1))
                         wroteAcrossSpace = true
-                        predicted = corrector.typingEngine.predictNextWords(
-                    after: Array(words(field.text).suffix(2)),
-                    textBefore: LanguageModelContext.text(beforeCursor: field.text, policy: .allowed))
+                        predicted = corrector.typingEngine.predictNextWords(after: Array(words(field.text).suffix(2)))
                         return
                     }
                 }
@@ -641,13 +639,20 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
                     applied = true
                 }
                 if !applied { field.insertText(" ") }
-                predicted = corrector.typingEngine.predictNextWords(
-                    after: Array(words(field.text).suffix(2)),
-                    textBefore: LanguageModelContext.text(beforeCursor: field.text, policy: .allowed))
+                predicted = corrector.typingEngine.predictNextWords(after: Array(words(field.text).suffix(2)))
                 // The defer at the end of `autocorrectBeforeCursor`.
                 if let adaptive {
                     timedAdaptive { adaptive.finish(corrected: applied ? final : nil, before: before) }
                 }
+            }
+            // #996: the keyboard's bar asks the model for the next words without making the
+            // space wait (14/12), so the time above leaves them out; the bar shows what the
+            // model gave within its budget, so the words wait for it here.
+            if languageModel != nil, !typed.isEmpty {
+                predicted = corrector.typingEngine.predictNextWords(
+                    after: Array(words(field.text).suffix(2)),
+                    textBefore: LanguageModelContext.text(beforeCursor: field.text, policy: .allowed),
+                    budget: languageModelNextBudget)
             }
             if ContractionChoice.isOn { anchor = field.text }
             if RetroactiveChoice.isOn {
@@ -825,9 +830,12 @@ func adaptiveRows(_ touch: AdaptiveTouch, code: String, keys: SpatialDecoder.Key
 
 // #996: the keyboard's language model, a GGUF file (KB_LM), at weight KB_LM_WEIGHT (default
 // the engine's). run.sh starts the bench once per weight of --lm-weights. KB_LM_BUDGET_MS is
-// the caller's wait; unset, every answer is awaited, so the words measure the model and
+// the corrections' wait and KB_LM_NEXT_BUDGET_MS the next words' (the keyboard's 50 ms when
+// only the first is set); unset, every answer is awaited, so the words measure the model and
 // taps.tsv's lm_ms its time. The monolingual replay only: the keyboard's bilingual check
 // never asks the model.
+let languageModelNextBudget: TimeInterval? = env["KB_LM_NEXT_BUDGET_MS"].flatMap(Double.init).map { $0 / 1000 }
+    ?? (env["KB_LM_BUDGET_MS"].flatMap(Double.init) == nil ? nil : KeyboardLanguageModel.nextWordsBudget)
 let languageModel: KeyboardLanguageModel? = env["KB_LM"].flatMap { path in
     guard !path.isEmpty else { return nil }
     let budget = env["KB_LM_BUDGET_MS"].flatMap(Double.init).map { $0 / 1000 }

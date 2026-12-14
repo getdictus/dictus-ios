@@ -14,7 +14,7 @@
 #       [--pair fr,en [--probe <word,previous|word,...>]] [--bilingual [--types-french]] [--lexicon a,ma] [--apple-dictionary]
 #       [--capital-i] [--contractions] [--elision-letter] [--french-everyday] [--retroactive]
 #       [--adaptive learn|frozen|monitor] [--adaptive-load <profile>] [--adaptive-save <profile>]
-#       [--lm <model.gguf>] [--lm-weights <w,w,...>] [--lm-budget-ms <ms>]
+#       [--lm <model.gguf>] [--lm-weights <w,w,...>] [--lm-budget-ms <ms>] [--lm-next-budget-ms <ms>]
 #
 # --lexicon loads those words as contacts / text replacements (#873), the way an iPhone
 # hands its lexicon to the keyboard. The default is none, as on a fresh simulator.
@@ -93,9 +93,11 @@
 # #996: --lm turns the keyboard's language model on with a GGUF file, which needs
 # llama.cpp (tools/keyboard-lm/build-llama.sh). With one weight in --lm-weights (default:
 # the engine's) the replay writes to <dir>; with several, once per weight into
-# <dir>/w<weight>/, one report each. --lm-budget-ms is how long a caller waits for the
-# model; unset, it waits for every answer, and taps.tsv's lm_ms column holds the model's
-# time. The monolingual replay only: --pair and --bilingual never ask the model.
+# <dir>/w<weight>/, one report each. --lm-budget-ms is how long a correction waits for the
+# model, --lm-next-budget-ms how long the bar's next words do (the keyboard's 50 ms when
+# only --lm-budget-ms is given; the space's engine_us leaves that wait out, as the keyboard
+# does not make the space wait for them); unset, it waits for every answer, and taps.tsv's
+# lm_ms column holds the model's time. The monolingual replay only: --pair and --bilingual never ask the model.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -133,6 +135,7 @@ FIELD="standard"
 LM=""
 LM_WEIGHTS=""
 LM_BUDGET_MS=""
+LM_NEXT_BUDGET_MS=""
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --udid) UDID="$2"; shift 2 ;;
@@ -169,6 +172,7 @@ while [[ $# -gt 0 ]]; do
         --lm) LM="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"; shift 2 ;;
         --lm-weights) LM_WEIGHTS="$2"; shift 2 ;;
         --lm-budget-ms) LM_BUDGET_MS="$2"; shift 2 ;;
+        --lm-next-budget-ms) LM_NEXT_BUDGET_MS="$2"; shift 2 ;;
         *) echo "unknown argument: $1" >&2; exit 2 ;;
     esac
 done
@@ -288,7 +292,7 @@ SIMCTL_CHILD_SWIFT_DETERMINISTIC_HASHING=1 SIMCTL_CHILD_KB_JOURNAL="$JOURNAL" \
 SIMCTL_CHILD_KB_ADAPTIVE="$ADAPTIVE" SIMCTL_CHILD_KB_ADAPTIVE_TUNE="$ADAPTIVE_TUNE" SIMCTL_CHILD_KB_ADAPTIVE_LOAD="$ADAPTIVE_LOAD" SIMCTL_CHILD_KB_ADAPTIVE_SAVE="$ADAPTIVE_SAVE" \
 SIMCTL_CHILD_KB_SPATIAL="$SPATIAL" SIMCTL_CHILD_KB_LAYOUT="$LAYOUT" SIMCTL_CHILD_KB_SPATIAL_TUNE="$SPATIAL_TUNE" \
 SIMCTL_CHILD_KB_BILINGUAL="$BILINGUAL" SIMCTL_CHILD_KB_TYPES_FRENCH="$TYPES_FRENCH" SIMCTL_CHILD_KB_TRACE="${KB_TRACE:-0}" \
-SIMCTL_CHILD_KB_LM="$LM" SIMCTL_CHILD_KB_LM_WEIGHT="$WEIGHT" SIMCTL_CHILD_KB_LM_BUDGET_MS="$LM_BUDGET_MS" \
+SIMCTL_CHILD_KB_LM="$LM" SIMCTL_CHILD_KB_LM_WEIGHT="$WEIGHT" SIMCTL_CHILD_KB_LM_BUDGET_MS="$LM_BUDGET_MS" SIMCTL_CHILD_KB_LM_NEXT_BUDGET_MS="$LM_NEXT_BUDGET_MS" \
 SIMCTL_CHILD_KB_CORPUS="$CORPUS" SIMCTL_CHILD_KB_RUNS="$RUNS" SIMCTL_CHILD_KB_HIT="$HIT" SIMCTL_CHILD_KB_MODEL="$MODEL" \
 SIMCTL_CHILD_BENCH_LEXICON="$LEXICON" SIMCTL_CHILD_KB_APPLE_DICTIONARY="$APPLE_DICTIONARY" \
 SIMCTL_CHILD_KB_CAPITAL_I="$CAPITAL_I" SIMCTL_CHILD_KB_CONTRACTIONS="$CONTRACTIONS" \
