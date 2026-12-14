@@ -1,0 +1,18 @@
+Daily totals: per day (Europe/Paris) and switch state
+day         adaptive  retro  sessions  keys  bksp  bksp/100k  autocorr  undone  undone%  picked  retroRev  retroUndone  retroUndone%
+----------  --------  -----  --------  ----  ----  ---------  --------  ------  -------  ------  --------  -----------  ------------
+2026-12-14  off       on            2    43     4        9.3         3       0      0.0       0         0            0             -
+2026-12-14  on        on            2    44     3        6.8         2       0      0.0       0         1            0           0.0
+
+Daily totals: per Adaptive touch state
+day  adaptive  retro  sessions  keys  bksp  bksp/100k  autocorr  undone  undone%  picked  retroRev  retroUndone  retroUndone%
+---  --------  -----  --------  ----  ----  ---------  --------  ------  -------  ------  --------  -----------  ------------
+all  off       *             2    43     4        9.3         3       0      0.0       0         0            0             -
+all  on        *             2    44     3        6.8         2       0      0.0       0         1            0           0.0
+
+Daily totals: per "Fix the previous word" state
+day  adaptive  retro  sessions  keys  bksp  bksp/100k  autocorr  undone  undone%  picked  retroRev  retroUndone  retroUndone%
+---  --------  -----  --------  ----  ----  ---------  --------  ------  -------  ------  --------  -----------  ------------
+all  *         on            4    87     7        8.0         5       0      0.0       0         1            0           0.0
+
+bksp/100k = backspaces per 100 keys; undone% = autocorrectionsUndone / autocorrections; retroUndone% = retroUndone / retroRevisions; '-' = nothing to divide by.
