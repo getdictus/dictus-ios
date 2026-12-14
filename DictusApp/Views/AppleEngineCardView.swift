@@ -93,8 +93,8 @@ struct AppleEngineCardView: View {
                     .font(.caption2.bold())
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
-                    .background(Color.dictusAccent)
-                    .foregroundColor(.white)
+                    .background(Color.dictusAccentSurface)
+                    .foregroundColor(.dictusOnAccent)
                     .cornerRadius(4)
             }
 

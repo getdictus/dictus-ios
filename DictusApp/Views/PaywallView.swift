@@ -514,8 +514,8 @@ struct PaywallView: View {
                 .font(.dictusSubheading)
                 .frame(maxWidth: .infinity)
                 .padding()
-                .background(Color.dictusAccent)
-                .foregroundColor(.white)
+                .background(Color.dictusAccentSurface)
+                .foregroundColor(.dictusOnAccent)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(GlassPressStyle())
@@ -870,7 +870,7 @@ struct PaywallView: View {
             Group {
                 if subscriptionManager.purchaseState == .purchasing {
                     ProgressView()
-                        .tint(.white)
+                        .tint(.dictusOnAccent)
                 } else {
                     ctaTitle
                         .font(.dmSans(.semiBold, size: 17, relativeTo: .headline))
@@ -883,8 +883,8 @@ struct PaywallView: View {
             }
             .frame(maxWidth: .infinity, minHeight: space(52, compact: 48))
             // The brand blue in light and dark mode alike (#913).
-            .background(Color.dictusAccent)
-            .foregroundColor(.white)
+            .background(Color.dictusAccentSurface)
+            .foregroundColor(.dictusOnAccent)
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(GlassPressStyle())

@@ -25,9 +25,9 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 //
-// What the port changed: the colour is Dictus's (the accent in light mode, white in dark,
-// at Hex's opacities) and is read from the view's trait collection instead of Hex's palette.
-// The drawing, the tail and the fade are Hex's.
+// What the port changed: the colour is the grey of Apple's own keyboard trail, measured on
+// iOS 27.2 (one grey, 40% in light mode, 50% in dark), read from the view's trait collection
+// instead of Hex's palette. The drawing, the tail and the fade are Hex's.
 import QuartzCore
 import UIKit
 
@@ -66,13 +66,16 @@ final class SwipeTrailView: UIView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    /// Hex's colours on Dictus's palette: white at 50% on the dark keyboard, the accent
-    /// (#3D7EFF) at 42% on the light one.
+    /// Apple's trail colour: #9EA2AB at 40% on the light keyboard, at 50% on the dark one.
+    ///
+    /// WHY a fixed grey and not the accent: the system keyboard's trail is grey whatever the
+    /// tint, and a trail is a trace of the finger, not a control, so it has no reason to
+    /// carry the brand colour (#1218). The values were solved, not eyeballed: the same
+    /// trail over three known backgrounds (white key, keyboard grey, black glyph) fixes
+    /// both the colour and the opacity, with under half a level of residual per channel.
     private func strokeColor() -> CGColor {
-        if traitCollection.userInterfaceStyle == .dark {
-            return UIColor(white: 1, alpha: 0.5).cgColor
-        }
-        return UIColor(red: 0x3D / 255, green: 0x7E / 255, blue: 1, alpha: 0.42).cgColor
+        let alpha: CGFloat = traitCollection.userInterfaceStyle == .dark ? 0.5 : 0.4
+        return UIColor(red: 0x9E / 255, green: 0xA2 / 255, blue: 0xAB / 255, alpha: alpha).cgColor
     }
 
     override func layoutSubviews() {

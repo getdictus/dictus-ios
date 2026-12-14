@@ -21,10 +21,11 @@
 # held upright: 402 pt wide, and the 216 pt KeyboardHeightProvider gives a 6.3" screen.
 # Writes taps.tsv, commits.tsv and texts.tsv to <dir>; prints the report on stdout.
 #
-# #949 spike: --corpus and --runs replay other runs than the committed ones, --hit model
-# picks each letter with tools/keyboard-bench/KeyTargetModel.swift instead of today's hit
-# test, --model sets its parameters (`sx=0.25,sy=0.25,core=0.25,w=1,floor=0.1,ngram=1,nw=1`),
-# and --no-build reuses the binary the previous run compiled.
+# #949: --corpus and --runs replay other runs than the committed ones, --hit model picks
+# each letter with DictusCore's KeyTargetModel (glue: tools/keyboard-bench/KeyTargetModel.swift)
+# instead of today's hit test, --model sets its parameters (`sx=0.25,sy=0.25,core=0.25,w=1,floor=0.1`),
+# and --no-build reuses the binary the previous run compiled. The spike's n-gram options
+# (`ngram=1,nw=1`) are gone since step 2; replay them at df3b1dcf.
 #
 # #1001: --debug compiles DictusCore, the engine and the bench with DEBUG, as a Debug
 # build of the keyboard is, so the typing journal exists; its toggle stays off.
@@ -84,6 +85,10 @@
 # #980: --retroactive lets the next word correct the word before it (`une machine a laver` ->
 # `à laver`), as its Experiments switch does, in the monolingual and --bilingual replays. Off,
 # the replay is develop's.
+# #1148: --field <standard|url|email|webSearch> types the monolingual runs in that field: the
+# letter page then gets the « . » key right of the space bar where the keyboard's rule
+# (`FieldPeriodKey.isShown`) puts it, carved out of the bar. No switch. Default: a standard
+# field, whose row has no key.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -117,6 +122,7 @@ FRENCH_EVERYDAY=0
 CAPITAL_I=0
 CONTRACTIONS=0
 RETROACTIVE=0
+FIELD="standard"
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --udid) UDID="$2"; shift 2 ;;
@@ -149,6 +155,7 @@ while [[ $# -gt 0 ]]; do
         --french-everyday) FRENCH_EVERYDAY=1; shift ;;
         --contractions) CONTRACTIONS=1; shift ;;
         --retroactive) RETROACTIVE=1; shift ;;
+        --field) FIELD="$2"; shift 2 ;;
         *) echo "unknown argument: $1" >&2; exit 2 ;;
     esac
 done
@@ -251,9 +258,9 @@ SIMCTL_CHILD_KB_CORPUS="$CORPUS" SIMCTL_CHILD_KB_RUNS="$RUNS" SIMCTL_CHILD_KB_HI
 SIMCTL_CHILD_BENCH_LEXICON="$LEXICON" SIMCTL_CHILD_KB_APPLE_DICTIONARY="$APPLE_DICTIONARY" \
 SIMCTL_CHILD_KB_CAPITAL_I="$CAPITAL_I" SIMCTL_CHILD_KB_CONTRACTIONS="$CONTRACTIONS" \
 SIMCTL_CHILD_KB_ELISION_LETTER="$ELISION_LETTER" SIMCTL_CHILD_KB_FRENCH_EVERYDAY="$FRENCH_EVERYDAY" \
-SIMCTL_CHILD_KB_RETROACTIVE="$RETROACTIVE" \
+SIMCTL_CHILD_KB_RETROACTIVE="$RETROACTIVE" SIMCTL_CHILD_KB_FIELD="$FIELD" \
     xcrun simctl spawn "$UDID" "$BIN/keyboard-bench" "$BENCH" "$LANGS" "$OUT" "$WIDTH" "$HEIGHT" \
     2> >(grep -v "Lexicon creation for" >&2) >&2
 
 python3 -I "$BENCH/score.py" --commit "$(git -C "$ROOT" rev-parse HEAD)" \
-    --keyboard "Dictus (replay, ${WIDTH}x${HEIGHT} pt grid, hit test: $HIT${MODEL:+ $MODEL}$([[ $SPATIAL == 1 ]] && echo ", spatial decoder${SPATIAL_TUNE:+ $SPATIAL_TUNE}" || true)${ADAPTIVE:+, adaptive touch $ADAPTIVE${ADAPTIVE_TUNE:+ $ADAPTIVE_TUNE}}$([[ $BILINGUAL == 1 ]] && echo ", bilingual check" || true)$([[ $APPLE_DICTIONARY == 1 ]] && echo ", Apple's dictionary in English" || true)$([[ $CAPITAL_I == 1 ]] && echo ", English capital I" || true)$([[ $CONTRACTIONS == 1 ]] && echo ", English contractions" || true)$([[ $ELISION_LETTER == 1 ]] && echo ", letter before the apostrophe" || true)$([[ $FRENCH_EVERYDAY == 1 ]] && echo ", everyday French words" || true)$([[ $RETROACTIVE == 1 ]] && echo ", retroactive correction" || true)$([[ $DEBUG == 1 ]] && echo ", DEBUG, journal $([[ $JOURNAL == 1 ]] && echo on || echo off)" || true))" --dir "$OUT"
+    --keyboard "Dictus (replay, ${WIDTH}x${HEIGHT} pt grid, hit test: $HIT${MODEL:+ $MODEL}$([[ $SPATIAL == 1 ]] && echo ", spatial decoder${SPATIAL_TUNE:+ $SPATIAL_TUNE}" || true)${ADAPTIVE:+, adaptive touch $ADAPTIVE${ADAPTIVE_TUNE:+ $ADAPTIVE_TUNE}}$([[ $BILINGUAL == 1 ]] && echo ", bilingual check" || true)$([[ $APPLE_DICTIONARY == 1 ]] && echo ", Apple's dictionary in English" || true)$([[ $CAPITAL_I == 1 ]] && echo ", English capital I" || true)$([[ $CONTRACTIONS == 1 ]] && echo ", English contractions" || true)$([[ $ELISION_LETTER == 1 ]] && echo ", letter before the apostrophe" || true)$([[ $FRENCH_EVERYDAY == 1 ]] && echo ", everyday French words" || true)$([[ $RETROACTIVE == 1 ]] && echo ", retroactive correction" || true), field $FIELD$([[ $DEBUG == 1 ]] && echo ", DEBUG, journal $([[ $JOURNAL == 1 ]] && echo on || echo off)" || true))" --dir "$OUT"

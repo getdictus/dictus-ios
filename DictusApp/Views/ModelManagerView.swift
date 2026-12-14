@@ -3,6 +3,8 @@
 // Redesigned with Downloaded/Available sections, gauge-based model cards, and engine descriptions.
 // Swipe-to-delete on downloaded non-active model cards (like iOS Mail), plus an
 // explicit overflow menu on downloaded cards for discoverability (issue #193).
+// On an iPad in a wide window with the « iPad layout » experiment on, the same cards
+// in an adaptive grid instead of the list (issue #1179).
 import SwiftUI
 import DictusCore
 
@@ -83,6 +85,29 @@ struct ModelManagerView: View {
     private var isCohereNanoOffered: Bool {
         CohereNanoExperiment.isOn(switchValue: cohereNanoSwitch, channel: .current)
     }
+
+    // MARK: - Layout (#1179)
+
+    /// The « iPad layout » experiment (#1174), off by default. The stored value only: it acts
+    /// through `layout`, which reads it at its default in the App Store build (#1203).
+    @AppStorage(SidebarNavigationView.experimentKey, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var iPadLayoutExperiment = false
+
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    /// A grid on an iPad in a wide window with the experiment on; today's list everywhere
+    /// else, every iPhone and today's iPad compatibility window included (`AdaptiveLayout.isWide`).
+    private var layout: ModelsScreenLayout {
+        ModelsScreenLayout.resolve(
+            isWide: AdaptiveLayout.isWide(horizontalSizeClass),
+            iPadLayoutSwitch: iPadLayoutExperiment,
+            channel: .current
+        )
+    }
+
+    /// The grid's columns: as many as fit at 320 pt or more, so a card keeps the width it has
+    /// on an iPhone (its badges on one row) and an iPad shows two or three side by side.
+    private let gridColumns = [GridItem(.adaptive(minimum: 320), spacing: 16, alignment: .top)]
 
     // MARK: - Computed model lists
 
@@ -169,6 +194,107 @@ struct ModelManagerView: View {
     }
 
     var body: some View {
+        modelCards
+            .navigationTitle("Models")
+            .background(Color.dictusBackground.ignoresSafeArea())
+            // Sync state from onboarding's separate ModelManager instance (Bug #25 fix).
+            // WHY onAppear loadState:
+            // When the user downloads a model during onboarding, a separate ModelManager
+            // writes state to App Group defaults. This view's ModelManager instance may
+            // not reflect that. Calling loadState() on appear re-reads from the shared
+            // UserDefaults so the model shows as downloaded and active.
+            .onAppear {
+                modelManager.loadState()
+            }
+            // Read again on every visit: the transcription language is set on another tab.
+            .task {
+                await appleEngine.refresh()
+            }
+            // Delete confirmation alert
+            .alert("Delete model?", isPresented: $showDeleteAlert, presenting: modelToDelete) { model in
+                Button("Cancel", role: .cancel) { }
+                Button("Delete", role: .destructive) {
+                    do {
+                        try modelManager.deleteModel(model.identifier)
+                    } catch {
+                        downloadError = error.localizedDescription
+                        showErrorAlert = true
+                    }
+                }
+            } message: { model in
+                Text("Delete \(model.localizedDisplayName)? The model will be removed from your device.")
+            }
+            // Partial-download delete confirmation alert (issue #235).
+            // WHY no ModelManager error handling here: cleanupFailedModel cannot
+            // throw — file removals are best-effort (try?) and the state reset to
+            // .notDownloaded always happens, moving the card back to "Available".
+            .alert("Delete partial download?", isPresented: $showPartialDeleteAlert, presenting: partialModelToDelete) { model in
+                Button("Cancel", role: .cancel) { }
+                Button("Delete", role: .destructive) {
+                    modelManager.cleanupFailedModel(model.identifier)
+                }
+            } message: { model in
+                Text("Delete the partially downloaded files for \(model.localizedDisplayName)? The next download will start from the beginning.")
+            }
+            // Error alert
+            .alert("Error", isPresented: $showErrorAlert) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                if let error = downloadError {
+                    Text(error)
+                }
+            }
+            // Issue #144: full-screen overlay during model download / compile / RAM-load.
+            // We watch the live computed property and lift it into a @State binding the
+            // overlay can flip back to nil when it's ready to dismiss.
+            //
+            // Issue #458 put a gate in front of both entry points: a preparation that starts
+            // while a dictation is on screen is not allowed to take the display, and is not
+            // replayed afterwards either.
+            .onChange(of: liveActivePrepModel) { _, newValue in
+                raisePreparationIfAllowed(newValue)
+            }
+            .onAppear {
+                raisePreparationIfAllowed(liveActivePrepModel)
+            }
+            .fullScreenCover(item: Binding<PreparingModelItem?>(
+                get: { preparingModelID.map(PreparingModelItem.init) },
+                set: { preparingModelID = $0?.id }
+            )) { item in
+                ModelLoadingOverlay(
+                    modelManager: modelManager,
+                    modelIdentifier: item.id,
+                    context: .modelSelection,
+                    isPresented: Binding(
+                        get: { preparingModelID != nil },
+                        set: { if !$0 { preparingModelID = nil } }
+                    )
+                )
+            }
+    }
+
+    // MARK: - List or grid (#1179)
+
+    /// Today's list, or the iPad grid (`layout`). Both draw the same cards from the same
+    /// builders below, so every action (download, select, delete, delete a partial download,
+    /// cancel a download, the languages sheet) is wired once for both.
+    ///
+    /// WHY a switch and not one view whose frames change (`AdaptiveLayout`): a list and a grid
+    /// are two different views, and the state that matters here (alerts, the preparation
+    /// screen) lives on this view, outside both. Only the scroll position is lost when the
+    /// window crosses from compact to regular, and that crossing swaps the whole root
+    /// navigation anyway (`SidebarNavigationView.isUsed`).
+    @ViewBuilder
+    private var modelCards: some View {
+        switch layout {
+        case .list: modelList
+        case .grid: modelGrid
+        }
+    }
+
+    /// The single-column list, unchanged: every iPhone, today's iPad window, a compact tile,
+    /// the experiment off.
+    private var modelList: some View {
         List {
             // MARK: - Downloaded section
             // WHY no Section header: parameter:
@@ -185,36 +311,7 @@ struct ModelManagerView: View {
                         .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 0, trailing: 16))
 
                     ForEach(downloadedModels) { model in
-                        ModelCardView(
-                            model: model,
-                            modelManager: modelManager,
-                            onDownloadError: { error in
-                                downloadError = error
-                                showErrorAlert = true
-                            },
-                            // #963: on a pre-A14 device an installed Tiny or Base is greyed
-                            // unless it is the active model; nil everywhere else.
-                            incompatibilityReason: model.downloadedCardIncompatibilityReason(
-                                on: deviceCapabilities,
-                                isActive: modelManager.activeModel == model.identifier
-                            ),
-                            // Issue #193: explicit delete entry point via the
-                            // card's overflow menu. Funnels into the same
-                            // confirmation alert as swipe-to-delete.
-                            onDeleteRequest: {
-                                modelToDelete = model
-                                showDeleteAlert = true
-                            },
-                            // Issue #235: full reset for a failed download via
-                            // the overflow menu. Only wired here — error cards
-                            // always live in the Downloaded section (the
-                            // Available filter excludes the .error state).
-                            onDeletePartialRequest: {
-                                partialModelToDelete = model
-                                showPartialDeleteAlert = true
-                            },
-                            isSupersededByApple: isAppleEngineInUse
-                        )
+                        downloadedCard(model)
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                             if canDelete(model) {
                                 Button(role: .destructive) {
@@ -263,17 +360,7 @@ struct ModelManagerView: View {
                         .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 0, trailing: 16))
 
                     ForEach(availableModels) { model in
-                        ModelCardView(
-                            model: model,
-                            modelManager: modelManager,
-                            onDownloadError: { error in
-                                downloadError = error
-                                showErrorAlert = true
-                            },
-                            // Issue #369: nil for a model this device can run, which
-                            // leaves the card fully interactive as before.
-                            incompatibilityReason: model.incompatibilityReason(on: deviceCapabilities)
-                        )
+                        availableCard(model)
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                         .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
@@ -287,30 +374,7 @@ struct ModelManagerView: View {
             // Placing them as a fixed footer at the bottom keeps the model sections clean
             // and avoids duplicating descriptions across Downloaded/Available sections.
             Section {
-                VStack(alignment: .leading, spacing: 12) {
-                    engineParagraph(
-                        icon: "waveform",
-                        text: "WhisperKit — transcription engine developed by Argmax, optimized for Apple chips. Models trained on OpenAI Whisper."
-                    )
-                    engineParagraph(
-                        icon: "bolt",
-                        text: "Parakeet — transcription engine developed by NVIDIA, optimized for speed. Parakeet TDT models."
-                    )
-                    engineParagraph(
-                        icon: "character.bubble",
-                        text: "Nemotron: transcription engine developed by NVIDIA that transcribes in the language chosen in Settings. Nemotron 3.5 ASR model."
-                    )
-                    if isCohereNanoOffered {
-                        engineParagraph(
-                            icon: "globe",
-                            text: "Cohere: transcription engine developed by Cohere that transcribes in the language chosen in Settings. Cohere Transcribe 2 Nano model, 14 languages."
-                        )
-                    }
-                    engineParagraph(
-                        icon: "iphone",
-                        text: "Apple: speech recognition built into iOS 26, on the device, in the dictation language chosen in Settings. iOS installs its model."
-                    )
-                }
+                engineDescriptions
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
                 .listRowInsets(EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16))
@@ -318,81 +382,136 @@ struct ModelManagerView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .navigationTitle("Models")
         .readableContentWidth()
-        .background(Color.dictusBackground.ignoresSafeArea())
-        // Sync state from onboarding's separate ModelManager instance (Bug #25 fix).
-        // WHY onAppear loadState:
-        // When the user downloads a model during onboarding, a separate ModelManager
-        // writes state to App Group defaults. This view's ModelManager instance may
-        // not reflect that. Calling loadState() on appear re-reads from the shared
-        // UserDefaults so the model shows as downloaded and active.
-        .onAppear {
-            modelManager.loadState()
-        }
-        // Read again on every visit: the transcription language is set on another tab.
-        .task {
-            await appleEngine.refresh()
-        }
-        // Delete confirmation alert
-        .alert("Delete model?", isPresented: $showDeleteAlert, presenting: modelToDelete) { model in
-            Button("Cancel", role: .cancel) { }
-            Button("Delete", role: .destructive) {
-                do {
-                    try modelManager.deleteModel(model.identifier)
-                } catch {
-                    downloadError = error.localizedDescription
-                    showErrorAlert = true
+    }
+
+    /// The adaptive grid (#1179): the same sections in the same order, each a grid of cards.
+    ///
+    /// No swipe to delete here: a swipe action exists only in a `List`. The card's « … » menu
+    /// (#193) carries the same delete and leads to the same confirmation, so nothing is lost.
+    ///
+    /// WHY no readable-width cap: the cap keeps one column of text readable; a grid is what
+    /// uses the rest of the width, and each card stays at least 320 pt wide.
+    private var modelGrid: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                if !downloadedModels.isEmpty {
+                    gridHeader(Text("Downloaded"))
+                    LazyVGrid(columns: gridColumns, alignment: .leading, spacing: 12) {
+                        ForEach(downloadedModels) { model in
+                            downloadedCard(model)
+                        }
+                    }
                 }
+
+                gridHeader(Text("Apple", comment: "Models screen: inline header of the section holding the Apple engine card."))
+                LazyVGrid(columns: gridColumns, alignment: .leading, spacing: 12) {
+                    AppleEngineCardView(modelManager: modelManager, model: appleEngine)
+                }
+
+                if !availableModels.isEmpty {
+                    gridHeader(Text("Available"))
+                    LazyVGrid(columns: gridColumns, alignment: .leading, spacing: 12) {
+                        ForEach(availableModels) { model in
+                            availableCard(model)
+                        }
+                    }
+                }
+
+                engineDescriptions
+                    .padding(.vertical, 16)
+                    // The paragraphs are a column of text: they keep the readable width.
+                    .frame(maxWidth: AdaptiveLayout.readableContentWidth, alignment: .leading)
             }
-        } message: { model in
-            Text("Delete \(model.localizedDisplayName)? The model will be removed from your device.")
+            .padding(.horizontal, 20)
+            .padding(.bottom, 16)
         }
-        // Partial-download delete confirmation alert (issue #235).
-        // WHY no ModelManager error handling here: cleanupFailedModel cannot
-        // throw — file removals are best-effort (try?) and the state reset to
-        // .notDownloaded always happens, moving the card back to "Available".
-        .alert("Delete partial download?", isPresented: $showPartialDeleteAlert, presenting: partialModelToDelete) { model in
-            Button("Cancel", role: .cancel) { }
-            Button("Delete", role: .destructive) {
-                modelManager.cleanupFailedModel(model.identifier)
-            }
-        } message: { model in
-            Text("Delete the partially downloaded files for \(model.localizedDisplayName)? The next download will start from the beginning.")
-        }
-        // Error alert
-        .alert("Error", isPresented: $showErrorAlert) {
-            Button("OK", role: .cancel) { }
-        } message: {
-            if let error = downloadError {
-                Text(error)
-            }
-        }
-        // Issue #144: full-screen overlay during model download / compile / RAM-load.
-        // We watch the live computed property and lift it into a @State binding the
-        // overlay can flip back to nil when it's ready to dismiss.
-        //
-        // Issue #458 put a gate in front of both entry points: a preparation that starts
-        // while a dictation is on screen is not allowed to take the display, and is not
-        // replayed afterwards either.
-        .onChange(of: liveActivePrepModel) { _, newValue in
-            raisePreparationIfAllowed(newValue)
-        }
-        .onAppear {
-            raisePreparationIfAllowed(liveActivePrepModel)
-        }
-        .fullScreenCover(item: Binding<PreparingModelItem?>(
-            get: { preparingModelID.map(PreparingModelItem.init) },
-            set: { preparingModelID = $0?.id }
-        )) { item in
-            ModelLoadingOverlay(
-                modelManager: modelManager,
-                modelIdentifier: item.id,
-                context: .modelSelection,
-                isPresented: Binding(
-                    get: { preparingModelID != nil },
-                    set: { if !$0 { preparingModelID = nil } }
+    }
+
+    /// A section title in the grid, as the list's inline ones: it scrolls with the cards.
+    private func gridHeader(_ title: Text) -> some View {
+        title
+            .font(.dictusSubheading)
+            .foregroundStyle(.secondary)
+            .padding(.top, 12)
+    }
+
+    // MARK: - Cards, shared by the list and the grid
+
+    /// A card of the Downloaded section, with its delete entries.
+    private func downloadedCard(_ model: ModelInfo) -> ModelCardView {
+        ModelCardView(
+            model: model,
+            modelManager: modelManager,
+            onDownloadError: { error in
+                downloadError = error
+                showErrorAlert = true
+            },
+            // #963: on a pre-A14 device an installed Tiny or Base is greyed
+            // unless it is the active model; nil everywhere else.
+            incompatibilityReason: model.downloadedCardIncompatibilityReason(
+                on: deviceCapabilities,
+                isActive: modelManager.activeModel == model.identifier
+            ),
+            // Issue #193: explicit delete entry point via the
+            // card's overflow menu. Funnels into the same
+            // confirmation alert as swipe-to-delete, and is the
+            // only one in the grid (#1179).
+            onDeleteRequest: {
+                modelToDelete = model
+                showDeleteAlert = true
+            },
+            // Issue #235: full reset for a failed download via
+            // the overflow menu. Only wired here — error cards
+            // always live in the Downloaded section (the
+            // Available filter excludes the .error state).
+            onDeletePartialRequest: {
+                partialModelToDelete = model
+                showPartialDeleteAlert = true
+            },
+            isSupersededByApple: isAppleEngineInUse
+        )
+    }
+
+    /// A card of the Available section.
+    private func availableCard(_ model: ModelInfo) -> ModelCardView {
+        ModelCardView(
+            model: model,
+            modelManager: modelManager,
+            onDownloadError: { error in
+                downloadError = error
+                showErrorAlert = true
+            },
+            // Issue #369: nil for a model this device can run, which
+            // leaves the card fully interactive as before.
+            incompatibilityReason: model.incompatibilityReason(on: deviceCapabilities)
+        )
+    }
+
+    /// The engine paragraphs at the foot of the screen, in the list and in the grid.
+    private var engineDescriptions: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            engineParagraph(
+                icon: "waveform",
+                text: "WhisperKit — transcription engine developed by Argmax, optimized for Apple chips. Models trained on OpenAI Whisper."
+            )
+            engineParagraph(
+                icon: "bolt",
+                text: "Parakeet — transcription engine developed by NVIDIA, optimized for speed. Parakeet TDT models."
+            )
+            engineParagraph(
+                icon: "character.bubble",
+                text: "Nemotron: transcription engine developed by NVIDIA that transcribes in the language chosen in Settings. Nemotron 3.5 ASR model."
+            )
+            if isCohereNanoOffered {
+                engineParagraph(
+                    icon: "globe",
+                    text: "Cohere: transcription engine developed by Cohere that transcribes in the language chosen in Settings. Cohere Transcribe 2 Nano model, 14 languages."
                 )
+            }
+            engineParagraph(
+                icon: "iphone",
+                text: "Apple: speech recognition built into iOS 26, on the device, in the dictation language chosen in Settings. iOS installs its model."
             )
         }
     }

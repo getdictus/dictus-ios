@@ -596,7 +596,7 @@ class DictationCoordinator: ObservableObject {
     /// so the call would cost model residency in a backgrounded app for nothing.
     /// Keyboard-side prewarm was deliberately not added in its place: measured at
     /// 1.4% on PR #373, inside the spread of both arms, against holding a session in
-    /// a process under a ~50 MB ceiling while the user is still speaking.
+    /// a process under a memory ceiling (~177 MB measured on iPhone 15 Pro Max (#992), varies by device) while the user is still speaking.
     private func schedulePolishPrewarm() {
         guard dictationOrigin == .app else { return }
         polishPrewarmTask?.cancel()

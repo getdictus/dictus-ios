@@ -24,7 +24,7 @@ reviews:
   path_instructions:
     - path: "DictusKeyboard/**"
       instructions: |
-        This is an iOS keyboard extension with a hard ~50MB memory budget and no
+        This is an iOS keyboard extension with a hard memory budget (~177 MB measured on iPhone 15 Pro Max (#992), varies by device) and no
         UIApplication.shared access. Flag anything that could grow resident
         memory (large buffers, caches, retained images) or that calls app-only
         APIs. The live keyboard layout system is the vendored

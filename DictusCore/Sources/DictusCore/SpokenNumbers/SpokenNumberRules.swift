@@ -91,7 +91,8 @@ struct SpokenNumberRules {
             if isLast, let rewrite = tail(of: piece) {
                 return Rewrite(end: rewrite.end, text: text + gap + rewrite.text)
             }
-            let triggered = isLast && trigger(at: piece.range.upperBound) != nil
+            let triggered = (isLast && trigger(at: piece.range.upperBound) != nil)
+                || (position == 0 && followsNumberingWord(start))
             text += gap + (shouldConvert(piece, triggered: triggered) ? rendered(piece) : sentence.original(piece.range))
             end = piece.range.upperBound
             position += 1
@@ -115,6 +116,21 @@ struct SpokenNumberRules {
             guard start >= 0, start + idiom.words.count <= words.count else { return false }
             return idiom.words.indices.allSatisfy { words[start + $0].key == idiom.words[$0] }
         }
+    }
+
+    // MARK: - What precedes a number
+
+    /// Whether the word before `start` numbers it: "numéro cinq", "n° cinq", "page trois",
+    /// "issue five" (#1215). Only spaces between the two, as between a number and its unit.
+    private func followsNumberingWord(_ start: Int) -> Bool {
+        guard start > 0 else { return false }
+        let gap = words[start].gapBefore
+        guard !gap.isEmpty, gap.allSatisfy({ $0 == " " }) else { return false }
+        let before = words[start - 1]
+        if lexicon.numberingWords.contains(before.key) { return true }
+        // "n°": the degree sign glued to the letter before it.
+        return before.key == "°" && before.gapBefore.isEmpty && start >= 2
+            && lexicon.numberingWords.contains(words[start - 2].key + before.key)
     }
 
     // MARK: - What follows a number

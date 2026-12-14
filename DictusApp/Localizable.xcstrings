@@ -1275,6 +1275,29 @@
         }
       }
     },
+    "A tap on the edge between two letters types the one the word needs, as the iPhone keyboard does. The keys you see do not move. French, English, Spanish and German only." : {
+      "comment" : "Settings › Experiments: footer under Predictive key targets (#949).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Tipp an der Grenze zwischen zwei Buchstaben schreibt den, den das Wort braucht, wie die iPhone-Tastatur. Die sichtbaren Tasten bewegen sich nicht. Nur Französisch, Englisch, Spanisch und Deutsch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un toque en el borde entre dos letras escribe la que necesita la palabra, como el teclado del iPhone. Las teclas que ves no se mueven. Solo francés, inglés, español y alemán."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une frappe à la limite entre deux lettres tape celle dont le mot a besoin, comme le clavier de l’iPhone. Les touches affichées ne bougent pas. Français, anglais, espagnol et allemand uniquement."
+          }
+        }
+      }
+    },
     "about %lld h %lld min saved" : {
       "comment" : "Dictation stats (#728): estimated time saved over typing, hours then minutes.",
       "localizations" : {
@@ -1327,7 +1350,7 @@
       }
     },
     "Accent color" : {
-      "comment" : "Settings › Appearance (#1186): header above the six color swatches.",
+      "comment" : "Settings › Appearance (#1186): header above the color tiles.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1487,6 +1510,28 @@
         }
       }
     },
+    "App icon" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App-Symbol"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icono de la app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icône de l’app"
+          }
+        }
+      }
+    },
     "Appearance" : {
       "comment" : "Settings › Appearance (#1186): the row in Settings and the page title. Shown only while the Pro accent colors switch is on.",
       "localizations" : {
@@ -1506,6 +1551,51 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apparence"
+          }
+        }
+      }
+    },
+    "Apricot" : {
+      "comment" : "Settings › App icon: a pastel orange icon (#1235).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprikose"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Albaricoque"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abricot"
+          }
+        }
+      }
+    },
+    "Available with Dictus Pro." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verfügbar mit Dictus Pro."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disponible con Dictus Pro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disponible avec Dictus Pro."
           }
         }
       }
@@ -1601,6 +1691,52 @@
         }
       }
     },
+    "Custom" : {
+      "comment" : "Settings › Appearance (#1235): the accent color the user picks with the system color picker.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personnalisée"
+          }
+        }
+      }
+    },
+    "Dark" : {
+      "comment" : "Settings › Appearance (#1235): chip showing the custom color's dark-mode fill.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dunkel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscuro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sombre"
+          }
+        }
+      }
+    },
     "Days with a dictation" : {
       "comment" : "Dictation stats screen (#728): number of days with at least one word.",
       "localizations" : {
@@ -1623,48 +1759,94 @@
         }
       }
     },
-    "Gold" : {
-      "comment" : "Settings › Appearance (#1186): the accent color Or.",
+    "Dictus blue" : {
+      "comment" : "Settings › App icon: the default icon, the brand blue (#1235).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gold"
+            "value" : "Dictus-Blau"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oro"
+            "value" : "Azul Dictus"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Or"
+            "value" : "Bleu Dictus"
           }
         }
       }
     },
-    "Graphite" : {
-      "comment" : "Settings › Appearance (#1186): the accent color Graphite, a blue grey.",
+    "Dictus keeps the hue and adjusts the lightness so text on the color stays readable, in light and dark mode." : {
+      "comment" : "Settings › Appearance (#1235): footer under the swatches when the custom color is selected.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Graphit"
+            "value" : "Dictus behält den Farbton und passt die Helligkeit an, damit Text auf der Farbe im hellen und im dunklen Modus lesbar bleibt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grafito"
+            "value" : "Dictus conserva el tono y ajusta la luminosidad para que el texto sobre el color siga siendo legible, en modo claro y oscuro."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Graphite"
+            "value" : "Dictus garde la teinte et ajuste la clarté pour que le texte sur la couleur reste lisible, en mode clair comme en mode sombre."
+          }
+        }
+      }
+    },
+    "Honey" : {
+      "comment" : "A pastel yellow (#1235): an accent color in Settings › Appearance, and an icon in Settings › App icon.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Honig"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miel"
+          }
+        }
+      }
+    },
+    "Lagoon" : {
+      "comment" : "A pastel blue-green (#1235): an accent color in Settings › Appearance, and an icon in Settings › App icon.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagune"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laguna"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagon"
           }
         }
       }
@@ -1691,6 +1873,75 @@
         }
       }
     },
+    "Lavender" : {
+      "comment" : "A pastel blue-violet (#1235): an accent color in Settings › Appearance, and an icon in Settings › App icon.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lavendel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lavanda"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lavande"
+          }
+        }
+      }
+    },
+    "Light" : {
+      "comment" : "Settings › Appearance (#1235): chip showing the custom color's light-mode fill.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hell"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clair"
+          }
+        }
+      }
+    },
+    "Lilac" : {
+      "comment" : "Settings › App icon: a pastel pink-violet icon (#1235).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flieder"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lila"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lilas"
+          }
+        }
+      }
+    },
     "Longest streak" : {
       "comment" : "Dictation stats screen (#728): the longest run of consecutive days with a dictation.",
       "localizations" : {
@@ -1702,6 +1953,29 @@
         }
       }
     },
+    "Mint" : {
+      "comment" : "A pastel green (#1235): an accent color in Settings › Appearance, and an icon in Settings › App icon.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minze"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menthe"
+          }
+        }
+      }
+    },
     "My week with Dictus" : {
       "comment" : "Dictation stats (#728): the share sheet's title for the image.",
       "localizations" : {
@@ -1709,6 +1983,300 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ma semaine avec Dictus"
+          }
+        }
+      }
+    },
+    "Only the icon on the Home Screen changes, not the colors of the app. iOS confirms each change." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur das Symbol auf dem Home-Bildschirm ändert sich, nicht die Farben der App. iOS bestätigt jede Änderung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo cambia el icono de la pantalla de inicio, no los colores de la app. iOS confirma cada cambio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seule l’icône de l’écran d’accueil change, pas les couleurs de l’app. iOS confirme chaque changement."
+          }
+        }
+      }
+    },
+    "Peach" : {
+      "comment" : "Settings › Appearance (#1235): the pastel accent color Pêche.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pfirsich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melocotón"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pêche"
+          }
+        }
+      }
+    },
+    "Pick a custom color" : {
+      "comment" : "Settings › Appearance (#1235): VoiceOver label of the system color well on the Custom tile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Farbe wählen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir un color personalizado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir une couleur personnalisée"
+          }
+        }
+      }
+    },
+    "Picked" : {
+      "comment" : "Settings › Appearance (#1235): chip showing the color picked for Custom.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewählt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisie"
+          }
+        }
+      }
+    },
+    "Pistachio" : {
+      "comment" : "Settings › App icon: a pastel yellow-green icon (#1235).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pistazie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pistacho"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pistache"
+          }
+        }
+      }
+    },
+    "Rose" : {
+      "comment" : "A pastel pink (#1235): an accent color in Settings › Appearance, and an icon in Settings › App icon.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosé"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rose"
+          }
+        }
+      }
+    },
+    "Share my figure" : {
+      "comment" : "Dictation stats (#728): VoiceOver label of the share button.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager mon chiffre"
+          }
+        }
+      }
+    },
+    "Share of the words in your History, by the language detected in the text of each dictation." : {
+      "comment" : "Dictation stats screen (#728): where the languages come from. Detected on the device from the text, not taken from the language setting.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Part des mots de votre Historique, selon la langue détectée dans le texte de chaque dictée."
+          }
+        }
+      }
+    },
+    "Shows the words you dictated over the last 7 days on Home, with the time saved, a detailed stats screen in Dictus Pro, and an image to share. Computed on this %@ only." : {
+      "comment" : "Settings › Keyboard › Experiments: footer of the dictation stats toggle (#728). The argument is « iPhone » or « iPad ».",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche sur l’Accueil les mots dictés ces 7 derniers jours avec le temps gagné, un écran de statistiques détaillées dans Dictus Pro et une image à partager. Calculé sur cet %@ uniquement."
+          }
+        }
+      }
+    },
+    "Since you started" : {
+      "comment" : "Dictation stats screen (#728): totals since the first counted dictation.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depuis le début"
+          }
+        }
+      }
+    },
+    "Speaking pace" : {
+      "comment" : "Dictation stats screen (#728): words per minute of speech.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Débit de parole"
+          }
+        }
+      }
+    },
+    "Streak" : {
+      "comment" : "Dictation stats screen (#728): section header.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Série"
+          }
+        }
+      }
+    },
+    "Text" : {
+      "comment" : "Settings › Appearance (#1235): chip showing the custom color's light-mode text tone.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte"
+          }
+        }
+      }
+    },
+    "The app, the keyboard, the logo and the Live Activity use this color." : {
+      "comment" : "Settings › Appearance (#1235): footer under the swatches for a Dictus Pro subscriber.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App, die Tastatur, das Logo und die Live-Aktivität verwenden diese Farbe."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app, el teclado, el logo y la Actividad en vivo usan este color."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app, le clavier, le logo et la Live Activity prennent cette couleur."
+          }
+        }
+      }
+    },
+    "The icon could not be changed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Symbol konnte nicht geändert werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cambiar el icono."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’icône n’a pas pu être changée."
+          }
+        }
+      }
+    },
+    "iPhone Duo: split keyboard" : {
+      "comment" : "Experiments switch (issue #1190).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo: geteilte Tastatur"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo: teclado dividido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Duo : clavier séparé"
           }
         }
       }
@@ -5284,7 +5852,7 @@
       }
     },
     "Experiments" : {
-      "comment" : "Settings › Keyboard: the row and page title for keyboard features under test (TestFlight and Debug only).",
+      "comment" : "Settings: the row and page title for features under test (#1203, TestFlight and Debug only).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5302,6 +5870,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Expériences"
+          }
+        }
+      }
+    },
+    "Features still being tested, off by default. TestFlight and Debug builds only." : {
+      "comment" : "Settings: footer under the Experiments row (#1203), shown in TestFlight and Debug builds only.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funktionen, die noch getestet werden, standardmäßig aus. Nur in TestFlight- und Debug-Builds."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciones aún en pruebas, desactivadas por defecto. Solo en compilaciones TestFlight y Debug."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonctions encore en test, désactivées par défaut. Builds TestFlight et Debug uniquement."
           }
         }
       }
@@ -5697,29 +6288,6 @@
         }
       }
     },
-    "Keyboard features still being tested, off by default." : {
-      "comment" : "Settings › Keyboard: footer under the Experiments row.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tastaturfunktionen, die noch getestet werden, standardmäßig aus."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Funciones del teclado aún en pruebas, desactivadas por defecto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fonctions du clavier encore en test, désactivées par défaut."
-          }
-        }
-      }
-    },
     "Learned words" : {
       "comment" : "Settings › Keyboard: section header for the learned-words dictionary.",
       "localizations" : {
@@ -6019,25 +6587,25 @@
         }
       }
     },
-    "Orchid" : {
-      "comment" : "Settings › Appearance (#1186): the accent color Orchidée, a pink purple.",
+    "On an iPhone Duo open and held upright, the keyboard's ☰ menu can split the keyboard in two halves for your thumbs. Folded or turned, the keyboard stays joined." : {
+      "comment" : "Footer of the iPhone Duo split keyboard switch on the Experiments page (issue #1190).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Orchidee"
+            "value" : "Auf einem aufgeklappten, aufrecht gehaltenen iPhone Duo kann das ☰-Menü der Tastatur sie für die Daumen in zwei Hälften teilen. Zugeklappt oder gedreht bleibt die Tastatur verbunden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Orquídea"
+            "value" : "En un iPhone Duo abierto y en vertical, el menú ☰ del teclado puede dividirlo en dos mitades para los pulgares. Plegado o girado, el teclado queda unido."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Orchidée"
+            "value" : "Sur un iPhone Duo ouvert et tenu droit, le menu ☰ du clavier peut le séparer en deux moitiés pour les pouces. Plié ou tourné, le clavier reste joint."
           }
         }
       }
@@ -6061,6 +6629,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Coller la transcription"
+          }
+        }
+      }
+    },
+    "Predictive key targets" : {
+      "comment" : "Settings › Experiments (test builds only): switch for choosing the letter of a tap between two keys from the word being typed (#949).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorausschauende Tastenzonen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zonas de tecla predictivas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zones de touche prédictives"
           }
         }
       }
@@ -6318,28 +6909,6 @@
         }
       }
     },
-    "Share my figure" : {
-      "comment" : "Dictation stats (#728): VoiceOver label of the share button.",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partager mon chiffre"
-          }
-        }
-      }
-    },
-    "Share of the words in your History, by the language detected in the text of each dictation." : {
-      "comment" : "Dictation stats screen (#728): where the languages come from. Detected on the device from the text, not taken from the language setting.",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Part des mots de votre Historique, selon la langue détectée dans le texte de chaque dictée."
-          }
-        }
-      }
-    },
     "Show swipe trail" : {
       "comment" : "Settings › Keyboard › Experiments: toggle for drawing the finger's path while swipe typing.",
       "localizations" : {
@@ -6359,28 +6928,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher la trace"
-          }
-        }
-      }
-    },
-    "Shows the words you dictated over the last 7 days on Home, with the time saved, a detailed stats screen in Dictus Pro, and an image to share. Computed on this %@ only." : {
-      "comment" : "Settings › Keyboard › Experiments: footer of the dictation stats toggle (#728). The argument is « iPhone » or « iPad ».",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Affiche sur l’Accueil les mots dictés ces 7 derniers jours avec le temps gagné, un écran de statistiques détaillées dans Dictus Pro et une image à partager. Calculé sur cet %@ uniquement."
-          }
-        }
-      }
-    },
-    "Since you started" : {
-      "comment" : "Dictation stats screen (#728): totals since the first counted dictation.",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Depuis le début"
           }
         }
       }
@@ -6454,28 +7001,6 @@
         }
       }
     },
-    "Speaking pace" : {
-      "comment" : "Dictation stats screen (#728): words per minute of speech.",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Débit de parole"
-          }
-        }
-      }
-    },
-    "Streak" : {
-      "comment" : "Dictation stats screen (#728): section header.",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Série"
-          }
-        }
-      }
-    },
     "Swipe to delete words" : {
       "comment" : "Settings › Keyboard › Typing: toggle for sliding left from the delete key to erase word by word (#609).",
       "localizations" : {
@@ -6522,52 +7047,6 @@
         }
       }
     },
-    "Teal" : {
-      "comment" : "Settings › Appearance (#1186): the accent color Sarcelle, a blue green.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Petrol"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verde azulado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sarcelle"
-          }
-        }
-      }
-    },
-    "The app and the keyboard use this color." : {
-      "comment" : "Settings › Appearance (#1186): footer under the swatches for a Dictus Pro user.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die App und die Tastatur verwenden diese Farbe."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La app y el teclado usan este color."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’app et le clavier utilisent cette couleur."
-          }
-        }
-      }
-    },
     "Time saved" : {
       "comment" : "Dictation stats screen (#728): every day added up, an estimate.",
       "localizations" : {
@@ -6586,6 +7065,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le temps gagné est une estimation : vos mots tapés à 52 mots par minute, la vitesse mesurée sur un clavier d’iPhone (Ruan et al., 2017), moins le temps passé à les dire."
+          }
+        }
+      }
+    },
+    "Trackpad: one finger only" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle that makes the space-bar trackpad follow only the finger that started it (#950).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad: nur ein Finger"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad: un solo dedo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad : un seul doigt"
           }
         }
       }
@@ -7816,29 +8318,6 @@
         }
       }
     },
-    "Violet" : {
-      "comment" : "Settings › Appearance (#1186): the accent color Violet.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Violett"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Violeta"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Violet"
-          }
-        }
-      }
-    },
     "Voice dictation that stays on your iPhone" : {
       "comment" : "Dictation stats share image (#728): the tagline at the bottom.",
       "localizations" : {
@@ -7938,6 +8417,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quand une dictée n’a pas pu être insérée, le clavier la propose pendant 10 minutes dans une pastille qui la colle dans le champ en cours. Elle n’est jamais tapée plus tard toute seule."
+          }
+        }
+      }
+    },
+    "While you hold the space bar to move the cursor, another finger on the keyboard does nothing: the cursor stays where your thumb puts it." : {
+      "comment" : "Settings › Keyboard › Experiments: footer of the « Trackpad: one finger only » toggle (#950).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Während Sie die Leertaste halten, um den Cursor zu bewegen, bewirkt ein weiterer Finger auf der Tastatur nichts: Der Cursor bleibt, wo Ihr Daumen ihn hinsetzt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras mantiene pulsada la barra espaciadora para mover el cursor, otro dedo sobre el teclado no hace nada: el cursor se queda donde lo pone el pulgar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendant que vous maintenez la barre d'espace pour déplacer le curseur, un autre doigt posé sur le clavier ne fait rien : le curseur reste là où votre pouce le met."
           }
         }
       }

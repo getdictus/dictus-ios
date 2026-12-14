@@ -38,6 +38,10 @@ struct SpokenNumberLexicon {
     /// Words after a number that make it a quantity worth writing in digits even below 13:
     /// currencies, measures, "ans". Kept as spoken.
     let unitWords: Set<String>
+    /// Words that number what follows them: a cardinal right after one is written in digits
+    /// whatever its size ("numéro cinq" → "numéro 5", #1215). "n°" is listed as written; the
+    /// sentence reads it as the letter, then the degree sign.
+    let numberingWords: Set<String>
     /// Word sequences after a number that are written as a symbol: "pour cent" → "%".
     let percentWords: [[String]]
     /// How the percent sign follows the number: " %" in French, "%" in English.
@@ -94,6 +98,7 @@ struct SpokenNumberLexicon {
             "km", "kilomètre", "kilomètres", "mètre", "mètres", "m", "centimètre", "centimètres", "cm",
             "millimètre", "millimètres", "mm", "degré", "degrés", "°", "heure", "heures"
         ],
+        numberingWords: ["numéro", "n°", "issue", "pr", "page", "chapitre"],
         percentWords: [["pour", "cent"], ["pourcent"], ["pourcents"]],
         percentSign: " %",
         months: [
@@ -144,6 +149,7 @@ struct SpokenNumberLexicon {
             "kilo", "kilos", "kg", "gram", "grams", "kilometer", "kilometers", "km", "mile", "miles",
             "meter", "meters", "foot", "feet", "inch", "inches", "liter", "liters", "degree", "degrees", "°"
         ],
+        numberingWords: ["number", "issue", "page", "chapter"],
         percentWords: [["percent"], ["per", "cent"]],
         percentSign: "%",
         months: [

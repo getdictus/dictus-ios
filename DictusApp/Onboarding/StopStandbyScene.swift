@@ -534,9 +534,9 @@ private struct SceneMicButton: View {
     var body: some View {
         Image(systemName: "mic.fill")
             .font(.system(size: 14, weight: .semibold))
-            .foregroundColor(.white)
+            .foregroundColor(.dictusOnAccent)
             .frame(width: diameter, height: diameter)
-            .background(Circle().fill(Color.dictusAccent))
+            .background(Circle().fill(Color.dictusAccentSurface))
     }
 }
 

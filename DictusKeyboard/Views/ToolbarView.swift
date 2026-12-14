@@ -322,8 +322,18 @@ struct ToolbarView: View {
             suggestions: suggestions,
             mode: suggestionMode,
             onTap: { index in onSuggestionTap?(index) },
-            slotHeight: metrics.controlHeight
+            slotHeight: metrics.controlHeight,
+            hitOutsets: suggestionHitOutsets
         )
+    }
+
+    /// On the iPhone the slots run from the bar's leading margin to the mic, and the space
+    /// around them is theirs to take taps on too: the top padding above them, the side margin
+    /// before the first, and the `HStack`'s gap before the mic (8 pt, its default spacing).
+    /// The iPad's centred slots (`centredSuggestions`) reach only their own edges.
+    private var suggestionHitOutsets: EdgeInsets {
+        guard metrics.suggestionSlotWidth == nil else { return EdgeInsets() }
+        return EdgeInsets(top: metrics.topPadding, leading: metrics.sideMargin, bottom: 0, trailing: 8)
     }
 
     /// The one occupant of the centre slot, resolved by the priority table in
@@ -1194,9 +1204,48 @@ struct ToolbarView: View {
 ///
 /// Lives here rather than in its own file because it has no other caller and a new
 /// file would mean editing `project.pbxproj`.
-private struct ToolbarPasteControl: UIViewRepresentable {
+///
+/// WHY an identity keyed on the accent drawn (#1186): `UIPasteControl` cannot be
+/// recoloured. Its configuration is immutable once built, and setting
+/// `configuration.baseBackgroundColor` afterwards raises an assertion
+/// (`_UIImmutablePasteControlConfiguration`) that ended the keyboard on the simulator. It
+/// also resolves a light/dark colour once, when built. A control swapped by hand inside a
+/// container stayed blank until the next trait change (simulator, iOS 26.5). So a change of
+/// the value drawn (a new colour, or an appearance whose value differs) gives the
+/// representable a new identity, and SwiftUI builds a new control through `makeUIView`, the
+/// path that draws at once. The shipped blue is one value in both appearances, so with the
+/// switches off the key never moves and the control lives as it did before #1186.
+///
+/// The key holds both values drawn, fill and ink (#1235): a pastel fill carries navy, blue
+/// carries white, and a change of either must build a new control.
+private struct ToolbarPasteControl: View {
     /// The pill's height. The width stays the control's own, which fits its title.
     let height: CGFloat
+    let onPaste: ([NSItemProvider]) -> Void
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        // Reading the theme here makes this body depend on it (Observation).
+        let appearance: AccentAppearance = colorScheme == .dark ? .dark : .light
+        let swatch = AccentTheme.shared.choice.swatch(appearance)
+        let drawn = PasteControlColours(background: swatch.surface, foreground: swatch.onSurface)
+        PasteControlRepresentable(height: height, appearance: appearance, onPaste: onPaste)
+            .id(drawn)
+    }
+}
+
+/// The two values a `UIPasteControl` freezes at creation, as the identity that rebuilds it.
+private struct PasteControlColours: Hashable {
+    let background: UInt
+    let foreground: UInt
+}
+
+/// The `UIPasteControl` itself, built once per identity of `ToolbarPasteControl`.
+private struct PasteControlRepresentable: UIViewRepresentable {
+    let height: CGFloat
+    /// The appearance the colour is resolved for (see `ToolbarPasteControl`).
+    let appearance: AccentAppearance
     let onPaste: ([NSItemProvider]) -> Void
 
     func makeCoordinator() -> PasteTarget {
@@ -1204,11 +1253,13 @@ private struct ToolbarPasteControl: UIViewRepresentable {
     }
 
     func makeUIView(context: Context) -> UIPasteControl {
+        let traits = UITraitCollection(userInterfaceStyle: appearance == .dark ? .dark : .light)
         let configuration = UIPasteControl.Configuration()
         configuration.displayMode = .iconAndLabel
         configuration.cornerStyle = .capsule
-        configuration.baseBackgroundColor = UIColor(Color.dictusAccent)
-        configuration.baseForegroundColor = .white
+        // The accent as a fill and its ink (#1235): white on blue, navy on a pastel.
+        configuration.baseBackgroundColor = UIColor(Color.dictusAccentSurface).resolvedColor(with: traits)
+        configuration.baseForegroundColor = UIColor(Color.dictusOnAccent).resolvedColor(with: traits)
         let control = UIPasteControl(configuration: configuration)
         // `target` is weak; SwiftUI keeps the coordinator alive as long as the view.
         control.target = context.coordinator

@@ -1,13 +1,15 @@
 // DictusApp/Views/KeyboardExperimentsView.swift
-// Settings › Keyboard › Experiments: features under test, off by default, the user's opt-in.
+// Settings › Experiments: features under test, off by default, test builds only (#1203).
 import SwiftUI
 import DictusCore
 
-/// The switches for keyboard features still being measured.
+/// The switches for features still being measured, the keyboard's and the app's.
 ///
-/// Reached only from `KeyboardSettingsView`, while
-/// `KeyboardFeatureSettings.isExperimentsPageVisible` is true (every build since 2.1). Each
-/// switch takes its key from `SharedKeys` and its default from
+/// Reached only from Settings (`SettingsPage.experiments`), in Debug and TestFlight builds
+/// (`ExperimentsMenu`, #1203). From 2.1 to #1203 it sat under Settings › Keyboard and showed
+/// on every build, the App Store one included. Its switch identifiers keep the
+/// `settings.keyboard.experiments.` prefix they had there, so scripted tests still find
+/// them, and every switch keeps its App Group key and stored value. Each switch takes its key from `SharedKeys` and its default from
 /// `KeyboardFeatureSettings.Defaults`; the one rule between them, adaptive touch acting
 /// only on top of spatial autocorrect, is the type's `isAdaptiveTouchEffective`.
 ///
@@ -17,10 +19,11 @@ import DictusCore
 /// The dictation stats (#728) are the app's too: Home's figure and its stats screen.
 ///
 /// Since 2.1 only adaptive touch was left here among the keyboard features, and the
-/// retroactive correction (#980) joined it: spatial autocorrect, the bilingual check,
+/// retroactive correction (#980) and predictive key targets (#949) joined it: spatial autocorrect, the bilingual check,
 /// the English settings, the letter before the apostrophe, everyday French words, the
 /// suggestion bar, swipe typing and the paste pill are on by default and switched on the
-/// Keyboard page (`KeyboardSettingsView`), on every build. The « iPad layout » switch
+/// Keyboard page (`KeyboardSettingsView`), on every build. The trackpad's one-finger rule
+/// (#950) is the third keyboard experiment. The « iPad layout » switch
 /// (#1174) is the app's, not the keyboard's: it lives here because this is the one
 /// Experiments page. The « iPad keyboard » switch (#1178) is the keyboard's, Debug builds
 /// only.
@@ -37,6 +40,21 @@ struct KeyboardExperimentsView: View {
     /// #980: the next word may correct the word before it. Off by default, like adaptive touch.
     @AppStorage(SharedKeys.keyboardRetroactiveCorrection, store: UserDefaults(suiteName: AppGroup.identifier))
     private var retroactiveCorrection = KeyboardFeatureSettings.Defaults.retroactiveCorrection
+
+    /// #949: a tap on the edge between two letters types the one the word needs. Off by
+    /// default; the keyboard reads it at its next appearance (`isKeyTargetsEffective`).
+    @AppStorage(SharedKeys.keyboardKeyTargets, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var keyTargets = KeyboardFeatureSettings.Defaults.keyTargets
+
+    /// #950: while the space bar is a trackpad, a second finger moves nothing. Off by default.
+    @AppStorage(SharedKeys.keyboardTrackpadOwnFinger, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var trackpadOwnFinger = KeyboardFeatureSettings.Defaults.trackpadOwnFinger
+
+    /// #1190: the iPhone Duo's split keyboard. On, the keyboard's ☰ panel offers « Joint » /
+    /// « Séparé » on a foldable iPhone; the keyboard reads it at its next layout
+    /// (`isDuoSplitEffective`). Off by default.
+    @AppStorage(SharedKeys.keyboardDuoSplit, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var duoSplit = KeyboardFeatureSettings.Defaults.duoSplit
 
     @AppStorage(SharedKeys.dictationSpokenNumbersToDigits, store: UserDefaults(suiteName: AppGroup.identifier))
     private var spokenNumbersToDigits = KeyboardFeatureSettings.Defaults.spokenNumbersToDigits
@@ -84,6 +102,9 @@ struct KeyboardExperimentsView: View {
         List {
             adaptiveTouchSection
             retroactiveCorrectionSection
+            keyTargetsSection
+            trackpadOwnFingerSection
+            duoSplitSection
             iPadLayoutSection
             #if DEBUG
             iPadKeyboardSection
@@ -95,11 +116,7 @@ struct KeyboardExperimentsView: View {
             if AccentSettings.forThisProcess().areSwitchesAvailable {
                 accentSection
             }
-            // #728: test builds only, like the two above; the App Store build's stats stay
-            // off whatever the switch says (`isDictationStatsEffective`).
-            if BuildChannel.current != .appStore {
-                dictationStatsSection
-            }
+            dictationStatsSection
         }
         .scrollContentBackground(.hidden)
         .background(Color.dictusBackground.ignoresSafeArea())
@@ -153,6 +170,39 @@ struct KeyboardExperimentsView: View {
                 .accessibilityIdentifier("settings.keyboard.experiments.retroactiveCorrection")
         } footer: {
             Text("In French, the next word can correct the one before it: « une machine a laver » becomes « une machine à laver ». Undo puts both words back.")
+        }
+    }
+
+    /// #949: the letter of a tap on the edge between two keys, from the word being typed.
+    /// French, English, Spanish and German (the languages that ship a dictionary).
+    private var keyTargetsSection: some View {
+        Section {
+            Toggle("Predictive key targets", isOn: $keyTargets)
+                .accessibilityIdentifier("settings.keyboard.experiments.keyTargets")
+        } footer: {
+            Text("A tap on the edge between two letters types the one the word needs, as the iPhone keyboard does. The keys you see do not move. French, English, Spanish and German only.")
+        }
+    }
+
+    /// #950: the space-bar trackpad follows only the finger that started it. The keyboard
+    /// reads the switch at its next appearance.
+    private var trackpadOwnFingerSection: some View {
+        Section {
+            Toggle("Trackpad: one finger only", isOn: $trackpadOwnFinger)
+                .accessibilityIdentifier("settings.keyboard.experiments.trackpadOwnFinger")
+        } footer: {
+            Text("While you hold the space bar to move the cursor, another finger on the keyboard does nothing: the cursor stays where your thumb puts it.")
+        }
+    }
+
+    /// The iPhone Duo's split keyboard (#1190). Shown on every device, like « iPad layout »: on
+    /// any other iPhone it changes nothing, which its footer says.
+    private var duoSplitSection: some View {
+        Section {
+            Toggle("iPhone Duo: split keyboard", isOn: $duoSplit)
+                .accessibilityIdentifier("settings.keyboard.experiments.duoSplit")
+        } footer: {
+            Text("On an iPhone Duo open and held upright, the keyboard's ☰ menu can split the keyboard in two halves for your thumbs. Folded or turned, the keyboard stays joined.")
         }
     }
 
@@ -272,7 +322,11 @@ struct KeyboardExperimentsView: View {
         } footer: {
             Text("Pro accent colors: Appearance in Settings, where Dictus Pro subscribers pick their color. Adjusted blue: a blue that is easier to read in light mode, for everyone. TestFlight and Debug builds only.")
         }
-        .onChange(of: proPalette) { _, _ in AccentTheme.shared.reload() }
+        .onChange(of: proPalette) { _, _ in
+            AccentTheme.shared.reload()
+            // Off brings the primary icon back; on restores the pastel icon chosen before.
+            AppIconSwitcher.apply()
+        }
         .onChange(of: adjustedBlue) { _, _ in AccentTheme.shared.reload() }
     }
 

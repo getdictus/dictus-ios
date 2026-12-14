@@ -34,6 +34,16 @@ struct HistoryView: View {
     /// navigation bars, and the back button already is the way out.
     var isPushed = false
 
+    /// The record shown beside the list, when this screen is a column of the iPad sidebar
+    /// layout (#1179) rather than a sheet or a push. Nil everywhere else.
+    ///
+    /// WHY a binding the sidebar owns: the record is drawn in the next column, which is the
+    /// sidebar's, and the choice has to outlive this view when the user goes to another
+    /// screen and comes back, as Settings' page does (#1176). A row writes the choice; the
+    /// binding reads back the record actually shown (`HistoryColumnSelection`), which is the
+    /// one highlighted.
+    var columnSelection: Binding<UUID?>?
+
     /// What the search field holds (#621). Empty shows every record.
     @State private var query = ""
 
@@ -44,7 +54,9 @@ struct HistoryView: View {
     }
 
     var body: some View {
-        if isPushed {
+        // A column has no stack of its own either: the split view gives it its bar, and the
+        // sidebar, not a close chevron, is the way back to Home.
+        if isPushed || columnSelection != nil {
             content
         } else {
             NavigationStack {
@@ -82,12 +94,7 @@ struct HistoryView: View {
         .navigationTitle("History")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $selection) { record in
-            // A shared voice note opens on its Summary + Transcript screen (#620).
-            if record.source == .sharedFile {
-                VoiceNoteResultView(noteID: record.id)
-            } else {
-                TranscriptionDetailView(record: record)
-            }
+            HistoryRecordDetail(record: record)
         }
     }
 
@@ -225,11 +232,22 @@ struct HistoryView: View {
                     // Guarded as well as locked below: a switched-off history is
                     // shown, not opened (#216 decision 5).
                     guard isAvailable else { return }
-                    selection = record
+                    if let columnSelection {
+                        columnSelection.wrappedValue = record.id
+                    } else {
+                        selection = record
+                    }
                 } label: {
                     HistoryCard(record: record)
+                        .overlay {
+                            if isShownInColumn(record) {
+                                RoundedRectangle(cornerRadius: 16)
+                                    .strokeBorder(Color.dictusAccent, lineWidth: 2)
+                            }
+                        }
                 }
                 .buttonStyle(GlassPressStyle(pressedScale: 0.98))
+                .accessibilityAddTraits(isShownInColumn(record) ? .isSelected : [])
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
                 .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
@@ -272,6 +290,11 @@ struct HistoryView: View {
             }
         }
         .proFeatureContent(isAvailable: isAvailable)
+    }
+
+    /// Whether `record` is the one the next column shows. Always false outside the column.
+    private func isShownInColumn(_ record: TranscriptionRecord) -> Bool {
+        columnSelection?.wrappedValue == record.id
     }
 
     private func delete(_ record: TranscriptionRecord) {
@@ -323,6 +346,49 @@ struct HistoryView: View {
         }
         .padding(32)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+// MARK: - Detail
+
+/// One record in full: what a row opens, pushed over the list in the sheet and the Pro hub,
+/// or in the next column on an iPad (#1179).
+struct HistoryRecordDetail: View {
+    let record: TranscriptionRecord
+
+    var body: some View {
+        // A shared voice note opens on its Summary + Transcript screen (#620).
+        if record.source == .sharedFile {
+            VoiceNoteResultView(noteID: record.id)
+        } else {
+            TranscriptionDetailView(record: record)
+        }
+    }
+}
+
+// MARK: - Opening the column
+
+/// Opens History as a column of the iPad sidebar layout (#1179), in place of Home's sheet.
+///
+/// WHY AN ENVIRONMENT VALUE: Home's hint and swipe are what open History, and only the
+/// sidebar can show it as a column. The sidebar installs this around Home; everywhere else
+/// (every iPhone, a compact window, the switch off) it is nil and Home opens today's sheet.
+struct OpenHistoryColumnAction {
+    let open: () -> Void
+
+    func callAsFunction() {
+        open()
+    }
+}
+
+private struct OpenHistoryColumnKey: EnvironmentKey {
+    static let defaultValue: OpenHistoryColumnAction? = nil
+}
+
+extension EnvironmentValues {
+    var openHistoryColumn: OpenHistoryColumnAction? {
+        get { self[OpenHistoryColumnKey.self] }
+        set { self[OpenHistoryColumnKey.self] = newValue }
     }
 }
 

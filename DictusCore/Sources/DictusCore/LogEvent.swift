@@ -608,6 +608,9 @@ public enum LogEvent: Sendable {
     case appWillResignActive
     case appDidEnterBackground
     case appWhisperKitLoaded(modelName: String)
+    /// DictusApp asked the system for an App Store rating (#448), in `version`. Only that
+    /// it asked: the app cannot know whether the sheet appeared or what the user did.
+    case reviewPromptRequested(version: String)
     case deviceCapabilitySnapshot(model: String, ramGB: Int, availableMemoryMB: Int, thermalState: String)
 
     // MARK: Polish
@@ -831,6 +834,7 @@ public enum LogEvent: Sendable {
              .keyboardDidAppear, .keyboardMicTapped,
              .dictationMessageSet, .dictationMessageDisplayed,
              .appLaunched, .appLaunchState, .appBackgroundSessionEvents, .appWhisperKitLoaded,
+             .reviewPromptRequested,
              .logExportCompleted,
              .deviceCapabilitySnapshot,
              .liveActivityStarted, .liveActivityTransition, .liveActivityEnded,
@@ -1147,6 +1151,8 @@ public enum LogEvent: Sendable {
             return ""
         case .appWhisperKitLoaded(let modelName):
             return "model=\(modelName)"
+        case .reviewPromptRequested(let version):
+            return "version=\(version)"
 
         // Animation
         case .dictationMessageSet(let reason, let owner, let visible):
@@ -1392,7 +1398,7 @@ extension LogEvent {
             return .lifecycle
         case .appLaunched, .appLaunchState, .appBackgroundSessionEvents, .appDidBecomeActive,
              .appWillResignActive,
-             .appDidEnterBackground, .appWhisperKitLoaded, .deviceCapabilitySnapshot:
+             .appDidEnterBackground, .appWhisperKitLoaded, .reviewPromptRequested, .deviceCapabilitySnapshot:
             return .lifecycle
         // Polish is the stage after the STT result and before the App Group
         // write, so it reads with the transcription stream rather than as a
@@ -1504,6 +1510,7 @@ extension LogEvent {
         case .appWillResignActive: return "appWillResignActive"
         case .appDidEnterBackground: return "appDidEnterBackground"
         case .appWhisperKitLoaded: return "appWhisperKitLoaded"
+        case .reviewPromptRequested: return "reviewPromptRequested"
         case .overlayShown: return "overlayShown"
         case .overlayHidden: return "overlayHidden"
         case .statusChanged: return "statusChanged"

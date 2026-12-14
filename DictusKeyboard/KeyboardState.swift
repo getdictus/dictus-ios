@@ -1364,8 +1364,8 @@ class KeyboardState: ObservableObject {
     /// Start recording: set local state, then signal DictusApp.
     ///
     /// WHY the keyboard doesn't record directly:
-    /// WhisperKit requires loading ML models (~50-200MB) which exceeds the keyboard
-    /// extension's ~50MB memory limit. The actual recording runs in DictusApp.
+    /// WhisperKit requires loading ML models (~50-200MB) into the keyboard extension,
+    /// whose memory limit is ~177 MB measured on iPhone 15 Pro Max (#992) and varies by device. The actual recording runs in DictusApp.
     ///
     /// Flow (Wispr Flow-inspired):
     /// 1. Set local state to .requested (recording overlay appears immediately)

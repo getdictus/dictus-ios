@@ -22,8 +22,9 @@ public extension Color {
     // redraws when the theme changes. With both test switches off, or on the App Store,
     // the theme is the shipped blue, built as the same `Color(hex:)` values as before.
     //
-    // The logo, the icon tile and the bitmaps are the brand, not the accent: they use the
-    // `dictusBrand…` constants below and stay blue whatever is chosen.
+    // The icon tile and the bitmaps are the brand, not the accent: they use the
+    // `dictusBrand…` constants below and stay blue whatever is chosen. The logo follows a
+    // Pro colour (`dictusLogoGradient…`, #1235) but not the adjusted blue.
 
     /// Primary accent: shipped blue #3D7EFF unless a Pro colour or the adjusted blue is on.
     static var dictusAccent: Color { AccentTheme.shared.colors.accent }
@@ -31,17 +32,60 @@ public extension Color {
     /// Lighter companion of the accent: shipped #6BA3FF.
     static var dictusAccentHighlight: Color { AccentTheme.shared.colors.highlight }
 
+    // MARK: - Accent as a fill (#1235)
+    //
+    // WHY a second tone: a pastel accent is a soft fill with navy on it, and too pale to be
+    // read as text on a light background. So in light mode `dictusAccent` is a deep shade
+    // of the hue, for text and thin lines, and these tokens are the pastel, for what the
+    // accent fills: the mic pill, tiles, selected states, buttons. Whatever sits on them is
+    // drawn in `dictusOnAccent`. On blue all of them are the shipped values and the ink is
+    // white, so a call site moved to them draws what it drew.
+
+    /// The accent as a fill: shipped #3D7EFF, a pastel on a Pro colour.
+    static var dictusAccentSurface: Color { AccentTheme.shared.colors.surface }
+
+    /// Top of a filled accent gradient: shipped #6BA3FF.
+    static var dictusAccentSurfaceGradientStart: Color { AccentTheme.shared.colors.surfaceGradientStart }
+
+    /// Bottom of a filled accent gradient, the Smart Mode mic face: shipped #2563EB.
+    static var dictusAccentSurfaceGradientEnd: Color { AccentTheme.shared.colors.surfaceGradientEnd }
+
+    /// Text and glyphs on the accent's fills: white on blue, navy #0A1628 on a pastel.
+    static var dictusOnAccent: Color { AccentTheme.shared.colors.onSurface }
+
     // MARK: - Brand Colors (fixed, non-adaptive)
 
     /// The brand blue (#3D7EFF), for what draws the brand rather than the accent: the
     /// icon tile's rim. Never follows the palette.
     static let dictusBrandAccent = Color(hex: 0x3D7EFF)
 
-    /// The logo's centre bar, top (#6BA3FF). Never follows the palette.
+    /// The brand logo's centre bar, top (#6BA3FF): the icon tile's logo, and the logo's
+    /// colour on blue. Never follows the palette.
     static let dictusBrandGradientStart = Color(hex: 0x6BA3FF)
 
-    /// The logo's centre bar, bottom (#2563EB). Never follows the palette.
+    /// The brand logo's centre bar, bottom (#2563EB). Never follows the palette.
     static let dictusBrandGradientEnd = Color(hex: 0x2563EB)
+
+    // MARK: - Logo (follows a Pro colour, #1235)
+    //
+    // WHY blue reads the brand constants and not the accent tokens: on blue, the logo has
+    // to stay what it has always been, and the accent tokens are the adjusted blue when its
+    // switch is on. The adjusted blue is a contrast fix for text, a question the logo does
+    // not have. Any other colour is a subscriber's pick, and the logo takes it.
+
+    /// The logo's centre bar, top: the brand #6BA3FF on blue, the Pro colour's
+    /// `gradientStart` otherwise.
+    static var dictusLogoGradientStart: Color {
+        let theme = AccentTheme.shared
+        return theme.choice.palette == .blue ? .dictusBrandGradientStart : theme.colors.gradientStart
+    }
+
+    /// The logo's centre bar, bottom: the brand #2563EB on blue, the Pro colour's
+    /// `gradientEnd` otherwise.
+    static var dictusLogoGradientEnd: Color {
+        let theme = AccentTheme.shared
+        return theme.choice.palette == .blue ? .dictusBrandGradientEnd : theme.colors.gradientEnd
+    }
 
     /// Recording state red (#EF4444)
     static let dictusRecording = Color(hex: 0xEF4444)
@@ -59,6 +103,35 @@ public extension Color {
     /// Surface color for cards: #161C2C dark / secondary system background light
     static var dictusSurface: Color {
         Color(light: Color(hex: 0xFFFFFF), dark: Color(hex: 0x161C2C))
+    }
+
+    // MARK: - Swipe-back screen (#1185)
+    //
+    // The screen a cold start from the keyboard shows while the user goes back to the app
+    // they were typing in. Dark is the navy gradient it has always had (the icon's
+    // background); light is the system grouped background, so it follows the phone's mode.
+
+    /// Top of the swipe-back screen's background: #0D2040 dark / white light.
+    static var dictusSwipeBackGradientStart: Color {
+        Color(light: Color(hex: 0xFFFFFF), dark: Color(hex: 0x0D2040))
+    }
+
+    /// Bottom of the swipe-back screen's background: #071020 dark / #F2F2F7 light.
+    static var dictusSwipeBackGradientEnd: Color {
+        Color(light: Color(hex: 0xF2F2F7), dark: Color(hex: 0x071020))
+    }
+
+    /// Text and line drawings on the swipe-back screen (title, outline, hand, status
+    /// items): white dark / the brand navy #0A1628 light. Weaker strokes take it with an
+    /// opacity at the call site.
+    static var dictusSwipeBackForeground: Color {
+        Color(light: Color(hex: 0x0A1628), dark: Color.white)
+    }
+
+    /// The drawn device's camera (Dynamic Island, hole, bezel dot): white at 25 % dark, as
+    /// the drawing always had it, and the brand navy light, where a camera reads as black.
+    static var dictusSwipeBackCamera: Color {
+        Color(light: Color(hex: 0x0A1628), dark: Color.white.opacity(0.25))
     }
 
     // MARK: - Keyboard pill controls

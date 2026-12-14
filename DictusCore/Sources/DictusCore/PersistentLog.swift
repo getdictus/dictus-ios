@@ -98,7 +98,7 @@ public enum PersistentLog {
     ///
     /// WHY not larger: `coordinatedTrim` loads the whole file into memory when it
     /// fires, and it fires inside the keyboard extension too, which lives under a
-    /// ~50MB ceiling. At 1MB the transient allocation is ~1.7MB, negligible. At
+    /// memory ceiling (~177 MB measured on iPhone 15 Pro Max (#992), varies by device). At 1MB the transient allocation is ~1.7MB, negligible. At
     /// several MB the measuring instrument would start adding memory pressure to
     /// the very process whose jetsam kills it exists to diagnose.
     static let maxFileSize: UInt64 = 1_000_000

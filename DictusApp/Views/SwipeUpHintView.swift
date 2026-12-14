@@ -100,10 +100,10 @@ struct SwipeUpHintView: View {
                 // reads the same wherever the user meets one.
                 Text("PRO")
                     .font(.system(size: 10, weight: .bold))
-                    .foregroundColor(.white)
+                    .foregroundColor(.dictusOnAccent)
                     .padding(.vertical, 2)
                     .padding(.horizontal, 6)
-                    .background(Color.dictusAccent)
+                    .background(Color.dictusAccentSurface)
                     .clipShape(Capsule())
                     .accessibilityHidden(true)
             }

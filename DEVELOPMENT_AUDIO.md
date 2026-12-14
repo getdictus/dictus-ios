@@ -300,7 +300,7 @@ private func ensureNouveauMoteurReady(modelName: String) async throws {
 
 | Contrainte | Impact | Solution dans Dictus |
 |------------|--------|---------------------|
-| Extension clavier : 50MB RAM max | Pas de modèle STT dans l'extension | L'enregistrement se fait dans DictusApp |
+| Extension clavier : RAM max mesurée ~177 Mo (iPhone 15 Pro Max, #992), variable selon l'iPhone | Pas de modèle STT dans l'extension | L'enregistrement se fait dans DictusApp |
 | `setActive(true)` interdit en background | Session audio doit être configurée au foreground | `configureAudioSession()` appelé dans `init()` de DictationCoordinator |
 | iOS throttle `DispatchQueue.main.async` en background | Les updates SwiftUI sont retardées | Heartbeat + waveform écrits directement depuis l'audio thread |
 | `UIBackgroundModes:audio` nécessite un engine actif | L'app est killed si l'engine s'arrête | L'engine reste en idle entre les enregistrements |

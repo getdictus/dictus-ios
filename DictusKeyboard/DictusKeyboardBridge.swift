@@ -396,27 +396,32 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
 
     /// Whether the held backspace provably has nothing left to delete.
     ///
-    /// WHY three conditions rather than just the context (#419): **"nothing before the
-    /// cursor" does not mean "nothing to delete"**. Select all three words of a field
-    /// and the selection starts at offset 0, so the before-context is empty while a
-    /// perfectly valid deletion is pending. A context-only rule shipped once and was
-    /// reverted for exactly that case; `selectedText` (iOS 11+) is what tells the two
-    /// apart, and it is why this predicate can exist at all.
+    /// The rule is `HeldDeleteTarget.hasNothingToDelete` in DictusCore, where its cases are
+    /// tested: a selection is a pending deletion (the select-all case that reverted the
+    /// first attempt at #419); a `nil` before-context with text shared after the caret is a
+    /// caret at the start of a field that still holds text, which is how UIKit reports it
+    /// (#431, measured); everything else is #419's rule unchanged, so an empty `""`
+    /// before-context with `hasText == true` keeps repeating, and a `nil` context on both
+    /// sides (a secure field, #286) lets `hasText` alone decide.
     ///
-    /// `hasText` comes from `UIKeyInput`, which `UITextDocumentProxy` inherits. It
-    /// answers with a boolean rather than with content, so a host that withholds the
-    /// context can still answer it -- which is what a secure field needs, since there
-    /// an empty context must never be read as an empty document.
+    /// `hasText` comes from `UIKeyInput`, which `UITextDocumentProxy` inherits. It answers
+    /// with a boolean rather than with content, so a host that withholds the context can
+    /// still answer it.
     ///
     /// **Not verified.** No case could be constructed in the simulator in which this
-    /// extension serves a secure field: iOS declined to offer Dictus at all to a host
-    /// app that merely had a secure field in its hierarchy. If a secure field did
-    /// report `hasText == false` while holding text, the cost is a missing tap on a
-    /// backspace that still works -- not a deletion that fails to happen.
+    /// extension serves a secure field: iOS declined to offer Dictus at all to a host app
+    /// that merely had a secure field in its hierarchy (#419). If a secure field did report
+    /// `hasText == false` while holding text, or a host withheld the text before the caret
+    /// while sharing the text after it, the repeat would stop after the touch-down deletion:
+    /// the finger would have to lift and press again. The touch-down deletion itself never
+    /// passes through here.
     private func hasNothingToDelete(_ proxy: UITextDocumentProxy) -> Bool {
-        guard !proxy.hasText else { return false }
-        guard (proxy.selectedText ?? "").isEmpty else { return false }
-        return (proxy.documentContextBeforeInput ?? "").isEmpty
+        HeldDeleteTarget.hasNothingToDelete(
+            hasText: proxy.hasText,
+            selectedText: proxy.selectedText,
+            contextBeforeInput: proxy.documentContextBeforeInput,
+            contextAfterInput: proxy.documentContextAfterInput
+        )
     }
 
     func didMoveCursor(_ movement: Int) {
@@ -472,6 +477,9 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         AppleDictionaryAutocorrect.readHostField(proxy.autocapitalizationType)
         state.englishCapitalI.hostAddsCapitals = SuggestionState.addsCapitals(proxy)
         let policy = state.readHostPolicy(from: proxy, fieldFocused: fieldFocused)
+        // Before the guard: a URL field and an e-mail field can share a policy and still be
+        // two fields, and the row follows the field, not the policy (#1148).
+        refreshFieldPeriodKey()
         guard policy != state.hostPolicy else { return }
 
         // In every build (#1127): TestFlight logs could not say whether a host had turned
@@ -1007,6 +1015,9 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     /// came back there only some of the time. The #504 state goes with the page: a
     /// space must not count characters typed on symbols before the keyboard was
     /// hidden, and caps lock is not given back, as on Android (#291).
+    ///
+    /// Also called when the keyboard, still up, moves to another text field (#1222,
+    /// `KeyboardFieldSwitch`).
     func showLettersOnAppearance() {
         typedOnSymbols = false
         capsLockBeforeSymbols = false

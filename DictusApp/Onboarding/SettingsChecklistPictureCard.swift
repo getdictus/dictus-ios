@@ -108,9 +108,9 @@ struct SettingsChecklistBadge: View {
         case .current:
             Text(verbatim: "\(number)")
                 .font(.system(size: diameter * 0.5, weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.dictusOnAccent)
                 .frame(width: diameter, height: diameter)
-                .background(Circle().fill(Color.dictusAccent))
+                .background(Circle().fill(Color.dictusAccentSurface))
         case .pending:
             Text(verbatim: "\(number)")
                 .font(.system(size: diameter * 0.5, weight: .semibold))
