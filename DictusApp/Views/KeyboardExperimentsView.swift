@@ -70,13 +70,10 @@ struct KeyboardExperimentsView: View {
     private var iPadKeyboard = KeyboardFeatureSettings.Defaults.iPadLayout
     #endif
 
-    /// The Pro accent colour's two test switches (#1186). The rule they feed is
-    /// `AccentSettings.effective`; the page shows them in test builds only.
+    /// The Pro accent colour's test switch (#1186). The rule it feeds is
+    /// `AccentSettings.effective`; the page shows it in test builds only.
     @AppStorage(AccentSettings.Keys.proPaletteSwitch, store: AccentSettings.switchStore)
     private var proPalette = AccentSettings.Defaults.proPaletteSwitch
-
-    @AppStorage(AccentSettings.Keys.adjustedBlueSwitch, store: AccentSettings.switchStore)
-    private var adjustedBlue = AccentSettings.Defaults.adjustedBlueSwitch
 
     /// The « Cohere Nano model » switch (#1164): offers Cohere Transcribe 2 Nano on the Models
     /// screen. Read by `ModelManagerView` through `CohereNanoExperiment`; test builds only.
@@ -311,16 +308,13 @@ struct KeyboardExperimentsView: View {
         Section {
             Toggle("Pro accent colors", isOn: $proPalette)
                 .accessibilityIdentifier("settings.keyboard.experiments.proPalette")
-            Toggle("Adjusted blue", isOn: $adjustedBlue)
-                .accessibilityIdentifier("settings.keyboard.experiments.adjustedBlue")
         } footer: {
-            Text("Pro accent colors: Appearance in Settings, where Dictus Pro subscribers pick their color. Adjusted blue: a blue that is easier to read in light mode, for everyone. TestFlight and Debug builds only.")
+            Text("Pro accent colors: Appearance in Settings, where Dictus Pro subscribers pick their color. TestFlight and Debug builds only.")
         }
         .onChange(of: proPalette) { _, _ in
             AccentTheme.shared.reload()
             // Off brings the primary icon back; on restores the pastel icon chosen before.
             AppIconSwitcher.apply()
         }
-        .onChange(of: adjustedBlue) { _, _ in AccentTheme.shared.reload() }
     }
 }

@@ -10,8 +10,8 @@ import Foundation
 /// default until Pierre validates the palette (build 71 test, #1248).
 ///
 /// The adjusted blue switch of #1186 was removed by #1248: Dictus blue is one value in
-/// light and dark mode. Its key is kept only because the Experiments page still shows its
-/// toggle (see `Keys.adjustedBlueSwitch`); the value is never read.
+/// light and dark mode. Its key (`dictus.accent.adjustedBlueEnabled`) may still hold a
+/// value on a test install; nothing reads it.
 ///
 /// WHY test builds (Debug and TestFlight) and not Debug only, as « Clavier iPad » (#1178)
 /// and « Disposition iPhone Duo » (#1161) are: the point of the switch is to be seen on
@@ -40,17 +40,11 @@ public struct AccentSettings {
         public static let palette = "dictus.accent.palette"
         /// Bool, default false: the Pro palette switch. Test builds only.
         public static let proPaletteSwitch = "dictus.accent.proPaletteEnabled"
-        /// Bool: the adjusted blue switch of #1186, removed by #1248. **Inert**: nothing
-        /// reads it. Kept only so the Experiments page (`KeyboardExperimentsView`), which an
-        /// open PR also edits, still compiles; its toggle goes with that page's next change.
-        public static let adjustedBlueSwitch = "dictus.accent.adjustedBlueEnabled"
     }
 
     /// The value of each switch on an install that never touched it.
     public enum Defaults {
         public static let proPaletteSwitch = false
-        /// Inert, see `Keys.adjustedBlueSwitch`.
-        public static let adjustedBlueSwitch = false
     }
 
     private let store: UserDefaults

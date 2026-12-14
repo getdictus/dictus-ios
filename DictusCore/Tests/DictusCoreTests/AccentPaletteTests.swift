@@ -214,7 +214,6 @@ final class AccentSettingsTests: XCTestCase {
     func testTheKeys() {
         XCTAssertEqual(AccentSettings.Keys.palette, "dictus.accent.palette")
         XCTAssertEqual(AccentSettings.Keys.proPaletteSwitch, "dictus.accent.proPaletteEnabled")
-        XCTAssertEqual(AccentSettings.Keys.adjustedBlueSwitch, "dictus.accent.adjustedBlueEnabled")
     }
 
     // MARK: Migration (#1235)
@@ -302,7 +301,7 @@ final class AccentSettingsTests: XCTestCase {
 
     /// Its key may still be on in a test install: nothing changes, Pro or not.
     func testTheAdjustedBlueKeyIsInert() {
-        defaults.set(true, forKey: AccentSettings.Keys.adjustedBlueSwitch)
+        defaults.set(true, forKey: "dictus.accent.adjustedBlueEnabled")
         XCTAssertEqual(effective(.testBuild, pro: false), .shippedBlue)
         store(palette: .honey, proSwitch: true)
         XCTAssertEqual(effective(.testBuild, pro: true), AccentChoice(palette: .honey))
