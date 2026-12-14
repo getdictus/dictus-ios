@@ -1,48 +1,30 @@
 // DictusCore/Sources/DictusCore/CohereNanoExperiment.swift
-// The « Cohere Nano model » switch on the Experiments page: off by default, test builds only (#1164).
+// The retired « Cohere Nano model » switch (#1164), hidden since Cohere Nano joined the model library (#1247).
 import Foundation
 
-/// Whether the Models screen offers Cohere Transcribe 2 Nano (#1164).
+/// The retired « Cohere Nano model » switch of the Experiments page.
 ///
-/// Off by default. While it is off, nothing changes for the user: the model is not offered
-/// for download and no engine paragraph names it. It is a test switch, so an App Store build
-/// neither shows nor honours it, whatever is stored (`ExperimentsMenu`, #1203).
+/// #1164 offered Cohere Transcribe 2 Nano on the Models screen only while this switch was on,
+/// in test builds. Since #1247 the Models screen lists it like every other model, so the switch
+/// decides nothing and the Experiments page no longer shows it.
 ///
-/// WHAT IT DOES NOT HIDE: a Nano already downloaded stays in the Models screen's
-/// « Downloaded » section after the switch goes off, like every model a device holds
-/// (#369's rule for that section). Hiding it would leave a user dictating with a model they
-/// can neither see, replace nor delete.
+/// WHY IT IS STILL HERE: the Experiments page and the app's Debug launch arguments name these
+/// two constants, and both files are edited by an open PR (#1124). The type goes in a follow-up
+/// once that PR is merged.
+///
+/// MIGRATION: nothing is read from or written to the stored value. A user who turned the
+/// switch on keeps the model they downloaded and selected: the catalogue identifier
+/// (`CohereNanoModelRepository.catalogueIdentifier`) and the files on disk are unchanged.
 public enum CohereNanoExperiment {
 
-    /// The App Group key of the switch.
+    /// The App Group key the switch used. Left in the store, unread.
     public static let switchKey = "dictus.experiments.cohereNano"
 
-    /// The switch's value when nothing is stored.
+    /// The switch's former default.
     public static let defaultValue = false
 
-    /// Whether this build shows the switch at all: Debug and TestFlight builds.
+    /// Always `false`: the Experiments page no longer lists the switch, in any build (#1247).
     public static func isSwitchAvailable(on channel: BuildChannel) -> Bool {
-        ExperimentsMenu.isVisible(on: channel)
-    }
-
-    /// Whether the experiment is on: the switch, in a build that has it.
-    ///
-    /// - Parameters:
-    ///   - switchValue: the stored switch, as a view's `@AppStorage` reads it.
-    ///   - channel: the running build. `BuildChannel.current` in DictusApp; never read it in
-    ///     an extension, whose receipt Apple does not document.
-    public static func isOn(switchValue: Bool, channel: BuildChannel) -> Bool {
-        ExperimentsMenu.value(switchValue, default: defaultValue, on: channel)
-    }
-
-    /// `isOn` from the App Group, `defaultValue` when nothing is stored.
-    public static func isOn(store: UserDefaults, channel: BuildChannel) -> Bool {
-        isOn(switchValue: store.object(forKey: switchKey) as? Bool ?? defaultValue, channel: channel)
-    }
-
-    /// Whether the « Available » section offers `model`. Every model but Nano is offered
-    /// whatever the switch says.
-    public static func isOffered(_ model: ModelInfo, experimentOn: Bool) -> Bool {
-        model.engine != .cohere || experimentOn
+        false
     }
 }

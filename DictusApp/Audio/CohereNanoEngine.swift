@@ -9,8 +9,8 @@ import FluidAudio
 ///
 /// WHY THIS ENGINE EXISTS (#1164): on our French recordings Nano made about half Whisper
 /// Small's errors and did not drift into English where Parakeet's first pass did (study:
-/// `docs/research/1164-cohere-transcribe-2-nano.md`, Mac figures). It is an option behind
-/// `CohereNanoExperiment`, never the recommended default.
+/// `docs/research/1164-cohere-transcribe-2-nano.md`, Mac figures). A model of the library
+/// since #1247, never the recommended default.
 ///
 /// WHY FluidAudio AND NOT Hex's RUNTIME: Hex (anomalyco/hex#3548, MIT) ships Nano on iPhone
 /// with its own Core ML runtime. Dictus already runs Parakeet and Nemotron through FluidAudio,

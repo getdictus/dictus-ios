@@ -1,5 +1,5 @@
 // DictusCore/Tests/DictusCoreTests/CohereNanoTests.swift
-// Cohere Transcribe 2 Nano (#1164): catalogue entry, device floor, language, switch, files.
+// Cohere Transcribe 2 Nano (#1164): catalogue entry, device floor, language, model library (#1247), files.
 import XCTest
 @testable import DictusCore
 
@@ -118,7 +118,7 @@ final class CohereNanoTests: XCTestCase {
         XCTAssertEqual(support.highlights.count + support.additionalCodes.count, 14, "no code listed twice")
     }
 
-    // MARK: - Switch
+    // MARK: - Model library (#1247)
 
     private func store() throws -> UserDefaults {
         let name = "CohereNanoTests-\(UUID().uuidString)"
@@ -127,27 +127,36 @@ final class CohereNanoTests: XCTestCase {
         return defaults
     }
 
-    func testSwitchIsOffByDefault() throws {
-        XCTAssertEqual(CohereNanoExperiment.switchKey, "dictus.experiments.cohereNano")
-        XCTAssertFalse(CohereNanoExperiment.defaultValue)
-        XCTAssertFalse(CohereNanoExperiment.isOn(store: try store(), channel: .testBuild))
+    /// The Models screen lists every model of `available(on:)`; Nano is one of them on every
+    /// device, disabled with a reason where its floor refuses it (#369's rule).
+    func testListedInTheLibraryOnEveryDevice() {
+        for capabilities in [device("iPhone16,2", ramGB: 8), device("iPhone14,5", ramGB: 4), device("iPhone12,1", ramGB: 4)] {
+            XCTAssertTrue(ModelInfo.available(on: capabilities).contains { $0.identifier == identifier },
+                          capabilities.deviceModelIdentifier)
+        }
     }
 
-    func testSwitchActsInTestBuildsOnly() throws {
-        let defaults = try store()
-        defaults.set(true, forKey: CohereNanoExperiment.switchKey)
-        XCTAssertTrue(CohereNanoExperiment.isOn(store: defaults, channel: .testBuild))
-        XCTAssertFalse(CohereNanoExperiment.isOn(store: defaults, channel: .appStore), "App Store build ignores it")
-        XCTAssertTrue(CohereNanoExperiment.isSwitchAvailable(on: .testBuild))
+    /// The Experiments page no longer lists the switch, in any build.
+    func testSwitchIsGoneFromEveryBuild() {
+        XCTAssertFalse(CohereNanoExperiment.isSwitchAvailable(on: .testBuild))
         XCTAssertFalse(CohereNanoExperiment.isSwitchAvailable(on: .appStore))
     }
 
-    func testOffHidesNanoAndNothingElse() throws {
-        let offered = ModelInfo.all.filter { CohereNanoExperiment.isOffered($0, experimentOn: false) }
-        XCTAssertEqual(offered.map(\.identifier), ModelInfo.all.map(\.identifier).filter { $0 != identifier })
-        XCTAssertTrue(CohereNanoExperiment.isOffered(try nano(), experimentOn: true))
-        XCTAssertEqual(ModelInfo.all.filter { CohereNanoExperiment.isOffered($0, experimentOn: true) }.count,
-                       ModelInfo.all.count)
+    /// MIGRATION. A tester who turned the switch on, downloaded Nano and selected it finds
+    /// it after the update: same catalogue identifier (the `activeModel` and
+    /// `downloadedModels` App Group values name it), same files on disk, and nothing reads
+    /// the stored switch any more, so its value, on or off, changes nothing.
+    func testATesterWhoTurnedTheSwitchOnKeepsTheModel() throws {
+        XCTAssertEqual(CohereNanoModelRepository.catalogueIdentifier, identifier, "the stored selection names it")
+        XCTAssertEqual(CohereNanoModelRepository.repositoryID, "FluidInference/cohere-transcribe-2.0-nano-coreml")
+        XCTAssertEqual(CohereNanoModelRepository.variantDirectory, "q8", "the downloaded files' directory")
+
+        let defaults = try store()
+        defaults.set(true, forKey: CohereNanoExperiment.switchKey)
+        defaults.set(identifier, forKey: SharedKeys.activeModel)
+        XCTAssertEqual(ModelInfo.forIdentifier(try XCTUnwrap(defaults.string(forKey: SharedKeys.activeModel)))?.engine, .cohere)
+        XCTAssertTrue(ModelInfo.available(on: device("iPhone16,2", ramGB: 8)).contains { $0.identifier == identifier })
+        XCTAssertEqual(defaults.object(forKey: CohereNanoExperiment.switchKey) as? Bool, true, "left in place, unread")
     }
 
     // MARK: - Files
