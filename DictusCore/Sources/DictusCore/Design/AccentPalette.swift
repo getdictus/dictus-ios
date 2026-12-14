@@ -1,5 +1,5 @@
 // DictusCore/Sources/DictusCore/Design/AccentPalette.swift
-// The accent colours a Dictus Pro subscriber can pick, in light and dark (#1186, #1235, #1248).
+// The accent colours a Dictus Pro subscriber can pick, one value in light and dark (#1186, #1235, #1248).
 import Foundation
 
 /// One appearance of the system: the accent has its own values in each.
@@ -11,11 +11,15 @@ public enum AccentAppearance: Sendable, CaseIterable {
 /// The accent tokens of `DictusColors.swift` for one appearance, as 24-bit RGB values
 /// (`0x3D7EFF`).
 ///
-/// Two tones (#1235): the **text** family (`accent`, `highlight`, `gradientStart`,
-/// `gradientEnd`) is the accent drawn as text, a thin line or a glyph on the app's
-/// backgrounds; the **surface** family is the accent as a fill, with `onSurface` drawn on
-/// it. On blue both families are the shipped blue and the ink is white. On a pastel the
-/// surface is the pastel in both modes and the text family is navy in light mode (#1248).
+/// Three groups (rule v2, #1248):
+/// - the **surface** family is the colour itself, a fill, the same value in light and dark
+///   mode (mic pill, return key, chips, tiles, the logo bar), with `onSurface`, its ink, on it;
+/// - the **text** family (`accent`, `highlight`, `gradientStart`, `gradientEnd`) is the colour
+///   drawn as text, a thin line or a small glyph. It is the fill wherever the fill reads as
+///   text, else the colour's ink, else the label colour (`AccentDerivation.textTone`);
+/// - the **dark family** (`darkBackground`, `darkCard`, `deepGradientStart`, `deepGradientEnd`)
+///   is what replaces the brand navy in dark mode: backgrounds, cards, the swipe-back screen,
+///   the Live Activity. Blue keeps the navy.
 ///
 /// WHY plain integers rather than `Color`: this file is the palette's data, and the
 /// tests that recompute its contrast ratios run on the Mac (`swift test`), where the
@@ -30,18 +34,28 @@ public struct AccentSwatch: Equatable, Hashable, Sendable {
     public let gradientStart: UInt
     /// `dictusGradientEnd`: bottom of the text-family gradients.
     public let gradientEnd: UInt
-    /// `dictusAccentSurface`: the accent as a fill (mic pill, tiles, selected states).
+    /// `dictusAccentSurface`: the colour as a fill (mic pill, return key, tiles, chips).
     public let surface: UInt
-    /// `dictusAccentSurfaceGradientStart`: top of the filled gradients.
+    /// `dictusAccentSurfaceGradientStart`: top of the filled gradients and of the logo bar.
     public let surfaceGradientStart: UInt
-    /// `dictusAccentSurfaceGradientEnd`: bottom of the filled gradients, the mode face.
+    /// `dictusAccentSurfaceGradientEnd`: bottom of the filled gradients and of the logo bar.
     public let surfaceGradientEnd: UInt
-    /// `dictusOnAccent`: text and glyphs on the surface family. White on blue and on
-    /// light-mode charcoal, navy on the pastels and on dark-mode charcoal.
+    /// `dictusOnAccent`: the ink, text and glyphs on the surface family. White on blue and
+    /// on slate, the colour's very dark tone on a pastel.
     public let onSurface: UInt
+    /// `dictusBackground` in dark mode: navy on blue, the colour's darkest tone otherwise.
+    public let darkBackground: UInt
+    /// `dictusSurface` (cards) in dark mode.
+    public let darkCard: UInt
+    /// The deep gradient, top (the swipe-back screen in dark mode).
+    public let deepGradientStart: UInt
+    /// The deep gradient, bottom.
+    public let deepGradientEnd: UInt
 
     public init(accent: UInt, highlight: UInt, gradientStart: UInt, gradientEnd: UInt,
-                surface: UInt, surfaceGradientStart: UInt, surfaceGradientEnd: UInt, onSurface: UInt) {
+                surface: UInt, surfaceGradientStart: UInt, surfaceGradientEnd: UInt, onSurface: UInt,
+                darkBackground: UInt = AccentSwatch.navyBackground, darkCard: UInt = AccentSwatch.navyCard,
+                deepGradientStart: UInt = AccentSwatch.navyDeepStart, deepGradientEnd: UInt = AccentSwatch.navyDeepEnd) {
         self.accent = accent
         self.highlight = highlight
         self.gradientStart = gradientStart
@@ -50,10 +64,14 @@ public struct AccentSwatch: Equatable, Hashable, Sendable {
         self.surfaceGradientStart = surfaceGradientStart
         self.surfaceGradientEnd = surfaceGradientEnd
         self.onSurface = onSurface
+        self.darkBackground = darkBackground
+        self.darkCard = darkCard
+        self.deepGradientStart = deepGradientStart
+        self.deepGradientEnd = deepGradientEnd
     }
 
     /// A one-tone swatch, the blues: the surface is the accent, its gradient the accent's
-    /// gradient, and white sits on it.
+    /// gradient, white sits on it, and dark mode is the brand navy.
     public init(accent: UInt, highlight: UInt, gradientStart: UInt, gradientEnd: UInt) {
         self.init(accent: accent, highlight: highlight, gradientStart: gradientStart, gradientEnd: gradientEnd,
                   surface: accent, surfaceGradientStart: gradientStart, surfaceGradientEnd: gradientEnd,
@@ -61,24 +79,25 @@ public struct AccentSwatch: Equatable, Hashable, Sendable {
     }
 
     public static let white: UInt = 0xFFFFFF
+    /// The brand's dark mode, as shipped: background, cards, the icon's deep gradient.
+    public static let navyBackground: UInt = 0x0A1628
+    public static let navyCard: UInt = 0x161C2C
+    public static let navyDeepStart: UInt = 0x0D2040
+    public static let navyDeepEnd: UInt = 0x071020
 }
 
 /// The accent colours of the Pro palette (#1235, reshaped by #1248): brand blue, six pastels
-/// around the colour wheel, and charcoal for people who want no colour.
+/// around the colour wheel, and slate for people who want no colour.
 ///
-/// One value per colour, the same in light and dark mode (#1248): no adjusted blue, no
-/// darkened shade of a pastel. What changes with the mode is only where the colour may be
-/// drawn, the contrast rule of `AccentDerivation`:
+/// **Rule v2 (#1248, validated on the round 2 board).** One value per colour, the same in
+/// light and dark mode: the mic pill, the return key, fills, chips and the logo bar draw the
+/// same hex in both. A pastel is a fill, never text: what sits on it is the colour's ink
+/// (lavender `#1C122C`), and where the colour would have to be thin text on a light
+/// background, the text tokens fall back on the ink (`AccentDerivation.textTone`). In dark
+/// mode the colour's very dark family replaces the brand navy (backgrounds, cards, the Live
+/// Activity). Blue stays as it ships.
 ///
-/// - a **pastel is a fill** (mic pill, tiles, filled buttons, selected states) with navy
-///   on it. Drawn as text or a thin line on a light background it would not read (honey on
-///   white is 1.9:1), so in light mode the text tokens are navy; in dark mode they are the
-///   pastel, which reads on the dark backgrounds;
-/// - **charcoal** is the one exception to "the same in both modes": a charcoal fill
-///   disappears on a black background, so in dark mode it turns into a light gray fill with
-///   navy on it (`charcoalDark`), as iOS's own monochrome controls do.
-///
-/// Each pastel is only a hue (`seedHue`); `AccentDerivation` computes its value.
+/// Each pastel is only a hue (`seedHue`); `AccentDerivation` computes its values.
 /// `AccentPaletteTests` recomputes every contrast ratio.
 ///
 /// The raw value is what the App Group stores (`AccentSettings.Keys.palette`), so a case
@@ -98,13 +117,16 @@ public enum AccentPalette: String, CaseIterable, Sendable {
     case lagoon
     /// Lavande.
     case lavender
-    /// Anthracite: a charcoal gray, the colour for people who want none.
-    case charcoal
+    /// Ardoise: a mid slate gray, the colour for people who want none. Replaced the
+    /// anthracite of the first round (#1248), which vanished in dark mode.
+    case slate
 
     /// The palette a stored string names.
     ///
     /// - The six colours of #1186 were replaced by the pastels on 12/12: each reads as its
-    ///   nearest pastel, graphite as charcoal.
+    ///   nearest pastel, graphite as slate.
+    /// - `charcoal`, the anthracite of #1248's first round, reads as slate: same place in
+    ///   the grid, same "no colour" intent.
     /// - `custom`, the free colour picker removed by #1248, reads as blue.
     /// - Anything else unknown, as blue.
     public init(storedValue: String) {
@@ -117,15 +139,15 @@ public enum AccentPalette: String, CaseIterable, Sendable {
         case "orchid": self = .rose
         case "teal": self = .lagoon
         case "gold": self = .honey
-        case "graphite": self = .charcoal
+        case "graphite", "charcoal": self = .slate
         default: self = .blue
         }
     }
 
-    /// The seed hue (OKLCH degrees) of a pastel; nil for blue and charcoal.
+    /// The seed hue (OKLCH degrees) of a pastel; nil for blue and slate.
     public var seedHue: Double? {
         switch self {
-        case .blue, .charcoal: return nil
+        case .blue, .slate: return nil
         case .rose: return 355
         case .peach: return 55
         case .honey: return 88
@@ -138,45 +160,30 @@ public enum AccentPalette: String, CaseIterable, Sendable {
     /// The chroma every pastel is seeded with, before `AccentDerivation` caps it.
     static let seedChroma = 0.10
 
-    /// The tokens of this colour in `appearance`.
-    ///
-    /// Blue is the shipped blue in both appearances, the same values `DictusColors` has
-    /// always had. A pastel is its one pastel in both, with navy text in light mode.
-    /// Charcoal is charcoal in light mode and light gray in dark mode.
+    /// The tokens of this colour in `appearance`. Only the text family may differ between
+    /// the two appearances; the fills and the dark family never do.
     public func swatch(_ appearance: AccentAppearance) -> AccentSwatch {
         switch self {
         case .blue: return Self.shippedBlue
-        case .charcoal: return appearance == .light ? Self.charcoalLight : Self.charcoalDark
+        case .slate: return AccentDerivation.swatch(fill: Self.slateFill, appearance)
         default:
             return AccentDerivation.swatch(hue: seedHue ?? 0, chroma: Self.seedChroma, appearance)
         }
     }
 
     /// The blue as it has shipped since 1.0, in both appearances: `#3D7EFF`, `#6BA3FF`,
-    /// `#6BA3FF`, `#2563EB`, white on it. Kept as it is in light mode too (#1248), although
-    /// `#3D7EFF` reads at 3.7:1 as text on white: it is the brand, and the adjusted blue
-    /// that fixed it was refused.
+    /// `#6BA3FF`, `#2563EB`, white on it, the navy dark mode. Kept as it is in light mode
+    /// too, although `#3D7EFF` reads at 3.7:1 as text on white: it is the brand.
     public static let shippedBlue = AccentSwatch(
         accent: 0x3D7EFF, highlight: 0x6BA3FF, gradientStart: 0x6BA3FF, gradientEnd: 0x2563EB
     )
 
-    /// Charcoal in light mode: a charcoal fill with white on it, and charcoal text, which
-    /// reads on every light background.
-    public static let charcoalLight = AccentSwatch(
-        accent: 0x2E3238, highlight: 0x4A4F57, gradientStart: 0x4A4F57, gradientEnd: 0x1E2126,
-        surface: 0x2E3238, surfaceGradientStart: 0x464B53, surfaceGradientEnd: 0x1E2126,
-        onSurface: AccentSwatch.white
-    )
-
-    /// Charcoal in dark mode: a light gray fill with navy on it, and light gray text.
-    ///
-    /// WHY not the charcoal of light mode: `#2E3238` on the keyboard's `#171717` or on black
-    /// is 1.6:1 or less, so the mic pill and every selected state would vanish. A light gray
-    /// keeps "no colour" and stays visible, with no outline to add at every call site.
-    public static let charcoalDark = AccentSwatch(
-        accent: 0xD5D8DD, highlight: 0xE6E8EB, gradientStart: 0xE6E8EB, gradientEnd: 0xB9BDC4,
-        surface: 0xD5D8DD, surfaceGradientStart: 0xE6E8EB, surfaceGradientEnd: 0xB9BDC4,
-        onSurface: AccentDerivation.navy
+    /// Slate's fill family and dark family, fixed values (#1248 round 2): a gray has no hue
+    /// to derive from. `#70757C` is a filled control on every background (3:1 or more) with
+    /// white on it at 4.6:1.
+    static let slateFill = AccentDerivation.Fill(
+        surface: 0x70757C, gradientStart: 0x70757C, gradientEnd: 0x5F636A, ink: AccentSwatch.white,
+        darkBackground: 0x111214, darkCard: 0x1D1E21, deepGradientStart: 0x2A2D33, deepGradientEnd: 0x16181C
     )
 }
 
@@ -203,8 +210,8 @@ public struct AccentChoice: Equatable, Hashable, Sendable {
 
     /// The tokens the Live Activity and the Dynamic Island draw with (#1235): the dark
     /// values, always. Both sit on a dark surface whatever the phone's mode (the island is
-    /// black, the Lock Screen banner is filled with #0A1628), and the dark values are the
-    /// ones checked for contrast on dark backgrounds. On blue, the shipped values.
+    /// black, the Lock Screen banner is filled with `darkBackground`), and the dark values
+    /// are the ones checked for contrast on dark backgrounds. On blue, the shipped values.
     public var liveActivitySwatch: AccentSwatch {
         swatch(.dark)
     }

@@ -1,7 +1,6 @@
 // DictusCore/Tests/DictusCoreTests/AccentPaletteTests.swift
-// The Pro accent palette (#1186, pastels #1235, one value per colour #1248): the contrast
-// rule recomputed from the values alone, the migration of stored values, and the rule that
-// decides the colour.
+// The Pro accent palette (#1186, pastels #1235, rule v2 #1248): the contrast rule recomputed
+// from the values alone, the migration of stored values, and the rule that decides the colour.
 import XCTest
 @testable import DictusCore
 
@@ -9,9 +8,13 @@ final class AccentPaletteTests: XCTestCase {
 
     private let contrast = AccentDerivation.contrast
     private let text = AccentDerivation.minimumContrast
-    private let navy = AccentDerivation.navy
 
     private func hex(_ value: UInt) -> String { String(format: "#%06X", value) }
+
+    /// Every dark background a colour's dark-mode text and fills sit on.
+    private func darkBackgrounds(_ s: AccentSwatch) -> [UInt] {
+        [s.darkBackground, s.darkCard] + AccentDerivation.systemDarkBackgrounds
+    }
 
     /// Every check the contrast rule promises, recomputed from the swatch alone: the ink on
     /// each fill, and the text tones on each background of the mode. Empty when everything
@@ -22,7 +25,7 @@ final class AccentPaletteTests: XCTestCase {
             ("ink on surfaceGradientStart", contrast(s.onSurface, s.surfaceGradientStart)),
             ("ink on surfaceGradientEnd", contrast(s.onSurface, s.surfaceGradientEnd))
         ]
-        let backgrounds = appearance == .light ? AccentDerivation.lightBackgrounds : AccentDerivation.darkBackgrounds
+        let backgrounds = appearance == .light ? AccentDerivation.lightBackgrounds : darkBackgrounds(s)
         for background in backgrounds {
             checks.append(("text on \(hex(background))", contrast(s.accent, background)))
             checks.append(("highlight on \(hex(background))", contrast(s.highlight, background)))
@@ -34,14 +37,15 @@ final class AccentPaletteTests: XCTestCase {
 
     // MARK: - The palette
 
-    /// Blue, six pastels in rainbow order, charcoal. No free picker (#1248).
-    func testThePaletteIsBlueTheSixPastelsAndCharcoal() {
+    /// Blue, six pastels in rainbow order, slate. No free picker (#1248).
+    func testThePaletteIsBlueTheSixPastelsAndSlate() {
         XCTAssertEqual(AccentPalette.allCases.map(\.rawValue),
-                       ["blue", "rose", "peach", "honey", "mint", "lagoon", "lavender", "charcoal"])
+                       ["blue", "rose", "peach", "honey", "mint", "lagoon", "lavender", "slate"])
         XCTAssertEqual(pastels.count, 6)
     }
 
-    /// The pastels and charcoal pass every check in both modes.
+    /// The pastels and slate pass every check in both modes: the ink on each fill, the text
+    /// tone on each background.
     func testEveryColourOtherThanBlueReadsInBothModes() {
         for palette in AccentPalette.allCases where palette != .blue {
             for appearance in AccentAppearance.allCases {
@@ -50,28 +54,51 @@ final class AccentPaletteTests: XCTestCase {
         }
     }
 
-    /// #1248: a pastel is one value in both modes, fills included: no darkened variant.
-    func testEveryPastelIsTheSameInLightAndDark() {
-        for palette in pastels {
+    /// Rule v2: every colour is one value in both modes, its fills, ink and dark family
+    /// included. Only the text tone may differ.
+    func testEveryColourIsTheSameInLightAndDark() {
+        for palette in AccentPalette.allCases {
             let light = palette.swatch(.light), dark = palette.swatch(.dark)
             XCTAssertEqual(light.surface, dark.surface, "\(palette)")
             XCTAssertEqual(light.surfaceGradientStart, dark.surfaceGradientStart, "\(palette)")
             XCTAssertEqual(light.surfaceGradientEnd, dark.surfaceGradientEnd, "\(palette)")
-            XCTAssertGreaterThan(OKLCH(rgb: light.surface).lightness, 0.78, "\(palette) is a pastel")
+            XCTAssertEqual(light.onSurface, dark.onSurface, "\(palette)")
+            XCTAssertEqual(light.darkBackground, dark.darkBackground, "\(palette)")
+            XCTAssertEqual(light.darkCard, dark.darkCard, "\(palette)")
+            XCTAssertEqual(light.deepGradientStart, dark.deepGradientStart, "\(palette)")
+            XCTAssertEqual(light.deepGradientEnd, dark.deepGradientEnd, "\(palette)")
+        }
+        for palette in pastels {
+            XCTAssertGreaterThan(OKLCH(rgb: palette.swatch(.light).surface).lightness, 0.78, "\(palette) is a pastel")
         }
     }
 
-    /// The contrast rule (#1248): a pastel is a fill with navy on it. In light mode its text
-    /// tokens are navy, never the pastel nor a darkened shade of it; in dark mode they are
-    /// the pastel.
-    func testAPastelIsAFillAndNeverLightModeText() {
+    /// The values of the board Pierre validated (round 2, `proofs/palette-dark-mockups`, v2).
+    func testLavenderAndSlateAreTheValidatedBoard() {
+        let lavender = AccentPalette.lavender.swatch(.dark)
+        XCTAssertEqual(hex(lavender.surface), "#C7AFF5")
+        XCTAssertEqual(hex(lavender.surfaceGradientStart), "#D6C1FF")
+        XCTAssertEqual(hex(lavender.surfaceGradientEnd), "#AE96DA")
+        XCTAssertEqual(hex(lavender.onSurface), "#1C122C")
+        XCTAssertEqual(hex(lavender.darkBackground), "#120C1C")
+        XCTAssertEqual(hex(lavender.darkCard), "#1F172C")
+        let slate = AccentPalette.slate.swatch(.light)
+        XCTAssertEqual(hex(slate.surface), "#70757C")
+        XCTAssertEqual(hex(slate.surfaceGradientEnd), "#5F636A")
+        XCTAssertEqual(slate.onSurface, AccentSwatch.white)
+        XCTAssertEqual(hex(slate.darkBackground), "#111214")
+        XCTAssertEqual(hex(slate.darkCard), "#1D1E21")
+    }
+
+    /// A pastel is a fill, never text: its ink sits on it, and where it would be text on a
+    /// light background the text tone is the ink. In dark mode the text is the pastel.
+    func testAPastelIsAFillAndItsInkIsItsLightModeText() {
         for palette in pastels {
             let light = palette.swatch(.light), dark = palette.swatch(.dark)
-            XCTAssertEqual(light.onSurface, navy, "\(palette)")
-            XCTAssertEqual(dark.onSurface, navy, "\(palette)")
-            XCTAssertEqual(light.accent, navy, "\(palette) light text")
-            XCTAssertEqual(light.gradientEnd, navy, "\(palette) light text gradient")
-            XCTAssertEqual(light.highlight, AccentDerivation.navyHighlight, "\(palette)")
+            XCTAssertLessThan(OKLCH(rgb: light.onSurface).lightness, 0.25, "\(palette) ink is very dark")
+            XCTAssertNotEqual(light.onSurface, AccentDerivation.navy, "\(palette) ink is its own, not navy")
+            XCTAssertEqual(light.accent, light.onSurface, "\(palette) light text is the ink")
+            XCTAssertEqual(light.gradientEnd, light.onSurface, "\(palette) light text gradient is the ink")
             XCTAssertEqual(dark.accent, dark.surface, "\(palette) dark text is the pastel")
         }
     }
@@ -80,6 +107,21 @@ final class AccentPaletteTests: XCTestCase {
     func testAPastelOnWhiteDoesNotReadAsText() {
         for palette in pastels {
             XCTAssertLessThan(contrast(palette.swatch(.light).surface, 0xFFFFFF), text, "\(palette)")
+        }
+    }
+
+    /// The dark family keeps the hue and is very dark: it replaces navy in dark mode.
+    func testTheDarkFamilyIsTheHueVeryDark() {
+        for palette in pastels {
+            guard let hue = palette.seedHue else { continue }
+            let s = palette.swatch(.dark)
+            for value in [s.darkBackground, s.darkCard, s.deepGradientStart, s.deepGradientEnd] {
+                let oklch = OKLCH(rgb: value)
+                XCTAssertLessThan(oklch.lightness, 0.3, "\(palette) \(hex(value))")
+                let delta = abs(oklch.hue - hue)
+                XCTAssertLessThan(min(delta, 360 - delta), 12, "\(palette) \(hex(value)) keeps the hue")
+            }
+            XCTAssertGreaterThan(OKLCH(rgb: s.darkCard).lightness, OKLCH(rgb: s.darkBackground).lightness)
         }
     }
 
@@ -93,12 +135,13 @@ final class AccentPaletteTests: XCTestCase {
         }
     }
 
-    /// Blue is the shipped blue in both appearances, white on it: the default draws today's
-    /// pixels, its fills included.
+    /// Blue is the shipped blue in both appearances, white on it, the navy dark mode: the
+    /// default draws today's pixels.
     func testBlueIsTheShippedBlueInBothAppearances() {
         let shipped = AccentSwatch(accent: 0x3D7EFF, highlight: 0x6BA3FF, gradientStart: 0x6BA3FF, gradientEnd: 0x2563EB,
                                    surface: 0x3D7EFF, surfaceGradientStart: 0x6BA3FF, surfaceGradientEnd: 0x2563EB,
-                                   onSurface: 0xFFFFFF)
+                                   onSurface: 0xFFFFFF, darkBackground: 0x0A1628, darkCard: 0x161C2C,
+                                   deepGradientStart: 0x0D2040, deepGradientEnd: 0x071020)
         XCTAssertEqual(AccentPalette.blue.swatch(.light), shipped)
         XCTAssertEqual(AccentPalette.blue.swatch(.dark), shipped)
         XCTAssertEqual(AccentChoice.shippedBlue.swatch(.light), shipped)
@@ -106,21 +149,19 @@ final class AccentPaletteTests: XCTestCase {
         XCTAssertEqual(AccentPalette.shippedBlue, shipped)
     }
 
-    // MARK: - Charcoal
+    // MARK: - Slate
 
-    /// Light mode: a charcoal fill with white on it. Dark mode: the same charcoal would
-    /// vanish on the dark backgrounds, so it is a light gray fill with navy on it.
-    func testCharcoalTurnsLightGrayInDarkMode() {
-        let light = AccentPalette.charcoal.swatch(.light), dark = AccentPalette.charcoal.swatch(.dark)
-        XCTAssertEqual(light.onSurface, AccentSwatch.white)
-        XCTAssertEqual(dark.onSurface, navy)
-        for background in AccentDerivation.darkBackgrounds + [0x000000] {
-            XCTAssertLessThan(contrast(light.surface, background), 1.7, "charcoal vanishes on \(hex(background))")
-            XCTAssertGreaterThanOrEqual(contrast(dark.surface, background), 3, "light gray shows on \(hex(background))")
+    /// Slate is one gray in both modes, a filled control on every background (3:1), white
+    /// on it. As text it falls back on black in light mode and white in dark mode.
+    func testSlateIsOneGrayReadableOnEveryBackground() {
+        let light = AccentPalette.slate.swatch(.light), dark = AccentPalette.slate.swatch(.dark)
+        XCTAssertLessThan(OKLCH(rgb: light.surface).chroma, 0.02, "slate is a gray")
+        for background in AccentDerivation.lightBackgrounds + darkBackgrounds(dark) + [0x000000] {
+            XCTAssertGreaterThanOrEqual(contrast(light.surface, background), AccentDerivation.minimumFillContrast,
+                                        "slate shows on \(hex(background))")
         }
-        for value in [light.surface, dark.surface] {
-            XCTAssertLessThan(OKLCH(rgb: value).chroma, 0.02, "\(hex(value)) is a gray")
-        }
+        XCTAssertEqual(light.accent, AccentDerivation.lightLabel)
+        XCTAssertEqual(dark.accent, AccentSwatch.white)
     }
 
     // MARK: - Migration of older stored values
@@ -130,8 +171,14 @@ final class AccentPaletteTests: XCTestCase {
         XCTAssertEqual(AccentPalette(storedValue: "orchid"), .rose)
         XCTAssertEqual(AccentPalette(storedValue: "teal"), .lagoon)
         XCTAssertEqual(AccentPalette(storedValue: "gold"), .honey)
-        XCTAssertEqual(AccentPalette(storedValue: "graphite"), .charcoal)
         XCTAssertEqual(AccentPalette(storedValue: "custom"), .blue, "the free picker is gone (#1248)")
+    }
+
+    /// The anthracite of round 1 and the graphite of #1186 both read as slate (#1248).
+    func testAStoredCharcoalOrGraphiteReadsAsSlate() {
+        XCTAssertEqual(AccentPalette(storedValue: "charcoal"), .slate)
+        XCTAssertEqual(AccentPalette(storedValue: "graphite"), .slate)
+        XCTAssertEqual(AccentPalette(storedValue: "slate"), .slate)
     }
 
     func testAnUnknownStoredValueReadsAsBlue() {
@@ -150,17 +197,19 @@ final class AccentPaletteTests: XCTestCase {
 
     /// Prints the table the PR quotes: `swift test --filter AccentPaletteTests/testPrintTheTable`.
     func testPrintTheTable() {
-        func ink(_ s: AccentSwatch) -> String { s.onSurface == navy ? "navy" : "white" }
+        func ratio(_ a: UInt, _ b: UInt) -> String { String(format: "%.1f", contrast(a, b)) }
         func lowest(_ value: UInt, _ backgrounds: [UInt]) -> String {
             String(format: "%.1f", backgrounds.map { contrast(value, $0) }.min() ?? 0)
         }
-        var lines = ["| Colour | Fill (light) | Ink on fill | Fill as text on white | Light text | Fill (dark) | Ink on fill | Dark text, lowest |"]
+        var lines = ["| Colour | Fill (both modes) | Gradient | Ink on fill / gradient end | Fill on white | Light text | Dark text, lowest | Dark bg / cards | Deep gradient |",
+                     "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
         for palette in AccentPalette.allCases {
             let light = palette.swatch(.light), dark = palette.swatch(.dark)
-            lines.append("| \(palette) | \(hex(light.surface)) | \(ink(light)) \(String(format: "%.1f", contrast(light.onSurface, light.surface))) | "
-                + "\(String(format: "%.1f", contrast(light.surface, 0xFFFFFF))) | \(hex(light.accent)) \(lowest(light.accent, AccentDerivation.lightBackgrounds)) | "
-                + "\(hex(dark.surface)) | \(ink(dark)) \(String(format: "%.1f", contrast(dark.onSurface, dark.surface))) | "
-                + "\(hex(dark.accent)) \(lowest(dark.accent, AccentDerivation.darkBackgrounds)) |")
+            lines.append("| \(palette) | \(hex(light.surface)) | \(hex(light.surfaceGradientStart)) → \(hex(light.surfaceGradientEnd)) | "
+                + "\(hex(light.onSurface)) \(ratio(light.onSurface, light.surface)) / \(ratio(light.onSurface, light.surfaceGradientEnd)) | "
+                + "\(ratio(light.surface, 0xFFFFFF)) | \(hex(light.accent)) \(lowest(light.accent, AccentDerivation.lightBackgrounds)) | "
+                + "\(hex(dark.accent)) \(lowest(dark.accent, darkBackgrounds(dark))) | "
+                + "\(hex(dark.darkBackground)) / \(hex(dark.darkCard)) | \(hex(dark.deepGradientStart)) → \(hex(dark.deepGradientEnd)) |")
         }
         print(lines.joined(separator: "\n"))
     }
@@ -221,7 +270,7 @@ final class AccentSettingsTests: XCTestCase {
     /// A subscriber who picked a #1186 colour gets its pastel, with nothing rewritten.
     func testAnOldStoredColourDrawsItsPastel() {
         let expected: [String: AccentPalette] = [
-            "violet": .lavender, "rose": .rose, "teal": .lagoon, "gold": .honey, "graphite": .charcoal
+            "violet": .lavender, "rose": .rose, "teal": .lagoon, "gold": .honey, "graphite": .slate, "charcoal": .slate
         ]
         for (old, pastel) in expected {
             defaults.set(old, forKey: AccentSettings.Keys.palette)
@@ -382,11 +431,12 @@ final class AccentSettingsTests: XCTestCase {
     }
 
     /// Every other colour draws its dark values: the island and the banner are dark in
-    /// light mode too. Charcoal is its light gray there.
+    /// light mode too. The banner is the colour's dark background, not navy (#1248 v2).
     func testTheLiveActivityDrawsAProColourInItsDarkValues() {
         for palette in AccentPalette.allCases {
             XCTAssertEqual(AccentChoice(palette: palette).liveActivitySwatch, palette.swatch(.dark), "\(palette)")
         }
-        XCTAssertEqual(AccentChoice(palette: .charcoal).liveActivitySwatch, AccentPalette.charcoalDark)
+        XCTAssertEqual(AccentChoice(palette: .lavender).liveActivitySwatch.darkBackground, 0x120C1C)
+        XCTAssertEqual(AccentChoice(palette: .slate).liveActivitySwatch.darkBackground, 0x111214)
     }
 }

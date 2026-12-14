@@ -31,7 +31,7 @@ public struct AccentSettings {
     /// `xcrun simctl spawn <udid> defaults write group.solutions.pivi.dictus <key> …`.
     public enum Keys {
         /// String, an `AccentPalette` raw value (`blue`, `rose`, `peach`, `honey`, `mint`,
-        /// `lagoon`, `lavender`, `charcoal`). The colour a subscriber picked. Kept when Pro
+        /// `lagoon`, `lavender`, `slate`). The colour a subscriber picked. Kept when Pro
         /// lapses, so the colour comes back with Pro. Absent: blue. Older values (the #1186
         /// palette, the removed `custom`) read as `AccentPalette.init(storedValue:)` says.
         ///

@@ -1858,6 +1858,35 @@
         }
       }
     },
+    "Slate" : {
+      "comment" : "Settings › Appearance (#1248): the accent color Ardoise, a slate gray for people who want no color.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schiefer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slate"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pizarra"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ardoise"
+          }
+        }
+      }
+    },
     "Text" : {
       "comment" : "Settings › Appearance (#1235): chip showing the custom color's light-mode text tone.",
       "localizations" : {
@@ -4000,35 +4029,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caractères au-delà de la limite de 4 000 : %lld"
-          }
-        }
-      }
-    },
-    "Charcoal" : {
-      "comment" : "A dark neutral gray (#1248): an accent color in Settings › Appearance.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anthrazit"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Charcoal"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antracita"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anthracite"
           }
         }
       }

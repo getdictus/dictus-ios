@@ -354,19 +354,20 @@ final class KeyView: UIView {
             if !returnKey.isEnabled {
                 label.textColor = theme.textColor.withAlphaComponent(Self.offGlyphAlpha)
             } else if style.isAction {
-                label.textColor = .white
+                label.textColor = Self.returnActionInk
             }
         } else {
             sfSymbol(named: style.symbol, traits: traits, tintColor: returnGlyphColor)
         }
     }
 
-    /// The return glyph's colour: white on the blue key, faint while the key is off.
+    /// The return glyph's colour: the accent's ink on the acting key (white on blue), faint
+    /// while the key is off.
     private var returnGlyphColor: UIColor {
         guard returnKey.isEnabled else {
             return theme.textColor.withAlphaComponent(Self.offGlyphAlpha)
         }
-        return returnKey.style.isAction ? .white : theme.textColor
+        return returnKey.style.isAction ? Self.returnActionInk : theme.textColor
     }
 
     /// Apple's off return key keeps a faint trace of its glyph (Hex measured 10% on
@@ -374,9 +375,20 @@ final class KeyView: UIView {
     /// Dictus greys.
     private static let offGlyphAlpha: CGFloat = 0.25
 
-    /// The blue of the acting return key. Apple's keyboard uses the system blue, and so
-    /// does this key, so that it looks like the keyboard it stands in for.
-    static let returnActionColor = UIColor.systemBlue
+    /// The acting return key. Apple's keyboard uses the system blue, and so does this key
+    /// by default. With « Couleurs d'accent Pro » on (#1248): the accent's fill, the same in
+    /// light and dark mode, Dictus blue #3D7EFF rather than the system blue, or the Pro colour.
+    static var returnActionColor: UIColor {
+        AccentTheme.shared.isProPaletteSwitchOn ? accentColor(\.surface) : .systemBlue
+    }
+
+    /// The glyph on the acting return key: the accent's ink, white on blue.
+    static var returnActionInk: UIColor { accentColor(\.onSurface) }
+
+    private static func accentColor(_ token: KeyPath<AccentSwatch, UInt>) -> UIColor {
+        let hex = AccentTheme.shared.choice.swatch(.light)[keyPath: token]
+        return UIColor(r: CGFloat((hex >> 16) & 0xFF), g: CGFloat((hex >> 8) & 0xFF), b: CGFloat(hex & 0xFF))
+    }
 
     /// The language of the return key's words: the keyboard's, as on Apple's keyboard, whose
     /// French layout says « accéder » and English one "go" whatever the iPhone's language

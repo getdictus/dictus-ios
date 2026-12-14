@@ -79,9 +79,7 @@ struct ProBannerView: View {
             open()
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: "crown.fill")
-                    .font(.title3)
-                    .foregroundColor(.dictusAccent)
+                ProCrownGlyph()
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Dictus Pro")
@@ -162,11 +160,32 @@ struct ProTrialBadge: View {
     let daysLeft: Int
 
     var body: some View {
+        // Blue as it ships: blue text on a faint blue capsule. A Pro colour (#1248 rule v2):
+        // a capsule of the colour with its ink, since the pastel cannot be the text.
+        let blue = AccentTheme.shared.drawsBrandBlue
         Text("Pro · \(daysLeft) days left")
             .font(.dictusCaption.weight(.semibold))
-            .foregroundColor(.dictusAccentHighlight)
+            .foregroundColor(blue ? .dictusAccentHighlight : .dictusOnAccent)
             .padding(.horizontal, 10)
             .padding(.vertical, 3)
-            .background(Capsule().fill(Color.dictusAccent.opacity(0.15)))
+            .background(Capsule().fill(blue ? Color.dictusAccent.opacity(0.15) : Color.dictusAccentSurface))
+    }
+}
+
+/// The crown of the subscriber's card: blue as it ships; on a Pro colour, the crown in the
+/// colour's ink on a tile of the colour (#1248 rule v2), since a pastel crown on a white
+/// card would not read.
+struct ProCrownGlyph: View {
+    var body: some View {
+        let crown = Image(systemName: "crown.fill").font(.title3)
+        if AccentTheme.shared.drawsBrandBlue {
+            crown.foregroundColor(.dictusAccent)
+        } else {
+            crown
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundColor(.dictusOnAccent)
+                .frame(width: 30, height: 30)
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.dictusAccentSurface))
+        }
     }
 }

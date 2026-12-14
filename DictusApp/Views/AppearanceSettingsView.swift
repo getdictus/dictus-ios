@@ -4,7 +4,7 @@ import SwiftUI
 import DictusCore
 
 /// A live preview (the logo, the top of the keyboard, the Dynamic Island, a button) over a
-/// grid of gradient tiles: blue, six pastels and charcoal. No free colour picker (#1248).
+/// grid of gradient tiles: blue, six pastels and slate. No free colour picker (#1248).
 ///
 /// Reached from Settings only while the Pro palette switch is on in a test build
 /// (`AccentSettings.areSwitchesAvailable`, the Experiments page).
@@ -290,7 +290,7 @@ private extension AccentPalette {
         case .mint: return String(localized: "Mint", comment: "Settings › Appearance (#1235): the pastel accent color Menthe, a soft green.")
         case .lagoon: return String(localized: "Lagoon", comment: "Settings › Appearance (#1235): the pastel accent color Lagon, a soft cyan.")
         case .lavender: return String(localized: "Lavender", comment: "Settings › Appearance (#1235): the pastel accent color Lavande.")
-        case .charcoal: return String(localized: "Charcoal", comment: "Settings › Appearance (#1248): the accent color Anthracite, a charcoal gray for people who want no color.")
+        case .slate: return String(localized: "Slate", comment: "Settings › Appearance (#1248): the accent color Ardoise, a slate gray for people who want no color.")
         }
     }
 }
