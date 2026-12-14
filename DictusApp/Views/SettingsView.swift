@@ -665,7 +665,9 @@ struct SettingsView: View {
         isExporting = true
         Task {
             let start = CFAbsoluteTimeGetCurrent()
-            let content = PersistentLog.exportContent()
+            // The typing measurement's daily totals ride along (#1250): they outlive the
+            // rotating log, so one export at the end of the protocol carries all its days.
+            let content = PersistentLog.exportContent() + TypingSessionDailyStore.exportSection()
             let duration = CFAbsoluteTimeGetCurrent() - start
             PersistentLog.log(.logExportCompleted(durationMs: Int(duration * 1000), sizeBytes: content.utf8.count))
             let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent("dictus-logs.txt")

@@ -1,19 +1,30 @@
 #!/usr/bin/env python3
-"""Summarize the keyboard's `typingSession` log lines, per day and per switch state.
+"""Summarize the keyboard's typing measurement, per day and per switch state.
 
-The Adaptive touch (#1014) / "Fix the previous word" (#980) measurement: one line per
-keyboard session, written when the keyboard goes away, e.g.
+The Adaptive touch (#1014) / "Fix the previous word" (#980) measurement has two sources:
 
-    [2026-12-13T20:19:34Z] DEBUG   [keyboard] <KBD> typingSession keys=42 backspaces=3 \
-        autocorrections=2 autocorrectionsUndone=1 suggestionsPicked=1 retroRevisions=1 \
-        retroUndone=0 adaptive=on retro=off
+- **Daily totals** (the main one): the keyboard adds each session to a small App Group file,
+  one entry per day (Europe/Paris) and switch state, 14 days kept, outside the rotating log.
+  "Exporter les logs" appends them as lines such as
 
-Input: one or more Dictus log exports. Lines seen in more than one export (an export taken
-each day overlaps the next) are counted once. A line the log collapsed (`... repeated=N`,
-PersistentLog's closing line for N identical lines after the first) counts N sessions.
+      typingSessionDaily day=2026-12-14 adaptive=on retro=off sessions=3 keys=120 \
+          backspaces=8 autocorrections=4 autocorrectionsUndone=1 suggestionsPicked=2 \
+          retroRevisions=0 retroUndone=0
 
-Days are calendar days in Europe/Paris by default (`--tz UTC` for UTC): a phone typing
-session belongs to the day it was typed on, and the timestamps are UTC.
+  The JSON file itself (`TypingSession/typing-session-daily.json`) is read too.
+- **Session lines** (detail, while the ~1 MB log still holds them): one per session,
+
+      [2026-12-13T20:19:34Z] DEBUG   [keyboard] <KBD> typingSession keys=42 backspaces=3 \
+          autocorrections=2 autocorrectionsUndone=1 suggestionsPicked=1 retroRevisions=1 \
+          retroUndone=0 adaptive=on retro=off
+
+Inputs are any mix of exports and JSON files. Session lines seen in more than one export
+are counted once; a collapsed `... repeated=N` line counts N sessions. Daily totals are
+cumulative, so for a day and state found in several inputs the one with the most sessions
+(the latest) is kept.
+
+Days of the daily totals are Europe/Paris, as the keyboard counts them. Days of the session
+lines are Europe/Paris by default too (`--tz UTC` for UTC).
 
 Standard library only. Usage: see README.md.
 """
@@ -21,6 +32,7 @@ Standard library only. Usage: see README.md.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from collections import OrderedDict
@@ -31,6 +43,7 @@ from zoneinfo import ZoneInfo
 LINE = re.compile(
     r"^\[(?P<ts>[^\]]+)\]\s+\S+\s+\[keyboard\]\s+<[^>]*>\s+typingSession\s+(?P<fields>.*?)\s*$"
 )
+DAILY_LINE = re.compile(r"^typingSessionDaily\s+(?P<fields>.*?)\s*$")
 COUNTS = (
     "keys",
     "backspaces",
@@ -47,10 +60,14 @@ class Totals:
     sessions: int = 0
     counts: dict = field(default_factory=lambda: {name: 0 for name in COUNTS})
 
-    def add(self, fields: dict, weight: int) -> None:
-        self.sessions += weight
+    def add(self, sessions: int, counts: dict) -> None:
+        self.sessions += sessions
         for name in COUNTS:
-            self.counts[name] += fields[name] * weight
+            self.counts[name] += counts[name]
+
+
+def _fields(text: str) -> dict:
+    return dict(part.split("=", 1) for part in text.split() if "=" in part)
 
 
 def parse_line(line: str):
@@ -58,7 +75,7 @@ def parse_line(line: str):
     match = LINE.match(line)
     if not match:
         return None
-    fields = dict(part.split("=", 1) for part in match["fields"].split() if "=" in part)
+    fields = _fields(match["fields"])
     weight = int(fields.pop("repeated", "1"))
     try:
         parsed = {name: int(fields[name]) for name in COUNTS}
@@ -71,20 +88,68 @@ def parse_line(line: str):
     return stamp, parsed, weight
 
 
-def read_sessions(paths):
-    """Every typingSession line of `paths`, each distinct line once, in file order."""
+def parse_daily_line(line: str):
+    """(day, adaptive, retro, sessions, counts) for a typingSessionDaily line, else None."""
+    match = DAILY_LINE.match(line)
+    if not match:
+        return None
+    fields = _fields(match["fields"])
+    try:
+        datetime.strptime(fields["day"], "%Y-%m-%d")
+        if fields["adaptive"] not in ("on", "off") or fields["retro"] not in ("on", "off"):
+            raise ValueError
+        counts = {name: int(fields[name]) for name in COUNTS}
+        return fields["day"], fields["adaptive"], fields["retro"], int(fields["sessions"]), counts
+    except (KeyError, ValueError):
+        print(f"skipped malformed line: {line.rstrip()}", file=sys.stderr)
+        return None
+
+
+def daily_from_json(text: str):
+    """The entries of a `typing-session-daily.json` file, as parse_daily_line returns them."""
+    try:
+        entries = json.loads(text)["entries"]
+        return [
+            (e["day"], "on" if e["adaptive"] else "off", "on" if e["retro"] else "off",
+             int(e["sessions"]), {name: int(e[name]) for name in COUNTS})
+            for e in entries
+        ]
+    except (ValueError, KeyError, TypeError):
+        print("skipped unreadable daily totals file", file=sys.stderr)
+        return []
+
+
+def read_inputs(paths):
+    """(session lines, daily entries) of `paths`: each distinct session line once, and per
+    (day, adaptive, retro) the daily entry with the most sessions."""
     seen = set()
+    sessions = []
+    daily = {}
+
+    def keep(entry):
+        key = entry[:3]
+        if key not in daily or entry[3] > daily[key][3]:
+            daily[key] = entry
+
     for path in paths:
         with open(path, encoding="utf-8", errors="replace") as handle:
-            for line in handle:
-                line = line.rstrip("\n")
-                if line in seen:
-                    continue
-                parsed = parse_line(line)
-                if parsed is None:
-                    continue
+            text = handle.read()
+        if text.lstrip().startswith("{"):
+            for entry in daily_from_json(text):
+                keep(entry)
+            continue
+        for line in text.splitlines():
+            if line in seen:
+                continue
+            entry = parse_daily_line(line)
+            if entry is not None:
+                keep(entry)
+                continue
+            parsed = parse_line(line)
+            if parsed is not None:
                 seen.add(line)
-                yield parsed
+                sessions.append(parsed)
+    return sessions, list(daily.values())
 
 
 def ratio(numerator: int, denominator: int, scale: float = 100.0) -> str:
@@ -143,47 +208,60 @@ def render(title: str, rows: list) -> str:
     return "\n".join(lines)
 
 
-def report(paths, tz_name: str) -> str:
-    zone = timezone.utc if tz_name.upper() == "UTC" else ZoneInfo(tz_name)
+def tables(source: str, zone_label: str, items) -> list:
+    """The three tables for `items`, each (day, adaptive, retro, sessions, counts)."""
     by_day: "OrderedDict[tuple, Totals]" = OrderedDict()
     by_adaptive: "OrderedDict[str, Totals]" = OrderedDict()
     by_retro: "OrderedDict[str, Totals]" = OrderedDict()
-    sessions = 0
-    for stamp, fields, weight in read_sessions(paths):
-        sessions += weight
-        day = stamp.astimezone(zone).strftime("%Y-%m-%d")
-        by_day.setdefault((day, fields["adaptive"], fields["retro"]), Totals()).add(fields, weight)
-        by_adaptive.setdefault(fields["adaptive"], Totals()).add(fields, weight)
-        by_retro.setdefault(fields["retro"], Totals()).add(fields, weight)
+    for day, adaptive, retro, sessions, counts in items:
+        by_day.setdefault((day, adaptive, retro), Totals()).add(sessions, counts)
+        by_adaptive.setdefault(adaptive, Totals()).add(sessions, counts)
+        by_retro.setdefault(retro, Totals()).add(sessions, counts)
+    return [
+        render(f"{source}: per day ({zone_label}) and switch state",
+               [row(d, a, r, t) for (d, a, r), t in sorted(by_day.items())]),
+        render(f"{source}: per Adaptive touch state",
+               [row("all", a, "*", t) for a, t in sorted(by_adaptive.items())]),
+        render(f'{source}: per "Fix the previous word" state',
+               [row("all", "*", r, t) for r, t in sorted(by_retro.items())]),
+    ]
 
-    if sessions == 0:
-        return "No typingSession line found."
 
+def report(paths, tz_name: str) -> str:
+    zone = timezone.utc if tz_name.upper() == "UTC" else ZoneInfo(tz_name)
     zone_label = "UTC" if zone is timezone.utc else tz_name
-    day_rows = [row(day, a, r, t) for (day, a, r), t in sorted(by_day.items())]
-    adaptive_rows = [row("all", a, "*", t) for a, t in sorted(by_adaptive.items())]
-    retro_rows = [row("all", "*", r, t) for r, t in sorted(by_retro.items())]
-    legend = (
+    sessions, daily = read_inputs(paths)
+    if not sessions and not daily:
+        return "No typingSessionDaily or typingSession line found."
+
+    blocks = []
+    if daily:
+        blocks += tables("Daily totals", "Europe/Paris", daily)
+    if sessions:
+        items = [
+            (stamp.astimezone(zone).strftime("%Y-%m-%d"), f["adaptive"], f["retro"], weight,
+             {name: f[name] * weight for name in COUNTS})
+            for stamp, f, weight in sessions
+        ]
+        blocks += tables("Session lines", zone_label, items)
+    blocks.append(
         "bksp/100k = backspaces per 100 keys; undone% = autocorrectionsUndone / autocorrections; "
         "retroUndone% = retroUndone / retroRevisions; '-' = nothing to divide by."
     )
-    return "\n\n".join([
-        render(f"Per day ({zone_label}) and switch state", day_rows),
-        render("Per Adaptive touch state", adaptive_rows),
-        render('Per "Fix the previous word" state', retro_rows),
-        legend,
-    ])
+    return "\n\n".join(blocks)
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("logs", nargs="+", help="Dictus log export(s)")
+    parser.add_argument("inputs", nargs="+",
+                        help="Dictus log export(s) and/or typing-session-daily.json file(s)")
     parser.add_argument(
         "--tz", default="Europe/Paris",
-        help="time zone the days are counted in (default Europe/Paris; UTC accepted)",
+        help="time zone the session lines' days are counted in (default Europe/Paris; UTC "
+             "accepted). Daily totals are always Europe/Paris days.",
     )
     args = parser.parse_args(argv)
-    print(report(args.logs, args.tz))
+    print(report(args.inputs, args.tz))
     return 0
 
 

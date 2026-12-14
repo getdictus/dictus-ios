@@ -1,0 +1,14 @@
+Dictus Debug Log
+iOS 26.5 | App 2.1.0 (60) | rev 2ade4dfa | iPhone | Model: none
+[2026-12-20T07:59:58Z] DEBUG   [keyboard] <KBD> adaptiveTouchConfigured on=true trigger=viewWillAppear
+[2026-12-20T08:01:02Z] DEBUG   [keyboard] <KBD> typingSession keys=80 backspaces=4 autocorrections=3 autocorrectionsUndone=0 suggestionsPicked=1 retroRevisions=1 retroUndone=0 adaptive=on retro=on
+
+=== Typing session daily totals (Europe/Paris, 14 days kept) ===
+typingSessionDaily day=2026-12-15 adaptive=on retro=on sessions=30 keys=3000 backspaces=180 autocorrections=90 autocorrectionsUndone=9 suggestionsPicked=40 retroRevisions=10 retroUndone=2
+typingSessionDaily day=2026-12-16 adaptive=on retro=on sessions=20 keys=2000 backspaces=120 autocorrections=60 autocorrectionsUndone=6 suggestionsPicked=25 retroRevisions=6 retroUndone=1
+typingSessionDaily day=2026-12-17 adaptive=off retro=off sessions=25 keys=2500 backspaces=200 autocorrections=100 autocorrectionsUndone=20 suggestionsPicked=30 retroRevisions=0 retroUndone=0
+typingSessionDaily day=2026-12-18 adaptive=off retro=off sessions=25 keys=2500 backspaces=210 autocorrections=110 autocorrectionsUndone=22 suggestionsPicked=35 retroRevisions=0 retroUndone=0
+typingSessionDaily day=2026-12-19 adaptive=on retro=on sessions=28 keys=2800 backspaces=168 autocorrections=84 autocorrectionsUndone=7 suggestionsPicked=33 retroRevisions=8 retroUndone=1
+typingSessionDaily day=2026-12-19 adaptive=off retro=off sessions=2 keys=200 backspaces=18 autocorrections=8 autocorrectionsUndone=2 suggestionsPicked=2 retroRevisions=0 retroUndone=0
+typingSessionDaily day=2026-12-20 adaptive=on retro=on sessions=1 keys=80 backspaces=4 autocorrections=3 autocorrectionsUndone=0 suggestionsPicked=1 retroRevisions=1 retroUndone=0
+typingSessionDaily day=2026-12-21 adaptive=maybe retro=on sessions=1 keys=1 backspaces=0 autocorrections=0 autocorrectionsUndone=0 suggestionsPicked=0 retroRevisions=0 retroUndone=0
