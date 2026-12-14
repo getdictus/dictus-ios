@@ -1,0 +1,24 @@
+{
+ "children": [],
+ "content_required": false,
+ "role": "AXGroup",
+ "title": null,
+ "subrole": null,
+ "role_description": "group",
+ "type": "Group",
+ "custom_actions": [],
+ "enabled": true,
+ "frame": {
+  "width": 402,
+  "y": 514,
+  "height": 360,
+  "x": 0
+ },
+ "help": null,
+ "AXValue": null,
+ "pid": 89983,
+ "AXUniqueId": "inputView",
+ "AXLabel": null,
+ "AXFrame": "{{0, 514}, {402, 360}}",
+ "traits": []
+}

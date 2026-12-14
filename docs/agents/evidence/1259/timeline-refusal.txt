@@ -1,0 +1,5 @@
+[2026-12-14T20:24:44Z] INFO    [keyboard] <KBD> dictationMessageSet reason=smartModeFan-unavailable owner=45F0871B visible=true
+[2026-12-14T20:24:44Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=C84AB066 action=smartModeFanAborted details=highlight=2
+[2026-12-14T20:24:44Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=C84AB066 action=proofA11yAction details=index=1 name=Armer : Liste handled=true value=Prête actions=Armer : Structuré|Armer : Liste|Armer : Traduction → EN
+[2026-12-14T20:24:47Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=C84AB066 action=statusMessageHidden details=rootView=8AACDA45 controllerID=E8C63FB7 owner=45F0871B visible=true
+[2026-12-14T20:24:47Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=C84AB066 action=statusMessageHidden details=rootView=7B7B6668 controllerID=45F0871B owner=45F0871B visible=true

@@ -1,0 +1,143 @@
+diff --git a/DictusKeyboard/KeyboardViewController.swift b/DictusKeyboard/KeyboardViewController.swift
+index 948b85a3..6f59f5ec 100644
+--- a/DictusKeyboard/KeyboardViewController.swift
++++ b/DictusKeyboard/KeyboardViewController.swift
+@@ -677,6 +677,9 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this
+ 
+     override func viewDidAppear(_ animated: Bool) {
+         super.viewDidAppear(animated)
++        #if DEBUG
++        installAccessibilityActionProofHooks() // PROOF ONLY (#397)
++        #endif
+ 
+         // #23. `viewWillAppear` harvests at 0 ms, and on the first appearance of a fresh
+         // extension process the arbiter's client state does not exist until roughly
+@@ -802,6 +805,9 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this
+ 
+     override func viewDidDisappear(_ animated: Bool) {
+         super.viewDidDisappear(animated)
++        #if DEBUG
++        removeAccessibilityActionProofHooks() // PROOF ONLY (#397)
++        #endif
+ 
+         // We are off screen from here on, whether or not we keep ownership below
+         // (#260): a detached controller must not adopt an ownerless dictation.
+@@ -1743,3 +1749,118 @@ extension KeyboardViewController {
+         document.map { String($0.prefix(8)) } ?? "nil"
+     }
+ }
++
++// MARK: - PROOF ONLY (#397), never committed to the PR
++
++#if DEBUG
++/// Performs the mic pill's VoiceOver custom actions on request, so a simulator — which has
++/// no VoiceOver — can show what they do. The host posts the Darwin notification
++/// `solutions.pivi.dictus.debug.a11yAction.<n>`; this finds the accessibility element
++/// labelled `MicPillSpeech.label` under the controller's view, takes its n-th
++/// `UIAccessibilityCustomAction` and invokes it exactly as VoiceOver does: through the
++/// action's handler, or its target and selector.
++extension KeyboardViewController {
++    private static let proofActionPrefix = "solutions.pivi.dictus.debug.a11yAction."
++
++    /// The simulator runs no assistive technology, so SwiftUI builds no accessibility
++    /// elements. Turning on accessibility automation in-process is what makes it build
++    /// them — the technique AccessibilitySnapshot uses in its own tests.
++    private static func enableAccessibilityAutomation() {
++        let root = ProcessInfo.processInfo.environment["IPHONE_SIMULATOR_ROOT"] ?? ""
++        guard let handle = dlopen(root + "/usr/lib/libAccessibility.dylib", RTLD_NOW),
++              let symbol = dlsym(handle, "_AXSSetAutomationEnabled") else {
++            KeyboardState.shared.logProbe("proofA11yAutomation", details: "result=unavailable")
++            return
++        }
++        typealias SetEnabled = @convention(c) (Int32) -> Void
++        unsafeBitCast(symbol, to: SetEnabled.self)(1)
++        KeyboardState.shared.logProbe("proofA11yAutomation", details: "result=enabled")
++    }
++
++    func installAccessibilityActionProofHooks() {
++        Self.enableAccessibilityAutomation()
++        let center = CFNotificationCenterGetDarwinNotifyCenter()
++        let observer = Unmanaged.passUnretained(self).toOpaque()
++        for index in [0, 1, 2, 3, 4, 9] {
++            CFNotificationCenterAddObserver(center, observer, { _, observer, name, _, _ in
++                guard let observer, let raw = name?.rawValue as String?,
++                      let index = Int(raw.split(separator: ".").last ?? "") else { return }
++                let controller = Unmanaged<KeyboardViewController>.fromOpaque(observer).takeUnretainedValue()
++                DispatchQueue.main.async { controller.performMicAccessibilityAction(at: index) }
++            }, (Self.proofActionPrefix + "\(index)") as CFString, nil, .deliverImmediately)
++        }
++    }
++
++    func removeAccessibilityActionProofHooks() {
++        CFNotificationCenterRemoveEveryObserver(
++            CFNotificationCenterGetDarwinNotifyCenter(), Unmanaged.passUnretained(self).toOpaque()
++        )
++    }
++
++    private func performMicAccessibilityAction(at index: Int) {
++        guard let mic = Self.findElement(labelled: MicPillSpeech.label, in: view) else {
++            var seen: [String] = []
++            Self.collect(view, into: &seen)
++            KeyboardState.shared.logProbe(
++                "proofA11yAction",
++                details: "index=\(index) result=no-mic seen=\(seen.count) \(seen.prefix(40).joined(separator: " ; "))"
++            )
++            return
++        }
++        let actions = mic.accessibilityCustomActions ?? []
++        let names = actions.map(\.name).joined(separator: "|")
++        // 9 is a read: what VoiceOver would hear on focusing the pill, without acting.
++        if index == 9 {
++            KeyboardState.shared.logProbe(
++                "proofA11yDump",
++                details: "label=\(mic.accessibilityLabel ?? "-") value=\(mic.accessibilityValue ?? "-") traits=\(mic.accessibilityTraits.rawValue) actions=\(names)"
++            )
++            return
++        }
++        guard actions.indices.contains(index) else {
++            KeyboardState.shared.logProbe("proofA11yAction", details: "index=\(index) result=out-of-range actions=\(names)")
++            return
++        }
++        let action = actions[index]
++        let handled: Bool
++        if let handler = action.actionHandler {
++            handled = handler(action)
++        } else if let target = action.target as? NSObject {
++            handled = target.perform(action.selector, with: action) != nil
++        } else {
++            handled = false
++        }
++        KeyboardState.shared.logProbe(
++            "proofA11yAction",
++            details: "index=\(index) name=\(action.name) handled=\(handled) value=\(mic.accessibilityValue ?? "-") actions=\(names)"
++        )
++    }
++
++    private static func collect(_ root: NSObject, into seen: inout [String], depth: Int = 0) {
++        guard depth < 60 else { return }
++        let kind = String(describing: type(of: root))
++        let actions = root.accessibilityCustomActions?.count ?? 0
++        if root.accessibilityLabel != nil || actions > 0 || kind.contains("Hosting") || kind.contains("Accessibility") {
++            seen.append("\(kind)[\(root.accessibilityLabel ?? "")|a=\(actions)|e=\(root.accessibilityElements?.count ?? -1)]")
++        }
++        var children: [NSObject] = (root.accessibilityElements ?? []).compactMap { $0 as? NSObject }
++        if let view = root as? UIView { children += view.subviews }
++        for child in children { collect(child, into: &seen, depth: depth + 1) }
++    }
++
++    private static func findElement(labelled label: String, in root: NSObject, depth: Int = 0) -> NSObject? {
++        guard depth < 60 else { return nil }
++        if root.accessibilityLabel == label, !(root.accessibilityCustomActions ?? []).isEmpty { return root }
++        var children: [NSObject] = (root.accessibilityElements ?? []).compactMap { $0 as? NSObject }
++        let count = root.accessibilityElementCount()
++        if count != NSNotFound, count > 0 {
++            children += (0..<count).compactMap { root.accessibilityElement(at: $0) as? NSObject }
++        }
++        if let view = root as? UIView { children += view.subviews }
++        for child in children {
++            if let found = findElement(labelled: label, in: child, depth: depth + 1) { return found }
++        }
++        return nil
++    }
++}
++#endif

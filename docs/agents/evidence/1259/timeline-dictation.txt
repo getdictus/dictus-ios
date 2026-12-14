@@ -1,0 +1,7 @@
+[2026-12-14T20:24:59Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=C84AB066 action=markRequested details=sessionID=315D42C9 status=idle energyCount=0
+[2026-12-14T20:24:59Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+[2026-12-14T20:24:59Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=4B2D4AD6 action=statusChanged details=newStatus=requested energyCount=0
+[2026-12-14T20:25:04Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-14T20:25:04Z] INFO    [dictation] <KBD> statusChanged from=requested to=failed source=keyboardState
+[2026-12-14T20:25:04Z] INFO    [dictation] <APP> statusChanged from=idle to=failed source=coordinator
+[2026-12-14T20:25:04Z] INFO    [keyboard] <KBD> dictationMessageSet reason=appError owner=45F0871B visible=true
