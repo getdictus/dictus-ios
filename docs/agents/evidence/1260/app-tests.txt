@@ -1,0 +1,19 @@
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testAnInsertedHandoffKeepsTheOrdinaryReadyContentAndOneSecond]' started.
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testAnInsertedHandoffKeepsTheOrdinaryReadyContentAndOneSecond]' passed (0.002 seconds).
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testARefusedHandoffProducesTheNotInsertedReadyContent]' started.
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testARefusedHandoffProducesTheNotInsertedReadyContent]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testContentWithoutTheFieldDecodesAsTheOrdinaryResult]' started.
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testContentWithoutTheFieldDecodesAsTheOrdinaryResult]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testTheFlagMeansNothingOutsideReady]' started.
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testTheFlagMeansNothingOutsideReady]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testTheOrdinaryResultEncodesNoNewField]' started.
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testTheOrdinaryResultEncodesNoNewField]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testThePreviewIsStillTruncated]' started.
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testThePreviewIsStillTruncated]' passed (0.001 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.006 (0.010) seconds
+Test Case '-[DictusAppTests.SmartModeFailureCleanupTests testAnInAppSmartModeFailureLeavesNoHandOffKeyBehind]' started.
+Test Case '-[DictusAppTests.SmartModeFailureCleanupTests testAnInAppSmartModeFailureLeavesNoHandOffKeyBehind]' passed (0.030 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.030 (0.031) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.036 (0.042) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.036 (0.042) seconds
+** TEST EXECUTE SUCCEEDED **
