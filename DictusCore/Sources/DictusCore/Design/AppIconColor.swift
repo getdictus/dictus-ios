@@ -11,12 +11,12 @@ import Foundation
 /// `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`. Dictus blue is the primary icon, which
 /// `nil` selects.
 ///
-/// The PNGs are rendered from `colors(dark:)` and `DictusLogoGeometry` by
-/// `AppIconRenderTests`, which also fails when a committed PNG no longer matches:
+/// The PNGs are rendered from `colors` and `DictusLogoGeometry` by `AppIconRenderTests`,
+/// which also fails when a committed PNG no longer matches:
 ///
-/// - **light**: a pastel tile, the centre bar a deep gradient of the same hue, the side bars
-///   the deep ink of that hue at 45 % and 65 % (the brand's opacities);
-/// - **dark**: a dark tile of the hue, a pastel centre bar, white side bars, as the brand;
+/// - **light and dark**: the same icon, built as the Dictus logo is (#1248): a dark tile of
+///   the hue, a pastel centre bar, white side bars at 45 % and 65 %. The light pastel tile
+///   with a deep bar of #1235 was the logo inverted, and was dropped;
 /// - **tinted**: white bars on black, as the brand icon; iOS tints it.
 public enum AppIconColor: String, CaseIterable, Sendable {
     case dictusBlue
@@ -51,33 +51,25 @@ public enum AppIconColor: String, CaseIterable, Sendable {
     public static let brandColors = Colors(tileStart: 0x0D2040, tileEnd: 0x071020, barStart: 0x6BA3FF,
                                            barEnd: 0x2563EB, sideBar: 0xFFFFFF, rim: 0x3D7EFF)
 
-    /// The colours of the light (`dark == false`) or dark icon.
+    /// The icon's colours, the same in light and dark mode: the logo's dark tile and pale
+    /// centre bar (#1248).
     ///
     /// Each pastel is one OKLCH hue (rose 8°, apricot 55°, honey 92°, pistachio 132°,
     /// mint 172°, lagoon 218°, lavender 288°, lilac 330°) at fixed lightness and chroma,
     /// approved as mock-ups on 2026-12-12 (proofs/1235-picker, `1235-picker-round2`):
-    /// light tile L 0.95 → 0.86, centre bar L 0.58 → 0.42, side bars L 0.32, rim L 0.99;
-    /// dark tile L 0.27 → 0.19, centre bar L 0.90 → 0.74, rim L 0.70. The values are
-    /// written out in sRGB so that the icon never depends on a colour conversion.
-    public func colors(dark: Bool) -> Colors {
-        switch (self, dark) {
-        case (.dictusBlue, _): return Self.brandColors
-        case (.rose, false): return Colors(tileStart: 0xFFE8EB, tileEnd: 0xFDBDC8, barStart: 0xC14D69, barEnd: 0x871F3E, sideBar: 0x50222C, rim: 0xFFFAFB)
-        case (.rose, true): return Colors(tileStart: 0x391D22, tileEnd: 0x210D11, barStart: 0xFFD0D7, barEnd: 0xEB8A9C, sideBar: 0xFFFFFF, rim: 0xD48492)
-        case (.apricot, false): return Colors(tileStart: 0xFFEADC, tileEnd: 0xF8C5A2, barStart: 0xB95E00, barEnd: 0x773A00, sideBar: 0x4D2809, rim: 0xFFFBF8)
-        case (.apricot, true): return Colors(tileStart: 0x372010, tileEnd: 0x200F04, barStart: 0xFFD4B8, barEnd: 0xE5955D, sideBar: 0xFFFFFF, rim: 0xCF8D60)
-        case (.honey, false): return Colors(tileStart: 0xF9EECD, tileEnd: 0xE2D099, barStart: 0x947700, barEnd: 0x5E4B00, sideBar: 0x3F3100, rim: 0xFFFCF1)
-        case (.honey, true): return Colors(tileStart: 0x2E2609, tileEnd: 0x191302, barStart: 0xF1DDA1, barEnd: 0xC6A848, sideBar: 0xFFFFFF, rim: 0xB59D51)
-        case (.pistachio, false): return Colors(tileStart: 0xE3F5D7, tileEnd: 0xBFDCA9, barStart: 0x578C19, barEnd: 0x335900, sideBar: 0x253A11, rim: 0xF7FFF1)
-        case (.pistachio, true): return Colors(tileStart: 0x1E2B13, tileEnd: 0x0E1706, barStart: 0xCBEAB3, barEnd: 0x8EBB69, sideBar: 0xFFFFFF, rim: 0x87AC69)
-        case (.mint, false): return Colors(tileStart: 0xD1F9EB, tileEnd: 0x9EE2CB, barStart: 0x008F73, barEnd: 0x005B48, sideBar: 0x003D2F, rim: 0xF3FFFB)
-        case (.mint, true): return Colors(tileStart: 0x092D24, tileEnd: 0x011912, barStart: 0xA7F0D8, barEnd: 0x47C3A2, sideBar: 0xFFFFFF, rim: 0x53B397)
-        case (.lagoon, false): return Colors(tileStart: 0xD4F5FF, tileEnd: 0x98DEF2, barStart: 0x0089A3, barEnd: 0x005769, sideBar: 0x003A47, rim: 0xF7FDFF)
-        case (.lagoon, true): return Colors(tileStart: 0x042C35, tileEnd: 0x00171E, barStart: 0xA5EBFF, barEnd: 0x36BDDD, sideBar: 0xFFFFFF, rim: 0x48ADC8)
-        case (.lavender, false): return Colors(tileStart: 0xEDECFF, tileEnd: 0xCECAFF, barStart: 0x7868CD, barEnd: 0x4C3A93, sideBar: 0x312C54, rim: 0xFBFBFF)
-        case (.lavender, true): return Colors(tileStart: 0x25233B, tileEnd: 0x131123, barStart: 0xDCD9FF, barEnd: 0xA79EF2, sideBar: 0xFFFFFF, rim: 0x9B94D9)
-        case (.lilac, false): return Colors(tileStart: 0xFFE5FC, tileEnd: 0xEEC0E9, barStart: 0xAA55A4, barEnd: 0x752870, sideBar: 0x462444, rim: 0xFFFAFE)
-        case (.lilac, true): return Colors(tileStart: 0x331E31, tileEnd: 0x1C0E1B, barStart: 0xFDCBF8, barEnd: 0xD58ECF, sideBar: 0xFFFFFF, rim: 0xC287BC)
+    /// tile L 0.27 → 0.19, centre bar L 0.90 → 0.74, rim L 0.70. The values are written
+    /// out in sRGB so that the icon never depends on a colour conversion.
+    public var colors: Colors {
+        switch self {
+        case .dictusBlue: return Self.brandColors
+        case .rose: return Colors(tileStart: 0x391D22, tileEnd: 0x210D11, barStart: 0xFFD0D7, barEnd: 0xEB8A9C, sideBar: 0xFFFFFF, rim: 0xD48492)
+        case .apricot: return Colors(tileStart: 0x372010, tileEnd: 0x200F04, barStart: 0xFFD4B8, barEnd: 0xE5955D, sideBar: 0xFFFFFF, rim: 0xCF8D60)
+        case .honey: return Colors(tileStart: 0x2E2609, tileEnd: 0x191302, barStart: 0xF1DDA1, barEnd: 0xC6A848, sideBar: 0xFFFFFF, rim: 0xB59D51)
+        case .pistachio: return Colors(tileStart: 0x1E2B13, tileEnd: 0x0E1706, barStart: 0xCBEAB3, barEnd: 0x8EBB69, sideBar: 0xFFFFFF, rim: 0x87AC69)
+        case .mint: return Colors(tileStart: 0x092D24, tileEnd: 0x011912, barStart: 0xA7F0D8, barEnd: 0x47C3A2, sideBar: 0xFFFFFF, rim: 0x53B397)
+        case .lagoon: return Colors(tileStart: 0x042C35, tileEnd: 0x00171E, barStart: 0xA5EBFF, barEnd: 0x36BDDD, sideBar: 0xFFFFFF, rim: 0x48ADC8)
+        case .lavender: return Colors(tileStart: 0x25233B, tileEnd: 0x131123, barStart: 0xDCD9FF, barEnd: 0xA79EF2, sideBar: 0xFFFFFF, rim: 0x9B94D9)
+        case .lilac: return Colors(tileStart: 0x331E31, tileEnd: 0x1C0E1B, barStart: 0xFDCBF8, barEnd: 0xD58ECF, sideBar: 0xFFFFFF, rim: 0xC287BC)
         }
     }
 
