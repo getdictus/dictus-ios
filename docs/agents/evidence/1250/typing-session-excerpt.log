@@ -1,0 +1,20 @@
+[2026-12-14T08:48:26Z] DEBUG   [keyboard] <KBD> adaptiveTouchConfigured on=true trigger=newView
+[2026-12-14T08:48:26Z] DEBUG   [keyboard] <KBD> retroactiveCorrectionConfigured on=true trigger=newView
+[2026-12-14T08:48:26Z] INFO    [keyboard] <KBD> keyboardDidAppear
+[2026-12-14T08:48:26Z] DEBUG   [keyboard] <KBD> adaptiveTouchConfigured on=true trigger=viewWillAppear
+[2026-12-14T08:48:26Z] DEBUG   [keyboard] <KBD> retroactiveCorrectionConfigured on=true trigger=viewWillAppear
+[2026-12-14T08:50:45Z] DEBUG   [keyboard] <KBD> typingSession keys=36 backspaces=2 autocorrections=1 autocorrectionsUndone=0 suggestionsPicked=1 retroRevisions=1 retroUndone=1 adaptive=on retro=on
+[2026-12-14T08:50:45Z] DEBUG   [keyboard] <KBD> keyboardDidDisappear
+[2026-12-14T08:51:00Z] DEBUG   [keyboard] <KBD> adaptiveTouchConfigured on=false trigger=newView
+[2026-12-14T08:51:00Z] DEBUG   [keyboard] <KBD> retroactiveCorrectionConfigured on=true trigger=newView
+[2026-12-14T08:51:04Z] INFO    [keyboard] <KBD> keyboardDidAppear
+[2026-12-14T08:51:04Z] DEBUG   [keyboard] <KBD> adaptiveTouchConfigured on=false trigger=viewWillAppear
+[2026-12-14T08:51:04Z] DEBUG   [keyboard] <KBD> retroactiveCorrectionConfigured on=true trigger=viewWillAppear
+[2026-12-14T08:52:36Z] DEBUG   [keyboard] <KBD> typingSession keys=29 backspaces=3 autocorrections=2 autocorrectionsUndone=1 suggestionsPicked=0 retroRevisions=0 retroUndone=0 adaptive=off retro=on
+[2026-12-14T08:52:36Z] DEBUG   [keyboard] <KBD> keyboardDidDisappear
+[2026-12-14T08:52:45Z] DEBUG   [keyboard] <KBD> adaptiveTouchConfigured on=false trigger=newView
+[2026-12-14T08:52:45Z] DEBUG   [keyboard] <KBD> retroactiveCorrectionConfigured on=true trigger=newView
+[2026-12-14T08:52:48Z] INFO    [keyboard] <KBD> keyboardDidAppear
+[2026-12-14T08:52:48Z] DEBUG   [keyboard] <KBD> adaptiveTouchConfigured on=false trigger=viewWillAppear
+[2026-12-14T08:52:48Z] DEBUG   [keyboard] <KBD> retroactiveCorrectionConfigured on=true trigger=viewWillAppear
+[2026-12-14T08:52:52Z] DEBUG   [keyboard] <KBD> keyboardDidDisappear
