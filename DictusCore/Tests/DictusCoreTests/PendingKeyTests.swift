@@ -11,10 +11,19 @@ final class PendingKeyTests: XCTestCase {
     private struct Typist {
         var pending: PendingKey<Int, Character>?
         var text = ""
+        /// The key an accent popup is open on (`touchesFoundLongpress`), nil when none is.
+        var popup: Character?
+        /// Letter fingers that may still become swipes (`SwipeTypingController.pending`).
+        var swipeCandidates: Set<Int> = []
+        /// The keys typed on landing for fingers still down (`GiellaKeyboardView.typedOnLanding`).
+        var typedOnLanding = TypedOnLanding<Int, Character>()
 
         mutating func down(_ finger: Int, on key: Character) {
+            // `touchWillBegin`: the fingers already down were committed by this one.
+            swipeCandidates.removeAll()
             if let pending { text.append(pending.key) }
             pending = PendingKey(key: key, finger: finger)
+            swipeCandidates.insert(finger)
         }
 
         mutating func move(_ finger: Int, onto key: Character?) {
@@ -22,27 +31,55 @@ final class PendingKeyTests: XCTestCase {
         }
 
         mutating func up(_ finger: Int) {
-            guard let pending, pending.isTyped(byLifting: [finger]) else { return }
-            text.append(pending.key)
-            self.pending = nil
+            upTogether([finger])
         }
 
         /// Fingers landing in one touch event: the key pending before the event is typed,
         /// then each finger presses its key in turn, typing the one pressed before it in the
         /// same event only when `isTyped(byLandingOf:typesEveryFinger:)` says so.
         mutating func downTogether(_ landings: [(Int, Character)], typesEveryFinger: Bool) {
+            swipeCandidates.removeAll()
             if let pending { text.append(pending.key) }
             pending = nil
             for (finger, key) in landings {
                 if let pending, pending.isTyped(byLandingOf: finger, typesEveryFinger: typesEveryFinger) {
                     text.append(pending.key)
+                    typedOnLanding.record(pending.key, typedFor: pending.finger)
+                    swipeCandidates.remove(pending.finger)
                 }
                 pending = PendingKey(key: key, finger: finger)
+                swipeCandidates.insert(finger)
             }
         }
 
-        /// Fingers lifting in one touch event, as `touchesEnded` reads them.
+        /// The fingers held past the hold delay, the hold read on `key` (the key under the
+        /// recognizer's point): its accent popup opens, unless `key` was typed on landing for
+        /// a finger still down. The pending key stays pending.
+        mutating func hold(on key: Character) {
+            guard popup == nil, typedOnLanding.allowsHold(on: key) else { return }
+            popup = key
+        }
+
+        /// A finger slides a word's path and lifts. A swipe candidate becomes a swipe: the
+        /// pending key goes (`swipeDidBegin`, whoever's) and the word goes in on lift. Any
+        /// other finger's slide moves nothing it does not own, and it lifts as a tap.
+        mutating func swipe(_ finger: Int, typing word: String) {
+            guard swipeCandidates.remove(finger) != nil else { return up(finger) }
+            pending = nil
+            text += word
+        }
+
+        /// Fingers lifting in one touch event, as `touchesEnded` reads them. With a popup
+        /// open, the lift picks its key and the pending key goes.
         mutating func upTogether(_ fingers: [Int]) {
+            swipeCandidates.subtract(fingers)
+            typedOnLanding.lifted(fingers)
+            if let popup {
+                text.append(popup)
+                self.popup = nil
+                pending = nil
+                return
+            }
             guard let pending, pending.isTyped(byLifting: fingers) else { return }
             text.append(pending.key)
             self.pending = nil
@@ -168,6 +205,96 @@ final class PendingKeyTests: XCTestCase {
             }
             XCTAssertEqual(typist.text, "bonjour")
         }
+    }
+
+    // MARK: - After a letter typed on landing (#1089, CodeRabbit on #1270)
+
+    /// Both thumbs held past the hold delay on e and r, the hold read on e: e was typed when
+    /// r landed, so its popup must not open, or the first thumb's lift types e again.
+    func testALetterTypedOnLandingOpensNoPopupThatTypesItAgain() {
+        var typist = Typist()
+        typist.downTogether([(1, "e"), (2, "r")], typesEveryFinger: true)
+        typist.hold(on: "e")
+        typist.up(1)
+        typist.up(2)
+        XCTAssertEqual(typist.text, "er")
+    }
+
+    /// Switch off, as develop: e was not typed on landing, and its popup types it once.
+    func testWithTheSwitchOffTheHeldPopupTypesItsLetterOnceAsBefore() {
+        var typist = Typist()
+        typist.downTogether([(1, "e"), (2, "r")], typesEveryFinger: false)
+        typist.hold(on: "e")
+        typist.up(1)
+        typist.up(2)
+        XCTAssertEqual(typist.text, "e")
+    }
+
+    /// The finger whose key is still pending keeps its popup.
+    func testTheSecondFingersHeldKeyStillOpensItsPopup() {
+        var typist = Typist()
+        typist.downTogether([(1, "e"), (2, "u")], typesEveryFinger: true)
+        typist.hold(on: "u")
+        typist.up(2)
+        typist.up(1)
+        XCTAssertEqual(typist.text, "eu")
+    }
+
+    /// One finger held: its popup types its letter, the switch on or off.
+    func testASingleFingerHoldIsTheSameWithTheSwitchOnOrOff() {
+        for typesEveryFinger in [false, true] {
+            var typist = Typist()
+            typist.downTogether([(1, "e")], typesEveryFinger: typesEveryFinger)
+            typist.hold(on: "e")
+            typist.up(1)
+            XCTAssertEqual(typist.text, "e")
+        }
+    }
+
+    /// Swipe typing on: e was typed when r landed, so the first thumb may no longer become a
+    /// swipe, which would type a word on top of e and drop r.
+    func testAFingerWhoseLetterWasTypedOnLandingCannotBecomeASwipe() {
+        var typist = Typist()
+        typist.downTogether([(1, "e"), (2, "r")], typesEveryFinger: true)
+        typist.swipe(1, typing: "le")
+        typist.up(2)
+        XCTAssertEqual(typist.text, "er")
+    }
+
+    /// Switch off, as develop: nothing was typed on landing, so the first thumb still swipes.
+    func testWithTheSwitchOffTheFirstFingerStillSwipesAsBefore() {
+        var typist = Typist()
+        typist.downTogether([(1, "e"), (2, "r")], typesEveryFinger: false)
+        typist.swipe(1, typing: "le")
+        typist.up(2)
+        XCTAssertEqual(typist.text, "le")
+    }
+
+    /// Only the finger whose letter was typed leaves the swipes: the new one still swipes.
+    func testTheNewFingerStillBecomesASwipe() {
+        var typist = Typist()
+        typist.downTogether([(1, "e"), (2, "r")], typesEveryFinger: true)
+        typist.swipe(2, typing: "re")
+        typist.up(1)
+        XCTAssertEqual(typist.text, "ere")
+    }
+
+    /// The rule: a key typed on landing blocks a hold on it until its finger lifts; nothing
+    /// recorded, every hold opens.
+    func testTypedOnLandingBlocksAHoldOnItsKeyUntilItsFingerLifts() {
+        var typed = TypedOnLanding<Int, Character>()
+        XCTAssertTrue(typed.isEmpty)
+        XCTAssertTrue(typed.allowsHold(on: "e"))
+        typed.record("e", typedFor: 1)
+        XCTAssertFalse(typed.allowsHold(on: "e"))
+        XCTAssertTrue(typed.allowsHold(on: "r"))
+        typed.lifted([2])
+        XCTAssertFalse(typed.allowsHold(on: "e"))
+        typed.lifted([1])
+        XCTAssertTrue(typed.allowsHold(on: "e"))
+        typed.record("e", typedFor: 3)
+        typed.removeAll()
+        XCTAssertTrue(typed.isEmpty)
     }
 
     // MARK: - One finger, as before

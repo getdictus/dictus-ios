@@ -668,6 +668,10 @@ final internal class GiellaKeyboardView: UIView,
     /// existed. Main thread only.
     static var typesEveryLandingFinger = KeyboardFeatureSettings.Defaults.simultaneousTaps
 
+    /// The keys typed on landing (above) for fingers still down: no hold on them opens a
+    /// popup until their finger lifts (#1089). Empty with the switch off.
+    private var typedOnLanding = TypedOnLanding<UITouch, KeyType>()
+
     // MARK: - Input handling
 
     struct KeyTriggerTiming {
@@ -1005,6 +1009,7 @@ final internal class GiellaKeyboardView: UIView,
         stopKeyRepeat(reason: reason)
         // A swipe torn down with the view types nothing (#948).
         swipeTyping?.cancelAll()
+        typedOnLanding.removeAll()
         // Clearing the active key is what `touchesCancelled` does, and it is what stops
         // the tick's own `activeKey != nil` guard from letting a stale hold resume if
         // anything reschedules. `stopKeyRepeat` already ran, so the `willSet` below
@@ -1119,6 +1124,12 @@ final internal class GiellaKeyboardView: UIView,
             if let earlier = activeKey,
                earlier.pending.isTyped(byLandingOf: touch, typesEveryFinger: Self.typesEveryLandingFinger) {
                 typeOnLanding(earlier)
+                if earlier.key.type.triggersOnTouchUp {
+                    typedOnLanding.record(earlier.key.type, typedFor: earlier.touch)
+                }
+                // Its letter is in: the finger may no longer become a swipe, as the fingers
+                // already down when a finger lands a frame later (`touchWillBegin`).
+                swipeTyping?.forget([earlier.touch])
                 activeKey = nil
             }
             let touchPoint = clampedPoint(touch.location(in: collectionView))
@@ -1343,6 +1354,7 @@ final internal class GiellaKeyboardView: UIView,
     }
 
     override func touchesCancelled(_: Set<UITouch>, with _: UIEvent?) {
+        typedOnLanding.removeAll()
         swipeTyping?.cancelAll()
         (longpressController as? LongPressCursorMovementController)?.cancel()
         longpressController = nil
@@ -1350,6 +1362,7 @@ final internal class GiellaKeyboardView: UIView,
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with _: UIEvent?) {
+        typedOnLanding.lifted(touches)
         // Another finger lifting leaves the trackpad on (#950).
         if let trackpad = longpressController as? LongPressCursorMovementController,
            !trackpad.ends(lifting: touches, in: collectionView) { return }
@@ -1430,6 +1443,9 @@ final internal class GiellaKeyboardView: UIView,
         if let indexPath = collectionView.indexPathForItem(at: longpressPoint),
             longpressController == nil {
             let key = currentPage[indexPath.section][indexPath.row]
+            // A key typed when another finger landed, its finger still down, holds nothing:
+            // its popup's lift would type it again (#1089).
+            guard typedOnLanding.allowsHold(on: key.type) else { return }
             currentlyLongpressedKey = key
             switch key.type {
             case let .input(string, _):
