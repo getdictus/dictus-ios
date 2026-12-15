@@ -1,6 +1,29 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ armed" : {
+      "comment" : "VoiceOver announcement after a mic pill action armed a Smart Mode (#397). The placeholder is the mode's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ aktiviert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ activado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode %@ armé"
+          }
+        }
+      }
+    },
     "%@ is unavailable. Dictated as Normal." : {
       "comment" : "Shown after a dictation whose armed Smart Mode did not run for a reason the user cannot act on. The placeholder is the mode's name.",
       "localizations" : {
@@ -402,6 +425,29 @@
         }
       }
     },
+    "Arm: %@" : {
+      "comment" : "VoiceOver action on the keyboard's mic pill that arms a Smart Mode without the long-press gesture (#397). The placeholder is the mode's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktivieren: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armer : %@"
+          }
+        }
+      }
+    },
     "Choose a Smart Mode" : {
       "comment" : "Toolbar title shown while the long-press Smart Mode fan is open.",
       "localizations" : {
@@ -516,6 +562,29 @@
         }
       }
     },
+    "Dictation" : {
+      "comment" : "VoiceOver label of the keyboard's mic pill (#397).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diktat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictée"
+          }
+        }
+      }
+    },
     "Dictation interrupted. Your text is in the Dictus app." : {
       "comment" : "Persistent keyboard toolbar banner after a dictation whose text could not be inserted (for example after a call). Tapping it opens Dictus on that text (#860).",
       "localizations" : {
@@ -552,6 +621,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dictus Pro"
+          }
+        }
+      }
+    },
+    "Disarm" : {
+      "comment" : "VoiceOver action on the keyboard's mic pill that clears the armed Smart Mode and returns to Normal dictation (#397).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deaktivieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désarmer"
           }
         }
       }
@@ -1292,6 +1384,29 @@
         }
       }
     },
+    "Processing" : {
+      "comment" : "VoiceOver value of the keyboard's mic pill while the Smart Mode or polish runs on the transcript (#397).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verarbeitung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procesando"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traitement"
+          }
+        }
+      }
+    },
     "Processing..." : {
       "comment" : "Recording overlay caption while the LLM stage runs on the transcript (issue #267).",
       "localizations" : {
@@ -1315,6 +1430,29 @@
         }
       }
     },
+    "Ready" : {
+      "comment" : "VoiceOver value of the keyboard's mic pill at rest: a tap starts a dictation (#397).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prête"
+          }
+        }
+      }
+    },
     "Recents" : {
       "comment" : "Emoji picker section header for recently used emoji (issue #418).",
       "localizations" : {
@@ -1334,6 +1472,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Récents"
+          }
+        }
+      }
+    },
+    "Recording" : {
+      "comment" : "VoiceOver value of the keyboard's mic pill while recording (#397).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufnahme"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grabando"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement"
           }
         }
       }
@@ -1402,6 +1563,75 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Partagez un message vocal vers Dictus depuis une app de messagerie, et sa transcription apparaîtra ici."
+          }
+        }
+      }
+    },
+    "Smart Mode disarmed" : {
+      "comment" : "VoiceOver announcement after the mic pill's Disarm action returned dictation to Normal (#397).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smart Mode deaktiviert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smart Mode desactivado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode désarmé"
+          }
+        }
+      }
+    },
+    "Smart Mode: %@" : {
+      "comment" : "VoiceOver: the Smart Mode the next dictation runs, read as the mic pill's value and announced when a dictation starts (#397). The placeholder is the mode's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smart Mode: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smart Mode: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode : %@"
+          }
+        }
+      }
+    },
+    "Smart Mode: %@, inactive" : {
+      "comment" : "VoiceOver: the armed Smart Mode when it will not run and the dictation goes in as Normal (#397, #423). The placeholder is the mode's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smart Mode: %@, inaktiv"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smart Mode: %@, inactivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode : %@, inactif"
           }
         }
       }
@@ -1636,6 +1866,29 @@
         }
       }
     },
+    "Starting" : {
+      "comment" : "VoiceOver value of the keyboard's mic pill while a dictation is being started (#397).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciando"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrage"
+          }
+        }
+      }
+    },
     "Structured" : {
       "comment" : "Name of the Smart Mode that rewrites a long dictation as clear written paragraphs (#523).",
       "localizations" : {
@@ -1773,6 +2026,29 @@
         }
       }
     },
+    "Transcribing" : {
+      "comment" : "VoiceOver value of the keyboard's mic pill while the speech is being transcribed (#397).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transkription"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcribiendo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcription"
+          }
+        }
+      }
+    },
     "Transcribing..." : {
       "localizations" : {
         "de" : {
@@ -1791,6 +2067,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Transcription..."
+          }
+        }
+      }
+    },
+    "Translate %@" : {
+      "comment" : "List name of a translation Smart Mode; the placeholder is the arrow and target, e.g. \"→ EN\".",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übersetzung %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traducción %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traduction %@"
           }
         }
       }
