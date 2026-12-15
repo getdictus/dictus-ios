@@ -233,8 +233,14 @@ final class KeyboardSmartModeState: ObservableObject {
         // `resolveArmedMode()` deliberately keeps the value (#392, #423). The setting
         // survives untouched and inert, and the day the flag goes up the fan comes
         // back with the `Normal` row that clears it.
-        armedMode = fanIsReachable ? armed : nil
-        effectiveMode = dictation.isArmable ? armed : nil
+        //
+        // Both through `SmartModePillModes`, the rule the dictation-start announcement
+        // also resolves through, from fresh reads (#397).
+        let modes = SmartModePillModes.resolve(
+            armed: armed, dictation: dictation, paywallVisible: PremiumFlags.paywallVisible
+        )
+        armedMode = modes.armed
+        effectiveMode = modes.effective
         // The hint teaches the long press, so it goes when the long press stops
         // opening anything (#460).
         offersHint = SmartModeDiscovery.offersHint(
@@ -561,8 +567,18 @@ final class KeyboardSmartModeState: ObservableObject {
     /// keyboard starts goes through, and before the recording has begun: speech that
     /// overlapped the microphone could end up in the transcript. Silent for Normal,
     /// which is what the user gets when nothing was chosen.
+    ///
+    /// **Fresh reads, not the published cache** (#397 review). `effectiveMode` is
+    /// refreshed by `refresh(status:)`, and nothing refreshes it at a mic tap: an unpaid
+    /// trial that ends while the keyboard is on screen ends on a clock and publishes
+    /// nothing, so the cache would still name the mode while the dictation resolves to
+    /// Normal — and a sentence already spoken cannot be redrawn. `SmartModePillModes`
+    /// is the rule the cache is filled with, so the two differ only in when they read.
+    /// The availability read is paid only with VoiceOver on.
     func announceDictationStart() {
-        guard let phrase = MicPillSpeech.modePhrase(armed: armedMode, effective: effectiveMode) else { return }
+        guard UIAccessibility.isVoiceOverRunning else { return }
+        let modes = SmartModePillModes.current
+        guard let phrase = MicPillSpeech.modePhrase(armed: modes.armed, effective: modes.effective) else { return }
         announce(phrase)
     }
 
