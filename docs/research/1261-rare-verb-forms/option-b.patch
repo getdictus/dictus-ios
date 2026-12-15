@@ -1,0 +1,129 @@
+diff --git a/DictusKeyboard/Vendored/AOSPTrie/include/dictus_trie_format.h b/DictusKeyboard/Vendored/AOSPTrie/include/dictus_trie_format.h
+index e86ea31b..806a4805 100644
+--- a/DictusKeyboard/Vendored/AOSPTrie/include/dictus_trie_format.h
++++ b/DictusKeyboard/Vendored/AOSPTrie/include/dictus_trie_format.h
+@@ -15,6 +15,11 @@ static constexpr uint8_t FLAG_CHILDREN_SIZE_MASK = 0xC0; // bits 7-6: children p
+ static constexpr uint8_t FLAG_MULTI_CHAR = 0x20;         // bit 5: has multiple characters
+ static constexpr uint8_t FLAG_TERMINAL = 0x10;            // bit 4: is terminal (word end)
+ 
++// The stored frequency of a known-only word (#1261): the trie has it, so the keyboard
++// keeps it as typed, but the scorer never offers it as a correction. The rarest
++// weighted word stores about 3,000 (tools/dict_builder.py, KNOWN_ONLY_STORED).
++static constexpr uint16_t KNOWN_ONLY_FREQUENCY = 1;
++
+ // Children pointer size encoding (bits 7-6)
+ // 00 = no children (0 bytes), 01 = 2 bytes, 10 = 3 bytes, 11 = 4 bytes
+ static constexpr int childrenPtrSize(uint8_t flags) {
+diff --git a/DictusKeyboard/Vendored/AOSPTrie/src/dictus_scorer.cpp b/DictusKeyboard/Vendored/AOSPTrie/src/dictus_scorer.cpp
+index 2cc172d9..8b34a4ca 100644
+--- a/DictusKeyboard/Vendored/AOSPTrie/src/dictus_scorer.cpp
++++ b/DictusKeyboard/Vendored/AOSPTrie/src/dictus_scorer.cpp
+@@ -248,8 +248,9 @@ static void searchRecursive(const Trie& trie,
+     }
+ 
+     // All characters of this node have been consumed.
+-    // If terminal, compute score and possibly record candidate.
+-    if (node.flags & FLAG_TERMINAL) {
++    // If terminal, compute score and possibly record candidate. A known-only word
++    // (#1261) is never a candidate: it only keeps itself from being corrected.
++    if ((node.flags & FLAG_TERMINAL) && node.frequency != KNOWN_ONLY_FREQUENCY) {
+         // Remaining input chars would need to be inserted (extra chars)
+         int remaining = inputLen - inputPos;
+         float remainCost = cost + static_cast<float>(remaining) * 1.0f;
+diff --git a/tools/dict_builder.py b/tools/dict_builder.py
+index 91fcf656..16d9ddfd 100644
+--- a/tools/dict_builder.py
++++ b/tools/dict_builder.py
+@@ -26,6 +26,12 @@ from typing import Optional
+ MAGIC = b"DTRI"
+ VERSION = 1
+ HEADER_SIZE = 32
++# A known-only word (#1261): the trie has it, so the keyboard keeps it as typed, but it
++# carries no frequency, so the keyboard never writes it in place of another word. Its
++# in-memory count is this sentinel and its stored frequency is 1, which no weighted word
++# takes (the rarest weighted word stores about 3,000).
++KNOWN_ONLY = -1
++KNOWN_ONLY_STORED = 1
+ 
+ 
+ # --- Patricia Trie (in-memory build structure) ---
+@@ -51,8 +57,10 @@ def insert_word(root: TrieNode, word: str, freq: int) -> None:
+ 
+ def _insert(node: TrieNode, remaining: list[int], freq: int) -> None:
+     if not remaining:
++        # Assigned when the node becomes terminal: a non-terminal node holds 0, which
++        # would beat a known-only word's negative sentinel in a max.
++        node.frequency = max(node.frequency, freq) if node.is_terminal else freq
+         node.is_terminal = True
+-        node.frequency = max(node.frequency, freq)
+         return
+ 
+     first = remaining[0]
+@@ -78,7 +86,7 @@ def _insert(node: TrieNode, remaining: list[int], freq: int) -> None:
+ 
+             if common == len(remaining):
+                 split.is_terminal = True
+-                split.frequency = max(split.frequency, freq)
++                split.frequency = freq
+             else:
+                 # Create new leaf for the remainder
+                 new_leaf = TrieNode(chars=remaining[common:], is_terminal=True, frequency=freq)
+@@ -217,8 +225,12 @@ def serialize_trie(root: TrieNode, max_freq: int) -> tuple[bytes, int, int]:
+         for cu in node.chars:
+             buf.extend(struct.pack("<H", cu))
+         if node.is_terminal:
+-            norm = int(65535 * math.log(1 + node.frequency) / log_max) if node.frequency > 0 else 0
+-            norm = min(65535, max(0, norm))
++            if node.frequency == KNOWN_ONLY:
++                norm = KNOWN_ONLY_STORED
++            else:
++                norm = int(65535 * math.log(1 + node.frequency) / log_max) if node.frequency > 0 else 0
++                # A weighted word never takes the known-only value.
++                norm = min(65535, max(KNOWN_ONLY_STORED + 1, norm))
+             buf.extend(struct.pack("<H", norm))
+         if has_children:
+             buf.append(len(node.children))
+@@ -233,7 +245,7 @@ def serialize_trie(root: TrieNode, max_freq: int) -> tuple[bytes, int, int]:
+     return bytes(buf), node_count, word_count
+ 
+ 
+-def build_dict(input_paths: list[str], output_path: str) -> None:
++def build_dict(input_paths: list[str], output_path: str, known_only_paths: Optional[list[str]] = None) -> None:
+     """Build binary dictionary from one or more frequency JSON files.
+ 
+     The first file is the language's frequency list; any further file adds words the
+@@ -257,6 +269,19 @@ def build_dict(input_paths: list[str], output_path: str) -> None:
+ 
+     max_freq = max(filtered.values()) if filtered else 1
+ 
++    known_only = 0
++    for path in known_only_paths or []:
++        print(f"Reading known-only words {path}...")
++        with open(path, "r", encoding="utf-8") as f:
++            words = json.load(f)
++        for word in words:
++            w = word.lower().strip()
++            if not w or " " in w or "-" in w or w in filtered:
++                continue
++            filtered[w] = KNOWN_ONLY
++            known_only += 1
++    print(f"  Known-only words: {known_only}")
++
+     # Build patricia trie
+     print("Building patricia trie...")
+     root = TrieNode()
+@@ -295,7 +320,13 @@ def main() -> None:
+         print("frequency JSON file (format: {\"word\": count, ...}).")
+         sys.exit(1)
+ 
+-    build_dict(sys.argv[1:-1], sys.argv[-1])
++    args = sys.argv[1:]
++    known_only = []
++    while "--known-only" in args:
++        i = args.index("--known-only")
++        known_only.append(args[i + 1])
++        del args[i:i + 2]
++    build_dict(args[:-1], args[-1], known_only)
+ 
+ 
+ if __name__ == "__main__":
