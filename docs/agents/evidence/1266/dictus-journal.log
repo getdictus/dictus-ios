@@ -1,0 +1,208 @@
+[2026-12-15T13:37:39Z] TJ WORD #1 typed="Que" prev=nil final="Que" outcome=kept by=space bar=completions["Que","Quel","Quelqu'un"] previews=3
+[2026-12-15T13:37:39Z] TJ WHY #1 AUTOCORRECT-SKIP word="Que" reason=already-valid
+[2026-12-15T13:37:49Z] TJ WORD #2 typed="lqeche" prev="Que" final="lqeche" outcome=offered by=space branch=trie bar=candidates["lqeche","marche","marché"] previews=11
+[2026-12-15T13:37:49Z] TJ WHY #2 AUTOCORRECT-SKIP word="lqeche" reason=ambiguous-candidates
+[2026-12-15T13:37:49Z] TJ WHY #2 AUTOCORRECT branch=trie orig="lqeche" corr="marche" prev="Que"
+[2026-12-15T13:37:52Z] TJ REACT #2 deleted taps=2
+[2026-12-15T13:38:07Z] TJ WORD #3 typed="maeche" prev="Que" final="marche" outcome=autocorrected by=space branch=trie bar=corrections["maeche","marche","marché"] previews=21
+[2026-12-15T13:38:07Z] TJ WHY #3 AUTOCORRECT branch=trie orig="maeche" corr="marche" prev="Que"
+[2026-12-15T13:38:12Z] TJ WORD #4 typed="et" prev="marche" final="et" outcome=kept by=space bar=undoAvailable["maeche","et","était"] previews=2
+[2026-12-15T13:38:12Z] TJ WHY #4 AUTOCORRECT-SKIP word="et" reason=already-valid
+[2026-12-15T13:38:16Z] TJ WORD #5 typed="que" prev="et" final="que" outcome=kept by=space bar=completions["que","quel","quelqu'un"] previews=3
+[2026-12-15T13:38:16Z] TJ WHY #5 AUTOCORRECT-SKIP word="que" reason=already-valid
+[2026-12-15T13:38:25Z] TJ WORD #6 typed="lqeche" prev="que" final="lqeche" outcome=offered by=space branch=trie bar=candidates["lqeche","marche","marché"] previews=11
+[2026-12-15T13:38:25Z] TJ WHY #6 AUTOCORRECT-SKIP word="lqeche" reason=ambiguous-candidates
+[2026-12-15T13:38:25Z] TJ WHY #6 AUTOCORRECT branch=trie orig="lqeche" corr="marche" prev="que"
+[2026-12-15T13:38:59Z] TJ WORD #7 typed="Que" prev=nil final="Que" outcome=kept by=space bar=completions["Que","Quel","Quelqu'un"] previews=3
+[2026-12-15T13:38:59Z] TJ WHY #7 AUTOCORRECT-SKIP word="Que" reason=already-valid
+[2026-12-15T13:39:08Z] TJ WORD #8 typed="lqeche" prev="Que" final="marché" outcome=autocorrected by=space branch=spatial bar=candidates["lqeche","marche","marché"] previews=11
+[2026-12-15T13:39:08Z] TJ WHY #8 AUTOCORRECT-SKIP word="lqeche" reason=ambiguous-candidates
+[2026-12-15T13:39:08Z] TJ WHY #8 AUTOCORRECT branch=spatial orig="lqeche" corr="marché" prev="Que"
+[2026-12-15T13:39:12Z] TJ REACT #8 deleted taps=2
+[2026-12-15T13:39:12Z] TJ REACT #8 undo by=backspace
+[2026-12-15T13:39:27Z] TJ WORD #9 typed="maeche" prev="Que" final="marche" outcome=autocorrected by=space branch=trie bar=corrections["maeche","marche","marché"] previews=18
+[2026-12-15T13:39:27Z] TJ WHY #9 AUTOCORRECT branch=trie orig="maeche" corr="marche" prev="Que"
+[2026-12-15T13:39:27Z] TJ WHY #9 UNDO-RETYPE identical=no excluded="marché"
+[2026-12-15T13:39:31Z] TJ WORD #10 typed="et" prev="marche" final="et" outcome=kept by=space bar=undoAvailable["maeche","et","était"] previews=2
+[2026-12-15T13:39:31Z] TJ WHY #10 AUTOCORRECT-SKIP word="et" reason=already-valid
+[2026-12-15T13:39:35Z] TJ WORD #11 typed="que" prev="et" final="que" outcome=kept by=space bar=completions["que","quel","quelqu'un"] previews=3
+[2026-12-15T13:39:35Z] TJ WHY #11 AUTOCORRECT-SKIP word="que" reason=already-valid
+[2026-12-15T13:39:45Z] TJ WORD #12 typed="maeche" prev="que" final="marche" outcome=autocorrected by=space branch=trie bar=corrections["maeche","marche","marché"] previews=10
+[2026-12-15T13:39:45Z] TJ WHY #12 AUTOCORRECT branch=trie orig="maeche" corr="marche" prev="que"
+[2026-12-15T13:39:57Z] TJ WORD #13 typed="Des" prev=nil final="Des" outcome=kept by=space bar=completions["Des","DES","Dès"] previews=3
+[2026-12-15T13:39:57Z] TJ WHY #13 AUTOCORRECT-SKIP word="Des" reason=already-valid
+[2026-12-15T13:40:02Z] TJ WORD #14 typed="fois" prev="Des" final="fois" outcome=kept by=space bar=completions["fois","foisonnement","foison"] previews=5
+[2026-12-15T13:40:02Z] TJ WHY #14 AUTOCORRECT-SKIP word="fois" reason=already-valid
+[2026-12-15T13:40:20Z] TJ WORD #15 typed="Des" prev=nil final="Des" outcome=kept by=space bar=completions["Des","DES","Dès"] previews=3
+[2026-12-15T13:40:20Z] TJ WHY #15 AUTOCORRECT-SKIP word="Des" reason=already-valid
+[2026-12-15T13:40:25Z] TJ WORD #16 typed="fois" prev="Des" final="fois" outcome=kept by=space bar=completions["fois","foisonnement","foison"] previews=5
+[2026-12-15T13:40:25Z] TJ WHY #16 AUTOCORRECT-SKIP word="fois" reason=already-valid
+[2026-12-15T13:40:31Z] TJ WORD #17 typed="vc" prev="fois" final="va" outcome=autocorrected by=space branch=trie bar=corrections["vc","va","de"] previews=3
+[2026-12-15T13:40:31Z] TJ WHY #17 AUTOCORRECT branch=trie orig="vc" corr="va" prev="fois"
+[2026-12-15T13:40:35Z] TJ REACT #17 deleted taps=2
+[2026-12-15T13:40:35Z] TJ REACT #17 undo by=backspace
+[2026-12-15T13:40:42Z] TJ WORD #18 typed="ca" prev="fois" final="ça" outcome=autocorrected by=space branch=language-override bar=corrections["ca","ça"] previews=4
+[2026-12-15T13:40:42Z] TJ WHY #18 AUTOCORRECT branch=language-override orig="ca" corr="ça" prev="fois"
+[2026-12-15T13:40:42Z] TJ WHY #18 UNDO-RETYPE identical=no excluded="va"
+[2026-12-15T13:40:54Z] TJ WORD #19 typed="Je" prev=nil final="Je" outcome=kept by=space bar=completions["Je","Jeune","Jeu"] previews=2
+[2026-12-15T13:40:54Z] TJ WHY #19 AUTOCORRECT-SKIP word="Je" reason=already-valid
+[2026-12-15T13:41:04Z] TJ WORD #20 typed="trouce" prev="Je" final="trouvé" outcome=autocorrected by=space branch=trie bar=corrections["trouce","trouvé","trouve"] previews=10
+[2026-12-15T13:41:04Z] TJ WHY #20 AUTOCORRECT branch=trie orig="trouce" corr="trouvé" prev="Je"
+[2026-12-15T13:41:08Z] TJ REACT #20 deleted taps=2
+[2026-12-15T13:41:08Z] TJ REACT #20 undo by=backspace
+[2026-12-15T13:41:21Z] TJ WORD #21 typed="troce" prev="Je" final="trouve" outcome=autocorrected by=space branch=spatial bar=candidates["troce","force","trois"] previews=17
+[2026-12-15T13:41:21Z] TJ WHY #21 AUTOCORRECT-SKIP word="troce" reason=ambiguous-candidates
+[2026-12-15T13:41:21Z] TJ WHY #21 AUTOCORRECT branch=spatial orig="troce" corr="trouve" prev="Je"
+[2026-12-15T13:41:21Z] TJ WHY #21 UNDO-RETYPE identical=no excluded="trouvé"
+[2026-12-15T13:41:36Z] TJ WORD #22 typed="Avec" prev=nil final="Avec" outcome=kept by=space bar=completions["Avec"] previews=5
+[2026-12-15T13:41:36Z] TJ WHY #22 AUTOCORRECT-SKIP word="Avec" reason=already-valid
+[2026-12-15T13:41:46Z] TJ WORD #23 typed="dictus" prev="Avec" final="Dictus" outcome=autocorrected by=space branch=lexicon bar=corrections["dictus","Dictus"] previews=9
+[2026-12-15T13:41:46Z] TJ WHY #23 AUTOCORRECT branch=lexicon orig="dictus" corr="Dictus" prev=nil
+[2026-12-15T13:41:50Z] TJ REACT #23 deleted taps=2
+[2026-12-15T13:41:50Z] TJ REACT #23 undo by=backspace
+[2026-12-15T13:42:05Z] TJ WORD #24 typed="dictus" prev="Avec" final="dictus" outcome=refused-here by=space branch=lexicon bar=idle[] previews=15
+[2026-12-15T13:42:05Z] TJ WHY #24 AUTOCORRECT branch=lexicon orig="dictus" corr="Dictus" prev=nil
+[2026-12-15T13:42:05Z] TJ WHY #24 UNDO-RETYPE identical=yes excluded="dictus"
+[2026-12-15T13:42:05Z] TJ WHY #24 AUTOCORRECT-SKIP word="dictus" reason=refused-here
+[2026-12-15T13:42:10Z] TJ WORD #25 typed="et" prev="dictus" final="et" outcome=kept by=space bar=completions["et","était","été"] previews=2
+[2026-12-15T13:42:10Z] TJ WHY #25 AUTOCORRECT-SKIP word="et" reason=already-valid
+[2026-12-15T13:42:14Z] TJ WORD #26 typed="avec" prev="et" final="avec" outcome=kept by=space bar=completions["avec"] previews=5
+[2026-12-15T13:42:14Z] TJ WHY #26 AUTOCORRECT-SKIP word="avec" reason=already-valid
+[2026-12-15T13:42:24Z] TJ WORD #27 typed="dictus" prev="avec" final="Dictus" outcome=autocorrected by=space branch=lexicon bar=corrections["dictus","Dictus"] previews=9
+[2026-12-15T13:42:24Z] TJ WHY #27 AUTOCORRECT branch=lexicon orig="dictus" corr="Dictus" prev=nil
+[2026-12-15T13:42:28Z] TJ REACT #27 deleted taps=2
+[2026-12-15T13:42:28Z] TJ REACT #27 undo by=backspace
+[2026-12-15T13:42:42Z] TJ WORD #28 typed="dictus" prev="avec" final="dictus" outcome=refused-here by=space branch=lexicon bar=idle[] previews=15
+[2026-12-15T13:42:42Z] TJ WHY #28 AUTOCORRECT branch=lexicon orig="dictus" corr="Dictus" prev=nil
+[2026-12-15T13:42:42Z] TJ WHY #28 UNDO-RETYPE identical=yes excluded="dictus"
+[2026-12-15T13:42:42Z] TJ WHY #28 AUTOCORRECT-SKIP word="dictus" reason=refused-here
+[2026-12-15T13:42:42Z] TJ WHY #28 USERDICT-LEARN word="dictus" count=2 learnedCount=1
+[2026-12-15T13:42:47Z] TJ WORD #29 typed="et" prev="dictus" final="et" outcome=kept by=space bar=completions["et","était","été"] previews=2
+[2026-12-15T13:42:47Z] TJ WHY #29 AUTOCORRECT-SKIP word="et" reason=already-valid
+[2026-12-15T13:42:52Z] TJ WORD #30 typed="avec" prev="et" final="avec" outcome=kept by=space bar=completions["avec"] previews=5
+[2026-12-15T13:42:52Z] TJ WHY #30 AUTOCORRECT-SKIP word="avec" reason=already-valid
+[2026-12-15T13:43:02Z] TJ WORD #31 typed="dictus" prev="avec" final="Dictus" outcome=autocorrected by=space branch=lexicon bar=corrections["dictus","Dictus"] previews=9
+[2026-12-15T13:43:02Z] TJ WHY #31 AUTOCORRECT branch=lexicon orig="dictus" corr="Dictus" prev=nil
+[2026-12-15T13:43:15Z] TJ WORD #32 typed="Le" prev=nil final="Le" outcome=kept by=space bar=completions["Le","Les","Leurs"] previews=2
+[2026-12-15T13:43:15Z] TJ WHY #32 AUTOCORRECT-SKIP word="Le" reason=already-valid
+[2026-12-15T13:43:24Z] TJ WORD #33 typed="soleik" prev="Le" final="soleil" outcome=autocorrected by=space branch=trie bar=corrections["soleik","soleil","sommeil"] previews=9
+[2026-12-15T13:43:24Z] TJ WHY #33 AUTOCORRECT branch=trie orig="soleik" corr="soleil" prev="Le"
+[2026-12-15T13:43:28Z] TJ REACT #33 deleted taps=2
+[2026-12-15T13:43:28Z] TJ REACT #33 undo by=backspace
+[2026-12-15T13:43:43Z] TJ WORD #34 typed="soleiq" prev="Le" final="soleiq" outcome=offered by=space branch=trie bar=candidates["soleiq","soleil","soleils"] previews=17
+[2026-12-15T13:43:43Z] TJ WHY #34 AUTOCORRECT branch=trie orig="soleiq" corr="soleil" prev="Le"
+[2026-12-15T13:43:43Z] TJ WHY #34 UNDO-RETYPE identical=no excluded="soleil"
+[2026-12-15T13:43:47Z] TJ WORD #35 typed="et" prev="soleiq" final="et" outcome=kept by=space bar=completions["et","était","été"] previews=2
+[2026-12-15T13:43:47Z] TJ WHY #35 AUTOCORRECT-SKIP word="et" reason=already-valid
+[2026-12-15T13:43:50Z] TJ WORD #36 typed="le" prev="et" final="le" outcome=kept by=space bar=completions["le","les","leurs"] previews=2
+[2026-12-15T13:43:50Z] TJ WHY #36 AUTOCORRECT-SKIP word="le" reason=already-valid
+[2026-12-15T13:44:00Z] TJ WORD #37 typed="soleiq" prev="le" final="soleil" outcome=autocorrected by=space branch=trie bar=corrections["soleiq","soleil","soleils"] previews=9
+[2026-12-15T13:44:00Z] TJ WHY #37 AUTOCORRECT branch=trie orig="soleiq" corr="soleil" prev="le"
+[2026-12-15T13:44:10Z] TJ WORD #38 typed="La" prev=nil final="La" outcome=kept by=space bar=completions["La","Là","Laisse"] previews=2
+[2026-12-15T13:44:10Z] TJ WHY #38 AUTOCORRECT-SKIP word="La" reason=already-valid
+[2026-12-15T13:44:21Z] TJ WORD #39 typed="montagnr" prev="La" final="montagne" outcome=autocorrected by=space branch=trie bar=corrections["montagnr","montagne","montagnes"] previews=12
+[2026-12-15T13:44:21Z] TJ WHY #39 AUTOCORRECT branch=trie orig="montagnr" corr="montagne" prev="La"
+[2026-12-15T13:44:25Z] TJ REACT #39 deleted taps=2
+[2026-12-15T13:44:25Z] TJ REACT #39 undo by=backspace
+[2026-12-15T13:44:43Z] TJ WORD #40 typed="montagnr" prev="La" final="montagnr" outcome=refused-here by=space branch=trie bar=idle[] previews=21
+[2026-12-15T13:44:43Z] TJ WHY #40 AUTOCORRECT branch=trie orig="montagnr" corr="montagne" prev="La"
+[2026-12-15T13:44:43Z] TJ WHY #40 UNDO-RETYPE identical=yes excluded="montagne"
+[2026-12-15T13:44:43Z] TJ WHY #40 AUTOCORRECT-SKIP word="montagnr" reason=refused-here
+[2026-12-15T13:45:07Z] TJ WORD #41 typed="La" prev=nil final="La" outcome=kept by=space bar=completions["La","Là","Laisse"] previews=2
+[2026-12-15T13:45:07Z] TJ WHY #41 AUTOCORRECT-SKIP word="La" reason=already-valid
+[2026-12-15T13:45:23Z] TJ WORD #42 typed="voitude" prev="La" final="voiture" outcome=autocorrected by=space branch=trie bar=corrections["voitude","voiture","voitures"] previews=12
+[2026-12-15T13:45:23Z] TJ WHY #42 AUTOCORRECT branch=trie orig="voitude" corr="voiture" prev="La"
+[2026-12-15T13:45:27Z] TJ REACT #42 deleted taps=2
+[2026-12-15T13:45:27Z] TJ REACT #42 undo by=backspace
+[2026-12-15T13:45:48Z] TJ WORD #43 typed="voitude" prev="La" final="voitude" outcome=refused-here by=space branch=trie bar=idle[] previews=21
+[2026-12-15T13:45:48Z] TJ WHY #43 AUTOCORRECT branch=trie orig="voitude" corr="voiture" prev="La"
+[2026-12-15T13:45:48Z] TJ WHY #43 UNDO-RETYPE identical=yes excluded="voiture"
+[2026-12-15T13:45:48Z] TJ WHY #43 AUTOCORRECT-SKIP word="voitude" reason=refused-here
+[2026-12-15T13:45:53Z] TJ WORD #44 typed="et" prev="voitude" final="et" outcome=kept by=space bar=completions["et","était","été"] previews=2
+[2026-12-15T13:45:53Z] TJ WHY #44 AUTOCORRECT-SKIP word="et" reason=already-valid
+[2026-12-15T13:45:56Z] TJ WORD #45 typed="la" prev="et" final="la" outcome=kept by=space bar=completions["la","là","laisse"] previews=2
+[2026-12-15T13:45:56Z] TJ WHY #45 AUTOCORRECT-SKIP word="la" reason=already-valid
+[2026-12-15T13:46:09Z] TJ WORD #46 typed="voitude" prev="la" final="voiture" outcome=autocorrected by=space branch=trie bar=corrections["voitude","voiture","voitures"] previews=12
+[2026-12-15T13:46:09Z] TJ WHY #46 AUTOCORRECT branch=trie orig="voitude" corr="voiture" prev="la"
+[2026-12-15T13:46:13Z] TJ REACT #46 deleted taps=2
+[2026-12-15T13:46:13Z] TJ REACT #46 undo by=backspace
+[2026-12-15T13:46:31Z] TJ WORD #47 typed="voitude" prev="la" final="voitude" outcome=refused-here by=space branch=trie bar=idle[] previews=21
+[2026-12-15T13:46:31Z] TJ WHY #47 AUTOCORRECT branch=trie orig="voitude" corr="voiture" prev="la"
+[2026-12-15T13:46:31Z] TJ WHY #47 UNDO-RETYPE identical=yes excluded="voiture"
+[2026-12-15T13:46:31Z] TJ WHY #47 AUTOCORRECT-SKIP word="voitude" reason=refused-here
+[2026-12-15T13:46:31Z] TJ WHY #47 USERDICT-LEARN word="voitude" count=2 learnedCount=2
+[2026-12-15T13:46:37Z] TJ WORD #48 typed="et" prev="voitude" final="et" outcome=kept by=space bar=completions["et","était","été"] previews=2
+[2026-12-15T13:46:37Z] TJ WHY #48 AUTOCORRECT-SKIP word="et" reason=already-valid
+[2026-12-15T13:46:40Z] TJ WORD #49 typed="la" prev="et" final="la" outcome=kept by=space bar=completions["la","là","laisse"] previews=2
+[2026-12-15T13:46:40Z] TJ WHY #49 AUTOCORRECT-SKIP word="la" reason=already-valid
+[2026-12-15T13:46:52Z] TJ WORD #50 typed="voitude" prev="la" final="voitude" outcome=kept by=space bar=idle[] previews=10
+[2026-12-15T13:46:52Z] TJ WHY #50 AUTOCORRECT-SKIP word="voitude" reason=user-learned
+[2026-12-15T13:46:52Z] TJ WHY #50 AUTOCORRECT-SKIP word="voitude" reason=user-learned
+[2026-12-15T13:47:57Z] TJ WORD #1 typed="Que" prev=nil final="Que" outcome=kept by=space bar=completions["Que","Quel","Quelqu'un"] previews=3
+[2026-12-15T13:47:57Z] TJ WHY #1 AUTOCORRECT-SKIP word="Que" reason=already-valid
+[2026-12-15T13:48:07Z] TJ WORD #2 typed="lqeche" prev="Que" final="marché" outcome=autocorrected by=space branch=spatial bar=candidates["lqeche","marche","marché"] previews=11
+[2026-12-15T13:48:07Z] TJ WHY #2 AUTOCORRECT-SKIP word="lqeche" reason=ambiguous-candidates
+[2026-12-15T13:48:07Z] TJ WHY #2 AUTOCORRECT branch=spatial orig="lqeche" corr="marché" prev="Que"
+[2026-12-15T13:48:11Z] TJ REACT #2 deleted taps=2
+[2026-12-15T13:48:11Z] TJ REACT #2 undo by=backspace
+[2026-12-15T13:48:26Z] TJ WORD #3 typed="maeche" prev="Que" final="marche" outcome=autocorrected by=space branch=trie bar=corrections["maeche","marche","marché"] previews=18
+[2026-12-15T13:48:26Z] TJ WHY #3 AUTOCORRECT branch=trie orig="maeche" corr="marche" prev="Que"
+[2026-12-15T13:48:26Z] TJ WHY #3 UNDO-RETYPE identical=no excluded="marché"
+[2026-12-15T13:48:30Z] TJ WORD #4 typed="et" prev="marche" final="et" outcome=kept by=space bar=undoAvailable["maeche","et","était"] previews=2
+[2026-12-15T13:48:30Z] TJ WHY #4 AUTOCORRECT-SKIP word="et" reason=already-valid
+[2026-12-15T13:48:34Z] TJ WORD #5 typed="que" prev="et" final="que" outcome=kept by=space bar=completions["que","quel","quelqu'un"] previews=3
+[2026-12-15T13:48:34Z] TJ WHY #5 AUTOCORRECT-SKIP word="que" reason=already-valid
+[2026-12-15T13:48:44Z] TJ WORD #6 typed="maeche" prev="que" final="marche" outcome=autocorrected by=space branch=trie bar=corrections["maeche","marche","marché"] previews=10
+[2026-12-15T13:48:44Z] TJ WHY #6 AUTOCORRECT branch=trie orig="maeche" corr="marche" prev="que"
+[2026-12-15T13:48:57Z] TJ WORD #7 typed="Des" prev=nil final="Des" outcome=kept by=space bar=completions["Des","DES","Dès"] previews=3
+[2026-12-15T13:48:57Z] TJ WHY #7 AUTOCORRECT-SKIP word="Des" reason=already-valid
+[2026-12-15T13:49:02Z] TJ WORD #8 typed="fois" prev="Des" final="fois" outcome=kept by=space bar=completions["fois","foisonnement","foison"] previews=5
+[2026-12-15T13:49:02Z] TJ WHY #8 AUTOCORRECT-SKIP word="fois" reason=already-valid
+[2026-12-15T13:49:09Z] TJ WORD #9 typed="vc" prev="fois" final="va" outcome=autocorrected by=space branch=trie bar=corrections["vc","va","de"] previews=3
+[2026-12-15T13:49:09Z] TJ WHY #9 AUTOCORRECT branch=trie orig="vc" corr="va" prev="fois"
+[2026-12-15T13:49:13Z] TJ REACT #9 deleted taps=2
+[2026-12-15T13:49:13Z] TJ REACT #9 undo by=backspace
+[2026-12-15T13:49:20Z] TJ WORD #10 typed="ca" prev="fois" final="ça" outcome=autocorrected by=space branch=language-override bar=corrections["ca","ça"] previews=4
+[2026-12-15T13:49:20Z] TJ WHY #10 AUTOCORRECT branch=language-override orig="ca" corr="ça" prev="fois"
+[2026-12-15T13:49:20Z] TJ WHY #10 UNDO-RETYPE identical=no excluded="va"
+[2026-12-15T13:49:33Z] TJ WORD #11 typed="Je" prev=nil final="Je" outcome=kept by=space bar=completions["Je","Jeune","Jeu"] previews=2
+[2026-12-15T13:49:33Z] TJ WHY #11 AUTOCORRECT-SKIP word="Je" reason=already-valid
+[2026-12-15T13:49:42Z] TJ WORD #12 typed="trouce" prev="Je" final="trouvé" outcome=autocorrected by=space branch=trie bar=corrections["trouce","trouvé","trouve"] previews=10
+[2026-12-15T13:49:42Z] TJ WHY #12 AUTOCORRECT branch=trie orig="trouce" corr="trouvé" prev="Je"
+[2026-12-15T13:49:46Z] TJ REACT #12 deleted taps=2
+[2026-12-15T13:49:46Z] TJ REACT #12 undo by=backspace
+[2026-12-15T13:50:00Z] TJ WORD #13 typed="troce" prev="Je" final="trouve" outcome=autocorrected by=space branch=spatial bar=candidates["troce","force","trois"] previews=17
+[2026-12-15T13:50:00Z] TJ WHY #13 AUTOCORRECT-SKIP word="troce" reason=ambiguous-candidates
+[2026-12-15T13:50:00Z] TJ WHY #13 AUTOCORRECT branch=spatial orig="troce" corr="trouve" prev="Je"
+[2026-12-15T13:50:00Z] TJ WHY #13 UNDO-RETYPE identical=no excluded="trouvé"
+[2026-12-15T13:50:12Z] TJ WORD #14 typed="Le" prev=nil final="Le" outcome=kept by=space bar=completions["Le","Les","Leurs"] previews=2
+[2026-12-15T13:50:12Z] TJ WHY #14 AUTOCORRECT-SKIP word="Le" reason=already-valid
+[2026-12-15T13:50:22Z] TJ WORD #15 typed="soleik" prev="Le" final="soleil" outcome=autocorrected by=space branch=trie bar=corrections["soleik","soleil","sommeil"] previews=9
+[2026-12-15T13:50:22Z] TJ WHY #15 AUTOCORRECT branch=trie orig="soleik" corr="soleil" prev="Le"
+[2026-12-15T13:50:26Z] TJ REACT #15 deleted taps=2
+[2026-12-15T13:50:26Z] TJ REACT #15 undo by=backspace
+[2026-12-15T13:50:40Z] TJ WORD #16 typed="soleiq" prev="Le" final="soleiq" outcome=offered by=space branch=trie bar=candidates["soleiq","soleil","soleils"] previews=17
+[2026-12-15T13:50:40Z] TJ WHY #16 AUTOCORRECT branch=trie orig="soleiq" corr="soleil" prev="Le"
+[2026-12-15T13:50:40Z] TJ WHY #16 UNDO-RETYPE identical=no excluded="soleil"
+[2026-12-15T13:50:45Z] TJ WORD #17 typed="et" prev="soleiq" final="et" outcome=kept by=space bar=completions["et","était","été"] previews=2
+[2026-12-15T13:50:45Z] TJ WHY #17 AUTOCORRECT-SKIP word="et" reason=already-valid
+[2026-12-15T13:50:48Z] TJ WORD #18 typed="le" prev="et" final="le" outcome=kept by=space bar=completions["le","les","leurs"] previews=2
+[2026-12-15T13:50:48Z] TJ WHY #18 AUTOCORRECT-SKIP word="le" reason=already-valid
+[2026-12-15T13:50:58Z] TJ WORD #19 typed="soleiq" prev="le" final="soleil" outcome=autocorrected by=space branch=trie bar=corrections["soleiq","soleil","soleils"] previews=9
+[2026-12-15T13:50:58Z] TJ WHY #19 AUTOCORRECT branch=trie orig="soleiq" corr="soleil" prev="le"
+[2026-12-15T13:51:12Z] TJ WORD #20 typed="Le" prev=nil final="Le" outcome=kept by=space bar=completions["Le","Les","Leurs"] previews=2
+[2026-12-15T13:51:12Z] TJ WHY #20 AUTOCORRECT-SKIP word="Le" reason=already-valid
+[2026-12-15T13:51:22Z] TJ WORD #21 typed="nuagr" prev="Le" final="nuage" outcome=autocorrected by=space branch=trie bar=corrections["nuagr","nuage","juste"] previews=8
+[2026-12-15T13:51:22Z] TJ WHY #21 AUTOCORRECT branch=trie orig="nuagr" corr="nuage" prev="Le"
+[2026-12-15T13:51:27Z] TJ REACT #21 deleted taps=2
+[2026-12-15T13:51:27Z] TJ REACT #21 undo by=backspace
+[2026-12-15T13:51:41Z] TJ WORD #22 typed="nuagr" prev="Le" final="nuagr" outcome=refused-here by=space branch=trie bar=idle[] previews=13
+[2026-12-15T13:51:41Z] TJ WHY #22 AUTOCORRECT branch=trie orig="nuagr" corr="nuage" prev="Le"
+[2026-12-15T13:51:41Z] TJ WHY #22 UNDO-RETYPE identical=yes excluded="nuage"
+[2026-12-15T13:51:41Z] TJ WHY #22 AUTOCORRECT-SKIP word="nuagr" reason=refused-here
+[2026-12-15T13:51:46Z] TJ WORD #23 typed="et" prev="nuagr" final="et" outcome=kept by=space bar=completions["et","était","été"] previews=2
+[2026-12-15T13:51:46Z] TJ WHY #23 AUTOCORRECT-SKIP word="et" reason=already-valid
+[2026-12-15T13:51:49Z] TJ WORD #24 typed="le" prev="et" final="le" outcome=kept by=space bar=completions["le","les","leurs"] previews=2
+[2026-12-15T13:51:49Z] TJ WHY #24 AUTOCORRECT-SKIP word="le" reason=already-valid
+[2026-12-15T13:51:58Z] TJ WORD #25 typed="nuagr" prev="le" final="nuage" outcome=autocorrected by=space branch=trie bar=corrections["nuagr","nuage","juste"] previews=8
+[2026-12-15T13:51:58Z] TJ WHY #25 AUTOCORRECT branch=trie orig="nuagr" corr="nuage" prev="le"
