@@ -75,6 +75,9 @@ public final class AutocorrectRejectionMemory {
         let key: String
         var typed: Set<String>
         var corrections: Set<String>
+        /// Words already counted here. Kept as long as the refusal, so a word committed
+        /// elsewhere in between does not make this place count twice.
+        var counted: Set<String> = []
 
         /// Whether `word` was typed here before and its correction refused.
         func isInsistence(_ word: String) -> Bool {
@@ -246,6 +249,7 @@ public final class AutocorrectRejectionMemory {
     /// says nothing about the word, so it is not counted: `arribe` kept twice that way
     /// was learned, and `areibe` then became `arribe`. Only tapping the typed word in
     /// the bar (`typedWordKept`) or undoing a correction (`correctionUndone`) teaches it.
+    /// The word whose correction was refused here is the exception: typed again, it counts.
     ///
     /// Where a correction was refused (#1264), the word it was made on is kept, and counted
     /// or, when Undo restored it, learned.
@@ -288,7 +292,8 @@ public final class AutocorrectRejectionMemory {
             return .keepInsisted(countUsage: countsOnce(word, at: prefix, countable: countable))
         }
 
-        if offersCorrections || (refusal != nil && !insists) { return .keep(countUsage: false) }
+        // Typing the refused word again is a statement about it, whatever the bar offers.
+        if !insists, offersCorrections || refusal != nil { return .keep(countUsage: false) }
         return .keep(countUsage: countsOnce(word, at: prefix, countable: countable))
     }
 
@@ -316,12 +321,17 @@ public final class AutocorrectRejectionMemory {
     // MARK: - Private
 
     /// Whether `word` counts as one more use: false when it is the last word counted, at
-    /// this same place.
+    /// this same place, or when it was ever counted at a place where a correction was refused.
     private func countsOnce(_ word: String, at prefix: Substring, countable: Bool) -> Bool {
         let key = Self.positionKey(prefix: prefix)
         let lowered = word.lowercased()
         if let last = lastCounted, last.key == key, last.word == lowered { return false }
-        if countable { lastCounted = (remember(prefix), lowered) }
+        let refused = rejected.firstIndex { $0.key == key }
+        if let refused, rejected[refused].counted.contains(lowered) { return false }
+        if countable {
+            lastCounted = (remember(prefix), lowered)
+            if let refused { rejected[refused].counted.insert(lowered) }
+        }
         return true
     }
 

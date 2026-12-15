@@ -272,7 +272,7 @@ final class TypingJournalTests: XCTestCase {
         XCTAssertEqual(outcome(ran: false), "outcome=off")
         XCTAssertEqual(outcome(whys: ["AUTOCORRECT-SKIP word=\"helo\" reason=refused-here"]), "outcome=refused-here")
         XCTAssertEqual(outcome(typed: "troce", final: "trouve",
-                               whys: [AutocorrectDebugLog.undoRetypeLine(identical: false, excluded: ["trouvé"])]),
+                               whys: ["UNDO-RETYPE identical=no excluded=\"trouvé\""]),
                        "outcome=autocorrected", "another word typed after a refusal (#1264)")
         XCTAssertEqual(outcome(whys: ["AUTOCORRECT-ABORT word=\"helo\" reason=boundary ctx=\"x\""]), "outcome=aborted")
     }

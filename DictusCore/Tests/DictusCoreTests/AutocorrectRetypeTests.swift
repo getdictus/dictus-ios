@@ -80,6 +80,24 @@ final class AutocorrectRetypeTests: XCTestCase {
         XCTAssertEqual(space("Avec Dictus et ", "Dictus", proposal).decision, .keepInsisted(countUsage: true))
     }
 
+    func testAWordCommittedInBetweenDoesNotMakeOnePlaceCountTwice() {
+        refuseByBackspace("Avec ", "Dictus", "Rictus")
+        let proposal = CorrectionProposal.autocorrect("Rictus", alternatives: [])
+        XCTAssertEqual(space("Avec ", "Dictus", proposal).decision, .keepInsisted(countUsage: true))
+        XCTAssertEqual(space("Avec Dictus ", "est", nil).decision, .keep(countUsage: true))
+        // Back after `Dictus`, a full stop: the same insistence.
+        XCTAssertEqual(space("Avec ", "Dictus", proposal).decision, .keepInsisted(countUsage: false))
+    }
+
+    func testTheSameWordCountsWhenTheBarOnlyOffersCorrections() {
+        // The second entry's taps can turn the correction into a mere offer (#993).
+        refuseByBackspace("Avec ", "Dictus", "Rictus")
+        let offer = CorrectionProposal.suggest(["Rictus"])
+        XCTAssertEqual(space("Avec ", "Dictus", offer).decision, .keep(countUsage: true))
+        XCTAssertEqual(space("Avec ", "Dictus", offer).decision, .keep(countUsage: false))
+        XCTAssertEqual(space("Sans ", "Dictus", offer).decision, .keep(countUsage: false), "nothing refused there")
+    }
+
     func testEveryWordRefusedAtOnePlaceIsKept() {
         refuseByBackspace("Je ", "trouce", "trouvé")
         XCTAssertEqual(space("Je ", "troce", .autocorrect("trouve", alternatives: [])).written, "trouve")
