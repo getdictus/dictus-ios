@@ -660,6 +660,14 @@ final internal class GiellaKeyboardView: UIView,
     /// UIKit's default hold, which the key popups have always used.
     private static let keyHoldDelay: TimeInterval = 0.5
 
+    /// The « Doigts simultanés » Experiments switch as it acts (#1089,
+    /// `KeyboardFeatureSettings.isSimultaneousTapsEffective`), read at each appearance like
+    /// `LongPressCursorMovementController.followsOwnFingerOnly`. On, each finger landing in
+    /// the same touch event as another types the key pressed before it in that event
+    /// (`handleTouches`); off, the keyboard reads a landing exactly as before the switch
+    /// existed. Main thread only.
+    static var typesEveryLandingFinger = KeyboardFeatureSettings.Defaults.simultaneousTaps
+
     // MARK: - Input handling
 
     struct KeyTriggerTiming {
@@ -1077,18 +1085,23 @@ final internal class GiellaKeyboardView: UIView,
         }
 
         if let active = activeKey {
-            let key = active.key
-            if key.type.triggersOnTouchUp {
-                if let delegate = delegate {
-                    lastTriggerPoint = active.point
-                    lastTriggerSlid = active.slid
-                    delegate.didTriggerKey(key)
-                }
-            }
+            typeOnLanding(active)
             activeKey = nil
         }
 
         handleTouches(touches)
+    }
+
+    /// Types `active`, the key pending when another finger lands, if it is typed on lift.
+    private func typeOnLanding(_ active: ActiveKey) {
+        let key = active.key
+        if key.type.triggersOnTouchUp {
+            if let delegate = delegate {
+                lastTriggerPoint = active.point
+                lastTriggerSlid = active.slid
+                delegate.didTriggerKey(key)
+            }
+        }
     }
 
     /// Play `key`'s click, if it has one. Silent keys (spacer, caps) play nothing.
@@ -1099,6 +1112,15 @@ final internal class GiellaKeyboardView: UIView,
 
     private func handleTouches(_ touches: Set<UITouch>) {
         for touch in touches {
+            // #1089: a finger landing in the same event as an earlier one of this loop replaced
+            // that finger's key untyped. With the switch on, the earlier key is typed first, as
+            // when the fingers land a frame apart (`touchesBegan`), and before this finger's key
+            // is read: typing a letter can turn the shifted page back to lower case.
+            if let earlier = activeKey,
+               earlier.pending.isTyped(byLandingOf: touch, typesEveryFinger: Self.typesEveryLandingFinger) {
+                typeOnLanding(earlier)
+                activeKey = nil
+            }
             let touchPoint = clampedPoint(touch.location(in: collectionView))
             if let indexPath = hitIndexPath(raw: touch.location(in: collectionView), newTouch: true) {
                 let key = currentPage[indexPath.section][indexPath.row]

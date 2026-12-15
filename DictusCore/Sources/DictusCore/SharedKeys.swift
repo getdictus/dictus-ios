@@ -127,6 +127,10 @@ public enum SharedKeys {
     /// moves the cursor or ends it; any other finger is ignored (#950). See
     /// `KeyboardFeatureSettings.isTrackpadOwnFingerEffective`.
     public static let keyboardTrackpadOwnFinger = "dictus.keyboard.trackpadOwnFinger"
+    /// Bool, default false: fingers that land on letters in the same frame each type their
+    /// letter; off, only the last one does (#1089). See
+    /// `KeyboardFeatureSettings.isSimultaneousTapsEffective`.
+    public static let keyboardSimultaneousTaps = "dictus.keyboard.simultaneousTaps"
     /// Bool, default false: Apple's key plane on the iPhone Duo, read from the keyboard's own
     /// screen (#1157). Debug builds only, off in Release whatever is stored. See
     /// `KeyboardFeatureSettings.isDuoKeyPlaneEffective`.
