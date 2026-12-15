@@ -14,8 +14,8 @@ not in `DictusKeyboard/Vendored/`, where the touch path lives.
 
 1. **One cause found: two fingers landing in the same frame type one letter.** Two fingers on e and r together, 20 trials: Apple's keyboard typed both letters 20 times, Dictus one letter 20 times. Dictus's typing journal logged both touches; the letter is lost between the touch and the text. Code: `GiellaKeyboardView.handleTouches` presses each landing finger's key in turn, and the second replaces the first's untyped (the rollover of #1098 runs only once per `touchesBegan`).
 2. **When a key is typed: the same.** Both keyboards type a letter on lift, never while the finger is held (20/20 each).
-3. **Single-finger bursts: no loss on either.** 5 to 9 taps/s, alternating and repeated letters, 280 taps per row: neither keyboard lost, doubled or misplaced a letter (0 of 2,240 each). 12 taps/s is out of reach (`axe` tops out near 9/s).
-4. **Fast typing with suggestions and autocorrect on, long French words, 12.7 taps/s:** Dictus lost nothing in 1,125 taps; the text was complete 0.39 s (median) after the last tap.
+3. **Single-finger bursts: no loss on either.** 5 to 9 taps/s, alternating and repeated letters, 280 taps per row: neither keyboard lost, doubled or misplaced a letter (0 of 2,240 each). 12 taps/s is out of reach with each key held 30 ms (`axe` tops out near 9/s with that hold).
+4. **Fast typing with suggestions and autocorrect on, long French words, 12.7 taps/s** (each key pressed and released with no hold, which `axe` plays faster than the bursts' held taps): Dictus lost nothing in 1,125 taps; the text was complete 0.39 s (median) after the last tap.
 5. **Key borders: no dead zone in either.** 391 taps within ±2 pt of the 23 letter borders: nothing typed 0 times on both. Dictus's border sits at the middle of the gap between the drawn keycaps on all 23, the same on every border.
 6. **Rows, top row, screen edges: no tap lost by either.** Dictus switches rows at the middle of the gap between keycaps, as Apple's does where its language model does not step in. Both type the top-row key up to 6 pt above it, and every edge key from 0.5 pt off the screen's edge (100/100 each).
 7. **Apple's zones move with the text; Dictus's do not.** On 12 of the 23 side borders one of Apple's two keys took all 17 taps of the ±2 pt band, on 7 the key flipped back and forth along it, and on the last 4 the switch fell from 0.1 pt left to 2.2 pt right of the gap's middle, depending on the letters typed before; between rows, two columns typed the lower row from 1.5 pt above the gap's middle and one the upper row 5 pt below it; and its space bar reached 7.5 pt above the gap's middle, 2 pt into the x c v b n keycaps, at the start of a field, not in mid-word. That is predictive key targeting, which Dictus has as the #949 experiment (off by default). It moves taps between neighbours; it loses none.
@@ -33,7 +33,7 @@ in the same frame is a device figure, and the haptic is a device question. Hence
 - **Build.** Debug `DictusApp` of `develop` `5815fd5e`; both bundles' `DictusBuildInfo.plist` print `5815fd5e`. Dictus settings at their defaults (swipe typing on, Adaptive touch off, spatial autocorrect on, key targets off), the typing journal on (#1001, Debug only) to see each touch the keyboard received.
 - **Host.** A new reminder's title in Rappels. The title is read back through the accessibility tree; after a burst it can take 2 to 4 s to fill in on Apple's keyboard, so every read waits until the title has been still for 1.5 s, and a trial with an error is read again 4 s later before it counts.
 - **Touches.** `axe` 2.3.0 (`touch --down/--up` inside one `axe batch`, `--tap-style physical`; `tap --touches 2` for two fingers at once). The same steps drive both keyboards. Limits of the tool, which cap what this study can say:
-  - each batch step costs about 50 ms, so the fastest sequential rate is about 9 taps/s; 12/s is out of reach on both keyboards;
+  - each touch step of a batch costs about 40 ms on top of its own wait. A burst tap (1.3) is three steps, down, a 30 ms hold, up, so bursts top out near 9 taps/s and 12/s is out of reach on both keyboards. The load run (1.6) sends down and up only, with no hold and no wait, which reaches 12.7 taps/s (median gap 79 ms, two steps);
   - it plays one finger at a time, or two fingers landing and lifting together 40 pt apart; it cannot land a second finger a few milliseconds after the first, so the staggered rollover of #1098 is not replayed here.
 - **Same spot of the same drawn key.** On this screen Dictus draws its key plane 6.7 pt higher than Apple's (keycaps 592–634, 645–688, 699–742 and space 753–796 against 598–641, 652–695, 706–749 and 760–803; across, the keycaps match within 0.3 pt). Every Dictus probe is moved up 6.7 pt, so both keyboards are touched at the same spot of the key they draw. The Dictus journal confirms it: a probe at Apple's accessibility centre lands 4.8 pt below Dictus's keycap centre, as it lands 4.5 pt below Apple's. Apple's accessibility frames are not its keycaps: each frame runs from a keycap's top to the next row's keycap top, so Apple's frame borders sit 4.5 pt below the middle of the gap between two rows.
 - **Trials.** 20 per condition at least, as listed in each table. The four sentences of the load run (1.6) were invented for this study: strings of long French words (`anticonstitutionnellement extraordinairement particulierement`...), typed without accents.
@@ -66,7 +66,7 @@ keyboard and hit their key.
 14 taps per trial, one finger at a time (down, 30 ms, up, then the gap the rate asks for), 20
 trials per row: 280 taps per row. Alternating: `eroiersoeirsoe`; repeated: `e` 14 times. The
 measured rate is the median gap between taps in Dictus's journal, or, for Apple's keyboard,
-which has no journal, the batch's own duration. `axe` reaches about 9 taps/s, so the 10 and
+which has no journal, the batch's own duration. With the 30 ms hold, `axe` reaches about 9 taps/s, so the 10 and
 12/s rows run at that ceiling.
 
 | pattern | target | Apple: rate | Apple: lost / doubled / extra / wrong | Dictus: rate | Dictus: lost / doubled / extra / wrong |
@@ -243,7 +243,12 @@ the simulator reproduces it every time.
 **How often on a phone?** Not measured. Two thumbs typing fast overlap often (the reason for
 #1098), but landing within the same 8 ms is rarer, and no device journal here can tell: the ones
 in `tools/keyboard-bench/runs/*-device.tsv` have their times evened to 170 ms. The typing journal
-of a Debug build can: two `TJ TAP` lines with `dt=0` to `dt=8` are fingers of the same frame.
+of a Debug build gives a proxy, not a count: its `dt` is the gap between two taps' touch timestamps,
+rounded to the millisecond, and it carries no event identifier. Two frames at 120 Hz are 8.3 ms
+apart, so `dt=8` or `dt=9` can be two fingers a frame apart, which `touchesBegan` already types;
+only a `dt` well under a frame, 4 ms or less, points to the same event. Whether UIKit gives two
+touches of one event the same timestamp was not checked here (the two-finger run did not keep
+`dt`). An exact count needs the journal to record an event identifier, a separate change.
 
 ## 3. The fix (companion PR)
 
@@ -268,8 +273,12 @@ off whatever is stored, as every Experiments switch since #1203). Debug launch a
   20/20 and never while held, bursts 0 errors in 2,240 taps, the load run 0 lost in 1,125. The
   table and its evidence are in the fix PR.
 
-What the fix does not touch: when a key is typed, the key zones, the haptic, swipe typing and
-Adaptive touch, all measured equal to Apple's or not lossy above.
+What the fix does not touch: when a key is typed for one finger at a time (on lift), the key
+zones, the haptic, swipe typing and Adaptive touch, all measured equal to Apple's or not lossy
+above. What it changes, with the switch on: when two fingers land in the same event, the first
+finger's key is typed as the second finger lands, before either lifts, as the rollover of #1098
+already does when the second finger lands a frame later. The lift probe (1.1) uses one finger and
+does not cover that case; the two-finger probe (1.2) does: both letters 20/20, none doubled.
 
 ## 4. What else was looked at
 
@@ -300,7 +309,8 @@ Adaptive touch, all measured equal to Apple's or not lossy above.
 2. **Two thumbs together**, « Doigts simultanés » off then on: press e and r together a dozen
    times (on: both letters each time, none doubled), then type fast with both thumbs.
 3. **How often fingers share a frame**: a Debug build's typing journal while typing fast with two
-   thumbs; count the `TJ TAP` pairs with `dt` of 8 ms or less.
+   thumbs; count the `TJ TAP` pairs with `dt` of 4 ms or less. A proxy (section 2): the journal
+   has no event identifier, and taps a frame apart show `dt` 8 or 9 at 120 Hz.
 4. **Short and light taps** on the oldest supported iPhone: `axe` taps last 30 ms and land as a
    point; a real fingertip brushing the glass is a device question (the earlier diagnosis found
    10 to 400 ms taps and 2 to 10 pt slides equal to Apple's on the simulator).
