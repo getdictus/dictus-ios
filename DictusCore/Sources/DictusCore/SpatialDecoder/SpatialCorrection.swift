@@ -38,6 +38,19 @@ public enum SpatialCorrection {
         }
     }
 
+    /// Whether the decoder should read `word` as a word already (`Facts.isKnown`): the
+    /// dictionary has it, or the trie's correction has the same letters, accents and case
+    /// aside (#1261). `visualisee` is `visualisée` once its accent is back; read as unknown, a tap
+    /// near the r made it `visualiser`, a commoner sibling in the word-pair model, and the
+    /// accent the trie restored was lost. Known, the decoder changes it only on its larger
+    /// margin, as it would `visualisée` typed with its accent.
+    public static func isKnown(_ word: String, dictionaryKnows: Bool, trieCorrection: String?) -> Bool {
+        if dictionaryKnows { return true }
+        guard let trieCorrection else { return false }
+        return SpatialDecoder.withoutAccents(trieCorrection.lowercased())
+            == SpatialDecoder.withoutAccents(word.lowercased())
+    }
+
     public struct Result: Equatable {
         /// What replaces the word, in the document's case ("J'ai", "Je pense").
         public var correction: String
