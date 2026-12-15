@@ -1,0 +1,19 @@
+[2026-12-15T10:28:31Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=149539FB action=inputContext_settled details=fullAccess=true kbAppear=2 live=1
+[2026-12-15T10:28:35Z] NOTICE  [keyboard] <KBD> hostReturn hostId=com.apple.mobilesafari outcome=tap-resolved hostPid=58329 arbiterSays=com.apple.mobilesafari@pid58329
+[2026-12-15T10:28:35Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-15T10:28:35Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+[2026-12-15T10:28:35Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=63C7EC2A action=statusChanged details=newStatus=requested energyCount=0
+[2026-12-15T10:28:35Z] WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=525 status=requested
+[2026-12-15T10:28:38Z] INFO    [lifecycle] <APP> appLaunched version=2.1.1 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-15T10:28:38Z] DEBUG   [keyboard] <APP> diagnosticProbe component=coldStart instanceID=0 action=launchURLCaptured details=intent=record
+[2026-12-15T10:28:39Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=true isEngineDead=false hasBeenActive=false
+[2026-12-15T10:28:39Z] INFO    [lifecycle] <APP> coldStartFlagSet active=true context=first launch
+[2026-12-15T10:28:39Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-15T10:28:39Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
+[2026-12-15T10:28:39Z] ERROR   [dictation] <APP> dictationFailed error=No model downloaded
+[2026-12-15T10:28:39Z] INFO    [dictation] <KBD> statusChanged from=requested to=failed source=keyboardState
+[2026-12-15T10:28:39Z] INFO    [dictation] <APP> statusChanged from=idle to=failed source=coordinator
+[2026-12-15T10:28:39Z] NOTICE  [keyboard] <APP> hostReturn hostId=com.apple.mobilesafari outcome=no-scheme-known
+[2026-12-15T10:28:39Z] INFO    [keyboard] <KBD> dictationMessageSet reason=appError owner=149539FB visible=true
+[2026-12-15T10:28:39Z] INFO    [keyboard] <KBD> dictationMessageDisplayed rootView=501EF1E7 controller=149539FB owner=149539FB visible=true
+[2026-12-15T10:28:39Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=149539FB action=viewDidDisappear details=animated=false memMB=29 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=true kbAppear=2 appPhase=background appPhaseAgeMs=60048 coldStart=false

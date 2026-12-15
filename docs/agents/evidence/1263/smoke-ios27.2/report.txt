@@ -1,0 +1,26 @@
+Dictus simulator smoke test
+commit: f158b100 (fix/1261-rare-verb-forms)
+xcode: Xcode 27.2 Build version 27B52 
+frontmost app at start: OpenBot
+[11:25:57] step 1 device
+device: Dictus Smoke 1261 BD57EC96-8923-4535-8EE1-816864DB09D4 (iOS-27-2 iPhone-17)
+[11:26:44] step 2 build
+[11:27:05] step 3 install and launch
+launched com.pivi.dictus pid 56041
+[11:27:15] step 4 liveness
+pid 56041 alive, appLaunched logged
+[11:27:22] step 5 navigation
+intro -> language -> intro
+[11:27:33] step 6 full access
+[11:28:06] step 7 select the Dictus keyboard
+DictusApp terminated: the mic tap will cold-start it
+[11:28:31] step 8 tap the mic
+[11:28:35] step 9 assert the no-model failure
+chain at log lines: tap 78, app launch 93, cold start 106, app failure 114, keyboard failure 115
+[11:28:42] step 10 evidence
+screenshots: /private/tmp/claude-501/-Users-pierre--t3-worktrees-dictus-docs-1261-rare-verb-stu-6a34c169be3977dd/9532ddb4-9d1a-458a-88c8-12f57e2d3bd6/scratchpad/smoke/20261215-112557-f158b100/keyboard.png /private/tmp/claude-501/-Users-pierre--t3-worktrees-dictus-docs-1261-rare-verb-stu-6a34c169be3977dd/9532ddb4-9d1a-458a-88c8-12f57e2d3bd6/scratchpad/smoke/20261215-112557-f158b100/final.png
+evidence: /private/tmp/claude-501/-Users-pierre--t3-worktrees-dictus-docs-1261-rare-verb-stu-6a34c169be3977dd/9532ddb4-9d1a-458a-88c8-12f57e2d3bd6/scratchpad/smoke/20261215-112557-f158b100/evidence.log
+[11:28:44] step 11 cleanup
+frontmost app at end: OpenBot
+artifacts: /private/tmp/claude-501/-Users-pierre--t3-worktrees-dictus-docs-1261-rare-verb-stu-6a34c169be3977dd/9532ddb4-9d1a-458a-88c8-12f57e2d3bd6/scratchpad/smoke/20261215-112557-f158b100
+SMOKE PASS commit=f158b100 device=BD57EC96-8923-4535-8EE1-816864DB09D4 runtime=iOS-27-2 iPhone-17

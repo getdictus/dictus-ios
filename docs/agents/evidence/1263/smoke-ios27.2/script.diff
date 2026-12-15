@@ -1,0 +1,10 @@
+42c42
+< REPO_ROOT=$(cd "$(dirname "$0")/.." && pwd)
+---
+> REPO_ROOT=/Users/pierre/.t3/worktrees/dictus/fix-1261-rare-verb-forms
+483,484c483,484
+< tap_until id com.apple.settings.general id Keyboard
+< tap_until id Keyboard id KEYBOARDS
+---
+> tap_until id com.apple.settings.general id com.apple.settings.general.keyboard
+> tap_until id com.apple.settings.general.keyboard id KEYBOARDS
