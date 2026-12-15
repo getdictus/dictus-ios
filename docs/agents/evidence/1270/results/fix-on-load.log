@@ -1,0 +1,21 @@
+anticonstitutionnellement {'expected': 59, 'typed': 25, 'lost': 34, 'doubled': 0, 'extra': 0, 'wrong': 0} settled 0.44
+ {'expected': 56, 'typed': 0, 'lost': 56, 'doubled': 0, 'extra': 0, 'wrong': 0} settled 0.43
+ {'expected': 61, 'typed': 0, 'lost': 61, 'doubled': 0, 'extra': 0, 'wrong': 0} settled 0.43
+ {'expected': 49, 'typed': 0, 'lost': 49, 'doubled': 0, 'extra': 0, 'wrong': 0} settled 0.44
+ {'expected': 59, 'typed': 0, 'lost': 59, 'doubled': 0, 'extra': 0, 'wrong': 0} settled 0.42
+ {'expected': 56, 'typed': 0, 'lost': 56, 'doubled': 0, 'extra': 0, 'wrong': 0} settled 0.44
+ {'expected': 61, 'typed': 0, 'lost': 61, 'doubled': 0, 'extra': 0, 'wrong': 0} settled 0.45
+ {'expected': 49, 'typed': 0, 'lost': 49, 'doubled': 0, 'extra': 0, 'wrong': 0} settled 0.38
+ {'expected': 59, 'typed': 0, 'lost': 59, 'doubled': 0, 'extra': 0, 'wrong': 0} settled 0.41
+ {'expected': 56, 'typed': 0, 'lost': 56, 'doubled': 0, 'extra': 0, 'wrong': 0} settled 0.44
+ {'expected': 61, 'typed': 0, 'lost': 61, 'doubled': 0, 'extra': 0, 'wrong': 0} settled 0.45
+ {'expected': 49, 'typed': 0, 'lost': 49, 'doubled': 0, 'extra': 0, 'wrong': 0} settled 0.42
+ {'expected': 59, 'typed': 0, 'lost': 59, 'doubled': 0, 'extra': 0, 'wrong': 0} settled 0.4
+ extraordinairement particulièrement développement professionnel recommandations internationales malheureusement incompréhensible responsabilités administratives transformation numérique accompagnement personnalisé anticonstitutionnellement extraordinairement particulièrement développement professionnel recommandations internationales malheureusement incompréhensible responsabilités administratives transformation numérique accompagnement personnalisé anticonstitutionnellement extraordinairement particulièrement développement professionnel recommandations internationales malheureusement incompréhensible responsabilités administratives transformation numérique accompagnement personnalisé anticonstitutionnellement extraordinairement particulièrement développement professionnel recommandations internationales  {'expected': 56, 'typed': 765, 'lost': 0, 'doubled': 54, 'extra': 655, 'wrong': 0} settled -1
+malheureusement incompréhensible responsabilités administratives  {'expected': 61, 'typed': 61, 'lost': 0, 'doubled': 0, 'extra': 0, 'wrong': 0} settled 0.42
+transformation numérique accompagnement personnalisé  {'expected': 49, 'typed': 49, 'lost': 0, 'doubled': 0, 'extra': 0, 'wrong': 0} settled 0.4
+anticonstitutionnellement extraordinairement particulièrement  {'expected': 59, 'typed': 59, 'lost': 0, 'doubled': 0, 'extra': 0, 'wrong': 0} settled 0.39
+développement professionnel recommandations internationales  {'expected': 56, 'typed': 56, 'lost': 0, 'doubled': 0, 'extra': 0, 'wrong': 0} settled 0.4
+malheureusement incompréhensible responsabilités administratives  {'expected': 61, 'typed': 61, 'lost': 0, 'doubled': 0, 'extra': 0, 'wrong': 0} settled 0.38
+transformation numérique accompagnement personnalisé  {'expected': 49, 'typed': 49, 'lost': 0, 'doubled': 0, 'extra': 0, 'wrong': 0} settled 0.38
+wrote results/fix-on-load.json

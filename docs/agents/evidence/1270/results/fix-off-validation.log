@@ -1,0 +1,21 @@
+{'key': 'r', 'while_held': '', 'after_lift': 'R', 'held_s': 0.4}
+{'key': 't', 'while_held': '', 'after_lift': 't', 'held_s': 0.41}
+{'key': 'r', 'while_held': '', 'after_lift': 'r', 'held_s': 0.43}
+{'key': 't', 'while_held': '', 'after_lift': 't', 'held_s': 0.42}
+{'key': 'r', 'while_held': '', 'after_lift': 'r', 'held_s': 0.4}
+{'key': 't', 'while_held': '', 'after_lift': 't', 'held_s': 0.48}
+{'key': 'r', 'while_held': '', 'after_lift': 'r', 'held_s': 0.4}
+{'key': 't', 'while_held': '', 'after_lift': 't', 'held_s': 0.38}
+{'key': 'r', 'while_held': '', 'after_lift': 'r', 'held_s': 0.39}
+{'key': 't', 'while_held': '', 'after_lift': 't', 'held_s': 0.44}
+{'key': 'r', 'while_held': '', 'after_lift': 'r', 'held_s': 0.43}
+{'key': 't', 'while_held': '', 'after_lift': 't', 'held_s': 0.39}
+{'key': 'r', 'while_held': '', 'after_lift': 'r', 'held_s': 0.41}
+{'key': 't', 'while_held': '', 'after_lift': 't', 'held_s': 0.45}
+{'key': 'r', 'while_held': '', 'after_lift': 'r', 'held_s': 0.51}
+{'key': 't', 'while_held': '', 'after_lift': 't', 'held_s': 0.45}
+{'key': 'r', 'while_held': '', 'after_lift': 'r', 'held_s': 0.4}
+{'key': 't', 'while_held': '', 'after_lift': 't', 'held_s': 0.42}
+{'key': 'r', 'while_held': '', 'after_lift': 'r', 'held_s': 0.42}
+{'key': 't', 'while_held': '', 'after_lift': 't', 'held_s': 0.38}
+wrote results/fix-off-validation.json

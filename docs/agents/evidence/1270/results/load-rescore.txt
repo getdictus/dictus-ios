@@ -1,0 +1,2 @@
+fix-off: trials 0-13 read as one title: {'expected': 765, 'typed': 765, 'lost': 0, 'doubled': 0, 'extra': 0, 'wrong': 0}; whole run: {'expected': 1125, 'lost': 0, 'doubled': 0, 'extra': 0, 'wrong': 0}
+fix-on: trials 0-13 read as one title: {'expected': 765, 'typed': 765, 'lost': 0, 'doubled': 0, 'extra': 0, 'wrong': 0}; whole run: {'expected': 1125, 'lost': 0, 'doubled': 0, 'extra': 0, 'wrong': 0}

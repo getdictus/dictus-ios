@@ -1,0 +1,9 @@
+alternating 6 {'lost': 0, 'doubled': 0, 'extra': 0, 'wrong': 0, 'expected': 280} batch rate 4.81 journal rate 5.56
+alternating 8 {'lost': 0, 'doubled': 0, 'extra': 0, 'wrong': 0, 'expected': 280} batch rate 7.04 journal rate 8.47
+alternating 10 {'lost': 0, 'doubled': 0, 'extra': 0, 'wrong': 0, 'expected': 280} batch rate 7.02 journal rate 8.55
+alternating 12 {'lost': 0, 'doubled': 0, 'extra': 0, 'wrong': 0, 'expected': 280} batch rate 7.05 journal rate 8.55
+repeated 6 {'lost': 0, 'doubled': 0, 'extra': 0, 'wrong': 0, 'expected': 280} batch rate 4.95 journal rate 5.62
+repeated 8 {'lost': 0, 'doubled': 0, 'extra': 0, 'wrong': 0, 'expected': 280} batch rate 7.12 journal rate 8.55
+repeated 10 {'lost': 0, 'doubled': 0, 'extra': 0, 'wrong': 0, 'expected': 280} batch rate 7.15 journal rate 8.55
+repeated 12 {'lost': 0, 'doubled': 0, 'extra': 0, 'wrong': 0, 'expected': 280} batch rate 7.16 journal rate 8.55
+wrote results/fix-on-bursts.json
