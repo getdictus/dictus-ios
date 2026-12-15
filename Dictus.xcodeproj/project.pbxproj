@@ -2033,7 +2033,7 @@
 		AA720001 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Rose AppIcon-Apricot AppIcon-Honey AppIcon-Pistachio AppIcon-Mint AppIcon-Lagoon AppIcon-Lavender AppIcon-Lilac";
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Rose AppIcon-Apricot AppIcon-Honey AppIcon-Pistachio AppIcon-Mint AppIcon-Lagoon AppIcon-Lavender AppIcon-Lilac AppIcon-Slate";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = DictusApp/DictusApp.entitlements;
@@ -2061,7 +2061,7 @@
 		AA720002 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Rose AppIcon-Apricot AppIcon-Honey AppIcon-Pistachio AppIcon-Mint AppIcon-Lagoon AppIcon-Lavender AppIcon-Lilac";
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Rose AppIcon-Apricot AppIcon-Honey AppIcon-Pistachio AppIcon-Mint AppIcon-Lagoon AppIcon-Lavender AppIcon-Lilac AppIcon-Slate";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = DictusApp/DictusApp.entitlements;

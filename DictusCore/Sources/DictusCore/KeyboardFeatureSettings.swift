@@ -90,10 +90,8 @@ public struct KeyboardFeatureSettings {
         public static let duoGridHeights = false
         /// Off, on the Experiments menu (#949; Titus, 2026-12-11): `isKeyTargetsEffective`.
         public static let keyTargets = false
-        /// Off, on the Experiments menu (#1190; Titus, 2026-12-11): the iPhone Duo's split
-        /// keyboard, `isDuoSplitEffective`.
-        public static let duoSplit = false
-        /// Joined (#1190): the ☰ panel's choice before the user makes one.
+        /// Joined (#1190): the ☰ panel's choice before the user makes one. No switch gates it
+        /// any more (Pierre, 2026-12-14): every foldable iPhone offers the choice.
         public static let duoSplitSelected = false
         /// Off: the stats ship in 2.1.1 at the earliest (#728).
         public static let dictationStats = false
@@ -241,14 +239,8 @@ public struct KeyboardFeatureSettings {
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardKeyTargets) }
     }
 
-    /// The user's choice only. Whether it acts is `isDuoSplitEffective`.
-    public var duoSplit: Bool {
-        get { bool(SharedKeys.keyboardDuoSplit, default: Defaults.duoSplit) }
-        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardDuoSplit) }
-    }
-
-    /// The ☰ panel's « Séparé » (true) or « Joint » (false). It splits the keyboard only with
-    /// `isDuoSplitEffective`, on the Duo open upright (`DuoSplitKeyboard.applies`).
+    /// The ☰ panel's « Séparé » (true) or « Joint » (false). It splits the keyboard only on the
+    /// Duo open upright (`DuoSplitKeyboard.applies`); nothing else reads it.
     public var duoSplitSelected: Bool {
         get { bool(SharedKeys.keyboardDuoSplitSelected, default: Defaults.duoSplitSelected) }
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardDuoSplitSelected) }
@@ -511,12 +503,6 @@ public struct KeyboardFeatureSettings {
     /// default (off) in the App Store build, whatever is stored. Its switch is on the
     /// Experiments menu. The keyboard reads it at each appearance, never per tap.
     public var isKeyTargetsEffective: Bool { Self.experiment(keyTargets, default: Defaults.keyTargets, on: channel) }
-
-    /// The iPhone Duo's split keyboard (#1190) as it acts, by the Experiments menu's rule
-    /// (`ExperimentsMenu.value`, #1203): the stored switch in a Debug or TestFlight build, its
-    /// default (off) in the App Store build, whatever is stored. On, the ☰ panel offers the
-    /// choice; the keyboard reads both only on a foldable iPhone (`DuoSplitKeyboard.applies`).
-    public var isDuoSplitEffective: Bool { Self.experiment(duoSplit, default: Defaults.duoSplit, on: channel) }
 
     /// The dictation stats (#728) as they act, by the Experiments menu's rule
     /// (`ExperimentsMenu.value`, #1203): the stored switch in a Debug or TestFlight build, its

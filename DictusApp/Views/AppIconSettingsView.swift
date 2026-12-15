@@ -4,9 +4,10 @@
 import SwiftUI
 import DictusCore
 
-/// Nine icons: Dictus blue (default, the primary icon) and eight pastels. A subscriber's tap
-/// stores the choice and asks iOS to switch the Home Screen icon; iOS confirms with its own
-/// alert, which no public API hides. Without Pro the icons are shown but locked.
+/// Ten icons: Dictus blue (default, the primary icon), eight pastels and Ardoise. A
+/// subscriber's tap stores the choice and asks iOS to switch the Home Screen icon; iOS
+/// confirms with its own alert, which no public API hides. Without Pro the icons are shown
+/// but locked.
 ///
 /// Reached from the Appearance screen, so only while the Pro palette switch is on in a test
 /// build. Turning that switch off brings the primary icon back (`AppIconSwitcher`).
@@ -104,14 +105,13 @@ struct AppIconSettingsRow: View {
 }
 
 /// An icon drawn from `DictusLogoGeometry` and `AppIconColor`, as `AppIconRenderTests`
-/// draws the PNGs: the light icon in light mode, the dark one in dark mode.
+/// draws the PNGs: the same dark tile in light and dark mode (#1248).
 struct AppIconTile: View {
     let icon: AppIconColor
     let side: CGFloat
-    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        let colors = icon.colors(dark: colorScheme == .dark)
+        let colors = icon.colors
         let unit = side / DictusLogoGeometry.referenceTileSide
         let height = DictusLogoGeometry.referenceBarHeight * unit
         let corner = DictusLogoGeometry.tileCornerRadius(forSide: side)
@@ -150,6 +150,7 @@ private extension AppIconColor {
         case .lagoon: return String(localized: "Lagoon", comment: "Settings › App icon: a pastel blue-green icon (#1235).")
         case .lavender: return String(localized: "Lavender", comment: "Settings › App icon: a pastel blue-violet icon (#1235).")
         case .lilac: return String(localized: "Lilac", comment: "Settings › App icon: a pastel pink-violet icon (#1235).")
+        case .slate: return String(localized: "Slate", comment: "Settings › App icon (#1248): the Ardoise icon, a slate gray, the icon of the Ardoise accent color.")
         }
     }
 }

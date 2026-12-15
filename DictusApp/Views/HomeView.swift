@@ -427,13 +427,8 @@ struct HomeView: View {
             if proStatus.isProActive {
                 Text("Dictus Pro")
                     .font(.dictusHeading)
-                    .foregroundStyle(
-                        LinearGradient(
-                            colors: [.dictusGradientStart, .dictusGradientEnd],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
+                    // Blue: the gradient wordmark. A Pro colour: label text, colour underline.
+                    .dictusAccentTitle()
                 // During the reverse trial, the one indicator it gets on this screen
                 // (#593): discreet, never a nag, and honest about the wordmark above
                 // it, which would otherwise read as a subscription.
@@ -458,6 +453,19 @@ struct HomeView: View {
     }
 
     // MARK: - Model Status Card
+
+    /// The "download a model" disc: blue as it ships (a blue disc, the arrow cut out); on a
+    /// Pro colour a disc of the colour with the arrow in its ink (#1248 rule v2).
+    @ViewBuilder
+    private var downloadGlyph: some View {
+        let glyph = Image(systemName: "arrow.down.circle.fill").font(.system(size: 40))
+        if AccentTheme.shared.drawsBrandBlue {
+            glyph.foregroundColor(.dictusAccent)
+        } else {
+            glyph.symbolRenderingMode(.palette)
+                .foregroundStyle(Color.dictusOnAccent, Color.dictusAccentSurface)
+        }
+    }
 
     /// Shows active model name and ready status, or prompts to download.
     ///
@@ -498,9 +506,7 @@ struct HomeView: View {
             } else {
                 // No model — prompt to download
                 VStack(spacing: 12) {
-                    Image(systemName: "arrow.down.circle.fill")
-                        .font(.system(size: 40))
-                        .foregroundColor(.dictusAccent)
+                    downloadGlyph
                     Text("Download a model to get started")
                         .font(.dictusSubheading)
                         .multilineTextAlignment(.center)
