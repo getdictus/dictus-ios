@@ -132,6 +132,27 @@ public enum AutocorrectDebugLog {
         write("TRIE-CANDIDATES word=\"\(word)\" \(outcome) ranked=[\(ranked)]")
     }
 
+    /// The word written is not the trie's best ranked candidate, and why (#1265). Without
+    /// this line, `winner="trouvé"` over `ranked=["trouve", …]` left the reader to guess.
+    public static func winnerOverride(word: String, best: String?, winner: String, reason: String) {
+        guard enabled, let best, best.lowercased() != winner.lowercased() else { return }
+        write("WINNER-OVERRIDE word=\"\(word)\" best=\"\(best)\" winner=\"\(winner)\" reason=\(reason)")
+    }
+
+    /// Why the trie's branch writes `winner` (lowercase, no apostrophe prefix) and not the
+    /// first of `decision.ranked`: the accent rules put an accent on the word decided
+    /// (`accents`), or among close readings the one seen after the previous word (`context`),
+    /// the one the word pairs favour (`word-pairs`) or the more frequent one (`frequency`).
+    public static func overrideReason(
+        winner: String, decision: CorrectionRanking.Decision, candidates: [CorrectionCandidate], evidence: [String: Double]?
+    ) -> String {
+        guard let decided = decision.replacement, decided == winner else { return "accents" }
+        let context = { (word: String?) in candidates.first { $0.word == word }?.context ?? 0 }
+        if context(decided) != context(decision.ranked.first) { return "context" }
+        let gain = { (word: String?) in word.flatMap { evidence?[$0] } ?? 0 }
+        return gain(decided) != gain(decision.ranked.first) ? "word-pairs" : "frequency"
+    }
+
     /// The autocorrect decision was actually applied to the text document
     /// (user pressed space and the word was replaced). Distinct from
     /// autocorrectDecision which also fires for suggestion-bar previews.

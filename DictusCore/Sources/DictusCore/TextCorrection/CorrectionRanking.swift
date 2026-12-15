@@ -50,7 +50,12 @@ public struct CorrectionCandidate: Equatable, Sendable {
 ///   does. A typed word that is not a
 ///   dictionary word is a typo, and Apple's keyboard corrects `sats` to `sais` on the
 ///   device although `sans` is as close, so the close reading most often seen after the previous word
-///   wins, then the most frequent one: `zrreve` gives `arrive` over `arrête`. The typed
+///   wins, then the most frequent one: `zrreve` gives `arrive` over `arrête`. Two spellings
+///   of the same letters are one reading, not two, so frequency does not choose between
+///   them: the better ranked one is written (#1265). `je trouce` gives `trouve`, although
+///   the corpus has `trouvé` 1.1 times as often: the accent nobody typed has a cost, and
+///   only a spelling about twice as frequent makes up for it. Where the sentence calls for
+///   the accent, `CorrectedWordAccents` puts it on afterwards (`j'ai trouce`). The typed
 ///   word is kept, and the readings only offered, in two cases:
 ///   - three readings or more, once accents are dropped: `irning` is `irving`,
 ///     `inning` or `ironing`, and picking one is a guess against two others;
@@ -131,7 +136,7 @@ public enum CorrectionRanking {
             return isBetterPick(lhs, rhs)
         }
         guard readings.count <= maxCloseReadings,
-              let pick = close.min(by: isBetter),
+              let pick = close.min(by: isBetter).map({ bestSpelling(of: $0, among: close, evidence: evidence) }),
               pick.score >= plausibleScore
         else { return Decision(replacement: nil, ranked: ranked) }
         return Decision(replacement: pick.candidate.word, ranked: ranked)
@@ -166,6 +171,17 @@ public enum CorrectionRanking {
         if l.frequency != r.frequency { return l.frequency > r.frequency }
         if l.cost != r.cost { return l.cost < r.cost }
         return l.word < r.word
+    }
+
+    /// The best ranked spelling of `pick`'s letters that the sentence says as much for as
+    /// for `pick`: accents aside the same word, with the same context and evidence.
+    /// `close` is best first, so `pick` itself when no other spelling ranks above it.
+    private static func bestSpelling(of pick: Scored, among close: [Scored], evidence: [String: Double]) -> Scored {
+        close.first {
+            folded($0.candidate.word) == folded(pick.candidate.word)
+                && $0.candidate.context == pick.candidate.context
+                && evidence[$0.candidate.word] ?? 0 == evidence[pick.candidate.word] ?? 0
+        } ?? pick
     }
 
     private static func folded(_ word: String) -> String {
