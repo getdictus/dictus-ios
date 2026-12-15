@@ -1,0 +1,2218 @@
+[
+ {
+  "pattern": "alternating",
+  "rate_target": 6,
+  "hold_s": 0.03,
+  "trials": 20,
+  "totals": {
+   "lost": 0,
+   "doubled": 0,
+   "extra": 0,
+   "wrong": 0,
+   "expected": 280
+  },
+  "batch_rate": 4.92,
+  "journal_dt_ms": [],
+  "rows": [
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.13
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 2.83
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 2.96
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 2.76
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 2.79
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 2.88
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 2.76
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 2.36
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 2.67
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.14
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.1
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 2.8
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 2.95
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 2.73
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 2.88
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.27
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 2.94
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 2.84
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 2.72
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 2.98
+   }
+  ]
+ },
+ {
+  "pattern": "alternating",
+  "rate_target": 8,
+  "hold_s": 0.03,
+  "trials": 20,
+  "totals": {
+   "lost": 0,
+   "doubled": 0,
+   "extra": 0,
+   "wrong": 0,
+   "expected": 280
+  },
+  "batch_rate": 7.32,
+  "journal_dt_ms": [],
+  "rows": [
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.27
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.45
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.87
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.52
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.56
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.58
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.58
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.04
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.54
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.91
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.95
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.76
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.23
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.54
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.45
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.63
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.12
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.78
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.63
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.6
+   }
+  ]
+ },
+ {
+  "pattern": "alternating",
+  "rate_target": 10,
+  "hold_s": 0.03,
+  "trials": 20,
+  "totals": {
+   "lost": 0,
+   "doubled": 0,
+   "extra": 0,
+   "wrong": 0,
+   "expected": 280
+  },
+  "batch_rate": 7.33,
+  "journal_dt_ms": [],
+  "rows": [
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.7
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.08
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.11
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.54
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.83
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.71
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.42
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.61
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.54
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.59
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.61
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.55
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.88
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.15
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.09
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.67
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.69
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.69
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.63
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.48
+   }
+  ]
+ },
+ {
+  "pattern": "alternating",
+  "rate_target": 12,
+  "hold_s": 0.03,
+  "trials": 20,
+  "totals": {
+   "lost": 0,
+   "doubled": 0,
+   "extra": 0,
+   "wrong": 0,
+   "expected": 280
+  },
+  "batch_rate": 7.31,
+  "journal_dt_ms": [],
+  "rows": [
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.09
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.05
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.14
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.83
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.11
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.64
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.67
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.7
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.62
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.66
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.7
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.65
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.57
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.65
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.64
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.69
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.79
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.72
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.73
+   },
+   {
+    "typed": "Eroiersoeirsoe",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.74
+   }
+  ]
+ },
+ {
+  "pattern": "repeated",
+  "rate_target": 6,
+  "hold_s": 0.03,
+  "trials": 20,
+  "totals": {
+   "lost": 10,
+   "doubled": 0,
+   "extra": 0,
+   "wrong": 0,
+   "expected": 280
+  },
+  "batch_rate": 4.98,
+  "journal_dt_ms": [],
+  "rows": [
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 2.92
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 2.92
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 2.93
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.7
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.72
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.62
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.65
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.62
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.7
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.84
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.11
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 2.93
+   },
+   {
+    "typed": "Eeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 9,
+     "lost": 5,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 0.55
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.06
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.16
+   },
+   {
+    "typed": "Eeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 9,
+     "lost": 5,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 0.53
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.69
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 2.73
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.12
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.12
+   }
+  ]
+ },
+ {
+  "pattern": "repeated",
+  "rate_target": 8,
+  "hold_s": 0.03,
+  "trials": 20,
+  "totals": {
+   "lost": 4,
+   "doubled": 0,
+   "extra": 0,
+   "wrong": 0,
+   "expected": 280
+  },
+  "batch_rate": 7.23,
+  "journal_dt_ms": [],
+  "rows": [
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.88
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.82
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.75
+   },
+   {
+    "typed": "Eeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 10,
+     "lost": 4,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 1.32
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 0.5
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.74
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.72
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.82
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.78
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.68
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.53
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.83
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.82
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.21
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.09
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.74
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.95
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.9
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.0
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.66
+   }
+  ]
+ },
+ {
+  "pattern": "repeated",
+  "rate_target": 10,
+  "hold_s": 0.03,
+  "trials": 20,
+  "totals": {
+   "lost": 8,
+   "doubled": 0,
+   "extra": 0,
+   "wrong": 0,
+   "expected": 280
+  },
+  "batch_rate": 7.11,
+  "journal_dt_ms": [],
+  "rows": [
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.42
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.76
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.01
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.75
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.82
+   },
+   {
+    "typed": "Eeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 10,
+     "lost": 4,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 1.36
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 0.55
+   },
+   {
+    "typed": "Eeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 10,
+     "lost": 4,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 1.4
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 0.49
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.16
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.78
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.76
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.7
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.84
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.93
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.8
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.83
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.85
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.84
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.9
+   }
+  ]
+ },
+ {
+  "pattern": "repeated",
+  "rate_target": 12,
+  "hold_s": 0.03,
+  "trials": 20,
+  "totals": {
+   "lost": 0,
+   "doubled": 0,
+   "extra": 0,
+   "wrong": 0,
+   "expected": 280
+  },
+  "batch_rate": 7.09,
+  "journal_dt_ms": [],
+  "rows": [
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.04
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.05
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.01
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.06
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.96
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.0
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.94
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.78
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.05
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.22
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.92
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.94
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.96
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.9
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.9
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.0
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.06
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 4.05
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.91
+   },
+   {
+    "typed": "Eeeeeeeeeeeeee",
+    "score": {
+     "expected": 14,
+     "typed": 14,
+     "lost": 0,
+     "doubled": 0,
+     "extra": 0,
+     "wrong": 0
+    },
+    "journal_keys": "",
+    "settled_s": 3.91
+   }
+  ]
+ }
+]

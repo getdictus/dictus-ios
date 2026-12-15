@@ -1,0 +1,422 @@
+[
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 0,
+  "t_send": 6.84998070821166,
+  "t_batch_end": 7.685827291104943,
+  "title": "B",
+  "bubble_on": 7.46,
+  "bubble_off": 7.695,
+  "char": 7.6867
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 1,
+  "t_send": 11.889541541226208,
+  "t_batch_end": 12.449996165931225,
+  "title": "B",
+  "bubble_on": 12.2233,
+  "bubble_off": 12.4583,
+  "char": 12.45
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 2,
+  "t_send": 16.70232200017199,
+  "t_batch_end": 17.25890504103154,
+  "title": "B",
+  "bubble_on": 17.0283,
+  "bubble_off": 17.2583,
+  "char": 17.25
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 3,
+  "t_send": 21.485604708082974,
+  "t_batch_end": 22.0531211248599,
+  "title": "B",
+  "bubble_on": 21.8283,
+  "bubble_off": 22.055,
+  "char": 22.055
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 4,
+  "t_send": 26.315578415989876,
+  "t_batch_end": 26.873601916246116,
+  "title": "B",
+  "bubble_on": 26.6467,
+  "bubble_off": 26.88,
+  "char": 26.87
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 5,
+  "t_send": 31.043876000214368,
+  "t_batch_end": 31.61298012500629,
+  "title": "B",
+  "bubble_on": 31.3817,
+  "bubble_off": 31.6183,
+  "char": 31.61
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 6,
+  "t_send": 35.82155304122716,
+  "t_batch_end": 36.38154924986884,
+  "title": "B",
+  "bubble_on": 36.155,
+  "bubble_off": 36.385,
+  "char": 36.375
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 7,
+  "t_send": 40.581253457814455,
+  "t_batch_end": 41.17789120785892,
+  "title": "B",
+  "bubble_on": 40.9333,
+  "bubble_off": 41.1767,
+  "char": 41.1683
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 8,
+  "t_send": 45.487075000070035,
+  "t_batch_end": 46.065934791229665,
+  "title": "B",
+  "bubble_on": 45.8333,
+  "bubble_off": 46.07,
+  "char": 46.06
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 9,
+  "t_send": 50.285445041023195,
+  "t_batch_end": 50.847360332962126,
+  "title": "B",
+  "bubble_on": 50.6167,
+  "bubble_off": 50.8483,
+  "char": 50.84
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 10,
+  "t_send": 55.145402333233505,
+  "t_batch_end": 55.715274583082646,
+  "title": "B",
+  "bubble_on": 55.4867,
+  "bubble_off": 55.72,
+  "char": 55.7117
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 11,
+  "t_send": 59.988880374934524,
+  "t_batch_end": 60.54517712490633,
+  "title": "B",
+  "bubble_on": 60.3183,
+  "bubble_off": 60.545,
+  "char": 60.535
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 12,
+  "t_send": 64.87208499992266,
+  "t_batch_end": 65.44749666610733,
+  "title": "B",
+  "bubble_on": 65.2133,
+  "bubble_off": 65.4567,
+  "char": 65.4467
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 13,
+  "t_send": 69.75024462491274,
+  "t_batch_end": 70.30585816595703,
+  "title": "B",
+  "bubble_on": 70.0833,
+  "bubble_off": 70.31,
+  "char": 70.3
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 14,
+  "t_send": 74.50449187494814,
+  "t_batch_end": 75.08678533323109,
+  "title": "B",
+  "bubble_on": 74.855,
+  "bubble_off": 75.0867,
+  "char": 75.0783
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 15,
+  "t_send": 79.44584108283743,
+  "t_batch_end": 80.00624170806259,
+  "title": "B",
+  "bubble_on": 79.78,
+  "bubble_off": 80.005,
+  "char": 80.005
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 16,
+  "t_send": 84.33286412525922,
+  "t_batch_end": 84.91035254113376,
+  "title": "B",
+  "bubble_on": 84.6817,
+  "bubble_off": 84.9167,
+  "char": 84.9083
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 17,
+  "t_send": 89.16855187481269,
+  "t_batch_end": 89.9110440411605,
+  "title": "B",
+  "bubble_on": 89.6717,
+  "bubble_off": 89.905,
+  "char": 89.905
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 18,
+  "t_send": 94.35129783302546,
+  "t_batch_end": 94.92139220796525,
+  "title": "B",
+  "bubble_on": 94.6883,
+  "bubble_off": 94.93,
+  "char": 94.9217
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 19,
+  "t_send": 99.22302533313632,
+  "t_batch_end": 99.78855762491003,
+  "title": "B",
+  "bubble_on": 99.5533,
+  "bubble_off": 99.7917,
+  "char": 99.7833
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 0,
+  "t_batch_end": 106.80025995802134,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 106.58,
+  "bubble_off": 106.7933,
+  "char": 106.7683
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 1,
+  "t_batch_end": 116.60842250008136,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 116.3833,
+  "bubble_off": 116.605,
+  "char": 116.5767
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 2,
+  "t_batch_end": 126.75543816620484,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 126.53,
+  "bubble_off": 126.745,
+  "char": 126.715
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 3,
+  "t_batch_end": 136.49813099997118,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 136.28,
+  "bubble_off": 136.4933,
+  "char": 136.465
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 4,
+  "t_batch_end": 146.27616266580299,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 146.0467,
+  "bubble_off": 146.27,
+  "char": 146.2383
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 5,
+  "t_batch_end": 156.05895174993202,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 155.83,
+  "bubble_off": 156.0783,
+  "char": 156.04
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 6,
+  "t_batch_end": 166.66751987487078,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 166.4483,
+  "bubble_off": 166.6783,
+  "char": 166.64
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 7,
+  "t_batch_end": 176.4323502080515,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 176.2133,
+  "bubble_off": 176.4267,
+  "char": 176.3967
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 8,
+  "t_batch_end": 186.17642008280382,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 185.9633,
+  "bubble_off": 186.195,
+  "char": 186.16
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 9,
+  "t_batch_end": 196.0411796248518,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 195.8317,
+  "bubble_off": 196.045,
+  "char": 196.01
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 10,
+  "t_batch_end": 205.7579644578509,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 205.53,
+  "bubble_off": 205.7483,
+  "char": 205.72
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 11,
+  "t_batch_end": 215.45152166625485,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 215.23,
+  "bubble_off": 215.455,
+  "char": 215.4233
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 12,
+  "t_batch_end": 225.2701873332262,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 225.0467,
+  "bubble_off": 225.2783,
+  "char": 225.24
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 13,
+  "t_batch_end": 234.97712045814842,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 234.7467,
+  "bubble_off": 234.9783,
+  "char": 234.94
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 14,
+  "t_batch_end": 245.4416369581595,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 245.2133,
+  "bubble_off": 245.4417,
+  "char": 245.4117
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 15,
+  "t_batch_end": 255.263391291257,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 255.0467,
+  "bubble_off": 255.2783,
+  "char": 255.2383
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 16,
+  "t_batch_end": 265.007981415838,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 264.78,
+  "bubble_off": 265.0117,
+  "char": 264.9733
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 17,
+  "t_batch_end": 274.68498108303174,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 274.4633,
+  "bubble_off": 274.695,
+  "char": 274.6567
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 18,
+  "t_batch_end": 284.37287095794454,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 284.1633,
+  "bubble_off": 284.3733,
+  "char": 284.34
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 19,
+  "t_batch_end": 294.14944741595536,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 293.9317,
+  "bubble_off": 294.1617,
+  "char": 294.1233
+ }
+]

@@ -1,0 +1,122 @@
+[
+ {
+  "key": "r",
+  "while_held": "",
+  "after_lift": "R",
+  "held_s": 0.49
+ },
+ {
+  "key": "t",
+  "while_held": "",
+  "after_lift": "t",
+  "held_s": 0.47
+ },
+ {
+  "key": "r",
+  "while_held": "",
+  "after_lift": "r",
+  "held_s": 0.46
+ },
+ {
+  "key": "t",
+  "while_held": "",
+  "after_lift": "t",
+  "held_s": 0.47
+ },
+ {
+  "key": "r",
+  "while_held": "",
+  "after_lift": "r",
+  "held_s": 0.53
+ },
+ {
+  "key": "t",
+  "while_held": "",
+  "after_lift": "t",
+  "held_s": 0.47
+ },
+ {
+  "key": "r",
+  "while_held": "",
+  "after_lift": "r",
+  "held_s": 0.49
+ },
+ {
+  "key": "t",
+  "while_held": "",
+  "after_lift": "t",
+  "held_s": 0.46
+ },
+ {
+  "key": "r",
+  "while_held": "",
+  "after_lift": "r",
+  "held_s": 0.47
+ },
+ {
+  "key": "t",
+  "while_held": "",
+  "after_lift": "t",
+  "held_s": 0.55
+ },
+ {
+  "key": "r",
+  "while_held": "",
+  "after_lift": "r",
+  "held_s": 0.47
+ },
+ {
+  "key": "t",
+  "while_held": "",
+  "after_lift": "t",
+  "held_s": 0.46
+ },
+ {
+  "key": "r",
+  "while_held": "",
+  "after_lift": "r",
+  "held_s": 0.5
+ },
+ {
+  "key": "t",
+  "while_held": "",
+  "after_lift": "t",
+  "held_s": 0.56
+ },
+ {
+  "key": "r",
+  "while_held": "",
+  "after_lift": "r",
+  "held_s": 0.56
+ },
+ {
+  "key": "t",
+  "while_held": "",
+  "after_lift": "t",
+  "held_s": 0.49
+ },
+ {
+  "key": "r",
+  "while_held": "",
+  "after_lift": "r",
+  "held_s": 0.53
+ },
+ {
+  "key": "t",
+  "while_held": "",
+  "after_lift": "t",
+  "held_s": 0.47
+ },
+ {
+  "key": "r",
+  "while_held": "",
+  "after_lift": "r",
+  "held_s": 0.46
+ },
+ {
+  "key": "t",
+  "while_held": "",
+  "after_lift": "t",
+  "held_s": 0.5
+ }
+]

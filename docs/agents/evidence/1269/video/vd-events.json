@@ -1,0 +1,302 @@
+[
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 0,
+  "t_send": 6.84998070821166,
+  "t_batch_end": 7.685827291104943,
+  "title": "B"
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 1,
+  "t_send": 11.889541541226208,
+  "t_batch_end": 12.449996165931225,
+  "title": "B"
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 2,
+  "t_send": 16.70232200017199,
+  "t_batch_end": 17.25890504103154,
+  "title": "B"
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 3,
+  "t_send": 21.485604708082974,
+  "t_batch_end": 22.0531211248599,
+  "title": "B"
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 4,
+  "t_send": 26.315578415989876,
+  "t_batch_end": 26.873601916246116,
+  "title": "B"
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 5,
+  "t_send": 31.043876000214368,
+  "t_batch_end": 31.61298012500629,
+  "title": "B"
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 6,
+  "t_send": 35.82155304122716,
+  "t_batch_end": 36.38154924986884,
+  "title": "B"
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 7,
+  "t_send": 40.581253457814455,
+  "t_batch_end": 41.17789120785892,
+  "title": "B"
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 8,
+  "t_send": 45.487075000070035,
+  "t_batch_end": 46.065934791229665,
+  "title": "B"
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 9,
+  "t_send": 50.285445041023195,
+  "t_batch_end": 50.847360332962126,
+  "title": "B"
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 10,
+  "t_send": 55.145402333233505,
+  "t_batch_end": 55.715274583082646,
+  "title": "B"
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 11,
+  "t_send": 59.988880374934524,
+  "t_batch_end": 60.54517712490633,
+  "title": "B"
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 12,
+  "t_send": 64.87208499992266,
+  "t_batch_end": 65.44749666610733,
+  "title": "B"
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 13,
+  "t_send": 69.75024462491274,
+  "t_batch_end": 70.30585816595703,
+  "title": "B"
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 14,
+  "t_send": 74.50449187494814,
+  "t_batch_end": 75.08678533323109,
+  "title": "B"
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 15,
+  "t_send": 79.44584108283743,
+  "t_batch_end": 80.00624170806259,
+  "title": "B"
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 16,
+  "t_send": 84.33286412525922,
+  "t_batch_end": 84.91035254113376,
+  "title": "B"
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 17,
+  "t_send": 89.16855187481269,
+  "t_batch_end": 89.9110440411605,
+  "title": "B"
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 18,
+  "t_send": 94.35129783302546,
+  "t_batch_end": 94.92139220796525,
+  "title": "B"
+ },
+ {
+  "label": "dictus",
+  "mode": "idle",
+  "i": 19,
+  "t_send": 99.22302533313632,
+  "t_batch_end": 99.78855762491003,
+  "title": "B"
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 0,
+  "t_batch_end": 106.80025995802134,
+  "title": "Anticonstitutionnellement b"
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 1,
+  "t_batch_end": 116.60842250008136,
+  "title": "Anticonstitutionnellement b"
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 2,
+  "t_batch_end": 126.75543816620484,
+  "title": "Anticonstitutionnellement b"
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 3,
+  "t_batch_end": 136.49813099997118,
+  "title": "Anticonstitutionnellement b"
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 4,
+  "t_batch_end": 146.27616266580299,
+  "title": "Anticonstitutionnellement b"
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 5,
+  "t_batch_end": 156.05895174993202,
+  "title": "Anticonstitutionnellement b"
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 6,
+  "t_batch_end": 166.66751987487078,
+  "title": "Anticonstitutionnellement b"
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 7,
+  "t_batch_end": 176.4323502080515,
+  "title": "Anticonstitutionnellement b"
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 8,
+  "t_batch_end": 186.17642008280382,
+  "title": "Anticonstitutionnellement b"
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 9,
+  "t_batch_end": 196.0411796248518,
+  "title": "Anticonstitutionnellement b"
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 10,
+  "t_batch_end": 205.7579644578509,
+  "title": "Anticonstitutionnellement b"
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 11,
+  "t_batch_end": 215.45152166625485,
+  "title": "Anticonstitutionnellement b"
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 12,
+  "t_batch_end": 225.2701873332262,
+  "title": "Anticonstitutionnellement b"
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 13,
+  "t_batch_end": 234.97712045814842,
+  "title": "Anticonstitutionnellement b"
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 14,
+  "t_batch_end": 245.4416369581595,
+  "title": "Anticonstitutionnellement b"
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 15,
+  "t_batch_end": 255.263391291257,
+  "title": "Anticonstitutionnellement b"
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 16,
+  "t_batch_end": 265.007981415838,
+  "title": "Anticonstitutionnellement b"
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 17,
+  "t_batch_end": 274.68498108303174,
+  "title": "Anticonstitutionnellement b"
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 18,
+  "t_batch_end": 284.37287095794454,
+  "title": "Anticonstitutionnellement b"
+ },
+ {
+  "label": "dictus",
+  "mode": "loaded",
+  "i": 19,
+  "t_batch_end": 294.14944741595536,
+  "title": "Anticonstitutionnellement b"
+ }
+]

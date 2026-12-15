@@ -1,0 +1,418 @@
+[
+ {
+  "label": "apple",
+  "mode": "idle",
+  "i": 0,
+  "t_send": 16.324066249653697,
+  "t_batch_end": 16.925057166721672,
+  "title": "B",
+  "bubble_on": 16.7533,
+  "bubble_off": 16.95,
+  "char": 16.9567
+ },
+ {
+  "label": "apple",
+  "mode": "idle",
+  "i": 1,
+  "t_send": 24.06510724965483,
+  "t_batch_end": 24.63854887476191,
+  "title": "B",
+  "bubble_on": 24.455,
+  "bubble_off": 24.6667,
+  "char": 24.6717
+ },
+ {
+  "label": "apple",
+  "mode": "idle",
+  "i": 2,
+  "t_send": 31.681884749792516,
+  "t_batch_end": 32.28068187460303,
+  "title": "B",
+  "bubble_on": 32.1883,
+  "bubble_off": 32.3367,
+  "char": 32.3433
+ },
+ {
+  "label": "apple",
+  "mode": "idle",
+  "i": 3,
+  "t_send": 40.772212207783014,
+  "t_batch_end": 41.340322374831885,
+  "title": "B",
+  "bubble_on": 41.1533,
+  "bubble_off": 41.3667,
+  "char": 41.3733
+ },
+ {
+  "label": "apple",
+  "mode": "idle",
+  "i": 4,
+  "t_send": 48.271040791645646,
+  "t_batch_end": 48.83663629181683,
+  "title": "B",
+  "bubble_on": 48.6533,
+  "bubble_off": 48.8733,
+  "char": 48.88
+ },
+ {
+  "label": "apple",
+  "mode": "idle",
+  "i": 5,
+  "t_send": 55.70984566677362,
+  "t_batch_end": 56.26586849987507,
+  "title": "B",
+  "bubble_on": 56.0883,
+  "bubble_off": 56.3033,
+  "char": 56.31
+ },
+ {
+  "label": "apple",
+  "mode": "idle",
+  "i": 6,
+  "t_send": 63.203954624943435,
+  "t_batch_end": 63.77936212485656,
+  "title": "B",
+  "bubble_on": 63.6367,
+  "bubble_off": 63.8033,
+  "char": 63.8083
+ },
+ {
+  "label": "apple",
+  "mode": "idle",
+  "i": 7,
+  "t_send": 70.67103837477043,
+  "t_batch_end": 71.22406199993566,
+  "title": "B",
+  "bubble_on": 71.04,
+  "bubble_off": 71.245,
+  "char": 71.2517
+ },
+ {
+  "label": "apple",
+  "mode": "idle",
+  "i": 8,
+  "t_send": 77.94084287481382,
+  "t_batch_end": 78.49857837473974,
+  "title": "B",
+  "bubble_on": 78.32,
+  "bubble_off": 78.5217,
+  "char": 78.5267
+ },
+ {
+  "label": "apple",
+  "mode": "idle",
+  "i": 9,
+  "t_send": 85.54033754160628,
+  "t_batch_end": 86.09733195789158,
+  "title": "B",
+  "bubble_on": 85.9033,
+  "bubble_off": 86.1217,
+  "char": 86.1283
+ },
+ {
+  "label": "apple",
+  "mode": "idle",
+  "i": 10,
+  "t_send": 93.00321849994361,
+  "t_batch_end": 93.59482824988663,
+  "title": "B",
+  "bubble_on": 93.4033,
+  "bubble_off": 93.6167,
+  "char": 93.6233
+ },
+ {
+  "label": "apple",
+  "mode": "idle",
+  "i": 11,
+  "t_send": 100.54468470765278,
+  "t_batch_end": 101.11148854158819,
+  "title": "B",
+  "bubble_on": 100.92,
+  "bubble_off": 101.1317,
+  "char": 101.1383
+ },
+ {
+  "label": "apple",
+  "mode": "idle",
+  "i": 12,
+  "t_send": 108.1291916668415,
+  "t_batch_end": 108.70346841681749,
+  "title": "B",
+  "bubble_on": 108.52,
+  "bubble_off": 108.73,
+  "char": 108.7383
+ },
+ {
+  "label": "apple",
+  "mode": "idle",
+  "i": 13,
+  "t_send": 115.64450524980202,
+  "t_batch_end": 116.20359333278611,
+  "title": "B",
+  "bubble_on": 116.02,
+  "bubble_off": 116.2367,
+  "char": 116.2433
+ },
+ {
+  "label": "apple",
+  "mode": "idle",
+  "i": 14,
+  "t_send": 123.29624999966472,
+  "t_batch_end": 123.89153274986893,
+  "title": "B",
+  "bubble_on": 123.7033,
+  "bubble_off": 123.9017,
+  "char": 123.9067
+ },
+ {
+  "label": "apple",
+  "mode": "idle",
+  "i": 15,
+  "t_send": 130.8453578329645,
+  "t_batch_end": 131.40984191698954,
+  "title": "B",
+  "bubble_on": 131.22,
+  "bubble_off": 131.4367,
+  "char": 131.4417
+ },
+ {
+  "label": "apple",
+  "mode": "idle",
+  "i": 16,
+  "t_send": 139.75515233259648,
+  "t_batch_end": 140.33136666659266,
+  "title": "B",
+  "bubble_on": 140.1533,
+  "bubble_off": 140.345,
+  "char": 140.3517
+ },
+ {
+  "label": "apple",
+  "mode": "idle",
+  "i": 17,
+  "t_send": 147.24234916688874,
+  "t_batch_end": 147.82787924958393,
+  "title": "B",
+  "bubble_on": 147.6367,
+  "bubble_off": 147.85,
+  "char": 147.8567
+ },
+ {
+  "label": "apple",
+  "mode": "idle",
+  "i": 18,
+  "t_send": 154.64495824975893,
+  "t_batch_end": 155.2109223329462,
+  "title": "B",
+  "bubble_on": 155.0217,
+  "bubble_off": 155.2333,
+  "char": 155.2333
+ },
+ {
+  "label": "apple",
+  "mode": "idle",
+  "i": 19,
+  "t_send": 162.35701395757496,
+  "t_batch_end": 162.92839116696268,
+  "title": "B",
+  "bubble_on": 162.7367,
+  "bubble_off": 162.9567,
+  "char": 162.9633
+ },
+ {
+  "label": "apple",
+  "mode": "loaded",
+  "i": 0,
+  "t_batch_end": 172.8496472495608,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 172.7367,
+  "bubble_off": 172.82,
+  "char": 172.8283
+ },
+ {
+  "label": "apple",
+  "mode": "loaded",
+  "i": 1,
+  "t_batch_end": 187.86342008272186,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 187.7217,
+  "bubble_off": 187.835,
+  "char": 187.8417
+ },
+ {
+  "label": "apple",
+  "mode": "loaded",
+  "i": 2,
+  "t_batch_end": 202.61853179195896,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 202.4383,
+  "bubble_off": 202.57,
+  "char": 202.58
+ },
+ {
+  "label": "apple",
+  "mode": "loaded",
+  "i": 3,
+  "t_batch_end": 217.88590091699734,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 217.7383,
+  "bubble_off": 217.905,
+  "char": 217.91
+ },
+ {
+  "label": "apple",
+  "mode": "loaded",
+  "i": 4,
+  "t_batch_end": 232.33312137471512,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 232.17,
+  "bubble_off": 232.3067,
+  "char": 232.315
+ },
+ {
+  "label": "apple",
+  "mode": "loaded",
+  "i": 5,
+  "t_batch_end": 246.52614833274856,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 246.3717,
+  "bubble_off": 246.5033,
+  "char": 246.51
+ },
+ {
+  "label": "apple",
+  "mode": "loaded",
+  "i": 6,
+  "t_batch_end": 260.983696332667,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 260.79,
+  "bubble_off": 260.9583,
+  "char": 260.9583
+ },
+ {
+  "label": "apple",
+  "mode": "loaded",
+  "i": 7,
+  "t_batch_end": 275.824550291989,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 275.6683,
+  "bubble_off": 275.805,
+  "char": 275.8117
+ },
+ {
+  "label": "apple",
+  "mode": "loaded",
+  "i": 8,
+  "t_batch_end": 290.52497149957344,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 290.3717,
+  "bubble_off": 290.5033,
+  "char": 290.51
+ },
+ {
+  "label": "apple",
+  "mode": "loaded",
+  "i": 9,
+  "t_batch_end": 304.82719329185784,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 304.6533,
+  "bubble_off": 304.7917,
+  "char": 304.8017
+ },
+ {
+  "label": "apple",
+  "mode": "loaded",
+  "i": 10,
+  "t_batch_end": 321.07871058257297,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 320.9217,
+  "bubble_off": 321.0517,
+  "char": 321.0583
+ },
+ {
+  "label": "apple",
+  "mode": "loaded",
+  "i": 11,
+  "t_batch_end": 335.5261044995859,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 335.3883,
+  "bubble_off": 335.5017,
+  "char": 335.5083
+ },
+ {
+  "label": "apple",
+  "mode": "loaded",
+  "i": 12,
+  "t_batch_end": 350.1161191249266,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 349.955,
+  "bubble_off": 350.0917,
+  "char": 350.0917
+ },
+ {
+  "label": "apple",
+  "mode": "loaded",
+  "i": 13,
+  "t_batch_end": 364.6453504995443,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 364.4883,
+  "bubble_off": 364.6233,
+  "char": 364.6233
+ },
+ {
+  "label": "apple",
+  "mode": "loaded",
+  "i": 14,
+  "t_batch_end": 379.23292774986476,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 379.0883,
+  "bubble_off": 379.205,
+  "char": 379.2117
+ },
+ {
+  "label": "apple",
+  "mode": "loaded",
+  "i": 15,
+  "t_batch_end": 393.8538282918744,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 393.6867,
+  "bubble_off": 393.8217,
+  "char": 393.8267
+ },
+ {
+  "label": "apple",
+  "mode": "loaded",
+  "i": 16,
+  "t_batch_end": 407.98668383294716,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 407.8383,
+  "bubble_off": 407.975,
+  "char": 407.975
+ },
+ {
+  "label": "apple",
+  "mode": "loaded",
+  "i": 17,
+  "t_batch_end": 422.09502795757726,
+  "title": "Anticonstitutionnellement b",
+  "bubble_on": 421.94,
+  "bubble_off": 422.0717,
+  "char": 422.0783
+ },
+ {
+  "label": "apple",
+  "mode": "loaded",
+  "i": 18,
+  "t_batch_end": 437.0334934168495,
+  "title": "Anti constitution element b",
+  "error": "no edge"
+ },
+ {
+  "label": "apple",
+  "mode": "loaded",
+  "i": 19,
+  "t_batch_end": 449.91780183278024,
+  "title": "Anticonstitutionnellement b",
+  "error": "no edge"
+ }
+]

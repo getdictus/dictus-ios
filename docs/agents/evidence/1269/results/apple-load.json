@@ -1,0 +1,351 @@
+{
+ "totals": {
+  "lost": 45,
+  "doubled": 0,
+  "extra": 20,
+  "wrong": 60,
+  "expected": 1125
+ },
+ "rows": [
+  {
+   "sentence": "anticonstitutionnellement extraordinairement particulierement",
+   "typed": "Anti constitution element extraordinaire lent particular relent ",
+   "score": {
+    "expected": 59,
+    "typed": 57,
+    "lost": 2,
+    "doubled": 0,
+    "extra": 0,
+    "wrong": 4
+   },
+   "taps": 62,
+   "batch_s": 5.6,
+   "settled_after_batch_s": 5.13,
+   "journal_taps": 0,
+   "journal_dt_ms": []
+  },
+  {
+   "sentence": "developpement professionnel recommandations internationales",
+   "typed": "Development professional recommendations internationales ",
+   "score": {
+    "expected": 56,
+    "typed": 53,
+    "lost": 3,
+    "doubled": 0,
+    "extra": 0,
+    "wrong": 2
+   },
+   "taps": 60,
+   "batch_s": 5.34,
+   "settled_after_batch_s": 4.44,
+   "journal_taps": 0,
+   "journal_dt_ms": []
+  },
+  {
+   "sentence": "malheureusement incomprehensible responsabilites administratives",
+   "typed": "Mahler reuse meant incomprehensible responsibilities administratrices ",
+   "score": {
+    "expected": 61,
+    "typed": 64,
+    "lost": 1,
+    "doubled": 0,
+    "extra": 4,
+    "wrong": 3
+   },
+   "taps": 65,
+   "batch_s": 5.71,
+   "settled_after_batch_s": 6.84,
+   "journal_taps": 0,
+   "journal_dt_ms": []
+  },
+  {
+   "sentence": "transformation numerique accompagnement personnalise",
+   "typed": "Transformation numerous accompaniment personalise ",
+   "score": {
+    "expected": 49,
+    "typed": 46,
+    "lost": 3,
+    "doubled": 0,
+    "extra": 0,
+    "wrong": 3
+   },
+   "taps": 53,
+   "batch_s": 4.83,
+   "settled_after_batch_s": 4.01,
+   "journal_taps": 0,
+   "journal_dt_ms": []
+  },
+  {
+   "sentence": "anticonstitutionnellement extraordinairement particulierement",
+   "typed": "Anti constitution element extraordinaire lent particular relent ",
+   "score": {
+    "expected": 59,
+    "typed": 57,
+    "lost": 2,
+    "doubled": 0,
+    "extra": 0,
+    "wrong": 4
+   },
+   "taps": 62,
+   "batch_s": 5.45,
+   "settled_after_batch_s": 4.68,
+   "journal_taps": 0,
+   "journal_dt_ms": []
+  },
+  {
+   "sentence": "developpement professionnel recommandations internationales",
+   "typed": "Development professional recommendations internationales ",
+   "score": {
+    "expected": 56,
+    "typed": 53,
+    "lost": 3,
+    "doubled": 0,
+    "extra": 0,
+    "wrong": 2
+   },
+   "taps": 60,
+   "batch_s": 5.13,
+   "settled_after_batch_s": 4.15,
+   "journal_taps": 0,
+   "journal_dt_ms": []
+  },
+  {
+   "sentence": "malheureusement incomprehensible responsabilites administratives",
+   "typed": "Mahler reuse meant incomprehensible responsibilities administratrices ",
+   "score": {
+    "expected": 61,
+    "typed": 64,
+    "lost": 1,
+    "doubled": 0,
+    "extra": 4,
+    "wrong": 3
+   },
+   "taps": 65,
+   "batch_s": 5.62,
+   "settled_after_batch_s": 5.79,
+   "journal_taps": 0,
+   "journal_dt_ms": []
+  },
+  {
+   "sentence": "transformation numerique accompagnement personnalise",
+   "typed": "Transformation numerous accompaniment personalise ",
+   "score": {
+    "expected": 49,
+    "typed": 46,
+    "lost": 3,
+    "doubled": 0,
+    "extra": 0,
+    "wrong": 3
+   },
+   "taps": 53,
+   "batch_s": 4.6,
+   "settled_after_batch_s": 4.08,
+   "journal_taps": 0,
+   "journal_dt_ms": []
+  },
+  {
+   "sentence": "anticonstitutionnellement extraordinairement particulierement",
+   "typed": "Anti constitution element extraordinaire lent particular relent ",
+   "score": {
+    "expected": 59,
+    "typed": 57,
+    "lost": 2,
+    "doubled": 0,
+    "extra": 0,
+    "wrong": 4
+   },
+   "taps": 62,
+   "batch_s": 5.41,
+   "settled_after_batch_s": 4.92,
+   "journal_taps": 0,
+   "journal_dt_ms": []
+  },
+  {
+   "sentence": "developpement professionnel recommandations internationales",
+   "typed": "Development professional recommendations internationales ",
+   "score": {
+    "expected": 56,
+    "typed": 53,
+    "lost": 3,
+    "doubled": 0,
+    "extra": 0,
+    "wrong": 2
+   },
+   "taps": 60,
+   "batch_s": 5.18,
+   "settled_after_batch_s": 4.12,
+   "journal_taps": 0,
+   "journal_dt_ms": []
+  },
+  {
+   "sentence": "malheureusement incomprehensible responsabilites administratives",
+   "typed": "Mahler reuse meant incomprehensible responsibilities administratrices ",
+   "score": {
+    "expected": 61,
+    "typed": 64,
+    "lost": 1,
+    "doubled": 0,
+    "extra": 4,
+    "wrong": 3
+   },
+   "taps": 65,
+   "batch_s": 5.63,
+   "settled_after_batch_s": 6.35,
+   "journal_taps": 0,
+   "journal_dt_ms": []
+  },
+  {
+   "sentence": "transformation numerique accompagnement personnalise",
+   "typed": "Transformation numerous accompaniment personalise ",
+   "score": {
+    "expected": 49,
+    "typed": 46,
+    "lost": 3,
+    "doubled": 0,
+    "extra": 0,
+    "wrong": 3
+   },
+   "taps": 53,
+   "batch_s": 4.56,
+   "settled_after_batch_s": 4.16,
+   "journal_taps": 0,
+   "journal_dt_ms": []
+  },
+  {
+   "sentence": "anticonstitutionnellement extraordinairement particulierement",
+   "typed": "Anti constitution element extraordinaire lent particular relent ",
+   "score": {
+    "expected": 59,
+    "typed": 57,
+    "lost": 2,
+    "doubled": 0,
+    "extra": 0,
+    "wrong": 4
+   },
+   "taps": 62,
+   "batch_s": 5.33,
+   "settled_after_batch_s": 4.85,
+   "journal_taps": 0,
+   "journal_dt_ms": []
+  },
+  {
+   "sentence": "developpement professionnel recommandations internationales",
+   "typed": "Development professional recommendations internationales ",
+   "score": {
+    "expected": 56,
+    "typed": 53,
+    "lost": 3,
+    "doubled": 0,
+    "extra": 0,
+    "wrong": 2
+   },
+   "taps": 60,
+   "batch_s": 5.23,
+   "settled_after_batch_s": 4.19,
+   "journal_taps": 0,
+   "journal_dt_ms": []
+  },
+  {
+   "sentence": "malheureusement incomprehensible responsabilites administratives",
+   "typed": "Mahler reuse meant incomprehensible responsibilities administratrices ",
+   "score": {
+    "expected": 61,
+    "typed": 64,
+    "lost": 1,
+    "doubled": 0,
+    "extra": 4,
+    "wrong": 3
+   },
+   "taps": 65,
+   "batch_s": 5.72,
+   "settled_after_batch_s": 7.13,
+   "journal_taps": 0,
+   "journal_dt_ms": []
+  },
+  {
+   "sentence": "transformation numerique accompagnement personnalise",
+   "typed": "Transformation numerous accompaniment personalise ",
+   "score": {
+    "expected": 49,
+    "typed": 46,
+    "lost": 3,
+    "doubled": 0,
+    "extra": 0,
+    "wrong": 3
+   },
+   "taps": 53,
+   "batch_s": 4.61,
+   "settled_after_batch_s": 4.08,
+   "journal_taps": 0,
+   "journal_dt_ms": []
+  },
+  {
+   "sentence": "anticonstitutionnellement extraordinairement particulierement",
+   "typed": "Anti constitution element extraordinaire lent particular relent ",
+   "score": {
+    "expected": 59,
+    "typed": 57,
+    "lost": 2,
+    "doubled": 0,
+    "extra": 0,
+    "wrong": 4
+   },
+   "taps": 62,
+   "batch_s": 5.43,
+   "settled_after_batch_s": 4.48,
+   "journal_taps": 0,
+   "journal_dt_ms": []
+  },
+  {
+   "sentence": "developpement professionnel recommandations internationales",
+   "typed": "Development professional recommendations internationales ",
+   "score": {
+    "expected": 56,
+    "typed": 53,
+    "lost": 3,
+    "doubled": 0,
+    "extra": 0,
+    "wrong": 2
+   },
+   "taps": 60,
+   "batch_s": 5.1,
+   "settled_after_batch_s": 3.94,
+   "journal_taps": 0,
+   "journal_dt_ms": []
+  },
+  {
+   "sentence": "malheureusement incomprehensible responsabilites administratives",
+   "typed": "Mahler reuse meant incomprehensible responsibilities administratrices ",
+   "score": {
+    "expected": 61,
+    "typed": 64,
+    "lost": 1,
+    "doubled": 0,
+    "extra": 4,
+    "wrong": 3
+   },
+   "taps": 65,
+   "batch_s": 5.59,
+   "settled_after_batch_s": 6.62,
+   "journal_taps": 0,
+   "journal_dt_ms": []
+  },
+  {
+   "sentence": "transformation numerique accompagnement personnalise",
+   "typed": "Transformation numerous accompaniment personalise ",
+   "score": {
+    "expected": 49,
+    "typed": 46,
+    "lost": 3,
+    "doubled": 0,
+    "extra": 0,
+    "wrong": 3
+   },
+   "taps": 53,
+   "batch_s": 4.64,
+   "settled_after_batch_s": 3.83,
+   "journal_taps": 0,
+   "journal_dt_ms": []
+  }
+ ]
+}
