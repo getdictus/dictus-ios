@@ -424,7 +424,8 @@ struct KeyboardWaveformView: View {
         let distanceFromCenter = abs(Float(index) - center) / center
 
         if distanceFromCenter < 0.4 {
-            return .dictusGradientStart
+            // A bar is a fill, not text: the chosen colour, the same in light and dark (#1271).
+            return .dictusAccentSurfaceGradientStart
         }
 
         let opacity = Double(1.0 - distanceFromCenter) * 0.9 + 0.15

@@ -777,7 +777,7 @@ private struct SceneWaveform: View {
         let center = Float(barCount - 1) / 2
         let distance = abs(Float(index) - center) / center
         if distance < 0.4 {
-            return .dictusGradientStart
+            return .dictusAccentSurfaceGradientStart
         }
         let opacity = Double(1 - distance) * 0.9 + 0.15
         return (colorScheme == .dark ? Color.white : Color.gray).opacity(opacity)

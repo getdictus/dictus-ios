@@ -564,7 +564,7 @@ private struct SceneLogoBars: View {
         switch index {
         case 1:
             return AnyShapeStyle(LinearGradient(
-                colors: [.dictusGradientStart, .dictusGradientEnd], startPoint: .top, endPoint: .bottom
+                colors: [.dictusAccentSurfaceGradientStart, .dictusAccentSurfaceGradientEnd], startPoint: .top, endPoint: .bottom
             ))
         case 0:
             return AnyShapeStyle(Color.white.opacity(0.45))
