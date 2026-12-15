@@ -907,12 +907,15 @@ struct KeyboardRootView: View {
         guard let (prefix, word) = AutocorrectRejectionMemory.wordAtCursor(
             context: proxy.documentContextBeforeInput
         ) else { return }
-        guard bridge?.rejectionMemory?.typedWordKept(prefix: prefix, word: word, rowWord: rowWord) == true
+        // Slot 1 is the correction the space would have made, in the corrections row only.
+        let refused = suggestionState.suggestions.count > 1 ? suggestionState.suggestions[1] : nil
+        guard bridge?.rejectionMemory?.typedWordKept(
+            prefix: prefix, word: word, rowWord: rowWord,
+            correction: suggestionState.mode == .corrections ? refused : nil
+        ) == true
         else { return }
         #if DEBUG
-        // Slot 1 of the corrections row is the correction the space would have made.
-        let refused = suggestionState.suggestions.count > 1 ? suggestionState.suggestions[1] : ""
-        AutocorrectDebugLog.autocorrectRefused(corrected: refused, by: "typed-word")
+        AutocorrectDebugLog.autocorrectRefused(corrected: refused ?? "", by: "typed-word")
         #endif
         UserDictionary.shared.learn(word)
     }

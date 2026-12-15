@@ -5,11 +5,15 @@ import Foundation
 /// Tells the keyboard when a refused autocorrection must not be applied again,
 /// and which word that refusal teaches.
 ///
-/// WHY a position and not a word. Apple's French keyboard, observed on iOS 27:
-/// `soleik` → `soleil`, the user erases the correction and types `soleiq`, and
-/// `soleiq` is kept. The word the user commits after refusing is often not the
-/// word that was corrected, so a set of rejected words cannot recognise it. What
-/// stays the same is *where* the user is typing.
+/// WHY a position. A refusal is about one word of one text: further on, the same typo
+/// is corrected as usual. At that position, what the user types next decides (#1264):
+/// - the word that was corrected, typed again: they mean it, nothing corrects it and it
+///   counts toward learning;
+/// - another word: it is a new word, often a new typo (`lqeche` → `marché`, erased,
+///   then `maeche`). It is corrected like any other, except toward the correction
+///   just refused, and it is never learned.
+/// Until #1264 any word typed there was kept and learned, so one refusal followed by a
+/// typo filled the user dictionary with typos.
 ///
 /// The position key is the text before the word, without trailing whitespace,
 /// cut to its last `keyLength` characters:
@@ -27,9 +31,10 @@ import Foundation
 /// new message started with the same `Le` is another place, and a key alone would
 /// not tell them apart.
 ///
-/// Learning stays behind the #287 guard: this type only ever asks to learn a word
-/// committed at a position whose correction the user refused. Words never
-/// corrected still go through `UserDictionary.recordUsage` and its threshold.
+/// Learning stays behind the #287 guard: this type only ever teaches a word whose own
+/// correction the user refused at that position. A tap says so outright and teaches at
+/// once (`UserDictionary.learn`); a word typed again is counted toward
+/// `UserDictionary.repetitionThreshold`, like a word that was never corrected (#1264).
 public final class AutocorrectRejectionMemory {
 
     /// Characters of the text before a word that identify its position.
@@ -46,23 +51,47 @@ public final class AutocorrectRejectionMemory {
     public enum Decision: Equatable {
         /// Apply the proposed correction.
         case correct
-        /// The user refused a correction here: keep the word and learn it.
+        /// Undo restored this word and the user left it as it was: keep it and learn it.
         case keepAndLearn
+        /// The user erased the correction of this very word and typed the word again: keep
+        /// it. `countUsage` as below: one place counts once.
+        case keepInsisted(countUsage: Bool)
         /// Nothing proposed: keep the word. `countUsage` is false when this exact
         /// word at this exact position was already counted (#872 scenario 13:
         /// erase the space after a word, type `.`, and the word is committed twice),
-        /// and when the bar was offering corrections for it (#993).
+        /// when the bar was offering corrections for it (#993), and when the correction
+        /// of another word was refused here (#1264).
         case keep(countUsage: Bool)
     }
 
     private struct Applied {
         let key: String
+        let typed: String
         let corrected: String
+    }
+
+    /// The corrections refused at one position and the words they were made on, lowercased.
+    private struct Refusal {
+        let key: String
+        var typed: Set<String>
+        var corrections: Set<String>
+
+        /// Whether `word` was typed here before and its correction refused.
+        func isInsistence(_ word: String) -> Bool {
+            !typed.isDisjoint(with: Self.forms(of: word))
+        }
+
+        /// `word`, and its first word when it is a revision of two (`a laver` →
+        /// `à laver`, #980): that one is what sits at the position.
+        static func forms(of word: String) -> Set<String> {
+            let lowered = word.lowercased()
+            return [lowered, String(lowered.prefix { $0 != " " })]
+        }
     }
 
     private var document: String?
     private var applied: [Applied] = []
-    private var rejected: [String] = []
+    private var rejected: [Refusal] = []
     /// Positions restored by Undo, mapped to the restored word. Learned when the
     /// user moves past it unchanged, or replaced by what they commit there instead.
     private var restoredByUndo: [String: String] = [:]
@@ -132,11 +161,11 @@ public final class AutocorrectRejectionMemory {
         offsets.removeAll()
     }
 
-    /// Dictus replaced the word after `prefix` with `corrected`.
-    public func correctionApplied(prefix: Substring, corrected: String) {
+    /// Dictus replaced `typed`, after `prefix`, with `corrected`.
+    public func correctionApplied(prefix: Substring, typed: String, corrected: String) {
         let key = remember(prefix)
         applied.removeAll { $0.key == key }
-        applied.append(Applied(key: key, corrected: corrected))
+        applied.append(Applied(key: key, typed: typed, corrected: corrected))
         if applied.count > Self.watchedCorrections { applied.removeFirst() }
     }
 
@@ -154,30 +183,32 @@ public final class AutocorrectRejectionMemory {
                   let left = Self.lettersAtCaret(of: correction, in: context), left < had
             else { continue }
             applied.remove(at: index)
-            reject(correction.key)
+            reject(correction.key, typed: correction.typed, correction: correction.corrected)
             return correction.corrected
         }
         return nil
     }
 
     /// The user tapped Undo: `original` is back after `prefix`. It is learned only
-    /// once the user moves past it unchanged; editing it learns the edit instead.
+    /// once the user moves past it unchanged; edited, it is another word (#1264).
     public func correctionUndone(prefix: Substring, original: String) {
         let key = remember(prefix)
+        let corrected = applied.last { $0.key == key }?.corrected
         applied.removeAll { $0.key == key }
-        reject(key)
+        reject(key, typed: original, correction: corrected)
         restoredByUndo[key] = original
     }
 
     /// The user tapped the typed word, quoted in slot 0 of the corrections row.
-    /// `word` is the word at the caret and `rowWord` the one the row was built
-    /// for. Returns whether the tap is taken as a refusal, the word to be learned.
+    /// `word` is the word at the caret, `rowWord` the one the row was built for and
+    /// `correction` the one the row said a space would write. Returns whether the tap
+    /// is taken as a refusal, the word to be learned.
     @discardableResult
-    public func typedWordKept(prefix: Substring, word: String, rowWord: String) -> Bool {
+    public func typedWordKept(prefix: Substring, word: String, rowWord: String, correction: String? = nil) -> Bool {
         // A caret move does not refresh the row: a row built for another word
         // would refuse, and teach, whatever word the caret now ends (review of #874).
         guard word.lowercased() == rowWord.lowercased() else { return false }
-        reject(remember(prefix))
+        reject(remember(prefix), typed: word, correction: correction)
         return true
     }
 
@@ -216,6 +247,12 @@ public final class AutocorrectRejectionMemory {
     /// was learned, and `areibe` then became `arribe`. Only tapping the typed word in
     /// the bar (`typedWordKept`) or undoing a correction (`correctionUndone`) teaches it.
     ///
+    /// Where a correction was refused (#1264), the word it was made on is kept, and counted
+    /// or, when Undo restored it, learned.
+    /// Any other word is corrected, never toward a refused correction, and is neither
+    /// learned nor counted when it stays. The caller first passes the corrector's answer
+    /// through `withoutRefusals`, which replaces a refused correction by the next best.
+    ///
     /// `isTextReplacement` is true when `proposedCorrection` is the phrase of one of the
     /// user's text replacement shortcuts (#1022). It is applied even where a correction
     /// was refused: Apple's keyboard expands a shortcut every time it is typed, however
@@ -235,41 +272,58 @@ public final class AutocorrectRejectionMemory {
             $0 != word && ($0.lowercased() != word.lowercased() || allowsCasingChange)
         } ?? false
 
-        if proposes {
-            // A restored word only ever sits at a refused position, so this is a no-op
-            // for a correction proposed anywhere else.
-            restoredByUndo[key] = nil
-            if rejected.contains(key), !isTextReplacement {
-                return .keepAndLearn
+        let refusal = rejected.first { $0.key == key }
+        let insists = refusal?.isInsistence(word) == true
+
+        // Whatever is decided below, a restore here has nothing more to teach.
+        let restored = restoredByUndo.removeValue(forKey: key)
+
+        if let proposedCorrection, proposes {
+            guard let refusal, !isTextReplacement else { return .correct }
+            guard insists else {
+                let wasRefused = refusal.corrections.contains(proposedCorrection.lowercased())
+                return wasRefused ? .keep(countUsage: false) : .correct
             }
-            return .correct
+            if restored?.lowercased() == word.lowercased() { return .keepAndLearn }
+            return .keepInsisted(countUsage: countsOnce(word, at: prefix, countable: countable))
         }
 
-        // The word stands on its own: nothing left to learn from a restore here.
-        restoredByUndo[key] = nil
-        if offersCorrections { return .keep(countUsage: false) }
-        let lowered = word.lowercased()
-        if let last = lastCounted, last.key == key, last.word == lowered {
-            return .keep(countUsage: false)
-        }
-        if countable { lastCounted = (remember(prefix), lowered) }
-        return .keep(countUsage: true)
+        if offersCorrections || (refusal != nil && !insists) { return .keep(countUsage: false) }
+        return .keep(countUsage: countsOnce(word, at: prefix, countable: countable))
     }
 
-    /// Whether the suggestion bar may preview a correction for the word at the
-    /// caret: not at a refused position, where space will not make it either.
-    /// Decided by position, like the space bar, never by spelling (review of #874).
-    public func previewsCorrection(context: String?) -> Bool {
-        guard let (prefix, _) = Self.wordAtCursor(context: context) else { return true }
-        return !isRejected(prefix: prefix)
+    /// What the refusals at the position after `prefix` say about `word`, typed there
+    /// now (#1264). Nil where nothing was refused.
+    public func retype(prefix: Substring, word: String) -> AutocorrectRetype? {
+        let key = Self.positionKey(prefix: prefix)
+        return rejected.first { $0.key == key }.map {
+            AutocorrectRetype(isIdentical: $0.isInsistence(word), excluded: $0.corrections)
+        }
+    }
+
+    /// `retype(prefix:word:)` for the word at the caret, so the suggestion bar previews
+    /// what the space bar will do. Decided by position, like it (review of #874).
+    public func retype(context: String?) -> AutocorrectRetype? {
+        Self.wordAtCursor(context: context).flatMap { retype(prefix: $0.prefix, word: $0.word) }
     }
 
     /// Whether a correction refused at the position after `prefix` is remembered.
     public func isRejected(prefix: Substring) -> Bool {
-        rejected.contains(Self.positionKey(prefix: prefix))
+        let key = Self.positionKey(prefix: prefix)
+        return rejected.contains { $0.key == key }
     }
 
     // MARK: - Private
+
+    /// Whether `word` counts as one more use: false when it is the last word counted, at
+    /// this same place.
+    private func countsOnce(_ word: String, at prefix: Substring, countable: Bool) -> Bool {
+        let key = Self.positionKey(prefix: prefix)
+        let lowered = word.lowercased()
+        if let last = lastCounted, last.key == key, last.word == lowered { return false }
+        if countable { lastCounted = (remember(prefix), lowered) }
+        return true
+    }
 
     /// How many letters of the corrected word sit right before the caret, at its
     /// position (trailing whitespace ignored). Nil when the caret is elsewhere.
@@ -290,7 +344,7 @@ public final class AutocorrectRejectionMemory {
         offsets[key] = Self.trimmed(prefix).count
         // Every counted word notes an offset; keep only the ones still referenced.
         if offsets.count > Self.capacity + Self.watchedCorrections + 1 {
-            let referenced = Set(rejected + applied.map(\.key) + restoredByUndo.keys + [key])
+            let referenced = Set(rejected.map(\.key) + applied.map(\.key) + restoredByUndo.keys + [key])
             offsets = offsets.filter { referenced.contains($0.key) }
         }
         return key
@@ -300,7 +354,7 @@ public final class AutocorrectRejectionMemory {
         let erased = Set(offsets.filter { $0.value > reach }.keys)
         guard !erased.isEmpty else { return }
         applied.removeAll { erased.contains($0.key) }
-        rejected.removeAll { erased.contains($0) }
+        rejected.removeAll { erased.contains($0.key) }
         for key in erased {
             restoredByUndo[key] = nil
             offsets[key] = nil
@@ -308,11 +362,16 @@ public final class AutocorrectRejectionMemory {
         if let last = lastCounted, erased.contains(last.key) { lastCounted = nil }
     }
 
-    private func reject(_ key: String) {
-        rejected.removeAll { $0 == key }
-        rejected.append(key)
+    /// Adds a refusal at `key` to those already there: once `trouce` → `trouvé` and
+    /// `troce` → `trouve` are both refused, neither comes back for a third word.
+    private func reject(_ key: String, typed: String, correction: String?) {
+        var refusal = rejected.first { $0.key == key } ?? Refusal(key: key, typed: [], corrections: [])
+        refusal.typed.formUnion(Refusal.forms(of: typed))
+        if let correction { refusal.corrections.insert(correction.lowercased()) }
+        rejected.removeAll { $0.key == key }
+        rejected.append(refusal)
         // Every restored word sits at a refused position, so evicting the oldest
         // refusal with its restore keeps both within `capacity`.
-        if rejected.count > Self.capacity { restoredByUndo[rejected.removeFirst()] = nil }
+        if rejected.count > Self.capacity { restoredByUndo[rejected.removeFirst().key] = nil }
     }
 }

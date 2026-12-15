@@ -157,10 +157,22 @@ public enum AutocorrectDebugLog {
     }
 
     /// The user refused an autocorrection at its position (#872): `by` is
-    /// "backspace", "undo" or "typed-word". The next word committed there is kept.
+    /// "backspace", "undo" or "typed-word". `undoRetype` says what the next word there got.
     public static func autocorrectRefused(corrected: String, by: String) {
         guard enabled else { return }
         write("REFUSED corrected=\"\(corrected)\" by=\(by)")
+    }
+
+    /// A word was committed where a correction had been refused (#1264). `identical`: it is
+    /// the word that was corrected, kept as typed. Otherwise it is another word, corrected
+    /// without the `excluded` ones.
+    public static func undoRetype(identical: Bool, excluded: Set<String>) {
+        guard enabled else { return }
+        write(undoRetypeLine(identical: identical, excluded: excluded))
+    }
+
+    static func undoRetypeLine(identical: Bool, excluded: Set<String>) -> String {
+        "UNDO-RETYPE identical=\(identical ? "yes" : "no") excluded=\"\(excluded.sorted().joined(separator: "|"))\""
     }
 
     /// A word replacement was aborted because the live context failed the
