@@ -28,9 +28,13 @@ iOS 27.2 simulator (iPhone 17), 2026-12-15, with the 2.1 defaults of #1137:
 - **Recommendation: option (a′) plus a decoder rule.** (a′) is option (a) (the sibling
   forms, at their Lexique count) plus the regular -er endings Lexique does not attest
   (`temporises`, `squattes`, `verbalisées`). The rule: a word the trie only puts accents
-  back on counts as known to the decoder. Together, on every public and private run:
-  **0 word changed for the worse**, 10 fixed in `fr-1016`, 3,024 of the 3,116 broken
-  forms kept, and 51 of the 53 broken words of the verb run fixed. Trie +232 KB (+33 %).
+  back on counts as known to the decoder. Together, on every run but the study's two:
+  **0 word changed for the worse**, 10 fixed in `fr-1016`. On the verb runs, 51 of the
+  53 broken words of `fr-1261` are fixed. In `fr-1261-plain`, 3,032 of develop's 3,116
+  broken forms are kept, and **8 forms develop kept now change** (`uses` → `usés`,
+  `rebaptise` → `rebaptisé`). Each is a word now, but so is an accented sibling at least
+  ten times as frequent, which #994's accent rule prefers when there is no context
+  (section 2). Trie +232 KB (+33 %), no slower.
 - Option (b) (every Lexique form, no suggestion weight) also protects rare nouns
   (`kiwi`, `quiz`, `gnou`), but it changes one word for the worse in Pierre's sessions
   (and fixes another). It also removes learned words that Lexique has from the user
@@ -112,10 +116,25 @@ from:
 | (b) + rule | 4,197 | 25 | 0 | 12 | 1 | 0 | 12 |
 
 So #1016 is the direct cause of 573 of them; the other 2,543 were broken before it, by
-the same gap: the form is below the cut. The 92 left with (a) and (a′) are #994's accent
-rule, unchanged: the form is now a word, but an accented sibling at least ten times as
-frequent wins (`lies` → `liés`, `uses` → `usés`, `mure` → `mûre`). Typed alone, with no
-context to say otherwise, that is the rule's intended reading.
+the same gap: the form is below the cut. The 92 left with (a) and (a′) all come from
+#994's accent rule. The form is now a word, but an accented sibling at least ten times
+as frequent wins (`lies` → `liés`, `mure` → `mûre`). Typed alone, with no context to
+say otherwise, that is the rule's intended reading.
+
+84 of the 92 were broken on develop too. The other **8 are new**: develop kept them, and
+(a) and (a′) change them ([`out/compare.md`](out/compare.md), the `-` lines):
+
+- `uses` → `usés` and `replies` → `repliés`. The sibling was already a top-40,000 word.
+  The typed form now has a count of its own (13 and 5), and the sibling is more than ten
+  times that.
+- `rebaptise`, `vitrifie`, `cloisonne`, `entrecoupe`, `filoutes`, `effarouches` → -é /
+  -és. Here (a) itself adds the sibling: it is a Lexique form whose accent-free spelling
+  is a Lexique word, which #1016's rule left out.
+
+The same taps can be meant as the accented sibling. Then develop left the accent out,
+and (a′) is right. On every other run, no word moved this way. Keeping the last six as
+typed would mean leaving out their -é siblings. That brings back the issue's own case:
+`visualisé`, typed with its accent, became `visualisée`.
 
 ## 3. Rare verbs, form by form
 
@@ -203,7 +222,7 @@ Broken / miscorrected / fixed, per run. Every other count of every run is unchan
 | fr-1016 | 0 / 22 / 149 | = | 0 / 12 / 159 | 0 / 12 / 159 | **0 / 12 / 159** | 0 / 12 / 159 |
 | corpus-rare/fr | 26 / 9 / 21 | = | = | = | **=** | **6** / 9 / 21 |
 | fr-1261 | 53 / 5 / 31 | 10 / 3 / 31 | = | 10 / 3 / 31 | **2 / 2 / 34** | 11 / 5 / 31 |
-| fr-1261-plain | 3,116 / 0 / 0 | 92 | = | 92 | **92** | 25 |
+| fr-1261-plain | 3,116 / 0 / 0 | 92 (8 new) | = | 92 (8 new) | **92 (8 new)** | 25 (0 new) |
 | Pierre's session A (247 words) | 5 / 15 / 63 | = | = | = | **=** | 5 / 14 / 63, missed 10 → 11 |
 | Pierre's session B (330 words) | 19 / 17 / 69 | = | = | = | **=** | 19 / 16 / 69, missed 19 → 20 |
 | `--pair fr,en`, wrong words | unchanged | unchanged | = | unchanged | **unchanged** | unchanged |
@@ -217,6 +236,9 @@ Words that changed ([`out/compare.md`](out/compare.md)):
   restoration with a reading one key away.
 - **(a′) over (a)**: 11 words of `fr-1261`, all fixes (`tu temporises`, `tu squattes`,
   `tu raccordes`, `elles sont verbalisées`…). Nothing else anywhere.
+- **(a) and (a′) in `fr-1261-plain`**: 3,032 forms now kept, 8 forms develop kept now
+  changed (section 2), 27 still wrong but differently (`condamnes`: `condemned` →
+  `condamnés`).
 - **`--pair`**: one word moved in `en@qwerty` under `mono-fr` (an English sentence on
   the French keyboard alone): `the` was `ne` and is `thé`, wrong both times. Under (a),
   two words of `mixed` are decided French instead of English with the same final text.

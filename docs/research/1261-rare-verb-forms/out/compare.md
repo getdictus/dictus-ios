@@ -365,7 +365,43 @@ develop -> a-data: 3116 words changed
   + fr-1261 s90: intended `superposé` typed `superposé`: `superposés` -> `superposé`
   + fr-1261 s105: intended `visualises` typed `Visualises`: `Visualisée` -> `Visualises`
   + fr-1261 s106: intended `visualisez` typed `Visualisez`: `Visualisée` -> `Visualisez`
+  - fr-1261-plain s85: intended `uses` typed `uses`: `uses` -> `usés`
+  ~ fr-1261-plain s86: intended `condamnes` typed `condamnes`: `condemned` -> `condamnés`
+  ~ fr-1261-plain s125: intended `agenouilles` typed `agenouilles`: `age orioles` -> `agenouillés`
+  - fr-1261-plain s132: intended `replies` typed `replies`: `replies` -> `repliés`
+  ~ fr-1261-plain s144: intended `cambrioles` typed `cambrioles`: `cabriolet` -> `cambriolés`
+  ~ fr-1261-plain s146: intended `administres` typed `administres`: `administers` -> `administrés`
+  ~ fr-1261-plain s162: intended `bordes` typed `bordes`: `borders` -> `bordés`
+  ~ fr-1261-plain s165: intended `injectes` typed `injectes`: `injected` -> `injectés`
+  ~ fr-1261-plain s176: intended `relaye` typed `relaye`: `relate` -> `relayé`
+  ~ fr-1261-plain s183: intended `enchantes` typed `enchantes`: `enchanted` -> `enchantés`
+  ~ fr-1261-plain s185: intended `extorque` typed `extorque`: `extorquer` -> `extorqué`
+  ~ fr-1261-plain s196: intended `assignes` typed `assignes`: `assigned` -> `assignés`
+  - fr-1261-plain s203: intended `effarouches` typed `Effarouches`: `Effarouches` -> `Effarouchés`
+  ~ fr-1261-plain s238: intended `arrime` typed `arrime`: `arrive` -> `arrimé`
+  - fr-1261-plain s290: intended `rebaptise` typed `rebaptise`: `rebaptise` -> `rebaptisé`
+  ~ fr-1261-plain s303: intended `alloue` typed `alloue`: `alloys` -> `alloué`
+  ~ fr-1261-plain s305: intended `destitue` typed `destitue`: `despite` -> `destitué`
+  - fr-1261-plain s312: intended `filoutes` typed `filoutes`: `filoutes` -> `filoutés`
+  ~ fr-1261-plain s322: intended `momifie` typed `momifie`: `modified` -> `momifié`
+  ~ fr-1261-plain s336: intended `dessille` typed `dessille`: `deville` -> `dessillé`
+  ~ fr-1261-plain s342: intended `personnalise` typed `personnalise`: `personnalité` -> `personnalisé`
+  ~ fr-1261-plain s366: intended `calcine` typed `Calcine`: `Câline` -> `Calciné`
+  ~ fr-1261-plain s376: intended `polarise` typed `polarise`: `polaris` -> `polarisé`
+  - fr-1261-plain s380: intended `vitrifie` typed `vitrifie`: `vitrifie` -> `vitrifié`
+  - fr-1261-plain s387: intended `cloisonne` typed `cloisonne`: `cloisonne` -> `cloisonné`
+  - fr-1261-plain s391: intended `entrecoupe` typed `entrecoupe`: `entrecoupe` -> `entrecoupé`
+  ~ fr-1261-plain s396: intended `harasse` typed `harasse`: `harassed` -> `harassé`
+  ~ fr-1261-plain s399: intended `navres` typed `navres`: `navrée` -> `navrés`
+  ~ fr-1261-plain s402: intended `rescapes` typed `rescapes`: `escapes` -> `rescapés`
+  ~ fr-1261-plain s406: intended `accidente` typed `accidente`: `accidents` -> `accidenté`
+  ~ fr-1261-plain s416: intended `alcoolise` typed `alcoolise`: `alcoolisme` -> `alcoolisé`
+  ~ fr-1261-plain s416: intended `boise` typed `boise`: `bois` -> `boisé`
+  ~ fr-1261-plain s419: intended `galonne` typed `galonne`: `garonne` -> `galonné`
+  ~ fr-1261-plain s419: intended `gante` typed `gante`: `tante` -> `ganté`
+  ~ fr-1261-plain s421: intended `stylise` typed `stylise`: `stylish` -> `stylisé`
 
+  (3032 more `+` lines of fr-1261-plain not printed: typed right, broken by develop, kept now)
 develop -> rule: 0 words changed
 
 develop -> a-rule: 3116 words changed
@@ -418,7 +454,43 @@ develop -> a-rule: 3116 words changed
   + fr-1261 s90: intended `superposé` typed `superposé`: `superposés` -> `superposé`
   + fr-1261 s105: intended `visualises` typed `Visualises`: `Visualisée` -> `Visualises`
   + fr-1261 s106: intended `visualisez` typed `Visualisez`: `Visualisée` -> `Visualisez`
+  - fr-1261-plain s85: intended `uses` typed `uses`: `uses` -> `usés`
+  ~ fr-1261-plain s86: intended `condamnes` typed `condamnes`: `condemned` -> `condamnés`
+  ~ fr-1261-plain s125: intended `agenouilles` typed `agenouilles`: `age orioles` -> `agenouillés`
+  - fr-1261-plain s132: intended `replies` typed `replies`: `replies` -> `repliés`
+  ~ fr-1261-plain s144: intended `cambrioles` typed `cambrioles`: `cabriolet` -> `cambriolés`
+  ~ fr-1261-plain s146: intended `administres` typed `administres`: `administers` -> `administrés`
+  ~ fr-1261-plain s162: intended `bordes` typed `bordes`: `borders` -> `bordés`
+  ~ fr-1261-plain s165: intended `injectes` typed `injectes`: `injected` -> `injectés`
+  ~ fr-1261-plain s176: intended `relaye` typed `relaye`: `relate` -> `relayé`
+  ~ fr-1261-plain s183: intended `enchantes` typed `enchantes`: `enchanted` -> `enchantés`
+  ~ fr-1261-plain s185: intended `extorque` typed `extorque`: `extorquer` -> `extorqué`
+  ~ fr-1261-plain s196: intended `assignes` typed `assignes`: `assigned` -> `assignés`
+  - fr-1261-plain s203: intended `effarouches` typed `Effarouches`: `Effarouches` -> `Effarouchés`
+  ~ fr-1261-plain s238: intended `arrime` typed `arrime`: `arrive` -> `arrimé`
+  - fr-1261-plain s290: intended `rebaptise` typed `rebaptise`: `rebaptise` -> `rebaptisé`
+  ~ fr-1261-plain s303: intended `alloue` typed `alloue`: `alloys` -> `alloué`
+  ~ fr-1261-plain s305: intended `destitue` typed `destitue`: `despite` -> `destitué`
+  - fr-1261-plain s312: intended `filoutes` typed `filoutes`: `filoutes` -> `filoutés`
+  ~ fr-1261-plain s322: intended `momifie` typed `momifie`: `modified` -> `momifié`
+  ~ fr-1261-plain s336: intended `dessille` typed `dessille`: `deville` -> `dessillé`
+  ~ fr-1261-plain s342: intended `personnalise` typed `personnalise`: `personnalité` -> `personnalisé`
+  ~ fr-1261-plain s366: intended `calcine` typed `Calcine`: `Câline` -> `Calciné`
+  ~ fr-1261-plain s376: intended `polarise` typed `polarise`: `polaris` -> `polarisé`
+  - fr-1261-plain s380: intended `vitrifie` typed `vitrifie`: `vitrifie` -> `vitrifié`
+  - fr-1261-plain s387: intended `cloisonne` typed `cloisonne`: `cloisonne` -> `cloisonné`
+  - fr-1261-plain s391: intended `entrecoupe` typed `entrecoupe`: `entrecoupe` -> `entrecoupé`
+  ~ fr-1261-plain s396: intended `harasse` typed `harasse`: `harassed` -> `harassé`
+  ~ fr-1261-plain s399: intended `navres` typed `navres`: `navrée` -> `navrés`
+  ~ fr-1261-plain s402: intended `rescapes` typed `rescapes`: `escapes` -> `rescapés`
+  ~ fr-1261-plain s406: intended `accidente` typed `accidente`: `accidents` -> `accidenté`
+  ~ fr-1261-plain s416: intended `alcoolise` typed `alcoolise`: `alcoolisme` -> `alcoolisé`
+  ~ fr-1261-plain s416: intended `boise` typed `boise`: `bois` -> `boisé`
+  ~ fr-1261-plain s419: intended `galonne` typed `galonne`: `garonne` -> `galonné`
+  ~ fr-1261-plain s419: intended `gante` typed `gante`: `tante` -> `ganté`
+  ~ fr-1261-plain s421: intended `stylise` typed `stylise`: `stylish` -> `stylisé`
 
+  (3032 more `+` lines of fr-1261-plain not printed: typed right, broken by develop, kept now)
 develop -> aprime-rule: 3121 words changed
   + fr-1261 s0: intended `visualise` typed `visualise`: `visualisée` -> `visualise`
   + fr-1261 s1: intended `visualises` typed `visualises`: `visualisée` -> `visualises`
@@ -474,7 +546,43 @@ develop -> aprime-rule: 3121 words changed
   + fr-1261 s90: intended `superposé` typed `superposé`: `superposés` -> `superposé`
   + fr-1261 s105: intended `visualises` typed `Visualises`: `Visualisée` -> `Visualises`
   + fr-1261 s106: intended `visualisez` typed `Visualisez`: `Visualisée` -> `Visualisez`
+  - fr-1261-plain s85: intended `uses` typed `uses`: `uses` -> `usés`
+  ~ fr-1261-plain s86: intended `condamnes` typed `condamnes`: `condemned` -> `condamnés`
+  ~ fr-1261-plain s125: intended `agenouilles` typed `agenouilles`: `age orioles` -> `agenouillés`
+  - fr-1261-plain s132: intended `replies` typed `replies`: `replies` -> `repliés`
+  ~ fr-1261-plain s144: intended `cambrioles` typed `cambrioles`: `cabriolet` -> `cambriolés`
+  ~ fr-1261-plain s146: intended `administres` typed `administres`: `administers` -> `administrés`
+  ~ fr-1261-plain s162: intended `bordes` typed `bordes`: `borders` -> `bordés`
+  ~ fr-1261-plain s165: intended `injectes` typed `injectes`: `injected` -> `injectés`
+  ~ fr-1261-plain s176: intended `relaye` typed `relaye`: `relate` -> `relayé`
+  ~ fr-1261-plain s183: intended `enchantes` typed `enchantes`: `enchanted` -> `enchantés`
+  ~ fr-1261-plain s185: intended `extorque` typed `extorque`: `extorquer` -> `extorqué`
+  ~ fr-1261-plain s196: intended `assignes` typed `assignes`: `assigned` -> `assignés`
+  - fr-1261-plain s203: intended `effarouches` typed `Effarouches`: `Effarouches` -> `Effarouchés`
+  ~ fr-1261-plain s238: intended `arrime` typed `arrime`: `arrive` -> `arrimé`
+  - fr-1261-plain s290: intended `rebaptise` typed `rebaptise`: `rebaptise` -> `rebaptisé`
+  ~ fr-1261-plain s303: intended `alloue` typed `alloue`: `alloys` -> `alloué`
+  ~ fr-1261-plain s305: intended `destitue` typed `destitue`: `despite` -> `destitué`
+  - fr-1261-plain s312: intended `filoutes` typed `filoutes`: `filoutes` -> `filoutés`
+  ~ fr-1261-plain s322: intended `momifie` typed `momifie`: `modified` -> `momifié`
+  ~ fr-1261-plain s336: intended `dessille` typed `dessille`: `deville` -> `dessillé`
+  ~ fr-1261-plain s342: intended `personnalise` typed `personnalise`: `personnalité` -> `personnalisé`
+  ~ fr-1261-plain s366: intended `calcine` typed `Calcine`: `Câline` -> `Calciné`
+  ~ fr-1261-plain s376: intended `polarise` typed `polarise`: `polaris` -> `polarisé`
+  - fr-1261-plain s380: intended `vitrifie` typed `vitrifie`: `vitrifie` -> `vitrifié`
+  - fr-1261-plain s387: intended `cloisonne` typed `cloisonne`: `cloisonne` -> `cloisonné`
+  - fr-1261-plain s391: intended `entrecoupe` typed `entrecoupe`: `entrecoupe` -> `entrecoupé`
+  ~ fr-1261-plain s396: intended `harasse` typed `harasse`: `harassed` -> `harassé`
+  ~ fr-1261-plain s399: intended `navres` typed `navres`: `navrée` -> `navrés`
+  ~ fr-1261-plain s402: intended `rescapes` typed `rescapes`: `escapes` -> `rescapés`
+  ~ fr-1261-plain s406: intended `accidente` typed `accidente`: `accidents` -> `accidenté`
+  ~ fr-1261-plain s416: intended `alcoolise` typed `alcoolise`: `alcoolisme` -> `alcoolisé`
+  ~ fr-1261-plain s416: intended `boise` typed `boise`: `bois` -> `boisé`
+  ~ fr-1261-plain s419: intended `galonne` typed `galonne`: `garonne` -> `galonné`
+  ~ fr-1261-plain s419: intended `gante` typed `gante`: `tante` -> `ganté`
+  ~ fr-1261-plain s421: intended `stylise` typed `stylise`: `stylish` -> `stylisé`
 
+  (3032 more `+` lines of fr-1261-plain not printed: typed right, broken by develop, kept now)
 develop -> b-rule2: 3141 words changed
   + fr-1261 s0: intended `visualise` typed `visualise`: `visualisée` -> `visualise`
   + fr-1261 s1: intended `visualises` typed `visualises`: `visualisée` -> `visualises`
@@ -519,3 +627,10 @@ develop -> b-rule2: 3141 words changed
   + fr-1261 s90: intended `superposé` typed `superposé`: `superposés` -> `superposé`
   + fr-1261 s105: intended `visualises` typed `Visualises`: `Visualisée` -> `Visualises`
   + fr-1261 s106: intended `visualisez` typed `Visualisez`: `Visualisée` -> `Visualisez`
+  ~ fr-1261-plain s174: intended `fiancez` typed `fiancez`: `fiancée` -> `fiance`
+  ~ fr-1261-plain s174: intended `raflez` typed `raflez`: `rafles` -> `eagles`
+  ~ fr-1261-plain s195: intended `forez` typed `forez`: `forces` -> `free`
+  ~ fr-1261-plain s230: intended `castrez` typed `castrez`: `castrés` -> `casters`
+  ~ fr-1261-plain s230: intended `colorie` typed `colorie`: `colorié` -> `calorie`
+  ~ fr-1261-plain s332: intended `exciser` typed `exciser`: `excuser` -> `excise`
+  (3092 more `+` lines of fr-1261-plain not printed: typed right, broken by develop, kept now)
