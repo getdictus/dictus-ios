@@ -1,0 +1,17 @@
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAColdInterruptionEndFiresTheDeferredVoiceNoteAlertFirst]' started.
+unrecognised property keyunrecognised property key/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:223: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAColdInterruptionEndFiresTheDeferredVoiceNoteAlertFirst] : XCTUnwrap failed: expected non-nil value of type "Activity<DictusLiveActivityAttributes>" - the alert needs the activity a moment longer
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAColdInterruptionEndFiresTheDeferredVoiceNoteAlertFirst]' failed (6.380 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnImmediatelyReleaseAfterTheWatchdogWaitsForTheAlertWindow]' started.
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:261: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnImmediatelyReleaseAfterTheWatchdogWaitsForTheAlertWindow] : XCTUnwrap failed: expected non-nil value of type "Activity<DictusLiveActivityAttributes>" - the release ended the activity under the alert
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnImmediatelyReleaseAfterTheWatchdogWaitsForTheAlertWindow]' failed (2.519 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateDuringTheDeferredAlertWindowIsHeld]' started.
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:245: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateDuringTheDeferredAlertWindowIsHeld] : XCTAssertEqual failed: ("Optional(false)") is not equal to ("Optional(true)") - the alerting update stays the last one sent
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:246: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateDuringTheDeferredAlertWindowIsHeld] : XCTAssertEqual failed: ("Optional([DictusCore.VoiceNoteSegment.ready, DictusCore.VoiceNoteSegment.pending])") is not equal to ("Optional([DictusCore.VoiceNoteSegment.ready])")
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateDuringTheDeferredAlertWindowIsHeld]' failed (6.531 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testStoppingTheActivityDuringADeferredEndReleasesTheBackgroundTask]' started.
+unrecognised property keyunrecognised property key/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:284: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testStoppingTheActivityDuringADeferredEndReleasesTheBackgroundTask] : XCTAssertFalse failed
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testStoppingTheActivityDuringADeferredEndReleasesTheBackgroundTask]' failed (2.947 seconds).
+	 Executed 4 tests, with 5 failures (0 unexpected) in 18.378 (18.383) seconds
+	 Executed 4 tests, with 5 failures (0 unexpected) in 18.378 (18.386) seconds
+	 Executed 4 tests, with 5 failures (0 unexpected) in 18.378 (18.390) seconds
+** TEST FAILED **

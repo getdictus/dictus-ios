@@ -1,0 +1,64 @@
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAColdInterruptionEndFiresTheDeferredVoiceNoteAlertFirst]' started.
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAColdInterruptionEndFiresTheDeferredVoiceNoteAlertFirst]' passed (10.526 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAColdInterruptionEndWaitsForTheRefusalsDwell]' started.
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAColdInterruptionEndWaitsForTheRefusalsDwell]' passed (6.480 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnEngineReleaseFiresTheDeferredVoiceNoteAlertBeforeEnding]' started.
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnEngineReleaseFiresTheDeferredVoiceNoteAlertBeforeEnding]' passed (11.018 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnEngineReleaseKeepsTheRefusalUpThroughItsDwellThenEnds]' started.
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnEngineReleaseKeepsTheRefusalUpThroughItsDwellThenEnds]' passed (7.047 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnEngineReleaseStillEndsAnOrdinaryResultAtOnce]' started.
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnEngineReleaseStillEndsAnOrdinaryResultAtOnce]' passed (1.982 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnImmediatelyReleaseAfterTheWatchdogWaitsForTheAlertWindow]' started.
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnImmediatelyReleaseAfterTheWatchdogWaitsForTheAlertWindow]' passed (6.483 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAParkedPillHoldsVoiceNoteAlertsUntilTheFinalEndingIsOver]' started.
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAParkedPillHoldsVoiceNoteAlertsUntilTheFinalEndingIsOver]' passed (6.106 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateDuringTheDeferredAlertWindowIsHeld]' started.
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateDuringTheDeferredAlertWindowIsHeld]' passed (6.489 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAWaitThatEndsWithoutAnEndingReleasesTheAlerts]' started.
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAWaitThatEndsWithoutAnEndingReleasesTheAlerts]' passed (1.449 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAWarmInterruptionEndKeepsTheRefusalOnScreen]' started.
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAWarmInterruptionEndKeepsTheRefusalOnScreen]' passed (6.531 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testStoppingTheActivityDuringADeferredEndReleasesTheBackgroundTask]' started.
+unrecognised property keyunrecognised property keyTest Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testStoppingTheActivityDuringADeferredEndReleasesTheBackgroundTask]' passed (3.008 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheBackgroundTaskIsHeldThroughAColdInterruptionEnd]' started.
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheBackgroundTaskIsHeldThroughAColdInterruptionEnd]' passed (2.952 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheBackgroundTaskIsHeldThroughTheActivityEndCall]' started.
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheBackgroundTaskIsHeldThroughTheActivityEndCall]' passed (2.978 seconds).
+	 Executed 13 tests, with 0 failures (0 unexpected) in 73.049 (73.059) seconds
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testACancelAfterAnEarlySignalReleasesTheDeferredAlert]' started.
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testACancelAfterAnEarlySignalReleasesTheDeferredAlert]' passed (0.083 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testACancelWithoutAnEarlySignalReleasesNothing]' started.
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testACancelWithoutAnEarlySignalReleasesNothing]' passed (0.050 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalParksThePillWithoutAnEnding]' started.
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalParksThePillWithoutAnEnding]' passed (0.043 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalThenARefusalAlertsAndPutsThePolishedTextOnTheCard]' started.
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalThenARefusalAlertsAndPutsThePolishedTextOnTheCard]' passed (0.058 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalThenTheDocumentComesBackShowsTheOrdinaryDone]' started.
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalThenTheDocumentComesBackShowsTheOrdinaryDone]' passed (0.057 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalWithAnotherTokenIsIgnored]' started.
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalWithAnotherTokenIsIgnored]' passed (0.043 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testANewerDictationDropsTheFinalPost]' started.
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testANewerDictationDropsTheFinalPost]' passed (0.041 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testTheWatchdogAfterAnEarlySignalReleasesTheDeferredAlert]' started.
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testTheWatchdogAfterAnEarlySignalReleasesTheDeferredAlert]' passed (0.043 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testWithoutAnEarlySignalAnInsertionShowsTheOrdinaryDone]' started.
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testWithoutAnEarlySignalAnInsertionShowsTheOrdinaryDone]' passed (0.056 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testWithoutAnEarlySignalARefusalAlertsAsBefore]' started.
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testWithoutAnEarlySignalARefusalAlertsAsBefore]' passed (0.053 seconds).
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.527 (0.532) seconds
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testAnInsertedHandoffKeepsTheOrdinaryReadyContentAndOneSecond]' started.
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testAnInsertedHandoffKeepsTheOrdinaryReadyContentAndOneSecond]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testARefusedHandoffProducesTheNotInsertedReadyContent]' started.
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testARefusedHandoffProducesTheNotInsertedReadyContent]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testContentWithoutTheFieldDecodesAsTheOrdinaryResult]' started.
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testContentWithoutTheFieldDecodesAsTheOrdinaryResult]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testTheFlagMeansNothingOutsideReady]' started.
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testTheFlagMeansNothingOutsideReady]' passed (0.000 seconds).
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testTheOrdinaryResultEncodesNoNewField]' started.
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testTheOrdinaryResultEncodesNoNewField]' passed (0.000 seconds).
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testThePreviewIsStillTruncated]' started.
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testThePreviewIsStillTruncated]' passed (0.001 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.004 (0.006) seconds
+	 Executed 29 tests, with 0 failures (0 unexpected) in 73.580 (73.606) seconds
+	 Executed 29 tests, with 0 failures (0 unexpected) in 73.580 (73.607) seconds
+** TEST SUCCEEDED **
