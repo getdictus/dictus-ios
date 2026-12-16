@@ -110,6 +110,55 @@ final class DecodeLoopGuardTests: XCTestCase {
         XCTAssertEqual(outcome.loopCuts, [])
     }
 
+    /// The second decode is an attempt to do better: when it throws or finds nothing, the first
+    /// pass, code included, is what the user gets.
+    func testTheFirstPassStaysWhenTheRetryThrowsOrIsEmpty() async throws {
+        struct DecodeFailure: Error {}
+        let first = "Le code est" + String(repeating: " zéro", count: 12) + ". Merci."
+        let audio = [Float](repeating: 0, count: 60 * rate)
+        for cappedWindows in [0, 1] {
+            let thrown = try await CohereNanoCapRecovery.transcribe(audio) { samples in
+                guard samples.count == audio.count else { throw DecodeFailure() }
+                return .init(text: first, cappedWindows: cappedWindows)
+            }
+            XCTAssertEqual(thrown.text, first)
+            XCTAssertEqual(thrown.cappedWindows, cappedWindows)
+            let empty = try await CohereNanoCapRecovery.transcribe(audio) { samples in
+                .init(text: samples.count == audio.count ? first : " ", cappedWindows: samples.count == audio.count ? cappedWindows : 0)
+            }
+            XCTAssertEqual(empty.text, first)
+            XCTAssertEqual(empty.cappedWindows, cappedWindows)
+            XCTAssertGreaterThan(empty.decodes, 1)
+        }
+    }
+
+    func testACancelledRetryIsNotAResult() async {
+        let audio = [Float](repeating: 0, count: 60 * rate)
+        do {
+            _ = try await CohereNanoCapRecovery.transcribe(audio) { samples in
+                guard samples.count == audio.count else { throw CancellationError() }
+                return .init(text: "Bonjour", cappedWindows: 1)
+            }
+            XCTFail("the cancellation was swallowed")
+        } catch {
+            XCTAssertTrue(error is CancellationError)
+        }
+    }
+
+    /// FluidAudio joins the pieces of these languages with nothing between them.
+    func testRetriedPiecesOfJapaneseAndChineseAreJoinedWithoutSpaces() async throws {
+        let audio = (0..<(40 * rate)).map { Float($0) }
+        for (language, separator) in [("ja", ""), ("zh", ""), ("fr", " ")] {
+            let outcome = try await CohereNanoCapRecovery.transcribe(audio, language: language) { samples in
+                let text = samples.count == audio.count ? String(repeating: "零", count: 24) : "零零"
+                return .init(text: text, cappedWindows: 0)
+            }
+            let pieces = outcome.decodes - 1
+            XCTAssertGreaterThan(pieces, 1)
+            XCTAssertEqual(outcome.text, Array(repeating: "零零", count: pieces).joined(separator: separator))
+        }
+    }
+
     /// Two minutes at 3 words per second, with the repetitions people do make, a line break and
     /// a double space: returned character for character.
     func testANormalLongDictationIsUntouched() async throws {
@@ -134,13 +183,27 @@ final class DecodeLoopGuardTests: XCTestCase {
         let before = capped("Bonjour à tous, " + loop(words: 60), seconds: 20)
         XCTAssertEqual(before.text, "Bonjour à tous, qu'est-ce qu'il est")
         XCTAssertEqual(before.cut, .init(cause: .repetition, wordsBefore: 63, wordsAfter: 6))
-        let around = capped("Bonjour, " + loop(words: 60) + " merci beaucoup.", seconds: 20)
+        let around = capped("Bonjour, " + loop(words: 60) + " merci beaucoup.", seconds: 5)
         XCTAssertEqual(around.text, "Bonjour, qu'est-ce qu'il est merci beaucoup.")
+    }
+
+    /// The budget ran out on the loop at the end, not on the code dictated before it.
+    func testACodeDictatedBeforeTheLoopIsKept() {
+        let code = "Le code est" + String(repeating: " zéro", count: 12)
+        let result = capped(code + ", " + loop(words: 60), seconds: 6.8)
+        XCTAssertEqual(result.text, code + ", qu'est-ce qu'il est")
+        XCTAssertEqual(result.cut, .init(cause: .repetition, wordsBefore: 75, wordsAfter: 18))
+    }
+
+    func testAMiddleCutKeepsTheClosingQuote() {
+        let result = ended("彼は「" + String(repeating: "そうだ", count: 20) + "」と言った。", seconds: 3)
+        XCTAssertEqual(result.text, "彼は「そうだ」と言った。")
+        XCTAssertEqual(result.cut?.cause, .repetition)
     }
 
     func testCaseAndPunctuationDoNotHideALoop() {
         let result = capped(String(repeating: "Je ne sais pas, je ne sais pas. ", count: 10), seconds: 30)
-        XCTAssertEqual(result.text, "Je ne sais pas")
+        XCTAssertEqual(result.text, "Je ne sais pas.")
         XCTAssertEqual(result.cut?.cause, .repetition)
     }
 

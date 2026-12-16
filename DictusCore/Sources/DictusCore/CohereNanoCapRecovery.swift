@@ -85,6 +85,9 @@ public enum CohereNanoCapRecovery {
     /// Decodes `samples`, and decodes again in shorter pause-aligned pieces whatever a
     /// capped pass dropped, or a long one that repeats itself like a loop.
     ///
+    /// The first pass stays when the second one throws or finds nothing: it already holds the
+    /// user's words. Only a cancellation is passed on.
+    ///
     /// - Parameter language: the language the decode is forced to, `nil` when detected.
     public static func transcribe(
         _ samples: [Float],
@@ -93,10 +96,22 @@ public enum CohereNanoCapRecovery {
     ) async throws -> Outcome {
         let first = try await decode(samples)
         var kept = Kept(language: language)
-        try await recover(samples, range: 0..<samples.count, known: first, kept: &kept, decode: decode)
+        do {
+            try await recover(samples, range: 0..<samples.count, known: first, kept: &kept, decode: decode)
+        } catch {
+            if error is CancellationError { throw error }
+            try Task.checkCancellation()
+            kept.texts = []
+        }
+        if join(kept.texts).isEmpty {
+            let decodes = kept.decodes
+            kept = Kept(language: language)
+            kept.decodes = decodes
+            kept.add(first, sampleCount: samples.count)
+        }
         return Outcome(
             // An uncapped first pass is returned as decoded, not trimmed by the join.
-            text: kept.texts.count == 1 ? kept.texts[0] : join(kept.texts),
+            text: kept.texts.count == 1 ? kept.texts[0] : join(kept.texts, language: language),
             cappedWindows: kept.cappedWindows,
             firstPassCappedWindows: first.cappedWindows,
             decodes: kept.decodes,
@@ -173,11 +188,12 @@ public enum CohereNanoCapRecovery {
         return pieces
     }
 
-    /// Pieces are joined with one space; an empty piece (silence) adds nothing.
-    static func join(_ texts: [String]) -> String {
+    /// Pieces are joined with one space, or with nothing in Chinese and Japanese, as FluidAudio
+    /// joins its own; an empty piece (silence) adds nothing.
+    static func join(_ texts: [String], language: String? = nil) -> String {
         texts
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
-            .joined(separator: " ")
+            .joined(separator: language == "ja" || language == "zh" ? "" : " ")
     }
 }

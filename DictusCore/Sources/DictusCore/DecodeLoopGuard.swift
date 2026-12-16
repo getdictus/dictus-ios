@@ -12,8 +12,9 @@ import Foundation
 /// A decode that ended by itself (EOS) at a speakable rate is returned unchanged, character for
 /// character: "zéro" twelve times may be a code being dictated. Otherwise:
 /// 1. **Repetition**: the same phrase at least `minimumOccurrences` times in a row, over at
-///    least `minimumRepeatedWords` words, is kept once. Needs a decode out of budget, or more
-///    words than the audio can hold.
+///    least `minimumRepeatedWords` words, is kept once. Running out of budget only tells on the
+///    run the text ends with; any other run goes only while the text holds more words than the
+///    audio can, so a dictated code before the loop stays.
 /// 2. **Duration cap**: a decode out of budget that still holds more words than anyone can say
 ///    in the audio's length (`maximumWordsPerSecond`) stops at that ceiling. Never applied to a
 ///    decode that ended by itself.
@@ -55,17 +56,20 @@ public enum DecodeLoopGuard {
     ) -> (text: String, cut: Cut?) {
         let before = units(of: text, language: language)
         let ceiling = Int((max(0, audioSeconds) * maximumWordsPerSecond).rounded(.up))
-        guard isCapped || words(in: before[...]) > ceiling else { return (text, nil) }
+        func isOverCeiling(_ units: [Unit]) -> Bool { words(in: units[...]) > ceiling }
+        guard isCapped || isOverCeiling(before) else { return (text, nil) }
 
         var result = text
         var kept = before
         var cause: Cause?
-        while let run = repeatedRun(in: kept) {
-            result.removeSubrange(kept[run.lowerBound].end..<kept[run.upperBound].end)
+        while let run = repeatedRun(in: kept, atTheEnd: true)
+            ?? (isOverCeiling(kept) ? repeatedRun(in: kept) : nil) {
+            // The punctuation after the last occurrence stays: it may close a quote.
+            result.removeSubrange(kept[run.first].wordEnd..<(run.endsInsideAWord ? kept[run.last].end : kept[run.last].wordEnd))
             kept = units(of: result, language: language)
             cause = .repetition
         }
-        if isCapped, words(in: kept[...]) > ceiling {
+        if isCapped, isOverCeiling(kept) {
             var count = kept.count
             while words(in: kept.prefix(count)) > ceiling { count -= 1 }
             result = count == 0 ? "" : String(result[..<kept[count - 1].end])
@@ -87,9 +91,17 @@ public enum DecodeLoopGuard {
 
     // MARK: - Repetition
 
-    /// The first repeated run, as the last unit of its first occurrence and its last unit:
-    /// what lies between the two ends is what to remove.
-    private static func repeatedRun(in units: [Unit]) -> ClosedRange<Int>? {
+    /// What to remove of a repeated run: from the last unit of its first occurrence to its own
+    /// last unit.
+    private struct Run {
+        let first: Int
+        let last: Int
+        /// The last unit is the beginning of a word the budget cut short.
+        let endsInsideAWord: Bool
+    }
+
+    /// The first repeated run, or the one `units` end with.
+    private static func repeatedRun(in units: [Unit], atTheEnd: Bool = false) -> Run? {
         guard units.count >= minimumOccurrences else { return nil }
         // Shortest phrase first: the period of a loop, not a multiple of it.
         for period in 1...(units.count / minimumOccurrences) {
@@ -97,11 +109,13 @@ public enum DecodeLoopGuard {
             for index in period...units.count {
                 if index < units.count, units[index].folded == units[index - period].folded { continue }
                 let run = units[start..<index]
-                if run.count / period >= minimumOccurrences, words(in: run) >= minimumRepeatedWords {
-                    // The budget can end inside a word: "qu" for "qu'est-ce".
-                    let endsInsideAWord = index == units.count - 1
-                        && units[index - period].folded.hasPrefix(units[index].folded)
-                    return (start + period - 1)...(endsInsideAWord ? index : index - 1)
+                // The budget can end inside a word: "qu" for "qu'est-ce".
+                let endsInsideAWord = index == units.count - 1
+                    && units[index - period].folded.hasPrefix(units[index].folded)
+                let last = endsInsideAWord ? index : index - 1
+                if run.count / period >= minimumOccurrences, words(in: run) >= minimumRepeatedWords,
+                   !atTheEnd || last == units.count - 1 {
+                    return Run(first: start + period - 1, last: last, endsInsideAWord: endsInsideAWord)
                 }
                 start = index - period + 1
             }
@@ -116,6 +130,8 @@ public enum DecodeLoopGuard {
     private struct Unit {
         /// Letters and digits, lowercased: "Est," and "est" are the same word.
         let folded: String
+        /// End of the unit's last letter or digit in the text.
+        let wordEnd: String.Index
         /// End of the unit in the text, its punctuation included.
         var end: String.Index
         /// 2 for a word, 1 for a character or a syllable: those languages take about two for
@@ -136,8 +152,9 @@ public enum DecodeLoopGuard {
             guard let start = wordStart else { return }
             wordStart = nil
             let folded = text[start..<end].lowercased().filter { $0.isLetter || $0.isNumber }
-            if !folded.isEmpty {
-                units.append(Unit(folded: folded, end: end, halfWords: halfWordsPerSpacedUnit))
+            if let last = text[start..<end].lastIndex(where: { $0.isLetter || $0.isNumber }) {
+                units.append(Unit(folded: folded, wordEnd: text.index(after: last), end: end,
+                                  halfWords: halfWordsPerSpacedUnit))
             } else if !units.isEmpty {
                 // Punctuation standing alone ("est ?") goes with the word before it.
                 units[units.count - 1].end = end
@@ -150,7 +167,8 @@ public enum DecodeLoopGuard {
                 closeWord(at: index)
             } else if isWrittenWithoutSpaces(character) {
                 closeWord(at: index)
-                units.append(Unit(folded: String(character), end: text.index(after: index), halfWords: 1))
+                let end = text.index(after: index)
+                units.append(Unit(folded: String(character), wordEnd: end, end: end, halfWords: 1))
             } else if wordStart == nil {
                 wordStart = index
             }
