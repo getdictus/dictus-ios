@@ -89,6 +89,7 @@
 		AA963002 /* KeyboardState+DictationSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA963001 /* KeyboardState+DictationSupport.swift */; };
 		AA881002 /* KeyboardState+RecoveredTranscription.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA881001 /* KeyboardState+RecoveredTranscription.swift */; };
 		AA361010 /* KeyboardSmartModeFan.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA361009 /* KeyboardSmartModeFan.swift */; };
+		AA397002 /* MicPillSpeech.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA397001 /* MicPillSpeech.swift */; };
 		AA637002 /* KeyboardVoiceNotes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA637001 /* KeyboardVoiceNotes.swift */; };
 		AA423004 /* SmartModeDisplayName.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA423003 /* SmartModeDisplayName.swift */; };
 		AA423002 /* SmartModeDisplayName.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA423001 /* SmartModeDisplayName.swift */; };
@@ -284,6 +285,7 @@
 		VN6200000007 /* VoiceNoteIslandDriver.swift in Sources */ = {isa = PBXBuildFile; fileRef = VN6201000007 /* VoiceNoteIslandDriver.swift */; };
 		TF9000000001 /* SubscriptionForegroundRefreshTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000001 /* SubscriptionForegroundRefreshTests.swift */; };
 		TF9000000933 /* StuckStageEndingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000933 /* StuckStageEndingTests.swift */; };
+		TF9000000391 /* SmartModeFailureCleanupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000391 /* SmartModeFailureCleanupTests.swift */; };
 		TF9000000935 /* MediaServicesResetEndingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000935 /* MediaServicesResetEndingTests.swift */; };
 		TF9000000003 /* UnitTestHostGuardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000003 /* UnitTestHostGuardTests.swift */; };
 		TF9000000002 /* StoreKitConfig.storekit in Resources */ = {isa = PBXBuildFile; fileRef = SS100004 /* StoreKitConfig.storekit */; };
@@ -394,6 +396,7 @@
 		AA963001 /* KeyboardState+DictationSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "KeyboardState+DictationSupport.swift"; sourceTree = "<group>"; };
 		AA881001 /* KeyboardState+RecoveredTranscription.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "KeyboardState+RecoveredTranscription.swift"; sourceTree = "<group>"; };
 		AA361009 /* KeyboardSmartModeFan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardSmartModeFan.swift; sourceTree = "<group>"; };
+		AA397001 /* MicPillSpeech.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicPillSpeech.swift; sourceTree = "<group>"; };
 		AA637001 /* KeyboardVoiceNotes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardVoiceNotes.swift; sourceTree = "<group>"; };
 		AA423003 /* SmartModeDisplayName.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartModeDisplayName.swift; sourceTree = "<group>"; };
 		AA423001 /* SmartModeDisplayName.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartModeDisplayName.swift; sourceTree = "<group>"; };
@@ -633,6 +636,7 @@
 		VN6201000007 /* VoiceNoteIslandDriver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceNoteIslandDriver.swift; sourceTree = "<group>"; };
 		TF9100000001 /* SubscriptionForegroundRefreshTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionForegroundRefreshTests.swift; sourceTree = "<group>"; };
 		TF9100000933 /* StuckStageEndingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StuckStageEndingTests.swift; sourceTree = "<group>"; };
+		TF9100000391 /* SmartModeFailureCleanupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartModeFailureCleanupTests.swift; sourceTree = "<group>"; };
 		TF9100000935 /* MediaServicesResetEndingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaServicesResetEndingTests.swift; sourceTree = "<group>"; };
 		TF9100000003 /* UnitTestHostGuardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnitTestHostGuardTests.swift; sourceTree = "<group>"; };
 		TF9200000001 /* DictusAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DictusAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -767,6 +771,7 @@
 				AA963001 /* KeyboardState+DictationSupport.swift */,
 				AA881001 /* KeyboardState+RecoveredTranscription.swift */,
 				AA361009 /* KeyboardSmartModeFan.swift */,
+				AA397001 /* MicPillSpeech.swift */,
 				AA637001 /* KeyboardVoiceNotes.swift */,
 				AA423001 /* SmartModeDisplayName.swift */,
 				AA361005 /* TextProxyIdentity.h */,
@@ -1234,6 +1239,7 @@
 			children = (
 				TF9100000001 /* SubscriptionForegroundRefreshTests.swift */,
 				TF9100000933 /* StuckStageEndingTests.swift */,
+				TF9100000391 /* SmartModeFailureCleanupTests.swift */,
 				TF9100000935 /* MediaServicesResetEndingTests.swift */,
 				TF9100000003 /* UnitTestHostGuardTests.swift */,
 			);
@@ -1737,6 +1743,7 @@
 				AA963002 /* KeyboardState+DictationSupport.swift in Sources */,
 				AA881002 /* KeyboardState+RecoveredTranscription.swift in Sources */,
 				AA361010 /* KeyboardSmartModeFan.swift in Sources */,
+				AA397002 /* MicPillSpeech.swift in Sources */,
 				AA637002 /* KeyboardVoiceNotes.swift in Sources */,
 				AA423002 /* SmartModeDisplayName.swift in Sources */,
 				AA361002 /* TextProxyIdentity.m in Sources */,
@@ -1826,6 +1833,7 @@
 			files = (
 				TF9000000001 /* SubscriptionForegroundRefreshTests.swift in Sources */,
 				TF9000000933 /* StuckStageEndingTests.swift in Sources */,
+				TF9000000391 /* SmartModeFailureCleanupTests.swift in Sources */,
 				TF9000000935 /* MediaServicesResetEndingTests.swift in Sources */,
 				TF9000000003 /* UnitTestHostGuardTests.swift in Sources */,
 			);

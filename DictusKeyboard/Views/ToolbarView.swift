@@ -134,6 +134,13 @@ struct ToolbarView: View {
     /// Release: arm what is highlighted and start recording, or abort.
     var onSmartModeFanRelease: (() -> Void)?
 
+    /// The fan rows the mic pill offers VoiceOver as custom actions (#397), in rotor
+    /// order. `KeyboardSmartModeState.accessibilityEntries`.
+    var smartModeActions: [SmartModeFanEntry] = []
+
+    /// Performs one of `smartModeActions`: arms that row's mode, or disarms for Normal.
+    var onSmartModeAction: ((SmartModeFanEntry) -> Void)?
+
     /// Whether the fan is on screen right now.
     ///
     /// Guards re-entry into `onSmartModeFanOpen`, and it is deliberately the *state*
@@ -478,6 +485,10 @@ struct ToolbarView: View {
             badge: effectiveSmartMode?.badge,
             animatesIdleGlow: false,
             pillMetrics: metrics.pill,
+            spokenLabel: MicPillSpeech.label,
+            spokenValue: MicPillSpeech.value(
+                status: dictationStatus, armed: armedSmartMode, effective: effectiveSmartMode
+            ),
             onTap: {
                 guard !fanGestureDidOpen else {
                     fanGestureDidOpen = false
@@ -487,6 +498,29 @@ struct ToolbarView: View {
             }
         )
         .simultaneousGesture(fanGesture)
+        // The fan without the gesture, which VoiceOver takes for itself (#397): one
+        // rotor action per row, built from the fan's own rows. Only at rest — the fan
+        // refuses to open while a dictation owns the area, and an action that the
+        // same refusal would swallow should not be offered.
+        //
+        // Reversed on purpose: SwiftUI publishes the actions this builder declares
+        // last-first (measured on the iOS 27.2 simulator, #397 — declared Structuré,
+        // Liste, → EN, the element's `accessibilityCustomActions` came out → EN, Liste,
+        // Structuré). VoiceOver reads that array in order, and the rotor must read
+        // in the fan's order.
+        .accessibilityActions {
+            if isMicResting {
+                ForEach(Array(smartModeActions.reversed())) { entry in
+                    Button(MicPillSpeech.actionName(for: entry)) { onSmartModeAction?(entry) }
+                }
+            }
+        }
+    }
+
+    /// Whether the mic is in a state where a tap starts a dictation, which is when the
+    /// fan may open: `AnimatedMicButton.isTappable`'s three states.
+    private var isMicResting: Bool {
+        dictationStatus == .idle || dictationStatus == .ready || dictationStatus == .failed
     }
 
     /// Long-press, then drag, then release — one continuous gesture, because that is
@@ -812,7 +846,7 @@ struct ToolbarView: View {
     /// release. This one carries nothing.
     private var disabledMic: some View {
         AnimatedMicButton(status: .idle, isPill: true, animatesIdleGlow: false,
-                          pillMetrics: metrics.pill, onTap: {})
+                          pillMetrics: metrics.pill, spokenLabel: MicPillSpeech.label, onTap: {})
             .disabled(true)
             .opacity(0.4)
     }

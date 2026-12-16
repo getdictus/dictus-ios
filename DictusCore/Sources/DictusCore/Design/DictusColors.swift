@@ -174,7 +174,10 @@ public extension Color {
         )
     }
 
-    // MARK: - Gradient Colors (for BrandWaveform, the gradient mics)
+    // MARK: - Gradient Colors (text family: gradient titles and glyphs)
+    //
+    // Not for a filled shape: on a Pro colour these are the ink in light mode (#1271). A
+    // waveform, a bar or a disc takes `dictusAccentSurfaceGradientStart` / `End`.
 
     /// Gradient start: shipped #6BA3FF. Follows the palette's text tone, like `dictusAccent`.
     static var dictusGradientStart: Color { AccentTheme.shared.colors.gradientStart }

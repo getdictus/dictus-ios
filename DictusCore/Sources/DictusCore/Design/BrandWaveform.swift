@@ -364,8 +364,12 @@ public struct BrandWaveform: View {
     /// WHY plain Color instead of ShapeStyle/LinearGradient:
     /// Canvas's `context.fill(path, with:)` accepts `Shading` not `ShapeStyle`.
     /// Per-path gradients aren't practical in Canvas. Instead, center bars use the
-    /// brand blue midpoint color (dictusGradientStart) which is visually close to
-    /// the old top-to-bottom gradient. A minor simplification for major perf gain.
+    /// top of the accent's filled gradient, which is visually close to the old
+    /// top-to-bottom gradient. A minor simplification for major perf gain.
+    ///
+    /// WHY the fill token and not `dictusGradientStart`: that one is the accent as text,
+    /// a Pro colour's near-black ink in light mode. A bar is a fill, so it is the chosen
+    /// colour in both modes (#1271). On blue the two tokens are the same #6BA3FF.
     private func resolvedBarColor(at index: Int) -> Color {
         // Distance from center (0.0 = center, 1.0 = edge)
         let center = Float(barCount - 1) / 2.0
@@ -373,8 +377,8 @@ public struct BrandWaveform: View {
 
         // Center bars: brand blue, edge bars: white/gray with decreasing opacity
         if distanceFromCenter < 0.4 {
-            // Inner 40%: solid brand blue (midpoint of old gradient)
-            return .dictusGradientStart
+            // Inner 40%: the accent as a fill (brand blue by default)
+            return .dictusAccentSurfaceGradientStart
         } else {
             // Outer 60%: adaptive color with opacity decreasing toward edges
             let opacity = Double(1.0 - distanceFromCenter) * 0.9 + 0.15

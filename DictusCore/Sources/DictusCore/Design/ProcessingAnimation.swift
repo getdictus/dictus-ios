@@ -30,7 +30,7 @@ public struct ProcessingAnimation: View {
                 RoundedRectangle(cornerRadius: barWidth / 2)
                     .fill(
                         LinearGradient(
-                            colors: [.dictusGradientStart, .dictusGradientEnd],
+                            colors: [.dictusAccentSurfaceGradientStart, .dictusAccentSurfaceGradientEnd],
                             startPoint: .top,
                             endPoint: .bottom
                         )
