@@ -12,13 +12,15 @@ import Foundation
 ///
 /// So a capped result is decoded again in shorter pieces, each ending at a pause: 15 s
 /// first (a budget of ~17 tokens per second, far above speech), then halves of any piece
-/// that is still capped, down to a 4 s floor. A first pass that is not capped is returned
-/// unchanged, decoded once. What is still capped at the floor is reported in
+/// that is still capped, down to a 4 s floor. A first pass that is neither capped nor
+/// looping (below) is returned unchanged, decoded once. What is still capped at the floor is reported in
 /// `Outcome.cappedWindows`, never hidden.
 ///
 /// A window also runs out of budget when the decoder loops (#1276), and a short dictation is
 /// never split. So every text kept goes through `DecodeLoopGuard` with the length of its own
-/// piece, which cuts a loop in the middle of a long dictation too.
+/// piece. A loop that ends by itself in one window of a long dictation is not reported, and
+/// FluidAudio returns the windows already stitched: a repeated run anywhere in such a text is
+/// decoded again in pieces too, each a single window the guard can judge.
 ///
 /// Kept free of FluidAudio: the decoder is a closure, so the splitting and the recursion
 /// are tested in `swift test` and the bench runs the exact same code as the app.
@@ -40,10 +42,10 @@ public enum CohereNanoCapRecovery {
         public let text: String
         /// Capped windows left in `text`. Zero unless a piece was still capped at the floor.
         public let cappedWindows: Int
-        /// Capped windows of the first, whole-audio pass. Zero means `text` is that pass,
-        /// less what `loopCuts` removed.
+        /// Capped windows of the first, whole-audio pass.
         public let firstPassCappedWindows: Int
-        /// Decoder calls, the first pass included.
+        /// Decoder calls, the first pass included. 1 means `text` is that pass, less what
+        /// `loopCuts` removed.
         public let decodes: Int
         /// One entry per kept text whose runaway end was cut (#1276).
         public let loopCuts: [DecodeLoopGuard.Cut]
@@ -52,6 +54,7 @@ public enum CohereNanoCapRecovery {
     /// The texts kept so far, in order, each already through `DecodeLoopGuard`, and the decoder
     /// calls made, the first pass included.
     private struct Kept {
+        let language: String?
         var texts: [String] = []
         var cappedWindows = 0
         var loopCuts: [DecodeLoopGuard.Cut] = []
@@ -59,7 +62,8 @@ public enum CohereNanoCapRecovery {
 
         mutating func add(_ decoded: Decoded, sampleCount: Int) {
             let guarded = DecodeLoopGuard.guarded(
-                decoded.text, audioSeconds: Double(sampleCount) / Double(sampleRate))
+                decoded.text, audioSeconds: Double(sampleCount) / Double(sampleRate),
+                isCapped: decoded.cappedWindows > 0, language: language)
             texts.append(guarded.text)
             cappedWindows += decoded.cappedWindows
             if let cut = guarded.cut { loopCuts.append(cut) }
@@ -67,6 +71,8 @@ public enum CohereNanoCapRecovery {
     }
 
     public static let sampleRate = 16_000
+    /// FluidAudio's decoder window. Longer audio comes back as several windows stitched.
+    static let windowSeconds = 35.0
     /// Length of the pieces of the first retry.
     public static let retryChunkSeconds = 15.0
     /// Below this a capped piece is not split again.
@@ -77,13 +83,16 @@ public enum CohereNanoCapRecovery {
     static let frameSamples = 1_600
 
     /// Decodes `samples`, and decodes again in shorter pause-aligned pieces whatever a
-    /// capped pass dropped.
+    /// capped pass dropped, or a long one that repeats itself like a loop.
+    ///
+    /// - Parameter language: the language the decode is forced to, `nil` when detected.
     public static func transcribe(
         _ samples: [Float],
+        language: String? = nil,
         decode: ([Float]) async throws -> Decoded
     ) async throws -> Outcome {
         let first = try await decode(samples)
-        var kept = Kept()
+        var kept = Kept(language: language)
         try await recover(samples, range: 0..<samples.count, known: first, kept: &kept, decode: decode)
         return Outcome(
             // An uncapped first pass is returned as decoded, not trimmed by the join.
@@ -115,7 +124,9 @@ public enum CohereNanoCapRecovery {
         let floor = Int(floorSeconds * Double(sampleRate))
         // Longer than a retry piece: cut into retry pieces. Otherwise: halves.
         let pieceMax = range.count > chunk ? chunk : (range.count + 1) / 2
-        guard decoded.cappedWindows > 0, pieceMax >= floor else {
+        let isSuspect = range.count > Int(windowSeconds * Double(sampleRate))
+            && DecodeLoopGuard.hasRepeatedRun(decoded.text, language: kept.language)
+        guard decoded.cappedWindows > 0 || isSuspect, pieceMax >= floor else {
             kept.add(decoded, sampleCount: range.count)
             return
         }

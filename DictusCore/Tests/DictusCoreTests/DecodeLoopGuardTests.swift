@@ -18,6 +18,19 @@ final class DecodeLoopGuardTests: XCTestCase {
         (0..<count).map { "mot\($0)" }.joined(separator: " ")
     }
 
+    private func capped(
+        _ text: String, seconds: Double, language: String? = nil
+    ) -> (text: String, cut: DecodeLoopGuard.Cut?) {
+        DecodeLoopGuard.guarded(text, audioSeconds: seconds, isCapped: true, language: language)
+    }
+
+    /// A decode the model ended by itself (EOS).
+    private func ended(
+        _ text: String, seconds: Double, language: String? = nil
+    ) -> (text: String, cut: DecodeLoopGuard.Cut?) {
+        DecodeLoopGuard.guarded(text, audioSeconds: seconds, isCapped: false, language: language)
+    }
+
     // MARK: - Through the recovery, as the engine calls it
 
     /// Build 74, 2026-12-16: 108868 samples, one capped window, 124 words inserted.
@@ -51,6 +64,52 @@ final class DecodeLoopGuardTests: XCTestCase {
         XCTAssertEqual(outcome.text.components(separatedBy: "qu'est-ce qu'il est").count, 2, outcome.text)
     }
 
+    /// The same, with the budget ending inside a word.
+    func testTheDeviceLoopStoppedInsideAWordKeepsOneOccurrence() async throws {
+        let looped = loop(words: 123) + " qu"
+        let outcome = try await CohereNanoCapRecovery.transcribe([Float](repeating: 0, count: 108_868)) { _ in
+            .init(text: looped, cappedWindows: 1)
+        }
+        XCTAssertEqual(outcome.text, "qu'est-ce qu'il est")
+        XCTAssertEqual(outcome.loopCuts, [.init(cause: .repetition, wordsBefore: 124, wordsAfter: 3)])
+    }
+
+    /// FluidAudio returns the windows of a long dictation already stitched: the first one looped
+    /// and ended by itself, the second is clean, nothing is capped and the whole is under the
+    /// ceiling. The pieces decoded again say which stretch looped.
+    func testAWindowThatLoopedAndEndedBeforeACleanOneIsDecodedAgain() async throws {
+        let looped = loop(words: 123)
+        let clean = distinctWords(20)
+        let audio = (0..<(60 * rate)).map { Float($0) }
+        func transcribe(loopsAgain: Bool) async throws -> CohereNanoCapRecovery.Outcome {
+            try await CohereNanoCapRecovery.transcribe(audio) { samples in
+                if samples.count == audio.count { return .init(text: "\(looped) \(clean)", cappedWindows: 0) }
+                guard samples.first == 0 else { return .init(text: "parole", cappedWindows: 0) }
+                return .init(text: loopsAgain ? looped : "début", cappedWindows: 0)
+            }
+        }
+        let healed = try await transcribe(loopsAgain: false)
+        XCTAssertTrue(healed.text.hasPrefix("début parole"), healed.text)
+        XCTAssertEqual(healed.loopCuts, [])
+
+        let cut = try await transcribe(loopsAgain: true)
+        XCTAssertTrue(cut.text.hasPrefix("qu'est-ce qu'il est parole"), cut.text)
+        XCTAssertEqual(cut.loopCuts, [.init(cause: .repetition, wordsBefore: 123, wordsAfter: 3)])
+        XCTAssertEqual(cut.firstPassCappedWindows, 0)
+    }
+
+    /// A code dictated in the middle of a long dictation: the pieces say it again, it stays.
+    func testARepetitionThePiecesConfirmIsKept() async throws {
+        let code = "Le code est" + String(repeating: " zéro", count: 12) + "."
+        let audio = (0..<(60 * rate)).map { Float($0) }
+        let outcome = try await CohereNanoCapRecovery.transcribe(audio) { samples in
+            if samples.count == audio.count { return .init(text: "\(code) Merci.", cappedWindows: 0) }
+            return .init(text: samples.first == 0 ? code : "Merci.", cappedWindows: 0)
+        }
+        XCTAssertTrue(outcome.text.hasPrefix(code + " Merci."), outcome.text)
+        XCTAssertEqual(outcome.loopCuts, [])
+    }
+
     /// Two minutes at 3 words per second, with the repetitions people do make, a line break and
     /// a double space: returned character for character.
     func testANormalLongDictationIsUntouched() async throws {
@@ -71,56 +130,99 @@ final class DecodeLoopGuardTests: XCTestCase {
 
     // MARK: - Repetition
 
-    func testTheWordsBeforeTheLoopAreKept() {
-        let result = DecodeLoopGuard.guarded("Bonjour à tous, " + loop(words: 60), audioSeconds: 20)
-        XCTAssertEqual(result.text, "Bonjour à tous, qu'est-ce qu'il est")
-        XCTAssertEqual(result.cut, .init(cause: .repetition, wordsBefore: 63, wordsAfter: 6))
+    func testTheWordsAroundTheLoopAreKept() {
+        let before = capped("Bonjour à tous, " + loop(words: 60), seconds: 20)
+        XCTAssertEqual(before.text, "Bonjour à tous, qu'est-ce qu'il est")
+        XCTAssertEqual(before.cut, .init(cause: .repetition, wordsBefore: 63, wordsAfter: 6))
+        let around = capped("Bonjour, " + loop(words: 60) + " merci beaucoup.", seconds: 20)
+        XCTAssertEqual(around.text, "Bonjour, qu'est-ce qu'il est merci beaucoup.")
     }
 
     func testCaseAndPunctuationDoNotHideALoop() {
-        let text = String(repeating: "Je ne sais pas, je ne sais pas. ", count: 10)
-        let result = DecodeLoopGuard.guarded(text, audioSeconds: 30)
+        let result = capped(String(repeating: "Je ne sais pas, je ne sais pas. ", count: 10), seconds: 30)
         XCTAssertEqual(result.text, "Je ne sais pas")
         XCTAssertEqual(result.cut?.cause, .repetition)
     }
 
     func testALoopInAScriptWithoutSpacesIsCut() {
-        let result = DecodeLoopGuard.guarded(String(repeating: "これは何ですか、", count: 20), audioSeconds: 20)
-        XCTAssertEqual(result.text, "これは何ですか")
-        XCTAssertEqual(result.cut?.cause, .repetition)
+        for (separator, ending) in [("、", ""), ("", "・"), ("・", ""), ("", "")] {
+            let text = String(repeating: "これは何ですか" + separator, count: 20) + ending
+            let result = capped(text, seconds: 20)
+            XCTAssertEqual(result.text, "これは何ですか", text)
+            XCTAssertEqual(result.cut?.cause, .repetition, text)
+        }
     }
 
-    func testSpokenRepetitionsAreNotALoop() {
+    /// More words than the audio can hold is a loop even when the model ended by itself.
+    func testALoopThatEndedByItselfAboveTheCeilingIsCut() {
+        let result = ended(loop(words: 60) + " merci", seconds: 5)
+        XCTAssertEqual(result.text, "qu'est-ce qu'il est merci")
+        XCTAssertEqual(result.cut, .init(cause: .repetition, wordsBefore: 61, wordsAfter: 4))
+    }
+
+    /// Dictated on purpose: the model ended by itself, at a rate people speak at.
+    func testIntentionalRepetitionsAreKept() {
         for text in [
-            "Non non non non non.",
-            "Je sais pas, je sais pas, je sais pas, je sais pas.",
-            "Un deux trois, un deux trois, un deux trois, un deux trois.",
-            "Le code est 0 0 0 0 0 0 0 0."
+            "Le code est zéro zéro zéro zéro zéro zéro zéro zéro zéro zéro zéro zéro.",
+            "Un deux trois, un deux trois, un deux trois, un deux trois, un deux trois, un deux trois."
         ] {
-            let result = DecodeLoopGuard.guarded(text, audioSeconds: 5)
+            let result = ended(text, seconds: 5)
             XCTAssertEqual(result.text, text)
             XCTAssertNil(result.cut, text)
         }
     }
 
+    func testAFewRepetitionsAreNotALoopEvenInACappedDecode() {
+        for text in ["Non non non non non.", "Je sais pas, je sais pas, je sais pas, je sais pas."] {
+            XCTAssertNil(capped(text, seconds: 5).cut, text)
+        }
+    }
+
     // MARK: - Duration cap
 
-    func testMoreWordsThanTheAudioCanHoldStopAtTheCeiling() {
-        let result = DecodeLoopGuard.guarded(distinctWords(124), audioSeconds: 6.8)
+    func testACappedDecodeStopsAtTheCeiling() {
+        let result = capped(distinctWords(124), seconds: 6.8)
         // 6.8 s at 8 words per second, rounded up.
         XCTAssertEqual(result.text, distinctWords(55))
         XCTAssertEqual(result.cut, .init(cause: .durationCap, wordsBefore: 124, wordsAfter: 55))
     }
 
+    func testADecodeThatEndedByItselfIsNeverCutOnItsLengthAlone() {
+        let text = distinctWords(124)
+        let result = ended(text, seconds: 6.8)
+        XCTAssertEqual(result.text, text)
+        XCTAssertNil(result.cut)
+    }
+
+    /// Vietnamese writes a space between syllables: 85 in 10 s are about 55 words.
+    func testFastVietnameseIsKept() {
+        let text = distinctWords(85)
+        XCTAssertNil(ended(text, seconds: 10, language: "vi").cut)
+        XCTAssertNil(ended(text, seconds: 10).cut, "language detected")
+        XCTAssertNil(capped(text, seconds: 10, language: "vi").cut)
+        XCTAssertNotNil(capped(text, seconds: 10, language: "fr").cut)
+    }
+
+    /// The language reaches the guard from the engine's call.
+    func testTheRecoveryPassesTheLanguageToTheGuard() async throws {
+        let text = distinctWords(60)
+        for (language, cuts) in [("vi", 0), ("fr", 1)] {
+            let outcome = try await CohereNanoCapRecovery.transcribe(
+                [Float](repeating: 0, count: 7 * rate), language: language
+            ) { _ in .init(text: text, cappedWindows: 1) }
+            XCTAssertEqual(outcome.loopCuts.count, cuts, language)
+        }
+    }
+
     func testVeryFastSpeechIsUnderTheCeiling() {
-        XCTAssertNil(DecodeLoopGuard.guarded(distinctWords(60), audioSeconds: 10).cut, "6 words per second")
+        XCTAssertNil(capped(distinctWords(60), seconds: 10).cut, "6 words per second")
         // Chinese at 10 characters per second.
         let chinese = String(String.UnicodeScalarView((0..<100).compactMap { UnicodeScalar(0x4E00 + $0) }))
-        XCTAssertNil(DecodeLoopGuard.guarded(chinese, audioSeconds: 10).cut)
+        XCTAssertNil(capped(chinese, seconds: 10).cut)
     }
 
     func testAnEmptyTextIsUntouched() {
-        let result = DecodeLoopGuard.guarded("", audioSeconds: 0)
+        let result = capped("", seconds: 0)
         XCTAssertEqual(result.text, "")
         XCTAssertNil(result.cut)
     }
