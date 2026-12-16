@@ -109,10 +109,11 @@ extension DictationCoordinator {
         handleError(DictationFailureMessage.unexplainedFailure)
     }
 
-    /// The model a failed dictation was using, for its log line (#1247): the published
-    /// engine's, else the active model the dictation was about to load.
+    /// The model a failed dictation was using, for its log line (#1247).
     var failureModelLabel: String {
-        currentModelName ?? defaults.string(forKey: SharedKeys.activeModel) ?? "unknown"
+        DictationFailureStage.modelLabel(
+            loading: dictationLoadingModel, loaded: currentModelName,
+            active: defaults.string(forKey: SharedKeys.activeModel))
     }
 
     func stopStageWatchdog() {

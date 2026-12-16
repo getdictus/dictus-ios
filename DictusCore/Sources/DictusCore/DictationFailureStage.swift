@@ -15,4 +15,11 @@ public enum DictationFailureStage: String, Sendable {
     case transcription
     /// Spoken numbers, the hand-off to the keyboard, the in-app polish.
     case afterTranscription
+
+    /// The model a failure line names: the one the dictation was loading, else the loaded
+    /// one, else the active one. `loading` comes first because the previous model stays
+    /// loaded until the new one is ready: a failed switch from A to B must name B.
+    public static func modelLabel(loading: String?, loaded: String?, active: String?) -> String {
+        loading ?? loaded ?? active ?? "unknown"
+    }
 }

@@ -65,6 +65,9 @@ class DictationCoordinator: ObservableObject {
     private var whisperKit: WhisperKit?
     /// Readable from `DictationCoordinator+EnginePolicy.swift`; written only here.
     private(set) var currentModelName: String?
+    /// The model the dictation in flight is loading, for `failureModelLabel` only (#1247).
+    /// Kept when that load fails, so the failure's log line can name it.
+    private(set) var dictationLoadingModel: String?
     private var dictationTask: Task<Void, Never>?
 
     /// Fires ~1.5s into a recording to prewarm the Apple FM polish model (#141).
@@ -926,6 +929,7 @@ class DictationCoordinator: ObservableObject {
             return
         }
         isTranscribingInFlight = true
+        dictationLoadingModel = nil
 
         dictationTask?.cancel()
         // The recording is ending; the prewarm (if it hasn't fired) is moot.
@@ -1644,6 +1648,10 @@ extension DictationCoordinator {
         let modelInfo = ModelInfo.forIdentifier(modelName)
         let engine = modelInfo?.engine ?? .whisperKit
 
+        // A dictation's own load only: a model picked while a dictation transcribes loads
+        // through here too, and that dictation is not using it (#1247).
+        if Self.isInsideEngineLoadForDictation { dictationLoadingModel = modelName }
+
         switch engine {
         case .parakeet:
             try await ensureParakeetReady(modelName: modelName)
@@ -1659,6 +1667,8 @@ extension DictationCoordinator {
             // Apple choice was resolved above, before any model name.
             try await ensureWhisperKitEngineReady(modelName: modelName)
         }
+        // Reached on success only: from here on the published engine is the one in use.
+        if Self.isInsideEngineLoadForDictation { dictationLoadingModel = nil }
     }
 }
 
