@@ -30,13 +30,14 @@ public struct AccentSwatch: Equatable, Hashable, Sendable {
     public let accent: UInt
     /// `dictusAccentHighlight`: the lighter companion of the accent.
     public let highlight: UInt
-    /// `dictusGradientStart`: top of the text-family gradients (waveform, text gradients).
+    /// `dictusGradientStart`: top of the text-family gradients (gradient titles and glyphs).
     public let gradientStart: UInt
     /// `dictusGradientEnd`: bottom of the text-family gradients.
     public let gradientEnd: UInt
     /// `dictusAccentSurface`: the colour as a fill (mic pill, return key, tiles, chips).
     public let surface: UInt
-    /// `dictusAccentSurfaceGradientStart`: top of the filled gradients and of the logo bar.
+    /// `dictusAccentSurfaceGradientStart`: top of the filled gradients and of the logo bar,
+    /// and the waveform's centre bars (#1271).
     public let surfaceGradientStart: UInt
     /// `dictusAccentSurfaceGradientEnd`: bottom of the filled gradients and of the logo bar.
     public let surfaceGradientEnd: UInt

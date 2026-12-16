@@ -123,16 +123,31 @@ final class SmartModeProCopyTests: XCTestCase {
     /// "pick your modes" line either, which would advertise a screen the app does not
     /// offer while the flag is down. The refusal also lands before `presentAreaMode`,
     /// which is what keeps it clear of the keyboard's declared height constraint (#166).
+    ///
+    /// Since #397 the refusals live in `resolveFan()`, which the mic pill's VoiceOver
+    /// actions share with `open()`, so the rule is read across the two: `open()` presents
+    /// nothing before `resolveFan()` has answered, and `resolveFan()` refuses a hidden fan
+    /// before anything it presents itself.
     func testTheHiddenFanIsRefusedBeforeAnythingIsPresented() throws {
         let source = try source(at: Self.fanSource)
-        let body = try XCTUnwrap(body(ofFunction: "open", in: source))
+        let presentations = ["presentAreaMode(", "presentStatusMessage(", "HapticFeedback."]
 
+        let open = try XCTUnwrap(body(ofFunction: "open", in: source))
+        let resolve = try XCTUnwrap(open.range(of: "resolveFan()")?.lowerBound,
+                                    "open() does not go through resolveFan()")
+        for presentation in presentations {
+            guard let index = open.range(of: presentation)?.lowerBound else { continue }
+            XCTAssertLessThan(resolve, index,
+                              "open() reaches \(presentation) before resolveFan() has refused")
+        }
+
+        let body = try XCTUnwrap(body(ofFunction: "resolveFan", in: source))
         let refusal = try XCTUnwrap(body.range(of: "entryPoint != .hidden")?.lowerBound,
-                                    "open() does not consult SmartModeSurface.fanEntryPoint")
-        for presentation in ["presentAreaMode(", "presentStatusMessage(", "HapticFeedback."] {
+                                    "resolveFan() does not consult SmartModeSurface.fanEntryPoint")
+        for presentation in presentations {
             guard let index = body.range(of: presentation)?.lowerBound else { continue }
             XCTAssertLessThan(refusal, index,
-                              "open() reaches \(presentation) before refusing a hidden fan")
+                              "resolveFan() reaches \(presentation) before refusing a hidden fan")
         }
     }
 

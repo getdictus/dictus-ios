@@ -18,11 +18,23 @@ final class SmartModeArmedSurfaceTests: XCTestCase {
     /// The toolbar's centre slot draws `armedMode`. Left ungated it was the one piece of the
     /// feature that survived the hide, and the worst one to leave: a mode name in the bar
     /// with no fan to open and no mode list in the app, so nothing anywhere could clear it.
+    ///
+    /// Since #397 the gate lives in `SmartModePillModes.resolve`, shared with the VoiceOver
+    /// announcement at dictation start; the rule itself is pinned by `SmartModePillModesTests`.
+    /// What this checks is that the toolbar's value still comes out of that resolver.
     func testTheArmedModeIsWithheldWhileTheSurfaceIsHidden() throws {
         let source = try source(at: Self.fanState)
-        XCTAssertTrue(source.contains("armedMode = fanIsReachable ? armed : nil"),
+        let body = try XCTUnwrap(body(ofFunction: "refresh", in: source))
+        XCTAssertTrue(body.contains("SmartModePillModes.resolve("),
                       "\(Self.fanState) publishes the armed mode without asking whether the "
                       + "Smart Mode surface is reachable")
+        XCTAssertTrue(body.contains("armedMode = modes.armed"),
+                      "\(Self.fanState) publishes an armed mode that did not go through "
+                      + "SmartModePillModes.resolve")
+        XCTAssertTrue(SmartModePillModes.resolve(armed: SmartModeCatalogue.notes,
+                                                 dictation: .unavailable(.notSubscribed),
+                                                 paywallVisible: false).armed == nil,
+                      "the resolver names the armed mode while the surface is hidden")
     }
 
     /// And it withholds rather than disarms. `.notSubscribed` is recoverable and
