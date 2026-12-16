@@ -168,7 +168,7 @@ final class CohereNanoEngine: SpeechModelProtocol {
         let work = InFlightModelWork.shared.begin(model: CohereNanoModelRepository.catalogueIdentifier, stage: stage)
         defer { InFlightModelWork.shared.end(work) }
         do {
-            outcome = try await CohereNanoCapRecovery.transcribe(audioSamples) { samples in
+            outcome = try await CohereNanoCapRecovery.transcribe(audioSamples, language: code) { samples in
                 let result = try await pipeline.transcribeLong(audio: samples, models: models, language: forced)
                 return CohereNanoCapRecovery.Decoded(text: result.text, cappedWindows: result.cappedWindows)
             }
@@ -183,6 +183,26 @@ final class CohereNanoEngine: SpeechModelProtocol {
                 action: outcome.cappedWindows == 0 ? "cappedRecovered" : "cappedIncomplete",
                 details: "firstPass=\(outcome.firstPassCappedWindows) left=\(outcome.cappedWindows) "
                     + "decodes=\(outcome.decodes) samples=\(audioSamples.count)"
+            ))
+        }
+        if outcome.firstPassCappedWindows == 0, outcome.decodes > 1 {
+            // A long text repeated itself and was decoded again in pieces (#1276). Said here
+            // because a retry that comes back clean, or confirms the words, cuts nothing.
+            PersistentLog.log(.diagnosticProbe(
+                component: "CohereNanoDecode",
+                instanceID: code ?? "auto",
+                action: "repetitionRetried",
+                details: "decodes=\(outcome.decodes) samples=\(audioSamples.count)"
+            ))
+        }
+        // The decoder looped and its runaway part was cut (#1276). Counts only, never the text.
+        for cut in outcome.loopCuts {
+            PersistentLog.log(.diagnosticProbe(
+                component: "CohereNanoDecode",
+                instanceID: code ?? "auto",
+                action: "decodeLoopCut",
+                details: "model=\(CohereNanoModelRepository.catalogueIdentifier) cause=\(cut.cause.rawValue) "
+                    + "wordsBefore=\(cut.wordsBefore) wordsAfter=\(cut.wordsAfter)"
             ))
         }
 

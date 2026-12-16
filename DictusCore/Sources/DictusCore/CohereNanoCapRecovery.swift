@@ -12,9 +12,15 @@ import Foundation
 ///
 /// So a capped result is decoded again in shorter pieces, each ending at a pause: 15 s
 /// first (a budget of ~17 tokens per second, far above speech), then halves of any piece
-/// that is still capped, down to a 4 s floor. A first pass that is not capped is returned
-/// unchanged, decoded once. What is still capped at the floor is reported in
+/// that is still capped, down to a 4 s floor. A first pass that is neither capped nor
+/// looping (below) is returned unchanged, decoded once. What is still capped at the floor is reported in
 /// `Outcome.cappedWindows`, never hidden.
+///
+/// A window also runs out of budget when the decoder loops (#1276), and a short dictation is
+/// never split. So every text kept goes through `DecodeLoopGuard` with the length of its own
+/// piece. A loop that ends by itself in one window of a long dictation is not reported, and
+/// FluidAudio returns the windows already stitched: a repeated run anywhere in such a text is
+/// decoded again in pieces too, each a single window the guard can judge.
 ///
 /// Kept free of FluidAudio: the decoder is a closure, so the splitting and the recursion
 /// are tested in `swift test` and the bench runs the exact same code as the app.
@@ -36,13 +42,37 @@ public enum CohereNanoCapRecovery {
         public let text: String
         /// Capped windows left in `text`. Zero unless a piece was still capped at the floor.
         public let cappedWindows: Int
-        /// Capped windows of the first, whole-audio pass. Zero means `text` is that pass.
+        /// Capped windows of the first, whole-audio pass.
         public let firstPassCappedWindows: Int
-        /// Decoder calls, the first pass included.
+        /// Decoder calls, the first pass included. 1 means `text` is that pass, less what
+        /// `loopCuts` removed.
         public let decodes: Int
+        /// One entry per kept text whose runaway end was cut (#1276).
+        public let loopCuts: [DecodeLoopGuard.Cut]
+    }
+
+    /// The texts kept so far, in order, each already through `DecodeLoopGuard`, and the decoder
+    /// calls made, the first pass included.
+    private struct Kept {
+        let language: String?
+        var texts: [String] = []
+        var cappedWindows = 0
+        var loopCuts: [DecodeLoopGuard.Cut] = []
+        var decodes = 1
+
+        mutating func add(_ decoded: Decoded, sampleCount: Int) {
+            let guarded = DecodeLoopGuard.guarded(
+                decoded.text, audioSeconds: Double(sampleCount) / Double(sampleRate),
+                isCapped: decoded.cappedWindows > 0, language: language)
+            texts.append(guarded.text)
+            cappedWindows += decoded.cappedWindows
+            if let cut = guarded.cut { loopCuts.append(cut) }
+        }
     }
 
     public static let sampleRate = 16_000
+    /// FluidAudio's decoder window. Longer audio comes back as several windows stitched.
+    static let windowSeconds = 35.0
     /// Length of the pieces of the first retry.
     public static let retryChunkSeconds = 15.0
     /// Below this a capped piece is not split again.
@@ -53,59 +83,74 @@ public enum CohereNanoCapRecovery {
     static let frameSamples = 1_600
 
     /// Decodes `samples`, and decodes again in shorter pause-aligned pieces whatever a
-    /// capped pass dropped.
+    /// capped pass dropped, or a long one that repeats itself like a loop.
+    ///
+    /// The first pass stays when the second one throws or finds nothing: it already holds the
+    /// user's words. Only a cancellation is passed on.
+    ///
+    /// - Parameter language: the language the decode is forced to, `nil` when detected.
     public static func transcribe(
         _ samples: [Float],
+        language: String? = nil,
         decode: ([Float]) async throws -> Decoded
     ) async throws -> Outcome {
         let first = try await decode(samples)
-        guard first.cappedWindows > 0 else {
-            return Outcome(text: first.text, cappedWindows: 0, firstPassCappedWindows: 0, decodes: 1)
+        var kept = Kept(language: language)
+        do {
+            try await recover(samples, range: 0..<samples.count, known: first, kept: &kept, decode: decode)
+        } catch {
+            if error is CancellationError { throw error }
+            try Task.checkCancellation()
+            kept.texts = []
         }
-        var decodes = 1
-        let recovered = try await recover(
-            samples, range: 0..<samples.count, known: first, decodes: &decodes, decode: decode)
+        if join(kept.texts).isEmpty {
+            let decodes = kept.decodes
+            kept = Kept(language: language)
+            kept.decodes = decodes
+            kept.add(first, sampleCount: samples.count)
+        }
         return Outcome(
-            text: join(recovered.texts),
-            cappedWindows: recovered.capped,
+            // An uncapped first pass is returned as decoded, not trimmed by the join.
+            text: kept.texts.count == 1 ? kept.texts[0] : join(kept.texts, language: language),
+            cappedWindows: kept.cappedWindows,
             firstPassCappedWindows: first.cappedWindows,
-            decodes: decodes)
+            decodes: kept.decodes,
+            loopCuts: kept.loopCuts)
     }
 
-    /// The texts of `range`, in order, and the capped windows left in them. `known` is the
-    /// decode of the whole range when the caller already has it.
+    /// Adds the texts of `range` to `kept`, in order. `known` is the decode of the whole
+    /// range when the caller already has it.
     private static func recover(
         _ samples: [Float],
         range: Range<Int>,
         known: Decoded?,
-        decodes: inout Int,
+        kept: inout Kept,
         decode: ([Float]) async throws -> Decoded
-    ) async throws -> (texts: [String], capped: Int) {
+    ) async throws {
         let decoded: Decoded
         if let known {
             decoded = known
         } else {
             decoded = try await decode(Array(samples[range]))
-            decodes += 1
+            kept.decodes += 1
         }
-        guard decoded.cappedWindows > 0 else { return ([decoded.text], 0) }
 
         let chunk = Int(retryChunkSeconds * Double(sampleRate))
         let floor = Int(floorSeconds * Double(sampleRate))
         // Longer than a retry piece: cut into retry pieces. Otherwise: halves.
         let pieceMax = range.count > chunk ? chunk : (range.count + 1) / 2
-        guard pieceMax >= floor else { return ([decoded.text], decoded.cappedWindows) }
+        let isSuspect = range.count > Int(windowSeconds * Double(sampleRate))
+            && DecodeLoopGuard.hasRepeatedRun(decoded.text, language: kept.language)
+        guard decoded.cappedWindows > 0 || isSuspect, pieceMax >= floor else {
+            kept.add(decoded, sampleCount: range.count)
+            return
+        }
 
-        var texts: [String] = []
-        var capped = 0
         let pieces = pauseAlignedRanges(
             samples, within: range, maxSamples: pieceMax, searchSamples: pieceMax / searchFraction)
         for piece in pieces {
-            let part = try await recover(samples, range: piece, known: nil, decodes: &decodes, decode: decode)
-            texts += part.texts
-            capped += part.capped
+            try await recover(samples, range: piece, known: nil, kept: &kept, decode: decode)
         }
-        return (texts, capped)
     }
 
     /// Contiguous pieces covering `range`, each at most `maxSamples`, each but the last
@@ -143,11 +188,12 @@ public enum CohereNanoCapRecovery {
         return pieces
     }
 
-    /// Pieces are joined with one space; an empty piece (silence) adds nothing.
-    static func join(_ texts: [String]) -> String {
+    /// Pieces are joined with one space, or with nothing in Chinese and Japanese, as FluidAudio
+    /// joins its own; an empty piece (silence) adds nothing.
+    static func join(_ texts: [String], language: String? = nil) -> String {
         texts
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
-            .joined(separator: " ")
+            .joined(separator: language == "ja" || language == "zh" ? "" : " ")
     }
 }
