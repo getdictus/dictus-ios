@@ -49,7 +49,11 @@ final class SubscriptionRefundRevocationTests: XCTestCase {
                                      file: StaticString = #filePath,
                                      line: UInt = #line) async throws {
         let session = try XCTUnwrap(session)
-        let proStatus = ProStatusManager()
+        // Trials off: one already running on this simulator would keep Pro on after the
+        // refund. Only read differently, never cleared; the App Group stays the real one.
+        var environment = ProTrialEnvironment.live
+        environment.paywallVisible = false
+        let proStatus = ProStatusManager(environment: environment)
         let manager = SubscriptionManager(proStatus: proStatus, listensForUpdates: true)
         await manager.launchScan?.value
         XCTAssertFalse(proStatus.isPaid, file: file, line: line)
