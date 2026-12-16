@@ -38,3 +38,10 @@ python3 -I <repo>/tools/keyboard-bench/make_runs.py --corpus corpus --out runs -
   bilingual check; the model off, on with its shipped weight, and on with a 15 ms budget. The 70
   words are identical.
 - `diff.py`: compares two `commits.tsv`, word by word.
+
+## After the merge of develop
+
+`after-merge-vs-develop-7e46a939.txt`: the branch after merging develop (`1f256554`) against
+develop `7e46a939`, every run above: the same 30 gains, no loss, no other word changes. The
+five participles of fr-1265 (sentences 28-32) keep their accent. `after-merge-base-commits.tsv`
+and `after-merge-head-commits.tsv` are the replays behind it.

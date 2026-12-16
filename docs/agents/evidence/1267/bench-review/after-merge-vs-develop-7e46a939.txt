@@ -1,0 +1,54 @@
+## de: words 142, right 137 -> 137, gains 0, losses 0, wrong->other wrong 0
+## de-typos: words 131, right 125 -> 125, gains 0, losses 0, wrong->other wrong 0
+## en: words 154, right 152 -> 152, gains 0, losses 0, wrong->other wrong 0
+## en-1110-typos: words 30, right 30 -> 30, gains 0, losses 0, wrong->other wrong 0
+## en-its: words 33, right 33 -> 33, gains 0, losses 0, wrong->other wrong 0
+## en-learned: words 51, right 48 -> 48, gains 0, losses 0, wrong->other wrong 0
+## en-retro-typos: words 87, right 76 -> 76, gains 0, losses 0, wrong->other wrong 0
+## en-typos: words 129, right 128 -> 128, gains 0, losses 0, wrong->other wrong 0
+## es: words 141, right 131 -> 131, gains 0, losses 0, wrong->other wrong 0
+## es-typos: words 119, right 100 -> 100, gains 0, losses 0, wrong->other wrong 0
+## fr: words 152, right 152 -> 152, gains 0, losses 0, wrong->other wrong 0
+## fr-1016: words 594, right 550 -> 550, gains 0, losses 0, wrong->other wrong 0
+## fr-1109: words 14, right 12 -> 12, gains 0, losses 0, wrong->other wrong 0
+## fr-1110-typos: words 43, right 43 -> 43, gains 0, losses 0, wrong->other wrong 0
+## fr-1261: words 273, right 269 -> 269, gains 0, losses 0, wrong->other wrong 0
+## fr-1265: words 70, right 56 -> 65, gains 9, losses 0, wrong->other wrong 0
+GAIN	0	je trouve	typed=troice	base=trouvé	head=trouve
+GAIN	1	je trouve	typed=rrouce	base=trouvé	head=trouve
+GAIN	2	que marche	typed=lqeche	base=marché	head=marche
+GAIN	3	je trouve	typed=trouce	base=trouvé	head=trouve
+GAIN	4	je trouve	typed=troice	base=trouvé	head=trouve
+GAIN	5	je trouve	typed=rrouce	base=trouvé	head=trouve
+GAIN	7	je trouve	typed=trouce	base=trouvé	head=trouve
+GAIN	9	il trouve	typed=trouce	base=trouvé	head=trouve
+GAIN	10	elle trouve	typed=trouce	base=trouvé	head=trouve
+## fr-agrave-typos: words 569, right 544 -> 544, gains 0, losses 0, wrong->other wrong 0
+## fr-device: words 6, right 3 -> 3, gains 0, losses 0, wrong->other wrong 0
+## fr-elision-typos: words 33, right 33 -> 33, gains 0, losses 0, wrong->other wrong 0
+## fr-learned: words 57, right 51 -> 52, gains 1, losses 0, wrong->other wrong 0
+GAIN	4	ne compile	typed=compime	base=compilé	head=compile
+## fr-pairs-typos: words 3000, right 2777 -> 2780, gains 3, losses 0, wrong->other wrong 0
+GAIN	292	qui libère	typed=lobere	base=libéré	head=libère
+GAIN	474	te retrouves	typed=eetrouves	base=retrouvés	head=retrouves
+GAIN	509	se procure	typed=peocure	base=procuré	head=procure
+## fr-retro-typos: words 36, right 28 -> 28, gains 0, losses 0, wrong->other wrong 0
+## fr-same-typos: words 3000, right 2540 -> 2557, gains 17, losses 0, wrong->other wrong 0
+GAIN	76	il remporte	typed=rempprte	base=remporté	head=remporte
+GAIN	134	vous invite	typed=unvite	base=invité	head=invite
+GAIN	245	il souligne	typed=soyligne	base=souligné	head=souligne
+GAIN	256	il provoque	typed=ptovoque	base=provoqué	head=provoque
+GAIN	288	ne trouve	typed=trpuve	base=trouvé	head=trouve
+GAIN	425	qui éveille	typed=eceille	base=éveillé	head=éveille
+GAIN	597	lui emprunte	typed=emprinte	base=emprunté	head=emprunte
+GAIN	751	on prononce	typed=prononxe	base=prononcé	head=prononce
+GAIN	880	se vérifie	typed=veeifie	base=vérifié	head=vérifie
+GAIN	1006	ne communique	typed=communiqye	base=communiqué	head=communique
+GAIN	1228	je frappe	typed=drappe	base=frappé	head=frappe
+GAIN	1290	je rencontre	typed=rebcontre	base=rencontré	head=rencontre
+GAIN	1328	on communique	typed=colmunique	base=communiqué	head=communique
+GAIN	1342	tu voles	typed=vples	base=volés	head=voles
+GAIN	1376	tu remontes	typed=relontes	base=remontés	head=remontes
+GAIN	1388	je traverse	typed=trzverse	base=traversé	head=traverse
+GAIN	1392	on dispose	typed=disppse	base=disposé	head=dispose
+## fr-slang: words 60, right 60 -> 60, gains 0, losses 0, wrong->other wrong 0
