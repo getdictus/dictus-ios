@@ -185,6 +185,16 @@ final class CohereNanoEngine: SpeechModelProtocol {
                     + "decodes=\(outcome.decodes) samples=\(audioSamples.count)"
             ))
         }
+        // The decoder looped and its runaway end was cut (#1276). Counts only, never the text.
+        for cut in outcome.loopCuts {
+            PersistentLog.log(.diagnosticProbe(
+                component: "CohereNanoDecode",
+                instanceID: code ?? "auto",
+                action: "decodeLoopCut",
+                details: "model=\(CohereNanoModelRepository.catalogueIdentifier) cause=\(cut.cause.rawValue) "
+                    + "wordsBefore=\(cut.wordsBefore) wordsAfter=\(cut.wordsAfter)"
+            ))
+        }
 
         let text = outcome.text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else {

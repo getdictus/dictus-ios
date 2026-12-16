@@ -16,6 +16,10 @@ import Foundation
 /// unchanged, decoded once. What is still capped at the floor is reported in
 /// `Outcome.cappedWindows`, never hidden.
 ///
+/// A window also runs out of budget when the decoder loops (#1276), and a short dictation is
+/// never split. So every text kept goes through `DecodeLoopGuard` with the length of its own
+/// piece, which cuts a loop in the middle of a long dictation too.
+///
 /// Kept free of FluidAudio: the decoder is a closure, so the splitting and the recursion
 /// are tested in `swift test` and the bench runs the exact same code as the app.
 public enum CohereNanoCapRecovery {
@@ -40,6 +44,23 @@ public enum CohereNanoCapRecovery {
         public let firstPassCappedWindows: Int
         /// Decoder calls, the first pass included.
         public let decodes: Int
+        /// One entry per kept text whose runaway end was cut (#1276).
+        public let loopCuts: [DecodeLoopGuard.Cut]
+    }
+
+    /// The texts kept so far, in order, each already through `DecodeLoopGuard`.
+    private struct Kept {
+        var texts: [String] = []
+        var cappedWindows = 0
+        var loopCuts: [DecodeLoopGuard.Cut] = []
+
+        mutating func add(_ decoded: Decoded, sampleCount: Int) {
+            let guarded = DecodeLoopGuard.guarded(
+                decoded.text, audioSeconds: Double(sampleCount) / Double(sampleRate))
+            texts.append(guarded.text)
+            cappedWindows += decoded.cappedWindows
+            if let cut = guarded.cut { loopCuts.append(cut) }
+        }
     }
 
     public static let sampleRate = 16_000
@@ -59,28 +80,29 @@ public enum CohereNanoCapRecovery {
         decode: ([Float]) async throws -> Decoded
     ) async throws -> Outcome {
         let first = try await decode(samples)
-        guard first.cappedWindows > 0 else {
-            return Outcome(text: first.text, cappedWindows: 0, firstPassCappedWindows: 0, decodes: 1)
-        }
         var decodes = 1
-        let recovered = try await recover(
-            samples, range: 0..<samples.count, known: first, decodes: &decodes, decode: decode)
+        var kept = Kept()
+        try await recover(
+            samples, range: 0..<samples.count, known: first, kept: &kept, decodes: &decodes, decode: decode)
         return Outcome(
-            text: join(recovered.texts),
-            cappedWindows: recovered.capped,
+            // An uncapped first pass is returned as decoded, not trimmed by the join.
+            text: kept.texts.count == 1 ? kept.texts[0] : join(kept.texts),
+            cappedWindows: kept.cappedWindows,
             firstPassCappedWindows: first.cappedWindows,
-            decodes: decodes)
+            decodes: decodes,
+            loopCuts: kept.loopCuts)
     }
 
-    /// The texts of `range`, in order, and the capped windows left in them. `known` is the
-    /// decode of the whole range when the caller already has it.
+    /// Adds the texts of `range` to `kept`, in order. `known` is the decode of the whole
+    /// range when the caller already has it.
     private static func recover(
         _ samples: [Float],
         range: Range<Int>,
         known: Decoded?,
+        kept: inout Kept,
         decodes: inout Int,
         decode: ([Float]) async throws -> Decoded
-    ) async throws -> (texts: [String], capped: Int) {
+    ) async throws {
         let decoded: Decoded
         if let known {
             decoded = known
@@ -88,24 +110,21 @@ public enum CohereNanoCapRecovery {
             decoded = try await decode(Array(samples[range]))
             decodes += 1
         }
-        guard decoded.cappedWindows > 0 else { return ([decoded.text], 0) }
 
         let chunk = Int(retryChunkSeconds * Double(sampleRate))
         let floor = Int(floorSeconds * Double(sampleRate))
         // Longer than a retry piece: cut into retry pieces. Otherwise: halves.
         let pieceMax = range.count > chunk ? chunk : (range.count + 1) / 2
-        guard pieceMax >= floor else { return ([decoded.text], decoded.cappedWindows) }
+        guard decoded.cappedWindows > 0, pieceMax >= floor else {
+            kept.add(decoded, sampleCount: range.count)
+            return
+        }
 
-        var texts: [String] = []
-        var capped = 0
         let pieces = pauseAlignedRanges(
             samples, within: range, maxSamples: pieceMax, searchSamples: pieceMax / searchFraction)
         for piece in pieces {
-            let part = try await recover(samples, range: piece, known: nil, decodes: &decodes, decode: decode)
-            texts += part.texts
-            capped += part.capped
+            try await recover(samples, range: piece, known: nil, kept: &kept, decodes: &decodes, decode: decode)
         }
-        return (texts, capped)
     }
 
     /// Contiguous pieces covering `range`, each at most `maxSamples`, each but the last
