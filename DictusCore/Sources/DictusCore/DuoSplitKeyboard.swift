@@ -16,9 +16,9 @@ import CoreGraphics
 
 /// When the Dictus keyboard is split in two halves (#1190).
 ///
-/// Only on the iPhone Duo open and held upright (the inner panel wider than tall), with the
-/// Experiments switch on and « Séparé » chosen in the ☰ panel. Folded, turned, or on any
-/// other iPhone or iPad, the keyboard is joined, whatever is stored.
+/// Only on the iPhone Duo open and held upright (the inner panel wider than tall), with
+/// « Séparé » chosen in the ☰ panel. Folded, turned, or on any other iPhone or iPad, the
+/// keyboard is joined, whatever is stored. No settings switch gates it (Pierre, 2026-12-14).
 ///
 /// WHY a choice and not the posture alone (Hex splits whenever the Duo is open upright):
 /// Apple's keyboard splits only half folded and stays joined flat, and a keyboard extension
@@ -26,22 +26,20 @@ import CoreGraphics
 /// user says when (Pierre, 2026-12-08: option 2 of the study).
 public enum DuoSplitKeyboard {
 
-    /// Whether the keyboard is split. `enabled`, `selected` and `screen` are autoclosures,
-    /// read in that order and only on a foldable iPhone: any other device reads neither the
-    /// store nor the screen, so it computes its keys from exactly what it did before #1190.
+    /// Whether the keyboard is split. `selected` and `screen` are autoclosures, read in that
+    /// order and only on a foldable iPhone: any other device reads neither the store nor the
+    /// screen, so it computes its keys from exactly what it did before #1190.
     ///
     /// - Parameters:
     ///   - isFoldable: the hardware (`Device.isFoldable`, the Duo and its simulator).
-    ///   - enabled: the Experiments switch as it acts (`KeyboardFeatureSettings.isDuoSplitEffective`).
     ///   - selected: the ☰ panel's choice (`KeyboardFeatureSettings.duoSplitSelected`).
     ///   - screen: the screen the keyboard is on, as it is turned now.
     public static func applies(
         isFoldable: Bool,
-        enabled: @autoclosure () -> Bool,
         selected: @autoclosure () -> Bool,
         screen: @autoclosure () -> CGSize
     ) -> Bool {
-        guard isFoldable, enabled(), selected() else { return false }
+        guard isFoldable, selected() else { return false }
         return KeyPlaneDuoPosture.forScreen(screen()) == .openUpright
     }
 }

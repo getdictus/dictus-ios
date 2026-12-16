@@ -256,13 +256,7 @@ struct PurchaseSuccessView: View {
 
             Text("Welcome to Dictus Pro")
                 .font(.system(.title, design: .rounded, weight: .bold))
-                .foregroundStyle(
-                    LinearGradient(
-                        colors: [.dictusGradientStart, .dictusGradientEnd],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
+                .dictusAccentTitle()
                 .padding(.top, 28)
                 .opacity(successEntrance ? 1 : 0)
                 .offset(y: successEntrance ? 0 : 12)

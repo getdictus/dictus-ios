@@ -285,6 +285,9 @@ struct MainTabView: View {
                             NavigationStack {
                                 HomeView(modelManager: modelManager)
                             }
+                            // The screens keep the accent's text tone; only the tab bar takes
+                            // `dictusTabSelected` (#1248).
+                            .tint(.dictusAccent)
                             // On the Home stack rather than the TabView, which already carries
                             // the trial's sheet: one sheet per view is what SwiftUI honours.
                             // Shown only from the ordinary navigation — never over the cold
@@ -303,6 +306,7 @@ struct MainTabView: View {
                             NavigationStack {
                                 ModelManagerView(modelManager: modelManager)
                             }
+                            .tint(.dictusAccent)
                             .tabItem {
                                 Label("Models", systemImage: "cpu")
                             }
@@ -312,11 +316,15 @@ struct MainTabView: View {
                             NavigationStack {
                                 SettingsView()
                             }
+                            .tint(.dictusAccent)
                             .tabItem {
                                 Label("Settings", systemImage: "gearshape.fill")
                             }
                             .tag(2)
                         }
+                        // The selected tab: the Pro colour, or the label colour with one
+                        // line (`Color.dictusTabSelectedFollowsAccent`, #1248).
+                        .tint(.dictusTabSelected)
                     }
                 }
                 .tint(.dictusAccent)

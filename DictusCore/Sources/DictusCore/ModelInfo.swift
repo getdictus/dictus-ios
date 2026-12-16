@@ -269,7 +269,6 @@ public struct ModelInfo: Identifiable {
             switch model.engine {
             case .parakeet, .nemotron, .cohere:
                 // Cohere Nano (#1164): FluidAudio's floor again, and its bundles declare iOS 17.
-                // Whether the Models screen offers it is `CohereNanoExperiment`'s call.
                 return isIOS17OrLater
             case .whisperKit:
                 return true
@@ -454,8 +453,8 @@ public struct ModelInfo: Identifiable {
             prewarmTimeoutSeconds: 300
             // No `firstPreparationSeconds` until a device reading exists (#432's rule).
         ),
-        // Cohere Transcribe 2 Nano, INT8 encoder + FP16 decoder (#1164). An ADDED option behind
-        // `CohereNanoExperiment`, never a replacement: `recommendedIdentifier` never returns it.
+        // Cohere Transcribe 2 Nano, INT8 encoder + FP16 decoder (#1164). An ADDED option, listed
+        // in the Models screen since #1247, never a replacement: `recommendedIdentifier` never returns it.
         // The study (docs/research/1164-cohere-transcribe-2-nano.md) measured it on a Mac only.
         ModelInfo(
             identifier: CohereNanoModelRepository.catalogueIdentifier,

@@ -1,5 +1,6 @@
 // DictusCore/Sources/polish-harness/LostWordReplay.swift
 // Replaying recorded free-polish outputs through the shipped pipeline (#575).
+#if os(macOS)
 import Foundation
 import DictusCore
 
@@ -99,3 +100,4 @@ private struct RecordedOutputEngine: PolishEngineProtocol {
         output
     }
 }
+#endif

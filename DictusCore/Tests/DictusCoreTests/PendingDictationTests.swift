@@ -214,4 +214,27 @@ final class PendingDictationTests: XCTestCase {
         XCTAssertEqual(decoded, record)
         XCTAssertEqual(decoded.skippedSmartMode?.modeIdentifier, "translate.en")
     }
+
+    // MARK: - What the recovery path types (#391)
+
+    /// The third insertion site: a record carrying an armed mode is a dictation whose
+    /// transformation never ran, and typing its raw would insert French under "→ EN".
+    func testARecordCarryingAModeIsNotInsertedOnRecovery() {
+        let armed = SmartModeCatalogue.translate(to: .english)
+        let record = PendingDictation(
+            raw: "salut ça va",
+            policy: policy,
+            smartMode: armed,
+            recordingDuration: 4.2,
+            documentIdentifier: fieldA
+        )
+        XCTAssertEqual(record.recovery, .refuse(armed))
+    }
+
+    /// Normal recovers as it always did: the raw, tailed like the other insertion sites.
+    func testARecordWithNoModeIsInsertedTailedOnRecovery() {
+        let record = pending(documentIdentifier: fieldA)
+        XCTAssertEqual(record.recovery, .insert(DictationTail.apply(record.raw, policy: policy)))
+        XCTAssertEqual(record.recovery, .insert("bonjour tout le monde. "))
+    }
 }

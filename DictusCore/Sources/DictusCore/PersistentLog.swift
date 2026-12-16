@@ -186,8 +186,13 @@ public enum PersistentLog {
     ///
     /// Not for general use: it blocks the caller, so it belongs only where the
     /// process is about to stop running anyway.
-    public static func flush() {
-        writeQueue.sync { }
+    ///
+    /// - Returns: whether every line logged so far reached the file. False when the file
+    ///   refused some, which are held in memory until an append succeeds (#1247).
+    @discardableResult
+    public static func flush() -> Bool {
+        guard fileURL != nil else { return false }
+        return writeQueue.sync { pendingLines.isEmpty }
     }
 
     /// Read the full log contents.
