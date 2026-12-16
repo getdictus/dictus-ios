@@ -34,6 +34,31 @@ instead (`--key-pause-ms`, table below).
 The keyboard's log for the "on" French take: `language model
 qwen2.5-0.5b-instruct-q4_k_m.gguf: loaded in 487 ms`.
 
+## `8b6f7856`: the model read from `Library/keyboard-lm/`, after merging `develop` (2026-12-16)
+
+No new video and no new capture: the screens are the same as the take above. The log is in
+`log-8b6f7856.txt`.
+
+Build: Debug with llama.cpp, both bundles' `DictusBuildInfo.plist` give `GitCommitSHA = 8b6f7856`,
+and the keyboard's `DictusKeyboard.debug.dylib` has `_llama_decode`. Simulator: a new iPhone 17,
+iOS 27.2 (24B8117), slimmed, Dictus keyboard with Full Access. The model is **only** in the App
+Group's `Library/keyboard-lm/` (491,400,032 bytes); `keyboard-lm/` at the root does not exist. That
+is where `devicectl` can put it on an iPhone (#996, `7c09bc68`).
+
+| | switch off | switch on |
+|---|---|---|
+| `J'ak ` | **`J'au`** (`winner="au"`) | **`J'ai`** (`winner="ai"`), after `language model qwen2.5-0.5b-instruct-q4_k_m.gguf: loaded in 546 ms` |
+| bar after `See you at the ` | same, end, time | 3 takes: same, end, time twice, then **next, office, conference** |
+
+In English the model has 50 ms for the bar's next words (`KeyboardLanguageModel.nextWordsBudget`);
+past that the bar keeps the n-gram's words, as it is built to. Two takes of three went past it
+here, each on a keyboard that had just loaded the model again (`axe` reopens the reminder for every
+take). The take at `83b09a75` above got the model's words in one take.
+
+`develop`'s #1261 still holds with the switch on: `Tu visualises et elle est visualisee ` became
+`Tu visualises et elle est visualisée ` (`visualises` kept, `visualisee` → `visualisée` by
+`branch=accent`).
+
 ## Measurements (simulator on a Mac: never a device number)
 
 Memory at `b8c47e34`, the bench at `39e2df5c`. Since then the branch added notes, merged

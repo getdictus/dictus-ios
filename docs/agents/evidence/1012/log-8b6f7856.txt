@@ -1,0 +1,23 @@
+# Keyboard log, 8b6f7856, 2026-12-16 (UTC times), simulator iPhone 17 iOS 27.2
+# The model is only in the App Group's Library/keyboard-lm/; keyboard-lm/ at the root does not exist.
+## Switch off
+698:[2026-12-16T08:39:22Z] DEBUG   [keyboard] <KBD> TJ WORD #1 typed="J'ak" prev=nil final="J'au" outcome=autocorrected by=space branch=trie bar=corrections["J'ak","J'au","J'ai"] previews=5
+[2026-12-16T08:39:22Z] DEBUG   [keyboard] <KBD> TJ WHY #1 TRIE-CANDIDATES word="J'ak" winner="au" ranked=["ai"(cost=0.41 freq=56840 ctx=0), "au"(cost=0.64 freq=56995 ctx=0), "à"(cost=1.15 freq=62371 ctx=0), "a"(cost=1.00 freq=58024 ctx=0), "il"(cost=1.40 freq=62281 ctx=0)]
+## Switch on
+[2026-12-16T08:40:57Z] DEBUG   [keyboard] <KBD> NOTE language model qwen2.5-0.5b-instruct-q4_k_m.gguf: loaded in 546 ms
+[2026-12-16T08:41:06Z] DEBUG   [keyboard] <KBD> TJ WORD #1 typed="J'ak" prev=nil final="J'ai" outcome=autocorrected by=space branch=trie bar=corrections["J'ak","J'au","J'ai"] previews=5
+[2026-12-16T08:41:06Z] DEBUG   [keyboard] <KBD> TJ WHY #1 TRIE-CANDIDATES word="J'ak" winner="ai" ranked=["ai"(cost=0.41 freq=56840 ctx=0), "au"(cost=0.64 freq=56995 ctx=0), "a"(cost=1.00 freq=58024 ctx=0), "à"(cost=1.15 freq=62371 ctx=0), "il"(cost=1.40 freq=62281 ctx=0)]
+[2026-12-16T08:41:06Z] DEBUG   [keyboard] <KBD> TJ WHY #1 AUTOCORRECT branch=trie orig="J'ak" corr="J'ai" prev=nil
+## Each keyboard appearance loads the model again: the three English takes, then the #1261 sentence
+1065:[2026-12-16T08:41:40Z] DEBUG   [keyboard] <KBD> NOTE language model qwen2.5-0.5b-instruct-q4_k_m.gguf: loaded in 295 ms
+1166:[2026-12-16T08:43:24Z] DEBUG   [keyboard] <KBD> NOTE language model qwen2.5-0.5b-instruct-q4_k_m.gguf: loaded in 293 ms
+1263:[2026-12-16T08:43:57Z] DEBUG   [keyboard] <KBD> NOTE language model qwen2.5-0.5b-instruct-q4_k_m.gguf: loaded in 294 ms
+1361:[2026-12-16T08:44:48Z] DEBUG   [keyboard] <KBD> NOTE language model qwen2.5-0.5b-instruct-q4_k_m.gguf: loaded in 310 ms
+# English, switch on, bar after 'See you at the ' (read on screen): takes 1 and 2 same, end, time (the model past its 50 ms, so the n-gram's words); take 3 next, office, conference (the model's words). Switch off: same, end, time.
+## #1261 with the switch on
+1368:[2026-12-16T08:44:55Z] DEBUG   [keyboard] <KBD> TJ WORD #1 typed="Tu" prev=nil final="Tu" outcome=kept by=space bar=idle[] previews=2
+1393:[2026-12-16T08:45:06Z] DEBUG   [keyboard] <KBD> TJ WORD #2 typed="visualises" prev="Tu" final="visualises" outcome=kept by=space bar=idle[] previews=16
+1402:[2026-12-16T08:45:10Z] DEBUG   [keyboard] <KBD> TJ WORD #3 typed="et" prev="visualises" final="et" outcome=kept by=space bar=idle[] previews=2
+1414:[2026-12-16T08:45:15Z] DEBUG   [keyboard] <KBD> TJ WORD #4 typed="elle" prev="et" final="elle" outcome=kept by=space bar=idle[] previews=6
+1425:[2026-12-16T08:45:19Z] DEBUG   [keyboard] <KBD> TJ WORD #5 typed="est" prev="elle" final="est" outcome=kept by=space bar=idle[] previews=3
+1450:[2026-12-16T08:45:31Z] DEBUG   [keyboard] <KBD> TJ WORD #6 typed="visualisee" prev="est" final="visualisée" outcome=autocorrected by=space branch=accent bar=corrections["visualisee","visualisée"] previews=17
