@@ -158,10 +158,11 @@ final class VoiceNoteLedgerTests: XCTestCase {
         XCTAssertTrue(app.queue.ingestInbox().isEmpty)
         let note = try XCTUnwrap(app.queue.queue.next)
         XCTAssertNotNil(app.complete(record(note)))
-        try setWritable(true, storage.root)
         XCTAssertTrue(VoiceNoteInbox.isPending(drop, storage: storage))
 
+        // Still no room to write the queue, but nothing there to remove either.
         try app.deleteFromHistory(note.id)
+        try setWritable(true, storage.root)
 
         assertGone(note)
     }
