@@ -1532,6 +1532,29 @@
         }
       }
     },
+    "Apple reviews refund requests." : {
+      "comment" : "Dictus Pro hub: line under Request a refund (#1224). Only Apple can refund an App Store purchase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple prüft Rückerstattungsanfragen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple revisa las solicitudes de reembolso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple examine les demandes de remboursement."
+          }
+        }
+      }
+    },
     "Apricot" : {
       "comment" : "Settings › App icon: a pastel orange icon (#1235).",
       "localizations" : {
@@ -2051,6 +2074,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pistache"
+          }
+        }
+      }
+    },
+    "Request a refund" : {
+      "comment" : "Dictus Pro hub button opening Apple's refund request sheet for the latest paid purchase (#1224). Only shown for a paid subscription or the lifetime.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückerstattung anfordern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitar un reembolso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander un remboursement"
           }
         }
       }
