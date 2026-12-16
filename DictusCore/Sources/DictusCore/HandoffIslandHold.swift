@@ -22,6 +22,11 @@ import Foundation
 ///
 ///   The audio side still happens at once. The activity now stays for the refusal's
 ///   dwell, then ends instead of returning to standby.
+/// - **The deferred alert's window.** A voice note alert the hand-off held back fires
+///   either after the refusal's dwell, before a deferred end, or when the wait ends
+///   with no ending (watchdog, cancel). It fires through the same serialized update and
+///   hold window as an alert fired at once (#620), and an end asked for meanwhile, such
+///   as the Immediately release that follows a watchdog, waits for that window.
 ///
 /// Pure, so the rules are tested on the Mac; `LiveActivityManager` owns one and asks
 /// it at each of these moments.
@@ -36,6 +41,12 @@ public struct HandoffIslandHold: Equatable, Sendable {
     /// What ended the activity during that notice, to be carried out when its dwell
     /// is over. Nil when nothing did.
     public private(set) var deferredEnd: ActivityEnd?
+
+    /// A voice note alert the hand-off deferred is on screen, in its hold window.
+    public private(set) var isPresentingAlert = false
+
+    /// Which alert window is open, so the end of an older one closes nothing.
+    public private(set) var alertWindow = 0
 
     public init() {}
 
@@ -80,7 +91,7 @@ public struct HandoffIslandHold: Equatable, Sendable {
     /// whether a ready ending is still on screen: a notice whose dwell is over has
     /// nothing left to protect. The first end asked for is the one carried out.
     public mutating func defersEnd(_ end: ActivityEnd, phaseIsReady: Bool) -> Bool {
-        guard phaseIsReady, isShowingRefusal else { return false }
+        guard (phaseIsReady && isShowingRefusal) || isPresentingAlert else { return false }
         deferredEnd = deferredEnd ?? end
         return true
     }
@@ -102,10 +113,32 @@ public struct HandoffIslandHold: Equatable, Sendable {
         return end
     }
 
+    /// The deferred voice note alert fired. `end` is the end that was waiting for the
+    /// refusal's dwell, if any: it now waits for the alert's window instead. Returns the
+    /// window's number, to hand back to `alertWindowEnded(_:)`.
+    public mutating func alertPresented(thenEnd end: ActivityEnd?) -> Int {
+        isPresentingAlert = true
+        deferredEnd = deferredEnd ?? end
+        alertWindow += 1
+        return alertWindow
+    }
+
+    /// The alert's window is over. Returns the end to carry out now, if one was asked
+    /// for during the window or before it. Nil for a window that is no longer the open
+    /// one: a recording took the pill, or a later alert opened its own.
+    public mutating func alertWindowEnded(_ window: Int) -> ActivityEnd? {
+        guard isPresentingAlert, window == alertWindow else { return nil }
+        isPresentingAlert = false
+        defer { deferredEnd = nil }
+        return deferredEnd
+    }
+
     /// A new recording took the pill, or the activity went away: nothing is owed. A
     /// recording restarts the engine, so a release that was waiting on the dwell no
     /// longer applies.
     public mutating func reset() {
+        let window = alertWindow
         self = HandoffIslandHold()
+        alertWindow = window
     }
 }

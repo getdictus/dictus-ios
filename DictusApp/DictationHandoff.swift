@@ -583,18 +583,20 @@ extension DictationCoordinator {
               mayReport(session, "polish handoff watchdog") else { return }
         let preview = polishHandoffPreview
         let displayConcluded = polishHandoffDisplayConcluded
+        // A pill the keyboard's early signal parked (#532) is already home, and a timeout
+        // has no outcome to report on it. It only releases the voice note alert the
+        // parking deferred, before `endPolishHandoff` releases the engine: with
+        // Immediately, that release then waits for the alert's window.
+        if displayConcluded {
+            handoffIsland.endParking(firePendingAlert: true)
+        }
         endPolishHandoff(abandonedAs: nil)
         PersistentLog.log(.polishHandoff(
             step: "watchdog",
             outcome: "timeout",
             chars: preview?.count ?? 0
         ))
-        // A pill the keyboard's early signal parked (#532) is already home, and a timeout
-        // has no outcome to report on it. It only releases the voice note alert the
-        // parking deferred.
-        if displayConcluded {
-            handoffIsland.endParking(firePendingAlert: true)
-        } else {
+        if !displayConcluded {
             LiveActivityManager.shared.endWithResult(preview: preview)
         }
         // It cleans `dictationStatus` too, not only the Island (decision 14). A

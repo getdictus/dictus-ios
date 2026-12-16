@@ -206,6 +206,84 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         XCTAssertFalse(manager.isDictationShowing)
     }
 
+    // MARK: - The deferred alert's window (#532, fourth review)
+
+    /// A cold interruption end waited for the refusal's dwell. A voice note alert
+    /// deferred while parked fires first, then the activity ends after its window.
+    func testAColdInterruptionEndFiresTheDeferredVoiceNoteAlertFirst() async throws {
+        try await driveToProcessing()
+        manager.parkAwaitingOutcome()
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
+        manager.handleInterruptionBegan()
+        manager.endWithResult(preview: preview, ending: .keptInDictus, afterParking: true)
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertEqual(manager.settleAfterInterruption(engineWarm: false), "ended-after-dwell")
+
+        try await Task.sleep(for: .seconds(LiveActivityReadyEnding.keptInDictus.displayDuration))
+        let activity = try XCTUnwrap(liveActivity, "the alert needs the activity a moment longer")
+        XCTAssertEqual(activity.content.state.phase, .standby)
+        XCTAssertEqual(activity.content.state.voiceNote?.isAlerting, true, "the deferred alert fired")
+
+        try await Task.sleep(for: .seconds(4.5))
+        XCTAssertNil(liveActivity, "then the interruption's end is carried out")
+    }
+
+    /// A ring update sent during the deferred alert's window is held, as for an alert
+    /// fired at once (#620): sent right behind, it would take the expansion away.
+    func testARingUpdateDuringTheDeferredAlertWindowIsHeld() async throws {
+        try await driveToProcessing()
+        manager.parkAwaitingOutcome()
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
+        manager.endWithResult(preview: preview, ending: .keptInDictus, afterParking: true)
+        NotificationCenter.default.post(name: .dictusWarmStateReleased, object: nil)
+        try await Task.sleep(for: .seconds(LiveActivityReadyEnding.keptInDictus.displayDuration + 0.5))
+        XCTAssertEqual(liveActivity?.content.state.voiceNote?.isAlerting, true)
+
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready, .pending]))
+        try await Task.sleep(for: .milliseconds(500))
+
+        XCTAssertEqual(liveActivity?.content.state.voiceNote?.isAlerting, true, "the alerting update stays the last one sent")
+        XCTAssertEqual(liveActivity?.content.state.voiceNote?.segments, [.ready])
+    }
+
+    /// The parked hand-off times out (or is cancelled) with a voice note alert waiting,
+    /// and the inactivity timeout is Immediately: the alert fires, and the engine
+    /// release that follows waits for its window instead of ending the activity under it.
+    func testAnImmediatelyReleaseAfterTheWatchdogWaitsForTheAlertWindow() async throws {
+        try await driveToProcessing()
+        manager.parkAwaitingOutcome()
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
+
+        manager.endParking(firePendingAlert: true)
+        NotificationCenter.default.post(name: .dictusWarmStateReleased, object: nil)
+        try await Task.sleep(for: .seconds(1))
+
+        let activity = try XCTUnwrap(liveActivity, "the release ended the activity under the alert")
+        XCTAssertEqual(activity.content.state.voiceNote?.isAlerting, true)
+        XCTAssertTrue(manager.holdsDwellBackgroundTask)
+
+        try await Task.sleep(for: .seconds(4))
+        XCTAssertNil(liveActivity, "the release is carried out after the window")
+        XCTAssertFalse(manager.holdsDwellBackgroundTask)
+    }
+
+    /// The user removes the activity (Live Activity off in Settings) while an end waits
+    /// for the refusal's dwell: the hold is cleaned up and the background task released
+    /// once that activity's end returned, not left until iOS expires it.
+    func testStoppingTheActivityDuringADeferredEndReleasesTheBackgroundTask() async throws {
+        try await driveToProcessing()
+        manager.endWithResult(preview: preview, ending: .keptInDictus)
+        NotificationCenter.default.post(name: .dictusWarmStateReleased, object: nil)
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertTrue(manager.holdsDwellBackgroundTask)
+
+        manager.stopStandbyActivity()
+        try await Task.sleep(for: .seconds(1))
+
+        XCTAssertNil(liveActivity)
+        XCTAssertFalse(manager.holdsDwellBackgroundTask)
+    }
+
     // MARK: - Helpers
 
     private var liveActivity: Activity<DictusLiveActivityAttributes>? {

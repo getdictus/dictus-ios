@@ -92,6 +92,68 @@ final class HandoffIslandHoldTests: XCTestCase {
         XCTAssertEqual(hold.dwellEnded(), .returnToStandby)
     }
 
+    // MARK: - The deferred alert's window (#532, fourth review)
+
+    /// After a refusal's dwell, the deferred alert fires first and the end that waited
+    /// for the dwell waits for the alert's window, whichever end it is.
+    func testADeferredEndWaitsForTheAlertWindowToo() {
+        for end: HandoffIslandHold.ActivityEnd in [.warmStateReleased, .interruptionFailed] {
+            var hold = HandoffIslandHold()
+            hold.show(.keptInDictus)
+            XCTAssertTrue(hold.defersEnd(end, phaseIsReady: true))
+            guard case .endActivity(let waiting) = hold.dwellEnded() else { return XCTFail("\(end)") }
+
+            let window = hold.alertPresented(thenEnd: waiting)
+
+            XCTAssertEqual(hold.alertWindowEnded(window), end)
+            XCTAssertEqual(hold, HandoffIslandHold(alertWindowAfter: window), "nothing left owed")
+        }
+    }
+
+    /// The watchdog or a cancel fires the alert with no end waiting; the Immediately
+    /// release that follows then waits for the window instead of cutting the alert.
+    func testAnEndAskedForDuringTheAlertWindowWaitsForIt() {
+        var hold = HandoffIslandHold()
+        hold.park()
+        XCTAssertTrue(hold.unpark(firesDeferredAlert: true))
+        let window = hold.alertPresented(thenEnd: nil)
+
+        XCTAssertTrue(hold.defersEnd(.warmStateReleased, phaseIsReady: false))
+        XCTAssertEqual(hold.alertWindowEnded(window), .warmStateReleased)
+    }
+
+    /// A window with no end asked for closes on nothing.
+    func testAnAlertWindowWithNoEndClosesOnNothing() {
+        var hold = HandoffIslandHold()
+        let window = hold.alertPresented(thenEnd: nil)
+
+        XCTAssertNil(hold.alertWindowEnded(window))
+        XCTAssertFalse(hold.isPresentingAlert)
+    }
+
+    /// A recording took the pill during the window: the old window's end closes nothing,
+    /// and nothing ends the activity the recording now uses.
+    func testARecordingDuringTheAlertWindowCancelsItsEnd() {
+        var hold = HandoffIslandHold()
+        let window = hold.alertPresented(thenEnd: .warmStateReleased)
+
+        hold.reset()
+
+        XCTAssertNil(hold.alertWindowEnded(window))
+        XCTAssertFalse(hold.defersEnd(.warmStateReleased, phaseIsReady: false))
+    }
+
+    /// A later alert's window is not closed by the earlier one's end.
+    func testAnOlderWindowDoesNotCloseANewerOne() {
+        var hold = HandoffIslandHold()
+        let first = hold.alertPresented(thenEnd: nil)
+        let second = hold.alertPresented(thenEnd: .warmStateReleased)
+
+        XCTAssertNil(hold.alertWindowEnded(first))
+        XCTAssertTrue(hold.isPresentingAlert)
+        XCTAssertEqual(hold.alertWindowEnded(second), .warmStateReleased)
+    }
+
     // MARK: - Voice note alerts while parked
 
     /// Parked on standby, a voice note alert waits: it would ring mid-polish, right
@@ -141,5 +203,14 @@ final class HandoffIslandHoldTests: XCTestCase {
         var hold = HandoffIslandHold()
 
         XCTAssertFalse(hold.unpark(firesDeferredAlert: true))
+    }
+}
+
+private extension HandoffIslandHold {
+    /// A hold with nothing owed, its alert window counter at `window`.
+    init(alertWindowAfter window: Int) {
+        self.init()
+        for _ in 0..<window { _ = alertPresented(thenEnd: nil) }
+        _ = alertWindowEnded(window)
     }
 }
