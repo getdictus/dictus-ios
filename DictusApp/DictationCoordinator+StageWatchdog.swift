@@ -14,9 +14,10 @@ import DictusCore
 @MainActor
 final class DictationRun {
     var stage = DictationFailureStage.beforeTranscription
-    /// The model it asked for, set before the load so that a load that fails is named. A
-    /// model picked while it transcribes does not change it.
-    var model: String?
+    /// The model it asked for: the one selected at the stop, so a cancel before the load names
+    /// it and not the model still loaded, then the one its load resolves to. A model picked
+    /// while it transcribes does not change it.
+    var model = ActiveSpeechEngine.current()?.identifier
     /// Its task ended.
     var isOver = false
     var wasAbandoned = false

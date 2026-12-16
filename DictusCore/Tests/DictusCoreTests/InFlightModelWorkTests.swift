@@ -8,6 +8,7 @@ final class InFlightModelWorkTests: XCTestCase {
     private let nano = CohereNanoModelRepository.catalogueIdentifier
     private var directory: URL!
     private var lines: [String] = []
+    private var logAccepts = true
 
     override func setUpWithError() throws {
         directory = FileManager.default.temporaryDirectory.appendingPathComponent("InFlightModelWork-\(UUID().uuidString)")
@@ -22,6 +23,7 @@ final class InFlightModelWorkTests: XCTestCase {
     private func launch() -> InFlightModelWork {
         InFlightModelWork(fileURL: directory.appendingPathComponent("marker.json")) { [weak self] in
             self?.lines.append($0.payload())
+            return self?.logAccepts ?? true
         }
     }
 
@@ -95,9 +97,42 @@ final class InFlightModelWorkTests: XCTestCase {
         var markerWasThere = false
         InFlightModelWork(fileURL: file) { _ in
             markerWasThere = FileManager.default.fileExists(atPath: file.path)
+            return true
         }.reportInterrupted()
         XCTAssertTrue(markerWasThere)
         XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+    }
+
+    /// The log refused the line: the marker stays, alongside new work, until a launch writes it.
+    func testARefusedLineIsReportedAgainAtTheNextLaunch() {
+        _ = launch().begin(model: nano, stage: .coldLoad)
+
+        logAccepts = false
+        let refused = launch()
+        refused.reportInterrupted()
+        refused.end(refused.begin(model: nano, stage: .decode))
+        XCTAssertEqual(lines.count, 1, "tried once per process: \(lines)")
+
+        logAccepts = true
+        launch().reportInterrupted()
+        XCTAssertEqual(lines.count, 2)
+        XCTAssertTrue(lines.last?.contains("stage=coldLoad cause=unknown") == true, "\(lines)")
+
+        launch().reportInterrupted()
+        XCTAssertEqual(lines.count, 2, "written, so not reported again")
+    }
+
+    /// `flush` says whether the file took every line, held ones included.
+    func testFlushReportsARefusedAppend() throws {
+        PersistentLog.fileURLOverrideForTesting = directory.appendingPathComponent("log.txt")
+        defer { PersistentLog.fileURLOverrideForTesting = nil }
+        PersistentLog.log(.diagnosticProbe(component: "Test", instanceID: "1", action: "refused", details: ""))
+        XCTAssertFalse(PersistentLog.flush(), "its directory does not exist yet")
+
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        PersistentLog.log(.diagnosticProbe(component: "Test", instanceID: "2", action: "accepted", details: ""))
+        XCTAssertTrue(PersistentLog.flush())
+        XCTAssertTrue(PersistentLog.read().contains("refused"), "written with the next line")
     }
 
     /// The default log has the line on disk when it returns, not queued.

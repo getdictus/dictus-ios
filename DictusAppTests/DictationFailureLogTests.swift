@@ -78,6 +78,28 @@ final class DictationFailureLogTests: XCTestCase {
         XCTAssertEqual(lines(containing: "dictationAbandoned").count, 1, "nothing left to abandon")
     }
 
+    /// Cancelled before its load, with another model in place by then: the line names the model
+    /// selected at the stop.
+    func testACancelBeforeTheLoadNamesTheModelSelectedAtTheStop() {
+        let defaults = AppGroup.defaults
+        let previous = defaults.object(forKey: SharedKeys.activeModel)
+        let previousChoice = defaults.object(forKey: SharedKeys.speechEngineChoice)
+        defer {
+            defaults.set(previous, forKey: SharedKeys.activeModel)
+            defaults.set(previousChoice, forKey: SharedKeys.speechEngineChoice)
+        }
+        defaults.removeObject(forKey: SharedKeys.speechEngineChoice)
+        let coordinator = DictationCoordinator.shared
+
+        defaults.set(nano, forKey: SharedKeys.activeModel)
+        coordinator.stopDictation(playsStopSound: false)
+        defaults.set(parakeet, forKey: SharedKeys.activeModel)
+        coordinator.cancelDictation()
+
+        let abandoned = lines(containing: "dictationAbandoned")
+        XCTAssertTrue(abandoned.first?.contains("model=\(nano)") == true, "\(abandoned)")
+    }
+
     /// `DictusApp.init` listens for iOS's warnings: posted here as UIKit posts it.
     func testAMemoryWarningIsLoggedWithTheModelAtWork() {
         let work = InFlightModelWork.shared.begin(model: nano, stage: .decode)

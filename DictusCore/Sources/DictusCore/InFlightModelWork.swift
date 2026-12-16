@@ -49,17 +49,19 @@ public final class InFlightModelWork: @unchecked Sendable {
 
     private let fileURL: URL?
     private let process: UUID
-    private let log: (LogEvent) -> Void
+    private let log: (LogEvent) -> Bool
     private let lock = NSLock()
     private var running: [Marker] = []
+    /// A dead process's markers whose line the log refused: kept in the file for the next launch.
+    private var unreported: [Marker] = []
     private var memoryWarningObserver: NSObjectProtocol?
 
     /// - Parameter process: one value per process; a marker carrying another one is a dead process's.
-    /// - Parameter log: returns once the line is on disk. `PersistentLog.log` alone only queues
-    ///   it, and these lines are written when the process may be about to die.
-    init(fileURL: URL?, process: UUID = UUID(), log: @escaping (LogEvent) -> Void = {
+    /// - Parameter log: returns whether the line is on disk. `PersistentLog.log` alone only
+    ///   queues it, and these lines are written when the process may be about to die.
+    init(fileURL: URL?, process: UUID = UUID(), log: @escaping (LogEvent) -> Bool = {
         PersistentLog.log($0)
-        PersistentLog.flush()
+        return PersistentLog.flush()
     }) {
         self.fileURL = fileURL
         self.process = process
@@ -91,18 +93,22 @@ public final class InFlightModelWork: @unchecked Sendable {
         lock.withLock { reportDeadProcessWork() }
     }
 
-    /// Logged first, removed after: killed in between, the next launch reports them again
-    /// rather than never. Called with the lock held.
+    /// A marker goes only once its line is on disk: killed before that, or refused by the log,
+    /// it is reported at the next launch, twice rather than never. Tried once per process,
+    /// which still holds a refused line in memory. Called with the lock held.
     private func reportDeadProcessWork() {
         guard let fileURL, let data = try? Data(contentsOf: fileURL),
               let markers = try? JSONDecoder().decode([Marker].self, from: data) else { return }
-        let interrupted = markers.filter { $0.process != process }
+        let interrupted = markers.filter { marker in
+            marker.process != process && !unreported.contains { $0.id == marker.id }
+        }
         guard !interrupted.isEmpty else { return }
         for marker in interrupted {
-            log(.diagnosticProbe(
+            let written = log(.diagnosticProbe(
                 component: "SpeechModelWork", instanceID: marker.model, action: "interrupted",
                 details: "stage=\(marker.stage.rawValue) cause=\(marker.memoryWarning ? "memoryPressure" : "unknown") "
                     + "startedAt=\(ISO8601DateFormatter().string(from: marker.startedAt))"))
+            if !written { unreported.append(marker) }
         }
         save()
     }
@@ -117,7 +123,7 @@ public final class InFlightModelWork: @unchecked Sendable {
         }
         let works = atWork.isEmpty ? [("none", "none")] : atWork.map { ($0.model, $0.stage.rawValue) }
         for (model, stage) in works {
-            log(.diagnosticProbe(
+            _ = log(.diagnosticProbe(
                 component: "SpeechModelWork", instanceID: model, action: "memoryWarning",
                 details: "stage=\(stage) \(ProcessMemory.logFields())"))
         }
@@ -133,10 +139,11 @@ public final class InFlightModelWork: @unchecked Sendable {
     }
     #endif
 
-    /// Bring the file to what is running now. Called with the lock held.
+    /// Bring the file to what is running now and what is still to report. Called with the lock held.
     private func save() {
         guard let fileURL else { return }
-        guard !running.isEmpty, let data = try? JSONEncoder().encode(running) else {
+        let markers = unreported + running
+        guard !markers.isEmpty, let data = try? JSONEncoder().encode(markers) else {
             try? FileManager.default.removeItem(at: fileURL)
             return
         }
