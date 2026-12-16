@@ -24,7 +24,7 @@ import DictusCore
 /// (#950) is the third keyboard experiment. The « iPad layout » switch
 /// (#1174) is the app's, not the keyboard's: it lives here because this is the one
 /// Experiments page. The « iPad keyboard » switch (#1178) is the keyboard's, Debug builds
-/// only.
+/// only, and so is « Local language model » (#996).
 struct KeyboardExperimentsView: View {
 
     /// Read, not switched, here: adaptive touch acts only on top of it, and its switch is
@@ -66,6 +66,11 @@ struct KeyboardExperimentsView: View {
     /// nothing reads it yet.
     @AppStorage(SharedKeys.keyboardIPadLayout, store: UserDefaults(suiteName: AppGroup.identifier))
     private var iPadKeyboard = KeyboardFeatureSettings.Defaults.iPadLayout
+
+    /// The « Local language model » switch (#996): the model file the keyboard loads, empty
+    /// when off, the default. `KeyboardLanguageModelSwitch` holds the key and the file name.
+    @AppStorage(KeyboardLanguageModelSwitch.key, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var languageModelFile = ""
     #endif
 
     /// The Pro accent colour's test switch (#1186). The rule it feeds is
@@ -93,6 +98,7 @@ struct KeyboardExperimentsView: View {
             iPadLayoutSection
             #if DEBUG
             iPadKeyboardSection
+            languageModelSection
             #endif
             spokenNumbersSection
             if AccentSettings.forThisProcess().areSwitchesAvailable {
@@ -209,6 +215,28 @@ struct KeyboardExperimentsView: View {
                 .accessibilityIdentifier("settings.keyboard.experiments.iPadKeyboard")
         } footer: {
             Text("On an iPad only. Nothing changes yet: the keyboard does not read this switch. Debug builds only.")
+        }
+    }
+
+    /// The keyboard's local language model (#996), compiled into Debug builds only: a
+    /// TestFlight or App Store build has no row, and its keyboard never loads a model. On, the
+    /// switch names the model file; the keyboard loads it at its next appearance. The file is
+    /// not in the app: without it, or in a build without llama.cpp, the keyboard types as today.
+    private var languageModelSection: some View {
+        Section {
+            Toggle("Local language model", isOn: Binding(
+                get: { !languageModelFile.isEmpty },
+                set: { languageModelFile = $0 ? KeyboardLanguageModelSwitch.modelFile : "" }
+            ))
+            .accessibilityIdentifier("settings.keyboard.experiments.languageModel")
+            if !languageModelFile.isEmpty && !KeyboardLanguageModelSwitch.modelFileIsPresent {
+                Text("Model file missing: the keyboard types as today.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("settings.keyboard.experiments.languageModelMissing")
+            }
+        } footer: {
+            Text("A small model on the iPhone reorders the space bar's corrections and suggests the next word. The model file is not in the app: copy it to the keyboard-lm folder of the App Group. Debug builds only.")
         }
     }
     #endif

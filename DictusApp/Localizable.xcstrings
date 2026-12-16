@@ -2022,6 +2022,39 @@
         }
       }
     },
+    "Local language model" : {
+      "comment" : "Settings › Experiments, Debug builds only: switch for the keyboard's local language model (#996).",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèle de langue local"
+          }
+        }
+      }
+    },
+    "Model file missing: the keyboard types as today." : {
+      "comment" : "Settings › Experiments, Debug builds only: shown under the local language model switch when its model file is not in the App Group (#996).",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichier du modèle absent : le clavier tape comme aujourd'hui."
+          }
+        }
+      }
+    },
+    "A small model on the iPhone reorders the space bar's corrections and suggests the next word. The model file is not in the app: copy it to the keyboard-lm folder of the App Group. Debug builds only." : {
+      "comment" : "Settings › Experiments, Debug builds only: footer of the local language model switch (#996).",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un petit modèle sur l'iPhone réordonne les corrections de la barre d'espace et propose le mot suivant. Le fichier du modèle n'est pas dans l'app : copiez-le dans le dossier keyboard-lm de l'App Group. Builds Debug uniquement."
+          }
+        }
+      }
+    },
     "Add" : {
       "comment" : "Vocabulary suggestion row: opens the new-term sheet prefilled with the word as a variant (#512).",
       "localizations" : {
