@@ -81,13 +81,26 @@ import os
 /// waiting on it lends its priority to the owner. A main thread blocked behind the
 /// suggestion queue's read does not wait on a lower QoS.
 ///
-/// The two rules that keep it a single, deadlock-free boundary:
-/// 1. **No code outside this file runs under the lock.** Log lines are collected
-///    while it is held and written after (`Reports`). The trie is asked before it
-///    is taken (`pruneTrieDuplicatesIfNeeded`). So there is no lock order to get
-///    wrong. UserDefaults, the store's own persistence, is the one exception.
-/// 2. **A `Store` method never calls back into `UserDictionary`.** The lock is not
-///    recursive, and `Store` cannot see the class to call it.
+/// The contract at the lock, which keeps it a single boundary:
+/// 1. **The lock is not recursive.** A thread that holds it and calls into
+///    `UserDictionary` again does not wait, it traps (`os_unfair_lock` aborts on a
+///    recursive lock). `Store` cannot see the class, so no `Store` method can do it.
+/// 2. **Nothing that can take another lock or call back runs under it**, apart
+///    from UserDefaults (rule 3). What runs there is this file's logic and pure
+///    helpers such as `LearnedWordCasing`. Log lines are collected while it is held
+///    and written after (`Reports`). The trie is asked before it is taken
+///    (`pruneTrieDuplicatesIfNeeded`). So there is no lock order to get wrong.
+/// 3. **UserDefaults is the exception, and its observers inherit the lock.** The
+///    store's own persistence runs under the lock so the saves keep the writes'
+///    order. Every `set` posts `UserDefaults.didChangeNotification` synchronously, on
+///    the writing thread, *while the lock is held* (measured: four posts for one
+///    `learn`). An observer of that notification, or a KVO observer of these keys,
+///    must therefore not call `UserDictionary` from inside the callback, not even
+///    `count`: it would hit rule 1. One that needs the dictionary defers the work,
+///    for example with `DispatchQueue.main.async`, so it runs after the write has
+///    let go (`UserDictionaryConcurrencyTests` holds that shape). No observer exists
+///    today. WHY not post the writes after the lock instead: two writers could then
+///    save out of order, and the older state would be the one left on disk.
 ///
 /// WHY this boundary is drawn for #103 too: iCloud key-value sync will add a third
 /// writer, arriving from outside the process on a queue of its own. It is a `write`
@@ -209,10 +222,15 @@ public final class UserDictionary: @unchecked Sendable {
 
     /// Runs `body` with the lock held, for a write, then writes the log lines it
     /// collected once the lock is released. Every writer, today's and #103's, goes
-    /// through here.
+    /// through here, and each one moves `Store.revision` on, so a caller that
+    /// worked from a snapshot can tell whether the store changed since.
     private func write<T>(_ body: (inout Store, inout Reports) -> T) -> T {
         var reports = Reports()
-        let result = store.withLockUnchecked { body(&$0, &reports) }
+        let result = store.withLockUnchecked { store in
+            let result = body(&store, &reports)
+            store.revision &+= 1
+            return result
+        }
         reports.emit()
         return result
     }
@@ -343,30 +361,62 @@ public final class UserDictionary: @unchecked Sendable {
     ///
     /// WHY the trie is asked outside the lock (#364): it is code from another
     /// file, and a thousand lookups is the longest thing this type would ever hold
-    /// the lock for. The words are snapshotted, asked about, then removed under the
-    /// lock, which checks the one-shot flag again so two concurrent prunes cannot
-    /// both run. A word learned in between is not a duplicate: both learning paths
-    /// only ever admit words the base dictionary does not know.
+    /// the lock for. The words are snapshotted with the store's revision, asked
+    /// about, then removed under the lock, and only if the revision has not moved:
+    /// the commit is judged on the store it acts on. A write in between can bring a
+    /// trie word the snapshot did not have where the commit would miss it: a pad
+    /// word promoted into the dictionary, or a `reload()` of what the other process
+    /// wrote. Setting the one-shot flag over it would leave it forever. A moved
+    /// revision means the snapshot and the lookups are taken again, up to
+    /// `pruneAttempts` times. The commit also checks the flag again, so two
+    /// concurrent prunes cannot both run.
     ///
     /// - Parameter provider: the loaded base dictionary. A provider that is not
     ///   ready is not asked and the flag is not set, so the prune simply waits
     ///   for a load that can answer.
     @discardableResult
     public func pruneTrieDuplicatesIfNeeded(using provider: FrequencyProvider) -> Int {
-        guard provider.isReady,
-              let words = read({ store in
-                  store.hasPrunedTrieDuplicates
-                      ? nil
-                      : (learned: Array(store.learnedWords.keys), pending: Array(store.pendingWords.keys))
-              })
-        else { return 0 }
+        guard provider.isReady else { return 0 }
 
-        let duplicates = words.learned.filter { provider.knowsWord($0) }
-        // The pad holds the same class of entry and is subject to the same rule,
-        // so a word about to be promoted into a duplicate is dropped with them.
-        let pendingDuplicates = words.pending.filter { provider.knowsWord($0) }
-        return write { $0.prune(duplicates, pendingDuplicates: pendingDuplicates, reporting: &$1) }
+        for _ in 0..<Self.pruneAttempts {
+            guard let snapshot = read({ store in
+                store.hasPrunedTrieDuplicates
+                    ? nil
+                    : (
+                        revision: store.revision,
+                        learned: Array(store.learnedWords.keys),
+                        pending: Array(store.pendingWords.keys)
+                    )
+            }) else { return 0 }
+
+            let duplicates = snapshot.learned.filter { provider.knowsWord($0) }
+            // The pad holds the same class of entry and is subject to the same rule,
+            // so a word about to be promoted into a duplicate is dropped with them.
+            let pendingDuplicates = snapshot.pending.filter { provider.knowsWord($0) }
+            let removed: Int? = write { store, reports in
+                guard store.revision == snapshot.revision else { return nil }
+                return store.prune(duplicates, pendingDuplicates: pendingDuplicates, reporting: &reports)
+            }
+            if let removed { return removed }
+        }
+
+        // Never a stable store: the flag stays unset and the next trigger tries again
+        // (`UserDictionaryPruneGate` runs it while the flag is unset). Said, so an
+        // export tells "busy" from "never called".
+        PersistentLog.log(.diagnosticProbe(
+            component: "UserDictionaryPrune",
+            instanceID: "",
+            action: "deferred",
+            details: "reason=storeChanging attempts=\(Self.pruneAttempts)"
+        ))
+        return 0
     }
+
+    /// How many times the prune takes its snapshot again when a write lands during
+    /// its lookups. Writes come at typing speed and a pass is a few hundred hash
+    /// lookups, so a second pass almost always finds the store still. The bound
+    /// keeps a store that never stops changing from holding the caller.
+    static let pruneAttempts = 3
 }
 
 // MARK: - Reports
@@ -421,6 +471,11 @@ private struct Store {
     /// in the form already kept changes nothing, and is the common case on every
     /// word boundary, so it costs no write.
     var casingsChanged = false
+
+    /// Moves on with every `UserDictionary.write`, whether or not that write changed
+    /// anything. It is never stored: it only lets a caller that worked outside the
+    /// lock from a snapshot see whether the store moved since (the prune does).
+    var revision: UInt64 = 0
 
     /// The one-shot prune flag. It lives in UserDefaults rather than in memory, but
     /// it is read and written only under the lock, like the rest of the state, so
@@ -847,6 +902,9 @@ private struct Store {
             }
         }
 
+        // Under the lock: each `set` notifies UserDefaults observers right here, on
+        // this thread. They must not call back into `UserDictionary` (see the type's
+        // header, rule 3).
         let defaults = AppGroup.defaults
         defaults.set(learnedWords, forKey: UserDictionary.storageKey)
         defaults.set(lastUsed, forKey: UserDictionary.lastUsedKey)
