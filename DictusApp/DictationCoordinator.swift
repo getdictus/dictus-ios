@@ -65,6 +65,8 @@ class DictationCoordinator: ObservableObject {
     private var whisperKit: WhisperKit?
     /// Readable from `DictationCoordinator+EnginePolicy.swift`; written only here.
     private(set) var currentModelName: String?
+    /// The latest stopped dictation's model and stage, for its failure's log line (#1247).
+    private(set) var dictationRun: DictationRun?
     private var dictationTask: Task<Void, Never>?
 
     /// Fires ~1.5s into a recording to prewarm the Apple FM polish model (#141).
@@ -664,6 +666,7 @@ class DictationCoordinator: ObservableObject {
 
         // New session supersedes any pending delayed reset (issue #60) and any
         // outstanding work from the previous one (#267).
+        logAbandonedDictation(reason: "superseded")
         sessionGeneration.beginSession()
         // Assigned after the duplicate guard above, so a rejected tap cannot
         // repoint a dictation that is already running at the other origin.
@@ -926,6 +929,8 @@ class DictationCoordinator: ObservableObject {
             return
         }
         isTranscribingInFlight = true
+        let run = DictationRun()
+        dictationRun = run
 
         dictationTask?.cancel()
         // The recording is ending; the prewarm (if it hasn't fired) is moot.
@@ -952,7 +957,10 @@ class DictationCoordinator: ObservableObject {
         LiveActivityManager.shared.startRecordingWatchdog()
 
         dictationTask = Task {
-            defer { self.isTranscribingInFlight = false }
+            defer {
+                self.isTranscribingInFlight = false
+                run.isOver = true
+            }
             do {
                 // Also where the engine goes quiet: it stays warm, and `collectSamples`
                 // mutes its input (#430), so there is no separate engine-stop step.
@@ -1072,9 +1080,11 @@ class DictationCoordinator: ObservableObject {
                 // the back door #414 and #466 closed. With an empty vocabulary the
                 // transcript is handed straight back, which is why this wraps the
                 // call instead of adding a step of its own.
+                run.stage = .transcription
                 var transcript = DictationTranscript.corrected(
                     try await transcriptionService.transcribe(audioSamples: samples, languagePolicy: languagePolicy)
                 )
+                run.stage = .afterTranscription
                 // Numbers dictated in words, written in digits (#1068), behind its
                 // Experiments switch, off by default. Here for the vocabulary's reason: one
                 // call serves both origins, before the hand-off and before the polish. The
@@ -1157,6 +1167,12 @@ class DictationCoordinator: ObservableObject {
                     DictusLogger.app.error(
                         "Transcription failed: \(DictationFailureMessage.diagnostic(for: error), privacy: .public)")
                 }
+                // `TranscriptionService` writes `transcriptionFailed` for an error of its own.
+                // Any other one (a cancellation while waiting for the engine, a model load
+                // that never published, a step after the transcript) reached the user with
+                // no persistent line before #1247. Written before the session gate, like
+                // `recordingTooShort`: an abandoned run still failed.
+                logFailure(error, of: run)
                 // A cancelled task lands here, and so does one that failed for its
                 // own reasons after the session ended. Either way the failure
                 // belongs to a dictation that is over: writing `.failed` re-presents
@@ -1175,6 +1191,7 @@ class DictationCoordinator: ObservableObject {
         // `Task.cancel()` below is only a request -- neither WhisperKit nor Apple FM
         // promises to return promptly -- so the task can still finish seconds from
         // now, and this is what makes its outcome land nowhere.
+        logAbandonedDictation(reason: "cancelled")
         sessionGeneration.abandonSession()
         dictationTask?.cancel()
         dictationTask = nil
@@ -1620,6 +1637,7 @@ extension DictationCoordinator {
         // as before the choice existed (`EffectiveSpeechEngine`). A preferred model is an
         // explicit request for that model, so it never resolves to Apple.
         if preferredModel == nil, case .apple(let code) = await AppleEngineAssets.effectiveEngine() {
+            if Self.isInsideEngineLoadForDictation { dictationRun?.model = AppleSpeechEngineIdentity.identifier }
             installAppleEngine(languageCode: code)
             return
         }
@@ -1630,6 +1648,10 @@ extension DictationCoordinator {
 
         let modelInfo = ModelInfo.forIdentifier(modelName)
         let engine = modelInfo?.engine ?? .whisperKit
+
+        // A dictation's own load only: a model picked while a dictation transcribes loads
+        // through here too, and that dictation is not using it (#1247).
+        if Self.isInsideEngineLoadForDictation { dictationRun?.model = modelName }
 
         switch engine {
         case .parakeet:
@@ -1667,7 +1689,7 @@ private extension DictationCoordinator {
         let engine = AppleSpeechEngine(recognizer: recognizer, languageCode: languageCode)
         whisperKit = nil
         currentModelName = AppleSpeechEngineIdentity.identifier
-        transcriptionService.prepare(engine: engine)
+        transcriptionService.prepare(engine: engine, modelIdentifier: AppleSpeechEngineIdentity.identifier)
         AppleEngineAssets.log("engineInstalled", "engine=\(engine.engineName) lang=\(languageCode)")
     }
 
@@ -1793,7 +1815,7 @@ private extension DictationCoordinator {
 
             // Share with TranscriptionService only — UnifiedAudioEngine doesn't need WhisperKit
             transcriptionService.prepare(whisperKit: kit)
-            transcriptionService.prepare(engine: whisperKitEngine)
+            transcriptionService.prepare(engine: whisperKitEngine, modelIdentifier: modelName)
 
             if #available(iOS 14.0, *) {
                 DictusLogger.app.info("WhisperKit ready with model: \(modelName, privacy: .public)")
@@ -1983,7 +2005,7 @@ private extension DictationCoordinator {
             self.currentModelName = modelName
             self.clearAbandonedModel(ifMatches: modelName)
 
-            transcriptionService.prepare(engine: engine)
+            transcriptionService.prepare(engine: engine, modelIdentifier: modelName)
 
             if #available(iOS 14.0, *) {
                 DictusLogger.app.info("\(engine.engineName, privacy: .public) ready for model: \(modelName, privacy: .public)")
@@ -2086,6 +2108,7 @@ extension DictationCoordinator {
         // Same reasoning as `cancelDictation`: this teardown ends the session, so
         // the task must not report into it afterwards (#267). The `.failed` written
         // below is this handler speaking, not the task, and is not gated.
+        logAbandonedDictation(reason: "interrupted")
         sessionGeneration.abandonSession()
         dictationTask?.cancel()
         dictationTask = nil

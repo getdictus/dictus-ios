@@ -1,5 +1,13 @@
 // swift-tools-version: 5.9
+import Foundation
 import PackageDescription
+
+// llama.cpp, for the keyboard's local language model (#996), when
+// tools/keyboard-lm/build-llama.sh has copied it here. The folder is gitignored, so CI and
+// every checkout that did not run the script build DictusCore without it, exactly as
+// before, and the model code compiles out (`#if canImport(llama)`).
+let llamaPath = "LocalLlama/llama.xcframework"
+let hasLlama = FileManager.default.fileExists(atPath: Context.packageDirectory + "/" + llamaPath)
 
 let package = Package(
     name: "DictusCore",
@@ -17,6 +25,7 @@ let package = Package(
         // bundle for a macOS one and refuses it ("bundle format unrecognized").
         .target(
             name: "DictusCore",
+            dependencies: hasLlama ? ["llama"] : [],
             path: "Sources/DictusCore",
             resources: [.copy("Emoji/EmojiIndex")]
         ),
@@ -58,5 +67,5 @@ let package = Package(
             path: "Tests/DictusCoreTests",
             resources: [.copy("Fixtures")]
         )
-    ]
+    ] + (hasLlama ? [.binaryTarget(name: "llama", path: llamaPath)] : [])
 )

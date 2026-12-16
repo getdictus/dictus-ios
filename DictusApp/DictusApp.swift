@@ -193,6 +193,7 @@ struct DictusApp: App {
         ModelHub.offlineMode = true
 
         PersistentLog.source = "APP"
+        InFlightModelWork.shared.observeMemoryWarnings()
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
         // Whether this launch happened before the first unlock after a boot (#868). Its
         // diagnostic writes a test key, so it waits for protected data like every other
@@ -328,6 +329,10 @@ struct DictusApp: App {
     /// unlock would turn into defaults written over the user's settings (#868). Runs once
     /// per process, through `appGroupLaunchWork`.
     private static func runAppGroupLaunchWork() {
+        // A model load or decode the previous process never finished (#1247). Before any
+        // model is loaded here, and once the log can be written.
+        InFlightModelWork.shared.reportInterrupted()
+
         // What's new's key (#685, #974), before `MainTabView` asks whether it is due. A
         // launch that has not completed onboarding is a new install: recorded as up to date
         // now, so its onboarding is never followed by What's new. An existing user's first
@@ -387,9 +392,9 @@ struct DictusApp: App {
         Self.applyKeyboardDebugArgument("DictusDebugEnglishContractions") { KeyboardFeatureSettings().englishContractions = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugRetroactiveCorrection") { KeyboardFeatureSettings().retroactiveCorrection = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugTrackpadOwnFinger") { KeyboardFeatureSettings().trackpadOwnFinger = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugSimultaneousTaps") { KeyboardFeatureSettings().simultaneousTaps = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugFrenchEverydayWords") { KeyboardFeatureSettings().frenchEverydayWords = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugIPadLayout") { KeyboardFeatureSettings().iPadLayout = $0 }
-        Self.applyKeyboardDebugArgument("DictusDebugCohereNano") { AppGroup.defaults.set($0, forKey: CohereNanoExperiment.switchKey) }
         Self.applyKeyboardDebugArgument("DictusDebugDuoKeyPlane") { KeyboardFeatureSettings().duoKeyPlane = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugDuoGridHeights") { KeyboardFeatureSettings().duoGridHeights = $0 }
         Self.applyAdaptiveTouchArguments()
@@ -421,9 +426,9 @@ struct DictusApp: App {
     /// - `DictusDebugEnglishContractions`: English contractions from the word pairs (#1104).
     /// - `DictusDebugRetroactiveCorrection`: the next word corrects the word before it (#980).
     /// - `DictusDebugTrackpadOwnFinger`: the trackpad follows only its own finger (#950).
+    /// - `DictusDebugSimultaneousTaps`: fingers landing together each type their letter (#1089).
     /// - `DictusDebugIPadLayout`: the « iPad keyboard » switch (#1178), acting on an iPad only.
     /// - `DictusDebugSpokenNumbers`: dictated numbers in digits (#1068), read by this app.
-    /// - `DictusDebugCohereNano`: Cohere Nano on the Models screen (#1164), read by this app.
     /// - `DictusDebugDuoKeyPlane`: the iPhone Duo's key plane (#1157).
     /// - `DictusDebugDuoGridHeights`: the iPhone Duo's grid heights (#1158).
     ///
