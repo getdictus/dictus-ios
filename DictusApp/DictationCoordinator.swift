@@ -1303,30 +1303,9 @@ class DictationCoordinator: ObservableObject {
             }
         }
 
-        // The reverse pair (#361 decision 6). The keyboard runs the polish engine
-        // now, and sets its own `.processing` stage locally — it draws the overlay.
-        // What it cannot reach from its process is the Live Activity, so these two
-        // notifications carry that and nothing else.
-        DarwinNotificationCenter.addObserver(for: DarwinNotificationName.polishWillRun) { [weak self] in
-            DispatchQueue.main.async {
-                guard let self, let session = self.polishHandoffSession,
-                      !self.polishHandoffDisplayConcluded,
-                      self.mayReport(session, "keyboard processing stage") else { return }
-                LiveActivityManager.shared.transitionToProcessing()
-            }
-        }
-
-        DarwinNotificationCenter.addObserver(for: DarwinNotificationName.polishDidFinish) { [weak self] in
-            DispatchQueue.main.async {
-                self?.polishHandoffFinished()
-            }
-        }
-
-        DarwinNotificationCenter.addObserver(for: DarwinNotificationName.polishDisplayConcluded) { [weak self] in
-            DispatchQueue.main.async {
-                self?.keyboardConcludedDisplay()
-            }
-        }
+        // The reverse direction (#361 decision 6): the keyboard's polish hand-off
+        // reporting back. Registered next to the handlers it drives.
+        observeKeyboardPolishHandoff()
     }
 
     /// Forward waveform energy data to App Group for the keyboard extension to display.

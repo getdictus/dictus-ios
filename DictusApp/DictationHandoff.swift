@@ -527,6 +527,36 @@ extension DictationCoordinator {
         }
     }
 
+    /// The keyboard's side of the hand-off, reporting back (#361 decision 6).
+    ///
+    /// The keyboard runs the polish engine now, and sets its own `.processing` stage
+    /// locally: it draws the overlay. What it cannot reach from its process is the Live
+    /// Activity, so these notifications carry that and nothing else. Registered once,
+    /// from `DictationCoordinator`'s Darwin observer setup; kept here, next to the
+    /// handlers, so the class body stays under SwiftLint's `type_body_length`.
+    func observeKeyboardPolishHandoff() {
+        DarwinNotificationCenter.addObserver(for: DarwinNotificationName.polishWillRun) { [weak self] in
+            DispatchQueue.main.async {
+                guard let self, let session = self.polishHandoffSession,
+                      !self.polishHandoffDisplayConcluded,
+                      self.mayReport(session, "keyboard processing stage") else { return }
+                LiveActivityManager.shared.transitionToProcessing()
+            }
+        }
+
+        DarwinNotificationCenter.addObserver(for: DarwinNotificationName.polishDidFinish) { [weak self] in
+            DispatchQueue.main.async {
+                self?.polishHandoffFinished()
+            }
+        }
+
+        DarwinNotificationCenter.addObserver(for: DarwinNotificationName.polishDisplayConcluded) { [weak self] in
+            DispatchQueue.main.async {
+                self?.keyboardConcludedDisplay()
+            }
+        }
+    }
+
     /// The keyboard never got back to us.
     ///
     /// Decision 14 put this at a flat 10 s and said to recalibrate it once real
