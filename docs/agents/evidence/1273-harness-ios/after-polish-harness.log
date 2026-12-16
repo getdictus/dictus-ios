@@ -1,0 +1,114 @@
+Building for debugging...
+[Pre-planning 1 / 152]
+[Planning deferred tasks]
+[49 / 78] DictusCore_DictusCore
+[55 / 78]
+[56 / 79] DictusCore
+[65 / 176]
+[67 / 176]
+[69 / 176]
+[77 / 176]
+[79 / 176]
+[80 / 176]
+[85 / 176]
+[87 / 176]
+[89 / 176]
+[92 / 176]
+[97 / 176]
+[99 / 176]
+[102 / 176]
+[103 / 176]
+[112 / 176]
+[117 / 176]
+[120 / 176]
+[122 / 176]
+[126 / 176]
+[131 / 176]
+[132 / 176]
+[133 / 176]
+[134 / 176]
+[142 / 176] DictusCore
+[144 / 176] DictusCore
+[145 / 176] DictusCore
+[146 / 176] DictusCore
+/Users/pierre/.t3/worktrees/dictus/fix-1273-harness-ios-15bb5d12da45d7c7/DictusCore/Sources/DictusCore/History/TranscriptionHistoryStore.swift:108:55: [1;33mwarning: [1;39mmain actor-isolated static property 'fileName' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode[0;0m
+ [0;36m98 |[0;0m     public var onEvicted: (([UUID]) -> Void)?
+ [0;36m99 |[0;0m 
+[0;36m100 |[0;0m     static let fileName = "transcription_history.json"
+    [0;36m|[0;0m                `- [1;39mnote: [1;39mstatic property declared here[0;0m
+[0;36m101 |[0;0m 
+[0;36m102 |[0;0m     /// Where the records live, or nil when the App Group container is unreachable —
+    [0;36m:[0;0m
+[0;36m106 |[0;0m     /// the instance exists and therefore outside the actor.
+[0;36m107 |[0;0m     nonisolated public static var defaultFileURL: URL? {
+[0;36m108 |[0;0m         AppGroup.containerURL?.appendingPathComponent(fileName)
+    [0;36m|[0;0m                                                       `- [1;33mwarning: [1;39mmain actor-isolated static property 'fileName' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode[0;0m
+[0;36m109 |[0;0m     }
+[0;36m110 |[0;[148 / 176] DictusCore
+0m 
+[149 / 176] DictusCore
+/Users/pierre/.t3/worktrees/dictus/fix-1273-harness-ios-15bb5d12da45d7c7/DictusCore/Sources/DictusCore/AppDistribution.swift:24:81: [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m22 |[0;0m     /// construction, then the receipt's file name. Reliable in the app, not in an extension.
+[0;36m23 |[0;0m     public static let current: AppDistribution = detect(isDebug: BuildChannel.isDebugBuild,
+[0;36m24 |[0;0m                                                         receiptURL: Bundle.main.appStoreReceiptURL)
+   [0;36m|[0;0m                                                                                 `- [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m25 |[0;0m 
+[0;36m26 |[0;0m     /// The rule behind `current`, with its inputs passed in so tests can drive it. The same
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[150 / 176] DictusCore
+[151 / 176] DictusCore
+/Users/pierre/.t3/worktrees/dictus/fix-1273-harness-ios-15bb5d12da45d7c7/DictusCore/Sources/DictusCore/AppDistribution.swift:24:81: [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m22 |[0;0m     /// construction, then the receipt's file name. Reliable in the app, not in an extension.
+[0;36m23 |[0;0m     public static let current: AppDistribution = detect(isDebug: BuildChannel.isDebugBuild,
+[0;36m24 |[0;0m                                                         receiptURL: Bundle.main.appStoreReceiptURL)
+   [0;36m|[0;0m                                                                                 `- [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m25 |[0;0m 
+[0;36m26 |[0;0m     /// The rule behind `current`, with its inputs passed in so tests can drive it. The same
+
+/Users/pierre/.t3/worktrees/dictus/fix-1273-harness-ios-15bb5d12da45d7c7/DictusCore/Sources/DictusCore/BuildChannel.swift:26:101: [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m24 |[0;0m     /// not document, so an extension may read `.appStore` from a TestFlight install.
+[0;36m25 |[0;0m     /// Both failures land on the side that writes no text.
+[0;36m26 |[0;0m     public static let current: BuildChannel = detect(isDebug: isDebugBuild, receiptURL: Bundle.main.appStoreReceiptURL)
+   [0;36m|[0;0m                                                                                                     `- [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m27 |[0;0m 
+[0;36m28 |[0;0m     /// Whether this binary was compiled for Debug. Shared with `AppDistribution.current`.
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[154 / 176] DictusCore
+[159 / 176] DictusCore
+[160 / 177]
+[160 / 177] DictusCore
+[160 / 177] PolishFidelity
+[166 / 183] PolishFidelity
+[175 / 184] PolishFidelity
+/Users/pierre/.t3/worktrees/dictus/fix-1273-harness-ios-15bb5d12da45d7c7/DictusCore/Sources/DictusCore/BuildChannel.swift:26:101: [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m24 |[0;0m     /// not document, so an extension may read `.appStore` from a TestFlight install.
+[0;36m25 |[0;0m     /// Both failures land on the side that writes no text.
+[0;36m26 |[0;0m     public static let current: BuildChannel = detect(isDebug: isDebugBuild, receiptURL: Bundle.main.appStoreReceiptURL)
+   [0;36m|[0;0m                                                                                                     `- [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m27 |[0;0m 
+[0;36m28 |[0;0m     /// Whether this binary was compiled for Debug. Shared with `AppDistribution.current`.
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[176 / 184] polish-harness-product
+[184 / 193] polish-harness-product
+[185 / 193] polish-harness-product
+/Users/pierre/.t3/worktrees/dictus/fix-1273-harness-ios-15bb5d12da45d7c7/DictusCore/Sources/DictusCore/Polish/PolishEventStore.swift:131:13: [1;33mwarning: [1;39mresult of 'try?' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+[0;36m129 |[0;0m             guard let handle = try? FileHandle(forWritingTo: coordURL) else { return }
+[0;36m130 |[0;0m             defer { try? handle.close() }
+[0;36m131 |[0;0m             [4;39mtry? handle.seekToEnd()[0;0m
+    [0;36m|[0;0m             `- [1;33mwarning: [1;39mresult of 'try?' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+[0;36m132 |[0;0m             try? handle.write(contentsOf: payload)
+[0;36m133 |[0;0m         }
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[186 / 193] DictusCore
+[188 / 193] DictusCore
+[188 / 193] polish-harness-product
+[188 / 193] DictusCore
+[189 / 193] PolishFidelity
+[189 / 193] polish-harness-product
+[191 / 193] polish-harness-product
+[192 / 193] polish-harness-product
+Build complete! (53,54 s)
