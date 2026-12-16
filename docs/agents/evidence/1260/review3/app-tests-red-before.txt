@@ -1,0 +1,15 @@
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnEngineReleaseKeepsTheRefusalUpThroughItsDwellThenEnds]' started.
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:56: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnEngineReleaseKeepsTheRefusalUpThroughItsDwellThenEnds] : XCTUnwrap failed: expected non-nil value of type "Activity<DictusLiveActivityAttributes>" - the release ended the activity under the notice
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnEngineReleaseKeepsTheRefusalUpThroughItsDwellThenEnds]' failed (3.139 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnEngineReleaseStillEndsAnOrdinaryResultAtOnce]' started.
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnEngineReleaseStillEndsAnOrdinaryResultAtOnce]' passed (1.667 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAParkedPillHoldsVoiceNoteAlertsUntilTheFinalEndingIsOver]' started.
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:88: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAParkedPillHoldsVoiceNoteAlertsUntilTheFinalEndingIsOver] : XCTAssertTrue failed - a voice note alert would ring now
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAParkedPillHoldsVoiceNoteAlertsUntilTheFinalEndingIsOver]' failed (5.768 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAWaitThatEndsWithoutAnEndingReleasesTheAlerts]' started.
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:104: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAWaitThatEndsWithoutAnEndingReleasesTheAlerts] : XCTAssertTrue failed
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAWaitThatEndsWithoutAnEndingReleasesTheAlerts]' failed (1.152 seconds).
+	 Executed 4 tests, with 3 failures (0 unexpected) in 11.726 (11.730) seconds
+	 Executed 4 tests, with 3 failures (0 unexpected) in 11.726 (11.731) seconds
+	 Executed 4 tests, with 3 failures (0 unexpected) in 11.726 (11.731) seconds
+** TEST FAILED **
