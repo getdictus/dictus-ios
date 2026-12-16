@@ -1,0 +1,8 @@
+Dictus Debug Log
+iOS 26.5 | App 2.1.0 (60) | rev 2ade4dfa | iPhone | Model: none
+[2026-12-18T09:00:00Z] DEBUG   [keyboard] <KBD> typingSession keys=10 backspaces=1 autocorrections=1 autocorrectionsUndone=0 suggestionsPicked=0 retroRevisions=0 retroUndone=0 adaptive=off retro=off repeated=x
+[2026-12-18T09:05:00Z] DEBUG   [keyboard] <KBD> typingSession keys=12 backspaces=0 autocorrections=0 autocorrectionsUndone=0 suggestionsPicked=0 retroRevisions=0 retroUndone=0 adaptive=off retro=off repeated=0
+[2026-12-18T09:10:00Z] DEBUG   [keyboard] <KBD> typingSession keys=30 backspaces=2 autocorrections=1 autocorrectionsUndone=0 suggestionsPicked=1 retroRevisions=0 retroUndone=0 adaptive=off retro=off
+
+=== Typing session daily totals (Europe/Paris, 14 days kept) ===
+typingSessionDaily day=2026-12-18 adaptive=off retro=off sessions=4 keys=400 backspaces=30 autocorrections=12 autocorrectionsUndone=3 suggestionsPicked=5 retroRevisions=0 retroUndone=0 originAutocorrectionsUndone=3 originRetroUndone=0
