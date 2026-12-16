@@ -94,14 +94,22 @@ struct DictationStatsShareButton: View {
                       preview: SharePreview(Text("My week with Dictus",
                                                  comment: "Dictation stats (#728): the share sheet's title for the image."),
                                             image: image)) {
-                Image(systemName: "square.and.arrow.up")
-                    .font(.body.weight(.semibold))
-                    .foregroundColor(.dictusAccent)
-                    .frame(minWidth: 44, minHeight: 44)
+                DictationStatsShareGlyph()
             }
             .accessibilityLabel(Text("Share my figure",
                                      comment: "Dictation stats (#728): VoiceOver label of the share button."))
         }
+    }
+}
+
+/// The share button's glyph in its 44 pt target. A view of its own so the Home card can keep
+/// exactly its place free in the row under it.
+struct DictationStatsShareGlyph: View {
+    var body: some View {
+        Image(systemName: "square.and.arrow.up")
+            .font(.body.weight(.semibold))
+            .foregroundColor(.dictusAccent)
+            .frame(minWidth: 44, minHeight: 44)
     }
 }
 

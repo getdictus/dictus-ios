@@ -10,8 +10,10 @@ import DictusCore
 /// reached (`PremiumFlags.paywallVisible` false), a non-subscriber's card is a figure and
 /// nothing more, for the reason `HistoryEntryPoint.hidden` gives.
 ///
-/// The share button sits beside the tappable area rather than inside it: a button inside
-/// a button would leave SwiftUI to pick which one a tap means.
+/// The chevron ends the row, on the same x as the Dictus Pro card's below it, and the share
+/// button sits just to its left. The whole row is one button, chevron included, with the
+/// share button laid over a slot the row keeps empty for it, not nested inside: a button
+/// inside a button would leave SwiftUI to pick which one a tap means.
 struct HomeStatsCard: View {
     let stats: DictationStats
     let isPro: Bool
@@ -22,44 +24,61 @@ struct HomeStatsCard: View {
     private var isTappable: Bool { isPro || paywallVisible }
 
     var body: some View {
-        HStack(spacing: 8) {
-            Button {
-                if isPro { openStats() } else { openPaywall() }
-            } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: "chart.bar.fill")
-                        .font(.title3)
-                        .foregroundColor(.dictusAccent)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Last 7 days", comment: "Dictation stats (#728): the window of the Home figure and of the per-day bars.")
+        Button {
+            if isPro { openStats() } else { openPaywall() }
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "chart.bar.fill")
+                    .font(.title3)
+                    .foregroundColor(.dictusAccent)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Last 7 days", comment: "Dictation stats (#728): the window of the Home figure and of the per-day bars.")
+                        .font(.dictusCaption)
+                        .foregroundColor(.secondary)
+                    Text(DictationStatsCopy.words(stats.window.words))
+                        .font(.dictusSubheading)
+                        .foregroundColor(.primary)
+                    if let saved = stats.windowTimeSaved {
+                        Text(DictationStatsCopy.timeSaved(saved))
                             .font(.dictusCaption)
-                            .foregroundColor(.secondary)
-                        Text(DictationStatsCopy.words(stats.window.words))
-                            .font(.dictusSubheading)
-                            .foregroundColor(.primary)
-                        if let saved = stats.windowTimeSaved {
-                            Text(DictationStatsCopy.timeSaved(saved))
-                                .font(.dictusCaption)
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                    Spacer(minLength: 0)
-                    if isTappable {
-                        Image(systemName: isPro ? "chevron.right" : "lock.fill")
-                            .font(.footnote.weight(.semibold))
                             .foregroundColor(.secondary)
                     }
                 }
-                .contentShape(Rectangle())
+                Spacer(minLength: 0)
+                HStack(spacing: Self.shareSpacing) {
+                    DictationStatsShareGlyph().hidden()
+                    disclosure
+                }
             }
-            .buttonStyle(.plain)
-            .disabled(!isTappable)
-            .accessibilityIdentifier("home.stats.card")
-
-            DictationStatsShareButton(stats: stats)
-                .accessibilityIdentifier("home.stats.share")
+            .contentShape(Rectangle())
         }
-        .padding()
+        .buttonStyle(.plain)
+        .disabled(!isTappable)
+        .accessibilityIdentifier("home.stats.card")
+        .overlay(alignment: .trailing) {
+            // The row's own ending, drawn again with the share button visible and the
+            // chevron not: the two stay in step at every text size.
+            HStack(spacing: Self.shareSpacing) {
+                DictationStatsShareButton(stats: stats)
+                    .accessibilityIdentifier("home.stats.share")
+                disclosure.hidden()
+            }
+        }
+        .padding(16)
         .dictusGlass()
+    }
+
+    /// Between the share button's 44 pt target and the chevron.
+    private static let shareSpacing: CGFloat = 4
+
+    /// The chevron of the Dictus Pro card (`ProBannerView`), same size so both line up; a
+    /// lock when the tap opens the paywall.
+    @ViewBuilder
+    private var disclosure: some View {
+        if isTappable {
+            Image(systemName: isPro ? "chevron.right" : "lock.fill")
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
     }
 }
