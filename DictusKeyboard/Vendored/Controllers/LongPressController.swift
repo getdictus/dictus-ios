@@ -4,6 +4,9 @@
 
 import UIKit
 import DictusCore
+#if DEBUG
+import os
+#endif
 
 protocol LongPressOverlayDelegate: AnyObject {
     func longpress(didCreateOverlayContentView contentView: UIView)
@@ -62,6 +65,14 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
     /// was when the trackpad started, so a flip never changes a gesture under way.
     let followsOwnFingerOnly: Bool
 
+    /// The « Trackpad : vitesse d'Apple » Experiments switch as it acts (#1279,
+    /// `KeyboardFeatureSettings.isTrackpadApplePaceEffective`), read at each appearance like
+    /// `followsOwnFingerOnly`. `.hex` moves exactly as before the switch existed. Main thread only.
+    static var pace: TrackpadCursor.Pace = KeyboardFeatureSettings.Defaults.trackpadApplePace ? .apple : .hex
+
+    /// The pace this trackpad goes at: the switch as it was when the trackpad started.
+    let pace: TrackpadCursor.Pace
+
     /// The finger this trackpad follows, set when it starts, while `followsOwnFingerOnly`.
     private var finger: TrackpadFinger<ObjectIdentifier>?
 
@@ -80,6 +91,7 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
     init(touch: UITouch?, keyboardWidth: CGFloat) {
         self.touch = touch
         followsOwnFingerOnly = Self.followsOwnFingerOnly
+        pace = Self.pace
         wrapWidth = TrackpadCursor.wrapWidth(forWidth: keyboardWidth)
     }
 
@@ -96,7 +108,7 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
             lineHeight: font.lineHeight,
             width: Self.width
         )
-        gesture = TrackpadCursor.Gesture(state: state, at: point, time: touch?.timestamp ?? CACurrentMediaTime())
+        gesture = TrackpadCursor.Gesture(state: state, at: point, time: touch?.timestamp ?? CACurrentMediaTime(), pace: pace)
         if followsOwnFingerOnly {
             finger = TrackpadFinger(owner: touch.map(ObjectIdentifier.init), at: point)
         }
@@ -113,6 +125,9 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
         let own = followsOwnFingerOnly ? followedTouch(in: touches, in: view) : ownTouch(in: touches)
         guard let own else { return }
         let samples = event?.coalescedTouches(for: own) ?? [own]
+        #if DEBUG
+        traceEvent(samples.map(\.timestamp))
+        #endif
         for sample in samples {
             move(to: sample.location(in: view), at: sample.timestamp)
         }
@@ -137,6 +152,9 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
     public func touchesEnded(_ point: CGPoint) {
         if var gesture {
             let offset = gesture.lift(at: CACurrentMediaTime())
+            #if DEBUG
+            Self.trace.debug("trackpad lift offset=\(offset, privacy: .public)")
+            #endif
             self.gesture = gesture
             if offset != 0 { delegate?.longpress(movedCursor: offset) }
         }
@@ -188,11 +206,50 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
 
     private func move(to point: CGPoint, at time: TimeInterval) {
         guard var gesture, let delegate else { return }
+        #if DEBUG
+        let from = gesture.path.last
+        #endif
         let offset = gesture.move(to: point, at: time, context: delegate.longpressTextContext, width: Self.width)
+        #if DEBUG
+        if let from { traceMove(gesture, from: from, to: Sample(time: time, point: point), offset: offset) }
+        #endif
         self.gesture = gesture
         if offset != 0 { delegate.longpress(movedCursor: offset) }
         scheduleRefresh()
     }
+
+    #if DEBUG
+    // MARK: Trace (#1279, Debug builds only)
+
+    /// The trackpad's moves as the keyboard sees them, for comparing its speed with the
+    /// finger's: `log stream --level debug --predicate 'category == "trackpad"'`. Times in
+    /// milliseconds from the trackpad's start; no text, only numbers.
+    private static let trace = Logger(subsystem: "com.pivi.dictus", category: "trackpad")
+
+    private var traceStart: TimeInterval?
+
+    private func traceEvent(_ times: [TimeInterval]) {
+        guard let start = traceStart ?? gesture?.path.first?.time else { return }
+        traceStart = start
+        let stamps = times.map { String(format: "%.1f", ($0 - start) * 1000) }.joined(separator: ",")
+        Self.trace.debug("trackpad event samples=\(times.count, privacy: .public) t=[\(stamps, privacy: .public)]")
+    }
+
+    private typealias Sample = TrackpadCursor.Sample
+
+    /// One move, `from` the sample before it `to` this one: its own time and travel, the path
+    /// the speed was read on, the speed, the gain along a line, and the cursor's offset.
+    private func traceMove(_ gesture: TrackpadCursor.Gesture, from: Sample, to: Sample, offset: Int) {
+        guard let start = traceStart ?? gesture.path.first?.time else { return }
+        let line = String(
+            format: "trackpad move pace=\(gesture.pace) t=%.1f dt=%.1f dx=%.1f dy=%.1f path=%ld speed=%.0f gain=%.2f offset=%ld",
+            (to.time - start) * 1000, (to.time - from.time) * 1000,
+            to.point.x - from.point.x, to.point.y - from.point.y,
+            gesture.path.count, gesture.lastSpeed, gesture.lastGain, offset
+        )
+        Self.trace.debug("\(line, privacy: .public)")
+    }
+    #endif
 
     /// Hex settles the cursor again on the host's text and selection callbacks, which tell it
     /// the host has caught up with a move. Those callbacks reach Dictus in the view

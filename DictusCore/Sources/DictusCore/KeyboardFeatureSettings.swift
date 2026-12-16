@@ -79,6 +79,9 @@ public struct KeyboardFeatureSettings {
         /// An experiment (#950, Pierre, 2026-12-11): off, on the Experiments menu only (test
         /// builds), until a device test says the second finger no longer moves the cursor.
         public static let trackpadOwnFinger = false
+        /// An experiment (#1279, Pierre, 2026-12-16): off, on the Experiments menu only (test
+        /// builds), until a device test says fast drags and slants feel like Apple's.
+        public static let trackpadApplePace = false
         /// An experiment (#1089, touch study of 2026-12-15): off, on the Experiments menu only
         /// (test builds), until a device test says two thumbs landing together type both letters.
         public static let simultaneousTaps = false
@@ -216,6 +219,12 @@ public struct KeyboardFeatureSettings {
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardTrackpadOwnFinger) }
     }
 
+    /// The user's choice only. Whether it acts is `isTrackpadApplePaceEffective`.
+    public var trackpadApplePace: Bool {
+        get { bool(SharedKeys.keyboardTrackpadApplePace, default: Defaults.trackpadApplePace) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardTrackpadApplePace) }
+    }
+
     /// The user's choice only. Whether it acts is `isSimultaneousTapsEffective`.
     public var simultaneousTaps: Bool {
         get { bool(SharedKeys.keyboardSimultaneousTaps, default: Defaults.simultaneousTaps) }
@@ -311,6 +320,18 @@ public struct KeyboardFeatureSettings {
     /// happens on a TestFlight build, where an `offInRelease` switch would do nothing.
     public var isTrackpadOwnFingerEffective: Bool {
         Self.experiment(trackpadOwnFinger, default: Defaults.trackpadOwnFinger, on: channel)
+    }
+
+    /// Whether the space-bar trackpad goes at Apple's pace (#1279, `TrackpadCursor.Pace.apple`):
+    /// its Experiments switch, off by default, the user's choice in Debug and TestFlight builds
+    /// and its default in the App Store build, as every Experiments switch
+    /// (`experiment(_:default:on:)`). Off, the trackpad moves as develop did before the switch
+    /// existed (`TrackpadCursor.Pace.hex`).
+    ///
+    /// WHY the Experiments menu and not `offInRelease`: as for #950, the feel of a fast drag is
+    /// judged on a device, on a TestFlight build.
+    public var isTrackpadApplePaceEffective: Bool {
+        Self.experiment(trackpadApplePace, default: Defaults.trackpadApplePace, on: channel)
     }
 
     /// Whether fingers that land on letters in the same frame each type their letter (#1089,

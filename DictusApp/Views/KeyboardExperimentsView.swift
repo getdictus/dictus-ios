@@ -21,7 +21,7 @@ import DictusCore
 /// the English settings, the letter before the apostrophe, everyday French words, the
 /// suggestion bar, swipe typing and the paste pill are on by default and switched on the
 /// Keyboard page (`KeyboardSettingsView`), on every build. The trackpad's one-finger rule
-/// (#950) is the third keyboard experiment. The « iPad layout » switch
+/// (#950) is the third keyboard experiment, and Apple's pace for it (#1279) the next. The « iPad layout » switch
 /// (#1174) is the app's, not the keyboard's: it lives here because this is the one
 /// Experiments page. The « iPad keyboard » switch (#1178) is the keyboard's, Debug builds
 /// only, and so is « Local language model » (#996).
@@ -47,6 +47,11 @@ struct KeyboardExperimentsView: View {
     /// #950: while the space bar is a trackpad, a second finger moves nothing. Off by default.
     @AppStorage(SharedKeys.keyboardTrackpadOwnFinger, store: UserDefaults(suiteName: AppGroup.identifier))
     private var trackpadOwnFinger = KeyboardFeatureSettings.Defaults.trackpadOwnFinger
+
+    /// #1279: the space-bar trackpad goes as far as Apple's for a fast drag, and a drag along a
+    /// line stays on it. Off by default.
+    @AppStorage(SharedKeys.keyboardTrackpadApplePace, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var trackpadApplePace = KeyboardFeatureSettings.Defaults.trackpadApplePace
 
     /// #1089: fingers landing on letters at the same moment each type their letter. Off by default.
     @AppStorage(SharedKeys.keyboardSimultaneousTaps, store: UserDefaults(suiteName: AppGroup.identifier))
@@ -94,6 +99,7 @@ struct KeyboardExperimentsView: View {
             retroactiveCorrectionSection
             keyTargetsSection
             trackpadOwnFingerSection
+            trackpadApplePaceSection
             simultaneousTapsSection
             iPadLayoutSection
             #if DEBUG
@@ -190,6 +196,17 @@ struct KeyboardExperimentsView: View {
                 .accessibilityIdentifier("settings.keyboard.experiments.simultaneousTaps")
         } footer: {
             Text("Two fingers that touch two letters at the same moment type both letters, as the iPhone keyboard does.")
+        }
+    }
+
+    /// #1279: the space-bar trackpad at Apple's pace. The keyboard reads the switch at its next
+    /// appearance.
+    private var trackpadApplePaceSection: some View {
+        Section {
+            Toggle("Trackpad: Apple's speed", isOn: $trackpadApplePace)
+                .accessibilityIdentifier("settings.keyboard.experiments.trackpadApplePace")
+        } footer: {
+            Text("Hold the space bar and drag: a quick drag moves the cursor as far as Apple's keyboard does, and a drag along a line no longer slips onto the line above or below.")
         }
     }
 

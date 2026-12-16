@@ -77,6 +77,8 @@ extension DictusKeyboardBridge {
         RetroactiveChoice.refresh(settings)
         // #950: read here, it holds from the next trackpad.
         LongPressCursorMovementController.followsOwnFingerOnly = settings.isTrackpadOwnFingerEffective
+        // #1279: read here, it holds from the next trackpad.
+        LongPressCursorMovementController.pace = settings.isTrackpadApplePaceEffective ? .apple : .hex
         // #1089: read here, it holds from the next touch.
         GiellaKeyboardView.typesEveryLandingFinger = settings.isSimultaneousTapsEffective
         // The partner engine follows at the next `SuggestionState.setLanguage` (#1015).

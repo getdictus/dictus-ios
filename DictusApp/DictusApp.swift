@@ -392,6 +392,7 @@ struct DictusApp: App {
         Self.applyKeyboardDebugArgument("DictusDebugEnglishContractions") { KeyboardFeatureSettings().englishContractions = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugRetroactiveCorrection") { KeyboardFeatureSettings().retroactiveCorrection = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugTrackpadOwnFinger") { KeyboardFeatureSettings().trackpadOwnFinger = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugTrackpadApplePace") { KeyboardFeatureSettings().trackpadApplePace = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugSimultaneousTaps") { KeyboardFeatureSettings().simultaneousTaps = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugFrenchEverydayWords") { KeyboardFeatureSettings().frenchEverydayWords = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugIPadLayout") { KeyboardFeatureSettings().iPadLayout = $0 }
@@ -426,6 +427,7 @@ struct DictusApp: App {
     /// - `DictusDebugEnglishContractions`: English contractions from the word pairs (#1104).
     /// - `DictusDebugRetroactiveCorrection`: the next word corrects the word before it (#980).
     /// - `DictusDebugTrackpadOwnFinger`: the trackpad follows only its own finger (#950).
+    /// - `DictusDebugTrackpadApplePace`: the trackpad goes at Apple's pace (#1279).
     /// - `DictusDebugSimultaneousTaps`: fingers landing together each type their letter (#1089).
     /// - `DictusDebugIPadLayout`: the « iPad keyboard » switch (#1178), acting on an iPad only.
     /// - `DictusDebugSpokenNumbers`: dictated numbers in digits (#1068), read by this app.

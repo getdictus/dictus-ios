@@ -127,6 +127,10 @@ public enum SharedKeys {
     /// moves the cursor or ends it; any other finger is ignored (#950). See
     /// `KeyboardFeatureSettings.isTrackpadOwnFingerEffective`.
     public static let keyboardTrackpadOwnFinger = "dictus.keyboard.trackpadOwnFinger"
+    /// Bool, default false: the space-bar trackpad reads the finger's speed from its moves
+    /// alone and keeps a drag along a line on that line, to go as far as Apple's (#1279). See
+    /// `KeyboardFeatureSettings.isTrackpadApplePaceEffective`.
+    public static let keyboardTrackpadApplePace = "dictus.keyboard.trackpadApplePace"
     /// Bool, default false: fingers that land on letters in the same frame each type their
     /// letter; off, only the last one does (#1089). See
     /// `KeyboardFeatureSettings.isSimultaneousTapsEffective`.
