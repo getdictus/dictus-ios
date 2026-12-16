@@ -34,7 +34,7 @@ public enum SpeechEngine: String, Codable, Sendable {
     /// Cohere Transcribe 2 Nano, through FluidAudio's `CoherePipeline` (#1164). Its own case
     /// for Nemotron's reason: it takes the language as a prompt and is forced to it, so every
     /// rule keyed on the engine answers as for Whisper and Nemotron, not as for Parakeet.
-    /// Listed only while `CohereNanoExperiment` is on.
+    /// Listed in the Models screen like every model since #1247.
     case cohere = "CO"
 
     /// Human-readable name for UI display.

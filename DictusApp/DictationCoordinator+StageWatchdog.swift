@@ -9,6 +9,20 @@ import Foundation
 import UIKit
 import DictusCore
 
+/// One stopped dictation, as its failure's log line describes it (#1247). An object per
+/// dictation, so a cancelled task that finishes late cannot write over the next one's.
+@MainActor
+final class DictationRun {
+    var stage = DictationFailureStage.beforeTranscription
+    /// The model it asked for: the one selected at the stop, so a cancel before the load names
+    /// it and not the model still loaded, then the one its load resolves to. A model picked
+    /// while it transcribes does not change it.
+    var model = ActiveSpeechEngine.current()?.identifier
+    /// Its task ended.
+    var isOver = false
+    var wasAbandoned = false
+}
+
 extension DictationCoordinator {
 
     /// Length of the recording being transcribed, read by the transcription watchdog
@@ -99,8 +113,45 @@ extension DictationCoordinator {
     /// the failure every other lost dictation already reports, which the keyboard
     /// holds until the user acts.
     func endStuckStage() {
+        // `watchdogReset` names the stage, not the model (#1247): said here, before the
+        // cancel, so a timed-out dictation carries the model it was waiting on.
+        PersistentLog.log(.diagnosticProbe(
+            component: "DictationCoordinator", instanceID: status.rawValue,
+            action: "stageTimedOut", details: "model=\(failureModelLabel(of: dictationRun))"
+        ))
         cancelDictation()
         handleError(DictationFailureMessage.unexplainedFailure)
+    }
+
+    /// The model a failed dictation was using, for its log line (#1247).
+    private func failureModelLabel(of run: DictationRun?) -> String {
+        DictationFailureStage.modelLabel(
+            requested: run?.model, loaded: currentModelName,
+            active: defaults.string(forKey: SharedKeys.activeModel))
+    }
+
+    /// Log an error a dictation's task ended on, unless another line already says it (#1247):
+    /// `TranscriptionService` logs its own, and `logAbandonedDictation` logged the cancellation
+    /// of an abandoned run.
+    func logFailure(_ error: Error, of run: DictationRun) {
+        guard run.stage != .transcription, !(run.wasAbandoned && error is CancellationError) else { return }
+        PersistentLog.log(.dictationFailed(error: "stage=\(run.stage.rawValue) model=\(failureModelLabel(of: run)) "
+            + DictationFailureMessage.diagnostic(for: error)))
+    }
+
+    /// Log the dictation a cancel, an interruption or a new dictation is about to abandon (#1247).
+    ///
+    /// WHY AT THE TEARDOWN and not in the dictation's task: the task can end without throwing,
+    /// on a post-roll that lost its recording or at the abandoned-session guard. Called before
+    /// the session is abandoned. A cancel while still recording logs nothing here: no model
+    /// was at work.
+    func logAbandonedDictation(reason: String) {
+        guard let run = dictationRun, !run.isOver, !run.wasAbandoned else { return }
+        run.wasAbandoned = true
+        PersistentLog.log(.diagnosticProbe(
+            component: "DictationCoordinator", instanceID: run.stage.rawValue,
+            action: "dictationAbandoned", details: "reason=\(reason) model=\(failureModelLabel(of: run))"
+        ))
     }
 
     func stopStageWatchdog() {

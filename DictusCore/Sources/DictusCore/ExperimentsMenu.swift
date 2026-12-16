@@ -24,10 +24,9 @@ import Foundation
 /// reads as the App Store: the menu is hidden and the switches are at their default.
 ///
 /// WHO GOES THROUGH IT: `KeyboardFeatureSettings.experiment` (adaptive touch, the retroactive
-/// correction, numbers in digits, predictive key targets), `CohereNanoExperiment`,
-/// `AccentSettings` (the two accent switches) and the app's « iPad layout » (`MainTabView`).
-/// The « iPad keyboard » switch is stricter and needs no call: it acts in Debug builds only
-/// (`isIPadLayoutEffective`).
+/// correction, numbers in digits, predictive key targets), `AccentSettings` (the two accent
+/// switches) and the app's « iPad layout » (`MainTabView`). The « iPad keyboard » switch is
+/// stricter and needs no call: it acts in Debug builds only (`isIPadLayoutEffective`).
 ///
 /// LIMIT: the receipt cannot tell an internal TestFlight tester from an external one (the
 /// Public Beta group); both read `sandboxReceipt`, so both get the menu and their choices.

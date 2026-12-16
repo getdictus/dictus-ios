@@ -1600,31 +1600,8 @@
         }
       }
     },
-    "Cohere Nano model" : {
-      "comment" : "Settings › Keyboard › Experiments: toggle that offers Cohere Transcribe 2 Nano on the Models screen (#1164).",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cohere-Nano-Modell"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modelo Cohere Nano"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modèle Cohere Nano"
-          }
-        }
-      }
-    },
     "Cohere: transcription engine developed by Cohere that transcribes in the language chosen in Settings. Cohere Transcribe 2 Nano model, 14 languages." : {
-      "comment" : "Models screen: engine paragraph, shown while the Cohere Nano experiment is on (#1164).",
+      "comment" : "Models screen: engine paragraph about Cohere Nano (#1164).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2287,29 +2264,6 @@
         }
       }
     },
-    "Offers Cohere Transcribe 2 Nano in Models, to download and dictate with from the app and the keyboard. TestFlight and Debug builds only." : {
-      "comment" : "Settings › Keyboard › Experiments: footer under Cohere Nano model (#1164).",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bietet Cohere Transcribe 2 Nano unter Modelle an, zum Laden und Diktieren in der App und auf der Tastatur. Nur in TestFlight- und Debug-Builds."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ofrece Cohere Transcribe 2 Nano en Modelos, para descargarlo y dictar desde la app y el teclado. Solo en compilaciones TestFlight y Debug."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Propose Cohere Transcribe 2 Nano dans Modèles, à télécharger pour dicter depuis l’app et le clavier. Builds TestFlight et Debug uniquement."
-          }
-        }
-      }
-    },
     "Two fingers that touch two letters at the same moment type both letters, as the iPhone keyboard does." : {
       "comment" : "Settings › Keyboard › Experiments: footer of the « Simultaneous fingers » toggle (#1089).",
       "localizations" : {
@@ -2373,6 +2327,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sur un iPad uniquement. Rien ne change encore : le clavier ne lit pas encore ce réglage. Builds Debug uniquement."
+          }
+        }
+      }
+    },
+    "Local language model" : {
+      "comment" : "Settings › Experiments, Debug builds only: switch for the keyboard's local language model (#996).",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèle de langue local"
+          }
+        }
+      }
+    },
+    "Model file missing: the keyboard types as today." : {
+      "comment" : "Settings › Experiments, Debug builds only: shown under the local language model switch when its model file is not in the App Group (#996).",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichier du modèle absent : le clavier tape comme aujourd'hui."
+          }
+        }
+      }
+    },
+    "A small model on the iPhone reorders the space bar's corrections and suggests the next word. The model file is not in the app: copy it to the keyboard-lm folder of the App Group. Debug builds only." : {
+      "comment" : "Settings › Experiments, Debug builds only: footer of the local language model switch (#996).",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un petit modèle sur l'iPhone réordonne les corrections de la barre d'espace et propose le mot suivant. Le fichier du modèle n'est pas dans l'app : copiez-le dans le dossier keyboard-lm de l'App Group. Builds Debug uniquement."
           }
         }
       }
