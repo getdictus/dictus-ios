@@ -177,7 +177,7 @@ struct DictationStatsDayBars: View {
                         VStack {
                             Spacer(minLength: 0)
                             RoundedRectangle(cornerRadius: 4)
-                                .fill(day.totals.words > 0 ? Color.dictusAccent : Color.secondary.opacity(0.25))
+                                .fill(day.totals.words > 0 ? Color.dictusAccentSurface : Color.secondary.opacity(0.25))
                                 .frame(height: max(4, proxy.size.height * CGFloat(day.totals.words) / CGFloat(busiest)))
                         }
                     }
