@@ -3,7 +3,8 @@
 overlapping exports, a collapsed `repeated=N` line, an invalid repeat, two identical lines, a
 session past midnight UTC, a malformed line) and daily totals (an A/B/A end-of-protocol
 export, undos taken by the day and state of their correction, the JSON file, an overlap
-between them, a malformed entry).
+between them, two snapshots with equal sessions but a later origin undo, a malformed
+entry).
 
     python3 -I tools/typing-session-report/test_typing_session_report.py
 """
@@ -25,6 +26,8 @@ FINAL = os.path.join(HERE, "fixtures", "ab-protocol-final-export.log")
 DAILY_JSON = os.path.join(HERE, "fixtures", "typing-session-daily.json")
 INVALID_REPEAT = os.path.join(HERE, "fixtures", "invalid-repeat.log")
 IDENTICAL = os.path.join(HERE, "fixtures", "identical-sessions.log")
+MONDAY = os.path.join(HERE, "fixtures", "monday-export.log")
+TUESDAY = os.path.join(HERE, "fixtures", "tuesday-export.log")
 
 
 def run(*paths, tz="Europe/Paris"):
@@ -188,6 +191,15 @@ class DailyTotalsTests(unittest.TestCase):
         by_day = {(r[0], r[1]): r[3] for r in days}
         self.assertEqual(by_day[("2026-12-15", "on")], "30")  # the export's 30, not the file's 15
         self.assertEqual(by_day[("2026-12-14", "on")], "2")   # only in the file
+
+    def test_an_undo_that_adds_no_session_survives_the_overlap(self):
+        # Tuesday's export holds Monday's entry with the same 3 sessions but one more origin
+        # undo: a revision of Monday undone on Tuesday. Whatever the order, the undo stays.
+        for paths in ((MONDAY, TUESDAY), (TUESDAY, MONDAY)):
+            days = rows(run(*paths), "Daily totals: per day (Europe/Paris) and switch state")
+            monday = next(r for r in days if r[0] == "2026-12-14")
+            self.assertEqual(monday[3], "3")
+            self.assertEqual(monday[11:14], ["2", "1", "50.0"])
 
     def test_an_unreadable_json_file_is_skipped(self):
         import tempfile

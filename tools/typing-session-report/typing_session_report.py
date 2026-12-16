@@ -26,8 +26,8 @@ Inputs are any mix of exports and JSON files. A session line counts as many time
 occurs in the export holding it most: two sessions can write the same line, but overlapping
 exports do not double it. A collapsed `... repeated=N` line counts N sessions; a line with an
 invalid N is skipped, like any malformed line. Daily totals are
-cumulative, so for a day and state found in several inputs the one with the most sessions
-(the latest) is kept.
+cumulative and only grow, so for a day and state found in several inputs each count's
+largest value (the latest) is kept.
 
 Days of the daily totals are Europe/Paris, as the keyboard counts them. Days of the session
 lines are Europe/Paris by default too (`--tz UTC` for UTC).
@@ -148,15 +148,21 @@ def read_inputs(paths):
     in the same second with the same counts (only consecutive repeats are collapsed), so each
     is counted as often as it occurs in the input holding it most: overlapping exports count
     it once per occurrence, not once per export. Daily entries: per (day, adaptive, retro),
-    the one with the most sessions."""
+    each count's largest value across the inputs. An entry only grows, but not all at once:
+    an undo on Tuesday raises Monday's origin undos without adding a Monday session, so two
+    snapshots with equal sessions can still differ."""
     occurrences: Counter = Counter()
     parsed_lines = {}
     daily = {}
 
     def keep(entry):
         key = entry[:3]
-        if key not in daily or entry[3] > daily[key][3]:
+        if key not in daily:
             daily[key] = entry
+            return
+        held = daily[key]
+        counts = {name: max(held[4][name], entry[4][name]) for name in COUNTS}
+        daily[key] = (*key, max(held[3], entry[3]), counts)
 
     for path in paths:
         with open(path, encoding="utf-8", errors="replace") as handle:

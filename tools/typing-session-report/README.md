@@ -55,8 +55,9 @@ python3 tools/typing-session-report/typing_session_report.py --tz UTC dictus-log
   undone.
 - Daily totals are Europe/Paris days, as the keyboard counts them. Session lines are counted
   in Europe/Paris by default; `--tz UTC` (or any IANA zone) changes that.
-- Daily totals are cumulative. When a day and state appear in several inputs, the entry with
-  the most sessions (the latest) is kept.
+- Daily totals are cumulative and only grow. When a day and state appear in several inputs,
+  each count's largest value (the latest) is kept: an undo on Tuesday raises Monday's
+  `origin…` count without adding a Monday session.
 - A session line found in more than one export counts once per occurrence in the export
   that holds it most often: two sessions that wrote the same line stay two, and giving the
   same export twice does not double them. A collapsed `... repeated=N` line counts N

@@ -15,20 +15,17 @@ final class TypingSessionDailyTotalsTests: XCTestCase {
     private func session(keys: Int = 10, backspaces: Int = 1, adaptive: Bool = true, retro: Bool = false,
                          autocorrections: Int = 0, undone: Int = 0, picked: Int = 0,
                          retroRevisions: Int = 0, retroUndone: Int = 0) -> TypingSessionCounters {
-        // Corrections applied the morning of the 14th, when the tests end their sessions, so
-        // an undo's origin row is the session's own.
-        let appliedAt = Date(timeIntervalSince1970: 1_797_235_200) // 2026-12-14T08:00:00Z
         var counters = TypingSessionCounters()
         counters.configured(adaptive: adaptive, retro: retro)
         for _ in 0..<keys { counters.keyTyped() }
         for _ in 0..<backspaces { counters.backspaced() }
         for index in 0..<autocorrections {
-            counters.correctionApplied(.autocorrection, at: appliedAt)
+            counters.correctionApplied(.autocorrection)
             if index < undone { counters.correctionUndone() }
         }
         for _ in 0..<picked { counters.suggestionPicked() }
         for index in 0..<retroRevisions {
-            counters.correctionApplied(.retroRevision, at: appliedAt)
+            counters.correctionApplied(.retroRevision)
             if index < retroUndone { counters.correctionUndone() }
         }
         return counters
@@ -96,6 +93,15 @@ final class TypingSessionDailyTotalsTests: XCTestCase {
 
     // MARK: - Undo attribution
 
+    /// The keyboard's order at a session end (`TypingSessionLog.end`): one date for the
+    /// totals and for the chip that may outlive the session.
+    private func endSession(_ counters: inout TypingSessionCounters, in totals: inout TypingSessionDailyTotals,
+                            at date: Date) {
+        let session = counters
+        _ = counters.end(at: date)
+        totals.add(session, endedAt: date)
+    }
+
     /// A revision made on the 14th with retro on, undone on the 15th after both switches went
     /// off: the undoing session's row counts the tap, the 14th's row counts the undo of its
     /// own revision, the one its undo rate needs.
@@ -103,15 +109,14 @@ final class TypingSessionDailyTotalsTests: XCTestCase {
         var counters = TypingSessionCounters()
         counters.configured(adaptive: true, retro: true)
         for _ in 0..<5 { counters.keyTyped() }
-        counters.correctionApplied(.retroRevision, at: try utc("2026-12-14T22:00:00Z"))
+        counters.correctionApplied(.retroRevision)
         var totals = TypingSessionDailyTotals()
-        totals.add(counters, endedAt: try utc("2026-12-14T22:00:00Z"))
-        _ = counters.end()
+        endSession(&counters, in: &totals, at: try utc("2026-12-14T22:00:00Z"))
 
         counters.configured(adaptive: false, retro: false)
         counters.keyTyped()
         counters.correctionUndone()
-        totals.add(counters, endedAt: try utc("2026-12-15T08:00:00Z"))
+        endSession(&counters, in: &totals, at: try utc("2026-12-15T08:00:00Z"))
 
         let origin = try XCTUnwrap(totals.entries.first { $0.day == "2026-12-14" })
         let undoing = try XCTUnwrap(totals.entries.first { $0.day == "2026-12-15" })
@@ -122,22 +127,55 @@ final class TypingSessionDailyTotalsTests: XCTestCase {
 
     /// Same day, a switch flipped between the autocorrection and its undo.
     func testAnUndoAfterASwitchChangeIsCreditedToTheFormerState() throws {
-        let morning = try utc("2026-12-14T08:00:00Z")
         var counters = TypingSessionCounters()
         counters.configured(adaptive: true, retro: false)
-        counters.correctionApplied(.autocorrection, at: morning)
+        counters.correctionApplied(.autocorrection)
         var totals = TypingSessionDailyTotals()
-        totals.add(counters, endedAt: morning)
-        _ = counters.end()
+        endSession(&counters, in: &totals, at: try utc("2026-12-14T08:00:00Z"))
 
         counters.configured(adaptive: false, retro: false)
         counters.correctionUndone()
-        totals.add(counters, endedAt: try utc("2026-12-14T09:00:00Z"))
+        endSession(&counters, in: &totals, at: try utc("2026-12-14T09:00:00Z"))
 
         let on = try XCTUnwrap(totals.entries.first { $0.adaptive })
         let off = try XCTUnwrap(totals.entries.first { !$0.adaptive })
         XCTAssertEqual([on.autocorrections, on.autocorrectionsUndone, on.originAutocorrectionsUndone], [1, 0, 1])
         XCTAssertEqual([off.autocorrections, off.autocorrectionsUndone, off.originAutocorrectionsUndone], [0, 1, 0])
+    }
+
+    /// One session across Paris midnight: an autocorrection at 23:59 on the 14th, undone at
+    /// 00:01, the keyboard dismissed at 00:02. Correction and undo land in the same entry,
+    /// the 15th's, where the session's counts go: the rate is 1 / 1, with no undo left on the
+    /// 14th without its correction.
+    func testASessionAcrossMidnightKeepsTheUndoWithItsCorrection() throws {
+        var counters = TypingSessionCounters()
+        counters.configured(adaptive: true, retro: false)
+        counters.keyTyped()
+        counters.correctionApplied(.autocorrection) // 22:59Z, 23:59 in Paris
+        counters.correctionUndone() // 23:01Z, 00:01 in Paris
+        var totals = TypingSessionDailyTotals()
+        endSession(&counters, in: &totals, at: try utc("2026-12-14T23:02:00Z"))
+
+        XCTAssertEqual(totals.entries.map(\.day), ["2026-12-15"])
+        let entry = try XCTUnwrap(totals.entries.first)
+        XCTAssertEqual([entry.autocorrections, entry.autocorrectionsUndone, entry.originAutocorrectionsUndone], [1, 1, 1])
+    }
+
+    /// The chip's entry is the one its session went to, even when a later session ends on
+    /// another day: a correction counted on the 15th (its session ended after midnight) and
+    /// undone in a session of the 15th stays with the 15th.
+    func testACarriedChipFollowsItsSessionsEntryNotTheClock() throws {
+        var counters = TypingSessionCounters()
+        counters.configured(adaptive: true, retro: true)
+        counters.correctionApplied(.retroRevision) // before midnight
+        var totals = TypingSessionDailyTotals()
+        endSession(&counters, in: &totals, at: try utc("2026-12-14T23:02:00Z")) // 00:02 in Paris
+        counters.correctionUndone()
+        endSession(&counters, in: &totals, at: try utc("2026-12-15T07:00:00Z"))
+
+        XCTAssertEqual(totals.entries.map(\.day), ["2026-12-15"])
+        let entry = try XCTUnwrap(totals.entries.first)
+        XCTAssertEqual([entry.sessions, entry.retroRevisions, entry.retroUndone, entry.originRetroUndone], [2, 1, 1, 1])
     }
 
     func testAnEmptySessionAddsNothing() throws {

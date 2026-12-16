@@ -157,22 +157,32 @@ final class TypingSessionCountersTests: XCTestCase {
         XCTAssertEqual(counters.retroRevisions, 0)
     }
 
-    /// The undo remembers the correction's time and switch state, not the undoing session's,
-    /// so the daily totals can credit it to the correction's row (#1250 review).
-    func testAnUndoKeepsTheDayAndStateOfItsCorrection() {
-        let appliedAt = Date(timeIntervalSince1970: 1_800_000_000)
+    /// A chip that outlives its session remembers that session's entry (its end, its
+    /// switches), where its correction was counted, not the undoing session's (#1250 review).
+    func testAnUndoInALaterSessionPointsAtTheSessionThatCountedItsCorrection() {
+        let firstEnd = Date(timeIntervalSince1970: 1_800_000_000)
         var counters = TypingSessionCounters()
         counters.configured(adaptive: true, retro: true)
-        counters.correctionApplied(.retroRevision, at: appliedAt)
-        _ = counters.end()
+        counters.correctionApplied(.retroRevision)
+        _ = counters.end(at: firstEnd)
         counters.configured(adaptive: false, retro: false)
+        _ = counters.end(at: firstEnd.addingTimeInterval(60)) // an empty session in between
         counters.correctionUndone()
         XCTAssertEqual(counters.undone, [
-            .init(correction: .retroRevision, appliedAt: appliedAt, adaptive: true, retro: true)
+            .init(correction: .retroRevision, countedIn: .init(endedAt: firstEnd, adaptive: true, retro: true))
         ])
         // The session that recorded them hands them over once: the next starts without.
         _ = counters.end()
         XCTAssertTrue(counters.undone.isEmpty)
+    }
+
+    /// Undone in the session that made it: the correction and its undo share that session's
+    /// entry, whatever the clock said when each happened.
+    func testAnUndoInTheSameSessionPointsAtThatSession() {
+        var counters = TypingSessionCounters()
+        counters.correctionApplied(.autocorrection)
+        counters.correctionUndone()
+        XCTAssertEqual(counters.undone, [.init(correction: .autocorrection, countedIn: nil)])
     }
 
     func testATextReplacementUndoIsNotListed() {

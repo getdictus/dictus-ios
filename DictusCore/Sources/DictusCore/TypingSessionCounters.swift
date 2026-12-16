@@ -31,16 +31,24 @@ public struct TypingSessionCounters: Equatable, Sendable {
         case textReplacement
     }
 
-    /// A correction the undo chip took back, with what it was attributed to when it was
-    /// applied: its time (for its day) and the switches it ran with. The chip can outlive its
-    /// session, across a switch change or midnight; an undo rate's numerator must count the
-    /// undo against the correction's own day and state, not the session that tapped it (#1250
-    /// review). Counts and switch states only.
-    public struct UndoneCorrection: Equatable, Sendable {
-        public let correction: Correction
-        public let appliedAt: Date
+    /// The daily-totals entry a session's counts went to: the time it ended (for its day) and
+    /// the switches it ran with.
+    public struct Bucket: Equatable, Sendable {
+        public let endedAt: Date
         public let adaptive: Bool
         public let retro: Bool
+    }
+
+    /// A correction the undo chip took back, with the entry its correction was counted in.
+    /// An undo rate's numerator must sit with its denominator: the chip can outlive its
+    /// session, across a switch change or midnight, and its undo then belongs to the entry of
+    /// the session that counted the correction, not to the one that tapped it (#1250 review).
+    /// Counts and switch states only.
+    public struct UndoneCorrection: Equatable, Sendable {
+        public let correction: Correction
+        /// Where the correction was counted: nil when it was this same session, whose own
+        /// entry it then shares, set by `end(at:)` when the chip outlives its session.
+        public let countedIn: Bucket?
     }
 
     /// Character keys: letters, digits, punctuation, the accent key and the space bar.
@@ -59,25 +67,25 @@ public struct TypingSessionCounters: Equatable, Sendable {
     public private(set) var retroUndone = 0
 
     /// The two switches as they act this session (`isAdaptiveTouchEffective`,
-    /// `isRetroactiveCorrectionEffective`), read at each appearance. Kept across `end()`:
+    /// `isRetroactiveCorrectionEffective`), read when it appears. Kept across `end()`:
     /// they describe the keyboard, not the session's typing.
     public private(set) var adaptive = false
     public private(set) var retro = false
 
-    /// The undos of this session, each with its correction's day and switches
+    /// The undos of this session, each with the entry its correction was counted in
     /// (`TypingSessionDailyTotals` counts them there). `autocorrectionsUndone` and
     /// `retroUndone` stay the session's own taps.
     public private(set) var undone: [UndoneCorrection] = []
 
     /// What the undo chip on screen would take back, so an undo is counted against the right
-    /// feature, day and state. Kept across `end()`: the chip can outlive a session.
+    /// feature and entry. Kept across `end(at:)`: the chip can outlive a session.
     private var undoChip: UndoneCorrection?
 
     public init() {}
 
     // MARK: - Events
 
-    /// The switches were read (a new keyboard view, an appearance).
+    /// The switches were read for the session that is starting.
     public mutating func configured(adaptive: Bool, retro: Bool) {
         self.adaptive = adaptive
         self.retro = retro
@@ -93,15 +101,14 @@ public struct TypingSessionCounters: Equatable, Sendable {
         backspaces += 1
     }
 
-    /// The space bar or a punctuation mark wrote `correction` at `date` and armed the undo chip
-    /// with it, under the switches read for this session.
-    public mutating func correctionApplied(_ correction: Correction, at date: Date = Date()) {
+    /// The space bar or a punctuation mark wrote `correction` and armed the undo chip with it.
+    public mutating func correctionApplied(_ correction: Correction) {
         switch correction {
         case .autocorrection: autocorrections += 1
         case .retroRevision: retroRevisions += 1
         case .textReplacement: break
         }
-        undoChip = UndoneCorrection(correction: correction, appliedAt: date, adaptive: adaptive, retro: retro)
+        undoChip = UndoneCorrection(correction: correction, countedIn: nil)
     }
 
     /// The undo chip put the typed text back. Counted against what armed the chip; an undo
@@ -130,15 +137,21 @@ public struct TypingSessionCounters: Equatable, Sendable {
             && suggestionsPicked == 0 && retroRevisions == 0 && retroUndone == 0
     }
 
-    /// Ends the session: returns its `typingSession` event, nil when nothing was counted, and
-    /// starts the next session at zero (`undone` included). The switches and the undo chip
-    /// carry over.
-    public mutating func end() -> LogEvent? {
+    /// Ends the session at `date`: returns its `typingSession` event, nil when nothing was
+    /// counted, and starts the next session at zero (`undone` included). The switches and the
+    /// undo chip carry over; a chip armed this session remembers this session's entry
+    /// (`date`, switches), where the daily totals count its correction.
+    public mutating func end(at date: Date = Date()) -> LogEvent? {
         let event: LogEvent? = isEmpty ? nil : .typingSession(self)
         var next = TypingSessionCounters()
         next.adaptive = adaptive
         next.retro = retro
-        next.undoChip = undoChip
+        if let chip = undoChip {
+            next.undoChip = chip.countedIn != nil ? chip : UndoneCorrection(
+                correction: chip.correction,
+                countedIn: Bucket(endedAt: date, adaptive: adaptive, retro: retro)
+            )
+        }
         self = next
         return event
     }

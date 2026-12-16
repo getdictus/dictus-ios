@@ -88,7 +88,7 @@ extension DictusKeyboardBridge {
         PersistentLog.log(.spatialAutocorrectConfigured(on: isOn, channel: channel, trigger: trigger))
         PersistentLog.log(.adaptiveTouchConfigured(on: adaptiveOn, trigger: trigger))
         PersistentLog.log(.retroactiveCorrectionConfigured(on: RetroactiveChoice.isOn, trigger: trigger))
-        TypingSessionLog.counters.configured(adaptive: adaptiveOn, retro: RetroactiveChoice.isOn)
+        if trigger == "viewWillAppear" { TypingSessionLog.appeared(adaptive: adaptiveOn, retro: RetroactiveChoice.isOn) }
         // #1081: what it learned, from the learner in memory (the App Group file while off),
         // once per appearance and never per keystroke.
         PersistentLog.log(AdaptiveTouchSwitch.statusEvent())

@@ -28,11 +28,12 @@ public struct TypingSessionDailyTotals: Codable, Equatable, Sendable {
         public var suggestionsPicked = 0
         public var retroRevisions = 0
         public var retroUndone = 0
-        /// Undos of the autocorrections and the retro revisions this day and state applied,
-        /// whenever and under whichever state the chip was tapped: the undo rates' numerators.
-        /// `autocorrectionsUndone` and `retroUndone` are the taps of this row's sessions, as
-        /// the `typingSession` lines count them; the two differ only when a chip outlived its
-        /// session across midnight or a switch change (#1250 review).
+        /// Undos of the autocorrections and the retro revisions counted in this entry,
+        /// whenever and under whichever state the chip was tapped: the undo rates' numerators,
+        /// always in the entry of their denominator. `autocorrectionsUndone` and `retroUndone`
+        /// are the taps of this entry's sessions, as the `typingSession` lines count them; the
+        /// two differ only when a chip outlived its session across midnight or a switch change
+        /// (#1250 review).
         public var originAutocorrectionsUndone = 0
         public var originRetroUndone = 0
 
@@ -81,15 +82,18 @@ public struct TypingSessionDailyTotals: Codable, Equatable, Sendable {
     /// then drops the days older than `retentionDays`. An empty session adds nothing, as it
     /// writes no `typingSession` line.
     ///
-    /// Each undo of the session is also counted against the day and state of the correction
-    /// it took back (`originAutocorrectionsUndone`, `originRetroUndone`), which can be another
-    /// entry when the chip outlived a session.
+    /// Each undo of the session is also counted in the entry its correction was counted in
+    /// (`originAutocorrectionsUndone`, `originRetroUndone`): this session's own for a
+    /// correction made in it, even one made before midnight in a session that ended after,
+    /// and an earlier session's entry when the chip outlived that session.
     public mutating func add(_ session: TypingSessionCounters, endedAt date: Date) {
         guard !session.isEmpty else { return }
         let own = index(day: Self.day(of: date), adaptive: session.adaptive, retro: session.retro)
         entries[own].add(session)
         for undo in session.undone {
-            let origin = index(day: Self.day(of: undo.appliedAt), adaptive: undo.adaptive, retro: undo.retro)
+            let origin = undo.countedIn.map {
+                index(day: Self.day(of: $0.endedAt), adaptive: $0.adaptive, retro: $0.retro)
+            } ?? own
             switch undo.correction {
             case .autocorrection: entries[origin].originAutocorrectionsUndone += 1
             case .retroRevision: entries[origin].originRetroUndone += 1
