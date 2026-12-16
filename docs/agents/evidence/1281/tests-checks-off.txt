@@ -1,0 +1,20 @@
+	 Executed 1 test, with 4 failures (0 unexpected) in 0.492 (0.492) seconds
+	 Executed 15 tests, with 27 failures (0 unexpected) in 1.186 (1.188) seconds
+	 Executed 16 tests, with 31 failures (0 unexpected) in 1.679 (1.680) seconds
+	 Executed 16 tests, with 31 failures (0 unexpected) in 1.679 (1.681) seconds
+Test Case '-[TranscriptionHistoryStoreTests testAppendingAnIdAlreadyInHistoryKeepsTheRecordThatIsThere]' failed (0.492 seconds).
+Test Case '-[VoiceNoteLedgerTests testAClearKeepsEverythingWhenTheQueueCannotBeWritten]' failed (0.014 seconds).
+Test Case '-[VoiceNoteLedgerTests testAClearTakesTheNoteSavedSinceTheScreenWasDrawn]' failed (0.013 seconds).
+Test Case '-[VoiceNoteLedgerTests testADeleteAskedRightAfterTheMembershipCheckWins]' passed (0.521 seconds).
+Test Case '-[VoiceNoteLedgerTests testADeleteKeepsTheRecordWhenTheQueueCannotBeWritten]' failed (0.020 seconds).
+Test Case '-[VoiceNoteLedgerTests testADeletionHistoryCannotWriteIsReportedAndKeepsTheRecords]' passed (0.005 seconds).
+Test Case '-[VoiceNoteLedgerTests testADictationIsDeletedWhateverTheQueue]' passed (0.009 seconds).
+Test Case '-[VoiceNoteLedgerTests testAFinishedNoteIsSavedLeavesTheQueueAndReachesTheKeyboard]' passed (0.007 seconds).
+Test Case '-[VoiceNoteLedgerTests testANoteDeletedAfterAFailedQueueWriteDoesNotComeBack]' failed (0.011 seconds).
+Test Case '-[VoiceNoteLedgerTests testANoteDeletedDuringItsTranscriptionIsNotSaved]' failed (0.010 seconds).
+Test Case '-[VoiceNoteLedgerTests testANoteWhoseSidecarStayedInTheInboxDoesNotComeBack]' failed (0.008 seconds).
+Test Case '-[VoiceNoteLedgerTests testARecordKeptAfterAFailedQueueWriteIsNotSavedTwice]' failed (0.008 seconds).
+Test Case '-[VoiceNoteLedgerTests testASaveAskedDuringAClearWaitsForItsEnd]' failed (0.523 seconds).
+Test Case '-[VoiceNoteLedgerTests testClearingHistoryAfterAFailedQueueWriteBringsNothingBack]' failed (0.018 seconds).
+Test Case '-[VoiceNoteLedgerTests testClearingReachesARecordThatNeverMadeItToTheFile]' failed (0.012 seconds).
+Test Case '-[VoiceNoteLedgerTests testWithHistoryOffTheQueueKeepsTheTranscript]' passed (0.006 seconds).
