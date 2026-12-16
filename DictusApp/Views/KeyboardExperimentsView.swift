@@ -78,11 +78,6 @@ struct KeyboardExperimentsView: View {
     @AppStorage(AccentSettings.Keys.proPaletteSwitch, store: AccentSettings.switchStore)
     private var proPalette = AccentSettings.Defaults.proPaletteSwitch
 
-    /// The « Cohere Nano model » switch (#1164): offers Cohere Transcribe 2 Nano on the Models
-    /// screen. Read by `ModelManagerView` through `CohereNanoExperiment`; test builds only.
-    @AppStorage(CohereNanoExperiment.switchKey, store: UserDefaults(suiteName: AppGroup.identifier))
-    private var cohereNano = CohereNanoExperiment.defaultValue
-
     @State private var showAdaptiveTouchResetConfirmation = false
 
     /// What the keyboard has learned so far, from the App Group file it writes each time it
@@ -106,9 +101,6 @@ struct KeyboardExperimentsView: View {
             languageModelSection
             #endif
             spokenNumbersSection
-            if CohereNanoExperiment.isSwitchAvailable(on: .current) {
-                cohereNanoSection
-            }
             if AccentSettings.forThisProcess().areSwitchesAvailable {
                 accentSection
             }
@@ -312,19 +304,6 @@ struct KeyboardExperimentsView: View {
                 .accessibilityIdentifier("settings.keyboard.experiments.spokenNumbers")
         } footer: {
             Text("Dictated numbers, dates and times are written in digits: “twenty-three euros” becomes “23 euros”. French and English only.")
-        }
-    }
-
-    /// Cohere Transcribe 2 Nano on the Models screen (#1164). A dictation model, here because
-    /// this is the page for features under test; DictusApp reads it, not the keyboard. Once a
-    /// Nano is downloaded it stays in the Models screen's « Downloaded » section whatever
-    /// this switch says (`CohereNanoExperiment`).
-    private var cohereNanoSection: some View {
-        Section {
-            Toggle("Cohere Nano model", isOn: $cohereNano)
-                .accessibilityIdentifier("settings.keyboard.experiments.cohereNano")
-        } footer: {
-            Text("Offers Cohere Transcribe 2 Nano in Models, to download and dictate with from the app and the keyboard. TestFlight and Debug builds only.")
         }
     }
 
