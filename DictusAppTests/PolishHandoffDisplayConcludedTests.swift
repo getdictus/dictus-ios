@@ -1,24 +1,39 @@
 // DictusAppTests/PolishHandoffDisplayConcludedTests.swift
-// The keyboard leaving mid-generation no longer swallows the refusal (#532 review).
+// The keyboard leaving mid-generation neither swallows a refusal nor alerts on a
+// dictation that is typed after all (#532, both reviews).
 import XCTest
 import DictusCore
 @testable import DictusApp
 
-/// WHY a hosted app test: the hand-off's state lives on `DictationCoordinator`, and the
-/// defect was in what it forgot. Before the fix the keyboard's early post was a
-/// `polishDidFinish` read as "nothing produced": the app ended the hand-off, and the
-/// final `.refused` post — with the polished text — hit a cleared session. The card kept
-/// the raw. These tests drive the two posts in the order the keyboard sends them.
+/// WHY a hosted app test: the hand-off's state lives on `DictationCoordinator`, and both
+/// defects were in what it did with the keyboard's two posts.
+///
+/// - First review: the early post was a `polishDidFinish` read as "nothing produced".
+///   The app ended the hand-off, and the final `.refused` post, with the polished text,
+///   hit a cleared session. The card kept the raw.
+/// - Second review: the early post then showed the not-inserted alert at once. A
+///   document identifier that reads unavailable for a moment and comes back before the
+///   insertion gate runs gets the text typed after all, with the alert already played
+///   and no "Done".
+///
+/// The Island is read through `handoffIsland`, a recorder here: the hosted tests have no
+/// ActivityKit activity, and what matters is what the hand-off asks the Island to show.
+/// What a ready ending looks like on screen (its content, its dwell, its alert) is read
+/// off the same values `LiveActivityManager.endWithResult` sends.
 @MainActor
 final class PolishHandoffDisplayConcludedTests: XCTestCase {
 
     private let raw = "rendez-vous demain dix heures"
     private let polished = "Rendez-vous demain à 10 h."
     private let token = "532-review-token"
+    private let field = "1D6E6C1C-0000-0000-0000-000000000532"
     private var coordinator: DictationCoordinator { .shared }
     private var defaults: UserDefaults { AppGroup.defaults }
+    private var island = IslandRecorder()
 
     override func setUp() async throws {
+        island = IslandRecorder()
+        coordinator.handoffIsland = island
         PolishedTextChannel.clear(in: defaults)
         coordinator.lastResult = raw
         coordinator.beginPolishHandoff(session: coordinator.dictationGeneration, preview: raw)
@@ -29,46 +44,105 @@ final class PolishHandoffDisplayConcludedTests: XCTestCase {
 
     override func tearDown() async throws {
         coordinator.endPolishHandoff(abandonedAs: nil)
+        coordinator.handoffIsland = LiveActivityManager.shared
         PolishedTextChannel.clear(in: defaults)
         defaults.removeObject(forKey: SharedKeys.lastPolishedHandoffToken)
         coordinator.lastResult = nil
         coordinator.resetStatus()
     }
 
-    /// The case the review filed: early signal, then the generation returns and the
-    /// insertion gate refuses it.
-    func testAnEarlySignalThenARefusalPutsThePolishedTextOnTheCard() {
+    // MARK: - The early signal
+
+    /// The pill stops announcing "processing" and shows no ending: whether the text
+    /// will be typed is not known yet.
+    func testAnEarlySignalParksThePillWithoutAnEnding() {
         coordinator.keyboardConcludedDisplay()
 
+        XCTAssertEqual(island.calls, [.park])
         // The display ended; the hand-off did not.
         XCTAssertTrue(coordinator.polishHandoffDisplayConcluded)
         XCTAssertNotNil(coordinator.polishHandoffSession)
         XCTAssertEqual(coordinator.lastResult, raw)
+    }
 
+    // MARK: - The second review's case
+
+    /// Early signal, then the document identifier comes back before the insertion gate
+    /// runs, and the keyboard types the text. The Island gets the ordinary "Done": one
+    /// second, no alert, no sound, nothing that says "not inserted".
+    func testAnEarlySignalThenTheDocumentComesBackShowsTheOrdinaryDone() throws {
+        let pending = pendingDictation()
+        // The identifier reads unavailable for a moment: that is what sends the early
+        // signal.
+        XCTAssertFalse(pending.mayInsert(into: nil, keyboardIsAttached: true))
+        coordinator.keyboardConcludedDisplay()
+
+        // It matches again by the time the generation returns: the gate lets it through.
+        XCTAssertTrue(pending.mayInsert(into: field, keyboardIsAttached: true))
+        PolishedTextChannel.record(.inserted(polished), in: defaults)
+        coordinator.polishHandoffFinished()
+
+        XCTAssertEqual(island.calls, [.park, .ending(.result, afterParking: true, preview: polished)])
+        let ending = try XCTUnwrap(island.lastEnding)
+        XCTAssertNil(LiveActivityManager.alert(for: ending), "no alert, so no sound and no expansion")
+        XCTAssertEqual(ending.displayDuration, 1)
+        let shown = DictusLiveActivityAttributes.ContentState.ready(preview: polished, ending: ending, voiceNote: nil)
+        XCTAssertEqual(shown.phase, .ready)
+        XCTAssertFalse(shown.isNotInserted)
+        XCTAssertNil(shown.notInserted, "the content an inserted dictation always sent")
+        // The card follows what the document received.
+        XCTAssertEqual(coordinator.lastResult, polished)
+        XCTAssertNil(coordinator.polishHandoffSession)
+    }
+
+    // MARK: - A real refusal still alerts
+
+    /// The first review's case: early signal, then the generation returns and the gate
+    /// refuses it. The alert still goes out, from the parked pill, and the polished text
+    /// reaches the card.
+    func testAnEarlySignalThenARefusalAlertsAndPutsThePolishedTextOnTheCard() throws {
+        let pending = pendingDictation()
+        coordinator.keyboardConcludedDisplay()
+
+        XCTAssertFalse(pending.mayInsert(into: "another-field", keyboardIsAttached: true))
         PolishedTextChannel.record(.refused(polished), in: defaults)
         coordinator.polishHandoffFinished()
 
+        XCTAssertEqual(island.calls, [.park, .ending(.keptInDictus, afterParking: true, preview: polished)])
+        let ending = try XCTUnwrap(island.lastEnding)
+        XCTAssertNotNil(LiveActivityManager.alert(for: ending), "the alert, with its sound")
+        XCTAssertEqual(ending.displayDuration, 4)
+        let shown = DictusLiveActivityAttributes.ContentState.ready(preview: polished, ending: ending, voiceNote: nil)
+        XCTAssertTrue(shown.isNotInserted)
         XCTAssertEqual(coordinator.lastResult, polished)
         XCTAssertNil(coordinator.polishHandoffSession)
         XCTAssertFalse(coordinator.polishHandoffDisplayConcluded)
     }
 
-    /// The document became reachable again before the generation returned, and the
-    /// keyboard typed it: the card follows what the document received.
-    func testAnEarlySignalThenAnInsertionStillReachesTheCard() {
-        coordinator.keyboardConcludedDisplay()
+    // MARK: - Without the early signal, nothing moved
+
+    func testWithoutAnEarlySignalARefusalAlertsAsBefore() {
+        PolishedTextChannel.record(.refused(polished), in: defaults)
+        coordinator.polishHandoffFinished()
+
+        XCTAssertEqual(island.calls, [.ending(.keptInDictus, afterParking: false, preview: polished)])
+    }
+
+    func testWithoutAnEarlySignalAnInsertionShowsTheOrdinaryDone() {
         PolishedTextChannel.record(.inserted(polished), in: defaults)
         coordinator.polishHandoffFinished()
 
-        XCTAssertEqual(coordinator.lastResult, polished)
-        XCTAssertNil(coordinator.polishHandoffSession)
+        XCTAssertEqual(island.calls, [.ending(.result, afterParking: false, preview: polished)])
     }
+
+    // MARK: - What must not reach the Island
 
     /// An early signal from another hand-off concludes nothing.
     func testAnEarlySignalWithAnotherTokenIsIgnored() {
         defaults.set("another-hand-off", forKey: SharedKeys.lastPolishedHandoffToken)
         coordinator.keyboardConcludedDisplay()
 
+        XCTAssertEqual(island.calls, [])
         XCTAssertFalse(coordinator.polishHandoffDisplayConcluded)
         XCTAssertNotNil(coordinator.polishHandoffSession)
     }
@@ -82,6 +156,52 @@ final class PolishHandoffDisplayConcludedTests: XCTestCase {
         PolishedTextChannel.record(.refused(polished), in: defaults)
         coordinator.polishHandoffFinished()
 
+        XCTAssertEqual(island.calls, [.park])
         XCTAssertEqual(coordinator.lastResult, raw)
+    }
+
+    // MARK: - Helpers
+
+    private func pendingDictation() -> PendingDictation {
+        PendingDictation(
+            raw: raw,
+            policy: TranscriptionLanguagePolicy(
+                mode: .explicit(.french),
+                keyboardLanguage: .french,
+                engine: .parakeet,
+                modelIdentifier: "parakeet-tdt-0.6b-v3"
+            ),
+            recordingDuration: 4.2,
+            documentIdentifier: field
+        )
+    }
+}
+
+/// Stands in for the Live Activity: records what the hand-off asks it to show.
+@MainActor
+private final class IslandRecorder: PolishHandoffIsland {
+    enum Call: Equatable {
+        case park
+        case ending(LiveActivityReadyEnding, afterParking: Bool, preview: String?)
+    }
+
+    private(set) var calls: [Call] = []
+
+    // Nonisolated so the test case can hold one as a stored default.
+    nonisolated init() {}
+
+    var lastEnding: LiveActivityReadyEnding? {
+        for call in calls.reversed() {
+            if case .ending(let ending, _, _) = call { return ending }
+        }
+        return nil
+    }
+
+    func parkAwaitingOutcome() {
+        calls.append(.park)
+    }
+
+    func endWithResult(preview: String?, ending: LiveActivityReadyEnding, afterParking: Bool) {
+        calls.append(.ending(ending, afterParking: afterParking, preview: preview))
     }
 }

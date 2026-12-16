@@ -59,6 +59,10 @@ public enum DarwinNotificationName {
     /// polished text — arrived to a session nobody was waiting on. The card kept the
     /// raw and the user was told nothing. Same token as `polishDidFinish`
     /// (`SharedKeys.lastPolishedHandoffToken`), written before the post.
+    ///
+    /// The app parks the Live Activity on standby and keeps waiting. It shows no
+    /// ending yet: the document can come back before the insertion gate runs, so only
+    /// the final `polishDidFinish` knows whether the text was typed.
     public static let polishDisplayConcluded = "com.pivi.dictus.polishDisplayConcluded" as CFString
 
     /// Posted by DictusApp when the warm-state engine is released after the idle

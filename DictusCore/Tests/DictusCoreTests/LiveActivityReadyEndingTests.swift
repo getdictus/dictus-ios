@@ -53,28 +53,38 @@ final class LiveActivityReadyEndingTests: XCTestCase {
         XCTAssertFalse(LiveActivityReadyEnding.result.alertsUser)
     }
 
-    // MARK: - The keyboard leaving mid-generation (#532 review)
+    // MARK: - The keyboard leaving mid-generation (#532 second review)
 
-    /// The early signal shows the notice at once: the document is out of reach and the
-    /// raw is already on the card.
-    func testAnEarlyDisplaySignalShowsTheKeptInDictusNotice() {
-        XCTAssertEqual(LiveActivityReadyEnding.atDisplayConcluded, .keptInDictus)
+    /// The pill parked on standby by the early signal can show the outcome the final
+    /// post carries: the typed "Done", or the kept-in-Dictus alert.
+    func testAParkedPillCanShowTheDeferredOutcome() {
+        var machine = LiveActivityStateMachine()
+        machine.forcePhase(.processing)
+        XCTAssertTrue(machine.transition(to: .standby), "the early signal parks the pill")
+
+        XCTAssertTrue(machine.resumeForDeferredOutcome())
+        XCTAssertEqual(machine.currentPhase, .ready)
+        XCTAssertTrue(machine.transition(to: .standby), "the dwell still brings it home")
     }
 
-    /// After it, the final post leaves the Island alone whatever it carries: the refusal
-    /// was already told, and a "Done" for a document that came back would replay a
-    /// dictation the Island has moved on from.
-    func testAfterAnEarlySignalTheFinalPostLeavesTheIslandAlone() {
-        for ending: PolishedTextChannel.Ending in [.refused("a"), .inserted("a"), .nothing] {
-            XCTAssertNil(LiveActivityReadyEnding.atFinish(ending, displayConcluded: true), "\(ending)")
+    /// Only from standby: a pill a newer dictation is recording on, or one already
+    /// showing a result, belongs to someone else.
+    func testTheDeferredOutcomeLeavesAnyOtherPhaseAlone() {
+        for phase: LiveActivityStateMachine.Phase in [.idle, .recording, .transcribing, .processing, .ready, .failed] {
+            var machine = LiveActivityStateMachine()
+            machine.forcePhase(phase)
+            XCTAssertFalse(machine.resumeForDeferredOutcome(), "\(phase)")
+            XCTAssertEqual(machine.currentPhase, phase)
         }
     }
 
-    /// Without one, the final post shows exactly what it showed before the review.
-    func testWithoutAnEarlySignalTheFinalPostShowsItsEnding() {
-        XCTAssertEqual(LiveActivityReadyEnding.atFinish(.refused("a"), displayConcluded: false), .keptInDictus)
-        XCTAssertEqual(LiveActivityReadyEnding.atFinish(.inserted("a"), displayConcluded: false), .result)
-        XCTAssertEqual(LiveActivityReadyEnding.atFinish(.nothing, displayConcluded: false), .result)
+    /// The named entry widens nothing else: an ordinary `endWithResult` from standby is
+    /// still the stale result #42 rejects.
+    func testStandbyToReadyIsStillRejectedForOrdinaryResults() {
+        var machine = LiveActivityStateMachine()
+        machine.forcePhase(.standby)
+        XCTAssertFalse(machine.transition(to: .ready))
+        XCTAssertEqual(machine.currentPhase, .standby)
     }
 
     // MARK: - The log keeps its three values

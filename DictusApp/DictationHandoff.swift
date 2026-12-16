@@ -401,9 +401,9 @@ extension DictationCoordinator {
     /// `polishDisplayConcluded` (#532), handled by `keyboardConcludedDisplay`: the
     /// Live Activity was announcing "processing" for up to seven seconds after the
     /// keyboard had gone back to a normal keyboard (measured on `c5c226c`). After that
-    /// signal this post still arrives, and still counts for the card, the history and
-    /// the log; only the Island is left alone. The guard below makes a second post a
-    /// no-op.
+    /// signal this post still arrives, counts for the card, the history and the log,
+    /// and shows the real ending on the pill that signal parked. The guard below makes a
+    /// second post a no-op.
     func polishHandoffFinished() {
         guard let session = polishHandoffSession,
               mayReport(session, "polish handoff completion") else { return }
@@ -460,14 +460,15 @@ extension DictationCoordinator {
         // The ending reaches the Island too (#532). A refusal used to get the same
         // one-second "Done" as an insertion, on an Island the user is by definition not
         // watching: they dismissed the keyboard or left the field. It now says the text
-        // was not inserted and is kept here, for long enough to be seen. Unless the
-        // keyboard concluded the display early: the Island said so then, and has moved on.
-        if let island = LiveActivityReadyEnding.atFinish(ending, displayConcluded: displayConcluded) {
-            LiveActivityManager.shared.endWithResult(
-                preview: ending.text ?? raw ?? lastResult,
-                ending: island
-            )
-        }
+        // was not inserted and is kept here, for long enough to be seen. The same ending
+        // whether or not the keyboard concluded the display early: that signal only
+        // parked the pill, because the document could still come back and receive the
+        // text, and an inserted dictation keeps its one-second "Done".
+        handoffIsland.endWithResult(
+            preview: ending.text ?? raw ?? lastResult,
+            ending: LiveActivityReadyEnding(handoff: ending),
+            afterParking: displayConcluded
+        )
         // And this process has nothing left to show (#467). The `.ready` written at
         // hand-off was true about the app and never taken back, so `MainTabView` —
         // which mounts `RecordingView` for every status but `.idle` — left the
@@ -501,12 +502,15 @@ extension DictationCoordinator {
     /// the insertion gate refused it, and its `.refused` post met a session nobody was
     /// waiting on — the Island had lied, and the card kept the raw.
     ///
-    /// Now the Island shows the kept-in-Dictus notice at once, which is true already:
-    /// the document is out of reach and the raw is on the card. The session, token and
-    /// watchdog stay, so the final post still reaches `polishHandoffFinished`, puts the
-    /// polished text on the card and in the history, and logs the real outcome. A newer
-    /// dictation ends this hand-off as before (`endPolishHandoff`), so the final post
-    /// can never drive an Island another dictation owns.
+    /// Now the Island stops announcing "processing" and parks on its neutral standby:
+    /// no "Done", no notice. Neither is known yet. The document can come back before the
+    /// insertion gate runs, and then the text is typed after all (#532 second review).
+    /// The session, token and watchdog stay, so the final post still reaches
+    /// `polishHandoffFinished`. That post puts the polished text on the card and in the
+    /// history, logs the real outcome, and shows the real ending from the parked pill:
+    /// the one-second "Done" when typed, the kept-in-Dictus alert when refused. A newer
+    /// dictation ends this hand-off as before (`endPolishHandoff`) and takes the pill off
+    /// standby, so the final post can never drive an Island another dictation owns.
     func keyboardConcludedDisplay() {
         guard let session = polishHandoffSession, !polishHandoffDisplayConcluded,
               mayReport(session, "polish handoff display") else { return }
@@ -515,10 +519,7 @@ extension DictationCoordinator {
             return
         }
         polishHandoffDisplayConcluded = true
-        LiveActivityManager.shared.endWithResult(
-            preview: polishHandoffPreview ?? lastResult,
-            ending: LiveActivityReadyEnding.atDisplayConcluded
-        )
+        handoffIsland.parkAwaitingOutcome()
         // Same write, same rule as the final post (#467): the keyboard has gone back to
         // a normal keyboard, and this process has nothing in flight to show.
         if PolishHandoffConclusion.returnsToIdle(from: status) {
@@ -552,7 +553,8 @@ extension DictationCoordinator {
             outcome: "timeout",
             chars: preview?.count ?? 0
         ))
-        // An Island that already showed the kept-in-Dictus notice (#532) has moved on.
+        // A pill the keyboard's early signal parked (#532) is already home, and a timeout
+        // has no outcome to report on it.
         if !displayConcluded {
             LiveActivityManager.shared.endWithResult(preview: preview)
         }

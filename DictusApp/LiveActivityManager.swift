@@ -686,11 +686,26 @@ class LiveActivityManager {
     /// The user expects the Dynamic Island to persist as long as the app is alive.
     /// After showing the result briefly, we go back to the "On" standby state
     /// so they can start another recording from the Dynamic Island.
-    func endWithResult(preview: String?, ending: LiveActivityReadyEnding = .result) {
+    ///
+    /// `afterParking` is for one caller: the final post of a keyboard hand-off whose
+    /// display the keyboard concluded early, which parked the pill on standby
+    /// (`parkAwaitingOutcome`, #532). The result then leaves standby, and only standby:
+    /// any other phase means a newer dictation owns the pill, and the outcome is dropped.
+    func endWithResult(preview: String?, ending: LiveActivityReadyEnding = .result,
+                       afterParking: Bool = false) {
         guard isEnabled else { return }
 
         // WHY: State machine guard prevents DI desync from concurrent transitions (#42)
-        guard validateTransition(to: .ready) else { return }
+        if afterParking {
+            var copy = stateMachine
+            guard currentPhase == .standby, copy.resumeForDeferredOutcome() else {
+                DictusLogger.app.info("Deferred outcome skipped -- phase is \(self.currentPhase.rawValue, privacy: .public)")
+                return
+            }
+            stateMachine = copy
+        } else {
+            guard validateTransition(to: .ready) else { return }
+        }
 
         guard let activity = currentActivity else { return }
 
@@ -714,8 +729,8 @@ class LiveActivityManager {
             // holds « Non inséré », and where the text is needs the expanded layout. The
             // next update is the return to standby, a full dwell later, so nothing sent
             // right behind takes the expansion away (the #620 device finding).
-            if ending.alertsUser {
-                await activity.update(content, alertConfiguration: Self.notInsertedAlert)
+            if let alert = Self.alert(for: ending) {
+                await activity.update(content, alertConfiguration: alert)
             } else {
                 await activity.update(content)
             }
@@ -736,6 +751,12 @@ class LiveActivityManager {
             }
             await returnToStandby()
         }
+    }
+
+    /// The alert a ready update carries: the not-inserted one for a refused insertion,
+    /// none for an ordinary result. One place, so the hand-off tests read what is sent.
+    static func alert(for ending: LiveActivityReadyEnding) -> AlertConfiguration? {
+        ending.alertsUser ? notInsertedAlert : nil
     }
 
     /// The alert of a refused insertion (#532). Its body is the sentence the expanded
@@ -1011,7 +1032,10 @@ class LiveActivityManager {
     /// This hole predates #267: on `develop` the 30 s transcription watchdog
     /// reached the same dead end, because `returnToStandby` refused
     /// `.transcribing` there too and no other path recovered it.
-    func recoverFromAbandonedStage() {
+    ///
+    /// `label` names why the stage ended, for the log: "abandoned" here, "awaitingOutcome"
+    /// through `parkAwaitingOutcome`.
+    func recoverFromAbandonedStage(label: String = "abandoned") {
         guard isEnabled else { return }
         guard currentPhase == .transcribing || currentPhase == .processing else { return }
 
@@ -1021,7 +1045,7 @@ class LiveActivityManager {
             // No pill to drive, but the machine must not stay parked on a stage no
             // dictation is in -- that is the half of the failure that poisons the
             // *next* dictation, and it happens with or without an activity.
-            PersistentLog.log(.liveActivityTransition(from: abandoned.rawValue, to: "idle-abandoned"))
+            PersistentLog.log(.liveActivityTransition(from: abandoned.rawValue, to: "idle-\(label)"))
             currentPhase = .idle
             syncStateMachine(to: .idle)
             return
@@ -1029,7 +1053,7 @@ class LiveActivityManager {
 
         guard validateTransition(to: .standby) else { return }
 
-        PersistentLog.log(.liveActivityTransition(from: abandoned.rawValue, to: "standby-abandoned"))
+        PersistentLog.log(.liveActivityTransition(from: abandoned.rawValue, to: "standby-\(label)"))
         currentPhase = .standby  // Update BEFORE async work to prevent races (#49)
         let alert = takePendingVoiceNoteAlert()
         let state = standbyState
@@ -1037,7 +1061,7 @@ class LiveActivityManager {
         Task {
             await activity.update(.init(state: state, staleDate: Date().addingTimeInterval(self.staleInterval)),
                                   alertConfiguration: alert)
-            DictusLogger.app.info("Live Activity -> standby (abandoned \(abandoned.rawValue, privacy: .public))")
+            DictusLogger.app.info("Live Activity -> standby (\(label, privacy: .public) \(abandoned.rawValue, privacy: .public))")
         }
     }
 
@@ -1399,5 +1423,28 @@ extension LiveActivityManager {
         ))
         let content = ActivityContent(state: standbyState, staleDate: Date().addingTimeInterval(staleInterval))
         Task { await activity.update(content) }
+    }
+}
+
+// MARK: - The keyboard hand-off's Island (#532)
+
+/// What a keyboard polish hand-off asks of the Island. `DictationCoordinator` holds it
+/// as a protocol so the hosted tests can read the sequence the hand-off sends (park,
+/// then which ending, with or without the alert) without an ActivityKit activity.
+@MainActor
+protocol PolishHandoffIsland: AnyObject {
+    func parkAwaitingOutcome()
+    func endWithResult(preview: String?, ending: LiveActivityReadyEnding, afterParking: Bool)
+}
+
+extension LiveActivityManager: PolishHandoffIsland {
+    /// The keyboard left for a document this dictation can no longer reach while the
+    /// generation still runs (#532). The pill stops announcing "processing" and goes
+    /// back to its neutral standby, with no "Done" and no notice: whether the text is
+    /// typed is not known yet. The document can come back before the insertion gate
+    /// runs. The final post then shows the real ending through `endWithResult(…,
+    /// afterParking: true)`.
+    func parkAwaitingOutcome() {
+        recoverFromAbandonedStage(label: "awaitingOutcome")
     }
 }

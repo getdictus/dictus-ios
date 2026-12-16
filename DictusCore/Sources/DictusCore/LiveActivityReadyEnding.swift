@@ -36,9 +36,13 @@ public enum LiveActivityReadyEnding: String, Equatable, Sendable {
     ///
     /// Only `.refused` becomes `keptInDictus`. `.inserted` is the case the one-second
     /// flash is tuned for. `.nothing` keeps the flash too: it is an armed mode that
-    /// produced nothing, which the keyboard explains in its own toolbar. The keyboard
-    /// leaving for another document mid-generation is not a `.nothing` any more: it has
-    /// its own signal, `polishDisplayConcluded`, shown through `atDisplayConcluded`.
+    /// produced nothing, which the keyboard explains in its own toolbar.
+    ///
+    /// The ending comes from the final post only. When the keyboard leaves for another
+    /// document mid-generation (`polishDisplayConcluded`), the app parks the Island on
+    /// a neutral standby and waits: the document can still come back before the
+    /// insertion gate runs, so only the final post knows whether the text was typed
+    /// (#532 second review).
     public init(handoff ending: PolishedTextChannel.Ending) {
         switch ending {
         case .refused:
@@ -77,30 +81,6 @@ public enum LiveActivityReadyEnding: String, Equatable, Sendable {
     public var alertsUser: Bool {
         self == .keptInDictus
     }
-
-    /// The ending a keyboard hand-off's final post shows on the Island, or nil to leave
-    /// the Island alone.
-    ///
-    /// Nil once the display was concluded early (`polishDisplayConcluded`, #532): the
-    /// keyboard had already left for a document this dictation cannot reach, and the
-    /// Island showed `keptInDictus` then. The final post still updates the card, the
-    /// history and the log, but a second notice — or a "Done" for the rare document
-    /// that becomes reachable again — would replay a dictation the Island has moved on
-    /// from, from a phase the state machine does not allow it to leave that way.
-    public static func atFinish(_ ending: PolishedTextChannel.Ending,
-                                displayConcluded: Bool) -> LiveActivityReadyEnding? {
-        displayConcluded ? nil : LiveActivityReadyEnding(handoff: ending)
-    }
-
-    /// What the Island shows when the keyboard concludes the display early (#532).
-    ///
-    /// `keptInDictus`, before the generation returns: the keyboard is in a document
-    /// this dictation can no longer reach, so the insertion gate will refuse it, and
-    /// the raw is already on DictusApp's card — the polished text replaces it there
-    /// when the final post arrives. Waiting for that post would leave the Island on
-    /// "processing" for seconds after the keyboard went back to a normal keyboard,
-    /// which is the #352 defect the early signal exists to end.
-    public static let atDisplayConcluded: LiveActivityReadyEnding = .keptInDictus
 
     /// The value of `ContentState.notInserted` for this ending. Nil rather than false
     /// on the ordinary ending, so the content a `.result` sends is byte-for-byte the one
