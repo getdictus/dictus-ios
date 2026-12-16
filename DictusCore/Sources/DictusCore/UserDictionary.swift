@@ -235,6 +235,29 @@ public final class UserDictionary: @unchecked Sendable {
         return result
     }
 
+    /// `write`, but only if the store is still at `revision`. Otherwise nothing
+    /// runs and nothing moves, the revision included, and the answer is nil.
+    ///
+    /// WHY a refused write must not move the revision: it changed nothing, and
+    /// moving it would invalidate every other snapshot taken since. Two prunes at
+    /// once would then knock out each other's fresh snapshots with commits that did
+    /// nothing, and could both run out of attempts on a store that had stopped
+    /// changing.
+    private func write<T>(
+        ifStillAt revision: UInt64,
+        _ body: (inout Store, inout Reports) -> T
+    ) -> T? {
+        var reports = Reports()
+        let result: T? = store.withLockUnchecked { store in
+            guard store.revision == revision else { return nil }
+            let result = body(&store, &reports)
+            store.revision &+= 1
+            return result
+        }
+        reports.emit()
+        return result
+    }
+
     // MARK: - Public API
 
     /// Whether a word has been learned by the user.
@@ -287,6 +310,13 @@ public final class UserDictionary: @unchecked Sendable {
     public var hasPrunedTrieDuplicates: Bool {
         read { $0.hasPrunedTrieDuplicates }
     }
+
+    /// The store's revision (`Store.revision`).
+    ///
+    /// WHY internal and not private: the tests read it to hold that a refused prune
+    /// commit moves nothing, which no public reader can show. Same reason the
+    /// storage keys are internal.
+    var revision: UInt64 { read { $0.revision } }
 
     /// Learn a word on this single occurrence, bypassing the repetition counter.
     /// The word is stored lowercase. If already learned, increments usage count.
@@ -393,11 +423,11 @@ public final class UserDictionary: @unchecked Sendable {
             // The pad holds the same class of entry and is subject to the same rule,
             // so a word about to be promoted into a duplicate is dropped with them.
             let pendingDuplicates = snapshot.pending.filter { provider.knowsWord($0) }
-            let removed: Int? = write { store, reports in
-                guard store.revision == snapshot.revision else { return nil }
-                return store.prune(duplicates, pendingDuplicates: pendingDuplicates, reporting: &reports)
+            if let removed = write(ifStillAt: snapshot.revision, {
+                $0.prune(duplicates, pendingDuplicates: pendingDuplicates, reporting: &$1)
+            }) {
+                return removed
             }
-            if let removed { return removed }
         }
 
         // Never a stable store: the flag stays unset and the next trigger tries again
@@ -472,8 +502,9 @@ private struct Store {
     /// word boundary, so it costs no write.
     var casingsChanged = false
 
-    /// Moves on with every `UserDictionary.write`, whether or not that write changed
-    /// anything. It is never stored: it only lets a caller that worked outside the
+    /// Moves on with every `UserDictionary.write` that runs, whether or not it changed
+    /// anything. A conditional write that is refused (`write(ifStillAt:)`) does not
+    /// move it. It is never stored: it only lets a caller that worked outside the
     /// lock from a snapshot see whether the store moved since (the prune does).
     var revision: UInt64 = 0
 

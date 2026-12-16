@@ -49,9 +49,9 @@ final class UserDictionaryConcurrencyTests: XCTestCase {
     /// every writer the keyboard runs there.
     func testReadersOnOtherQueuesDoNotRaceTheMainThreadWriters() {
         let stop = StopFlag()
-        let started = DispatchGroup()
-        let done = startReaders(until: stop, started: started)
-        assertEveryParticipantStarted(started)
+        let gate = StartGate()
+        let done = startReaders(until: stop, gate: gate)
+        openWhenEveryParticipantIsReady(gate)
 
         let trie = MockFrequencyProvider(frequencies: ["racer3": 100])
         for index in 0..<writes {
@@ -73,20 +73,20 @@ final class UserDictionaryConcurrencyTests: XCTestCase {
     /// through the same public API, so it must need no synchronisation of its own.
     func testASecondWriterOnItsOwnQueueDoesNotRaceTheFirst() {
         let stop = StopFlag()
-        let started = DispatchGroup()
-        let done = startReaders(until: stop, started: started)
+        let gate = StartGate()
+        let done = startReaders(until: stop, gate: gate)
 
-        started.enter()
+        gate.enroll()
         DispatchQueue.global(qos: .utility).async(group: done) {
+            gate.arriveAndWait()
             var index = 0
             repeat {
                 UserDictionary.shared.recordUsage("Remote\(index % 40)")
                 if index % 25 == 0 { UserDictionary.shared.reload() }
-                if index == 0 { started.leave() }
                 index += 1
             } while !stop.isSet
         }
-        assertEveryParticipantStarted(started)
+        openWhenEveryParticipantIsReady(gate)
 
         for index in 0..<writes {
             UserDictionary.shared.learn("Racer\(index % 50)")
@@ -128,6 +128,48 @@ final class UserDictionaryConcurrencyTests: XCTestCase {
         XCTAssertTrue(UserDictionary.shared.isLearned("kubernetes"), "A word learned mid-prune must stay")
         XCTAssertTrue(UserDictionary.shared.hasPrunedTrieDuplicates)
         assertTheMapsAgree()
+    }
+
+    /// A refused commit is not a write: it must leave the revision where it was. If
+    /// it moved it, two prunes working at once would invalidate each other's fresh
+    /// snapshots with commits that changed nothing, and could both run out of
+    /// attempts on a store that had stopped changing.
+    ///
+    /// Counted exactly: one real write during the lookups ("kubernetes"), one
+    /// refused commit, one commit that runs. Two revisions, not three.
+    func testARefusedPruneCommitLeavesTheRevisionWhereItWas() {
+        UserDictionary.shared.learn("pomme")
+        let trie = InterleavingProvider(knownWords: ["pomme"]) {
+            UserDictionary.shared.learn("kubernetes")
+        }
+        let before = UserDictionary.shared.revision
+
+        XCTAssertEqual(UserDictionary.shared.pruneTrieDuplicatesIfNeeded(using: trie), 1)
+
+        XCTAssertEqual(UserDictionary.shared.revision - before, 2, "The refused commit must not count as a write")
+        XCTAssertFalse(UserDictionary.shared.isLearned("pomme"))
+        XCTAssertTrue(UserDictionary.shared.isLearned("kubernetes"))
+    }
+
+    /// Two prunes at once, on two queues, over a store that no longer changes:
+    /// one does the work and the other finds it done. Neither gives up.
+    func testTwoConcurrentPrunesOverAQuietStoreBothFinish() {
+        UserDictionary.shared.learn("pomme")
+        UserDictionary.shared.learn("zorglub")
+        let trie = MockFrequencyProvider(frequencies: ["pomme": 1])
+        let results = ResultBox()
+        let done = DispatchGroup()
+        for _ in 0..<2 {
+            DispatchQueue.global(qos: .userInitiated).async(group: done) {
+                results.append(UserDictionary.shared.pruneTrieDuplicatesIfNeeded(using: trie))
+            }
+        }
+
+        XCTAssertEqual(done.wait(timeout: .now() + 30), .success)
+        XCTAssertEqual(results.values.sorted(), [0, 1])
+        XCTAssertTrue(UserDictionary.shared.hasPrunedTrieDuplicates)
+        XCTAssertFalse(UserDictionary.shared.isLearned("pomme"))
+        XCTAssertTrue(UserDictionary.shared.isLearned("zorglub"))
     }
 
     /// A store that keeps changing under the prune must not hold it forever: it
@@ -176,13 +218,14 @@ final class UserDictionaryConcurrencyTests: XCTestCase {
     // MARK: - Helpers
 
     /// Starts `readerCount` loops calling every public reader until `stop` is set.
-    /// Each leaves `started` once it has made its first round of calls. Returns the
-    /// group they run in.
-    private func startReaders(until stop: StopFlag, started: DispatchGroup) -> DispatchGroup {
+    /// Each waits at `gate`, then makes at least one round of calls before it looks
+    /// at `stop`. Returns the group they run in.
+    private func startReaders(until stop: StopFlag, gate: StartGate) -> DispatchGroup {
         let done = DispatchGroup()
         for _ in 0..<readerCount {
-            started.enter()
+            gate.enroll()
             DispatchQueue.global(qos: .userInitiated).async(group: done) {
+                gate.arriveAndWait()
                 var reads = 0
                 repeat {
                     let word = "racer\(reads % 50)"
@@ -196,7 +239,6 @@ final class UserDictionaryConcurrencyTests: XCTestCase {
                     // A snapshot is a value: it must stay readable whatever a writer
                     // does after it was taken.
                     _ = byLastUsed.keys.count + byCount.values.reduce(0, +)
-                    if reads == 0 { started.leave() }
                     reads += 1
                 } while !stop.isSet
             }
@@ -204,17 +246,16 @@ final class UserDictionaryConcurrencyTests: XCTestCase {
         return done
     }
 
-    /// WHY the foreground waits for this before writing: otherwise a participant
-    /// scheduled late could make no call at all before `stop`, and the test would
-    /// pass having raced nothing.
-    private func assertEveryParticipantStarted(
-        _ started: DispatchGroup,
+    /// Waits until every background participant is at the gate, then releases them
+    /// all at once, just before the foreground writes.
+    private func openWhenEveryParticipantIsReady(
+        _ gate: StartGate,
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
         XCTAssertEqual(
-            started.wait(timeout: .now() + 30), .success,
-            "A background participant never made its first call",
+            gate.openWhenEveryoneIsReady(timeout: .now() + 30), .success,
+            "A background participant never reached the start gate",
             file: file, line: line
         )
     }
@@ -260,6 +301,49 @@ private final class InterleavingProvider: FrequencyProvider {
         }
         return knownWords.contains(word)
     }
+}
+
+/// The common start of a stress test: every background participant arrives and
+/// waits, and the foreground releases them together right before its writes.
+///
+/// WHY (review of #1253): each participant then makes at least one round of calls
+/// *after* the release, before it looks at `stop`. Nothing orders that round
+/// against the foreground's writes, which is what Thread Sanitizer needs to see,
+/// even for a participant scheduled late. A round made before the writes, and then
+/// an exit at the loop's first check, would have raced nothing.
+private final class StartGate: @unchecked Sendable {
+    private let ready = DispatchGroup()
+    private let open = DispatchGroup()
+
+    init() { open.enter() }
+
+    /// Called by the foreground once per participant, before dispatching it.
+    func enroll() { ready.enter() }
+
+    /// Called by a participant before its first round.
+    func arriveAndWait() {
+        ready.leave()
+        open.wait()
+    }
+
+    /// Opens the gate once every enrolled participant has arrived. It opens on a
+    /// timeout too, so a failing test ends instead of hanging.
+    func openWhenEveryoneIsReady(timeout: DispatchTime) -> DispatchTimeoutResult {
+        let result = ready.wait(timeout: timeout)
+        open.leave()
+        return result
+    }
+}
+
+/// The prunes' results, collected from two queues. Locked for the same reason as
+/// `StopFlag`.
+private final class ResultBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: [Int] = []
+
+    var values: [Int] { lock.withLock { stored } }
+
+    func append(_ value: Int) { lock.withLock { stored.append(value) } }
 }
 
 /// A flag the test thread sets once and the background loops poll. Locked so the
