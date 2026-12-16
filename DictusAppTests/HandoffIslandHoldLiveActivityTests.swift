@@ -68,6 +68,44 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         XCTAssertFalse(manager.holdsDwellBackgroundTask)
     }
 
+    /// The background task outlasts the ActivityKit end call, not only the dwell: the
+    /// end runs `activity.end` in a task of its own, and the app must not be suspended
+    /// before it returns. Calling the dwell's end directly leaves that call in flight
+    /// at the assertion.
+    func testTheBackgroundTaskIsHeldThroughTheActivityEndCall() async throws {
+        try await driveToProcessing()
+        manager.endWithResult(preview: preview, ending: .keptInDictus)
+        NotificationCenter.default.post(name: .dictusWarmStateReleased, object: nil)
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertTrue(manager.holdsDwellBackgroundTask)
+
+        await manager.concludeReadyDwell()
+        XCTAssertFalse(manager.hasLiveActivity, "the end was carried out")
+        XCTAssertTrue(manager.holdsDwellBackgroundTask, "held while `activity.end` is in flight")
+
+        try await Task.sleep(for: .seconds(1))
+        XCTAssertNil(liveActivity)
+        XCTAssertFalse(manager.holdsDwellBackgroundTask, "released once it returned")
+    }
+
+    /// Same on the cold interruption path, which ends the activity its own way.
+    func testTheBackgroundTaskIsHeldThroughAColdInterruptionEnd() async throws {
+        try await driveToProcessing()
+        manager.parkAwaitingOutcome()
+        manager.handleInterruptionBegan()
+        manager.endWithResult(preview: preview, ending: .keptInDictus, afterParking: true)
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertEqual(manager.settleAfterInterruption(engineWarm: false), "ended-after-dwell")
+
+        await manager.concludeReadyDwell()
+        XCTAssertFalse(manager.hasLiveActivity)
+        XCTAssertTrue(manager.holdsDwellBackgroundTask, "held while `activity.end` is in flight")
+
+        try await Task.sleep(for: .seconds(1))
+        XCTAssertNil(liveActivity)
+        XCTAssertFalse(manager.holdsDwellBackgroundTask)
+    }
+
     /// A voice note alert deferred while parked still fires when the release ends the
     /// activity after the notice: the ring and its alert come first, then the end.
     func testAnEngineReleaseFiresTheDeferredVoiceNoteAlertBeforeEnding() async throws {

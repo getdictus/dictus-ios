@@ -262,7 +262,7 @@ class LiveActivityManager {
         currentActivity = nil
         currentPhase = .idle
         syncStateMachine(to: .idle)
-        resetHandoffHold()
+        handoffHold.reset()  // The dwell's background task ends after `activity.end` below (#532).
         PersistentLog.log(.liveActivityEnded(reason: reason))
 
         Task {
@@ -271,6 +271,7 @@ class LiveActivityManager {
                 .init(state: finalState, staleDate: nil),
                 dismissalPolicy: .immediate
             )
+            self.endDwellBackgroundTask()
             DictusLogger.app.info("Live Activity ended -- audio session interrupted")
         }
     }
@@ -292,7 +293,7 @@ class LiveActivityManager {
         currentActivity = nil
         currentPhase = .idle
         syncStateMachine(to: .idle)
-        resetHandoffHold()
+        handoffHold.reset()  // The dwell's background task ends after `activity.end` below (#532).
         PersistentLog.log(.liveActivityEnded(reason: "warmStateReleased"))
 
         // A voice note ring outlives the engine (#620 decision 4): the activity ends
@@ -310,6 +311,7 @@ class LiveActivityManager {
                 .init(state: finalState, staleDate: nil),
                 dismissalPolicy: policy
             )
+            self.endDwellBackgroundTask()
             DictusLogger.app.info("Live Activity ended -- warm state released after idle timeout")
         }
     }
@@ -1493,11 +1495,14 @@ extension LiveActivityManager: PolishHandoffIsland {
     /// The end of a ready ending's dwell: back to standby, or, when the activity was
     /// asked to end during a refusal's notice (#532), the end of the activity, now that
     /// the notice was read rather than at its arrival.
+    ///
+    /// A background task held for a deferred end is released by the end itself, once
+    /// `activity.end` has returned, not here: the app may not be suspended before that.
     func concludeReadyDwell() async {
-        defer { endDwellBackgroundTask() }
         switch handoffHold.dwellEnded() {
         case .returnToStandby:
             await returnToStandby()
+            endDwellBackgroundTask()
         case .endActivity(.interruptionFailed):
             endActivityForAudioInterruption(reason: "interruptionFailed")
         case .endActivity(.warmStateReleased):
@@ -1562,7 +1567,7 @@ extension LiveActivityManager: PolishHandoffIsland {
         }
     }
 
-    private func endDwellBackgroundTask() {
+    fileprivate func endDwellBackgroundTask() {
         guard dwellBackgroundTask != .invalid else { return }
         UIApplication.shared.endBackgroundTask(dwellBackgroundTask)
         dwellBackgroundTask = .invalid
