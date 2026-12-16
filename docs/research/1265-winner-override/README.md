@@ -105,7 +105,9 @@ writes `marché`. The trie's own ranking puts `marche` first there, so nothing o
 
 `tools/keyboard-bench`, 2.1 defaults (`--spatial --bilingual --apple-dictionary --capital-i
 --elision-letter --french-everyday --contractions`), develop (`6a6402a3`) against this branch,
-the same taps. A word counts right when what is written is the intended word.
+the same taps. A word counts right when what is written is the intended word. After develop
+was merged in (`7e46a939`, with #1012's model, off by default), the same runs against that
+develop give the same table, word for word.
 
 | run | words | right | gained | lost |
 |---|---|---|---|---|
