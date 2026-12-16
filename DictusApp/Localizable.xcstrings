@@ -1858,6 +1858,29 @@
         }
       }
     },
+    "Simultaneous fingers" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle that makes two fingers landing on two letters in the same frame type both letters (#1089).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleichzeitige Finger"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dedos simultáneos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doigts simultanés"
+          }
+        }
+      }
+    },
     "Slate" : {
       "comment" : "A slate gray (#1248), for people who want no color: an accent color in Settings › Appearance, and an icon in Settings › App icon.",
       "localizations" : {
@@ -1974,6 +1997,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Propose Cohere Transcribe 2 Nano dans Modèles, à télécharger pour dicter depuis l’app et le clavier. Builds TestFlight et Debug uniquement."
+          }
+        }
+      }
+    },
+    "Two fingers that touch two letters at the same moment type both letters, as the iPhone keyboard does." : {
+      "comment" : "Settings › Keyboard › Experiments: footer of the « Simultaneous fingers » toggle (#1089).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwei Finger, die im selben Moment zwei Buchstaben berühren, tippen beide Buchstaben, wie die iPhone-Tastatur."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dos dedos que tocan dos letras en el mismo instante escriben las dos letras, como el teclado del iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux doigts qui touchent deux lettres au même instant tapent les deux lettres, comme le clavier de l'iPhone."
           }
         }
       }
