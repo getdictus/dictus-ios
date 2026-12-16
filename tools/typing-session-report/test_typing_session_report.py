@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Tests for typing_session_report.py on fixtures/: session lines (both switch states, two
-overlapping exports, a collapsed `repeated=N` line, a session past midnight UTC, a malformed
-line) and daily totals (an A/B/A end-of-protocol export, the JSON file, an overlap between
-them, a malformed entry).
+overlapping exports, a collapsed `repeated=N` line, an invalid repeat, two identical lines, a
+session past midnight UTC, a malformed line) and daily totals (an A/B/A end-of-protocol
+export, undos taken by the day and state of their correction, the JSON file, an overlap
+between them, a malformed entry).
 
     python3 -I tools/typing-session-report/test_typing_session_report.py
 """
@@ -22,6 +23,8 @@ FIRST = os.path.join(HERE, "fixtures", "ab-protocol.log")
 NEXT = os.path.join(HERE, "fixtures", "ab-protocol-next-export.log")
 FINAL = os.path.join(HERE, "fixtures", "ab-protocol-final-export.log")
 DAILY_JSON = os.path.join(HERE, "fixtures", "typing-session-daily.json")
+INVALID_REPEAT = os.path.join(HERE, "fixtures", "invalid-repeat.log")
+IDENTICAL = os.path.join(HERE, "fixtures", "identical-sessions.log")
 
 
 def run(*paths, tz="Europe/Paris"):
@@ -55,6 +58,15 @@ class ParseTests(unittest.TestCase):
             "retroUndone=0 adaptive=on retro=off repeated=3"
         )
         self.assertEqual(weight, 3)
+
+    def test_an_invalid_repeat_skips_the_line(self):
+        with contextlib.redirect_stderr(io.StringIO()):
+            for repeat in ("x", "0", "-2"):
+                self.assertIsNone(report.parse_line(
+                    "[2026-12-13T20:19:34Z] DEBUG   [keyboard] <KBD> typingSession keys=1 backspaces=0 "
+                    "autocorrections=0 autocorrectionsUndone=0 suggestionsPicked=0 retroRevisions=0 "
+                    f"retroUndone=0 adaptive=on retro=off repeated={repeat}"
+                ))
 
     def test_other_lines_are_ignored(self):
         self.assertIsNone(report.parse_line(
@@ -95,6 +107,23 @@ class ReportTests(unittest.TestCase):
         again = rows(run(FIRST, NEXT, NEXT), "Session lines: per Adaptive touch state")
         self.assertEqual(both, again)
 
+    def test_two_identical_lines_are_two_sessions(self):
+        # Two short sessions ending in the same second with the same counts write the same
+        # line; a line between them keeps the log from collapsing them into `repeated=2`.
+        once = rows(run(IDENTICAL), "Session lines: per Adaptive touch state")
+        self.assertEqual(once, [["all", "on", "*", "2", "10", "0", "0.0", "0", "0", "-", "0", "0", "0", "-"]])
+        # The same export given twice is still two sessions, not four.
+        self.assertEqual(rows(run(IDENTICAL, IDENTICAL), "Session lines: per Adaptive touch state"), once)
+
+    def test_an_invalid_repeat_does_not_stop_the_report(self):
+        text = run(INVALID_REPEAT)
+        # The two lines with `repeated=x` and `repeated=0` are skipped, the third is read...
+        self.assertEqual([r[3:5] for r in rows(text, "Session lines: per Adaptive touch state")],
+                         [["1", "30"]])
+        # ...and the daily row after them too.
+        self.assertEqual([r[:5] for r in rows(text, "Daily totals: per day (Europe/Paris) and switch state")],
+                         [["2026-12-18", "off", "off", "4", "400"]])
+
     def test_no_session(self):
         self.assertEqual(run(os.devnull), "No typingSessionDaily or typingSession line found.")
 
@@ -106,11 +135,13 @@ class DailyTotalsTests(unittest.TestCase):
     def test_a_daily_line(self):
         entry = report.parse_daily_line(
             "typingSessionDaily day=2026-12-14 adaptive=on retro=off sessions=3 keys=120 backspaces=8 "
-            "autocorrections=4 autocorrectionsUndone=1 suggestionsPicked=2 retroRevisions=1 retroUndone=0"
+            "autocorrections=4 autocorrectionsUndone=1 suggestionsPicked=2 retroRevisions=1 retroUndone=0 "
+            "originAutocorrectionsUndone=2 originRetroUndone=0"
         )
         self.assertEqual(entry[:4], ("2026-12-14", "on", "off", 3))
         self.assertEqual(entry[4]["keys"], 120)
-        self.assertEqual(entry[4]["autocorrectionsUndone"], 1)
+        # The undos come from the origin fields: those of this day and state's corrections.
+        self.assertEqual(entry[4]["autocorrectionsUndone"], 2)
 
     def test_the_end_of_protocol_export(self):
         text = run(FINAL)
@@ -126,12 +157,24 @@ class DailyTotalsTests(unittest.TestCase):
         ])
         # The malformed `adaptive=maybe` entry of the 21st is skipped.
         self.assertNotIn("2026-12-21", text)
+        # A revision made on the 16th (retro on) was undone on the 17th, in a session that
+        # ended with both switches off: it counts against the 16th's row, not the 17th's.
+        by_day = {(r[0], r[1]): r for r in days}
+        self.assertEqual(by_day[("2026-12-16", "on")][12], "2")
+        self.assertEqual(by_day[("2026-12-17", "off")][12], "0")
         self.assertEqual(rows(text, "Daily totals: per Adaptive touch state"), [
             ["all", "off", "*", "52", "5200", "428", "8.2", "218", "44", "20.2", "67", "0", "0", "-"],
-            ["all", "on", "*", "79", "7880", "472", "6.0", "237", "22", "9.3", "99", "25", "4", "16.0"],
+            ["all", "on", "*", "79", "7880", "472", "6.0", "237", "22", "9.3", "99", "25", "5", "20.0"],
         ])
         # The export's session line is still read, for detail.
         self.assertIn("Session lines: per day", text)
+
+    def test_a_daily_line_without_origin_undos_is_skipped(self):
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertIsNone(report.parse_daily_line(
+                "typingSessionDaily day=2026-12-14 adaptive=on retro=off sessions=3 keys=120 backspaces=8 "
+                "autocorrections=4 autocorrectionsUndone=1 suggestionsPicked=2 retroRevisions=1 retroUndone=0"
+            ))
 
     def test_the_json_file(self):
         days = rows(run(DAILY_JSON), "Daily totals: per day (Europe/Paris) and switch state")

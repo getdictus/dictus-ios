@@ -716,8 +716,6 @@ struct KeyboardRootView: View {
             return
         }
         if suggestionState.mode == .swipePreview { return }
-        // Every tap from here writes a word, except the undo chip (counted as an undo).
-        if !(suggestionState.mode == .undoAvailable && index == 0) { TypingSessionLog.counters.suggestionPicked() }
 
         // Prediction mode: insert word + trailing space, bypass autocorrect, chain predictions.
         if suggestionState.mode == .predictions {
@@ -759,6 +757,7 @@ struct KeyboardRootView: View {
                 let mirrorBefore = bridge?.mirrorLength() ?? 0
                 proxy.insertText(" ")
                 bridge?.observeMirror(before: mirrorBefore, inserted: 1)
+                TypingSessionLog.counters.suggestionPicked()
             } else {
                 replaceCurrentWord(
                     proxy: proxy,
@@ -964,6 +963,8 @@ struct KeyboardRootView: View {
         replacement: String,
         addSpace: Bool
     ) {
+        // A suggestion written: counted here, past the stale-row checks that skip this (#1250).
+        TypingSessionLog.counters.suggestionPicked()
         // #548: both callers derive `deleteCount` from AutocorrectReplacement.check
         // over the live mirror, so it is never larger than the mirror holds.
         let mirrorBefore = bridge?.mirrorLength() ?? 0

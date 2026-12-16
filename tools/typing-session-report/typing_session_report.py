@@ -9,8 +9,12 @@ The Adaptive touch (#1014) / "Fix the previous word" (#980) measurement has two 
 
       typingSessionDaily day=2026-12-14 adaptive=on retro=off sessions=3 keys=120 \
           backspaces=8 autocorrections=4 autocorrectionsUndone=1 suggestionsPicked=2 \
-          retroRevisions=0 retroUndone=0
+          retroRevisions=0 retroUndone=0 originAutocorrectionsUndone=1 originRetroUndone=0
 
+  `autocorrectionsUndone` / `retroUndone` count the undos made in the row's sessions; the
+  `origin…` fields count the undos of the row's corrections, wherever they were undone (an
+  undo chip outlives its session, so across midnight or a switch change). The tables use
+  the origin fields, so an undo rate compares a state's corrections with their own undos.
   The JSON file itself (`TypingSession/typing-session-daily.json`) is read too.
 - **Session lines** (detail, while the ~1 MB log still holds them): one per session,
 
@@ -18,8 +22,10 @@ The Adaptive touch (#1014) / "Fix the previous word" (#980) measurement has two 
           autocorrections=2 autocorrectionsUndone=1 suggestionsPicked=1 retroRevisions=1 \
           retroUndone=0 adaptive=on retro=off
 
-Inputs are any mix of exports and JSON files. Session lines seen in more than one export
-are counted once; a collapsed `... repeated=N` line counts N sessions. Daily totals are
+Inputs are any mix of exports and JSON files. A session line counts as many times as it
+occurs in the export holding it most: two sessions can write the same line, but overlapping
+exports do not double it. A collapsed `... repeated=N` line counts N sessions; a line with an
+invalid N is skipped, like any malformed line. Daily totals are
 cumulative, so for a day and state found in several inputs the one with the most sessions
 (the latest) is kept.
 
@@ -35,7 +41,7 @@ import argparse
 import json
 import re
 import sys
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
@@ -53,6 +59,13 @@ COUNTS = (
     "retroRevisions",
     "retroUndone",
 )
+# Daily totals only: the undos counted against the day and state of the correction they took
+# back. Their tables use these for `undone` and `retroUndone`, so a chip that outlived its
+# session across midnight or a switch change lands in the row of the correction (#1250).
+ORIGIN_UNDONE = {
+    "autocorrectionsUndone": "originAutocorrectionsUndone",
+    "retroUndone": "originRetroUndone",
+}
 
 
 @dataclass
@@ -76,8 +89,10 @@ def parse_line(line: str):
     if not match:
         return None
     fields = _fields(match["fields"])
-    weight = int(fields.pop("repeated", "1"))
     try:
+        weight = int(fields.pop("repeated", "1"))
+        if weight < 1:
+            raise ValueError
         parsed = {name: int(fields[name]) for name in COUNTS}
         parsed["adaptive"] = fields["adaptive"]
         parsed["retro"] = fields["retro"]
@@ -98,11 +113,18 @@ def parse_daily_line(line: str):
         datetime.strptime(fields["day"], "%Y-%m-%d")
         if fields["adaptive"] not in ("on", "off") or fields["retro"] not in ("on", "off"):
             raise ValueError
-        counts = {name: int(fields[name]) for name in COUNTS}
-        return fields["day"], fields["adaptive"], fields["retro"], int(fields["sessions"]), counts
+        return fields["day"], fields["adaptive"], fields["retro"], int(fields["sessions"]), _daily_counts(fields)
     except (KeyError, ValueError):
         print(f"skipped malformed line: {line.rstrip()}", file=sys.stderr)
         return None
+
+
+def _daily_counts(fields: dict) -> dict:
+    """A daily entry's counts for the tables, its undos taken by origin (ORIGIN_UNDONE)."""
+    counts = {name: int(fields[name]) for name in COUNTS}
+    for name, origin in ORIGIN_UNDONE.items():
+        counts[name] = int(fields[origin])
+    return counts
 
 
 def daily_from_json(text: str):
@@ -111,7 +133,7 @@ def daily_from_json(text: str):
         entries = json.loads(text)["entries"]
         return [
             (e["day"], "on" if e["adaptive"] else "off", "on" if e["retro"] else "off",
-             int(e["sessions"]), {name: int(e[name]) for name in COUNTS})
+             int(e["sessions"]), _daily_counts(e))
             for e in entries
         ]
     except (ValueError, KeyError, TypeError):
@@ -120,10 +142,15 @@ def daily_from_json(text: str):
 
 
 def read_inputs(paths):
-    """(session lines, daily entries) of `paths`: each distinct session line once, and per
-    (day, adaptive, retro) the daily entry with the most sessions."""
-    seen = set()
-    sessions = []
+    """(session lines, daily entries) of `paths`.
+
+    Session lines: a line can occur several times in one export, as two short sessions ending
+    in the same second with the same counts (only consecutive repeats are collapsed), so each
+    is counted as often as it occurs in the input holding it most: overlapping exports count
+    it once per occurrence, not once per export. Daily entries: per (day, adaptive, retro),
+    the one with the most sessions."""
+    occurrences: Counter = Counter()
+    parsed_lines = {}
     daily = {}
 
     def keep(entry):
@@ -138,17 +165,19 @@ def read_inputs(paths):
             for entry in daily_from_json(text):
                 keep(entry)
             continue
+        here: Counter = Counter()
         for line in text.splitlines():
-            if line in seen:
-                continue
             entry = parse_daily_line(line)
             if entry is not None:
                 keep(entry)
                 continue
-            parsed = parse_line(line)
-            if parsed is not None:
-                seen.add(line)
-                sessions.append(parsed)
+            if line not in parsed_lines:
+                parsed_lines[line] = parse_line(line)
+            if parsed_lines[line] is not None:
+                here[line] += 1
+        for line, count in here.items():
+            occurrences[line] = max(occurrences[line], count)
+    sessions = [parsed_lines[line] for line, count in occurrences.items() for _ in range(count)]
     return sessions, list(daily.values())
 
 

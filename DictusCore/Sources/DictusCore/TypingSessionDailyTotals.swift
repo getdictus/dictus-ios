@@ -28,6 +28,13 @@ public struct TypingSessionDailyTotals: Codable, Equatable, Sendable {
         public var suggestionsPicked = 0
         public var retroRevisions = 0
         public var retroUndone = 0
+        /// Undos of the autocorrections and the retro revisions this day and state applied,
+        /// whenever and under whichever state the chip was tapped: the undo rates' numerators.
+        /// `autocorrectionsUndone` and `retroUndone` are the taps of this row's sessions, as
+        /// the `typingSession` lines count them; the two differ only when a chip outlived its
+        /// session across midnight or a switch change (#1250 review).
+        public var originAutocorrectionsUndone = 0
+        public var originRetroUndone = 0
 
         public init(day: String, adaptive: Bool, retro: Bool) {
             self.day = day
@@ -51,7 +58,8 @@ public struct TypingSessionDailyTotals: Codable, Equatable, Sendable {
             "typingSessionDaily day=\(day) adaptive=\(adaptive ? "on" : "off") retro=\(retro ? "on" : "off") "
                 + "sessions=\(sessions) keys=\(keys) backspaces=\(backspaces) autocorrections=\(autocorrections) "
                 + "autocorrectionsUndone=\(autocorrectionsUndone) suggestionsPicked=\(suggestionsPicked) "
-                + "retroRevisions=\(retroRevisions) retroUndone=\(retroUndone)"
+                + "retroRevisions=\(retroRevisions) retroUndone=\(retroUndone) "
+                + "originAutocorrectionsUndone=\(originAutocorrectionsUndone) originRetroUndone=\(originRetroUndone)"
         }
     }
 
@@ -72,19 +80,32 @@ public struct TypingSessionDailyTotals: Codable, Equatable, Sendable {
     /// Adds a session that ended at `date`, in its day and the switch state it ran with,
     /// then drops the days older than `retentionDays`. An empty session adds nothing, as it
     /// writes no `typingSession` line.
+    ///
+    /// Each undo of the session is also counted against the day and state of the correction
+    /// it took back (`originAutocorrectionsUndone`, `originRetroUndone`), which can be another
+    /// entry when the chip outlived a session.
     public mutating func add(_ session: TypingSessionCounters, endedAt date: Date) {
         guard !session.isEmpty else { return }
-        let day = Self.day(of: date)
-        if let index = entries.firstIndex(where: {
-            $0.day == day && $0.adaptive == session.adaptive && $0.retro == session.retro
-        }) {
-            entries[index].add(session)
-        } else {
-            var entry = Entry(day: day, adaptive: session.adaptive, retro: session.retro)
-            entry.add(session)
-            entries.append(entry)
+        let own = index(day: Self.day(of: date), adaptive: session.adaptive, retro: session.retro)
+        entries[own].add(session)
+        for undo in session.undone {
+            let origin = index(day: Self.day(of: undo.appliedAt), adaptive: undo.adaptive, retro: undo.retro)
+            switch undo.correction {
+            case .autocorrection: entries[origin].originAutocorrectionsUndone += 1
+            case .retroRevision: entries[origin].originRetroUndone += 1
+            case .textReplacement: break
+            }
         }
         prune(now: date)
+    }
+
+    /// The entry for `day` and the switches, appended when missing.
+    private mutating func index(day: String, adaptive: Bool, retro: Bool) -> Int {
+        if let found = entries.firstIndex(where: { $0.day == day && $0.adaptive == adaptive && $0.retro == retro }) {
+            return found
+        }
+        entries.append(Entry(day: day, adaptive: adaptive, retro: retro))
+        return entries.count - 1
     }
 
     /// Drops the days older than `retentionDays` before `now`'s day, and sorts what is left.
@@ -153,15 +174,32 @@ public enum TypingSessionDailyStore {
 
     /// Adds `session` to the file, atomically. Without an App Group, or when the write fails,
     /// nothing happens: diagnostics never stop the keyboard.
+    ///
+    /// WHY a file coordinator: the keyboard reads, adds and writes back, while the app may
+    /// clear the file (`clear`). Both sides coordinate on the file, as `PersistentLog` does on
+    /// the shared log, so a write in flight cannot put back totals a clear just deleted.
     public static func record(_ session: TypingSessionCounters, endedAt date: Date = Date(),
                               url: URL? = defaultURL) {
         guard let url, !session.isEmpty else { return }
-        var totals = read(url: url)
-        totals.add(session, endedAt: date)
-        guard let data = totals.encoded() else { return }
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
                                                  withIntermediateDirectories: true)
-        try? data.write(to: url, options: .atomic)
+        var error: NSError?
+        NSFileCoordinator().coordinate(writingItemAt: url, options: .forMerging, error: &error) { coordURL in
+            var totals = TypingSessionDailyTotals.decoded(from: try? Data(contentsOf: coordURL))
+            totals.add(session, endedAt: date)
+            guard let data = totals.encoded() else { return }
+            try? data.write(to: coordURL, options: .atomic)
+        }
+    }
+
+    /// Deletes the totals, with the log's Clear (`PersistentLog.clear`), coordinated with the
+    /// keyboard's writes.
+    public static func clear(url: URL? = defaultURL) {
+        guard let url else { return }
+        var error: NSError?
+        NSFileCoordinator().coordinate(writingItemAt: url, options: .forDeleting, error: &error) { coordURL in
+            try? FileManager.default.removeItem(at: coordURL)
+        }
     }
 
     /// The block the log export appends.

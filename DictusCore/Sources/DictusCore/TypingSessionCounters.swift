@@ -9,6 +9,8 @@
 // `LogEvent`. The keyboard calls one method where each thing happens; the rules of what
 // counts live here, where `swift test` reaches them.
 
+import Foundation
+
 /// The counters of one keyboard session, from its appearance to its disappearance.
 ///
 /// WHY a value type the keyboard keeps in a static (`TypingSessionLog.counters`): the
@@ -27,6 +29,18 @@ public struct TypingSessionCounters: Equatable, Sendable {
         /// The user's own text replacement shortcut (#1022). Not a correction: neither it nor
         /// its undo is counted.
         case textReplacement
+    }
+
+    /// A correction the undo chip took back, with what it was attributed to when it was
+    /// applied: its time (for its day) and the switches it ran with. The chip can outlive its
+    /// session, across a switch change or midnight; an undo rate's numerator must count the
+    /// undo against the correction's own day and state, not the session that tapped it (#1250
+    /// review). Counts and switch states only.
+    public struct UndoneCorrection: Equatable, Sendable {
+        public let correction: Correction
+        public let appliedAt: Date
+        public let adaptive: Bool
+        public let retro: Bool
     }
 
     /// Character keys: letters, digits, punctuation, the accent key and the space bar.
@@ -50,9 +64,14 @@ public struct TypingSessionCounters: Equatable, Sendable {
     public private(set) var adaptive = false
     public private(set) var retro = false
 
+    /// The undos of this session, each with its correction's day and switches
+    /// (`TypingSessionDailyTotals` counts them there). `autocorrectionsUndone` and
+    /// `retroUndone` stay the session's own taps.
+    public private(set) var undone: [UndoneCorrection] = []
+
     /// What the undo chip on screen would take back, so an undo is counted against the right
-    /// feature. Kept across `end()`: the chip can outlive a session.
-    private var undoChip: Correction?
+    /// feature, day and state. Kept across `end()`: the chip can outlive a session.
+    private var undoChip: UndoneCorrection?
 
     public init() {}
 
@@ -74,25 +93,28 @@ public struct TypingSessionCounters: Equatable, Sendable {
         backspaces += 1
     }
 
-    /// The space bar or a punctuation mark wrote `correction` and armed the undo chip with it.
-    public mutating func correctionApplied(_ correction: Correction) {
+    /// The space bar or a punctuation mark wrote `correction` at `date` and armed the undo chip
+    /// with it, under the switches read for this session.
+    public mutating func correctionApplied(_ correction: Correction, at date: Date = Date()) {
         switch correction {
         case .autocorrection: autocorrections += 1
         case .retroRevision: retroRevisions += 1
         case .textReplacement: break
         }
-        undoChip = correction
+        undoChip = UndoneCorrection(correction: correction, appliedAt: date, adaptive: adaptive, retro: retro)
     }
 
     /// The undo chip put the typed text back. Counted against what armed the chip; an undo
     /// with no correction recorded (which no keyboard path produces) counts nothing.
     public mutating func correctionUndone() {
-        switch undoChip {
+        defer { undoChip = nil }
+        guard let chip = undoChip else { return }
+        switch chip.correction {
         case .autocorrection: autocorrectionsUndone += 1
         case .retroRevision: retroUndone += 1
-        case .textReplacement, nil: break
+        case .textReplacement: return
         }
-        undoChip = nil
+        undone.append(chip)
     }
 
     /// A suggestion bar slot was tapped and wrote its word.
@@ -109,7 +131,8 @@ public struct TypingSessionCounters: Equatable, Sendable {
     }
 
     /// Ends the session: returns its `typingSession` event, nil when nothing was counted, and
-    /// starts the next session at zero. The switches and the undo chip carry over.
+    /// starts the next session at zero (`undone` included). The switches and the undo chip
+    /// carry over.
     public mutating func end() -> LogEvent? {
         let event: LogEvent? = isEmpty ? nil : .typingSession(self)
         var next = TypingSessionCounters()

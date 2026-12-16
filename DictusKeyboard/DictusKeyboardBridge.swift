@@ -848,6 +848,7 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     /// Going through handleSpace() would trigger autocorrect which might
     /// "correct" a perfectly valid prediction.
     func handlePredictionTap(word: String) {
+        TypingSessionLog.counters.suggestionPicked()
         learnWordMovedPast()
         let proxy = controller?.textDocumentProxy
         // #548: the edit is reported before the trailing space settles the suspicion.

@@ -81,6 +81,36 @@ final class TypingSessionCountersTests: XCTestCase {
         XCTAssertEqual(counters.suggestionsPicked, 3)
     }
 
+    /// A stale row (#1250 review): the bar was built from "conce", the user typed on to
+    /// "je concern" before tapping. The keyboard counts a pick in `applyReplacement`, which
+    /// only the `.ok` / `.replace` outcomes of these two gates reach (`replaceCurrentWord`,
+    /// `applyUndoModeSuggestion` in KeyboardRootView, a view no test target builds), so the
+    /// gates are what a stale tap must fail. The tap mirrors the view's switch on them.
+    func testAStaleRowTapIsNotCountedAsAPick() {
+        var counters = TypingSessionCounters()
+        func tapReplacing(context: String, barWord: String) {
+            if case .ok = AutocorrectReplacement.check(context: context, word: barWord) {
+                counters.suggestionPicked()
+            }
+        }
+        func tapOnUndoBar(context: String, barWord: String) {
+            switch SuggestionTapRouting.decide(context: context, currentWord: barWord) {
+            case .insert, .replace: counters.suggestionPicked()
+            case .abort: break
+            }
+        }
+
+        tapReplacing(context: "je concern", barWord: "conce")
+        tapOnUndoBar(context: "je concern", barWord: "conce")
+        XCTAssertEqual(counters.suggestionsPicked, 0)
+        XCTAssertTrue(counters.isEmpty)
+
+        // The same taps on a fresh row are picks.
+        tapReplacing(context: "je conce", barWord: "conce")
+        tapOnUndoBar(context: "je conce", barWord: "conce")
+        XCTAssertEqual(counters.suggestionsPicked, 2)
+    }
+
     func testSwitchesAreTheLastConfiguration() {
         var counters = TypingSessionCounters()
         XCTAssertFalse(counters.adaptive)
@@ -125,6 +155,31 @@ final class TypingSessionCountersTests: XCTestCase {
         counters.correctionUndone()
         XCTAssertEqual(counters.retroUndone, 1)
         XCTAssertEqual(counters.retroRevisions, 0)
+    }
+
+    /// The undo remembers the correction's time and switch state, not the undoing session's,
+    /// so the daily totals can credit it to the correction's row (#1250 review).
+    func testAnUndoKeepsTheDayAndStateOfItsCorrection() {
+        let appliedAt = Date(timeIntervalSince1970: 1_800_000_000)
+        var counters = TypingSessionCounters()
+        counters.configured(adaptive: true, retro: true)
+        counters.correctionApplied(.retroRevision, at: appliedAt)
+        _ = counters.end()
+        counters.configured(adaptive: false, retro: false)
+        counters.correctionUndone()
+        XCTAssertEqual(counters.undone, [
+            .init(correction: .retroRevision, appliedAt: appliedAt, adaptive: true, retro: true)
+        ])
+        // The session that recorded them hands them over once: the next starts without.
+        _ = counters.end()
+        XCTAssertTrue(counters.undone.isEmpty)
+    }
+
+    func testATextReplacementUndoIsNotListed() {
+        var counters = TypingSessionCounters()
+        counters.correctionApplied(.textReplacement)
+        counters.correctionUndone()
+        XCTAssertTrue(counters.undone.isEmpty)
     }
 
     // MARK: - The line

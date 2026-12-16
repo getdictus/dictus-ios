@@ -1,6 +1,7 @@
 // DictusCore/Tests/DictusCoreTests/TypingSessionDailyTotalsTests.swift
 // The typing measurement's daily totals (#1250 review): the day boundary at midnight in
-// Paris, a switch change the same day, the 14-day purge, a damaged file, the export lines.
+// Paris, a switch change the same day, an undo credited to its correction's day and state,
+// the 14-day purge, a damaged file, the Clear, the export lines.
 import XCTest
 @testable import DictusCore
 
@@ -14,17 +15,20 @@ final class TypingSessionDailyTotalsTests: XCTestCase {
     private func session(keys: Int = 10, backspaces: Int = 1, adaptive: Bool = true, retro: Bool = false,
                          autocorrections: Int = 0, undone: Int = 0, picked: Int = 0,
                          retroRevisions: Int = 0, retroUndone: Int = 0) -> TypingSessionCounters {
+        // Corrections applied the morning of the 14th, when the tests end their sessions, so
+        // an undo's origin row is the session's own.
+        let appliedAt = Date(timeIntervalSince1970: 1_797_235_200) // 2026-12-14T08:00:00Z
         var counters = TypingSessionCounters()
         counters.configured(adaptive: adaptive, retro: retro)
         for _ in 0..<keys { counters.keyTyped() }
         for _ in 0..<backspaces { counters.backspaced() }
         for index in 0..<autocorrections {
-            counters.correctionApplied(.autocorrection)
+            counters.correctionApplied(.autocorrection, at: appliedAt)
             if index < undone { counters.correctionUndone() }
         }
         for _ in 0..<picked { counters.suggestionPicked() }
         for index in 0..<retroRevisions {
-            counters.correctionApplied(.retroRevision)
+            counters.correctionApplied(.retroRevision, at: appliedAt)
             if index < retroUndone { counters.correctionUndone() }
         }
         return counters
@@ -90,6 +94,52 @@ final class TypingSessionDailyTotalsTests: XCTestCase {
         XCTAssertEqual(entry.retroUndone, 1)
     }
 
+    // MARK: - Undo attribution
+
+    /// A revision made on the 14th with retro on, undone on the 15th after both switches went
+    /// off: the undoing session's row counts the tap, the 14th's row counts the undo of its
+    /// own revision, the one its undo rate needs.
+    func testAnUndoIsCreditedToTheDayAndStateOfItsCorrection() throws {
+        var counters = TypingSessionCounters()
+        counters.configured(adaptive: true, retro: true)
+        for _ in 0..<5 { counters.keyTyped() }
+        counters.correctionApplied(.retroRevision, at: try utc("2026-12-14T22:00:00Z"))
+        var totals = TypingSessionDailyTotals()
+        totals.add(counters, endedAt: try utc("2026-12-14T22:00:00Z"))
+        _ = counters.end()
+
+        counters.configured(adaptive: false, retro: false)
+        counters.keyTyped()
+        counters.correctionUndone()
+        totals.add(counters, endedAt: try utc("2026-12-15T08:00:00Z"))
+
+        let origin = try XCTUnwrap(totals.entries.first { $0.day == "2026-12-14" })
+        let undoing = try XCTUnwrap(totals.entries.first { $0.day == "2026-12-15" })
+        XCTAssertEqual([origin.adaptive, origin.retro, undoing.adaptive, undoing.retro], [true, true, false, false])
+        XCTAssertEqual([origin.retroRevisions, origin.retroUndone, origin.originRetroUndone], [1, 0, 1])
+        XCTAssertEqual([undoing.retroRevisions, undoing.retroUndone, undoing.originRetroUndone], [0, 1, 0])
+    }
+
+    /// Same day, a switch flipped between the autocorrection and its undo.
+    func testAnUndoAfterASwitchChangeIsCreditedToTheFormerState() throws {
+        let morning = try utc("2026-12-14T08:00:00Z")
+        var counters = TypingSessionCounters()
+        counters.configured(adaptive: true, retro: false)
+        counters.correctionApplied(.autocorrection, at: morning)
+        var totals = TypingSessionDailyTotals()
+        totals.add(counters, endedAt: morning)
+        _ = counters.end()
+
+        counters.configured(adaptive: false, retro: false)
+        counters.correctionUndone()
+        totals.add(counters, endedAt: try utc("2026-12-14T09:00:00Z"))
+
+        let on = try XCTUnwrap(totals.entries.first { $0.adaptive })
+        let off = try XCTUnwrap(totals.entries.first { !$0.adaptive })
+        XCTAssertEqual([on.autocorrections, on.autocorrectionsUndone, on.originAutocorrectionsUndone], [1, 0, 1])
+        XCTAssertEqual([off.autocorrections, off.autocorrectionsUndone, off.originAutocorrectionsUndone], [0, 1, 0])
+    }
+
     func testAnEmptySessionAddsNothing() throws {
         var totals = TypingSessionDailyTotals()
         totals.add(TypingSessionCounters(), endedAt: try utc("2026-12-14T08:00:00Z"))
@@ -142,6 +192,24 @@ final class TypingSessionDailyTotalsTests: XCTestCase {
         XCTAssertEqual(TypingSessionDailyStore.read(url: url).entries.first?.keys, 3)
     }
 
+    /// The log's Clear empties the totals too, and the next session starts from zero.
+    func testClearDeletesTheTotals() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appendingPathComponent("TypingSession/typing-session-daily.json")
+        let now = try utc("2026-12-14T08:00:00Z")
+
+        TypingSessionDailyStore.record(session(keys: 10), endedAt: now, url: url)
+        TypingSessionDailyStore.clear(url: url)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+        XCTAssertTrue(TypingSessionDailyStore.read(url: url).entries.isEmpty)
+
+        TypingSessionDailyStore.record(session(keys: 4), endedAt: now, url: url)
+        XCTAssertEqual(TypingSessionDailyStore.read(url: url).entries.map(\.keys), [4])
+        // Clearing a missing file is harmless.
+        TypingSessionDailyStore.clear(url: dir.appendingPathComponent("missing.json"))
+    }
+
     // MARK: - Export
 
     func testTheExportLine() throws {
@@ -152,7 +220,8 @@ final class TypingSessionDailyTotalsTests: XCTestCase {
             totals.exportSection,
             "\n=== Typing session daily totals (Europe/Paris, 14 days kept) ===\n"
                 + "typingSessionDaily day=2026-12-14 adaptive=on retro=off sessions=1 keys=42 backspaces=3 "
-                + "autocorrections=2 autocorrectionsUndone=1 suggestionsPicked=1 retroRevisions=1 retroUndone=0\n"
+                + "autocorrections=2 autocorrectionsUndone=1 suggestionsPicked=1 retroRevisions=1 retroUndone=0 "
+                + "originAutocorrectionsUndone=1 originRetroUndone=0\n"
         )
     }
 

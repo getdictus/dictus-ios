@@ -15,8 +15,15 @@ appends it to `dictus-logs.txt`:
 
 ```
 === Typing session daily totals (Europe/Paris, 14 days kept) ===
-typingSessionDaily day=2026-12-14 adaptive=on retro=off sessions=3 keys=120 backspaces=8 autocorrections=4 autocorrectionsUndone=1 suggestionsPicked=2 retroRevisions=1 retroUndone=0
+typingSessionDaily day=2026-12-14 adaptive=on retro=off sessions=3 keys=120 backspaces=8 autocorrections=4 autocorrectionsUndone=1 suggestionsPicked=2 retroRevisions=1 retroUndone=0 originAutocorrectionsUndone=1 originRetroUndone=0
 ```
+
+The undo chip outlives its session: a correction made on Monday with the switch on can be
+undone on Tuesday with it off. `autocorrectionsUndone` and `retroUndone` count the undos
+made in the row's sessions; `originAutocorrectionsUndone` and `originRetroUndone` count the
+undos of the row's own corrections, wherever they happened. The report's daily tables use
+the `origin…` fields, so each undo rate divides a state's undone corrections by that
+state's corrections.
 
 **Session lines: the detail.** The log also gets one line per session, but the log holds
 only about 1 MB, which a heavy day can fill in hours:
@@ -50,8 +57,12 @@ python3 tools/typing-session-report/typing_session_report.py --tz UTC dictus-log
   in Europe/Paris by default; `--tz UTC` (or any IANA zone) changes that.
 - Daily totals are cumulative. When a day and state appear in several inputs, the entry with
   the most sessions (the latest) is kept.
-- A session line found in more than one export counts once, and a collapsed
-  `... repeated=N` line counts N sessions.
+- A session line found in more than one export counts once per occurrence in the export
+  that holds it most often: two sessions that wrote the same line stay two, and giving the
+  same export twice does not double them. A collapsed `... repeated=N` line counts N
+  sessions; a line whose N is not a positive number is skipped, and the report goes on.
+- Session lines count undos in the session that made them, not by the correction's day and
+  state: for undo rates, read the daily totals.
 
 ## Tests
 
@@ -60,4 +71,5 @@ python3 tools/typing-session-report/test_typing_session_report.py
 ```
 
 They run the report on `fixtures/`: made-up exports that hold both states, an end-of-protocol
-export with daily totals, and a JSON file.
+export with daily totals, a JSON file, an export with invalid repeats and one with two
+identical session lines.
