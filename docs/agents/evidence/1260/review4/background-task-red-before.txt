@@ -1,0 +1,10 @@
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheBackgroundTaskIsHeldThroughAColdInterruptionEnd]' started.
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:102: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheBackgroundTaskIsHeldThroughAColdInterruptionEnd] : XCTAssertTrue failed - held while `activity.end` is in flight
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheBackgroundTaskIsHeldThroughAColdInterruptionEnd]' failed (3.335 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheBackgroundTaskIsHeldThroughTheActivityEndCall]' started.
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:84: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheBackgroundTaskIsHeldThroughTheActivityEndCall] : XCTAssertTrue failed - held while `activity.end` is in flight
+unrecognised property keyunrecognised property keyTest Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheBackgroundTaskIsHeldThroughTheActivityEndCall]' failed (2.979 seconds).
+	 Executed 2 tests, with 2 failures (0 unexpected) in 6.315 (6.320) seconds
+	 Executed 2 tests, with 2 failures (0 unexpected) in 6.315 (6.320) seconds
+	 Executed 2 tests, with 2 failures (0 unexpected) in 6.315 (6.321) seconds
+** TEST FAILED **
