@@ -79,6 +79,9 @@ public struct KeyboardFeatureSettings {
         /// An experiment (#950, Pierre, 2026-12-11): off, on the Experiments menu only (test
         /// builds), until a device test says the second finger no longer moves the cursor.
         public static let trackpadOwnFinger = false
+        /// An experiment (#1089, touch study of 2026-12-15): off, on the Experiments menu only
+        /// (test builds), until a device test says two thumbs landing together type both letters.
+        public static let simultaneousTaps = false
         /// Still an experiment (#1068, Titus, 2026-12-08): off, and on the Experiments page
         /// only. A dictation feature, read by DictusApp.
         public static let spokenNumbersToDigits = false
@@ -90,10 +93,8 @@ public struct KeyboardFeatureSettings {
         public static let duoGridHeights = false
         /// Off, on the Experiments menu (#949; Titus, 2026-12-11): `isKeyTargetsEffective`.
         public static let keyTargets = false
-        /// Off, on the Experiments menu (#1190; Titus, 2026-12-11): the iPhone Duo's split
-        /// keyboard, `isDuoSplitEffective`.
-        public static let duoSplit = false
-        /// Joined (#1190): the ☰ panel's choice before the user makes one.
+        /// Joined (#1190): the ☰ panel's choice before the user makes one. No switch gates it
+        /// any more (Pierre, 2026-12-14): every foldable iPhone offers the choice.
         public static let duoSplitSelected = false
     }
 
@@ -215,6 +216,12 @@ public struct KeyboardFeatureSettings {
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardTrackpadOwnFinger) }
     }
 
+    /// The user's choice only. Whether it acts is `isSimultaneousTapsEffective`.
+    public var simultaneousTaps: Bool {
+        get { bool(SharedKeys.keyboardSimultaneousTaps, default: Defaults.simultaneousTaps) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardSimultaneousTaps) }
+    }
+
     /// The user's choice only. Whether it acts is `isSpokenNumbersToDigitsEffective`.
     public var spokenNumbersToDigits: Bool {
         get { bool(SharedKeys.dictationSpokenNumbersToDigits, default: Defaults.spokenNumbersToDigits) }
@@ -239,14 +246,8 @@ public struct KeyboardFeatureSettings {
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardKeyTargets) }
     }
 
-    /// The user's choice only. Whether it acts is `isDuoSplitEffective`.
-    public var duoSplit: Bool {
-        get { bool(SharedKeys.keyboardDuoSplit, default: Defaults.duoSplit) }
-        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardDuoSplit) }
-    }
-
-    /// The ☰ panel's « Séparé » (true) or « Joint » (false). It splits the keyboard only with
-    /// `isDuoSplitEffective`, on the Duo open upright (`DuoSplitKeyboard.applies`).
+    /// The ☰ panel's « Séparé » (true) or « Joint » (false). It splits the keyboard only on the
+    /// Duo open upright (`DuoSplitKeyboard.applies`); nothing else reads it.
     public var duoSplitSelected: Bool {
         get { bool(SharedKeys.keyboardDuoSplitSelected, default: Defaults.duoSplitSelected) }
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardDuoSplitSelected) }
@@ -310,6 +311,18 @@ public struct KeyboardFeatureSettings {
     /// happens on a TestFlight build, where an `offInRelease` switch would do nothing.
     public var isTrackpadOwnFingerEffective: Bool {
         Self.experiment(trackpadOwnFinger, default: Defaults.trackpadOwnFinger, on: channel)
+    }
+
+    /// Whether fingers that land on letters in the same frame each type their letter (#1089,
+    /// `PendingKey.isTyped(byLandingOf:typesEveryFinger:)`): its Experiments switch, off by
+    /// default, the user's choice in Debug and TestFlight builds and its default in the App
+    /// Store build, as every Experiments switch (`experiment(_:default:on:)`). Off, the
+    /// keyboard reads a landing as develop did: only the last finger of the frame types.
+    ///
+    /// WHY the Experiments menu and not `offInRelease`: as for #950, the fix needs a device
+    /// test, which happens on a TestFlight build.
+    public var isSimultaneousTapsEffective: Bool {
+        Self.experiment(simultaneousTaps, default: Defaults.simultaneousTaps, on: channel)
     }
 
     /// Whether the app shows its Experiments page: on every build since 2.1, the App Store
@@ -501,12 +514,6 @@ public struct KeyboardFeatureSettings {
     /// default (off) in the App Store build, whatever is stored. Its switch is on the
     /// Experiments menu. The keyboard reads it at each appearance, never per tap.
     public var isKeyTargetsEffective: Bool { Self.experiment(keyTargets, default: Defaults.keyTargets, on: channel) }
-
-    /// The iPhone Duo's split keyboard (#1190) as it acts, by the Experiments menu's rule
-    /// (`ExperimentsMenu.value`, #1203): the stored switch in a Debug or TestFlight build, its
-    /// default (off) in the App Store build, whatever is stored. On, the ☰ panel offers the
-    /// choice; the keyboard reads both only on a foldable iPhone (`DuoSplitKeyboard.applies`).
-    public var isDuoSplitEffective: Bool { Self.experiment(duoSplit, default: Defaults.duoSplit, on: channel) }
 
     /// An Experiments switch as it acts: `stored` in a test build, `fallback` (its default)
     /// in the App Store build, whatever is stored (`ExperimentsMenu.value`, #1203). For a

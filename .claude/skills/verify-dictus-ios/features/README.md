@@ -23,7 +23,7 @@ Each file has the same four sections: **Sub-features** (each with its own stable
 | [`typing.key-targets`](typing.key-targets.md) | Predictive key targets (Experiments, test builds) | Gratuit | Yes, taps by coordinate; real fingers and timing are device figures |
 | [`keyboard.languages`](keyboard.languages.md) | Keyboard languages and layouts | Gratuit | Yes |
 | [`keyboard.emoji`](keyboard.emoji.md) | Emoji | Gratuit | Yes |
-| [`keyboard.duo-split`](keyboard.duo-split.md) | iPhone Duo split keyboard (Experiments, test builds) | Gratuit | Yes on the Duo simulator with the hinge helper; two thumbs are a device check |
+| [`keyboard.duo-split`](keyboard.duo-split.md) | iPhone Duo split keyboard (every build, chosen in the ☰ panel) | Gratuit | Yes on the Duo simulator with the hinge helper; two thumbs are a device check |
 | [`feedback.sounds-haptics`](feedback.sounds-haptics.md) | Sounds and haptics | Gratuit | Settings only; no sound, no haptic |
 | [`live-activity`](live-activity.md) | Live Activity and Dynamic Island | Gratuit | Not reproduced by this skill |
 | [`onboarding`](onboarding.md) | Onboarding and What's new | Gratuit | Every step displayable; download/mic steps not completed |
@@ -98,6 +98,7 @@ Every ID in this map, in one table: the 21 features first, then their 147 sub-fe
 | `smart-modes.pin` | Pro | non |
 | `smart-modes.toggle` | Pro | non |
 | `smart-modes.home-ring` | Pro | non |
+| `smart-modes.fan-voiceover` | Pro | non |
 | `history.list` | Pro | non |
 | `history.search` | Pro | non |
 | `history.delete` | Pro | non |
@@ -172,7 +173,6 @@ Every ID in this map, in one table: the 21 features first, then their 147 sub-fe
 | `emoji.suggestions` | Gratuit | non |
 | `keyboard.duo-split-halves` | Gratuit | non |
 | `keyboard.duo-split-choice` | Gratuit | non |
-| `keyboard.duo-split-toggle` | Gratuit | non |
 | `sounds.toggle` | Gratuit | non |
 | `sounds.volume` | Gratuit | non |
 | `sounds.per-event` | Gratuit | non |

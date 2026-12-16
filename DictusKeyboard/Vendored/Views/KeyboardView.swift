@@ -660,6 +660,18 @@ final internal class GiellaKeyboardView: UIView,
     /// UIKit's default hold, which the key popups have always used.
     private static let keyHoldDelay: TimeInterval = 0.5
 
+    /// The « Doigts simultanés » Experiments switch as it acts (#1089,
+    /// `KeyboardFeatureSettings.isSimultaneousTapsEffective`), read at each appearance like
+    /// `LongPressCursorMovementController.followsOwnFingerOnly`. On, each finger landing in
+    /// the same touch event as another types the key pressed before it in that event
+    /// (`handleTouches`); off, the keyboard reads a landing exactly as before the switch
+    /// existed. Main thread only.
+    static var typesEveryLandingFinger = KeyboardFeatureSettings.Defaults.simultaneousTaps
+
+    /// The keys typed on landing (above) for fingers still down: no hold on them opens a
+    /// popup until their finger lifts (#1089). Empty with the switch off.
+    private var typedOnLanding = TypedOnLanding<UITouch, KeyType>()
+
     // MARK: - Input handling
 
     struct KeyTriggerTiming {
@@ -997,6 +1009,7 @@ final internal class GiellaKeyboardView: UIView,
         stopKeyRepeat(reason: reason)
         // A swipe torn down with the view types nothing (#948).
         swipeTyping?.cancelAll()
+        typedOnLanding.removeAll()
         // Clearing the active key is what `touchesCancelled` does, and it is what stops
         // the tick's own `activeKey != nil` guard from letting a stale hold resume if
         // anything reschedules. `stopKeyRepeat` already ran, so the `willSet` below
@@ -1077,18 +1090,23 @@ final internal class GiellaKeyboardView: UIView,
         }
 
         if let active = activeKey {
-            let key = active.key
-            if key.type.triggersOnTouchUp {
-                if let delegate = delegate {
-                    lastTriggerPoint = active.point
-                    lastTriggerSlid = active.slid
-                    delegate.didTriggerKey(key)
-                }
-            }
+            typeOnLanding(active)
             activeKey = nil
         }
 
         handleTouches(touches)
+    }
+
+    /// Types `active`, the key pending when another finger lands, if it is typed on lift.
+    private func typeOnLanding(_ active: ActiveKey) {
+        let key = active.key
+        if key.type.triggersOnTouchUp {
+            if let delegate = delegate {
+                lastTriggerPoint = active.point
+                lastTriggerSlid = active.slid
+                delegate.didTriggerKey(key)
+            }
+        }
     }
 
     /// Play `key`'s click, if it has one. Silent keys (spacer, caps) play nothing.
@@ -1099,6 +1117,21 @@ final internal class GiellaKeyboardView: UIView,
 
     private func handleTouches(_ touches: Set<UITouch>) {
         for touch in touches {
+            // #1089: a finger landing in the same event as an earlier one of this loop replaced
+            // that finger's key untyped. With the switch on, the earlier key is typed first, as
+            // when the fingers land a frame apart (`touchesBegan`), and before this finger's key
+            // is read: typing a letter can turn the shifted page back to lower case.
+            if let earlier = activeKey,
+               earlier.pending.isTyped(byLandingOf: touch, typesEveryFinger: Self.typesEveryLandingFinger) {
+                typeOnLanding(earlier)
+                if earlier.key.type.triggersOnTouchUp {
+                    typedOnLanding.record(earlier.key.type, typedFor: earlier.touch)
+                }
+                // Its letter is in: the finger may no longer become a swipe, as the fingers
+                // already down when a finger lands a frame later (`touchWillBegin`).
+                swipeTyping?.forget([earlier.touch])
+                activeKey = nil
+            }
             let touchPoint = clampedPoint(touch.location(in: collectionView))
             if let indexPath = hitIndexPath(raw: touch.location(in: collectionView), newTouch: true) {
                 let key = currentPage[indexPath.section][indexPath.row]
@@ -1321,6 +1354,7 @@ final internal class GiellaKeyboardView: UIView,
     }
 
     override func touchesCancelled(_: Set<UITouch>, with _: UIEvent?) {
+        typedOnLanding.removeAll()
         swipeTyping?.cancelAll()
         (longpressController as? LongPressCursorMovementController)?.cancel()
         longpressController = nil
@@ -1328,6 +1362,7 @@ final internal class GiellaKeyboardView: UIView,
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with _: UIEvent?) {
+        typedOnLanding.lifted(touches)
         // Another finger lifting leaves the trackpad on (#950).
         if let trackpad = longpressController as? LongPressCursorMovementController,
            !trackpad.ends(lifting: touches, in: collectionView) { return }
@@ -1408,6 +1443,9 @@ final internal class GiellaKeyboardView: UIView,
         if let indexPath = collectionView.indexPathForItem(at: longpressPoint),
             longpressController == nil {
             let key = currentPage[indexPath.section][indexPath.row]
+            // A key typed when another finger landed, its finger still down, holds nothing:
+            // its popup's lift would type it again (#1089).
+            guard typedOnLanding.allowsHold(on: key.type) else { return }
             currentlyLongpressedKey = key
             switch key.type {
             case let .input(string, _):
@@ -1612,8 +1650,8 @@ final internal class GiellaKeyboardView: UIView,
     // MARK: - iPhone Duo split keyboard (#1190)
 
     /// The split page's geometry while the keyboard is split, nil otherwise: every device but
-    /// the iPhone Duo, and the Duo unless it is open upright with the Experiments switch on
-    /// and « Séparé » chosen in the ☰ panel (`DuoSplitKeyboard.applies`).
+    /// the iPhone Duo, and the Duo unless it is open upright with « Séparé » chosen in the ☰
+    /// panel (`DuoSplitKeyboard.applies`).
     private var splitPlane: SplitKeyPlane?
     /// The split rows of `page`, item for item with `splitPlane.rows`: each half's keys, the
     /// key across the middle on both halves, the space bar cut in two, and a spacer between
@@ -1627,11 +1665,9 @@ final internal class GiellaKeyboardView: UIView,
         splitPage = nil
         let device = DeviceContext.current
         guard device.isFoldable, device.isPhone, !shouldUseiPadLayout, bounds.width > 0, bounds.height > 0 else { return }
-        let settings = KeyboardFeatureSettings.forKeyboard()
         guard DuoSplitKeyboard.applies(
             isFoldable: device.isFoldable,
-            enabled: settings.isDuoSplitEffective,
-            selected: settings.duoSplitSelected,
+            selected: KeyboardFeatureSettings.forKeyboard().duoSplitSelected,
             screen: KeyboardSceneOrientation.screenSize(seen: window?.windowScene?.screen.bounds.size)
         ) else { return }
         let joined = keyDefinitionsForPage(page)

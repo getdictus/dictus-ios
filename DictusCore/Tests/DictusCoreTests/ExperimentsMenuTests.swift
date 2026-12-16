@@ -100,14 +100,15 @@ final class ExperimentsMenuTests: XCTestCase {
     func testAppSwitchesTurnedOnActInTestBuildsOnly() {
         defaults.set(true, forKey: CohereNanoExperiment.switchKey)
         KeyboardFeatureSettings(store: defaults, channel: .testBuild).spokenNumbersToDigits = true
-        defaults.set(true, forKey: AccentSettings.Keys.adjustedBlueSwitch)
+        defaults.set(true, forKey: AccentSettings.Keys.proPaletteSwitch)
+        defaults.set(AccentPalette.lavender.rawValue, forKey: AccentSettings.Keys.palette)
         for (distribution, expected) in [(debug, true), (testFlight, true), (appStore, false)] {
             let channel = distribution.channel
             XCTAssertEqual(CohereNanoExperiment.isOn(store: defaults, channel: channel), expected, "Nano, \(distribution)")
             XCTAssertEqual(KeyboardFeatureSettings(store: defaults, channel: channel).isSpokenNumbersToDigitsEffective,
                            expected, "numbers, \(distribution)")
-            XCTAssertEqual(AccentSettings.effective(store: defaults, channel: channel, isPro: false).usesAdjustedBlue,
-                           expected, "adjusted blue, \(distribution)")
+            XCTAssertEqual(AccentSettings.effective(store: defaults, channel: channel, isPro: true).palette == .lavender,
+                           expected, "Pro palette, \(distribution)")
         }
     }
 

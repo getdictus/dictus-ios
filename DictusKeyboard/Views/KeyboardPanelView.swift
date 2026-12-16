@@ -36,9 +36,8 @@ struct KeyboardPanelView: View {
     /// active one; the other rows are stored for the next time they are selected.
     var onLayoutChanged: ((LayoutType, SupportedLanguage) -> Void)?
 
-    /// Whether the panel offers « Joint » / « Séparé » (#1190): on a foldable iPhone with the
-    /// Experiments switch on (`KeyboardFeatureSettings.isDuoSplitEffective`). False everywhere
-    /// else, where the panel is exactly what it was before.
+    /// Whether the panel offers « Joint » / « Séparé » (#1190): on every foldable iPhone, with
+    /// no settings switch. False everywhere else, where the panel is exactly what it was before.
     var showsSplitControl = false
 
     /// Notifies that the user chose joined (false) or split (true). The choice is already in
