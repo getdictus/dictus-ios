@@ -1,0 +1,10 @@
+# swift test --filter "VoiceNoteIslandTests|LiveActivityReadyEndingTests", with the three
+# DictusCore rules temporarily reverted to their pre-review behaviour (alertsUser = false,
+# atFinish ignoring displayConcluded, render owner ignoring notInserted). Restored after.
+LiveActivityReadyEndingTests.swift:69: error: -[DictusCoreTests.LiveActivityReadyEndingTests testAfterAnEarlySignalTheFinalPostLeavesTheIslandAlone] : XCTAssertNil failed: "result" - inserted("a")
+LiveActivityReadyEndingTests.swift:69: error: -[DictusCoreTests.LiveActivityReadyEndingTests testAfterAnEarlySignalTheFinalPostLeavesTheIslandAlone] : XCTAssertNil failed: "result" - nothing
+LiveActivityReadyEndingTests.swift:52: error: -[DictusCoreTests.LiveActivityReadyEndingTests testOnlyARefusalAlerts] : XCTAssertTrue failed
+	 Executed 11 tests, with 4 failures (0 unexpected) in 0.581 (0.581) seconds
+VoiceNoteIslandTests.swift:119: error: -[DictusCoreTests.VoiceNoteIslandTests testARefusedInsertionOwnsTheIslandOverAVoiceNoteFailure] : XCTAssertEqual failed: ("voiceNotes") is not equal to ("dictation")
+	 Executed 25 tests, with 5 failures (0 unexpected) in 0.584 (0.586) seconds
+# With the fix: swift test, 5,012 tests, 0 failures (4 skipped).

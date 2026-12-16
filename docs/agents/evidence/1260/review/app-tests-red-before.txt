@@ -1,0 +1,8 @@
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/PolishHandoffDisplayConcludedTests.swift:63: error: -[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalThenAnInsertionStillReachesTheCard] : XCTAssertEqual failed: ("Optional("rendez-vous demain dix heures")") is not equal to ("Optional("Rendez-vous demain à 10 h.")")
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/PolishHandoffDisplayConcludedTests.swift:44: error: -[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalThenARefusalPutsThePolishedTextOnTheCard] : XCTAssertTrue failed
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/PolishHandoffDisplayConcludedTests.swift:45: error: -[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalThenARefusalPutsThePolishedTextOnTheCard] : XCTAssertNotNil failed
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/PolishHandoffDisplayConcludedTests.swift:51: error: -[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalThenARefusalPutsThePolishedTextOnTheCard] : XCTAssertEqual failed: ("Optional("rendez-vous demain dix heures")") is not equal to ("Optional("Rendez-vous demain à 10 h.")")
+	 Executed 4 tests, with 4 failures (0 unexpected) in 0.705 (0.709) seconds
+	 Executed 4 tests, with 4 failures (0 unexpected) in 0.705 (0.713) seconds
+	 Executed 4 tests, with 4 failures (0 unexpected) in 0.705 (0.714) seconds
+** TEST EXECUTE FAILED **
