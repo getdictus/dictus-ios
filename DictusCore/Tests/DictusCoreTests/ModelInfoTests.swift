@@ -8,8 +8,7 @@ final class ModelInfoTests: XCTestCase {
 
     func testAllContainsOnlyAvailableModels() {
         // ModelInfo.all should contain 7 available models (4 WhisperKit + 1 Parakeet
-        // + 1 Nemotron, #558, + 1 Cohere Nano, #1164, offered by the Models screen only
-        // behind `CohereNanoExperiment`).
+        // + 1 Nemotron, #558, + 1 Cohere Nano, #1164, in the model library since #1247).
         // Phase 37 (issue #104) re-introduced Whisper Turbo to the catalog with per-device
         // gating — it is present here regardless of device; UI filtering happens via
         // `available(on:)` using `isSupported(on:)` in the view layer.

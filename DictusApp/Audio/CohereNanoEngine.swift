@@ -9,8 +9,8 @@ import FluidAudio
 ///
 /// WHY THIS ENGINE EXISTS (#1164): on our French recordings Nano made about half Whisper
 /// Small's errors and did not drift into English where Parakeet's first pass did (study:
-/// `docs/research/1164-cohere-transcribe-2-nano.md`, Mac figures). It is an option behind
-/// `CohereNanoExperiment`, never the recommended default.
+/// `docs/research/1164-cohere-transcribe-2-nano.md`, Mac figures). A model of the library
+/// since #1247, never the recommended default.
 ///
 /// WHY FluidAudio AND NOT Hex's RUNTIME: Hex (anomalyco/hex#3548, MIT) ships Nano on iPhone
 /// with its own Core ML runtime. Dictus already runs Parakeet and Nemotron through FluidAudio,
@@ -87,6 +87,10 @@ final class CohereNanoEngine: SpeechModelProtocol {
             throw error
         }
 
+        // Marked on disk for the length of the load (#1247): a process killed for memory here
+        // writes nothing, and the next launch logs the interrupted attempt.
+        let work = InFlightModelWork.shared.begin(model: modelIdentifier, stage: .coldLoad)
+        defer { InFlightModelWork.shared.end(work) }
         do {
             models = try await CoherePipeline.loadModels(
                 encoderDir: directory,
@@ -107,7 +111,7 @@ final class CohereNanoEngine: SpeechModelProtocol {
     /// expected outcome.
     func runWarmInference() async throws {
         do {
-            _ = try await transcribe(audioSamples: WarmInferenceAudio.silence(), language: nil)
+            _ = try await transcribe(audioSamples: WarmInferenceAudio.silence(), language: nil, stage: .warmInference)
         } catch TranscriptionError.noSpeechDetected {
             // Expected on silence, as for Parakeet and Nemotron.
         }
@@ -126,6 +130,12 @@ final class CohereNanoEngine: SpeechModelProtocol {
     /// - Returns: the transcript, with the code it was forced to (`auto` when detected), for
     ///   the log. No confidence: FluidAudio exposes none for this model.
     func transcribe(audioSamples: [Float], language: String?) async throws -> SpeechTranscription {
+        try await transcribe(audioSamples: audioSamples, language: language, stage: .decode)
+    }
+
+    /// `stage` is what the in-flight marker calls this decode (#1247).
+    private func transcribe(audioSamples: [Float], language: String?,
+                            stage: InFlightModelWork.Stage) async throws -> SpeechTranscription {
         guard let models else {
             throw TranscriptionError.notReady
         }
@@ -155,6 +165,8 @@ final class CohereNanoEngine: SpeechModelProtocol {
         let forced = code.flatMap(CohereAsrConfig.Language.init(rawValue:))
         let pipeline = self.pipeline
         let outcome: CohereNanoCapRecovery.Outcome
+        let work = InFlightModelWork.shared.begin(model: CohereNanoModelRepository.catalogueIdentifier, stage: stage)
+        defer { InFlightModelWork.shared.end(work) }
         do {
             outcome = try await CohereNanoCapRecovery.transcribe(audioSamples) { samples in
                 let result = try await pipeline.transcribeLong(audio: samples, models: models, language: forced)

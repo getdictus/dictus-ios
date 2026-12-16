@@ -5,9 +5,10 @@ Curate French frequency dictionary from Lexique 3.83.
 Downloads Lexique383.tsv, filters to top 40K words by combined frequency
 (70% film subtitles + 30% books), adds SMS abbreviations and common proper nouns.
 Outputs JSON {word: count} where higher count = more common.
-Also writes scripts/fr_trie_only_words.json: the accented forms below the cut whose
-spelling without accents is not a word (#1016, `accented_forms_below_cut`), which the
-trie reads after fr_frequency.json:
+Also writes scripts/fr_trie_only_words.json, which the trie reads after
+fr_frequency.json: the accented forms below the cut whose spelling without accents is
+not a word (#1016, `accented_forms_below_cut`), and every other form of the verbs those
+forms belong to (#1261, `verb_forms_below_cut`):
 
     python3 tools/dict_builder.py DictusKeyboard/Resources/fr_frequency.json \
         scripts/fr_trie_only_words.json DictusKeyboard/Resources/fr_spellcheck.dict
@@ -22,7 +23,7 @@ import urllib.request
 LEXIQUE_URL = "http://www.lexique.org/databases/Lexique383/Lexique383.tsv"
 TSV_FILE = "Lexique383.tsv"
 OUTPUT = os.path.join(os.path.dirname(__file__), "..", "DictusKeyboard", "Resources", "fr_frequency.json")
-# Words for the trie only (#1016), not bundled: `tools/dict_builder.py` reads it after
+# Words for the trie only (#1016, #1261), not bundled: `tools/dict_builder.py` reads it after
 # fr_frequency.json (`tools/onboard_language.py build-dicts fr` passes it).
 TRIE_ONLY_OUTPUT = os.path.join(os.path.dirname(__file__), "fr_trie_only_words.json")
 
@@ -239,6 +240,75 @@ def accented_forms_below_cut(word_freq, freq_dict):
     return dict(sorted(added.items(), key=lambda x: (-x[1], x[0])))
 
 
+def parse_verb_forms(tsv_path):
+    """The verbs of Lexique: ({lemma: its forms}, {lemma: its present 3rd singular forms in -e}).
+
+    Lexique has one row per form and part of speech; a verb row (cgram VER or AUX) names
+    its lemma, the infinitive, and its tenses in `infover` ("ind:pre:3s;sub:pre:1s;...").
+    """
+    forms = {}
+    present_e = {}
+    with open(tsv_path, "r", encoding="utf-8") as f:
+        header = f.readline().rstrip("\n").split("\t")
+        col = {name: header.index(name) for name in ("ortho", "lemme", "cgram", "infover")}
+        for line in f:
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) <= max(col.values()) or parts[col["cgram"]] not in ("VER", "AUX"):
+                continue
+            form = parts[col["ortho"]].strip().lower()
+            lemma = parts[col["lemme"]].strip().lower()
+            if not form or not lemma:
+                continue
+            forms.setdefault(lemma, set()).add(form)
+            if "ind:pre:3s" in parts[col["infover"]] and form.endswith("e"):
+                present_e.setdefault(lemma, set()).add(form)
+    return forms, present_e
+
+
+def verb_forms_below_cut(tsv_path, word_freq, freq_dict, accented):
+    """Every other form of each verb `accented_forms_below_cut` adds a form of (#1261).
+
+    #1016 added "visualisée" and "visualisées" below the cut, but "visualiser" is below
+    it too, and so are "visualise", "visualises" and "visualisez". Typed right, each of
+    them was then an unknown word with one close reading, "visualisée", and the keyboard
+    wrote it. So for each verb with a form in `accented`, this adds every form the trie
+    would still lack:
+    - the forms Lexique lists, at their Lexique count;
+    - for a verb in -er, the regular endings Lexique does not list, at count 1. Lexique
+      only lists forms seen in its corpora: it has "visualises" but not "temporises".
+      They are derived from forms it does list, and only where the stem cannot change:
+      the present's -e form takes -s and -nt ("temporise" -> "temporises",
+      "temporisent"), the infinitive -ez ("temporisez"), the participle in -é takes -e,
+      -s and -es.
+    Measured on the keyboard bench (#954, docs/research/1261-rare-verb-forms): of the
+    4,222 accent-free forms of these verbs ending in -e, -es, -ez or -er, typed right,
+    the keyboard kept 1,106 before and 4,130 after, and no word of any other run moved.
+    """
+    def in_trie(word):
+        # tools/dict_builder.py drops a word with a space or a hyphen.
+        return bool(word) and " " not in word and "-" not in word
+
+    trie = {w for w in list(freq_dict) + list(accented) if in_trie(w)}
+    forms, present_e = parse_verb_forms(tsv_path)
+    added = {}
+    for lemma, lemma_forms in forms.items():
+        if not any(f in accented for f in lemma_forms):
+            continue
+        for form in lemma_forms:
+            if in_trie(form) and form not in trie:
+                added[form] = max(1, int(word_freq.get(form, 0) * 100))
+        if not lemma.endswith("er") or not in_trie(lemma) or "'" in lemma:
+            continue
+        stem = lemma[:-2]
+        derived = {stem + "ez", stem + "é", stem + "ée", stem + "és", stem + "ées"}
+        for form in present_e.get(lemma, ()):
+            derived |= {form + "s", form + "nt"}
+        for form in derived:
+            if form not in trie and form not in added:
+                added[form] = max(1, int(word_freq.get(form, 0) * 100))
+    return dict(sorted(added.items(), key=lambda x: (-x[1], x[0])))
+
+
 def main():
     download_lexique()
     print("[INFO] Parsing Lexique 3.83...")
@@ -292,9 +362,12 @@ def main():
     # to 7.4 MB above the baseline, in the keyboard's memory budget (~177 MB measured on iPhone 15 Pro Max (#992), varies by device). The trie, memory-
     # mapped, is where they act.
     accented = accented_forms_below_cut(word_freq, freq_dict)
+    verb_forms = verb_forms_below_cut(TSV_FILE, word_freq, freq_dict, accented)
+    trie_only = dict(sorted({**accented, **verb_forms}.items(), key=lambda x: (-x[1], x[0])))
     with open(os.path.abspath(TRIE_ONLY_OUTPUT), "w", encoding="utf-8") as f:
-        json.dump(accented, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"[INFO] Wrote {len(accented)} accented forms below the top-40K cut to {TRIE_ONLY_OUTPUT}")
+        json.dump(trie_only, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"[INFO] Wrote {len(accented)} accented forms below the top-40K cut and "
+          f"{len(verb_forms)} other forms of their verbs to {TRIE_ONLY_OUTPUT}")
 
     # Output
     output_path = os.path.abspath(OUTPUT)

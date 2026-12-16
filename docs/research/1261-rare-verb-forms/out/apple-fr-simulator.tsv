@@ -1,0 +1,16 @@
+# Apple's French AZERTY keyboard, iOS 27.2 simulator (24B8117), Reminders, key centres.
+# Sentences 0-10 from fr-1261; 11-12 are typo controls (typed contebt, bonjoir).
+lang	sentence	intended	final
+fr	0	tu visualises	Tu visualises
+fr	1	vous visualisez	Vous visualisez
+fr	2	il faut visualiser	Il faut visualiser
+fr	3	elle est visualisée	Elle est visualisee
+fr	4	tu factures	Tu factures
+fr	5	vous facturez	Vous facturez
+fr	6	vous temporisez	Vous temporisez
+fr	7	il faut temporiser	Il faut temporiser
+fr	8	visualises	Visualises
+fr	9	visualisez	Visualisez
+fr	10	visualisée	Visualisee
+fr	11	je suis content	Je suis contebt
+fr	12	bonjour	Bonjoir

@@ -14,6 +14,8 @@
 #       [--pair fr,en [--probe <word,previous|word,...>]] [--bilingual [--types-french]] [--lexicon a,ma] [--apple-dictionary]
 #       [--capital-i] [--contractions] [--elision-letter] [--french-everyday] [--retroactive]
 #       [--adaptive learn|frozen|monitor] [--adaptive-load <profile>] [--adaptive-save <profile>]
+#       [--lm <model.gguf>] [--lm-weights <w,w,...>] [--lm-budget-ms <ms>] [--lm-next-budget-ms <ms>]
+#       [--key-pause-ms <ms>]
 #
 # --lexicon loads those words as contacts / text replacements (#873), the way an iPhone
 # hands its lexicon to the keyboard. The default is none, as on a fresh simulator.
@@ -89,6 +91,16 @@
 # letter page then gets the « . » key right of the space bar where the keyboard's rule
 # (`FieldPeriodKey.isShown`) puts it, carved out of the bar. No switch. Default: a standard
 # field, whose row has no key.
+# #996: --lm turns the keyboard's language model on with a GGUF file, which needs
+# llama.cpp (tools/keyboard-lm/build-llama.sh). With one weight in --lm-weights (default:
+# the engine's) the replay writes to <dir>; with several, once per weight into
+# <dir>/w<weight>/, one report each. --lm-budget-ms is how long a correction waits for the
+# model, --lm-next-budget-ms how long the bar's next words do (the keyboard's 50 ms when
+# only --lm-budget-ms is given; the space's engine_us leaves that wait out, as the keyboard
+# does not make the space wait for them); unset, it waits for every answer, and taps.tsv's
+# lm_ms column holds the model's time. --key-pause-ms waits that long before each key, as a
+# typist's gap, outside every time measured (default 0: the keys back to back). The
+# monolingual replay only: --pair and --bilingual never ask the model.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -123,6 +135,11 @@ CAPITAL_I=0
 CONTRACTIONS=0
 RETROACTIVE=0
 FIELD="standard"
+LM=""
+LM_WEIGHTS=""
+LM_BUDGET_MS=""
+LM_NEXT_BUDGET_MS=""
+KEY_PAUSE_MS=""
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --udid) UDID="$2"; shift 2 ;;
@@ -156,6 +173,11 @@ while [[ $# -gt 0 ]]; do
         --contractions) CONTRACTIONS=1; shift ;;
         --retroactive) RETROACTIVE=1; shift ;;
         --field) FIELD="$2"; shift 2 ;;
+        --lm) LM="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"; shift 2 ;;
+        --lm-weights) LM_WEIGHTS="$2"; shift 2 ;;
+        --lm-budget-ms) LM_BUDGET_MS="$2"; shift 2 ;;
+        --lm-next-budget-ms) LM_NEXT_BUDGET_MS="$2"; shift 2 ;;
+        --key-pause-ms) KEY_PAUSE_MS="$2"; shift 2 ;;
         *) echo "unknown argument: $1" >&2; exit 2 ;;
     esac
 done
@@ -167,9 +189,21 @@ xcrun simctl list devices booted | grep -q "$UDID" || { echo "simulator $UDID is
 
 BENCH="$ROOT/tools/keyboard-bench"
 # A DEBUG bench has its own build directory, so the two never reuse each other's binary.
-BUILD="$ROOT/build/keyboard-bench$([[ $DEBUG == 1 ]] && echo -debug || true)"
+BUILD="$ROOT/build/keyboard-bench$([[ $DEBUG == 1 ]] && echo -debug || true)$([[ -n $LM ]] && echo -lm || true)"
 DEFINES=()
 [[ $DEBUG == 1 ]] && DEFINES=(-D DEBUG)
+# With --lm, DictusCore is compiled against llama.cpp's simulator slice, as Xcode compiles
+# it once build-llama.sh has run, and the bench links the library.
+LLAMA_FLAGS=()
+LLAMA_LINK=()
+if [[ -n $LM ]]; then
+    [[ -z "$PAIR" && $BILINGUAL == 0 ]] || { echo "--lm replays the monolingual keyboard only" >&2; exit 2; }
+    SLICE="$ROOT/DictusCore/LocalLlama/llama.xcframework/ios-arm64_x86_64-simulator"
+    [[ -f $SLICE/libllama.a ]] || { echo "no llama.cpp: run tools/keyboard-lm/build-llama.sh" >&2; exit 1; }
+    [[ -f $LM ]] || { echo "no model file $LM" >&2; exit 1; }
+    LLAMA_FLAGS=(-I "$SLICE/Headers/llama")
+    LLAMA_LINK=(-I "$SLICE/Headers/llama" "$SLICE/libllama.a" -framework Accelerate)
+fi
 BIN="$BUILD/bin"
 SDK="$(xcrun --sdk iphonesimulator --show-sdk-path)"
 TARGET="arm64-apple-ios17.0-simulator"
@@ -181,7 +215,8 @@ OUT="$(cd "$OUT" && pwd)"
 if [[ $BUILD_BENCH == 1 ]]; then
     # Release settings of the DictusKeyboard target: Swift 5 mode, -O, no DEBUG, C++ gnu++20.
     echo "== DictusCore" >&2
-    xcrun swiftc -target "$TARGET" -sdk "$SDK" -swift-version 5 -O ${DEFINES[@]+"${DEFINES[@]}"} -parse-as-library \
+    xcrun swiftc -target "$TARGET" -sdk "$SDK" -swift-version 5 -O ${DEFINES[@]+"${DEFINES[@]}"} \
+        ${LLAMA_FLAGS[@]+"${LLAMA_FLAGS[@]}"} -parse-as-library \
         -module-name DictusCore -emit-module -emit-module-path "$BUILD/DictusCore.swiftmodule" \
         -emit-library -static -o "$BUILD/libDictusCore.a" \
         $(find "$ROOT/DictusCore/Sources/DictusCore" -name '*.swift' | sort) 2>"$BUILD/dictuscore.log" \
@@ -195,7 +230,7 @@ if [[ $BUILD_BENCH == 1 ]]; then
 
     echo "== bench" >&2
     xcrun swiftc -target "$TARGET" -sdk "$SDK" -swift-version 5 -O ${DEFINES[@]+"${DEFINES[@]}"} \
-        -I "$BUILD" -L "$BUILD" -lDictusCore -lc++ \
+        -I "$BUILD" -L "$BUILD" -lDictusCore -lc++ ${LLAMA_LINK[@]+"${LLAMA_LINK[@]}"} \
         -import-objc-header "$AOSP/bridge/AOSPTrieBridge.h" \
         "$ROOT/DictusKeyboard/TextPrediction/TextPredictionEngine.swift" \
         "$ROOT/DictusKeyboard/TextPrediction/AOSPTrieEngine.swift" \
@@ -250,17 +285,27 @@ if [[ -n "$PAIR" ]]; then
     python3 -I "$BENCH/score_pair.py" --commit "$(git -C "$ROOT" rev-parse HEAD)" --pair "$PAIR" --dir "$OUT"
     exit 0
 fi
+# #996: one replay per language-model weight; without --lm, one replay, model off.
+WEIGHTS="${LM_WEIGHTS:-}"
+[[ -n $LM ]] || WEIGHTS=""
+IFS=',' read -r -a WEIGHT_LIST <<< "${WEIGHTS:-default}"
+for WEIGHT in "${WEIGHT_LIST[@]}"; do
+[[ $WEIGHT == default ]] && WEIGHT=""
+RUN_OUT="$OUT"
+if [[ ${#WEIGHT_LIST[@]} -gt 1 ]]; then RUN_OUT="$OUT/w$WEIGHT"; mkdir -p "$RUN_OUT"; fi
 SIMCTL_CHILD_SWIFT_DETERMINISTIC_HASHING=1 SIMCTL_CHILD_KB_JOURNAL="$JOURNAL" \
 SIMCTL_CHILD_KB_ADAPTIVE="$ADAPTIVE" SIMCTL_CHILD_KB_ADAPTIVE_TUNE="$ADAPTIVE_TUNE" SIMCTL_CHILD_KB_ADAPTIVE_LOAD="$ADAPTIVE_LOAD" SIMCTL_CHILD_KB_ADAPTIVE_SAVE="$ADAPTIVE_SAVE" \
 SIMCTL_CHILD_KB_SPATIAL="$SPATIAL" SIMCTL_CHILD_KB_LAYOUT="$LAYOUT" SIMCTL_CHILD_KB_SPATIAL_TUNE="$SPATIAL_TUNE" \
 SIMCTL_CHILD_KB_BILINGUAL="$BILINGUAL" SIMCTL_CHILD_KB_TYPES_FRENCH="$TYPES_FRENCH" SIMCTL_CHILD_KB_TRACE="${KB_TRACE:-0}" \
+SIMCTL_CHILD_KB_LM="$LM" SIMCTL_CHILD_KB_LM_WEIGHT="$WEIGHT" SIMCTL_CHILD_KB_LM_BUDGET_MS="$LM_BUDGET_MS" SIMCTL_CHILD_KB_LM_NEXT_BUDGET_MS="$LM_NEXT_BUDGET_MS" SIMCTL_CHILD_KB_KEY_PAUSE_MS="$KEY_PAUSE_MS" \
 SIMCTL_CHILD_KB_CORPUS="$CORPUS" SIMCTL_CHILD_KB_RUNS="$RUNS" SIMCTL_CHILD_KB_HIT="$HIT" SIMCTL_CHILD_KB_MODEL="$MODEL" \
 SIMCTL_CHILD_BENCH_LEXICON="$LEXICON" SIMCTL_CHILD_KB_APPLE_DICTIONARY="$APPLE_DICTIONARY" \
 SIMCTL_CHILD_KB_CAPITAL_I="$CAPITAL_I" SIMCTL_CHILD_KB_CONTRACTIONS="$CONTRACTIONS" \
 SIMCTL_CHILD_KB_ELISION_LETTER="$ELISION_LETTER" SIMCTL_CHILD_KB_FRENCH_EVERYDAY="$FRENCH_EVERYDAY" \
 SIMCTL_CHILD_KB_RETROACTIVE="$RETROACTIVE" SIMCTL_CHILD_KB_FIELD="$FIELD" \
-    xcrun simctl spawn "$UDID" "$BIN/keyboard-bench" "$BENCH" "$LANGS" "$OUT" "$WIDTH" "$HEIGHT" \
+    xcrun simctl spawn "$UDID" "$BIN/keyboard-bench" "$BENCH" "$LANGS" "$RUN_OUT" "$WIDTH" "$HEIGHT" \
     2> >(grep -v "Lexicon creation for" >&2) >&2
 
 python3 -I "$BENCH/score.py" --commit "$(git -C "$ROOT" rev-parse HEAD)" \
-    --keyboard "Dictus (replay, ${WIDTH}x${HEIGHT} pt grid, hit test: $HIT${MODEL:+ $MODEL}$([[ $SPATIAL == 1 ]] && echo ", spatial decoder${SPATIAL_TUNE:+ $SPATIAL_TUNE}" || true)${ADAPTIVE:+, adaptive touch $ADAPTIVE${ADAPTIVE_TUNE:+ $ADAPTIVE_TUNE}}$([[ $BILINGUAL == 1 ]] && echo ", bilingual check" || true)$([[ $APPLE_DICTIONARY == 1 ]] && echo ", Apple's dictionary in English" || true)$([[ $CAPITAL_I == 1 ]] && echo ", English capital I" || true)$([[ $CONTRACTIONS == 1 ]] && echo ", English contractions" || true)$([[ $ELISION_LETTER == 1 ]] && echo ", letter before the apostrophe" || true)$([[ $FRENCH_EVERYDAY == 1 ]] && echo ", everyday French words" || true)$([[ $RETROACTIVE == 1 ]] && echo ", retroactive correction" || true), field $FIELD$([[ $DEBUG == 1 ]] && echo ", DEBUG, journal $([[ $JOURNAL == 1 ]] && echo on || echo off)" || true))" --dir "$OUT"
+    --keyboard "Dictus (replay, ${WIDTH}x${HEIGHT} pt grid, hit test: $HIT${MODEL:+ $MODEL}$([[ $SPATIAL == 1 ]] && echo ", spatial decoder${SPATIAL_TUNE:+ $SPATIAL_TUNE}" || true)${ADAPTIVE:+, adaptive touch $ADAPTIVE${ADAPTIVE_TUNE:+ $ADAPTIVE_TUNE}}$([[ $BILINGUAL == 1 ]] && echo ", bilingual check" || true)$([[ $APPLE_DICTIONARY == 1 ]] && echo ", Apple's dictionary in English" || true)$([[ $CAPITAL_I == 1 ]] && echo ", English capital I" || true)$([[ $CONTRACTIONS == 1 ]] && echo ", English contractions" || true)$([[ $ELISION_LETTER == 1 ]] && echo ", letter before the apostrophe" || true)$([[ $FRENCH_EVERYDAY == 1 ]] && echo ", everyday French words" || true)$([[ $RETROACTIVE == 1 ]] && echo ", retroactive correction" || true)${LM:+, language model $(basename "$LM") w=${WEIGHT:-default}}, field $FIELD$([[ $DEBUG == 1 ]] && echo ", DEBUG, journal $([[ $JOURNAL == 1 ]] && echo on || echo off)" || true))" --dir "$RUN_OUT"
+done
