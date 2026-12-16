@@ -97,7 +97,7 @@ final class HandoffIslandHoldTests: XCTestCase {
     /// After a refusal's dwell, the deferred alert fires first and the end that waited
     /// for the dwell waits for the alert's window, whichever end it is.
     func testADeferredEndWaitsForTheAlertWindowToo() {
-        for end: HandoffIslandHold.ActivityEnd in [.warmStateReleased, .interruptionFailed] {
+        for end: HandoffIslandHold.ActivityEnd in [.warmStateReleased, .interruptionFailed, .audioInterrupted] {
             var hold = HandoffIslandHold()
             hold.show(.keptInDictus)
             XCTAssertTrue(hold.defersEnd(end, phaseIsReady: true))

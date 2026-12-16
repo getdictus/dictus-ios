@@ -639,6 +639,8 @@ class LiveActivityManager {
     /// display the keyboard concluded early, which parked the pill on standby
     /// (`parkAwaitingOutcome`, #532). The result then leaves standby, and only standby:
     /// any other phase means a newer dictation owns the pill, and the outcome is dropped.
+    /// Only the parked activity takes it: a replacement started after the parked one
+    /// went away (stopped, dismissed) is not the hand-off's, and its hold was reset.
     func endWithResult(preview: String?, ending: LiveActivityReadyEnding = .result,
                        afterParking: Bool = false) {
         guard isEnabled else { return }
@@ -646,7 +648,7 @@ class LiveActivityManager {
         // WHY: State machine guard prevents DI desync from concurrent transitions (#42)
         if afterParking {
             var copy = stateMachine
-            guard currentPhase == .standby, copy.resumeForDeferredOutcome() else {
+            guard currentPhase == .standby, handoffHold.isParked, copy.resumeForDeferredOutcome() else {
                 DictusLogger.app.info("Deferred outcome skipped -- phase is \(self.currentPhase.rawValue, privacy: .public)")
                 _ = handoffHold.unpark(firesDeferredAlert: false)
                 return
@@ -1209,6 +1211,18 @@ extension LiveActivityManager {
         ))
         voiceNoteUpdateChain = Task {
             await previous?.value
+            // Standby content queued behind a slow update must not land over what took
+            // the pill meanwhile (#532 review): a refusal notice, a new recording, or
+            // another activity. An alert dropped that way waits for the next return to
+            // standby, as one raised during a dictation does (#620 decision 5).
+            guard self.currentPhase == .standby, self.currentActivity?.id == activity.id else {
+                if alert != nil { self.pendingVoiceNoteAlert = true }
+                PersistentLog.log(.diagnosticProbe(
+                    component: "VoiceNote", instanceID: "island", action: "update-dropped",
+                    details: "seq=\(sequence) alert=\(alert != nil) phase=\(self.currentPhase.rawValue)"
+                ))
+                return
+            }
             if let alert {
                 await activity.update(.init(state: state, staleDate: staleDate), alertConfiguration: alert)
             } else {
@@ -1278,6 +1292,12 @@ extension LiveActivityManager {
             break
         case .none where currentActivity != nil:
             // A dictation's pill: the coordinator drives it from here (#851).
+            return
+        case .end where handoffHold.defersEnd(.audioInterrupted, phaseIsReady: currentPhase == .ready):
+            // A refusal's notice, or the alert the hand-off deferred, is on screen
+            // (#532): the audio stops now, the activity ends once it was read.
+            PersistentLog.log(.liveActivityTransition(from: currentPhase.rawValue, to: "end-after-dwell"))
+            beginDwellBackgroundTask()
             return
         default:
             endActivityForAudioInterruption()
@@ -1444,6 +1464,8 @@ extension LiveActivityManager: PolishHandoffIsland {
             endActivityForWarmStateRelease()
         case .interruptionFailed:
             endActivityForAudioInterruption(reason: "interruptionFailed")
+        case .audioInterrupted:
+            endActivityForAudioInterruption()
         }
     }
 
@@ -1473,7 +1495,11 @@ extension LiveActivityManager: PolishHandoffIsland {
     func concludeReadyDwell() async {
         switch handoffHold.dwellEnded() {
         case .returnToStandby:
-            await returnToStandby()
+            // A voice note alert deferred behind the dictation fires with its hold
+            // window (#620), so a ring update right behind cannot take its expansion away.
+            if !presentDeferredVoiceNoteAlert(thenEnd: nil) {
+                await returnToStandby()
+            }
             endDwellBackgroundTask()
         case .endActivity(let end):
             // A voice note alert deferred behind the dictation fires first (#620
@@ -1497,20 +1523,20 @@ extension LiveActivityManager: PolishHandoffIsland {
         endActivityForWarmStateRelease()
     }
 
-    /// An interruption's settlement while a ready ending is on screen (#532). A warm
-    /// resume clears the pause without pushing standby over the result: the return to
-    /// standby after its dwell is plain. A cold end waits for a refusal's dwell. Returns
-    /// the log token, or nil when the ordinary settlement applies.
+    /// An interruption's settlement while a ready ending is on screen, or the alert the
+    /// hand-off deferred (#532). A warm resume clears the pause without pushing standby
+    /// over the result: the return to standby after its dwell is plain. A cold end waits
+    /// for a refusal's dwell or the alert's window. Returns the log token, or nil when
+    /// the ordinary settlement applies.
     func settleOverReadyEnding(_ action: LiveActivityInterruptionAction) -> String? {
-        guard currentPhase == .ready else { return nil }
         switch action {
-        case .resume:
+        case .resume where currentPhase == .ready:
             isPausedForInterruption = false
             interruptionPauseTimeout?.cancel()
             PersistentLog.log(.liveActivityTransition(from: "paused", to: "ready"))
             return "resumed-under-ready"
-        case .end where handoffHold.defersEnd(.interruptionFailed, phaseIsReady: true):
-            PersistentLog.log(.liveActivityTransition(from: "ready", to: "end-after-dwell"))
+        case .end where handoffHold.defersEnd(.interruptionFailed, phaseIsReady: currentPhase == .ready):
+            PersistentLog.log(.liveActivityTransition(from: currentPhase.rawValue, to: "end-after-dwell"))
             beginDwellBackgroundTask()
             return "ended-after-dwell"
         default:

@@ -284,6 +284,113 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         XCTAssertFalse(manager.holdsDwellBackgroundTask)
     }
 
+    // MARK: - CodeRabbit on cd318c68 (#532)
+
+    /// Ring updates queued on the parked pill, each behind the previous one, are still
+    /// in flight when the refusal arrives. They must not land over the notice.
+    func testQueuedRingUpdatesDoNotLandOverTheRefusal() async throws {
+        try await driveToProcessing()
+        manager.parkAwaitingOutcome()
+        try await Task.sleep(for: .milliseconds(300))
+        for ready in 1...30 {
+            manager.updateVoiceNote(VoiceNoteActivityContent(
+                segments: Array(repeating: .ready, count: ready) + [.pending]
+            ))
+        }
+        manager.endWithResult(preview: preview, ending: .keptInDictus, afterParking: true)
+
+        try await Task.sleep(for: .seconds(2))
+        XCTAssertEqual(liveActivity?.content.state.phase, .ready, "a queued standby update covered the notice")
+        XCTAssertEqual(liveActivity?.content.state.isNotInserted, true)
+    }
+
+    /// An ordinary result, no hand-off: a voice note alert deferred during the dictation
+    /// fires at the return to standby with its hold window, so a ring update right
+    /// behind it is held instead of taking the expansion away (#620).
+    func testTheAlertFiredAtAnOrdinaryReturnToStandbyKeepsItsWindow() async throws {
+        try await driveToProcessing()
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
+        manager.endWithResult(preview: preview, ending: .result)
+        try await Task.sleep(for: .seconds(LiveActivityReadyEnding.result.displayDuration + 0.5))
+        XCTAssertEqual(liveActivity?.content.state.phase, .standby)
+        XCTAssertEqual(liveActivity?.content.state.voiceNote?.isAlerting, true)
+
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready, .pending]))
+        try await Task.sleep(for: .milliseconds(500))
+
+        XCTAssertEqual(liveActivity?.content.state.voiceNote?.isAlerting, true, "the alerting update stays the last one sent")
+        XCTAssertEqual(liveActivity?.content.state.voiceNote?.segments, [.ready])
+    }
+
+    /// An interruption begins during the refusal notice: the audio stops, and the
+    /// activity ends once the notice was read, not under it.
+    func testAnInterruptionBeginningDuringTheRefusalWaitsForItsDwell() async throws {
+        try await driveToProcessing()
+        manager.endWithResult(preview: preview, ending: .keptInDictus)
+        try await Task.sleep(for: .milliseconds(300))
+
+        manager.handleInterruptionBegan()
+        try await Task.sleep(for: .seconds(1))
+        let activity = try XCTUnwrap(liveActivity, "the interruption ended the activity under the notice")
+        XCTAssertEqual(activity.content.state.phase, .ready)
+        XCTAssertTrue(activity.content.state.isNotInserted)
+        XCTAssertTrue(manager.holdsDwellBackgroundTask)
+
+        try await Task.sleep(for: .seconds(LiveActivityReadyEnding.keptInDictus.displayDuration))
+        XCTAssertNil(liveActivity, "ended once the notice was read")
+        XCTAssertFalse(manager.holdsDwellBackgroundTask)
+    }
+
+    /// The ordinary result keeps what it had: an interruption ends it at once.
+    func testAnInterruptionBeginningDuringAnOrdinaryResultEndsAtOnce() async throws {
+        try await driveToProcessing()
+        manager.endWithResult(preview: preview, ending: .result)
+        try await Task.sleep(for: .milliseconds(300))
+
+        manager.handleInterruptionBegan()
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertNil(liveActivity)
+    }
+
+    /// The deferred alert is on screen (standby, its window open) when an interruption
+    /// pauses the pill and settles cold: the end waits for the window.
+    func testAColdSettlementDuringTheDeferredAlertWindowWaitsForIt() async throws {
+        try await driveToProcessing()
+        manager.parkAwaitingOutcome()
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
+        manager.endParking(firePendingAlert: true)
+        manager.handleInterruptionBegan()
+        try await Task.sleep(for: .milliseconds(300))
+
+        XCTAssertEqual(manager.settleAfterInterruption(engineWarm: false), "ended-after-dwell")
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertNotNil(liveActivity, "the cold settlement ended the activity under the alert")
+        XCTAssertTrue(manager.holdsDwellBackgroundTask)
+
+        try await Task.sleep(for: .seconds(4))
+        XCTAssertNil(liveActivity, "the end is carried out after the window")
+        XCTAssertFalse(manager.holdsDwellBackgroundTask)
+    }
+
+    /// The parked activity goes away and a new standby one starts before the keyboard's
+    /// final post: the previous dictation's notice does not land on the replacement.
+    func testADeferredOutcomeDoesNotLandOnAReplacementActivity() async throws {
+        try await driveToProcessing()
+        manager.parkAwaitingOutcome()
+        manager.stopStandbyActivity()
+        try await Task.sleep(for: .milliseconds(500))
+        guard manager.startStandbyActivity().activityAvailable else {
+            throw XCTSkip("ActivityKit could not start the replacement activity")
+        }
+        try await Task.sleep(for: .milliseconds(500))
+
+        manager.endWithResult(preview: preview, ending: .keptInDictus, afterParking: true)
+        try await Task.sleep(for: .milliseconds(500))
+
+        XCTAssertEqual(liveActivity?.content.state.phase, .standby)
+        XCTAssertNotEqual(liveActivity?.content.state.isNotInserted, true)
+    }
+
     // MARK: - Helpers
 
     private var liveActivity: Activity<DictusLiveActivityAttributes>? {

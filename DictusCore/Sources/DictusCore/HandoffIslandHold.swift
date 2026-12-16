@@ -18,7 +18,7 @@ import Foundation
 ///   - With the inactivity timeout on Immediately, the end of the hand-off releases
 ///     the warm engine, and that release ends the activity (#106, #380).
 ///   - An audio interruption that paused the pill ends it when the engine comes back
-///     cold (#353).
+///     cold (#353), and one that begins over the notice ends it at once.
 ///
 ///   The audio side still happens at once. The activity now stays for the refusal's
 ///   dwell, then ends instead of returning to standby.
@@ -84,6 +84,8 @@ public struct HandoffIslandHold: Equatable, Sendable {
         case warmStateReleased
         /// An audio interruption ended over a cold engine (#353).
         case interruptionFailed
+        /// An audio interruption began over the ready ending (#353).
+        case audioInterrupted
     }
 
     /// Something asks for the activity to end. Returns true when the end must wait for
