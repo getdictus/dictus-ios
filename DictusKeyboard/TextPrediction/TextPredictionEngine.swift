@@ -369,16 +369,15 @@ class TextPredictionEngine {
 
     /// The body of `spellCheck(_:isAtSentenceStart:)`. `previousWord` is only read by
     /// the trie pass and the accent pass, which rank their candidates with it (#993).
-    /// `appleDictionary`: see `appleDictionaryVerdict` (#1102); `knownToApple` is called when
-    /// that rule decided the word, so the spatial decoder treats it as a known word.
-    /// `textBefore` is the text before the word the language model reads (#996); only the
-    /// trie pass reads it.
+    /// `appleDictionary`: see `appleDictionaryVerdict` (#1102). `notes` takes what the spatial
+    /// decoder needs to know of the check besides its proposal. `textBefore` is the text before
+    /// the word the language model reads (#996); only the trie pass reads it.
     func checkWord(
         _ word: String,
         isAtSentenceStart: Bool,
         previousWord: String?,
         appleDictionary: AppleDictionaryWords.Conditions = .off,
-        knownToApple: (() -> Void)? = nil,
+        notes: CheckNotes? = nil,
         textBefore: String? = nil
     ) -> CheckedWord? {
         guard !word.isEmpty else { return nil }
@@ -551,7 +550,7 @@ class TextPredictionEngine {
         // #1102: an English word Apple's dictionary knows, before the fuzzy passes below.
         // #1078: French slang the list lacks (`kiffe`), by the same verdict.
         if let verdict = appleDictionaryVerdict(for: word, conditions: appleDictionary) {
-            knownToApple?()
+            notes?.knownToApple = true
             return appleDictionaryCheck(verdict, for: word, previousWord: previousWord)
         }
 
@@ -607,7 +606,7 @@ class TextPredictionEngine {
         // Pass 5: the trie's candidates, ranked with the previous word (#993).
         return trieCorrection(of: word, wordToCheck: wordToCheck, apostrophePrefix: apostrophePrefix,
                               previousWord: previousWord, frenchEverydayWords: appleDictionary.frenchEverydayWords,
-                              textBefore: textBefore)
+                              textBefore: textBefore, notes: notes)
     }
 
     /// Whether a split found only through a key next to the space bar, with no bigram
@@ -741,14 +740,14 @@ class TextPredictionEngine {
     /// decoder can be weighed against it.
     private func trieProposal(
         for word: String, previousWord: String?, isAtSentenceStart: Bool,
-        appleDictionary: AppleDictionaryWords.Conditions, knownToApple: @escaping () -> Void,
+        appleDictionary: AppleDictionaryWords.Conditions, notes: CheckNotes,
         textBefore: String? = nil
     ) -> CorrectionProposal? {
         let applied = { (result: (correction: String, alternatives: [String])?) -> CorrectionProposal? in
             result.map { .autocorrect($0.correction, alternatives: $0.alternatives) }
         }
         let checked = checkWord(word, isAtSentenceStart: isAtSentenceStart, previousWord: previousWord,
-                                appleDictionary: appleDictionary, knownToApple: knownToApple, textBefore: textBefore)
+                                appleDictionary: appleDictionary, notes: notes, textBefore: textBefore)
         let result = checked?.proposal.autocorrection
 
         // If no previous word context or n-grams not loaded, return standard result.
@@ -1188,13 +1187,12 @@ extension TextPredictionEngine {
         // A word Apple's dictionary decided (#1102) is a known word to the decoder, which
         // then changes it only on its larger margin, as Hex's decoder treats a word
         // `UITextChecker` accepts (`AutocorrectEngine.swift:1215-1217`).
-        var knownToApple = false
+        let notes = CheckNotes()
         let trie = trieProposal(for: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
-                                appleDictionary: appleDictionary, knownToApple: { knownToApple = true },
-                                textBefore: textBefore)
+                                appleDictionary: appleDictionary, notes: notes, textBefore: textBefore)
         guard let spatial else { return trie }
         return spatialProposal(for: word, previousWord: previousWord, spatial: spatial,
-                               otherLanguageKnowsWord: otherLanguageKnowsWord || knownToApple, trie: trie)
+                               otherLanguageKnowsWord: otherLanguageKnowsWord, trie: trie, notes: notes)
     }
 }
 
@@ -1227,10 +1225,12 @@ extension TextPredictionEngine {
     /// proposal: the decoder's correction when it has one the trie does not, else `trie`.
     ///
     /// `otherLanguageKnowsWord`: see `correctionProposal`; the decoder then treats the word as
-    /// known (#1015).
-    fileprivate func spatialProposal(
+    /// known (#1015). `notes`: what the trie's check left for it.
+    ///
+    /// Six parameters, over SwiftLint's five: `dictionaryProposal`'s own, from its only caller.
+    fileprivate func spatialProposal( // swiftlint:disable:this function_parameter_count
         for word: String, previousWord: String?, spatial: SpatialCorrection.Input,
-        otherLanguageKnowsWord: Bool, trie: CorrectionProposal?
+        otherLanguageKnowsWord: Bool, trie: CorrectionProposal?, notes: CheckNotes
     ) -> CorrectionProposal? {
         guard let decoder = SpatialAutocorrect.decoder(for: language) else { return trie }
         let trieCorrection = trie?.autocorrection?.correction
@@ -1243,21 +1243,53 @@ extension TextPredictionEngine {
                       // #1261: `visualisee` is known once the trie puts its accent back.
                       isKnown: SpatialCorrection.isKnown(
                           word,
-                          dictionaryKnows: otherLanguageKnowsWord || !isUnknownToDictionary(word),
+                          dictionaryKnows: otherLanguageKnowsWord || notes.knownToApple || !isUnknownToDictionary(word),
                           trieCorrection: trieCorrection
                       ),
                       isLearned: UserDictionary.shared.isLearned(word.lowercased()),
-                      trieCorrection: trieCorrection
+                      trieCorrection: trieCorrection,
+                      trieRanking: notes.trieRanking
                   )
               ),
               SpatialDecoder.withoutAccents(read.correction.lowercased()) != trieWord else { return trie }
+        let proposal = read.isSpelledByTrie
+            ? accentedSpelling(of: read, like: word, previousWord: previousWord)
+            : CorrectionProposal.autocorrect(read.correction, alternatives: read.alternatives)
         #if DEBUG
+        let corrected = proposal.autocorrection?.correction ?? read.correction
         AutocorrectDebugLog.autocorrectDecision(
-            original: word, corrected: read.correction, branch: "spatial", prevWord: previousWord
+            original: word, corrected: corrected, branch: "spatial", prevWord: previousWord
+        )
+        AutocorrectDebugLog.noteWinnerOverride(
+            word: word, best: notes.trieRanking.first, winner: corrected, reason: "spatial"
         )
         #endif
-        return .autocorrect(read.correction, alternatives: read.alternatives)
+        return proposal
     }
+
+    /// The decoder's reading in the trie's spelling, given the accents the sentence calls for,
+    /// as a trie correction is (#1265, `CorrectedWordAccents`): after `a`, `marche` is `marché`.
+    private func accentedSpelling(
+        of read: SpatialCorrection.Result, like word: String, previousWord: String?
+    ) -> CorrectionProposal {
+        let lowered = read.correction.lowercased()
+        let bareStart = lowered.lastIndex(of: "'").map { lowered.index(after: $0) } ?? lowered.startIndex
+        let prefix = String(lowered[..<bareStart])
+        guard case let .restore(accented) = aospTrieEngine.accentRestoration(
+            String(lowered[bareStart...]), previousWord: previousWord
+        ) else { return .autocorrect(read.correction, alternatives: read.alternatives) }
+        let corrected = Self.capitalized(prefix + accented, like: word)
+        return .autocorrect(corrected, alternatives: [read.correction] + read.alternatives.filter { $0 != corrected })
+    }
+}
+
+/// What a word's check leaves for the spatial decoder besides its proposal. A class: the
+/// check fills it in from the passes it goes through, and one check never shares it.
+final class CheckNotes {
+    /// `appleDictionaryVerdict` decided the word: the decoder counts it as known (#1102).
+    var knownToApple = false
+    /// The trie's candidates, best first, when the check got that far (#1265).
+    var trieRanking: [String] = []
 }
 
 // MARK: - Apple's dictionary in English (#1102)
@@ -1297,12 +1329,17 @@ extension TextPredictionEngine {
     /// of `minimumLength` letters or more is only offered (`kiffe` → `livre`, cost 1.26).
     /// `languageModelWeight` above 0 reranks a correction by the candidates' language-model
     /// verdict (#996, `CorrectionRanking.rerank`); at 0 this is `CorrectionRanking.decide`.
+    /// After `previousWord`, a subject pronoun in French, spellings of the same letters are one
+    /// reading and the better ranked is written (#1265, `ParticipleContext.expectsConjugatedVerb`).
     private func decided(
         _ candidates: [CorrectionCandidate], word: String, frenchEverydayWords: Bool, evidence: [String: Double]? = nil,
-        languageModelWeight: Double = 0
+        languageModelWeight: Double = 0, after previousWord: String? = nil
     ) -> CorrectionRanking.Decision {
-        FrenchEverydayWords.applied(
-            to: CorrectionRanking.rerank(candidates, evidence: evidence, languageModelWeight: languageModelWeight),
+        let verbExpected = profile?.participleContext?.expectsConjugatedVerb(after: previousWord) ?? false
+        return FrenchEverydayWords.applied(
+            to: CorrectionRanking.rerank(
+                candidates, evidence: evidence, languageModelWeight: languageModelWeight, verbExpected: verbExpected
+            ),
             candidates: candidates, word: word,
             language: SupportedLanguage(rawValue: language), switchOn: frenchEverydayWords
         )
@@ -1427,7 +1464,8 @@ extension TextPredictionEngine {
         apostrophePrefix: String?,
         previousWord: String?,
         frenchEverydayWords: Bool = false,
-        textBefore: String? = nil
+        textBefore: String? = nil,
+        notes: CheckNotes? = nil
     ) -> CheckedWord? {
         let isCapitalized = word.first?.isUppercase == true
         let written = { (candidate: String) -> String in
@@ -1440,13 +1478,14 @@ extension TextPredictionEngine {
             .filter { allowsElided($0.word, after: apostrophePrefix) }
         let evidence = pairEvidence(for: candidates, previousWord: previousWord)
         var decision = decided(candidates, word: wordToCheck, frenchEverydayWords: frenchEverydayWords,
-                               evidence: evidence)
+                               evidence: evidence, after: previousWord)
         if let modelled = languageModelVerdict(on: candidates, decision: decision, textBefore: textBefore,
                                                written: written) {
             candidates = modelled.candidates
             decision = decided(candidates, word: wordToCheck, frenchEverydayWords: frenchEverydayWords,
-                               evidence: evidence, languageModelWeight: modelled.weight)
+                               evidence: evidence, languageModelWeight: modelled.weight, after: previousWord)
         }
+        notes?.trieRanking = decision.ranked
         #if DEBUG
         AutocorrectDebugLog.trieCandidates(word: word, candidates: candidates, decision: decision)
         #endif
@@ -1466,6 +1505,15 @@ extension TextPredictionEngine {
             AutocorrectDebugLog.autocorrectDecision(
                 original: word, corrected: correction, branch: "trie", prevWord: previousWord
             )
+            // Noted only: the line is written once the word is applied (#1265 review).
+            if let written = accented?.autocorrection?.correction {
+                AutocorrectDebugLog.noteWinnerOverride(
+                    word: word, best: decision.ranked.first, winner: written,
+                    reason: AutocorrectDebugLog.overrideReason(
+                        winner: written, decision: decision, candidates: candidates, evidence: evidence
+                    )
+                )
+            }
         } else {
             AutocorrectDebugLog.autocorrectSkipped(word: word, reason: "ambiguous-candidates")
         }
