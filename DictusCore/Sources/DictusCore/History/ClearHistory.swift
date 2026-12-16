@@ -23,12 +23,18 @@ public enum ClearHistory {
         return PolishEventStore.hasEntries(at: journalURL)
     }
 
-    /// Empty the history and the polish journal.
-    public static func run(history: TranscriptionHistoryStore,
-                           journalURL: URL? = PolishEventStore.fileURL) {
-        history.clear()
+    /// Empty the history, the voice notes it came from (#1278) and the polish journal.
+    /// Returns the voice notes taken out of the keyboard, for the log.
+    ///
+    /// All or nothing: when the history cannot be cleared it throws and the journal stays
+    /// too, so the row still has what the user asked to delete, and asking again does it.
+    @discardableResult
+    public static func run(ledger: VoiceNoteLedger,
+                           journalURL: URL? = PolishEventStore.fileURL) throws -> [UUID] {
+        let withdrawn = try ledger.clearHistory()
         if let journalURL {
             PolishEventStore.clear(at: journalURL)
         }
+        return withdrawn
     }
 }

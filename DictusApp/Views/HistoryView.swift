@@ -44,6 +44,10 @@ struct HistoryView: View {
     /// one highlighted.
     var columnSelection: Binding<UUID?>?
 
+    /// A deletion that could not be written to disk (#1278): the row is still there, and
+    /// the alert says why.
+    @State private var deletionFailed = false
+
     /// What the search field holds (#621). Empty shows every record.
     @State private var query = ""
 
@@ -96,6 +100,7 @@ struct HistoryView: View {
         .navigationDestination(item: $selection) { record in
             HistoryRecordDetail(record: record)
         }
+        .historyDeletionFailedAlert(isPresented: $deletionFailed)
     }
 
     /// Whether the user has Dictus Pro at all. Without it the screen is locked.
@@ -297,14 +302,16 @@ struct HistoryView: View {
         columnSelection?.wrappedValue == record.id
     }
 
+    /// A shared voice note deleted here leaves its queue and the keyboard too (#1278, #639).
     private func delete(_ record: TranscriptionRecord) {
-        withAnimation {
-            history.delete(id: record.id)
+        let deleted = withAnimation {
+            VoiceNoteProcessor.shared.deleteFromHistory(record.id)
         }
-        // A shared voice note deleted here leaves the keyboard too: a delete is the
-        // one way besides time it does (#639).
-        VoiceNoteProcessor.shared.withdrawKeyboardDeliveries([record.id], reason: "deletedInHistory")
-        HapticFeedback.recordingStopped()
+        if deleted {
+            HapticFeedback.recordingStopped()
+        } else {
+            deletionFailed = true
+        }
     }
 
     // MARK: - No results
@@ -452,6 +459,17 @@ struct HistoryCard: View {
     HistoryView()
         .environmentObject(TranscriptionHistoryStore.shared)
         .environmentObject(ProStatusManager())
+}
+
+extension View {
+    /// What History and Settings say when a deletion could not be written to disk (#1278).
+    func historyDeletionFailedAlert(isPresented: Binding<Bool>) -> some View {
+        alert("Could not delete", isPresented: isPresented) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Nothing was deleted. Your device may be out of storage: free up some space, then try again.")
+        }
+    }
 }
 
 /// `.searchable`, applied only when the list has something the user may search.

@@ -145,14 +145,24 @@ public final class TranscriptionHistoryStore: ObservableObject {
     /// feature — see the type's documentation. Refused for empty text too: a
     /// dictation that produced nothing is a failure the user already saw a sentence
     /// about (#313), and a blank card would be the second, quieter report of it.
+    ///
+    /// **One record per id (#1278).** A shared voice note keeps its id from the queue to
+    /// here, and one whose queue write failed is transcribed again at the next launch.
+    /// The record already saved stays, and is what is returned: it may have been opened
+    /// or summarised since. That holds without the entitlement too, since it adds nothing.
     @discardableResult
     public func append(_ record: TranscriptionRecord) -> TranscriptionRecord? {
-        guard isEntitled() else { return nil }
+        guard isEntitled() else { return self.record(id: record.id) }
         guard !record.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return nil
         }
         var evicted: [UUID] = []
+        var saved = record
         mutate { records in
+            if let existing = records.first(where: { $0.id == record.id }) {
+                saved = existing
+                return false
+            }
             records.insert(record, at: 0)
             if records.count > Self.maxRecords {
                 evicted = records.suffix(records.count - Self.maxRecords).map(\.id)
@@ -161,7 +171,7 @@ public final class TranscriptionHistoryStore: ObservableObject {
             return true
         }
         if !evicted.isEmpty { onEvicted?(evicted) }
-        return record
+        return saved
     }
 
     /// Replace the text of a record already saved, keeping its place and its date.
@@ -227,8 +237,20 @@ public final class TranscriptionHistoryStore: ObservableObject {
         records.first { $0.id == id }
     }
 
-    public func delete(id: UUID) {
-        mutate { records in
+    /// Every record there is to delete now: those in the file, and those only this process
+    /// holds because their write failed.
+    func currentIDs() -> Set<UUID> {
+        Set(records.map(\.id)).union(Self.read(from: fileURL).map(\.id))
+    }
+
+    /// Delete one record. The app deletes through `VoiceNoteLedger`, which also removes
+    /// the voice note the record came from; this is only the History half.
+    ///
+    /// Returns false, and keeps the record on screen, when the file could not be
+    /// written: a row that vanished and came back at the next launch is #1278.
+    @discardableResult
+    public func delete(id: UUID) -> Bool {
+        mutate(keepingUnwrittenChange: false) { records in
             let remaining = records.filter { $0.id != id }
             guard remaining.count != records.count else { return false }
             records = remaining
@@ -249,9 +271,11 @@ public final class TranscriptionHistoryStore: ObservableObject {
         }
     }
 
-    /// Empty the history. The destructive Settings row (brief decision 3).
-    public func clear() {
-        mutate { records in
+    /// Empty the history. The destructive Settings row (brief decision 3), which goes
+    /// through `VoiceNoteLedger` for `delete(id:)`'s reason, and fails the same way.
+    @discardableResult
+    public func clear() -> Bool {
+        mutate(keepingUnwrittenChange: false) { records in
             guard !records.isEmpty else { return false }
             records = []
             return true
@@ -278,31 +302,38 @@ public final class TranscriptionHistoryStore: ObservableObject {
     ///
     /// It runs on the main actor and blocks it while another process holds the file: a
     /// write is a few kilobytes, so the wait is the other side's few milliseconds.
-    private func mutate(_ change: (inout [TranscriptionRecord]) -> Bool) {
+    ///
+    /// - Parameter keepingUnwrittenChange: what to show when the file could not be written
+    ///   (storage full). A new dictation stays on screen for the life of the process
+    ///   (true); a deletion is undone (false), or the record would come back unannounced.
+    /// - Returns: false when the change could not be written.
+    @discardableResult
+    private func mutate(keepingUnwrittenChange: Bool = true,
+                        _ change: (inout [TranscriptionRecord]) -> Bool) -> Bool {
         guard let fileURL else {
             var current = records
             if change(&current) { records = current }
-            return
+            return true
         }
         var result: [TranscriptionRecord]?
+        var written = true
         var coordinationError: NSError?
         NSFileCoordinator(filePresenter: nil).coordinate(
             writingItemAt: fileURL, options: .forMerging, error: &coordinationError
         ) { url in
             var current = Self.read(from: url)
-            if change(&current) { Self.write(current, to: url) }
+            if change(&current) { written = Self.write(current, to: url) }
             result = current
         }
-        if let result {
-            if result != records { records = result }
-        } else {
+        if result == nil {
             // Coordination failed: keep the old behaviour rather than lose the change.
             var current = records
-            if change(&current) {
-                records = current
-                Self.write(current, to: fileURL)
-            }
+            if change(&current) { written = Self.write(current, to: fileURL) }
+            result = current
         }
+        guard written || keepingUnwrittenChange else { return false }
+        if let result, result != records { records = result }
+        return written
     }
 
     static func read(from url: URL?) -> [TranscriptionRecord] {
@@ -313,9 +344,10 @@ public final class TranscriptionHistoryStore: ObservableObject {
         return (try? decoder.decode([TranscriptionRecord].self, from: data)) ?? []
     }
 
-    static func write(_ records: [TranscriptionRecord], to url: URL?) {
-        guard let url, let data = try? encoder.encode(records) else { return }
-        try? data.write(to: url, options: .atomic)
+    @discardableResult
+    static func write(_ records: [TranscriptionRecord], to url: URL?) -> Bool {
+        guard let url, let data = try? encoder.encode(records) else { return false }
+        return (try? data.write(to: url, options: .atomic)) != nil
     }
 
     /// Shared so the writer and the reader cannot drift on the date strategy, which

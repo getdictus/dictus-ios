@@ -213,6 +213,16 @@ public struct VoiceNoteKeyboardDeliveryStore: Sendable {
         }
     }
 
+    /// Take these notes out of the keyboard, and return those it was offering, for the log.
+    @discardableResult
+    public func withdrawPublished(_ ids: [UUID]) -> [UUID] {
+        guard !ids.isEmpty else { return [] }
+        let published = Set(allDeliveries().map(\.id))
+        let withdrawn = ids.filter(published.contains)
+        withdrawn.forEach(withdraw)
+        return withdrawn
+    }
+
     /// Drop a receipt the app has turned into "read". The delivery stays: reading a
     /// note does not take it out of the keyboard (#639).
     public func clearAcknowledgement(_ id: UUID) {

@@ -1721,6 +1721,29 @@
         }
       }
     },
+    "Nothing was deleted. Your device may be out of storage: free up some space, then try again." : {
+      "comment" : "Message of the 'Could not delete' alert, in History and in Settings (#1278).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es wurde nichts gelöscht. Vielleicht hat dein Gerät keinen freien Speicher mehr: Gib etwas Platz frei und versuch es noch mal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha eliminado nada. Puede que tu dispositivo no tenga espacio: libera un poco e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’a été supprimé. Votre appareil manque peut-être d’espace : libérez-en un peu, puis réessayez."
+          }
+        }
+      }
+    },
     "Only the icon on the Home Screen changes, not the colors of the app. iOS confirms each change." : {
       "localizations" : {
         "de" : {
@@ -4505,6 +4528,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Corrige et suggère dans la langue du clavier et dans une deuxième en même temps, sans changer de clavier. Français et anglais uniquement pour l’instant."
+          }
+        }
+      }
+    },
+    "Could not delete" : {
+      "comment" : "Title of the alert when a deletion from History could not be written to disk (#1278).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löschen nicht möglich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo eliminar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suppression impossible"
           }
         }
       }
