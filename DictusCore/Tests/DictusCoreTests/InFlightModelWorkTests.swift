@@ -74,16 +74,40 @@ final class InFlightModelWorkTests: XCTestCase {
         XCTAssertEqual(lines.count, 1, "reported once")
     }
 
-    func testOnlyTheOwnerRemovesTheMarker() {
+    /// A cancelled decode still running while the model loads again: the load's end must not
+    /// hide the decode.
+    func testEndingOneWorkKeepsTheOthersMarker() {
         let app = launch()
-        let cancelled = app.begin(model: nano, stage: .decode)
-        _ = app.begin(model: nano, stage: .coldLoad)
-        app.end(cancelled)
+        _ = app.begin(model: nano, stage: .decode)
+        app.end(app.begin(model: nano, stage: .coldLoad))
         app.reportInterrupted()
         XCTAssertEqual(lines, [], "its own running work is not interrupted")
 
         launch().reportInterrupted()
-        XCTAssertTrue(lines.last?.contains("stage=coldLoad") == true, "\(lines)")
+        XCTAssertEqual(lines.count, 1)
+        XCTAssertTrue(lines.last?.contains("stage=decode") == true, "\(lines)")
+    }
+
+    /// Killed while the line is being written, the marker must still be there to retry.
+    func testTheMarkerIsRemovedOnlyOnceItsLineIsLogged() {
+        let file = directory.appendingPathComponent("marker.json")
+        _ = launch().begin(model: nano, stage: .decode)
+        var markerWasThere = false
+        InFlightModelWork(fileURL: file) { _ in
+            markerWasThere = FileManager.default.fileExists(atPath: file.path)
+        }.reportInterrupted()
+        XCTAssertTrue(markerWasThere)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+    }
+
+    /// The default log has the line on disk when it returns, not queued.
+    func testTheDefaultLogIsOnDiskWhenItReturns() throws {
+        let logFile = directory.appendingPathComponent("log.txt")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        PersistentLog.fileURLOverrideForTesting = logFile
+        defer { PersistentLog.fileURLOverrideForTesting = nil }
+        InFlightModelWork(fileURL: nil).memoryWarningReceived()
+        XCTAssertTrue(try String(contentsOf: logFile, encoding: .utf8).contains("memoryWarning"))
     }
 
     /// A launch before the first unlock cannot read the marker: the next work must not lose it.

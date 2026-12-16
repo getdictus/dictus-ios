@@ -20,7 +20,8 @@ import UIKit
 /// WHY A FILE and not the App Group defaults: the write is on disk when `begin` returns, and
 /// before the first unlock it fails instead of landing in a store that reads empty (#868).
 ///
-/// One marker at a time: the newest work owns it, and only its owner removes it.
+/// One marker per piece of work, all in the one file: a cancelled decode can still be running
+/// while the model loads again, and the end of one says nothing about the other.
 public final class InFlightModelWork: @unchecked Sendable {
 
     public enum Stage: String, Codable, Sendable {
@@ -50,11 +51,16 @@ public final class InFlightModelWork: @unchecked Sendable {
     private let process: UUID
     private let log: (LogEvent) -> Void
     private let lock = NSLock()
-    private var current: Marker?
+    private var running: [Marker] = []
     private var memoryWarningObserver: NSObjectProtocol?
 
     /// - Parameter process: one value per process; a marker carrying another one is a dead process's.
-    init(fileURL: URL?, process: UUID = UUID(), log: @escaping (LogEvent) -> Void = { PersistentLog.log($0) }) {
+    /// - Parameter log: returns once the line is on disk. `PersistentLog.log` alone only queues
+    ///   it, and these lines are written when the process may be about to die.
+    init(fileURL: URL?, process: UUID = UUID(), log: @escaping (LogEvent) -> Void = {
+        PersistentLog.log($0)
+        PersistentLog.flush()
+    }) {
         self.fileURL = fileURL
         self.process = process
         self.log = log
@@ -62,12 +68,12 @@ public final class InFlightModelWork: @unchecked Sendable {
 
     /// Mark `model` as working at `stage`, until `end`.
     public func begin(model: String, stage: Stage) -> Token {
-        // Before the file is overwritten: a launch before the first unlock could not read it.
-        reportInterrupted()
         let marker = Marker(id: UUID(), process: process, model: model, stage: stage, startedAt: Date())
         lock.withLock {
-            current = marker
-            write(marker)
+            // Before the file is overwritten: a launch before the first unlock could not read it.
+            reportDeadProcessWork()
+            running.append(marker)
+            save()
         }
         return Token(id: marker.id)
     }
@@ -75,40 +81,46 @@ public final class InFlightModelWork: @unchecked Sendable {
     /// The work returned or threw: either way the process survived it.
     public func end(_ token: Token) {
         lock.withLock {
-            guard current?.id == token.id else { return }
-            current = nil
-            if let fileURL { try? FileManager.default.removeItem(at: fileURL) }
+            running.removeAll { $0.id == token.id }
+            save()
         }
     }
 
-    /// Log the attempt a previous process never finished, once. Called at launch.
+    /// Log the attempts a previous process never finished, once. Called at launch.
     public func reportInterrupted() {
-        let interrupted: Marker? = lock.withLock {
-            guard let fileURL, let data = try? Data(contentsOf: fileURL),
-                  let marker = try? JSONDecoder().decode(Marker.self, from: data),
-                  marker.process != process else { return nil }
-            try? FileManager.default.removeItem(at: fileURL)
-            return marker
-        }
-        guard let interrupted else { return }
-        log(.diagnosticProbe(
-            component: "SpeechModelWork", instanceID: interrupted.model, action: "interrupted",
-            details: "stage=\(interrupted.stage.rawValue) cause=\(interrupted.memoryWarning ? "memoryPressure" : "unknown") "
-                + "startedAt=\(ISO8601DateFormatter().string(from: interrupted.startedAt))"))
+        lock.withLock { reportDeadProcessWork() }
     }
 
-    /// Log a memory warning with the work it arrived during, and remember it in the marker.
-    func memoryWarningReceived() {
-        let marker: Marker? = lock.withLock {
-            guard var marker = current else { return nil }
-            marker.memoryWarning = true
-            current = marker
-            write(marker)
-            return marker
+    /// Logged first, removed after: killed in between, the next launch reports them again
+    /// rather than never. Called with the lock held.
+    private func reportDeadProcessWork() {
+        guard let fileURL, let data = try? Data(contentsOf: fileURL),
+              let markers = try? JSONDecoder().decode([Marker].self, from: data) else { return }
+        let interrupted = markers.filter { $0.process != process }
+        guard !interrupted.isEmpty else { return }
+        for marker in interrupted {
+            log(.diagnosticProbe(
+                component: "SpeechModelWork", instanceID: marker.model, action: "interrupted",
+                details: "stage=\(marker.stage.rawValue) cause=\(marker.memoryWarning ? "memoryPressure" : "unknown") "
+                    + "startedAt=\(ISO8601DateFormatter().string(from: marker.startedAt))"))
         }
-        log(.diagnosticProbe(
-            component: "SpeechModelWork", instanceID: marker?.model ?? "none", action: "memoryWarning",
-            details: "stage=\(marker?.stage.rawValue ?? "none") \(ProcessMemory.logFields())"))
+        save()
+    }
+
+    /// Log a memory warning with the work it arrived during, and remember it in its marker.
+    func memoryWarningReceived() {
+        let atWork: [Marker] = lock.withLock {
+            guard !running.isEmpty else { return [] }
+            for index in running.indices { running[index].memoryWarning = true }
+            save()
+            return running
+        }
+        let works = atWork.isEmpty ? [("none", "none")] : atWork.map { ($0.model, $0.stage.rawValue) }
+        for (model, stage) in works {
+            log(.diagnosticProbe(
+                component: "SpeechModelWork", instanceID: model, action: "memoryWarning",
+                details: "stage=\(stage) \(ProcessMemory.logFields())"))
+        }
     }
 
     #if canImport(UIKit)
@@ -121,8 +133,13 @@ public final class InFlightModelWork: @unchecked Sendable {
     }
     #endif
 
-    private func write(_ marker: Marker) {
-        guard let fileURL, let data = try? JSONEncoder().encode(marker) else { return }
+    /// Bring the file to what is running now. Called with the lock held.
+    private func save() {
+        guard let fileURL else { return }
+        guard !running.isEmpty, let data = try? JSONEncoder().encode(running) else {
+            try? FileManager.default.removeItem(at: fileURL)
+            return
+        }
         try? FileManager.default.createDirectory(
             at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? data.write(to: fileURL, options: .atomic)
