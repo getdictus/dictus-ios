@@ -79,15 +79,21 @@ struct HomeView: View {
     /// mic's face on the way back here: the switch writes the App Group, which publishes nothing.
     @ObservedObject private var switches = ProFeatureSwitches.shared
 
-    /// The Experiments switch for the dictation stats (#728), off by default. Read through
-    /// `KeyboardFeatureSettings.experiment` so an App Store build never shows them.
+    /// The Experiments switch for the dictation stats (#728), off by default. Observed here
+    /// for its changes only: `refreshDictationStats` asks `isDictationStatsEffective`, which
+    /// keeps them off in the App Store build.
     @AppStorage(SharedKeys.experimentDictationStats, store: UserDefaults(suiteName: AppGroup.identifier))
     private var dictationStatsSwitch = KeyboardFeatureSettings.Defaults.dictationStats
 
     /// The figures behind the Home card, nil while the switch is off. Read from the App
-    /// Group on appear and on return to the foreground, like `smartModeMic`: the tally is
-    /// written by the dictation pipeline, which publishes nothing.
+    /// Group on appear and on return to the foreground, like `smartModeMic`, when a dictation
+    /// ends and when the day changes: the tally is written by the dictation pipeline, which
+    /// publishes nothing.
     @State private var dictationStats: DictationStats?
+
+    /// Whether the stats card is among the cards. Without it Home is laid out as it was
+    /// before #728: neither the trial reminder's folding nor the scroll's fade applies.
+    private var showsStatsCard: Bool { dictationStats?.showsHomeFigure == true }
 
     /// The stats screen's languages, measured on the History's texts (#728). Computed off
     /// the main actor when the History changes, never in a view body.
@@ -152,7 +158,7 @@ struct HomeView: View {
             // the screens that need it, and there the mic and the hint below it,
             // which stay outside, are still where the swipe starts.
             //
-            // Three steps, the first that fits wins. When the cards do not fit as they
+            // With the stats card (#728), three steps, the first that fits wins. When the cards do not fit as they
             // are, the trial reminder card folds into the header's « Pro · N jours
             // restants » badge, which already says the same thing and opens the same
             // hub (`foldsTrialReminder`). That is what lets the stats card (#728) sit on
@@ -164,24 +170,30 @@ struct HomeView: View {
                 // which is what tipped an iPhone SE height into scrolling.
                 dashboardCards(foldsTrialReminder: false)
                     .frame(maxHeight: .infinity)
-                dashboardCards(foldsTrialReminder: true)
-                    .frame(maxHeight: .infinity)
-                ScrollView {
+                if showsStatsCard {
                     dashboardCards(foldsTrialReminder: true)
-                }
-                // A card crossing the bottom edge fades out instead of being sliced,
-                // and the indicator flashes once: both say « there is more below ».
-                // The content margin is the fade's height, so the last card, scrolled
-                // to, sits above the fade in full.
-                .contentMargins(.bottom, Self.scrollFadeHeight, for: .scrollContent)
-                .mask {
-                    VStack(spacing: 0) {
-                        Rectangle()
-                        LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
-                            .frame(height: Self.scrollFadeHeight)
+                        .frame(maxHeight: .infinity)
+                    ScrollView {
+                        dashboardCards(foldsTrialReminder: true)
+                    }
+                    // A card crossing the bottom edge fades out instead of being sliced,
+                    // and the indicator flashes once: both say « there is more below ».
+                    // The content margin is the fade's height, so the last card, scrolled
+                    // to, sits above the fade in full.
+                    .contentMargins(.bottom, Self.scrollFadeHeight, for: .scrollContent)
+                    .mask {
+                        VStack(spacing: 0) {
+                            Rectangle()
+                            LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                                .frame(height: Self.scrollFadeHeight)
+                        }
+                    }
+                    .scrollIndicatorsFlash(onAppear: true)
+                } else {
+                    ScrollView {
+                        dashboardCards(foldsTrialReminder: false)
                     }
                 }
-                .scrollIndicatorsFlash(onAppear: true)
             }
             .homeSmartModeRingBackdrop(ringSession != nil)
 
@@ -313,8 +325,17 @@ struct HomeView: View {
             }.value
             if !Task.isCancelled { dictationLanguages = breakdown }
         }
-        // A dictation made from this screen adds to the tally before its result shows.
-        .onChange(of: coordinator.lastResult) { _, _ in refreshDictationStats() }
+        // A dictation adds to the tally when its transcript exists, then ends one way or
+        // another. Its end and not `lastResult`: a failed Smart Mode or a cancelled polish
+        // counted the words and sets no result.
+        .onChange(of: coordinator.status) { _, status in
+            if !DictationSessionLivenessPolicy.isActive(status) { refreshDictationStats() }
+        }
+        // Home left open past midnight: the seven days moved (#728). Received on the main
+        // run loop because Foundation posts it on a thread of its choosing.
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
+            refreshDictationStats()
+        }
         .onChange(of: proStatus.isProActive) { _, _ in refreshSmartMode() }
         .onChange(of: switches.values) { _, _ in refreshSmartMode() }
         // A dial left open behind another tab would come back stale.
