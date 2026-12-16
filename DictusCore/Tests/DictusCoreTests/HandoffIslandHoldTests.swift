@@ -14,8 +14,8 @@ final class HandoffIslandHoldTests: XCTestCase {
         var hold = HandoffIslandHold()
         hold.show(.keptInDictus)
 
-        XCTAssertEqual(hold.warmStateReleased(phaseIsReady: true), .endAfterDwell)
-        XCTAssertEqual(hold.dwellEnded(), .endActivity)
+        XCTAssertTrue(hold.defersEnd(.warmStateReleased, phaseIsReady: true))
+        XCTAssertEqual(hold.dwellEnded(), .endActivity(.warmStateReleased))
         XCTAssertEqual(hold, HandoffIslandHold(), "nothing left owed after the end")
     }
 
@@ -25,8 +25,8 @@ final class HandoffIslandHoldTests: XCTestCase {
         hold.park()
         hold.show(.keptInDictus)
 
-        XCTAssertEqual(hold.warmStateReleased(phaseIsReady: true), .endAfterDwell)
-        XCTAssertEqual(hold.dwellEnded(), .endActivity)
+        XCTAssertTrue(hold.defersEnd(.warmStateReleased, phaseIsReady: true))
+        XCTAssertEqual(hold.dwellEnded(), .endActivity(.warmStateReleased))
     }
 
     /// The ordinary result keeps what it had: the release ends the activity at once.
@@ -34,7 +34,7 @@ final class HandoffIslandHoldTests: XCTestCase {
         var hold = HandoffIslandHold()
         hold.show(.result)
 
-        XCTAssertEqual(hold.warmStateReleased(phaseIsReady: true), .endNow)
+        XCTAssertFalse(hold.defersEnd(.warmStateReleased, phaseIsReady: true))
         XCTAssertEqual(hold.dwellEnded(), .returnToStandby)
     }
 
@@ -44,7 +44,7 @@ final class HandoffIslandHoldTests: XCTestCase {
         hold.show(.keptInDictus)
         XCTAssertEqual(hold.dwellEnded(), .returnToStandby)
 
-        XCTAssertEqual(hold.warmStateReleased(phaseIsReady: false), .endNow)
+        XCTAssertFalse(hold.defersEnd(.warmStateReleased, phaseIsReady: false))
     }
 
     /// Without a release, the refusal's dwell returns to standby as before.
@@ -60,11 +60,35 @@ final class HandoffIslandHoldTests: XCTestCase {
     func testANewRecordingCancelsAWaitingRelease() {
         var hold = HandoffIslandHold()
         hold.show(.keptInDictus)
-        XCTAssertEqual(hold.warmStateReleased(phaseIsReady: true), .endAfterDwell)
+        XCTAssertTrue(hold.defersEnd(.warmStateReleased, phaseIsReady: true))
 
         hold.reset()
 
-        XCTAssertFalse(hold.endsAfterDwell)
+        XCTAssertNil(hold.deferredEnd)
+        XCTAssertEqual(hold.dwellEnded(), .returnToStandby)
+    }
+
+    // MARK: - An interruption during a refusal (#532, CodeRabbit)
+
+    /// An interruption that paused the pill ends over a cold engine during the notice:
+    /// the activity ends after the dwell, not under the notice.
+    func testAColdInterruptionEndDuringARefusalWaitsForItsDwell() {
+        var hold = HandoffIslandHold()
+        hold.park()
+        hold.show(.keptInDictus)
+
+        XCTAssertTrue(hold.defersEnd(.interruptionFailed, phaseIsReady: true))
+        XCTAssertEqual(hold.dwellEnded(), .endActivity(.interruptionFailed))
+    }
+
+    /// Both ends during one notice: the first one asked for is carried out, once.
+    func testTheFirstEndAskedForIsTheOneCarriedOut() {
+        var hold = HandoffIslandHold()
+        hold.show(.keptInDictus)
+
+        XCTAssertTrue(hold.defersEnd(.warmStateReleased, phaseIsReady: true))
+        XCTAssertTrue(hold.defersEnd(.interruptionFailed, phaseIsReady: true))
+        XCTAssertEqual(hold.dwellEnded(), .endActivity(.warmStateReleased))
         XCTAssertEqual(hold.dwellEnded(), .returnToStandby)
     }
 

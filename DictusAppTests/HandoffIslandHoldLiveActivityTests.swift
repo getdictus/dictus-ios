@@ -34,6 +34,8 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
     }
 
     override func tearDown() async throws {
+        manager.updateVoiceNote(nil)
+        manager.discardPendingVoiceNoteAlert()
         manager.endActivityForWarmStateRelease()
         for activity in Activity<DictusLiveActivityAttributes>.activities {
             await activity.end(nil, dismissalPolicy: .immediate)
@@ -58,9 +60,67 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         XCTAssertTrue(activity.content.state.isNotInserted)
         XCTAssertTrue(manager.hasLiveActivity)
 
+        XCTAssertTrue(manager.holdsDwellBackgroundTask, "the audio is gone: suspension must not eat the dwell's end")
+
         try await Task.sleep(for: .seconds(LiveActivityReadyEnding.keptInDictus.displayDuration))
         XCTAssertNil(liveActivity, "the activity ends once the notice was read")
         XCTAssertFalse(manager.hasLiveActivity)
+        XCTAssertFalse(manager.holdsDwellBackgroundTask)
+    }
+
+    /// A voice note alert deferred while parked still fires when the release ends the
+    /// activity after the notice: the ring and its alert come first, then the end.
+    func testAnEngineReleaseFiresTheDeferredVoiceNoteAlertBeforeEnding() async throws {
+        try await driveToProcessing()
+        manager.parkAwaitingOutcome()
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
+        manager.endWithResult(preview: preview, ending: .keptInDictus, afterParking: true)
+        NotificationCenter.default.post(name: .dictusWarmStateReleased, object: nil)
+
+        try await Task.sleep(for: .seconds(LiveActivityReadyEnding.keptInDictus.displayDuration + 1))
+        let activity = try XCTUnwrap(liveActivity, "the alert needs the activity a moment longer")
+        XCTAssertEqual(activity.content.state.phase, .standby)
+        XCTAssertEqual(activity.content.state.voiceNote?.isAlerting, true, "the deferred alert fired")
+
+        try await Task.sleep(for: .seconds(4.5))
+        XCTAssertNil(liveActivity, "then the activity ends, as the release asked")
+    }
+
+    // MARK: - An interruption during a refusal
+
+    /// Paused by an interruption while parked, then the refusal arrives. The audio comes
+    /// back warm during the notice: the pause clears without standby over the notice.
+    func testAWarmInterruptionEndKeepsTheRefusalOnScreen() async throws {
+        try await driveToProcessing()
+        manager.parkAwaitingOutcome()
+        manager.handleInterruptionBegan()
+        manager.endWithResult(preview: preview, ending: .keptInDictus, afterParking: true)
+        try await Task.sleep(for: .milliseconds(500))
+
+        XCTAssertEqual(manager.settleAfterInterruption(engineWarm: true), "resumed-under-ready")
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertEqual(liveActivity?.content.state.phase, .ready)
+        XCTAssertEqual(liveActivity?.content.state.isNotInserted, true)
+
+        try await Task.sleep(for: .seconds(LiveActivityReadyEnding.keptInDictus.displayDuration))
+        XCTAssertEqual(liveActivity?.content.state.phase, .standby)
+        XCTAssertNil(liveActivity?.content.state.paused, "the return to standby is plain")
+    }
+
+    /// Same, but the engine comes back cold: the activity ends after the notice.
+    func testAColdInterruptionEndWaitsForTheRefusalsDwell() async throws {
+        try await driveToProcessing()
+        manager.parkAwaitingOutcome()
+        manager.handleInterruptionBegan()
+        manager.endWithResult(preview: preview, ending: .keptInDictus, afterParking: true)
+        try await Task.sleep(for: .milliseconds(500))
+
+        XCTAssertEqual(manager.settleAfterInterruption(engineWarm: false), "ended-after-dwell")
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertEqual(liveActivity?.content.state.phase, .ready)
+
+        try await Task.sleep(for: .seconds(LiveActivityReadyEnding.keptInDictus.displayDuration))
+        XCTAssertNil(liveActivity, "ended once the notice was read")
     }
 
     /// The ordinary result keeps what it had: the release ends the activity at once.
@@ -118,6 +178,9 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         manager.transitionToRecording()
         try await Task.sleep(for: .milliseconds(300))
         manager.transitionToTranscribing()
+        // Spaced: each transition sends its own update, and two sent back to back can
+        // land out of order.
+        try await Task.sleep(for: .milliseconds(300))
         manager.transitionToProcessing()
         try await Task.sleep(for: .milliseconds(300))
         XCTAssertEqual(liveActivity?.content.state.phase, .processing)

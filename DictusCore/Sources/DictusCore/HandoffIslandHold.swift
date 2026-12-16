@@ -13,11 +13,15 @@ import Foundation
 ///   While parked, voice note alerts stay deferred. They fire after the final
 ///   ending's dwell, through the ordinary return to standby, or when the wait ends
 ///   with no ending to show (`unpark(firesDeferredAlert:)`).
-/// - **The refusal's dwell.** With the inactivity timeout on Immediately, the end of
-///   the hand-off releases the warm engine, and that release ends the activity (#106,
-///   #380). It used to end it at once, which took « Non inséré » off the screen as it
-///   arrived. The audio still stops at once. The activity now stays for the refusal's
-///   dwell and ends when it is over, instead of returning to standby.
+/// - **The refusal's dwell.** Two things end the activity outright, and either could
+///   take « Non inséré » off the screen as it arrived:
+///   - With the inactivity timeout on Immediately, the end of the hand-off releases
+///     the warm engine, and that release ends the activity (#106, #380).
+///   - An audio interruption that paused the pill ends it when the engine comes back
+///     cold (#353).
+///
+///   The audio side still happens at once. The activity now stays for the refusal's
+///   dwell, then ends instead of returning to standby.
 ///
 /// Pure, so the rules are tested on the Mac; `LiveActivityManager` owns one and asks
 /// it at each of these moments.
@@ -29,9 +33,9 @@ public struct HandoffIslandHold: Equatable, Sendable {
     /// The ready phase on screen is a refused insertion's notice.
     public private(set) var isShowingRefusal = false
 
-    /// The warm engine was released during that notice: end the activity when its
-    /// dwell is over.
-    public private(set) var endsAfterDwell = false
+    /// What ended the activity during that notice, to be carried out when its dwell
+    /// is over. Nil when nothing did.
+    public private(set) var deferredEnd: ActivityEnd?
 
     public init() {}
 
@@ -48,7 +52,7 @@ public struct HandoffIslandHold: Equatable, Sendable {
     public mutating func show(_ ending: LiveActivityReadyEnding) {
         isParked = false
         isShowingRefusal = ending == .keptInDictus
-        endsAfterDwell = false
+        deferredEnd = nil
     }
 
     /// The parked wait ended with no ending on the Island: the watchdog, a cancel, an
@@ -63,36 +67,38 @@ public struct HandoffIslandHold: Equatable, Sendable {
         return firesDeferredAlert
     }
 
-    /// What the warm engine's release does to the activity.
-    public enum WarmRelease: Equatable, Sendable {
-        /// End it now, as before #532.
-        case endNow
-        /// Leave it up until the refusal's dwell is over, then end it.
-        case endAfterDwell
+    /// What asks for the activity to end.
+    public enum ActivityEnd: Equatable, Sendable {
+        /// The warm engine was released (#106, #380).
+        case warmStateReleased
+        /// An audio interruption ended over a cold engine (#353).
+        case interruptionFailed
     }
 
-    /// The warm engine was released. `phaseIsReady` is whether a ready ending is
-    /// still on screen: a notice whose dwell is over has nothing left to protect.
-    public mutating func warmStateReleased(phaseIsReady: Bool) -> WarmRelease {
-        guard phaseIsReady, isShowingRefusal else { return .endNow }
-        endsAfterDwell = true
-        return .endAfterDwell
+    /// Something asks for the activity to end. Returns true when the end must wait for
+    /// the refusal's dwell, false to end it now as before #532. `phaseIsReady` is
+    /// whether a ready ending is still on screen: a notice whose dwell is over has
+    /// nothing left to protect. The first end asked for is the one carried out.
+    public mutating func defersEnd(_ end: ActivityEnd, phaseIsReady: Bool) -> Bool {
+        guard phaseIsReady, isShowingRefusal else { return false }
+        deferredEnd = deferredEnd ?? end
+        return true
     }
 
     /// What the end of a ready ending's dwell does.
     public enum DwellEnd: Equatable, Sendable {
         /// The ordinary path: back to the standby pill.
         case returnToStandby
-        /// The engine was released during the notice: end the activity, so no warm
-        /// standby pill claims an engine that is asleep.
-        case endActivity
+        /// The activity was asked to end during the notice: end it now that the notice
+        /// was read, so no standby pill claims an engine that is asleep.
+        case endActivity(ActivityEnd)
     }
 
     /// The ready ending's dwell is over.
     public mutating func dwellEnded() -> DwellEnd {
-        let end: DwellEnd = endsAfterDwell ? .endActivity : .returnToStandby
+        let end: DwellEnd = deferredEnd.map { .endActivity($0) } ?? .returnToStandby
         isShowingRefusal = false
-        endsAfterDwell = false
+        deferredEnd = nil
         return end
     }
 

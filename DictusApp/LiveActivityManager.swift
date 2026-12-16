@@ -172,6 +172,9 @@ class LiveActivityManager {
     /// voice note alerts, and a refusal's dwell that an engine release must not cut
     /// (#532, see `HandoffIslandHold`).
     private var handoffHold = HandoffIslandHold()
+    /// Keeps the app running through a refusal's dwell once the engine release took the
+    /// audio away, so the dwell's end is not lost to suspension (#532).
+    private var dwellBackgroundTask: UIBackgroundTaskIdentifier = .invalid
 
     /// The voice note updates, one after another (see `enqueueVoiceNoteUpdate`).
     private var voiceNoteUpdateChain: Task<Void, Never>?
@@ -259,7 +262,7 @@ class LiveActivityManager {
         currentActivity = nil
         currentPhase = .idle
         syncStateMachine(to: .idle)
-        handoffHold.reset()
+        resetHandoffHold()
         PersistentLog.log(.liveActivityEnded(reason: reason))
 
         Task {
@@ -289,7 +292,7 @@ class LiveActivityManager {
         currentActivity = nil
         currentPhase = .idle
         syncStateMachine(to: .idle)
-        handoffHold.reset()
+        resetHandoffHold()
         PersistentLog.log(.liveActivityEnded(reason: "warmStateReleased"))
 
         // A voice note ring outlives the engine (#620 decision 4): the activity ends
@@ -552,7 +555,7 @@ class LiveActivityManager {
         clearPauseForDictation()  // #935
         // The recording restarts the engine and takes the pill: a release waiting on a
         // refusal's dwell, or a parked hand-off, no longer applies (#532).
-        handoffHold.reset()
+        resetHandoffHold()
 
         // Cancel any pending auto-return from a previous dictation's ready/failed state.
         // WHY AFTER validation (not before): If state is .failed and validation rejects,
@@ -1357,6 +1360,7 @@ extension LiveActivityManager {
                 isPaused: self.isPausedForInterruption, hasActivity: self.currentActivity != nil,
                 engineWarm: DictationCoordinator.shared.isEngineRunning
             )
+            if self.settleOverReadyEnding(action) != nil { return }
             switch action {
             case .resume: self.setPausedForInterruption(false)
             case .end: self.endActivityForAudioInterruption(reason: "interruptionTimeout")
@@ -1390,6 +1394,7 @@ extension LiveActivityManager {
         let action = LiveActivityInterruptionPolicy.atEnded(
             isPaused: isPausedForInterruption, hasActivity: currentActivity != nil, engineWarm: engineWarm
         )
+        if let token = settleOverReadyEnding(action) { return token }
         switch action {
         case .resume:
             setPausedForInterruption(false)
@@ -1485,15 +1490,26 @@ extension LiveActivityManager: PolishHandoffIsland {
         sound: .default
     )
 
-    /// The end of a ready ending's dwell: back to standby, or, when the engine was
-    /// released during a refusal's notice (#532), the end of the activity, now that the
-    /// notice was read rather than at its arrival.
+    /// The end of a ready ending's dwell: back to standby, or, when the activity was
+    /// asked to end during a refusal's notice (#532), the end of the activity, now that
+    /// the notice was read rather than at its arrival.
     func concludeReadyDwell() async {
+        defer { endDwellBackgroundTask() }
         switch handoffHold.dwellEnded() {
-        case .endActivity:
-            endActivityForWarmStateRelease()
         case .returnToStandby:
             await returnToStandby()
+        case .endActivity(.interruptionFailed):
+            endActivityForAudioInterruption(reason: "interruptionFailed")
+        case .endActivity(.warmStateReleased):
+            // A voice note alert deferred behind the dictation fires first (#620
+            // decision 5), through the ordinary return to standby, and gets its
+            // window before the activity ends. A recording started meanwhile keeps it.
+            if pendingVoiceNoteAlert {
+                await returnToStandby()
+                try? await Task.sleep(for: .seconds(Self.alertHoldInterval))
+                guard currentPhase == .standby else { return }
+            }
+            endActivityForWarmStateRelease()
         }
     }
 
@@ -1501,10 +1517,54 @@ extension LiveActivityManager: PolishHandoffIsland {
     /// insertion's notice is on screen: then it ends when the notice's dwell is over
     /// (#532 third review). The audio is already off either way.
     func warmStateWasReleased() {
-        guard handoffHold.warmStateReleased(phaseIsReady: currentPhase == .ready) == .endNow else {
+        guard !handoffHold.defersEnd(.warmStateReleased, phaseIsReady: currentPhase == .ready) else {
             PersistentLog.log(.liveActivityTransition(from: currentPhase.rawValue, to: "end-after-dwell"))
+            beginDwellBackgroundTask()
             return
         }
         endActivityForWarmStateRelease()
+    }
+
+    /// An interruption's settlement while a ready ending is on screen (#532). A warm
+    /// resume clears the pause without pushing standby over the result: the return to
+    /// standby after its dwell is plain. A cold end waits for a refusal's dwell. Returns
+    /// the log token, or nil when the ordinary settlement applies.
+    func settleOverReadyEnding(_ action: LiveActivityInterruptionAction) -> String? {
+        guard currentPhase == .ready else { return nil }
+        switch action {
+        case .resume:
+            isPausedForInterruption = false
+            interruptionPauseTimeout?.cancel()
+            PersistentLog.log(.liveActivityTransition(from: "paused", to: "ready"))
+            return "resumed-under-ready"
+        case .end where handoffHold.defersEnd(.interruptionFailed, phaseIsReady: true):
+            PersistentLog.log(.liveActivityTransition(from: "ready", to: "end-after-dwell"))
+            beginDwellBackgroundTask()
+            return "ended-after-dwell"
+        default:
+            return nil
+        }
+    }
+
+    /// Whether the app holds a background task for a refusal's dwell. For the tests.
+    var holdsDwellBackgroundTask: Bool { dwellBackgroundTask != .invalid }
+
+    /// Nothing is owed any more: a recording took the pill, or the activity went away.
+    func resetHandoffHold() {
+        handoffHold.reset()
+        endDwellBackgroundTask()
+    }
+
+    private func beginDwellBackgroundTask() {
+        guard dwellBackgroundTask == .invalid else { return }
+        dwellBackgroundTask = UIApplication.shared.beginBackgroundTask(withName: "dictus.refusalDwell") { [weak self] in
+            MainActor.assumeIsolated { self?.endDwellBackgroundTask() }
+        }
+    }
+
+    private func endDwellBackgroundTask() {
+        guard dwellBackgroundTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(dwellBackgroundTask)
+        dwellBackgroundTask = .invalid
     }
 }
