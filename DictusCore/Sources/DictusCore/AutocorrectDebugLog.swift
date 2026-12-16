@@ -132,11 +132,66 @@ public enum AutocorrectDebugLog {
         write("TRIE-CANDIDATES word=\"\(word)\" \(outcome) ranked=[\(ranked)]")
     }
 
-    /// The word written is not the trie's best ranked candidate, and why (#1265). Without
-    /// this line, `winner="trouvé"` over `ranked=["trouve", …]` left the reader to guess.
-    public static func winnerOverride(word: String, best: String?, winner: String, reason: String) {
-        guard enabled, let best, best.lowercased() != winner.lowercased() else { return }
-        write("WINNER-OVERRIDE word=\"\(word)\" best=\"\(best)\" winner=\"\(winner)\" reason=\(reason)")
+    /// A branch proposes for `word` a spelling that is not the trie's best ranked candidate,
+    /// and why (#1265). Nothing is written yet: a later branch (the spatial decoder, the
+    /// bigram rerank, the bilingual check) may write another word, and the rejection memory
+    /// may refuse the commit. `winnerOverrideApplied` writes the line once the word is in the
+    /// text, so `winner="trouvé"` over `ranked=["trouve", …]` no longer leaves the reader to
+    /// guess, and a proposal that was dropped is never journaled as the winner.
+    ///
+    /// The bar's previews check the word off the main thread and are not noted: the space
+    /// bar decides on the main thread, the split `TypingJournalRecorder.absorb` reads too.
+    public static func noteWinnerOverride(
+        word: String, best: String?, winner: String, reason: String, onMainThread: Bool = Thread.isMainThread
+    ) {
+        guard enabled, onMainThread, let best, bare(best) != bare(winner) else { return }
+        pendingOverrides.note(PendingOverride(word: word, best: best, winner: bare(winner), reason: reason))
+    }
+
+    /// `original` was replaced by `corrected` in the text: the `WINNER-OVERRIDE` line, when
+    /// the proposal noted for that word is the spelling applied. Every note is dropped.
+    public static func winnerOverrideApplied(original: String, corrected: String) {
+        guard let note = pendingOverrides.take(word: original, winner: bare(corrected)), enabled else { return }
+        write("WINNER-OVERRIDE word=\"\(original)\" best=\"\(note.best)\" winner=\"\(corrected)\" reason=\(note.reason)")
+    }
+
+    /// Lowercase, without an elided prefix: `L'arrivée` and `arrivée` are one spelling.
+    private static func bare(_ word: String) -> String {
+        let lowered = word.lowercased()
+        return lowered.split(whereSeparator: { $0 == "'" || $0 == "\u{2019}" }).last.map(String.init) ?? lowered
+    }
+
+    private static let pendingOverrides = PendingOverrides()
+
+    struct PendingOverride {
+        let word: String
+        let best: String
+        let winner: String
+        let reason: String
+    }
+
+    /// The overrides noted since the last word applied. Two engines may each note one for
+    /// the same word on a bilingual keyboard; the one applied is the one written.
+    final class PendingOverrides: @unchecked Sendable {
+        private let lock = NSLock()
+        private var notes: [PendingOverride] = []
+        /// A word the space bar decided and did not change leaves its notes behind; only
+        /// the newest are kept.
+        private let capacity = 8
+
+        func note(_ override: PendingOverride) {
+            lock.withLock {
+                notes.append(override)
+                if notes.count > capacity { notes.removeFirst(notes.count - capacity) }
+            }
+        }
+
+        func take(word: String, winner: String) -> PendingOverride? {
+            lock.withLock {
+                defer { notes.removeAll() }
+                return notes.last { $0.word == word && $0.winner == winner }
+            }
+        }
     }
 
     /// Why the trie's branch writes `winner` (lowercase, no apostrophe prefix) and not the

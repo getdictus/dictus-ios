@@ -144,16 +144,58 @@ final class WinnerOverrideTests: XCTestCase {
         return (try? String(contentsOf: url, encoding: .utf8)) ?? ""
     }
 
-    func testAWinnerThatIsNotTheFirstRankedIsJournaledWithItsReason() throws {
-        let override = {
-            AutocorrectDebugLog.winnerOverride(word: "lqeche", best: "marche", winner: "marché", reason: "spatial")
-        }
-        XCTAssertTrue(try log(enabled: true, override)
-            .contains("WINNER-OVERRIDE word=\"lqeche\" best=\"marche\" winner=\"marché\" reason=spatial"))
-        XCTAssertFalse(try log(enabled: false, override).contains("WINNER-OVERRIDE"), "the Developer toggle is off")
+    private typealias Log = AutocorrectDebugLog
+
+    func testAWinnerThatIsNotTheFirstRankedIsJournaledOnceApplied() throws {
+        let line = "WINNER-OVERRIDE word=\"lqeche\" best=\"marche\" winner=\"marché\" reason=spatial"
+        let noted = { Log.noteWinnerOverride(word: "lqeche", best: "marche", winner: "marché", reason: "spatial") }
+        XCTAssertFalse(try log(enabled: true, noted).contains("WINNER-OVERRIDE"), "noted, not applied yet")
+        XCTAssertTrue(try log(enabled: true) {
+            noted()
+            Log.winnerOverrideApplied(original: "lqeche", corrected: "marché")
+        }.contains(line))
+        XCTAssertFalse(try log(enabled: false) {
+            noted()
+            Log.winnerOverrideApplied(original: "lqeche", corrected: "marché")
+        }.contains("WINNER-OVERRIDE"), "the Developer toggle is off")
         XCTAssertFalse(try log(enabled: true) {
-            AutocorrectDebugLog.winnerOverride(word: "trouce", best: "trouve", winner: "Trouve", reason: "frequency")
+            Log.noteWinnerOverride(word: "trouce", best: "trouve", winner: "Trouve", reason: "frequency")
+            Log.winnerOverrideApplied(original: "trouce", corrected: "Trouve")
         }.contains("WINNER-OVERRIDE"), "the first ranked was written")
+    }
+
+    func testAProposalAnotherBranchReplacedIsNotJournaled() throws {
+        // The trie proposed `trouvé`; the spatial decoder or the bilingual check wrote `trouve`.
+        XCTAssertFalse(try log(enabled: true) {
+            Log.noteWinnerOverride(word: "trouce", best: "trouve", winner: "trouvé", reason: "frequency")
+            Log.winnerOverrideApplied(original: "trouce", corrected: "trouve")
+        }.contains("WINNER-OVERRIDE"))
+        // Two proposals for the same word, one per engine: the one applied is written.
+        let both = try log(enabled: true) {
+            Log.noteWinnerOverride(word: "trouce", best: "trouve", winner: "trouvé", reason: "frequency")
+            Log.noteWinnerOverride(word: "trouce", best: "trouve", winner: "troupe", reason: "word-pairs")
+            Log.winnerOverrideApplied(original: "trouce", corrected: "Troupe")
+        }
+        XCTAssertTrue(both.contains("winner=\"Troupe\" reason=word-pairs"))
+        XCTAssertFalse(both.contains("trouvé"))
+    }
+
+    func testAProposalTheCommitRefusedIsNotJournaledWithTheNextWord() throws {
+        // `trouce` was kept (the rejection memory refused it), then the next word was applied.
+        XCTAssertFalse(try log(enabled: true) {
+            Log.noteWinnerOverride(word: "trouce", best: "trouve", winner: "trouvé", reason: "frequency")
+            Log.winnerOverrideApplied(original: "bjen", corrected: "bien")
+            Log.winnerOverrideApplied(original: "trouce", corrected: "trouvé")
+        }.contains("WINNER-OVERRIDE"))
+    }
+
+    func testTheBarsPreviewIsNotJournaled() throws {
+        // The bar checks the word off the main thread; the space bar's own check notes nothing
+        // here, so the applied word has no line.
+        XCTAssertFalse(try log(enabled: true) {
+            Log.noteWinnerOverride(word: "trouce", best: "trouve", winner: "trouvé", reason: "frequency", onMainThread: false)
+            Log.winnerOverrideApplied(original: "trouce", corrected: "trouvé")
+        }.contains("WINNER-OVERRIDE"))
     }
 
     func testTheReasonNamesWhatChoseTheWinner() {

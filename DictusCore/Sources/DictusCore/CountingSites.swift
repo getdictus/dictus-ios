@@ -108,6 +108,7 @@ public enum AutocorrectCountingSite {
             AutocorrectDebugLog.autocorrectApplied(
                 original: word, corrected: correction, prevWord: previousWord
             )
+            AutocorrectDebugLog.winnerOverrideApplied(original: word, corrected: correction)
             #endif
 
             return .applied(deleted: deleteCount)

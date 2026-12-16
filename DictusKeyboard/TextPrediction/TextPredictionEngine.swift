@@ -674,8 +674,9 @@ class TextPredictionEngine {
             AutocorrectDebugLog.autocorrectDecision(
                 original: word, corrected: correction, branch: "trie", prevWord: previousWord
             )
+            // Noted only: the line is written once the word is applied (#1265 review).
             if let written = accented?.autocorrection?.correction {
-                AutocorrectDebugLog.winnerOverride(
+                AutocorrectDebugLog.noteWinnerOverride(
                     word: word, best: decision.ranked.first, winner: written,
                     reason: AutocorrectDebugLog.overrideReason(
                         winner: written, decision: decision, candidates: candidates, evidence: evidence
@@ -1308,9 +1309,8 @@ extension TextPredictionEngine {
         AutocorrectDebugLog.autocorrectDecision(
             original: word, corrected: corrected, branch: "spatial", prevWord: previousWord
         )
-        AutocorrectDebugLog.winnerOverride(
-            word: word, best: notes.trieRanking.first,
-            winner: corrected.split(separator: "'").last.map(String.init) ?? corrected, reason: "spatial"
+        AutocorrectDebugLog.noteWinnerOverride(
+            word: word, best: notes.trieRanking.first, winner: corrected, reason: "spatial"
         )
         #endif
         return proposal
