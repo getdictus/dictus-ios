@@ -109,6 +109,13 @@ class DictationCoordinator: ObservableObject {
     /// dictation, or a full history the record fell straight out of.
     var polishHandoffHistoryID: UUID?
 
+    /// The keyboard has left for a document this hand-off can no longer reach, and the
+    /// Island already shows that the text is kept here (#532). The hand-off stays open
+    /// for the final post, which brings the polished text to the card and the history;
+    /// that post, the watchdog and a late `polishWillRun` leave the Island alone.
+    /// Cleared with `polishHandoffSession`.
+    var polishHandoffDisplayConcluded = false
+
     /// Which dictation the app is currently in. Moves when one starts and when one
     /// is abandoned -- see `DictationSessionGeneration` for why both matter.
     private var sessionGeneration = DictationSessionGeneration()
@@ -1282,6 +1289,7 @@ class DictationCoordinator: ObservableObject {
         DarwinNotificationCenter.addObserver(for: DarwinNotificationName.polishWillRun) { [weak self] in
             DispatchQueue.main.async {
                 guard let self, let session = self.polishHandoffSession,
+                      !self.polishHandoffDisplayConcluded,
                       self.mayReport(session, "keyboard processing stage") else { return }
                 LiveActivityManager.shared.transitionToProcessing()
             }
@@ -1290,6 +1298,12 @@ class DictationCoordinator: ObservableObject {
         DarwinNotificationCenter.addObserver(for: DarwinNotificationName.polishDidFinish) { [weak self] in
             DispatchQueue.main.async {
                 self?.polishHandoffFinished()
+            }
+        }
+
+        DarwinNotificationCenter.addObserver(for: DarwinNotificationName.polishDisplayConcluded) { [weak self] in
+            DispatchQueue.main.async {
+                self?.keyboardConcludedDisplay()
             }
         }
     }

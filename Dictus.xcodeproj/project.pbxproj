@@ -284,6 +284,7 @@
 		TF9000000933 /* StuckStageEndingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000933 /* StuckStageEndingTests.swift */; };
 		TF9000000391 /* SmartModeFailureCleanupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000391 /* SmartModeFailureCleanupTests.swift */; };
 		TF9000000532 /* RefusedInsertionLiveActivityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000532 /* RefusedInsertionLiveActivityTests.swift */; };
+		TF9000000533 /* PolishHandoffDisplayConcludedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000533 /* PolishHandoffDisplayConcludedTests.swift */; };
 		TF9000000935 /* MediaServicesResetEndingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000935 /* MediaServicesResetEndingTests.swift */; };
 		TF9000000003 /* UnitTestHostGuardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000003 /* UnitTestHostGuardTests.swift */; };
 		TF9000000002 /* StoreKitConfig.storekit in Resources */ = {isa = PBXBuildFile; fileRef = SS100004 /* StoreKitConfig.storekit */; };
@@ -633,6 +634,7 @@
 		TF9100000933 /* StuckStageEndingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StuckStageEndingTests.swift; sourceTree = "<group>"; };
 		TF9100000391 /* SmartModeFailureCleanupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartModeFailureCleanupTests.swift; sourceTree = "<group>"; };
 		TF9100000532 /* RefusedInsertionLiveActivityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RefusedInsertionLiveActivityTests.swift; sourceTree = "<group>"; };
+		TF9100000533 /* PolishHandoffDisplayConcludedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PolishHandoffDisplayConcludedTests.swift; sourceTree = "<group>"; };
 		TF9100000935 /* MediaServicesResetEndingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaServicesResetEndingTests.swift; sourceTree = "<group>"; };
 		TF9100000003 /* UnitTestHostGuardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnitTestHostGuardTests.swift; sourceTree = "<group>"; };
 		TF9200000001 /* DictusAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DictusAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -1234,6 +1236,7 @@
 				TF9100000933 /* StuckStageEndingTests.swift */,
 				TF9100000391 /* SmartModeFailureCleanupTests.swift */,
 				TF9100000532 /* RefusedInsertionLiveActivityTests.swift */,
+				TF9100000533 /* PolishHandoffDisplayConcludedTests.swift */,
 				TF9100000935 /* MediaServicesResetEndingTests.swift */,
 				TF9100000003 /* UnitTestHostGuardTests.swift */,
 			);
@@ -1826,6 +1829,7 @@
 				TF9000000933 /* StuckStageEndingTests.swift in Sources */,
 				TF9000000391 /* SmartModeFailureCleanupTests.swift in Sources */,
 				TF9000000532 /* RefusedInsertionLiveActivityTests.swift in Sources */,
+				TF9000000533 /* PolishHandoffDisplayConcludedTests.swift in Sources */,
 				TF9000000935 /* MediaServicesResetEndingTests.swift in Sources */,
 				TF9000000003 /* UnitTestHostGuardTests.swift in Sources */,
 			);

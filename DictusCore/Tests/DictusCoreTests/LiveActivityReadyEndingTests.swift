@@ -44,6 +44,39 @@ final class LiveActivityReadyEndingTests: XCTestCase {
         XCTAssertEqual(LiveActivityReadyEnding(handoff: .nothing), .result)
     }
 
+    // MARK: - The automatic presentation (#532 review)
+
+    /// The pill holds one fact; the alert expands the island so the user also reads
+    /// where the text is, without a long press.
+    func testOnlyARefusalAlerts() {
+        XCTAssertTrue(LiveActivityReadyEnding.keptInDictus.alertsUser)
+        XCTAssertFalse(LiveActivityReadyEnding.result.alertsUser)
+    }
+
+    // MARK: - The keyboard leaving mid-generation (#532 review)
+
+    /// The early signal shows the notice at once: the document is out of reach and the
+    /// raw is already on the card.
+    func testAnEarlyDisplaySignalShowsTheKeptInDictusNotice() {
+        XCTAssertEqual(LiveActivityReadyEnding.atDisplayConcluded, .keptInDictus)
+    }
+
+    /// After it, the final post leaves the Island alone whatever it carries: the refusal
+    /// was already told, and a "Done" for a document that came back would replay a
+    /// dictation the Island has moved on from.
+    func testAfterAnEarlySignalTheFinalPostLeavesTheIslandAlone() {
+        for ending: PolishedTextChannel.Ending in [.refused("a"), .inserted("a"), .nothing] {
+            XCTAssertNil(LiveActivityReadyEnding.atFinish(ending, displayConcluded: true), "\(ending)")
+        }
+    }
+
+    /// Without one, the final post shows exactly what it showed before the review.
+    func testWithoutAnEarlySignalTheFinalPostShowsItsEnding() {
+        XCTAssertEqual(LiveActivityReadyEnding.atFinish(.refused("a"), displayConcluded: false), .keptInDictus)
+        XCTAssertEqual(LiveActivityReadyEnding.atFinish(.inserted("a"), displayConcluded: false), .result)
+        XCTAssertEqual(LiveActivityReadyEnding.atFinish(.nothing, displayConcluded: false), .result)
+    }
+
     // MARK: - The log keeps its three values
 
     /// The Island now reads the ending, and must not have moved what the log says about

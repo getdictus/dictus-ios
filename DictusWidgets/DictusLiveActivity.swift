@@ -50,7 +50,8 @@ struct DictusLiveActivity: Widget {
     /// is `LiveActivityRenderOwner`, tested in DictusCore per state combination.
     private func voiceNotes(_ context: ActivityViewContext<DictusLiveActivityAttributes>) -> VoiceNoteActivityContent? {
         let phase = LiveActivityStateMachine.Phase(rawValue: context.state.phase.rawValue) ?? .idle
-        guard LiveActivityRenderOwner.resolve(phase: phase, voiceNote: context.state.voiceNote) == .voiceNotes else {
+        guard LiveActivityRenderOwner.resolve(phase: phase, voiceNote: context.state.voiceNote,
+                                              notInserted: context.state.isNotInserted) == .voiceNotes else {
             return nil
         }
         return context.state.voiceNote

@@ -709,7 +709,16 @@ class LiveActivityManager {
             let state = DictusLiveActivityAttributes.ContentState.ready(
                 preview: preview, ending: ending, voiceNote: self.voiceNoteContent
             )
-            await activity.update(.init(state: state, staleDate: Date().addingTimeInterval(self.staleInterval)))
+            let content = ActivityContent(state: state, staleDate: Date().addingTimeInterval(self.staleInterval))
+            // A refused insertion expands the island by itself (#532 review): the pill
+            // holds « Non inséré », and where the text is needs the expanded layout. The
+            // next update is the return to standby, a full dwell later, so nothing sent
+            // right behind takes the expansion away (the #620 device finding).
+            if ending.alertsUser {
+                await activity.update(content, alertConfiguration: Self.notInsertedAlert)
+            } else {
+                await activity.update(content)
+            }
             DictusLogger.app.info("Live Activity -> ready")
         }
 
@@ -728,6 +737,17 @@ class LiveActivityManager {
             await returnToStandby()
         }
     }
+
+    /// The alert of a refused insertion (#532). Its body is the sentence the expanded
+    /// island and the Lock Screen show; the sound is the default, as for voice notes.
+    private static let notInsertedAlert = AlertConfiguration(
+        title: "Dictus",
+        body: LocalizedStringResource(
+            "Text kept in Dictus, not inserted",
+            comment: "Live Activity alert when the keyboard refused to type a dictation (keyboard dismissed or field left during the polish). The text is waiting in the Dictus app. Same sentence as the expanded Dynamic Island (#532)."
+        ),
+        sound: .default
+    )
 
     /// Show failure state, then return to standby after 3 seconds.
     func endWithFailure() {

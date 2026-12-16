@@ -354,6 +354,7 @@ extension DictationCoordinator {
     func beginPolishHandoff(session: Int, preview: String) {
         polishHandoffSession = session
         polishHandoffPreview = preview
+        polishHandoffDisplayConcluded = false
         polishHandoffWatchdog?.invalidate()
         polishHandoffWatchdog = Timer.scheduledTimer(
             withTimeInterval: PolishTimeBudget.handoffCeiling(forCharacters: preview.count),
@@ -383,6 +384,7 @@ extension DictationCoordinator {
         polishHandoffPreview = nil
         polishHandoffToken = nil
         polishHandoffHistoryID = nil
+        polishHandoffDisplayConcluded = false
         if let reason {
             PersistentLog.log(.polishHandoff(step: "abandoned", outcome: reason, chars: 0))
         }
@@ -394,14 +396,14 @@ extension DictationCoordinator {
     /// The keyboard says the dictation is over — polished or not, typed or refused.
     ///
     /// **Called at most once per dictation, and safe to call more than once.** The
-    /// keyboard sends `polishDidFinish` when the tail completes, and also earlier when
-    /// it knows the result can no longer be inserted anywhere: a generation still
-    /// running for a document the user has left has no outcome to wait for, and the
+    /// keyboard sends `polishDidFinish` when the tail completes. When it leaves for a
+    /// document the result can no longer reach, it says so earlier with its own signal,
+    /// `polishDisplayConcluded` (#532), handled by `keyboardConcludedDisplay`: the
     /// Live Activity was announcing "processing" for up to seven seconds after the
-    /// keyboard had gone back to a normal keyboard (measured on `c5c226c`). The
-    /// generation is still running and will still post when it returns; the guard
-    /// below is what makes that second post a no-op rather than a second
-    /// `endWithResult` on an Island that has moved on.
+    /// keyboard had gone back to a normal keyboard (measured on `c5c226c`). After that
+    /// signal this post still arrives, and still counts for the card, the history and
+    /// the log; only the Island is left alone. The guard below makes a second post a
+    /// no-op.
     func polishHandoffFinished() {
         guard let session = polishHandoffSession,
               mayReport(session, "polish handoff completion") else { return }
@@ -423,6 +425,7 @@ extension DictationCoordinator {
         let raw = polishHandoffPreview
         // Captured for the same reason `raw` is: `endPolishHandoff` clears it.
         let historyID = polishHandoffHistoryID
+        let displayConcluded = polishHandoffDisplayConcluded
         endPolishHandoff(abandonedAs: nil)
         // Nil when the generation produced nothing — a mode that failed, a watchdog
         // that cancelled one — or when the keyboard has not tried yet. The dictation
@@ -457,11 +460,14 @@ extension DictationCoordinator {
         // The ending reaches the Island too (#532). A refusal used to get the same
         // one-second "Done" as an insertion, on an Island the user is by definition not
         // watching: they dismissed the keyboard or left the field. It now says the text
-        // was not inserted and is kept here, for long enough to be seen.
-        LiveActivityManager.shared.endWithResult(
-            preview: ending.text ?? raw ?? lastResult,
-            ending: LiveActivityReadyEnding(handoff: ending)
-        )
+        // was not inserted and is kept here, for long enough to be seen. Unless the
+        // keyboard concluded the display early: the Island said so then, and has moved on.
+        if let island = LiveActivityReadyEnding.atFinish(ending, displayConcluded: displayConcluded) {
+            LiveActivityManager.shared.endWithResult(
+                preview: ending.text ?? raw ?? lastResult,
+                ending: island
+            )
+        }
         // And this process has nothing left to show (#467). The `.ready` written at
         // hand-off was true about the app and never taken back, so `MainTabView` —
         // which mounts `RecordingView` for every status but `.idle` — left the
@@ -486,6 +492,40 @@ extension DictationCoordinator {
         }
     }
 
+    /// The keyboard left for a document this dictation can no longer reach, while the
+    /// generation still runs (`polishDisplayConcluded`, #532).
+    ///
+    /// **The display ends; the hand-off does not.** Until #532 the keyboard sent
+    /// `polishDidFinish` here, which this process read as a dictation that produced
+    /// nothing: it forgot the hand-off and flashed "Done". The generation then returned,
+    /// the insertion gate refused it, and its `.refused` post met a session nobody was
+    /// waiting on — the Island had lied, and the card kept the raw.
+    ///
+    /// Now the Island shows the kept-in-Dictus notice at once, which is true already:
+    /// the document is out of reach and the raw is on the card. The session, token and
+    /// watchdog stay, so the final post still reaches `polishHandoffFinished`, puts the
+    /// polished text on the card and in the history, and logs the real outcome. A newer
+    /// dictation ends this hand-off as before (`endPolishHandoff`), so the final post
+    /// can never drive an Island another dictation owns.
+    func keyboardConcludedDisplay() {
+        guard let session = polishHandoffSession, !polishHandoffDisplayConcluded,
+              mayReport(session, "polish handoff display") else { return }
+        guard defaults.string(forKey: SharedKeys.lastPolishedHandoffToken) == polishHandoffToken else {
+            PersistentLog.log(.polishHandoff(step: "displayConcluded", outcome: "stale-token", chars: 0))
+            return
+        }
+        polishHandoffDisplayConcluded = true
+        LiveActivityManager.shared.endWithResult(
+            preview: polishHandoffPreview ?? lastResult,
+            ending: LiveActivityReadyEnding.atDisplayConcluded
+        )
+        // Same write, same rule as the final post (#467): the keyboard has gone back to
+        // a normal keyboard, and this process has nothing in flight to show.
+        if PolishHandoffConclusion.returnsToIdle(from: status) {
+            updateStatus(.idle)
+        }
+    }
+
     /// The keyboard never got back to us.
     ///
     /// Decision 14 put this at a flat 10 s and said to recalibrate it once real
@@ -505,13 +545,17 @@ extension DictationCoordinator {
         guard polishHandoffSession == session,
               mayReport(session, "polish handoff watchdog") else { return }
         let preview = polishHandoffPreview
+        let displayConcluded = polishHandoffDisplayConcluded
         endPolishHandoff(abandonedAs: nil)
         PersistentLog.log(.polishHandoff(
             step: "watchdog",
             outcome: "timeout",
             chars: preview?.count ?? 0
         ))
-        LiveActivityManager.shared.endWithResult(preview: preview)
+        // An Island that already showed the kept-in-Dictus notice (#532) has moved on.
+        if !displayConcluded {
+            LiveActivityManager.shared.endWithResult(preview: preview)
+        }
         // It cleans `dictationStatus` too, not only the Island (decision 14). A
         // `ready` nobody consumed is what the next keyboard appearance would restore
         // its state from, and this process has stopped believing anything is in
