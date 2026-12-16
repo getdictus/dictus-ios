@@ -40,7 +40,8 @@ public enum CohereNanoCapRecovery {
         public let text: String
         /// Capped windows left in `text`. Zero unless a piece was still capped at the floor.
         public let cappedWindows: Int
-        /// Capped windows of the first, whole-audio pass. Zero means `text` is that pass.
+        /// Capped windows of the first, whole-audio pass. Zero means `text` is that pass,
+        /// less what `loopCuts` removed.
         public let firstPassCappedWindows: Int
         /// Decoder calls, the first pass included.
         public let decodes: Int
@@ -48,11 +49,13 @@ public enum CohereNanoCapRecovery {
         public let loopCuts: [DecodeLoopGuard.Cut]
     }
 
-    /// The texts kept so far, in order, each already through `DecodeLoopGuard`.
+    /// The texts kept so far, in order, each already through `DecodeLoopGuard`, and the decoder
+    /// calls made, the first pass included.
     private struct Kept {
         var texts: [String] = []
         var cappedWindows = 0
         var loopCuts: [DecodeLoopGuard.Cut] = []
+        var decodes = 1
 
         mutating func add(_ decoded: Decoded, sampleCount: Int) {
             let guarded = DecodeLoopGuard.guarded(
@@ -80,16 +83,14 @@ public enum CohereNanoCapRecovery {
         decode: ([Float]) async throws -> Decoded
     ) async throws -> Outcome {
         let first = try await decode(samples)
-        var decodes = 1
         var kept = Kept()
-        try await recover(
-            samples, range: 0..<samples.count, known: first, kept: &kept, decodes: &decodes, decode: decode)
+        try await recover(samples, range: 0..<samples.count, known: first, kept: &kept, decode: decode)
         return Outcome(
             // An uncapped first pass is returned as decoded, not trimmed by the join.
             text: kept.texts.count == 1 ? kept.texts[0] : join(kept.texts),
             cappedWindows: kept.cappedWindows,
             firstPassCappedWindows: first.cappedWindows,
-            decodes: decodes,
+            decodes: kept.decodes,
             loopCuts: kept.loopCuts)
     }
 
@@ -100,7 +101,6 @@ public enum CohereNanoCapRecovery {
         range: Range<Int>,
         known: Decoded?,
         kept: inout Kept,
-        decodes: inout Int,
         decode: ([Float]) async throws -> Decoded
     ) async throws {
         let decoded: Decoded
@@ -108,7 +108,7 @@ public enum CohereNanoCapRecovery {
             decoded = known
         } else {
             decoded = try await decode(Array(samples[range]))
-            decodes += 1
+            kept.decodes += 1
         }
 
         let chunk = Int(retryChunkSeconds * Double(sampleRate))
@@ -123,7 +123,7 @@ public enum CohereNanoCapRecovery {
         let pieces = pauseAlignedRanges(
             samples, within: range, maxSamples: pieceMax, searchSamples: pieceMax / searchFraction)
         for piece in pieces {
-            try await recover(samples, range: piece, known: nil, kept: &kept, decodes: &decodes, decode: decode)
+            try await recover(samples, range: piece, known: nil, kept: &kept, decode: decode)
         }
     }
 
