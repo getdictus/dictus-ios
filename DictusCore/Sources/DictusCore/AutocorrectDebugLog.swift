@@ -141,18 +141,26 @@ public enum AutocorrectDebugLog {
     ///
     /// The bar's previews check the word off the main thread and are not noted: the space
     /// bar decides on the main thread, the split `TypingJournalRecorder.absorb` reads too.
+    ///
+    /// A decision whose winner ranks first is noted too, with no override: it is the newest
+    /// note for that word and winner, so an earlier proposal the rejection memory refused
+    /// is never journaled for it (#1267 review).
     public static func noteWinnerOverride(
         word: String, best: String?, winner: String, reason: String, onMainThread: Bool = Thread.isMainThread
     ) {
-        guard enabled, onMainThread, let best, bare(best) != bare(winner) else { return }
-        pendingOverrides.note(PendingOverride(word: word, best: best, winner: bare(winner), reason: reason))
+        guard enabled, onMainThread else { return }
+        let overrides = best.map { bare($0) != bare(winner) } ?? false
+        pendingOverrides.note(PendingOverride(
+            word: word, best: best ?? "", winner: bare(winner), reason: overrides ? reason : nil
+        ))
     }
 
     /// `original` was replaced by `corrected` in the text: the `WINNER-OVERRIDE` line, when
     /// the proposal noted for that word is the spelling applied. Every note is dropped.
     public static func winnerOverrideApplied(original: String, corrected: String) {
-        guard let note = pendingOverrides.take(word: original, winner: bare(corrected)), enabled else { return }
-        write("WINNER-OVERRIDE word=\"\(original)\" best=\"\(note.best)\" winner=\"\(corrected)\" reason=\(note.reason)")
+        guard let note = pendingOverrides.take(word: original, winner: bare(corrected)),
+              let reason = note.reason, enabled else { return }
+        write("WINNER-OVERRIDE word=\"\(original)\" best=\"\(note.best)\" winner=\"\(corrected)\" reason=\(reason)")
     }
 
     /// Lowercase, without an elided prefix: `L'arrivée` and `arrivée` are one spelling.
@@ -167,10 +175,11 @@ public enum AutocorrectDebugLog {
         let word: String
         let best: String
         let winner: String
-        let reason: String
+        /// nil when the winner ranks first: nothing to journal.
+        let reason: String?
     }
 
-    /// The overrides noted since the last word applied. Two engines may each note one for
+    /// The decisions noted since the last word applied. Two engines may each note one for
     /// the same word on a bilingual keyboard; the one applied is the one written.
     final class PendingOverrides: @unchecked Sendable {
         private let lock = NSLock()

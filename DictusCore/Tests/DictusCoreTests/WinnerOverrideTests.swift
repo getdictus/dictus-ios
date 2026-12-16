@@ -126,6 +126,21 @@ final class WinnerOverrideTests: XCTestCase {
         ]).replacement, "trouvé")
     }
 
+    func testAfterAPronounTheSentenceStillChoosesTheSpelling() {
+        // With `verbExpected`, a little context (2,000) keeps `trouvé` among the close
+        // readings, behind `trouve`: the previous word still chooses it (#1267 review).
+        let seen = CorrectionRanking.decide([
+            CorrectionCandidate(word: "trouve", cost: 0.40, frequency: 44_534, context: 0),
+            CorrectionCandidate(word: "trouvé", cost: 0.55, frequency: 45_035, context: 2000)
+        ], evidence: nil, verbExpected: true)
+        XCTAssertEqual(seen.ranked.first, "trouve")
+        XCTAssertEqual(seen.replacement, "trouvé")
+        // The same with the word pairs' evidence and no context.
+        let paired = CorrectionRanking.decide(Self.trouce, evidence: ["trouvé": 0.02], verbExpected: true)
+        XCTAssertEqual(paired.ranked.first, "trouve")
+        XCTAssertEqual(paired.replacement, "trouvé")
+    }
+
     // MARK: - The spatial decoder's branch
 
     /// The taps of word 160 of the journal, in key units from each key's centre.
@@ -231,6 +246,16 @@ final class WinnerOverrideTests: XCTestCase {
         XCTAssertFalse(try log(enabled: true) {
             Log.noteWinnerOverride(word: "trouce", best: "trouve", winner: "trouvé", reason: "frequency")
             Log.winnerOverrideApplied(original: "bjen", corrected: "bien")
+            Log.winnerOverrideApplied(original: "trouce", corrected: "trouvé")
+        }.contains("WINNER-OVERRIDE"))
+    }
+
+    func testARefusedProposalIsNotJournaledForTheSameWordDecidedAgain() throws {
+        // `trouce` -> `trouvé` was refused, then the same typo was decided again where
+        // `trouvé` ranks first, and applied: that decision overrode nothing (#1267 review).
+        XCTAssertFalse(try log(enabled: true) {
+            Log.noteWinnerOverride(word: "trouce", best: "trouve", winner: "trouvé", reason: "frequency")
+            Log.noteWinnerOverride(word: "trouce", best: "trouvé", winner: "trouvé", reason: "frequency")
             Log.winnerOverrideApplied(original: "trouce", corrected: "trouvé")
         }.contains("WINNER-OVERRIDE"))
     }
