@@ -378,6 +378,12 @@ extension DictationCoordinator {
     /// is the case worth being able to find.
     func endPolishHandoff(abandonedAs reason: String?) {
         guard polishHandoffSession != nil else { return }
+        // A pill the keyboard's early signal parked gets no ending from an abandoned
+        // hand-off (#532). Its deferred voice note alert fires now, unless a newer
+        // dictation takes the pill: that one's return to standby fires it.
+        if let reason, polishHandoffDisplayConcluded {
+            handoffIsland.endParking(firePendingAlert: reason != "new-dictation")
+        }
         polishHandoffWatchdog?.invalidate()
         polishHandoffWatchdog = nil
         polishHandoffSession = nil
@@ -584,8 +590,11 @@ extension DictationCoordinator {
             chars: preview?.count ?? 0
         ))
         // A pill the keyboard's early signal parked (#532) is already home, and a timeout
-        // has no outcome to report on it.
-        if !displayConcluded {
+        // has no outcome to report on it. It only releases the voice note alert the
+        // parking deferred.
+        if displayConcluded {
+            handoffIsland.endParking(firePendingAlert: true)
+        } else {
             LiveActivityManager.shared.endWithResult(preview: preview)
         }
         // It cleans `dictationStatus` too, not only the Island (decision 14). A

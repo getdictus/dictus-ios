@@ -148,7 +148,8 @@ final class PolishHandoffDisplayConcludedTests: XCTestCase {
     }
 
     /// A newer dictation ends the hand-off, so the old final post cannot reach the
-    /// card or the Island it now owns.
+    /// card or the Island it now owns. The parked pill's deferred voice note alert is
+    /// left for that dictation's own return to standby.
     func testANewerDictationDropsTheFinalPost() {
         coordinator.keyboardConcludedDisplay()
         coordinator.endPolishHandoff(abandonedAs: "new-dictation")
@@ -156,8 +157,36 @@ final class PolishHandoffDisplayConcludedTests: XCTestCase {
         PolishedTextChannel.record(.refused(polished), in: defaults)
         coordinator.polishHandoffFinished()
 
-        XCTAssertEqual(island.calls, [.park])
+        XCTAssertEqual(island.calls, [.park, .endParking(firePendingAlert: false)])
         XCTAssertEqual(coordinator.lastResult, raw)
+    }
+
+    // MARK: - The parked pill's deferred voice note alert (#532 third review)
+
+    /// The watchdog ends a parked wait with no ending to show: the deferred alert fires
+    /// then, and the Island gets no "Done".
+    func testTheWatchdogAfterAnEarlySignalReleasesTheDeferredAlert() {
+        coordinator.keyboardConcludedDisplay()
+
+        coordinator.polishHandoffTimedOut(armedFor: coordinator.dictationGeneration)
+
+        XCTAssertEqual(island.calls, [.park, .endParking(firePendingAlert: true)])
+    }
+
+    /// A cancel does the same.
+    func testACancelAfterAnEarlySignalReleasesTheDeferredAlert() {
+        coordinator.keyboardConcludedDisplay()
+
+        coordinator.endPolishHandoff(abandonedAs: "cancelled")
+
+        XCTAssertEqual(island.calls, [.park, .endParking(firePendingAlert: true)])
+    }
+
+    /// Without an early signal nothing was parked, so there is nothing to release.
+    func testACancelWithoutAnEarlySignalReleasesNothing() {
+        coordinator.endPolishHandoff(abandonedAs: "cancelled")
+
+        XCTAssertEqual(island.calls, [])
     }
 
     // MARK: - Helpers
@@ -182,6 +211,7 @@ final class PolishHandoffDisplayConcludedTests: XCTestCase {
 private final class IslandRecorder: PolishHandoffIsland {
     enum Call: Equatable {
         case park
+        case endParking(firePendingAlert: Bool)
         case ending(LiveActivityReadyEnding, afterParking: Bool, preview: String?)
     }
 
@@ -199,6 +229,10 @@ private final class IslandRecorder: PolishHandoffIsland {
 
     func parkAwaitingOutcome() {
         calls.append(.park)
+    }
+
+    func endParking(firePendingAlert: Bool) {
+        calls.append(.endParking(firePendingAlert: firePendingAlert))
     }
 
     func endWithResult(preview: String?, ending: LiveActivityReadyEnding, afterParking: Bool) {

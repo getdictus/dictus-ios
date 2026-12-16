@@ -168,6 +168,11 @@ class LiveActivityManager {
     /// decision 5). Fired by the next return to standby.
     private var pendingVoiceNoteAlert = false
 
+    /// What the activity still owes a keyboard hand-off: a parked pill that defers
+    /// voice note alerts, and a refusal's dwell that an engine release must not cut
+    /// (#532, see `HandoffIslandHold`).
+    private var handoffHold = HandoffIslandHold()
+
     /// The voice note updates, one after another (see `enqueueVoiceNoteUpdate`).
     private var voiceNoteUpdateChain: Task<Void, Never>?
     /// Monotonic number of the voice note updates, for the log.
@@ -231,7 +236,7 @@ class LiveActivityManager {
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor in
-                self?.endActivityForWarmStateRelease()
+                self?.warmStateWasReleased()
             }
         }
     }
@@ -254,6 +259,7 @@ class LiveActivityManager {
         currentActivity = nil
         currentPhase = .idle
         syncStateMachine(to: .idle)
+        handoffHold.reset()
         PersistentLog.log(.liveActivityEnded(reason: reason))
 
         Task {
@@ -283,6 +289,7 @@ class LiveActivityManager {
         currentActivity = nil
         currentPhase = .idle
         syncStateMachine(to: .idle)
+        handoffHold.reset()
         PersistentLog.log(.liveActivityEnded(reason: "warmStateReleased"))
 
         // A voice note ring outlives the engine (#620 decision 4): the activity ends
@@ -543,6 +550,9 @@ class LiveActivityManager {
         // WHY: State machine guard prevents DI desync from concurrent transitions (#42)
         guard validateTransition(to: .recording) else { return }
         clearPauseForDictation()  // #935
+        // The recording restarts the engine and takes the pill: a release waiting on a
+        // refusal's dwell, or a parked hand-off, no longer applies (#532).
+        handoffHold.reset()
 
         // Cancel any pending auto-return from a previous dictation's ready/failed state.
         // WHY AFTER validation (not before): If state is .failed and validation rejects,
@@ -700,12 +710,14 @@ class LiveActivityManager {
             var copy = stateMachine
             guard currentPhase == .standby, copy.resumeForDeferredOutcome() else {
                 DictusLogger.app.info("Deferred outcome skipped -- phase is \(self.currentPhase.rawValue, privacy: .public)")
+                _ = handoffHold.unpark(firesDeferredAlert: false)
                 return
             }
             stateMachine = copy
         } else {
             guard validateTransition(to: .ready) else { return }
         }
+        handoffHold.show(ending)
 
         guard let activity = currentActivity else { return }
 
@@ -749,26 +761,9 @@ class LiveActivityManager {
                 DictusLogger.app.info("Auto-dismiss skipped -- phase changed to \(self.currentPhase.rawValue, privacy: .public)")
                 return
             }
-            await returnToStandby()
+            await concludeReadyDwell()
         }
     }
-
-    /// The alert a ready update carries: the not-inserted one for a refused insertion,
-    /// none for an ordinary result. One place, so the hand-off tests read what is sent.
-    static func alert(for ending: LiveActivityReadyEnding) -> AlertConfiguration? {
-        ending.alertsUser ? notInsertedAlert : nil
-    }
-
-    /// The alert of a refused insertion (#532). Its body is the sentence the expanded
-    /// island and the Lock Screen show; the sound is the default, as for voice notes.
-    private static let notInsertedAlert = AlertConfiguration(
-        title: "Dictus",
-        body: LocalizedStringResource(
-            "Text kept in Dictus, not inserted",
-            comment: "Live Activity alert when the keyboard refused to type a dictation (keyboard dismissed or field left during the polish). The text is waiting in the Dictus app. Same sentence as the expanded Dynamic Island (#532)."
-        ),
-        sound: .default
-    )
 
     /// Show failure state, then return to standby after 3 seconds.
     func endWithFailure() {
@@ -1035,7 +1030,7 @@ class LiveActivityManager {
     ///
     /// `label` names why the stage ended, for the log: "abandoned" here, "awaitingOutcome"
     /// through `parkAwaitingOutcome`.
-    func recoverFromAbandonedStage(label: String = "abandoned") {
+    func recoverFromAbandonedStage(label: String = "abandoned", firesDeferredAlert: Bool = true) {
         guard isEnabled else { return }
         guard currentPhase == .transcribing || currentPhase == .processing else { return }
 
@@ -1055,7 +1050,7 @@ class LiveActivityManager {
 
         PersistentLog.log(.liveActivityTransition(from: abandoned.rawValue, to: "standby-\(label)"))
         currentPhase = .standby  // Update BEFORE async work to prevent races (#49)
-        let alert = takePendingVoiceNoteAlert()
+        let alert = firesDeferredAlert ? takePendingVoiceNoteAlert() : nil
         let state = standbyState
         if alert != nil { scheduleAlertLayoutReset() }
         Task {
@@ -1182,8 +1177,11 @@ extension LiveActivityManager {
     }
 
     /// Whether a dictation owns the island right now (#620 decision 1).
+    ///
+    /// A pill parked for a keyboard hand-off counts too (#532): it is on standby, but
+    /// the dictation's ending is still to come, so a voice note alert waits for it.
     var isDictationShowing: Bool {
-        currentPhase != .standby && currentPhase != .idle
+        (currentPhase != .standby && currentPhase != .idle) || handoffHold.defersVoiceNoteAlerts
     }
 
     /// Set the ring, or clear it with nil, and push it if the pill is in standby.
@@ -1434,6 +1432,7 @@ extension LiveActivityManager {
 @MainActor
 protocol PolishHandoffIsland: AnyObject {
     func parkAwaitingOutcome()
+    func endParking(firePendingAlert: Bool)
     func endWithResult(preview: String?, ending: LiveActivityReadyEnding, afterParking: Bool)
 }
 
@@ -1444,7 +1443,68 @@ extension LiveActivityManager: PolishHandoffIsland {
     /// typed is not known yet. The document can come back before the insertion gate
     /// runs. The final post then shows the real ending through `endWithResult(…,
     /// afterParking: true)`.
+    ///
+    /// A voice note alert stays deferred while parked, including one already waiting
+    /// (#532 third review): it would ring in the middle of the polish, right before the
+    /// refusal alert that may follow. It fires after the final ending's dwell, through
+    /// the ordinary return to standby, or through `endParking`.
     func parkAwaitingOutcome() {
-        recoverFromAbandonedStage(label: "awaitingOutcome")
+        handoffHold.park()
+        recoverFromAbandonedStage(label: "awaitingOutcome", firesDeferredAlert: false)
+    }
+
+    /// The parked wait ended with no ending to show: the hand-off timed out, was
+    /// cancelled or interrupted (`firePendingAlert`), or a newer dictation took the
+    /// pill (not: its own return to standby fires the alert, #620 decision 5).
+    func endParking(firePendingAlert: Bool) {
+        guard handoffHold.unpark(firesDeferredAlert: firePendingAlert), isEnabled,
+              currentPhase == .standby, let activity = currentActivity,
+              let alert = takePendingVoiceNoteAlert() else { return }
+        let state = standbyState
+        scheduleAlertLayoutReset()
+        Task {
+            await activity.update(.init(state: state, staleDate: Date().addingTimeInterval(self.staleInterval)),
+                                  alertConfiguration: alert)
+        }
+    }
+
+    /// The alert a ready update carries: the not-inserted one for a refused insertion,
+    /// none for an ordinary result. One place, so the hand-off tests read what is sent.
+    static func alert(for ending: LiveActivityReadyEnding) -> AlertConfiguration? {
+        ending.alertsUser ? notInsertedAlert : nil
+    }
+
+    /// The alert of a refused insertion (#532). Its body is the sentence the expanded
+    /// island and the Lock Screen show; the sound is the default, as for voice notes.
+    private static let notInsertedAlert = AlertConfiguration(
+        title: "Dictus",
+        body: LocalizedStringResource(
+            "Text kept in Dictus, not inserted",
+            comment: "Live Activity alert when the keyboard refused to type a dictation (keyboard dismissed or field left during the polish). The text is waiting in the Dictus app. Same sentence as the expanded Dynamic Island (#532)."
+        ),
+        sound: .default
+    )
+
+    /// The end of a ready ending's dwell: back to standby, or, when the engine was
+    /// released during a refusal's notice (#532), the end of the activity, now that the
+    /// notice was read rather than at its arrival.
+    func concludeReadyDwell() async {
+        switch handoffHold.dwellEnded() {
+        case .endActivity:
+            endActivityForWarmStateRelease()
+        case .returnToStandby:
+            await returnToStandby()
+        }
+    }
+
+    /// The warm engine was released (#106, #380). The activity ends, unless a refused
+    /// insertion's notice is on screen: then it ends when the notice's dwell is over
+    /// (#532 third review). The audio is already off either way.
+    func warmStateWasReleased() {
+        guard handoffHold.warmStateReleased(phaseIsReady: currentPhase == .ready) == .endNow else {
+            PersistentLog.log(.liveActivityTransition(from: currentPhase.rawValue, to: "end-after-dwell"))
+            return
+        }
+        endActivityForWarmStateRelease()
     }
 }
