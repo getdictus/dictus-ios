@@ -77,10 +77,13 @@ public final class VoiceNoteQueueStore: ObservableObject {
             queue = remaining
             return true
         }
-        if remaining != queue || (hasUnwrittenChanges && queueFileMayHold(ids)) {
-            guard persist(remaining) else { return false }
-            queue = remaining
-            sweepUnreferencedAudio()
+        if remaining != queue || hasUnwrittenChanges {
+            if persist(remaining) {
+                queue = remaining
+                sweepUnreferencedAudio()
+            } else if remaining != queue || queueFileMayHold(ids) {
+                return false
+            }
         }
         return VoiceNoteInbox.discard(ids, storage: storage)
     }

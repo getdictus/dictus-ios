@@ -147,8 +147,8 @@ final class VoiceNoteLedgerTests: XCTestCase {
         XCTAssertNil(VoiceNoteQueueStore.read(from: storage.queueFile).note(id: note.id), "and the queue is repaired")
     }
 
-    /// The write that failed is the one that took the note in: its sidecar stays in the
-    /// inbox, and the next launch would take it up again.
+    /// The queue was never written while the note was in it: its sidecar stays in the
+    /// inbox with its audio, and the next launch would take it up again.
     func testANoteWhoseSidecarStayedInTheInboxDoesNotComeBack() throws {
         let app = launch()
         let source = root.appendingPathComponent("src.opus")
@@ -156,9 +156,9 @@ final class VoiceNoteLedgerTests: XCTestCase {
         let drop = try VoiceNoteInbox.drop(copying: source, format: .ogg, durationSeconds: 3, storage: storage)
         try setWritable(false, storage.root)
         XCTAssertTrue(app.queue.ingestInbox().isEmpty)
-        try setWritable(true, storage.root)
         let note = try XCTUnwrap(app.queue.queue.next)
         XCTAssertNotNil(app.complete(record(note)))
+        try setWritable(true, storage.root)
         XCTAssertTrue(VoiceNoteInbox.isPending(drop, storage: storage))
 
         try app.deleteFromHistory(note.id)
