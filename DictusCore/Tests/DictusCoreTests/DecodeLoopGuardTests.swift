@@ -153,6 +153,14 @@ final class DecodeLoopGuardTests: XCTestCase {
         }
     }
 
+    /// "・" is punctuation: where it falls does not break the run.
+    func testAnIrregularMiddleDotDoesNotHideALoop() {
+        let text = (0..<20).map { "これは何ですか" + ([1, 4, 9, 16].contains($0) ? "・" : "") }.joined()
+        let result = capped(text, seconds: 20)
+        XCTAssertEqual(result.text, "これは何ですか")
+        XCTAssertEqual(result.cut?.cause, .repetition)
+    }
+
     /// More words than the audio can hold is a loop even when the model ended by itself.
     func testALoopThatEndedByItselfAboveTheCeilingIsCut() {
         let result = ended(loop(words: 60) + " merci", seconds: 5)
