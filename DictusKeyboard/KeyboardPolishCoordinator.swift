@@ -224,8 +224,11 @@ final class KeyboardPolishCoordinator {
         // under "→ EN", which is exactly what `PolishTask.isSmart` forbids — and this
         // is the path nobody watches, because it has never fired in any device
         // session. The other two sites are `run(_:)` above and
-        // `finish(reporting:inserting:)`.
-        if let mode = pending.smartMode {
+        // `finish(reporting:inserting:)`. The decision is `PendingDictation.recovery`,
+        // in DictusCore, because that is where a test can reach it.
+        let recovered: String
+        switch pending.recovery {
+        case .refuse(let mode):
             PersistentLog.log(.smartModeRefused(
                 mode: mode.id, outcome: "recovered", reason: "no-generation", check: "-"
             ))
@@ -244,12 +247,14 @@ final class KeyboardPolishCoordinator {
                 degraded: false
             )
             return
+        case .insert(let text):
+            // Typed, so the app is told the same string the document received — the
+            // tailed one, which is what `lastResult` has always carried on the
+            // inserted paths.
+            recovered = text
         }
 
         PersistentLog.log(.polishHandoff(step: "recovered", outcome: "raw", chars: pending.raw.count))
-        // Typed, so the app is told the same string the document received — the tailed
-        // one, which is what `lastResult` has always carried on the inserted paths.
-        let recovered = DictationTail.apply(pending.raw, policy: pending.policy)
         finish(reporting: recovered, inserting: recovered)
         // The dictation this record carries ran Normal because a mode was resolved
         // away, and it is still owed the sentence (#423). After `finish`, for the
@@ -595,7 +600,7 @@ final class KeyboardPolishCoordinator {
     /// **It also answers the open question the stage rule leaves.** Once the keyboard
     /// is in another document the overlay comes down, but the generation keeps running
     /// on purpose — it may still be typed if the user comes back. Something has to
-    /// bound that, or a session sits in a ~50 MB process for as long as the generation
+    /// bound that, or a session sits in a memory-capped process (~177 MB measured on iPhone 15 Pro Max (#992), varies by device) for as long as the generation
     /// takes.
     ///
     private func startStageWatchdog(for pending: PendingDictation) {

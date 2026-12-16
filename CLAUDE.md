@@ -30,7 +30,7 @@ Voir PRD.md pour les specs complètes et DEVELOPMENT.md pour le guide de dévelo
 
 ## Contraintes importantes
 
-- DictusKeyboard : mémoire max ~50MB → modèles tiny/base/small uniquement
+- DictusKeyboard : limite mémoire mesurée ~177 Mo (iPhone 15 Pro Max, PR #992 ; Hex 177 Mo sur iPhone 17 Pro). Elle varie selon l'iPhone : un gros ajout se mesure sur l'iPhone le plus ancien supporté. Ne plus citer ~50 Mo.
 - Pas d'UIApplication.shared dans l'extension keyboard
 - Toutes les données partagées passent par App Group
 - RequestsOpenAccess = true dans Info.plist de l'extension (pour le micro)

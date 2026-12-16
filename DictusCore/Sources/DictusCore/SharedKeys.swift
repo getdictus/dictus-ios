@@ -127,6 +127,10 @@ public enum SharedKeys {
     /// moves the cursor or ends it; any other finger is ignored (#950). See
     /// `KeyboardFeatureSettings.isTrackpadOwnFingerEffective`.
     public static let keyboardTrackpadOwnFinger = "dictus.keyboard.trackpadOwnFinger"
+    /// Bool, default false: fingers that land on letters in the same frame each type their
+    /// letter; off, only the last one does (#1089). See
+    /// `KeyboardFeatureSettings.isSimultaneousTapsEffective`.
+    public static let keyboardSimultaneousTaps = "dictus.keyboard.simultaneousTaps"
     /// Bool, default false: Apple's key plane on the iPhone Duo, read from the keyboard's own
     /// screen (#1157). Debug builds only, off in Release whatever is stored. See
     /// `KeyboardFeatureSettings.isDuoKeyPlaneEffective`.
@@ -138,12 +142,8 @@ public enum SharedKeys {
     /// Bool, default false: a tap near the edge between two letters types the one the word
     /// being typed needs next (#949). Read through `KeyboardFeatureSettings.isKeyTargetsEffective`.
     public static let keyboardKeyTargets = "dictus.keyboard.keyTargets"
-    /// Bool, default false: the iPhone Duo's split keyboard (#1190), the Experiments switch. On,
-    /// the ☰ panel offers « Séparé » on a foldable iPhone. Read through
-    /// `KeyboardFeatureSettings.isDuoSplitEffective`.
-    public static let keyboardDuoSplit = "dictus.keyboard.duoSplit"
-    /// Bool, default false (joined): the ☰ panel's « Joint » / « Séparé » choice (#1190). Acts
-    /// only with `keyboardDuoSplit` on, and only on the Duo open upright (`DuoSplitKeyboard`).
+    /// Bool, default false (joined): the ☰ panel's « Joint » / « Séparé » choice (#1190),
+    /// offered on every foldable iPhone. Acts only on the Duo open upright (`DuoSplitKeyboard`).
     public static let keyboardDuoSplitSelected = "dictus.keyboard.duoSplitSelected"
     /// String, an `AppDistribution` raw value (`debug`, `testFlight`, `appStore`): where the
     /// app says it was installed from, written by the app at each activation. The keyboard
@@ -581,11 +581,18 @@ public enum SharedKeys {
     /// can still carry the value.
     static let retiredKeyboardMode = "dictus.keyboardMode"
 
+    /// The Experiments switch « iPhone Duo: split keyboard » (#1190), removed when the split
+    /// keyboard went to every iPhone Duo user (Pierre, 2026-12-14). Nothing reads it: the ☰
+    /// panel's choice (`keyboardDuoSplitSelected`) alone decides, so a tester who had turned
+    /// the switch on keeps the choice they made; clearing it only leaves no stale `true` behind.
+    static let retiredKeyboardDuoSplit = "dictus.keyboard.duoSplit"
+
     /// Every key no live code reads, cleared once per app launch.
     static let retiredKeys = [
         retiredAppleFMExtensionProbeArmed,
         retiredDefaultKeyboardLayer,
-        retiredKeyboardMode
+        retiredKeyboardMode,
+        retiredKeyboardDuoSplit
     ]
 
     /// Remove the retired keys above. Called from DictusApp's launch, which is the

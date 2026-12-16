@@ -18,7 +18,7 @@ import Foundation
 /// the engine unmaps its trie on every language switch, on a background queue, so a
 /// borrowed pointer could outlive the pages under it. Two `MAP_PRIVATE`, `PROT_READ`
 /// mappings of the same file share the same clean, file-backed pages: iOS does not count
-/// them against the keyboard's ~50 MB, and no byte of the dictionary is copied. The only
+/// them against the keyboard's memory limit (~177 MB measured on iPhone 15 Pro Max (#992), varies by device), and no byte of the dictionary is copied. The only
 /// heap this adds is `firstLetter`, a few dozen numbers.
 ///
 /// Immutable once built, so it is read from any thread.

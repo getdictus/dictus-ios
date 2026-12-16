@@ -55,8 +55,8 @@ public struct HostPidTable: Equatable {
     /// The most entries kept. Oldest evicted first.
     ///
     /// A keyboard process that outlived 64 distinct host apps has never been observed, and
-    /// each entry is a few tens of bytes — but this runs in an extension under a ~50 MB
-    /// ceiling, where "it will never get big" is the kind of assumption that turns up in a
+    /// each entry is a few tens of bytes — but this runs in an extension under a memory
+    /// ceiling (~177 MB measured on iPhone 15 Pro Max (#992), varies by device), where "it will never get big" is the kind of assumption that turns up in a
     /// jetsam report.
     public static let maxEntries = 64
 

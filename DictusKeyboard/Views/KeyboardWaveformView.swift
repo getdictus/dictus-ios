@@ -28,14 +28,20 @@ final class KeyboardWaveformDriver: ObservableObject {
     /// log without a per-frame line.
     private var maxGapSinceHeartbeat: CFTimeInterval = 0
     private var lastHeartbeatTime: Date = .distantPast
+    /// How many `KeyboardWaveformView`s are on screen to draw what the link computes
+    /// (#416). The SwiftUI counterpart of `willMove(toWindow:)`, which #415 used for
+    /// the backspace repeat timer: `sync` says whether the overlay *should* show, this
+    /// says whether a waveform is actually drawn, and the link runs only when both hold.
+    private var attachedViewCount = 0
 
     private init() {
         logProbe("init")
     }
 
-    deinit {
-        displayLink?.invalidate()
-    }
+    // No `deinit` (#416). There used to be one invalidating the link, and it was never
+    // a guard: this is `static let shared`, so it lives as long as the process, and
+    // while a link was live the run loop retained it through `target: self` on top of
+    // that. Teardown is `viewDidDetach()` and `sync(isVisible: false)`, which both run.
 
     func sync(
         presenterID: String,
@@ -119,8 +125,23 @@ final class KeyboardWaveformDriver: ObservableObject {
         }
     }
 
+    /// A waveform view joined the hierarchy. If the driver was already told to run,
+    /// the link starts (again) here, so an overlay that comes back keeps animating.
+    func viewDidAttach() {
+        attachedViewCount += 1
+        updateDisplayLinkState()
+    }
+
+    /// A waveform view left the hierarchy. With none left the link stops even if no
+    /// `sync(isVisible: false)` ever arrives: a view torn down mid-animation used to
+    /// leave a 60 Hz link ticking with nothing to draw (#416).
+    func viewDidDetach() {
+        attachedViewCount = max(attachedViewCount - 1, 0)
+        updateDisplayLinkState()
+    }
+
     private func updateDisplayLinkState() {
-        let shouldRun = isVisible && needsDisplayLink
+        let shouldRun = isVisible && needsDisplayLink && attachedViewCount > 0
 
         if shouldRun {
             startDisplayLinkIfNeeded()
@@ -132,7 +153,10 @@ final class KeyboardWaveformDriver: ObservableObject {
     private func startDisplayLinkIfNeeded() {
         guard displayLink == nil else { return }
 
-        let link = CADisplayLink(target: self, selector: #selector(handleDisplayLink))
+        let link = CADisplayLink(
+            target: DisplayLinkProxy(driver: self),
+            selector: #selector(DisplayLinkProxy.tick(_:))
+        )
         link.add(to: .main, forMode: .common)
         displayLink = link
 
@@ -146,7 +170,7 @@ final class KeyboardWaveformDriver: ObservableObject {
             energyCount: energyLevels.count,
             killedState: false
         ))
-        logProbe("displayLinkStarted", details: "status=\(status.rawValue) energyCount=\(energyLevels.count) renderTick=\(renderTick)")
+        logProbe("displayLinkStarted", details: "status=\(status.rawValue) energyCount=\(energyLevels.count) renderTick=\(renderTick) attachedViews=\(attachedViewCount)")
     }
 
     private func stopDisplayLink() {
@@ -161,11 +185,12 @@ final class KeyboardWaveformDriver: ObservableObject {
             refreshID: renderTick,
             renderTick: renderTick
         ))
-        logProbe("displayLinkStopped", details: "status=\(status.rawValue) renderTick=\(renderTick)")
+        // `attachedViews=0` with `visible=true` is a stop that came from the view
+        // leaving the hierarchy rather than from `sync` (#416).
+        logProbe("displayLinkStopped", details: "status=\(status.rawValue) renderTick=\(renderTick) visible=\(isVisible) attachedViews=\(attachedViewCount)")
     }
 
-    @objc
-    private func handleDisplayLink(_ link: CADisplayLink) {
+    fileprivate func handleDisplayLink(_ link: CADisplayLink) {
         let timestamp = link.timestamp
         let previousTimestamp = lastTickTime
         lastTickTime = timestamp
@@ -315,6 +340,31 @@ final class KeyboardWaveformDriver: ObservableObject {
     }
 }
 
+/// The display link's target, holding the driver weakly (#416).
+///
+/// A `CADisplayLink` on a run loop is retained by it and retains its target, so
+/// `target: self` let the run loop own the driver. `CADisplayLink` has no block form,
+/// so this is its `[weak self]`: the same shape #415 gave the backspace repeat timer.
+/// `@MainActor` like the driver, and the link is added to the main run loop, so the
+/// callback is already on the main thread.
+@MainActor
+private final class DisplayLinkProxy: NSObject {
+    private weak var driver: KeyboardWaveformDriver?
+
+    init(driver: KeyboardWaveformDriver) {
+        self.driver = driver
+    }
+
+    @objc
+    func tick(_ link: CADisplayLink) {
+        guard let driver else {
+            link.invalidate()
+            return
+        }
+        driver.handleDisplayLink(link)
+    }
+}
+
 struct KeyboardWaveformView: View {
     let maxHeight: CGFloat
     @ObservedObject var driver: KeyboardWaveformDriver
@@ -335,6 +385,10 @@ struct KeyboardWaveformView: View {
             }
         }
         .frame(height: maxHeight)
+        // The view, not only the overlay's owner, decides when there is something to
+        // draw (#416): leaving the hierarchy stops the link on every teardown path.
+        .onAppear { driver.viewDidAttach() }
+        .onDisappear { driver.viewDidDetach() }
     }
 
     /// Height of one bar under whichever animation is running.
@@ -370,7 +424,8 @@ struct KeyboardWaveformView: View {
         let distanceFromCenter = abs(Float(index) - center) / center
 
         if distanceFromCenter < 0.4 {
-            return .dictusGradientStart
+            // A bar is a fill, not text: the chosen colour, the same in light and dark (#1271).
+            return .dictusAccentSurfaceGradientStart
         }
 
         let opacity = Double(1.0 - distanceFromCenter) * 0.9 + 0.15

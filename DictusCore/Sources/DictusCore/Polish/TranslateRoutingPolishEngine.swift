@@ -389,7 +389,7 @@ struct TranslateCallLine {
 }
 
 /// Samples the resident footprint every 50 ms while the framework runs, because the
-/// keyboard's ceiling (~70 MB, #361) is a peak, and before/after cannot see one.
+/// keyboard's ceiling (~177 MB measured on iPhone 15 Pro Max (#992), varies by device) is a peak, and before/after cannot see one.
 private actor PeakMemorySampler {
     private(set) var peakMB = 0
 

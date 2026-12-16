@@ -54,7 +54,7 @@ public struct AnimatedMicButton: View {
     /// for Apple's keyboard in the same field. Disabling this one line dropped it to
     /// 10.5 fps, twice in a row, with nothing else changed. The maintainer's call is
     /// that a 56×36 pill is too small for the effect to be perceptible anyway, so a
-    /// keyboard extension under a ~50 MB ceiling should not hold a compositing loop
+    /// keyboard extension under a memory ceiling (~177 MB measured on iPhone 15 Pro Max (#992), varies by device) should not hold a compositing loop
     /// open for its whole lifetime to draw it.
     ///
     /// It gates the idle glow only. `startRecordingAnimation` and
@@ -81,6 +81,19 @@ public struct AnimatedMicButton: View {
     /// Ignored in circle mode: the Home mic keeps its 72 pt circle and its outside halo.
     public let pillMetrics: MicPillMetrics
 
+    /// What VoiceOver calls the button, or nil to leave it as SwiftUI derives it (#397).
+    ///
+    /// A parameter rather than a string written here because DictusCore ships no string
+    /// catalog: each target owns its words, the way `SmartMode.localizedDisplayName` has
+    /// a twin per target. Nil by default so a caller that sets its own label, as the
+    /// app's Home mic does, keeps it unchanged.
+    public let spokenLabel: String?
+
+    /// What VoiceOver reads after the label — the dictation's state and the armed
+    /// Smart Mode — or nil for no value (#397). Applied only with a `spokenLabel`: a
+    /// value without a label would be the unnamed button this exists to fix.
+    public let spokenValue: String?
+
     public let onTap: () -> Void
 
     public init(status: DictationStatus,
@@ -90,6 +103,8 @@ public struct AnimatedMicButton: View {
                 face: MicFace? = nil,
                 showsPressFeedback: Bool = true,
                 pillMetrics: MicPillMetrics = .phone,
+                spokenLabel: String? = nil,
+                spokenValue: String? = nil,
                 onTap: @escaping () -> Void) {
         self.status = status
         self.isPill = isPill
@@ -98,6 +113,8 @@ public struct AnimatedMicButton: View {
         self.face = face
         self.showsPressFeedback = showsPressFeedback
         self.pillMetrics = pillMetrics
+        self.spokenLabel = spokenLabel
+        self.spokenValue = spokenValue
         self.onTap = onTap
     }
 
@@ -220,6 +237,7 @@ public struct AnimatedMicButton: View {
         .buttonStyle(GlassPressStyle(pressedScale: showsPressFeedback ? 0.88 : 1,
                                      pressedOpacity: showsPressFeedback ? 0.85 : 1))
         .disabled(!isTappable)
+        .modifier(SpokenText(label: spokenLabel, value: spokenValue))
         .onChange(of: status) { newStatus in
             handleStatusChange(from: previousStatus, to: newStatus)
             previousStatus = newStatus
@@ -230,6 +248,28 @@ public struct AnimatedMicButton: View {
         }
         .onAppear {
             startIdleAnimation()
+        }
+    }
+
+    // MARK: - VoiceOver
+
+    /// Applies `spokenLabel` and `spokenValue` only when given, so a caller passing
+    /// neither gets exactly the button it had before #397.
+    ///
+    /// The branch cannot flip the button's identity mid-life: a call site passes a label
+    /// or it does not, and the value takes the same branch as the label.
+    private struct SpokenText: ViewModifier {
+        let label: String?
+        let value: String?
+
+        func body(content: Content) -> some View {
+            if let label {
+                content
+                    .accessibilityLabel(Text(verbatim: label))
+                    .accessibilityValue(Text(verbatim: value ?? ""))
+            } else {
+                content
+            }
         }
     }
 
@@ -310,8 +350,9 @@ public struct AnimatedMicButton: View {
     private var outsideRingEffect: some View {
         switch status {
         case .idle, .ready, .failed:
-            // Glass ring with soft glow pulsing 0.3-0.6 opacity over 2s
-            DictusHalo(isPill: isPill, color: .dictusAccent, opacity: glowOpacity, lineWidth: 2)
+            // Glass ring with soft glow pulsing 0.3-0.6 opacity over 2s. The colour's fill, not
+            // its text tone: a glow is not text, and stays the colour in light mode (#1248).
+            DictusHalo(isPill: isPill, color: .dictusAccentSurface, opacity: glowOpacity, lineWidth: 2)
 
         case .recording:
             // Red pulse ring scaling 1.0-1.3 over 0.8s
@@ -320,7 +361,7 @@ public struct AnimatedMicButton: View {
 
         case .transcribing, .processing, .requested:
             // Static glass ring during transcription and the LLM stage
-            DictusHalo(isPill: isPill, color: .dictusAccent, opacity: 0.4, lineWidth: 2)
+            DictusHalo(isPill: isPill, color: .dictusAccentSurface, opacity: 0.4, lineWidth: 2)
         }
     }
 

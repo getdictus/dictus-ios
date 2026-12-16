@@ -53,7 +53,20 @@ extension DictationCoordinator {
                 LiveActivityManager.shared.transitionToProcessing()
             }
         )
+        finishInApp(outcome: outcome, transcript: transcript, languagePolicy: languagePolicy,
+                    audioDuration: audioDuration, session: session)
+    }
 
+    /// What an in-app dictation does with its polish outcome.
+    ///
+    /// WHY split from the polish call above: a test has to hand this an outcome the
+    /// polish layer would only produce on a device with Apple Intelligence — a Smart
+    /// Mode that failed — to check what the failure leaves in the App Group (#391).
+    func finishInApp(outcome: PolishOutcome,
+                     transcript: DictationTranscript,
+                     languagePolicy: TranscriptionLanguagePolicy,
+                     audioDuration: TimeInterval,
+                     session: Int) {
         // An armed Smart Mode that produced nothing insertable ends the dictation as
         // a failure rather than as a quieter version of itself (#79). Inserting the
         // untransformed text would be the worst outcome available — the user asked
@@ -74,6 +87,11 @@ extension DictationCoordinator {
         // block C), not with the keyboard block that created the state.
         guard let text = outcome.text else {
             guard mayReport(session, "smart mode failure") else { return }
+            // The same hygiene as the success path below, which this return used to
+            // step over (#391): a previous hand-off's mode or policy could still be
+            // lying here, and this failure is exactly the case that cleanup exists for.
+            // `handleError` synchronizes the defaults.
+            clearHandOffKeys()
             let name = outcome.smartModeFailure.map {
                 SmartMode.localizedDisplayName(identifier: $0.modeIdentifier, fallback: $0.modeDisplayName)
             } ?? String(
@@ -158,9 +176,31 @@ extension DictationCoordinator {
         defaults.set(Date().timeIntervalSince1970, forKey: SharedKeys.lastTranscriptionTimestamp)
         defaults.set(DictationStatus.ready.rawValue, forKey: SharedKeys.dictationStatus)
         // Not a hand-off, and the absence of the policy blob is what says so.
-        //
-        // This path still posts `transcriptionReady`, as it has since long before
-        // #361 — a keyboard that happens to be on screen types the app's result. But
+        clearHandOffKeys()
+        defaults.synchronize()
+
+        DarwinNotificationCenter.post(DarwinNotificationName.statusChanged)
+        DarwinNotificationCenter.post(DarwinNotificationName.transcriptionReady)
+        LiveActivityManager.shared.endWithResult(preview: finalText)
+        // An in-app dictation is over once its text is written (#380).
+        releaseWarmStateIfImmediate(after: "inAppResult")
+
+        if #available(iOS 14.0, *) {
+            DictusLogger.app.info("Transcription complete: \(finalText, privacy: .private)")
+        }
+    }
+
+    /// Clears every App Group key that describes a keyboard hand-off, for the two
+    /// endings of an in-app dictation: the text written, or a Smart Mode failure.
+    ///
+    /// One function rather than the same list at both endings because the failure
+    /// path once returned before reaching that list (#391), and a copied list drifts
+    /// the moment a sixth key joins the hand-off. Does not synchronize: each caller
+    /// writes more after it and synchronizes once.
+    func clearHandOffKeys() {
+        // The absence of the policy blob is what tells a keyboard "not a hand-off".
+        // The success path still posts `transcriptionReady`, as it has since long
+        // before #361 — a keyboard that happens to be on screen types the app's result. But
         // the text is already finished, and a keyboard that re-polished it would put
         // an app-origin event into the `<KBD>` half of the debug ring, which is the
         // one thing the writer marker exists to keep clean. Cleared rather than
@@ -180,17 +220,6 @@ extension DictationCoordinator {
         // that happens to be on screen explain this finished, app-origin text with
         // the previous hand-off's skipped mode.
         defaults.removeObject(forKey: SharedKeys.lastTranscriptionSmartModeSkipped)
-        defaults.synchronize()
-
-        DarwinNotificationCenter.post(DarwinNotificationName.statusChanged)
-        DarwinNotificationCenter.post(DarwinNotificationName.transcriptionReady)
-        LiveActivityManager.shared.endWithResult(preview: finalText)
-        // An in-app dictation is over once its text is written (#380).
-        releaseWarmStateIfImmediate(after: "inAppResult")
-
-        if #available(iOS 14.0, *) {
-            DictusLogger.app.info("Transcription complete: \(finalText, privacy: .private)")
-        }
     }
 
     /// A dictation the keyboard asked for: write the RAW text down and stop.

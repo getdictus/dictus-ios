@@ -15,12 +15,22 @@ public struct CorrectionCandidate: Equatable, Sendable {
     /// The bigram score of this word after the previous word, 0 when the n-gram data
     /// has no such pair or there is no previous word.
     public let context: UInt16
+    /// The keyboard's language model's verdict on this word after the text before it
+    /// (#996): its log-probability minus the best candidate's, in nats, so 0 for the
+    /// model's favourite and below 0 for the others. 0 when no model ran.
+    public let languageModel: Double
 
-    public init(word: String, cost: Double, frequency: UInt16, context: UInt16 = 0) {
+    public init(word: String, cost: Double, frequency: UInt16, context: UInt16 = 0, languageModel: Double = 0) {
         self.word = word
         self.cost = cost
         self.frequency = frequency
         self.context = context
+        self.languageModel = languageModel
+    }
+
+    /// The same candidate with the language model's verdict (#996).
+    public func scored(byLanguageModel languageModel: Double) -> CorrectionCandidate {
+        CorrectionCandidate(word: word, cost: cost, frequency: frequency, context: context, languageModel: languageModel)
     }
 }
 
@@ -64,6 +74,15 @@ public struct CorrectionCandidate: Equatable, Sendable {
 /// `decide(_:evidence:)` adds another language model's word pairs where the n-grams have
 /// no context (English, #1106, `EnglishPairRanking`): a score each candidate gains, with no
 /// window, as Hex's decoder weighs a reading's pair cost against its own.
+///
+/// The keyboard's language model reranks a correction, and only a correction (#996):
+/// `rerank` adds `languageModelWeight * languageModel` to every candidate's score when the
+/// ranking below already replaces the typed word, and keeps that replacement when the
+/// summed scores leave the readings too close to pick. A word the ranking keeps stays
+/// kept. Letting the model turn a kept word into a correction fixed `réunion`, `morning`
+/// and `montag` on the #954 runs, and wrote `déclaré` for `decalee` and `beide` for
+/// `heisa`: the word meant was not among the candidates, and the model picked the likeliest
+/// wrong one (docs/research/996-llm-rerank/).
 ///
 /// The constants were fitted on the #954 bench runs (fr, en, en-typos) and checked on
 /// the runs they were not fitted on. `plausibleScore` and `maxCloseReadings` were set on
@@ -113,9 +132,15 @@ public enum CorrectionRanking {
     /// when the n-grams have no context (`EnglishPairRanking.evidence`, #1106), keyed by
     /// word; a candidate it lacks gains 0. Nil or empty decides as `decide(_:)`. Between
     /// close readings, the one the evidence favours comes before the more frequent.
-    public static func decide(_ candidates: [CorrectionCandidate], evidence: [String: Double]?) -> Decision {
+    /// - Parameter languageModelWeight: what one nat of `languageModel` is worth in score
+    ///   (#996); 0 leaves the model's verdict out.
+    public static func decide(
+        _ candidates: [CorrectionCandidate],
+        evidence: [String: Double]?,
+        languageModelWeight: Double = 0
+    ) -> Decision {
         let evidence = evidence ?? [:]
-        let ordered = sorted(scoredWithContext(candidates).map { candidate, score in
+        let ordered = sorted(scoredWithContext(candidates, languageModelWeight: languageModelWeight).map { candidate, score in
             (candidate: candidate, score: score + (evidence[candidate.word] ?? 0))
         })
         guard !ordered.isEmpty else { return Decision(replacement: nil, ranked: []) }
@@ -135,6 +160,20 @@ public enum CorrectionRanking {
               pick.score >= plausibleScore
         else { return Decision(replacement: nil, ranked: ranked) }
         return Decision(replacement: pick.candidate.word, ranked: ranked)
+    }
+
+    /// `decide(_:evidence:)`, then the language model's verdict on its replacement (#996).
+    /// With the weight at 0, or no replacement to rerank, this is `decide(_:evidence:)`; a
+    /// replacement the model's verdict leaves too close to pick stays the plain one.
+    public static func rerank(
+        _ candidates: [CorrectionCandidate],
+        evidence: [String: Double]? = nil,
+        languageModelWeight: Double
+    ) -> Decision {
+        let plain = decide(candidates, evidence: evidence)
+        guard languageModelWeight > 0, plain.replacement != nil else { return plain }
+        let modelled = decide(candidates, evidence: evidence, languageModelWeight: languageModelWeight)
+        return modelled.replacement == nil ? plain : modelled
     }
 
     /// `candidates` best first by frequency and cost alone, before any context: the order
@@ -174,15 +213,17 @@ public enum CorrectionRanking {
 
     private typealias Scored = (candidate: CorrectionCandidate, score: Double)
 
-    /// Every candidate with its score, best first, context added where it may lift.
-    private static func scoredWithContext(_ candidates: [CorrectionCandidate]) -> [Scored] {
+    /// Every candidate with its score, best first, context added where it may lift and
+    /// the language model's verdict added to every one.
+    private static func scoredWithContext(_ candidates: [CorrectionCandidate], languageModelWeight: Double) -> [Scored] {
         let withoutContext = sorted(candidates.map { ($0, priorScore($0)) })
         guard let anchor = withoutContext.first?.candidate else { return [] }
         return sorted(withoutContext.map { candidate, score in
+            let modelled = score + languageModelWeight * candidate.languageModel
             guard candidate.context > 0, candidate.cost <= anchor.cost + contextWindow else {
-                return (candidate, score)
+                return (candidate, modelled)
             }
-            return (candidate, score + contextWeight * Double(candidate.context) / 65535)
+            return (candidate, modelled + contextWeight * Double(candidate.context) / 65535)
         })
     }
 

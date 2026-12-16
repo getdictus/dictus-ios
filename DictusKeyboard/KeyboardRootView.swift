@@ -60,7 +60,7 @@ struct KeyboardRootView: View {
     /// the extension reads Pro status from the App Group, and a subscription
     /// cannot be bought while the keyboard is the frontmost surface — so a read
     /// each time the panel opens is both sufficient and cheaper than keeping an
-    /// ObservableObject alive in a 50 MB process.
+    /// ObservableObject alive in a memory-capped process (~177 MB measured on iPhone 15 Pro Max (#992), varies by device).
     @State private var proPromotion: ProPromotionEntry = .hidden
 
     /// Whether the toolbar offers Paste (#634). Refreshed on appearance, when the
@@ -259,6 +259,8 @@ struct KeyboardRootView: View {
             onSmartModeFanOpen: { smartModes.open() },
             onSmartModeFanDrag: { y in smartModes.track(y: y) },
             onSmartModeFanRelease: { smartModes.commit() },
+            smartModeActions: smartModes.accessibilityEntries,
+            onSmartModeAction: { entry in smartModes.performAccessibilityAction(entry) },
             isSmartModeFanOpen: smartModes.fan != nil,
             ringsMenuForVoiceNotes: voiceNotes.showsMenuHalo,
             offersPanelHint: voiceNotes.offersPanelHint,
@@ -324,11 +326,10 @@ struct KeyboardRootView: View {
                     // only way out.
                     onLanguageChanged: { language in onLanguageChanged?(language) },
                     onLayoutChanged: { layout, language in onLayoutChanged?(layout, language) },
-                    // #1190: the Duo's split keyboard, offered on a foldable iPhone with its
-                    // Experiments switch on. The choice only redraws the key grid in place:
-                    // the split keeps the joined keyboard's height (#166).
-                    showsSplitControl: DeviceContext.current.isFoldable
-                        && KeyboardFeatureSettings.forKeyboard().isDuoSplitEffective,
+                    // #1190: the Duo's split keyboard, offered on every foldable iPhone. The
+                    // choice only redraws the key grid in place: the split keeps the joined
+                    // keyboard's height (#166).
+                    showsSplitControl: DeviceContext.current.isFoldable,
                     onSplitChanged: { _ in bridge?.keyboardView?.update() }
                 )
             }

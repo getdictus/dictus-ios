@@ -80,7 +80,7 @@ final class AppIconColorTests: XCTestCase {
     func testIconNames() {
         XCTAssertEqual(AppIconColor.allCases.compactMap(\.alternateIconName), [
             "AppIcon-Rose", "AppIcon-Apricot", "AppIcon-Honey", "AppIcon-Pistachio",
-            "AppIcon-Mint", "AppIcon-Lagoon", "AppIcon-Lavender", "AppIcon-Lilac",
+            "AppIcon-Mint", "AppIcon-Lagoon", "AppIcon-Lavender", "AppIcon-Lilac", "AppIcon-Slate",
         ])
     }
 
@@ -147,26 +147,24 @@ final class AppIconColorTests: XCTestCase {
 
     // MARK: - Colours
 
-    func testDictusBlueIsDrawnWithTheBrandColoursInBothAppearances() {
+    func testDictusBlueIsDrawnWithTheBrandColours() {
         let brand = AppIconColor.Colors(tileStart: 0x0D2040, tileEnd: 0x071020, barStart: 0x6BA3FF,
                                         barEnd: 0x2563EB, sideBar: 0xFFFFFF, rim: 0x3D7EFF)
-        XCTAssertEqual(AppIconColor.dictusBlue.colors(dark: false), brand)
-        XCTAssertEqual(AppIconColor.dictusBlue.colors(dark: true), brand)
+        XCTAssertEqual(AppIconColor.dictusBlue.colors, brand)
     }
 
-    /// Light icons are pale tiles with deep bars, dark icons dark tiles with pale bars and
-    /// white side bars, as the brand icon.
-    func testEveryPastelIsPaleInLightAndDarkInDark() {
+    /// Every icon is built as the Dictus logo (#1248): a dark tile, a pale centre bar and
+    /// white side bars. Never the inverse (a pale tile with a deep bar).
+    func testEveryIconIsADarkTileWithAPaleBar() {
         func luminance(_ rgb: UInt) -> Double {
             (0.2126 * Double((rgb >> 16) & 0xFF) + 0.7152 * Double((rgb >> 8) & 0xFF) + 0.0722 * Double(rgb & 0xFF)) / 255
         }
-        for icon in AppIconColor.allCases where icon != .dictusBlue {
-            let light = icon.colors(dark: false), dark = icon.colors(dark: true)
-            XCTAssertGreaterThan(luminance(light.tileEnd), 0.7, "\(icon) light tile")
-            XCTAssertLessThan(luminance(light.barEnd), 0.4, "\(icon) light bar")
-            XCTAssertLessThan(luminance(dark.tileStart), 0.2, "\(icon) dark tile")
-            XCTAssertGreaterThan(luminance(dark.barStart), 0.75, "\(icon) dark bar")
-            XCTAssertEqual(dark.sideBar, 0xFFFFFF, "\(icon) dark side bars")
+        for icon in AppIconColor.allCases {
+            let colors = icon.colors
+            XCTAssertLessThan(luminance(colors.tileStart), 0.2, "\(icon) tile")
+            XCTAssertLessThan(luminance(colors.tileEnd), 0.2, "\(icon) tile")
+            XCTAssertGreaterThan(luminance(colors.barStart), 0.6, "\(icon) bar")
+            XCTAssertEqual(colors.sideBar, 0xFFFFFF, "\(icon) side bars")
         }
     }
 }

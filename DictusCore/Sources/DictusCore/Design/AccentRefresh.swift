@@ -112,8 +112,7 @@ public extension AccentRefresh {
                 component: "AccentRefresh",
                 instanceID: "process",
                 action: "reload",
-                details: "reason=\(reason.rawValue) changed=\(changed) "
-                    + "palette=\(choice.palette.rawValue) adjustedBlue=\(choice.usesAdjustedBlue)"
+                details: "reason=\(reason.rawValue) changed=\(changed) palette=\(choice.palette.rawValue)"
             ))
         }
     )

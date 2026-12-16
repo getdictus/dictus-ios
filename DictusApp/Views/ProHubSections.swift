@@ -28,13 +28,7 @@ struct ProHubHero: View {
 
             Text("Dictus Pro")
                 .font(.system(compact ? .title2 : .largeTitle, design: .rounded, weight: .bold))
-                .foregroundStyle(
-                    LinearGradient(
-                        colors: [.dictusGradientStart, .dictusGradientEnd],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
+                .dictusAccentTitle()
 
             if showsTagline {
                 Text("Your voice, unlimited")
