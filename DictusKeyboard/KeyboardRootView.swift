@@ -259,6 +259,8 @@ struct KeyboardRootView: View {
             onSmartModeFanOpen: { smartModes.open() },
             onSmartModeFanDrag: { y in smartModes.track(y: y) },
             onSmartModeFanRelease: { smartModes.commit() },
+            smartModeActions: smartModes.accessibilityEntries,
+            onSmartModeAction: { entry in smartModes.performAccessibilityAction(entry) },
             isSmartModeFanOpen: smartModes.fan != nil,
             ringsMenuForVoiceNotes: voiceNotes.showsMenuHalo,
             offersPanelHint: voiceNotes.offersPanelHint,

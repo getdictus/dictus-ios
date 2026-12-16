@@ -290,8 +290,9 @@ struct LicensesView: View {
         (https://creativecommons.org/licenses/by-sa/4.0/). Changes: word counts filtered \
         and reduced to a frequency list (film subtitle and book frequencies combined, the \
         40,000 most frequent words kept; fr_spellcheck.dict also keeps the rarer accented \
-        forms whose spelling without accents is not a word), with texting abbreviations and \
-        common proper nouns added.
+        forms whose spelling without accents is not a word, and the other forms of their \
+        verbs, with the regular endings of verbs in -er added), with texting abbreviations \
+        and common proper nouns added.
         """
 
     private static let germanWordlistNotice = """

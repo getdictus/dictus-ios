@@ -48,6 +48,10 @@ struct KeyboardExperimentsView: View {
     @AppStorage(SharedKeys.keyboardTrackpadOwnFinger, store: UserDefaults(suiteName: AppGroup.identifier))
     private var trackpadOwnFinger = KeyboardFeatureSettings.Defaults.trackpadOwnFinger
 
+    /// #1089: fingers landing on letters at the same moment each type their letter. Off by default.
+    @AppStorage(SharedKeys.keyboardSimultaneousTaps, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var simultaneousTaps = KeyboardFeatureSettings.Defaults.simultaneousTaps
+
     @AppStorage(SharedKeys.dictationSpokenNumbersToDigits, store: UserDefaults(suiteName: AppGroup.identifier))
     private var spokenNumbersToDigits = KeyboardFeatureSettings.Defaults.spokenNumbersToDigits
 
@@ -95,6 +99,7 @@ struct KeyboardExperimentsView: View {
             retroactiveCorrectionSection
             keyTargetsSection
             trackpadOwnFingerSection
+            simultaneousTapsSection
             iPadLayoutSection
             #if DEBUG
             iPadKeyboardSection
@@ -182,6 +187,17 @@ struct KeyboardExperimentsView: View {
                 .accessibilityIdentifier("settings.keyboard.experiments.trackpadOwnFinger")
         } footer: {
             Text("While you hold the space bar to move the cursor, another finger on the keyboard does nothing: the cursor stays where your thumb puts it.")
+        }
+    }
+
+    /// #1089: two fingers landing on two letters in the same frame type both. The keyboard
+    /// reads the switch at its next appearance.
+    private var simultaneousTapsSection: some View {
+        Section {
+            Toggle("Simultaneous fingers", isOn: $simultaneousTaps)
+                .accessibilityIdentifier("settings.keyboard.experiments.simultaneousTaps")
+        } footer: {
+            Text("Two fingers that touch two letters at the same moment type both letters, as the iPhone keyboard does.")
         }
     }
 

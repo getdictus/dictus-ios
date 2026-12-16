@@ -1240,7 +1240,12 @@ extension TextPredictionEngine {
         guard let read = SpatialCorrection.correct(
                   word, previousWord: previousWord, input: spatial, with: decoder,
                   facts: SpatialCorrection.Facts(
-                      isKnown: otherLanguageKnowsWord || !isUnknownToDictionary(word),
+                      // #1261: `visualisee` is known once the trie puts its accent back.
+                      isKnown: SpatialCorrection.isKnown(
+                          word,
+                          dictionaryKnows: otherLanguageKnowsWord || !isUnknownToDictionary(word),
+                          trieCorrection: trieCorrection
+                      ),
                       isLearned: UserDictionary.shared.isLearned(word.lowercased()),
                       trieCorrection: trieCorrection
                   )
