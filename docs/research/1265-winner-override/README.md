@@ -1,6 +1,7 @@
 # #1265: why `je trouce` gave `trouvé`
 
-Measured 2026-12-15 on an iPhone 17 simulator, iOS 26.5. "develop" is `6a6402a3`; line
+Measured 2026-12-15 on an iPhone 17 simulator, iOS 26.5, the bench and the model re-measured
+2026-12-16 after review. "develop" is `6a6402a3`; line
 numbers are that commit's. The four phrases and their taps come from the device journal
 attached to #1265 (words 25, 104, 160 and 200).
 
@@ -8,10 +9,12 @@ attached to #1265 (words 25, 104, 160 and 200).
 
 - **Cause:** two rules chose between `trouve` and `trouvé` on how frequent each spelling is,
   which the trie's ranking had already counted. Both are on develop.
-- **The local model (#1012) is not the cause.** Off or on, the four phrases come out the same.
+- **The local model (#1012) is not the cause.** On the same build and the same French keyboard,
+  off or on, the four phrases come out the same.
 - **Apple's keyboard writes `trouve`, `trouve`, `marche`, `trouve`** for the same taps.
-- **No rule for subject pronouns is needed.** With both causes fixed, `je`, `il`, `elle` and
-  `on` before `trouce` give `trouve`, as Apple's does.
+- **The trie's fix holds only after a subject pronoun.** Made everywhere, it also took the
+  accent off participles nothing announces (`chapitre intitulé`, `été trouvé`): 25 losses
+  against 33 gains on a draw of such words. After `je`, `tu`, `il`, `qui`, `se`… it loses none.
 
 ## What overrode `ranked[0]`
 
@@ -43,23 +46,23 @@ local model.
 
 ## The local model, off and on
 
-#1012 (`7c09bc68`) was merged into develop locally and the bench run `fr-1265` (28 phrases)
-replayed with its model, Qwen2.5-0.5B.
+#1012 (`7c09bc68`) was merged into develop (`6a6402a3`) locally, and the bench run `fr-1265`
+replayed on that one build, French keyboard alone in every row (the bench asks the model on the
+monolingual keyboard only), with the 2.1 defaults but the bilingual check. Only the model's
+switch changes between the first three rows. Model: Qwen2.5-0.5B.
 
-| replay | `Je troice` | `Je rrouce` | `que lqeche` | `je trouce` |
+| replay, same build | `Je troice` | `Je rrouce` | `que lqeche` | `je trouce` |
 |---|---|---|---|---|
-| develop, no model | trouvé | trouvé | marché | trouvé |
+| model off | trouvé | trouvé | marché | trouvé |
 | model on, shipped weight (0.01), no time limit | trouvé | trouvé | marché | trouvé |
 | model on, shipped weight, 15 ms budget | trouvé | trouvé | marché | trouvé |
 | model on, weight 0.015 | trouve | trouve | marché | trouve |
 | model on, weight 0.05 | trouve | trouve | marché | trouve |
 
-With the shipped weight, all 28 phrases are identical to develop. The model leans the right way,
-too weakly to change the word, and no weight tried changes `que lqeche`. So this issue gives no
+Off and on with the shipped weight, the run's 70 words are identical (2026-12-16; the weight
+rows are from 2026-12-15, on the same merge and keyboard). The model leans the right way, too
+weakly to change the word, and no weight tried changes `que lqeche`. So this issue gives no
 reason to hold #1012 back.
-
-Limit: the bench replays the model on the French keyboard alone; the develop column is the
-bilingual keyboard, the default since 2.1.
 
 ## Apple's choice
 
@@ -87,8 +90,12 @@ writes `marché`. The trie's own ranking puts `marche` first there, so nothing o
 
 ## The fix
 
-- **Trie:** among close readings, spellings of the same letters count as one. The first ranked is
-  written, unless the previous word or the word pairs prefer another.
+- **Trie:** after a subject pronoun, or a pronoun between the subject and its verb (`je`, `tu`,
+  `il`, `elle`, `on`, `nous`, `vous`, `ils`, `elles`, `qui`, `ne`, `me`, `te`, `se`, `lui`:
+  `ParticipleContext.verbTriggers`), spellings of the same letters count as one among close
+  readings. The first ranked is written, unless the previous word or the word pairs prefer
+  another. Anywhere else the more frequent stays, as on develop. Not `le`, `la`, `les`, `leur`
+  (also determiners) nor `que` (a subject follows it).
 - **Decoder:** when the model has no pair for the word it read, it takes the accents of the trie's
   first ranked spelling of those letters, and the accent pass then runs on the result.
 - The accents a sentence calls for still come from the accent pass (#994): `j'ai trouce` gives
@@ -97,21 +104,35 @@ writes `marché`. The trie's own ranking puts `marche` first there, so nothing o
 ## Bench
 
 `tools/keyboard-bench`, 2.1 defaults (`--spatial --bilingual --apple-dictionary --capital-i
---elision-letter --french-everyday --contractions`).
+--elision-letter --french-everyday --contractions`), develop (`6a6402a3`) against this branch,
+the same taps. A word counts right when what is written is the intended word.
 
-| run | words | fixed | miscorrected | broken |
+| run | words | right | gained | lost |
 |---|---|---|---|---|
-| fr-1265 (new) | 60 | 14 → **23** | 13 → **4** | 0 → 0 |
-| fr-learned | 54 | 6 → 7 | 4 → 3 | 0 → 0 |
-| fr, fr-slang, fr-1016, fr-1109, fr-1110, fr-elision, fr-agrave, fr-retro, fr-device, fr-1261, corpus-rare | 2,048 | no word changes | | |
-| two held-out French draws | 5,161 | no word changes | | |
-| en, es, de and their typo runs, en-learned | 862 | no word changes | | |
+| fr-1265 | 70 | 56 → **65** | 9 | 0 |
+| fr-learned | 57 | 51 → 52 | 1 (`ne compile`) | 0 |
+| 1,500 French word pairs, one slip each | 3,000 | 2,777 → 2,780 | 3 | 0 |
+| 1,500 word pairs whose second word has two spellings, one slip each | 3,000 | 2,540 → 2,557 | 17 | 0 |
+| fr, fr-slang, fr-1016, fr-1109, fr-1110-typos, fr-elision-typos, fr-agrave-typos, fr-retro-typos, fr-device, fr-1261, corpus-rare | 1,871 | no word changes | | |
+| en, es, de and their typo runs, en-learned, en-1110-typos, en-retro-typos, en-its, corpus-rare en | 1,101 | no word changes | | |
 
-**The cost.** A harder run was drawn to look for losses: 1,500 word pairs from the decoder's own
-French pairs, each second word with one slip to a neighbouring key. Fixed 1,327 → 1,341,
-miscorrected 192 → 178. Inside that, 19 words are gained and **5 are lost**, all participles or
-adjectives whose accent nothing before them calls for in our rules: `été réalisé`, `été trouvé`,
-`chapitre intitulé`, `droits attachés`, `non autorisé`, typed with a slip. `été` is not a
-trigger of the accent pass, because it is also the noun (summer).
+The two draws of word pairs come from the spatial decoder's own French pairs (`fr.hextm`),
+seed `1265`: each second word typed without its accents, with one letter slipped to the key
+beside it on the AZERTY row, on the key centres. The second draw keeps only pairs whose second
+word has another spelling of the same letters (`trouve`, `trouvé`), where the rule acts. Its
+generator and every word that changed are on the branch
+[`proofs/1267`](https://github.com/getdictus/dictus-ios/tree/proofs/1267/docs/agents/evidence/1267/bench-review).
 
-Time per space on that run, p50 / p95: 1.46 / 2.63 ms before, 1.46 / 2.70 after.
+**The first version** applied the trie's rule after any word. On the second draw it gained 33
+words and lost 25: participles and adjectives nothing before them announces to the accent pass,
+after a noun (`budget consacré`, `chapitre intitulé`), an adverb (`simplement oublié`), `fut` or
+`été` (`été provoqué`; `été` is not a trigger of the accent pass, being also the noun). The
+16 gains it gave up by keeping to pronouns were after a determiner, a noun, `le` or `et`
+(`nouvelle couche`, `le frappe`, `et organise`): there a verb and a participle are both
+French, and the same draw lost more participles than it gained verbs. `fr-1265` sentences 28 to 32 (`été réalisé`, `été trouvé`, `chapitre
+intitulé`, `droits attachés`, `non autorisé`, typed with a slip) now hold the five the first
+version lost; of the 69 slips one key away on those five words, develop writes 57 right, and
+so does this branch.
+
+Time per space on the first draw, p50 / p95: 2.52 / 5.30 ms on develop, 2.37 / 4.95 on the
+branch, measured while other builds ran on the machine: no cost shows.
