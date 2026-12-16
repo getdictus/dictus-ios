@@ -1,0 +1,71 @@
+lang	sentence	intended	typed	final	next	predicted
+fr-1265	0	je	Je	Je	trouve	suis,vous,ne
+fr-1265	0	trouve	troice	trouvé		un,une,le
+fr-1265	1	je	Je	Je	trouve	suis,vous,ne
+fr-1265	1	trouve	rrouce	trouvé		un,une,le
+fr-1265	2	que	Que	Que	marche	la,es,a
+fr-1265	2	marche	lqeche	marché		de,a,en
+fr-1265	3	je	Je	Je	trouve	suis,vous,ne
+fr-1265	3	trouve	trouce	trouvé		un,une,le
+fr-1265	4	je	Je	Je	trouve	suis,vous,ne
+fr-1265	4	trouve	troice	trouvé		un,une,le
+fr-1265	5	je	Je	Je	trouve	suis,vous,ne
+fr-1265	5	trouve	rrouce	trouvé		un,une,le
+fr-1265	6	que	Que	Que	marche	la,es,a
+fr-1265	6	marche	lqeche	lqeche		de,est,le
+fr-1265	7	je	Je	Je	trouve	suis,vous,ne
+fr-1265	7	trouve	trouce	trouvé		un,une,le
+fr-1265	8	tu	Tu	Tu	trouves	have,vous,ne
+fr-1265	8	trouves	trouces	trouves		le,que,la
+fr-1265	9	il	Il	Il	trouve	es,est,faut
+fr-1265	9	trouve	trouce	trouvé		un,une,en
+fr-1265	10	elle	Elle	Elle	trouve	est,a,se
+fr-1265	10	trouve	trouce	trouvé		un,une,le
+fr-1265	11	on	On	On	trouve	a,an,ne
+fr-1265	11	trouve	trouce	trouve		un,en,une
+fr-1265	12	j'ai	J'ai	J'ai	trouvé	une,toujours,un
+fr-1265	12	trouvé	trouce	trouvé		une,un,des
+fr-1265	13	il	Il	Il	a	es,est,faut
+fr-1265	13	a	a	a	trouvé	été,donc,aussi
+fr-1265	13	trouvé	trouce	trouvé		un,une,des
+fr-1265	14	on	On	On	a	a,an,ne
+fr-1265	14	a	a	a	trouvé	plane,single,certain
+fr-1265	14	trouvé	trouce	trouvé		un,une,le
+fr-1265	15	elle	Elle	Elle	est	est,a,se
+fr-1265	15	est	est	est	trouvé	une,un,en
+fr-1265	15	trouvé	trouce	trouvé		dans,en,chez
+fr-1265	16	je	Je	Je	suis	suis,vous,ne
+fr-1265	16	suis	suis	suis	arrivé	un,très,en
+fr-1265	16	arrivé	arribe	arrivé		à,en,dans
+fr-1265	17	il	Il	Il	arrive	es,est,faut
+fr-1265	17	arrive	arribe	arrive		a,un,il
+fr-1265	18	le	Le	Le	marché	Mon,dernier,fait
+fr-1265	18	marché	mqrche	marche		du,de,est
+fr-1265	19	au	Au	Au	marché	lieu,moins,total
+fr-1265	19	marché	mqrche	marche		de,du,vers
+fr-1265	20	du	Du	Du	marché	to,et,val
+fr-1265	20	marché	lqrche	marche		en,vers,dans
+fr-1265	21	il	Il	Il	marche	es,est,faut
+fr-1265	21	marche	lqrche	marche		de,a,du
+fr-1265	22	je	Je	Je	demande	suis,vous,ne
+fr-1265	22	demande	demqnde	demande		à,donc,en
+fr-1265	23	j'ai	J'ai	J'ai	demandé	une,toujours,un
+fr-1265	23	demandé	demqnde	demandé		à,des,en
+fr-1265	24	la	La	La	journée	total,Com,final
+fr-1265	24	journée	joyrnee	journée		de,est,du
+fr-1265	25	une	Une	Une	année	fois,autre,question
+fr-1265	25	année	annes	an es		la,un,le
+fr-1265	26	j'ai	J'ai	J'ai	mangé	une,toujours,un
+fr-1265	26	mangé	manfe	mangé		des,une,du
+fr-1265	27	je	Je	Je	mange	suis,vous,ne
+fr-1265	27	mange	manfe	mange		des,du,un
+fr-1265	28	été	Ete	Été	réalisé	est,de,et
+fr-1265	28	réalisé	realide	réalisé		par,en,dans
+fr-1265	29	été	Ete	Été	trouvé	est,de,et
+fr-1265	29	trouvé	troive	trouvé		un,une,en
+fr-1265	30	chapitre	Chapitre	Chapitre	intitulé	du,de,sur
+fr-1265	30	intitulé	intitume	intitulé		de,du,et
+fr-1265	31	droits	Droits	Droits	attachés	de,des,du
+fr-1265	31	attachés	attacges	attachés		à,aux,au
+fr-1265	32	non	Non	Non	autorisé	profit,trivial,local
+fr-1265	32	autorisé	autoride	autorisé		à,a,en

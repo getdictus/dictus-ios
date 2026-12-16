@@ -1,0 +1,2 @@
+## en: words 84, right 79 -> 79, gains 0, losses 0, wrong->other wrong 0
+## fr: words 91, right 78 -> 78, gains 0, losses 0, wrong->other wrong 0
