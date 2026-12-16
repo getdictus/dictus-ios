@@ -649,7 +649,7 @@ class TextPredictionEngine {
         let candidates = rankedCandidates(for: wordToCheck, previousWord: previousWord)
             .filter { allowsElided($0.word, after: apostrophePrefix) }
         let evidence = pairEvidence(for: candidates, previousWord: previousWord)
-        let decision = decided(candidates, word: wordToCheck, frenchEverydayWords: frenchEverydayWords, evidence: evidence)
+        let decision = decided(candidates, word: wordToCheck, frenchEverydayWords: frenchEverydayWords, evidence: evidence, after: previousWord)
         notes?.trieRanking = decision.ranked
         #if DEBUG
         AutocorrectDebugLog.trieCandidates(word: word, candidates: candidates, decision: decision)
@@ -1376,11 +1376,17 @@ extension TextPredictionEngine {
     /// The trie's decision for `candidates`, after `FrenchEverydayWords` (#1078): with the
     /// switch on, in French, a correction costing `maximumCost` or more of an unknown word
     /// of `minimumLength` letters or more is only offered (`kiffe` → `livre`, cost 1.26).
+    ///
+    /// After `previousWord`, a subject pronoun in French, spellings of the same letters are one
+    /// reading and the better ranked is written (#1265, `ParticipleContext.expectsConjugatedVerb`).
     private func decided(
-        _ candidates: [CorrectionCandidate], word: String, frenchEverydayWords: Bool, evidence: [String: Double]? = nil
+        _ candidates: [CorrectionCandidate], word: String, frenchEverydayWords: Bool, evidence: [String: Double]? = nil,
+        after previousWord: String? = nil
     ) -> CorrectionRanking.Decision {
-        FrenchEverydayWords.applied(
-            to: CorrectionRanking.decide(candidates, evidence: evidence), candidates: candidates, word: word,
+        let verbExpected = profile?.participleContext?.expectsConjugatedVerb(after: previousWord) ?? false
+        return FrenchEverydayWords.applied(
+            to: CorrectionRanking.decide(candidates, evidence: evidence, verbExpected: verbExpected),
+            candidates: candidates, word: word,
             language: SupportedLanguage(rawValue: language), switchOn: frenchEverydayWords
         )
     }

@@ -50,12 +50,13 @@ public struct CorrectionCandidate: Equatable, Sendable {
 ///   does. A typed word that is not a
 ///   dictionary word is a typo, and Apple's keyboard corrects `sats` to `sais` on the
 ///   device although `sans` is as close, so the close reading most often seen after the previous word
-///   wins, then the most frequent one: `zrreve` gives `arrive` over `arrête`. Two spellings
-///   of the same letters are one reading, not two, so frequency does not choose between
-///   them: the better ranked one is written (#1265). `je trouce` gives `trouve`, although
-///   the corpus has `trouvé` 1.1 times as often: the accent nobody typed has a cost, and
-///   only a spelling about twice as frequent makes up for it. Where the sentence calls for
-///   the accent, `CorrectedWordAccents` puts it on afterwards (`j'ai trouce`). The typed
+///   wins, then the most frequent one: `zrreve` gives `arrive` over `arrête`. After a word
+///   a conjugated verb follows (`verbExpected`, a subject pronoun), two spellings of the
+///   same letters are one reading, not two, and the better ranked one is written (#1265):
+///   `je trouce` gives `trouve`, although the corpus has `trouvé` 1.1 times as often.
+///   Anywhere else the more frequent stays: `chapitre intitume` gives `intitulé`, which
+///   nothing before it announces to the accent pass. Where the sentence calls for the
+///   accent, `CorrectedWordAccents` puts it on afterwards (`j'ai trouce`). The typed
 ///   word is kept, and the readings only offered, in two cases:
 ///   - three readings or more, once accents are dropped: `irning` is `irving`,
 ///     `inning` or `ironing`, and picking one is a guess against two others;
@@ -118,7 +119,13 @@ public enum CorrectionRanking {
     /// when the n-grams have no context (`EnglishPairRanking.evidence`, #1106), keyed by
     /// word; a candidate it lacks gains 0. Nil or empty decides as `decide(_:)`. Between
     /// close readings, the one the evidence favours comes before the more frequent.
-    public static func decide(_ candidates: [CorrectionCandidate], evidence: [String: Double]?) -> Decision {
+    ///
+    /// `verbExpected`: the word before calls for a conjugated verb
+    /// (`ParticipleContext.expectsConjugatedVerb`), so between spellings of the same letters
+    /// the better ranked is written, not the more frequent (#1265).
+    public static func decide(
+        _ candidates: [CorrectionCandidate], evidence: [String: Double]?, verbExpected: Bool = false
+    ) -> Decision {
         let evidence = evidence ?? [:]
         let ordered = sorted(scoredWithContext(candidates).map { candidate, score in
             (candidate: candidate, score: score + (evidence[candidate.word] ?? 0))
@@ -135,10 +142,11 @@ public enum CorrectionRanking {
             if lhs.candidate.context == rhs.candidate.context, l != r { return l > r }
             return isBetterPick(lhs, rhs)
         }
-        guard readings.count <= maxCloseReadings,
-              let pick = close.min(by: isBetter).map({ bestSpelling(of: $0, among: close, evidence: evidence) }),
-              pick.score >= plausibleScore
-        else { return Decision(replacement: nil, ranked: ranked) }
+        guard readings.count <= maxCloseReadings, let best = close.min(by: isBetter) else {
+            return Decision(replacement: nil, ranked: ranked)
+        }
+        let pick = verbExpected ? bestSpelling(of: best, among: close, evidence: evidence) : best
+        guard pick.score >= plausibleScore else { return Decision(replacement: nil, ranked: ranked) }
         return Decision(replacement: pick.candidate.word, ranked: ranked)
     }
 

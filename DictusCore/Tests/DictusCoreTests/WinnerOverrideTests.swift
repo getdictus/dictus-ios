@@ -41,7 +41,8 @@ final class WinnerOverrideTests: XCTestCase {
     /// What the trie's branch writes: the decision, then the accent pass on it.
     private func written(_ candidates: Candidates, after previous: String) throws -> String? {
         let trie = try XCTUnwrap(ShippedTrie(language: "fr"), "no fr_spellcheck.dict")
-        let decision = CorrectionRanking.decide(candidates)
+        let verbExpected = frenchProfile.participleContext?.expectsConjugatedVerb(after: previous) ?? false
+        let decision = CorrectionRanking.decide(candidates, evidence: nil, verbExpected: verbExpected)
         guard let replacement = decision.replacement else { return nil }
         return CorrectedWordAccents.restored(.autocorrect(replacement, alternatives: [])) {
             restoreAccents(profile: frenchProfile, word: $0, previousWord: previous, provider: trie)
@@ -59,6 +60,51 @@ final class WinnerOverrideTests: XCTestCase {
     func testTheAccentTheSentenceCallsForIsStillWritten() throws {
         for previous in ["ai", "a"] {
             XCTAssertEqual(try written(Self.trouce, after: previous), "trouvé", previous)
+        }
+    }
+
+    /// The bench's journal (`fr-1265`, sentences 28-32): the first version of #1267 wrote these
+    /// without their accent. Nothing before them calls for a verb, and the accent pass does not
+    /// fire after them (`été` is also the noun), so the more frequent spelling stays.
+    private static let participles: [(previous: String, typed: String, candidates: Candidates, written: String)] = [
+        ("Été", "realide", candidates([
+            ("réalise", 0.55, 29_428), ("réalisé", 0.70, 32_664), ("réalité", 1.11, 38_232),
+            ("rapide", 1.50, 37_096), ("respire", 1.64, 34_567)
+        ]), "réalisé"),
+        ("Été", "troive", candidates([
+            ("trouve", 0.40, 44_534), ("trouvé", 0.55, 45_035), ("trouver", 1.40, 45_145),
+            ("trois", 1.50, 47_293), ("froide", 1.22, 35_222)
+        ]), "trouvé"),
+        ("Chapitre", "intitume", candidates([
+            ("intitule", 0.40, 21_651), ("intitulé", 0.55, 23_531), ("intitulée", 1.40, 22_334),
+            ("intime", 2.00, 31_726), ("intitula", 1.20, 9669)
+        ]), "intitulé"),
+        ("Droits", "attacges", candidates([
+            ("attaches", 0.40, 22_729), ("attachés", 0.55, 25_612), ("attachez", 0.81, 25_716),
+            ("attachée", 1.05, 27_863), ("attacher", 1.21, 30_576)
+        ]), "attachés"),
+        ("Non", "autoride", candidates([
+            ("autorise", 0.40, 27_847), ("autorisé", 0.55, 29_574), ("autorité", 0.96, 35_221),
+            ("surprise", 1.84, 39_177), ("autoriser", 1.40, 24_669)
+        ]), "autorisé")
+    ]
+
+    func testAParticipleNothingAnnouncesKeepsItsAccent() throws {
+        for (previous, typed, candidates, expected) in Self.participles {
+            let ranked = CorrectionRanking.decide(candidates).ranked.first
+            XCTAssertNotEqual(ranked, expected, "the trie ranks the bare spelling first: \(typed)")
+            XCTAssertEqual(try written(candidates, after: previous), expected, "\(previous) \(typed)")
+        }
+    }
+
+    func testOnlyAWordAVerbFollowsCallsForTheVerb() throws {
+        let context = try XCTUnwrap(frenchProfile.participleContext)
+        for previous in ["je", "Je", "tu", "il", "elle", "on", "nous", "vous", "ils", "elles", "qui", "ne", "se", "lui"] {
+            XCTAssertTrue(context.expectsConjugatedVerb(after: previous), previous)
+        }
+        // Determiners, nouns, auxiliaries, `que`: a participle or a noun may follow.
+        for previous in ["été", "Chapitre", "droits", "non", "que", "le", "la", "leur", "ai", "j'ai", nil] {
+            XCTAssertFalse(context.expectsConjugatedVerb(after: previous), previous ?? "nil")
         }
     }
 
@@ -205,8 +251,10 @@ final class WinnerOverrideTests: XCTestCase {
                 candidates: candidates, evidence: evidence
             )
         }
-        // `j'ai trouce`: decided `trouve`, and the accent pass wrote `trouvé`.
-        XCTAssertEqual(reason("trouvé", Self.trouce), "accents")
+        // `est arribe`: decided `arrive`, and the accent pass wrote `arrivé`.
+        XCTAssertEqual(reason("arrivé", Self.candidates([("arrive", 0.40, 46_814), ("arrivé", 0.55, 42_907)])), "accents")
+        // `été troive`: `trouve` ranks first, `trouvé` is the more frequent.
+        XCTAssertEqual(reason("trouvé", Self.trouce), "frequency")
         XCTAssertEqual(reason("arrive", Self.candidates([("arrête", 1.3562, 45_984), ("arrive", 1.40, 46_814)])), "frequency")
         // `la` is cheaper and ranks first, `le` is seen more often after the previous word.
         XCTAssertEqual(reason("le", [
