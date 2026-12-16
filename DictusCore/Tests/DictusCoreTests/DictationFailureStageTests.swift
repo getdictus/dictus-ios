@@ -10,16 +10,16 @@ final class DictationFailureStageTests: XCTestCase {
 
     /// Parakeet stays loaded until Nano is ready, so a failed switch must name Nano.
     func testAFailedLoadNamesTheModelBeingLoaded() {
-        XCTAssertEqual(DictationFailureStage.modelLabel(loading: nano, loaded: parakeet, active: nano), nano)
+        XCTAssertEqual(DictationFailureStage.modelLabel(requested: nano, loaded: parakeet, active: nano), nano)
     }
 
-    /// Nothing loading: the engine in use, even if another model was picked meanwhile.
-    func testWithNothingLoadingTheLoadedModelIsNamed() {
-        XCTAssertEqual(DictationFailureStage.modelLabel(loading: nil, loaded: parakeet, active: nano), parakeet)
+    /// Cancelled before its load: the engine in use.
+    func testWithNothingRequestedTheLoadedModelIsNamed() {
+        XCTAssertEqual(DictationFailureStage.modelLabel(requested: nil, loaded: parakeet, active: nano), parakeet)
     }
 
     func testWithNothingLoadedTheActiveModelIsNamed() {
-        XCTAssertEqual(DictationFailureStage.modelLabel(loading: nil, loaded: nil, active: nano), nano)
-        XCTAssertEqual(DictationFailureStage.modelLabel(loading: nil, loaded: nil, active: nil), "unknown")
+        XCTAssertEqual(DictationFailureStage.modelLabel(requested: nil, loaded: nil, active: nano), nano)
+        XCTAssertEqual(DictationFailureStage.modelLabel(requested: nil, loaded: nil, active: nil), "unknown")
     }
 }

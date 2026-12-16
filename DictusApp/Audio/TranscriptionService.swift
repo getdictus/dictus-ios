@@ -72,7 +72,11 @@ class TranscriptionService {
     /// DictationCoordinator creates the appropriate engine (WhisperKitEngine or
     /// ParakeetEngine or NemotronEngine) based on the user's active model. TranscriptionService
     /// doesn't know or care which engine it is — it just calls transcribe().
-    private var activeEngine: SpeechModelProtocol?
+    ///
+    /// The model identifier is stored with it (#1247): the language policy names the model
+    /// selected when it was taken, and a voice note keeps one policy across chunks while the
+    /// selection can change between two of them.
+    private var active: (engine: SpeechModelProtocol, modelIdentifier: String)?
 
     /// The folder path of the currently loaded model, used to detect when
     /// we need to reinitialize WhisperKit for a different model.
@@ -91,11 +95,11 @@ class TranscriptionService {
     ///
     /// WHY a separate method from prepare(whisperKit:):
     /// The engine abstraction is layered on top of the existing WhisperKit path.
-    /// When activeEngine is set, transcribe() delegates to it instead of using
+    /// When an engine is set, transcribe() delegates to it instead of using
     /// the raw WhisperKit instance. This allows both paths to coexist during
     /// the transition to multi-engine support.
-    func prepare(engine: SpeechModelProtocol) {
-        self.activeEngine = engine
+    func prepare(engine: SpeechModelProtocol, modelIdentifier: String) {
+        self.active = (engine, modelIdentifier)
     }
 
     /// Prepare TranscriptionService with a specific model at a given path.
@@ -158,10 +162,11 @@ class TranscriptionService {
         // value entirely.
         let language = languagePolicy.sttLanguageCode
 
-        // Determine active model name for logging (from the same snapshot the
-        // engine choice was derived from, so logs describe the actual model).
-        let modelName = languagePolicy.modelIdentifier.isEmpty
-            ? "unknown" : languagePolicy.modelIdentifier
+        // The engine and its model, read together before any `await`: every line below
+        // describes this run even if another engine is installed meanwhile (#1247).
+        let active = self.active
+        let modelName = active?.modelIdentifier
+            ?? (languagePolicy.modelIdentifier.isEmpty ? "unknown" : languagePolicy.modelIdentifier)
         PersistentLog.log(.transcriptionStarted(modelName: modelName))
         // The only log line carrying the length of a dictation that never completes
         // (#933): `transcriptionPerformance` is written on success only.
@@ -186,7 +191,7 @@ class TranscriptionService {
         ))
 
         // Route to active engine if set (multi-engine path)
-        if let activeEngine {
+        if let activeEngine = active?.engine {
             do {
                 let result = try await activeEngine.transcribe(audioSamples: audioSamples, language: language)
                 // Every engine's text passes here, so this is the one place the markers are

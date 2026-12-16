@@ -136,12 +136,6 @@ final class CohereNanoTests: XCTestCase {
         }
     }
 
-    /// The Experiments page no longer lists the switch, in any build.
-    func testSwitchIsGoneFromEveryBuild() {
-        XCTAssertFalse(CohereNanoExperiment.isSwitchAvailable(on: .testBuild))
-        XCTAssertFalse(CohereNanoExperiment.isSwitchAvailable(on: .appStore))
-    }
-
     /// MIGRATION. A tester who turned the switch on, downloaded Nano and selected it finds
     /// it after the update: same catalogue identifier (the `activeModel` and
     /// `downloadedModels` App Group values name it), same files on disk, and nothing reads
@@ -152,11 +146,14 @@ final class CohereNanoTests: XCTestCase {
         XCTAssertEqual(CohereNanoModelRepository.variantDirectory, "q8", "the downloaded files' directory")
 
         let defaults = try store()
-        defaults.set(true, forKey: CohereNanoExperiment.switchKey)
+        // The retired switch's key, written out: no code names it any more.
+        let retiredSwitch = "dictus.experiments.cohereNano"
+        defaults.set(true, forKey: retiredSwitch)
         defaults.set(identifier, forKey: SharedKeys.activeModel)
         XCTAssertEqual(ModelInfo.forIdentifier(try XCTUnwrap(defaults.string(forKey: SharedKeys.activeModel)))?.engine, .cohere)
         XCTAssertTrue(ModelInfo.available(on: device("iPhone16,2", ramGB: 8)).contains { $0.identifier == identifier })
-        XCTAssertEqual(defaults.object(forKey: CohereNanoExperiment.switchKey) as? Bool, true, "left in place, unread")
+        XCTAssertFalse(SharedKeys.retiredKeys.contains(retiredSwitch), "nothing deletes it")
+        XCTAssertEqual(defaults.object(forKey: retiredSwitch) as? Bool, true, "left in place, unread")
     }
 
     // MARK: - Files
