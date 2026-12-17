@@ -632,6 +632,11 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         // A new session for Adaptive touch's evidence (#1014).
         bridge?.adaptiveTouchSessionBegan()
 
+        // The learned-words store may hold its App Group file lock from here (#1293): the
+        // session keeps iOS from suspending this process mid-commit (0xdead10cc), and ends
+        // in viewDidDisappear.
+        UserDictionary.shared.beginPersistenceSession()
+
         // Re-sync the learned-words dictionary from the App Group (#222).
         // The singleton caches in memory per process; if the user reset the
         // dictionary in the app, this cached keyboard process must drop the
@@ -823,6 +828,9 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         stopMemoryTick()
         // What Adaptive touch learned reaches its file before iOS may end the process (#1014).
         AdaptiveTouchSwitch.save()
+        // Off screen, iOS may suspend this process at any moment: no learned-words commit
+        // takes the App Group file lock until the next appearance (#1293).
+        UserDictionary.shared.endPersistenceSession()
         // The session's counts, for the Adaptive touch / retro measurement.
         TypingSessionLog.end()
 

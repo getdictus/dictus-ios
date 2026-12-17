@@ -37,6 +37,18 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         BackgroundModelDownloadService.shared.restore()
+        // Each learned-words commit holds a file lock in the App Group for about a
+        // millisecond, and iOS kills an app suspended while holding one (0xdead10cc). The
+        // background task covers that millisecond; DictusCore cannot ask for it itself,
+        // since the keyboard extension links it too (#1293).
+        // No expiration handler: the task ends a millisecond later, with the commit, and an
+        // `.invalid` answer (no background time left) keeps the change in memory instead.
+        // Read here, on the main actor; both calls below are documented as safe off it.
+        UserDictionary.shared.useBackgroundAssertion { [application] name in
+            let task = application.beginBackgroundTask(withName: name, expirationHandler: nil)
+            guard task != .invalid else { return nil }
+            return { application.endBackgroundTask(task) }
+        }
         // A hint at the launch kind, one main-loop turn from now (#707). `background` alone
         // does not settle it: see `appLaunchState`.
         DispatchQueue.main.async {

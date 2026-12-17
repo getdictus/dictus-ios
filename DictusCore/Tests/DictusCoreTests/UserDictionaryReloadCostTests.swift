@@ -65,10 +65,11 @@ final class UserDictionaryReloadCostTests: XCTestCase {
         defaults.set(pending, forKey: UserDictionary.pendingKey)
     }
 
-    private func measure(_ label: String, _ body: () -> Void) {
+    private func measure(_ label: String, prepare: () -> Void = {}, _ body: () -> Void) {
         var samples: [Double] = []
         samples.reserveCapacity(iterations)
         for _ in 0..<iterations {
+            prepare()
             let start = DispatchTime.now().uptimeNanoseconds
             body()
             samples.append(Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000)
@@ -84,7 +85,8 @@ final class UserDictionaryReloadCostTests: XCTestCase {
     }
 
     func testCostOfAFullReReadBeforeEveryWrite() throws {
-        let dictionary = UserDictionary()
+        // No lock file: the write exactly as before #1293.
+        let dictionary = UserDictionary(lockURL: nil)
         XCTAssertEqual(dictionary.count, UserDictionary.maxLearnedWords)
 
         // A learned word typed again: the steady-state write at every word boundary.
@@ -129,6 +131,39 @@ final class UserDictionaryReloadCostTests: XCTestCase {
 
         // The store is still full: the measure ran on the size it claims.
         XCTAssertEqual(dictionary.count, UserDictionary.maxLearnedWords)
+        XCTAssertEqual(
+            (AppGroup.defaults.dictionary(forKey: UserDictionary.pendingKey) ?? [:]).count,
+            UserDictionary.maxPendingWords
+        )
+    }
+
+    /// The write as #1293 makes it, on the same full store: a transaction under the lock
+    /// file. Two cases: the common one, where nobody else committed since (the generation
+    /// did not move, nothing is read back), and the one where the other process did, so
+    /// the store is read again, checked against the digest, and only then written. In the
+    /// second, the other process's commit runs before each timed write, outside the timing.
+    func testCostOfATransactionalWrite() throws {
+        let lockURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("dictus-1293-transaction-cost.lock")
+        try? FileManager.default.removeItem(at: lockURL)
+        defer { try? FileManager.default.removeItem(at: lockURL) }
+
+        let keyboard = UserDictionary(lockURL: lockURL)
+        let app = UserDictionary(lockURL: lockURL)
+        XCTAssertEqual(keyboard.count, UserDictionary.maxLearnedWords)
+
+        measure("#1293 recordUsage, generation unchanged") { keyboard.recordUsage("perfword0") }
+        measure("#1293 recordUsage, re-read after the other commit", prepare: {
+            app.recordUsage("perfword1")
+        }, {
+            keyboard.recordUsage("perfword0")
+        })
+
+        // Both processes' uses all reached the store.
+        let stored = AppGroup.defaults.dictionary(forKey: UserDictionary.storageKey) as? [String: Int] ?? [:]
+        XCTAssertEqual(stored["perfword0"], 2 + 2 * iterations)
+        XCTAssertEqual(stored["perfword1"], 3 + iterations)
+        XCTAssertEqual(stored.count, UserDictionary.maxLearnedWords)
         XCTAssertEqual(
             (AppGroup.defaults.dictionary(forKey: UserDictionary.pendingKey) ?? [:]).count,
             UserDictionary.maxPendingWords

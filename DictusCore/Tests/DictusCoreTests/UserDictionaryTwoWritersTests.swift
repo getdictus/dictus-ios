@@ -10,22 +10,29 @@ import XCTest
 /// just learned is lost, a reset is undone.
 ///
 /// HOW the two processes are stood in for: two `UserDictionary` instances on the same
-/// App Group defaults, `app` and `keyboard`. Both read the store before either writes,
-/// as two running processes would. Every scenario runs in both write orders. The
-/// expected state is the one a serialised transaction (read the latest store, apply the
-/// change, commit) leaves behind, whichever side commits first.
+/// App Group defaults, `app` and `keyboard`, sharing one lock file. A Mac test host has no
+/// App Group container (`AppGroup.containerURL` is nil there), so the lock file is a
+/// temporary one: each instance opens it itself, and a `flock` belongs to the open file,
+/// so the two instances exclude each other on it as two processes would. Both read the
+/// store before either writes, as two running processes would. Every scenario runs in both
+/// write orders. The expected state is the one a serialised transaction (read the latest
+/// store, apply the change, commit) leaves behind, whichever side commits first.
 ///
 /// WHAT a single process cannot show: both instances share this process's UserDefaults
 /// cache, so a write by one is visible to the other's next read at once. Between two real
 /// processes that read goes through cfprefsd, and nothing documents when the reader's
-/// cache sees the writer's change. These tests hold the read-modify-write logic; they do
-/// not prove a cross-process read is fresh, and they do not exercise a lock between
-/// processes. That needs two processes (or a device), see the #1293 write-up.
+/// cache sees the writer's change: the digest in the lock file is what catches a read that
+/// has not caught up (`UserDictionaryLockTests` forces one). These tests hold the
+/// read-modify-write logic; they do not prove a cross-process read is fresh.
 final class UserDictionaryTwoWritersTests: XCTestCase {
 
     /// Ten days old: recent enough to survive the stale discard on load, old enough that
     /// a refreshed stamp is told apart from a regressed one.
     private let oldStamp = Int(Date().timeIntervalSince1970) - 10 * 86_400
+
+    /// The lock file both "processes" share, new for each test.
+    private let lockURL = FileManager.default.temporaryDirectory
+        .appendingPathComponent("dictus-1293-two-writers.lock")
 
     override func setUp() {
         super.setUp()
@@ -38,7 +45,13 @@ final class UserDictionaryTwoWritersTests: XCTestCase {
         super.tearDown()
     }
 
+    /// One process's dictionary: its own instance, opening the shared lock file itself.
+    private func process() -> UserDictionary {
+        UserDictionary(lockURL: lockURL)
+    }
+
     private func clearStore() {
+        try? FileManager.default.removeItem(at: lockURL)
         let defaults = AppGroup.defaults
         for key in [
             UserDictionary.storageKey, UserDictionary.lastUsedKey, UserDictionary.casingKey,
@@ -87,7 +100,7 @@ final class UserDictionaryTwoWritersTests: XCTestCase {
         XCTAssertNil(storedWords[word], "« \(word) » was deleted but is back in the stored words", file: file, line: line)
         XCTAssertNil(storedLastUsed[word], "« \(word) » was deleted but its last-used stamp is back", file: file, line: line)
         XCTAssertNil(storedCasings[word], "« \(word) » was deleted but its casing is back", file: file, line: line)
-        XCTAssertFalse(UserDictionary().isLearned(word), "A process opening the store now learns « \(word) » again", file: file, line: line)
+        XCTAssertFalse(process().isLearned(word), "A process opening the store now learns « \(word) » again", file: file, line: line)
     }
 
     // MARK: - 1. A deleted word stays deleted
@@ -96,8 +109,8 @@ final class UserDictionaryTwoWritersTests: XCTestCase {
     /// keyboard beside it still holds the copy it read before, and its next write, a use
     /// of « grokbot », lands after the delete.
     func testADeletedWordStaysGoneWhenTheOtherSideSavesAfterTheDelete() {
-        let app = UserDictionary()
-        let keyboard = UserDictionary()
+        let app = process()
+        let keyboard = process()
 
         app.reload()
         app.forget("maeche")
@@ -111,8 +124,8 @@ final class UserDictionaryTwoWritersTests: XCTestCase {
     /// the app's `reload()` and its `forget`. The deleted word stays gone, and the use is
     /// not undone by the app's save: its count and its fresh stamp stay.
     func testADeletedWordStaysGoneWhenTheOtherSideSavesBeforeTheDelete() {
-        let app = UserDictionary()
-        let keyboard = UserDictionary()
+        let app = process()
+        let keyboard = process()
 
         app.reload()
         keyboard.recordUsage("grokbot")
@@ -134,8 +147,8 @@ final class UserDictionaryTwoWritersTests: XCTestCase {
 
     /// The keyboard learns « WisprFlow » between the app's `reload()` and its `forget`.
     func testAWordLearnedBetweenTheReloadAndTheForgetSurvivesWithItsDateAndCasing() {
-        let app = UserDictionary()
-        let keyboard = UserDictionary()
+        let app = process()
+        let keyboard = process()
 
         app.reload()
         keyboard.learn("WisprFlow")
@@ -149,8 +162,8 @@ final class UserDictionaryTwoWritersTests: XCTestCase {
     /// The other order: the keyboard learns « WisprFlow » from its stale copy after the
     /// app's delete has landed.
     func testAWordLearnedAfterTheForgetSurvivesWithItsDateAndCasing() {
-        let app = UserDictionary()
-        let keyboard = UserDictionary()
+        let app = process()
+        let keyboard = process()
 
         app.reload()
         app.forget("maeche")
@@ -169,7 +182,7 @@ final class UserDictionaryTwoWritersTests: XCTestCase {
         XCTAssertEqual(storedWords[word], 1, "« \(word) », learned by the keyboard, was lost", file: file, line: line)
         XCTAssertEqual(storedLastUsed[word], stamp, "The last-used stamp of « \(word) » was lost", file: file, line: line)
         XCTAssertEqual(storedCasings[word], casing, "The casing of « \(word) » was lost", file: file, line: line)
-        XCTAssertTrue(UserDictionary().isLearned(word), "A process opening the store now does not know « \(word) »", file: file, line: line)
+        XCTAssertTrue(process().isLearned(word), "A process opening the store now does not know « \(word) »", file: file, line: line)
     }
 
     // MARK: - 3. A reset stays a reset
@@ -178,8 +191,8 @@ final class UserDictionaryTwoWritersTests: XCTestCase {
     /// The keyboard, still on its copy from before, then learns « Kubernetes ». Only that
     /// word may be in the store: nothing from before the reset.
     func testNothingOldComesBackWhenTheOtherSideSavesAfterAReset() {
-        let app = UserDictionary()
-        let keyboard = UserDictionary()
+        let app = process()
+        let keyboard = process()
 
         app.reload()
         app.resetAll()
@@ -199,8 +212,8 @@ final class UserDictionaryTwoWritersTests: XCTestCase {
     /// Without that next write this order holds today: the reset lands last and wins. The
     /// loss comes from the keyboard's copy, which the reset never reaches.
     func testNothingOldComesBackWhenTheOtherSideSavedJustBeforeAReset() {
-        let app = UserDictionary()
-        let keyboard = UserDictionary()
+        let app = process()
+        let keyboard = process()
 
         app.reload()
         keyboard.learn("Kubernetes")

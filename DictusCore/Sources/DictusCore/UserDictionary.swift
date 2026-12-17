@@ -108,8 +108,32 @@ import os
 /// like the others: merge the remote map into `Store` under the lock, persist in the
 /// same critical section. Nothing here has to be redrawn for it, and the concurrency
 /// test already runs a second writer on its own queue. What this lock does not cover is
-/// the *other process*: DictusApp and the keyboard share the store through the App
-/// Group, and `reload()` stays the way one picks up the other's writes.
+/// the *other process*: that is the next section's.
+///
+/// WHY EVERY WRITE IS A TRANSACTION ACROSS PROCESSES (#1293):
+/// DictusApp and the keyboard each hold the dictionary in memory and write all of it. With
+/// both on screen (iPad split view or Slide Over, a keyboard open beside Dictus), one
+/// process's save wrote its stale copy over the other's change: a deleted word came back, a
+/// word just learned was lost, a reset was undone (`UserDictionaryTwoWritersTests`). So every
+/// write now runs as `transact` does it:
+/// 1. take the transaction lock (one commit at a time in this process), then the App Group
+///    file lock (`UserDictionaryLockFile`, one commit at a time across both), never waiting
+///    on the latter;
+/// 2. if the other process committed since this one last read (the generation in the lock
+///    file moved), read the four maps again, check them against the digest that commit left,
+///    and replay on them the changes this process could not commit yet;
+/// 3. apply the change **as an operation** on that state, not by saving a snapshot;
+/// 4. write, `synchronize()`, stamp the lock file with the next generation and the digest,
+///    release.
+/// The common case, one process writing (every iPhone), reads nothing back: step 2 is a
+/// 24-byte read. When the file lock cannot be had (the other process holds it, or this one
+/// must not take it, see `UserDictionaryPersistenceGuard`), the change is applied in memory
+/// and kept, and the next commit replays it. The stored format is unchanged: same keys, same
+/// value shapes. The generation and the digest live in the lock file.
+///
+/// Lock order, fixed: transaction lock, then file lock, then the store's lock. Log lines go
+/// out after all three are released. Without a container (a Mac test host or tool) there is
+/// no lock file and no other process: writes go straight to `write` as before #1293.
 public final class UserDictionary: @unchecked Sendable {
 
     /// Singleton shared instance. Uses App Group storage.
@@ -206,15 +230,41 @@ public final class UserDictionary: @unchecked Sendable {
     /// type's header for why, and `read` and `write` for the only two ways in.
     private let store: OSAllocatedUnfairLock<Store>
 
-    /// Internal and not private only so the tests can stand two instances on the same
-    /// App Group store, one for DictusApp and one for the keyboard (#1293). Production
-    /// code goes through `shared`, one instance per process, as before.
-    init() {
-        var reports = Reports()
-        var initial = Store()
-        initial.load(reporting: &reports)
-        store = OSAllocatedUnfairLock(initialState: initial)
-        reports.emit()
+    /// The App Group lock file, nil without a container (#1293).
+    private let lockFile: UserDictionaryLockFile?
+
+    /// Whether a commit may take the file lock now (#1293).
+    private let persistenceGuard = UserDictionaryPersistenceGuard()
+
+    /// One cross-process commit at a time in this process (#1293). A `flock` belongs to the
+    /// open file, so two threads of one process would not exclude each other on it. It also
+    /// guards the three members below.
+    private let transactionLock = NSLock()
+
+    /// The generation of the lock file this process's store was last read or written at.
+    /// Nil until the store has been read under the file lock with a digest that matched.
+    private var lastSeenGeneration: UInt64?
+
+    /// Changes applied in memory while the file lock could not be had, oldest first. The next
+    /// commit replays them on the store it reads, or writes them if it reads nothing.
+    private var deferred: [(inout Store, inout Reports) -> Void] = []
+
+    /// Consecutive reads whose digest did not match the lock file's (see `readVerified`).
+    private var staleReadStreak = 0
+
+    /// The process's store, coordinated with the other process through the App Group.
+    convenience init() {
+        self.init(lockURL: UserDictionaryLockFile.defaultURL)
+    }
+
+    /// Internal and not private so the tests can stand two instances on the same store, one
+    /// for DictusApp and one for the keyboard, sharing a lock file (#1293). A Mac test host
+    /// has no App Group container, so they pass a temporary one. Nil: no coordination, as
+    /// before #1293.
+    init(lockURL: URL?) {
+        lockFile = lockURL.flatMap(UserDictionaryLockFile.init(url:))
+        store = OSAllocatedUnfairLock(initialState: Store())
+        reload()
     }
 
     // MARK: - The synchronisation point
@@ -261,6 +311,244 @@ public final class UserDictionary: @unchecked Sendable {
         reports.emit()
         return result
     }
+
+    // MARK: - The transaction across processes (#1293)
+
+    /// What a commit under the file lock came to.
+    private enum Commit<T> {
+        /// It ran and was committed. Nil when `ifStillAt` refused it.
+        case committed(T?)
+        /// The file lock could not be had, or must not be taken now.
+        case lockUnavailable
+    }
+
+    /// Runs `body` as a transaction across processes (see the type's header): the store is
+    /// first brought up to the other process's last commit, then `body` runs, then the
+    /// result is committed and stamped.
+    ///
+    /// - Parameters:
+    ///   - forceReload: read the store again even if the generation did not move (`reload()`).
+    ///   - replayable: whether `body` is kept and replayed when the file lock cannot be had.
+    ///     False for a body that changes nothing of its own (a reload, a flush).
+    ///   - deferrable: false for a body that must not run at all without the file lock (the
+    ///     prune's commit): the answer is then nil.
+    ///   - revision: run `body` only if the store is still at this revision and nothing had
+    ///     to be read again, as `write(ifStillAt:)`. The answer is nil otherwise.
+    /// - Returns: what `body` returned, or nil when it did not run.
+    @discardableResult
+    private func transact<T>(
+        forceReload: Bool = false,
+        replayable: Bool = true,
+        deferrable: Bool = true,
+        ifStillAt revision: UInt64? = nil,
+        _ body: @escaping (inout Store, inout Reports) -> T
+    ) -> T? {
+        guard let lockFile else {
+            // No container, so no other process: the store as before #1293.
+            if let revision { return write(ifStillAt: revision, body) }
+            return write { store, reports in
+                if forceReload { store.load(reporting: &reports) }
+                return body(&store, &reports)
+            }
+        }
+
+        var reports = Reports()
+        transactionLock.lock()
+        let outcome = commitUnderFileLock(
+            lockFile, forceReload: forceReload, ifStillAt: revision, reports: &reports, body
+        )
+        var result: T?
+        switch outcome {
+        case .committed(let committed):
+            result = committed
+        case .lockUnavailable where deferrable:
+            result = applyInMemory(forceReload: forceReload, replayable: replayable, reports: &reports, body)
+        case .lockUnavailable:
+            result = nil
+        }
+        transactionLock.unlock()
+        reports.emit()
+        return result
+    }
+
+    /// The prune's commit: removes the duplicates only under the file lock, and only if the
+    /// store did not move since the snapshot they were found in.
+    private enum PruneCommit {
+        case committed(Int)
+        case refused
+        case lockUnavailable
+    }
+
+    private func commitPrune(
+        ifStillAt revision: UInt64,
+        _ duplicates: [String],
+        _ pendingDuplicates: [String]
+    ) -> PruneCommit {
+        guard let lockFile else {
+            return write(ifStillAt: revision, {
+                $0.prune(duplicates, pendingDuplicates: pendingDuplicates, reporting: &$1)
+            }).map(PruneCommit.committed) ?? .refused
+        }
+        var reports = Reports()
+        transactionLock.lock()
+        let outcome = commitUnderFileLock(lockFile, forceReload: false, ifStillAt: revision, reports: &reports) {
+            $0.prune(duplicates, pendingDuplicates: pendingDuplicates, reporting: &$1)
+        }
+        transactionLock.unlock()
+        reports.emit()
+        switch outcome {
+        case .committed(let removed?): return .committed(removed)
+        case .committed(nil): return .refused
+        case .lockUnavailable: return .lockUnavailable
+        }
+    }
+
+    /// Steps 1 to 4 of the type's header. Called with `transactionLock` held.
+    private func commitUnderFileLock<T>(
+        _ lockFile: UserDictionaryLockFile,
+        forceReload: Bool,
+        ifStillAt revision: UInt64?,
+        reports: inout Reports,
+        _ body: (inout Store, inout Reports) -> T
+    ) -> Commit<T> {
+        // The cover is taken before the lock and released after it (defers run in reverse).
+        guard let endCover = persistenceGuard.begin() else { return .lockUnavailable }
+        defer { endCover() }
+        guard lockFile.tryLock() else { return .lockUnavailable }
+        defer { lockFile.unlock() }
+
+        let stamp = lockFile.readStamp()
+        var fresh: Store.Contents?
+        if forceReload || lastSeenGeneration != stamp.generation {
+            guard let contents = readVerified(against: stamp, reports: &reports) else {
+                return .lockUnavailable
+            }
+            fresh = contents
+        }
+
+        let replays = deferred
+        let (result, written) = store.withLockUnchecked { store -> (T?, Store.Contents?) in
+            store.wroteToDefaults = false
+            if let fresh {
+                store.adopt(fresh, reporting: &reports)
+                // Their log lines went out when they ran in memory.
+                var replayed = Reports()
+                for replay in replays { replay(&store, &replayed) }
+                store.revision &+= 1
+            }
+            var result: T?
+            if let revision, fresh != nil || store.revision != revision {
+                result = nil
+            } else {
+                result = body(&store, &reports)
+                store.revision &+= 1
+            }
+            // What ran in memory while the lock was away is on disk from here.
+            if !replays.isEmpty { store.saveAll() }
+            return (result, store.wroteToDefaults ? store.contents : nil)
+        }
+        deferred.removeAll()
+
+        if let written {
+            // The writes reach cfprefsd before the other process can take the lock: `set`
+            // stores "asynchronously … where it is made available to other processes", and
+            // `synchronize()` "waits for any pending asynchronous updates" (NSUserDefaults.h).
+            AppGroup.defaults.synchronize()
+            let generation = stamp.generation &+ 1
+            lockFile.writeStamp(.init(generation: generation, digest: written.digest))
+            lastSeenGeneration = generation
+        } else {
+            lastSeenGeneration = stamp.generation
+        }
+        return .committed(result)
+    }
+
+    /// The four maps as UserDefaults gives them now, if they are the ones the last commit
+    /// wrote (`stamp`'s digest). Nil when they still are not after a few tries: this process's
+    /// UserDefaults have not caught up with the other process's commit yet, and writing from
+    /// them would lose it. Called with both locks of the transaction held.
+    ///
+    /// WHY a bounded streak and not "never": a digest that keeps disagreeing is not lag, it is
+    /// a write that went around the lock file (a test seeding the store, a future writer that
+    /// forgot it). Refusing forever would keep every change in memory for good. After
+    /// `staleReadLimit` refusals in a row the read is taken as it is. A read at the generation
+    /// this process already stands at is taken at once for the same reason: nothing committed
+    /// through the lock since, so a difference can only come from around it.
+    private func readVerified(
+        against stamp: UserDictionaryLockFile.Stamp,
+        reports: inout Reports
+    ) -> Store.Contents? {
+        var contents = Store.Contents.read()
+        guard let expected = stamp.digest else { return contents }
+        var tries = 0
+        while contents.digest != expected, tries < Self.staleReadRetries {
+            tries += 1
+            AppGroup.defaults.synchronize()
+            usleep(1_000)
+            contents = Store.Contents.read()
+        }
+        if contents.digest == expected {
+            staleReadStreak = 0
+            return contents
+        }
+        staleReadStreak += 1
+        let accepted = staleReadStreak >= Self.staleReadLimit || stamp.generation == lastSeenGeneration
+        let streak = staleReadStreak
+        if accepted { staleReadStreak = 0 }
+        reports.add {
+            PersistentLog.log(.diagnosticProbe(
+                component: "UserDictionaryLock",
+                instanceID: "",
+                action: "staleRead",
+                details: "generation=\(stamp.generation) streak=\(streak) accepted=\(accepted)"
+            ))
+        }
+        return accepted ? contents : nil
+    }
+
+    /// The file lock could not be had: `body` runs on the store in memory only, and is kept to
+    /// be replayed by the next commit. Called with `transactionLock` held.
+    private func applyInMemory<T>(
+        forceReload: Bool,
+        replayable: Bool,
+        reports: inout Reports,
+        _ body: @escaping (inout Store, inout Reports) -> T
+    ) -> T {
+        let replays = deferred
+        let result = store.withLockUnchecked { store -> T in
+            store.persists = false
+            defer { store.persists = true }
+            if forceReload {
+                // What UserDefaults has now, unchecked, with this process's pending changes
+                // on top. The next commit reads it again under the lock.
+                store.load(reporting: &reports)
+                var replayed = Reports()
+                for replay in replays { replay(&store, &replayed) }
+            }
+            let result = body(&store, &reports)
+            store.revision &+= 1
+            return result
+        }
+        if forceReload { lastSeenGeneration = nil }
+        if replayable {
+            deferred.append { store, reports in _ = body(&store, &reports) }
+            // A bound, as `maxPendingWords` is: a lock away for a whole session of typing
+            // keeps the most recent changes. The oldest are uses of words, the cheapest loss.
+            if deferred.count > Self.maxDeferredChanges {
+                deferred.removeFirst(deferred.count - Self.maxDeferredChanges)
+            }
+        }
+        return result
+    }
+
+    /// Re-reads of a digest that does not match before a commit gives up (1 ms apart).
+    static let staleReadRetries = 3
+
+    /// Refused reads in a row before one is taken as it is (see `readVerified`).
+    static let staleReadLimit = 3
+
+    /// Changes kept in memory while the file lock is away (see `applyInMemory`).
+    static let maxDeferredChanges = 256
 
     // MARK: - Public API
 
@@ -336,7 +624,7 @@ public final class UserDictionary: @unchecked Sendable {
     public func learn(_ word: String) -> Bool {
         let key = word.lowercased()
         guard !key.isEmpty, key.count > 1 else { return false }
-        return write { $0.learn(key, typed: word, reporting: &$1) }
+        return transact { $0.learn(key, typed: word, reporting: &$1) } ?? false
     }
 
     /// Record that a word the base dictionary does not know was typed. If it
@@ -353,19 +641,19 @@ public final class UserDictionary: @unchecked Sendable {
     public func recordUsage(_ word: String) -> Bool {
         let key = word.lowercased()
         guard !key.isEmpty, key.count > 1 else { return false }
-        return write { $0.recordUsage(key, typed: word, reporting: &$1) }
+        return transact { $0.recordUsage(key, typed: word, reporting: &$1) } ?? false
     }
 
     /// Remove a learned word (e.g., user removes it from dictionary management UI).
     public func forget(_ word: String) {
         let key = word.lowercased()
-        write { $0.forget(key, reporting: &$1) }
+        transact { $0.forget(key, reporting: &$1) }
     }
 
     /// Remove all learned words and pending observations.
     /// Useful for a "Reset keyboard dictionary" option in settings.
     public func resetAll() {
-        write { $0.resetAll(reporting: &$1) }
+        transact { $0.resetAll(reporting: &$1) }
         // Where the user lands on each key is learned from their typing too (#1014):
         // "Reset learned words" is its exit as well, file and running keyboards alike.
         // Outside the lock: it is another store's, with its own file.
@@ -373,8 +661,48 @@ public final class UserDictionary: @unchecked Sendable {
     }
 
     /// Reload from App Group (useful if the other process updated the dictionary).
+    ///
+    /// Since #1293 every write reads the other process's commits first, so a reload is no
+    /// longer what keeps a write from losing them. It still refreshes what this process
+    /// reads (`isLearned`, the completions) before it writes anything: the keyboard calls it
+    /// at each appearance, the app before showing the dictionary. Changes this process could
+    /// not commit yet are replayed on what it reads, not dropped.
     public func reload() {
-        write { $0.load(reporting: &$1) }
+        transact(forceReload: true, replayable: false) { _, _ in }
+    }
+
+    /// Opens the keyboard's commit session, at each appearance (#1293). On iOS it holds a
+    /// `performExpiringActivity` so the process is not suspended while a commit holds the App
+    /// Group file lock, and closes it if iOS is about to. See `UserDictionaryPersistenceGuard`.
+    public func beginPersistenceSession() {
+        persistenceGuard.openSession { [weak self] in
+            // iOS is about to suspend the process: the session is already closed, so no new
+            // commit takes the file lock. Wait for the one in flight to release it.
+            guard let self else { return }
+            self.transactionLock.lock()
+            self.transactionLock.unlock()
+        }
+    }
+
+    /// Closes the keyboard's commit session when it leaves the screen (#1293). Changes still
+    /// waiting for the file lock get one more try first. Changes made after this stay in memory
+    /// until the next `beginPersistenceSession()`.
+    public func endPersistenceSession() {
+        transactionLock.lock()
+        let hasDeferred = !deferred.isEmpty
+        transactionLock.unlock()
+        if hasDeferred {
+            transact(replayable: false) { _, _ in }
+        }
+        persistenceGuard.closeSession()
+    }
+
+    /// Hands in the app's background assertion (#1293): DictusApp passes
+    /// `UIApplication.beginBackgroundTask`, which DictusCore cannot call because the keyboard
+    /// extension links it too. `assertion` returns what ends it, or nil when no background
+    /// time is left, in which case the commit stays in memory for later.
+    public func useBackgroundAssertion(_ assertion: @escaping @Sendable (String) -> (@Sendable () -> Void)?) {
+        persistenceGuard.useAssertion(assertion)
     }
 
     /// Removes, once ever, every entry the base dictionary already knows
@@ -427,10 +755,20 @@ public final class UserDictionary: @unchecked Sendable {
             // The pad holds the same class of entry and is subject to the same rule,
             // so a word about to be promoted into a duplicate is dropped with them.
             let pendingDuplicates = snapshot.pending.filter { provider.knowsWord($0) }
-            if let removed = write(ifStillAt: snapshot.revision, {
-                $0.prune(duplicates, pendingDuplicates: pendingDuplicates, reporting: &$1)
-            }) {
+            switch commitPrune(ifStillAt: snapshot.revision, duplicates, pendingDuplicates) {
+            case .committed(let removed):
                 return removed
+            case .refused:
+                continue
+            case .lockUnavailable:
+                // Not now: the flag stays unset and the next trigger tries again.
+                PersistentLog.log(.diagnosticProbe(
+                    component: "UserDictionaryPrune",
+                    instanceID: "",
+                    action: "deferred",
+                    details: "reason=lockUnavailable"
+                ))
+                return 0
             }
         }
 
@@ -512,6 +850,36 @@ private struct Store {
     /// lock from a snapshot see whether the store moved since (the prune does).
     var revision: UInt64 = 0
 
+    /// False while a change runs in memory only, the file lock being away (#1293): every
+    /// write to UserDefaults below is then skipped, and the change is replayed later.
+    var persists = true
+
+    /// Whether the change being committed wrote anything (#1293). `transact` resets it, and
+    /// stamps the lock file only when it is set.
+    var wroteToDefaults = false
+
+    /// Writes `value` under `key`, unless this change runs in memory only (`persists`).
+    private mutating func store(_ value: Any, forKey key: String) {
+        guard persists else { return }
+        AppGroup.defaults.set(value, forKey: key)
+        wroteToDefaults = true
+    }
+
+    /// Removes `key`, unless this change runs in memory only (`persists`).
+    private mutating func removeStored(forKey key: String) {
+        guard persists else { return }
+        AppGroup.defaults.removeObject(forKey: key)
+        wroteToDefaults = true
+    }
+
+    /// Writes the casings, if they changed. They stay marked as changed while nothing can be
+    /// written, so the next commit writes them.
+    private mutating func storeCasingsIfChanged() {
+        guard casingsChanged, persists else { return }
+        store(casings, forKey: UserDictionary.casingKey)
+        casingsChanged = false
+    }
+
     /// The one-shot prune flag. It lives in UserDefaults rather than in memory, but
     /// it is read and written only under the lock, like the rest of the state, so
     /// the check and the set of a prune are one step.
@@ -564,7 +932,7 @@ private struct Store {
         }
 
         boundPendingWords()
-        AppGroup.defaults.set(pendingWords, forKey: UserDictionary.pendingKey)
+        store(pendingWords, forKey: UserDictionary.pendingKey)
         return false
     }
 
@@ -630,7 +998,7 @@ private struct Store {
         // stays observable — without this, a device that has pruned once can
         // never show that the mechanism still works, and "already done" and
         // "broken" read identically in an export forever after.
-        AppGroup.defaults.removeObject(forKey: UserDictionary.prunedTrieDuplicatesKey)
+        removeStored(forKey: UserDictionary.prunedTrieDuplicatesKey)
 
         reports.add {
             PersistentLog.log(.userDictionaryReset(clearedCount: clearedCount))
@@ -664,15 +1032,11 @@ private struct Store {
             pendingWords.removeValue(forKey: word)
         }
 
-        let defaults = AppGroup.defaults
-        defaults.set(true, forKey: UserDictionary.prunedTrieDuplicatesKey)
-        defaults.set(learnedWords, forKey: UserDictionary.storageKey)
-        defaults.set(lastUsed, forKey: UserDictionary.lastUsedKey)
-        defaults.set(pendingWords, forKey: UserDictionary.pendingKey)
-        if casingsChanged {
-            defaults.set(casings, forKey: UserDictionary.casingKey)
-            casingsChanged = false
-        }
+        store(true, forKey: UserDictionary.prunedTrieDuplicatesKey)
+        store(learnedWords, forKey: UserDictionary.storageKey)
+        store(lastUsed, forKey: UserDictionary.lastUsedKey)
+        store(pendingWords, forKey: UserDictionary.pendingKey)
+        storeCasingsIfChanged()
 
         let learnedCount = learnedWords.count
         reports.add {
@@ -716,12 +1080,46 @@ private struct Store {
         Int(Date().timeIntervalSince1970)
     }
 
+    /// The four stored maps, as one value (#1293): what a commit reads, checks against the
+    /// lock file's digest, then adopts.
+    struct Contents {
+        var learnedWords: [String: Int]
+        var pendingWords: [String: Int]
+        var lastUsed: [String: Int]
+        var casings: [String: String]
+
+        /// What UserDefaults holds now. No repair: that is `adopt`'s.
+        static func read() -> Contents {
+            let defaults = AppGroup.defaults
+            return Contents(
+                learnedWords: defaults.dictionary(forKey: UserDictionary.storageKey) as? [String: Int] ?? [:],
+                pendingWords: defaults.dictionary(forKey: UserDictionary.pendingKey) as? [String: Int] ?? [:],
+                lastUsed: defaults.dictionary(forKey: UserDictionary.lastUsedKey) as? [String: Int] ?? [:],
+                casings: defaults.dictionary(forKey: UserDictionary.casingKey) as? [String: String] ?? [:]
+            )
+        }
+
+        /// `UserDictionaryDigest` of the four maps, as the lock file carries it.
+        var digest: UInt64 {
+            UserDictionaryDigest.digest(words: learnedWords, lastUsed: lastUsed, pending: pendingWords, casings: casings)
+        }
+    }
+
+    /// The four maps as they are in memory. A copy-on-write handle on each: O(1).
+    var contents: Contents {
+        Contents(learnedWords: learnedWords, pendingWords: pendingWords, lastUsed: lastUsed, casings: casings)
+    }
+
     mutating func load(reporting reports: inout Reports) {
-        let defaults = AppGroup.defaults
-        learnedWords = defaults.dictionary(forKey: UserDictionary.storageKey) as? [String: Int] ?? [:]
-        pendingWords = defaults.dictionary(forKey: UserDictionary.pendingKey) as? [String: Int] ?? [:]
-        lastUsed = defaults.dictionary(forKey: UserDictionary.lastUsedKey) as? [String: Int] ?? [:]
-        casings = defaults.dictionary(forKey: UserDictionary.casingKey) as? [String: String] ?? [:]
+        adopt(.read(), reporting: &reports)
+    }
+
+    /// Takes `contents` as the store, then repairs it as every load does.
+    mutating func adopt(_ contents: Contents, reporting reports: inout Reports) {
+        learnedWords = contents.learnedWords
+        pendingWords = contents.pendingWords
+        lastUsed = contents.lastUsed
+        casings = contents.casings
         casingsChanged = false
         stampEntriesMissingATimestamp(reporting: &reports)
         discardStaleEntries(reporting: &reports)
@@ -734,8 +1132,7 @@ private struct Store {
     private mutating func dropCasingsOfWordsNoLongerLearned() {
         dropCasings(of: casings.keys.filter { learnedWords[$0] == nil })
         guard casingsChanged else { return }
-        AppGroup.defaults.set(casings, forKey: UserDictionary.casingKey)
-        casingsChanged = false
+        storeCasingsIfChanged()
     }
 
     /// Drops entries unused for `staleAfterDays` (#287 decision 7).
@@ -767,9 +1164,8 @@ private struct Store {
         }
         // Their casings go with them in `dropCasingsOfWordsNoLongerLearned`, which
         // the load runs next.
-        let defaults = AppGroup.defaults
-        defaults.set(learnedWords, forKey: UserDictionary.storageKey)
-        defaults.set(lastUsed, forKey: UserDictionary.lastUsedKey)
+        store(learnedWords, forKey: UserDictionary.storageKey)
+        store(lastUsed, forKey: UserDictionary.lastUsedKey)
 
         let learnedCount = learnedWords.count
         reports.add {
@@ -832,7 +1228,7 @@ private struct Store {
         // load: `reload()` runs on every keyboard appearance, and a store that is
         // already fully stamped changes nothing and reports nothing.
         guard lastUsed != before else { return }
-        AppGroup.defaults.set(lastUsed, forKey: UserDictionary.lastUsedKey)
+        store(lastUsed, forKey: UserDictionary.lastUsedKey)
 
         let learnedCount = learnedWords.count
         reports.add {
@@ -940,13 +1336,21 @@ private struct Store {
         // Under the lock: each `set` notifies UserDefaults observers right here, on
         // this thread. They must not call back into `UserDictionary` (see the type's
         // header, rule 3).
-        let defaults = AppGroup.defaults
-        defaults.set(learnedWords, forKey: UserDictionary.storageKey)
-        defaults.set(lastUsed, forKey: UserDictionary.lastUsedKey)
-        defaults.set(pendingWords, forKey: UserDictionary.pendingKey)
-        if casingsChanged {
-            defaults.set(casings, forKey: UserDictionary.casingKey)
-            casingsChanged = false
-        }
+        store(learnedWords, forKey: UserDictionary.storageKey)
+        store(lastUsed, forKey: UserDictionary.lastUsedKey)
+        store(pendingWords, forKey: UserDictionary.pendingKey)
+        storeCasingsIfChanged()
+    }
+
+    /// Writes all four maps (#1293): what changes made in memory only left behind, once the
+    /// file lock is back. The casings too, changed or not, since a change to them may be among
+    /// those that never reached the disk.
+    mutating func saveAll() {
+        store(learnedWords, forKey: UserDictionary.storageKey)
+        store(lastUsed, forKey: UserDictionary.lastUsedKey)
+        store(pendingWords, forKey: UserDictionary.pendingKey)
+        guard persists else { return }
+        store(casings, forKey: UserDictionary.casingKey)
+        casingsChanged = false
     }
 }
