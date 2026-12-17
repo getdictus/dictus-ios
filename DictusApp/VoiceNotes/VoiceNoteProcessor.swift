@@ -318,24 +318,22 @@ final class VoiceNoteProcessor: ObservableObject {
         guard !transcript.isEmpty else { return fail(note, .noSpeech, detail: "empty transcript") }
         let record = TranscriptionRecord(id: note.id, text: transcript, policy: policy, duration: duration,
                                          createdAt: note.receivedAt, source: .sharedFile)
-        let saved = TranscriptionHistoryStore.shared.append(record) != nil
+        guard let completion = VoiceNoteLedger.shared.complete(record) else { return dropDeleted(note) }
         // Measured like a dictation's (#728), though the stats leave voice notes out:
         // every record the app writes carries the measure, so none is measured twice.
-        if saved { TranscriptionHistoryStore.shared.recordMeasuredLanguage(id: record.id, rawText: transcript) }
-        var evicted: [UUID] = []
-        store.mutate {
-            evicted = $0.complete(note.id, transcript: transcript, language: record.language,
-                                  languageWasAssumed: record.languageWasAssumed, savedToHistory: saved)
+        if completion.savedToHistory {
+            TranscriptionHistoryStore.shared.recordMeasuredLanguage(
+                id: completion.record.id, rawText: completion.record.text)
         }
         // Not counted in `DictationTally` (#726, decided 2026-10-21): a shared voice
         // note is often someone else's voice, so its words are not "words dictated"
         // and typing them was never time the user would have spent.
-        // History off: the queue's cap may have pushed an older transcript out, and the
-        // keyboard must not keep offering it (#639, decision C).
-        withdrawKeyboardDeliveries(evicted, reason: "evictedFromQueue")
-        log("finished", "id=\(note.id.uuidString.prefix(8)) chars=\(transcript.count) engine=\(record.sttProvider) lang=\(record.language) assumed=\(record.languageWasAssumed) savedToHistory=\(saved) elapsedMs=\(Int(Date().timeIntervalSince(started) * 1000))")
-        publishToKeyboard(note: note, transcript: transcript, language: record.language,
-                          durationSeconds: Int(duration.rounded()))
+        logWithdrawn(completion.withdrawnFromKeyboard, reason: "evictedFromQueue")
+        // The text that was kept, for everything below: it is not this run's when History
+        // already held the note (#1278).
+        let kept = completion.record
+        log("finished", "id=\(note.id.uuidString.prefix(8)) chars=\(kept.text.count) engine=\(kept.sttProvider) lang=\(kept.language) assumed=\(kept.languageWasAssumed) savedToHistory=\(completion.savedToHistory) elapsedMs=\(Int(Date().timeIntervalSince(started) * 1000))")
+        announceToKeyboard(note, characters: kept.text.count, error: completion.keyboardError)
         VoiceNoteIslandDriver.shared.finished(note.id, succeeded: true)
         // A result that lands while the app is in front is ready and unread too.
         evaluatePresentation()
@@ -343,7 +341,7 @@ final class VoiceNoteProcessor: ObservableObject {
         // before the user opens the card (#627). The island already shows the note as
         // ready; a card opened meanwhile attaches to this run rather than starting one.
         await runSmartModeInBackground(noteID: note.id, source: SmartModeSource(
-            transcript: transcript, language: record.language,
+            transcript: kept.text, language: kept.language,
             engine: policy.engine, durationSeconds: Int(duration.rounded())
         ))
     }
@@ -430,44 +428,88 @@ final class VoiceNoteProcessor: ObservableObject {
         }
     }
 
+    // MARK: - Deleting from History (#1278)
+
+    /// Delete a History record, with the voice note behind it if there is one. Returns
+    /// what went wrong, for the screen to say, or nil.
+    func deleteFromHistory(_ id: UUID) -> HistoryDeletionFailure? {
+        deleting(reason: "deletedInHistory") { try VoiceNoteLedger.shared.deleteFromHistory(id) } ? nil : .nothingDeleted
+    }
+
+    /// Settings' "Clear history": the same, for every record, and the polish journal.
+    func clearHistory() -> HistoryDeletionFailure? {
+        var journalCleared = true
+        let cleared = deleting(reason: "historyCleared") {
+            let outcome = try ClearHistory.run(ledger: .shared)
+            journalCleared = outcome.journalCleared
+            return outcome.withdrawnFromKeyboard
+        }
+        guard cleared else { return .nothingDeleted }
+        guard journalCleared else {
+            log("deleteFailed", "reason=historyCleared error=journalNotCleared")
+            return .journalLeft
+        }
+        return nil
+    }
+
+    private func deleting(reason: String, _ delete: () throws -> [UUID]) -> Bool {
+        let waiting = store.queue.notes.filter { $0.state == .waiting }.map(\.id)
+        // Also when the deletion failed after the queue let go of the note: a retry no longer
+        // finds it there, and its segment would stay until the app restarts. A note being
+        // transcribed leaves the island when its run ends (`dropDeleted`).
+        defer { waiting.filter { store.queue.note(id: $0) == nil }.forEach(removeFromIsland) }
+        do {
+            logWithdrawn(try delete(), reason: reason)
+            return true
+        } catch {
+            log("deleteFailed", "reason=\(reason) error=\(error)")
+            return false
+        }
+    }
+
+    /// The user deleted this note while it was being transcribed again: nothing is kept,
+    /// and the island forgets it rather than announcing a result.
+    private func dropDeleted(_ note: VoiceNote) {
+        log("dropped", "id=\(note.id.uuidString.prefix(8)) reason=deleted")
+        removeFromIsland(note.id)
+    }
+
+    /// The ring only lets go of a finished note, so the note is finished, then read.
+    private func removeFromIsland(_ id: UUID) {
+        VoiceNoteIslandDriver.shared.finished(id, succeeded: false)
+        VoiceNoteIslandDriver.shared.read(id)
+    }
+
     // MARK: - The keyboard (#637)
 
-    /// Offer a finished transcript to the keyboard, then tell a keyboard on screen.
+    /// Tell a keyboard on screen that a finished transcript is there for it.
     ///
-    /// After the transcript is durable in History or the queue, so the keyboard can
-    /// never hold the only copy; and the post comes after the file, so a keyboard that
-    /// hears it always finds it. The post is best-effort — a suspended keyboard misses
+    /// `VoiceNoteLedger` wrote the file just before, so a keyboard that hears the post
+    /// always finds it. The post is best-effort — a suspended keyboard misses
     /// it and rereads the directory on its next appearance instead.
     ///
     /// Whatever the Pro status (#637 decision 9): `VoiceNoteAvailability` locks
     /// nothing already produced away.
-    private func publishToKeyboard(note: VoiceNote, transcript: String, language: String, durationSeconds: Int) {
-        guard let deliveries = VoiceNoteKeyboardDeliveryStore.appGroup else { return }
-        let delivery = VoiceNoteKeyboardDelivery(
-            id: note.id, transcript: transcript, sharedAt: note.receivedAt, transcribedAt: Date(),
-            language: language, durationSeconds: durationSeconds
-        )
-        do {
-            try deliveries.publish(delivery)
-        } catch {
+    private func announceToKeyboard(_ note: VoiceNote, characters: Int, error: Error?) {
+        if let error {
             // The note is still in History or the queue, and readable in the app.
             keyboardLog("publishFailed", "id=\(note.id.uuidString.prefix(8)) error=\(error.localizedDescription)")
             return
         }
         DarwinNotificationCenter.post(DarwinNotificationName.voiceNoteResultReady)
-        keyboardLog("published", "id=\(note.id.uuidString.prefix(8)) chars=\(transcript.count)")
+        keyboardLog("published", "id=\(note.id.uuidString.prefix(8)) chars=\(characters)")
     }
 
-    /// Take notes out of the keyboard. Since #639 for a delete in DictusApp — a History
-    /// row, or the whole History — and for a note evicted by History's or the queue's
-    /// cap (decision C): a note neither store holds any more must not live on in the
-    /// keyboard. Reading or dismissing it here does not.
-    func withdrawKeyboardDeliveries(_ ids: [UUID], reason: String) {
-        guard let deliveries = VoiceNoteKeyboardDeliveryStore.appGroup else { return }
-        let published = Set(deliveries.allDeliveries().map(\.id))
-        let withdrawn = ids.filter(published.contains)
+    /// Take notes evicted by History's or the queue's cap out of the keyboard (#639,
+    /// decision C): a note neither store holds any more must not live on there. Reading
+    /// or dismissing it here does not. A delete in DictusApp goes through
+    /// `deleteFromHistory` and `clearHistory`.
+    private func withdrawKeyboardDeliveries(_ ids: [UUID], reason: String) {
+        logWithdrawn(VoiceNoteKeyboardDeliveryStore.appGroup?.withdrawPublished(ids) ?? [], reason: reason)
+    }
+
+    private func logWithdrawn(_ withdrawn: [UUID], reason: String) {
         guard !withdrawn.isEmpty else { return }
-        withdrawn.forEach(deliveries.withdraw)
         keyboardLog("withdrawn", "ids=\(withdrawn.map { String($0.uuidString.prefix(8)) }.joined(separator: ",")) reason=\(reason)")
     }
 
@@ -487,7 +529,7 @@ final class VoiceNoteProcessor: ObservableObject {
     /// quoted in several passes, and a History-off note leaves the queue the moment it
     /// is read — "in neither store" is that note too, so it cannot be the test. A
     /// delete in DictusApp, and an eviction by either cap (decision C), withdraw at
-    /// the moment they happen instead (`withdrawKeyboardDeliveries`).
+    /// the moment they happen instead (`VoiceNoteLedger`, `withdrawKeyboardDeliveries`).
     func reconcileKeyboardDeliveries(reason: String) {
         guard let deliveries = VoiceNoteKeyboardDeliveryStore.appGroup else { return }
         let history = TranscriptionHistoryStore.shared
@@ -516,6 +558,7 @@ final class VoiceNoteProcessor: ObservableObject {
     }
 
     private func fail(_ note: VoiceNote, _ failure: VoiceNoteFailure, detail: String) {
+        guard store.queue.note(id: note.id) != nil else { return dropDeleted(note) }
         var evicted: [UUID] = []
         store.mutate { evicted = $0.fail(note.id, failure) }
         withdrawKeyboardDeliveries(evicted, reason: "evictedFromQueue")

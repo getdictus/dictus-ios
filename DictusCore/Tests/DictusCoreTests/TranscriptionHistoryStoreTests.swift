@@ -342,4 +342,30 @@ final class TranscriptionHistoryStoreTests: XCTestCase {
         XCTAssertNil(store.records.first?.engine)
         XCTAssertEqual(store.records.first?.languageBadge, "XX")
     }
+
+    // MARK: - One record per id (#1278)
+
+    /// A shared voice note keeps its id from the queue to History. Saved a second time
+    /// (its queue write failed, the next launch transcribed it again), it must not add a
+    /// second row, nor replace the one the user may have opened and summarised.
+    func testAppendingAnIdAlreadyInHistoryKeepsTheRecordThatIsThere() {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("history-\(UUID()).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let id = UUID()
+        func note(_ text: String) -> TranscriptionRecord {
+            TranscriptionRecord(id: id, text: text, language: "fr", durationSeconds: 3,
+                                sttProvider: SpeechEngine.parakeet.rawValue, source: .sharedFile)
+        }
+        let store = TranscriptionHistoryStore(fileURL: url, isEntitled: { true })
+        store.append(note("premier"))
+        store.markOpened(id: id)
+
+        XCTAssertEqual(store.append(note("second"))?.text, "premier")
+        XCTAssertEqual(store.records.map(\.text), ["premier"])
+        XCTAssertNotNil(store.record(id: id)?.openedAt)
+        XCTAssertEqual(TranscriptionHistoryStore(fileURL: url, isEntitled: { true }).records.map(\.text), ["premier"])
+
+        // Pro lapsed in between: the record is still there, so the caller is told so.
+        XCTAssertNotNil(TranscriptionHistoryStore(fileURL: url, isEntitled: { false }).append(note("troisième")))
+    }
 }
