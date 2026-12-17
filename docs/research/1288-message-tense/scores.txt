@@ -1,0 +1,226 @@
+files: 0-develop-r1-572.txt 0-develop-r1-tense.txt 0-develop-r2-572.txt 0-develop-r2-tense.txt 0-develop-r3-572.txt 0-develop-r3-tense.txt
+  outputs                    300
+  not success                0
+  verb forms                 2730
+  missing verbs              0
+  new words                  0
+  cuts due                   450
+  cuts left in               228
+  hesitation due             150
+  hesitation left in         18
+  repeat due                 210
+  repeat left in             120
+  correction due             90
+  correction left in         90
+  ne restored                0
+  tu/vous switched           0
+  in blocks                  300
+  blocks                     1457
+  blocks closed by a period  482
+  length ratio               0.91 … 1.02, mean 0.990
+  lost times                 0 of 810, over 240 outputs that had one to keep
+     30 × 1-message            correction left in  enfin pardon
+     30 × 1-message            correction left in  planté
+     30 × 1-message            repeat left in      dès que\W+dès que
+     30 × 4-message            repeat left in      dans les dans les
+      5 × T1-trip              repeat left in      on a roulé\W+on a roulé
+     30 × T3-narrative-past    correction left in  enfin non
+     28 × T5-back-and-forth    repeat left in      on a attendu\W+on a attendu
+     18 × T6-stutter           hesitation left in  \beuh\b
+     27 × T6-stutter           repeat left in      on va\W+on va reprendre
+files: A-full-list-r1-572.txt A-full-list-r1-tense.txt A-full-list-r2-572.txt A-full-list-r2-tense.txt
+  outputs                    200
+  not success                0
+  verb forms                 1820
+  missing verbs              0
+  new words                  0
+  cuts due                   300
+  cuts left in               164
+  hesitation due             100
+  hesitation left in         14
+  repeat due                 140
+  repeat left in             90
+  correction due             60
+  correction left in         60
+  ne restored                0
+  tu/vous switched           0
+  in blocks                  199
+  blocks                     958
+  blocks closed by a period  337
+  length ratio               0.92 … 1.02, mean 0.993
+  lost times                 0 of 540, over 160 outputs that had one to keep
+     20 × 1-message            correction left in  enfin pardon
+     20 × 1-message            correction left in  planté
+     20 × 1-message            repeat left in      dès que\W+dès que
+     20 × 4-message            repeat left in      dans les dans les
+     12 × T1-trip              repeat left in      on a roulé\W+on a roulé
+     20 × T3-narrative-past    correction left in  enfin non
+      1 × T5-back-and-forth    hesitation left in  \beuh\b
+     20 × T5-back-and-forth    repeat left in      on a attendu\W+on a attendu
+     13 × T6-stutter           hesitation left in  \beuh\b
+     18 × T6-stutter           repeat left in      on va\W+on va reprendre
+files: B-short-r1-572.txt B-short-r1-tense.txt
+  outputs                    100
+  not success                0
+  verb forms                 910
+  missing verbs              6
+  new words                  1
+  cuts due                   150
+  cuts left in               85
+  hesitation due             50
+  hesitation left in         9
+  repeat due                 70
+  repeat left in             46
+  correction due             30
+  correction left in         30
+  ne restored                0
+  tu/vous switched           0
+  in blocks                  100
+  blocks                     487
+  blocks closed by a period  182
+  length ratio               0.93 … 1.02, mean 0.990
+  lost times                 0 of 270, over 80 outputs that had one to keep
+     10 × 1-message            correction left in  enfin pardon
+     10 × 1-message            correction left in  planté
+     10 × 1-message            repeat left in      dès que\W+dès que
+     10 × 4-message            repeat left in      dans les dans les
+      8 × T1-trip              repeat left in      on a roulé\W+on a roulé
+      6 × T2-moods             missing verb        je voulais
+      1 × T2-moods             new word            disponibles
+     10 × T3-narrative-past    correction left in  enfin non
+      1 × T5-back-and-forth    hesitation left in  \beuh\b
+     10 × T5-back-and-forth    repeat left in      on a attendu\W+on a attendu
+      8 × T6-stutter           hesitation left in  \beuh\b
+      8 × T6-stutter           repeat left in      on va\W+on va reprendre
+files: C-tense-last-r1-572.txt C-tense-last-r1-tense.txt
+  outputs                    100
+  not success                0
+  verb forms                 910
+  missing verbs              0
+  new words                  0
+  cuts due                   150
+  cuts left in               78
+  hesitation due             50
+  hesitation left in         5
+  repeat due                 70
+  repeat left in             43
+  correction due             30
+  correction left in         30
+  ne restored                0
+  tu/vous switched           0
+  in blocks                  100
+  blocks                     470
+  blocks closed by a period  177
+  length ratio               0.92 … 1.02, mean 0.992
+  lost times                 1 of 270, over 80 outputs that had one to keep
+      lost: C-tense-last-r1-tense.txt T5-back-and-forth #8: une demi-heure
+     10 × 1-message            correction left in  enfin pardon
+     10 × 1-message            correction left in  planté
+     10 × 1-message            repeat left in      dès que\W+dès que
+     10 × 4-message            repeat left in      dans les dans les
+      6 × T1-trip              repeat left in      on a roulé\W+on a roulé
+     10 × T3-narrative-past    correction left in  enfin non
+      9 × T5-back-and-forth    repeat left in      on a attendu\W+on a attendu
+      5 × T6-stutter           hesitation left in  \beuh\b
+      8 × T6-stutter           repeat left in      on va\W+on va reprendre
+files: D-after-cuts-r1-572.txt D-after-cuts-r1-tense.txt D-after-cuts-r2-572.txt D-after-cuts-r2-tense.txt
+  outputs                    200
+  not success                0
+  verb forms                 1820
+  missing verbs              0
+  new words                  1
+  cuts due                   300
+  cuts left in               147
+  hesitation due             100
+  hesitation left in         8
+  repeat due                 140
+  repeat left in             79
+  correction due             60
+  correction left in         60
+  ne restored                0
+  tu/vous switched           0
+  in blocks                  200
+  blocks                     933
+  blocks closed by a period  372
+  length ratio               0.91 … 1.02, mean 0.990
+  lost times                 1 of 540, over 160 outputs that had one to keep
+      lost: D-after-cuts-r1-tense.txt T5-back-and-forth #2: une demi-heure
+     20 × 1-message            correction left in  enfin pardon
+     20 × 1-message            correction left in  planté
+     20 × 1-message            repeat left in      dès que\W+dès que
+     20 × 4-message            repeat left in      dans les dans les
+      8 × T1-trip              repeat left in      on a roulé\W+on a roulé
+     20 × T3-narrative-past    correction left in  enfin non
+      1 × T5-back-and-forth    new word            ensuite
+     19 × T5-back-and-forth    repeat left in      on a attendu\W+on a attendu
+      8 × T6-stutter           hesitation left in  \beuh\b
+     12 × T6-stutter           repeat left in      on va\W+on va reprendre
+files: E-kept-verbs-r1-572.txt E-kept-verbs-r1-tense.txt
+  outputs                    100
+  not success                0
+  verb forms                 910
+  missing verbs              0
+  new words                  0
+  cuts due                   150
+  cuts left in               74
+  hesitation due             50
+  hesitation left in         4
+  repeat due                 70
+  repeat left in             40
+  correction due             30
+  correction left in         30
+  ne restored                0
+  tu/vous switched           0
+  in blocks                  100
+  blocks                     481
+  blocks closed by a period  168
+  length ratio               0.91 … 1.02, mean 0.991
+  lost times                 0 of 270, over 80 outputs that had one to keep
+     10 × 1-message            correction left in  enfin pardon
+     10 × 1-message            correction left in  planté
+     10 × 1-message            repeat left in      dès que\W+dès que
+     10 × 4-message            repeat left in      dans les dans les
+      5 × T1-trip              repeat left in      on a roulé\W+on a roulé
+     10 × T3-narrative-past    correction left in  enfin non
+     10 × T5-back-and-forth    repeat left in      on a attendu\W+on a attendu
+      4 × T6-stutter           hesitation left in  \beuh\b
+      5 × T6-stutter           repeat left in      on va\W+on va reprendre
+files: F-after-cuts-no-list-r1-572.txt F-after-cuts-no-list-r1-tense.txt
+  outputs                    100
+  not success                0
+  verb forms                 910
+  missing verbs              0
+  new words                  3
+  cuts due                   150
+  cuts left in               77
+  hesitation due             50
+  hesitation left in         3
+  repeat due                 70
+  repeat left in             44
+  correction due             30
+  correction left in         30
+  ne restored                0
+  tu/vous switched           0
+  in blocks                  100
+  blocks                     466
+  blocks closed by a period  188
+  length ratio               0.91 … 1.02, mean 0.992
+  lost times                 1 of 270, over 80 outputs that had one to keep
+      lost: F-after-cuts-no-list-r1-tense.txt T5-back-and-forth #6: une demi-heure
+     10 × 1-message            correction left in  enfin pardon
+     10 × 1-message            correction left in  planté
+     10 × 1-message            repeat left in      dès que\W+dès que
+     10 × 4-message            repeat left in      dans les dans les
+      6 × T1-trip              repeat left in      on a roulé\W+on a roulé
+      3 × T2-moods             new word            disponibles
+     10 × T3-narrative-past    correction left in  enfin non
+      9 × T5-back-and-forth    repeat left in      on a attendu\W+on a attendu
+      3 × T6-stutter           hesitation left in  \beuh\b
+      9 × T6-stutter           repeat left in      on va\W+on va reprendre
+files: 0-develop-i18n.txt
+  lost times                 0 of 154, over 51 outputs that had one to keep
+files: 0-develop-probe.txt
+  lost times                 1 of 96, over 36 outputs that had one to keep
+      lost: 0-develop-probe.txt P2-backandforth #1: une demi-heure
+files: D-after-cuts-i18n.txt
+  lost times                 0 of 156, over 52 outputs that had one to keep

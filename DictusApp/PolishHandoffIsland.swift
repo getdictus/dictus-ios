@@ -1,0 +1,36 @@
+// DictusApp/PolishHandoffIsland.swift
+// What a keyboard polish hand-off asks of the Live Activity, and the alert a refused
+// insertion raises (#532). The manager's side is in LiveActivityManager.swift.
+import ActivityKit
+import DictusCore
+import Foundation
+
+/// What a keyboard polish hand-off asks of the Island. `DictationCoordinator` holds it
+/// as a protocol so the hosted tests can read the sequence the hand-off sends (park,
+/// then which ending, with or without the alert) without an ActivityKit activity.
+@MainActor
+protocol PolishHandoffIsland: AnyObject {
+    func parkAwaitingOutcome()
+    func endParking(firePendingAlert: Bool)
+    func endWithResult(preview: String?, ending: LiveActivityReadyEnding, afterParking: Bool)
+}
+
+extension LiveActivityManager {
+
+    /// The alert a ready update carries: the not-inserted one for a refused insertion,
+    /// none for an ordinary result. One place, so the hand-off tests read what is sent.
+    static func alert(for ending: LiveActivityReadyEnding) -> AlertConfiguration? {
+        ending.alertsUser ? notInsertedAlert : nil
+    }
+
+    /// The alert of a refused insertion (#532). Its body is the sentence the expanded
+    /// island and the Lock Screen show; the sound is the default, as for voice notes.
+    fileprivate static let notInsertedAlert = AlertConfiguration(
+        title: "Dictus",
+        body: LocalizedStringResource(
+            "Text kept in Dictus, not inserted",
+            comment: "Live Activity alert when the keyboard refused to type a dictation (keyboard dismissed or field left during the polish). The text is waiting in the Dictus app. Same sentence as the expanded Dynamic Island (#532)."
+        ),
+        sound: .default
+    )
+}

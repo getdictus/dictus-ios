@@ -2311,6 +2311,29 @@
         }
       }
     },
+    "Text kept in Dictus, not inserted" : {
+      "comment" : "Live Activity alert when the keyboard refused to type a dictation (keyboard dismissed or field left during the polish). The text is waiting in the Dictus app. Same sentence as the expanded Dynamic Island (#532).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text in Dictus behalten, nicht eingefügt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto guardado en Dictus, no insertado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte gardé dans Dictus, pas inséré"
+          }
+        }
+      }
+    },
     "The app, the keyboard, the logo and the Live Activity use this color." : {
       "comment" : "Settings › Appearance (#1235): footer under the swatches for a Dictus Pro subscriber.",
       "localizations" : {

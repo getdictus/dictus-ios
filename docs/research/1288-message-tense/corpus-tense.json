@@ -1,0 +1,44 @@
+[
+ {
+  "id": "T1-trip",
+  "lang": "fr",
+  "sttEngine": "PK",
+  "_note": "Invented, neutral content. Same SHAPE as a tester's dictation where Message turned past verbs into present: a car trip told in passé composé, présent and futur proche.",
+  "raw": "Coucou, alors on est partis ce matin vers neuf heures, on a pris l'autoroute et on a roulé euh on a roulé deux heures sans s'arrêter. Là on est sur une aire de repos, on mange un sandwich. On a eu des bouchons avant le péage mais ça s'est bien passé. On va repartir dans dix minutes et je vais conduire jusqu'au bout. On va arriver vers seize heures je pense."
+ },
+ {
+  "id": "T2-moods",
+  "lang": "fr",
+  "sttEngine": "PK",
+  "_note": "Invented. Imparfait, plus-que-parfait, passé composé, futur simple, conditionnel, subjonctif, under vous.",
+  "raw": "Bonjour, je voulais vous dire que j'avais déjà appelé le garage hier, ils étaient fermés. J'ai rappelé ce matin et ils ont regardé la voiture. Ils la garderont jusqu'à jeudi. Il faudrait que vous passiez signer le papier, et ce serait bien que je vienne avec vous. Vous pourriez me dire quand vous serez disponible ?"
+ },
+ {
+  "id": "T3-narrative-past",
+  "lang": "fr",
+  "sttEngine": "PK",
+  "_note": "Invented. All past, with a hesitation, a self-correction and a dropped ne: the cuts and the register have to survive while the tenses do.",
+  "raw": "Salut toi, bon hier on a fait la route sous la pluie, euh c'était long. On s'est arrêtés à midi, enfin non à treize heures, et on a mangé dans la voiture. J'ai pas vu le temps passer. Après on a raté la sortie et on a fait demi-tour. Je t'appellerai ce soir."
+ },
+ {
+  "id": "T4-trip-en",
+  "lang": "en",
+  "sttEngine": "PK",
+  "_note": "Invented. T1's shape in English.",
+  "raw": "Hey, so we left this morning around nine, we took the motorway and we drove uh we drove two hours without stopping. Right now we're at a rest area, we're having a sandwich. We hit some traffic before the toll but it went fine. We're going to leave again in ten minutes and I'll drive the rest of the way. We should get there around four I think."
+ },
+ {
+  "id": "T5-back-and-forth",
+  "lang": "fr",
+  "sttEngine": "PK",
+  "_note": "Invented. The trip told out of order, with a present inside a past story and a restated clause: the shape most likely to be levelled to one tense.",
+  "raw": "Alors, du coup, on a pris la voiture ce matin, on est partis à huit heures, et euh on arrive au péage et là on a attendu, on a attendu une demi-heure. Après on a repris la route, on s'est arrêtés, on a pris un café. Là je conduis plus, c'est ma sœur qui conduit. On est passés par la montagne, il y avait du monde. On va faire une pause bientôt et puis on va arriver ce soir, on va manger sur place."
+ },
+ {
+  "id": "T6-stutter",
+  "lang": "fr",
+  "sttEngine": "PK",
+  "_note": "Invented. Parakeet's one-beat-one-sentence cut, with three stutters and a hesitation to remove.",
+  "raw": "Ouais salut. Donc on a on a quitté la maison ce matin. Euh, on a fait trois heures de route. On est passé devant le lac. Et là on mange. On a pris des photos, je te les envoie. Et on a trouvé une station, on a fait le plein, c'était pas cher. Et on va, on va reprendre la route et on va arriver à l'hôtel vers vingt heures."
+ }
+]
