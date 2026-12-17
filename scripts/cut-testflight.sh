@@ -25,7 +25,8 @@
 #   scripts/cut-testflight.sh --dry-run  # print N and the two values it comes from
 #
 # --dry-run works from any branch and any working tree. It fetches origin's refs and
-# reads App Store Connect, then stops: no plist write, no commit, no new tag, no push.
+# reads App Store Connect, then stops: no plist read or write, no commit, no new tag, no
+# push. A version given with it is ignored.
 #
 # Needs `asc` signed in (`asc auth doctor`), and jq.
 #
@@ -133,9 +134,21 @@ fi
 # Guard: the build/N tag must not already exist (build numbers never repeat). The number
 # above is past every tag listed, so this catches a tag created since: the morning build
 # works in a worktree of this same clone, and shares its tags.
-if git rev-parse -q --verify "refs/tags/build/$NEW_BUILD" >/dev/null; then
-  echo "error: tag build/$NEW_BUILD already exists. Build numbers never repeat." >&2
-  exit 1
+require_free_tag() {
+  if git rev-parse -q --verify "refs/tags/build/$NEW_BUILD" >/dev/null; then
+    echo "error: tag build/$NEW_BUILD already exists. Build numbers never repeat." >&2
+    echo "  Nothing was written. Run this again to get the next number." >&2
+    exit 1
+  fi
+}
+require_free_tag
+
+echo "→ build    : $NEW_BUILD"
+echo "             highest in App Store Connect: $ASC_LATEST"
+echo "             highest build/N tag         : $TAG_LATEST"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "Dry run: no plist written, no commit, no tag, no push."
+  exit 0
 fi
 
 # Marketing version: keep current unless an argument is given.
@@ -151,17 +164,17 @@ else
 fi
 
 echo "→ version  : $CUR_VERSION -> $VERSION"
-echo "→ build    : $NEW_BUILD"
-echo "             highest in App Store Connect: $ASC_LATEST"
-echo "             highest build/N tag         : $TAG_LATEST"
 echo "→ plists   : $PLISTS"
-if [ "$DRY_RUN" -eq 1 ]; then
-  echo "Dry run: no plist written, no commit, no tag, no push."
-  exit 0
-fi
 printf "Proceed? [y/N] "
 read -r ANSWER
 case "$ANSWER" in [yY]*) : ;; *) echo "Aborted."; exit 1 ;; esac
+
+# The prompt can wait a long time: check again that the number is free, before writing.
+if ! git fetch --quiet --tags origin develop; then
+  echo "error: git fetch from origin failed after the confirmation. Nothing was written." >&2
+  exit 1
+fi
+require_free_tag
 
 # --- Apply to every plist ----------------------------------------------------
 for P in $PLISTS; do
