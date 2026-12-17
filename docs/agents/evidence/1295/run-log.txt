@@ -1,0 +1,78 @@
+# New tests on develop's app code (a34dea3e)
+	 Executed 3 tests, with 2 failures (1 unexpected) in 14.789 (14.791) seconds
+	 Executed 3 tests, with 2 failures (1 unexpected) in 14.789 (14.796) seconds
+	 Executed 3 tests, with 2 failures (1 unexpected) in 14.789 (14.798) seconds
+DictusAppTests/VoiceNoteLinkBehindOverlayTests.swift:143: error: -[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkOpenedBehindThePreparationScreenOpensTheNoteWhenItCloses] : failed - timed out: the note opens on its own when the preparation screen closes
+DictusAppTests/VoiceNoteLinkBehindOverlayTests.swift:144: error: -[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkOpenedBehindThePreparationScreenOpensTheNoteWhenItCloses] : failed: caught error: "TimedOut()"
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkOpenedBehindThePreparationScreenOpensTheNoteWhenItCloses]' failed (12.184 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkOpenedWithTheTabsOnScreenBringsHomeForwardAndOpensTheNote]' passed (0.797 seconds).
+Test Suite 'VoiceNoteLinkBehindOverlayTests' failed at 2026-12-17 17:53:39.565.
+unrecognised property keyunrecognised property keyTest Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testWithoutALinkThePreparationScreenGivesSettingsBack]' passed (1.808 seconds).
+
+# All of DictusAppTests with the fix
+	 Executed 18 tests, with 0 failures (0 unexpected) in 7.364 (7.379) seconds
+	 Executed 18 tests, with 0 failures (0 unexpected) in 7.364 (7.382) seconds
+Test Case '-[DictusAppTests.AccentFollowsProTests testProAcquiredBehindThePreparationScreenDrawsTheProColour]' passed (0.570 seconds).
+Test Case '-[DictusAppTests.AccentFollowsProTests testProLostBehindThePreparationScreenBringsTheBlueBack]' passed (0.334 seconds).
+Test Case '-[DictusAppTests.DictationFailureLogTests testACancelAfterTheStopLogsItsModelAndStage]' passed (0.041 seconds).
+Test Case '-[DictusAppTests.DictationFailureLogTests testACancelBeforeTheLoadNamesTheModelSelectedAtTheStop]' passed (0.032 seconds).
+Test Case '-[DictusAppTests.DictationFailureLogTests testAMemoryWarningIsLoggedWithTheModelAtWork]' passed (0.017 seconds).
+Test Case '-[DictusAppTests.DictationFailureLogTests testATranscriptionFailureNamesTheModelOfTheEngineThatThrew]' passed (0.022 seconds).
+Test Case '-[DictusAppTests.MediaServicesResetEndingTests testAResetDuringTranscriptionLetsItFinish]' passed (0.849 seconds).
+Test Case '-[DictusAppTests.MediaServicesResetEndingTests testAResetWithNothingCapturedEndsOnAnErrorTheKeyboardCanShow]' passed (0.062 seconds).
+Test Case '-[DictusAppTests.SmartModeFailureCleanupTests testAnInAppSmartModeFailureLeavesNoHandOffKeyBehind]' passed (0.033 seconds).
+Test Case '-[DictusAppTests.StuckStageEndingTests testAStuckTranscriptionEndsOnAnErrorTheKeyboardCanShow]' passed (0.028 seconds).
+Test Case '-[DictusAppTests.SubscriptionForegroundRefreshTests testLifetimeBoughtOutsideTheAppUnlocksProOnForegroundAndAfterRelaunch]' passed (0.431 seconds).
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedLifetimeEndsProThroughTransactionUpdates]' passed (0.268 seconds).
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedYearlySubscriptionEndsProThroughTheListeners]' passed (0.253 seconds).
+Test Case '-[DictusAppTests.UnitTestHostGuardTests testAManagerThatDoesNotScanAtLaunchStartsNoLaunchScan]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.UnitTestHostGuardTests testTheAppKnowsItIsTheUnitTestHost]' passed (0.000 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkOpenedBehindThePreparationScreenOpensTheNoteWhenItCloses]' passed (1.825 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkOpenedWithTheTabsOnScreenBringsHomeForwardAndOpensTheNote]' passed (0.804 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testWithoutALinkThePreparationScreenGivesSettingsBack]' passed (1.795 seconds).
+
+# App log, behind the preparation screen: develop, then the fix
+[2026-12-17T17:00:21Z] DEBUG   [keyboard] <APP> diagnosticProbe component=sourceApp instanceID=0 action=urlComponents details=host=dictate query=source=keyboard,intent=prepare
+[2026-12-17T17:00:22Z] DEBUG   [keyboard] <APP> diagnosticProbe component=sourceApp instanceID=0 action=urlComponents details=host=voice-note query=id=11111111-2222-4333-8444-555555555555
+[2026-12-17T17:00:53Z] DEBUG   [keyboard] <APP> diagnosticProbe component=sourceApp instanceID=0 action=urlComponents details=host=dictate query=source=keyboard,intent=prepare
+[2026-12-17T17:00:54Z] DEBUG   [keyboard] <APP> diagnosticProbe component=sourceApp instanceID=0 action=urlComponents details=host=voice-note query=id=11111111-2222-4333-8444-555555555555
+[2026-12-17T17:00:55Z] DEBUG   [keyboard] <APP> diagnosticProbe component=VoiceNote instanceID=stack action=present details=source=link ids=11111111
+[2026-12-17T17:00:55Z] DEBUG   [keyboard] <APP> diagnosticProbe component=VoiceNote instanceID=stack action=markRead details=id=11111111
+[2026-12-17T17:02:50Z] DEBUG   [keyboard] <APP> diagnosticProbe component=coldStart instanceID=0 action=launchURLCaptured details=intent=record
+[2026-12-17T17:02:51Z] DEBUG   [keyboard] <APP> diagnosticProbe component=sourceApp instanceID=0 action=urlComponents details=host=dictate query=source=keyboard
+[2026-12-17T17:02:51Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=true isEngineDead=false hasBeenActive=false
+[2026-12-17T17:02:51Z] INFO    [lifecycle] <APP> coldStartFlagSet active=true context=first launch
+[2026-12-17T17:02:51Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+[2026-12-17T17:02:51Z] INFO    [lifecycle] <APP> coldStartRetry keyboardStatus=idle
+[2026-12-17T17:02:53Z] DEBUG   [keyboard] <APP> diagnosticProbe component=sourceApp instanceID=0 action=urlComponents details=host=voice-note query=id=11111111-2222-4333-8444-555555555555
+[2026-12-17T17:03:03Z] DEBUG   [lifecycle] <APP> appDidEnterBackground
+[2026-12-17T17:03:03Z] INFO    [lifecycle] <APP> coldStartFlagSet active=false context=background-cleanup
+[2026-12-17T17:03:04Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+[2026-12-17T17:03:14Z] INFO    [lifecycle] <APP> appLaunched version=2.1.1 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-17T17:03:14Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+[2026-12-17T17:03:29Z] INFO    [lifecycle] <APP> appLaunched version=2.1.1 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-17T17:03:31Z] DEBUG   [keyboard] <APP> diagnosticProbe component=coldStart instanceID=0 action=launchURLCaptured details=intent=record
+[2026-12-17T17:03:31Z] DEBUG   [keyboard] <APP> diagnosticProbe component=sourceApp instanceID=0 action=urlComponents details=host=dictate query=source=keyboard
+[2026-12-17T17:03:31Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=true isEngineDead=false hasBeenActive=false
+[2026-12-17T17:03:31Z] INFO    [lifecycle] <APP> coldStartFlagSet active=true context=first launch
+[2026-12-17T17:03:31Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+[2026-12-17T17:03:31Z] INFO    [lifecycle] <APP> coldStartRetry keyboardStatus=idle
+[2026-12-17T17:03:33Z] DEBUG   [keyboard] <APP> diagnosticProbe component=sourceApp instanceID=0 action=urlComponents details=host=voice-note query=id=11111111-2222-4333-8444-555555555555
+[2026-12-17T17:03:41Z] DEBUG   [lifecycle] <APP> appDidEnterBackground
+[2026-12-17T17:03:41Z] INFO    [lifecycle] <APP> coldStartFlagSet active=false context=background-cleanup
+[2026-12-17T17:03:44Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+[2026-12-17T17:04:08Z] INFO    [lifecycle] <APP> appLaunched version=2.1.1 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-17T17:04:10Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+[2026-12-17T17:04:23Z] INFO    [lifecycle] <APP> appLaunched version=2.1.1 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-17T17:04:24Z] DEBUG   [keyboard] <APP> diagnosticProbe component=coldStart instanceID=0 action=launchURLCaptured details=intent=record
+[2026-12-17T17:04:25Z] DEBUG   [keyboard] <APP> diagnosticProbe component=sourceApp instanceID=0 action=urlComponents details=host=dictate query=source=keyboard
+[2026-12-17T17:04:25Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=true isEngineDead=false hasBeenActive=false
+[2026-12-17T17:04:25Z] INFO    [lifecycle] <APP> coldStartFlagSet active=true context=first launch
+[2026-12-17T17:04:25Z] INFO    [lifecycle] <APP> coldStartRetry keyboardStatus=idle
+[2026-12-17T17:04:25Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+[2026-12-17T17:04:27Z] DEBUG   [keyboard] <APP> diagnosticProbe component=sourceApp instanceID=0 action=urlComponents details=host=voice-note query=id=11111111-2222-4333-8444-555555555555
+[2026-12-17T17:04:35Z] DEBUG   [lifecycle] <APP> appDidEnterBackground
+[2026-12-17T17:04:35Z] INFO    [lifecycle] <APP> coldStartFlagSet active=false context=background-cleanup
+[2026-12-17T17:04:39Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+[2026-12-17T17:04:39Z] DEBUG   [keyboard] <APP> diagnosticProbe component=VoiceNote instanceID=stack action=present details=source=auto ids=11111111
+[2026-12-17T17:04:39Z] DEBUG   [keyboard] <APP> diagnosticProbe component=VoiceNote instanceID=stack action=markRead details=id=11111111
