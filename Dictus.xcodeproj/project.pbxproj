@@ -52,6 +52,7 @@
 		AA000311 /* ColdStartResolution.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100311 /* ColdStartResolution.swift */; };
 		AA000361 /* DictationHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100361 /* DictationHandoff.swift */; };
 		AA000532 /* PolishHandoffIsland.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100532 /* PolishHandoffIsland.swift */; };
+		AA000533 /* LiveActivityWaveform.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100533 /* LiveActivityWaveform.swift */; };
 		AA000428 /* DictationCoordinator+ModelLoad.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100428 /* DictationCoordinator+ModelLoad.swift */; };
 		AA001083 /* DictationCoordinator+EnginePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA101083 /* DictationCoordinator+EnginePolicy.swift */; };
 		AA000775 /* DictationCoordinator+SessionActivation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100775 /* DictationCoordinator+SessionActivation.swift */; };
@@ -368,6 +369,7 @@
 		AA100311 /* ColdStartResolution.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColdStartResolution.swift; sourceTree = "<group>"; };
 		AA100361 /* DictationHandoff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationHandoff.swift; sourceTree = "<group>"; };
 		AA100532 /* PolishHandoffIsland.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PolishHandoffIsland.swift; sourceTree = "<group>"; };
+		AA100533 /* LiveActivityWaveform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityWaveform.swift; sourceTree = "<group>"; };
 		AA100428 /* DictationCoordinator+ModelLoad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictationCoordinator+ModelLoad.swift"; sourceTree = "<group>"; };
 		AA101083 /* DictationCoordinator+EnginePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictationCoordinator+EnginePolicy.swift"; sourceTree = "<group>"; };
 		AA100775 /* DictationCoordinator+SessionActivation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictationCoordinator+SessionActivation.swift"; sourceTree = "<group>"; };
@@ -742,6 +744,7 @@
 				AE0E0005 /* DictationCoordinator+KeyboardSignals.swift */,
 				AA1000F5 /* LiveActivityManager.swift */,
 				AA100532 /* PolishHandoffIsland.swift */,
+				AA100533 /* LiveActivityWaveform.swift */,
 				SS400001 /* Subscription */,
 				AA400007 /* Audio */,
 				AA40000B /* Onboarding */,
@@ -1609,6 +1612,7 @@
 				AE0E0006 /* DictationCoordinator+KeyboardSignals.swift in Sources */,
 				AA0000F5 /* LiveActivityManager.swift in Sources */,
 				AA000532 /* PolishHandoffIsland.swift in Sources */,
+				AA000533 /* LiveActivityWaveform.swift in Sources */,
 				AA00P201 /* PolishAvailability.swift in Sources */,
 				AA00P203 /* PolishCoordinator.swift in Sources */,
 				AA00P204 /* PolishMetricsRing.swift in Sources */,

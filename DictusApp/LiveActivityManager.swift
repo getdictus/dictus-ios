@@ -169,6 +169,9 @@ class LiveActivityManager {
     private var pendingVoiceNoteAlert = false
     /// Bumped by each voice note alert queued and each batch discarded: a dropped alert re-defers only if still current.
     private var voiceNoteAlertGeneration = 0
+    /// Bumped when a recording takes the activity: an earlier dictation's result still in
+    /// the queue is not sent, and its dwell not started, over the newer one (#532 review).
+    private var dictationGeneration = 0
 
     /// What the activity still owes a keyboard hand-off: a parked pill that defers
     /// voice note alerts, and a refusal's dwell that an engine release must not cut
@@ -190,6 +193,8 @@ class LiveActivityManager {
     private var voiceNoteHeldUpdate = false
     /// Which alert's layout reset is the latest: an older one must not clear a newer alert.
     private var alertLayoutResetGeneration = 0
+    /// For the hosted tests: how late the next write sent from the queue returns.
+    private var slowNextWriteForTests: TimeInterval?
 
     /// When the voice note ready state stops being shown (#620 decision 4). Used when
     /// the engine is released first: the activity then ends with its final content and
@@ -495,6 +500,7 @@ class LiveActivityManager {
         // The recording restarts the engine and takes the pill: a release waiting on a
         // refusal's dwell, or a parked hand-off, no longer applies (#532).
         resetHandoffHold()
+        dictationGeneration += 1
 
         // Cancel any pending auto-return from a previous dictation's ready/failed state.
         // WHY AFTER validation (not before): If state is .failed and validation rejects,
@@ -570,7 +576,7 @@ class LiveActivityManager {
         lastWaveformUpdate = now
 
         // Downsample to 5 bars
-        let downsampled = downsample(levels, to: 5)
+        let downsampled = LiveActivityWaveform.downsample(levels, to: 5)
 
         guard let activity = currentActivity else { return }
         Task {
@@ -680,11 +686,13 @@ class LiveActivityManager {
         )
         // A refused insertion expands the island by itself (#532 review). The write goes
         // through the serialized queue, behind a standby write still in flight (the
-        // parked pill's), so nothing sent earlier lands over it; its dwell starts once
-        // it is sent.
+        // parked pill's), so nothing sent earlier lands over it. Its dwell starts once
+        // ActivityKit returned, if no newer dictation took the activity meanwhile.
+        let dictation = dictationGeneration
         enqueueVoiceNoteUpdate(activity, state, alert: Self.alert(for: ending), context: "ready",
-                               phase: .ready) { [weak self] sent in
-            if sent { self?.scheduleReadyDwell(ending) }
+                               phase: .ready, dictation: dictation) { [weak self] sent in
+            guard sent, let self, self.dictationGeneration == dictation, self.currentPhase == .ready else { return }
+            self.scheduleReadyDwell(ending)
         }
     }
 
@@ -982,7 +990,8 @@ class LiveActivityManager {
         if alert != nil { scheduleAlertLayoutReset() }
         // Serialized with the result that may follow at once (#532 review): a refusal
         // posted while this write is in flight is sent after it, never under it.
-        enqueueVoiceNoteUpdate(activity, state, alert: alert, context: "standby-\(label)")
+        enqueueVoiceNoteUpdate(activity, state, alert: alert, context: "standby-\(label)",
+                               dictation: dictationGeneration)
     }
 
     /// Clean up stale Live Activities from previous app launches.
@@ -1048,32 +1057,6 @@ class LiveActivityManager {
         syncStateMachine(to: .idle)
         PersistentLog.log(.liveActivityEnded(reason: "appTerminating"))
         DictusLogger.app.info("Ended all Live Activities (app terminating)")
-    }
-
-    /// Downsample an array of Float values to the target count by averaging groups.
-    private func downsample(_ values: [Float], to count: Int) -> [Float] {
-        guard !values.isEmpty else {
-            return Array(repeating: 0.3, count: count)
-        }
-
-        if values.count <= count {
-            // Pad with last value if needed
-            var result = values
-            let pad = values.last ?? 0.3
-            while result.count < count {
-                result.append(pad)
-            }
-            return result
-        }
-
-        // Average groups
-        let groupSize = values.count / count
-        return (0..<count).map { i in
-            let start = i * groupSize
-            let end = min(start + groupSize, values.count)
-            let slice = values[start..<end]
-            return slice.reduce(0, +) / Float(slice.count)
-        }
     }
 }
 
@@ -1188,10 +1171,14 @@ extension LiveActivityManager {
     /// alert; unordered tasks let an earlier, non-alert update land after it and take
     /// the expansion away. The sequence number in the log is what tells that case
     /// from iOS throttling alerts on its own.
+    ///
+    /// `dictation` ties a dictation's own write (its result, its parked standby) to it: a
+    /// newer recording drops it, even once the phase and activity match again. `settled`
+    /// runs once ActivityKit returned, or at once when the update is dropped.
     private func enqueueVoiceNoteUpdate(_ activity: Activity<DictusLiveActivityAttributes>,
                                         _ state: DictusLiveActivityAttributes.ContentState,
                                         alert: AlertConfiguration?, context: String,
-                                        phase: LiveActivityPhase = .standby,
+                                        phase: LiveActivityPhase = .standby, dictation: Int? = nil,
                                         settled: ((_ sent: Bool) -> Void)? = nil) {
         voiceNoteUpdateSequence += 1
         let sequence = voiceNoteUpdateSequence
@@ -1213,6 +1200,7 @@ extension LiveActivityManager {
             // raised during a dictation does (#620 decision 5), unless a newer alert was
             // queued or its batch discarded since: that one is current.
             guard self.currentPhase == phase, self.currentActivity?.id == activity.id,
+                  dictation.map({ $0 == self.dictationGeneration }) ?? true,
                   !isVoiceNoteAlert || !self.handoffHold.defersVoiceNoteAlerts else {
                 if isVoiceNoteAlert, generation == self.voiceNoteAlertGeneration { self.pendingVoiceNoteAlert = true }
                 PersistentLog.log(.diagnosticProbe(
@@ -1222,12 +1210,18 @@ extension LiveActivityManager {
                 settled?(false)
                 return
             }
-            settled?(true)
             if let alert {
                 await activity.update(.init(state: state, staleDate: staleDate), alertConfiguration: alert)
             } else {
                 await activity.update(.init(state: state, staleDate: staleDate))
             }
+            if let slow = self.slowNextWriteForTests {
+                self.slowNextWriteForTests = nil
+                try? await Task.sleep(for: .seconds(slow))
+            }
+            // After the write (#532 review): a dwell or alert window started before it
+            // could run out, and end the activity, while ActivityKit is still suspended.
+            settled?(true)
         }
     }
 
@@ -1246,6 +1240,12 @@ extension LiveActivityManager {
             await previous?.value
             try? await Task.sleep(for: .seconds(seconds))
         }
+    }
+
+    /// For the hosted tests: the next write sent from the queue returns `seconds` after
+    /// it landed, as a suspended ActivityKit call would. Nothing in the app calls it.
+    func slowNextVoiceNoteWriteForTests(_ seconds: TimeInterval) {
+        slowNextWriteForTests = seconds
     }
 
     /// Drop an alert deferred for an earlier batch (see `VoiceNoteIslandDriver.arrived`).
@@ -1453,8 +1453,8 @@ extension LiveActivityManager: PolishHandoffIsland {
         let window = handoffHold.alertPresented(thenEnd: end)
         if end != nil { beginDwellBackgroundTask() }
         // Updates asked for while the alert waits in the queue are held for as long as
-        // it waits, however long; the window itself starts when the alert is sent (#532
-        // review), so time spent behind earlier updates eats neither. A dropped alert
+        // it waits, however long; the window itself starts once the alert's write returned
+        // (#532 review), so time spent behind earlier updates, or in it, eats neither. A dropped alert
         // releases the hold, unless a newer alert has taken it, and closes its window.
         // An older alert's layout reset is invalidated now, not at the send: run while
         // this alert waits, it would clear this alert's layout.

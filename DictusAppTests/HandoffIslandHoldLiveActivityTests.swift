@@ -607,6 +607,68 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         try await waitUntil("the alert fires when the wait ends") { self.liveActivity?.content.state.voiceNote?.isAlerting == true }
     }
 
+    // MARK: - GPT review on d7901cb9 (#532)
+
+    /// Dictation A's refusal waits in a held queue while dictation B records and is
+    /// inserted on the same activity. When the queue drains, the phase and the activity
+    /// match A's write again: it must still not be sent, since B was just inserted. The
+    /// first write sent returns 2 s late, so one that lands is seen.
+    func testAnOlderRefusalIsNotSentOverTheNextDictationsResult() async throws {
+        try await driveToProcessing()
+        manager.delayVoiceNoteQueueForTests(3)
+        manager.slowNextVoiceNoteWriteForTests(2)
+        manager.endWithResult(preview: preview, ending: .keptInDictus)
+        try await driveToProcessing()
+        manager.endWithResult(preview: "Inséré.", ending: .result)
+
+        let deadline = Date().addingTimeInterval(6)
+        var refusalShown = false
+        while Date() < deadline {
+            if liveActivity?.content.state.isNotInserted == true { refusalShown = true }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        XCTAssertFalse(refusalShown, "the first dictation's refusal was sent over the second one's result")
+    }
+
+    /// The refusal's write lands at once but its ActivityKit call returns 5 s later.
+    /// The 4 s dwell, and the end an engine release asked for meanwhile, count from that
+    /// return: the activity must not end, or go back to standby, under the write.
+    func testTheRefusalsDwellAndDeferredEndWaitForItsWrite() async throws {
+        try await driveToProcessing()
+        manager.slowNextVoiceNoteWriteForTests(5)
+        manager.endWithResult(preview: preview, ending: .keptInDictus)
+        try await waitUntil("the refusal lands") { self.liveActivity?.content.state.isNotInserted == true }
+        NotificationCenter.default.post(name: .dictusWarmStateReleased, object: nil)
+
+        try await Task.sleep(for: .seconds(5.5))
+        XCTAssertNotNil(liveActivity, "the deferred end ran while the refusal's write was in flight")
+        XCTAssertEqual(liveActivity?.content.state.isNotInserted, true)
+
+        try await waitUntil("the activity ends once the dwell is over", timeout: 6) { self.liveActivity == nil }
+    }
+
+    /// Same for the alert a hand-off deferred: it lands at once, but its ActivityKit
+    /// call returns 5 s later. Its window, and the engine release that waits for it,
+    /// count from that return, not from before the write.
+    func testTheDeferredAlertWindowAndItsEndWaitForItsWrite() async throws {
+        try await driveToProcessing()
+        manager.parkAwaitingOutcome()
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
+        try await waitUntil("the parked pill shows the ring") {
+            self.liveActivity?.content.state.phase == .standby && self.liveActivity?.content.state.voiceNote != nil
+        }
+        try await Task.sleep(for: .milliseconds(300))
+        manager.slowNextVoiceNoteWriteForTests(5)
+        manager.endParking(firePendingAlert: true)
+        try await waitUntil("the alert lands") { self.liveActivity?.content.state.voiceNote?.isAlerting == true }
+        NotificationCenter.default.post(name: .dictusWarmStateReleased, object: nil)
+
+        try await Task.sleep(for: .seconds(5.5))
+        XCTAssertNotNil(liveActivity, "the release ended the activity while the alert's write was in flight")
+
+        try await waitUntil("then the release is carried out", timeout: 6) { self.liveActivity == nil }
+    }
+
     // MARK: - Helpers
 
     private var liveActivity: Activity<DictusLiveActivityAttributes>? {
