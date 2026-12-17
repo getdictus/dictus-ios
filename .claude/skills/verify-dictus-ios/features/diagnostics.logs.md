@@ -7,8 +7,8 @@
 
 ## Sub-features
 
-- `diagnostics.log-view`: « Debug Logs »: the shared app and keyboard log.
-- `diagnostics.log-export`: « Exporter les logs » through the share sheet.
+- `diagnostics.log-view`: « Debug Logs »: the shared app and keyboard log. Its « Clear » empties the log and deletes the typing measurement's daily totals with it (#1250), so the next export starts both from zero.
+- `diagnostics.log-export`: « Exporter les logs » through the share sheet. The file (`dictus-logs.txt`, written to the app's `tmp`) ends with the typing measurement's daily totals (#1250): a `=== Typing session daily totals (Europe/Paris, 14 days kept) ===` heading, then one `typingSessionDaily day=… adaptive=on|off retro=on|off sessions=… keys=… … originAutocorrectionsUndone=… originRetroUndone=…` line per day and switch state (or `none`), read from the App Group's `TypingSession/typing-session-daily.json`. Only this export carries them: the feedback report's log does not.
 - `diagnostics.app-group-check`: « Diagnostic »: checks the storage shared by app and keyboard (App Group).
 - `diagnostics.about`: Version, GitHub link (getdictus/dictus-ios), Licences.
 - `diagnostics.feedback`: « Envoyer un retour » (#565): name, optional email, Bug / Idée / Autre, message, « Joindre le journal technique » (off by default for every type; « Voir ce qui sera envoyé » appears once it is on), sent to `POST https://www.getdictus.com/api/feedback` (the apex `getdictus.com` answers 308 to `www`). On failure: one sentence, « Réessayer », « Partager à la place ».

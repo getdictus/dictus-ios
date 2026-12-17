@@ -814,6 +814,8 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         stopMemoryTick()
         // What Adaptive touch learned reaches its file before iOS may end the process (#1014).
         AdaptiveTouchSwitch.save()
+        // The session's counts, for the Adaptive touch / retro measurement.
+        TypingSessionLog.end()
 
         // Restore system gesture recognizer delay (be a good citizen)
         restoreWindowGestureDelay()

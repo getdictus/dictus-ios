@@ -16,19 +16,35 @@ public struct ParticipleContext: Sendable {
     /// The endings of an accented participle, longest first.
     public let endings: [String]
 
-    public init(triggers: [String], endings: [String]) {
+    /// The previous words, without accents, after which a conjugated verb comes and not a
+    /// participle: the subject pronouns and the pronouns between a subject and its verb
+    /// (#1265). `je trouce` is `trouve`, `chapitre intitume` is `intitulé`.
+    public let verbTriggers: Set<String>
+
+    public init(triggers: [String], endings: [String], verbTriggers: [String] = []) {
         self.triggers = Set(triggers.map(Self.withoutAccents))
         self.endings = endings.sorted { $0.count > $1.count }
+        self.verbTriggers = Set(verbTriggers.map(Self.withoutAccents))
     }
 
     /// Whether `previousWord` calls for a participle. For a contraction only the part
     /// after the apostrophe counts: `j'ai`, `s'est`. Accents are ignored, so a previous
     /// word typed without its accent (`deja`) still counts.
     public func expectsParticiple(after previousWord: String?) -> Bool {
-        guard let previousWord else { return false }
-        let lowered = previousWord.lowercased()
-        let word = lowered.split(whereSeparator: { $0 == "'" || $0 == "\u{2019}" }).last.map(String.init) ?? lowered
-        return triggers.contains(Self.withoutAccents(word))
+        Self.bare(previousWord).map { triggers.contains($0) } ?? false
+    }
+
+    /// Whether `previousWord` calls for a conjugated verb: a word read the same with or
+    /// without an accent is then the verb (`trouve`), not the participle (`trouvé`).
+    public func expectsConjugatedVerb(after previousWord: String?) -> Bool {
+        Self.bare(previousWord).map { verbTriggers.contains($0) } ?? false
+    }
+
+    /// `word` lowercase, without accents, and only its part after an apostrophe.
+    private static func bare(_ word: String?) -> String? {
+        guard let lowered = word?.lowercased() else { return nil }
+        let last = lowered.split(whereSeparator: { $0 == "'" || $0 == "\u{2019}" }).last.map(String.init) ?? lowered
+        return withoutAccents(last)
     }
 
     /// Whether `spelling` is an accented participle ending of the letters `typed` has

@@ -18,12 +18,13 @@ tables.
 | `nemotron` | either | `NemotronEngine`'s session (reset, language forced, process, finish), multilingual 2240 ms |
 | `nano` | default (FluidAudio 0.18.6) | Cohere Transcribe 2.0 Nano, FluidInference `q8`, the files the app downloads, `CoherePipeline.transcribeLong`, language forced |
 | `nano-auto` | default | the same, language left to the model |
-| `nano-raw` | default | `nano` without `CohereNanoCapRecovery`: a capped window keeps its dropped tail |
+| `nano-raw` | default | FluidAudio's text untouched, without `CohereNanoCapRecovery` or its `DecodeLoopGuard`: a capped window keeps its dropped tail, a loop stays visible |
 
 `nano` and `nano-auto` decode as `CohereNanoEngine` does: a dictation whose 35 s windows
 ran out of decode budget is decoded again in shorter pause-aligned pieces
 (`CohereNanoCapRecovery`, DictusCore). Each decode prints `capped raw=… firstPass=… left=…
-decodes=…` on stderr; `raw` counts every capped window FluidAudio reported.
+decodes=… loopCuts=…` on stderr; `raw` counts every capped window FluidAudio reported, and
+is the only figure `nano-raw` prints.
 
 Parakeet v3 and Nemotron run on both builds: FluidAudio 0.15.8 is what DictusApp resolved
 before #1164 (pin `upToNextMinorVersion` from 0.15.7, whose latest release is 0.15.8),
