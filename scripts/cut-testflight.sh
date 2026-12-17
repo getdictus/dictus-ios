@@ -25,9 +25,10 @@
 #   scripts/cut-testflight.sh 1.8.0      # also set marketing version to 1.8.0
 #   scripts/cut-testflight.sh --dry-run  # print N and the two values it comes from
 #
-# --dry-run works from any branch and any working tree. It fetches origin's refs and
-# reads App Store Connect, then stops: no plist read or write, no commit, no new tag, no
-# push. A version given with it is ignored.
+# --dry-run works from any branch and any working tree. It reads origin's tags with
+# `git ls-remote` (no fetch, so no local tag either) and App Store Connect, then stops:
+# no plist read or write, no commit, no new tag, no push. A version given with it is
+# ignored.
 #
 # Needs `asc` signed in (`asc auth doctor`), and jq.
 #
@@ -93,19 +94,32 @@ if [ "$DRY_RUN" -eq 0 ]; then
   fi
 fi
 
-# The tags too: the morning build pushes build/N from another checkout.
-if ! git fetch --quiet --tags origin develop; then
-  echo "error: git fetch from origin failed. Nothing was written." >&2
-  exit 1
-fi
-if [ "$DRY_RUN" -eq 0 ] && [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/develop)" ]; then
-  echo "error: local develop is not in sync with origin/develop. Pull/push first." >&2
-  exit 1
+# Origin's tags too: the morning build pushes build/N from another checkout.
+REMOTE_TAGS=""
+if [ "$DRY_RUN" -eq 1 ]; then
+  # Read them without fetching: a fetch would create local tags.
+  if ! REMOTE_TAGS=$(git ls-remote --refs --tags origin 'refs/tags/build/*'); then
+    echo "error: cannot list origin's tags (git ls-remote failed)." >&2
+    exit 1
+  fi
+  REMOTE_TAGS=$(printf '%s\n' "$REMOTE_TAGS" | sed 's#^.*refs/tags/##')
+else
+  if ! git fetch --quiet --tags origin develop; then
+    echo "error: git fetch from origin failed. Nothing was written." >&2
+    exit 1
+  fi
+  if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/develop)" ]; then
+    echo "error: local develop is not in sync with origin/develop. Pull/push first." >&2
+    exit 1
+  fi
+  # Checked again after the prompt: the cut is made on this exact commit.
+  START_TIP=$(git rev-parse HEAD)
 fi
 
 # --- Compute the new build number -------------------------------------------
 # Integer tags only: `build/39.804` exists and is not part of the sequence.
-TAG_LATEST=$(git tag -l 'build/*' | sed -n 's#^build/\([1-9][0-9]*\)$#\1#p' | sort -n | tail -1)
+TAG_LATEST=$({ git tag -l 'build/*'; printf '%s\n' "$REMOTE_TAGS"; } \
+  | sed -n 's#^build/\([1-9][0-9]*\)$#\1#p' | sort -n | tail -1)
 TAG_LATEST=${TAG_LATEST:-0}
 
 for TOOL in asc jq; do
@@ -176,6 +190,16 @@ if ! git fetch --quiet --tags origin develop; then
   exit 1
 fi
 require_free_tag
+# Nothing may have moved in this checkout while the prompt waited: a branch switch or a
+# staged file would end up in the bump commit.
+if [ "$(git rev-parse --abbrev-ref HEAD)" != "develop" ] \
+  || [ "$(git rev-parse HEAD)" != "$START_TIP" ] \
+  || [ -n "$(git status --porcelain)" ]; then
+  echo "error: this checkout changed while the prompt waited (branch, commit or files)." >&2
+  echo "  Nothing was written. Put it back on a clean develop at origin's tip and run this again." >&2
+  git status --short --branch >&2
+  exit 1
+fi
 
 # --- Apply to every plist ----------------------------------------------------
 for P in $PLISTS; do
@@ -187,26 +211,27 @@ done
 # shellcheck disable=SC2086 # word splitting is the point: one argument per plist
 git add $PLISTS
 git commit -m "chore: bump to $VERSION (build $NEW_BUILD)"
-git tag "build/$NEW_BUILD"
-if ! git push --atomic origin develop "build/$NEW_BUILD"; then
-  # A push can also fail after origin accepted it (connection lost), so look before
-  # saying that nothing went out.
-  HEAD_SHA=$(git rev-parse HEAD)
+BUMP=$(git rev-parse HEAD)
+git tag "build/$NEW_BUILD" "$BUMP"
+# The tag's own id: it differs from $BUMP when tag.gpgSign makes an annotated tag.
+TAG_ID=$(git rev-parse "refs/tags/build/$NEW_BUILD")
+if ! git push --atomic origin "$BUMP:refs/heads/develop" "refs/tags/build/$NEW_BUILD"; then
+  # A push can also fail after origin accepted it (connection lost): print the undo
+  # only once origin confirms that neither ref is ours.
   echo "" >&2
-  if REMOTE_TAG=$(git ls-remote origin "refs/tags/build/$NEW_BUILD") \
-    && [ "${REMOTE_TAG%%[!0-9a-f]*}" != "$HEAD_SHA" ]; then
+  if REMOTE=$(git ls-remote origin refs/heads/develop "refs/tags/build/$NEW_BUILD") \
+    && ! printf '%s\n' "$REMOTE" | grep -q -e "^$BUMP" -e "^$TAG_ID"; then
     echo "error: the push was refused. Nothing reached origin: no bump commit, no tag." >&2
+    echo "  Left in this checkout: the bump commit $(git rev-parse --short "$BUMP") on develop, and the tag build/$NEW_BUILD." >&2
+    echo "  To remove both and come back to origin's develop:" >&2
+    echo "    git fetch origin develop && git tag -d build/$NEW_BUILD && git reset --hard origin/develop" >&2
+    echo "  Then run this script again." >&2
   else
     echo "error: the push failed, and it may have reached origin all the same. Check first:" >&2
     echo "    git ls-remote origin refs/heads/develop refs/tags/build/$NEW_BUILD" >&2
-    echo "  If the tag is there at $HEAD_SHA, the cut is done: stop here." >&2
+    echo "  The cut is done if develop is at $BUMP and build/$NEW_BUILD at $TAG_ID." >&2
+    echo "  Undo nothing until that check answers." >&2
   fi
-  echo "  Left in this checkout: the bump commit $(git rev-parse --short HEAD) on develop, and the tag build/$NEW_BUILD." >&2
-  echo "  To remove both and come back to origin's develop:" >&2
-  echo "    git tag -d build/$NEW_BUILD" >&2
-  echo "    git fetch --tags origin develop" >&2
-  echo "    git reset --hard origin/develop" >&2
-  echo "  Then run this script again." >&2
   exit 1
 fi
 

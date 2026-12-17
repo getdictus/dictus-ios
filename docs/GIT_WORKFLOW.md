@@ -67,7 +67,8 @@ writing anything.
 The script refuses to run on a dirty / out-of-sync develop and refuses a
 duplicate build number. The bump commit and the tag go out in one atomic push: if
 origin refuses it, neither is sent, and the script prints the commands that undo
-what is left locally. After it runs, the build is traceable forever via its
+what is left locally. When it cannot tell whether the push landed, it prints only
+the check to run first. After it runs, the build is traceable forever via its
 `build/N` tag — no manual tagging, nothing to forget.
 
 ## Runbook B — Promote a build to the App Store
