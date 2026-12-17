@@ -124,6 +124,25 @@ final class VoiceNoteLedgerTests: XCTestCase {
 
     // MARK: - After a failed queue write
 
+    /// The note transcribed again gives back the record History already held, and the app
+    /// then asks for its language (#728): the one measured the first time stays.
+    func testANoteTranscribedAgainKeepsTheLanguageMeasuredTheFirstTime() throws {
+        let app = launch()
+        let note = try savedWithAFailedQueueWrite(in: app)
+        app.history.storeMeasuredLanguage("fr", id: note.id)
+        app.history.updateText(id: note.id, to: "Hello, see you tomorrow")
+
+        let relaunched = launch()
+        let completion = try XCTUnwrap(relaunched.complete(record(note, "Good morning")))
+        XCTAssertEqual(completion.record.text, "Hello, see you tomorrow", "the record History held")
+        XCTAssertEqual(completion.record.measuredLanguage, "fr")
+        relaunched.history.storeMeasuredLanguage("en", id: completion.record.id)
+
+        let reread = try XCTUnwrap(launch().history.record(id: note.id))
+        XCTAssertEqual(reread.measuredLanguage, "fr", "measured once, never replaced")
+        XCTAssertEqual(reread.text, "Hello, see you tomorrow")
+    }
+
     func testANoteDeletedAfterAFailedQueueWriteDoesNotComeBack() throws {
         let app = launch()
         let note = try savedWithAFailedQueueWrite(in: app)
