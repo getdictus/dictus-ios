@@ -1170,10 +1170,12 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             : nil
         // #1104: the English context choice, on a word the engine keeps. Its switch off,
         // `decided` itself.
-        let checked = autocorrectRuns && ContractionChoice.isOn
+        let ranked = autocorrectRuns && ContractionChoice.isOn
             ? state.contractionChoice(applyingTo: decided, for: freshWord, context: context,
                                       isAtSentenceStart: atSentenceStart, hostAddsCapitals: hostAddsCapitals())
             : decided
+        // #1264: where a correction was refused, another word is corrected without it.
+        let checked = memory.withoutRefusals(ranked, prefix: prefix, word: freshWord)
         let proposal = expansion ?? checked?.autocorrection?.correction
         let offersCorrections = checked?.suggestionRow(typedWord: freshWord) != nil
         #if DEBUG
@@ -1186,13 +1188,14 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         }
         #endif
 
-        switch memory.commit(
+        let decision = memory.commit(
             prefix: prefix, word: freshWord, proposedCorrection: proposal,
             offersCorrections: offersCorrections,
             countable: wordWasEvaluated,
             allowsCasingChange: state.allowsCasingChange(proposal, of: freshWord),
             isTextReplacement: expansion != nil
-        ) {
+        )
+        switch decision {
         case .correct:
             guard let correction = proposal else { return false }
             // Boundary-safe replacement (#191): re-read the LIVE context and
@@ -1214,7 +1217,7 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
                 previousWord: previousWord
             ) {
             case .applied:
-                memory.correctionApplied(prefix: prefix, corrected: correction)
+                memory.correctionApplied(prefix: prefix, typed: freshWord, corrected: correction)
                 TypingSessionLog.counters.correctionApplied(expansion == nil ? .autocorrection : .textReplacement)
                 // #1031: a shortcut the user typed on purpose is no correction of a mistyped word.
                 if expansion != nil {
@@ -1247,16 +1250,13 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
                 return false
             }
 
-        case .keepAndLearn:
-            // The user refused a correction at this very place (#872): keep what
-            // they typed, and one refusal is enough to learn it, as on Apple's
-            // keyboard. `learn` and not `recordUsage` — see `UserDictionary.learn`.
+        case .keepAndLearn, .keepInsisted:
+            // The user refused the correction of this very word here (#872, #1264): keep
+            // what they typed, and teach it as the refusal says.
             #if DEBUG
             AutocorrectDebugLog.autocorrectSkipped(word: freshWord, reason: "refused-here")
             #endif
-            if wordWasEvaluated {
-                UserDictionary.shared.learn(freshWord)
-            }
+            if wordWasEvaluated { UserDictionary.shared.noteInsistence(on: freshWord, decision) }
             return false
 
         case .keep(let countUsage):
@@ -1599,7 +1599,7 @@ extension DictusKeyboardBridge {
         #endif
         switch applyAutocorrect(state: state, freshWord: span, correction: elision, trailing: trailing, previousWord: nil) {
         case .applied:
-            memory.correctionApplied(prefix: prefix, corrected: elision)
+            memory.correctionApplied(prefix: prefix, typed: span, corrected: elision)
             TypingSessionLog.counters.correctionApplied(.autocorrection)
             BilingualAutocorrect.current?.commitAcrossSpace(elision)
             return elision
@@ -1638,7 +1638,7 @@ extension DictusKeyboardBridge {
         switch applyAutocorrect(state: state, freshWord: revision.span, correction: revision.replacement,
                                 trailing: trailing, previousWord: nil) {
         case .applied:
-            memory.correctionApplied(prefix: prefix, corrected: revision.replacement)
+            memory.correctionApplied(prefix: prefix, typed: revision.span, corrected: revision.replacement)
             TypingSessionLog.counters.correctionApplied(.autocorrection)
             return true
         case .refused(let reason):

@@ -14,13 +14,14 @@ import os
 ///
 /// HOW WORDS ARE LEARNED:
 /// 1. Rejection learning: user types "helo" → autocorrected to "hello" → the
-///    user rejects the correction → `learn()` records "helo" on that single
+///    user taps Undo, or «helo» in the bar → `learn()` records "helo" on that single
 ///    occurrence. The user stated what they meant, so no repetition is asked for.
 /// 2. Repetition learning: the user types a word the trie does not know and the
 ///    pipeline declines to correct → `recordUsage()` counts it, and the word is
 ///    learned on the `repetitionThreshold`-th occurrence. The caller is the one
 ///    that checks the trie (see `recordUsage`) — passive typing says nothing on
-///    its own, so it buys the weaker evidence a second occurrence.
+///    its own, so it buys the weaker evidence a second occurrence. A word typed again
+///    after its correction was erased is counted here too (`noteInsistence`, #1264).
 ///
 /// HOW WORDS ARE FORGOTTEN:
 /// Three bounds, none of which needs the user to do anything (#287 decisions 6
@@ -164,8 +165,8 @@ public final class UserDictionary: @unchecked Sendable {
     /// occurrences is the probation AOSP LatinIME uses for the same signal, and
     /// it is the cheapest gate that costs no new stored data.
     ///
-    /// This threshold gates `recordUsage` only. Rejecting an autocorrection is a
-    /// different, much stronger signal and goes through `learn()`, which is not
+    /// This threshold gates `recordUsage` only. Rejecting an autocorrection with a tap
+    /// is a different, much stronger signal and goes through `learn()`, which is not
     /// subject to it.
     public static let repetitionThreshold = 2
 
