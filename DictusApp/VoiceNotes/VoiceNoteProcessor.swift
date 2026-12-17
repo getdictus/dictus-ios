@@ -323,8 +323,11 @@ final class VoiceNoteProcessor: ObservableObject {
         // note is often someone else's voice, so its words are not "words dictated"
         // and typing them was never time the user would have spent.
         logWithdrawn(completion.withdrawnFromKeyboard, reason: "evictedFromQueue")
-        log("finished", "id=\(note.id.uuidString.prefix(8)) chars=\(transcript.count) engine=\(record.sttProvider) lang=\(record.language) assumed=\(record.languageWasAssumed) savedToHistory=\(completion.savedToHistory) elapsedMs=\(Int(Date().timeIntervalSince(started) * 1000))")
-        announceToKeyboard(note, characters: transcript.count, error: completion.keyboardError)
+        // The text that was kept, for everything below: it is not this run's when History
+        // already held the note (#1278).
+        let kept = completion.record
+        log("finished", "id=\(note.id.uuidString.prefix(8)) chars=\(kept.text.count) engine=\(kept.sttProvider) lang=\(kept.language) assumed=\(kept.languageWasAssumed) savedToHistory=\(completion.savedToHistory) elapsedMs=\(Int(Date().timeIntervalSince(started) * 1000))")
+        announceToKeyboard(note, characters: kept.text.count, error: completion.keyboardError)
         VoiceNoteIslandDriver.shared.finished(note.id, succeeded: true)
         // A result that lands while the app is in front is ready and unread too.
         evaluatePresentation()
@@ -332,7 +335,7 @@ final class VoiceNoteProcessor: ObservableObject {
         // before the user opens the card (#627). The island already shows the note as
         // ready; a card opened meanwhile attaches to this run rather than starting one.
         await runSmartModeInBackground(noteID: note.id, source: SmartModeSource(
-            transcript: transcript, language: record.language,
+            transcript: kept.text, language: kept.language,
             engine: policy.engine, durationSeconds: Int(duration.rounded())
         ))
     }
@@ -445,10 +448,12 @@ final class VoiceNoteProcessor: ObservableObject {
 
     private func deleting(reason: String, _ delete: () throws -> [UUID]) -> Bool {
         let waiting = store.queue.notes.filter { $0.state == .waiting }.map(\.id)
+        // Also when the deletion failed after the queue let go of the note: a retry no longer
+        // finds it there, and its segment would stay until the app restarts. A note being
+        // transcribed leaves the island when its run ends (`dropDeleted`).
+        defer { waiting.filter { store.queue.note(id: $0) == nil }.forEach(removeFromIsland) }
         do {
             logWithdrawn(try delete(), reason: reason)
-            // A note being transcribed leaves the island when its run ends (`dropDeleted`).
-            waiting.filter { store.queue.note(id: $0) == nil }.forEach(removeFromIsland)
             return true
         } catch {
             log("deleteFailed", "reason=\(reason) error=\(error)")

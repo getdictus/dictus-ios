@@ -38,6 +38,9 @@ public struct VoiceNoteLedger {
 
     /// What saving a finished note did.
     public struct Completion {
+        /// What was kept and offered to the keyboard. Not the new transcript when History
+        /// already held this note: a second transcription can read it differently.
+        public let record: TranscriptionRecord
         /// Whether the history file holds the transcript. When it does not, the queue keeps it.
         public let savedToHistory: Bool
         /// Notes the queue's cap pushed out, that the keyboard was offering.
@@ -81,16 +84,17 @@ public struct VoiceNoteLedger {
         guard queue.queue.note(id: record.id) != nil else { return nil }
         midOperation?()
         let saved = history.saveToFile(record)
+        let kept = saved ?? record
         var evicted: [UUID] = []
         queue.mutate {
             evicted = $0.complete(record.id, transcript: record.text, language: record.language,
-                                  languageWasAssumed: record.languageWasAssumed, savedToHistory: saved)
+                                  languageWasAssumed: record.languageWasAssumed, savedToHistory: saved != nil)
         }
         // History off: the queue's cap may have pushed an older transcript out, and the
         // keyboard must not keep offering it (#639, decision C).
         let withdrawn = deliveries?.withdrawPublished(evicted) ?? []
-        return Completion(savedToHistory: saved, withdrawnFromKeyboard: withdrawn,
-                          keyboardError: offerToKeyboard(record, now: now))
+        return Completion(record: kept, savedToHistory: saved != nil, withdrawnFromKeyboard: withdrawn,
+                          keyboardError: offerToKeyboard(kept, now: now))
     }
 
     private func offerToKeyboard(_ record: TranscriptionRecord, now: Date) -> Error? {

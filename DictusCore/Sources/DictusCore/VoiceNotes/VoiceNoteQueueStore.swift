@@ -71,6 +71,9 @@ public final class VoiceNoteQueueStore: ObservableObject {
     /// so the caller keeps the History record. Notes neither the queue nor the disk holds
     /// write nothing, so deleting a dictation never depends on the queue.
     func forget(_ ids: Set<UUID>) -> Bool {
+        // Nothing to forget can always be done, even with a queue that cannot be read: a
+        // clear with only the polish journal left must reach the journal.
+        guard !ids.isEmpty else { return true }
         var remaining = queue
         ids.forEach { remaining.remove($0) }
         guard let storage else {

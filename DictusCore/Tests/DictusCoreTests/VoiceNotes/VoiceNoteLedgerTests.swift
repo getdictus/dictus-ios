@@ -231,6 +231,23 @@ final class VoiceNoteLedgerTests: XCTestCase {
         XCTAssertEqual(relaunchAndProcess().history.records.map(\.id), [note.id])
     }
 
+    /// A second transcription can read the audio differently: the keyboard must offer the
+    /// text History kept, or it would hold one no store has.
+    func testTheKeyboardIsOfferedTheTextHistoryKept() throws {
+        for entitled in [true, false] {
+            let note = try savedWithAFailedQueueWrite(in: launch())
+            let reopened = launch(entitled: entitled)
+            XCTAssertEqual(reopened.queue.queue.next?.id, note.id)
+
+            let completion = try XCTUnwrap(reopened.complete(record(note, "Salue")))
+
+            XCTAssertTrue(completion.savedToHistory)
+            XCTAssertEqual(completion.record.text, "Salut")
+            XCTAssertEqual(reopened.history.record(id: note.id)?.text, "Salut")
+            XCTAssertEqual(deliveries.allDeliveries().first { $0.id == note.id }?.transcript, "Salut")
+        }
+    }
+
     // MARK: - The keyboard's copy cannot be removed
 
     func testADeleteKeepsTheRecordWhenTheKeyboardStillHasTheNote() throws {
@@ -296,6 +313,21 @@ final class VoiceNoteLedgerTests: XCTestCase {
         XCTAssertEqual(app.history.count, 2)
         XCTAssertNotNil(launch().history.record(id: note.id))
         XCTAssertEqual(try Data(contentsOf: journalURL).count, 3)
+    }
+
+    /// Only the polish journal is left, and the queue can be neither read nor written.
+    func testAJournalAloneIsClearedWhateverTheQueue() throws {
+        let app = launch()
+        try transcribing(in: app)
+        try setWritable(false, storage.root)
+        app.queue.mutate { $0 = VoiceNoteQueue() }
+        try setPermissions(0, storage.root)
+        try Data("{}".utf8).write(to: journalURL)
+
+        let outcome = try ClearHistory.run(ledger: app, journalURL: journalURL)
+
+        XCTAssertTrue(outcome.journalCleared)
+        XCTAssertEqual(try Data(contentsOf: journalURL).count, 0)
     }
 
     /// A dictation is in no queue, so an unwritable queue does not hold it back.

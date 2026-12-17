@@ -157,11 +157,12 @@ public final class TranscriptionHistoryStore: ObservableObject {
     }
 
     /// `append`, for a record the caller drops its own copy of once it is saved (a shared
-    /// voice note leaving the queue, #1278). True only when the history **file** holds it;
-    /// otherwise nothing is added, on screen either, and the caller keeps what it has.
-    func saveToFile(_ record: TranscriptionRecord) -> Bool {
-        guard isEntitled() else { return Self.read(from: fileURL).contains { $0.id == record.id } }
-        return insert(record, keepingUnwritten: false) != nil
+    /// voice note leaving the queue, #1278). Returns the record the history **file** holds,
+    /// which is the older one when this id was already saved; nil when it holds none, and
+    /// then nothing is added, on screen either, and the caller keeps what it has.
+    func saveToFile(_ record: TranscriptionRecord) -> TranscriptionRecord? {
+        guard isEntitled() else { return Self.read(from: fileURL).first { $0.id == record.id } }
+        return insert(record, keepingUnwritten: false)
     }
 
     private func insert(_ record: TranscriptionRecord, keepingUnwritten: Bool) -> TranscriptionRecord? {
