@@ -1,0 +1,20 @@
+# Five new tests together, against 12d790f2's LiveActivityManager.swift
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnOlderLayoutResetDoesNotClearALaterAlert]' passed (6.606 seconds).
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:434: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAPauseDuringTheDeferredAlertWindowWaitsForIt] : XCTAssertNil failed: "true" - the pause update was sent over the alert
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAPauseDuringTheDeferredAlertWindowWaitsForIt]' failed (1.473 seconds).
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:486: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAQueuedAlertWaitsWhileAHandoffIsParked] : XCTAssertNotEqual failed: ("Optional(true)") is equal to ("Optional(true)") - the alert rang while parked
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAQueuedAlertWaitsWhileAHandoffIsParked]' failed (1.589 seconds).
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:419: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testARecoveredActivityDoesNotTakeTheParkedOutcome] : XCTAssertEqual failed: ("Optional(DictusCore.DictusLiveActivityAttributes.Phase.ready)") is not equal to ("Optional(DictusCore.DictusLiveActivityAttributes.Phase.standby)")
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:420: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testARecoveredActivityDoesNotTakeTheParkedOutcome] : XCTAssertNotEqual failed: ("Optional(true)") is equal to ("Optional(true)")
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARecoveredActivityDoesNotTakeTheParkedOutcome]' failed (1.759 seconds).
+unrecognised property keyunrecognised property key/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:518: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheDeferredAlertWindowStartsWhenTheAlertIsSent] : failed: caught error: "timed out waiting: the queued alert is sent"
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheDeferredAlertWindowStartsWhenTheAlertIsSent]' failed (30.775 seconds).
+	 Executed 5 tests, with 5 failures (1 unexpected) in 42.203 (42.300) seconds
+	 Executed 5 tests, with 5 failures (1 unexpected) in 42.203 (42.307) seconds
+	 Executed 5 tests, with 5 failures (1 unexpected) in 42.203 (42.308) seconds
+** TEST FAILED **
+
+# testAnOlderLayoutResetDoesNotClearALaterAlert alone, after its timing fix, against 12d790f2
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:458: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnOlderLayoutResetDoesNotClearALaterAlert] : XCTAssertEqual failed: ("Optional(false)") is not equal to ("Optional(true)") - the first alert's reset cleared the second one
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnOlderLayoutResetDoesNotClearALaterAlert]' failed (7.895 seconds).
+** TEST FAILED **
