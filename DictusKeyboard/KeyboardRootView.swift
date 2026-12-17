@@ -490,7 +490,18 @@ struct KeyboardRootView: View {
             guard state.activeControllerID == controllerID, state.isKeyboardVisible,
                   suggestionState.suggestions.isEmpty,
                   state.controller?.hasFullAccess == true,
-                  UIPasteboard.general.changeCount != clipboardOffer.lastSeenChangeCount else { return }
+                  PasteOfferMoment.documentChanged.checksUnmovedClipboard
+                    || UIPasteboard.general.changeCount != clipboardOffer.lastSeenChangeCount else { return }
+            refreshPasteOffer()
+        }
+        // The controller is wired, or the host moved to another field (#1285). onAppear's
+        // check ran before the controller existed, and a field switch would otherwise
+        // only reach the check above, which skips a clipboard already seen.
+        .onReceive(NotificationCenter.default.publisher(for: .dictusPasteOfferMoment)) { note in
+            guard state.activeControllerID == controllerID, state.isKeyboardVisible,
+                  let moment = note.userInfo?[Notification.Name.dictusPasteOfferMomentKey] as? PasteOfferMoment,
+                  moment.checksUnmovedClipboard
+                    || UIPasteboard.general.changeCount != clipboardOffer.lastSeenChangeCount else { return }
             refreshPasteOffer()
         }
         // Takes Paste down when its window runs out, on a keyboard nobody touches.
@@ -1007,4 +1018,9 @@ struct KeyboardRootView: View {
 extension Notification.Name {
     /// The host's text or selection changed, posted by `KeyboardViewController` (#634).
     static let dictusHostDocumentDidChange = Notification.Name("DictusHostDocumentDidChange")
+
+    /// A `PasteOfferMoment` from `KeyboardViewController`: the controller is wired, or the
+    /// host moved to another field (#1285). The moment is under `dictusPasteOfferMomentKey`.
+    static let dictusPasteOfferMoment = Notification.Name("DictusPasteOfferMoment")
+    static let dictusPasteOfferMomentKey = "moment"
 }
