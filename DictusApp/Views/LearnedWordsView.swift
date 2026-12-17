@@ -17,7 +17,8 @@ import DictusCore
 /// WHY reload before showing and before deleting: the keyboard runs in another process and
 /// writes the whole store on each word it learns, so this process's copy can be behind.
 /// Showing reloads (on appearing and on coming back to the foreground); deleting goes
-/// through `LearnedWordDeletion`, which reloads first, so a word learned meanwhile is kept.
+/// through `LearnedWordDeletion`, which reloads first. Which refresh may publish when two
+/// overlap is `LearnedWordsList`'s, tested in DictusCore.
 struct LearnedWordsView: View {
 
     /// The keyboard's language: its common words are the ones a learned word is compared to.
@@ -26,11 +27,13 @@ struct LearnedWordsView: View {
 
     @Environment(\.scenePhase) private var scenePhase
 
-    /// Nil until the first load ends, so the empty state never flashes before the list.
-    @State private var entries: [LearnedWordReview.Entry]?
+    /// The list, refreshed and deleted from. Its `entries` are nil until the first load
+    /// ends, so the empty state never flashes before the list.
+    @StateObject private var list = LearnedWordsList()
 
     var body: some View {
-        List {
+        let entries = list.entries
+        return List {
             if let entries {
                 let doubtful = entries.filter(\.isDoubtful)
                 let others = entries.filter { !$0.isDoubtful }
@@ -100,33 +103,28 @@ struct LearnedWordsView: View {
 
     // MARK: - Loading and deleting
 
-    /// Reloads the store, then sorts and checks the words off the main thread: the check
-    /// reads four word lists and compares up to a thousand words with five thousand.
     private func refresh() async {
-        let dictionary = UserDictionary.shared
-        dictionary.reload()
-        let learned = dictionary.allLearnedWords
-        let casings = learned.keys.reduce(into: [String: String]()) { casings, word in
-            casings[word] = dictionary.casing(of: word)
+        await list.refresh(sortedBy: Self.sort(for: SupportedLanguage(rawValue: language) ?? .french))
+    }
+
+    /// Sorts and checks the words off the main thread: the check reads four word lists and
+    /// compares up to a thousand words with five thousand.
+    private static func sort(for language: SupportedLanguage) -> LearnedWordsList.Sort {
+        { learned, casings in
+            await Task.detached(priority: .userInitiated) {
+                LearnedWordReview.entries(
+                    learned: learned,
+                    casing: { casings[$0] },
+                    lexicon: LearnedWordsLexicon.shared.lexicon(for: language)
+                )
+            }.value
         }
-        let language = SupportedLanguage(rawValue: language) ?? .french
-        let sorted = await Task.detached(priority: .userInitiated) {
-            LearnedWordReview.entries(
-                learned: learned,
-                casing: { casings[$0] },
-                lexicon: LearnedWordsLexicon.shared.lexicon(for: language)
-            )
-        }.value
-        entries = sorted
     }
 
     private func delete(_ shown: [LearnedWordReview.Entry], at offsets: IndexSet) {
         let words = offsets.map { shown[$0].word }
-        for word in words {
-            LearnedWordDeletion.forget(word)
-        }
         withAnimation {
-            entries?.removeAll { words.contains($0.word) }
+            list.delete(words)
         }
         // The store was reloaded before the delete: show what else the keyboard learned.
         Task { await refresh() }

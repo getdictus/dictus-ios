@@ -30,7 +30,7 @@ axe swipe --start-x 201 --start-y 700 --end-x 201 --end-y 450 --duration 0.4 --u
 .claude/skills/verify-dictus-ios/scripts/drive.sh tap-label Modifier                           # then the red circle of a row, then « Supprimer »
 ```
 
-Rows are `learnedWords.row.<word>` (the stored lowercase key), the doubtful section `learnedWords.doubtful`, the empty state `learnedWords.empty`. To fill the list without typing, write the store with the device shut down (`plistlib` on the App Group plist, see `docs/agents/simulator.md`): `dictus.userDictionary` is `{word: uses}`, `dictus.userDictionaryCasing` `{word: written form}`.
+Rows are `learnedWords.row.<word>` (the stored lowercase key), the doubtful section `learnedWords.doubtful`, the empty state `learnedWords.empty`. To fill the list without typing, write the store with the device shut down (`plistlib` on the App Group plist, see `docs/agents/simulator.md`): `dictus.userDictionary` is `{word: uses}`, `dictus.userDictionary.casing` `{word: written form}`.
 
 ## Gotchas
 
