@@ -286,6 +286,14 @@ final class SpokenNumbersTests: XCTestCase {
         assertEnglish("December 7 twenty twenty six", "December 7 twenty twenty six")
     }
 
+    /// Accepted on #1221: these two converted before the rule ("06 15 34 56", "en 2026 20
+    /// personnes"). Leaving a whole number in words is chosen over inventing one, since the
+    /// pass cannot tell it from the rest of a number the engine wrote half in digits.
+    func testAcceptedTradeOffWholeNumberBesideDigitsIsNotConverted() {
+        assertFrench("06 quinze trente-quatre cinquante-six", "06 quinze trente-quatre cinquante-six")
+        assertFrench("en 2026 vingt personnes", "en 2026 vingt personnes")
+    }
+
     // MARK: - Shape of the call
 
     func testOtherLanguagesAreUntouched() {
