@@ -119,11 +119,11 @@ final class TextReplacementTests: XCTestCase {
     }
 
     /// The expansion is erased with backspace and the shortcut typed again at the
-    /// same place: it expands again. Before #1022 the second commit was `.keepAndLearn`.
+    /// same place: it expands again. Before #1022 the second commit kept and taught it.
     func testShortcutExpandsAgainAfterItsExpansionWasErased() {
         let memory = newMemory()
         XCTAssertEqual(commitShortcut(memory, "Je veux qqc"), .correct)
-        memory.correctionApplied(prefix: "Je veux ", corrected: "quelque chose")
+        memory.correctionApplied(prefix: "Je veux ", typed: "qqc", corrected: "quelque chose")
 
         // Backspace from "Je veux quelque chose " down to "Je veux ": a refusal.
         var text = "Je veux quelque chose "
@@ -142,7 +142,7 @@ final class TextReplacementTests: XCTestCase {
     /// The Undo chip restores the shortcut; committed again at that place, it expands.
     func testShortcutExpandsAgainAfterUndo() {
         let memory = newMemory()
-        memory.correctionApplied(prefix: "Je veux ", corrected: "quelque chose")
+        memory.correctionApplied(prefix: "Je veux ", typed: "qqc", corrected: "quelque chose")
         memory.correctionUndone(prefix: "Je veux ", original: "qqc")
 
         XCTAssertEqual(commitShortcut(memory, "Je veux qqc"), .correct)
@@ -160,7 +160,7 @@ final class TextReplacementTests: XCTestCase {
     func testManyRefusalsNeverTurnAShortcutOff() {
         let memory = newMemory()
         for _ in 0..<5 {
-            memory.correctionApplied(prefix: "Je veux ", corrected: "quelque chose")
+            memory.correctionApplied(prefix: "Je veux ", typed: "qqc", corrected: "quelque chose")
             memory.correctionUndone(prefix: "Je veux ", original: "qqc")
             XCTAssertEqual(commitShortcut(memory, "Je veux qqc"), .correct)
         }
@@ -170,7 +170,7 @@ final class TextReplacementTests: XCTestCase {
     /// and learned there (#872). Only a text replacement is exempt.
     func testOrdinaryCorrectionIsStillKeptAfterARefusal() {
         let memory = newMemory()
-        memory.correctionApplied(prefix: "Je veux ", corrected: "quelque chose")
+        memory.correctionApplied(prefix: "Je veux ", typed: "qqc", corrected: "quelque chose")
         memory.correctionUndone(prefix: "Je veux ", original: "qqc")
         XCTAssertEqual(commitShortcut(memory, "Je veux qqc", isTextReplacement: false), .keepAndLearn)
     }
