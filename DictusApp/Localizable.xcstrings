@@ -1721,6 +1721,52 @@
         }
       }
     },
+    "Not everything was deleted" : {
+      "comment" : "Title of the Settings alert when 'Clear history' emptied the history but not the polish journal (#1278).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht alles wurde gelöscht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha eliminado todo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout n’a pas été supprimé"
+          }
+        }
+      }
+    },
+    "Nothing was deleted. Your device may be out of storage: free up some space, then try again." : {
+      "comment" : "Message of the 'Could not delete' alert, in History and in Settings (#1278).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es wurde nichts gelöscht. Vielleicht hat dein Gerät keinen freien Speicher mehr: Gib etwas Platz frei und versuch es noch mal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha eliminado nada. Puede que tu dispositivo no tenga espacio: libera un poco e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’a été supprimé. Votre appareil manque peut-être d’espace : libérez-en un peu, puis réessayez."
+          }
+        }
+      }
+    },
     "Only the icon on the Home Screen changes, not the colors of the app. iOS confirms each change." : {
       "localizations" : {
         "de" : {
@@ -4528,6 +4574,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Corrige et suggère dans la langue du clavier et dans une deuxième en même temps, sans changer de clavier. Français et anglais uniquement pour l’instant."
+          }
+        }
+      }
+    },
+    "Could not delete" : {
+      "comment" : "Title of the alert when a deletion from History could not be written to disk (#1278).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löschen nicht möglich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo eliminar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suppression impossible"
           }
         }
       }
@@ -8275,6 +8344,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous utilisez le modèle d’Apple. Voulez-vous utiliser %@, plus précis ?"
+          }
+        }
+      }
+    },
+    "Your history is empty, but a copy of your dictations from the last 7 days is still on this device. Free up some space, then clear the history again." : {
+      "comment" : "Message of the 'Not everything was deleted' alert in Settings (#1278). The copy is the polish journal.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Verlauf ist leer, aber eine Kopie deiner Diktate der letzten 7 Tage ist noch auf diesem Gerät. Gib etwas Speicherplatz frei und lösche den Verlauf dann noch mal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu historial está vacío, pero en este dispositivo queda una copia de tus dictados de los últimos 7 días. Libera un poco de espacio y vuelve a borrar el historial."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre historique est vide, mais une copie de vos dictées des 7 derniers jours est encore sur cet appareil. Libérez un peu d’espace, puis effacez à nouveau l’historique."
           }
         }
       }

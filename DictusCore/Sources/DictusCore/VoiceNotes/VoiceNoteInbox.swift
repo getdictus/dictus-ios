@@ -115,6 +115,15 @@ public enum VoiceNoteInbox {
         }
     }
 
+    /// Remove the sidecars of notes the user deleted, so no later ingest takes them up
+    /// again (#1278). Returns false unless every one of them is known to be gone.
+    static func discard(_ ids: Set<UUID>, storage: VoiceNoteStorage) -> Bool {
+        ids.allSatisfy { id in
+            FileManager.default.removeChecked(
+                storage.inboxDirectory.appendingPathComponent("\(id.uuidString).json")) != .failed
+        }
+    }
+
     /// Move every committed drop into `Audio/` and hand back the notes to queue. Their
     /// sidecars stay until `acknowledge`.
     /// Called by DictusApp. Audio left without a sidecar for more than an hour is a
