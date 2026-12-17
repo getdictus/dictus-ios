@@ -108,7 +108,11 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
             lineHeight: font.lineHeight,
             width: Self.width
         )
-        gesture = TrackpadCursor.Gesture(state: state, at: point, time: touch?.timestamp ?? CACurrentMediaTime(), pace: pace)
+        let start = touch?.timestamp ?? CACurrentMediaTime()
+        gesture = TrackpadCursor.Gesture(state: state, at: point, time: start, pace: pace)
+        #if DEBUG
+        traceStart = start
+        #endif
         if followsOwnFingerOnly {
             finger = TrackpadFinger(owner: touch.map(ObjectIdentifier.init), at: point)
         }
@@ -125,12 +129,12 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
         let own = followsOwnFingerOnly ? followedTouch(in: touches, in: view) : ownTouch(in: touches)
         guard let own else { return }
         let samples = event?.coalescedTouches(for: own) ?? [own]
-        #if DEBUG
-        traceEvent(samples.map(\.timestamp))
-        #endif
         for sample in samples {
             move(to: sample.location(in: view), at: sample.timestamp)
         }
+        #if DEBUG
+        if Self.tracing { traceEvent(samples.map(\.timestamp)) }
+        #endif
     }
 
     /// Whether the trackpad's own finger is among `touches`. A view that never told the
@@ -152,11 +156,11 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
     public func touchesEnded(_ point: CGPoint) {
         if var gesture {
             let offset = gesture.lift(at: CACurrentMediaTime())
+            self.gesture = gesture
+            if offset != 0 { delegate?.longpress(movedCursor: offset) }
             #if DEBUG
             Self.trace.debug("trackpad lift offset=\(offset, privacy: .public)")
             #endif
-            self.gesture = gesture
-            if offset != 0 { delegate?.longpress(movedCursor: offset) }
         }
         finish()
     }
@@ -210,11 +214,12 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
         let from = gesture.path.last
         #endif
         let offset = gesture.move(to: point, at: time, context: delegate.longpressTextContext, width: Self.width)
-        #if DEBUG
-        if let from { traceMove(gesture, from: from, to: Sample(time: time, point: point), offset: offset) }
-        #endif
         self.gesture = gesture
         if offset != 0 { delegate.longpress(movedCursor: offset) }
+        #if DEBUG
+        // After the cursor moved, and only when someone collects the trace.
+        if Self.tracing, let from { traceMove(gesture, from: from, to: Sample(time: time, point: point), offset: offset) }
+        #endif
         scheduleRefresh()
     }
 
@@ -223,14 +228,21 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
 
     /// The trackpad's moves as the keyboard sees them, for comparing its speed with the
     /// finger's: `log stream --level debug --predicate 'category == "trackpad"'`. Times in
-    /// milliseconds from the trackpad's start; no text, only numbers.
-    private static let trace = Logger(subsystem: "com.pivi.dictus", category: "trackpad")
+    /// milliseconds from the trackpad's start; no text, only numbers. Each event's line comes
+    /// after its moves' lines: the cursor moves first.
+    private static let traceLog = OSLog(subsystem: "com.pivi.dictus", category: "trackpad")
+    private static let trace = Logger(traceLog)
 
+    /// Whether anything collects the trace's debug lines (a `log stream --level debug`, say):
+    /// when nothing does, no line is formatted.
+    private static var tracing: Bool { traceLog.isEnabled(type: .debug) }
+
+    /// The trackpad's start, set when it starts whether or not the trace is collected, so a
+    /// stream that attaches mid-gesture still reads times from the start.
     private var traceStart: TimeInterval?
 
     private func traceEvent(_ times: [TimeInterval]) {
-        guard let start = traceStart ?? gesture?.path.first?.time else { return }
-        traceStart = start
+        guard let start = traceStart else { return }
         let stamps = times.map { String(format: "%.1f", ($0 - start) * 1000) }.joined(separator: ",")
         Self.trace.debug("trackpad event samples=\(times.count, privacy: .public) t=[\(stamps, privacy: .public)]")
     }
@@ -241,7 +253,7 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
     /// the speed was read on, the speed, the gains the move applied along a line (`gainx`) and
     /// up and down (`gainy`, the damping included), and the cursor's offset.
     private func traceMove(_ gesture: TrackpadCursor.Gesture, from: Sample, to: Sample, offset: Int) {
-        guard let start = traceStart ?? gesture.path.first?.time else { return }
+        guard let start = traceStart else { return }
         let line = String(
             format: "trackpad move pace=\(gesture.pace) t=%.1f dt=%.1f dx=%.1f dy=%.1f path=%ld speed=%.0f gainx=%.2f gainy=%.2f offset=%ld",
             (to.time - start) * 1000, (to.time - from.time) * 1000,
