@@ -549,22 +549,23 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
     // MARK: - GPT review on ac7049f7 (#532)
 
     /// The keyboard leaves the document just as the polish finishes: the parked standby
-    /// write is still in flight (the queue is held 2 s) when the final refusal comes.
-    /// The refusal is sent after it, never under it, and its 4 s dwell counts from that
-    /// send, so the notice is not cut short by the wait.
+    /// write has landed, but its ActivityKit call is still suspended (it returns 2 s
+    /// late) when the final refusal comes. The refusal is sent after it returns, never
+    /// under it, and its 4 s dwell counts from its own write.
     func testTheRefusalWaitsForAParkedStandbyWriteInFlight() async throws {
         try await driveToProcessing()
-        manager.delayVoiceNoteQueueForTests(2)
+        manager.slowNextVoiceNoteWriteForTests(2, context: "standby-awaitingOutcome")
         manager.parkAwaitingOutcome()
+        try await waitForPhase(.standby)
         manager.endWithResult(preview: preview, ending: .keptInDictus, afterParking: true)
         let posted = Date()
 
         try await waitUntil("the refusal is shown", timeout: 4) {
             self.liveActivity?.content.state.isNotInserted == true
         }
-        let shownAt = Date().timeIntervalSince(posted)
-        try await Task.sleep(for: .seconds(max(2 + LiveActivityReadyEnding.keptInDictus.displayDuration - 0.5 - shownAt, 0)))
-        XCTAssertEqual(liveActivity?.content.state.phase, .ready, "the dwell ran while the refusal waited in the queue")
+        XCTAssertGreaterThan(Date().timeIntervalSince(posted), 1.5, "the refusal was sent while the parked write was in flight")
+        try await Task.sleep(for: .seconds(LiveActivityReadyEnding.keptInDictus.displayDuration - 0.5))
+        XCTAssertEqual(liveActivity?.content.state.phase, .ready, "the dwell ran before the refusal's write returned")
         XCTAssertEqual(liveActivity?.content.state.isNotInserted, true)
 
         try await waitForPhase(.standby)
@@ -612,22 +613,29 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
     /// Dictation A's refusal waits in a held queue while dictation B records and is
     /// inserted on the same activity. When the queue drains, the phase and the activity
     /// match A's write again: it must still not be sent, since B was just inserted. The
-    /// first write sent returns 2 s late, so one that lands is seen.
+    /// first result sent returns 2 s late, so one that lands is seen. B's own result is
+    /// shown, then the pill goes back to standby.
     func testAnOlderRefusalIsNotSentOverTheNextDictationsResult() async throws {
         try await driveToProcessing()
         manager.delayVoiceNoteQueueForTests(3)
-        manager.slowNextVoiceNoteWriteForTests(2)
+        manager.slowNextVoiceNoteWriteForTests(2, context: "ready")
         manager.endWithResult(preview: preview, ending: .keptInDictus)
         try await driveToProcessing()
-        manager.endWithResult(preview: "Inséré.", ending: .result)
+        let inserted = "Inséré."
+        manager.endWithResult(preview: inserted, ending: .result)
 
         let deadline = Date().addingTimeInterval(6)
         var refusalShown = false
+        var resultShown = false
         while Date() < deadline {
-            if liveActivity?.content.state.isNotInserted == true { refusalShown = true }
+            let state = liveActivity?.content.state
+            if state?.isNotInserted == true { refusalShown = true }
+            if state?.phase == .ready, state?.transcriptionPreview == inserted, state?.notInserted != true { resultShown = true }
             try await Task.sleep(for: .milliseconds(50))
         }
         XCTAssertFalse(refusalShown, "the first dictation's refusal was sent over the second one's result")
+        XCTAssertTrue(resultShown, "the second dictation's result was not shown")
+        try await waitForPhase(.standby)
     }
 
     /// The refusal's write lands at once but its ActivityKit call returns 5 s later.
@@ -635,7 +643,7 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
     /// return: the activity must not end, or go back to standby, under the write.
     func testTheRefusalsDwellAndDeferredEndWaitForItsWrite() async throws {
         try await driveToProcessing()
-        manager.slowNextVoiceNoteWriteForTests(5)
+        manager.slowNextVoiceNoteWriteForTests(5, context: "ready")
         manager.endWithResult(preview: preview, ending: .keptInDictus)
         try await waitUntil("the refusal lands") { self.liveActivity?.content.state.isNotInserted == true }
         NotificationCenter.default.post(name: .dictusWarmStateReleased, object: nil)
@@ -654,11 +662,7 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         try await driveToProcessing()
         manager.parkAwaitingOutcome()
         manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
-        try await waitUntil("the parked pill shows the ring") {
-            self.liveActivity?.content.state.phase == .standby && self.liveActivity?.content.state.voiceNote != nil
-        }
-        try await Task.sleep(for: .milliseconds(300))
-        manager.slowNextVoiceNoteWriteForTests(5)
+        manager.slowNextVoiceNoteWriteForTests(5, context: "alert-after-handoff")
         manager.endParking(firePendingAlert: true)
         try await waitUntil("the alert lands") { self.liveActivity?.content.state.voiceNote?.isAlerting == true }
         NotificationCenter.default.post(name: .dictusWarmStateReleased, object: nil)
@@ -667,6 +671,58 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         XCTAssertNotNil(liveActivity, "the release ended the activity while the alert's write was in flight")
 
         try await waitUntil("then the release is carried out", timeout: 6) { self.liveActivity == nil }
+    }
+
+    // MARK: - CodeRabbit on 9dcf5c19 (#532)
+
+    /// A deferred alert's ActivityKit call returns late (3 s), and meanwhile a newer
+    /// dictation's hand-off fires its own deferred alert, whose call returns later still
+    /// (8 s). The older alert's return must leave the newer alert's hold and layout
+    /// alone: its layout reset, due 6 s after it, would clear the newer alert's layout.
+    func testAnOlderDeferredAlertsReturnLeavesANewerAlertAlone() async throws {
+        try await driveToProcessing()
+        manager.parkAwaitingOutcome()
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
+        manager.slowNextVoiceNoteWriteForTests(3, context: "alert-after-handoff")
+        manager.slowNextVoiceNoteWriteForTests(8, context: "alert-after-handoff")
+        manager.endParking(firePendingAlert: true)
+        try await waitUntil("the first alert lands") { self.liveActivity?.content.state.voiceNote?.isAlerting == true }
+
+        try await driveToProcessing()
+        manager.parkAwaitingOutcome()
+        let newer: [VoiceNoteSegment] = [.ready, .ready]
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: newer), alert: true)
+        manager.endParking(firePendingAlert: true)
+        try await waitUntil("the newer alert lands", timeout: 6) {
+            self.liveActivity?.content.state.voiceNote?.segments == newer
+                && self.liveActivity?.content.state.voiceNote?.isAlerting == true
+        }
+        // The newer alert's call returns about 8 s after it landed; 9 s is past it.
+        try await Task.sleep(for: .seconds(9))
+        XCTAssertEqual(liveActivity?.content.state.voiceNote?.isAlerting, true, "the older alert's return cleared the newer alert's layout")
+    }
+
+    /// A batch's alert waits in the queue (held 2 s) when a new batch arrives, which
+    /// discards it and pushes the new ring, as `VoiceNoteIslandDriver.arrived` does.
+    /// The old alert must not be sent when the queue drains. The ring update waits 1 s
+    /// behind it, so an alert sent would be seen.
+    func testADiscardedBatchsQueuedAlertIsNotSent() async throws {
+        try await driveToProcessing()
+        manager.parkAwaitingOutcome()
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
+        manager.delayVoiceNoteQueueForTests(2)
+        manager.endParking(firePendingAlert: true)
+        manager.discardPendingVoiceNoteAlert()
+        manager.delayVoiceNoteQueueForTests(1)
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready, .pending]))
+
+        let deadline = Date().addingTimeInterval(4.5)
+        var alerted = false
+        while Date() < deadline {
+            if liveActivity?.content.state.voiceNote?.isAlerting == true { alerted = true }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        XCTAssertFalse(alerted, "the discarded batch's alert was sent")
     }
 
     // MARK: - Helpers

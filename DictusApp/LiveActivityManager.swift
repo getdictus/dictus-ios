@@ -169,6 +169,8 @@ class LiveActivityManager {
     private var pendingVoiceNoteAlert = false
     /// Bumped by each voice note alert queued and each batch discarded: a dropped alert re-defers only if still current.
     private var voiceNoteAlertGeneration = 0
+    /// Bumped by each batch discarded: an alert of an earlier batch still in the queue is not sent.
+    private var voiceNoteBatchGeneration = 0
     /// Bumped when a recording takes the activity: an earlier dictation's result still in
     /// the queue is not sent, and its dwell not started, over the newer one (#532 review).
     private var dictationGeneration = 0
@@ -193,8 +195,8 @@ class LiveActivityManager {
     private var voiceNoteHeldUpdate = false
     /// Which alert's layout reset is the latest: an older one must not clear a newer alert.
     private var alertLayoutResetGeneration = 0
-    /// For the hosted tests: how late the next write sent from the queue returns.
-    private var slowNextWriteForTests: TimeInterval?
+    /// For the hosted tests: how late the next writes of each context return.
+    private var slowWritesForTests: [String: [TimeInterval]] = [:]
 
     /// When the voice note ready state stops being shown (#620 decision 4). Used when
     /// the engine is released first: the activity then ends with its final content and
@@ -1184,7 +1186,7 @@ extension LiveActivityManager {
         let sequence = voiceNoteUpdateSequence
         let isVoiceNoteAlert = alert != nil && phase == .standby
         if isVoiceNoteAlert { voiceNoteAlertGeneration += 1 }
-        let generation = voiceNoteAlertGeneration
+        let generation = voiceNoteAlertGeneration, batch = voiceNoteBatchGeneration
         let previous = voiceNoteUpdateChain
         let staleDate = Date().addingTimeInterval(staleInterval)
         PersistentLog.log(.diagnosticProbe(
@@ -1198,10 +1200,11 @@ extension LiveActivityManager {
             // activity. A voice note alert also waits while a newer hand-off is parked.
             // One dropped that way waits for the next eligible return to standby, as one
             // raised during a dictation does (#620 decision 5), unless a newer alert was
-            // queued or its batch discarded since: that one is current.
+            // queued or its batch discarded since: that one is current. An alert whose
+            // batch was discarded while it waited is not sent at all (#532 review).
             guard self.currentPhase == phase, self.currentActivity?.id == activity.id,
                   dictation.map({ $0 == self.dictationGeneration }) ?? true,
-                  !isVoiceNoteAlert || !self.handoffHold.defersVoiceNoteAlerts else {
+                  !isVoiceNoteAlert || (batch == self.voiceNoteBatchGeneration && !self.handoffHold.defersVoiceNoteAlerts) else {
                 if isVoiceNoteAlert, generation == self.voiceNoteAlertGeneration { self.pendingVoiceNoteAlert = true }
                 PersistentLog.log(.diagnosticProbe(
                     component: "VoiceNote", instanceID: "island", action: "update-dropped",
@@ -1215,8 +1218,8 @@ extension LiveActivityManager {
             } else {
                 await activity.update(.init(state: state, staleDate: staleDate))
             }
-            if let slow = self.slowNextWriteForTests {
-                self.slowNextWriteForTests = nil
+            if let slow = self.slowWritesForTests[context]?.first {
+                self.slowWritesForTests[context]?.removeFirst()
                 try? await Task.sleep(for: .seconds(slow))
             }
             // After the write (#532 review): a dwell or alert window started before it
@@ -1242,16 +1245,18 @@ extension LiveActivityManager {
         }
     }
 
-    /// For the hosted tests: the next write sent from the queue returns `seconds` after
-    /// it landed, as a suspended ActivityKit call would. Nothing in the app calls it.
-    func slowNextVoiceNoteWriteForTests(_ seconds: TimeInterval) {
-        slowNextWriteForTests = seconds
+    /// For the hosted tests: the next write of `context` sent from the queue (one per
+    /// call, in order) returns `seconds` after it landed, as a suspended ActivityKit
+    /// call would. Nothing in the app calls it.
+    func slowNextVoiceNoteWriteForTests(_ seconds: TimeInterval, context: String) {
+        slowWritesForTests[context, default: []].append(seconds)
     }
 
     /// Drop an alert deferred for an earlier batch (see `VoiceNoteIslandDriver.arrived`).
     func discardPendingVoiceNoteAlert() {
         pendingVoiceNoteAlert = false
         voiceNoteAlertGeneration += 1
+        voiceNoteBatchGeneration += 1
     }
 
     /// The deferred alert, if one is waiting and there is still a ring to show.
@@ -1469,6 +1474,9 @@ extension LiveActivityManager: PolishHandoffIsland {
                 }
                 return self.closeAlertWindow(window)
             }
+            // A newer deferred alert took the hold and the layout while this write was
+            // suspended (#532 review): they are its own now.
+            guard self.handoffHold.alertWindow == window else { return }
             self.voiceNoteAlertHoldUntil = Date().addingTimeInterval(Self.alertHoldInterval)
             if self.voiceNoteHeldUpdate {
                 // Its flush was timed against the open-ended hold: time it to this window.
