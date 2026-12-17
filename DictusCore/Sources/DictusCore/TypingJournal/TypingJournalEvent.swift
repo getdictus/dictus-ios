@@ -52,7 +52,8 @@ public enum TypingJournalOutcome: String, Equatable, Sendable {
     /// applied (#993): close readings it would not pick between, or two accented
     /// spellings as likely as each other (#994).
     case offered
-    /// The user had refused a correction at this place, so the word was kept (#872).
+    /// The user had refused the correction of this very word at this place, so it was kept
+    /// (#872, #1264).
     case refusedHere = "refused-here"
     /// A correction was decided and then aborted by the boundary check (#191).
     case aborted

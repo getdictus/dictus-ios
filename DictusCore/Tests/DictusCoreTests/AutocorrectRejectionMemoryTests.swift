@@ -1,5 +1,6 @@
 // DictusCore/Tests/DictusCoreTests/AutocorrectRejectionMemoryTests.swift
-// A refused autocorrection is not made again at the same place (#872).
+// A refused autocorrection is not made again at the same place (#872), and only the word
+// it was made on is kept there (#1264).
 //
 // Each test feeds the memory the contexts the keyboard bridge passes it, in the
 // order a user produces them. The scenario numbers are the ones of the Apple vs
@@ -35,12 +36,11 @@ final class AutocorrectRejectionMemoryTests: XCTestCase {
 
     /// Dictus applies `typed` → `corrected` at the end of `context`, which ends with `typed`.
     private func applyCorrection(_ context: String, to corrected: String) {
-        guard let (prefix, _) = AutocorrectRejectionMemory.wordAtCursor(context: context) else {
+        guard let (prefix, word) = AutocorrectRejectionMemory.wordAtCursor(context: context) else {
             return XCTFail("no word at the end of \"\(context)\"")
         }
-        XCTAssertEqual(memory.commit(prefix: prefix, word: String(context[prefix.endIndex...]),
-                                     proposedCorrection: corrected), .correct)
-        memory.correctionApplied(prefix: prefix, corrected: corrected)
+        XCTAssertEqual(memory.commit(prefix: prefix, word: word, proposedCorrection: corrected), .correct)
+        memory.correctionApplied(prefix: prefix, typed: word, corrected: corrected)
     }
 
     /// Backspaces from `start` down to `end`, one character at a time, as the bridge
@@ -57,27 +57,28 @@ final class AutocorrectRejectionMemoryTests: XCTestCase {
 
     // MARK: - Erasing a correction and typing again at the same place
 
-    func testRetypingTheSameWordAfterErasingTheCorrectionKeepsAndLearnsIt() {
+    func testRetypingTheSameWordAfterErasingTheCorrectionKeepsAndCountsIt() {
         // Scenario 3: `la montagnr` → montagne, word erased, `montagnr` typed again.
         applyCorrection("la montagnr", to: "montagne")
         erase(from: "la montagne ", to: "la ")
 
-        XCTAssertEqual(commit("la montagnr", proposing: "montagne"), .keepAndLearn)
+        XCTAssertEqual(commit("la montagnr", proposing: "montagne"), .keepInsisted(countUsage: true))
     }
 
-    func testRetypingANearbyWordAfterErasingTheCorrectionKeepsAndLearnsIt() {
-        // Scenario 4: `le soleik` → soleil, word erased, `soleiq` typed instead.
+    func testRetypingANearbyWordAfterErasingTheCorrectionKeepsItAndTeachesNothing() {
+        // Scenario 4: `le soleik` → soleil, word erased, `soleiq` typed instead. The only
+        // correction is the one just refused: the word stays, and is not learned (#1264).
         applyCorrection("le soleik", to: "soleil")
         erase(from: "le soleil ", to: "le ")
 
-        XCTAssertEqual(commit("le soleiq", proposing: "soleil"), .keepAndLearn)
+        XCTAssertEqual(commit("le soleiq", proposing: "soleil"), .keep(countUsage: false))
     }
 
     func testErasingOneLetterOfTheCorrectionIsARefusal() {
         applyCorrection("la montagnr", to: "montagne")
         erase(from: "la montagne ", to: "la montagn")
 
-        XCTAssertEqual(commit("la montagnr", proposing: "montagne"), .keepAndLearn)
+        XCTAssertEqual(commit("la montagnr", proposing: "montagne"), .keepInsisted(countUsage: true))
     }
 
     func testErasingOnlyTheSpaceAfterTheCorrectionIsNotARefusal() {
@@ -104,7 +105,7 @@ final class AutocorrectRejectionMemoryTests: XCTestCase {
         applyCorrection("la montagnr", to: "montagne")
 
         XCTAssertEqual(memory.textDeleted(before: "la montagne ", after: "la "), "montagne")
-        XCTAssertEqual(commit("la montagnr", proposing: "montagne"), .keepAndLearn)
+        XCTAssertEqual(commit("la montagnr", proposing: "montagne"), .keepInsisted(countUsage: true))
     }
 
     func testTheMemorySurvivesErasingTheSpaceBeforeTheWord() {
@@ -112,14 +113,14 @@ final class AutocorrectRejectionMemoryTests: XCTestCase {
         applyCorrection("la plagr", to: "plage")
         erase(from: "la plage ", to: "la")
 
-        XCTAssertEqual(commit("la plagr", proposing: "plage"), .keepAndLearn)
+        XCTAssertEqual(commit("la plagr", proposing: "plage"), .keepInsisted(countUsage: true))
     }
 
     func testTheMemorySurvivesTheNextWords() {
         // `rejectedWords` was emptied at the start of the next word; this is not.
         applyCorrection("la montagnr", to: "montagne")
         erase(from: "la montagne ", to: "la ")
-        XCTAssertEqual(commit("la montagnr", proposing: "montagne"), .keepAndLearn)
+        XCTAssertEqual(commit("la montagnr", proposing: "montagne"), .keepInsisted(countUsage: true))
         XCTAssertEqual(commit("la montagnr est", proposing: nil), .keep(countUsage: true))
         XCTAssertEqual(commit("la montagnr est haute", proposing: nil), .keep(countUsage: true))
 
@@ -176,7 +177,7 @@ final class AutocorrectRejectionMemoryTests: XCTestCase {
         // so no backspace and no new document told the memory the text was gone.
         applyCorrection("la voitude", to: "voiture")
         erase(from: "la voiture ", to: "la ")
-        XCTAssertEqual(commit("la voitude", proposing: "voiture"), .keepAndLearn)
+        XCTAssertEqual(commit("la voitude", proposing: "voiture"), .keepInsisted(countUsage: true))
 
         memory.documentEmptied()
         XCTAssertEqual(commit("la maisob", proposing: "maison"), .correct)
@@ -202,7 +203,7 @@ final class AutocorrectRejectionMemoryTests: XCTestCase {
         erase(from: "la montagne ", to: "la ")
 
         memory.enter(document: "doc-A")
-        XCTAssertEqual(commit("la montagnr", proposing: "montagne"), .keepAndLearn)
+        XCTAssertEqual(commit("la montagnr", proposing: "montagne"), .keepInsisted(countUsage: true))
     }
 
     func testAKeyIsTheEndOfTheTextBeforeTheWord() {
@@ -221,8 +222,9 @@ final class AutocorrectRejectionMemoryTests: XCTestCase {
         applyCorrection("la montagnr", to: "montagne")
         erase(from: "la montagne ", to: "la ")
 
-        XCTAssertFalse(memory.previewsCorrection(context: "la montagnr"))
-        XCTAssertTrue(memory.previewsCorrection(context: "la montagnr. Une montagnr"))
+        XCTAssertEqual(memory.retype(context: "la montagnr"),
+                       AutocorrectRetype(isIdentical: true, excluded: ["montagne"]))
+        XCTAssertNil(memory.retype(context: "la montagnr. Une montagnr"))
         XCTAssertEqual(commit("la montagnr. Une montagnr", proposing: "montagne"), .correct,
                        "the bar previews what space does")
     }
@@ -230,11 +232,11 @@ final class AutocorrectRejectionMemoryTests: XCTestCase {
     // MARK: - #993: a typo the bar offered corrections for is not learned by keeping it
 
     /// What the bridge's learning site does with a decision: a counted keep goes to
-    /// `recordUsage`, a refusal to `learn`, anything else teaches nothing.
+    /// `recordUsage`, an undone correction to `learn`, anything else teaches nothing.
     private func teaches(_ decision: AutocorrectRejectionMemory.Decision) -> Bool {
         switch decision {
-        case .keep(countUsage: true), .keepAndLearn: return true
-        case .keep(countUsage: false), .correct: return false
+        case .keep(countUsage: true), .keepInsisted(countUsage: true), .keepAndLearn: return true
+        case .keep(countUsage: false), .keepInsisted(countUsage: false), .correct: return false
         }
     }
 
@@ -307,12 +309,12 @@ final class AutocorrectRejectionMemoryTests: XCTestCase {
         XCTAssertNil(memory.movingOn(context: "le batrau"))
     }
 
-    func testUndoThenEditingLearnsTheEditNotTheTypo() {
+    func testUndoThenEditingLearnsNeitherTheEditNorTheTypo() {
         // Scenario 5: `crayin` → crayon, Undo, erase the space and `n`, type `m`.
         applyCorrection("un crayin", to: "crayon")
         memory.correctionUndone(prefix: "un ", original: "crayin")
 
-        XCTAssertEqual(commit("un crayim", proposing: "crayon"), .keepAndLearn)
+        XCTAssertEqual(commit("un crayim", proposing: "crayon"), .keep(countUsage: false))
         // `crayin` is never handed back to be learned: moving on past `crayim` is
         // not moving on past the restored word.
         XCTAssertNil(memory.movingOn(context: "un crayim "))
@@ -333,7 +335,7 @@ final class AutocorrectRejectionMemoryTests: XCTestCase {
         applyCorrection("un crayin", to: "crayon")
         memory.correctionUndone(prefix: "un ", original: "crayin")
 
-        XCTAssertEqual(commit("un crayon", proposing: nil), .keep(countUsage: true))
+        XCTAssertEqual(commit("un crayon", proposing: nil), .keep(countUsage: false))
         XCTAssertNil(memory.movingOn(context: "un crayon "))
     }
 
@@ -344,7 +346,7 @@ final class AutocorrectRejectionMemoryTests: XCTestCase {
         // the position is remembered as refused too.
         XCTAssertTrue(memory.typedWordKept(prefix: "La ", word: "musiqur", rowWord: "musiqur"))
         XCTAssertTrue(memory.isRejected(prefix: "La "))
-        XCTAssertEqual(commit("La musiqur", proposing: "musique"), .keepAndLearn)
+        XCTAssertEqual(commit("La musiqur", proposing: "musique"), .keepInsisted(countUsage: true))
     }
 
     func testAStaleCorrectionsRowRefusesNothing() {
@@ -429,15 +431,15 @@ final class AutocorrectRejectionMemoryTests: XCTestCase {
     }
 
     /// Erasing into `Zofiak` refuses it, like any correction: `zofiak` typed
-    /// again at that place is kept and learned.
+    /// again at that place is kept.
     func testARefusedLexiconCasingStaysRefused() {
         XCTAssertEqual(commit("le zofiak", proposing: "Zofiak", allowsCasingChange: true), .correct)
-        memory.correctionApplied(prefix: "le ", corrected: "Zofiak")
+        memory.correctionApplied(prefix: "le ", typed: "zofiak", corrected: "Zofiak")
         erase(from: "le Zofiak ", to: "le Zofia")
         erase(from: "le Zofia", to: "le ")
         XCTAssertEqual(
             commit("le zofiak", proposing: "Zofiak", allowsCasingChange: true),
-            .keepAndLearn
+            .keepInsisted(countUsage: true)
         )
     }
 }

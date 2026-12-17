@@ -280,7 +280,7 @@ final class EnglishContextChoiceTests: XCTestCase {
         let outcome = AutocorrectCountingSite.apply(editor: document, word: revision.span,
                                                     correction: revision.replacement, mirror: MirrorSyncState())
         XCTAssertEqual(outcome, .applied(deleted: revision.span.count))
-        memory.correctionApplied(prefix: prefix, corrected: revision.replacement)
+        memory.correctionApplied(prefix: prefix, typed: revision.span, corrected: revision.replacement)
         XCTAssertEqual(document.text, "We'll see ")
 
         // Undo: the chip deletes the correction and its space, then writes the original.
@@ -300,10 +300,10 @@ final class EnglishContextChoiceTests: XCTestCase {
         let memory = AutocorrectRejectionMemory()
         memory.enter(document: "doc")
         let prefix: Substring = "ok "
-        memory.correctionApplied(prefix: prefix, corrected: "it's")
+        memory.correctionApplied(prefix: prefix, typed: "its", corrected: "it's")
         memory.correctionUndone(prefix: prefix, original: "its")
         XCTAssertEqual(memory.commit(prefix: prefix, word: "its raining", proposedCorrection: "it's raining",
-                                     countable: false), .keepAndLearn)
+                                     countable: false), .keepInsisted(countUsage: true))
     }
 
     // MARK: - Helpers
