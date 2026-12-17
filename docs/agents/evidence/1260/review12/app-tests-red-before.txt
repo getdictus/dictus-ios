@@ -1,0 +1,17 @@
+2026-12-17 16:01:11.918638+0100 DictusApp[28209:64071700] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": L’opération n’a pas pu s’achever. (XPC.XPCRichError erreur 1.); underlying error: Underlying connection was invalidated. Reason: Connection init failed at lookup with error 3 - No such process
+Test Suite 'Selected tests' started at 2026-12-17 16:01:14.302.
+Test Suite 'DictusAppTests.xctest' started at 2026-12-17 16:01:14.306.
+Test Suite 'HandoffIslandHoldLiveActivityTests' started at 2026-12-17 16:01:14.306.
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testADiscardedBatchsQueuedAlertIsNotSent]' started.
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:725: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testADiscardedBatchsQueuedAlertIsNotSent] : XCTAssertFalse failed - the discarded batch's alert was sent
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testADiscardedBatchsQueuedAlertIsNotSent]' failed (5.548 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnOlderDeferredAlertsReturnLeavesANewerAlertAlone]' started.
+unrecognised property keyunrecognised property key/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:702: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnOlderDeferredAlertsReturnLeavesANewerAlertAlone] : XCTAssertEqual failed: ("Optional(false)") is not equal to ("Optional(true)") - the older alert's return cleared the newer alert's layout
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnOlderDeferredAlertsReturnLeavesANewerAlertAlone]' failed (12.807 seconds).
+Test Suite 'HandoffIslandHoldLiveActivityTests' failed at 2026-12-17 16:01:32.665.
+	 Executed 2 tests, with 2 failures (0 unexpected) in 18.355 (18.358) seconds
+Test Suite 'DictusAppTests.xctest' failed at 2026-12-17 16:01:32.668.
+	 Executed 2 tests, with 2 failures (0 unexpected) in 18.355 (18.363) seconds
+Test Suite 'Selected tests' failed at 2026-12-17 16:01:32.668.
+	 Executed 2 tests, with 2 failures (0 unexpected) in 18.355 (18.366) seconds
+** TEST FAILED **
