@@ -1,0 +1,9 @@
+# testADroppedAlertLeavesTheReplacementsHoldAlone, with only the window-ownership check reverted
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:599: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testADroppedAlertLeavesTheReplacementsHoldAlone] : failed: caught error: "timed out waiting: the replacement's alert is sent"
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testADroppedAlertLeavesTheReplacementsHoldAlone]' failed (9.995 seconds).
+** TEST FAILED **
+
+# testAnOlderLayoutResetDoesNotRunWhileALaterAlertWaits, with only the queue-time invalidation reverted
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:557: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnOlderLayoutResetDoesNotRunWhileALaterAlertWaits] : XCTAssertEqual failed: ("Optional(false)") is not equal to ("Optional(true)") - the older reset cleared the later alert's layout
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnOlderLayoutResetDoesNotRunWhileALaterAlertWaits]' failed (9.952 seconds).
+** TEST FAILED **
