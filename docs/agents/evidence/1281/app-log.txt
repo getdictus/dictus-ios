@@ -1,2 +1,3 @@
-[2026-12-16T19:20:43Z] DEBUG   [keyboard] <APP> diagnosticProbe component=VoiceNote instanceID=queue action=deleteFailed details=reason=deletedInHistory error=queueNotWritten
-[2026-12-16T19:22:33Z] DEBUG   [keyboard] <APP> diagnosticProbe component=VoiceNote instanceID=queue action=deleteFailed details=reason=historyCleared error=queueNotWritten
+[2026-12-17T09:09:31Z] DEBUG   [keyboard] <APP> diagnosticProbe component=VoiceNote instanceID=queue action=deleteFailed details=reason=deletedInHistory error=queueNotWritten
+[2026-12-17T09:10:16Z] DEBUG   [keyboard] <APP> diagnosticProbe component=VoiceNote instanceID=queue action=deleteFailed details=reason=historyCleared error=queueNotWritten
+[2026-12-17T09:10:26Z] DEBUG   [keyboard] <APP> diagnosticProbe component=VoiceNote instanceID=queue action=deleteFailed details=reason=historyCleared error=journalNotCleared

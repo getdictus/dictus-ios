@@ -1,19 +1,34 @@
-	 Executed 1 test, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
-	 Executed 15 tests, with 0 failures (0 unexpected) in 1.173 (1.175) seconds
-	 Executed 16 tests, with 0 failures (0 unexpected) in 1.179 (1.181) seconds
-Test Case '-[TranscriptionHistoryStoreTests testAppendingAnIdAlreadyInHistoryKeepsTheRecordThatIsThere]' passed (0.006 seconds).
-Test Case '-[VoiceNoteLedgerTests testAClearKeepsEverythingWhenTheQueueCannotBeWritten]' passed (0.009 seconds).
-Test Case '-[VoiceNoteLedgerTests testAClearTakesTheNoteSavedSinceTheScreenWasDrawn]' passed (0.009 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+	 Executed 21 tests, with 0 failures (0 unexpected) in 1.167 (1.168) seconds
+	 Executed 29 tests, with 0 failures (0 unexpected) in 1.195 (1.196) seconds
+	 Executed 29 tests, with 0 failures (0 unexpected) in 1.195 (1.197) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.024 (0.025) seconds
+Test Case '-[ClearHistoryTests testAHistoryAloneIsSomethingToDelete]' passed (0.003 seconds).
+Test Case '-[ClearHistoryTests testAJournalAloneIsSomethingToDelete]' passed (0.002 seconds).
+Test Case '-[ClearHistoryTests testAJournalThatCannotBeClearedIsReportedAndCanBeRetried]' passed (0.008 seconds).
+Test Case '-[ClearHistoryTests testClearEmptiesTheHistoryAndTheJournal]' passed (0.005 seconds).
+Test Case '-[ClearHistoryTests testClearEmptiesTheJournalWhenTheHistoryIsEmpty]' passed (0.003 seconds).
+Test Case '-[ClearHistoryTests testNothingLeftAfterClearing]' passed (0.004 seconds).
+Test Case '-[ClearHistoryTests testNothingToDeleteWithoutHistoryOrJournal]' passed (0.000 seconds).
+Test Case '-[TranscriptionHistoryStoreTests testAppendingAnIdAlreadyInHistoryKeepsTheRecordThatIsThere]' passed (0.003 seconds).
+Test Case '-[VoiceNoteLedgerTests testAClearKeepsEverythingWhenTheQueueCannotBeWritten]' passed (0.008 seconds).
+Test Case '-[VoiceNoteLedgerTests testAClearKeepsTheRecordsWhenTheKeyboardStillHasANote]' passed (0.008 seconds).
+Test Case '-[VoiceNoteLedgerTests testAClearTakesTheNoteSavedSinceTheScreenWasDrawn]' passed (0.008 seconds).
 Test Case '-[VoiceNoteLedgerTests testADeleteAskedRightAfterTheMembershipCheckWins]' passed (0.525 seconds).
-Test Case '-[VoiceNoteLedgerTests testADeleteKeepsTheRecordWhenTheQueueCannotBeWritten]' passed (0.016 seconds).
-Test Case '-[VoiceNoteLedgerTests testADeletionHistoryCannotWriteIsReportedAndKeepsTheRecords]' passed (0.006 seconds).
-Test Case '-[VoiceNoteLedgerTests testADictationIsDeletedWhateverTheQueue]' passed (0.012 seconds).
-Test Case '-[VoiceNoteLedgerTests testAFinishedNoteIsSavedLeavesTheQueueAndReachesTheKeyboard]' passed (0.006 seconds).
-Test Case '-[VoiceNoteLedgerTests testANoteDeletedAfterAFailedQueueWriteDoesNotComeBack]' passed (0.008 seconds).
+Test Case '-[VoiceNoteLedgerTests testADeleteKeepsTheRecordWhenTheKeyboardStillHasTheNote]' passed (0.007 seconds).
+Test Case '-[VoiceNoteLedgerTests testADeleteKeepsTheRecordWhenTheQueueCannotBeWritten]' passed (0.007 seconds).
+Test Case '-[VoiceNoteLedgerTests testADeletionFromAHistoryThatCannotBeReadIsReported]' passed (0.005 seconds).
+Test Case '-[VoiceNoteLedgerTests testADeletionHistoryCannotWriteIsReportedAndKeepsTheRecords]' passed (0.003 seconds).
+Test Case '-[VoiceNoteLedgerTests testADictationIsDeletedWhateverTheQueue]' passed (0.007 seconds).
+Test Case '-[VoiceNoteLedgerTests testAFinishedNoteIsSavedLeavesTheQueueAndReachesTheKeyboard]' passed (0.005 seconds).
+Test Case '-[VoiceNoteLedgerTests testANoteDeletedAfterAFailedQueueWriteDoesNotComeBack]' passed (0.006 seconds).
 Test Case '-[VoiceNoteLedgerTests testANoteDeletedDuringItsTranscriptionIsNotSaved]' passed (0.007 seconds).
-Test Case '-[VoiceNoteLedgerTests testANoteWhoseSidecarStayedInTheInboxDoesNotComeBack]' passed (0.006 seconds).
+Test Case '-[VoiceNoteLedgerTests testANoteNeitherStoreCouldWriteIsTranscribedAgain]' passed (0.007 seconds).
+Test Case '-[VoiceNoteLedgerTests testANoteWhoseSidecarStayedInTheInboxDoesNotComeBack]' passed (0.005 seconds).
 Test Case '-[VoiceNoteLedgerTests testARecordKeptAfterAFailedQueueWriteIsNotSavedTwice]' passed (0.007 seconds).
-Test Case '-[VoiceNoteLedgerTests testASaveAskedDuringAClearWaitsForItsEnd]' passed (0.532 seconds).
-Test Case '-[VoiceNoteLedgerTests testClearingHistoryAfterAFailedQueueWriteBringsNothingBack]' passed (0.013 seconds).
-Test Case '-[VoiceNoteLedgerTests testClearingReachesARecordThatNeverMadeItToTheFile]' passed (0.010 seconds).
-Test Case '-[VoiceNoteLedgerTests testWithHistoryOffTheQueueKeepsTheTranscript]' passed (0.007 seconds).
+Test Case '-[VoiceNoteLedgerTests testASaveAskedDuringAClearWaitsForItsEnd]' passed (0.526 seconds).
+Test Case '-[VoiceNoteLedgerTests testASidecarThatCannotBeCheckedKeepsTheRecord]' passed (0.006 seconds).
+Test Case '-[VoiceNoteLedgerTests testATranscriptHistoryCouldNotWriteStaysInTheQueue]' passed (0.005 seconds).
+Test Case '-[VoiceNoteLedgerTests testClearingHistoryAfterAFailedQueueWriteBringsNothingBack]' passed (0.007 seconds).
+Test Case '-[VoiceNoteLedgerTests testClearingReachesARecordThatNeverMadeItToTheFile]' passed (0.005 seconds).
+Test Case '-[VoiceNoteLedgerTests testWithHistoryOffTheQueueKeepsTheTranscript]' passed (0.004 seconds).
