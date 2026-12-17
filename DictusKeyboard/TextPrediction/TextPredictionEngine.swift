@@ -28,7 +28,8 @@ class TextPredictionEngine {
     /// The space bar (main thread) asks `textChecker` too since #1102, while completions run
     /// on the suggestion queue; `UITextChecker` is not documented as thread-safe.
     private let textCheckerLock = NSLock()
-    private var frequencyDict = FrequencyDictionary()
+    // Readable: `SuggestionState.setLanguage` hands its words to `LearnedWordDoubts` (#1297).
+    private(set) var frequencyDict = FrequencyDictionary()
     // Not private: `ElisionLetterAutocorrect.swift` reads it (#1079).
     let aospTrieEngine = AOSPTrieEngine()
     private var language: String = "fr"
@@ -428,11 +429,14 @@ class TextPredictionEngine {
             wordToCheck = lowered
             apostrophePrefix = nil
         }
+        // A learned word is kept as typed, unless it was learned on repetition alone and sits
+        // near a common word (#1297): that word is then offered, never applied.
         if UserDictionary.shared.isLearned(wordToCheck) {
+            let near = LearnedWordDoubts.shared.nearWord(for: wordToCheck).flatMap { allowsElided($0, after: apostrophePrefix) ? $0 : nil }
             #if DEBUG
-            AutocorrectDebugLog.autocorrectSkipped(word: word, reason: "user-learned")
+            AutocorrectDebugLog.autocorrectSkipped(word: word, reason: near == nil ? "user-learned" : "user-learned-doubtful")
             #endif
-            return nil  // User-learned word: no correction needed
+            return near.map { CheckedWord(.suggest([Self.capitalized((apostrophePrefix ?? "") + $0, like: word)])) }
         }
 
         // Accent restoration runs BEFORE wordExists check.

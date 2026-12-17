@@ -23,6 +23,15 @@ import os
 ///    its own, so it buys the weaker evidence a second occurrence. A word typed again
 ///    after its correction was erased is counted here too (`noteInsistence`, #1264).
 ///
+/// WHERE A WORD COMES FROM (#1297):
+/// Beside each word, under a parallel key (`originKey`), `LearnedWordOrigin`: learned on
+/// repetition alone, or chosen (a `learn()`, or a refusal counted by `noteInsistence`).
+/// A word learned by repetition alone may be a typo the corrector had nothing for, typed
+/// twice: when it sits near a common word, the bar offers the correction again
+/// (`LearnedWordDoubts`), and picking it `picksToForget` times forgets the word
+/// (`notePickedCorrection`, counted under `correctionPicksKey`). A chosen word, and a word
+/// learned before origins were kept, stay protected.
+///
 /// HOW WORDS ARE FORGOTTEN:
 /// Three bounds, none of which needs the user to do anything (#287 decisions 6
 /// and 7 — there is deliberately no per-word removal UI, so an entry that should
@@ -357,30 +366,82 @@ public final class UserDictionary: @unchecked Sendable {
     /// construction — and expressing that would mean handing `UserDictionary` a
     /// `FrequencyProvider` to make the two call sites share a rule only one of
     /// them wants.
+    ///
+    /// `origin` (#1297): `.repetition` for a plain use. `.choice` when the use is a
+    /// refusal (`noteInsistence`): the word is then protected from now on, learned or
+    /// still pending, as with `learn()`.
     @discardableResult
-    public func recordUsage(_ word: String) -> Bool {
+    public func recordUsage(_ word: String, origin: LearnedWordOrigin = .repetition) -> Bool {
         let key = word.lowercased()
         guard !key.isEmpty, key.count > 1 else { return false }
-        return write { $0.recordUsage(key, typed: word, reporting: &$1) }
+        return write { $0.recordUsage(key, typed: word, origin: origin, reporting: &$1) }
     }
 
-    // MARK: - Origins (#1297) — stubs, the behaviour comes with the fix
+    // MARK: - Origins and picks (#1297)
 
-    public func origin(of word: String) -> LearnedWordOrigin? { nil }
+    /// Where `word` comes from, or nil when the store does not know (a word learned
+    /// before origins were kept, or typed only once). See `LearnedWordOrigin`.
+    public func origin(of word: String) -> LearnedWordOrigin? {
+        let key = word.lowercased()
+        return read { $0.origins[key].flatMap(LearnedWordOrigin.init(rawValue:)) }
+    }
 
-    public func isLearnedByRepetitionOnly(_ word: String) -> Bool { false }
+    /// Whether `word` is learned, and on repetition alone: the only learned word whose
+    /// correction the bar may offer again (`LearnedWordDoubts`). Every other learned
+    /// word, one with no known origin included, is protected.
+    public func isLearnedByRepetitionOnly(_ word: String) -> Bool {
+        let key = word.lowercased()
+        return read { $0.isLearnedByRepetitionOnly(key) }
+    }
 
-    public var wordsLearnedByRepetitionOnly: [String] { [] }
+    /// Every word `isLearnedByRepetitionOnly` says yes to. A snapshot.
+    public var wordsLearnedByRepetitionOnly: [String] {
+        read { store in store.origins.keys.filter { store.isLearnedByRepetitionOnly($0) } }
+    }
 
-    func correctionPicks(of word: String) -> Int { 0 }
+    /// How many times the correction offered for `word` was picked. Internal: the tests
+    /// read it, nothing else needs it.
+    func correctionPicks(of word: String) -> Int {
+        let key = word.lowercased()
+        return read { $0.picks[key] ?? 0 }
+    }
 
+    /// The user picked, in the bar, the correction offered for `word`, a word learned by
+    /// repetition. At `picksToForget` picks the word is forgotten, with everything kept
+    /// beside it, and the corrector takes it again. Returns true when it was forgotten.
+    /// Nothing happens for any other word: a protected word is never forgotten this way.
+    ///
+    /// WHY two picks and not one: a single tap can be a slip, and the word was typed at
+    /// least twice. Once is not enough to undo what two uses taught (#1297).
     @discardableResult
-    public func recordUsage(_ word: String, origin: LearnedWordOrigin) -> Bool { recordUsage(word) }
+    public func notePickedCorrection(for word: String) -> Bool {
+        let key = word.lowercased()
+        return write { $0.notePickedCorrection(key, reporting: &$1) }
+    }
 
-    @discardableResult
-    public func notePickedCorrection(for word: String) -> Bool { false }
+    /// Stamps `word` as used now, without counting a use. Nothing for a word not learned.
+    ///
+    /// WHY: when the bar offers corrections for a word, a space does not count it (#993).
+    /// A word learned by repetition that the bar questions would otherwise never be
+    /// stamped again, and would age out of the store (`staleAfterDays`) while the user
+    /// keeps typing it.
+    public func refreshLastUse(of word: String) {
+        let key = word.lowercased()
+        write { store, _ in store.refreshLastUse(key) }
+    }
 
-    public func refreshLastUse(of word: String) {}
+    /// A word the space bar kept as typed. `counted`: it is one more use (`recordUsage`),
+    /// the caller having checked the dictionary (#287). Otherwise, `offered`: the bar was
+    /// offering corrections for it, which a space does not count (#993); a learned word is
+    /// still stamped as used (`refreshLastUse`, #1297), the part after its apostrophe as
+    /// the corrector looks it up.
+    public func noteKept(_ word: String, counted: Bool, offered: Bool) {
+        if counted {
+            recordUsage(word)
+        } else if offered {
+            refreshLastUse(of: LearnedWordDoubts.learnedKey(of: word))
+        }
+    }
 
     /// Remove a learned word (e.g., user removes it from dictionary management UI).
     public func forget(_ word: String) {
@@ -532,6 +593,27 @@ private struct Store {
     /// word boundary, so it costs no write.
     var casingsChanged = false
 
+    /// Where each word comes from (#1297): `LearnedWordOrigin` raw values.
+    ///
+    /// INVARIANT: its keys are learned or pending words, and `repetition` sits on a
+    /// learned word only (a pending word may carry `choice`, a refusal made before its
+    /// second use). Every path that drops a word drops its origin, and the load repairs
+    /// the rest. A learned word missing from here was learned before #1297: protected.
+    var origins: [String: String] = [:]
+
+    /// Whether `origins` changed since it was last written, as `casingsChanged`.
+    var originsChanged = false
+
+    /// How many times the bar's correction was picked for a word learned by repetition
+    /// (#1297).
+    ///
+    /// INVARIANT: its keys are learned words whose origin is `repetition`, and its
+    /// values are positive. A choice drops the word's entry, and the load repairs the rest.
+    var picks: [String: Int] = [:]
+
+    /// Whether `picks` changed since it was last written, as `casingsChanged`.
+    var picksChanged = false
+
     /// Moves on with every `UserDictionary.write` that runs, whether or not it changed
     /// anything. A conditional write that is refused (`write(ifStillAt:)`) does not
     /// move it. It is never stored: it only lets a caller that worked outside the
@@ -555,6 +637,8 @@ private struct Store {
         let usageCount = learnedWords[key] ?? 1
         lastUsed[key] = Self.nowStamp()
         noteCasing(of: key, typed: word)
+        // The user said they mean it (#1297): protected, a word learned by repetition too.
+        markChosen(key)
         // Remove from pending if it was being tracked
         pendingWords.removeValue(forKey: key)
         save(reporting: &reports)
@@ -564,12 +648,15 @@ private struct Store {
         return isNew
     }
 
-    mutating func recordUsage(_ key: String, typed word: String, reporting reports: inout Reports) -> Bool {
+    mutating func recordUsage(
+        _ key: String, typed word: String, origin: LearnedWordOrigin, reporting reports: inout Reports
+    ) -> Bool {
         // Already learned — just bump usage count
         if let learnedCount = learnedWords[key] {
             learnedWords[key] = learnedCount + 1
             lastUsed[key] = Self.nowStamp()
             noteCasing(of: key, typed: word)
+            if origin == .choice { markChosen(key) }
             save(reporting: &reports)
             return false
         }
@@ -577,12 +664,16 @@ private struct Store {
         // Increment pending counter, keeping the new value to decide below.
         let pendingCount = (pendingWords[key] ?? 0) + 1
         pendingWords[key] = pendingCount
+        // A refusal on a pending word is remembered, so the word is learned protected.
+        if origin == .choice { setOrigin(.choice, of: key) }
 
         if pendingCount >= UserDictionary.repetitionThreshold {
             // Threshold reached — promote to learned
             learnedWords[key] = pendingCount
             lastUsed[key] = Self.nowStamp()
             noteCasing(of: key, typed: word)
+            // Repetition alone (#1297), unless a refusal came while it was pending.
+            if origins[key] != LearnedWordOrigin.choice.rawValue { setOrigin(.repetition, of: key) }
             pendingWords.removeValue(forKey: key)
             save(reporting: &reports)
             reportLearned(key, usageCount: pendingCount, to: &reports)
@@ -591,7 +682,47 @@ private struct Store {
 
         boundPendingWords()
         AppGroup.defaults.set(pendingWords, forKey: UserDictionary.pendingKey)
+        saveSideKeys()
         return false
+    }
+
+    /// See `UserDictionary.notePickedCorrection(for:)`.
+    mutating func notePickedCorrection(_ key: String, reporting reports: inout Reports) -> Bool {
+        guard isLearnedByRepetitionOnly(key) else { return false }
+        let count = (picks[key] ?? 0) + 1
+        guard count >= UserDictionary.picksToForget else {
+            picks[key] = count
+            picksChanged = true
+            saveSideKeys()
+            return false
+        }
+        forget(key, reporting: &reports)
+        return true
+    }
+
+    /// See `UserDictionary.refreshLastUse(of:)`. Writes the stamps only.
+    mutating func refreshLastUse(_ key: String) {
+        guard learnedWords[key] != nil else { return }
+        lastUsed[key] = Self.nowStamp()
+        AppGroup.defaults.set(lastUsed, forKey: UserDictionary.lastUsedKey)
+    }
+
+    /// See `UserDictionary.isLearnedByRepetitionOnly(_:)`.
+    func isLearnedByRepetitionOnly(_ key: String) -> Bool {
+        learnedWords[key] != nil && origins[key] == LearnedWordOrigin.repetition.rawValue
+    }
+
+    private mutating func setOrigin(_ origin: LearnedWordOrigin, of key: String) {
+        guard origins[key] != origin.rawValue else { return }
+        origins[key] = origin.rawValue
+        originsChanged = true
+    }
+
+    /// The user chose `key` (#1297): protected from now on, and earlier picks of the
+    /// correction the bar offered for it no longer count.
+    private mutating func markChosen(_ key: String) {
+        setOrigin(.choice, of: key)
+        if picks.removeValue(forKey: key) != nil { picksChanged = true }
     }
 
     /// Keeps the probation pad bounded — see `maxPendingWords`.
@@ -603,7 +734,10 @@ private struct Store {
     /// extra occurrence, which is the cheapest possible failure for a memo pad.
     private mutating func boundPendingWords() {
         guard pendingWords.count > UserDictionary.maxPendingWords else { return }
+        // A refusal remembered on a pending word goes with the word (#1297).
+        let dropped = pendingWords.keys.filter { learnedWords[$0] == nil }
         pendingWords.removeAll()
+        dropSideEntries(of: dropped)
     }
 
     /// Keeps the form `typed` was written in for the learned word `key` (#1090).
@@ -614,11 +748,14 @@ private struct Store {
         casingsChanged = true
     }
 
-    /// Drops the casings of words no longer learned. Called by every path that
-    /// removes learned words, so `casings` cannot outgrow the dictionary.
-    private mutating func dropCasings(of words: some Sequence<String>) {
-        for word in words where casings.removeValue(forKey: word) != nil {
-            casingsChanged = true
+    /// Drops what is kept beside each of `words`, no longer learned nor pending: its
+    /// casing (#1090), its origin and its picks (#1297). Called by every path that
+    /// removes words, so none of those maps can outgrow the dictionary.
+    private mutating func dropSideEntries(of words: some Sequence<String>) {
+        for word in words {
+            if casings.removeValue(forKey: word) != nil { casingsChanged = true }
+            if origins.removeValue(forKey: word) != nil { originsChanged = true }
+            if picks.removeValue(forKey: word) != nil { picksChanged = true }
         }
     }
 
@@ -628,7 +765,7 @@ private struct Store {
         learnedWords.removeValue(forKey: key)
         lastUsed.removeValue(forKey: key)
         pendingWords.removeValue(forKey: key)
-        dropCasings(of: [key])
+        dropSideEntries(of: [key])
         save(reporting: &reports)
     }
 
@@ -646,6 +783,10 @@ private struct Store {
         pendingWords.removeAll()
         casings.removeAll()
         casingsChanged = true
+        origins.removeAll()
+        originsChanged = true
+        picks.removeAll()
+        picksChanged = true
         save(reporting: &reports)
         // The prune flag describes the stored dictionary — "this one has been
         // cleaned" — so destroying that dictionary leaves it describing nothing,
@@ -685,20 +826,19 @@ private struct Store {
             lastUsed.removeValue(forKey: word)
             removed.append(word)
         }
-        dropCasings(of: removed)
-        for word in pendingDuplicates {
-            pendingWords.removeValue(forKey: word)
+        dropSideEntries(of: removed)
+        var removedPending: [String] = []
+        for word in pendingDuplicates where pendingWords.removeValue(forKey: word) != nil {
+            removedPending.append(word)
         }
+        dropSideEntries(of: removedPending)
 
         let defaults = AppGroup.defaults
         defaults.set(true, forKey: UserDictionary.prunedTrieDuplicatesKey)
         defaults.set(learnedWords, forKey: UserDictionary.storageKey)
         defaults.set(lastUsed, forKey: UserDictionary.lastUsedKey)
         defaults.set(pendingWords, forKey: UserDictionary.pendingKey)
-        if casingsChanged {
-            defaults.set(casings, forKey: UserDictionary.casingKey)
-            casingsChanged = false
-        }
+        saveSideKeys()
 
         let learnedCount = learnedWords.count
         reports.add {
@@ -748,20 +888,61 @@ private struct Store {
         pendingWords = defaults.dictionary(forKey: UserDictionary.pendingKey) as? [String: Int] ?? [:]
         lastUsed = defaults.dictionary(forKey: UserDictionary.lastUsedKey) as? [String: Int] ?? [:]
         casings = defaults.dictionary(forKey: UserDictionary.casingKey) as? [String: String] ?? [:]
+        origins = defaults.dictionary(forKey: UserDictionary.originKey) as? [String: String] ?? [:]
+        picks = defaults.dictionary(forKey: UserDictionary.correctionPicksKey) as? [String: Int] ?? [:]
         casingsChanged = false
+        originsChanged = false
+        picksChanged = false
         stampEntriesMissingATimestamp(reporting: &reports)
         discardStaleEntries(reporting: &reports)
-        dropCasingsOfWordsNoLongerLearned()
+        repairSideKeys()
     }
 
-    /// Repairs `casings`' invariant on load: an older build of the other process
-    /// may have dropped a word without knowing about its casing. Writes only when
-    /// something was dropped.
-    private mutating func dropCasingsOfWordsNoLongerLearned() {
-        dropCasings(of: casings.keys.filter { learnedWords[$0] == nil })
-        guard casingsChanged else { return }
-        AppGroup.defaults.set(casings, forKey: UserDictionary.casingKey)
-        casingsChanged = false
+    /// Repairs the invariants of `casings`, `origins` and `picks` on load: an older
+    /// build of the other process may have dropped a word without knowing about them
+    /// (#1090, #1297), and a newer one may have stored an origin this one does not know.
+    /// Writes only what changed.
+    private mutating func repairSideKeys() {
+        let orphanCasings = casings.keys.filter { learnedWords[$0] == nil }
+        for word in orphanCasings {
+            casings.removeValue(forKey: word)
+            casingsChanged = true
+        }
+        let invalidOrigins = origins.compactMap { word, raw -> String? in
+            guard let origin = LearnedWordOrigin(rawValue: raw) else { return word }
+            if learnedWords[word] != nil { return nil }
+            return pendingWords[word] != nil && origin == .choice ? nil : word
+        }
+        for word in invalidOrigins {
+            origins.removeValue(forKey: word)
+            originsChanged = true
+        }
+        let invalidPicks = picks.compactMap { word, count -> String? in
+            count > 0 && isLearnedByRepetitionOnly(word) ? nil : word
+        }
+        for word in invalidPicks {
+            picks.removeValue(forKey: word)
+            picksChanged = true
+        }
+        saveSideKeys()
+    }
+
+    /// Writes the maps kept beside the dictionary that changed since their last write.
+    /// Under the lock, as every save (see the type's header, rule 3).
+    private mutating func saveSideKeys() {
+        let defaults = AppGroup.defaults
+        if casingsChanged {
+            defaults.set(casings, forKey: UserDictionary.casingKey)
+            casingsChanged = false
+        }
+        if originsChanged {
+            defaults.set(origins, forKey: UserDictionary.originKey)
+            originsChanged = false
+        }
+        if picksChanged {
+            defaults.set(picks, forKey: UserDictionary.correctionPicksKey)
+            picksChanged = false
+        }
     }
 
     /// Drops entries unused for `staleAfterDays` (#287 decision 7).
@@ -791,7 +972,7 @@ private struct Store {
             learnedWords.removeValue(forKey: word)
             lastUsed.removeValue(forKey: word)
         }
-        // Their casings go with them in `dropCasingsOfWordsNoLongerLearned`, which
+        // Their casings, origins and picks go with them in `repairSideKeys`, which
         // the load runs next.
         let defaults = AppGroup.defaults
         defaults.set(learnedWords, forKey: UserDictionary.storageKey)
@@ -949,7 +1130,7 @@ private struct Store {
                 learnedWords.removeValue(forKey: key)
                 lastUsed.removeValue(forKey: key)
             }
-            dropCasings(of: evicted)
+            dropSideEntries(of: evicted)
             let learnedCount = learnedWords.count
             reports.add {
                 PersistentLog.log(.userDictionaryEvicted(
@@ -970,9 +1151,6 @@ private struct Store {
         defaults.set(learnedWords, forKey: UserDictionary.storageKey)
         defaults.set(lastUsed, forKey: UserDictionary.lastUsedKey)
         defaults.set(pendingWords, forKey: UserDictionary.pendingKey)
-        if casingsChanged {
-            defaults.set(casings, forKey: UserDictionary.casingKey)
-            casingsChanged = false
-        }
+        saveSideKeys()
     }
 }

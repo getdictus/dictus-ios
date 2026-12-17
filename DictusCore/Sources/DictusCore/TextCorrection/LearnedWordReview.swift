@@ -9,8 +9,11 @@ import Foundation
 /// 0004), and one refusal is enough to learn a word (#872), so a typo kept once by
 /// mistake (« maeche ») is never corrected again. Its only exit used to be resetting the
 /// whole dictionary. The screen lets the user delete it alone, and this type points at
-/// the words worth a look. It only points: nothing here deletes anything, and nothing
-/// changes what the keyboard learns or reads.
+/// the words worth a look. It only points: nothing here deletes anything.
+///
+/// Since #1297 the keyboard reads the same rule, through `nearWord(for:written:lexicon:)`,
+/// for the words learned by repetition alone: it offers the common word in the bar
+/// (`LearnedWordDoubts`). One rule, so the screen and the keyboard never disagree.
 ///
 /// ### The rule (measured for #820, the table is in the PR)
 ///
@@ -89,6 +92,17 @@ public enum LearnedWordReview {
 
         /// Every known word, folded.
         let known: Set<String>
+
+        private init(candidatesByLength: [Int: [CommonWord]], known: Set<String>) {
+            self.candidatesByLength = candidatesByLength
+            self.known = known
+        }
+
+        /// The same common words, knowing `foldedWords` too (`folded`). What lets the
+        /// keyboard ask about a few words without holding every shipped list (#1297).
+        func knowing(_ foldedWords: Set<String>) -> Lexicon {
+            Lexicon(candidatesByLength: candidatesByLength, known: known.union(foldedWords))
+        }
 
         /// - Parameters:
         ///   - commonWords: the keyboard language's words with their counts, in any
@@ -183,15 +197,18 @@ public enum LearnedWordReview {
     ) -> [Entry] {
         let entries = learned.map { word, uses in
             let written = casing(word) ?? word
-            let isName = written.dropFirst().contains(where: \.isUppercase)
-            return Entry(
-                word: word,
-                written: written,
-                uses: uses,
-                nearWord: isName ? nil : lexicon?.nearestCommonWord(to: word)
-            )
+            return Entry(word: word, written: written, uses: uses, nearWord: nearWord(for: word, written: written, lexicon: lexicon))
         }
         return entries.sorted(by: shownFirst)
+    }
+
+    /// The common word the learned word `word`, written `written`, is near, or nil: the
+    /// type's rule, for one word. The screen asks it for every word, and the keyboard for
+    /// the words learned by repetition (`LearnedWordDoubts`, #1297), so the two never
+    /// disagree.
+    static func nearWord(for word: String, written: String, lexicon: Lexicon?) -> String? {
+        let isName = written.dropFirst().contains(where: \.isUppercase)
+        return isName ? nil : lexicon?.nearestCommonWord(to: word)
     }
 
     /// Doubtful first, then by the folded written form, then the written form, then the

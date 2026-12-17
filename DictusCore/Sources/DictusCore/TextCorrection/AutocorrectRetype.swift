@@ -73,11 +73,21 @@ extension UserDictionary {
     /// like a word that was never corrected (#1264). No dictionary check: a refused
     /// correction says the user means the word, whatever the dictionary holds. Any other
     /// decision teaches nothing here.
+    ///
+    /// The word typed again is learned with `insistedWordOrigin` (#1297).
     public func noteInsistence(on word: String, _ decision: AutocorrectRejectionMemory.Decision) {
         switch decision {
         case .keepAndLearn: learn(word)
-        case .keepInsisted(countUsage: true): recordUsage(word)
+        case .keepInsisted(countUsage: true): recordUsage(word, origin: Self.insistedWordOrigin)
         case .keepInsisted(countUsage: false), .keep, .correct: break
         }
     }
+
+    /// What a word typed again where its correction was erased is learned as (#1297).
+    ///
+    /// `.choice`: the refusal protects it, as Undo does, even when it comes while the word
+    /// is still pending. Its count stays #1264's (one use, learned at the second). Decided
+    /// here and nowhere else, so the choice can change alone: `.repetition` would let the
+    /// bar question such a word as any word learned by repetition.
+    public static let insistedWordOrigin = LearnedWordOrigin.choice
 }

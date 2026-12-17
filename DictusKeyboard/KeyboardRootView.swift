@@ -771,6 +771,9 @@ struct KeyboardRootView: View {
                 bridge?.observeMirror(before: mirrorBefore, inserted: 1)
                 TypingSessionLog.counters.suggestionPicked()
             } else {
+                // #1297: the correction offered for a word learned by repetition alone.
+                // Picked twice, the word is forgotten and corrected again.
+                LearnedWordDoubts.shared.correctionPicked(typed: suggestionState.currentWord, picked: suggestion)
                 replaceCurrentWord(
                     proxy: proxy,
                     currentWord: suggestionState.currentWord,

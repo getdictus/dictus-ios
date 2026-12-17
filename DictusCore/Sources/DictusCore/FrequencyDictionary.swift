@@ -10,7 +10,7 @@ import Foundation
 /// to keep memory usage low -- important for the keyboard extension's memory limit (~177 MB measured on iPhone 15 Pro Max (#992), varies by device).
 /// The `load(from:)` entry point accepts raw Data so unit tests can inject
 /// JSON without needing a Bundle, keeping tests fast and deterministic.
-public struct FrequencyDictionary {
+public struct FrequencyDictionary: Sendable {
 
     private var counts: [String: Int] = [:]
 
@@ -91,8 +91,14 @@ public struct FrequencyDictionary {
         }
     }
 
-    /// Stub for the red tests of #1297.
-    public var entries: [(String, Int)] { [] }
+    /// Every word kept, with its count, in no order: the keyboard language's most common
+    /// words, which `LearnedWordDoubts` compares a learned word with (#1297). The rule's
+    /// 5,000 (`LearnedWordReview.commonWordCount`) are all among the `maxWords` kept, so
+    /// the keyboard reuses this list instead of reading the file a second time
+    /// (`LearnedWordDoubtsTests.testTheKeyboardsWordListGivesTheScreensCommonWords`).
+    public var entries: [(String, Int)] {
+        counts.map { ($0.key, $0.value) }
+    }
 
     /// Returns the word frequency count (higher = more common).
     /// Returns 0 if the word is not in the dictionary.

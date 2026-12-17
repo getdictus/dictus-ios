@@ -1277,9 +1277,13 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             //
             // The check belongs here rather than inside UserDictionary because the undo
             // site must NOT be subject to it — see `UserDictionary.recordUsage`.
-            if countUsage, wordWasEvaluated, state.isUnknownToDictionary(freshWord) {
-                UserDictionary.shared.recordUsage(freshWord)
-            }
+            //
+            // #1297: not counted because the bar offered corrections, a learned word is still
+            // stamped as used (`UserDictionary.noteKept`).
+            UserDictionary.shared.noteKept(
+                freshWord, counted: countUsage && wordWasEvaluated && state.isUnknownToDictionary(freshWord),
+                offered: !countUsage && offersCorrections
+            )
             // #1104: the word stays, and it may decide the one before ("well see" ->
             // "we'll see"). Its switch off, nothing.
             if autocorrectRuns, ContractionChoice.isOn,

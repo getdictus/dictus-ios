@@ -621,6 +621,10 @@ class SuggestionState: ObservableObject {
     /// Updates the prediction engine's language. Runs on every keyboard appearance.
     func setLanguage(_ lang: String) {
         engine.setLanguage(lang)
+        // #1297: the words learned by repetition are compared with this language's common
+        // words, the ones the engine already holds. A copy of a value, read off this thread.
+        let words = engine.frequencyDict
+        LearnedWordDoubts.shared.prepare(language: lang) { words.entries }
         BilingualAutocorrect.follow(primary: lang, engine: engine)
         #if DEBUG
         AutocorrectDebugLog.switches(BilingualAutocorrect.debugSwitches(.forKeyboard()))
