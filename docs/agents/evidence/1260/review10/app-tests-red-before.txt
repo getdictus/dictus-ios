@@ -1,0 +1,9 @@
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:545: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testADroppedAlertLeavesTheReplacementsHoldAlone] : XCTAssertNotEqual failed: ("Optional(true)") is equal to ("Optional(true)") - the same batch alerted twice
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testADroppedAlertLeavesTheReplacementsHoldAlone]' failed (12.698 seconds).
+unrecognised property keyunrecognised property key/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:566: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheRefusalWaitsForAParkedStandbyWriteInFlight] : XCTAssertEqual failed: ("Optional(DictusCore.DictusLiveActivityAttributes.Phase.standby)") is not equal to ("Optional(DictusCore.DictusLiveActivityAttributes.Phase.ready)") - the dwell ran while the refusal waited in the queue
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:567: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheRefusalWaitsForAParkedStandbyWriteInFlight] : XCTAssertEqual failed: ("Optional(false)") is not equal to ("Optional(true)")
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheRefusalWaitsForAParkedStandbyWriteInFlight]' failed (6.346 seconds).
+	 Executed 2 tests, with 3 failures (0 unexpected) in 19.044 (19.048) seconds
+	 Executed 2 tests, with 3 failures (0 unexpected) in 19.044 (19.052) seconds
+	 Executed 2 tests, with 3 failures (0 unexpected) in 19.044 (19.055) seconds
+** TEST FAILED **
