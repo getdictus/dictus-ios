@@ -381,11 +381,6 @@ struct MainTabView: View {
                 .onChange(of: proStatus.hasResolvedEntitlements) { _, resolved in
                     if resolved { trialCoordinator.evaluate(canPresent: mayRaiseTrialScreens) }
                 }
-                // The Pro accent colour (#1186) is drawn only while Pro is active: a trial
-                // that ends or a purchase that lands repaints the app without a relaunch.
-                .onChange(of: proStatus.isProActive) { _, _ in
-                    AccentTheme.shared.reload()
-                }
             }
 
             // Full-screen recording overlay covers everything including tab bar.
@@ -411,6 +406,13 @@ struct MainTabView: View {
         // happens behind the preparation screen or the cold-start overlay is caught too.
         .onChange(of: usesSidebar) { _, sidebar in
             if !sidebar && selectedTab == SidebarNavigationView.historyTab { selectedTab = 0 }
+        }
+        // The Pro accent colour (#1186) is drawn only while Pro is active: a trial that ends
+        // or a purchase that lands repaints the app without a relaunch. On the ZStack for the
+        // same reason: the launch's entitlement scan lands about a second in, often behind
+        // the preparation screen or the cold-start overlay (#1290).
+        .onChange(of: proStatus.isProActive) { _, _ in
+            AccentTheme.shared.reload()
         }
         // The preparation screen and the cold-start overlay replace the tab bar without
         // being sheets; the voice note stack waits for them to go.
