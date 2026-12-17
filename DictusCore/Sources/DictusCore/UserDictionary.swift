@@ -206,7 +206,10 @@ public final class UserDictionary: @unchecked Sendable {
     /// type's header for why, and `read` and `write` for the only two ways in.
     private let store: OSAllocatedUnfairLock<Store>
 
-    private init() {
+    /// Internal and not private only so the tests can stand two instances on the same
+    /// App Group store, one for DictusApp and one for the keyboard (#1293). Production
+    /// code goes through `shared`, one instance per process, as before.
+    init() {
         var reports = Reports()
         var initial = Store()
         initial.load(reporting: &reports)

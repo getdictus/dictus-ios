@@ -1,0 +1,137 @@
+// DictusCore/Tests/DictusCoreTests/UserDictionaryReloadCostTests.swift
+// What a full re-read of the store before every word-boundary write would cost (#1293).
+import XCTest
+@testable import DictusCore
+
+/// WHY this exists (#1293): closing the two-writer gap means every write reads the latest
+/// store first. `recordUsage` runs at every word boundary, sometimes on the main thread,
+/// under the dictionary's `os_unfair_lock`. This measures the price of that re-read on a
+/// full store (1,000 learned words, 500 in probation), next to today's write, and the
+/// price of the cross-process locks a fix would take around it.
+///
+/// WHY it asserts nothing about time: as `UserDictionaryWriteCostTests`, timings depend on
+/// the machine. It prints them. It runs on whatever runs `swift test`, a Mac, not an
+/// iPhone, and in one process: a read after another process's write may cost more, since
+/// this process's UserDefaults cache is then refetched from cfprefsd.
+///
+///     cd DictusCore && swift test --filter UserDictionaryReloadCostTests
+final class UserDictionaryReloadCostTests: XCTestCase {
+
+    private let iterations = 300
+    private let lockURL = FileManager.default.temporaryDirectory
+        .appendingPathComponent("dictus-1293-reload-cost.lock")
+
+    override func setUp() {
+        super.setUp()
+        clearStore()
+        seedFullStore()
+    }
+
+    override func tearDown() {
+        clearStore()
+        try? FileManager.default.removeItem(at: lockURL)
+        super.tearDown()
+    }
+
+    private func clearStore() {
+        let defaults = AppGroup.defaults
+        for key in [
+            UserDictionary.storageKey, UserDictionary.lastUsedKey, UserDictionary.casingKey,
+            UserDictionary.pendingKey, UserDictionary.prunedTrieDuplicatesKey
+        ] {
+            defaults.removeObject(forKey: key)
+        }
+    }
+
+    /// The store at both caps, every learned word with a stamp and a casing.
+    private func seedFullStore() {
+        let now = Int(Date().timeIntervalSince1970)
+        var words: [String: Int] = [:]
+        var stamps: [String: Int] = [:]
+        var casings: [String: String] = [:]
+        for index in 0..<UserDictionary.maxLearnedWords {
+            words["perfword\(index)"] = 2 + index % 7
+            stamps["perfword\(index)"] = now - index * 60
+            casings["perfword\(index)"] = "Perfword\(index)"
+        }
+        var pending: [String: Int] = [:]
+        for index in 0..<UserDictionary.maxPendingWords {
+            pending["pendingword\(index)"] = 1
+        }
+        let defaults = AppGroup.defaults
+        defaults.set(words, forKey: UserDictionary.storageKey)
+        defaults.set(stamps, forKey: UserDictionary.lastUsedKey)
+        defaults.set(casings, forKey: UserDictionary.casingKey)
+        defaults.set(pending, forKey: UserDictionary.pendingKey)
+    }
+
+    private func measure(_ label: String, _ body: () -> Void) {
+        var samples: [Double] = []
+        samples.reserveCapacity(iterations)
+        for _ in 0..<iterations {
+            let start = DispatchTime.now().uptimeNanoseconds
+            body()
+            samples.append(Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000)
+        }
+        samples.sort()
+        let median = samples[samples.count / 2]
+        let p99 = samples[samples.count * 99 / 100]
+        let mean = samples.reduce(0, +) / Double(samples.count)
+        print(String(
+            format: "MEASURE-1293 %@: median %.3f ms, mean %.3f ms, p99 %.3f ms, max %.3f ms (%d runs, Mac)",
+            label, median, mean, p99, samples.last ?? 0, iterations
+        ))
+    }
+
+    func testCostOfAFullReReadBeforeEveryWrite() throws {
+        let dictionary = UserDictionary()
+        XCTAssertEqual(dictionary.count, UserDictionary.maxLearnedWords)
+
+        // A learned word typed again: the steady-state write at every word boundary.
+        measure("today: recordUsage") { dictionary.recordUsage("perfword0") }
+        measure("reload() alone") { dictionary.reload() }
+        measure("reload() + recordUsage") {
+            dictionary.reload()
+            dictionary.recordUsage("perfword0")
+        }
+
+        // flock(2) on a file, around the same read-modify-write.
+        FileManager.default.createFile(atPath: lockURL.path, contents: nil)
+        let descriptor = open(lockURL.path, O_RDWR)
+        XCTAssertGreaterThanOrEqual(descriptor, 0)
+        defer { close(descriptor) }
+        measure("flock + reload() + recordUsage") {
+            flock(descriptor, LOCK_EX)
+            dictionary.reload()
+            dictionary.recordUsage("perfword0")
+            flock(descriptor, LOCK_UN)
+        }
+        measure("open + flock + close, alone") {
+            let fd = open(lockURL.path, O_RDWR)
+            flock(fd, LOCK_EX)
+            flock(fd, LOCK_UN)
+            close(fd)
+        }
+
+        // NSFileCoordinator, the same way: one coordinated write per word.
+        let coordinator = NSFileCoordinator(filePresenter: nil)
+        measure("NSFileCoordinator write, alone") {
+            var error: NSError?
+            coordinator.coordinate(writingItemAt: lockURL, options: [], error: &error) { _ in }
+        }
+        measure("NSFileCoordinator + reload() + recordUsage") {
+            var error: NSError?
+            coordinator.coordinate(writingItemAt: lockURL, options: [], error: &error) { _ in
+                dictionary.reload()
+                dictionary.recordUsage("perfword0")
+            }
+        }
+
+        // The store is still full: the measure ran on the size it claims.
+        XCTAssertEqual(dictionary.count, UserDictionary.maxLearnedWords)
+        XCTAssertEqual(
+            (AppGroup.defaults.dictionary(forKey: UserDictionary.pendingKey) ?? [:]).count,
+            UserDictionary.maxPendingWords
+        )
+    }
+}
