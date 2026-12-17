@@ -122,9 +122,8 @@ public final class VoiceNoteQueueStore: ObservableObject {
     /// Whether the next launch could read one of these notes from `queue.json`. A file
     /// that is there but cannot be read now might be readable then.
     private func queueFileMayHold(_ ids: Set<UUID>) -> Bool {
-        guard let url = storage?.queueFile, FileManager.default.fileExists(atPath: url.path) else { return false }
-        guard (try? Data(contentsOf: url)) != nil else { return true }
-        return Self.read(from: url).notes.contains { ids.contains($0.id) }
+        guard let url = storage?.queueFile else { return false }
+        return FileManager.default.isUnreadable(url) || Self.read(from: url).notes.contains { ids.contains($0.id) }
     }
 
     static func read(from url: URL?) -> VoiceNoteQueue {

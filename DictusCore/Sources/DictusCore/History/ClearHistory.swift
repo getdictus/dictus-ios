@@ -23,18 +23,24 @@ public enum ClearHistory {
         return PolishEventStore.hasEntries(at: journalURL)
     }
 
+    /// What a clear that emptied the history did.
+    public struct Outcome {
+        /// The voice notes taken out of the keyboard, for the log.
+        public let withdrawnFromKeyboard: [UUID]
+        /// False when the polish journal could not be emptied: the history is gone, the
+        /// last seven days of dictated text are not, and the row stays to ask again.
+        public let journalCleared: Bool
+    }
+
     /// Empty the history, the voice notes it came from (#1278) and the polish journal.
-    /// Returns the voice notes taken out of the keyboard, for the log.
     ///
-    /// All or nothing: when the history cannot be cleared it throws and the journal stays
-    /// too, so the row still has what the user asked to delete, and asking again does it.
+    /// When the history cannot be cleared it throws and the journal stays too, so asking
+    /// again does all of it.
     @discardableResult
     public static func run(ledger: VoiceNoteLedger,
-                           journalURL: URL? = PolishEventStore.fileURL) throws -> [UUID] {
+                           journalURL: URL? = PolishEventStore.fileURL) throws -> Outcome {
         let withdrawn = try ledger.clearHistory()
-        if let journalURL {
-            PolishEventStore.clear(at: journalURL)
-        }
-        return withdrawn
+        return Outcome(withdrawnFromKeyboard: withdrawn,
+                       journalCleared: journalURL.map(PolishEventStore.clear(at:)) ?? true)
     }
 }

@@ -153,12 +153,24 @@ public final class TranscriptionHistoryStore: ObservableObject {
     @discardableResult
     public func append(_ record: TranscriptionRecord) -> TranscriptionRecord? {
         guard isEntitled() else { return self.record(id: record.id) }
+        return insert(record, keepingUnwritten: true)
+    }
+
+    /// `append`, for a record the caller drops its own copy of once it is saved (a shared
+    /// voice note leaving the queue, #1278). True only when the history **file** holds it;
+    /// otherwise nothing is added, on screen either, and the caller keeps what it has.
+    func saveToFile(_ record: TranscriptionRecord) -> Bool {
+        guard isEntitled() else { return Self.read(from: fileURL).contains { $0.id == record.id } }
+        return insert(record, keepingUnwritten: false) != nil
+    }
+
+    private func insert(_ record: TranscriptionRecord, keepingUnwritten: Bool) -> TranscriptionRecord? {
         guard !record.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return nil
         }
         var evicted: [UUID] = []
         var saved = record
-        mutate { records in
+        let written = mutate(keepingUnwrittenChange: keepingUnwritten) { records in
             if let existing = records.first(where: { $0.id == record.id }) {
                 saved = existing
                 return false
@@ -170,6 +182,7 @@ public final class TranscriptionHistoryStore: ObservableObject {
             }
             return true
         }
+        guard written || keepingUnwritten else { return nil }
         if !evicted.isEmpty { onEvicted?(evicted) }
         return saved
     }
@@ -306,6 +319,8 @@ public final class TranscriptionHistoryStore: ObservableObject {
     /// - Parameter keepingUnwrittenChange: what to show when the file could not be written
     ///   (storage full). A new dictation stays on screen for the life of the process
     ///   (true); a deletion is undone (false), or the record would come back unannounced.
+    ///   False also refuses a file that is there but cannot be read: it would pass for an
+    ///   empty history, where there is nothing to delete.
     /// - Returns: false when the change could not be written.
     @discardableResult
     private func mutate(keepingUnwrittenChange: Bool = true,
@@ -321,6 +336,11 @@ public final class TranscriptionHistoryStore: ObservableObject {
         NSFileCoordinator(filePresenter: nil).coordinate(
             writingItemAt: fileURL, options: .forMerging, error: &coordinationError
         ) { url in
+            if !keepingUnwrittenChange, FileManager.default.isUnreadable(url) {
+                written = false
+                result = records
+                return
+            }
             var current = Self.read(from: url)
             if change(&current) { written = Self.write(current, to: url) }
             result = current

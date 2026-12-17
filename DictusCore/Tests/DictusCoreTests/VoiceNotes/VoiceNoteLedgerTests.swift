@@ -32,14 +32,22 @@ final class VoiceNoteLedgerTests: XCTestCase {
     override func tearDownWithError() throws {
         try setWritable(true, storage.root)
         try setWritable(true, historyFolder)
+        try setWritable(true, storage.inboxDirectory)
+        if FileManager.default.fileExists(atPath: deliveriesFolder.path) { try setWritable(true, deliveriesFolder) }
         try FileManager.default.removeItem(at: root)
     }
 
     // MARK: - Helpers
 
-    private func setWritable(_ writable: Bool, _ folder: URL) throws {
-        try FileManager.default.setAttributes([.posixPermissions: writable ? 0o700 : 0o500], ofItemAtPath: folder.path)
+    private func setPermissions(_ permissions: Int, _ folder: URL) throws {
+        try FileManager.default.setAttributes([.posixPermissions: permissions], ofItemAtPath: folder.path)
     }
+
+    private func setWritable(_ writable: Bool, _ folder: URL) throws {
+        try setPermissions(writable ? 0o700 : 0o500, folder)
+    }
+
+    private var deliveriesFolder: URL { deliveries.deliveriesDirectory }
 
     /// The stores of a process that just started.
     private func launch(entitled: Bool = true) -> VoiceNoteLedger {
@@ -167,6 +175,95 @@ final class VoiceNoteLedgerTests: XCTestCase {
         assertGone(note)
     }
 
+    /// The inbox cannot even be looked into, so nobody can say the sidecar is gone.
+    func testASidecarThatCannotBeCheckedKeepsTheRecord() throws {
+        let app = launch()
+        let source = root.appendingPathComponent("src.opus")
+        try Data("OggS fake audio".utf8).write(to: source)
+        try VoiceNoteInbox.drop(copying: source, format: .ogg, durationSeconds: 3, storage: storage)
+        try setWritable(false, storage.root)
+        XCTAssertTrue(app.queue.ingestInbox().isEmpty)
+        let note = try XCTUnwrap(app.queue.queue.next)
+        XCTAssertNotNil(app.complete(record(note)))
+        try setPermissions(0, storage.inboxDirectory)
+
+        XCTAssertThrowsError(try app.deleteFromHistory(note.id))
+        XCTAssertNotNil(app.history.record(id: note.id))
+
+        try setPermissions(0o700, storage.inboxDirectory)
+        try app.deleteFromHistory(note.id)
+        try setWritable(true, storage.root)
+        assertGone(note)
+    }
+
+    // MARK: - The transcript always has an owner on disk
+
+    /// History cannot be written, the queue can: the queue keeps the transcript, as it
+    /// does when History is off.
+    func testATranscriptHistoryCouldNotWriteStaysInTheQueue() throws {
+        let app = launch()
+        let note = try transcribing(in: app)
+        try setWritable(false, historyFolder)
+
+        XCTAssertEqual(app.complete(record(note))?.savedToHistory, false)
+
+        XCTAssertNil(app.history.record(id: note.id), "not on screen as saved when it is not")
+        try setWritable(true, historyFolder)
+        let reopened = launch()
+        XCTAssertNil(reopened.history.record(id: note.id))
+        XCTAssertEqual(reopened.queue.queue.note(id: note.id)?.transcript, "Salut")
+    }
+
+    /// Neither can be written: the queue on disk still has the note and its audio.
+    func testANoteNeitherStoreCouldWriteIsTranscribedAgain() throws {
+        let app = launch()
+        let note = try transcribing(in: app)
+        try setWritable(false, historyFolder)
+        try setWritable(false, storage.root)
+        XCTAssertEqual(app.complete(record(note))?.savedToHistory, false)
+        try setWritable(true, historyFolder)
+        try setWritable(true, storage.root)
+
+        let reopened = launch()
+        let waiting = try XCTUnwrap(reopened.queue.queue.next)
+        let audio = try XCTUnwrap(reopened.queue.audioURL(for: waiting))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: audio.path))
+        XCTAssertEqual(relaunchAndProcess().history.records.map(\.id), [note.id])
+    }
+
+    // MARK: - The keyboard's copy cannot be removed
+
+    func testADeleteKeepsTheRecordWhenTheKeyboardStillHasTheNote() throws {
+        let app = launch()
+        let note = try transcribing(in: app)
+        XCTAssertNotNil(app.complete(record(note)))
+        try setWritable(false, deliveriesFolder)
+
+        XCTAssertThrowsError(try app.deleteFromHistory(note.id))
+        XCTAssertNotNil(app.history.record(id: note.id), "the row is what a retry starts from")
+
+        try setWritable(true, deliveriesFolder)
+        XCTAssertEqual(try app.deleteFromHistory(note.id), [note.id])
+        assertGone(note)
+    }
+
+    func testAClearKeepsTheRecordsWhenTheKeyboardStillHasANote() throws {
+        let app = launch()
+        app.history.append(dictation())
+        let note = try transcribing(in: app)
+        XCTAssertNotNil(app.complete(record(note)))
+        // Not even readable: the delivery is looked for by its id, not in a listing.
+        try setPermissions(0, deliveriesFolder)
+
+        XCTAssertThrowsError(try app.clearHistory())
+        XCTAssertEqual(app.history.count, 2)
+
+        try setPermissions(0o700, deliveriesFolder)
+        XCTAssertEqual(try app.clearHistory(), [note.id])
+        XCTAssertTrue(app.history.isEmpty)
+        assertGone(note)
+    }
+
     // MARK: - The queue still cannot be written
 
     func testADeleteKeepsTheRecordWhenTheQueueCannotBeWritten() throws {
@@ -228,15 +325,30 @@ final class VoiceNoteLedgerTests: XCTestCase {
         XCTAssertEqual(app.history.records.map(\.id), [dictation.id], "on screen as on disk")
     }
 
-    /// Both writes failed, so only this process knows the record. Clearing must still
-    /// reach the note behind it.
+    /// An unreadable file would pass for an empty history, where there is nothing to delete.
+    func testADeletionFromAHistoryThatCannotBeReadIsReported() throws {
+        let app = launch()
+        let dictation = dictation()
+        app.history.append(dictation)
+        let file = historyFolder.appendingPathComponent("history.json")
+        try setPermissions(0, file)
+
+        XCTAssertThrowsError(try app.deleteFromHistory(dictation.id))
+        XCTAssertThrowsError(try app.clearHistory())
+        XCTAssertEqual(app.history.records.map(\.id), [dictation.id])
+
+        try setPermissions(0o600, file)
+        try app.deleteFromHistory(dictation.id)
+        XCTAssertTrue(launch().history.isEmpty)
+    }
+
+    /// A record only this process knows, because its write failed, is on screen: clearing
+    /// must reach the note behind it.
     func testClearingReachesARecordThatNeverMadeItToTheFile() throws {
         let app = launch()
         let note = try transcribing(in: app)
-        try setWritable(false, storage.root)
         try setWritable(false, historyFolder)
-        XCTAssertNotNil(app.complete(record(note)))
-        try setWritable(true, storage.root)
+        app.history.append(record(note))
         try setWritable(true, historyFolder)
 
         try app.clearHistory()

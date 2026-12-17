@@ -422,15 +422,25 @@ final class VoiceNoteProcessor: ObservableObject {
     // MARK: - Deleting from History (#1278)
 
     /// Delete a History record, with the voice note behind it if there is one. Returns
-    /// false when it could not be deleted for good; the record is then still there, and
-    /// the screen says so.
-    func deleteFromHistory(_ id: UUID) -> Bool {
-        deleting(reason: "deletedInHistory") { try VoiceNoteLedger.shared.deleteFromHistory(id) }
+    /// what went wrong, for the screen to say, or nil.
+    func deleteFromHistory(_ id: UUID) -> HistoryDeletionFailure? {
+        deleting(reason: "deletedInHistory") { try VoiceNoteLedger.shared.deleteFromHistory(id) } ? nil : .nothingDeleted
     }
 
     /// Settings' "Clear history": the same, for every record, and the polish journal.
-    func clearHistory() -> Bool {
-        deleting(reason: "historyCleared") { try ClearHistory.run(ledger: .shared) }
+    func clearHistory() -> HistoryDeletionFailure? {
+        var journalCleared = true
+        let cleared = deleting(reason: "historyCleared") {
+            let outcome = try ClearHistory.run(ledger: .shared)
+            journalCleared = outcome.journalCleared
+            return outcome.withdrawnFromKeyboard
+        }
+        guard cleared else { return .nothingDeleted }
+        guard journalCleared else {
+            log("deleteFailed", "reason=historyCleared error=journalNotCleared")
+            return .journalLeft
+        }
+        return nil
     }
 
     private func deleting(reason: String, _ delete: () throws -> [UUID]) -> Bool {

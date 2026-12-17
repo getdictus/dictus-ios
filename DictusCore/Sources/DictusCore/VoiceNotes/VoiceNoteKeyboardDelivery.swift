@@ -207,10 +207,21 @@ public struct VoiceNoteKeyboardDeliveryStore: Sendable {
     /// Idempotent. Since #639 three things call for it: the note's `idleWindow`
     /// running out, the user deleting the note in DictusApp, and DictusApp cleaning
     /// up after a deletion from the keyboard (`deletedIDs`).
+    ///
+    /// When the transcript itself cannot be removed, the rest stays too: a note deleted in
+    /// the keyboard would otherwise lose the marker that hides it.
     public func withdraw(_ id: UUID) {
-        for url in [deliveryFile(id), acknowledgementFile(id), presentedFile(id), useFile(id), deletedFile(id)] {
+        _ = withdrawChecked(id)
+    }
+
+    /// `withdraw`, saying what became of the transcript (#1278).
+    func withdrawChecked(_ id: UUID) -> CheckedRemoval {
+        let transcript = FileManager.default.removeChecked(deliveryFile(id))
+        guard transcript != .failed else { return .failed }
+        for url in [acknowledgementFile(id), presentedFile(id), useFile(id), deletedFile(id)] {
             try? FileManager.default.removeItem(at: url)
         }
+        return transcript
     }
 
     /// Take these notes out of the keyboard, and return those it was offering, for the log.

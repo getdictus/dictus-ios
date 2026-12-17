@@ -85,6 +85,37 @@ final class ClearHistoryTests: XCTestCase {
         XCTAssertEqual(journalBytes(), 0)
     }
 
+    /// The history went, the journal did not: the caller is told, and the row stays (#1278).
+    func testAJournalThatCannotBeClearedIsReportedAndCanBeRetried() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("journal-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        journalURL = folder.appendingPathComponent("polish_events.jsonl")
+        func setWritable(_ writable: Bool) throws {
+            try FileManager.default.setAttributes([.posixPermissions: writable ? 0o700 : 0o500], ofItemAtPath: folder.path)
+        }
+        defer {
+            try? setWritable(true)
+            try? FileManager.default.removeItem(at: folder)
+        }
+        let history = makeHistory()
+        history.append(record("un"))
+        appendJournal("un")
+        try setWritable(false)
+
+        XCTAssertFalse(try ClearHistory.run(ledger: ledger(history), journalURL: journalURL).journalCleared)
+        XCTAssertTrue(history.isEmpty)
+        XCTAssertTrue(ClearHistory.hasSomethingToDelete(history: history, journalURL: journalURL))
+
+        try setWritable(true)
+        XCTAssertTrue(try ClearHistory.run(ledger: ledger(history), journalURL: journalURL).journalCleared)
+        XCTAssertEqual(journalBytes(), 0)
+
+        // Nothing there to delete, and nowhere to write: that is not a failure.
+        try FileManager.default.removeItem(at: journalURL)
+        try setWritable(false)
+        XCTAssertTrue(try ClearHistory.run(ledger: ledger(history), journalURL: journalURL).journalCleared)
+    }
+
     // MARK: - Whether the row has anything to delete
 
     func testNothingToDeleteWithoutHistoryOrJournal() {

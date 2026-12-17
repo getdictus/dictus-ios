@@ -117,8 +117,8 @@ struct SettingsView: View {
     /// Confirmation dialog for emptying the transcription history (#70).
     @State private var showClearHistoryConfirmation = false
 
-    /// "Clear history" could not be written to disk, so nothing was deleted (#1278).
-    @State private var clearHistoryFailed = false
+    /// What "Clear history" could not delete, for its alert (#1278).
+    @State private var clearHistoryFailure: HistoryDeletionFailure?
 
     /// Whether "Clear history" has anything to delete, polish journal included
     /// (#906). Kept in state because nothing publishes a change to the journal:
@@ -612,14 +612,14 @@ struct SettingsView: View {
         ) {
             Button("Delete all", role: .destructive) {
                 // Shared voice notes leave their queue and the keyboard too (#1278, #639).
-                clearHistoryFailed = !VoiceNoteProcessor.shared.clearHistory()
+                clearHistoryFailure = VoiceNoteProcessor.shared.clearHistory()
                 refreshHasSomethingToClear()
             }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Every transcription saved on this device will be deleted. This cannot be undone.")
         }
-        .historyDeletionFailedAlert(isPresented: $clearHistoryFailed)
+        .historyDeletionAlert($clearHistoryFailure)
     }
 
     /// A row that opens `page`: pushed in the single column, shown beside the list in the

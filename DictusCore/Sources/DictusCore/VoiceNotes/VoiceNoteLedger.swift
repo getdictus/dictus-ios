@@ -2,10 +2,13 @@
 // The one place a voice note is saved to History, and the one place History is deleted from (#1278).
 import Foundation
 
-/// Why a deletion from History did not happen. Nothing was removed from History.
+/// Why a deletion from History did not happen. Nothing was removed from History, so the
+/// record is still there to try again from.
 public enum HistoryDeletionError: Error, Equatable {
     /// The voice note queue could not be written, so the note could come back.
     case queueNotWritten
+    /// The keyboard's copy of the transcript could not be removed.
+    case keyboardNotCleared
     /// The history file could not be written.
     case historyNotWritten
 }
@@ -18,7 +21,10 @@ public enum HistoryDeletionError: Error, Equatable {
 /// A note is saved to History, then leaves the queue. When that second write fails, the
 /// queue on disk still holds the note, and the next launch transcribes it again: deleting
 /// its History record alone brings it back. So a deletion removes the note from the queue
-/// first, and keeps the record when it cannot.
+/// first, then from the keyboard, and keeps the record when it cannot.
+///
+/// The other way round, a note leaves the queue only once its record is in the history
+/// **file**. Until then the queue keeps the transcript, as it does when History is off.
 ///
 /// ### Why every method is synchronous
 ///
@@ -32,7 +38,7 @@ public struct VoiceNoteLedger {
 
     /// What saving a finished note did.
     public struct Completion {
-        /// Whether History holds the transcript. When it does not, the queue keeps it.
+        /// Whether the history file holds the transcript. When it does not, the queue keeps it.
         public let savedToHistory: Bool
         /// Notes the queue's cap pushed out, that the keyboard was offering.
         public let withdrawnFromKeyboard: [UUID]
@@ -74,7 +80,7 @@ public struct VoiceNoteLedger {
     public func complete(_ record: TranscriptionRecord, now: Date = Date()) -> Completion? {
         guard queue.queue.note(id: record.id) != nil else { return nil }
         midOperation?()
-        let saved = history.append(record) != nil
+        let saved = history.saveToFile(record)
         var evicted: [UUID] = []
         queue.mutate {
             evicted = $0.complete(record.id, transcript: record.text, language: record.language,
@@ -106,9 +112,9 @@ public struct VoiceNoteLedger {
     /// Returns the notes taken out of the keyboard, for the log.
     @discardableResult
     public func deleteFromHistory(_ id: UUID) throws -> [UUID] {
-        guard queue.forget([id]) else { throw HistoryDeletionError.queueNotWritten }
+        let withdrawn = try removeEverywhereButHistory([id])
         guard history.delete(id: id) else { throw HistoryDeletionError.historyNotWritten }
-        return deliveries?.withdrawPublished([id]) ?? []
+        return withdrawn
     }
 
     /// Delete every History record, with the voice notes they came from.
@@ -120,8 +126,22 @@ public struct VoiceNoteLedger {
     public func clearHistory() throws -> [UUID] {
         let ids = history.currentIDs()
         midOperation?()
-        guard queue.forget(ids) else { throw HistoryDeletionError.queueNotWritten }
+        let withdrawn = try removeEverywhereButHistory(ids)
         guard history.clear() else { throw HistoryDeletionError.historyNotWritten }
-        return deliveries?.withdrawPublished(Array(ids)) ?? []
+        return withdrawn
+    }
+
+    /// The part of a deletion that comes before History, whose record is what a retry
+    /// starts from. Returns the notes the keyboard was offering.
+    private func removeEverywhereButHistory(_ ids: Set<UUID>) throws -> [UUID] {
+        guard queue.forget(ids) else { throw HistoryDeletionError.queueNotWritten }
+        guard let deliveries else { return [] }
+        return try ids.filter {
+            switch deliveries.withdrawChecked($0) {
+            case .removed: return true
+            case .absent: return false
+            case .failed: throw HistoryDeletionError.keyboardNotCleared
+            }
+        }
     }
 }
