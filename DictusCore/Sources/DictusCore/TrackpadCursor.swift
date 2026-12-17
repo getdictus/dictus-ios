@@ -487,10 +487,11 @@ public enum TrackpadCursor {
         /// How the finger's travel becomes the point's (#1279): `.hex`, develop's, unless the
         /// « Trackpad : vitesse d'Apple » experiment is on.
         public let pace: Pace
-        /// The speed (points a second) the last move went by, and its gain along a line, for the
-        /// Debug trace (#1279).
+        /// The speed (points a second) the last move went by, and the gains it applied along a
+        /// line and up and down, for the Debug trace (#1279).
         public private(set) var lastSpeed: CGFloat = 0
         public private(set) var lastGain: CGFloat = 1
+        public private(set) var lastVerticalGain: CGFloat = 1
 
         /// The trackpad starts with the finger at `point`: travel before the hold doesn't count.
         public init(state: State, at point: CGPoint, time: TimeInterval, pace: Pace = .hex) {
@@ -519,6 +520,7 @@ public enum TrackpadCursor {
                 path = time > last.time ? path.suffix(7) + [sample] : [sample]
                 lastSpeed = TrackpadCursor.speed(along: path)
                 lastGain = TrackpadCursor.gain(speed: lastSpeed)
+                lastVerticalGain = lastGain
                 travel = CGVector(dx: dx * lastGain, dy: dy * lastGain)
             case .apple:
                 // After a rest the finger starts afresh: the path keeps only where it rested,
@@ -536,9 +538,10 @@ public enum TrackpadCursor {
                     path = [sample]
                 }
                 lastSpeed = TrackpadCursor.pacedSpeed(along: path)
-                lastGain = TrackpadCursor.applePaceGain(speed: lastSpeed)
                 let along = TrackpadCursor.isMostlyAlong(path, dx: dx, dy: dy)
-                travel = TrackpadCursor.travel(dx: dx, dy: dy, speed: lastSpeed, along: along)
+                let gains = TrackpadCursor.paceGains(speed: lastSpeed, along: along)
+                (lastGain, lastVerticalGain) = gains
+                travel = TrackpadCursor.travel(dx: dx, dy: dy, gains: gains)
             }
             let vertical = path.count > 1 ? TrackpadCursor.isVertical(path) : abs(dy) > abs(dx)
             var offset = state.move(by: travel, at: time, vertical: vertical)

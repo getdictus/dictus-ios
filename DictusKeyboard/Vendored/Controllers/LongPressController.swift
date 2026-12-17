@@ -238,14 +238,15 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
     private typealias Sample = TrackpadCursor.Sample
 
     /// One move, `from` the sample before it `to` this one: its own time and travel, the path
-    /// the speed was read on, the speed, the gain along a line, and the cursor's offset.
+    /// the speed was read on, the speed, the gains the move applied along a line (`gainx`) and
+    /// up and down (`gainy`, the damping included), and the cursor's offset.
     private func traceMove(_ gesture: TrackpadCursor.Gesture, from: Sample, to: Sample, offset: Int) {
         guard let start = traceStart ?? gesture.path.first?.time else { return }
         let line = String(
-            format: "trackpad move pace=\(gesture.pace) t=%.1f dt=%.1f dx=%.1f dy=%.1f path=%ld speed=%.0f gain=%.2f offset=%ld",
+            format: "trackpad move pace=\(gesture.pace) t=%.1f dt=%.1f dx=%.1f dy=%.1f path=%ld speed=%.0f gainx=%.2f gainy=%.2f offset=%ld",
             (to.time - start) * 1000, (to.time - from.time) * 1000,
             to.point.x - from.point.x, to.point.y - from.point.y,
-            gesture.path.count, gesture.lastSpeed, gesture.lastGain, offset
+            gesture.path.count, gesture.lastSpeed, gesture.lastGain, gesture.lastVerticalGain, offset
         )
         Self.trace.debug("\(line, privacy: .public)")
     }

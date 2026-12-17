@@ -315,6 +315,23 @@ final class TrackpadPaceTests: XCTestCase {
         XCTAssertEqual(gesture.state.layout.row(of: gesture.state.cursor), 3, "one row up after the rest")
     }
 
+    /// The gains the gesture reports (the Debug trace's) are the ones its move used: straight
+    /// up at 1,000 pt/s, 2.75 along a line but 2.0 up and down; along a line, 0.5 up and down.
+    func testTheGestureReportsTheGainsItMovedBy() {
+        var gesture = Rows.gesture()
+        var y = gesture.state.point.y
+        Rows.move(&gesture, to: CGPoint(x: 0, y: -1000.0 / 60), at: 0.7)
+        XCTAssertEqual(gesture.lastGain, TrackpadCursor.applePaceGain(speed: gesture.lastSpeed))
+        XCTAssertEqual(gesture.lastVerticalGain, 2, accuracy: 0.001)
+        XCTAssertEqual(gesture.state.point.y - y, -1000.0 / 60 * gesture.lastVerticalGain, accuracy: 0.001)
+        Rows.move(&gesture, to: CGPoint(x: 10, y: -1000.0 / 60 - 1), at: 0.7 + 1.0 / 60)
+        y = gesture.state.point.y
+        // From the hold, 40 across for 18.7 up: mostly along a line.
+        Rows.move(&gesture, to: CGPoint(x: 40, y: -1000.0 / 60 - 2), at: 0.7 + 2.0 / 60)
+        XCTAssertEqual(gesture.lastVerticalGain, TrackpadCursor.slantDamping)
+        XCTAssertEqual(gesture.state.point.y - y, -1 * TrackpadCursor.slantDamping, accuracy: 0.001)
+    }
+
     /// Up and down keep develop's gain: straight up, and a slant steeper than 34° (Hex measured
     /// Apple's going four lines up for 40 pt right and up in 57 ms, Hex #2219). Along a line,
     /// Apple's curve.

@@ -109,7 +109,19 @@ extension TrackpadCursor {
     /// on Apple's; a slant steeper than 34° keeps its gain up and down, as Hex measured on
     /// Apple's (40 pt right and up in 57 ms went four lines up, Hex #2219).
     public static func travel(dx: CGFloat, dy: CGFloat, speed: CGFloat, along: Bool) -> CGVector {
-        CGVector(dx: dx * applePaceGain(speed: speed), dy: dy * (along ? slantDamping : gain(speed: speed)))
+        travel(dx: dx, dy: dy, gains: paceGains(speed: speed, along: along))
+    }
+
+    /// The finger's `dx`, `dy` times `gains`: the point's travel.
+    static func travel(dx: CGFloat, dy: CGFloat, gains: (x: CGFloat, y: CGFloat)) -> CGVector {
+        CGVector(dx: dx * gains.x, dy: dy * gains.y)
+    }
+
+    /// The multipliers `travel(dx:dy:speed:along:)` applies at Apple's pace: along a line
+    /// (`x`) and up and down (`y`), the damping included. `Gesture` keeps the ones it moved by,
+    /// so the Debug trace shows what the move used, not a copy of the rule.
+    public static func paceGains(speed: CGFloat, along: Bool) -> (x: CGFloat, y: CGFloat) {
+        (applePaceGain(speed: speed), along ? slantDamping : gain(speed: speed))
     }
 
     /// Whether the finger went mostly along a line over its last moves (`path`, which starts
