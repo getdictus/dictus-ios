@@ -78,8 +78,9 @@ CFBundleVersion            (build no.)  →  what Apple tracks: 18    (integer, 
 ```
 
 - The **build number** increments on **every** upload (TestFlight or App Store), even if the marketing version is unchanged (re-upload after an entitlement tweak, a second beta of the same version, etc.). It is unique across the whole App Store Connect history for the app and never repeats.
+- The next build number is **the highest of App Store Connect's latest build and the highest integer `build/N` tag, plus one**. `cut-testflight.sh` and the morning build ([nightly-testflight.md](nightly-testflight.md)) follow the same rule. `develop`'s plists are not the source: the morning build never commits its bump, so they can be behind. `scripts/cut-testflight.sh --dry-run` prints the number, from any branch, without writing anything.
 - The **marketing version** only changes when you start a new user-facing version. Several TestFlight builds can share one marketing version (`1.8.0` builds 18, 19, 20…) before one of them is promoted.
-- Both are kept identical across the 3 targets — `cut-testflight.sh` bumps all three plists together so they can never drift.
+- Both are kept identical across the targets — `cut-testflight.sh` sets the four plists (App, Keyboard, Widgets, Share) together so they can never drift.
 
 ## Tags — `build/N` vs `vX.Y.Z`
 

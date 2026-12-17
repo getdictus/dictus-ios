@@ -3,11 +3,18 @@
 #
 # What it does (deterministic, no room to forget a step):
 #   1. Verify we are on a clean `develop`, in sync with origin.
-#   2. Increment CFBundleVersion (build number) across the 4 Info.plists (the share extension joined in #620).
-#   3. Optionally set CFBundleShortVersionString (marketing version) if passed.
-#   4. Commit `chore: bump to X.Y.Z (build N)`.
-#   5. Create the lightweight `build/N` tag on that commit.
-#   6. Push develop + the tag.
+#   2. Compute N = max(highest build number in App Store Connect, highest integer
+#      `build/N` tag) + 1, after fetching the tags from origin. Same rule as step 6 of
+#      nightly-testflight.sh. The number in develop's Info.plist is not used: the
+#      morning build never commits its bump, so that number is behind (#1275).
+#   3. Set CFBundleVersion to N in the 4 Info.plists (the share extension joined in #620).
+#   4. Optionally set CFBundleShortVersionString (marketing version) if passed.
+#   5. Commit `chore: bump to X.Y.Z (build N)`.
+#   6. Create the lightweight `build/N` tag on that commit.
+#   7. Push develop + the tag.
+#
+# If App Store Connect cannot be read, it stops before writing anything. There is no
+# fallback: a guessed number is one Apple may already have.
 #
 # After this: archive from `develop` in Xcode and upload to App Store Connect.
 # The `build/N` tag is the anchor used later by promote-to-appstore.sh.
@@ -15,6 +22,12 @@
 # Usage:
 #   scripts/cut-testflight.sh            # build-number bump only (same version)
 #   scripts/cut-testflight.sh 1.8.0      # also set marketing version to 1.8.0
+#   scripts/cut-testflight.sh --dry-run  # print N and the two values it comes from
+#
+# --dry-run works from any branch and any working tree. It fetches origin's refs and
+# reads App Store Connect, then stops: no plist write, no commit, no new tag, no push.
+#
+# Needs `asc` signed in (`asc auth doctor`), and jq.
 #
 # See docs/VERSIONING.md and docs/GIT_WORKFLOW.md for the full policy.
 set -eu
@@ -24,33 +37,102 @@ cd "$REPO_ROOT"
 
 PLISTS="DictusApp/Info.plist DictusKeyboard/Info.plist DictusWidgets/Info.plist DictusShare/Info.plist"
 PB=/usr/libexec/PlistBuddy
-NEW_VERSION="${1:-}"
+ASC_APP_ID="6761262378"
+ASC_READ_LIMIT=90   # seconds, for the whole App Store Connect read
+
+DRY_RUN=0
+NEW_VERSION=""
+for ARG in "$@"; do
+  case "$ARG" in
+    --dry-run) DRY_RUN=1 ;;
+    -*) echo "error: unknown option '$ARG'. Usage: $0 [--dry-run] [X.Y.Z]" >&2; exit 2 ;;
+    *)
+      if [ -n "$NEW_VERSION" ]; then
+        echo "error: more than one version given ('$NEW_VERSION', '$ARG')." >&2; exit 2
+      fi
+      NEW_VERSION="$ARG" ;;
+  esac
+done
+
+# run_bounded SECONDS CMD... — run CMD with stdin closed; past SECONDS, kill it and
+# return 124. macOS ships no `timeout`, and a locked keychain makes asc wait on a dialog
+# instead of failing. Same approach as run_timeout in nightly-testflight.sh.
+run_bounded() {
+  perl -e '
+    my $secs = shift @ARGV;
+    my $pid = fork() // die "fork: $!\n";
+    if ($pid == 0) { setpgrp(0, 0); exec { $ARGV[0] } @ARGV or die "exec $ARGV[0]: $!\n"; }
+    $SIG{ALRM} = sub { kill "TERM", -$pid; sleep 2; kill "KILL", -$pid; waitpid($pid, 0); exit 124; };
+    alarm $secs;
+    waitpid($pid, 0);
+    alarm 0;
+    exit(($? & 127) ? 128 + ($? & 127) : $? >> 8);
+  ' "$@" </dev/null
+}
+
+asc_unreadable() {
+  echo "error: cannot read the latest build number from App Store Connect: $1" >&2
+  echo "  Nothing was written. Check 'asc auth doctor' and the network, then run this again." >&2
+  exit 1
+}
 
 # --- Safety gates -----------------------------------------------------------
-BRANCH=$(git rev-parse --abbrev-ref HEAD)
-if [ "$BRANCH" != "develop" ]; then
-  echo "error: must be on 'develop' (currently on '$BRANCH'). Aborting." >&2
+# A dry run writes nothing, so it skips these three and can run from a PR branch.
+if [ "$DRY_RUN" -eq 0 ]; then
+  BRANCH=$(git rev-parse --abbrev-ref HEAD)
+  if [ "$BRANCH" != "develop" ]; then
+    echo "error: must be on 'develop' (currently on '$BRANCH'). Aborting." >&2
+    exit 1
+  fi
+  if [ -n "$(git status --porcelain)" ]; then
+    echo "error: working tree is not clean. Commit or stash first. Aborting." >&2
+    git status --short >&2
+    exit 1
+  fi
+fi
+
+# The tags too: the morning build pushes build/N from another checkout.
+if ! git fetch --quiet --tags origin develop; then
+  echo "error: git fetch from origin failed. Nothing was written." >&2
   exit 1
 fi
-if [ -n "$(git status --porcelain)" ]; then
-  echo "error: working tree is not clean. Commit or stash first. Aborting." >&2
-  git status --short >&2
-  exit 1
-fi
-git fetch origin develop --quiet
-if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/develop)" ]; then
+if [ "$DRY_RUN" -eq 0 ] && [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/develop)" ]; then
   echo "error: local develop is not in sync with origin/develop. Pull/push first." >&2
   exit 1
 fi
 
 # --- Compute the new build number -------------------------------------------
-CUR_BUILD=$($PB -c "Print :CFBundleVersion" DictusApp/Info.plist)
-case "$CUR_BUILD" in
-  ''|*[!0-9]*) echo "error: current build number '$CUR_BUILD' is not an integer." >&2; exit 1 ;;
-esac
-NEW_BUILD=$((CUR_BUILD + 1))
+# Integer tags only: `build/39.804` exists and is not part of the sequence.
+TAG_LATEST=$(git tag -l 'build/*' | sed -n 's#^build/\([1-9][0-9]*\)$#\1#p' | sort -n | tail -1)
+TAG_LATEST=${TAG_LATEST:-0}
 
-# Guard: the build/N tag must not already exist (build numbers never repeat).
+for TOOL in asc jq; do
+  command -v "$TOOL" >/dev/null 2>&1 || asc_unreadable "'$TOOL' is not installed or not in PATH."
+done
+RC=0
+ASC_JSON=$(run_bounded "$ASC_READ_LIMIT" asc builds next-build-number \
+  --app "$ASC_APP_ID" --platform IOS --output json) || RC=$?
+case "$RC" in
+  0) : ;;
+  124) asc_unreadable "no answer within ${ASC_READ_LIMIT}s (a keychain dialog may be waiting on screen)." ;;
+  *) asc_unreadable "asc exited with code $RC." ;;
+esac
+# A missing field is an error here, never 0: 0 would let an old tag decide alone.
+ASC_LATEST=$(printf '%s' "$ASC_JSON" | jq -r '.latestObservedBuildNumber // empty' 2>/dev/null) || ASC_LATEST=""
+case "$ASC_LATEST" in
+  '') asc_unreadable "its answer has no latestObservedBuildNumber." ;;
+  0*|*[!0-9]*) asc_unreadable "latestObservedBuildNumber is '$ASC_LATEST', not a positive integer." ;;
+esac
+
+if [ "$ASC_LATEST" -gt "$TAG_LATEST" ]; then
+  NEW_BUILD=$((ASC_LATEST + 1))
+else
+  NEW_BUILD=$((TAG_LATEST + 1))
+fi
+
+# Guard: the build/N tag must not already exist (build numbers never repeat). The number
+# above is past every tag listed, so this catches a tag created since: the morning build
+# works in a worktree of this same clone, and shares its tags.
 if git rev-parse -q --verify "refs/tags/build/$NEW_BUILD" >/dev/null; then
   echo "error: tag build/$NEW_BUILD already exists. Build numbers never repeat." >&2
   exit 1
@@ -69,8 +151,14 @@ else
 fi
 
 echo "→ version  : $CUR_VERSION -> $VERSION"
-echo "→ build    : $CUR_BUILD -> $NEW_BUILD"
+echo "→ build    : $NEW_BUILD"
+echo "             highest in App Store Connect: $ASC_LATEST"
+echo "             highest build/N tag         : $TAG_LATEST"
 echo "→ plists   : $PLISTS"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "Dry run: no plist written, no commit, no tag, no push."
+  exit 0
+fi
 printf "Proceed? [y/N] "
 read -r ANSWER
 case "$ANSWER" in [yY]*) : ;; *) echo "Aborted."; exit 1 ;; esac
@@ -82,6 +170,7 @@ for P in $PLISTS; do
 done
 
 # --- Commit, tag, push ------------------------------------------------------
+# shellcheck disable=SC2086 # word splitting is the point: one argument per plist
 git add $PLISTS
 git commit -m "chore: bump to $VERSION (build $NEW_BUILD)"
 git tag "build/$NEW_BUILD"

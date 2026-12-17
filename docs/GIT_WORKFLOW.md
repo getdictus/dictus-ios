@@ -45,17 +45,24 @@ QA-freeze phase and is deleted on merge.
 ## Runbook A — Cut a TestFlight build (from `develop`)
 
 Internal TestFlight builds come from `develop`. One command does the version
-bump across all three plists, the commit, the `build/N` tag, and the push:
+bump across the four plists, the commit, the `build/N` tag, and the push:
 
 ```sh
 git checkout develop && git pull origin develop
 
 scripts/cut-testflight.sh          # build-number bump only (same marketing version)
 scripts/cut-testflight.sh 1.8.0    # ALSO set the marketing version to 1.8.0
+scripts/cut-testflight.sh --dry-run  # only print the build number it would use, from any branch
 
 # then, in Xcode:
 #   Product ▸ Archive  (scheme DictusApp, on develop)  →  Distribute  →  App Store Connect
 ```
+
+The build number is the highest of App Store Connect's latest build and the
+highest `build/N` tag on origin, plus one. It does not come from `develop`'s
+plists: the morning build ([nightly-testflight.md](nightly-testflight.md)) never
+commits its bump. If App Store Connect cannot be read, the script stops before
+writing anything.
 
 The script refuses to run on a dirty / out-of-sync develop and refuses a
 duplicate build number. After it runs, the build is traceable forever via its
