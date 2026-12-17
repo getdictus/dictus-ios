@@ -1,0 +1,21 @@
+2026-12-17 14:54:03.261473+0100 DictusApp[68288:63635655] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": L’opération n’a pas pu s’achever. (XPC.XPCRichError erreur 1.); underlying error: Underlying connection was invalidated. Reason: Connection init failed at lookup with error 3 - No such process
+Test Suite 'Selected tests' started at 2026-12-17 14:54:07.216.
+Test Suite 'DictusAppTests.xctest' started at 2026-12-17 14:54:07.219.
+Test Suite 'HandoffIslandHoldLiveActivityTests' started at 2026-12-17 14:54:07.220.
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnOlderRefusalIsNotSentOverTheNextDictationsResult]' started.
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:630: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnOlderRefusalIsNotSentOverTheNextDictationsResult] : XCTAssertFalse failed - the first dictation's refusal was sent over the second one's result
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnOlderRefusalIsNotSentOverTheNextDictationsResult]' failed (7.334 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheDeferredAlertWindowAndItsEndWaitForItsWrite]' started.
+unrecognised property keyunrecognised property key/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:667: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheDeferredAlertWindowAndItsEndWaitForItsWrite] : XCTAssertNotNil failed - the release ended the activity while the alert's write was in flight
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheDeferredAlertWindowAndItsEndWaitForItsWrite]' failed (6.737 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheRefusalsDwellAndDeferredEndWaitForItsWrite]' started.
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:644: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheRefusalsDwellAndDeferredEndWaitForItsWrite] : XCTAssertNotNil failed - the deferred end ran while the refusal's write was in flight
+/Users/pierre/.t3/worktrees/dictus/fix-532-refused-inserti-26182bd17e7d989b/DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:645: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheRefusalsDwellAndDeferredEndWaitForItsWrite] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(true)")
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheRefusalsDwellAndDeferredEndWaitForItsWrite]' failed (6.252 seconds).
+Test Suite 'HandoffIslandHoldLiveActivityTests' failed at 2026-12-17 14:54:27.546.
+	 Executed 3 tests, with 4 failures (0 unexpected) in 20.323 (20.327) seconds
+Test Suite 'DictusAppTests.xctest' failed at 2026-12-17 14:54:27.555.
+	 Executed 3 tests, with 4 failures (0 unexpected) in 20.323 (20.336) seconds
+Test Suite 'Selected tests' failed at 2026-12-17 14:54:27.555.
+	 Executed 3 tests, with 4 failures (0 unexpected) in 20.323 (20.339) seconds
+** TEST FAILED **
