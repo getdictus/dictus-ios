@@ -1,7 +1,7 @@
 # 0004 — Learned words are offered but never authoritative
 
 - **Date:** 2026-08-13
-- **Status:** Accepted; amended 2026-11-17 by #498, which makes a learned word an autocorrect target (L3) under the rule below, and 2026-11-26 by #1090, which lets swipe typing read a learned word under the same rule
+- **Status:** Accepted; amended 2026-11-17 by #498, which makes a learned word an autocorrect target (L3) under the rule below, 2026-11-26 by #1090, which lets swipe typing read a learned word under the same rule, and 2026-12-17 by #1297, which lets the bar question a word learned by repetition alone
 - **Context:** Issue #346, decided in the grilling session of 2026-08-13. Implements decision 5 of the #287 session of 2026-08-11, which established the L1/L2/L3 vocabulary. Depends on #287 block A (PR #347), which is what makes the learned set small enough to be worth offering.
 
 ## Decision
@@ -56,3 +56,15 @@ Swipe typing (#948) types its best reading on lift, with no tap: on this ADR's t
 
 All of it lives behind the swipe switch (Expériences): with it off there is no swipe controller and nothing reads the casings. The store keeps them either way, so a word learned before the switch is turned on comes out in its casing.
 
+## Amendment (#1297): a word learned by repetition alone may be offered its correction
+
+A learned word was immune (L2) without exception. A typo the corrector had nothing for, typed twice (`bonjuor`), was therefore learned by repetition and kept for good: the space bar left it, and the bar offered nothing for it either. Its only exit was the « Mots appris » screen (#820). #1297 narrows L2, for one kind of learned word only:
+
+1. **The store keeps where a word comes from.** Beside each word, under a parallel key (`dictus.userDictionary.origin`, as `lastUsed` and the casings are), `LearnedWordOrigin`: `repetition` when it was learned on its second plain use, `choice` when the user said they mean it — Undo, the typed word tapped in the bar (`learn()`), or the word typed again where its correction was erased (#1264, `noteInsistence`; the one place that decides it is `UserDictionary.insistedWordOrigin`). A refusal made while the word is still pending is remembered, and the word is learned as a choice. `dictus.userDictionary` keeps its `[String: Int]` shape, so an older build, and #103's merge, read the store unchanged.
+2. **Only a word learned by repetition alone is questioned**, and only when the « Mots appris » screen flags it: `LearnedWordReview`'s rule (#820), the same function, not a second rule. A word the user chose, and a word learned before origins were kept (it has none), stay immune.
+3. **Offered, never applied.** `checkWord` returns the common word as a `CorrectionProposal.suggest`: the bar's candidates row (`bonjuor | bonjour`), which no space ever writes. The categorical argument above still holds: nothing new reaches `spellCheck`'s autocorrection, the trie or `.corrections`. Every other reader of `isLearned` (the spatial decoder, the contraction and elision rules, the bilingual check, the bigram rerank) still sees a learned word, so no path replaces it on space.
+4. **Picked twice, forgotten.** Tapping the offered correction is counted (`dictus.userDictionary.correctionPicks`); at the second pick the word is forgotten with everything kept beside it, and the corrector takes it as before. One pick keeps it. A later choice (Undo, a tap on the typed word, a refusal) makes it immune and drops its picks.
+5. **Still used, still kept.** A space does not count a word the bar offers corrections for (#993), so a questioned word is stamped as used without its count moving, and does not age out (`staleAfterDays`) while the user keeps typing it.
+6. **What it costs the keyboard.** The screen holds the four shipped lists for its check; the keyboard does not. It reuses the 10,000 most common words it already keeps for its language (the rule's 5,000 are the first of them), and looks a word up in the shipped lists (mapped, scanned one at a time, nothing kept) only when it is near a common word. The check runs on a utility queue; a word not checked yet stays immune until it is. `LearnedWordDoubtsTests` holds that the keyboard's answers are the screen's on the shipped lists, and prints the delay and memory the PR for #1297 reports.
+
+Not changed: a questioned word is still learned, so it is still offered as a completion (L1) and, used at least twice, still an autocorrect target for a neighbouring typo under #498's rule, and swipe typing still reads it under #1090's. Whether a questioned word should lose L3 too is left open (#1297's PR).
