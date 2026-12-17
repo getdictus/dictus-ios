@@ -1,0 +1,5 @@
+Dictus Debug Log
+iOS 26.5 | App 2.1.0 (60) | rev 2ade4dfa | iPhone | Model: none
+[2026-12-18T10:00:00Z] DEBUG   [keyboard] <KBD> typingSession keys=5 backspaces=0 autocorrections=0 autocorrectionsUndone=0 suggestionsPicked=0 retroRevisions=0 retroUndone=0 adaptive=on retro=on
+[2026-12-18T10:00:00Z] DEBUG   [keyboard] <KBD> adaptiveTouchConfigured on=true trigger=viewWillAppear
+[2026-12-18T10:00:00Z] DEBUG   [keyboard] <KBD> typingSession keys=5 backspaces=0 autocorrections=0 autocorrectionsUndone=0 suggestionsPicked=0 retroRevisions=0 retroUndone=0 adaptive=on retro=on

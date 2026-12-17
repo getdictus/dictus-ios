@@ -318,9 +318,12 @@ extension Corrector {
 
     /// The bench's preview since #954: the engine's spell check of the partial word, with
     /// Apple's dictionary in English as the keyboard's bar asks it (#1102).
+    /// #996: the language model reads the text before the word, as the keyboard's bar has it.
     func preview(_ partial: String, previous: String?, isAtSentenceStart: Bool, context: String) {
         _ = typingEngine.correctionProposal(for: partial, previousWord: previous, isAtSentenceStart: isAtSentenceStart,
-                                            context: context, appleDictionary: benchAppleDictionary)
+                                            context: context, appleDictionary: benchAppleDictionary,
+                                            textBefore: LanguageModelContext.text(before: partial, in: context,
+                                                                                  policy: .allowed))
     }
 }
 
@@ -342,7 +345,9 @@ final class SingleEngine: Corrector {
         let decided = typingEngine.correctionProposal(for: word, previousWord: previous,
                                                       isAtSentenceStart: isAtSentenceStart, spatial: spatial,
                                                       context: context, appleDictionary: benchAppleDictionary,
-                                                      capitalI: benchCapitalI)
+                                                      capitalI: benchCapitalI,
+                                                      textBefore: LanguageModelContext.text(before: word, in: context,
+                                                                                            policy: .allowed))
         guard ContractionChoice.isOn else { return decided }
         return typingEngine.contractionChoice(applyingTo: decided, for: word, context: context,
                                               isAtSentenceStart: isAtSentenceStart, hostAddsCapitals: true)
@@ -386,7 +391,9 @@ func commitWord(in field: Field, memory: AutocorrectRejectionMemory,
     let isAtSentenceStart = ProperNounGuard.isAtSentenceStart(context: field.text, word: word)
     var checked = engine.correctionProposal(for: word, previousWord: previous, isAtSentenceStart: isAtSentenceStart,
                                             context: field.text, appleDictionary: benchAppleDictionary,
-                                            capitalI: benchCapitalI)
+                                            capitalI: benchCapitalI,
+                                            textBefore: LanguageModelContext.text(before: word, in: field.text,
+                                                                                  policy: .allowed))
     // #1104: as the keyboard's space bar, after the engine.
     if ContractionChoice.isOn {
         checked = engine.contractionChoice(applyingTo: checked, for: word, context: field.text,
@@ -408,7 +415,8 @@ func commitWord(in field: Field, memory: AutocorrectRejectionMemory,
         applied = true
     }
     if !applied { field.insertText(" ") }
-    _ = engine.predictNextWords(after: Array(words(field.text).suffix(2)))
+    _ = engine.predictNextWords(after: Array(words(field.text).suffix(2)),
+                                textBefore: LanguageModelContext.text(beforeCursor: field.text, policy: .allowed))
     return (word, final)
 }
 
@@ -450,7 +458,33 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
     // only while the switch is on.
     var retroPrevious: RetroactiveCorrection.CommittedWord?
 
+    // On a letter, the suggestion work `SuggestionState.updateAsync` does.
+    func letterWork() -> Int {
+        let context = field.text
+        let engine = corrector.typingEngine
+        return microseconds {
+            guard let (_, partial) = AutocorrectRejectionMemory.wordAtCursor(context: context) else { return }
+            let previous = words(context).dropLast().last
+            if memory.retype(context: context)?.isIdentical != true {
+                corrector.preview(partial, previous: previous,
+                                  isAtSentenceStart: ProperNounGuard.isAtSentenceStart(context: context, word: partial),
+                                  context: context)
+            }
+            _ = engine.suggestions(for: partial)
+        }
+    }
+
     for tap in taps {
+        // #996: a typist's gap before each key, outside every time measured: the model's
+        // late answers land in its cache meanwhile, as on a phone.
+        if keyPause > 0 { Thread.sleep(forTimeInterval: keyPause) }
+        // A character typed from the symbols page (`sym:'`, #996): the letter page has no key for it.
+        if tap.key.hasPrefix("sym:") {
+            field.insertText(String(tap.key.dropFirst(4)))
+            if tokenWords.last != wordIndex { tokenWords.append(wordIndex) }
+            tapRow(tap, tap.key, .zero, letterWork(), PickCost(plain: tap.key, ns: 0, visited: 0), 0, 0)
+            continue
+        }
         let aim = target(of: tap.key, in: cells)
         let point = CGPoint(x: aim.center.x + tap.dx * aim.unitWidth, y: aim.center.y + tap.dy * aim.rowHeight)
         // The word being typed and the one before it. The keyboard tracks these as it
@@ -514,18 +548,7 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
                     }
                 }
             }
-            let context = field.text
-            let engine = corrector.typingEngine
-            cost = microseconds {
-                guard let (_, partial) = AutocorrectRejectionMemory.wordAtCursor(context: context) else { return }
-                let previous = words(context).dropLast().last
-                if memory.retype(context: context)?.isIdentical != true {
-                    corrector.preview(partial, previous: previous,
-                                      isAtSentenceStart: ProperNounGuard.isAtSentenceStart(context: context, word: partial),
-                                      context: context)
-                }
-                _ = engine.suggestions(for: partial)
-            }
+            cost = letterWork()
         case .spacebar?:
             var typed = ""
             var final = ""
@@ -628,6 +651,15 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
                 if let adaptive {
                     timedAdaptive { adaptive.finish(corrected: applied ? final : nil, before: before) }
                 }
+            }
+            // #996: the keyboard's bar asks the model for the next words without making the
+            // space wait (14/12), so the time above leaves them out; the bar shows what the
+            // model gave within its budget, so the words wait for it here.
+            if languageModel != nil, !typed.isEmpty {
+                predicted = corrector.typingEngine.predictNextWords(
+                    after: Array(words(field.text).suffix(2)),
+                    textBefore: LanguageModelContext.text(beforeCursor: field.text, policy: .allowed),
+                    budget: languageModelNextBudget)
             }
             if ContractionChoice.isOn { anchor = field.text }
             if RetroactiveChoice.isOn {
@@ -803,6 +835,34 @@ func adaptiveRows(_ touch: AdaptiveTouch, code: String, keys: SpatialDecoder.Key
     return rows
 }
 
+// #996: the keyboard's language model, a GGUF file (KB_LM), at weight KB_LM_WEIGHT (default
+// the engine's). run.sh starts the bench once per weight of --lm-weights. KB_LM_BUDGET_MS is
+// the corrections' wait and KB_LM_NEXT_BUDGET_MS the next words' (the keyboard's 50 ms when
+// only the first is set); unset, every answer is awaited, so the words measure the model and
+// taps.tsv's lm_ms its time. The monolingual replay only: the keyboard's bilingual check
+// never asks the model.
+/// KB_KEY_PAUSE_MS: the gap before each key, in ms; 0, the default, replays the keys back to back.
+let keyPause: TimeInterval = (env["KB_KEY_PAUSE_MS"].flatMap(Double.init) ?? 0) / 1000
+let languageModelNextBudget: TimeInterval? = env["KB_LM_NEXT_BUDGET_MS"].flatMap(Double.init).map { $0 / 1000 }
+    ?? (env["KB_LM_BUDGET_MS"].flatMap(Double.init) == nil ? nil : KeyboardLanguageModel.nextWordsBudget)
+let languageModel: KeyboardLanguageModel? = env["KB_LM"].flatMap { path in
+    guard !path.isEmpty else { return nil }
+    let budget = env["KB_LM_BUDGET_MS"].flatMap(Double.init).map { $0 / 1000 }
+    let model = KeyboardLanguageModel(budget: budget, cacheCapacity: 1_000_000, recordsTimings: true)
+    let start = DispatchTime.now().uptimeNanoseconds
+    model.load { LocalLanguageModel.open(path: path) }
+    model.waitForQueue()
+    guard model.isLoaded else { fatalError("cannot load \(path): is the bench built with --lm?") }
+    let ms = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+    FileHandle.standardError.write(Data("language model \(path) loaded in \(String(format: "%.0f", ms)) ms\n".utf8))
+    return model
+}
+if let languageModel {
+    let raw = env["KB_LM_WEIGHT"].flatMap { $0.isEmpty ? nil : $0 } ?? "\(TextPredictionEngine.languageModelWeight)"
+    guard let weight = Double(raw) else { fatalError("KB_LM_WEIGHT: \(raw) is not a number") }
+    engine.setLanguageModel(languageModel, weight: weight)
+}
+
 // #1009: a bilingual keyboard instead of the shipping one. KB_PAIR is "primary,secondary".
 if let pairArg = env["KB_PAIR"] {
     let codes = pairArg.components(separatedBy: ",").compactMap(SupportedLanguage.init(rawValue:))
@@ -819,7 +879,7 @@ if let pairArg = env["KB_PAIR"] {
     exit(0)
 }
 
-var tapsOut = ["lang\tsentence\ttap\tintended\tresolved\tx\ty\tengine_us\tplain\thit_ns\tvisited\tjournal_ns\tadaptive_ns"]
+var tapsOut = ["lang\tsentence\ttap\tintended\tresolved\tx\ty\tengine_us\tplain\thit_ns\tvisited\tjournal_ns\tadaptive_ns\tlm_ms"]
 var commitsOut = ["lang\tsentence\tintended\ttyped\tfinal\tnext\tpredicted"]
 var textsOut = ["lang\tsentence\tintended\tfinal"]
 var registerOut = ["lang\tbefore\ttyped\texpected\treported\tlexicon\tfinal"]
@@ -884,8 +944,11 @@ for code in langs {
         let (text, commits) = replay(run.filter { $0.sentence == s }, cells: cells, width: w, height: h,
                                      picker: picker, journal: journal, spatial: spatialOn,
                                      corrector: corrector, adaptive: adaptive) { tap, resolved, p, us, pick, journalNs, adaptiveNs in
+            // #996: the model's time on this tap, 0 without it.
+            let lmMs = languageModel?.takeTimings().reduce(0) { $0 + $1.milliseconds } ?? 0
             tapsOut.append("\(code)\t\(s)\t\(tap.index)\t\(tap.key)\t\(resolved)\t\(String(format: "%.2f", p.x))\t"
-                           + "\(String(format: "%.2f", p.y))\t\(us)\t\(pick.plain)\t\(pick.ns)\t\(pick.visited)\t\(journalNs)\t\(adaptiveNs)")
+                           + "\(String(format: "%.2f", p.y))\t\(us)\t\(pick.plain)\t\(pick.ns)\t\(pick.visited)\t\(journalNs)\t\(adaptiveNs)\t"
+                           + String(format: "%.2f", lmMs))
         }
         // A gap between two fields, longer than the labels' timeout.
         benchClock += 60

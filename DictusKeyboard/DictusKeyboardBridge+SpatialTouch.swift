@@ -77,6 +77,8 @@ extension DictusKeyboardBridge {
         RetroactiveChoice.refresh(settings)
         // #950: read here, it holds from the next trackpad.
         LongPressCursorMovementController.followsOwnFingerOnly = settings.isTrackpadOwnFingerEffective
+        // #1089: read here, it holds from the next touch.
+        GiellaKeyboardView.typesEveryLandingFinger = settings.isSimultaneousTapsEffective
         // The partner engine follows at the next `SuggestionState.setLanguage` (#1015).
         BilingualAutocorrect.refresh(settings)
         // Taps recorded under the other answer belong to no decode now.
@@ -85,6 +87,8 @@ extension DictusKeyboardBridge {
         let channel = AppDistribution.recorded()?.rawValue ?? "none"
         PersistentLog.log(.spatialAutocorrectConfigured(on: isOn, channel: channel, trigger: trigger))
         PersistentLog.log(.adaptiveTouchConfigured(on: adaptiveOn, trigger: trigger))
+        PersistentLog.log(.retroactiveCorrectionConfigured(on: RetroactiveChoice.isOn, trigger: trigger))
+        if trigger == "viewWillAppear" { TypingSessionLog.appeared(adaptive: adaptiveOn, retro: RetroactiveChoice.isOn) }
         // #1081: what it learned, from the learner in memory (the App Group file while off),
         // once per appearance and never per keystroke.
         PersistentLog.log(AdaptiveTouchSwitch.statusEvent())

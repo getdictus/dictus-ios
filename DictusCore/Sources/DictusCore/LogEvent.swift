@@ -358,6 +358,16 @@ public enum LogEvent: Sendable {
     /// (`AdaptiveTouchStatus.logFields`). Counts and one key name, never a typed letter. Off,
     /// `stored` says what the App Group file holds and `status` summarizes it when it is valid.
     case adaptiveTouchStatus(on: Bool, stored: AdaptiveTouchStatus.Stored, status: AdaptiveTouchStatus?)
+    /// The keyboard read whether "Fix the previous word" corrects the word before the one
+    /// the space bar commits (#980). `on` is `KeyboardFeatureSettings
+    /// .isRetroactiveCorrectionEffective`, read with `adaptiveTouchConfigured`; `trigger` as
+    /// above. Diagnostic for the Adaptive touch / retro A/B/A measurement, always logged.
+    case retroactiveCorrectionConfigured(on: Bool, trigger: String)
+    /// One keyboard session's counts, written when the keyboard goes away; none for a session
+    /// that counted nothing (`TypingSessionCounters`). Keys, backspaces, corrections applied
+    /// and undone, suggestions picked, and the two switches as they acted. Counts only, never
+    /// a character, a word or a key name.
+    case typingSession(TypingSessionCounters)
     /// A swipe ended. `points` is the stroke's touch count, `decodeMs` how long the decode on
     /// lift took, `readings` how many words it read, `outcome` what went in (`word`,
     /// `slidTap`, `none`, `cancelled`).
@@ -858,6 +868,7 @@ public enum LogEvent: Sendable {
              .keyboardDidDisappear, .keyboardTextInserted,
              .keyRepeatStarted, .keyRepeatStopped, .deleteSwipeEnded,
              .swipeTypingConfigured, .spatialAutocorrectConfigured, .adaptiveTouchConfigured, .adaptiveTouchStatus, .swipeEnded,
+             .retroactiveCorrectionConfigured, .typingSession,
              .appDidBecomeActive, .appWillResignActive, .appDidEnterBackground,
              .rapidTapRejected,
              .engineWarmUpAttempt, .engineWarmUpSuccess,
@@ -1067,6 +1078,10 @@ public enum LogEvent: Sendable {
         case .adaptiveTouchStatus(let on, let stored, let status):
             let fields = status.map { " " + $0.logFields } ?? ""
             return on ? "on=true\(fields)" : "on=false stored=\(stored.rawValue)\(fields)"
+        case .retroactiveCorrectionConfigured(let on, let trigger):
+            return "on=\(on) trigger=\(trigger)"
+        case .typingSession(let counters):
+            return counters.logFields
         case .hostFieldPolicyChanged(let decision, let autocorrect, let suggestions, let reason, let traits):
             return "decision=\(decision) autocorrect=\(autocorrect) suggestions=\(suggestions) "
                 + "reason=\"\(reason)\" \(traits)"
@@ -1360,6 +1375,7 @@ extension LogEvent {
              .hostReturn, .hostFieldPolicyChanged,
              .keyRepeatStarted, .keyRepeatStopped, .deleteSwipeEnded,
              .swipeTypingConfigured, .spatialAutocorrectConfigured, .adaptiveTouchConfigured, .adaptiveTouchStatus, .swipeEnded,
+             .retroactiveCorrectionConfigured, .typingSession,
              .overlayShown, .overlayHidden, .rapidTapRejected,
              .dictationMessageSet, .dictationMessageDisplayed, .dictationMessageCleared,
              .waveformAppeared, .waveformDisappeared, .waveformHeartbeat, .waveformStall,
@@ -1468,6 +1484,8 @@ extension LogEvent {
         case .spatialAutocorrectConfigured: return "spatialAutocorrectConfigured"
         case .adaptiveTouchConfigured: return "adaptiveTouchConfigured"
         case .adaptiveTouchStatus: return "adaptiveTouchStatus"
+        case .retroactiveCorrectionConfigured: return "retroactiveCorrectionConfigured"
+        case .typingSession: return "typingSession"
         case .hostFieldPolicyChanged: return "hostFieldPolicyChanged"
         case .swipeEnded: return "swipeEnded"
         case .deleteSwipeEnded: return "deleteSwipeEnded"

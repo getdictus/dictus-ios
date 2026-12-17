@@ -758,6 +758,7 @@ struct KeyboardRootView: View {
                 let mirrorBefore = bridge?.mirrorLength() ?? 0
                 proxy.insertText(" ")
                 bridge?.observeMirror(before: mirrorBefore, inserted: 1)
+                TypingSessionLog.counters.suggestionPicked()
             } else {
                 replaceCurrentWord(
                     proxy: proxy,
@@ -866,6 +867,7 @@ struct KeyboardRootView: View {
             proxy.insertText(" ")
         }
         proxy.insertText(afterCorrection)
+        TypingSessionLog.counters.correctionUndone()
         bridge?.observeMirror(
             before: mirrorBefore,
             deleted: deleteCount,
@@ -965,6 +967,8 @@ struct KeyboardRootView: View {
         replacement: String,
         addSpace: Bool
     ) {
+        // A suggestion written: counted here, past the stale-row checks that skip this (#1250).
+        TypingSessionLog.counters.suggestionPicked()
         // #548: both callers derive `deleteCount` from AutocorrectReplacement.check
         // over the live mirror, so it is never larger than the mirror holds.
         let mirrorBefore = bridge?.mirrorLength() ?? 0

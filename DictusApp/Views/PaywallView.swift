@@ -531,7 +531,9 @@ struct PaywallView: View {
             ),
             lifetimePrice: subscriptionManager.lifetimeProduct?.displayPrice,
             isPurchasing: subscriptionManager.purchaseState == .purchasing,
-            buyLifetime: buyLifetime
+            buyLifetime: buyLifetime,
+            refundTransactionID: subscriptionManager.refundableTransactionID,
+            refundSheetClosed: { subscriptionManager.refundSheetClosed($0) }
         )
     }
 
