@@ -27,6 +27,11 @@ final class ClearHistoryTests: XCTestCase {
         TranscriptionHistoryStore(fileURL: historyURL, isEntitled: { true })
     }
 
+    /// No voice notes: their half is `VoiceNoteLedgerTests`.
+    private func ledger(_ history: TranscriptionHistoryStore) -> VoiceNoteLedger {
+        VoiceNoteLedger(queue: VoiceNoteQueueStore(storage: nil), history: history, deliveries: nil)
+    }
+
     private func record(_ text: String) -> TranscriptionRecord {
         TranscriptionRecord(text: text, language: "fr", durationSeconds: 3,
                             createdAt: Date(), sttProvider: SpeechEngine.whisperKit.rawValue)
@@ -53,13 +58,13 @@ final class ClearHistoryTests: XCTestCase {
 
     // MARK: - Clearing
 
-    func testClearEmptiesTheHistoryAndTheJournal() {
+    func testClearEmptiesTheHistoryAndTheJournal() throws {
         let history = makeHistory()
         history.append(record("rendez-vous chez le dentiste"))
         appendJournal("rendez-vous chez le dentiste")
         XCTAssertGreaterThan(journalBytes(), 0)
 
-        ClearHistory.run(history: history, journalURL: journalURL)
+        try ClearHistory.run(ledger: ledger(history), journalURL: journalURL)
 
         XCTAssertTrue(history.isEmpty)
         XCTAssertTrue(TranscriptionHistoryStore(fileURL: historyURL, isEntitled: { true }).isEmpty,
@@ -70,14 +75,45 @@ final class ClearHistoryTests: XCTestCase {
 
     /// The case #906 names: no history (no Dictus Pro), but a journal. The history
     /// store's own `clear()` returns early on an empty history; the journal must not.
-    func testClearEmptiesTheJournalWhenTheHistoryIsEmpty() {
+    func testClearEmptiesTheJournalWhenTheHistoryIsEmpty() throws {
         let history = makeHistory()
         appendJournal("un")
         appendJournal("deux")
 
-        ClearHistory.run(history: history, journalURL: journalURL)
+        try ClearHistory.run(ledger: ledger(history), journalURL: journalURL)
 
         XCTAssertEqual(journalBytes(), 0)
+    }
+
+    /// The history went, the journal did not: the caller is told, and the row stays (#1278).
+    func testAJournalThatCannotBeClearedIsReportedAndCanBeRetried() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("journal-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        journalURL = folder.appendingPathComponent("polish_events.jsonl")
+        func setWritable(_ writable: Bool) throws {
+            try FileManager.default.setAttributes([.posixPermissions: writable ? 0o700 : 0o500], ofItemAtPath: folder.path)
+        }
+        defer {
+            try? setWritable(true)
+            try? FileManager.default.removeItem(at: folder)
+        }
+        let history = makeHistory()
+        history.append(record("un"))
+        appendJournal("un")
+        try setWritable(false)
+
+        XCTAssertFalse(try ClearHistory.run(ledger: ledger(history), journalURL: journalURL).journalCleared)
+        XCTAssertTrue(history.isEmpty)
+        XCTAssertTrue(ClearHistory.hasSomethingToDelete(history: history, journalURL: journalURL))
+
+        try setWritable(true)
+        XCTAssertTrue(try ClearHistory.run(ledger: ledger(history), journalURL: journalURL).journalCleared)
+        XCTAssertEqual(journalBytes(), 0)
+
+        // Nothing there to delete, and nowhere to write: that is not a failure.
+        try FileManager.default.removeItem(at: journalURL)
+        try setWritable(false)
+        XCTAssertTrue(try ClearHistory.run(ledger: ledger(history), journalURL: journalURL).journalCleared)
     }
 
     // MARK: - Whether the row has anything to delete
@@ -99,12 +135,12 @@ final class ClearHistoryTests: XCTestCase {
         XCTAssertTrue(ClearHistory.hasSomethingToDelete(history: history, journalURL: journalURL))
     }
 
-    func testNothingLeftAfterClearing() {
+    func testNothingLeftAfterClearing() throws {
         let history = makeHistory()
         history.append(record("un"))
         appendJournal("un")
 
-        ClearHistory.run(history: history, journalURL: journalURL)
+        try ClearHistory.run(ledger: ledger(history), journalURL: journalURL)
 
         XCTAssertFalse(ClearHistory.hasSomethingToDelete(history: history, journalURL: journalURL))
     }

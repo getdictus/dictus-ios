@@ -116,19 +116,23 @@ public enum VoiceNoteAlertPolicy {
 ///   and so does a dictation failure — voice notes continue behind it (decision 1);
 /// - the dictation's brief success flash (`ready`) gives way to a voice note
 ///   **failure**, the one exception decision 1 names; a voice note success waits;
+/// - except when that `ready` is a refused insertion (#532): the user's text is not
+///   where they put it, and the four seconds that say where it is are the
+///   dictation's. The voice note failure comes back on standby;
 /// - standby belongs to the voice notes.
 public enum LiveActivityRenderOwner: Equatable, Sendable {
     case dictation
     case voiceNotes
 
     public static func resolve(phase: LiveActivityStateMachine.Phase,
-                               voiceNote: VoiceNoteActivityContent?) -> LiveActivityRenderOwner {
+                               voiceNote: VoiceNoteActivityContent?,
+                               notInserted: Bool = false) -> LiveActivityRenderOwner {
         guard let voiceNote, !voiceNote.isEmpty else { return .dictation }
         switch phase {
         case .standby:
             return .voiceNotes
         case .ready:
-            return voiceNote.failedCount > 0 ? .voiceNotes : .dictation
+            return voiceNote.failedCount > 0 && !notInserted ? .voiceNotes : .dictation
         case .idle, .recording, .transcribing, .processing, .failed:
             return .dictation
         }
