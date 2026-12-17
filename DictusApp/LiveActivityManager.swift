@@ -1470,13 +1470,18 @@ extension LiveActivityManager: PolishHandoffIsland {
         // Updates asked for while the alert waits in the queue are held for as long as
         // it waits, however long; the window itself starts when the alert is sent (#532
         // review), so time spent behind earlier updates eats neither. A dropped alert
-        // releases the hold and closes its window at once.
+        // releases the hold, unless a newer alert has taken it, and closes its window.
+        // An older alert's layout reset is invalidated now, not at the send: run while
+        // this alert waits, it would clear this alert's layout.
         voiceNoteAlertHoldUntil = .distantFuture
+        alertLayoutResetGeneration += 1
         enqueueVoiceNoteUpdate(activity, standbyState, alert: configuration,
                                context: "alert-after-handoff") { [weak self] sent in
             guard let self else { return }
             guard sent else {
-                if self.voiceNoteAlertHoldUntil == .distantFuture { self.voiceNoteAlertHoldUntil = nil }
+                if self.handoffHold.alertWindow == window, self.voiceNoteAlertHoldUntil == .distantFuture {
+                    self.voiceNoteAlertHoldUntil = nil
+                }
                 return self.closeAlertWindow(window)
             }
             self.voiceNoteAlertHoldUntil = Date().addingTimeInterval(Self.alertHoldInterval)

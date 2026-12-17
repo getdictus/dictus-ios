@@ -88,9 +88,9 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         XCTAssertFalse(manager.hasLiveActivity, "the end was carried out")
         XCTAssertTrue(manager.holdsDwellBackgroundTask, "held while `activity.end` is in flight")
 
-        try await Task.sleep(for: .seconds(1))
-        XCTAssertNil(liveActivity)
-        XCTAssertFalse(manager.holdsDwellBackgroundTask, "released once it returned")
+        try await waitUntil("the activity ends and the task is released") {
+            self.liveActivity == nil && !self.manager.holdsDwellBackgroundTask
+        }
     }
 
     /// Same on the cold interruption path, which ends the activity its own way.
@@ -106,9 +106,9 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         XCTAssertFalse(manager.hasLiveActivity)
         XCTAssertTrue(manager.holdsDwellBackgroundTask, "held while `activity.end` is in flight")
 
-        try await Task.sleep(for: .seconds(1))
-        XCTAssertNil(liveActivity)
-        XCTAssertFalse(manager.holdsDwellBackgroundTask)
+        try await waitUntil("the activity ends and the task is released") {
+            self.liveActivity == nil && !self.manager.holdsDwellBackgroundTask
+        }
     }
 
     /// A voice note alert deferred while parked still fires when the release ends the
@@ -280,10 +280,9 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         XCTAssertTrue(manager.holdsDwellBackgroundTask)
 
         manager.stopStandbyActivity()
-        try await Task.sleep(for: .seconds(1))
-
-        XCTAssertNil(liveActivity)
-        XCTAssertFalse(manager.holdsDwellBackgroundTask)
+        try await waitUntil("the activity ends and the task is released") {
+            self.liveActivity == nil && !self.manager.holdsDwellBackgroundTask
+        }
     }
 
     // MARK: - CodeRabbit on cd318c68 (#532)
@@ -498,6 +497,64 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
 
         XCTAssertEqual(liveActivity?.content.state.voiceNote?.isAlerting, true, "the held update went out right behind the alert")
         XCTAssertEqual(liveActivity?.content.state.voiceNote?.segments, alerting)
+    }
+
+    /// A deferred alert queued on an activity that goes away is dropped. It must not
+    /// release the hold of the replacement's deferred alert, still queued behind it: a
+    /// ring update asked for meanwhile stays held until that alert's window is over.
+    func testADroppedAlertLeavesTheReplacementsHoldAlone() async throws {
+        manager.delayVoiceNoteQueueForTests(3)
+        manager.parkAwaitingOutcome()
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
+        manager.endParking(firePendingAlert: true)
+        manager.stopStandbyActivity()
+        try await waitUntil("the first activity ends") { self.liveActivity == nil }
+        guard manager.startStandbyActivity().activityAvailable else {
+            throw XCTSkip("ActivityKit could not start the replacement activity")
+        }
+        try await waitUntil("the replacement starts") { self.liveActivity != nil }
+
+        manager.delayVoiceNoteQueueForTests(3)
+        manager.parkAwaitingOutcome()
+        let alerting: [VoiceNoteSegment] = [.ready, .ready]
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: alerting), alert: true)
+        manager.endParking(firePendingAlert: true)
+        try await Task.sleep(for: .seconds(3))
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready, .ready, .pending]))
+
+        // The replacement starts with the first alert's ring, still flagged: wait for
+        // the second alert's own content.
+        try await waitUntil("the replacement's alert is sent", timeout: 6) {
+            self.liveActivity?.content.state.voiceNote?.segments == alerting
+                && self.liveActivity?.content.state.voiceNote?.isAlerting == true
+        }
+        try await Task.sleep(for: .seconds(1))
+        XCTAssertEqual(liveActivity?.content.state.voiceNote?.isAlerting, true, "the ring update went out right behind the alert")
+        XCTAssertEqual(liveActivity?.content.state.voiceNote?.segments, alerting)
+    }
+
+    /// An alert fired at once schedules its layout reset 6 s later. A deferred alert
+    /// queued before then, and sent after, keeps its layout: the older reset does not
+    /// run while it waits and land right behind it.
+    func testAnOlderLayoutResetDoesNotRunWhileALaterAlertWaits() async throws {
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
+        try await waitUntil("the first alert is sent") { self.liveActivity?.content.state.voiceNote?.isAlerting == true }
+        let firstAlert = Date()
+        try await Task.sleep(for: .seconds(4))
+
+        manager.delayVoiceNoteQueueForTests(4)
+        manager.parkAwaitingOutcome()
+        let alerting: [VoiceNoteSegment] = [.ready, .ready]
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: alerting), alert: true)
+        manager.endParking(firePendingAlert: true)
+
+        try await waitUntil("the later alert is sent", timeout: 8) {
+            self.liveActivity?.content.state.voiceNote?.segments == alerting
+                && self.liveActivity?.content.state.voiceNote?.isAlerting == true
+        }
+        XCTAssertGreaterThan(Date().timeIntervalSince(firstAlert), 6, "sent after the first alert's reset was due")
+        try await Task.sleep(for: .seconds(1))
+        XCTAssertEqual(liveActivity?.content.state.voiceNote?.isAlerting, true, "the older reset cleared the later alert's layout")
     }
 
     /// An alert still in the queue when a hand-off parks waits for that hand-off's exit
