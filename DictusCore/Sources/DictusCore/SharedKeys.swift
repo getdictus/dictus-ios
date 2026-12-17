@@ -280,6 +280,11 @@ public enum SharedKeys {
     /// Whether Live Activity (Dynamic Island + Lock Screen) is enabled, default true
     public static let liveActivityEnabled = "dictus.liveActivityEnabled"
 
+    // Microphone (issue #1287)
+    /// Raw value of `AudioInputPreference`: the microphone the next dictation records from.
+    /// Missing means Automatic, the behaviour before the setting.
+    public static let audioInputPreference = "dictus.audioInputPreference"
+
     // Inactivity timeout (issue #380)
     /// Raw value of `WarmEngineTimeoutOption`: how long the warm audio engine waits after
     /// a dictation before releasing. Missing means the 10-minute default.

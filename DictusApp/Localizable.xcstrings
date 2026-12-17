@@ -1332,6 +1332,29 @@
         }
       }
     },
+    "Always uses the built-in microphone, even in CarPlay." : {
+      "comment" : "Caption under the microphone picker when the iPhone is selected (#1287).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nutzt immer das eingebaute Mikrofon, auch in CarPlay."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa siempre el micrófono integrado, incluso con CarPlay."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilise toujours le micro intégré, même avec CarPlay."
+          }
+        }
+      }
+    },
     "App icon" : {
       "localizations" : {
         "de" : {
@@ -1419,6 +1442,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abricot"
+          }
+        }
+      }
+    },
+    "Automatic" : {
+      "comment" : "Microphone picker in Settings > Transcription (#1287): iOS picks the microphone.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatique"
           }
         }
       }
@@ -8026,6 +8072,52 @@
         }
       }
     },
+    "Uses a wired headset, a USB microphone or CarPlay when connected, otherwise the built-in microphone." : {
+      "comment" : "Caption under the microphone picker when Automatic is selected (#1287).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nutzt ein kabelgebundenes Headset, ein USB-Mikrofon oder CarPlay, wenn verbunden, sonst das eingebaute Mikrofon."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa unos auriculares con cable, un micrófono USB o CarPlay si están conectados; si no, el micrófono integrado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilise un casque filaire, un micro USB ou CarPlay s’il est connecté, sinon le micro intégré."
+          }
+        }
+      }
+    },
+    "Uses your AirPods, headset or Bluetooth car. Music drops in quality while you dictate, and each keyboard dictation opens Dictus for a moment." : {
+      "comment" : "Caption under the microphone picker when Bluetooth is selected (#1287).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nutzt deine AirPods, dein Headset oder dein Auto über Bluetooth. Musik klingt beim Diktieren schlechter, und jedes Diktat über die Tastatur öffnet Dictus kurz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa tus AirPods, tus auriculares o tu coche por Bluetooth. La música pierde calidad mientras dictas y cada dictado desde el teclado abre Dictus un momento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilise vos AirPods, votre casque ou votre voiture en Bluetooth. La musique perd en qualité pendant la dictée, et chaque dictée au clavier ouvre Dictus un instant."
+          }
+        }
+      }
+    },
     "What happened, and what did you expect?" : {
       "comment" : "Feedback form (#565).",
       "localizations" : {
@@ -11666,6 +11758,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Micrófono"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Micro"
           }
         }
       }

@@ -65,7 +65,11 @@ public enum LogEvent: Sendable {
     // MARK: Audio
     case audioEngineStarted
     case audioEngineStopped
-    case audioSessionConfigured(category: String)
+    /// The session is active. `microphone` is the user's choice and `requestedInput` the port
+    /// asked of iOS for it, `none` when the choice is left to iOS; `route` is the input in use
+    /// at that moment, which can still change while a Bluetooth link comes up (#1287).
+    case audioSessionConfigured(category: String, purpose: String, microphone: String,
+                                requestedInput: String, route: String)
     case audioSessionFailed(error: String)
     /// `setCategory` or `setActive(true)` threw while activating the audio session (#775).
     /// `status` is `code` with its four-character code when it spells one (`'!int'`,
@@ -943,8 +947,9 @@ public enum LogEvent: Sendable {
         // Audio
         case .audioEngineStarted, .audioEngineStopped:
             return ""
-        case .audioSessionConfigured(let category):
-            return "category=\(category)"
+        case .audioSessionConfigured(let category, let purpose, let microphone, let requestedInput, let route):
+            return "category=\(category) purpose=\(purpose) microphone=\(microphone) "
+                + "requestedInput=\(requestedInput) route=\(route)"
         case .audioSessionFailed(let error):
             return "error=\(error)"
         case .audioSessionActivationFailed(let step, let domain, let code, let status, let errorDescription, let context):

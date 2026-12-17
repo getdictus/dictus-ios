@@ -40,10 +40,14 @@ extension DictationCoordinator {
     /// activation line), so this first refusal is all it has to go on. A warm engine never
     /// recovers: its running engine means the session is up.
     func activateSessionAtStart(engine: UnifiedAudioEngine) -> Result<Void, Error> {
-        let activation = Result { try engine.configureAudioSession() }
+        let activation = Result { try engine.configureAudioSession(for: .dictation) }
+        // A Bluetooth microphone takes longer to come up than the host return's ceiling, so
+        // that start holds the foreground like a recovering one (#1287). The setting and not
+        // `usesBluetoothInput`: a start parked while inactive has not switched yet.
         isRecoveringAudioSession = !engine.isEngineRunning
-            && ForegroundAudioRecoveryPolicy.sessionNeedsRecovery(
-                after: activation, mediaServicesLost: engine.mediaServicesLost)
+            && (AudioInputPreference.current() == .bluetooth
+                || ForegroundAudioRecoveryPolicy.sessionNeedsRecovery(
+                    after: activation, mediaServicesLost: engine.mediaServicesLost))
         return activation
     }
 
@@ -84,7 +88,8 @@ extension DictationCoordinator {
         // await in between: this is whether the run will do anything but return at once.
         // Re-read rather than trusted from `activateSessionAtStart`, since a loss can have
         // been posted during the microphone-permission await.
-        let needsRecovery = ForegroundAudioRecoveryPolicy.sessionNeedsRecovery(
+        // Waiting for a Bluetooth microphone needs the same protections (#1287).
+        let needsRecovery = engine.usesBluetoothInput || ForegroundAudioRecoveryPolicy.sessionNeedsRecovery(
             after: firstActivation, mediaServicesLost: engine.mediaServicesLost)
         isRecoveringAudioSession = needsRecovery
         // A recovering start can wait seconds for the audio server, and with a host that has no
@@ -95,7 +100,7 @@ extension DictationCoordinator {
         if needsRecovery { beginColdStartAssertion() }
 
         let run = AudioSessionActivationRun(
-            activate: { try engine.configureAudioSession() },
+            activate: { try engine.configureAudioSession(for: .dictation) },
             mediaServicesLost: { engine.mediaServicesLost },
             mediaServicesResetCount: { engine.mediaServicesResetCount },
             sleep: { await self.sleepUnlessCancelled(milliseconds: $0) },
@@ -117,6 +122,8 @@ extension DictationCoordinator {
             log: { self.logActivation($0, $1) }
         )
         guard try await run.run(after: firstActivation) else { return false }
+        await engine.waitForRequestedInput()
+        guard mayReport(session, "microphone wait") else { return false }
 
         // The reset can land after DictusApp has left the foreground: a manual swipe during
         // the wait, or a host return that was not held (#853). iOS then refuses
