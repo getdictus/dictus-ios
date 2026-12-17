@@ -1,0 +1,25 @@
+[2026-12-17T14:10:02Z] DEBUG   [keyboard] <KBD> USERDICT-PRUNE words=["askip"]
+[2026-12-17T14:10:02Z] INFO    [keyboard] <KBD> userDictionaryPruned removed=1 learnedCount=8
+[2026-12-17T14:14:27Z] DEBUG   [keyboard] <KBD> TJ WORD #1 typed="Maeche" prev=nil final="Maeche" outcome=kept by=space bar=idle[] previews=8
+[2026-12-17T14:14:27Z] DEBUG   [keyboard] <KBD> TJ WHY #1 AUTOCORRECT-SKIP word="Maeche" reason=user-learned
+[2026-12-17T14:14:27Z] DEBUG   [keyboard] <KBD> TJ WHY #1 AUTOCORRECT-SKIP word="Maeche" reason=user-learned
+[2026-12-17T14:15:56Z] DEBUG   [keyboard] <KBD> TJ WORD #2 typed="Maeche" prev=nil final="Marche" outcome=autocorrected by=space branch=trie bar=corrections["Maeche","Marche","Marché"] previews=10
+[2026-12-17T14:15:56Z] DEBUG   [keyboard] <KBD> TJ WHY #2 TRIE-CANDIDATES word="Maeche" winner="marche" ranked=["marche"(cost=0.40 freq=41543 ctx=0), "marché"(cost=0.55 freq=38843 ctx=0), "manche"(cost=1.00 freq=32914 ctx=0), "marcher"(cost=1.40 freq=39765 ctx=0), "mèche"(cost=1.15 freq=31010 ctx=0)]
+[2026-12-17T14:15:56Z] DEBUG   [keyboard] <KBD> TJ WHY #2 APPLIED orig="Maeche" → "Marche" prev=nil
+[2026-12-17T14:16:27Z] DEBUG   [keyboard] <KBD> TJ WORD #3 typed="grokbot" prev="Marche" final="grokbot" outcome=kept by=space bar=undoAvailable["Maeche"] previews=11
+[2026-12-17T14:16:27Z] DEBUG   [keyboard] <KBD> TJ WHY #3 AUTOCORRECT-SKIP word="grokbot" reason=user-learned
+[2026-12-17T14:16:27Z] DEBUG   [keyboard] <KBD> TJ WHY #3 AUTOCORRECT-SKIP word="grokbot" reason=user-learned
+[2026-12-17T14:16:37Z] DEBUG   [keyboard] <KBD> TJ WORD #4 typed="grokbot" prev="grokbot" final="grokbot" outcome=kept by=space bar=idle[] previews=11
+[2026-12-17T14:16:37Z] DEBUG   [keyboard] <KBD> TJ WHY #4 AUTOCORRECT-SKIP word="grokbot" reason=user-learned
+[2026-12-17T14:16:37Z] DEBUG   [keyboard] <KBD> TJ WHY #4 AUTOCORRECT-SKIP word="grokbot" reason=user-learned
+[2026-12-17T14:24:28Z] DEBUG   [keyboard] <KBD> USERDICT-PRUNE words=[]
+[2026-12-17T14:24:28Z] INFO    [keyboard] <KBD> userDictionaryPruned removed=0 learnedCount=9
+[2026-12-17T14:24:38Z] DEBUG   [keyboard] <KBD> TJ WORD #1 typed="Maeche" prev=nil final="Maeche" outcome=kept by=space bar=idle[] previews=8
+[2026-12-17T14:24:38Z] DEBUG   [keyboard] <KBD> TJ WHY #1 AUTOCORRECT-SKIP word="Maeche" reason=user-learned
+[2026-12-17T14:24:38Z] DEBUG   [keyboard] <KBD> TJ WHY #1 AUTOCORRECT-SKIP word="Maeche" reason=user-learned
+[2026-12-17T14:25:55Z] DEBUG   [keyboard] <KBD> TJ WORD #2 typed="Maeche" prev=nil final="Marche" outcome=autocorrected by=space branch=trie bar=corrections["Maeche","Marche","Marché"] previews=10
+[2026-12-17T14:25:55Z] DEBUG   [keyboard] <KBD> TJ WHY #2 TRIE-CANDIDATES word="Maeche" winner="marche" ranked=["marche"(cost=0.40 freq=41543 ctx=0), "marché"(cost=0.55 freq=38843 ctx=0), "manche"(cost=1.00 freq=32914 ctx=0), "marcher"(cost=1.40 freq=39765 ctx=0), "mèche"(cost=1.15 freq=31010 ctx=0)]
+[2026-12-17T14:25:55Z] DEBUG   [keyboard] <KBD> TJ WHY #2 APPLIED orig="Maeche" → "Marche" prev=nil
+[2026-12-17T14:26:25Z] DEBUG   [keyboard] <KBD> TJ WORD #3 typed="grokbot" prev="Marche" final="grokbot" outcome=kept by=space bar=undoAvailable["Maeche"] previews=11
+[2026-12-17T14:26:25Z] DEBUG   [keyboard] <KBD> TJ WHY #3 AUTOCORRECT-SKIP word="grokbot" reason=user-learned
+[2026-12-17T14:26:25Z] DEBUG   [keyboard] <KBD> TJ WHY #3 AUTOCORRECT-SKIP word="grokbot" reason=user-learned

@@ -1,0 +1,2 @@
+after keyboard write: {'chelou': 2, 'wisprflow': 5, 'grokbot': 5, 'rayan': 6, 'kubernetes': 2, 'xcode': 3, 'troce': 1, 'vraimant': 2}
+casing: {'wisprflow': 'WisprFlow', 'grokbot': 'grokbot', 'xcode': 'XCode', 'rayan': 'Rayan'}
