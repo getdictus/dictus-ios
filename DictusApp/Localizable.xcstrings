@@ -1468,6 +1468,29 @@
         }
       }
     },
+    "Close to “%@”" : {
+      "comment" : "Learned words list (#820): under a doubtful word, the common word it is very close to (maeche → “marche”).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ähnlich wie „%@“"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parecida a “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proche de « %@ »"
+          }
+        }
+      }
+    },
     "Cohere: transcription engine developed by Cohere that transcribes in the language chosen in Settings. Cohere Transcribe 2 Nano model, 14 languages." : {
       "comment" : "Models screen: engine paragraph about Cohere Nano (#1164).",
       "localizations" : {
@@ -1579,6 +1602,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dictus garde la teinte et ajuste la clarté pour que le texte sur la couleur reste lisible, en mode clair comme en mode sombre."
+          }
+        }
+      }
+    },
+    "Each of these words is very close to a common word. If you kept one by mistake, delete it: autocorrect will fix it again." : {
+      "comment" : "Learned words list (#820): footer of the doubtful words.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedes dieser Wörter liegt sehr nah an einem häufigen Wort. Hast du eines aus Versehen behalten, lösche es: Die Autokorrektur korrigiert es dann wieder."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada una de estas palabras se parece mucho a una palabra común. Si guardaste una por error, bórrala: la autocorrección volverá a corregirla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chacun de ces mots est très proche d’un mot courant. Si vous en avez gardé un par erreur, supprimez-le : la correction automatique le corrigera de nouveau."
           }
         }
       }
@@ -1721,6 +1767,29 @@
         }
       }
     },
+    "No learned words" : {
+      "comment" : "Learned words list (#820): empty state title.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine gelernten Wörter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay palabras aprendidas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun mot appris"
+          }
+        }
+      }
+    },
     "Only the icon on the Home Screen changes, not the colors of the app. iOS confirms each change." : {
       "localizations" : {
         "de" : {
@@ -1739,6 +1808,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seule l’icône de l’écran d’accueil change, pas les couleurs de l’app. iOS confirme chaque changement."
+          }
+        }
+      }
+    },
+    "Other words" : {
+      "comment" : "Learned words list (#820): header of the learned words that are not doubtful, shown when some are.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitere Wörter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otras palabras"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autres mots"
           }
         }
       }
@@ -1877,6 +1969,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rose"
+          }
+        }
+      }
+    },
+    "Show learned words" : {
+      "comment" : "Settings › Keyboard › Learned words: opens the list of learned words (#820).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelernte Wörter anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver palabras aprendidas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir les mots appris"
           }
         }
       }
@@ -8118,6 +8233,29 @@
         }
       }
     },
+    "When you keep a word the keyboard didn’t know, it appears here." : {
+      "comment" : "Learned words list (#820): empty state description.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du ein Wort behältst, das die Tastatur nicht kannte, erscheint es hier."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando conservas una palabra que el teclado no conocía, aparece aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand vous gardez un mot que le clavier ne connaissait pas, il apparaît ici."
+          }
+        }
+      }
+    },
     "While you hold the space bar to move the cursor, another finger on the keyboard does nothing: the cursor stays where your thumb puts it." : {
       "comment" : "Settings › Keyboard › Experiments: footer of the « Trackpad: one finger only » toggle (#950).",
       "localizations" : {
@@ -8183,6 +8321,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sans le journal, la plupart des bugs ne peuvent pas être analysés."
+          }
+        }
+      }
+    },
+    "Worth a look" : {
+      "comment" : "Learned words list (#820): header of the words very close to a common word, which may be typos.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu prüfen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para revisar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À vérifier"
           }
         }
       }
