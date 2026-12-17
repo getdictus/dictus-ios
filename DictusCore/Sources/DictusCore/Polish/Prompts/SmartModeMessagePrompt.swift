@@ -56,6 +56,21 @@ import Foundation
 /// the device and whether the relational layer survives** — on macOS 27.0 Apple FM
 /// still barely cuts under either prompt, so both are open until a device round.
 ///
+/// ### Rule 4 keeps verb tenses and moods too (2026-12-17, #1288)
+///
+/// A beta tester's dictation about a car trip mixed past, present and near future, and
+/// came back with its past verbs in the present: rule 4 protected the person and the
+/// intent and said nothing about the tense. It now does, at 3 095 characters resolved.
+///
+/// **The Mac harness never reproduced the defect**: 0 tense changed with the old rule
+/// over 300 outputs and 0 with this one over 200. So it measured what the sentence
+/// costs, not what it repairs, and the device round is what settles the repair. The
+/// cost depends on the wording: the same list without *In what is left after the cuts*
+/// left more stutters in (164 of 300 due cuts, against 228 of 450 before and 147 of 300
+/// for the one that ships). Keep that opening if this rule is edited. No tense-changed
+/// counter-example is quoted, because the model copies what it is shown (#414). Arms,
+/// captures and scorer: `docs/research/1288-message-tense/`.
+///
 /// Sections below record the rounds that produced the previous prompt. Rule numbers
 /// in them refer to that prompt, not this one.
 ///
@@ -316,7 +331,7 @@ enum SmartModeMessagePrompt {
         1. Cut what only exists because they were speaking: hesitations, false starts, repeated words, a sentence said twice (keep the better one), and self-corrections (keep only what they corrected to, and drop the correcting words entirely). Keep full sentences, never note-style fragments.
         2. Keep everything they said to the person: the greeting, the name or pet name they used, every request, question and piece of news, and the closing. Cut words inside a sentence, never a sentence they meant.
         3. Mirror their register exactly: tu or vous, their slang, their spoken negation ("je sais pas" stays "je sais pas"). Never make it more formal or more polite than they were.
-        4. Keep their grammatical person and their intent: a question stays a question, a request stays a request. Keep every fact, number, date and name as spoken. When they say something is missing or unfinished, keep that.
+        4. In what is left after the cuts, keep their grammatical person, verb tenses and moods, and intent: a past stays past, a future stays future, a conditional stays conditional, a question stays a question, a request stays a request. Keep every fact, number, date and name as spoken. When they say something is missing or unfinished, keep that.
         5. Never add anything they did not say: no greeting, sign-off, name, emoji or fact, and never a word between square brackets. Keep an emoji they dictated.
         6. Layout: short blocks, one per thing they say, separated by a blank line. Never split a sentence across two blocks. One short thing said gives one short block: never pad the output out with anything. Start each block with a capital letter. Normal punctuation inside a block, but never close a block with a period. Keep ? and !.
         7. Obey a punctuation or line-break command they dictated ("virgule", "à la ligne", "comma", "new line") and remove its words. A <<NL>> marker is a break between blocks; never print it.
