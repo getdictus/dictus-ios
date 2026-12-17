@@ -103,10 +103,20 @@ class SuggestionState: ObservableObject {
     }
 
     /// The correction the bar previews for `partial`: what the space bar will do, in the
-    /// bar's language and, on a bilingual keyboard, with the other language's check.
+    /// bar's language and, on a bilingual keyboard, with the other language's check. `retype`
+    /// is what the refusals at this place say (#1264): nothing for the word they were made
+    /// on, the corrector's answer without the refused corrections for another.
     /// `policy` is the host field's, read on the main thread: it says whether the language
     /// model may read `context` (#996). On the suggestion queue, the model runs here at every
     /// keystroke, so by the space the finished word's answer is usually cached.
+    private func previewProposal(_ partial: String, previousWord: String?, context: String,
+                                 retype: AutocorrectRetype?, policy: HostFieldPolicy) -> CorrectionProposal? {
+        if retype?.isIdentical == true { return nil }
+        let proposal = previewProposal(partial, previousWord: previousWord, context: context, policy: policy)
+        guard let retype else { return proposal }
+        return retype.applied(to: proposal, typed: partial)
+    }
+
     private func previewProposal(
         _ partial: String, previousWord: String?, context: String, policy: HostFieldPolicy
     ) -> CorrectionProposal? {
@@ -242,8 +252,9 @@ class SuggestionState: ObservableObject {
         let previousWord = extractPreviousWord(from: context, currentWord: partial)
 
         // Check spell correction first (mirrors what handleSpace will do)
-        let proposal = autocorrectEnabled && rejectionMemory.previewsCorrection(context: context)
-            ? previewProposal(partial, previousWord: previousWord, context: context, policy: hostPolicy)
+        let proposal = autocorrectEnabled
+            ? previewProposal(partial, previousWord: previousWord, context: context,
+                              retype: rejectionMemory.retype(context: context), policy: hostPolicy)
             : nil
         if let result = proposal?.autocorrection,
            isVisibleCorrection(result.correction, of: partial) {
@@ -316,7 +327,7 @@ class SuggestionState: ObservableObject {
         currentSuggestionWork?.cancel()
 
         // Read on the main thread, like the context: the memory is not thread-safe.
-        let previewsCorrection = rejectionMemory.previewsCorrection(context: context)
+        let retype = rejectionMemory.retype(context: context)
         let policy = hostPolicy
 
         let ticket = publication.advance()
@@ -351,8 +362,9 @@ class SuggestionState: ObservableObject {
 
             // Check spell correction first (mirrors what handleSpace will do)
             let proposal: CorrectionProposal?
-            if self.autocorrectEnabled, previewsCorrection {
-                proposal = self.previewProposal(partial, previousWord: previousWord, context: context, policy: policy)
+            if self.autocorrectEnabled {
+                proposal = self.previewProposal(partial, previousWord: previousWord, context: context,
+                                                retype: retype, policy: policy)
             } else {
                 proposal = nil
             }

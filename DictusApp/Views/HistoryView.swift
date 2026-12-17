@@ -44,6 +44,10 @@ struct HistoryView: View {
     /// one highlighted.
     var columnSelection: Binding<UUID?>?
 
+    /// A deletion that could not be written to disk (#1278): the row is still there, and
+    /// the alert says why.
+    @State private var deletionFailure: HistoryDeletionFailure?
+
     /// What the search field holds (#621). Empty shows every record.
     @State private var query = ""
 
@@ -96,6 +100,7 @@ struct HistoryView: View {
         .navigationDestination(item: $selection) { record in
             HistoryRecordDetail(record: record)
         }
+        .historyDeletionAlert($deletionFailure)
     }
 
     /// Whether the user has Dictus Pro at all. Without it the screen is locked.
@@ -297,14 +302,12 @@ struct HistoryView: View {
         columnSelection?.wrappedValue == record.id
     }
 
+    /// A shared voice note deleted here leaves its queue and the keyboard too (#1278, #639).
     private func delete(_ record: TranscriptionRecord) {
-        withAnimation {
-            history.delete(id: record.id)
+        deletionFailure = withAnimation {
+            VoiceNoteProcessor.shared.deleteFromHistory(record.id)
         }
-        // A shared voice note deleted here leaves the keyboard too: a delete is the
-        // one way besides time it does (#639).
-        VoiceNoteProcessor.shared.withdrawKeyboardDeliveries([record.id], reason: "deletedInHistory")
-        HapticFeedback.recordingStopped()
+        if deletionFailure == nil { HapticFeedback.recordingStopped() }
     }
 
     // MARK: - No results
@@ -452,6 +455,45 @@ struct HistoryCard: View {
     HistoryView()
         .environmentObject(TranscriptionHistoryStore.shared)
         .environmentObject(ProStatusManager())
+}
+
+/// What a deletion from History could not do (#1278).
+enum HistoryDeletionFailure {
+    /// A file could not be written: every record is still there.
+    case nothingDeleted
+    /// "Clear history" emptied the history, not the polish journal.
+    case journalLeft
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .nothingDeleted: return "Could not delete"
+        case .journalLeft: return "Not everything was deleted"
+        }
+    }
+
+    var message: LocalizedStringKey {
+        switch self {
+        case .nothingDeleted:
+            return "Nothing was deleted. Your device may be out of storage: free up some space, then try again."
+        case .journalLeft:
+            return "Your history is empty, but a copy of your dictations from the last 7 days is still on this device. Free up some space, then clear the history again."
+        }
+    }
+}
+
+extension View {
+    /// What History and Settings say when a deletion could not be written to disk (#1278).
+    func historyDeletionAlert(_ failure: Binding<HistoryDeletionFailure?>) -> some View {
+        alert(
+            failure.wrappedValue?.title ?? "Could not delete",
+            isPresented: Binding(get: { failure.wrappedValue != nil }, set: { if !$0 { failure.wrappedValue = nil } }),
+            presenting: failure.wrappedValue
+        ) { _ in
+            Button("OK", role: .cancel) {}
+        } message: { failure in
+            Text(failure.message)
+        }
+    }
 }
 
 /// `.searchable`, applied only when the list has something the user may search.
