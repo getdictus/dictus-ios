@@ -398,6 +398,9 @@ struct DictusApp: App {
         Self.applyKeyboardDebugArgument("DictusDebugIPadLayout") { KeyboardFeatureSettings().iPadLayout = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugDuoKeyPlane") { KeyboardFeatureSettings().duoKeyPlane = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugDuoGridHeights") { KeyboardFeatureSettings().duoGridHeights = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugDictationStats") { KeyboardFeatureSettings().dictationStats = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugForcePro") { PremiumFlags.debugProEntitlementForced = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugSeedDictationStats") { if $0 { Self.dictationStatsSeedWork.runIfAvailable() } }
         Self.applyAdaptiveTouchArguments()
         DictationCoordinator.shared.applyInjectedFailureArgument()
         #endif
@@ -433,12 +436,53 @@ struct DictusApp: App {
     /// - `DictusDebugSpokenNumbers`: dictated numbers in digits (#1068), read by this app.
     /// - `DictusDebugDuoKeyPlane`: the iPhone Duo's key plane (#1157).
     /// - `DictusDebugDuoGridHeights`: the iPhone Duo's grid heights (#1158).
+    /// - `DictusDebugDictationStats`: the dictation stats on Home (#728);
+    /// - `DictusDebugForcePro`: Settings' forced Pro entitlement (#460), for the stats screen;
+    /// - `DictusDebugSeedDictationStats`: `YES` replaces the dictation tally with 21 made-up
+    ///   days and, when the History is entitled and empty, adds a few dictations to it
+    ///   (`seedDictationStats`). Overwrites the real counts: Debug only, for screenshots.
     ///
     /// It writes the Experiments page's own switch (`KeyboardFeatureSettings`), so the page
     /// shows what the argument set and the keyboard reads it at its next appearance, like a
     /// tap on the switch. WHY keep an argument at all: a script reaches the switch without
     /// driving the Experiments page. Written with the launch's other App Group writes, once
     /// protected data is available.
+    /// The seed below, once per process: the arguments are applied again at every activation,
+    /// and a second replacement would drop what was dictated since the launch.
+    private static let dictationStatsSeedWork = ProtectedDataLaunchWork(
+        isReady: { DictusApp.appGroupRead().state == .trusted },
+        work: { DictusApp.seedDictationStats() }
+    )
+
+    /// The seeded history behind #728's screenshots. The tally is replaced whole; the
+    /// History only filled when it is empty, so relaunching with the argument does not
+    /// stack copies, and only when entitled, since `append` refuses otherwise. Saved as
+    /// automatic detection and unmeasured, like a record from before #728's measure: the
+    /// stats screen must find French and English in the texts, and leave the last one out
+    /// as too short to classify.
+    ///
+    /// Run through `dictationStatsSeedWork`, never directly.
+    private static func seedDictationStats() {
+        let now = Date()
+        DictationTally.replaceForDebug(DictationStats.debugSeedDays(now: now, calendar: .current))
+        let history = TranscriptionHistoryStore.shared
+        guard history.isEmpty, HistoryAvailability.isEntitled else { return }
+        let samples = [
+            "Bonjour à tous, la réunion de demain est décalée à quinze heures, pensez à apporter vos notes.",
+            "Penser à acheter du pain, des tomates et du fromage en rentrant ce soir.",
+            "Thanks for the update, I will review the draft tonight and send my comments tomorrow morning.",
+            "Je serai en retard de dix minutes, commencez sans moi.",
+            "Can we move our call to Thursday afternoon?",
+            "Oui, merci !"
+        ]
+        for (index, sample) in samples.enumerated() {
+            history.append(TranscriptionRecord(text: sample, language: TranscriptionRecord.autoDetectedCode,
+                                               durationSeconds: 6,
+                                               createdAt: now.addingTimeInterval(-Double(index) * 3_600),
+                                               sttProvider: SpeechEngine.parakeet.rawValue))
+        }
+    }
+
     private static func applyKeyboardDebugArgument(_ argument: String, write: (Bool) -> Void) {
         guard ProcessInfo.processInfo.arguments.contains("-\(argument)") else { return }
         write(UserDefaults.standard.bool(forKey: argument))

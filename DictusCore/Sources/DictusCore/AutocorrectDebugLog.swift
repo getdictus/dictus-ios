@@ -132,6 +132,91 @@ public enum AutocorrectDebugLog {
         write("TRIE-CANDIDATES word=\"\(word)\" \(outcome) ranked=[\(ranked)]")
     }
 
+    /// A branch proposes for `word` a spelling that is not the trie's best ranked candidate,
+    /// and why (#1265). Nothing is written yet: a later branch (the spatial decoder, the
+    /// bigram rerank, the bilingual check) may write another word, and the rejection memory
+    /// may refuse the commit. `winnerOverrideApplied` writes the line once the word is in the
+    /// text, so `winner="trouvé"` over `ranked=["trouve", …]` no longer leaves the reader to
+    /// guess, and a proposal that was dropped is never journaled as the winner.
+    ///
+    /// The bar's previews check the word off the main thread and are not noted: the space
+    /// bar decides on the main thread, the split `TypingJournalRecorder.absorb` reads too.
+    ///
+    /// A decision whose winner ranks first is noted too, with no override: it is the newest
+    /// note for that word and winner, so an earlier proposal the rejection memory refused
+    /// is never journaled for it (#1267 review).
+    public static func noteWinnerOverride(
+        word: String, best: String?, winner: String, reason: String, onMainThread: Bool = Thread.isMainThread
+    ) {
+        guard enabled, onMainThread else { return }
+        let overrides = best.map { bare($0) != bare(winner) } ?? false
+        pendingOverrides.note(PendingOverride(
+            word: word, best: best ?? "", winner: bare(winner), reason: overrides ? reason : nil
+        ))
+    }
+
+    /// `original` was replaced by `corrected` in the text: the `WINNER-OVERRIDE` line, when
+    /// the proposal noted for that word is the spelling applied. Every note is dropped.
+    public static func winnerOverrideApplied(original: String, corrected: String) {
+        guard let note = pendingOverrides.take(word: original, winner: bare(corrected)),
+              let reason = note.reason, enabled else { return }
+        write("WINNER-OVERRIDE word=\"\(original)\" best=\"\(note.best)\" winner=\"\(corrected)\" reason=\(reason)")
+    }
+
+    /// Lowercase, without an elided prefix: `L'arrivée` and `arrivée` are one spelling.
+    private static func bare(_ word: String) -> String {
+        let lowered = word.lowercased()
+        return lowered.split(whereSeparator: { $0 == "'" || $0 == "\u{2019}" }).last.map(String.init) ?? lowered
+    }
+
+    private static let pendingOverrides = PendingOverrides()
+
+    struct PendingOverride {
+        let word: String
+        let best: String
+        let winner: String
+        /// nil when the winner ranks first: nothing to journal.
+        let reason: String?
+    }
+
+    /// The decisions noted since the last word applied. Two engines may each note one for
+    /// the same word on a bilingual keyboard; the one applied is the one written.
+    final class PendingOverrides: @unchecked Sendable {
+        private let lock = NSLock()
+        private var notes: [PendingOverride] = []
+        /// A word the space bar decided and did not change leaves its notes behind; only
+        /// the newest are kept.
+        private let capacity = 8
+
+        func note(_ override: PendingOverride) {
+            lock.withLock {
+                notes.append(override)
+                if notes.count > capacity { notes.removeFirst(notes.count - capacity) }
+            }
+        }
+
+        func take(word: String, winner: String) -> PendingOverride? {
+            lock.withLock {
+                defer { notes.removeAll() }
+                return notes.last { $0.word == word && $0.winner == winner }
+            }
+        }
+    }
+
+    /// Why the trie's branch writes `winner` (lowercase, no apostrophe prefix) and not the
+    /// first of `decision.ranked`: the accent rules put an accent on the word decided
+    /// (`accents`), or among close readings the one seen after the previous word (`context`),
+    /// the one the word pairs favour (`word-pairs`) or the more frequent one (`frequency`).
+    public static func overrideReason(
+        winner: String, decision: CorrectionRanking.Decision, candidates: [CorrectionCandidate], evidence: [String: Double]?
+    ) -> String {
+        guard let decided = decision.replacement, decided == winner else { return "accents" }
+        let context = { (word: String?) in candidates.first { $0.word == word }?.context ?? 0 }
+        if context(decided) != context(decision.ranked.first) { return "context" }
+        let gain = { (word: String?) in word.flatMap { evidence?[$0] } ?? 0 }
+        return gain(decided) != gain(decision.ranked.first) ? "word-pairs" : "frequency"
+    }
+
     /// The autocorrect decision was actually applied to the text document
     /// (user pressed space and the word was replaced). Distinct from
     /// autocorrectDecision which also fires for suggestion-bar previews.
@@ -157,10 +242,22 @@ public enum AutocorrectDebugLog {
     }
 
     /// The user refused an autocorrection at its position (#872): `by` is
-    /// "backspace", "undo" or "typed-word". The next word committed there is kept.
+    /// "backspace", "undo" or "typed-word". `undoRetype` says what the next word there got.
     public static func autocorrectRefused(corrected: String, by: String) {
         guard enabled else { return }
         write("REFUSED corrected=\"\(corrected)\" by=\(by)")
+    }
+
+    /// A word was committed where a correction had been refused (#1264). `identical`: it is
+    /// the word that was corrected, kept as typed. Otherwise it is another word, corrected
+    /// without the `excluded` ones.
+    public static func undoRetype(identical: Bool, excluded: Set<String>) {
+        guard enabled else { return }
+        write(undoRetypeLine(identical: identical, excluded: excluded))
+    }
+
+    static func undoRetypeLine(identical: Bool, excluded: Set<String>) -> String {
+        "UNDO-RETYPE identical=\(identical ? "yes" : "no") excluded=\"\(excluded.sorted().joined(separator: "|"))\""
     }
 
     /// A word replacement was aborted because the live context failed the

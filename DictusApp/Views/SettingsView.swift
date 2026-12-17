@@ -117,6 +117,9 @@ struct SettingsView: View {
     /// Confirmation dialog for emptying the transcription history (#70).
     @State private var showClearHistoryConfirmation = false
 
+    /// What "Clear history" could not delete, for its alert (#1278).
+    @State private var clearHistoryFailure: HistoryDeletionFailure?
+
     /// Whether "Clear history" has anything to delete, polish journal included
     /// (#906). Kept in state because nothing publishes a change to the journal:
     /// refreshed when the screen appears, when the app comes back to the
@@ -608,15 +611,15 @@ struct SettingsView: View {
             titleVisibility: .visible
         ) {
             Button("Delete all", role: .destructive) {
-                // Shared voice notes among them leave the keyboard too (#639).
-                VoiceNoteProcessor.shared.withdrawKeyboardDeliveries(history.records.map(\.id), reason: "historyCleared")
-                ClearHistory.run(history: history)
+                // Shared voice notes leave their queue and the keyboard too (#1278, #639).
+                clearHistoryFailure = VoiceNoteProcessor.shared.clearHistory()
                 refreshHasSomethingToClear()
             }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Every transcription saved on this device will be deleted. This cannot be undone.")
         }
+        .historyDeletionAlert($clearHistoryFailure)
     }
 
     /// A row that opens `page`: pushed in the single column, shown beside the list in the
@@ -665,7 +668,9 @@ struct SettingsView: View {
         isExporting = true
         Task {
             let start = CFAbsoluteTimeGetCurrent()
-            let content = PersistentLog.exportContent()
+            // The typing measurement's daily totals ride along (#1250): they outlive the
+            // rotating log, so one export at the end of the protocol carries all its days.
+            let content = PersistentLog.exportContent() + TypingSessionDailyStore.exportSection()
             let duration = CFAbsoluteTimeGetCurrent() - start
             PersistentLog.log(.logExportCompleted(durationMs: Int(duration * 1000), sizeBytes: content.utf8.count))
             let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent("dictus-logs.txt")

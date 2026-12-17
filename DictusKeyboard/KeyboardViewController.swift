@@ -77,6 +77,11 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     /// up (#1222): see `KeyboardFieldSwitch`.
     private var fieldSwitch = KeyboardFieldSwitch()
 
+    /// The field the suggestion row was computed in (#1285): see `SuggestionRowField`.
+    /// Static because the row is (`SuggestionState.shared`): the controller that appears
+    /// in the next app is not the one the row was typed through.
+    private static var suggestionRowField = SuggestionRowField()
+
     /// Delegate adapter that translates giellakbd-ios key events into Dictus actions.
     private var bridge: DictusKeyboardBridge?
 
@@ -519,6 +524,10 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         bridge?.refreshExperiments(trigger: "viewWillAppear")
         // #1222: the field this appearance is in, a re-presentation's included.
         noteFieldOnAppearance()
+        // #1285: KeyboardRootView.onAppear checked the clipboard before the controller
+        // above was wired, and an app switch never flips isKeyboardVisible, so this is
+        // the first check that can read Full Access for this keyboard.
+        postPasteOfferMoment(.controllerAttached)
 
         // (Re)subscribe to the keyboard area mode here, not in viewDidLoad.
         // WHY: iOS caches UIInputViewController instances across app-switches and
@@ -814,6 +823,8 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         stopMemoryTick()
         // What Adaptive touch learned reaches its file before iOS may end the process (#1014).
         AdaptiveTouchSwitch.save()
+        // The session's counts, for the Adaptive touch / retro measurement.
+        TypingSessionLog.end()
 
         // Restore system gesture recognizer delay (be a good citizen)
         restoreWindowGestureDelay()
@@ -1700,13 +1711,39 @@ extension KeyboardViewController {
     /// re-presentation after a turn (#1200) takes the same field again, so the turn is never
     /// read as a field change.
     fileprivate func noteFieldOnAppearance() {
-        fieldSwitch.appeared(in: currentDocument())
+        let document = currentDocument()
+        fieldSwitch.appeared(in: document)
+        // #1285: the baseline above is now this field, so no later callback can see the
+        // move from the field the row was typed in. Same-field re-presentations keep it.
+        dropSuggestionsFromAnotherField(document, trigger: "viewWillAppear")
         PersistentLog.log(.diagnosticProbe(
             component: "KeyboardViewController",
             instanceID: controllerID,
             action: "fieldBaseline",
             details: "doc=\(Self.shortDocument(fieldSwitch.document)) rebuild=\(appearanceRebuild.rawValue)"
         ))
+    }
+
+    /// Drops the suggestion row when it was computed in another field than `document`
+    /// (#1285): above Paste it would hide a recent copy here until a keystroke.
+    ///
+    /// - Returns: whether the keyboard is in another field than the row's.
+    @discardableResult
+    private func dropSuggestionsFromAnotherField(_ document: String?, trigger: String) -> Bool {
+        let rowField = Self.suggestionRowField.document
+        guard Self.suggestionRowField.entered(document) else { return false }
+        let hadRow = !suggestionState.suggestions.isEmpty
+        if !PasteOfferMoment.fieldEntered.keepsSuggestions {
+            suggestionState.clearDroppingPending()
+        }
+        PersistentLog.log(.diagnosticProbe(
+            component: "KeyboardViewController",
+            instanceID: controllerID,
+            action: "suggestionRowLeft",
+            details: "trigger=\(trigger) from=\(Self.shortDocument(rowField)) "
+                + "to=\(Self.shortDocument(document)) hadRow=\(hadRow)"
+        ))
+        return true
     }
 
     /// Sends the keyboard back to the letters when the host now edits another document than
@@ -1717,8 +1754,17 @@ extension KeyboardViewController {
     ///   can compute it for the letters.
     @discardableResult
     fileprivate func showLettersIfFieldSwitched(trigger: String) -> Bool {
+        let document = currentDocument()
         let previous = fieldSwitch.document
-        guard fieldSwitch.hostChanged(document: currentDocument()) else { return false }
+        // #1285: the row describes the word typed in the field just left. Asked of the
+        // row's own field, not of `fieldSwitch`, which adopts the first known field after
+        // an appearance that read none without calling it a change.
+        let leftRowField = dropSuggestionsFromAnotherField(document, trigger: trigger)
+        let switched = fieldSwitch.hostChanged(document: document)
+        if switched || leftRowField {
+            postPasteOfferMoment(.fieldEntered)
+        }
+        guard switched else { return false }
         let page = giellaKeyboard.map { "\($0.page)" } ?? "none"
         if !KeyboardPageEvent.fieldSwitched.keepsPage {
             bridge?.showLettersOnAppearance()
@@ -1731,6 +1777,16 @@ extension KeyboardViewController {
                 + "to=\(Self.shortDocument(fieldSwitch.document)) page=\(page)"
         ))
         return true
+    }
+
+    /// Asks the toolbar to re-check the Paste offer (#1285). The root view only acts on it
+    /// while its controller owns the keyboard area.
+    fileprivate func postPasteOfferMoment(_ moment: PasteOfferMoment) {
+        NotificationCenter.default.post(
+            name: .dictusPasteOfferMoment,
+            object: self,
+            userInfo: [Notification.Name.dictusPasteOfferMomentKey: moment]
+        )
     }
 
     /// The document the proxy edits, nil before the host session exists (the shim never traps).

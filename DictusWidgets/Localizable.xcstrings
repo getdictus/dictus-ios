@@ -47,6 +47,29 @@
         }
       }
     },
+    "Not inserted" : {
+      "comment" : "Live Activity, compact Dynamic Island pill and expanded Dynamic Island: the dictation's text was produced but the keyboard refused to type it, because the user dismissed the keyboard or left the field. The text is kept in Dictus. Keep it short, the pill grows with the text (#532).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht eingefügt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No insertado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non inséré"
+          }
+        }
+      }
+    },
     "On" : {
       "comment" : "Live Activity, compact pill, expanded Dynamic Island and Lock Screen: Dictus standby is on, ready to record. Keep it short, the pill grows with the text (#664).",
       "localizations" : {
@@ -181,6 +204,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arrêter la veille"
+          }
+        }
+      }
+    },
+    "Text kept in Dictus, not inserted" : {
+      "comment" : "Live Activity, expanded Dynamic Island and Lock Screen: the dictation's text was produced but the keyboard refused to type it, because the user dismissed the keyboard or left the field. It says both facts: the text was not typed, and it is waiting in the Dictus app. One line (#532).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text in Dictus behalten, nicht eingefügt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto guardado en Dictus, no insertado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte gardé dans Dictus, pas inséré"
           }
         }
       }

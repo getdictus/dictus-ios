@@ -123,7 +123,14 @@ public let frenchProfile = LanguageProfile(
             "plus", "rien", "vraiment", "trop", "tr\u{00E8}s", "souvent", "tellement",
             "compl\u{00E8}tement"
         ],
-        endings: ["\u{00E9}", "\u{00E9}e", "\u{00E9}s", "\u{00E9}es"]  // é, ée, és, ées
+        endings: ["\u{00E9}", "\u{00E9}e", "\u{00E9}s", "\u{00E9}es"],  // é, ée, és, ées
+        // #1265: after these a verb is conjugated, so `je trouce` is `trouve` although the
+        // corpus has `trouvé` a little more often. Not `le`, `la`, `les` nor `leur`, also
+        // determiners (`le marché`), and not `que`, which a subject follows.
+        verbTriggers: [
+            "je", "tu", "il", "elle", "on", "nous", "vous", "ils", "elles", "qui",
+            "ne", "me", "te", "se", "lui"
+        ]
     ),
     // The only letters that are words on their own (#977): `problème z` is `problème a`.
     loneLetterWords: ["a", "\u{00E0}", "y"],  // a, à, y

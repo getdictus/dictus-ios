@@ -195,7 +195,7 @@ public enum RetroactiveCountingSite {
             trailing: trailing, previousWord: nil, mirror: mirror
         )
         if case .applied = outcome {
-            memory.correctionApplied(prefix: prefix, corrected: revision.replacement)
+            memory.correctionApplied(prefix: prefix, typed: revision.span, corrected: revision.replacement)
             #if DEBUG
             AutocorrectDebugLog.autocorrectDecision(
                 original: revision.span, corrected: revision.replacement, branch: "retroactive", prevWord: nil

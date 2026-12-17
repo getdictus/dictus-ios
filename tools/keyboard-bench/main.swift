@@ -399,6 +399,8 @@ func commitWord(in field: Field, memory: AutocorrectRejectionMemory,
         checked = engine.contractionChoice(applyingTo: checked, for: word, context: field.text,
                                            isAtSentenceStart: isAtSentenceStart, hostAddsCapitals: true)
     }
+    // #1264: as the keyboard, the refused corrections are left out.
+    checked = memory.withoutRefusals(checked, prefix: prefix, word: word)
     let proposal = checked?.autocorrection?.correction
     var applied = false
     if memory.commit(prefix: prefix, word: word, proposedCorrection: proposal,
@@ -408,7 +410,7 @@ func commitWord(in field: Field, memory: AutocorrectRejectionMemory,
        let correction = proposal,
        case .applied = AutocorrectCountingSite.apply(editor: field, word: word, correction: correction,
                                                      trailing: " ", previousWord: previous, mirror: mirror) {
-        memory.correctionApplied(prefix: prefix, corrected: correction)
+        memory.correctionApplied(prefix: prefix, typed: word, corrected: correction)
         final = correction
         applied = true
     }
@@ -463,7 +465,7 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
         return microseconds {
             guard let (_, partial) = AutocorrectRejectionMemory.wordAtCursor(context: context) else { return }
             let previous = words(context).dropLast().last
-            if memory.previewsCorrection(context: context) {
+            if memory.retype(context: context)?.isIdentical != true {
                 corrector.preview(partial, previous: previous,
                                   isAtSentenceStart: ProperNounGuard.isAtSentenceStart(context: context, word: partial),
                                   context: context)
@@ -572,7 +574,7 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
                        memory.commit(prefix: spanPrefix, word: span, proposedCorrection: joined, countable: false) == .correct,
                        case .applied = AutocorrectCountingSite.apply(editor: field, word: span, correction: joined,
                                                                      trailing: " ", previousWord: nil, mirror: mirror) {
-                        memory.correctionApplied(prefix: spanPrefix, corrected: joined)
+                        memory.correctionApplied(prefix: spanPrefix, typed: span, corrected: joined)
                         corrector.committedAcrossSpace(joined)
                         revisedPrevious = String(joined.dropLast(word.count + 1))
                         wroteAcrossSpace = true
@@ -590,11 +592,13 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
                                             baseline: personal == nil || !adaptiveGate ? nil : keys)
                 } : nil
                 let before = field.text
-                let checked = corrector.proposal(
+                let ranked = corrector.proposal(
                     for: word, previous: previous,
                     isAtSentenceStart: ProperNounGuard.isAtSentenceStart(context: field.text, word: word),
                     spatial: input, context: field.text
                 )
+                // #1264: as the keyboard, the refused corrections are left out.
+                let checked = memory.withoutRefusals(ranked, prefix: prefix, word: word)
                 let proposal = checked?.autocorrection?.correction
                 offered = checked?.suggestionRow(typedWord: word) != nil
                 var applied = false
@@ -609,7 +613,7 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
                    let correction = proposal,
                    case .applied = AutocorrectCountingSite.apply(editor: field, word: word, correction: correction,
                                                                  trailing: " ", previousWord: previous, mirror: mirror) {
-                    memory.correctionApplied(prefix: prefix, corrected: correction)
+                    memory.correctionApplied(prefix: prefix, typed: word, corrected: correction)
                     final = correction
                     applied = true
                 }
@@ -623,7 +627,7 @@ func replay(_ taps: [Tap], cells: [Cell], width: CGFloat, height: CGFloat, picke
                        case .applied = AutocorrectCountingSite.apply(editor: field, word: revision.span,
                                                                      correction: revision.replacement, trailing: " ",
                                                                      previousWord: nil, mirror: mirror) {
-                        memory.correctionApplied(prefix: spanPrefix, corrected: revision.replacement)
+                        memory.correctionApplied(prefix: spanPrefix, typed: revision.span, corrected: revision.replacement)
                         revisedPrevious = revision.revisedWord
                         applied = true
                     }

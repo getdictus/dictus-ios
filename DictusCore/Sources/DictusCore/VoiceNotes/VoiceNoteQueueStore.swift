@@ -25,6 +25,9 @@ public final class VoiceNoteQueueStore: ObservableObject {
 
     public let storage: VoiceNoteStorage?
 
+    /// Whether the last write failed, so `queue.json` may still hold notes `queue` dropped.
+    private var hasUnwrittenChanges = false
+
     public init(storage: VoiceNoteStorage?) {
         self.storage = storage
         var loaded = Self.read(from: storage?.queueFile)
@@ -42,7 +45,7 @@ public final class VoiceNoteQueueStore: ObservableObject {
         queue.add(arrived)
         // Only a note the queue holds on disk is acknowledged to the extension. If the
         // write fails, the sidecars stay and the next ingest takes the notes up again.
-        guard persist() else { return [] }
+        guard persist(queue) else { return [] }
         VoiceNoteInbox.acknowledge(arrived, storage: storage)
         return arrived
     }
@@ -53,8 +56,39 @@ public final class VoiceNoteQueueStore: ObservableObject {
         // Sweep only what the queue on disk no longer references: after a failed
         // write the previous `queue.json` still points at audio the in-memory queue
         // dropped, and deleting it would lose a note on the next launch.
-        guard persist() else { return }
+        guard persist(queue) else { return }
         sweepUnreferencedAudio()
+    }
+
+    /// Make sure none of these notes can be transcribed again, whatever their state: the
+    /// half of a History deletion that belongs to the queue (#1278).
+    ///
+    /// A note saved to History has left `queue`, but not `queue.json` when that write
+    /// failed, and the next launch would transcribe it again. Its inbox sidecar can be in
+    /// the same position, if the write that failed was the one that took it in.
+    ///
+    /// Returns false when a file could not be changed. The note can then still come back,
+    /// so the caller keeps the History record. Notes neither the queue nor the disk holds
+    /// write nothing, so deleting a dictation never depends on the queue.
+    func forget(_ ids: Set<UUID>) -> Bool {
+        // Nothing to forget can always be done, even with a queue that cannot be read: a
+        // clear with only the polish journal left must reach the journal.
+        guard !ids.isEmpty else { return true }
+        var remaining = queue
+        ids.forEach { remaining.remove($0) }
+        guard let storage else {
+            queue = remaining
+            return true
+        }
+        if remaining != queue || hasUnwrittenChanges {
+            if persist(remaining) {
+                queue = remaining
+                sweepUnreferencedAudio()
+            } else if remaining != queue || queueFileMayHold(ids) {
+                return false
+            }
+        }
+        return VoiceNoteInbox.discard(ids, storage: storage)
     }
 
     /// Delete a note and its audio, whatever its state — except the one being
@@ -73,17 +107,26 @@ public final class VoiceNoteQueueStore: ObservableObject {
 
     // MARK: - Disk
 
-    @discardableResult
-    private func persist() -> Bool {
-        guard let url = storage?.queueFile,
-              let data = try? JSONEncoder.voiceNotes.encode(queue.notes) else { return false }
+    /// Write `queue`, and remember whether the file is behind.
+    private func persist(_ queue: VoiceNoteQueue) -> Bool {
+        guard let url = storage?.queueFile else { return false }
         do {
+            let data = try JSONEncoder.voiceNotes.encode(queue.notes)
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try data.write(to: url, options: .atomic)
+            hasUnwrittenChanges = false
             return true
         } catch {
+            hasUnwrittenChanges = true
             return false
         }
+    }
+
+    /// Whether the next launch could read one of these notes from `queue.json`. A file
+    /// that is there but cannot be read now might be readable then.
+    private func queueFileMayHold(_ ids: Set<UUID>) -> Bool {
+        guard let url = storage?.queueFile else { return false }
+        return FileManager.default.isUnreadable(url) || Self.read(from: url).notes.contains { ids.contains($0.id) }
     }
 
     static func read(from url: URL?) -> VoiceNoteQueue {

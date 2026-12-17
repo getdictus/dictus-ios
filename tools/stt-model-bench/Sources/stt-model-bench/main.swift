@@ -237,16 +237,20 @@ struct NanoEngine: Engine {
 
     func transcribe(_ samples: [Float], language: String) async throws -> String {
         let forced = detectsLanguage ? nil : CohereAsrConfig.Language(rawValue: language)
+        guard recoversCappedWindows else {
+            // nano-raw: FluidAudio's own text, with neither the recovery nor the loop guard (#1276).
+            let result = try await pipeline.transcribeLong(audio: samples, models: models, language: forced)
+            FileHandle.standardError.write(Data("capped raw=\(result.cappedWindows)\n".utf8))
+            return result.text
+        }
         var rawCapped = 0
-        let outcome = try await CohereNanoCapRecovery.transcribe(samples) { piece in
+        let outcome = try await CohereNanoCapRecovery.transcribe(samples, language: forced?.rawValue) { piece in
             let result = try await pipeline.transcribeLong(audio: piece, models: models, language: forced)
             rawCapped += result.cappedWindows
-            return CohereNanoCapRecovery.Decoded(
-                text: result.text, cappedWindows: recoversCappedWindows ? result.cappedWindows : 0)
+            return CohereNanoCapRecovery.Decoded(text: result.text, cappedWindows: result.cappedWindows)
         }
-        // nano-raw: `firstPass` reads 0 because the recovery was told nothing; `raw` is the truth.
         FileHandle.standardError.write(Data(
-            "capped raw=\(rawCapped) firstPass=\(outcome.firstPassCappedWindows) left=\(outcome.cappedWindows) decodes=\(outcome.decodes)\n".utf8))
+            "capped raw=\(rawCapped) firstPass=\(outcome.firstPassCappedWindows) left=\(outcome.cappedWindows) decodes=\(outcome.decodes) loopCuts=\(outcome.loopCuts.count)\n".utf8))
         return outcome.text
     }
 }

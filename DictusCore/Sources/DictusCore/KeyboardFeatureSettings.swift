@@ -99,6 +99,8 @@ public struct KeyboardFeatureSettings {
         /// Joined (#1190): the ☰ panel's choice before the user makes one. No switch gates it
         /// any more (Pierre, 2026-12-14): every foldable iPhone offers the choice.
         public static let duoSplitSelected = false
+        /// Off: the stats ship in 2.1.1 at the earliest (#728).
+        public static let dictationStats = false
     }
 
     private let store: UserDefaults
@@ -260,6 +262,14 @@ public struct KeyboardFeatureSettings {
     public var duoSplitSelected: Bool {
         get { bool(SharedKeys.keyboardDuoSplitSelected, default: Defaults.duoSplitSelected) }
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardDuoSplitSelected) }
+    }
+
+    /// Not a keyboard feature: the dictation stats on Home (#728). Here because this type
+    /// owns the Experiments page's switches and the rule that turns them off outside a
+    /// test build; a second type would be a second copy of that rule.
+    public var dictationStats: Bool {
+        get { bool(SharedKeys.experimentDictationStats, default: Defaults.dictationStats) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.experimentDictationStats) }
     }
 
     // MARK: - Rules
@@ -535,6 +545,13 @@ public struct KeyboardFeatureSettings {
     /// default (off) in the App Store build, whatever is stored. Its switch is on the
     /// Experiments menu. The keyboard reads it at each appearance, never per tap.
     public var isKeyTargetsEffective: Bool { Self.experiment(keyTargets, default: Defaults.keyTargets, on: channel) }
+
+    /// The dictation stats (#728) as they act, by the Experiments menu's rule
+    /// (`ExperimentsMenu.value`, #1203): the stored switch in a Debug or TestFlight build, its
+    /// default (off) in the App Store build, whatever is stored. Read by the app only.
+    public var isDictationStatsEffective: Bool {
+        Self.experiment(dictationStats, default: Defaults.dictationStats, on: channel)
+    }
 
     /// An Experiments switch as it acts: `stored` in a test build, `fallback` (its default)
     /// in the App Store build, whatever is stored (`ExperimentsMenu.value`, #1203). For a
