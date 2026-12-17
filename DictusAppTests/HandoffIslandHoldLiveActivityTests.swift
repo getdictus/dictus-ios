@@ -549,22 +549,23 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
     // MARK: - GPT review on ac7049f7 (#532)
 
     /// The keyboard leaves the document just as the polish finishes: the parked standby
-    /// write has landed, but its ActivityKit call is still suspended (it returns 2 s
+    /// write has landed, but its ActivityKit call is still suspended (it returns 4 s
     /// late) when the final refusal comes. The refusal is sent after it returns, never
-    /// under it, and its 4 s dwell counts from its own write.
+    /// under it, and its 4 s dwell counts from its own write. The margins are wide on
+    /// both sides: a CI runner sees a write land well before its call returns.
     func testTheRefusalWaitsForAParkedStandbyWriteInFlight() async throws {
         try await driveToProcessing()
-        manager.slowNextVoiceNoteWriteForTests(2, context: "standby-awaitingOutcome")
+        manager.slowNextVoiceNoteWriteForTests(4, context: "standby-awaitingOutcome")
         manager.parkAwaitingOutcome()
         try await waitForPhase(.standby)
         manager.endWithResult(preview: preview, ending: .keptInDictus, afterParking: true)
         let posted = Date()
 
-        try await waitUntil("the refusal is shown", timeout: 4) {
+        try await waitUntil("the refusal is shown", timeout: 8) {
             self.liveActivity?.content.state.isNotInserted == true
         }
-        XCTAssertGreaterThan(Date().timeIntervalSince(posted), 1.5, "the refusal was sent while the parked write was in flight")
-        try await Task.sleep(for: .seconds(LiveActivityReadyEnding.keptInDictus.displayDuration - 0.5))
+        XCTAssertGreaterThan(Date().timeIntervalSince(posted), 2, "the refusal was sent while the parked write was in flight")
+        try await Task.sleep(for: .seconds(LiveActivityReadyEnding.keptInDictus.displayDuration - 1.5))
         XCTAssertEqual(liveActivity?.content.state.phase, .ready, "the dwell ran before the refusal's write returned")
         XCTAssertEqual(liveActivity?.content.state.isNotInserted, true)
 
@@ -697,8 +698,9 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
             self.liveActivity?.content.state.voiceNote?.segments == newer
                 && self.liveActivity?.content.state.voiceNote?.isAlerting == true
         }
-        // The newer alert's call returns about 8 s after it landed; 9 s is past it.
-        try await Task.sleep(for: .seconds(9))
+        // The newer alert's call returns about 8 s after it landed: the older alert's reset
+        // would land then. Its own reset is due 6 s after that return: 11 s is 3 s from both.
+        try await Task.sleep(for: .seconds(11))
         XCTAssertEqual(liveActivity?.content.state.voiceNote?.isAlerting, true, "the older alert's return cleared the newer alert's layout")
     }
 
