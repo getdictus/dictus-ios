@@ -186,6 +186,8 @@ class LiveActivityManager {
     private var voiceNoteAlertHoldUntil: Date?
     /// A non-alert update held back during that window, sent when it ends.
     private var voiceNoteHeldUpdate = false
+    /// Which alert's layout reset is the latest: an older one must not clear a newer alert.
+    private var alertLayoutResetGeneration = 0
 
     /// When the voice note ready state stops being shown (#620 decision 4). Used when
     /// the engine is released first: the activity then ends with its final content and
@@ -860,6 +862,7 @@ class LiveActivityManager {
             currentActivity = nil
             currentPhase = .idle
             syncStateMachine(to: .idle)
+            resetHandoffHold()  // a parked outcome is not the replacement's (#532)
         }
 
         // The check above only catches an activity that LEFT the system list. An
@@ -1164,17 +1167,23 @@ extension LiveActivityManager {
             scheduleAlertLayoutReset()
             return
         }
-        if let holdUntil = voiceNoteAlertHoldUntil, holdUntil > Date() {
-            if !voiceNoteHeldUpdate {
-                voiceNoteHeldUpdate = true
-                Task { @MainActor in
-                    try? await Task.sleep(nanoseconds: UInt64(min(max(holdUntil.timeIntervalSinceNow, 0), 10) * 1_000_000_000))
-                    self.flushHeldVoiceNoteUpdate()
-                }
-            }
-            return
-        }
+        if holdsBehindAlert() { return }
         enqueueVoiceNoteUpdate(activity, standbyState, alert: nil, context: "content")
+    }
+
+    /// Whether an alert's window is open. A standby update asked for meanwhile is then
+    /// held, and the newest standby content is sent when the window ends: an ordinary
+    /// update right behind an alert takes its expansion away (#620).
+    fileprivate func holdsBehindAlert() -> Bool {
+        guard let holdUntil = voiceNoteAlertHoldUntil, holdUntil > Date() else { return false }
+        if !voiceNoteHeldUpdate {
+            voiceNoteHeldUpdate = true
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: UInt64(min(max(holdUntil.timeIntervalSinceNow, 0), 10) * 1_000_000_000))
+                self.flushHeldVoiceNoteUpdate()
+            }
+        }
+        return true
     }
 
     /// How long an alerting update stays the last one sent. Long enough for the
@@ -1186,6 +1195,8 @@ extension LiveActivityManager {
     /// now.
     private func flushHeldVoiceNoteUpdate() {
         voiceNoteHeldUpdate = false
+        // The window was moved to when its alert was actually sent: wait for it.
+        if holdsBehindAlert() { return }
         voiceNoteAlertHoldUntil = nil
         guard isEnabled, currentPhase == .standby, let activity = currentActivity else { return }
         enqueueVoiceNoteUpdate(activity, standbyState, alert: nil, context: "held")
@@ -1200,7 +1211,8 @@ extension LiveActivityManager {
     /// from iOS throttling alerts on its own.
     private func enqueueVoiceNoteUpdate(_ activity: Activity<DictusLiveActivityAttributes>,
                                         _ state: DictusLiveActivityAttributes.ContentState,
-                                        alert: AlertConfiguration?, context: String) {
+                                        alert: AlertConfiguration?, context: String,
+                                        settled: ((_ sent: Bool) -> Void)? = nil) {
         voiceNoteUpdateSequence += 1
         let sequence = voiceNoteUpdateSequence
         let previous = voiceNoteUpdateChain
@@ -1213,16 +1225,20 @@ extension LiveActivityManager {
             await previous?.value
             // Standby content queued behind a slow update must not land over what took
             // the pill meanwhile (#532 review): a refusal notice, a new recording, or
-            // another activity. An alert dropped that way waits for the next return to
-            // standby, as one raised during a dictation does (#620 decision 5).
-            guard self.currentPhase == .standby, self.currentActivity?.id == activity.id else {
+            // another activity. An alert also waits while a newer hand-off is parked.
+            // An alert dropped that way waits for the next eligible return to standby,
+            // as one raised during a dictation does (#620 decision 5).
+            guard self.currentPhase == .standby, self.currentActivity?.id == activity.id,
+                  alert == nil || !self.handoffHold.defersVoiceNoteAlerts else {
                 if alert != nil { self.pendingVoiceNoteAlert = true }
                 PersistentLog.log(.diagnosticProbe(
                     component: "VoiceNote", instanceID: "island", action: "update-dropped",
                     details: "seq=\(sequence) alert=\(alert != nil) phase=\(self.currentPhase.rawValue)"
                 ))
+                settled?(false)
                 return
             }
+            settled?(true)
             if let alert {
                 await activity.update(.init(state: state, staleDate: staleDate), alertConfiguration: alert)
             } else {
@@ -1257,9 +1273,12 @@ extension LiveActivityManager {
     /// long-press must show the standby layout with the dictation buttons on top
     /// (decision 13), so the alert flag is cleared a few seconds later.
     fileprivate func scheduleAlertLayoutReset() {
+        alertLayoutResetGeneration += 1
+        let generation = alertLayoutResetGeneration
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 6_000_000_000)
-            guard voiceNoteContent?.isAlerting == true else { return }
+            // A later alert scheduled its own reset (#532 review): the flag is its now.
+            guard generation == alertLayoutResetGeneration, voiceNoteContent?.isAlerting == true else { return }
             voiceNoteContent?.isAlerting = false
             guard currentPhase == .standby, let activity = currentActivity else { return }
             enqueueVoiceNoteUpdate(activity, standbyState, alert: nil, context: "layoutReset")
@@ -1382,6 +1401,8 @@ extension LiveActivityManager {
         PersistentLog.log(.liveActivityTransition(
             from: paused ? "standby" : "paused", to: paused ? "paused" : "standby"
         ))
+        // During an alert's window the pause or resume content waits for it (#532 review).
+        if holdsBehindAlert() { return }
         let content = ActivityContent(state: standbyState, staleDate: Date().addingTimeInterval(staleInterval))
         Task { await activity.update(content) }
     }
@@ -1445,16 +1466,29 @@ extension LiveActivityManager: PolishHandoffIsland {
         }
         let window = handoffHold.alertPresented(thenEnd: end)
         if end != nil { beginDwellBackgroundTask() }
+        // Updates asked for while the alert waits in the queue are held; the window
+        // itself starts when the alert is sent (#532 review), so time spent behind
+        // earlier updates does not eat it. A dropped alert closes its window at once.
         voiceNoteAlertHoldUntil = Date().addingTimeInterval(Self.alertHoldInterval)
-        enqueueVoiceNoteUpdate(activity, standbyState, alert: configuration, context: "alert-after-handoff")
-        scheduleAlertLayoutReset()
-        Task { @MainActor in
-            try? await Task.sleep(for: .seconds(Self.alertHoldInterval))
-            if let end = self.handoffHold.alertWindowEnded(window) {
-                self.carryOut(end)
+        enqueueVoiceNoteUpdate(activity, standbyState, alert: configuration,
+                               context: "alert-after-handoff") { [weak self] sent in
+            guard let self else { return }
+            guard sent else { return self.closeAlertWindow(window) }
+            self.voiceNoteAlertHoldUntil = Date().addingTimeInterval(Self.alertHoldInterval)
+            self.scheduleAlertLayoutReset()
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(Self.alertHoldInterval))
+                self.closeAlertWindow(window)
             }
         }
         return true
+    }
+
+    /// The deferred alert's window is over: carry out the end that waited for it.
+    private func closeAlertWindow(_ window: Int) {
+        if let end = handoffHold.alertWindowEnded(window) {
+            carryOut(end)
+        }
     }
 
     /// End the activity for a reason that had to wait (#532).

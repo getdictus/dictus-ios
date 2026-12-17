@@ -26,6 +26,11 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         savedLiveActivitySetting = defaults.object(forKey: SharedKeys.liveActivityEnabled)
         defaults.set(true, forKey: SharedKeys.liveActivityEnabled)
         manager.endActivityForWarmStateRelease()
+        // The app may have started its own standby activity at launch: end every one, so
+        // the only active activity is the one this test starts.
+        for activity in Activity<DictusLiveActivityAttributes>.activities {
+            await activity.end(nil, dismissalPolicy: .immediate)
+        }
         guard manager.startStandbyActivity().activityAvailable else {
             throw XCTSkip("ActivityKit could not start a Live Activity on this simulator")
         }
@@ -391,21 +396,135 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         XCTAssertNotEqual(liveActivity?.content.state.isNotInserted, true)
     }
 
+    // MARK: - CodeRabbit on 12d790f2 (#532)
+
+    /// The system removes the parked activity (it leaves the system list), and the
+    /// foreground recovery starts a new one: the parked outcome is not the new one's.
+    func testARecoveredActivityDoesNotTakeTheParkedOutcome() async throws {
+        try await driveToProcessing()
+        manager.parkAwaitingOutcome()
+        let parked = try XCTUnwrap(liveActivity)
+        await parked.end(nil, dismissalPolicy: .immediate)
+        try await waitUntil("the ended activity leaves the system list") {
+            !Activity<DictusLiveActivityAttributes>.activities.contains { $0.id == parked.id }
+        }
+
+        manager.ensureActivityAlive()
+        manager.ensureActivityAlive()
+        try await waitUntil("the recovery started a new activity") { self.liveActivity != nil }
+        try await Task.sleep(for: .milliseconds(500))
+
+        manager.endWithResult(preview: preview, ending: .keptInDictus, afterParking: true)
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertEqual(liveActivity?.content.state.phase, .standby)
+        XCTAssertNotEqual(liveActivity?.content.state.isNotInserted, true)
+    }
+
+    /// An interruption pauses the pill while the deferred alert is on screen: the pause
+    /// is taken at once, but its content waits for the alert's window (#620).
+    func testAPauseDuringTheDeferredAlertWindowWaitsForIt() async throws {
+        try await driveToProcessing()
+        manager.parkAwaitingOutcome()
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
+        manager.endParking(firePendingAlert: true)
+        try await waitUntil("the deferred alert is sent") { self.liveActivity?.content.state.voiceNote?.isAlerting == true }
+
+        manager.handleInterruptionBegan()
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertNil(liveActivity?.content.state.paused, "the pause update was sent over the alert")
+
+        try await waitUntil("the pause is shown once the window is over", timeout: 6) {
+            self.liveActivity?.content.state.paused == true
+        }
+    }
+
+    /// An alert fired at once schedules its layout reset 6 s later. A deferred alert
+    /// presented before then keeps its alert layout past that older reset.
+    func testAnOlderLayoutResetDoesNotClearALaterAlert() async throws {
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
+        try await waitUntil("the first alert is sent") { self.liveActivity?.content.state.voiceNote?.isAlerting == true }
+        let firstAlert = Date()
+        try await Task.sleep(for: .seconds(4))
+
+        try await driveToProcessing()
+        manager.parkAwaitingOutcome()
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready, .ready]), alert: true)
+        manager.endParking(firePendingAlert: true)
+        // Past the first alert's reset (6 s), well before the second one's.
+        try await Task.sleep(for: .seconds(max(7 - Date().timeIntervalSince(firstAlert), 0)))
+        XCTAssertLessThan(Date().timeIntervalSince(firstAlert), 9)
+
+        XCTAssertEqual(liveActivity?.content.state.voiceNote?.segments, [.ready, .ready])
+        XCTAssertEqual(liveActivity?.content.state.voiceNote?.isAlerting, true, "the first alert's reset cleared the second one")
+    }
+
+    /// The deferred alert waits behind a long queue of ring updates. Its window, and the
+    /// engine release that waits for it, count from when it is sent.
+    func testTheDeferredAlertWindowStartsWhenTheAlertIsSent() async throws {
+        try await driveToProcessing()
+        manager.parkAwaitingOutcome()
+        for ready in 1...200 {
+            manager.updateVoiceNote(VoiceNoteActivityContent(segments: Array(repeating: .ready, count: ready)))
+        }
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: Array(repeating: .ready, count: 201)), alert: true)
+        manager.endParking(firePendingAlert: true)
+        NotificationCenter.default.post(name: .dictusWarmStateReleased, object: nil)
+
+        try await waitUntil("the queued alert is sent", timeout: 30) {
+            self.liveActivity?.content.state.voiceNote?.isAlerting == true
+        }
+        try await Task.sleep(for: .seconds(3))
+        XCTAssertNotNil(liveActivity, "the release ended the activity before the alert's window was over")
+
+        try await waitUntil("then the release is carried out", timeout: 6) { self.liveActivity == nil }
+    }
+
+    /// An alert still in the queue when a hand-off parks waits for that hand-off's exit
+    /// instead of ringing mid-polish. Parked straight from standby so the alert is still
+    /// queued: a real dictation takes longer than the queue to drain here.
+    func testAQueuedAlertWaitsWhileAHandoffIsParked() async throws {
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
+        manager.parkAwaitingOutcome()
+        try await Task.sleep(for: .seconds(1))
+        XCTAssertNotEqual(liveActivity?.content.state.voiceNote?.isAlerting, true, "the alert rang while parked")
+
+        manager.endParking(firePendingAlert: true)
+        try await waitUntil("the alert fires when the wait ends") { self.liveActivity?.content.state.voiceNote?.isAlerting == true }
+    }
+
     // MARK: - Helpers
 
     private var liveActivity: Activity<DictusLiveActivityAttributes>? {
         Activity<DictusLiveActivityAttributes>.activities.first { $0.activityState == .active }
     }
 
+    /// Each transition sends its own update, and two sent back to back can land out of
+    /// order: wait until ActivityKit shows each phase before the next.
     private func driveToProcessing() async throws {
         manager.transitionToRecording()
-        try await Task.sleep(for: .milliseconds(300))
+        try await waitForPhase(.recording)
         manager.transitionToTranscribing()
-        // Spaced: each transition sends its own update, and two sent back to back can
-        // land out of order.
-        try await Task.sleep(for: .milliseconds(300))
+        try await waitForPhase(.transcribing)
         manager.transitionToProcessing()
-        try await Task.sleep(for: .milliseconds(300))
-        XCTAssertEqual(liveActivity?.content.state.phase, .processing)
+        try await waitForPhase(.processing)
+    }
+
+    private func waitForPhase(_ phase: DictusLiveActivityAttributes.Phase) async throws {
+        try await waitUntil("the activity shows \(phase)") { self.liveActivity?.content.state.phase == phase }
+    }
+
+    /// Poll a condition every 50 ms, failing the test after `timeout` seconds.
+    private func waitUntil(_ what: String, timeout: TimeInterval = 3,
+                           _ condition: () -> Bool) async throws {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !condition() {
+            guard Date() < deadline else { throw WaitTimeout(what: what) }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+    }
+
+    private struct WaitTimeout: Error, CustomStringConvertible {
+        let what: String
+        var description: String { "timed out waiting: \(what)" }
     }
 }
