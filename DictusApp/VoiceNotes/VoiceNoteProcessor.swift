@@ -319,6 +319,12 @@ final class VoiceNoteProcessor: ObservableObject {
         let record = TranscriptionRecord(id: note.id, text: transcript, policy: policy, duration: duration,
                                          createdAt: note.receivedAt, source: .sharedFile)
         guard let completion = VoiceNoteLedger.shared.complete(record) else { return dropDeleted(note) }
+        // Measured like a dictation's (#728), though the stats leave voice notes out:
+        // every record the app writes carries the measure, so none is measured twice.
+        if completion.savedToHistory {
+            TranscriptionHistoryStore.shared.recordMeasuredLanguage(
+                id: completion.record.id, rawText: completion.record.text)
+        }
         // Not counted in `DictationTally` (#726, decided 2026-10-21): a shared voice
         // note is often someone else's voice, so its words are not "words dictated"
         // and typing them was never time the user would have spent.

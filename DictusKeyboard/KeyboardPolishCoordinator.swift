@@ -714,19 +714,21 @@ final class KeyboardPolishCoordinator {
     /// it — when the answer is known rather than when the call returns, which is the
     /// same principle decision 15 already applies to a superseded call.
     ///
-    /// The app ends on the raw it handed over, which is the only text this dictation
-    /// will ever have. It tolerates the real `polishDidFinish` arriving later: it has
-    /// already forgotten the session by then, so the second post is a no-op.
+    /// The app parks the Island on its neutral standby and keeps the hand-off open
+    /// (#532). The real `polishDidFinish` that follows brings the polished text to its
+    /// card, history and log, and shows the real ending from the parked pill: the
+    /// kept-in-Dictus alert on a refusal, the one-second "Done" on an insertion. Before
+    /// #532 this posted `polishDidFinish` itself, the app forgot the hand-off, and that
+    /// later post (usually a refusal with the polished text) was dropped.
     ///
     /// Once per claim. `refreshFromDefaults` runs many times per dictation and would
     /// otherwise post on each of them.
     ///
-    /// The one case this gets slightly wrong is a document identifier that reads
-    /// unavailable transiently and then matches again, where the generation would go on
-    /// to insert after the Island had come home. The cost is a raw preview instead of a
-    /// polished one, once; the device captures show identifiers readable throughout
-    /// ordinary dictations, and decision 14's watchdog would have produced the same
-    /// outcome ten seconds later anyway.
+    /// A document identifier can read unavailable transiently and then match again, and
+    /// the generation then goes on to insert. That is why the app waits for the final
+    /// post before it shows any ending (#532 second review): the dictation gets its
+    /// one-second "Done", never the not-inserted alert. The only trace of the early
+    /// signal is the pill coming home from "processing" a little before the "Done".
     func concludeDisplayForUnreachableDocument() {
         guard let pending = activePolish, !hasConcludedDisplay else { return }
         hasConcludedDisplay = true
@@ -735,7 +737,13 @@ final class KeyboardPolishCoordinator {
             outcome: "unreachable-document",
             chars: pending.raw.count
         ))
-        postDidFinish()
+        // Its own signal since #532, not `polishDidFinish`: the dictation is not over,
+        // and the app must keep waiting for the real ending — almost always a refusal
+        // carrying the polished text, which used to arrive to a hand-off the app had
+        // already forgotten. Same token, written first, for the same reason.
+        defaults.set(handoffToken, forKey: SharedKeys.lastPolishedHandoffToken)
+        defaults.synchronize()
+        DarwinNotificationCenter.post(DarwinNotificationName.polishDisplayConcluded)
     }
 
     /// Tell DictusApp the tail is over, naming which hand-off it was.
