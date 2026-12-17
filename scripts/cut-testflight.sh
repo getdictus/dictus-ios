@@ -11,7 +11,8 @@
 #   4. Optionally set CFBundleShortVersionString (marketing version) if passed.
 #   5. Commit `chore: bump to X.Y.Z (build N)`.
 #   6. Create the lightweight `build/N` tag on that commit.
-#   7. Push develop + the tag.
+#   7. Push develop + the tag in one atomic push: both reach origin, or neither. If it
+#      is refused, print what is left locally and the commands that undo it.
 #
 # If App Store Connect cannot be read, it stops before writing anything. There is no
 # fallback: a guessed number is one Apple may already have.
@@ -187,7 +188,27 @@ done
 git add $PLISTS
 git commit -m "chore: bump to $VERSION (build $NEW_BUILD)"
 git tag "build/$NEW_BUILD"
-git push origin develop "build/$NEW_BUILD"
+if ! git push --atomic origin develop "build/$NEW_BUILD"; then
+  # A push can also fail after origin accepted it (connection lost), so look before
+  # saying that nothing went out.
+  HEAD_SHA=$(git rev-parse HEAD)
+  echo "" >&2
+  if REMOTE_TAG=$(git ls-remote origin "refs/tags/build/$NEW_BUILD") \
+    && [ "${REMOTE_TAG%%[!0-9a-f]*}" != "$HEAD_SHA" ]; then
+    echo "error: the push was refused. Nothing reached origin: no bump commit, no tag." >&2
+  else
+    echo "error: the push failed, and it may have reached origin all the same. Check first:" >&2
+    echo "    git ls-remote origin refs/heads/develop refs/tags/build/$NEW_BUILD" >&2
+    echo "  If the tag is there at $HEAD_SHA, the cut is done: stop here." >&2
+  fi
+  echo "  Left in this checkout: the bump commit $(git rev-parse --short HEAD) on develop, and the tag build/$NEW_BUILD." >&2
+  echo "  To remove both and come back to origin's develop:" >&2
+  echo "    git tag -d build/$NEW_BUILD" >&2
+  echo "    git fetch --tags origin develop" >&2
+  echo "    git reset --hard origin/develop" >&2
+  echo "  Then run this script again." >&2
+  exit 1
+fi
 
 echo ""
 echo "✅ develop bumped to $VERSION (build $NEW_BUILD), tagged build/$NEW_BUILD, pushed."
