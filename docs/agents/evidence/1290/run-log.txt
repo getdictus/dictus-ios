@@ -1,0 +1,23 @@
+App built from d603deb0 (fix)
+before launch: proActive=1 palette=mint
+after the scan:  proActive=0 palette=mint
+[2026-12-17T14:55:06Z] INFO    [lifecycle] <APP> appLaunched version=2.1.1 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-17T14:55:06Z] DEBUG   [keyboard] <APP> diagnosticProbe component=coldStart instanceID=0 action=launchURLCaptured details=intent=prepare
+[2026-12-17T14:55:06Z] INFO    [model] <APP> modelLoadStateChanged from=ready to=loading reason=init-preload
+[2026-12-17T14:55:07Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+[2026-12-17T14:55:07Z] DEBUG   [keyboard] <APP> diagnosticProbe component=storeKit instanceID=0 action=entitlementScan details=active=false source=none entitlements=none
+[2026-12-17T14:55:07Z] DEBUG   [keyboard] <APP> diagnosticProbe component=storeKit instanceID=0 action=entitlementScanSuperseded details=generation=1 active=false
+[2026-12-17T14:55:07Z] DEBUG   [keyboard] <APP> diagnosticProbe component=storeKit instanceID=0 action=entitlementScan details=active=false source=none entitlements=none
+[2026-12-17T14:55:09Z] INFO    [model] <APP> modelLoadStateChanged from=loading to=ready reason=didBecomeActive-success
+
+App built from 378c7293 (develop's app code)
+before launch: proActive=1 palette=mint
+after the scan:  proActive=0 palette=mint
+[2026-12-17T14:56:17Z] INFO    [lifecycle] <APP> appLaunched version=2.1.1 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-17T14:56:18Z] DEBUG   [keyboard] <APP> diagnosticProbe component=coldStart instanceID=0 action=launchURLCaptured details=intent=prepare
+[2026-12-17T14:56:19Z] INFO    [model] <APP> modelLoadStateChanged from=ready to=loading reason=init-preload
+[2026-12-17T14:56:19Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+[2026-12-17T14:56:19Z] DEBUG   [keyboard] <APP> diagnosticProbe component=storeKit instanceID=0 action=entitlementScan details=active=false source=none entitlements=none
+[2026-12-17T14:56:19Z] DEBUG   [keyboard] <APP> diagnosticProbe component=storeKit instanceID=0 action=entitlementScanSuperseded details=generation=1 active=false
+[2026-12-17T14:56:19Z] DEBUG   [keyboard] <APP> diagnosticProbe component=storeKit instanceID=0 action=entitlementScan details=active=false source=none entitlements=none
+[2026-12-17T14:56:25Z] INFO    [model] <APP> modelLoadStateChanged from=loading to=ready reason=didBecomeActive-success
