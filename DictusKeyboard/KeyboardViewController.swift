@@ -519,6 +519,10 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         bridge?.refreshExperiments(trigger: "viewWillAppear")
         // #1222: the field this appearance is in, a re-presentation's included.
         noteFieldOnAppearance()
+        // #1285: KeyboardRootView.onAppear checked the clipboard before the controller
+        // above was wired, and an app switch never flips isKeyboardVisible, so this is
+        // the first check that can read Full Access for this keyboard.
+        postPasteOfferMoment(.controllerAttached)
 
         // (Re)subscribe to the keyboard area mode here, not in viewDidLoad.
         // WHY: iOS caches UIInputViewController instances across app-switches and
@@ -1725,6 +1729,12 @@ extension KeyboardViewController {
         if !KeyboardPageEvent.fieldSwitched.keepsPage {
             bridge?.showLettersOnAppearance()
         }
+        // #1285: the row describes the word typed in the field just left, and above
+        // Paste it would hide a recent copy here until a keystroke.
+        if !PasteOfferMoment.fieldEntered.keepsSuggestions {
+            suggestionState.clearDroppingPending()
+        }
+        postPasteOfferMoment(.fieldEntered)
         PersistentLog.log(.diagnosticProbe(
             component: "KeyboardViewController",
             instanceID: controllerID,
@@ -1733,6 +1743,16 @@ extension KeyboardViewController {
                 + "to=\(Self.shortDocument(fieldSwitch.document)) page=\(page)"
         ))
         return true
+    }
+
+    /// Asks the toolbar to re-check the Paste offer (#1285). The root view only acts on it
+    /// while its controller owns the keyboard area.
+    fileprivate func postPasteOfferMoment(_ moment: PasteOfferMoment) {
+        NotificationCenter.default.post(
+            name: .dictusPasteOfferMoment,
+            object: self,
+            userInfo: [Notification.Name.dictusPasteOfferMomentKey: moment]
+        )
     }
 
     /// The document the proxy edits, nil before the host session exists (the shim never traps).
