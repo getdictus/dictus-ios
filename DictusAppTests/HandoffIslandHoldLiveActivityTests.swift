@@ -454,22 +454,23 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         XCTAssertEqual(liveActivity?.content.state.voiceNote?.isAlerting, true, "the first alert's reset cleared the second one")
     }
 
-    /// The deferred alert waits behind a long queue of ring updates. Its window, and the
-    /// engine release that waits for it, count from when it is sent.
+    /// The deferred alert waits in the queue past 4 s (held 5 s, as a slow ActivityKit
+    /// would). Its window, and the engine release that waits for it, count from when it
+    /// is sent: counted from the queueing, the release would end the activity first.
     func testTheDeferredAlertWindowStartsWhenTheAlertIsSent() async throws {
         try await driveToProcessing()
         manager.parkAwaitingOutcome()
-        for ready in 1...200 {
-            manager.updateVoiceNote(VoiceNoteActivityContent(segments: Array(repeating: .ready, count: ready)))
-        }
-        manager.updateVoiceNote(VoiceNoteActivityContent(segments: Array(repeating: .ready, count: 201)), alert: true)
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
+        manager.delayVoiceNoteQueueForTests(5)
         manager.endParking(firePendingAlert: true)
         NotificationCenter.default.post(name: .dictusWarmStateReleased, object: nil)
+        let queued = Date()
 
-        try await waitUntil("the queued alert is sent", timeout: 30) {
+        try await waitUntil("the queued alert is sent", timeout: 10) {
             self.liveActivity?.content.state.voiceNote?.isAlerting == true
         }
-        try await Task.sleep(for: .seconds(3))
+        XCTAssertGreaterThan(Date().timeIntervalSince(queued), 4, "the alert waited past a window counted from the queueing")
+        try await Task.sleep(for: .seconds(2))
         XCTAssertNotNil(liveActivity, "the release ended the activity before the alert's window was over")
 
         try await waitUntil("then the release is carried out", timeout: 6) { self.liveActivity == nil }
@@ -531,6 +532,42 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         try await Task.sleep(for: .seconds(1))
         XCTAssertEqual(liveActivity?.content.state.voiceNote?.isAlerting, true, "the ring update went out right behind the alert")
         XCTAssertEqual(liveActivity?.content.state.voiceNote?.segments, alerting)
+
+        // The dropped alert did not re-arm the one the replacement already fired: the
+        // next dictation's return to standby plays no second alert for that batch.
+        try await waitUntil("the alert's layout resets", timeout: 8) {
+            self.liveActivity?.content.state.voiceNote?.isAlerting == false
+        }
+        try await driveToProcessing()
+        manager.endWithResult(preview: preview, ending: .result)
+        try await waitForPhase(.ready)
+        try await waitForPhase(.standby)
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertNotEqual(liveActivity?.content.state.voiceNote?.isAlerting, true, "the same batch alerted twice")
+    }
+
+    // MARK: - GPT review on ac7049f7 (#532)
+
+    /// The keyboard leaves the document just as the polish finishes: the parked standby
+    /// write is still in flight (the queue is held 2 s) when the final refusal comes.
+    /// The refusal is sent after it, never under it, and its 4 s dwell counts from that
+    /// send, so the notice is not cut short by the wait.
+    func testTheRefusalWaitsForAParkedStandbyWriteInFlight() async throws {
+        try await driveToProcessing()
+        manager.delayVoiceNoteQueueForTests(2)
+        manager.parkAwaitingOutcome()
+        manager.endWithResult(preview: preview, ending: .keptInDictus, afterParking: true)
+        let posted = Date()
+
+        try await waitUntil("the refusal is shown", timeout: 4) {
+            self.liveActivity?.content.state.isNotInserted == true
+        }
+        let shownAt = Date().timeIntervalSince(posted)
+        try await Task.sleep(for: .seconds(max(2 + LiveActivityReadyEnding.keptInDictus.displayDuration - 0.5 - shownAt, 0)))
+        XCTAssertEqual(liveActivity?.content.state.phase, .ready, "the dwell ran while the refusal waited in the queue")
+        XCTAssertEqual(liveActivity?.content.state.isNotInserted, true)
+
+        try await waitForPhase(.standby)
     }
 
     /// An alert fired at once schedules its layout reset 6 s later. A deferred alert

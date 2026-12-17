@@ -167,6 +167,8 @@ class LiveActivityManager {
     /// A voice note alert that arrived while a dictation owned the island (#620
     /// decision 5). Fired by the next return to standby.
     private var pendingVoiceNoteAlert = false
+    /// Bumped by each voice note alert queued and each batch discarded: a dropped alert re-defers only if still current.
+    private var voiceNoteAlertGeneration = 0
 
     /// What the activity still owes a keyboard hand-off: a parked pill that defers
     /// voice note alerts, and a refusal's dwell that an engine release must not cut
@@ -671,39 +673,18 @@ class LiveActivityManager {
         // which one the wait was spent in.
         PersistentLog.log(.liveActivityTransition(from: currentPhase.rawValue, to: "ready"))
         currentPhase = .ready  // Update BEFORE async work to prevent races (#49)
-        Task {
-            // The ring rides along so a voice note failure can take the island over
-            // the success flash (#620 decision 1); with no failure the flash is drawn
-            // exactly as before. See `LiveActivityRenderOwner`.
-            let state = DictusLiveActivityAttributes.ContentState.ready(
-                preview: preview, ending: ending, voiceNote: self.voiceNoteContent
-            )
-            let content = ActivityContent(state: state, staleDate: Date().addingTimeInterval(self.staleInterval))
-            // A refused insertion expands the island by itself (#532 review): the pill
-            // holds « Non inséré », and where the text is needs the expanded layout. The
-            // next update is the return to standby, a full dwell later, so nothing sent
-            // right behind takes the expansion away (the #620 device finding).
-            if let alert = Self.alert(for: ending) {
-                await activity.update(content, alertConfiguration: alert)
-            } else {
-                await activity.update(content)
-            }
-            DictusLogger.app.info("Live Activity -> ready")
-        }
-
-        // Return to standby after the dwell: 1 s on a result (fast turnaround for
-        // chaining dictations), longer on a refused insertion the user must see (#532).
-        autoDismissTask = Task {
-            try? await Task.sleep(for: .seconds(ending.displayDuration))
-            guard !Task.isCancelled else { return }
-            // WHY phase check after sleep: If user started a new recording during the
-            // delay, the auto-dismiss must NOT fire -- it would flash DI back to standby
-            // mid-recording, causing desync (#42).
-            guard currentPhase == .ready else {
-                DictusLogger.app.info("Auto-dismiss skipped -- phase changed to \(self.currentPhase.rawValue, privacy: .public)")
-                return
-            }
-            await concludeReadyDwell()
+        // The ring rides along so a voice note failure can take the island over the
+        // success flash (#620 decision 1). See `LiveActivityRenderOwner`.
+        let state = DictusLiveActivityAttributes.ContentState.ready(
+            preview: preview, ending: ending, voiceNote: voiceNoteContent
+        )
+        // A refused insertion expands the island by itself (#532 review). The write goes
+        // through the serialized queue, behind a standby write still in flight (the
+        // parked pill's), so nothing sent earlier lands over it; its dwell starts once
+        // it is sent.
+        enqueueVoiceNoteUpdate(activity, state, alert: Self.alert(for: ending), context: "ready",
+                               phase: .ready) { [weak self] sent in
+            if sent { self?.scheduleReadyDwell(ending) }
         }
     }
 
@@ -999,11 +980,9 @@ class LiveActivityManager {
         let alert = firesDeferredAlert ? takePendingVoiceNoteAlert() : nil
         let state = standbyState
         if alert != nil { scheduleAlertLayoutReset() }
-        Task {
-            await activity.update(.init(state: state, staleDate: Date().addingTimeInterval(self.staleInterval)),
-                                  alertConfiguration: alert)
-            DictusLogger.app.info("Live Activity -> standby (\(label, privacy: .public) \(abandoned.rawValue, privacy: .public))")
-        }
+        // Serialized with the result that may follow at once (#532 review): a refusal
+        // posted while this write is in flight is sent after it, never under it.
+        enqueueVoiceNoteUpdate(activity, state, alert: alert, context: "standby-\(label)")
     }
 
     /// Clean up stale Live Activities from previous app launches.
@@ -1212,9 +1191,13 @@ extension LiveActivityManager {
     private func enqueueVoiceNoteUpdate(_ activity: Activity<DictusLiveActivityAttributes>,
                                         _ state: DictusLiveActivityAttributes.ContentState,
                                         alert: AlertConfiguration?, context: String,
+                                        phase: LiveActivityPhase = .standby,
                                         settled: ((_ sent: Bool) -> Void)? = nil) {
         voiceNoteUpdateSequence += 1
         let sequence = voiceNoteUpdateSequence
+        let isVoiceNoteAlert = alert != nil && phase == .standby
+        if isVoiceNoteAlert { voiceNoteAlertGeneration += 1 }
+        let generation = voiceNoteAlertGeneration
         let previous = voiceNoteUpdateChain
         let staleDate = Date().addingTimeInterval(staleInterval)
         PersistentLog.log(.diagnosticProbe(
@@ -1223,14 +1206,15 @@ extension LiveActivityManager {
         ))
         voiceNoteUpdateChain = Task {
             await previous?.value
-            // Standby content queued behind a slow update must not land over what took
-            // the pill meanwhile (#532 review): a refusal notice, a new recording, or
-            // another activity. An alert also waits while a newer hand-off is parked.
-            // An alert dropped that way waits for the next eligible return to standby,
-            // as one raised during a dictation does (#620 decision 5).
-            guard self.currentPhase == .standby, self.currentActivity?.id == activity.id,
-                  alert == nil || !self.handoffHold.defersVoiceNoteAlerts else {
-                if alert != nil { self.pendingVoiceNoteAlert = true }
+            // Content queued behind a slow update must not land over what took the pill
+            // meanwhile (#532 review): a refusal notice, a new recording, or another
+            // activity. A voice note alert also waits while a newer hand-off is parked.
+            // One dropped that way waits for the next eligible return to standby, as one
+            // raised during a dictation does (#620 decision 5), unless a newer alert was
+            // queued or its batch discarded since: that one is current.
+            guard self.currentPhase == phase, self.currentActivity?.id == activity.id,
+                  !isVoiceNoteAlert || !self.handoffHold.defersVoiceNoteAlerts else {
+                if isVoiceNoteAlert, generation == self.voiceNoteAlertGeneration { self.pendingVoiceNoteAlert = true }
                 PersistentLog.log(.diagnosticProbe(
                     component: "VoiceNote", instanceID: "island", action: "update-dropped",
                     details: "seq=\(sequence) alert=\(alert != nil) phase=\(self.currentPhase.rawValue)"
@@ -1267,6 +1251,7 @@ extension LiveActivityManager {
     /// Drop an alert deferred for an earlier batch (see `VoiceNoteIslandDriver.arrived`).
     func discardPendingVoiceNoteAlert() {
         pendingVoiceNoteAlert = false
+        voiceNoteAlertGeneration += 1
     }
 
     /// The deferred alert, if one is waiting and there is still a ring to show.
@@ -1515,6 +1500,25 @@ extension LiveActivityManager: PolishHandoffIsland {
             endActivityForAudioInterruption(reason: "interruptionFailed")
         case .audioInterrupted:
             endActivityForAudioInterruption()
+        }
+    }
+
+    /// Return to standby after a ready ending's dwell, counted from when its update was
+    /// sent: 1 s on a result (fast turnaround for chaining dictations), longer on a
+    /// refused insertion the user must see (#532).
+    fileprivate func scheduleReadyDwell(_ ending: LiveActivityReadyEnding) {
+        autoDismissTask?.cancel()
+        autoDismissTask = Task {
+            try? await Task.sleep(for: .seconds(ending.displayDuration))
+            guard !Task.isCancelled else { return }
+            // WHY phase check after sleep: If user started a new recording during the
+            // delay, the auto-dismiss must NOT fire -- it would flash DI back to standby
+            // mid-recording, causing desync (#42).
+            guard currentPhase == .ready else {
+                DictusLogger.app.info("Auto-dismiss skipped -- phase changed to \(self.currentPhase.rawValue, privacy: .public)")
+                return
+            }
+            await concludeReadyDwell()
         }
     }
 
