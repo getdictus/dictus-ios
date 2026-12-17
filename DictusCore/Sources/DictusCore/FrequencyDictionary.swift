@@ -91,6 +91,9 @@ public struct FrequencyDictionary {
         }
     }
 
+    /// Stub for the red tests of #1297.
+    public var entries: [(String, Int)] { [] }
+
     /// Returns the word frequency count (higher = more common).
     /// Returns 0 if the word is not in the dictionary.
     /// Lookup is case-insensitive.

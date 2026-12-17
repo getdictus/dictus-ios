@@ -152,6 +152,17 @@ public final class UserDictionary: @unchecked Sendable {
     /// typing reads it: a swipe has no typed letters to copy a capital from.
     static let casingKey = "dictus.userDictionary.casing"
 
+    /// Key for where each word comes from (#1297), as `LearnedWordOrigin` names it.
+    /// Stored as [String: String] where key = lowercase word, value = the origin's raw value.
+    static let originKey = "dictus.userDictionary.origin"
+
+    /// Key for how many times the user picked the correction the bar offered for a word
+    /// learned by repetition (#1297). Stored as [String: Int].
+    static let correctionPicksKey = "dictus.userDictionary.correctionPicks"
+
+    /// Picks of the offered correction after which a word learned by repetition is forgotten.
+    public static let picksToForget = 2
+
     /// Key for the one-shot flag recording that the trie-duplicate prune has run.
     /// See `pruneTrieDuplicatesIfNeeded(using:)`.
     static let prunedTrieDuplicatesKey = "dictus.userDictionary.prunedTrieDuplicates"
@@ -352,6 +363,24 @@ public final class UserDictionary: @unchecked Sendable {
         guard !key.isEmpty, key.count > 1 else { return false }
         return write { $0.recordUsage(key, typed: word, reporting: &$1) }
     }
+
+    // MARK: - Origins (#1297) — stubs, the behaviour comes with the fix
+
+    public func origin(of word: String) -> LearnedWordOrigin? { nil }
+
+    public func isLearnedByRepetitionOnly(_ word: String) -> Bool { false }
+
+    public var wordsLearnedByRepetitionOnly: [String] { [] }
+
+    func correctionPicks(of word: String) -> Int { 0 }
+
+    @discardableResult
+    public func recordUsage(_ word: String, origin: LearnedWordOrigin) -> Bool { recordUsage(word) }
+
+    @discardableResult
+    public func notePickedCorrection(for word: String) -> Bool { false }
+
+    public func refreshLastUse(of word: String) {}
 
     /// Remove a learned word (e.g., user removes it from dictionary management UI).
     public func forget(_ word: String) {
