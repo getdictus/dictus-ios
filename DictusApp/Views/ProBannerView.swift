@@ -158,17 +158,26 @@ struct ProBannerView: View {
 /// of a plural sentence are how one of them ends up saying "1 days".
 struct ProTrialBadge: View {
     let daysLeft: Int
+    /// Home's badge when it stands in for the trial reminder card and opens the hub.
+    var showsChevron = false
 
     var body: some View {
         // Blue as it ships: blue text on a faint blue capsule. A Pro colour (#1248 rule v2):
         // a capsule of the colour with its ink, since the pastel cannot be the text.
         let blue = AccentTheme.shared.drawsBrandBlue
-        Text("Pro · \(daysLeft) days left")
-            .font(.dictusCaption.weight(.semibold))
-            .foregroundColor(blue ? .dictusAccentHighlight : .dictusOnAccent)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 3)
-            .background(Capsule().fill(blue ? Color.dictusAccent.opacity(0.15) : Color.dictusAccentSurface))
+        HStack(spacing: 4) {
+            Text("Pro · \(daysLeft) days left")
+            if showsChevron {
+                Image(systemName: "chevron.right")
+                    .font(.caption2.weight(.bold))
+                    .accessibilityHidden(true)
+            }
+        }
+        .font(.dictusCaption.weight(.semibold))
+        .foregroundColor(blue ? .dictusAccentHighlight : .dictusOnAccent)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 3)
+        .background(Capsule().fill(blue ? Color.dictusAccent.opacity(0.15) : Color.dictusAccentSurface))
     }
 }
 
