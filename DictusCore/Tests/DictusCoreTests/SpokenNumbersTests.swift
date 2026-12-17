@@ -220,6 +220,13 @@ final class SpokenNumbersTests: XCTestCase {
         assertEnglish("a number of things", "a number of things")
     }
 
+    // MARK: - Number words next to digits (#1221)
+
+    func testFrenchNumberWordsTouchingDigitsStayAsWritten() {
+        assertFrench("5 cent 6 euros", "5 cent 6 euros")
+        assertFrench("numéro 5 cent six", "numéro 5 cent six")
+    }
+
     // MARK: - Shape of the call
 
     func testOtherLanguagesAreUntouched() {
