@@ -225,6 +225,65 @@ final class SpokenNumbersTests: XCTestCase {
     func testFrenchNumberWordsTouchingDigitsStayAsWritten() {
         assertFrench("5 cent 6 euros", "5 cent 6 euros")
         assertFrench("numéro 5 cent six", "numéro 5 cent six")
+        assertFrench("cinq cent 10 euros", "cinq cent 10 euros")
+        assertFrench("5cent", "5cent")
+        assertFrench("2 millions", "2 millions")
+        assertFrench("2 millions cinq cent mille", "2 millions cinq cent mille")
+        assertFrench("3 mille", "3 mille")
+        assertFrench("3 mille cinq cents", "3 mille cinq cents")
+        assertFrench("à quatorze heures vingt 5", "à 14 heures vingt 5")
+    }
+
+    func testEnglishNumberWordsTouchingDigitsStayAsWritten() {
+        assertEnglish("5 hundred", "5 hundred")
+        assertEnglish("5 hundred twenty dollars", "5 hundred twenty dollars")
+        assertEnglish("3 thousand five hundred", "3 thousand five hundred")
+        assertEnglish("two hundred 50", "two hundred 50")
+        assertEnglish("2 million", "2 million")
+        assertEnglish("December twenty 5", "December twenty 5")
+        assertEnglish("December seven twenty twenty 6", "December 7 twenty twenty 6")
+    }
+
+    /// Digits nearby that are not part of the same number change nothing.
+    func testFrenchDigitsThatDoNotTouchTheSpan() {
+        assertFrench("le quinze mars 2026", "le 15 mars 2026")
+        assertFrench("le 15 mars deux mille vingt-six", "le 15 mars 2026")
+        assertFrench("à quatorze heures 30", "à 14 heures 30")
+        assertFrench("à 14 heures trente", "à 14 heures 30")
+        assertFrench("3 virgule cinq pour cent", "3 virgule 5 %")
+        assertFrench("le 4 à vingt pour cent", "le 4 à 20 %")
+        assertFrench("J'en ai 5. Vingt-trois euros", "J'en ai 5. 23 euros")
+        assertFrench("j'en ai 5, vingt-trois euros", "j'en ai 5, 23 euros")
+        assertFrench("j'en ai 5\nvingt-trois euros", "j'en ai 5\n23 euros")
+        assertFrench("vingt-trois, 5 euros", "23, 5 euros")
+        assertFrench("5 euros vingt", "5 euros 20")
+        assertFrench(
+            "le 7, zéro six douze trente-quatre cinquante-six soixante-dix-huit",
+            "le 7, 06 12 34 56 78")
+    }
+
+    func testEnglishDigitsThatDoNotTouchTheSpan() {
+        // The one exception: an English day touches its digit year.
+        assertEnglish("December seven 2026", "December 7 2026")
+        assertEnglish("March seventh 2026", "March 7 2026")
+        assertEnglish("the 15 March two thousand twenty six", "the 15 March 2026")
+        assertEnglish("3 point five percent", "3 point 5%")
+        assertEnglish("on the 4 at two thirty", "on the 4 at 2:30")
+        assertEnglish("It was 5. Twenty three dollars", "It was 5. 23 dollars")
+        assertEnglish("I have 5, twenty three dollars", "I have 5, 23 dollars")
+        assertEnglish(
+            "in 2026, five five five one two three four five six seven",
+            "in 2026, 555 123 4567")
+    }
+
+    /// The price of the rule: a whole number in words right after or before another one in
+    /// digits used to convert, and now stays in words.
+    func testCompleteNumberNextToDigitsStaysInWords() {
+        assertFrench("en 2026 vingt personnes", "en 2026 vingt personnes")
+        assertFrench(
+            "06 quinze trente-quatre cinquante-six soixante-dix-huit",
+            "06 quinze trente-quatre cinquante-six soixante-dix-huit")
+        assertEnglish("December 7 twenty twenty six", "December 7 twenty twenty six")
     }
 
     // MARK: - Shape of the call

@@ -63,7 +63,30 @@ struct SpokenNumberRules {
         return parser.pieces(in: start..<spanEnd(from: start))
     }
 
+    /// The digit run right before or right after a word, with only spaces, one hyphen or
+    /// nothing in between: the "5" and the "6" of "5 cent 6 euros".
+    private func digits(at index: Int, gapBefore gapIndex: Int) -> String? {
+        guard words.indices.contains(index), words.indices.contains(gapIndex),
+              words[index].text.allSatisfy(\.isNumber),
+              words[gapIndex].gapBefore.isEmpty || sentence.joinsNumber(gapIndex) else {
+            return nil
+        }
+        return words[index].text
+    }
+
+    /// Whether the span starting at `start` touches a digit run (#1221). The engine then wrote
+    /// one number half in digits ("5 cent 6", "2 millions"), and the words alone are not its
+    /// value, so the whole span stays as written.
+    private func touchesDigits(from start: Int) -> Bool {
+        let end = spanEnd(from: start)
+        return digits(at: start - 1, gapBefore: start) != nil || digits(at: end, gapBefore: end) != nil
+    }
+
     private func span(at start: Int) -> Rewrite? {
+        if lexicon.isNumberWord(words[start].key), touchesDigits(from: start) {
+            let end = spanEnd(from: start)
+            return Rewrite(end: end, text: sentence.original(start..<end))
+        }
         let pieces = pieces(from: start)
         guard let last = pieces.last else { return nil }
         if let phone = phoneNumber(pieces) {
@@ -186,12 +209,13 @@ struct SpokenNumberRules {
 
     /// "quatorze heures trente" → "14 h 30", "une heure cinq" → "1 h 05". Not when the
     /// minutes are counted ("deux heures trente minutes"). Without minutes, the hour stays a
-    /// number before a unit: "neuf heures" → "9 heures".
+    /// number before a unit: "neuf heures" → "9 heures". Nor when the minutes touch digits
+    /// ("quatorze heures vingt 5").
     private func frenchTime(_ hour: SpokenNumberPiece) -> Rewrite? {
         let hourWord = hour.range.upperBound
         guard isFrench, (0...24).contains(hour.value), hourWord < words.count,
               lexicon.hourWords.contains(words[hourWord].key), sentence.joinsNumber(hourWord),
-              hourWord + 1 < words.count, sentence.joinsNumber(hourWord + 1),
+              hourWord + 1 < words.count, sentence.joinsNumber(hourWord + 1), !touchesDigits(from: hourWord + 1),
               let minutes = pieces(from: hourWord + 1).first, (1...59).contains(minutes.value) else {
             return nil
         }
@@ -273,7 +297,7 @@ struct SpokenNumberRules {
               let day = englishDay(at: index) else {
             return nil
         }
-        if day.end < words.count, sentence.joinsNumber(day.end) {
+        if day.end < words.count, sentence.joinsNumber(day.end), !touchesDigits(from: day.end) {
             let year = pieces(from: day.end)
             if let first = year.first, (1000...2999).contains(first.value) {
                 return Rewrite(end: first.range.upperBound, text: day.text + ", \(first.value)")
@@ -296,6 +320,10 @@ struct SpokenNumberRules {
             return Rewrite(end: index + 2, text: String(tens + unit))
         }
         guard let day = pieces(from: index).first, (1...31).contains(day.value) else { return nil }
+        // Digits after the day are its year ("December seven 2026"), or the rest of the day
+        // itself ("December twenty 5"), which stays as written.
+        let end = day.range.upperBound
+        if let after = digits(at: end, gapBefore: end), after.count != 4 { return nil }
         return Rewrite(end: day.range.upperBound, text: String(day.value))
     }
 
