@@ -6,13 +6,13 @@ Host: Safari on a page served from the Mac (`python3 -m http.server --bind 127.0
 
 | Time | Action | Seen |
 | --- | --- | --- |
-| 3 s | Tap « Copier » | « Copié ✓ », no keyboard |
-| 6 s | Tap the empty field | Keyboard up, « Coller » in the bar, no key pressed |
-| 10 s | Tap the filled field | « Coller » still there |
-| 13 s | Type `dem` | Suggestions `"dem" \| de \| des` replace « Coller » while typing (order unchanged) |
-| 16 s | Tap the empty field | The row empties, « Coller » shows, no key pressed |
-| 19 s | Tap « Coller » | « Rendez-vous à 18 h devant la gare » inserted, pill gone |
+| 3–4 s | Tap « Copier » | « Copié ✓ », no keyboard |
+| 6–7 s | Tap the empty field | Keyboard up, « Coller » in the bar, no key pressed |
+| 9–12 s | Tap the filled field | « Coller » still there |
+| 14–17 s | Type `dem` | Suggestions `"dem" \| de \| des` replace « Coller » while typing (order unchanged) |
+| 19 s | Tap the empty field | The row empties, « Coller » shows, no key pressed |
+| 23 s | Tap « Coller » | « Rendez-vous à 18 h devant la gare » inserted, pill gone |
 
-Before the fix, the same 16 s step left `"wem" | de | se` from the other field in the bar, and « Coller » only came back after a delete (log in #1285).
+Before the fix, the same 19 s step left `"wem" | de | se` from the other field in the bar, and « Coller » only came back after a delete (log in #1285).
 
 What this does not show: the hand-off between two host apps on an iPhone (case 2 of #1285), which is on the PR's device test.
