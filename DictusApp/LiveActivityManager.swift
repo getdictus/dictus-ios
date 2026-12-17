@@ -1254,6 +1254,16 @@ extension LiveActivityManager {
         return AlertConfiguration(title: "Dictus", body: LocalizedStringResource(stringLiteral: line), sound: .default)
     }
 
+    /// For the hosted tests: hold the voice note queue for `seconds`, as a slow
+    /// ActivityKit would. Nothing in the app calls it.
+    func delayVoiceNoteQueueForTests(_ seconds: TimeInterval) {
+        let previous = voiceNoteUpdateChain
+        voiceNoteUpdateChain = Task {
+            await previous?.value
+            try? await Task.sleep(for: .seconds(seconds))
+        }
+    }
+
     /// Drop an alert deferred for an earlier batch (see `VoiceNoteIslandDriver.arrived`).
     func discardPendingVoiceNoteAlert() {
         pendingVoiceNoteAlert = false
@@ -1410,16 +1420,7 @@ extension LiveActivityManager {
 
 // MARK: - The keyboard hand-off's Island (#532)
 
-/// What a keyboard polish hand-off asks of the Island. `DictationCoordinator` holds it
-/// as a protocol so the hosted tests can read the sequence the hand-off sends (park,
-/// then which ending, with or without the alert) without an ActivityKit activity.
-@MainActor
-protocol PolishHandoffIsland: AnyObject {
-    func parkAwaitingOutcome()
-    func endParking(firePendingAlert: Bool)
-    func endWithResult(preview: String?, ending: LiveActivityReadyEnding, afterParking: Bool)
-}
-
+/// What the hand-off asks of the Island is `PolishHandoffIsland` (PolishHandoffIsland.swift).
 extension LiveActivityManager: PolishHandoffIsland {
     /// The keyboard left for a document this dictation can no longer reach while the
     /// generation still runs (#532). The pill stops announcing "processing" and goes
@@ -1466,15 +1467,24 @@ extension LiveActivityManager: PolishHandoffIsland {
         }
         let window = handoffHold.alertPresented(thenEnd: end)
         if end != nil { beginDwellBackgroundTask() }
-        // Updates asked for while the alert waits in the queue are held; the window
-        // itself starts when the alert is sent (#532 review), so time spent behind
-        // earlier updates does not eat it. A dropped alert closes its window at once.
-        voiceNoteAlertHoldUntil = Date().addingTimeInterval(Self.alertHoldInterval)
+        // Updates asked for while the alert waits in the queue are held for as long as
+        // it waits, however long; the window itself starts when the alert is sent (#532
+        // review), so time spent behind earlier updates eats neither. A dropped alert
+        // releases the hold and closes its window at once.
+        voiceNoteAlertHoldUntil = .distantFuture
         enqueueVoiceNoteUpdate(activity, standbyState, alert: configuration,
                                context: "alert-after-handoff") { [weak self] sent in
             guard let self else { return }
-            guard sent else { return self.closeAlertWindow(window) }
+            guard sent else {
+                if self.voiceNoteAlertHoldUntil == .distantFuture { self.voiceNoteAlertHoldUntil = nil }
+                return self.closeAlertWindow(window)
+            }
             self.voiceNoteAlertHoldUntil = Date().addingTimeInterval(Self.alertHoldInterval)
+            if self.voiceNoteHeldUpdate {
+                // Its flush was timed against the open-ended hold: time it to this window.
+                self.voiceNoteHeldUpdate = false
+                _ = self.holdsBehindAlert()
+            }
             self.scheduleAlertLayoutReset()
             Task { @MainActor in
                 try? await Task.sleep(for: .seconds(Self.alertHoldInterval))
@@ -1502,23 +1512,6 @@ extension LiveActivityManager: PolishHandoffIsland {
             endActivityForAudioInterruption()
         }
     }
-
-    /// The alert a ready update carries: the not-inserted one for a refused insertion,
-    /// none for an ordinary result. One place, so the hand-off tests read what is sent.
-    static func alert(for ending: LiveActivityReadyEnding) -> AlertConfiguration? {
-        ending.alertsUser ? notInsertedAlert : nil
-    }
-
-    /// The alert of a refused insertion (#532). Its body is the sentence the expanded
-    /// island and the Lock Screen show; the sound is the default, as for voice notes.
-    private static let notInsertedAlert = AlertConfiguration(
-        title: "Dictus",
-        body: LocalizedStringResource(
-            "Text kept in Dictus, not inserted",
-            comment: "Live Activity alert when the keyboard refused to type a dictation (keyboard dismissed or field left during the polish). The text is waiting in the Dictus app. Same sentence as the expanded Dynamic Island (#532)."
-        ),
-        sound: .default
-    )
 
     /// The end of a ready ending's dwell: back to standby, or, when the activity was
     /// asked to end during a refusal's notice (#532), the end of the activity, now that

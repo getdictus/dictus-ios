@@ -172,9 +172,8 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         manager.endWithResult(preview: preview, ending: .result)
         NotificationCenter.default.post(name: .dictusWarmStateReleased, object: nil)
 
-        try await Task.sleep(for: .milliseconds(500))
+        try await waitUntil("the activity ends") { self.liveActivity == nil }
         XCTAssertFalse(manager.hasLiveActivity)
-        XCTAssertNil(liveActivity)
     }
 
     // MARK: - Voice note alerts while parked
@@ -186,17 +185,15 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         try await driveToProcessing()
 
         manager.parkAwaitingOutcome()
-        try await Task.sleep(for: .milliseconds(300))
-        XCTAssertEqual(liveActivity?.content.state.phase, .standby)
+        try await waitForPhase(.standby)
         XCTAssertTrue(manager.isDictationShowing, "a voice note alert would ring now")
 
         manager.endWithResult(preview: preview, ending: .keptInDictus, afterParking: true)
-        try await Task.sleep(for: .milliseconds(300))
-        XCTAssertEqual(liveActivity?.content.state.phase, .ready)
+        try await waitForPhase(.ready)
         XCTAssertTrue(manager.isDictationShowing)
 
         try await Task.sleep(for: .seconds(LiveActivityReadyEnding.keptInDictus.displayDuration))
-        XCTAssertEqual(liveActivity?.content.state.phase, .standby)
+        try await waitForPhase(.standby)
         XCTAssertFalse(manager.isDictationShowing, "the alert fires on this return to standby")
     }
 
@@ -477,6 +474,30 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         XCTAssertNotNil(liveActivity, "the release ended the activity before the alert's window was over")
 
         try await waitUntil("then the release is carried out", timeout: 6) { self.liveActivity == nil }
+    }
+
+    /// The deferred alert waits in the queue longer than its 4 s window (the queue is
+    /// held for 5 s, as a slow ActivityKit would). A ring update asked for meanwhile
+    /// stays held until the window after the send is over, instead of going out right
+    /// behind the alert and taking its expansion away (#620).
+    func testAnUpdateStaysHeldThroughALongQueueWait() async throws {
+        try await driveToProcessing()
+        manager.parkAwaitingOutcome()
+        let alerting: [VoiceNoteSegment] = [.ready, .ready]
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: alerting), alert: true)
+        manager.delayVoiceNoteQueueForTests(5)
+        manager.endParking(firePendingAlert: true)
+        let queued = Date()
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready, .ready, .pending]))
+
+        try await waitUntil("the queued alert is sent", timeout: 10) {
+            self.liveActivity?.content.state.voiceNote?.isAlerting == true
+        }
+        XCTAssertGreaterThan(Date().timeIntervalSince(queued), 4, "the alert waited in the queue past its window")
+        try await Task.sleep(for: .seconds(1))
+
+        XCTAssertEqual(liveActivity?.content.state.voiceNote?.isAlerting, true, "the held update went out right behind the alert")
+        XCTAssertEqual(liveActivity?.content.state.voiceNote?.segments, alerting)
     }
 
     /// An alert still in the queue when a hand-off parks waits for that hand-off's exit
