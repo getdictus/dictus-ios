@@ -33,6 +33,12 @@ final class VoiceNoteLinkBehindOverlayTests: XCTestCase {
     override func tearDown() async throws {
         endPreparation()
         VoiceNoteProcessor.shared.presentation = nil
+        // The sheet closes before the window goes: a window hidden mid-dismissal keeps the
+        // dismissal pending, and when it ends, SwiftUI writes nil into the shared
+        // `presentation`, which can erase the next test's link (#1296's CI run).
+        if let root = window?.rootViewController {
+            try await waitUntil("the sheet closes") { !Self.presentsASheet(root) && !Self.aSheetIsClosing() }
+        }
         window?.isHidden = true
         window = nil
         for key in Self.keys { AppGroup.defaults.set(stored[key], forKey: key) }
@@ -129,6 +135,14 @@ final class VoiceNoteLinkBehindOverlayTests: XCTestCase {
     /// SwiftUI draws the `TabView` with a `UITabBarController`.
     private static func tabs(in controller: UIViewController) -> UITabBarController? {
         controller as? UITabBarController ?? controller.children.lazy.compactMap(tabs).first
+    }
+
+    /// Whether a sheet in any window, the host app's included, is still being dismissed.
+    private static func aSheetIsClosing() -> Bool {
+        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).contains { window in
+            guard let first = window.rootViewController?.presentedViewController else { return false }
+            return sequence(first: first, next: \.presentedViewController).contains(where: \.isBeingDismissed)
+        }
     }
 
     private static func presentsASheet(_ controller: UIViewController) -> Bool {

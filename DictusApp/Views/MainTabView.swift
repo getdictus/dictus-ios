@@ -240,6 +240,16 @@ struct MainTabView: View {
             && voiceNotes.presentation == nil
     }
 
+    /// The voice note sheet's presentation in the tab bar layout: the processor's request,
+    /// held back while the preparation screen or the cold-start overlay replaces the tabs.
+    /// The sheet is never shown over those two screens; it opens when the tabs come back.
+    private var tabBarVoiceNotePresentation: Binding<VoiceNoteStackRequest?> {
+        Binding(
+            get: { preparation == nil && !isColdStartMode && !usesSidebar ? voiceNotes.presentation : nil },
+            set: { voiceNotes.presentation = $0 }
+        )
+    }
+
     /// The voice note sheet's presentation, read from and written back to the
     /// processor, which is what the Live Activity link and the cold path set.
     private var voiceNotePresentation: Binding<VoiceNoteStackRequest?> {
@@ -288,15 +298,6 @@ struct MainTabView: View {
                             // The screens keep the accent's text tone; only the tab bar takes
                             // `dictusTabSelected` (#1248).
                             .tint(.dictusAccent)
-                            // On the Home stack rather than the TabView, which already carries
-                            // the trial's sheet: one sheet per view is what SwiftUI honours.
-                            // Shown only from the ordinary navigation — never over the cold
-                            // start overlay or the preparation screen, which replace it.
-                            .sheet(item: voiceNotePresentation) { request in
-                                VoiceNoteStackView(request: request)
-                                    // A new request is a new screen, never the previous one kept.
-                                    .id(request.id)
-                            }
                             .tabItem {
                                 Label("Home", systemImage: "house.fill")
                             }
@@ -394,6 +395,20 @@ struct MainTabView: View {
         // state is a no-op. It remains the only path for every URL that arrives while the
         // process is already alive.
         .paywallCover(isPresented: $showsPaywall)
+        // The voice note sheet of the tab bar layout (#620). On a background of the ZStack,
+        // which never leaves the tree: hung on the Home stack, it presented in the same
+        // update that rebuilt the tabs after the preparation screen, before the tab bar was
+        // in the window, and UIKit refused it for good (#1295; 11 of 45 runs of
+        // `VoiceNoteLinkBehindOverlayTests` on a simulator). A background view because the
+        // ZStack already carries the paywall's cover: one presentation per view is what
+        // SwiftUI honours.
+        .background {
+            Color.clear.sheet(item: tabBarVoiceNotePresentation) { request in
+                VoiceNoteStackView(request: request)
+                    // A new request is a new screen, never the previous one kept.
+                    .id(request.id)
+            }
+        }
         // History is a sidebar screen only (#1179); the tab bar has no tab for it. A window
         // that narrows on it (Split View, Stage Manager) lands on Home, where History is the
         // sheet again. On the ZStack, which never leaves the tree, so a narrowing that
@@ -408,10 +423,10 @@ struct MainTabView: View {
         .onChange(of: proStatus.isProActive) { _, _ in
             AccentTheme.shared.reload()
         }
-        // The voice note sheet hangs off the Home tab; a sheet on a tab that is not on
-        // screen does not present, so a Live Activity tap brings Home forward first. On the
-        // ZStack for the same reason: a link opened behind the preparation screen selects
-        // Home there, and the note opens when the tabs come back (#1295).
+        // A Live Activity tap brings Home forward: the note opens over Home, and closing it
+        // leaves the user there.
+        // On the ZStack, which never leaves the tree: a link opened behind the preparation
+        // screen selects Home there, and the note opens when the tabs come back (#1295).
         .onChange(of: voiceNotes.presentation) { _, presentation in
             if presentation != nil { selectedTab = 0 }
         }
