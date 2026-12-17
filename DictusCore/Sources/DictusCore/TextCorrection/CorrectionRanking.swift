@@ -60,7 +60,13 @@ public struct CorrectionCandidate: Equatable, Sendable {
 ///   does. A typed word that is not a
 ///   dictionary word is a typo, and Apple's keyboard corrects `sats` to `sais` on the
 ///   device although `sans` is as close, so the close reading most often seen after the previous word
-///   wins, then the most frequent one: `zrreve` gives `arrive` over `arrête`. The typed
+///   wins, then the most frequent one: `zrreve` gives `arrive` over `arrête`. After a word
+///   a conjugated verb follows (`verbExpected`, a subject pronoun), two spellings of the
+///   same letters are one reading, not two, and the better ranked one is written (#1265):
+///   `je trouce` gives `trouve`, although the corpus has `trouvé` 1.1 times as often.
+///   Anywhere else the more frequent stays: `chapitre intitume` gives `intitulé`, which
+///   nothing before it announces to the accent pass. Where the sentence calls for the
+///   accent, `CorrectedWordAccents` puts it on afterwards (`j'ai trouce`). The typed
 ///   word is kept, and the readings only offered, in two cases:
 ///   - three readings or more, once accents are dropped: `irning` is `irving`,
 ///     `inning` or `ironing`, and picking one is a guess against two others;
@@ -134,10 +140,14 @@ public enum CorrectionRanking {
     /// close readings, the one the evidence favours comes before the more frequent.
     /// - Parameter languageModelWeight: what one nat of `languageModel` is worth in score
     ///   (#996); 0 leaves the model's verdict out.
+    /// - Parameter verbExpected: the word before calls for a conjugated verb
+    ///   (`ParticipleContext.expectsConjugatedVerb`), so between spellings of the same letters
+    ///   the better ranked is written, not the more frequent (#1265).
     public static func decide(
         _ candidates: [CorrectionCandidate],
         evidence: [String: Double]?,
-        languageModelWeight: Double = 0
+        languageModelWeight: Double = 0,
+        verbExpected: Bool = false
     ) -> Decision {
         let evidence = evidence ?? [:]
         let ordered = sorted(scoredWithContext(candidates, languageModelWeight: languageModelWeight).map { candidate, score in
@@ -155,24 +165,29 @@ public enum CorrectionRanking {
             if lhs.candidate.context == rhs.candidate.context, l != r { return l > r }
             return isBetterPick(lhs, rhs)
         }
-        guard readings.count <= maxCloseReadings,
-              let pick = close.min(by: isBetter),
-              pick.score >= plausibleScore
-        else { return Decision(replacement: nil, ranked: ranked) }
+        guard readings.count <= maxCloseReadings, let best = close.min(by: isBetter) else {
+            return Decision(replacement: nil, ranked: ranked)
+        }
+        let pick = verbExpected ? bestSpelling(of: best, among: close, evidence: evidence) : best
+        guard pick.score >= plausibleScore else { return Decision(replacement: nil, ranked: ranked) }
         return Decision(replacement: pick.candidate.word, ranked: ranked)
     }
 
     /// `decide(_:evidence:)`, then the language model's verdict on its replacement (#996).
     /// With the weight at 0, or no replacement to rerank, this is `decide(_:evidence:)`; a
     /// replacement the model's verdict leaves too close to pick stays the plain one.
+    /// `verbExpected`: see `decide(_:evidence:languageModelWeight:verbExpected:)` (#1265).
     public static func rerank(
         _ candidates: [CorrectionCandidate],
         evidence: [String: Double]? = nil,
-        languageModelWeight: Double
+        languageModelWeight: Double,
+        verbExpected: Bool = false
     ) -> Decision {
-        let plain = decide(candidates, evidence: evidence)
+        let plain = decide(candidates, evidence: evidence, verbExpected: verbExpected)
         guard languageModelWeight > 0, plain.replacement != nil else { return plain }
-        let modelled = decide(candidates, evidence: evidence, languageModelWeight: languageModelWeight)
+        let modelled = decide(
+            candidates, evidence: evidence, languageModelWeight: languageModelWeight, verbExpected: verbExpected
+        )
         return modelled.replacement == nil ? plain : modelled
     }
 
@@ -205,6 +220,17 @@ public enum CorrectionRanking {
         if l.frequency != r.frequency { return l.frequency > r.frequency }
         if l.cost != r.cost { return l.cost < r.cost }
         return l.word < r.word
+    }
+
+    /// The best ranked spelling of `pick`'s letters that the sentence says as much for as
+    /// for `pick`: accents aside the same word, with the same context and evidence.
+    /// `close` is best first, so `pick` itself when no other spelling ranks above it.
+    private static func bestSpelling(of pick: Scored, among close: [Scored], evidence: [String: Double]) -> Scored {
+        close.first {
+            folded($0.candidate.word) == folded(pick.candidate.word)
+                && $0.candidate.context == pick.candidate.context
+                && evidence[$0.candidate.word] ?? 0 == evidence[pick.candidate.word] ?? 0
+        } ?? pick
     }
 
     private static func folded(_ word: String) -> String {

@@ -1,0 +1,10 @@
+[2026-12-14T08:01:02Z] DEBUG   [keyboard] <KBD> adaptiveTouchConfigured on=true trigger=viewWillAppear
+[2026-12-14T08:01:02Z] DEBUG   [keyboard] <KBD> retroactiveCorrectionConfigured on=true trigger=viewWillAppear
+[2026-12-14T08:03:10Z] DEBUG   [keyboard] <KBD> typingSession keys=100 backspaces=8 autocorrections=4 autocorrectionsUndone=1 suggestionsPicked=2 retroRevisions=2 retroUndone=1 adaptive=on retro=on
+[2026-12-14T08:03:10Z] INFO    [keyboard] <KBD> keyboardDidDisappear
+[2026-12-14T12:30:00Z] DEBUG   [keyboard] <KBD> typingSession keys=50 backspaces=2 autocorrections=1 autocorrectionsUndone=0 suggestionsPicked=0 retroRevisions=0 retroUndone=0 adaptive=on retro=on
+[2026-12-14T12:30:05Z] DEBUG   [keyboard] <KBD> typingSession keys=50 backspaces=2 autocorrections=1 autocorrectionsUndone=0 suggestionsPicked=0 retroRevisions=0 retroUndone=0 adaptive=on retro=on repeated=2
+[2026-12-14T23:30:00Z] DEBUG   [keyboard] <KBD> typingSession keys=200 backspaces=20 autocorrections=10 autocorrectionsUndone=5 suggestionsPicked=1 retroRevisions=0 retroUndone=0 adaptive=off retro=off
+[2026-12-15T09:00:00Z] DEBUG   [keyboard] <KBD> typingSession keys=100 backspaces=12 autocorrections=5 autocorrectionsUndone=1 suggestionsPicked=3 retroRevisions=0 retroUndone=0 adaptive=off retro=off
+[2026-12-15T09:10:00Z] DEBUG   [keyboard] <KBD> typingSession keys=oops adaptive=off retro=off
+[2026-12-15T09:20:00Z] INFO    [dictation] <APP> dictationCompleted durationMs=1200

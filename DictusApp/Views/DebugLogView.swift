@@ -123,6 +123,9 @@ struct DebugLogView: View {
                     if snapshot == nil {
                         Button(role: .destructive) {
                             PersistentLog.clear()
+                            // The typing measurement's daily totals go with it: the export
+                            // appends them, so a Clear that kept them would not clear it (#1250).
+                            TypingSessionDailyStore.clear()
                             Task { await reloadLogs() }
                         } label: {
                             Label("Clear", systemImage: "trash")
