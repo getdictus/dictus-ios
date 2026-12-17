@@ -328,12 +328,6 @@ struct MainTabView: View {
                     }
                 }
                 .tint(.dictusAccent)
-                // The voice note sheet hangs off the Home tab; a sheet on a tab that is
-                // not on screen does not present, so a Live Activity tap brings Home
-                // forward first.
-                .onChange(of: voiceNotes.presentation) { _, presentation in
-                    if presentation != nil { selectedTab = 0 }
-                }
                 // Dismissing a sheet is the app becoming idle again: a voice note that
                 // waited behind it may come up now (`VoiceNoteStackPresentationPolicy`).
                 .onChange(of: showsPaywall) { _, shown in
@@ -413,6 +407,13 @@ struct MainTabView: View {
         // the preparation screen or the cold-start overlay (#1290).
         .onChange(of: proStatus.isProActive) { _, _ in
             AccentTheme.shared.reload()
+        }
+        // The voice note sheet hangs off the Home tab; a sheet on a tab that is not on
+        // screen does not present, so a Live Activity tap brings Home forward first. On the
+        // ZStack for the same reason: a link opened behind the preparation screen selects
+        // Home there, and the note opens when the tabs come back (#1295).
+        .onChange(of: voiceNotes.presentation) { _, presentation in
+            if presentation != nil { selectedTab = 0 }
         }
         // The preparation screen and the cold-start overlay replace the tab bar without
         // being sheets; the voice note stack waits for them to go.
