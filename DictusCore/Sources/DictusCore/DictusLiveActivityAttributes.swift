@@ -74,13 +74,22 @@ public struct DictusLiveActivityAttributes: ActivityAttributes {
         /// Whether to draw the paused standby.
         public var isPaused: Bool { phase == .standby && paused == true }
 
+        /// The keyboard refused to type this dictation, and its text is kept in
+        /// DictusApp (#532). Read only in `.ready`. Optional for the same reason as
+        /// `voiceNote`; nil reads as the ordinary result. See `LiveActivityReadyEnding`.
+        public var notInserted: Bool?
+
+        /// Whether to draw the "kept in Dictus, not inserted" notice instead of "Done".
+        public var isNotInserted: Bool { phase == .ready && notInserted == true }
+
         public init(
             phase: Phase,
             recordingStartDate: Date? = nil,
             waveformLevels: [Float] = [],
             transcriptionPreview: String? = nil,
             voiceNote: VoiceNoteActivityContent? = nil,
-            paused: Bool? = nil
+            paused: Bool? = nil,
+            notInserted: Bool? = nil
         ) {
             self.phase = phase
             self.recordingStartDate = recordingStartDate
@@ -88,6 +97,22 @@ public struct DictusLiveActivityAttributes: ActivityAttributes {
             self.transcriptionPreview = transcriptionPreview
             self.voiceNote = voiceNote
             self.paused = paused
+            self.notInserted = notInserted
+        }
+
+        /// The `.ready` content for a finished dictation. One constructor for the
+        /// manager and the tests, so what a test checks is what the Island receives.
+        public static func ready(
+            preview: String?,
+            ending: LiveActivityReadyEnding,
+            voiceNote: VoiceNoteActivityContent?
+        ) -> ContentState {
+            ContentState(
+                phase: .ready,
+                transcriptionPreview: preview.map { String($0.prefix(100)) },
+                voiceNote: voiceNote,
+                notInserted: ending.notInsertedFlag
+            )
         }
     }
 

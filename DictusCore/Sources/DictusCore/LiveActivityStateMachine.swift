@@ -93,6 +93,25 @@ public struct LiveActivityStateMachine {
         return true
     }
 
+    /// `.standby -> .ready`, for one caller: the final post of a keyboard hand-off whose
+    /// display the keyboard concluded early (#532). Returns false from any other phase.
+    ///
+    /// WHY a named entry rather than an edge in `validTransitions`: the table is what
+    /// keeps a stale result from stamping `.ready` over the pill (#42), and every
+    /// `endWithResult` caller goes through it. Only one path has a reason to leave
+    /// standby for a result. The keyboard left a document it can no longer reach while
+    /// the generation still ran, so the app parked the pill on standby rather than
+    /// keep announcing "processing". The outcome (typed, or kept in Dictus) is known only
+    /// when the generation returns. Standby is also the proof that the pill is still
+    /// this dictation's: a newer one would have moved it to `.recording`.
+    @discardableResult
+    public mutating func resumeForDeferredOutcome() -> Bool {
+        guard currentPhase == .standby else { return false }
+        currentPhase = .ready
+        isInNoActivityCycle = false
+        return true
+    }
+
     /// Mark the start of a dictation cycle that runs without a Live Activity.
     /// Called by LiveActivityManager when the standby bootstrap from .idle fails.
     public mutating func beginNoActivityCycle() {
