@@ -521,9 +521,14 @@ public enum TrackpadCursor {
                 lastGain = TrackpadCursor.gain(speed: lastSpeed)
                 travel = CGVector(dx: dx * lastGain, dy: dy * lastGain)
             case .apple:
-                // A sample at the last one's time (or earlier) takes its place: it no longer
-                // empties the path, which read as a finger at rest (#1279).
-                if time > last.time {
+                // After a rest the finger starts afresh: the path keeps only where it rested,
+                // so the damping and the edge read the direction it resumes in, and the speed
+                // its first frame (`pacedSpeed`). A sample at the last one's time (or earlier)
+                // takes its place: it no longer empties the path, which read as a finger at
+                // rest (#1279).
+                if time - last.time > TrackpadCursor.restGap {
+                    path = [last, sample]
+                } else if time > last.time {
                     path = path.suffix(7) + [sample]
                 } else if path.count > 1 {
                     path[path.count - 1] = Sample(time: last.time, point: point)

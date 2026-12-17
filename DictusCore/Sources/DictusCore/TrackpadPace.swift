@@ -112,8 +112,8 @@ extension TrackpadCursor {
         CGVector(dx: dx * applePaceGain(speed: speed), dy: dy * (along ? slantDamping : gain(speed: speed)))
     }
 
-    /// Whether the finger went mostly along a line over its last moves (`path`), or by this
-    /// move alone at the gesture's first.
+    /// Whether the finger went mostly along a line over its last moves (`path`, which starts
+    /// afresh after a rest), or by this move alone at the gesture's first.
     static func isMostlyAlong(_ path: [Sample], dx: CGFloat, dy: CGFloat) -> Bool {
         guard path.count > 1, let first = path.first, let last = path.last else { return isMostlyAlong(dx: dx, dy: dy) }
         return isMostlyAlong(dx: last.point.x - first.point.x, dy: last.point.y - first.point.y)

@@ -276,6 +276,45 @@ final class TrackpadPaceTests: XCTestCase {
         XCTAssertLessThan(slant(dx: -80, dy: -10, seconds: 0.05, pace: .hex), 4)
     }
 
+    /// Eight rows of 80 characters of 4 pt, 20 pt apart, the cursor 10 characters into row 4:
+    /// every move these tests make stays off the rows near the known text's edges, where the
+    /// trackpad reads the host again (`State.nearsEdge`).
+    private struct Rows {
+        static let line = String(repeating: "a", count: 80)
+        static let before = (Array(repeating: line, count: 4) + [String(line.prefix(10))]).joined(separator: "\n")
+        static let after = ([String(line.dropFirst(10))] + Array(repeating: line, count: 3)).joined(separator: "\n")
+        static func gesture() -> TrackpadCursor.Gesture {
+            let state = TrackpadCursor.State(before: before, after: after, wrapWidth: 1000, lineHeight: 20, width: { _ in 4 })
+            return TrackpadCursor.Gesture(state: state, at: .zero, time: 0, pace: .apple)
+        }
+        static func move(_ gesture: inout TrackpadCursor.Gesture, to point: CGPoint, at time: TimeInterval) {
+            _ = gesture.move(to: point, at: time, context: { (before, after) }, width: { _ in 4 })
+        }
+    }
+
+    /// A drag along a line, a rest, then straight up: the finger starts afresh, so the move up
+    /// is not damped as part of the drag before it (PR #1282's review). 60 pt right in six
+    /// 60 Hz moves, 250 ms still, then 16 pt up in four, from the middle of a 20 pt row (`Rows`): 19 pt
+    /// at develop's gain for 240 pt/s, one row up. Kept in the old path, the rest still read
+    /// as along a line and passed on 8 pt, short of the line 10 pt above.
+    func testAMoveUpAfterARestIsNotTakenForTheDragBeforeIt() {
+        var gesture = Rows.gesture()
+        XCTAssertEqual(gesture.state.layout.row(of: gesture.state.cursor), 4)
+        var time = 0.7
+        for step in 1...6 {
+            time += 1.0 / 60
+            Rows.move(&gesture, to: CGPoint(x: CGFloat(step) * 10, y: 0), at: time)
+        }
+        XCTAssertEqual(gesture.state.layout.row(of: gesture.state.cursor), 4, "along its row")
+        time += 0.25
+        for step in 1...4 {
+            if step > 1 { time += 1.0 / 60 }
+            Rows.move(&gesture, to: CGPoint(x: 60, y: -CGFloat(step) * 4), at: time)
+        }
+        _ = gesture.lift(at: time + 0.1)
+        XCTAssertEqual(gesture.state.layout.row(of: gesture.state.cursor), 3, "one row up after the rest")
+    }
+
     /// Up and down keep develop's gain: straight up, and a slant steeper than 34° (Hex measured
     /// Apple's going four lines up for 40 pt right and up in 57 ms, Hex #2219). Along a line,
     /// Apple's curve.
