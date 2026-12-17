@@ -112,6 +112,16 @@ final class VoiceNoteIslandTests: XCTestCase {
         XCTAssertEqual(LiveActivityRenderOwner.resolve(phase: .ready, voiceNote: ready), .dictation)
     }
 
+    /// A refused insertion keeps its dwell over a voice note failure (#532 review): the
+    /// four seconds that say where the user's text is are not the voice notes'. The
+    /// ordinary "Done" still gives way, as decision 1 says.
+    func testARefusedInsertionOwnsTheIslandOverAVoiceNoteFailure() {
+        XCTAssertEqual(LiveActivityRenderOwner.resolve(phase: .ready, voiceNote: failed, notInserted: true), .dictation)
+        XCTAssertEqual(LiveActivityRenderOwner.resolve(phase: .ready, voiceNote: failed, notInserted: false), .voiceNotes)
+        // And the failure is back on standby, whatever the flag says there.
+        XCTAssertEqual(LiveActivityRenderOwner.resolve(phase: .standby, voiceNote: failed, notInserted: true), .voiceNotes)
+    }
+
     func testStandbyBelongsToTheVoiceNotes() {
         XCTAssertEqual(LiveActivityRenderOwner.resolve(phase: .standby, voiceNote: ready), .voiceNotes)
         XCTAssertEqual(LiveActivityRenderOwner.resolve(phase: .standby,

@@ -51,6 +51,8 @@
 		AA000264 /* ColdStartLaunch.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100264 /* ColdStartLaunch.swift */; };
 		AA000311 /* ColdStartResolution.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100311 /* ColdStartResolution.swift */; };
 		AA000361 /* DictationHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100361 /* DictationHandoff.swift */; };
+		AA000532 /* PolishHandoffIsland.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100532 /* PolishHandoffIsland.swift */; };
+		AA000533 /* LiveActivityWaveform.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100533 /* LiveActivityWaveform.swift */; };
 		AA000428 /* DictationCoordinator+ModelLoad.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100428 /* DictationCoordinator+ModelLoad.swift */; };
 		AA001083 /* DictationCoordinator+EnginePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA101083 /* DictationCoordinator+EnginePolicy.swift */; };
 		AA000775 /* DictationCoordinator+SessionActivation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100775 /* DictationCoordinator+SessionActivation.swift */; };
@@ -283,9 +285,13 @@
 		VN6200000007 /* VoiceNoteIslandDriver.swift in Sources */ = {isa = PBXBuildFile; fileRef = VN6201000007 /* VoiceNoteIslandDriver.swift */; };
 		TF9000000001 /* SubscriptionForegroundRefreshTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000001 /* SubscriptionForegroundRefreshTests.swift */; };
 		TF9000001224 /* SubscriptionRefundRevocationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001224 /* SubscriptionRefundRevocationTests.swift */; };
+		TF9000001290 /* AccentFollowsProTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001290 /* AccentFollowsProTests.swift */; };
 		TF9000000933 /* StuckStageEndingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000933 /* StuckStageEndingTests.swift */; };
 		TF9000001247 /* DictationFailureLogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001247 /* DictationFailureLogTests.swift */; };
 		TF9000000391 /* SmartModeFailureCleanupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000391 /* SmartModeFailureCleanupTests.swift */; };
+		TF9000000532 /* RefusedInsertionLiveActivityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000532 /* RefusedInsertionLiveActivityTests.swift */; };
+		TF9000000533 /* PolishHandoffDisplayConcludedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000533 /* PolishHandoffDisplayConcludedTests.swift */; };
+		TF9000000534 /* HandoffIslandHoldLiveActivityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000534 /* HandoffIslandHoldLiveActivityTests.swift */; };
 		TF9000000935 /* MediaServicesResetEndingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000935 /* MediaServicesResetEndingTests.swift */; };
 		TF9000000003 /* UnitTestHostGuardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000003 /* UnitTestHostGuardTests.swift */; };
 		TF9000000002 /* StoreKitConfig.storekit in Resources */ = {isa = PBXBuildFile; fileRef = SS100004 /* StoreKitConfig.storekit */; };
@@ -363,6 +369,8 @@
 		AA100264 /* ColdStartLaunch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColdStartLaunch.swift; sourceTree = "<group>"; };
 		AA100311 /* ColdStartResolution.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColdStartResolution.swift; sourceTree = "<group>"; };
 		AA100361 /* DictationHandoff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationHandoff.swift; sourceTree = "<group>"; };
+		AA100532 /* PolishHandoffIsland.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PolishHandoffIsland.swift; sourceTree = "<group>"; };
+		AA100533 /* LiveActivityWaveform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityWaveform.swift; sourceTree = "<group>"; };
 		AA100428 /* DictationCoordinator+ModelLoad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictationCoordinator+ModelLoad.swift"; sourceTree = "<group>"; };
 		AA101083 /* DictationCoordinator+EnginePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictationCoordinator+EnginePolicy.swift"; sourceTree = "<group>"; };
 		AA100775 /* DictationCoordinator+SessionActivation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictationCoordinator+SessionActivation.swift"; sourceTree = "<group>"; };
@@ -634,9 +642,13 @@
 		VN6201000007 /* VoiceNoteIslandDriver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceNoteIslandDriver.swift; sourceTree = "<group>"; };
 		TF9100000001 /* SubscriptionForegroundRefreshTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionForegroundRefreshTests.swift; sourceTree = "<group>"; };
 		TF9100001224 /* SubscriptionRefundRevocationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionRefundRevocationTests.swift; sourceTree = "<group>"; };
+		TF9100001290 /* AccentFollowsProTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccentFollowsProTests.swift; sourceTree = "<group>"; };
 		TF9100000933 /* StuckStageEndingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StuckStageEndingTests.swift; sourceTree = "<group>"; };
 		TF9100001247 /* DictationFailureLogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationFailureLogTests.swift; sourceTree = "<group>"; };
 		TF9100000391 /* SmartModeFailureCleanupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartModeFailureCleanupTests.swift; sourceTree = "<group>"; };
+		TF9100000532 /* RefusedInsertionLiveActivityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RefusedInsertionLiveActivityTests.swift; sourceTree = "<group>"; };
+		TF9100000533 /* PolishHandoffDisplayConcludedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PolishHandoffDisplayConcludedTests.swift; sourceTree = "<group>"; };
+		TF9100000534 /* HandoffIslandHoldLiveActivityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandoffIslandHoldLiveActivityTests.swift; sourceTree = "<group>"; };
 		TF9100000935 /* MediaServicesResetEndingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaServicesResetEndingTests.swift; sourceTree = "<group>"; };
 		TF9100000003 /* UnitTestHostGuardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnitTestHostGuardTests.swift; sourceTree = "<group>"; };
 		TF9200000001 /* DictusAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DictusAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -733,6 +745,8 @@
 				AA100851 /* DictationCoordinator+StageWatchdog.swift */,
 				AE0E0005 /* DictationCoordinator+KeyboardSignals.swift */,
 				AA1000F5 /* LiveActivityManager.swift */,
+				AA100532 /* PolishHandoffIsland.swift */,
+				AA100533 /* LiveActivityWaveform.swift */,
 				SS400001 /* Subscription */,
 				AA400007 /* Audio */,
 				AA40000B /* Onboarding */,
@@ -1237,9 +1251,13 @@
 			children = (
 				TF9100000001 /* SubscriptionForegroundRefreshTests.swift */,
 				TF9100001224 /* SubscriptionRefundRevocationTests.swift */,
+				TF9100001290 /* AccentFollowsProTests.swift */,
 				TF9100000933 /* StuckStageEndingTests.swift */,
 				TF9100001247 /* DictationFailureLogTests.swift */,
 				TF9100000391 /* SmartModeFailureCleanupTests.swift */,
+				TF9100000532 /* RefusedInsertionLiveActivityTests.swift */,
+				TF9100000533 /* PolishHandoffDisplayConcludedTests.swift */,
+				TF9100000534 /* HandoffIslandHoldLiveActivityTests.swift */,
 				TF9100000935 /* MediaServicesResetEndingTests.swift */,
 				TF9100000003 /* UnitTestHostGuardTests.swift */,
 			);
@@ -1596,6 +1614,8 @@
 				AA000851 /* DictationCoordinator+StageWatchdog.swift in Sources */,
 				AE0E0006 /* DictationCoordinator+KeyboardSignals.swift in Sources */,
 				AA0000F5 /* LiveActivityManager.swift in Sources */,
+				AA000532 /* PolishHandoffIsland.swift in Sources */,
+				AA000533 /* LiveActivityWaveform.swift in Sources */,
 				AA00P201 /* PolishAvailability.swift in Sources */,
 				AA00P203 /* PolishCoordinator.swift in Sources */,
 				AA00P204 /* PolishMetricsRing.swift in Sources */,
@@ -1831,9 +1851,13 @@
 			files = (
 				TF9000000001 /* SubscriptionForegroundRefreshTests.swift in Sources */,
 				TF9000001224 /* SubscriptionRefundRevocationTests.swift in Sources */,
+				TF9000001290 /* AccentFollowsProTests.swift in Sources */,
 				TF9000000933 /* StuckStageEndingTests.swift in Sources */,
 				TF9000001247 /* DictationFailureLogTests.swift in Sources */,
 				TF9000000391 /* SmartModeFailureCleanupTests.swift in Sources */,
+				TF9000000532 /* RefusedInsertionLiveActivityTests.swift in Sources */,
+				TF9000000533 /* PolishHandoffDisplayConcludedTests.swift in Sources */,
+				TF9000000534 /* HandoffIslandHoldLiveActivityTests.swift in Sources */,
 				TF9000000935 /* MediaServicesResetEndingTests.swift in Sources */,
 				TF9000000003 /* UnitTestHostGuardTests.swift in Sources */,
 			);

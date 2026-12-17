@@ -167,6 +167,23 @@ class LiveActivityManager {
     /// A voice note alert that arrived while a dictation owned the island (#620
     /// decision 5). Fired by the next return to standby.
     private var pendingVoiceNoteAlert = false
+    /// Bumped by each voice note alert queued and each batch discarded: a dropped alert re-defers only if still current.
+    private var voiceNoteAlertGeneration = 0
+    /// Bumped by each batch discarded: an alert of an earlier batch still in the queue is not sent.
+    private var voiceNoteBatchGeneration = 0
+    /// Bumped when a recording takes the activity: an earlier dictation's result still in
+    /// the queue is not sent, and its dwell not started, over the newer one (#532 review).
+    private var dictationGeneration = 0
+
+    /// What the activity still owes a keyboard hand-off: a parked pill that defers
+    /// voice note alerts, and a refusal's dwell that an engine release must not cut
+    /// (#532, see `HandoffIslandHold`).
+    private var handoffHold = HandoffIslandHold()
+    /// Keeps the app running through a refusal's dwell once the engine release took the
+    /// audio away, so the dwell's end is not lost to suspension (#532).
+    private var dwellBackgroundTask: UIBackgroundTaskIdentifier = .invalid
+    /// Dwell background tasks handed to an `activity.end` still in flight (#532).
+    private var dwellTasksEnding: Set<UIBackgroundTaskIdentifier> = []
 
     /// The voice note updates, one after another (see `enqueueVoiceNoteUpdate`).
     private var voiceNoteUpdateChain: Task<Void, Never>?
@@ -176,6 +193,10 @@ class LiveActivityManager {
     private var voiceNoteAlertHoldUntil: Date?
     /// A non-alert update held back during that window, sent when it ends.
     private var voiceNoteHeldUpdate = false
+    /// Which alert's layout reset is the latest: an older one must not clear a newer alert.
+    private var alertLayoutResetGeneration = 0
+    /// For the hosted tests: how late the next writes of each context return.
+    private var slowWritesForTests: [String: [TimeInterval]] = [:]
 
     /// When the voice note ready state stops being shown (#620 decision 4). Used when
     /// the engine is released first: the activity then ends with its final content and
@@ -231,76 +252,8 @@ class LiveActivityManager {
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor in
-                self?.endActivityForWarmStateRelease()
+                self?.warmStateWasReleased()
             }
-        }
-    }
-
-    /// Tear down the Live Activity because the audio session was interrupted.
-    /// Force-syncs internal state before issuing the async `activity.end` so a
-    /// concurrent `transitionToRecording` can't resurrect the dead activity.
-    func endActivityForAudioInterruption(reason: String = "audioInterrupted") {
-        guard let activity = currentActivity else {
-            // No activity to end, but reset state in case it was leaked.
-            currentPhase = .idle
-            syncStateMachine(to: .idle)
-            return
-        }
-
-        autoDismissTask?.cancel()
-        autoDismissTask = nil
-        cancelRecordingWatchdog()
-
-        currentActivity = nil
-        currentPhase = .idle
-        syncStateMachine(to: .idle)
-        PersistentLog.log(.liveActivityEnded(reason: reason))
-
-        Task {
-            let finalState = DictusLiveActivityAttributes.ContentState(phase: .failed)
-            await activity.end(
-                .init(state: finalState, staleDate: nil),
-                dismissalPolicy: .immediate
-            )
-            DictusLogger.app.info("Live Activity ended -- audio session interrupted")
-        }
-    }
-
-    /// Tear down the Live Activity because the warm-state engine was released.
-    /// The DI is dismissed gracefully (.standby final state, not .failed) since
-    /// nothing actually went wrong — the app simply went idle (issue #106).
-    func endActivityForWarmStateRelease() {
-        guard let activity = currentActivity else {
-            currentPhase = .idle
-            syncStateMachine(to: .idle)
-            return
-        }
-
-        autoDismissTask?.cancel()
-        autoDismissTask = nil
-        cancelRecordingWatchdog()
-
-        currentActivity = nil
-        currentPhase = .idle
-        syncStateMachine(to: .idle)
-        PersistentLog.log(.liveActivityEnded(reason: "warmStateReleased"))
-
-        // A voice note ring outlives the engine (#620 decision 4): the activity ends
-        // with the ring as its final content and stays until the ready deadline, so
-        // "N voice notes ready" is not wiped by an unrelated ten-minute timer. With
-        // no ring, the pill goes at once, as before.
-        let ring = voiceNoteContent.flatMap { $0.isEmpty ? nil : $0 }
-        let policy: ActivityUIDismissalPolicy = ring == nil
-            ? .immediate
-            : .after(voiceNoteReadyDeadline ?? Date().addingTimeInterval(VoiceNoteIsland.readyLifetime))
-        Task {
-            var finalState = DictusLiveActivityAttributes.ContentState(phase: .standby, voiceNote: ring)
-            finalState.voiceNote?.isAlerting = false
-            await activity.end(
-                .init(state: finalState, staleDate: nil),
-                dismissalPolicy: policy
-            )
-            DictusLogger.app.info("Live Activity ended -- warm state released after idle timeout")
         }
     }
 
@@ -489,6 +442,8 @@ class LiveActivityManager {
         currentActivity = nil
         currentPhase = .idle  // Update BEFORE async work to prevent races (#49)
         syncStateMachine(to: .idle)
+        handoffHold.reset()  // Nothing is owed to an activity the user removed (#532).
+        let dwellTask = takeDwellBackgroundTask()
         PersistentLog.log(.liveActivityEnded(reason: "powerButton"))
         Task {
             let finalState = DictusLiveActivityAttributes.ContentState(phase: .standby)
@@ -496,6 +451,7 @@ class LiveActivityManager {
                 .init(state: finalState, staleDate: nil),
                 dismissalPolicy: .immediate
             )
+            self.finishDwellBackgroundTask(dwellTask)
             DictusLogger.app.info("Live Activity stopped by user (Power button)")
         }
     }
@@ -543,6 +499,10 @@ class LiveActivityManager {
         // WHY: State machine guard prevents DI desync from concurrent transitions (#42)
         guard validateTransition(to: .recording) else { return }
         clearPauseForDictation()  // #935
+        // The recording restarts the engine and takes the pill: a release waiting on a
+        // refusal's dwell, or a parked hand-off, no longer applies (#532).
+        resetHandoffHold()
+        dictationGeneration += 1
 
         // Cancel any pending auto-return from a previous dictation's ready/failed state.
         // WHY AFTER validation (not before): If state is .failed and validation rejects,
@@ -618,7 +578,7 @@ class LiveActivityManager {
         lastWaveformUpdate = now
 
         // Downsample to 5 bars
-        let downsampled = downsample(levels, to: 5)
+        let downsampled = LiveActivityWaveform.downsample(levels, to: 5)
 
         guard let activity = currentActivity else { return }
         Task {
@@ -678,17 +638,38 @@ class LiveActivityManager {
         }
     }
 
-    /// Show transcription result, then return to standby after 1 second.
+    /// Show transcription result, then return to standby after the ending's dwell:
+    /// 1 second for an ordinary result, longer for a dictation the keyboard refused to
+    /// type (#532, see `LiveActivityReadyEnding`).
     ///
     /// WHY return to standby instead of ending:
     /// The user expects the Dynamic Island to persist as long as the app is alive.
     /// After showing the result briefly, we go back to the "On" standby state
     /// so they can start another recording from the Dynamic Island.
-    func endWithResult(preview: String?) {
+    ///
+    /// `afterParking` is for one caller: the final post of a keyboard hand-off whose
+    /// display the keyboard concluded early, which parked the pill on standby
+    /// (`parkAwaitingOutcome`, #532). The result then leaves standby, and only standby:
+    /// any other phase means a newer dictation owns the pill, and the outcome is dropped.
+    /// Only the parked activity takes it: a replacement started after the parked one
+    /// went away (stopped, dismissed) is not the hand-off's, and its hold was reset.
+    func endWithResult(preview: String?, ending: LiveActivityReadyEnding = .result,
+                       afterParking: Bool = false) {
         guard isEnabled else { return }
 
         // WHY: State machine guard prevents DI desync from concurrent transitions (#42)
-        guard validateTransition(to: .ready) else { return }
+        if afterParking {
+            var copy = stateMachine
+            guard currentPhase == .standby, handoffHold.isParked, copy.resumeForDeferredOutcome() else {
+                DictusLogger.app.info("Deferred outcome skipped -- phase is \(self.currentPhase.rawValue, privacy: .public)")
+                _ = handoffHold.unpark(firesDeferredAlert: false)
+                return
+            }
+            stateMachine = copy
+        } else {
+            guard validateTransition(to: .ready) else { return }
+        }
+        handoffHold.show(ending)
 
         guard let activity = currentActivity else { return }
 
@@ -700,32 +681,20 @@ class LiveActivityManager {
         // which one the wait was spent in.
         PersistentLog.log(.liveActivityTransition(from: currentPhase.rawValue, to: "ready"))
         currentPhase = .ready  // Update BEFORE async work to prevent races (#49)
-        Task {
-            let truncatedPreview = preview.map { String($0.prefix(100)) }
-            // The ring rides along so a voice note failure can take the island over
-            // the success flash (#620 decision 1); with no failure the flash is drawn
-            // exactly as before. See `LiveActivityRenderOwner`.
-            let state = DictusLiveActivityAttributes.ContentState(
-                phase: .ready,
-                transcriptionPreview: truncatedPreview,
-                voiceNote: self.voiceNoteContent
-            )
-            await activity.update(.init(state: state, staleDate: Date().addingTimeInterval(self.staleInterval)))
-            DictusLogger.app.info("Live Activity -> ready")
-        }
-
-        // Return to standby after 1 second (fast turnaround for chaining dictations)
-        autoDismissTask = Task {
-            try? await Task.sleep(nanoseconds: 1_000_000_000) // 1s
-            guard !Task.isCancelled else { return }
-            // WHY phase check after sleep: If user started a new recording during the 1s
-            // delay, the auto-dismiss must NOT fire -- it would flash DI back to standby
-            // mid-recording, causing desync (#42).
-            guard currentPhase == .ready else {
-                DictusLogger.app.info("Auto-dismiss skipped -- phase changed to \(self.currentPhase.rawValue, privacy: .public)")
-                return
-            }
-            await returnToStandby()
+        // The ring rides along so a voice note failure can take the island over the
+        // success flash (#620 decision 1). See `LiveActivityRenderOwner`.
+        let state = DictusLiveActivityAttributes.ContentState.ready(
+            preview: preview, ending: ending, voiceNote: voiceNoteContent
+        )
+        // A refused insertion expands the island by itself (#532 review). The write goes
+        // through the serialized queue, behind a standby write still in flight (the
+        // parked pill's), so nothing sent earlier lands over it. Its dwell starts once
+        // ActivityKit returned, if no newer dictation took the activity meanwhile.
+        let dictation = dictationGeneration
+        enqueueVoiceNoteUpdate(activity, state, alert: Self.alert(for: ending), context: "ready",
+                               phase: .ready, dictation: dictation) { [weak self] sent in
+            guard sent, let self, self.dictationGeneration == dictation, self.currentPhase == .ready else { return }
+            self.scheduleReadyDwell(ending)
         }
     }
 
@@ -814,6 +783,8 @@ class LiveActivityManager {
         currentActivity = nil
         currentPhase = .idle
         syncStateMachine(to: .idle)
+        handoffHold.reset()  // Nor to a dead one (#532).
+        let dwellTask = takeDwellBackgroundTask()
         PersistentLog.log(.liveActivityEnded(reason: "\(context)-notLive-\(liveness.rawValue)"))
         DictusLogger.app.info("Live Activity \(liveness.rawValue, privacy: .public) -- clearing dead reference (\(context, privacy: .public))")
 
@@ -822,6 +793,7 @@ class LiveActivityManager {
                 .init(state: .init(phase: .standby), staleDate: nil),
                 dismissalPolicy: .immediate
             )
+            self.finishDwellBackgroundTask(dwellTask)
         }
         return liveness
     }
@@ -881,6 +853,7 @@ class LiveActivityManager {
             currentActivity = nil
             currentPhase = .idle
             syncStateMachine(to: .idle)
+            resetHandoffHold()  // a parked outcome is not the replacement's (#532)
         }
 
         // The check above only catches an activity that LEFT the system list. An
@@ -991,7 +964,10 @@ class LiveActivityManager {
     /// This hole predates #267: on `develop` the 30 s transcription watchdog
     /// reached the same dead end, because `returnToStandby` refused
     /// `.transcribing` there too and no other path recovered it.
-    func recoverFromAbandonedStage() {
+    ///
+    /// `label` names why the stage ended, for the log: "abandoned" here, "awaitingOutcome"
+    /// through `parkAwaitingOutcome`.
+    func recoverFromAbandonedStage(label: String = "abandoned", firesDeferredAlert: Bool = true) {
         guard isEnabled else { return }
         guard currentPhase == .transcribing || currentPhase == .processing else { return }
 
@@ -1001,7 +977,7 @@ class LiveActivityManager {
             // No pill to drive, but the machine must not stay parked on a stage no
             // dictation is in -- that is the half of the failure that poisons the
             // *next* dictation, and it happens with or without an activity.
-            PersistentLog.log(.liveActivityTransition(from: abandoned.rawValue, to: "idle-abandoned"))
+            PersistentLog.log(.liveActivityTransition(from: abandoned.rawValue, to: "idle-\(label)"))
             currentPhase = .idle
             syncStateMachine(to: .idle)
             return
@@ -1009,16 +985,15 @@ class LiveActivityManager {
 
         guard validateTransition(to: .standby) else { return }
 
-        PersistentLog.log(.liveActivityTransition(from: abandoned.rawValue, to: "standby-abandoned"))
+        PersistentLog.log(.liveActivityTransition(from: abandoned.rawValue, to: "standby-\(label)"))
         currentPhase = .standby  // Update BEFORE async work to prevent races (#49)
-        let alert = takePendingVoiceNoteAlert()
+        let alert = firesDeferredAlert ? takePendingVoiceNoteAlert() : nil
         let state = standbyState
         if alert != nil { scheduleAlertLayoutReset() }
-        Task {
-            await activity.update(.init(state: state, staleDate: Date().addingTimeInterval(self.staleInterval)),
-                                  alertConfiguration: alert)
-            DictusLogger.app.info("Live Activity -> standby (abandoned \(abandoned.rawValue, privacy: .public))")
-        }
+        // Serialized with the result that may follow at once (#532 review): a refusal
+        // posted while this write is in flight is sent after it, never under it.
+        enqueueVoiceNoteUpdate(activity, state, alert: alert, context: "standby-\(label)",
+                               dictation: dictationGeneration)
     }
 
     /// Clean up stale Live Activities from previous app launches.
@@ -1085,32 +1060,6 @@ class LiveActivityManager {
         PersistentLog.log(.liveActivityEnded(reason: "appTerminating"))
         DictusLogger.app.info("Ended all Live Activities (app terminating)")
     }
-
-    /// Downsample an array of Float values to the target count by averaging groups.
-    private func downsample(_ values: [Float], to count: Int) -> [Float] {
-        guard !values.isEmpty else {
-            return Array(repeating: 0.3, count: count)
-        }
-
-        if values.count <= count {
-            // Pad with last value if needed
-            var result = values
-            let pad = values.last ?? 0.3
-            while result.count < count {
-                result.append(pad)
-            }
-            return result
-        }
-
-        // Average groups
-        let groupSize = values.count / count
-        return (0..<count).map { i in
-            let start = i * groupSize
-            let end = min(start + groupSize, values.count)
-            let slice = values[start..<end]
-            return slice.reduce(0, +) / Float(slice.count)
-        }
-    }
 }
 
 // MARK: - Shared voice notes (#620)
@@ -1138,8 +1087,11 @@ extension LiveActivityManager {
     }
 
     /// Whether a dictation owns the island right now (#620 decision 1).
+    ///
+    /// A pill parked for a keyboard hand-off counts too (#532): it is on standby, but
+    /// the dictation's ending is still to come, so a voice note alert waits for it.
     var isDictationShowing: Bool {
-        currentPhase != .standby && currentPhase != .idle
+        (currentPhase != .standby && currentPhase != .idle) || handoffHold.defersVoiceNoteAlerts
     }
 
     /// Set the ring, or clear it with nil, and push it if the pill is in standby.
@@ -1179,17 +1131,23 @@ extension LiveActivityManager {
             scheduleAlertLayoutReset()
             return
         }
-        if let holdUntil = voiceNoteAlertHoldUntil, holdUntil > Date() {
-            if !voiceNoteHeldUpdate {
-                voiceNoteHeldUpdate = true
-                Task { @MainActor in
-                    try? await Task.sleep(nanoseconds: UInt64(min(max(holdUntil.timeIntervalSinceNow, 0), 10) * 1_000_000_000))
-                    self.flushHeldVoiceNoteUpdate()
-                }
-            }
-            return
-        }
+        if holdsBehindAlert() { return }
         enqueueVoiceNoteUpdate(activity, standbyState, alert: nil, context: "content")
+    }
+
+    /// Whether an alert's window is open. A standby update asked for meanwhile is then
+    /// held, and the newest standby content is sent when the window ends: an ordinary
+    /// update right behind an alert takes its expansion away (#620).
+    fileprivate func holdsBehindAlert() -> Bool {
+        guard let holdUntil = voiceNoteAlertHoldUntil, holdUntil > Date() else { return false }
+        if !voiceNoteHeldUpdate {
+            voiceNoteHeldUpdate = true
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: UInt64(min(max(holdUntil.timeIntervalSinceNow, 0), 10) * 1_000_000_000))
+                self.flushHeldVoiceNoteUpdate()
+            }
+        }
+        return true
     }
 
     /// How long an alerting update stays the last one sent. Long enough for the
@@ -1201,6 +1159,8 @@ extension LiveActivityManager {
     /// now.
     private func flushHeldVoiceNoteUpdate() {
         voiceNoteHeldUpdate = false
+        // The window was moved to when its alert was actually sent: wait for it.
+        if holdsBehindAlert() { return }
         voiceNoteAlertHoldUntil = nil
         guard isEnabled, currentPhase == .standby, let activity = currentActivity else { return }
         enqueueVoiceNoteUpdate(activity, standbyState, alert: nil, context: "held")
@@ -1213,11 +1173,20 @@ extension LiveActivityManager {
     /// alert; unordered tasks let an earlier, non-alert update land after it and take
     /// the expansion away. The sequence number in the log is what tells that case
     /// from iOS throttling alerts on its own.
+    ///
+    /// `dictation` ties a dictation's own write (its result, its parked standby) to it: a
+    /// newer recording drops it, even once the phase and activity match again. `settled`
+    /// runs once ActivityKit returned, or at once when the update is dropped.
     private func enqueueVoiceNoteUpdate(_ activity: Activity<DictusLiveActivityAttributes>,
                                         _ state: DictusLiveActivityAttributes.ContentState,
-                                        alert: AlertConfiguration?, context: String) {
+                                        alert: AlertConfiguration?, context: String,
+                                        phase: LiveActivityPhase = .standby, dictation: Int? = nil,
+                                        settled: ((_ sent: Bool) -> Void)? = nil) {
         voiceNoteUpdateSequence += 1
         let sequence = voiceNoteUpdateSequence
+        let isVoiceNoteAlert = alert != nil && phase == .standby
+        if isVoiceNoteAlert { voiceNoteAlertGeneration += 1 }
+        let generation = voiceNoteAlertGeneration, batch = voiceNoteBatchGeneration
         let previous = voiceNoteUpdateChain
         let staleDate = Date().addingTimeInterval(staleInterval)
         PersistentLog.log(.diagnosticProbe(
@@ -1226,11 +1195,36 @@ extension LiveActivityManager {
         ))
         voiceNoteUpdateChain = Task {
             await previous?.value
+            // Content queued behind a slow update must not land over what took the pill
+            // meanwhile (#532 review): a refusal notice, a new recording, or another
+            // activity. A voice note alert also waits while a newer hand-off is parked.
+            // One dropped that way waits for the next eligible return to standby, as one
+            // raised during a dictation does (#620 decision 5), unless a newer alert was
+            // queued or its batch discarded since: that one is current. An alert whose
+            // batch was discarded while it waited is not sent at all (#532 review).
+            guard self.currentPhase == phase, self.currentActivity?.id == activity.id,
+                  dictation.map({ $0 == self.dictationGeneration }) ?? true,
+                  !isVoiceNoteAlert || (batch == self.voiceNoteBatchGeneration && !self.handoffHold.defersVoiceNoteAlerts) else {
+                if isVoiceNoteAlert, generation == self.voiceNoteAlertGeneration { self.pendingVoiceNoteAlert = true }
+                PersistentLog.log(.diagnosticProbe(
+                    component: "VoiceNote", instanceID: "island", action: "update-dropped",
+                    details: "seq=\(sequence) alert=\(alert != nil) phase=\(self.currentPhase.rawValue)"
+                ))
+                settled?(false)
+                return
+            }
             if let alert {
                 await activity.update(.init(state: state, staleDate: staleDate), alertConfiguration: alert)
             } else {
                 await activity.update(.init(state: state, staleDate: staleDate))
             }
+            if let slow = self.slowWritesForTests[context]?.first {
+                self.slowWritesForTests[context]?.removeFirst()
+                try? await Task.sleep(for: .seconds(slow))
+            }
+            // After the write (#532 review): a dwell or alert window started before it
+            // could run out, and end the activity, while ActivityKit is still suspended.
+            settled?(true)
         }
     }
 
@@ -1241,9 +1235,28 @@ extension LiveActivityManager {
         return AlertConfiguration(title: "Dictus", body: LocalizedStringResource(stringLiteral: line), sound: .default)
     }
 
+    /// For the hosted tests: hold the voice note queue for `seconds`, as a slow
+    /// ActivityKit would. Nothing in the app calls it.
+    func delayVoiceNoteQueueForTests(_ seconds: TimeInterval) {
+        let previous = voiceNoteUpdateChain
+        voiceNoteUpdateChain = Task {
+            await previous?.value
+            try? await Task.sleep(for: .seconds(seconds))
+        }
+    }
+
+    /// For the hosted tests: the next write of `context` sent from the queue (one per
+    /// call, in order) returns `seconds` after it landed, as a suspended ActivityKit
+    /// call would. Nothing in the app calls it.
+    func slowNextVoiceNoteWriteForTests(_ seconds: TimeInterval, context: String) {
+        slowWritesForTests[context, default: []].append(seconds)
+    }
+
     /// Drop an alert deferred for an earlier batch (see `VoiceNoteIslandDriver.arrived`).
     func discardPendingVoiceNoteAlert() {
         pendingVoiceNoteAlert = false
+        voiceNoteAlertGeneration += 1
+        voiceNoteBatchGeneration += 1
     }
 
     /// The deferred alert, if one is waiting and there is still a ring to show.
@@ -1260,9 +1273,12 @@ extension LiveActivityManager {
     /// long-press must show the standby layout with the dictation buttons on top
     /// (decision 13), so the alert flag is cleared a few seconds later.
     fileprivate func scheduleAlertLayoutReset() {
+        alertLayoutResetGeneration += 1
+        let generation = alertLayoutResetGeneration
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 6_000_000_000)
-            guard voiceNoteContent?.isAlerting == true else { return }
+            // A later alert scheduled its own reset (#532 review): the flag is its now.
+            guard generation == alertLayoutResetGeneration, voiceNoteContent?.isAlerting == true else { return }
             voiceNoteContent?.isAlerting = false
             guard currentPhase == .standby, let activity = currentActivity else { return }
             enqueueVoiceNoteUpdate(activity, standbyState, alert: nil, context: "layoutReset")
@@ -1296,6 +1312,12 @@ extension LiveActivityManager {
         case .none where currentActivity != nil:
             // A dictation's pill: the coordinator drives it from here (#851).
             return
+        case .end where handoffHold.defersEnd(.audioInterrupted, phaseIsReady: currentPhase == .ready):
+            // A refusal's notice, or the alert the hand-off deferred, is on screen
+            // (#532): the audio stops now, the activity ends once it was read.
+            PersistentLog.log(.liveActivityTransition(from: currentPhase.rawValue, to: "end-after-dwell"))
+            beginDwellBackgroundTask()
+            return
         default:
             endActivityForAudioInterruption()
             return
@@ -1315,6 +1337,7 @@ extension LiveActivityManager {
                 isPaused: self.isPausedForInterruption, hasActivity: self.currentActivity != nil,
                 engineWarm: DictationCoordinator.shared.isEngineRunning
             )
+            if self.settleOverReadyEnding(action) != nil { return }
             switch action {
             case .resume: self.setPausedForInterruption(false)
             case .end: self.endActivityForAudioInterruption(reason: "interruptionTimeout")
@@ -1348,6 +1371,7 @@ extension LiveActivityManager {
         let action = LiveActivityInterruptionPolicy.atEnded(
             isPaused: isPausedForInterruption, hasActivity: currentActivity != nil, engineWarm: engineWarm
         )
+        if let token = settleOverReadyEnding(action) { return token }
         switch action {
         case .resume:
             setPausedForInterruption(false)
@@ -1377,7 +1401,319 @@ extension LiveActivityManager {
         PersistentLog.log(.liveActivityTransition(
             from: paused ? "standby" : "paused", to: paused ? "paused" : "standby"
         ))
+        // During an alert's window the pause or resume content waits for it (#532 review).
+        if holdsBehindAlert() { return }
         let content = ActivityContent(state: standbyState, staleDate: Date().addingTimeInterval(staleInterval))
         Task { await activity.update(content) }
+    }
+}
+
+// MARK: - The keyboard hand-off's Island (#532)
+
+/// What the hand-off asks of the Island is `PolishHandoffIsland` (PolishHandoffIsland.swift).
+extension LiveActivityManager: PolishHandoffIsland {
+    /// The keyboard left for a document this dictation can no longer reach while the
+    /// generation still runs (#532). The pill stops announcing "processing" and goes
+    /// back to its neutral standby, with no "Done" and no notice: whether the text is
+    /// typed is not known yet. The document can come back before the insertion gate
+    /// runs. The final post then shows the real ending through `endWithResult(…,
+    /// afterParking: true)`.
+    ///
+    /// A voice note alert stays deferred while parked, including one already waiting
+    /// (#532 third review): it would ring in the middle of the polish, right before the
+    /// refusal alert that may follow. It fires after the final ending's dwell, through
+    /// the ordinary return to standby, or through `endParking`.
+    func parkAwaitingOutcome() {
+        handoffHold.park()
+        recoverFromAbandonedStage(label: "awaitingOutcome", firesDeferredAlert: false)
+    }
+
+    /// The parked wait ended with no ending to show: the hand-off timed out, was
+    /// cancelled or interrupted (`firePendingAlert`), or a newer dictation took the
+    /// pill (not: its own return to standby fires the alert, #620 decision 5).
+    ///
+    /// The alert goes through `presentDeferredVoiceNoteAlert`, so the Immediately
+    /// release that usually follows (the hand-off is over) waits for its window.
+    func endParking(firePendingAlert: Bool) {
+        guard handoffHold.unpark(firesDeferredAlert: firePendingAlert), currentPhase == .standby else { return }
+        presentDeferredVoiceNoteAlert(thenEnd: nil)
+    }
+
+    /// Fire the voice note alert the hand-off deferred, through the same serialized
+    /// update and hold window as an alert fired at once (#620): a ring update sent
+    /// during the window is held, so it cannot take the expansion away. An activity
+    /// end waiting for a refusal's dwell (`end`), or asked for during the window, is
+    /// carried out when the window is over. Returns false when there was no alert.
+    @discardableResult
+    func presentDeferredVoiceNoteAlert(thenEnd end: HandoffIslandHold.ActivityEnd?) -> Bool {
+        guard isEnabled, let activity = currentActivity, let configuration = takePendingVoiceNoteAlert() else {
+            return false
+        }
+        if currentPhase != .standby {
+            // The ready of a refusal whose dwell is over.
+            PersistentLog.log(.liveActivityTransition(from: currentPhase.rawValue, to: "standby"))
+            currentPhase = .standby
+            syncStateMachine(to: .standby)
+        }
+        let window = handoffHold.alertPresented(thenEnd: end)
+        if end != nil { beginDwellBackgroundTask() }
+        // Updates asked for while the alert waits in the queue are held for as long as
+        // it waits, however long; the window itself starts once the alert's write returned
+        // (#532 review), so time spent behind earlier updates, or in it, eats neither. A dropped alert
+        // releases the hold, unless a newer alert has taken it, and closes its window.
+        // An older alert's layout reset is invalidated now, not at the send: run while
+        // this alert waits, it would clear this alert's layout.
+        voiceNoteAlertHoldUntil = .distantFuture
+        alertLayoutResetGeneration += 1
+        enqueueVoiceNoteUpdate(activity, standbyState, alert: configuration,
+                               context: "alert-after-handoff") { [weak self] sent in
+            guard let self else { return }
+            guard sent else {
+                if self.handoffHold.alertWindow == window, self.voiceNoteAlertHoldUntil == .distantFuture {
+                    self.voiceNoteAlertHoldUntil = nil
+                }
+                return self.closeAlertWindow(window)
+            }
+            // A newer deferred alert took the hold and the layout while this write was
+            // suspended (#532 review): they are its own now.
+            guard self.handoffHold.alertWindow == window else { return }
+            self.voiceNoteAlertHoldUntil = Date().addingTimeInterval(Self.alertHoldInterval)
+            if self.voiceNoteHeldUpdate {
+                // Its flush was timed against the open-ended hold: time it to this window.
+                self.voiceNoteHeldUpdate = false
+                _ = self.holdsBehindAlert()
+            }
+            self.scheduleAlertLayoutReset()
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(Self.alertHoldInterval))
+                self.closeAlertWindow(window)
+            }
+        }
+        return true
+    }
+
+    /// The deferred alert's window is over: carry out the end that waited for it.
+    private func closeAlertWindow(_ window: Int) {
+        if let end = handoffHold.alertWindowEnded(window) {
+            carryOut(end)
+        }
+    }
+
+    /// End the activity for a reason that had to wait (#532).
+    private func carryOut(_ end: HandoffIslandHold.ActivityEnd) {
+        switch end {
+        case .warmStateReleased:
+            endActivityForWarmStateRelease()
+        case .interruptionFailed:
+            endActivityForAudioInterruption(reason: "interruptionFailed")
+        case .audioInterrupted:
+            endActivityForAudioInterruption()
+        }
+    }
+
+    /// Return to standby after a ready ending's dwell, counted from when its update was
+    /// sent: 1 s on a result (fast turnaround for chaining dictations), longer on a
+    /// refused insertion the user must see (#532).
+    fileprivate func scheduleReadyDwell(_ ending: LiveActivityReadyEnding) {
+        autoDismissTask?.cancel()
+        autoDismissTask = Task {
+            try? await Task.sleep(for: .seconds(ending.displayDuration))
+            guard !Task.isCancelled else { return }
+            // WHY phase check after sleep: If user started a new recording during the
+            // delay, the auto-dismiss must NOT fire -- it would flash DI back to standby
+            // mid-recording, causing desync (#42).
+            guard currentPhase == .ready else {
+                DictusLogger.app.info("Auto-dismiss skipped -- phase changed to \(self.currentPhase.rawValue, privacy: .public)")
+                return
+            }
+            await concludeReadyDwell()
+        }
+    }
+
+    /// The end of a ready ending's dwell: back to standby, or, when the activity was
+    /// asked to end during a refusal's notice (#532), the end of the activity, now that
+    /// the notice was read rather than at its arrival.
+    ///
+    /// A background task held for a deferred end is released by the end itself, once
+    /// `activity.end` has returned, not here: the app may not be suspended before that.
+    func concludeReadyDwell() async {
+        switch handoffHold.dwellEnded() {
+        case .returnToStandby:
+            // A voice note alert deferred behind the dictation fires with its hold
+            // window (#620), so a ring update right behind cannot take its expansion away.
+            if !presentDeferredVoiceNoteAlert(thenEnd: nil) {
+                await returnToStandby()
+            }
+            endDwellBackgroundTask()
+        case .endActivity(let end):
+            // A voice note alert deferred behind the dictation fires first (#620
+            // decision 5) and gets its window before the activity ends, whichever end
+            // waited. A recording started meanwhile keeps the activity.
+            if !presentDeferredVoiceNoteAlert(thenEnd: end) {
+                carryOut(end)
+            }
+        }
+    }
+
+    /// The warm engine was released (#106, #380). The activity ends, unless a refused
+    /// insertion's notice is on screen, or the alert the hand-off deferred: then it
+    /// ends when that is over (#532). The audio is already off either way.
+    func warmStateWasReleased() {
+        guard !handoffHold.defersEnd(.warmStateReleased, phaseIsReady: currentPhase == .ready) else {
+            PersistentLog.log(.liveActivityTransition(from: currentPhase.rawValue, to: "end-deferred"))
+            beginDwellBackgroundTask()
+            return
+        }
+        endActivityForWarmStateRelease()
+    }
+
+    /// An interruption's settlement while a ready ending is on screen, or the alert the
+    /// hand-off deferred (#532). A warm resume clears the pause without pushing standby
+    /// over the result: the return to standby after its dwell is plain. A cold end waits
+    /// for a refusal's dwell or the alert's window. Returns the log token, or nil when
+    /// the ordinary settlement applies.
+    func settleOverReadyEnding(_ action: LiveActivityInterruptionAction) -> String? {
+        switch action {
+        case .resume where currentPhase == .ready:
+            isPausedForInterruption = false
+            interruptionPauseTimeout?.cancel()
+            PersistentLog.log(.liveActivityTransition(from: "paused", to: "ready"))
+            return "resumed-under-ready"
+        case .end where handoffHold.defersEnd(.interruptionFailed, phaseIsReady: currentPhase == .ready):
+            PersistentLog.log(.liveActivityTransition(from: currentPhase.rawValue, to: "end-after-dwell"))
+            beginDwellBackgroundTask()
+            return "ended-after-dwell"
+        default:
+            return nil
+        }
+    }
+
+    /// Whether the app holds a background task for a deferred end, including one whose
+    /// `activity.end` is in flight. For the tests.
+    var holdsDwellBackgroundTask: Bool { dwellBackgroundTask != .invalid || !dwellTasksEnding.isEmpty }
+
+    /// Nothing is owed any more: a recording took the pill, or the activity went away.
+    func resetHandoffHold() {
+        handoffHold.reset()
+        endDwellBackgroundTask()
+    }
+
+    private func beginDwellBackgroundTask() {
+        guard dwellBackgroundTask == .invalid else { return }
+        dwellBackgroundTask = UIApplication.shared.beginBackgroundTask(withName: "dictus.refusalDwell") { [weak self] in
+            MainActor.assumeIsolated { self?.expireDwellBackgroundTasks() }
+        }
+    }
+
+    /// Hand the held task to an activity end: it stays held until that end's
+    /// `activity.end` returns, then `finishDwellBackgroundTask` releases exactly it,
+    /// whatever was begun for another activity meanwhile.
+    fileprivate func takeDwellBackgroundTask() -> UIBackgroundTaskIdentifier {
+        let task = dwellBackgroundTask
+        dwellBackgroundTask = .invalid
+        if task != .invalid { dwellTasksEnding.insert(task) }
+        return task
+    }
+
+    fileprivate func finishDwellBackgroundTask(_ task: UIBackgroundTaskIdentifier) {
+        guard dwellTasksEnding.remove(task) != nil else { return }
+        UIApplication.shared.endBackgroundTask(task)
+    }
+
+    /// iOS is taking the time back: release everything held, in flight or not.
+    private func expireDwellBackgroundTasks() {
+        endDwellBackgroundTask()
+        for task in dwellTasksEnding { UIApplication.shared.endBackgroundTask(task) }
+        dwellTasksEnding.removeAll()
+    }
+
+    fileprivate func endDwellBackgroundTask() {
+        guard dwellBackgroundTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(dwellBackgroundTask)
+        dwellBackgroundTask = .invalid
+    }
+}
+
+// MARK: - Ending the activity
+
+/// WHY an extension in this file: the class body is at its length budget (#146), and
+/// these read the manager's private state. Moved unchanged by #532, which added the
+/// hold's cleanup and the dwell's background task to both.
+extension LiveActivityManager {
+
+    /// Tear down the Live Activity because the audio session was interrupted.
+    /// Force-syncs internal state before issuing the async `activity.end` so a
+    /// concurrent `transitionToRecording` can't resurrect the dead activity.
+    func endActivityForAudioInterruption(reason: String = "audioInterrupted") {
+        guard let activity = currentActivity else {
+            // No activity to end, but reset state in case it was leaked.
+            currentPhase = .idle
+            syncStateMachine(to: .idle)
+            return
+        }
+
+        autoDismissTask?.cancel()
+        autoDismissTask = nil
+        cancelRecordingWatchdog()
+
+        currentActivity = nil
+        currentPhase = .idle
+        syncStateMachine(to: .idle)
+        handoffHold.reset()
+        // The dwell's background task, if any, ends once this activity's end returned (#532).
+        let dwellTask = takeDwellBackgroundTask()
+        PersistentLog.log(.liveActivityEnded(reason: reason))
+
+        Task {
+            let finalState = DictusLiveActivityAttributes.ContentState(phase: .failed)
+            await activity.end(
+                .init(state: finalState, staleDate: nil),
+                dismissalPolicy: .immediate
+            )
+            self.finishDwellBackgroundTask(dwellTask)
+            DictusLogger.app.info("Live Activity ended -- audio session interrupted")
+        }
+    }
+
+    /// Tear down the Live Activity because the warm-state engine was released.
+    /// The DI is dismissed gracefully (.standby final state, not .failed) since
+    /// nothing actually went wrong — the app simply went idle (issue #106).
+    func endActivityForWarmStateRelease() {
+        guard let activity = currentActivity else {
+            currentPhase = .idle
+            syncStateMachine(to: .idle)
+            return
+        }
+
+        autoDismissTask?.cancel()
+        autoDismissTask = nil
+        cancelRecordingWatchdog()
+
+        currentActivity = nil
+        currentPhase = .idle
+        syncStateMachine(to: .idle)
+        handoffHold.reset()
+        // The dwell's background task, if any, ends once this activity's end returned (#532).
+        let dwellTask = takeDwellBackgroundTask()
+        PersistentLog.log(.liveActivityEnded(reason: "warmStateReleased"))
+
+        // A voice note ring outlives the engine (#620 decision 4): the activity ends
+        // with the ring as its final content and stays until the ready deadline, so
+        // "N voice notes ready" is not wiped by an unrelated ten-minute timer. With
+        // no ring, the pill goes at once, as before.
+        let ring = voiceNoteContent.flatMap { $0.isEmpty ? nil : $0 }
+        let policy: ActivityUIDismissalPolicy = ring == nil
+            ? .immediate
+            : .after(voiceNoteReadyDeadline ?? Date().addingTimeInterval(VoiceNoteIsland.readyLifetime))
+        Task {
+            var finalState = DictusLiveActivityAttributes.ContentState(phase: .standby, voiceNote: ring)
+            finalState.voiceNote?.isAlerting = false
+            await activity.end(
+                .init(state: finalState, staleDate: nil),
+                dismissalPolicy: policy
+            )
+            self.finishDwellBackgroundTask(dwellTask)
+            DictusLogger.app.info("Live Activity ended -- warm state released after idle timeout")
+        }
     }
 }
