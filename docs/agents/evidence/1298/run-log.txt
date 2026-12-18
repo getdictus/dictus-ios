@@ -1,0 +1,84 @@
+# DictusAppTests/VoiceNoteLinkBehindOverlayTests alone, develop's app code (test at d684a7c1)
+	 Executed 5 tests, with 3 failures (1 unexpected) in 20.341 (20.344) seconds
+	 Executed 5 tests, with 3 failures (1 unexpected) in 20.341 (20.345) seconds
+DictusAppTests/VoiceNoteLinkBehindOverlayTests.swift:102: error: -[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkNeverShownBeforeTheAppLeftTheForegroundOpensOnTheNextReturn] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(77CBD892-D2AB-4654-9A4E-3AA1CC81CE37)") - the link the user opened must come back on the next return
+DictusAppTests/VoiceNoteLinkBehindOverlayTests.swift:210: error: -[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkNeverShownBeforeTheAppLeftTheForegroundOpensOnTheNextReturn] : failed: caught error: "TimedOut()"
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkNeverShownBeforeTheAppLeftTheForegroundOpensOnTheNextReturn]' failed (12.168 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkOpenedBehindThePreparationScreenOpensTheNoteWhenItCloses]' passed (2.834 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkOpenedWithTheTabsOnScreenBringsHomeForwardAndOpensTheNote]' passed (1.824 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testANoteReallyShownStillClosesWhenTheAppLeavesTheForeground]' passed (1.792 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testWithoutALinkThePreparationScreenGivesSettingsBack]' passed (1.724 seconds).
+DictusAppTests/VoiceNoteLinkBehindOverlayTests.swift:209: error: -[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkNeverShownBeforeTheAppLeftTheForegroundOpensOnTheNextReturn] : failed - timed out: the note opens once the tabs are back
+
+# All of DictusAppTests (except the two StoreKit classes), develop's app code, final test (4fbe6f28)
+	 Executed 66 tests, with 33 tests skipped and 3 failures (1 unexpected) in 20.501 (20.519) seconds
+** TEST FAILED **
+DictusAppTests/VoiceNoteLinkBehindOverlayTests.swift:104: error: -[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkNeverShownBeforeTheAppLeftTheForegroundOpensOnTheNextReturn] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(9EF6D06F-48BA-4D68-9680-B35F646C2EC2)") - the link the user opened must come back on the next return
+DictusAppTests/VoiceNoteLinkBehindOverlayTests.swift:212: error: -[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkNeverShownBeforeTheAppLeftTheForegroundOpensOnTheNextReturn] : failed: caught error: "TimedOut()"
+DictusAppTests/VoiceNoteLinkBehindOverlayTests.swift:211: error: -[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkNeverShownBeforeTheAppLeftTheForegroundOpensOnTheNextReturn] : failed - timed out: the note opens once the tabs are back
+
+# The #620 test against a mutant that keeps every request, shown or not
+	 Executed 1 test, with 1 failure (0 unexpected) in 3.116 (3.123) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 3.116 (3.124) seconds
+** TEST FAILED **
+DictusAppTests/VoiceNoteLinkBehindOverlayTests.swift:125: error: -[DictusAppTests.VoiceNoteLinkBehindOverlayTests testANoteReallyShownStillClosesWhenTheAppLeavesTheForeground] : XCTAssertNotEqual failed: ("Optional(F02975CF-45A0-4DD8-A0C2-4AA6494E6BA3)") is equal to ("Optional(F02975CF-45A0-4DD8-A0C2-4AA6494E6BA3)") - a link already shown must not come back on the next return
+
+# All of DictusAppTests (except the two StoreKit classes) with the fix, run 1
+	 Executed 66 tests, with 33 tests skipped and 0 failures (0 unexpected) in 11.587 (11.605) seconds
+	 Executed 66 tests, with 33 tests skipped and 0 failures (0 unexpected) in 11.587 (11.606) seconds
+** TEST SUCCEEDED **
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkNeverShownBeforeTheAppLeftTheForegroundOpensOnTheNextReturn]' passed (1.897 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkOpenedBehindThePreparationScreenOpensTheNoteWhenItCloses]' passed (2.812 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkOpenedWithTheTabsOnScreenBringsHomeForwardAndOpensTheNote]' passed (1.809 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testANoteReallyShownStillClosesWhenTheAppLeavesTheForeground]' passed (1.795 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testWithoutALinkThePreparationScreenGivesSettingsBack]' passed (1.771 seconds).
+Test Suite 'VoiceNoteLinkBehindOverlayTests' passed at 2026-12-18 22:15:24.094.
+
+# All of DictusAppTests (except the two StoreKit classes) with the fix, run 2
+	 Executed 66 tests, with 33 tests skipped and 0 failures (0 unexpected) in 11.505 (11.526) seconds
+	 Executed 66 tests, with 33 tests skipped and 0 failures (0 unexpected) in 11.505 (11.527) seconds
+** TEST SUCCEEDED **
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkNeverShownBeforeTheAppLeftTheForegroundOpensOnTheNextReturn]' passed (1.872 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkOpenedBehindThePreparationScreenOpensTheNoteWhenItCloses]' passed (2.825 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkOpenedWithTheTabsOnScreenBringsHomeForwardAndOpensTheNote]' passed (1.812 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testANoteReallyShownStillClosesWhenTheAppLeavesTheForeground]' passed (1.779 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testWithoutALinkThePreparationScreenGivesSettingsBack]' passed (1.733 seconds).
+Test Suite 'VoiceNoteLinkBehindOverlayTests' passed at 2026-12-18 22:15:48.303.
+
+# All of DictusAppTests (except the two StoreKit classes) with the fix, run 3
+	 Executed 66 tests, with 33 tests skipped and 0 failures (0 unexpected) in 11.517 (11.538) seconds
+	 Executed 66 tests, with 33 tests skipped and 0 failures (0 unexpected) in 11.517 (11.539) seconds
+** TEST SUCCEEDED **
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkNeverShownBeforeTheAppLeftTheForegroundOpensOnTheNextReturn]' passed (1.873 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkOpenedBehindThePreparationScreenOpensTheNoteWhenItCloses]' passed (2.816 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkOpenedWithTheTabsOnScreenBringsHomeForwardAndOpensTheNote]' passed (1.814 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testANoteReallyShownStillClosesWhenTheAppLeavesTheForeground]' passed (1.764 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testWithoutALinkThePreparationScreenGivesSettingsBack]' passed (1.751 seconds).
+Test Suite 'VoiceNoteLinkBehindOverlayTests' passed at 2026-12-18 22:16:11.437.
+
+# cd DictusCore && swift test
+	 Executed 5279 tests, with 9 tests skipped and 0 failures (0 unexpected) in 59.220 (59.440) seconds
+
+# App log (UTC), develop then the fix
+## develop
+[2026-12-18T21:18:30Z] DEBUG   [keyboard] <APP> diagnosticProbe component=sourceApp instanceID=0 action=urlComponents details=host=dictate query=source=keyboard
+[2026-12-18T21:18:30Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=true isEngineDead=false hasBeenActive=false
+[2026-12-18T21:18:30Z] INFO    [lifecycle] <APP> coldStartFlagSet active=true context=first launch
+[2026-12-18T21:18:30Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+[2026-12-18T21:18:55Z] DEBUG   [keyboard] <APP> diagnosticProbe component=sourceApp instanceID=0 action=urlComponents details=host=voice-note query=id=11111111-2222-4333-8444-555555555555
+[2026-12-18T21:19:27Z] DEBUG   [lifecycle] <APP> appDidEnterBackground
+[2026-12-18T21:19:27Z] INFO    [lifecycle] <APP> coldStartFlagSet active=false context=background-cleanup
+[2026-12-18T21:19:28Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+## the fix
+[2026-12-18T21:20:17Z] DEBUG   [keyboard] <APP> diagnosticProbe component=sourceApp instanceID=0 action=urlComponents details=host=dictate query=source=keyboard
+[2026-12-18T21:20:17Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=true isEngineDead=false hasBeenActive=false
+[2026-12-18T21:20:17Z] INFO    [lifecycle] <APP> coldStartFlagSet active=true context=first launch
+[2026-12-18T21:20:17Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+[2026-12-18T21:20:43Z] DEBUG   [keyboard] <APP> diagnosticProbe component=sourceApp instanceID=0 action=urlComponents details=host=voice-note query=id=11111111-2222-4333-8444-555555555555
+[2026-12-18T21:21:13Z] DEBUG   [lifecycle] <APP> appDidEnterBackground
+[2026-12-18T21:21:13Z] DEBUG   [keyboard] <APP> diagnosticProbe component=VoiceNote instanceID=queue action=linkHeld details=source=link focus=11111111
+[2026-12-18T21:21:13Z] INFO    [lifecycle] <APP> coldStartFlagSet active=false context=background-cleanup
+[2026-12-18T21:21:16Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+[2026-12-18T21:21:16Z] DEBUG   [keyboard] <APP> diagnosticProbe component=VoiceNote instanceID=queue action=linkRestored details=source=link focus=11111111
+[2026-12-18T21:21:16Z] DEBUG   [keyboard] <APP> diagnosticProbe component=VoiceNote instanceID=stack action=present details=source=link ids=11111111
+[2026-12-18T21:21:17Z] DEBUG   [keyboard] <APP> diagnosticProbe component=VoiceNote instanceID=stack action=markRead details=id=11111111
