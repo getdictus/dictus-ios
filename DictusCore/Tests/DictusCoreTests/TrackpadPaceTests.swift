@@ -315,6 +315,23 @@ final class TrackpadPaceTests: XCTestCase {
         XCTAssertEqual(gesture.state.layout.row(of: gesture.state.cursor), 3, "one row up after the rest")
     }
 
+    /// A drag that goes and comes back along its line stays on it (PR #1282's review): at
+    /// 120 Hz from the middle of a 20 pt row (`Rows`), (0, 0) to (20, 0), (40, 0), (20, 0),
+    /// then (0, -5). The path's two ends cancel out, so they read straight up and took the
+    /// 5 pt of drift at full gain, 14 pt, onto the row above; the leg since the turn is along
+    /// the line and damps it.
+    func testTheRowDoesNotChangeOnTheWayBack() {
+        var gesture = Rows.gesture()
+        XCTAssertEqual(gesture.state.layout.row(of: gesture.state.cursor), 4)
+        let points = [CGPoint(x: 20, y: 0), CGPoint(x: 40, y: 0), CGPoint(x: 20, y: 0), CGPoint(x: 0, y: -5)]
+        for (i, point) in points.enumerated() {
+            Rows.move(&gesture, to: point, at: 0.7 + Double(i) / 120)
+        }
+        XCTAssertEqual(gesture.lastVerticalGain, TrackpadCursor.slantDamping, "the drift is damped")
+        _ = gesture.lift(at: 0.7 + 0.1)
+        XCTAssertEqual(gesture.state.layout.row(of: gesture.state.cursor), 4, "still on its row")
+    }
+
     /// The gains the gesture reports (the Debug trace's) are the ones its move used: straight
     /// up at 1,000 pt/s, 2.75 along a line but 2.0 up and down; along a line, 0.5 up and down.
     func testTheGestureReportsTheGainsItMovedBy() {

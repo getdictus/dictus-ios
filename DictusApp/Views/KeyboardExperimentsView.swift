@@ -91,26 +91,25 @@ struct KeyboardExperimentsView: View {
     // MARK: - Sections
 
     /// #1279: the space-bar trackpad at Apple's pace. The keyboard reads the switch at its next
-    /// appearance.
+    /// appearance. First on the page, so it carries the page's header.
     private var trackpadApplePaceSection: some View {
         Section {
             Toggle("Trackpad: Apple's speed", isOn: $trackpadApplePace)
                 .accessibilityIdentifier("settings.keyboard.experiments.trackpadApplePace")
+        } header: {
+            Text("Off by default. These features can change or disappear.")
+                .textCase(nil)
         } footer: {
             Text("Hold the space bar and drag: a quick drag moves the cursor as far as Apple's keyboard does, and a drag along a line no longer slips onto the line above or below.")
         }
     }
 
     /// The app's sidebar on an iPad (#1174). Shown on every device: on an iPhone it changes
-    /// nothing, which its footer says. First on the page since the keyboard's switches left
-    /// it (2026-12-18), so it carries the page's header.
+    /// nothing, which its footer says.
     private var iPadLayoutSection: some View {
         Section {
             Toggle("iPad layout", isOn: $iPadLayout)
                 .accessibilityIdentifier("settings.keyboard.experiments.iPadLayout")
-        } header: {
-            Text("Off by default. These features can change or disappear.")
-                .textCase(nil)
         } footer: {
             Text("On an iPad, in a wide window, the app shows a sidebar instead of the tab bar.")
         }

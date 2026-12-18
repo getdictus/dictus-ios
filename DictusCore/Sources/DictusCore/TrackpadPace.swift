@@ -124,10 +124,37 @@ extension TrackpadCursor {
         (applePaceGain(speed: speed), along ? slantDamping : gain(speed: speed))
     }
 
-    /// Whether the finger went mostly along a line over its last moves (`path`, which starts
-    /// afresh after a rest), or by this move alone at the gesture's first.
+    /// Whether the finger went mostly along a line over its current leg (`legStart(of:)`: its
+    /// last moves since it turned back along the line, the path starting afresh after a rest),
+    /// or by this move alone at the gesture's first.
     static func isMostlyAlong(_ path: [Sample], dx: CGFloat, dy: CGFloat) -> Bool {
-        guard path.count > 1, let first = path.first, let last = path.last else { return isMostlyAlong(dx: dx, dy: dy) }
+        guard path.count > 1, let last = path.last else { return isMostlyAlong(dx: dx, dy: dy) }
+        let first = path[legStart(of: path)]
         return isMostlyAlong(dx: last.point.x - first.point.x, dy: last.point.y - first.point.y)
+    }
+
+    /// Where the finger's current leg starts in `path`: the sample where it last turned back
+    /// along the line (its moves sideways changed sign), or the path's first.
+    ///
+    /// WHY (PR #1282's review): the path's two ends cancel out on a drag that goes and comes
+    /// back. 20 pt right twice, 20 pt back, then 20 pt back with 5 pt of drift ends where it
+    /// started, so it read as straight up and took the drift at full gain, 14 pt, off a 20 pt
+    /// row. The leg since the turn (40 pt back, 5 pt up) is mostly along a line. The speed
+    /// still reads the whole path.
+    static func legStart(of path: [Sample]) -> Int {
+        var direction: CGFloat = 0
+        var start = path.count - 1
+        while start > 0 {
+            let step = path[start].point.x - path[start - 1].point.x
+            if step != 0 {
+                if direction == 0 {
+                    direction = step
+                } else if (step > 0) != (direction > 0) {
+                    break
+                }
+            }
+            start -= 1
+        }
+        return start
     }
 }
