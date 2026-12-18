@@ -133,13 +133,13 @@ extension TrackpadCursor {
         return isMostlyAlong(dx: last.point.x - first.point.x, dy: last.point.y - first.point.y)
     }
 
-    /// How far the finger must go sideways, in points, both after a turn back along the line
-    /// and before it, for the turn to start a new leg. Under it, a move back is jitter.
+    /// How far the finger must come back along the line from its leg's farthest point, in
+    /// points, for the turn to start a new leg. Under it, a move back is jitter.
     static let minimumTurn: CGFloat = 4
 
-    /// Where the finger's current leg starts in `path`: the sample where it last turned back
-    /// along the line (its moves sideways changed sign, by `minimumTurn` or more on each
-    /// side), or the path's first.
+    /// Where the finger's current leg starts in `path`: the farthest point sideways before
+    /// the finger last came back along the line by `minimumTurn` or more, or the path's
+    /// first. Each leg runs from one such turn to the next (a zigzag with a threshold).
     ///
     /// WHY (PR #1282's review): the path's two ends cancel out on a drag that goes and comes
     /// back. 20 pt right twice, 20 pt back, then 20 pt back with 5 pt of drift ends where it
@@ -147,36 +147,33 @@ extension TrackpadCursor {
     /// row. The leg since the turn (40 pt back, 5 pt up) is mostly along a line. The speed
     /// still reads the whole path.
     ///
-    /// WHY the minimum (PR #1282's second review): a thumb going right shakes back a point
-    /// now and then. Taken as a turn, the leg held that one move, 1 pt back and 5 pt up, read
-    /// it steep and took the drift at full gain, onto the row above. A move back under
-    /// `minimumTurn`, at the end of the path or inside it, joins the leg around it.
+    /// WHY the threshold, measured from the farthest point (PR #1282's second and third
+    /// reviews): a thumb going right shakes back a point now and then. Taken as a turn, the
+    /// leg held that one move, 1 pt back and 5 pt up, read it steep and took the drift at
+    /// full gain. Summing the shakes' steps was no better: four 1 pt steps back and forth
+    /// made 4 pt while the finger stayed in a 1 pt band. The distance from the farthest point
+    /// is signed, so shakes never add up.
     static func legStart(of path: [Sample]) -> Int {
+        guard let first = path.first else { return 0 }
+        var start = 0
+        var farthest = 0
         var direction: CGFloat = 0
-        var legTravel: CGFloat = 0
-        var turnStart = 0
-        var turned: CGFloat = 0
-        var start = path.count - 1
-        while start > 0 {
-            let step = path[start].point.x - path[start - 1].point.x
-            if step != 0 {
-                if direction == 0 || (step > 0) == (direction > 0) {
-                    // Along the leg: a short move back met on the way was jitter.
-                    direction = step
-                    legTravel += abs(step) + turned
-                    turned = 0
-                } else if legTravel < minimumTurn {
-                    // The leg so far is jitter: the moves before it lead.
-                    direction = step
-                    legTravel += abs(step)
-                } else {
-                    if turned == 0 { turnStart = start }
-                    turned += abs(step)
-                    if turned >= minimumTurn { return turnStart }
+        for index in path.indices.dropFirst() {
+            let x = path[index].point.x
+            if direction == 0 {
+                // The first leg takes its direction once it has gone `minimumTurn` sideways.
+                if abs(x - first.point.x) >= minimumTurn {
+                    direction = x > first.point.x ? 1 : -1
+                    farthest = index
                 }
+            } else if (x - path[farthest].point.x) * direction > 0 {
+                farthest = index
+            } else if (path[farthest].point.x - x) * direction >= minimumTurn {
+                start = farthest
+                farthest = index
+                direction = -direction
             }
-            start -= 1
         }
-        return 0
+        return start
     }
 }
