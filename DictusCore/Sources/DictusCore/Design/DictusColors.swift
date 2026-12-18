@@ -19,8 +19,8 @@ public extension Color {
     // WHY `static var` and not `static let`: a `let` is computed once per process, so a
     // colour chosen later would never reach a screen. Each read goes to
     // `AccentTheme.shared.colors`, an `@Observable` value: a view that draws a token
-    // redraws when the theme changes. With the Pro palette switch off, or on the App Store,
-    // the theme is the shipped blue, built as the same `Color(hex:)` values as before.
+    // redraws when the theme changes. Without Pro, or with blue chosen, the theme is the
+    // shipped blue, built as the same `Color(hex:)` values as before.
     //
     // The icon tile and the bitmaps are the brand, not the accent: they use the
     // `dictusBrand…` constants below and stay blue whatever is chosen. The logo follows a

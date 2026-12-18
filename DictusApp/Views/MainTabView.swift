@@ -422,9 +422,14 @@ struct MainTabView: View {
         // The Pro accent colour (#1186) is drawn only while Pro is active: a trial that ends
         // or a purchase that lands repaints the app without a relaunch. On the ZStack for the
         // same reason: the launch's entitlement scan lands about a second in, often behind
-        // the preparation screen or the cold-start overlay (#1290).
+        // the preparation screen or the cold-start overlay (#1290). The ping repaints a
+        // keyboard left on screen in another app (`AccentRefresh`), as a colour change does.
+        // `preview(nil)` rather than `reload()`: a purchase that lands while a free user
+        // tries a colour in Appearance drops that preview, so the app draws the stored colour
+        // the keyboard is pinged to draw. With no preview it is a plain reload.
         .onChange(of: proStatus.isProActive) { _, _ in
-            AccentTheme.shared.reload()
+            AccentTheme.shared.preview(nil)
+            DarwinNotificationCenter.post(DarwinNotificationName.accentChanged)
         }
         // A Live Activity tap brings Home forward: the note opens over Home, and closing it
         // leaves the user there.

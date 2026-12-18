@@ -1702,17 +1702,6 @@
         }
       }
     },
-    "Dictation stats on Home" : {
-      "comment" : "Settings › Keyboard › Experiments: toggle for the dictation figure on Home (#728).",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Statistiques de dictée sur l’Accueil"
-          }
-        }
-      }
-    },
     "Dictus blue" : {
       "comment" : "Settings › App icon: the default icon, the brand blue (#1235).",
       "localizations" : {
@@ -2165,17 +2154,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Part des mots de votre Historique, selon la langue détectée dans le texte de chaque dictée."
-          }
-        }
-      }
-    },
-    "Shows the words you dictated over the last 7 days on Home, with the time saved, a detailed stats screen in Dictus Pro, and an image to share. Computed on this %@ only." : {
-      "comment" : "Settings › Keyboard › Experiments: footer of the dictation stats toggle (#728). The argument is « iPhone » or « iPad ».",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Affiche sur l’Accueil les mots dictés ces 7 derniers jours avec le temps gagné, un écran de statistiques détaillées dans Dictus Pro et une image à partager. Calculé sur cet %@ uniquement."
           }
         }
       }
@@ -6691,52 +6669,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aperçu, %@"
-          }
-        }
-      }
-    },
-    "Pro accent colors" : {
-      "comment" : "Settings › Keyboard › Experiments (#1186): switch that adds Appearance to Settings. TestFlight and Debug builds only.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pro-Akzentfarben"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Colores de acento Pro"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couleurs d’accent Pro"
-          }
-        }
-      }
-    },
-    "Pro accent colors: Appearance in Settings, where Dictus Pro subscribers pick their color. TestFlight and Debug builds only." : {
-      "comment" : "Settings › Keyboard › Experiments (#1186): footer under the Pro accent colors switch.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pro-Akzentfarben: die Seite Erscheinungsbild in den Einstellungen, auf der Dictus-Pro-Abonnenten ihre Farbe wählen. Nur in TestFlight- und Debug-Builds."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Colores de acento Pro: la página Apariencia en Ajustes, donde quien está suscrito a Dictus Pro elige su color. Solo en compilaciones TestFlight y Debug."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couleurs d’accent Pro : la page Apparence dans Réglages, où un abonné Dictus Pro choisit sa couleur. Builds TestFlight et Debug uniquement."
           }
         }
       }
