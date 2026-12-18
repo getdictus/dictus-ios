@@ -88,6 +88,16 @@ struct AppearanceSettingsView: View {
             // A user without Pro leaves with the colour they had: the blue.
             AccentTheme.shared.preview(nil)
         }
+        .onChange(of: proStatus.isProActive) { _, isPro in
+            // Pro landing on this screen: the ring goes back to the saved colour, the one
+            // the app now draws (`MainTabView` drops the preview). Pro ending: the colour
+            // shown becomes a preview again, as on a visit without Pro.
+            if isPro {
+                shown = settings.palette
+            } else {
+                AccentTheme.shared.preview(choice(shown))
+            }
+        }
     }
 
     // MARK: - Tiles

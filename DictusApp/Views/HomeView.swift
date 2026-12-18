@@ -389,9 +389,9 @@ struct HomeView: View {
                 tryModelCard
             }
 
-            // The free dictation figure (#728), behind its Experiments switch. Absent, not
-            // empty, while the switch is off or the last seven days hold nothing: the
-            // stack then lays out exactly as it did without it.
+            // The free dictation figure (#728), on every build. Absent, not empty, while
+            // the last seven days hold nothing: the stack then lays out exactly as it did
+            // without it.
             if let dictationStats, dictationStats.showsHomeFigure {
                 HomeStatsCard(
                     stats: dictationStats,
