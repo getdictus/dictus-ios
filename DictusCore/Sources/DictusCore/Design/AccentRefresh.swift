@@ -36,26 +36,38 @@ public final class AccentRefresh {
     private let reload: () -> Bool
     private let observe: (@escaping () -> Void) -> Void
     private let log: (Reason, Bool) -> Void
-    private let readState: () -> AppGroupReadState
-    private let logSkip: (Reason, AppGroupReadState) -> Void
+    private let readCheck: () -> ReadCheck
+    private let logSkip: (Reason, String) -> Void
 
     /// - Parameters:
     ///   - reload: rereads the colour and says whether it changed (`AccentTheme.reload()`).
     ///   - observe: registers the handler for the app's ping, on the main thread.
     ///   - log: one line per reread worth keeping (`shouldLog`).
-    ///   - readState: whether this process's App Group view can be trusted now
-    ///     (`AppGroupReadCheck`, #868).
-    ///   - logSkip: one line per reread skipped because the view is not trusted.
+    ///   - readCheck: whether this process's App Group view can be trusted now
+    ///     (`readCheck(fileAt:store:)`, #868).
+    ///   - logSkip: one line per reread skipped because the view is not trusted, with
+    ///     the reason.
     init(reload: @escaping () -> Bool,
          observe: @escaping (@escaping () -> Void) -> Void,
          log: @escaping (Reason, Bool) -> Void,
-         readState: @escaping () -> AppGroupReadState = { .trusted },
-         logSkip: @escaping (Reason, AppGroupReadState) -> Void = { _, _ in }) {
+         readCheck: @escaping () -> ReadCheck = { .trusted },
+         logSkip: @escaping (Reason, String) -> Void = { _, _ in }) {
         self.reload = reload
         self.observe = observe
         self.log = log
-        self.readState = readState
+        self.readCheck = readCheck
         self.logSkip = logSkip
+    }
+
+    /// Whether a reread can trust what the App Group returns.
+    enum ReadCheck: Equatable {
+        case trusted
+        /// Not trusted, with the reason as the skip line says it.
+        case untrusted(String)
+
+        init(_ state: AppGroupReadState) {
+            self = state == .trusted ? .trusted : .untrusted(AccentRefresh.describe(state))
+        }
     }
 
     /// Called at each keyboard `viewWillAppear`: listens for the app's ping (the first
@@ -90,9 +102,8 @@ public final class AccentRefresh {
     /// - Returns: whether the colour changed.
     @discardableResult
     func refresh(_ reason: Reason) -> Bool {
-        let state = readState()
-        guard state == .trusted else {
-            logSkip(reason, state)
+        if case .untrusted(let why) = readCheck() {
+            logSkip(reason, why)
             return false
         }
         let changed = reload()
@@ -118,6 +129,31 @@ public final class AccentRefresh {
         case .trusted: return "trusted"
         }
     }
+
+    /// The App Group read state of a process whose preferences file is at `url`, which
+    /// reads through `store`.
+    ///
+    /// WHY the file probe and not `UIApplication.isProtectedDataAvailable`: the keyboard
+    /// has no `UIApplication.shared`. The preferences file can be opened only after the
+    /// first unlock (`ProtectedDataProbe`), which answers the same question.
+    ///
+    /// WHY a file that exists but does not read is not trusted: `AppGroupReadCheck.state`
+    /// takes a nil file for a new install, which trusts the store. A file that is there but
+    /// fails to read or decode is no proof of a new install, and trusting the store then
+    /// is how the keyboard turned blue (#1303).
+    static func readCheck(fileAt url: URL?, store: AppGroupStore) -> ReadCheck {
+        let available = ProtectedDataProbe.canOpen(url)
+        let probed = ProbedProtectedData(isProtectedDataAvailable: available)
+        let file = available ? AppGroupReadCheck.fileValues(at: url) : nil
+        if available, file == nil, let url, FileManager.default.fileExists(atPath: url.path) {
+            return .untrusted("unreadableFile")
+        }
+        return ReadCheck(AppGroupReadCheck.state(of: store, protectedData: probed, fileValues: file))
+    }
+}
+
+private struct ProbedProtectedData: ProtectedDataAvailability {
+    let isProtectedDataAvailable: Bool
 }
 
 #if os(iOS)
@@ -144,33 +180,19 @@ public extension AccentRefresh {
                 details: "reason=\(reason.rawValue) changed=\(changed) palette=\(choice.palette.rawValue)"
             ))
         },
-        readState: { AccentRefresh.appGroupReadState() },
-        logSkip: { reason, state in
+        readCheck: {
+            AccentRefresh.readCheck(fileAt: ProtectedDataProbe.appGroupPreferencesURL, store: AppGroup.defaults)
+        },
+        logSkip: { reason, why in
             let choice = AccentTheme.shared.choice
             PersistentLog.log(.diagnosticProbe(
                 component: "AccentRefresh",
                 instanceID: "process",
                 action: "reload",
-                details: "reason=\(reason.rawValue) skipped=staleAppGroup state=\(AccentRefresh.describe(state)) "
+                details: "reason=\(reason.rawValue) skipped=staleAppGroup state=\(why) "
                     + "palette=\(choice.palette.rawValue)"
             ))
         }
     )
-
-    /// This process's App Group read state (`AppGroupReadCheck`, #868).
-    ///
-    /// WHY the file probe and not `UIApplication.isProtectedDataAvailable`: the keyboard
-    /// has no `UIApplication.shared`. The preferences file can be opened only after the
-    /// first unlock (`ProtectedDataProbe`), which answers the same question.
-    private static func appGroupReadState() -> AppGroupReadState {
-        let url = ProtectedDataProbe.appGroupPreferencesURL
-        let probed = ProbedProtectedData(isProtectedDataAvailable: ProtectedDataProbe.canOpen(url))
-        let file = probed.isProtectedDataAvailable ? AppGroupReadCheck.fileValues(at: url) : nil
-        return AppGroupReadCheck.state(of: AppGroup.defaults, protectedData: probed, fileValues: file)
-    }
-}
-
-private struct ProbedProtectedData: ProtectedDataAvailability {
-    let isProtectedDataAvailable: Bool
 }
 #endif
