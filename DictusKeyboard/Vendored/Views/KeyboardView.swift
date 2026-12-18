@@ -660,16 +660,11 @@ final internal class GiellaKeyboardView: UIView,
     /// UIKit's default hold, which the key popups have always used.
     private static let keyHoldDelay: TimeInterval = 0.5
 
-    /// The « Doigts simultanés » Experiments switch as it acts (#1089,
-    /// `KeyboardFeatureSettings.isSimultaneousTapsEffective`), read at each appearance like
-    /// `LongPressCursorMovementController.followsOwnFingerOnly`. On, each finger landing in
-    /// the same touch event as another types the key pressed before it in that event
-    /// (`handleTouches`); off, the keyboard reads a landing exactly as before the switch
-    /// existed. Main thread only.
-    static var typesEveryLandingFinger = KeyboardFeatureSettings.Defaults.simultaneousTaps
-
-    /// The keys typed on landing (above) for fingers still down: no hold on them opens a
-    /// popup until their finger lifts (#1089). Empty with the switch off.
+    /// The keys typed on landing for fingers still down (#1089): each finger landing in the
+    /// same touch event as another types the key pressed before it in that event
+    /// (`handleTouches`), and no hold on that key opens a popup until its finger lifts.
+    /// Always, with no switch since « Doigts simultanés » left the Experiments menu (Pierre,
+    /// 2026-12-18).
     private var typedOnLanding = TypedOnLanding<UITouch, KeyType>()
 
     // MARK: - Input handling
@@ -1066,8 +1061,8 @@ final internal class GiellaKeyboardView: UIView,
 
     override func touchesBegan(_ touches: Set<UITouch>, with _: UIEvent?) {
         // « Trackpad : un seul doigt » (#950): a finger landing while the trackpad is on is
-        // ignored altogether, its haptic included. Off, it still gets the haptic below.
-        if let trackpad = longpressController as? LongPressCursorMovementController, trackpad.followsOwnFingerOnly { return }
+        // ignored altogether, its haptic included.
+        if longpressController is LongPressCursorMovementController { return }
 
         // Fire haptic on touchDown for ALL keys (not just triggersOnTouchDown).
         // The delegate's didTriggerKey() may fire on touchUp for input keys,
@@ -1118,11 +1113,11 @@ final internal class GiellaKeyboardView: UIView,
     private func handleTouches(_ touches: Set<UITouch>) {
         for touch in touches {
             // #1089: a finger landing in the same event as an earlier one of this loop replaced
-            // that finger's key untyped. With the switch on, the earlier key is typed first, as
+            // that finger's key untyped. Now the earlier key is typed first, as
             // when the fingers land a frame apart (`touchesBegan`), and before this finger's key
             // is read: typing a letter can turn the shifted page back to lower case.
             if let earlier = activeKey,
-               earlier.pending.isTyped(byLandingOf: touch, typesEveryFinger: Self.typesEveryLandingFinger) {
+               earlier.pending.isTyped(byLandingOf: touch) {
                 typeOnLanding(earlier)
                 if earlier.key.type.triggersOnTouchUp {
                     typedOnLanding.record(earlier.key.type, typedFor: earlier.touch)
