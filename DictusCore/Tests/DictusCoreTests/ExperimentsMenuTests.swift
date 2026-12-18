@@ -98,17 +98,14 @@ final class ExperimentsMenuTests: XCTestCase {
         }
     }
 
-    /// App keys: numbers in digits and the Pro accent switch, turned on.
+    /// The app key still on the menu, numbers in digits, turned on. The Pro accent colours
+    /// left the menu on 2026-12-18 and no longer read the build (`AccentSettingsTests`).
     func testAppSwitchesTurnedOnActInTestBuildsOnly() {
         KeyboardFeatureSettings(store: defaults, channel: .testBuild).spokenNumbersToDigits = true
-        defaults.set(true, forKey: AccentSettings.Keys.proPaletteSwitch)
-        defaults.set(AccentPalette.lavender.rawValue, forKey: AccentSettings.Keys.palette)
         for (distribution, expected) in [(debug, true), (testFlight, true), (appStore, false)] {
             let channel = distribution.channel
             XCTAssertEqual(KeyboardFeatureSettings(store: defaults, channel: channel).isSpokenNumbersToDigitsEffective,
                            expected, "numbers, \(distribution)")
-            XCTAssertEqual(AccentSettings.effective(store: defaults, channel: channel, isPro: true).palette == .lavender,
-                           expected, "Pro palette, \(distribution)")
         }
     }
 
