@@ -111,6 +111,8 @@ trackpad move pace=apple t=750.0 dt=0.0 dx=0.0 dy=0.0 path=4 speed=600 gain=2.18
 
 `experiments-trackpad-apple-pace.png`: Réglages → Expériences, « Trackpad : vitesse d'Apple » on.
 
+`experiments-header-on-trackpad.png` (2026-12-18, PR head after the merge of #1302 and the review fixes): the switch is the page's first, under its header « Désactivées par défaut. Ces fonctions peuvent changer ou disparaître. »
+
 ## Harness
 
 `harness/`: the #950 study's XCUITest runner (`probe/`, from `proofs/1169`) and the scripts
