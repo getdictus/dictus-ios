@@ -18,6 +18,11 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     /// KeyboardViewController.deinit; the singleton makes the leak benign.
     private let suggestionState = SuggestionState.shared
 
+    /// This controller's own `hasFullAccess`, for its toolbar's banner and its paste
+    /// offer (#1301): never another instance's, whatever `KeyboardState.controller` points
+    /// at. Lazy because `hasFullAccess` is not readable from a stored property's default.
+    private lazy var fullAccess = KeyboardFullAccess(controllerID: controllerID, isGranted: hasFullAccess)
+
     /// The giellakbd-ios UICollectionView keyboard, added as a direct UIKit subview.
     /// WHY not wrapped in UIViewRepresentable: SwiftUI recreates representable views
     /// on state changes, which would destroy/rebuild the UICollectionView and lose
@@ -251,9 +256,11 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         // the View struct creates a strong ref cycle through UIHostingController that
         // prevents stale controllers from deiniting across app-switches (#134).
         // The view accesses the controller through KeyboardState.shared.controller
-        // (weak), which is set in viewWillAppear below.
+        // (weak), which is set in viewWillAppear below. Full Access is the exception
+        // (#1301): that reference may point at another instance, or at none.
         let rootView = KeyboardRootView(
             controllerID: controllerID,
+            fullAccess: fullAccess,
             suggestionState: suggestionState,
             bridge: keyBridge,
             onLanguageChanged: { [weak self] newLang in
@@ -484,6 +491,7 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         // has to be in place first. Nothing in the registration path reads it, so the
         // swap is an ordering change and not a behavioural one.
         KeyboardState.shared.controller = self
+        fullAccess.refresh(hasFullAccess)
         KeyboardState.shared.registerControllerAppearance(controllerID: controllerID)
         hasAppeared = true
         isAttached = true

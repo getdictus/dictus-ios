@@ -246,6 +246,16 @@ struct ToolbarView: View {
                 dictationBar
             }
         }
+        // #1301: which controller's Full Access decided the banner. Values only, nothing
+        // from the field.
+        .onChange(of: hasFullAccess, initial: true) { _, granted in
+            PersistentLog.log(.diagnosticProbe(
+                component: "ToolbarView",
+                instanceID: messageProbeControllerID,
+                action: "fullAccessBanner",
+                details: "hasFullAccess=\(granted) banner=\(!granted) controllerID=\(messageProbeControllerID)"
+            ))
+        }
         // 12 pt on the iPhone; on the iPad, Apple's key inset (#1181).
         .padding(.horizontal, metrics.sideMargin)
         // Push content down so the mic ring/glow doesn't get clipped by the

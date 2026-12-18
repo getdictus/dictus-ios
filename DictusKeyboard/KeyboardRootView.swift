@@ -22,6 +22,10 @@ import DictusCore
 /// pipeline for zero dead zones. Mixing UIKit keys + SwiftUI chrome gives us both.
 struct KeyboardRootView: View {
     let controllerID: String
+    /// Full Access as the controller that created this view sees it (#1301). Read for the
+    /// banner and the paste offer instead of `state.controller`, which is shared by every
+    /// keyboard instance and may point at another one, or at none.
+    @ObservedObject var fullAccess: KeyboardFullAccess
     @ObservedObject private var state = KeyboardState.shared
     @ObservedObject private var waveformDriver = KeyboardWaveformDriver.shared
     /// Everything Smart Mode: the armed mode's name, the discovery hint, and the
@@ -227,7 +231,7 @@ struct KeyboardRootView: View {
 
     private func toolbarView(metrics: KeyboardToolbarMetrics) -> some View {
         ToolbarView(
-            hasFullAccess: state.controller?.hasFullAccess ?? false,
+            hasFullAccess: fullAccess.isGranted,
             dictationStatus: state.dictationStatus,
             supportsDictation: state.supportsDictation,
             onMicTap: { state.startRecording() },
@@ -489,7 +493,7 @@ struct KeyboardRootView: View {
             // hidden controller recording it first would make the visible one skip.
             guard state.activeControllerID == controllerID, state.isKeyboardVisible,
                   suggestionState.suggestions.isEmpty,
-                  state.controller?.hasFullAccess == true,
+                  fullAccess.isGranted,
                   PasteOfferMoment.documentChanged.checksUnmovedClipboard
                     || UIPasteboard.general.changeCount != clipboardOffer.lastSeenChangeCount else { return }
             refreshPasteOffer()
@@ -619,7 +623,7 @@ struct KeyboardRootView: View {
     /// never the item itself, and nothing at all without Full Access.
     private func refreshPasteOffer() {
         offersPaste = clipboardOffer.isOffered(
-            hasFullAccess: state.controller?.hasFullAccess ?? false,
+            hasFullAccess: fullAccess.isGranted,
             pasteboard: Self.pasteboardSnapshot()
         )
         pasteOfferExpiry = offersPaste ? clipboardOffer.expiry() : nil
