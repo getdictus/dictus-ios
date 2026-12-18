@@ -29,11 +29,11 @@ final class AccentStaleAppGroupTests: XCTestCase {
         init(store: UserDefaults, isPro: Bool) {
             self.store = store
             self.isPro = isPro
-            choice = AccentSettings.effective(store: store, channel: .testBuild, isPro: isPro)
+            choice = AccentSettings.effective(store: store, isPro: isPro)
         }
 
         func reload() -> Bool {
-            let next = AccentSettings.effective(store: store, channel: .testBuild, isPro: isPro)
+            let next = AccentSettings.effective(store: store, isPro: isPro)
             guard next != choice else { return false }
             choice = next
             return true
@@ -46,7 +46,6 @@ final class AccentStaleAppGroupTests: XCTestCase {
         store.set(true, forKey: SharedKeys.hasCompletedOnboarding)
         store.set("fr", forKey: SharedKeys.language)
         store.set(true, forKey: SharedKeys.liveActivityEnabled)
-        store.set(true, forKey: AccentSettings.Keys.proPaletteSwitch)
         store.set(palette.rawValue, forKey: AccentSettings.Keys.palette)
         return store
     }
