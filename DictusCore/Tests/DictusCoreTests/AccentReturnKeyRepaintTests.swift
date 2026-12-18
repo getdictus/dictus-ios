@@ -1,0 +1,66 @@
+// DictusCore/Tests/DictusCoreTests/AccentReturnKeyRepaintTests.swift
+// The keyboard's acting return key repaints when the accent changes (#1305 review).
+//
+// WHY the source for the keyboard half: `KeyboardView` is the keyboard's and iOS-only, and
+// this suite runs on the Mac, so the call site is read, as in `AccentFillCallSiteTests`.
+// `AccentTheme` is iOS-only too: its notification is tested when the suite runs on the
+// iOS Simulator destination, and its call site on the Mac.
+import XCTest
+@testable import DictusCore
+
+final class AccentReturnKeyRepaintTests: XCTestCase {
+
+    /// The return key keeps the fill it was built with, and `updateReturnKey` returns early
+    /// on an unchanged field. A changed accent must reach the cell past that guard.
+    func testTheKeyboardRepaintsTheReturnKeyOnAnAccentChange() throws {
+        let keyboard = try source("DictusKeyboard/Vendored/Views/KeyboardView.swift")
+        XCTAssertTrue(keyboard.contains("selector: #selector(accentDidChange)"))
+        XCTAssertTrue(keyboard.contains("name: AccentTheme.didChange"))
+        XCTAssertTrue(keyboard.contains(
+            "@objc private func accentDidChange() { reconfigureReturnKey(returnKeyAppearance) }"))
+        let update = try XCTUnwrap(keyboard.range(of: "func updateReturnKey(_ appearance: ReturnKeyAppearance) {"))
+        let body = keyboard[update.upperBound...].prefix(250)
+        XCTAssertTrue(body.contains("guard appearance != returnKeyAppearance else { return }"))
+        XCTAssertTrue(body.contains("reconfigureReturnKey(appearance)"))
+    }
+
+    /// The post sits after the change, so an unchanged reload posts nothing.
+    func testTheThemePostsOnlyAfterAChange() throws {
+        let theme = try source("DictusCore/Sources/DictusCore/Design/AccentTheme.swift")
+        let reload = try XCTUnwrap(theme.range(of: "public func reload() -> Bool {"))
+        let body = String(theme[reload.upperBound...].prefix(500))
+        let guardRange = try XCTUnwrap(body.range(of: "guard next != choice else { return false }"))
+        let post = try XCTUnwrap(body.range(of: "NotificationCenter.default.post(name: Self.didChange, object: self)"))
+        XCTAssertLessThan(guardRange.lowerBound, post.lowerBound)
+    }
+
+    #if os(iOS)
+    func testAChangedChoicePostsOnceAndAnUnchangedOneNever() {
+        var stored = AccentChoice.shippedBlue
+        let theme = AccentTheme(read: { stored })
+        var posts = 0
+        let observer = NotificationCenter.default.addObserver(
+            forName: AccentTheme.didChange, object: theme, queue: nil) { _ in posts += 1 }
+        defer { NotificationCenter.default.removeObserver(observer) }
+
+        XCTAssertFalse(theme.reload())
+        XCTAssertEqual(posts, 0)
+        stored = AccentChoice(palette: .lavender)
+        XCTAssertTrue(theme.reload())
+        XCTAssertEqual(posts, 1)
+        XCTAssertFalse(theme.reload())
+        XCTAssertEqual(posts, 1)
+    }
+    #endif
+
+    /// The file's code, comment lines left out.
+    private func source(_ path: String) throws -> String {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        return try String(contentsOf: root.appendingPathComponent(path), encoding: .utf8)
+            .split(separator: "\n")
+            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
+            .joined(separator: "\n")
+    }
+}

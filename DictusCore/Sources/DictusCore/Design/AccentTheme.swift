@@ -77,6 +77,10 @@ public final class AccentTheme {
     /// The process's theme. Its first read happens on the first token drawn.
     public static let shared = AccentTheme(read: { AccentSettings().effective })
 
+    /// Posted when `reload()` or `preview(_:)` changes the choice. SwiftUI redraws on its own;
+    /// a UIKit view that caches a colour (the keyboard's acting return key) repaints on this.
+    public static let didChange = Notification.Name("dictus.accentThemeDidChange")
+
     /// The choice drawn now.
     public private(set) var choice: AccentChoice
 
@@ -121,6 +125,7 @@ public final class AccentTheme {
         cache[next] = nextColors
         choice = next
         colors = nextColors
+        NotificationCenter.default.post(name: Self.didChange, object: self)
         return true
     }
 
