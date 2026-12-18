@@ -332,6 +332,22 @@ final class TrackpadPaceTests: XCTestCase {
         XCTAssertEqual(gesture.state.layout.row(of: gesture.state.cursor), 4, "still on its row")
     }
 
+    /// A 1 pt jitter back along the line is not a turn (PR #1282's second review): at 120 Hz
+    /// from the middle of a 20 pt row, (0, 0) to (20, 0), (40, 0), then (39, -5). Taken as a
+    /// turn, the leg held that one move, read steep, and took the 5 pt of drift at full gain,
+    /// onto the row above; the drag before it is along the line and damps it.
+    func testAOnePointJitterBackIsNotATurn() {
+        var gesture = Rows.gesture()
+        XCTAssertEqual(gesture.state.layout.row(of: gesture.state.cursor), 4)
+        let points = [CGPoint(x: 20, y: 0), CGPoint(x: 40, y: 0), CGPoint(x: 39, y: -5)]
+        for (i, point) in points.enumerated() {
+            Rows.move(&gesture, to: point, at: 0.7 + Double(i) / 120)
+        }
+        XCTAssertEqual(gesture.lastVerticalGain, TrackpadCursor.slantDamping, "the drift is damped")
+        _ = gesture.lift(at: 0.7 + 0.1)
+        XCTAssertEqual(gesture.state.layout.row(of: gesture.state.cursor), 4, "still on its row")
+    }
+
     /// The gains the gesture reports (the Debug trace's) are the ones its move used: straight
     /// up at 1,000 pt/s, 2.75 along a line but 2.0 up and down; along a line, 0.5 up and down.
     func testTheGestureReportsTheGainsItMovedBy() {

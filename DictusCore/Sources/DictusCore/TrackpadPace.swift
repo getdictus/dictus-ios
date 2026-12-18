@@ -133,28 +133,50 @@ extension TrackpadCursor {
         return isMostlyAlong(dx: last.point.x - first.point.x, dy: last.point.y - first.point.y)
     }
 
+    /// How far the finger must go sideways, in points, both after a turn back along the line
+    /// and before it, for the turn to start a new leg. Under it, a move back is jitter.
+    static let minimumTurn: CGFloat = 4
+
     /// Where the finger's current leg starts in `path`: the sample where it last turned back
-    /// along the line (its moves sideways changed sign), or the path's first.
+    /// along the line (its moves sideways changed sign, by `minimumTurn` or more on each
+    /// side), or the path's first.
     ///
     /// WHY (PR #1282's review): the path's two ends cancel out on a drag that goes and comes
     /// back. 20 pt right twice, 20 pt back, then 20 pt back with 5 pt of drift ends where it
     /// started, so it read as straight up and took the drift at full gain, 14 pt, off a 20 pt
     /// row. The leg since the turn (40 pt back, 5 pt up) is mostly along a line. The speed
     /// still reads the whole path.
+    ///
+    /// WHY the minimum (PR #1282's second review): a thumb going right shakes back a point
+    /// now and then. Taken as a turn, the leg held that one move, 1 pt back and 5 pt up, read
+    /// it steep and took the drift at full gain, onto the row above. A move back under
+    /// `minimumTurn`, at the end of the path or inside it, joins the leg around it.
     static func legStart(of path: [Sample]) -> Int {
         var direction: CGFloat = 0
+        var legTravel: CGFloat = 0
+        var turnStart = 0
+        var turned: CGFloat = 0
         var start = path.count - 1
         while start > 0 {
             let step = path[start].point.x - path[start - 1].point.x
             if step != 0 {
-                if direction == 0 {
+                if direction == 0 || (step > 0) == (direction > 0) {
+                    // Along the leg: a short move back met on the way was jitter.
                     direction = step
-                } else if (step > 0) != (direction > 0) {
-                    break
+                    legTravel += abs(step) + turned
+                    turned = 0
+                } else if legTravel < minimumTurn {
+                    // The leg so far is jitter: the moves before it lead.
+                    direction = step
+                    legTravel += abs(step)
+                } else {
+                    if turned == 0 { turnStart = start }
+                    turned += abs(step)
+                    if turned >= minimumTurn { return turnStart }
                 }
             }
             start -= 1
         }
-        return start
+        return 0
     }
 }
