@@ -154,6 +154,39 @@ final class AccentStaleAppGroupTests: XCTestCase {
         XCTAssertEqual(theme.choice.palette, .mint)
     }
 
+    /// A plist whose directory the process cannot traverse: `fileExists` says false, as for
+    /// a new install, and only the read's error tells the two apart.
+    func testAFileBehindADeniedDirectoryIsNotTrusted() throws {
+        let install = try proInstall(palette: .mint)
+        let data = try PropertyListSerialization.data(
+            fromPropertyList: install.dictionaryRepresentation(), format: .binary, options: 0)
+        let url = try scratchFile(data)
+        let directory = url.deletingLastPathComponent()
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: directory.path)
+        addTeardownBlock {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: directory.path)
+        }
+        XCTAssertThrowsError(try Data(contentsOf: url), "the test needs a read that is denied")
+
+        XCTAssertEqual(AccentRefresh.readCheck(fileAt: url, store: try scratchStore()),
+                       .untrusted("unreadableFile"),
+                       "a denied read is not a new install")
+    }
+
+    func testOnlyANoSuchFileErrorIsANewInstall() throws {
+        let url = URL(fileURLWithPath: "/nonexistent/group.plist")
+        let store = try scratchStore()
+        func check(_ error: Error) -> AccentRefresh.ReadCheck {
+            AccentRefresh.readCheck(fileAt: url, store: store, read: { _ in throw error })
+        }
+        XCTAssertEqual(check(CocoaError(.fileReadNoSuchFile)), .trusted)
+        XCTAssertEqual(check(NSError(domain: NSPOSIXErrorDomain, code: Int(ENOENT))), .trusted)
+        XCTAssertEqual(check(CocoaError(.fileReadNoPermission)), .untrusted("unreadableFile"))
+        XCTAssertEqual(check(NSError(domain: NSPOSIXErrorDomain, code: Int(EACCES))), .untrusted("unreadableFile"))
+        XCTAssertEqual(check(NSError(domain: NSPOSIXErrorDomain, code: Int(EIO))), .untrusted("unreadableFile"))
+        XCTAssertEqual(check(CocoaError(.fileReadUnknown)), .untrusted("unreadableFile"))
+    }
+
     func testNoFileIsANewInstallAndTrusted() throws {
         let url = try scratchFile(nil)
         XCTAssertEqual(AccentRefresh.readCheck(fileAt: url, store: try scratchStore()), .trusted)

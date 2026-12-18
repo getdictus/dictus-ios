@@ -133,22 +133,50 @@ public final class AccentRefresh {
     /// The App Group read state of a process whose preferences file is at `url`, which
     /// reads through `store`.
     ///
-    /// WHY the file probe and not `UIApplication.isProtectedDataAvailable`: the keyboard
-    /// has no `UIApplication.shared`. The preferences file can be opened only after the
-    /// first unlock (`ProtectedDataProbe`), which answers the same question.
+    /// WHY a throwing read and not `fileExists` or `ProtectedDataProbe.canOpen`: those
+    /// answer false for a file the process cannot reach (a directory it cannot traverse)
+    /// exactly as for a file that is not there, and `AppGroupReadCheck.state` takes a nil
+    /// file for a new install, which trusts the store. Only the read's error tells them
+    /// apart (#1303, review of #1306). So only an explicit "no such file" is a new install.
+    /// A read denied (by permissions, or by data protection before the first unlock), any
+    /// other I/O error, or a file that does not decode keeps the colour already drawn
+    /// (`unreadableFile`).
     ///
-    /// WHY a file that exists but does not read is not trusted: `AppGroupReadCheck.state`
-    /// takes a nil file for a new install, which trusts the store. A file that is there but
-    /// fails to read or decode is no proof of a new install, and trusting the store then
-    /// is how the keyboard turned blue (#1303).
-    static func readCheck(fileAt url: URL?, store: AppGroupStore) -> ReadCheck {
-        let available = ProtectedDataProbe.canOpen(url)
-        let probed = ProbedProtectedData(isProtectedDataAvailable: available)
-        let file = available ? AppGroupReadCheck.fileValues(at: url) : nil
-        if available, file == nil, let url, FileManager.default.fileExists(atPath: url.path) {
+    /// - Parameter read: reads the file; a test injects its errors.
+    static func readCheck(
+        fileAt url: URL?,
+        store: AppGroupStore,
+        read: (URL) throws -> Data = { try Data(contentsOf: $0) }
+    ) -> ReadCheck {
+        let unlocked = ProbedProtectedData(isProtectedDataAvailable: true)
+        guard let url else {
+            return ReadCheck(AppGroupReadCheck.state(of: store, protectedData: unlocked, fileValues: nil))
+        }
+        let data: Data
+        do {
+            data = try read(url)
+        } catch where isNoSuchFile(error) {
+            return ReadCheck(AppGroupReadCheck.state(of: store, protectedData: unlocked, fileValues: nil))
+        } catch {
             return .untrusted("unreadableFile")
         }
-        return ReadCheck(AppGroupReadCheck.state(of: store, protectedData: probed, fileValues: file))
+        guard let file = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any] else {
+            return .untrusted("unreadableFile")
+        }
+        return ReadCheck(AppGroupReadCheck.state(of: store, protectedData: unlocked, fileValues: file))
+    }
+
+    /// Whether `error` says the file does not exist, and nothing else.
+    static func isNoSuchFile(_ error: Error) -> Bool {
+        let error = error as NSError
+        switch error.domain {
+        case NSCocoaErrorDomain:
+            return error.code == NSFileReadNoSuchFileError || error.code == NSFileNoSuchFileError
+        case NSPOSIXErrorDomain:
+            return error.code == Int(ENOENT)
+        default:
+            return false
+        }
     }
 }
 
