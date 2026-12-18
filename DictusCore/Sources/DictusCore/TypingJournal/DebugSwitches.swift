@@ -34,10 +34,11 @@ public struct DebugSwitches: Equatable, Sendable {
         self.source = source
     }
 
-    /// The App Group keys of the three switches, the Experiments page's
-    /// (`KeyboardFeatureSettings`).
+    /// The App Group keys of the switches behind the line (`KeyboardFeatureSettings`).
+    /// Adaptive touch has none since it left the Experiments menu (Pierre, 2026-12-18): it
+    /// acts whenever spatial autocorrect does.
     public static let keys = [
-        SharedKeys.keyboardSpatialAutocorrect, SharedKeys.keyboardAdaptiveTouch, SharedKeys.keyboardBilingualAutocorrect
+        SharedKeys.keyboardSpatialAutocorrect, SharedKeys.keyboardBilingualAutocorrect
     ]
 
     /// `appGroup` when `defaults` holds any of `keys`, else `default`.

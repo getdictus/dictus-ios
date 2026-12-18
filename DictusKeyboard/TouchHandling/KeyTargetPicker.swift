@@ -98,7 +98,7 @@ final class KeyTargetPicker {
 /// milliseconds that have no place on the keystroke path.
 enum KeyTargetPriors {
     private static var cached: (language: SupportedLanguage, prior: NextLetterPrior)?
-    /// A load still running when the feature goes off must not map the dictionary again.
+    /// A load overtaken by a newer one (another language) must not be cached.
     private static var loads = KeyTargetLoadGate()
     private static let queue = DispatchQueue(label: "com.pivi.dictus.keytargets-load", qos: .userInitiated)
 
@@ -118,11 +118,5 @@ enum KeyTargetPriors {
                 completion(prior)
             }
         }
-    }
-
-    /// Drops the mapping, when the feature is off: memory is then what it was without it.
-    static func release() {
-        loads.cancel()
-        cached = nil
     }
 }

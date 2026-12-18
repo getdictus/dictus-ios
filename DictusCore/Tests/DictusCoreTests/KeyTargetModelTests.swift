@@ -275,15 +275,14 @@ final class KeyTargetModelTests: XCTestCase {
         XCTAssertEqual(reads, 2)
     }
 
-    /// A load the switch overtook completes as stale: turning the feature off, or a newer
-    /// request, invalidates every earlier ticket.
-    func testTheLoadGateTurnsAwayALoadTheSwitchOvertook() {
+    /// A load a newer request overtook completes as stale: the newer request invalidates
+    /// every earlier ticket.
+    func testTheLoadGateTurnsAwayALoadANewerRequestOvertook() {
         var gate = KeyTargetLoadGate()
         let first = gate.begin()
         XCTAssertTrue(gate.isCurrent(first))
-        gate.cancel()
-        XCTAssertFalse(gate.isCurrent(first), "switched off while loading: nothing installed")
         let second = gate.begin()
+        XCTAssertFalse(gate.isCurrent(first), "replaced while loading: nothing installed")
         let third = gate.begin()
         XCTAssertFalse(gate.isCurrent(second), "a newer request replaces it")
         XCTAssertTrue(gate.isCurrent(third))
@@ -401,44 +400,5 @@ final class KeyTargetModelTests: XCTestCase {
         for prefix in ["t", "te", "e", "et", "x", "xa"] {
             XCTAssertEqual(synthetic.mass(f(prefix)).value, synthetic.walk(f(prefix)).value, prefix)
         }
-    }
-
-    // MARK: - The switch
-
-    /// An Experiments switch (#1203's rule, `ExperimentsMenu.value`): off by default; a Debug
-    /// or TestFlight build acts on the stored choice; the App Store build reads the default,
-    /// whatever is stored, and writes nothing.
-    func testTheSwitchFollowsTheExperimentsMenuRule() throws {
-        let suite = "dictus.tests.keyTargets"
-        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
-        store.removePersistentDomain(forName: suite)
-        defer { store.removePersistentDomain(forName: suite) }
-
-        XCTAssertEqual(SharedKeys.keyboardKeyTargets, "dictus.keyboard.keyTargets")
-        XCTAssertFalse(KeyboardFeatureSettings.Defaults.keyTargets)
-        let debug = KeyboardFeatureSettings(store: store, channel: .testBuild, configuration: .debug)
-        let testFlight = KeyboardFeatureSettings(store: store, channel: .testBuild, configuration: .release)
-        let appStore = KeyboardFeatureSettings(store: store, channel: .appStore, configuration: .release)
-        for settings in [debug, testFlight, appStore] {
-            XCTAssertFalse(settings.isKeyTargetsEffective, "off by default")
-        }
-        XCTAssertNil(store.object(forKey: SharedKeys.keyboardKeyTargets), "reading the default stores nothing")
-
-        debug.keyTargets = true
-        XCTAssertTrue(debug.isKeyTargetsEffective, "Debug: the stored choice")
-        XCTAssertTrue(testFlight.isKeyTargetsEffective, "TestFlight: the stored choice")
-        XCTAssertFalse(appStore.isKeyTargetsEffective, "App Store: the default, whatever is stored")
-        XCTAssertEqual(store.object(forKey: SharedKeys.keyboardKeyTargets) as? Bool, true, "the choice is kept, not reset")
-    }
-
-    /// The keyboard reads the channel the app recorded: nothing recorded reads as the App
-    /// Store, so the switch is at its default there.
-    func testTheKeyboardWithNoRecordedChannelReadsTheDefault() throws {
-        let suite = "dictus.tests.keyTargets.keyboard"
-        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
-        store.removePersistentDomain(forName: suite)
-        defer { store.removePersistentDomain(forName: suite) }
-        store.set(true, forKey: SharedKeys.keyboardKeyTargets)
-        XCTAssertFalse(KeyboardFeatureSettings.forKeyboard(store: store).isKeyTargetsEffective)
     }
 }
