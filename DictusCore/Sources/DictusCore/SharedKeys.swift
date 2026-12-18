@@ -65,10 +65,6 @@ public enum SharedKeys {
 
     /// Bool, default false: the space bar reads where the finger landed on each key (#1011).
     public static let keyboardSpatialAutocorrect = "dictus.keyboard.spatialAutocorrect"
-    /// Bool, default false: personal key centres for the spatial decoder (#1014). Has an
-    /// effect only with `keyboardSpatialAutocorrect` on — see
-    /// `KeyboardFeatureSettings.isAdaptiveTouchEffective`.
-    public static let keyboardAdaptiveTouch = "dictus.keyboard.adaptiveTouch"
     /// Bool, default false: the « Clavier iPad » Debug switch, Apple's iPad keyboard on an
     /// iPad (#1178, `PadKeyboardGeometry`). Read on iPad hardware only, in Debug builds only:
     /// off in Release whatever is stored. See `KeyboardFeatureSettings.isIPadLayoutEffective`.
@@ -119,22 +115,10 @@ public enum SharedKeys {
     /// kept, and an unknown word of five letters or more is not replaced by a far-fetched
     /// correction, `kiffe` → `livre` (#1078). See `KeyboardFeatureSettings.isFrenchEverydayWordsEffective`.
     public static let keyboardFrenchEverydayWords = "dictus.keyboard.frenchEverydayWords"
-    /// Bool, default false: the next word may correct the word before it, in French (#980):
-    /// `une machine a laver` -> `à laver`, `il ma dit` -> `m'a dit`. See
-    /// `KeyboardFeatureSettings.isRetroactiveCorrectionEffective`.
-    public static let keyboardRetroactiveCorrection = "dictus.keyboard.retroactiveCorrection"
-    /// Bool, default false: while the space bar is a trackpad, only the finger that started it
-    /// moves the cursor or ends it; any other finger is ignored (#950). See
-    /// `KeyboardFeatureSettings.isTrackpadOwnFingerEffective`.
-    public static let keyboardTrackpadOwnFinger = "dictus.keyboard.trackpadOwnFinger"
     /// Bool, default false: the space-bar trackpad reads the finger's speed from its moves
     /// alone and keeps a drag along a line on that line, to go as far as Apple's (#1279). See
     /// `KeyboardFeatureSettings.isTrackpadApplePaceEffective`.
     public static let keyboardTrackpadApplePace = "dictus.keyboard.trackpadApplePace"
-    /// Bool, default false: fingers that land on letters in the same frame each type their
-    /// letter; off, only the last one does (#1089). See
-    /// `KeyboardFeatureSettings.isSimultaneousTapsEffective`.
-    public static let keyboardSimultaneousTaps = "dictus.keyboard.simultaneousTaps"
     /// Bool, default false: Apple's key plane on the iPhone Duo, read from the keyboard's own
     /// screen (#1157). Debug builds only, off in Release whatever is stored. See
     /// `KeyboardFeatureSettings.isDuoKeyPlaneEffective`.
@@ -143,9 +127,6 @@ public enum SharedKeys {
     /// the height Apple's rows need there (#1158). Debug builds only, off in Release whatever is
     /// stored. See `KeyboardFeatureSettings.isDuoGridHeightsEffective`.
     public static let keyboardDuoGridHeights = "dictus.keyboard.duoGridHeights"
-    /// Bool, default false: a tap near the edge between two letters types the one the word
-    /// being typed needs next (#949). Read through `KeyboardFeatureSettings.isKeyTargetsEffective`.
-    public static let keyboardKeyTargets = "dictus.keyboard.keyTargets"
     /// Bool, default false (joined): the ☰ panel's « Joint » / « Séparé » choice (#1190),
     /// offered on every foldable iPhone. Acts only on the Duo open upright (`DuoSplitKeyboard`).
     public static let keyboardDuoSplitSelected = "dictus.keyboard.duoSplitSelected"
@@ -595,12 +576,34 @@ public enum SharedKeys {
     /// the switch on keeps the choice they made; clearing it only leaves no stale `true` behind.
     static let retiredKeyboardDuoSplit = "dictus.keyboard.duoSplit"
 
+    // The five Experiments switches validated by Pierre on 2026-12-18 and now always on for
+    // everyone, on every build: their behaviour is the keyboard's only one, so nothing reads
+    // them. A tester who had turned one off gets the feature like everyone else; clearing the
+    // key only leaves no stale value behind.
+
+    /// « Adaptive touch » (#1014). It still acts only while spatial autocorrect does
+    /// (`KeyboardFeatureSettings.isAdaptiveTouchEffective`); what it learned is kept.
+    static let retiredKeyboardAdaptiveTouch = "dictus.keyboard.adaptiveTouch"
+    /// « Fix the previous word » (#980).
+    static let retiredKeyboardRetroactiveCorrection = "dictus.keyboard.retroactiveCorrection"
+    /// « Predictive key targets » (#949).
+    static let retiredKeyboardKeyTargets = "dictus.keyboard.keyTargets"
+    /// « Trackpad: one finger only » (#950).
+    static let retiredKeyboardTrackpadOwnFinger = "dictus.keyboard.trackpadOwnFinger"
+    /// « Simultaneous fingers » (#1089).
+    static let retiredKeyboardSimultaneousTaps = "dictus.keyboard.simultaneousTaps"
+
     /// Every key no live code reads, cleared once per app launch.
     static let retiredKeys = [
         retiredAppleFMExtensionProbeArmed,
         retiredDefaultKeyboardLayer,
         retiredKeyboardMode,
-        retiredKeyboardDuoSplit
+        retiredKeyboardDuoSplit,
+        retiredKeyboardAdaptiveTouch,
+        retiredKeyboardRetroactiveCorrection,
+        retiredKeyboardKeyTargets,
+        retiredKeyboardTrackpadOwnFinger,
+        retiredKeyboardSimultaneousTaps
     ]
 
     /// Remove the retired keys above. Called from DictusApp's launch, which is the
