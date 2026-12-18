@@ -9,13 +9,13 @@ import DictusCore
 /// confirms with its own alert, which no public API hides. Without Pro the icons are shown
 /// but locked.
 ///
-/// Reached from the Appearance screen, so only while the Pro palette switch is on in a test
-/// build. Turning that switch off brings the primary icon back (`AppIconSwitcher`).
+/// Reached from the Appearance screen, on every build. Pro ending brings the primary icon
+/// back (`AppIconSwitcher`).
 struct AppIconSettingsView: View {
 
     @EnvironmentObject private var proStatus: ProStatusManager
 
-    /// Observed through the shared App Group instance, as the accent switches are.
+    /// Observed through the shared App Group instance (`AccentSettings.switchStore`).
     @AppStorage(AppIconColor.storeKey, store: AccentSettings.switchStore)
     private var chosen: AppIconColor = .dictusBlue
 
