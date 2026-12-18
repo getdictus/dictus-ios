@@ -17,6 +17,11 @@ final class RetiredKeysTests: XCTestCase {
         "dictus.keyboard.trackpadOwnFinger",
         "dictus.keyboard.simultaneousTaps"
     ]
+    /// The two app Experiments switches retired on 2026-12-18, their features on for everyone.
+    private let retiredAppSwitches = [
+        "dictus.experiments.dictationStats",
+        "dictus.accent.proPaletteEnabled"
+    ]
 
     private var defaults: UserDefaults? {
         UserDefaults(suiteName: AppGroup.identifier)
@@ -38,6 +43,10 @@ final class RetiredKeysTests: XCTestCase {
         defaults?.removeObject(forKey: keyboardDuoSplit)
         defaults?.removeObject(forKey: SharedKeys.keyboardDuoSplitSelected)
         for key in graduatedSwitches { defaults?.removeObject(forKey: key) }
+        for key in retiredAppSwitches { defaults?.removeObject(forKey: key) }
+        defaults?.removeObject(forKey: SharedKeys.dictationTally)
+        defaults?.removeObject(forKey: AccentSettings.Keys.palette)
+        defaults?.removeObject(forKey: AppIconColor.storeKey)
         defaults?.removeObject(forKey: SharedKeys.language)
     }
 
@@ -95,6 +104,30 @@ final class RetiredKeysTests: XCTestCase {
         for key in graduatedSwitches {
             XCTAssertNil(defaults?.object(forKey: key), key)
         }
+    }
+
+    /// Pierre, 2026-12-18: « Dictation stats on Home » and « Pro accent colors » are gone, their
+    /// features on for everyone on every build. Their stored values are cleared; the tally,
+    /// the subscriber's colour and their app icon are kept.
+    func testClearRemovesTheTwoRetiredAppSwitchesAndKeepsWhatTheyGated() {
+        XCTAssertEqual([SharedKeys.retiredExperimentDictationStats, SharedKeys.retiredAccentProPaletteSwitch],
+                       retiredAppSwitches)
+        for key in retiredAppSwitches {
+            XCTAssertTrue(SharedKeys.retiredKeys.contains(key), key)
+            defaults?.set(true, forKey: key)
+        }
+        defaults?.set(["2026-12-18": ["words": 12, "audioSeconds": 5]], forKey: SharedKeys.dictationTally)
+        defaults?.set(AccentPalette.lavender.rawValue, forKey: AccentSettings.Keys.palette)
+        defaults?.set(AppIconColor.lagoon.rawValue, forKey: AppIconColor.storeKey)
+
+        SharedKeys.clearRetiredKeys()
+
+        for key in retiredAppSwitches {
+            XCTAssertNil(defaults?.object(forKey: key), key)
+        }
+        XCTAssertNotNil(defaults?.object(forKey: SharedKeys.dictationTally))
+        XCTAssertEqual(defaults?.string(forKey: AccentSettings.Keys.palette), "lavender")
+        XCTAssertEqual(defaults?.string(forKey: AppIconColor.storeKey), "lagoon")
     }
 
     func testClearKeepsLiveKeys() {

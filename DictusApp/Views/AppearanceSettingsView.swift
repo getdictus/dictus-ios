@@ -6,8 +6,9 @@ import DictusCore
 /// A live preview (the logo, the top of the keyboard, the Dynamic Island, a button) over a
 /// grid of gradient tiles: blue, six pastels and slate. No free colour picker (#1248).
 ///
-/// Reached from Settings only while the Pro palette switch is on in a test build
-/// (`AccentSettings.areSwitchesAvailable`, the Experiments page).
+/// Listed in Settings on every build, the App Store one included, since the « Couleurs
+/// d'accent Pro » Experiments switch was removed (Pierre, 2026-12-18). Without Pro the
+/// tiles can be tried but not kept.
 ///
 /// WHY the preview draws the live tokens: the keyboard part is the keyboard's own mic
 /// (`KeyboardToolbarPreview`), which reads the tokens and nothing else. So the whole app
@@ -22,11 +23,11 @@ struct AppearanceSettingsView: View {
     @EnvironmentObject private var proStatus: ProStatusManager
     @Environment(\.colorScheme) private var colorScheme
 
-    private let settings = AccentSettings.forThisProcess()
+    private let settings = AccentSettings()
 
     /// The colour the preview and the selection ring show: a subscriber's stored colour, or
     /// the one a user without Pro is trying.
-    @State private var shown = AccentSettings.forThisProcess().palette
+    @State private var shown = AccentSettings().palette
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 4)
 
@@ -296,11 +297,11 @@ private extension AccentPalette {
 }
 
 extension AccentSettings {
-    /// The one App Group instance the accent switches are observed through, in Settings and
-    /// on the Experiments page.
+    /// The one App Group instance the app icon setting is observed through, on the
+    /// Appearance screen and the App icon screen.
     ///
     /// WHY one shared instance: `@AppStorage` observes the instance it is given, and a write
-    /// through another `UserDefaults(suiteName:)` of the same suite did not reach it. The
-    /// Appearance row stayed hidden after the switch was turned on, until a relaunch.
+    /// through another `UserDefaults(suiteName:)` of the same suite did not reach it (seen
+    /// with the removed Pro palette switch: the Appearance row stayed hidden until a relaunch).
     static let switchStore = UserDefaults(suiteName: AppGroup.identifier)
 }

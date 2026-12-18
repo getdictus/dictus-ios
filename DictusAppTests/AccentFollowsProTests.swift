@@ -18,7 +18,7 @@ final class AccentFollowsProTests: XCTestCase {
 
     /// Everything `AccentSettings.effective` and the preparation screen read.
     private static let keys = [
-        AccentSettings.Keys.palette, AccentSettings.Keys.proPaletteSwitch, SharedKeys.proActive,
+        AccentSettings.Keys.palette, SharedKeys.proActive,
         SharedKeys.proTrialStartedAt, SharedKeys.proTrialEndsAt, SharedKeys.debugProEntitlementForced,
         SharedKeys.activeModel
     ]
@@ -32,7 +32,6 @@ final class AccentFollowsProTests: XCTestCase {
             defaults.removeObject(forKey: key)
         }
         defaults.set(Self.proColour.palette.rawValue, forKey: AccentSettings.Keys.palette)
-        defaults.set(true, forKey: AccentSettings.Keys.proPaletteSwitch)
         // A model nobody has, so nothing but this test ends the preparation screen.
         defaults.set(Self.modelID, forKey: SharedKeys.activeModel)
     }

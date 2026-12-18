@@ -515,10 +515,6 @@ public enum SharedKeys {
     /// not, from the first dictation on 2.0.0. Integers only, never text. See
     /// `DictationTally`.
     public static let dictationTally = "dictus.dictationTally"
-    /// Bool, default false: the dictation stats (#728) on Home, their Pro screen and their
-    /// share image. An Experiments switch: off, and unreachable, in the App Store build.
-    /// See `KeyboardFeatureSettings.isDictationStatsEffective`.
-    public static let experimentDictationStats = "dictus.experiments.dictationStats"
 
     // MARK: - Speech engine choice
     /// String: which engine the app dictates with, "model" (the downloaded
@@ -589,6 +585,17 @@ public enum SharedKeys {
     /// « Simultaneous fingers » (#1089).
     static let retiredKeyboardSimultaneousTaps = "dictus.keyboard.simultaneousTaps"
 
+    // Two app Experiments switches retired by Pierre on 2026-12-18, their features on for
+    // everyone on every build, the App Store one included. Nothing reads them; clearing the
+    // key only leaves no stale value behind.
+
+    /// « Dictation stats on Home » (#728): Home's figure, the Pro stats screen and the share
+    /// image show for everyone. The tally they read (`dictationTally`) is kept.
+    static let retiredExperimentDictationStats = "dictus.experiments.dictationStats"
+    /// « Pro accent colors » (#1186): a Pro subscriber's colour (`AccentSettings.Keys.palette`)
+    /// and app icon (`AppIconColor.storeKey`) act without it; both choices are kept.
+    static let retiredAccentProPaletteSwitch = "dictus.accent.proPaletteEnabled"
+
     /// Every key no live code reads, cleared once per app launch.
     static let retiredKeys = [
         retiredAppleFMExtensionProbeArmed,
@@ -599,7 +606,9 @@ public enum SharedKeys {
         retiredKeyboardRetroactiveCorrection,
         retiredKeyboardKeyTargets,
         retiredKeyboardTrackpadOwnFinger,
-        retiredKeyboardSimultaneousTaps
+        retiredKeyboardSimultaneousTaps,
+        retiredExperimentDictationStats,
+        retiredAccentProPaletteSwitch
     ]
 
     /// Remove the retired keys above. Called from DictusApp's launch, which is the
