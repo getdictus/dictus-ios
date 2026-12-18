@@ -111,6 +111,17 @@ class DictationCoordinator: ObservableObject {
     /// dictation, or a full history the record fell straight out of.
     var polishHandoffHistoryID: UUID?
 
+    /// The keyboard has left for a document this hand-off can no longer reach, and the
+    /// Island was parked on standby (#532). The hand-off stays open for the final post,
+    /// which brings the polished text to the card and the history, and shows the real
+    /// ending on the Island from that parked pill. The watchdog and a late
+    /// `polishWillRun` do not touch the parked pill. Cleared with `polishHandoffSession`.
+    var polishHandoffDisplayConcluded = false
+
+    /// The Island a keyboard hand-off drives (#532). The Live Activity in the app; a
+    /// recorder in the hosted tests, which read what the hand-off sends.
+    var handoffIsland: PolishHandoffIsland = LiveActivityManager.shared
+
     /// Which dictation the app is currently in. Moves when one starts and when one
     /// is abandoned -- see `DictationSessionGeneration` for why both matter.
     private var sessionGeneration = DictationSessionGeneration()
@@ -1293,23 +1304,9 @@ class DictationCoordinator: ObservableObject {
             }
         }
 
-        // The reverse pair (#361 decision 6). The keyboard runs the polish engine
-        // now, and sets its own `.processing` stage locally — it draws the overlay.
-        // What it cannot reach from its process is the Live Activity, so these two
-        // notifications carry that and nothing else.
-        DarwinNotificationCenter.addObserver(for: DarwinNotificationName.polishWillRun) { [weak self] in
-            DispatchQueue.main.async {
-                guard let self, let session = self.polishHandoffSession,
-                      self.mayReport(session, "keyboard processing stage") else { return }
-                LiveActivityManager.shared.transitionToProcessing()
-            }
-        }
-
-        DarwinNotificationCenter.addObserver(for: DarwinNotificationName.polishDidFinish) { [weak self] in
-            DispatchQueue.main.async {
-                self?.polishHandoffFinished()
-            }
-        }
+        // The reverse direction (#361 decision 6): the keyboard's polish hand-off
+        // reporting back. Registered next to the handlers it drives.
+        observeKeyboardPolishHandoff()
     }
 
     /// Forward waveform energy data to App Group for the keyboard extension to display.

@@ -363,9 +363,10 @@ public enum LogEvent: Sendable {
     /// `stored` says what the App Group file holds and `status` summarizes it when it is valid.
     case adaptiveTouchStatus(on: Bool, stored: AdaptiveTouchStatus.Stored, status: AdaptiveTouchStatus?)
     /// The keyboard read whether "Fix the previous word" corrects the word before the one
-    /// the space bar commits (#980). `on` is `KeyboardFeatureSettings
-    /// .isRetroactiveCorrectionEffective`, read with `adaptiveTouchConfigured`; `trigger` as
-    /// above. Diagnostic for the Adaptive touch / retro A/B/A measurement, always logged.
+    /// the space bar commits (#980). `on` is `RetroactiveChoice.isOn` in the keyboard, always
+    /// true since the switch left the Experiments menu (Pierre, 2026-12-18), read with
+    /// `adaptiveTouchConfigured`; `trigger` as above. Diagnostic for the Adaptive touch /
+    /// retro A/B/A measurement, always logged.
     case retroactiveCorrectionConfigured(on: Bool, trigger: String)
     /// One keyboard session's counts, written when the keyboard goes away; none for a session
     /// that counted nothing (`TypingSessionCounters`). Keys, backspaces, corrections applied

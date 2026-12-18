@@ -372,14 +372,12 @@ final class KeyView: UIView {
         return returnKey.style.isAction ? Self.returnActionInk : theme.textColor
     }
 
-    /// The acting return key's glyph with « Couleurs d'accent Pro » on (#1248): the key's
-    /// own text colour while pressed, since the pastel's dark ink would vanish on the pressed
-    /// fill; the accent's ink at rest, read again so a colour picked while the keyboard
-    /// stays open never leaves the previous palette's ink on the new fill. Switch off, the
-    /// glyph stays as it was set up (white on the system blue).
+    /// The acting return key's glyph (#1248): the key's own text colour while pressed, since
+    /// a pastel's dark ink would vanish on the pressed fill; the accent's ink at rest, read
+    /// again so a colour picked while the keyboard stays open never leaves the previous
+    /// palette's ink on the new fill.
     private func refreshReturnGlyph() {
-        guard case .returnkey = key.type, returnKey.style.isAction, returnKey.isEnabled,
-              AccentTheme.shared.isProPaletteSwitchOn else { return }
+        guard case .returnkey = key.type, returnKey.style.isAction, returnKey.isEnabled else { return }
         let color = active ? theme.textColor : returnGlyphColor
         imageView?.tintColor = color
         if imageView == nil { label.textColor = color }
@@ -390,12 +388,11 @@ final class KeyView: UIView {
     /// Dictus greys.
     private static let offGlyphAlpha: CGFloat = 0.25
 
-    /// The acting return key. Apple's keyboard uses the system blue, and so does this key
-    /// by default. With « Couleurs d'accent Pro » on (#1248): the accent's fill, the same in
-    /// light and dark mode, Dictus blue #3D7EFF rather than the system blue, or the Pro colour.
-    static var returnActionColor: UIColor {
-        AccentTheme.shared.isProPaletteSwitchOn ? accentColor(\.surface) : .systemBlue
-    }
+    /// The acting return key: the accent's fill, the same in light and dark mode (#1248).
+    /// Dictus blue #3D7EFF rather than Apple's system blue, or a Pro subscriber's colour.
+    /// Behind the « Couleurs d'accent Pro » switch in test builds until it was removed
+    /// (Pierre, 2026-12-18); the system blue before that.
+    static var returnActionColor: UIColor { accentColor(\.surface) }
 
     /// The glyph on the acting return key: the accent's ink, white on blue.
     static var returnActionInk: UIColor { accentColor(\.onSurface) }

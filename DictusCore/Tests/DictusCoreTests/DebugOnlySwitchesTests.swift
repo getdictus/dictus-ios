@@ -149,18 +149,18 @@ final class DebugOnlySwitchesTests: XCTestCase {
         }
     }
 
-    /// Adaptive touch is unchanged: an experiment, off.
-    func testAdaptiveTouchIsUnchanged() {
-        XCTAssertFalse(settings(.release).isAdaptiveTouchEffective)
-        XCTAssertFalse(settings(.debug).isAdaptiveTouchEffective)
+    /// Adaptive touch is not one of the seven: no switch at all (Pierre, 2026-12-18), on in
+    /// both configurations while spatial autocorrect is.
+    func testAdaptiveTouchIsOnWithNoSwitchOfItsOwn() {
+        XCTAssertTrue(settings(.release).isAdaptiveTouchEffective)
+        XCTAssertTrue(settings(.debug).isAdaptiveTouchEffective)
     }
 
     /// Adaptive touch depends on the decoder as it acts: in Release a stored spatial off
     /// does not idle it, since the decoder runs anyway (the keyboard's bilingual engine reads
-    /// this, and the Experiments page uses the same rule).
+    /// this, and the Keyboard page uses the same rule).
     func testAdaptiveTouchFollowsTheEffectiveSpatialDecoder() {
         let release = settings(.release)
-        release.adaptiveTouch = true
         release.spatialAutocorrect = false
         XCTAssertTrue(release.isAdaptiveTouchEffective)
         XCTAssertTrue(KeyboardFeatureSettings.isSpatialAutocorrectEffective(stored: false, in: .release))

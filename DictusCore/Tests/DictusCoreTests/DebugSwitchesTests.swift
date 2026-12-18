@@ -30,7 +30,7 @@ final class DebugSwitchesTests: XCTestCase {
     func testTheSourceIsTheAppGroupOnceAnySwitchWasWritten() {
         XCTAssertEqual(DebugSwitches.source(of: keys, in: defaults), .default)
         // Written off still counts: the value read is the App Group's, not the default.
-        defaults.set(false, forKey: SharedKeys.keyboardAdaptiveTouch)
+        defaults.set(false, forKey: SharedKeys.keyboardBilingualAutocorrect)
         XCTAssertEqual(DebugSwitches.source(of: keys, in: defaults), .appGroup)
     }
 

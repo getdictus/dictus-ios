@@ -11,6 +11,7 @@ Each file has the same four sections: **Sub-features** (each with its own stable
 | [`dictation.keyboard`](dictation.keyboard.md) | Dictation from the keyboard | Gratuit | Yes with a model: a real recording of the Mac's mic, transcription, insertion, the undo state (the undo tap itself not driven) |
 | [`dictation.in-app`](dictation.in-app.md) | Dictation inside the app | Gratuit | Home state only; recording = the Mac's mic |
 | [`dictation.return-to-app`](dictation.return-to-app.md) | Return to the app you were typing in | Gratuit | Cold start only; return = device |
+| [`dictation.stats`](dictation.stats.md) | Dictation stats: Home figure, share, detail (every build, no switch) | Gratuit; detail Pro | Yes with the Debug seed; the share sheet reaches no messaging app |
 | [`models.transcription`](models.transcription.md) | Transcription models | Gratuit | Yes (download is real traffic); RAM gates no |
 | [`polish`](polish.md) | Polish | Gratuit, needs Apple Intelligence | Toggle only |
 | [`smart-modes`](smart-modes.md) | Smart Modes | Pro | Fan, Home ring and settings; no rewrite (no Apple Intelligence); the refusal message with Debug keys (#455) |
@@ -20,7 +21,7 @@ Each file has the same four sections: **Sub-features** (each with its own stable
 | [`typing.autocorrect`](typing.autocorrect.md) | Autocorrect and suggestions | Gratuit | Yes, keys by coordinate |
 | [`typing.learned-words`](typing.learned-words.md) | Learned words | Gratuit | Yes |
 | [`typing.swipe`](typing.swipe.md) | Swipe typing (on by default since 2.1, Réglages → Clavier) | Gratuit | Yes, `axe` strokes; timing and memory are device figures |
-| [`typing.key-targets`](typing.key-targets.md) | Predictive key targets (Experiments, test builds) | Gratuit | Yes, taps by coordinate; real fingers and timing are device figures |
+| [`typing.key-targets`](typing.key-targets.md) | Predictive key targets (every build, no switch) | Gratuit | Yes, taps by coordinate; real fingers and timing are device figures |
 | [`keyboard.languages`](keyboard.languages.md) | Keyboard languages and layouts | Gratuit | Yes |
 | [`keyboard.emoji`](keyboard.emoji.md) | Emoji | Gratuit | Yes |
 | [`keyboard.duo-split`](keyboard.duo-split.md) | iPhone Duo split keyboard (every build, chosen in the ☰ panel) | Gratuit | Yes on the Duo simulator with the hinge helper; two thumbs are a device check |
@@ -34,13 +35,14 @@ Out of the map on purpose: the "Developer" section of Réglages (Debug builds on
 
 ## All IDs
 
-Every ID in this map, in one table: the 21 features first, then their 153 sub-features (in the order of the feature files), then the 63 screens of [screens.md](screens.md) — 237 IDs in all. **Gratuit/Pro** is the tier of the feature the ID belongs to. **Spécifique iOS** is « oui » when the ID has no Android equivalent to compare against: the keyboard-to-app hand-off and Full Access (an iOS keyboard extension cannot record and must ask for Full Access), return to the host app, Apple Intelligence (polish), the Dynamic Island (Live Activity, stopping standby), and the App Group check.
+Every ID in this map, in one table: the 22 features first, then their 157 sub-features (in the order of the feature files), then the 64 screens of [screens.md](screens.md) — 243 IDs in all. **Gratuit/Pro** is the tier of the feature the ID belongs to. **Spécifique iOS** is « oui » when the ID has no Android equivalent to compare against: the keyboard-to-app hand-off and Full Access (an iOS keyboard extension cannot record and must ask for Full Access), return to the host app, Apple Intelligence (polish), the Dynamic Island (Live Activity, stopping standby), and the App Group check.
 
 | ID | Gratuit/Pro | Spécifique iOS |
 | --- | --- | --- |
 | [`dictation.keyboard`](dictation.keyboard.md) | Gratuit | non |
 | [`dictation.in-app`](dictation.in-app.md) | Gratuit | non |
 | [`dictation.return-to-app`](dictation.return-to-app.md) | Gratuit | oui |
+| [`dictation.stats`](dictation.stats.md) | Gratuit | non |
 | [`models.transcription`](models.transcription.md) | Gratuit | non |
 | [`polish`](polish.md) | Gratuit | oui |
 | [`smart-modes`](smart-modes.md) | Pro | non |
@@ -75,6 +77,9 @@ Every ID in this map, in one table: the 21 features first, then their 153 sub-fe
 | `dictation.from-widget` | Gratuit | non |
 | `return.swipe-back` | Gratuit | oui |
 | `return.auto-return` | Gratuit | oui |
+| `stats.home-figure` | Gratuit | non |
+| `stats.share` | Gratuit | non |
+| `stats.detail` | Pro | non |
 | `models.catalogue` | Gratuit | non |
 | `models.recommended` | Gratuit | non |
 | `models.download` | Gratuit | non |
@@ -181,6 +186,7 @@ Every ID in this map, in one table: the 21 features first, then their 153 sub-fe
 | `sounds.key-click` | Gratuit | non |
 | `live-activity.standby` | Gratuit | oui |
 | `live-activity.states` | Gratuit | oui |
+| `live-activity.not-inserted` | Gratuit | oui |
 | `live-activity.stop-standby` | Gratuit | oui |
 | `live-activity.controls` | Gratuit | oui |
 | `live-activity.toggle` | Gratuit | oui |
@@ -228,6 +234,7 @@ Every ID in this map, in one table: the 21 features first, then their 153 sub-fe
 | `app.onboarding.completion` | Gratuit | non |
 | `app.whats-new` | Gratuit | non |
 | `app.home` | Gratuit | non |
+| `app.stats` | Pro | non |
 | `app.home.smart-mode-ring` | Pro | non |
 | `app.recording` | Gratuit | non |
 | `app.history` | Pro | non |

@@ -121,6 +121,9 @@ struct SettingsView: View {
     /// Confirmation dialog for emptying the transcription history (#70).
     @State private var showClearHistoryConfirmation = false
 
+    /// What "Clear history" could not delete, for its alert (#1278).
+    @State private var clearHistoryFailure: HistoryDeletionFailure?
+
     /// Whether "Clear history" has anything to delete, polish journal included
     /// (#906). Kept in state because nothing publishes a change to the journal:
     /// refreshed when the screen appears, when the app comes back to the
@@ -211,16 +214,6 @@ struct SettingsView: View {
         )
     }
     #endif
-
-    /// The Pro palette switch (#1186), on the Experiments page. Observed so the Appearance
-    /// row comes and goes with it.
-    @AppStorage(AccentSettings.Keys.proPaletteSwitch, store: AccentSettings.switchStore)
-    private var proPaletteSwitch = AccentSettings.Defaults.proPaletteSwitch
-
-    /// The switch acts in test builds only (`AccentSettings`): the App Store never lists the row.
-    private var appearanceRowVisible: Bool {
-        proPaletteSwitch && AccentSettings.forThisProcess().areSwitchesAvailable
-    }
 
     // MARK: - Body
 
@@ -362,11 +355,11 @@ struct SettingsView: View {
                     .accessibilityIdentifier("settings.keyboard")
             }
 
-            if appearanceRowVisible {
-                Section {
-                    pageRow("Appearance", opens: .appearance)
-                        .accessibilityIdentifier("settings.appearance")
-                }
+            // The Pro accent colour (#1186): on every build since its Experiments switch
+            // was removed (Pierre, 2026-12-18).
+            Section {
+                pageRow("Appearance", opens: .appearance)
+                    .accessibilityIdentifier("settings.appearance")
             }
 
             // The switches of features under test (#1203): Debug and TestFlight builds only,
@@ -621,15 +614,15 @@ struct SettingsView: View {
             titleVisibility: .visible
         ) {
             Button("Delete all", role: .destructive) {
-                // Shared voice notes among them leave the keyboard too (#639).
-                VoiceNoteProcessor.shared.withdrawKeyboardDeliveries(history.records.map(\.id), reason: "historyCleared")
-                ClearHistory.run(history: history)
+                // Shared voice notes leave their queue and the keyboard too (#1278, #639).
+                clearHistoryFailure = VoiceNoteProcessor.shared.clearHistory()
                 refreshHasSomethingToClear()
             }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Every transcription saved on this device will be deleted. This cannot be undone.")
         }
+        .historyDeletionAlert($clearHistoryFailure)
     }
 
     /// A row that opens `page`: pushed in the single column, shown beside the list in the

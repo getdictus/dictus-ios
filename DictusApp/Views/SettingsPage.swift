@@ -10,7 +10,7 @@ import DictusCore
 /// from leading to one screen in one layout and another screen in the other.
 enum SettingsPage: Hashable {
     case keyboard
-    /// The Pro accent colour (#1186), listed only while its test switch is on.
+    /// The Pro accent colour (#1186), listed on every build.
     case appearance
     /// The switches of features under test (#1203), listed in Debug and TestFlight builds only
     /// (`ExperimentsMenu`).

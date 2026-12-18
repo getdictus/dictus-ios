@@ -50,7 +50,8 @@ struct DictusLiveActivity: Widget {
     /// is `LiveActivityRenderOwner`, tested in DictusCore per state combination.
     private func voiceNotes(_ context: ActivityViewContext<DictusLiveActivityAttributes>) -> VoiceNoteActivityContent? {
         let phase = LiveActivityStateMachine.Phase(rawValue: context.state.phase.rawValue) ?? .idle
-        guard LiveActivityRenderOwner.resolve(phase: phase, voiceNote: context.state.voiceNote) == .voiceNotes else {
+        guard LiveActivityRenderOwner.resolve(phase: phase, voiceNote: context.state.voiceNote,
+                                              notInserted: context.state.isNotInserted) == .voiceNotes else {
             return nil
         }
         return context.state.voiceNote
@@ -93,6 +94,12 @@ struct DictusLiveActivity: Widget {
             // and the colour of the trailing label do the distinguishing here.
             MiniLogoBars(levels: [0.25, 0.85, 0.25], animated: true, accent: accent)
                 .frame(width: 20, height: 14)
+        case .ready where context.state.isNotInserted:
+            // Kept, not typed (#532): a notice, so neither the green of "Done" nor the
+            // red of an error. Grey, like the keyboard's own messages (#313).
+            Image(systemName: "tray.and.arrow.down.fill")
+                .foregroundColor(.white.opacity(0.8))
+                .font(.system(size: 14))
         case .ready:
             Image(systemName: "checkmark.circle.fill")
                 .foregroundColor(Color(hex: 0x22C55E))
@@ -141,6 +148,15 @@ struct DictusLiveActivity: Widget {
             Image(systemName: "sparkles")
                 .foregroundColor(accent.highlight)
                 .font(.system(size: 14))
+        case .ready where context.state.isNotInserted:
+            // The fact the user did not expect, in the one place they can see without a
+            // long press. Where the text is goes in the expanded view and on the Lock
+            // Screen, which have the room for it.
+            Text("Not inserted")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundColor(.white.opacity(0.8))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         case .ready:
             Text("Done")
                 .font(.system(size: 14, weight: .semibold))
@@ -174,6 +190,10 @@ struct DictusLiveActivity: Widget {
             let levels = normalizedLevels(context.state.waveformLevels, count: 3)
             MiniLogoBars(levels: levels, animated: true, accent: accent)
                 .frame(width: 14, height: 12)
+        case .ready where context.state.isNotInserted:
+            Image(systemName: "tray.and.arrow.down.fill")
+                .foregroundColor(.white.opacity(0.8))
+                .font(.system(size: 12))
         case .ready:
             Image(systemName: "checkmark")
                 .foregroundColor(Color(hex: 0x22C55E))
@@ -241,6 +261,10 @@ struct DictusLiveActivity: Widget {
                     Text("Processing...")
                         .font(.system(size: 12))
                         .foregroundColor(accent.highlight)
+                case .ready where context.state.isNotInserted:
+                    Text("Not inserted")
+                        .font(.system(size: 12))
+                        .foregroundColor(.white.opacity(0.8))
                 case .ready:
                     Text("Transcription ready")
                         .font(.system(size: 12))
@@ -337,6 +361,24 @@ struct DictusLiveActivity: Widget {
         switch context.state.phase {
         case .recording:
             EmptyView()
+        case .ready where context.state.isNotInserted:
+            // The two facts in one line (#532): it was not typed, and where it is. The
+            // user's words follow, dimmer, so they can tell which dictation it was.
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Text kept in Dictus, not inserted")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundColor(.white.opacity(0.9))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                if let preview = context.state.transcriptionPreview {
+                    Text(verbatim: preview)
+                        .font(.system(size: 13))
+                        .foregroundColor(.white.opacity(0.6))
+                        .lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 8)
         case .ready:
             if let preview = context.state.transcriptionPreview {
                 Text(verbatim: preview)
@@ -404,6 +446,14 @@ struct DictusLiveActivity: Widget {
                     Text("Processing...")
                         .font(.system(size: 13))
                         .foregroundColor(accent.highlight)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                case .ready where context.state.isNotInserted:
+                    // The sentence, not the preview (#532): on a refusal the preview
+                    // alone reads as a dictation that landed.
+                    Text("Text kept in Dictus, not inserted")
+                        .font(.system(size: 13))
+                        .foregroundColor(.white.opacity(0.8))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 case .ready:
@@ -688,7 +738,7 @@ private struct VoiceNoteLockScreen: View {
 // MARK: - Accent (#1235)
 
 /// The accent colours the Live Activity draws: the brand blue, or a Dictus Pro
-/// subscriber's colour behind the « Couleurs d'accent Pro » switch.
+/// subscriber's colour.
 ///
 /// WHY read from the App Group at render time, and not passed in `ContentState`:
 /// iOS asks this extension to draw the activity again at every update the app pushes, so
@@ -724,7 +774,7 @@ struct ActivityAccent {
 
     /// The colours to draw now. A few App Group reads (`AccentSettings.effective`).
     static func current() -> ActivityAccent {
-        ActivityAccent(AccentSettings.forThisProcess().effective.liveActivitySwatch)
+        ActivityAccent(AccentSettings().effective.liveActivitySwatch)
     }
 }
 
