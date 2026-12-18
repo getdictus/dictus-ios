@@ -82,9 +82,22 @@ struct SpokenNumberRules {
         return digits(at: start - 1, gapBefore: start) != nil || digits(at: end, gapBefore: end) != nil
     }
 
+    /// Where a kept span ends once what belongs to it is taken too: its decimal part
+    /// ("virgule cinq") and its percent ("pour cent"), which would otherwise be rewritten
+    /// apart from it ("12 trois virgule 5 %", "12 trois pour 100").
+    private func keptEnd(after end: Int) -> Int {
+        var end = end
+        if end + 1 < words.count, words[end].key == lexicon.decimalMark, sentence.joinsNumber(end),
+           sentence.joinsNumber(end + 1), lexicon.isNumberWord(words[end + 1].key) {
+            end = spanEnd(from: end + 1)
+        }
+        if case let .percent(percentEnd) = trigger(at: end) { end = percentEnd }
+        return end
+    }
+
     private func span(at start: Int) -> Rewrite? {
         if lexicon.isNumberWord(words[start].key), touchesDigits(from: start) {
-            let end = spanEnd(from: start)
+            let end = keptEnd(after: spanEnd(from: start))
             return Rewrite(end: end, text: sentence.original(start..<end))
         }
         let pieces = pieces(from: start)
@@ -297,6 +310,11 @@ struct SpokenNumberRules {
               let day = englishDay(at: index) else {
             return nil
         }
+        // Digits after the day are its year ("December seven 2026"), or the rest of the day
+        // itself ("December twenty 5", "December twenty first 5"), which stays as written.
+        if let after = digits(at: day.end, gapBefore: day.end), after.count != 4 {
+            return Rewrite(end: day.end, text: sentence.original(index..<day.end))
+        }
         if day.end < words.count, sentence.joinsNumber(day.end), !touchesDigits(from: day.end) {
             let year = pieces(from: day.end)
             if let first = year.first, (1000...2999).contains(first.value) {
@@ -320,10 +338,6 @@ struct SpokenNumberRules {
             return Rewrite(end: index + 2, text: String(tens + unit))
         }
         guard let day = pieces(from: index).first, (1...31).contains(day.value) else { return nil }
-        // Digits after the day are its year ("December seven 2026"), or the rest of the day
-        // itself ("December twenty 5"), which stays as written.
-        let end = day.range.upperBound
-        if let after = digits(at: end, gapBefore: end), after.count != 4 { return nil }
         return Rewrite(end: day.range.upperBound, text: String(day.value))
     }
 
