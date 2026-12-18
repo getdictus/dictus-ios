@@ -33,15 +33,19 @@ final class VoiceNoteLinkBehindOverlayTests: XCTestCase {
     override func tearDown() async throws {
         endPreparation()
         VoiceNoteProcessor.shared.presentation = nil
+        // Runs whether the wait below succeeds or throws: a failed test must not leave its
+        // window, fake model or What's new version to the next one.
+        defer {
+            window?.isHidden = true
+            window = nil
+            for key in Self.keys { AppGroup.defaults.set(stored[key], forKey: key) }
+        }
         // The sheet closes before the window goes: a window hidden mid-dismissal keeps the
         // dismissal pending, and when it ends, SwiftUI writes nil into the shared
         // `presentation`, which can erase the next test's link (#1296's CI run).
         if let root = window?.rootViewController {
             try await waitUntil("the sheet closes") { !Self.presentsASheet(root) && !Self.aSheetIsClosing() }
         }
-        window?.isHidden = true
-        window = nil
-        for key in Self.keys { AppGroup.defaults.set(stored[key], forKey: key) }
     }
 
     func testALinkOpenedBehindThePreparationScreenOpensTheNoteWhenItCloses() async throws {
