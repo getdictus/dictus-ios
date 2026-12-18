@@ -47,6 +47,9 @@ struct RecordingOverlay: View {
     /// and a setting that cost them a dictation.
     var armedSmartMode: SmartMode?
 
+    /// The controller whose view drew this overlay, for the ghost-overlay probe (build 77).
+    var controllerID: String = "unknown"
+
     @State private var instanceID = String(UUID().uuidString.prefix(8))
 
     /// Adaptive foreground color -- dark on light keyboard, light on dark keyboard.
@@ -108,7 +111,7 @@ struct RecordingOverlay: View {
                 component: "RecordingOverlay",
                 instanceID: instanceID,
                 action: "onAppear",
-                details: "status=\(dictationStatus.rawValue) energyCount=\(waveformEnergy.count)"
+                details: "status=\(dictationStatus.rawValue) energyCount=\(waveformEnergy.count) controllerID=\(controllerID)"
             ))
             PersistentLog.log(.overlayBodyEvaluated(
                 status: dictationStatus.rawValue,

@@ -57,6 +57,10 @@ struct KeyboardRootView: View {
     /// layout is on screen.
     var onLayoutChanged: ((LayoutType, SupportedLanguage) -> Void)?
 
+    /// Ghost-overlay probe (build 77): told what this view presents when it first
+    /// appears. The controller logs it, once per instance.
+    var onFirstRender: ((KeyboardAreaMode) -> Void)?
+
     /// What the panel bar's Pro entry shows (#593): nothing, the brand pill, or the
     /// trial's two-day reminder.
     ///
@@ -370,7 +374,8 @@ struct KeyboardRootView: View {
                     // sticky mode safe, so naming a mode this dictation will not
                     // run is the one thing it must never do. It already draws
                     // nothing for Normal, and a mode that will not run *is* Normal.
-                    armedSmartMode: smartModes.effectiveMode
+                    armedSmartMode: smartModes.effectiveMode,
+                    controllerID: controllerID
                 )
             } else if presentedMode == .voiceNoteResult, let reader = voiceNotes.reader {
                 // The voice note reader (#637): the whole surface, toolbar band
@@ -523,6 +528,7 @@ struct KeyboardRootView: View {
                 action: "onAppear",
                 details: "status=\(state.dictationStatus.rawValue) visible=\(state.isKeyboardVisible) owner=\(state.activeControllerID ?? "none") controllerID=\(controllerID)"
             ))
+            onFirstRender?(presentedMode)
             // state.controller is set by KeyboardViewController.viewWillAppear to avoid
             // a strong ref cycle through the hosting view (#134). openURL must stay
             // here — it's a SwiftUI @Environment value, only capturable from a View.

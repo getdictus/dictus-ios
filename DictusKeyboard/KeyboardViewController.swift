@@ -172,8 +172,15 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     /// rather than one that is observed.
     private var didCountIntoLiveCensus = false
 
+    /// Ghost-overlay probes (build 77): when `viewDidLoad` ran, and whether this instance
+    /// has written its first-render line. Written once; the first-layout line rides on
+    /// `isFirstLayoutPass`.
+    private var viewDidLoadAt: CFTimeInterval = 0
+    private var didLogFirstRootRender = false
+
     override func viewDidLoad() {
         super.viewDidLoad()
+        viewDidLoadAt = CACurrentMediaTime()
         PersistentLog.source = "KBD"
         // #23. The swizzle is installed before `main` by a load-time constructor. This is
         // a retry for the case where the private class was not yet loaded then, and it
@@ -268,6 +275,11 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
             },
             onLayoutChanged: { [weak self] layout, language in
                 self?.handleLayoutChange(layout, for: language)
+            },
+            onFirstRender: { [weak self] presented in
+                guard let self, !self.didLogFirstRootRender else { return }
+                self.didLogFirstRootRender = true
+                self.logFirstFrame("firstRootRender", mode: presented, showsOverlay: presented == .recording)
             }
         )
         let hosting = UIHostingController(rootView: rootView)
@@ -749,6 +761,13 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         super.viewDidLayoutSubviews()
         if isFirstLayoutPass {
             isFirstLayoutPass = false
+            // What the UIKit layer shows at this instance's first layout: the overlay
+            // needs the hosting visible, the area in `.recording` and this instance its
+            // owner (the guard in `handleDictationStatusChange`).
+            let mode = KeyboardState.shared.areaMode
+            let showsOverlay = mode == .recording && hostingController?.view.isHidden == false
+                && KeyboardState.shared.activeControllerID == controllerID
+            logFirstFrame("firstLayout", mode: mode, showsOverlay: showsOverlay)
             // Defer constraint installation to the next runloop turn so we
             // don't mutate constraints inside iOS's own layout pass. Upstream
             // comment: "If this is removed, iPhone 5s glitches before finding
@@ -757,6 +776,23 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
                 self?.installInputViewHeightConstraint()
             }
         }
+    }
+
+    /// Ghost overlay (build 77): the recording overlay seen for a few milliseconds on an
+    /// opening keyboard, with every logged status idle. One line per instance at its first
+    /// SwiftUI render and its first layout, so the next capture says whether this process
+    /// could have drawn it. State only, nothing from the field.
+    private func logFirstFrame(_ action: String, mode: KeyboardAreaMode, showsOverlay: Bool) {
+        let state = KeyboardState.shared
+        let hosting = hostingController.map { ObjectIdentifier($0).debugDescription } ?? "nil"
+        let storedStatus = AppGroup.defaults.string(forKey: SharedKeys.dictationStatus) ?? "nil"
+        let sinceLoadMs = Int((CACurrentMediaTime() - viewDidLoadAt) * 1000)
+        PersistentLog.log(.diagnosticProbe(
+            component: "KeyboardViewController",
+            instanceID: controllerID,
+            action: action,
+            details: "controllerID=\(controllerID) hosting=\(hosting) status=\(state.dictationStatus.rawValue) storedStatus=\(storedStatus) mode=\(mode.rawValue) areaMode=\(state.areaMode.rawValue) showsOverlay=\(showsOverlay) live=\(KeyboardLifecycleProbe.liveCount) sinceLoadMs=\(sinceLoadMs)"
+        ))
     }
 
     /// Installs the 999-priority height constraint on kbInputView. Called once
