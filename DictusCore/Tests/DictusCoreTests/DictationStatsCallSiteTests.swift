@@ -27,10 +27,15 @@ final class DictationStatsCallSiteTests: XCTestCase {
         XCTAssertTrue(trigger.contains("refreshDictationStats()"))
     }
 
-    /// The App Store build shows no stats whatever the switch says.
-    func testHomeAsksTheStatsOwnGate() throws {
+    /// The stats show on every build, the App Store one included, since their Experiments
+    /// switch was removed (Pierre, 2026-12-18): the refresh reads the figures and asks no
+    /// switch and no build.
+    func testHomeShowsTheStatsOnEveryBuild() throws {
         let refresh = try block(after: "private func refreshDictationStats() {", in: Self.home)
-        XCTAssertTrue(refresh.contains("isDictationStatsEffective"))
+        XCTAssertTrue(refresh.contains("DictationStats.current()"))
+        for gate in ["KeyboardFeatureSettings", "ExperimentsMenu", "BuildChannel", "dictationStatsSwitch"] {
+            XCTAssertFalse(refresh.contains(gate), gate)
+        }
     }
 
     /// Without the stats card nothing folds and nothing fades: the branch is develop's Home.

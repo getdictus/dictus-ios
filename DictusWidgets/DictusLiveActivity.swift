@@ -738,7 +738,7 @@ private struct VoiceNoteLockScreen: View {
 // MARK: - Accent (#1235)
 
 /// The accent colours the Live Activity draws: the brand blue, or a Dictus Pro
-/// subscriber's colour behind the « Couleurs d'accent Pro » switch.
+/// subscriber's colour.
 ///
 /// WHY read from the App Group at render time, and not passed in `ContentState`:
 /// iOS asks this extension to draw the activity again at every update the app pushes, so
@@ -774,7 +774,7 @@ struct ActivityAccent {
 
     /// The colours to draw now. A few App Group reads (`AccentSettings.effective`).
     static func current() -> ActivityAccent {
-        ActivityAccent(AccentSettings.forThisProcess().effective.liveActivitySwatch)
+        ActivityAccent(AccentSettings().effective.liveActivitySwatch)
     }
 }
 

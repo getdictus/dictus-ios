@@ -223,14 +223,12 @@ final class AccentSettingsTests: XCTestCase {
     private let suiteName = "dictus.tests.accentSettings"
     private var defaults = UserDefaults.standard
     private var storeReads = 0
-    private var proReads = 0
 
     override func setUpWithError() throws {
         try super.setUpWithError()
         defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
         defaults.removePersistentDomain(forName: suiteName)
         storeReads = 0
-        proReads = 0
     }
 
     override func tearDown() {
@@ -243,26 +241,18 @@ final class AccentSettingsTests: XCTestCase {
         return defaults
     }
 
-    private func countedPro(_ value: Bool) -> Bool {
-        proReads += 1
-        return value
+    private func effective(pro: Bool) -> AccentChoice {
+        AccentSettings.effective(store: countedStore(), isPro: pro)
     }
 
-    private func effective(_ channel: BuildChannel, pro: Bool) -> AccentChoice {
-        AccentSettings.effective(store: countedStore(), channel: channel, isPro: countedPro(pro))
-    }
-
-    private func store(palette: AccentPalette? = nil, proSwitch: Bool? = nil) {
-        let settings = AccentSettings(store: defaults, channel: .testBuild)
-        if let palette { settings.palette = palette }
-        if let proSwitch { settings.proPaletteSwitch = proSwitch }
+    private func store(palette: AccentPalette) {
+        AccentSettings(store: defaults).palette = palette
     }
 
     // MARK: Keys and defaults
 
-    func testTheKeys() {
+    func testTheKey() {
         XCTAssertEqual(AccentSettings.Keys.palette, "dictus.accent.palette")
-        XCTAssertEqual(AccentSettings.Keys.proPaletteSwitch, "dictus.accent.proPaletteEnabled")
     }
 
     // MARK: Migration (#1235)
@@ -274,20 +264,18 @@ final class AccentSettingsTests: XCTestCase {
         ]
         for (old, pastel) in expected {
             defaults.set(old, forKey: AccentSettings.Keys.palette)
-            defaults.set(true, forKey: AccentSettings.Keys.proPaletteSwitch)
-            XCTAssertEqual(AccentSettings(store: defaults, channel: .testBuild).palette, pastel, old)
-            XCTAssertEqual(effective(.testBuild, pro: true), AccentChoice(palette: pastel), old)
+            XCTAssertEqual(AccentSettings(store: defaults).palette, pastel, old)
+            XCTAssertEqual(effective(pro: true), AccentChoice(palette: pastel), old)
             XCTAssertEqual(defaults.string(forKey: AccentSettings.Keys.palette), old, "the stored value is left as is")
         }
     }
 
     /// A stored value of the wrong type reads as blue, never crashes.
     func testAStoredValueOfTheWrongTypeReadsAsBlue() {
-        defaults.set(true, forKey: AccentSettings.Keys.proPaletteSwitch)
         defaults.set(42, forKey: AccentSettings.Keys.palette)
-        XCTAssertEqual(effective(.testBuild, pro: true), .shippedBlue)
+        XCTAssertEqual(effective(pro: true), .shippedBlue)
         defaults.set(Data([1, 2]), forKey: AccentSettings.Keys.palette)
-        XCTAssertEqual(effective(.testBuild, pro: true), .shippedBlue)
+        XCTAssertEqual(effective(pro: true), .shippedBlue)
     }
 
     // MARK: The removed free picker (#1248)
@@ -296,54 +284,51 @@ final class AccentSettingsTests: XCTestCase {
     func testAStoredCustomColourDrawsBlue() {
         defaults.set("custom", forKey: AccentSettings.Keys.palette)
         defaults.set(0xF5B8D0, forKey: "dictus.accent.customColor")
-        defaults.set(true, forKey: AccentSettings.Keys.proPaletteSwitch)
-        XCTAssertEqual(effective(.testBuild, pro: true), .shippedBlue)
+        XCTAssertEqual(effective(pro: true), .shippedBlue)
     }
 
-    /// The switch stays off by default until Pierre validates the palette (#1248).
-    func testTheSwitchIsOffAndThePaletteIsBlueWhenNothingIsStored() {
-        let settings = AccentSettings(store: defaults, channel: .testBuild)
-        XCTAssertFalse(AccentSettings.Defaults.proPaletteSwitch)
-        XCTAssertFalse(settings.proPaletteSwitch)
-        XCTAssertEqual(settings.palette, .blue)
+    func testThePaletteIsBlueWhenNothingIsStored() {
+        XCTAssertEqual(AccentSettings(store: defaults).palette, .blue)
     }
 
     func testAnUnknownStoredColourReadsAsBlue() {
         defaults.set("magenta", forKey: AccentSettings.Keys.palette)
-        defaults.set(true, forKey: AccentSettings.Keys.proPaletteSwitch)
-        XCTAssertEqual(AccentSettings(store: defaults, channel: .testBuild).palette, .blue)
-        XCTAssertEqual(effective(.testBuild, pro: true), .shippedBlue)
+        XCTAssertEqual(AccentSettings(store: defaults).palette, .blue)
+        XCTAssertEqual(effective(pro: true), .shippedBlue)
     }
 
-    // MARK: Switches off
+    // MARK: The Pro palette, on every build (Pierre, 2026-12-18)
 
-    /// Nothing stored: today's blue, in a test build, Pro or not.
-    func testSwitchesOffDrawTheShippedBlue() {
-        XCTAssertEqual(effective(.testBuild, pro: true), .shippedBlue)
-        XCTAssertEqual(effective(.testBuild, pro: false), .shippedBlue)
+    /// Nothing stored: today's blue, Pro or not.
+    func testNothingStoredDrawsTheShippedBlue() {
+        XCTAssertEqual(effective(pro: true), .shippedBlue)
+        XCTAssertEqual(effective(pro: false), .shippedBlue)
     }
 
-    /// A colour stored but its switch off: blue, and the entitlement is not even read.
-    func testAStoredColourWithItsSwitchOffDrawsBlue() {
-        store(palette: .lavender, proSwitch: false)
-        XCTAssertEqual(effective(.testBuild, pro: true), .shippedBlue)
-        XCTAssertEqual(proReads, 0)
+    func testTheStoredColourActsWithPro() {
+        store(palette: .lagoon)
+        XCTAssertEqual(effective(pro: true), AccentChoice(palette: .lagoon))
     }
 
-    // MARK: The Pro palette
-
-    func testTheStoredColourActsWithItsSwitchOnAndPro() {
-        store(palette: .lagoon, proSwitch: true)
-        XCTAssertEqual(effective(.testBuild, pro: true), AccentChoice(palette: .lagoon))
-    }
-
-    /// Not Pro (never subscribed, or Pro lapsed): blue, and the choice is kept for when Pro
-    /// comes back.
+    /// Not Pro (never subscribed, or Pro lapsed): blue, the store is not even read, and the
+    /// choice is kept for when Pro comes back.
     func testWithoutProTheColourIsBlueAndTheChoiceIsKept() {
-        store(palette: .rose, proSwitch: true)
-        XCTAssertEqual(effective(.testBuild, pro: false), .shippedBlue)
+        store(palette: .rose)
+        XCTAssertEqual(effective(pro: false), .shippedBlue)
+        XCTAssertEqual(storeReads, 0)
         XCTAssertEqual(defaults.string(forKey: AccentSettings.Keys.palette), "rose")
-        XCTAssertEqual(effective(.testBuild, pro: true), AccentChoice(palette: .rose))
+        XCTAssertEqual(effective(pro: true), AccentChoice(palette: .rose))
+    }
+
+    /// The retired switch decides nothing any more: stored off, a subscriber still draws their
+    /// colour; stored on, a user without Pro still draws blue. It is cleared at launch
+    /// (`RetiredKeysTests`).
+    func testTheRetiredSwitchKeyDecidesNothing() {
+        store(palette: .lavender)
+        defaults.set(false, forKey: "dictus.accent.proPaletteEnabled")
+        XCTAssertEqual(effective(pro: true), AccentChoice(palette: .lavender))
+        defaults.set(true, forKey: "dictus.accent.proPaletteEnabled")
+        XCTAssertEqual(effective(pro: false), .shippedBlue)
     }
 
     // MARK: The removed adjusted blue (#1248)
@@ -351,75 +336,10 @@ final class AccentSettingsTests: XCTestCase {
     /// Its key may still be on in a test install: nothing changes, Pro or not.
     func testTheAdjustedBlueKeyIsInert() {
         defaults.set(true, forKey: "dictus.accent.adjustedBlueEnabled")
-        XCTAssertEqual(effective(.testBuild, pro: false), .shippedBlue)
-        store(palette: .honey, proSwitch: true)
-        XCTAssertEqual(effective(.testBuild, pro: true), AccentChoice(palette: .honey))
-        XCTAssertEqual(effective(.testBuild, pro: false), .shippedBlue)
-    }
-
-    // MARK: The App Store
-
-    /// The App Store build draws today's blue whatever is stored, and reads neither the
-    /// store nor the entitlement.
-    func testTheAppStoreDrawsTheShippedBlueWhateverIsStored() {
-        store(palette: .lavender, proSwitch: true)
-        XCTAssertEqual(effective(.appStore, pro: true), .shippedBlue)
-        XCTAssertEqual(effective(.appStore, pro: false), .shippedBlue)
-        XCTAssertEqual(storeReads, 0)
-        XCTAssertEqual(proReads, 0)
-    }
-
-    func testTheSwitchesAreAvailableInTestBuildsOnly() {
-        XCTAssertTrue(AccentSettings.areSwitchesAvailable(on: .testBuild))
-        XCTAssertFalse(AccentSettings.areSwitchesAvailable(on: .appStore))
-        XCTAssertTrue(AccentSettings(store: defaults, channel: .testBuild).areSwitchesAvailable)
-        XCTAssertFalse(AccentSettings(store: defaults, channel: .appStore).areSwitchesAvailable)
-    }
-
-    /// The instance API gives the same answer as the rule (Pro read from the real
-    /// entitlement, so only the App Store case is pinned here).
-    func testTheInstanceRuleIsTheStaticOne() {
-        store(palette: .lavender, proSwitch: true)
-        XCTAssertEqual(AccentSettings(store: defaults, channel: .appStore).effective, .shippedBlue)
-    }
-
-    // MARK: Which build a process is
-
-    /// The app reads its own receipt; an extension cannot, so a Debug extension is a test
-    /// build and a Release one takes what the app recorded.
-    func testTheChannelOfEachProcess() {
-        var recordedReads = 0
-        func recorded(_ channel: BuildChannel) -> BuildChannel {
-            recordedReads += 1
-            return channel
-        }
-        // The app: its own channel, what is recorded is not read.
-        XCTAssertEqual(AccentSettings.channel(isExtension: false, configuration: .release,
-                                              appChannel: .testBuild, recorded: recorded(.appStore)), .testBuild)
-        XCTAssertEqual(AccentSettings.channel(isExtension: false, configuration: .release,
-                                              appChannel: .appStore, recorded: recorded(.testBuild)), .appStore)
-        XCTAssertEqual(recordedReads, 0)
-        // A Debug extension.
-        XCTAssertEqual(AccentSettings.channel(isExtension: true, configuration: .debug,
-                                              appChannel: .appStore, recorded: recorded(.appStore)), .testBuild)
-        XCTAssertEqual(recordedReads, 0)
-        // A Release extension: what the app recorded (TestFlight, then the App Store).
-        XCTAssertEqual(AccentSettings.channel(isExtension: true, configuration: .release,
-                                              appChannel: .appStore, recorded: recorded(.testBuild)), .testBuild)
-        XCTAssertEqual(AccentSettings.channel(isExtension: true, configuration: .release,
-                                              appChannel: .testBuild, recorded: recorded(.appStore)), .appStore)
-    }
-
-    /// The keyboard side of the recorded channel: nothing recorded is the App Store, so a
-    /// TestFlight keyboard whose app never opened draws blue.
-    func testAReleaseExtensionWithNothingRecordedIsTheAppStore() {
-        XCTAssertEqual(AccentSettings.channel(isExtension: true, configuration: .release,
-                                              appChannel: .testBuild,
-                                              recorded: AppDistribution.recordedChannel(in: defaults)), .appStore)
-        AppDistribution.record(.testFlight, in: defaults)
-        XCTAssertEqual(AccentSettings.channel(isExtension: true, configuration: .release,
-                                              appChannel: .appStore,
-                                              recorded: AppDistribution.recordedChannel(in: defaults)), .testBuild)
+        XCTAssertEqual(effective(pro: false), .shippedBlue)
+        store(palette: .honey)
+        XCTAssertEqual(effective(pro: true), AccentChoice(palette: .honey))
+        XCTAssertEqual(effective(pro: false), .shippedBlue)
     }
 
     // MARK: - Live Activity (#1235)

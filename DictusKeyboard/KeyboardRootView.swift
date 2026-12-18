@@ -22,6 +22,10 @@ import DictusCore
 /// pipeline for zero dead zones. Mixing UIKit keys + SwiftUI chrome gives us both.
 struct KeyboardRootView: View {
     let controllerID: String
+    /// Full Access as the controller that created this view sees it (#1301). Read for the
+    /// banner and the paste offer instead of `state.controller`, which is shared by every
+    /// keyboard instance and may point at another one, or at none.
+    @ObservedObject var fullAccess: KeyboardFullAccess
     @ObservedObject private var state = KeyboardState.shared
     @ObservedObject private var waveformDriver = KeyboardWaveformDriver.shared
     /// Everything Smart Mode: the armed mode's name, the discovery hint, and the
@@ -52,6 +56,10 @@ struct KeyboardRootView: View {
     /// The controller decides whether it has to rebuild — only the active language's
     /// layout is on screen.
     var onLayoutChanged: ((LayoutType, SupportedLanguage) -> Void)?
+
+    /// Ghost-overlay probe (build 77): told what this view presents when it first
+    /// appears. The controller logs it, once per instance.
+    var onFirstRender: ((KeyboardAreaMode) -> Void)?
 
     /// What the panel bar's Pro entry shows (#593): nothing, the brand pill, or the
     /// trial's two-day reminder.
@@ -227,7 +235,7 @@ struct KeyboardRootView: View {
 
     private func toolbarView(metrics: KeyboardToolbarMetrics) -> some View {
         ToolbarView(
-            hasFullAccess: state.controller?.hasFullAccess ?? false,
+            showsFullAccessBanner: fullAccess.showsBanner,
             dictationStatus: state.dictationStatus,
             supportsDictation: state.supportsDictation,
             onMicTap: { state.startRecording() },
@@ -366,7 +374,8 @@ struct KeyboardRootView: View {
                     // sticky mode safe, so naming a mode this dictation will not
                     // run is the one thing it must never do. It already draws
                     // nothing for Normal, and a mode that will not run *is* Normal.
-                    armedSmartMode: smartModes.effectiveMode
+                    armedSmartMode: smartModes.effectiveMode,
+                    controllerID: controllerID
                 )
             } else if presentedMode == .voiceNoteResult, let reader = voiceNotes.reader {
                 // The voice note reader (#637): the whole surface, toolbar band
@@ -489,7 +498,7 @@ struct KeyboardRootView: View {
             // hidden controller recording it first would make the visible one skip.
             guard state.activeControllerID == controllerID, state.isKeyboardVisible,
                   suggestionState.suggestions.isEmpty,
-                  state.controller?.hasFullAccess == true,
+                  fullAccess.isGranted,
                   PasteOfferMoment.documentChanged.checksUnmovedClipboard
                     || UIPasteboard.general.changeCount != clipboardOffer.lastSeenChangeCount else { return }
             refreshPasteOffer()
@@ -519,6 +528,7 @@ struct KeyboardRootView: View {
                 action: "onAppear",
                 details: "status=\(state.dictationStatus.rawValue) visible=\(state.isKeyboardVisible) owner=\(state.activeControllerID ?? "none") controllerID=\(controllerID)"
             ))
+            onFirstRender?(presentedMode)
             // state.controller is set by KeyboardViewController.viewWillAppear to avoid
             // a strong ref cycle through the hosting view (#134). openURL must stay
             // here — it's a SwiftUI @Environment value, only capturable from a View.
@@ -619,7 +629,7 @@ struct KeyboardRootView: View {
     /// never the item itself, and nothing at all without Full Access.
     private func refreshPasteOffer() {
         offersPaste = clipboardOffer.isOffered(
-            hasFullAccess: state.controller?.hasFullAccess ?? false,
+            hasFullAccess: fullAccess.isGranted,
             pasteboard: Self.pasteboardSnapshot()
         )
         pasteOfferExpiry = offersPaste ? clipboardOffer.expiry() : nil
