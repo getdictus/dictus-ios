@@ -614,7 +614,11 @@ public enum SharedKeys {
     /// Remove the retired keys above. Called from DictusApp's launch, which is the
     /// only process that owns hygiene over shared state.
     public static func clearRetiredKeys() {
-        let defaults = AppGroup.defaults
+        clearRetiredKeys(in: AppGroup.defaults)
+    }
+
+    /// The cleanup on a given store: tests pass a throwaway suite, never the App Group.
+    static func clearRetiredKeys(in defaults: UserDefaults) {
         for key in retiredKeys where defaults.object(forKey: key) != nil {
             defaults.removeObject(forKey: key)
         }
