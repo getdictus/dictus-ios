@@ -23,14 +23,28 @@ On every build, the App Store one included, since the « Statistiques de dictée
 
 A Debug build fills the tally without recording: `-DictusDebugSeedDictationStats YES` replaces it with 21 made-up days and, when History is entitled and empty, adds six dictations so the languages section shows. It overwrites the real counts (Debug only).
 
+Without Pro, the card opens the paywall (the card shows a lock):
+
 ```bash
 D=.claude/skills/verify-dictus-ios/scripts/drive.sh
 .claude/skills/verify-dictus-ios/scripts/launch.sh --skip-onboarding
-$D set-default dictus.debugProEntitlementForced -bool YES   # for the detail sheet; leave out to see the lock and the paywall
 $D relaunch -DictusDebugSeedDictationStats YES
 $D tab Accueil
 $D wait-id home.stats.card
 .claude/skills/verify-dictus-ios/scripts/evidence.sh home-stats
+$D tap-id home.stats.card
+$D wait-id paywall.close
+.claude/skills/verify-dictus-ios/scripts/evidence.sh stats-paywall
+$D tap-id paywall.close
+```
+
+With Pro, the same card opens the detail sheet:
+
+```bash
+$D set-default dictus.debugProEntitlementForced -bool YES
+$D relaunch -DictusDebugSeedDictationStats YES
+$D tab Accueil
+$D wait-id home.stats.card
 $D tap-id home.stats.card
 $D wait-id stats.screen
 .claude/skills/verify-dictus-ios/scripts/evidence.sh stats-detail
