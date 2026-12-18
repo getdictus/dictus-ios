@@ -390,9 +390,6 @@ struct DictusApp: App {
         Self.applyKeyboardDebugArgument("DictusDebugAppleDictionary") { KeyboardFeatureSettings().appleDictionary = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugEnglishCapitalI") { KeyboardFeatureSettings().englishCapitalI = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugEnglishContractions") { KeyboardFeatureSettings().englishContractions = $0 }
-        Self.applyKeyboardDebugArgument("DictusDebugRetroactiveCorrection") { KeyboardFeatureSettings().retroactiveCorrection = $0 }
-        Self.applyKeyboardDebugArgument("DictusDebugTrackpadOwnFinger") { KeyboardFeatureSettings().trackpadOwnFinger = $0 }
-        Self.applyKeyboardDebugArgument("DictusDebugSimultaneousTaps") { KeyboardFeatureSettings().simultaneousTaps = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugFrenchEverydayWords") { KeyboardFeatureSettings().frenchEverydayWords = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugIPadLayout") { KeyboardFeatureSettings().iPadLayout = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugDuoKeyPlane") { KeyboardFeatureSettings().duoKeyPlane = $0 }
@@ -400,7 +397,7 @@ struct DictusApp: App {
         Self.applyKeyboardDebugArgument("DictusDebugDictationStats") { KeyboardFeatureSettings().dictationStats = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugForcePro") { PremiumFlags.debugProEntitlementForced = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugSeedDictationStats") { if $0 { Self.dictationStatsSeedWork.runIfAvailable() } }
-        Self.applyAdaptiveTouchArguments()
+        Self.applyAdaptiveTouchResetArgument()
         DictationCoordinator.shared.applyInjectedFailureArgument()
         #endif
     }
@@ -427,9 +424,6 @@ struct DictusApp: App {
     /// - `DictusDebugAppleDictionary`: Apple's dictionary in English (#1102).
     /// - `DictusDebugEnglishCapitalI`: the English pronoun's capital (#1103).
     /// - `DictusDebugEnglishContractions`: English contractions from the word pairs (#1104).
-    /// - `DictusDebugRetroactiveCorrection`: the next word corrects the word before it (#980).
-    /// - `DictusDebugTrackpadOwnFinger`: the trackpad follows only its own finger (#950).
-    /// - `DictusDebugSimultaneousTaps`: fingers landing together each type their letter (#1089).
     /// - `DictusDebugIPadLayout`: the « iPad keyboard » switch (#1178), acting on an iPad only.
     /// - `DictusDebugSpokenNumbers`: dictated numbers in digits (#1068), read by this app.
     /// - `DictusDebugDuoKeyPlane`: the iPhone Duo's key plane (#1157).
@@ -486,20 +480,13 @@ struct DictusApp: App {
         write(UserDefaults.standard.bool(forKey: argument))
     }
 
-    /// `-DictusDebugAdaptiveTouch YES` (or `NO`) turns Adaptive touch on or off (#1014): the
-    /// keyboard learns where this user lands on each key, for the spatial decoder, which
-    /// must be on too. It writes the Experiments page's own switch
-    /// (`SharedKeys.keyboardAdaptiveTouch`), like the decoder's argument.
-    /// `-DictusDebugAdaptiveTouchReset YES` forgets what it learned, as the page's reset
-    /// and Reset learned words do.
-    private static func applyAdaptiveTouchArguments() {
-        let arguments = ProcessInfo.processInfo.arguments
-        let toggle = "DictusDebugAdaptiveTouch"
-        if arguments.contains("-\(toggle)") {
-            KeyboardFeatureSettings().adaptiveTouch = UserDefaults.standard.bool(forKey: toggle)
-        }
+    /// `-DictusDebugAdaptiveTouchReset YES` forgets what Adaptive touch learned (#1014), as the
+    /// Keyboard page's « Reset adaptive touch » does. There is no on/off argument any more:
+    /// Adaptive touch has no switch since it left the Experiments menu (Pierre, 2026-12-18)
+    /// and acts whenever spatial autocorrect does (`-DictusDebugSpatialAutocorrect NO` idles it).
+    private static func applyAdaptiveTouchResetArgument() {
         let reset = "DictusDebugAdaptiveTouchReset"
-        if arguments.contains("-\(reset)"), UserDefaults.standard.bool(forKey: reset) {
+        if ProcessInfo.processInfo.arguments.contains("-\(reset)"), UserDefaults.standard.bool(forKey: reset) {
             AdaptiveTouchStore.requestReset()
         }
     }

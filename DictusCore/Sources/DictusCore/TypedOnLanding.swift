@@ -5,8 +5,8 @@ import Foundation
 /// The keys typed for fingers still down, because another finger landed in the same touch
 /// event (« Doigts simultanés », #1089).
 ///
-/// With the switch on, the key of the first of two fingers landing in one event is typed as
-/// the second lands (`PendingKey.isTyped(byLandingOf:typesEveryFinger:)`), while the first
+/// The key of the first of two fingers landing in one event is typed as the second lands
+/// (`PendingKey.isTyped(byLandingOf:)`), while the first
 /// finger is still on the glass. Until that finger lifts, nothing may type its key again:
 /// - a hold read on that key opens no accent popup, whose lift would type it a second time
 ///   (`allowsHold(on:)`);
@@ -14,8 +14,6 @@ import Foundation
 ///   lands a frame later: a swipe would type a word on top of its letter and drop the other
 ///   finger's key. The keyboard view retires it (`SwipeTypingController.forget`) when it
 ///   records the key here.
-///
-/// Switch off, nothing is ever recorded, so a hold opens its popup as on develop.
 ///
 /// Generic over the finger (`UITouch` in the keyboard, plain values in the tests) and the
 /// key, so the rule runs on the Mac.

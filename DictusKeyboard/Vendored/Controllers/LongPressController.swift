@@ -52,17 +52,9 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
     /// cannot make), and lifting one does not end the trackpad.
     private weak var touch: UITouch?
 
-    /// The « Trackpad : un seul doigt » Experiments switch as it acts (#950,
-    /// `KeyboardFeatureSettings.isTrackpadOwnFingerEffective`), read at each appearance like
-    /// `RetroactiveChoice.isOn`. Off, this class reads its touches exactly as before the
-    /// switch existed (`ownTouch(in:)`, `owns(_:)`). Main thread only.
-    static var followsOwnFingerOnly = KeyboardFeatureSettings.Defaults.trackpadOwnFinger
-
-    /// Whether this trackpad follows only its own finger (`TrackpadFinger`): the switch as it
-    /// was when the trackpad started, so a flip never changes a gesture under way.
-    let followsOwnFingerOnly: Bool
-
-    /// The finger this trackpad follows, set when it starts, while `followsOwnFingerOnly`.
+    /// The finger this trackpad follows, set when it starts (#950, `TrackpadFinger`): only
+    /// that finger moves the cursor or ends the trackpad. Always, with no switch since
+    /// « Trackpad : un seul doigt » left the Experiments menu (Pierre, 2026-12-18).
     private var finger: TrackpadFinger<ObjectIdentifier>?
 
     private let wrapWidth: CGFloat
@@ -79,7 +71,6 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
     ///   - keyboardWidth: the keyboard's width, which the host's lines are guessed from.
     init(touch: UITouch?, keyboardWidth: CGFloat) {
         self.touch = touch
-        followsOwnFingerOnly = Self.followsOwnFingerOnly
         wrapWidth = TrackpadCursor.wrapWidth(forWidth: keyboardWidth)
     }
 
@@ -97,9 +88,7 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
             width: Self.width
         )
         gesture = TrackpadCursor.Gesture(state: state, at: point, time: touch?.timestamp ?? CACurrentMediaTime())
-        if followsOwnFingerOnly {
-            finger = TrackpadFinger(owner: touch.map(ObjectIdentifier.init), at: point)
-        }
+        finger = TrackpadFinger(owner: touch.map(ObjectIdentifier.init), at: point)
     }
 
     /// Fallback for a caller that has only a point: the time is now.
@@ -110,8 +99,7 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
     /// The trackpad finger's moves among `touches`, each coalesced sample at its own time,
     /// so the speed reads the finger as the screen sampled it (120 Hz on ProMotion).
     func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?, in view: UIView) {
-        let own = followsOwnFingerOnly ? followedTouch(in: touches, in: view) : ownTouch(in: touches)
-        guard let own else { return }
+        guard let own = followedTouch(in: touches, in: view) else { return }
         let samples = event?.coalescedTouches(for: own) ?? [own]
         for sample in samples {
             move(to: sample.location(in: view), at: sample.timestamp)
@@ -124,11 +112,11 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
         ownTouch(in: touches) != nil
     }
 
-    /// Whether `touches` lifting ends the trackpad: `owns(_:)` with the switch off; with it on,
-    /// only the trackpad's own finger, even when UIKit names it with another touch
-    /// (`TrackpadFinger.isLifted(by:at:)`).
+    /// Whether `touches` lifting ends the trackpad: only the trackpad's own finger, even when
+    /// UIKit names it with another touch (`TrackpadFinger.isLifted(by:at:)`); `owns(_:)`
+    /// before the trackpad has started.
     func ends(lifting touches: Set<UITouch>, in view: UIView) -> Bool {
-        guard followsOwnFingerOnly, var finger else { return owns(touches) }
+        guard var finger else { return owns(touches) }
         defer { self.finger = finger }
         return touches.contains { finger.isLifted(by: ObjectIdentifier($0), at: $0.location(in: view)) }
     }
@@ -178,7 +166,7 @@ final class LongPressCursorMovementController: NSObject, LongPressBehaviorProvid
         return touches.contains(touch) ? touch : nil
     }
 
-    /// The trackpad's own finger among `touches`, with the switch on: never another finger,
+    /// The trackpad's own finger among `touches`: never another finger,
     /// even when the view does not know which one is the trackpad's (`TrackpadFinger`).
     private func followedTouch(in touches: Set<UITouch>, in view: UIView) -> UITouch? {
         guard var finger else { return nil }
