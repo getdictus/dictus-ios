@@ -1,7 +1,8 @@
-# STT model bench (#1164)
+# STT model bench (#1164, #1268)
 
 **Study tool, never shipped.** Nothing in `Dictus.xcodeproj`, `DictusCore` or CI
-references this directory. Findings: [`docs/research/1164-cohere-transcribe-2-nano.md`](../../docs/research/1164-cohere-transcribe-2-nano.md).
+references this directory. Findings: [`docs/research/1164-cohere-transcribe-2-nano.md`](../../docs/research/1164-cohere-transcribe-2-nano.md),
+[`docs/research/1268-cohere-clean-mode.md`](../../docs/research/1268-cohere-clean-mode.md).
 
 Decodes the French and English clips of dictus-test-voices that have a reference
 transcript (13 clips, listed in the study) with one engine per process, and records
@@ -19,6 +20,7 @@ tables.
 | `nano` | default (FluidAudio 0.18.6) | Cohere Transcribe 2.0 Nano, FluidInference `q8`, the files the app downloads, `CoherePipeline.transcribeLong`, language forced |
 | `nano-auto` | default | the same, language left to the model |
 | `nano-raw` | default | FluidAudio's text untouched, without `CohereNanoCapRecovery` or its `DecodeLoopGuard`: a capped window keeps its dropped tail, a loop stays visible |
+| `nano-clean` | default | `nano` with Cohere's clean transcript mode (`transcriptMode: .clean`) instead of the verbatim default the app uses (#1268) |
 
 `nano` and `nano-auto` decode as `CohereNanoEngine` does: a dictation whose 35 s windows
 ran out of decode budget is decoded again in shorter pause-aligned pieces
@@ -33,6 +35,10 @@ scored as separate columns.
 
 `--lid <tsv>` (Nano only) runs the language-slot probe on every clip of the corpus,
 all languages.
+
+`--unreferenced` (#1268) also decodes the French and English clips without a reference
+transcript (Pierre's spontaneous dictations, where the fillers are). `score.py` leaves them out
+of the WER; `clean_vs_verbatim.py` compares two runs on them word by word.
 
 ## Run
 
@@ -70,6 +76,20 @@ D=/tmp/stt-bench/dense; dense/make-corpus.sh $D
 $A --engine nano-raw --run cached --corpus $D --models $M --out $O/dense-raw.tsv
 $A --engine nano --run cached --corpus $D --models $M --out $O/dense-nano.tsv
 python3 -I score.py $D $O/dense-raw.tsv $O/dense-nano.tsv
+# Clean vs verbatim (#1268): the same clips in both modes, plus a scripted filler set.
+F=/tmp/stt-bench/fillers; fillers/make-corpus.sh $F
+$A --engine nano --run cached --corpus $C --models $M --out $O/voices-nano.tsv --unreferenced
+$A --engine nano-clean --run cached --corpus $C --models $M --out $O/voices-nano-clean.tsv --unreferenced
+$A --engine nano --run cached --corpus $F --models $M --out $O/fillers-nano.tsv
+$A --engine nano-clean --run cached --corpus $F --models $M --out $O/fillers-nano-clean.tsv
+python3 -I clean_vs_verbatim.py report $C $O/voices-nano.tsv $O/voices-nano-clean.tsv --label voices
+python3 -I clean_vs_verbatim.py report $F $O/fillers-nano.tsv $O/fillers-nano-clean.tsv --label fillers
+# The shipped Natural polish on both outputs (Apple Intelligence on, from DictusCore/).
+python3 -I clean_vs_verbatim.py fixtures $C $O/voices-nano.tsv $O/voices-nano-clean.tsv $O/fx
+(cd ../../DictusCore && swift build -c release --product polish-harness --scratch-path /tmp/stt-bench/dc)
+/tmp/stt-bench/dc/release/polish-harness show $O/fx/verbatim.json > $O/show-verbatim.txt
+/tmp/stt-bench/dc/release/polish-harness show $O/fx/clean.json > $O/show-clean.txt
+python3 -I clean_vs_verbatim.py polish $C $O/voices-nano.tsv $O/voices-nano-clean.tsv $O/show-verbatim.txt $O/show-clean.txt
 rm -r /tmp/stt-bench   # ~4 GB of models
 ```
 
@@ -82,5 +102,6 @@ caches. The corpus is read in place, never copied. Building writes a
 - macOS: memory and speed are a Mac's (M-series, Neural Engine), not an iPhone's. On
   a Mac the weights the Neural Engine holds are not in the process footprint.
 - `first-ever` load time includes the download, so it depends on the network.
-- TTS voices and one human speaker; 13 scored clips, 1,205 reference words. The dense
+- TTS voices and one human speaker; 13 scored clips, 1,205 reference words. No English
+  human recording, so English fillers exist only in the scripted `say` set (#1268). The dense
   clip is a TTS voice read faster than people speak, to reach the cap on purpose.
