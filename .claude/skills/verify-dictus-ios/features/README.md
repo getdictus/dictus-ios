@@ -20,7 +20,7 @@ Each file has the same four sections: **Sub-features** (each with its own stable
 | [`typing.autocorrect`](typing.autocorrect.md) | Autocorrect and suggestions | Gratuit | Yes, keys by coordinate |
 | [`typing.learned-words`](typing.learned-words.md) | Learned words | Gratuit | Yes |
 | [`typing.swipe`](typing.swipe.md) | Swipe typing (on by default since 2.1, Réglages → Clavier) | Gratuit | Yes, `axe` strokes; timing and memory are device figures |
-| [`typing.key-targets`](typing.key-targets.md) | Predictive key targets (Experiments, test builds) | Gratuit | Yes, taps by coordinate; real fingers and timing are device figures |
+| [`typing.key-targets`](typing.key-targets.md) | Predictive key targets (every build, no switch) | Gratuit | Yes, taps by coordinate; real fingers and timing are device figures |
 | [`keyboard.languages`](keyboard.languages.md) | Keyboard languages and layouts | Gratuit | Yes |
 | [`keyboard.emoji`](keyboard.emoji.md) | Emoji | Gratuit | Yes |
 | [`keyboard.duo-split`](keyboard.duo-split.md) | iPhone Duo split keyboard (every build, chosen in the ☰ panel) | Gratuit | Yes on the Duo simulator with the hinge helper; two thumbs are a device check |

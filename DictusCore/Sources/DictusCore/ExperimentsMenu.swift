@@ -23,8 +23,8 @@ import Foundation
 /// documented. Every doubt (no receipt URL, a name StoreKit does not use, nothing recorded)
 /// reads as the App Store: the menu is hidden and the switches are at their default.
 ///
-/// WHO GOES THROUGH IT: `KeyboardFeatureSettings.experiment` (adaptive touch, the retroactive
-/// correction, numbers in digits, predictive key targets), `AccentSettings` (the two accent
+/// WHO GOES THROUGH IT: `KeyboardFeatureSettings.experiment` (numbers in digits, the
+/// dictation stats), `AccentSettings` (the two accent
 /// switches) and the app's « iPad layout » (`MainTabView`). The « iPad keyboard » switch is
 /// stricter and needs no call: it acts in Debug builds only (`isIPadLayoutEffective`).
 ///

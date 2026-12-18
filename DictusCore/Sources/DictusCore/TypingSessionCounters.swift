@@ -66,8 +66,8 @@ public struct TypingSessionCounters: Equatable, Sendable {
     public private(set) var retroRevisions = 0
     public private(set) var retroUndone = 0
 
-    /// The two switches as they act this session (`isAdaptiveTouchEffective`,
-    /// `isRetroactiveCorrectionEffective`), read when it appears. Kept across `end()`:
+    /// The two features as they act this session (`isAdaptiveTouchEffective`,
+    /// `RetroactiveChoice.isOn`), read when it appears. Kept across `end()`:
     /// they describe the keyboard, not the session's typing.
     public private(set) var adaptive = false
     public private(set) var retro = false

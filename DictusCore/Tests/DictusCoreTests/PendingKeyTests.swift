@@ -36,13 +36,13 @@ final class PendingKeyTests: XCTestCase {
 
         /// Fingers landing in one touch event: the key pending before the event is typed,
         /// then each finger presses its key in turn, typing the one pressed before it in the
-        /// same event only when `isTyped(byLandingOf:typesEveryFinger:)` says so.
-        mutating func downTogether(_ landings: [(Int, Character)], typesEveryFinger: Bool) {
+        /// same event when `isTyped(byLandingOf:)` says so.
+        mutating func downTogether(_ landings: [(Int, Character)]) {
             swipeCandidates.removeAll()
             if let pending { text.append(pending.key) }
             pending = nil
             for (finger, key) in landings {
-                if let pending, pending.isTyped(byLandingOf: finger, typesEveryFinger: typesEveryFinger) {
+                if let pending, pending.isTyped(byLandingOf: finger) {
                     text.append(pending.key)
                     typedOnLanding.record(pending.key, typedFor: pending.finger)
                     swipeCandidates.remove(pending.finger)
@@ -155,29 +155,21 @@ final class PendingKeyTests: XCTestCase {
     // MARK: - Fingers landing in the same event (#1089, touch study 2026-12-15)
 
     /// The study's case: two thumbs land on e and r in the same frame and lift together.
-    /// Apple's keyboard types both letters; the switch on, so does this one.
-    func testTwoFingersLandingTogetherTypeBothLettersWithTheSwitchOn() {
+    /// Apple's keyboard types both letters; so does this one.
+    func testTwoFingersLandingTogetherTypeBothLetters() {
         for (first, second) in [("e", "r"), ("r", "e")] as [(Character, Character)] {
             var typist = Typist()
-            typist.downTogether([(1, first), (2, second)], typesEveryFinger: true)
+            typist.downTogether([(1, first), (2, second)])
             typist.upTogether([1, 2])
             XCTAssertEqual(typist.text, String([first, second]))
         }
-    }
-
-    /// Switch off, develop's behaviour is kept: the first finger's letter is lost.
-    func testTwoFingersLandingTogetherTypeOneLetterWithTheSwitchOff() {
-        var typist = Typist()
-        typist.downTogether([(1, "e"), (2, "r")], typesEveryFinger: false)
-        typist.upTogether([1, 2])
-        XCTAssertEqual(typist.text, "r")
     }
 
     /// Landing together, lifting apart: each letter once, whichever finger lifts first.
     func testFingersLandingTogetherAndLiftingApartTypeEachLetterOnce() {
         for lifts in [[1, 2], [2, 1]] {
             var typist = Typist()
-            typist.downTogether([(1, "e"), (2, "r")], typesEveryFinger: true)
+            typist.downTogether([(1, "e"), (2, "r")])
             typist.move(1, onto: "e")
             for finger in lifts { typist.up(finger) }
             XCTAssertEqual(typist.text, "er")
@@ -189,22 +181,20 @@ final class PendingKeyTests: XCTestCase {
     func testAPendingKeyThenTwoFingersTogetherTypeAllThreeInOrder() {
         var typist = Typist()
         typist.down(1, on: "t")
-        typist.downTogether([(2, "r"), (3, "e")], typesEveryFinger: true)
+        typist.downTogether([(2, "r"), (3, "e")])
         typist.up(1)
         typist.upTogether([2, 3])
         XCTAssertEqual(typist.text, "tre")
     }
 
-    /// One finger per event is untouched by the switch.
-    func testOneFingerPerEventIsTheSameWithTheSwitchOnOrOff() {
-        for typesEveryFinger in [false, true] {
-            var typist = Typist()
-            for (finger, key) in zip(1..., "bonjour") {
-                typist.downTogether([(finger, key)], typesEveryFinger: typesEveryFinger)
-                typist.up(finger)
-            }
-            XCTAssertEqual(typist.text, "bonjour")
+    /// One finger per event types each letter once.
+    func testOneFingerPerEventTypesEachLetterOnce() {
+        var typist = Typist()
+        for (finger, key) in zip(1..., "bonjour") {
+            typist.downTogether([(finger, key)])
+            typist.up(finger)
         }
+        XCTAssertEqual(typist.text, "bonjour")
     }
 
     // MARK: - After a letter typed on landing (#1089, CodeRabbit on #1270)
@@ -213,67 +203,46 @@ final class PendingKeyTests: XCTestCase {
     /// r landed, so its popup must not open, or the first thumb's lift types e again.
     func testALetterTypedOnLandingOpensNoPopupThatTypesItAgain() {
         var typist = Typist()
-        typist.downTogether([(1, "e"), (2, "r")], typesEveryFinger: true)
+        typist.downTogether([(1, "e"), (2, "r")])
         typist.hold(on: "e")
         typist.up(1)
         typist.up(2)
         XCTAssertEqual(typist.text, "er")
     }
 
-    /// Switch off, as develop: e was not typed on landing, and its popup types it once.
-    func testWithTheSwitchOffTheHeldPopupTypesItsLetterOnceAsBefore() {
-        var typist = Typist()
-        typist.downTogether([(1, "e"), (2, "r")], typesEveryFinger: false)
-        typist.hold(on: "e")
-        typist.up(1)
-        typist.up(2)
-        XCTAssertEqual(typist.text, "e")
-    }
-
     /// The finger whose key is still pending keeps its popup.
     func testTheSecondFingersHeldKeyStillOpensItsPopup() {
         var typist = Typist()
-        typist.downTogether([(1, "e"), (2, "u")], typesEveryFinger: true)
+        typist.downTogether([(1, "e"), (2, "u")])
         typist.hold(on: "u")
         typist.up(2)
         typist.up(1)
         XCTAssertEqual(typist.text, "eu")
     }
 
-    /// One finger held: its popup types its letter, the switch on or off.
-    func testASingleFingerHoldIsTheSameWithTheSwitchOnOrOff() {
-        for typesEveryFinger in [false, true] {
-            var typist = Typist()
-            typist.downTogether([(1, "e")], typesEveryFinger: typesEveryFinger)
-            typist.hold(on: "e")
-            typist.up(1)
-            XCTAssertEqual(typist.text, "e")
-        }
+    /// One finger held: its popup types its letter.
+    func testASingleFingerHoldTypesItsLetter() {
+        var typist = Typist()
+        typist.downTogether([(1, "e")])
+        typist.hold(on: "e")
+        typist.up(1)
+        XCTAssertEqual(typist.text, "e")
     }
 
     /// Swipe typing on: e was typed when r landed, so the first thumb may no longer become a
     /// swipe, which would type a word on top of e and drop r.
     func testAFingerWhoseLetterWasTypedOnLandingCannotBecomeASwipe() {
         var typist = Typist()
-        typist.downTogether([(1, "e"), (2, "r")], typesEveryFinger: true)
+        typist.downTogether([(1, "e"), (2, "r")])
         typist.swipe(1, typing: "le")
         typist.up(2)
         XCTAssertEqual(typist.text, "er")
     }
 
-    /// Switch off, as develop: nothing was typed on landing, so the first thumb still swipes.
-    func testWithTheSwitchOffTheFirstFingerStillSwipesAsBefore() {
-        var typist = Typist()
-        typist.downTogether([(1, "e"), (2, "r")], typesEveryFinger: false)
-        typist.swipe(1, typing: "le")
-        typist.up(2)
-        XCTAssertEqual(typist.text, "le")
-    }
-
     /// Only the finger whose letter was typed leaves the swipes: the new one still swipes.
     func testTheNewFingerStillBecomesASwipe() {
         var typist = Typist()
-        typist.downTogether([(1, "e"), (2, "r")], typesEveryFinger: true)
+        typist.downTogether([(1, "e"), (2, "r")])
         typist.swipe(2, typing: "re")
         typist.up(1)
         XCTAssertEqual(typist.text, "ere")
@@ -340,38 +309,11 @@ final class PendingKeyTests: XCTestCase {
         XCTAssertFalse(pending.isTyped(byLifting: [3]))
     }
 
-    // MARK: - The switch
-
-    /// Off by default everywhere. Turned on, it acts in Debug and TestFlight builds; the App
-    /// Store build reads its default (off) whatever is stored (`ExperimentsMenu.value`, #1203).
-    func testTheSimultaneousTapsSwitchIsOffByDefaultOnEveryBuild() throws {
-        let suite = "dictus.tests.simultaneousTaps"
-        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
-        store.removePersistentDomain(forName: suite)
-        defer { store.removePersistentDomain(forName: suite) }
-        let builds: [(name: String, channel: BuildChannel, configuration: BuildConfiguration)] = [
-            ("Debug", .testBuild, .debug),
-            ("TestFlight", .testBuild, .release),
-            ("App Store", .appStore, .release),
-        ]
-        for build in builds {
-            let settings = KeyboardFeatureSettings(store: store, channel: build.channel, configuration: build.configuration)
-            XCTAssertFalse(settings.isSimultaneousTapsEffective, "\(build.name), never touched")
-        }
-        KeyboardFeatureSettings(store: store).simultaneousTaps = true
-        for build in builds {
-            let settings = KeyboardFeatureSettings(store: store, channel: build.channel, configuration: build.configuration)
-            XCTAssertTrue(settings.simultaneousTaps, "\(build.name): the choice stays stored")
-            XCTAssertEqual(settings.isSimultaneousTapsEffective, build.name != "App Store", "\(build.name), turned on")
-        }
-        XCTAssertEqual(SharedKeys.keyboardSimultaneousTaps, "dictus.keyboard.simultaneousTaps")
-    }
-
-    func testOnlyAnotherFingerLandingWithTheSwitchOnTypesThePendingKey() {
+    /// Only another finger landing types the pending key, never its own (#1089, always on
+    /// since « Doigts simultanés » left the Experiments menu, Pierre, 2026-12-18).
+    func testOnlyAnotherFingerLandingTypesThePendingKey() {
         let pending = PendingKey(key: "e", finger: 7)
-        XCTAssertTrue(pending.isTyped(byLandingOf: 3, typesEveryFinger: true))
-        XCTAssertFalse(pending.isTyped(byLandingOf: 3, typesEveryFinger: false))
-        XCTAssertFalse(pending.isTyped(byLandingOf: 7, typesEveryFinger: true))
-        XCTAssertFalse(pending.isTyped(byLandingOf: 7, typesEveryFinger: false))
+        XCTAssertTrue(pending.isTyped(byLandingOf: 3))
+        XCTAssertFalse(pending.isTyped(byLandingOf: 7))
     }
 }
