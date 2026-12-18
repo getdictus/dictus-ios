@@ -6,7 +6,7 @@ import DictusCore
 /// Applies `AppIconColor.alternateIconName` to the Home Screen.
 ///
 /// Called after each change that can move the answer: a choice on the App icon screen,
-/// the Pro palette switch (Experiments), and every entitlement refresh, so that Pro
+/// and every entitlement refresh, so that Pro
 /// ending brings Dictus blue back and Pro returning restores the pastel (#1239). The rule
 /// decides; this only compares it with the icon shown and asks iOS to switch when they
 /// differ (`AppIconColor.change`).
@@ -31,7 +31,6 @@ enum AppIconSwitcher {
             shown: application.alternateIconName,
             wanted: AppIconColor.alternateIconName(
                 store: AppGroup.defaults,
-                channel: BuildChannel.current,
                 isPro: ProStatusManager.isProActiveStatic
             )
         )
@@ -54,7 +53,6 @@ enum AppIconSwitcher {
             shown: application.alternateIconName,
             entitlementsResolved: entitlementsResolved,
             store: AppGroup.defaults,
-            channel: BuildChannel.current,
             isPro: isPro
         )
         perform(change, reason: "entitlement isPro=\(isPro)", onFailure: nil)
