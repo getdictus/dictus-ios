@@ -19,7 +19,10 @@
 #    3. skip if a build/NN tag already points to HEAD
 #    4. skip unless the CI run of HEAD on develop has every job of CI_JOBS green (read only)
 #    5. skip if HEAD's marketing version is the one on main (closed train, ASC refuses it)
-#    6. NN = max(highest build number in App Store Connect, highest build/NN tag) + 1
+#    6. NN = max(highest build number in App Store Connect, highest build/NN tag,
+#       highest build-claim/NN tag) + 1
+#    6b. claim NN on origin: create-only push of the tag build-claim/NN at HEAD; refused
+#       (cut-testflight.sh or another run took NN) = fail before anything is built
 #    7. detached worktree at HEAD; CFBundleVersion = NN in the four plists, never committed
 #    8. scripts/upload-testflight.sh from that worktree: archive, export, upload, wait.
 #       Once the upload is committed the build exists in App Store Connect, so a
@@ -470,9 +473,14 @@ case "$ASC_LATEST" in ''|*[!0-9]*) fail "App Store Connect returned a non-intege
 LATEST_INFO=$(run_timeout "$T_READ" "asc builds info" asc builds info --app "$ASC_APP_ID" \
   --build-number "$ASC_LATEST" --platform IOS --output json 2>>"$LOG" || true)
 ASC_LATEST_STATE=$(printf '%s' "$LATEST_INFO" | jq -r '.data.attributes.processingState // "unknown"' 2>/dev/null || echo unknown)
-NN=$(( (ASC_LATEST > HIGHEST_TAG_N ? ASC_LATEST : HIGHEST_TAG_N) + 1 ))
+# A claim (6b) holds a number from before its upload until its tag is pushed, and stays
+# after a failed run: that number is never reused. sed, not grep: none may exist yet.
+HIGHEST_CLAIM_N=$(git -C "$REPO" tag -l 'build-claim/*' | sed -n 's#^build-claim/\([0-9][0-9]*\)$#\1#p' | sort -n | tail -1)
+HIGHEST_CLAIM_N=${HIGHEST_CLAIM_N:-0}
+NN=$(( ASC_LATEST > HIGHEST_TAG_N ? ASC_LATEST : HIGHEST_TAG_N ))
+NN=$(( (NN > HIGHEST_CLAIM_N ? NN : HIGHEST_CLAIM_N) + 1 ))
 ASC_STATE="latest build in App Store Connect: $ASC_LATEST ($ASC_LATEST_STATE)"
-log "6. ASC latest build $ASC_LATEST ($ASC_LATEST_STATE), highest tag $HIGHEST_TAG_N -> next build $NN"
+log "6. ASC latest build $ASC_LATEST ($ASC_LATEST_STATE), highest tag $HIGHEST_TAG_N, highest claim $HIGHEST_CLAIM_N -> next build $NN"
 
 # --- What to Test, from each merged PR ---------------------------------------
 # A PR may carry this block in its body (.github/pull_request_template.md):
@@ -577,6 +585,7 @@ IDENTITY=$(security find-identity -v -p codesigning 2>/dev/null | awk '/"Apple D
 log "   preflight: API key readable, credentials $CRED_NOTE (not printed), signing identity present"
 
 if [ "$DRY_RUN" -eq 1 ]; then
+  would "claim build $NN on origin: git push origin $SHORT:refs/tags/build-claim/$NN (create-only; refused = fail, nothing built)"
   would "sign a scratch file with the Apple Development identity (${T_PROBE}s timeout) to catch a keychain prompt before archiving"
   would "git worktree add --detach $CACHE_DIR/run-$DATE.XXXXXX/worktree $SHORT"
   would "set CFBundleVersion $NN in $PLISTS (no commit; git update-index --skip-worktree on those four)"
@@ -597,6 +606,14 @@ if [ "$DRY_RUN" -eq 1 ]; then
   else STATUS="dry-run"; REASON="dry run; a real run would build $NN"; fi
   exit 0
 fi
+
+# --- 6b. Claim NN on origin, before anything is built --------------------------
+# A tag push only creates: an existing build-claim/NN at another commit refuses it, so
+# a manual cut (scripts/cut-testflight.sh claims in its own push) cannot take the same
+# number while this run uploads. Same commit (the 06:30 retry): already there, accepted.
+run_timeout "$T_NET" "git push claim" git -C "$REPO" push --quiet origin "$SHA:refs/tags/build-claim/$NN" \
+  || fail "could not claim build $NN on origin (refs/tags/build-claim/$NN): another cut holds it, or the push failed. Nothing was built"
+log "6b. claimed build $NN on origin (build-claim/$NN at $SHORT)"
 
 # Keep the Mac awake for the length of the run; caffeinate exits with this script.
 caffeinate -i -s -w $$ &

@@ -4,7 +4,7 @@
 # What it does (deterministic, no room to forget a step):
 #   1. Verify we are on a clean `develop`, in sync with origin.
 #   2. Compute N = max(highest build number in App Store Connect, highest integer
-#      `build/N` tag) + 1, after fetching the tags from origin. Same rule as step 6 of
+#      `build/N` or `build-claim/N` tag) + 1, after fetching the tags from origin. Same rule as step 6 of
 #      nightly-testflight.sh. The number in develop's Info.plist is not used: the
 #      morning build never commits its bump, so that number is behind (#1275).
 #      Both sources are read again after the confirmation: if the number changed, or
@@ -13,8 +13,10 @@
 #   4. Optionally set CFBundleShortVersionString (marketing version) if passed.
 #   5. Commit `chore: bump to X.Y.Z (build N)`.
 #   6. Create the lightweight `build/N` tag on that commit.
-#   7. Push develop + the tag in one atomic push: both reach origin, or neither. If it
-#      is refused, print what is left locally and the commands that undo it.
+#   7. Push develop, the tag and the claim `build-claim/N` in one atomic push: all reach
+#      origin, or none. The morning build claims its number the same way before it
+#      uploads, so the two can never publish the same N. If the push is refused, print
+#      what is left locally and the commands that undo it.
 #
 # If App Store Connect cannot be read, it stops before writing anything. There is no
 # fallback: a guessed number is one Apple may already have.
@@ -100,7 +102,7 @@ fi
 REMOTE_TAGS=""
 if [ "$DRY_RUN" -eq 1 ]; then
   # Read them without fetching: a fetch would create local tags.
-  if ! REMOTE_TAGS=$(git ls-remote --refs --tags origin 'refs/tags/build/*'); then
+  if ! REMOTE_TAGS=$(git ls-remote --refs --tags origin 'refs/tags/build/*' 'refs/tags/build-claim/*'); then
     echo "error: cannot list origin's tags (git ls-remote failed)." >&2
     exit 1
   fi
@@ -124,12 +126,13 @@ fi
 # Run again after the prompt, which can wait a long time.
 compute_number() {
   # for-each-ref: one name per line whatever column.tag says, and a failure stops here.
-  if ! TAG_LIST=$(git for-each-ref --format='%(refname:strip=2)' 'refs/tags/build/*'); then
+  # build-claim/N: a number the morning build holds while it uploads (see step 7).
+  if ! TAG_LIST=$(git for-each-ref --format='%(refname:strip=2)' 'refs/tags/build/*' 'refs/tags/build-claim/*'); then
     echo "error: cannot list the local build tags. Nothing was written." >&2
     exit 1
   fi
   TAG_LATEST=$(printf '%s\n%s\n' "$TAG_LIST" "$REMOTE_TAGS" \
-    | sed -n 's#^build/\([1-9][0-9]*\)$#\1#p' | sort -n | tail -1)
+    | sed -n 's#^build\(-claim\)\{0,1\}/\([1-9][0-9]*\)$#\2#p' | sort -n | tail -1)
   TAG_LATEST=${TAG_LATEST:-0}
 
   for TOOL in asc jq; do
@@ -172,7 +175,7 @@ require_free_tag
 
 echo "→ build    : $NEW_BUILD"
 echo "             highest in App Store Connect: $ASC_LATEST"
-echo "             highest build/N tag         : $TAG_LATEST"
+echo "             highest build/N or claim    : $TAG_LATEST"
 if [ "$DRY_RUN" -eq 1 ]; then
   echo "Dry run: no plist written, no commit, no tag, no push."
   exit 0
@@ -206,7 +209,7 @@ PROPOSED=$NEW_BUILD
 compute_number
 if [ "$NEW_BUILD" != "$PROPOSED" ]; then
   echo "error: the next build number changed from $PROPOSED to $NEW_BUILD while the prompt waited" >&2
-  echo "  (App Store Connect: $ASC_LATEST, highest build/N tag: $TAG_LATEST)." >&2
+  echo "  (App Store Connect: $ASC_LATEST, highest build/N or claim: $TAG_LATEST)." >&2
   echo "  Nothing was written. Run this again to confirm the new number." >&2
   exit 1
 fi
@@ -239,10 +242,16 @@ git add $PLISTS
 git commit -m "chore: bump to $VERSION (build $NEW_BUILD)"
 BUMP=$(git rev-parse HEAD)
 if ! git tag "build/$NEW_BUILD" "$BUMP"; then
-  # Another process (the morning build shares this clone's tags) took the tag since the
-  # last check. Leave its tag alone; only the local bump commit is ours to undo.
-  echo "error: the tag build/$NEW_BUILD appeared after the last check. Nothing was pushed." >&2
-  echo "  Left in this checkout: the bump commit $(git rev-parse --short "$BUMP") on develop. The existing tag is not ours: keep it." >&2
+  if git rev-parse -q --verify "refs/tags/build/$NEW_BUILD" >/dev/null; then
+    # Another process (the morning build shares this clone's tags) took the tag since
+    # the last check. Leave its tag alone; only the local bump commit is ours to undo.
+    echo "error: the tag build/$NEW_BUILD appeared after the last check. Nothing was pushed." >&2
+    echo "  Left in this checkout: the bump commit $(git rev-parse --short "$BUMP") on develop. The existing tag is not ours: keep it." >&2
+  else
+    # No tag at all: git tag itself failed (signing, an editor that could not open...).
+    echo "error: creating the tag build/$NEW_BUILD failed (see git's message above). Nothing was pushed." >&2
+    echo "  Left in this checkout: the bump commit $(git rev-parse --short "$BUMP") on develop. Fix the cause before running this again." >&2
+  fi
   echo "  To remove the bump commit:" >&2
   echo "    git reset --hard $START_TIP" >&2
   echo "  Then run this script again." >&2
@@ -250,12 +259,24 @@ if ! git tag "build/$NEW_BUILD" "$BUMP"; then
 fi
 # The tag's own id: it differs from $BUMP when tag.gpgSign makes an annotated tag.
 TAG_ID=$(git rev-parse "refs/tags/build/$NEW_BUILD")
-if ! git push --atomic origin "$BUMP:refs/heads/develop" "refs/tags/build/$NEW_BUILD"; then
+if ! git push --atomic origin "$BUMP:refs/heads/develop" "refs/tags/build/$NEW_BUILD" \
+  "$BUMP:refs/tags/build-claim/$NEW_BUILD"; then
   # A push can also fail after origin accepted it (connection lost): print the undo
-  # only once origin confirms that neither ref is ours.
+  # only once origin confirms that no ref is ours.
   echo "" >&2
-  if REMOTE=$(git ls-remote origin refs/heads/develop "refs/tags/build/$NEW_BUILD") \
-    && ! printf '%s\n' "$REMOTE" | grep -q -e "^$BUMP" -e "^$TAG_ID"; then
+  REMOTE_TAG_ID=""
+  ORIGIN_READ=0
+  if REMOTE=$(git ls-remote origin refs/heads/develop "refs/tags/build/$NEW_BUILD" "refs/tags/build-claim/$NEW_BUILD"); then
+    ORIGIN_READ=1
+    REMOTE_TAG_ID=$(printf '%s\n' "$REMOTE" | awk -v r="refs/tags/build/$NEW_BUILD" '$2 == r { print $1 }')
+  fi
+  if [ -n "$REMOTE_TAG_ID" ] && [ "$REMOTE_TAG_ID" = "$TAG_ID" ] \
+    && git fetch --quiet origin develop && git merge-base --is-ancestor "$BUMP" origin/develop; then
+    # Landed, and develop may have moved on since: it still contains the bump.
+    echo "The push reported an error, but the cut reached origin: build/$NEW_BUILD is ours and develop contains $BUMP." >&2
+    echo "  Nothing to undo. Archive and upload the bump commit $BUMP: this checkout is on it, run scripts/upload-testflight.sh." >&2
+    exit 0
+  elif [ "$ORIGIN_READ" -eq 1 ] && ! printf '%s\n' "$REMOTE" | grep -q -e "^$BUMP" -e "^$TAG_ID"; then
     echo "error: the push was refused. Nothing reached origin: no bump commit, no tag." >&2
     echo "  Left in this checkout: the bump commit $(git rev-parse --short "$BUMP") on develop, and the tag build/$NEW_BUILD." >&2
     echo "  To remove both and come back to origin's develop:" >&2
@@ -263,8 +284,9 @@ if ! git push --atomic origin "$BUMP:refs/heads/develop" "refs/tags/build/$NEW_B
     echo "  Then run this script again." >&2
   else
     echo "error: the push failed, and it may have reached origin all the same. Check first:" >&2
-    echo "    git ls-remote origin refs/heads/develop refs/tags/build/$NEW_BUILD" >&2
-    echo "  The cut is done if develop is at $BUMP and build/$NEW_BUILD at $TAG_ID." >&2
+    echo "    git ls-remote origin refs/tags/build/$NEW_BUILD" >&2
+    echo "    git fetch origin develop && git merge-base --is-ancestor $BUMP origin/develop && echo contains" >&2
+    echo "  The cut is done if build/$NEW_BUILD is at $TAG_ID and develop contains $BUMP." >&2
     echo "  Undo nothing until that check answers." >&2
   fi
   exit 1

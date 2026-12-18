@@ -59,7 +59,7 @@ scripts/cut-testflight.sh --dry-run  # only print the build number it would use,
 ```
 
 The build number is the highest of App Store Connect's latest build and the
-highest `build/N` tag on origin, plus one. It does not come from `develop`'s
+highest `build/N` or `build-claim/N` tag on origin, plus one. It does not come from `develop`'s
 plists: the morning build ([nightly-testflight.md](nightly-testflight.md)) never
 commits its bump. If App Store Connect cannot be read, the script stops before
 writing anything.
