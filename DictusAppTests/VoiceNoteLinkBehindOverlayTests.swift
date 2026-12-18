@@ -90,14 +90,16 @@ final class VoiceNoteLinkBehindOverlayTests: XCTestCase {
         let root = try await showMainTabViewOnSettings()
         try await raisePreparation(over: root)
 
+        // The link, then `.background`, in one main-actor turn: no window can draw the sheet
+        // in between. With a one-second wait here, a full run of DictusAppTests saw another
+        // window draw it (two `present` lines in the log while this window still showed the
+        // preparation screen), and a request shown anywhere rightly closes with the activation. That the note never
+        // opens over the screen hiding the tabs is #1295's test, above.
         let note = UUID()
         VoiceNoteProcessor.shared.open(note)
-        try await Task.sleep(for: .seconds(1))
-        XCTAssertFalse(Self.presentsASheet(root), "the note must not open over the screen that hides the tabs")
-
-        // What `DictusApp` calls on `.background`, then on the next `.active`.
         VoiceNoteProcessor.shared.appWentToBackground()
         XCTAssertNil(VoiceNoteProcessor.shared.presentation, "nothing is presented while the app is away")
+        // What `DictusApp` calls on the next `.active`.
         VoiceNoteProcessor.shared.appBecameActive()
         XCTAssertEqual(VoiceNoteProcessor.shared.presentation?.focus, note,
                        "the link the user opened must come back on the next return")
