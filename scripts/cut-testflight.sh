@@ -7,6 +7,8 @@
 #      `build/N` tag) + 1, after fetching the tags from origin. Same rule as step 6 of
 #      nightly-testflight.sh. The number in develop's Info.plist is not used: the
 #      morning build never commits its bump, so that number is behind (#1275).
+#      Both sources are read again after the confirmation: if the number changed, or
+#      origin/develop moved, it stops before writing.
 #   3. Set CFBundleVersion to N in the 4 Info.plists (the share extension joined in #620).
 #   4. Optionally set CFBundleShortVersionString (marketing version) if passed.
 #   5. Commit `chore: bump to X.Y.Z (build N)`.
@@ -118,33 +120,37 @@ fi
 
 # --- Compute the new build number -------------------------------------------
 # Integer tags only: `build/39.804` exists and is not part of the sequence.
-TAG_LATEST=$({ git tag -l 'build/*'; printf '%s\n' "$REMOTE_TAGS"; } \
-  | sed -n 's#^build/\([1-9][0-9]*\)$#\1#p' | sort -n | tail -1)
-TAG_LATEST=${TAG_LATEST:-0}
+# Run again after the prompt, which can wait a long time.
+compute_number() {
+  TAG_LATEST=$({ git tag -l 'build/*'; printf '%s\n' "$REMOTE_TAGS"; } \
+    | sed -n 's#^build/\([1-9][0-9]*\)$#\1#p' | sort -n | tail -1)
+  TAG_LATEST=${TAG_LATEST:-0}
 
-for TOOL in asc jq; do
-  command -v "$TOOL" >/dev/null 2>&1 || asc_unreadable "'$TOOL' is not installed or not in PATH."
-done
-RC=0
-ASC_JSON=$(run_bounded "$ASC_READ_LIMIT" asc builds next-build-number \
-  --app "$ASC_APP_ID" --platform IOS --output json) || RC=$?
-case "$RC" in
-  0) : ;;
-  124) asc_unreadable "no answer within ${ASC_READ_LIMIT}s (a keychain dialog may be waiting on screen)." ;;
-  *) asc_unreadable "asc exited with code $RC." ;;
-esac
-# A missing field is an error here, never 0: 0 would let an old tag decide alone.
-ASC_LATEST=$(printf '%s' "$ASC_JSON" | jq -r '.latestObservedBuildNumber // empty' 2>/dev/null) || ASC_LATEST=""
-case "$ASC_LATEST" in
-  '') asc_unreadable "its answer has no latestObservedBuildNumber." ;;
-  0*|*[!0-9]*) asc_unreadable "latestObservedBuildNumber is '$ASC_LATEST', not a positive integer." ;;
-esac
+  for TOOL in asc jq; do
+    command -v "$TOOL" >/dev/null 2>&1 || asc_unreadable "'$TOOL' is not installed or not in PATH."
+  done
+  RC=0
+  ASC_JSON=$(run_bounded "$ASC_READ_LIMIT" asc builds next-build-number \
+    --app "$ASC_APP_ID" --platform IOS --output json) || RC=$?
+  case "$RC" in
+    0) : ;;
+    124) asc_unreadable "no answer within ${ASC_READ_LIMIT}s (a keychain dialog may be waiting on screen)." ;;
+    *) asc_unreadable "asc exited with code $RC." ;;
+  esac
+  # A missing field is an error here, never 0: 0 would let an old tag decide alone.
+  ASC_LATEST=$(printf '%s' "$ASC_JSON" | jq -r '.latestObservedBuildNumber // empty' 2>/dev/null) || ASC_LATEST=""
+  case "$ASC_LATEST" in
+    '') asc_unreadable "its answer has no latestObservedBuildNumber." ;;
+    0*|*[!0-9]*) asc_unreadable "latestObservedBuildNumber is '$ASC_LATEST', not a positive integer." ;;
+  esac
 
-if [ "$ASC_LATEST" -gt "$TAG_LATEST" ]; then
-  NEW_BUILD=$((ASC_LATEST + 1))
-else
-  NEW_BUILD=$((TAG_LATEST + 1))
-fi
+  if [ "$ASC_LATEST" -gt "$TAG_LATEST" ]; then
+    NEW_BUILD=$((ASC_LATEST + 1))
+  else
+    NEW_BUILD=$((TAG_LATEST + 1))
+  fi
+}
+compute_number
 
 # Guard: the build/N tag must not already exist (build numbers never repeat). The number
 # above is past every tag listed, so this catches a tag created since: the morning build
@@ -184,12 +190,26 @@ printf "Proceed? [y/N] "
 read -r ANSWER
 case "$ANSWER" in [yY]*) : ;; *) echo "Aborted."; exit 1 ;; esac
 
-# The prompt can wait a long time: check again that the number is free, before writing.
+# The prompt can wait a long time: read both sources again, and check that nothing
+# moved, before writing.
 if ! git fetch --quiet --tags origin develop; then
   echo "error: git fetch from origin failed after the confirmation. Nothing was written." >&2
   exit 1
 fi
+PROPOSED=$NEW_BUILD
+compute_number
+if [ "$NEW_BUILD" != "$PROPOSED" ]; then
+  echo "error: the next build number changed from $PROPOSED to $NEW_BUILD while the prompt waited" >&2
+  echo "  (App Store Connect: $ASC_LATEST, highest build/N tag: $TAG_LATEST)." >&2
+  echo "  Nothing was written. Run this again to confirm the new number." >&2
+  exit 1
+fi
 require_free_tag
+if [ "$(git rev-parse origin/develop)" != "$START_TIP" ]; then
+  echo "error: origin/develop moved while the prompt waited. Nothing was written." >&2
+  echo "  Pull develop and run this again." >&2
+  exit 1
+fi
 # Nothing may have moved in this checkout while the prompt waited: a branch switch or a
 # staged file would end up in the bump commit.
 if [ "$(git rev-parse --abbrev-ref HEAD)" != "develop" ] \
@@ -212,7 +232,16 @@ done
 git add $PLISTS
 git commit -m "chore: bump to $VERSION (build $NEW_BUILD)"
 BUMP=$(git rev-parse HEAD)
-git tag "build/$NEW_BUILD" "$BUMP"
+if ! git tag "build/$NEW_BUILD" "$BUMP"; then
+  # Another process (the morning build shares this clone's tags) took the tag since the
+  # last check. Leave its tag alone; only the local bump commit is ours to undo.
+  echo "error: the tag build/$NEW_BUILD appeared after the last check. Nothing was pushed." >&2
+  echo "  Left in this checkout: the bump commit $(git rev-parse --short "$BUMP") on develop. The existing tag is not ours: keep it." >&2
+  echo "  To remove the bump commit:" >&2
+  echo "    git reset --hard $START_TIP" >&2
+  echo "  Then run this script again." >&2
+  exit 1
+fi
 # The tag's own id: it differs from $BUMP when tag.gpgSign makes an annotated tag.
 TAG_ID=$(git rev-parse "refs/tags/build/$NEW_BUILD")
 if ! git push --atomic origin "$BUMP:refs/heads/develop" "refs/tags/build/$NEW_BUILD"; then
