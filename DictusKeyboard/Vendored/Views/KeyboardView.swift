@@ -243,6 +243,10 @@ final internal class GiellaKeyboardView: UIView,
         collectionView.backgroundColor = .clear
 
         addGestureRecognizer(longpressGestureRecognizer)
+        // The acting return key keeps the fill it was built with: repaint it when the app's
+        // ping or an appearance changes the accent (#1186).
+        NotificationCenter.default.addObserver(self, selector: #selector(accentDidChange),
+                                               name: AccentTheme.didChange, object: nil)
 
         // Pre-warm the local haptic generator so first touch has zero latency
         hapticFeedback.prepare()
@@ -329,6 +333,12 @@ final internal class GiellaKeyboardView: UIView,
     func updateReturnKey(_ appearance: ReturnKeyAppearance) {
         guard appearance != returnKeyAppearance else { return }
         returnKeyAppearance = appearance
+        reconfigureReturnKey(appearance)
+    }
+
+    @objc private func accentDidChange() { reconfigureReturnKey(returnKeyAppearance) }
+
+    private func reconfigureReturnKey(_ appearance: ReturnKeyAppearance) {
         for section in 0..<currentPage.count {
             for row in 0..<currentPage[section].count {
                 let key = currentPage[section][row]

@@ -395,7 +395,6 @@ struct DictusApp: App {
         Self.applyKeyboardDebugArgument("DictusDebugIPadLayout") { KeyboardFeatureSettings().iPadLayout = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugDuoKeyPlane") { KeyboardFeatureSettings().duoKeyPlane = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugDuoGridHeights") { KeyboardFeatureSettings().duoGridHeights = $0 }
-        Self.applyKeyboardDebugArgument("DictusDebugDictationStats") { KeyboardFeatureSettings().dictationStats = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugForcePro") { PremiumFlags.debugProEntitlementForced = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugSeedDictationStats") { if $0 { Self.dictationStatsSeedWork.runIfAvailable() } }
         Self.applyAdaptiveTouchResetArgument()
@@ -430,7 +429,6 @@ struct DictusApp: App {
     /// - `DictusDebugSpokenNumbers`: dictated numbers in digits (#1068), read by this app.
     /// - `DictusDebugDuoKeyPlane`: the iPhone Duo's key plane (#1157).
     /// - `DictusDebugDuoGridHeights`: the iPhone Duo's grid heights (#1158).
-    /// - `DictusDebugDictationStats`: the dictation stats on Home (#728);
     /// - `DictusDebugForcePro`: Settings' forced Pro entitlement (#460), for the stats screen;
     /// - `DictusDebugSeedDictationStats`: `YES` replaces the dictation tally with 21 made-up
     ///   days and, when the History is entitled and empty, adds a few dictations to it

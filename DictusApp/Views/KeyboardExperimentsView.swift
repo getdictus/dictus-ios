@@ -15,7 +15,9 @@ import DictusCore
 /// Numbers in digits (#1068) is a dictation feature, here because this is the page for
 /// features under test; DictusApp reads it, not the keyboard.
 ///
-/// The dictation stats (#728) are the app's too: Home's figure and its stats screen.
+/// Two app switches left on 2026-12-18, retired by Pierre and on for everyone on every
+/// build, the App Store one included: « Dictation stats on Home » (#728) and « Pro accent
+/// colors » (#1186, Settings › Appearance is listed on its own now).
 ///
 /// One keyboard feature is tested here on every test build: Apple's pace for the space-bar
 /// trackpad (#1279). Spatial autocorrect, the bilingual check, the English settings, the
@@ -58,14 +60,6 @@ struct KeyboardExperimentsView: View {
     private var languageModelFile = ""
     #endif
 
-    /// The Pro accent colour's test switch (#1186). The rule it feeds is
-    /// `AccentSettings.effective`; the page shows it in test builds only.
-    @AppStorage(AccentSettings.Keys.proPaletteSwitch, store: AccentSettings.switchStore)
-    private var proPalette = AccentSettings.Defaults.proPaletteSwitch
-
-    @AppStorage(SharedKeys.experimentDictationStats, store: UserDefaults(suiteName: AppGroup.identifier))
-    private var dictationStats = KeyboardFeatureSettings.Defaults.dictationStats
-
     // MARK: - Body
 
     var body: some View {
@@ -77,10 +71,6 @@ struct KeyboardExperimentsView: View {
             languageModelSection
             #endif
             spokenNumbersSection
-            if AccentSettings.forThisProcess().areSwitchesAvailable {
-                accentSection
-            }
-            dictationStatsSection
         }
         .scrollContentBackground(.hidden)
         .background(Color.dictusBackground.ignoresSafeArea())
@@ -160,35 +150,6 @@ struct KeyboardExperimentsView: View {
                 .accessibilityIdentifier("settings.keyboard.experiments.spokenNumbers")
         } footer: {
             Text("Dictated numbers, dates and times are written in digits: “twenty-three euros” becomes “23 euros”. French and English only.")
-        }
-    }
-
-    /// The Pro accent colour (#1186). Each flip reloads `AccentTheme`, so the app repaints at
-    /// once; the keyboard reads the colour at its next start.
-    private var accentSection: some View {
-        Section {
-            Toggle("Pro accent colors", isOn: $proPalette)
-                .accessibilityIdentifier("settings.keyboard.experiments.proPalette")
-        } footer: {
-            Text("Pro accent colors: Appearance in Settings, where Dictus Pro subscribers pick their color. TestFlight and Debug builds only.")
-        }
-        .onChange(of: proPalette) { _, _ in
-            AccentTheme.shared.reload()
-            // Off brings the primary icon back; on restores the pastel icon chosen before.
-            AppIconSwitcher.apply()
-        }
-    }
-
-    /// #728: not a keyboard feature, but an app one under test, switched here like the rest.
-    private var dictationStatsSection: some View {
-        Section {
-            Toggle(String(localized: "Dictation stats on Home",
-                          comment: "Settings › Keyboard › Experiments: toggle for the dictation figure on Home (#728)."),
-                   isOn: $dictationStats)
-                .accessibilityIdentifier("settings.keyboard.experiments.dictationStats")
-        } footer: {
-            Text("Shows the words you dictated over the last 7 days on Home, with the time saved, a detailed stats screen in Dictus Pro, and an image to share. Computed on this \(DeviceNoun.current) only.",
-                 comment: "Settings › Keyboard › Experiments: footer of the dictation stats toggle (#728). The argument is « iPhone » or « iPad ».")
         }
     }
 }

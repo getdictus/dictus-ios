@@ -79,13 +79,7 @@ struct HomeView: View {
     /// mic's face on the way back here: the switch writes the App Group, which publishes nothing.
     @ObservedObject private var switches = ProFeatureSwitches.shared
 
-    /// The Experiments switch for the dictation stats (#728), off by default. Observed here
-    /// for its changes only: `refreshDictationStats` asks `isDictationStatsEffective`, which
-    /// keeps them off in the App Store build.
-    @AppStorage(SharedKeys.experimentDictationStats, store: UserDefaults(suiteName: AppGroup.identifier))
-    private var dictationStatsSwitch = KeyboardFeatureSettings.Defaults.dictationStats
-
-    /// The figures behind the Home card, nil while the switch is off. Read from the App
+    /// The figures behind the Home card, nil until first read. Read from the App
     /// Group on appear and on return to the foreground, like `smartModeMic`, when a dictation
     /// ends and when the day changes: the tally is written by the dictation pipeline, which
     /// publishes nothing.
@@ -314,7 +308,6 @@ struct HomeView: View {
                 refreshDictationStats()
             }
         }
-        .onChange(of: dictationStatsSwitch) { _, _ in refreshDictationStats() }
         // The languages, once per History change rather than in the sheet's body: an old
         // record is measured from its text, a few milliseconds each (#728).
         .task(id: dictationStats == nil ? nil : history.records) {
@@ -396,9 +389,9 @@ struct HomeView: View {
                 tryModelCard
             }
 
-            // The free dictation figure (#728), behind its Experiments switch. Absent, not
-            // empty, while the switch is off or the last seven days hold nothing: the
-            // stack then lays out exactly as it did without it.
+            // The free dictation figure (#728), on every build. Absent, not empty, while
+            // the last seven days hold nothing: the stack then lays out exactly as it did
+            // without it.
             if let dictationStats, dictationStats.showsHomeFigure {
                 HomeStatsCard(
                     stats: dictationStats,
@@ -424,13 +417,10 @@ struct HomeView: View {
         }
     }
 
-    /// Reads the dictation figures again, or drops them while the switch is off (#728).
+    /// Reads the dictation figures again (#728). On every build since the Experiments switch
+    /// « Dictation stats on Home » was removed (Pierre, 2026-12-18).
     private func refreshDictationStats() {
-        // The core's rule (`isDictationStatsEffective`, the Experiments menu's): off in the
-        // App Store build whatever the switch says. The read keeps `dictationStatsSwitch` as
-        // this view's dependency, so a flip still lands here.
-        let isOn = dictationStatsSwitch && KeyboardFeatureSettings().isDictationStatsEffective
-        dictationStats = isOn ? DictationStats.current() : nil
+        dictationStats = DictationStats.current()
     }
 
     // MARK: - Logo Section
