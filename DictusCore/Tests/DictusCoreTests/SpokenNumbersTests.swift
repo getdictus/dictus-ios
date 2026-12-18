@@ -294,6 +294,21 @@ final class SpokenNumbersTests: XCTestCase {
         assertFrench("en 2026 vingt personnes", "en 2026 vingt personnes")
     }
 
+    /// What follows a kept span stays with it: its decimal, its percent (#1307 review).
+    func testKeptSpanKeepsItsDecimalAndPercent() {
+        assertFrench("12 trois virgule cinq pour cent", "12 trois virgule cinq pour cent")
+        assertFrench("12 trois pour cent", "12 trois pour cent")
+        assertFrench("12 trois virgule cinq kilos", "12 trois virgule cinq kilos")
+        assertEnglish("12 three point five percent", "12 three point five percent")
+    }
+
+    /// An English day of any shape keeps the rule: digits after it are its year or nothing.
+    func testEnglishOrdinalDayTouchingDigitsStaysAsWritten() {
+        assertEnglish("December seventh 5", "December seventh 5")
+        assertEnglish("December twenty first 5", "December twenty first 5")
+        assertEnglish("December seventh 2026", "December 7 2026")
+    }
+
     // MARK: - Shape of the call
 
     func testOtherLanguagesAreUntouched() {
