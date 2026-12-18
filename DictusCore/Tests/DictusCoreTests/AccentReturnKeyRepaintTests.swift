@@ -1,5 +1,6 @@
 // DictusCore/Tests/DictusCoreTests/AccentReturnKeyRepaintTests.swift
-// The keyboard's acting return key repaints when the accent changes (#1305 review).
+// The keyboard's acting return key repaints when the accent changes, and the app pings the
+// keyboard when Pro changes (#1305 review).
 //
 // WHY the source for the keyboard half: `KeyboardView` is the keyboard's and iOS-only, and
 // this suite runs on the Mac, so the call site is read, as in `AccentFillCallSiteTests`.
@@ -32,6 +33,18 @@ final class AccentReturnKeyRepaintTests: XCTestCase {
         let guardRange = try XCTUnwrap(body.range(of: "guard next != choice else { return false }"))
         let post = try XCTUnwrap(body.range(of: "NotificationCenter.default.post(name: Self.didChange, object: self)"))
         XCTAssertLessThan(guardRange.lowerBound, post.lowerBound)
+    }
+
+    /// Pro starting or ending changes the colour drawn without any colour edit: the app pings
+    /// the keyboard, so one left on screen in another app follows (#1305 review).
+    func testAProChangePingsTheKeyboard() throws {
+        let app = try source("DictusApp/Views/MainTabView.swift")
+        let start = try XCTUnwrap(app.range(of: ".onChange(of: proStatus.isProActive) { _, _ in"))
+        let body = String(app[start.upperBound...].prefix(200))
+        let reload = try XCTUnwrap(body.range(of: "AccentTheme.shared.reload()"))
+        let ping = try XCTUnwrap(body.range(of: "DarwinNotificationCenter.post(DarwinNotificationName.accentChanged)"))
+        XCTAssertLessThan(reload.lowerBound, ping.lowerBound)
+        XCTAssertLessThan(ping.lowerBound, try XCTUnwrap(body.range(of: "}")).lowerBound)
     }
 
     #if os(iOS)
