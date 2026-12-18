@@ -27,7 +27,9 @@ import DictusCore
 /// surface anyone dictates from, and the mic's absence is what makes the state
 /// unambiguous.
 struct ToolbarView: View {
-    let hasFullAccess: Bool
+    /// Whether « Accès complet requis » replaces the bar: `KeyboardFullAccess.showsBanner` of
+    /// this keyboard's own controller (#1301), the decision `KeyboardFullAccessTests` covers.
+    let showsFullAccessBanner: Bool
     let dictationStatus: DictationStatus
 
     /// Whether this device can dictate from the keyboard at all (#635). False on a
@@ -238,7 +240,7 @@ struct ToolbarView: View {
         // full toolbar width, independent of the mic pill position on the right.
         // Both layers are vertically centered by the ZStack's default alignment.
         ZStack {
-            if !hasFullAccess {
+            if showsFullAccessBanner {
                 fullAccessBar
             } else if isPanelOpen {
                 panelBar
@@ -246,14 +248,14 @@ struct ToolbarView: View {
                 dictationBar
             }
         }
-        // #1301: which controller's Full Access decided the banner. Values only, nothing
-        // from the field.
-        .onChange(of: hasFullAccess, initial: true) { _, granted in
+        // #1301: which controller's Full Access decided the banner, when the bar first
+        // appears and each time the decision changes. Values only, nothing from the field.
+        .onChange(of: showsFullAccessBanner, initial: true) { _, banner in
             PersistentLog.log(.diagnosticProbe(
                 component: "ToolbarView",
                 instanceID: messageProbeControllerID,
                 action: "fullAccessBanner",
-                details: "hasFullAccess=\(granted) banner=\(!granted) controllerID=\(messageProbeControllerID)"
+                details: "hasFullAccess=\(!banner) banner=\(banner) controllerID=\(messageProbeControllerID)"
             ))
         }
         // 12 pt on the iPhone; on the iPad, Apple's key inset (#1181).

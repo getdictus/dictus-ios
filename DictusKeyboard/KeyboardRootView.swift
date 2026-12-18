@@ -235,7 +235,7 @@ struct KeyboardRootView: View {
 
     private func toolbarView(metrics: KeyboardToolbarMetrics) -> some View {
         ToolbarView(
-            hasFullAccess: fullAccess.isGranted,
+            showsFullAccessBanner: fullAccess.showsBanner,
             dictationStatus: state.dictationStatus,
             supportsDictation: state.supportsDictation,
             onMicTap: { state.startRecording() },

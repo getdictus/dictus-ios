@@ -39,5 +39,7 @@ public final class KeyboardFullAccess: ObservableObject {
     }
 
     /// Whether the toolbar shows the « Allow Full Access » banner in place of its controls.
+    /// `ToolbarView` takes this value as is (`showsFullAccessBanner`), so the tests of this
+    /// type test the toolbar's own decision.
     public var showsBanner: Bool { !isGranted }
 }

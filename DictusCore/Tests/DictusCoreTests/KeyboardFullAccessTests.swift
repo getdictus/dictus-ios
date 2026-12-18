@@ -4,6 +4,9 @@ import XCTest
 /// #1301: the toolbar read Full Access through one shared weak reference that every
 /// keyboard instance overwrote as it appeared, so an instance could show another one's
 /// value, or the « Allow Full Access » banner once the last writer was released.
+///
+/// `showsBanner` is what `ToolbarView` receives as `showsFullAccessBanner`, unchanged: the
+/// assertions on it are assertions on the toolbar's decision.
 final class KeyboardFullAccessTests: XCTestCase {
 
     /// Stands in for `KeyboardViewController`: it owns its `KeyboardFullAccess`, built from
