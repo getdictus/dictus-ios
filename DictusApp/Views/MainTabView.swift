@@ -241,8 +241,11 @@ struct MainTabView: View {
     }
 
     /// The voice note sheet's presentation in the tab bar layout: the processor's request,
-    /// held back while the preparation screen or the cold-start overlay replaces the tabs.
-    /// The sheet is never shown over those two screens; it opens when the tabs come back.
+    /// held back while the preparation screen or the cold-start overlay replaces the tabs, so
+    /// the sheet is never shown over either. Behind the preparation screen the request waits,
+    /// and the note opens when the screen closes (#1295). Behind the cold-start overlay it
+    /// does not: that overlay ends when the app goes to the background, which clears the
+    /// request (`VoiceNoteProcessor.appWentToBackground`, #1298).
     private var tabBarVoiceNotePresentation: Binding<VoiceNoteStackRequest?> {
         Binding(
             get: { preparation == nil && !isColdStartMode && !usesSidebar ? voiceNotes.presentation : nil },
