@@ -1,0 +1,4 @@
+# before (PR #1220 run, 85540530, same clip numero2.wav)
+2026-12-10 18:16:29.876 I  DictusApp[45247:c24ab6] [com.pivi.dictus:app] SpokenNumbers raw=Record l'issue numéro 5. Who is le numéro 5 cent six ? Sacos 5 cent 6 euros. final=Record l'issue numéro 5. Who is le numéro 5 106 ? Sacos 5 100 6 euros.
+# after (this branch, 7cf84e6e)
+2026-12-17 21:20:52.269 I  DictusApp[30167:204a3a7] [com.pivi.dictus:app] SpokenNumbers raw=Record l'issue numéro 5. Who is le numéro 5 cent six ? Sacos 5 cent 6 euros. final=Record l'issue numéro 5. Who is le numéro 5 cent six ? Sacos 5 cent 6 euros.

@@ -1,0 +1,12 @@
+[2026-12-17T20:20:49Z] INFO    [audio] <APP> idleReleaseArmed option=tenMinutes timerSeconds=600 context=collectSamples
+[2026-12-17T20:20:49Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=171307 injectedSamples=172763
+[2026-12-17T20:20:49Z] INFO    [transcription] <APP> transcriptionStarted model=cohere-transcribe-2-nano-q8
+[2026-12-17T20:20:49Z] DEBUG   [keyboard] <APP> diagnosticProbe component=TranscriptionService instanceID=audio action=transcribing details=audioSec=10.8
+[2026-12-17T20:20:49Z] DEBUG   [keyboard] <APP> diagnosticProbe component=TranscriptionService instanceID=languageResolution action=resolved details=mode=followKeyboard keyboard=fr engine=CO stt=fr sttEffective=yes
+[2026-12-17T20:20:51Z] DEBUG   [keyboard] <APP> waveformHeartbeat renderTick=521 avgLevel=0.457 energyCount=30 maxGapMs=55
+[2026-12-17T20:20:52Z] INFO    [transcription] <APP> transcriptionCompleted duration=2799ms words=17 language=fr
+[2026-12-17T20:20:52Z] INFO    [transcription] <APP> transcriptionPerformance model=cohere-transcribe-2-nano-q8 audioMs=10797 transcribeMs=2799 peakMB=0
+[2026-12-17T20:20:52Z] DEBUG   [keyboard] <APP> diagnosticProbe component=TranscriptionService instanceID=CohereNano action=resources details=outcome=completed appState=foreground elapsedMs=2800 footprintMB=68 peakFootprintMB=429
+[2026-12-17T20:20:52Z] INFO    [transcription] <APP> vocabularyApplied enabled=yes entries=0 replacements=0 chars=76
+[2026-12-17T20:20:52Z] DEBUG   [keyboard] <APP> diagnosticProbe component=SpokenNumbers instanceID=dictation action=unchanged details=chars=76->76
+[2026-12-17T20:20:52Z] INFO    [keyboard] <APP> waveformDisappeared refreshID=576 renderTick=576
