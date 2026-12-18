@@ -104,7 +104,8 @@ if [ "$DRY_RUN" -eq 1 ]; then
     echo "error: cannot list origin's tags (git ls-remote failed)." >&2
     exit 1
   fi
-  REMOTE_TAGS=$(printf '%s\n' "$REMOTE_TAGS" | sed 's#^.*refs/tags/##')
+  # Strip only the leading "<id><tab>refs/tags/": a nested name must stay whole.
+  REMOTE_TAGS=$(printf '%s\n' "$REMOTE_TAGS" | sed 's#^[0-9a-f]*[[:space:]]*refs/tags/##')
 else
   if ! git fetch --quiet --tags origin develop; then
     echo "error: git fetch from origin failed. Nothing was written." >&2
@@ -122,7 +123,12 @@ fi
 # Integer tags only: `build/39.804` exists and is not part of the sequence.
 # Run again after the prompt, which can wait a long time.
 compute_number() {
-  TAG_LATEST=$({ git tag -l 'build/*'; printf '%s\n' "$REMOTE_TAGS"; } \
+  # for-each-ref: one name per line whatever column.tag says, and a failure stops here.
+  if ! TAG_LIST=$(git for-each-ref --format='%(refname:strip=2)' 'refs/tags/build/*'); then
+    echo "error: cannot list the local build tags. Nothing was written." >&2
+    exit 1
+  fi
+  TAG_LATEST=$(printf '%s\n%s\n' "$TAG_LIST" "$REMOTE_TAGS" \
     | sed -n 's#^build/\([1-9][0-9]*\)$#\1#p' | sort -n | tail -1)
   TAG_LATEST=${TAG_LATEST:-0}
 
