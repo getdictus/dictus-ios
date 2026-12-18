@@ -248,29 +248,4 @@ final class RetroactiveCorrectionTests: XCTestCase {
         XCTAssertEqual(document.edits, 0)
         XCTAssertNotNil(t.previous)
     }
-
-    // MARK: - The switch
-
-    func testTheSwitchIsOffByDefaultOnEveryBuild() throws {
-        let suite = "dictus.tests.retroactive"
-        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
-        store.removePersistentDomain(forName: suite)
-        defer { store.removePersistentDomain(forName: suite) }
-        for channel in [BuildChannel.testBuild, .appStore] {
-            for configuration in [BuildConfiguration.debug, .release] {
-                let settings = KeyboardFeatureSettings(store: store, channel: channel, configuration: configuration)
-                XCTAssertFalse(settings.isRetroactiveCorrectionEffective, "\(channel) \(configuration)")
-            }
-        }
-        // Turned on: it acts in a test build, and the App Store build reads the default
-        // whatever is stored (#1203).
-        KeyboardFeatureSettings(store: store).retroactiveCorrection = true
-        for channel in [BuildChannel.testBuild, .appStore] {
-            for configuration in [BuildConfiguration.debug, .release] {
-                let settings = KeyboardFeatureSettings(store: store, channel: channel, configuration: configuration)
-                XCTAssertEqual(settings.isRetroactiveCorrectionEffective, channel == .testBuild, "\(channel) \(configuration)")
-            }
-        }
-        XCTAssertEqual(SharedKeys.keyboardRetroactiveCorrection, "dictus.keyboard.retroactiveCorrection")
-    }
 }

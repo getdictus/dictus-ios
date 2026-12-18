@@ -9,6 +9,14 @@ final class RetiredKeysTests: XCTestCase {
     private let defaultKeyboardLayer = "dictus.defaultKeyboardLayer"
     private let keyboardMode = "dictus.keyboardMode"
     private let keyboardDuoSplit = "dictus.keyboard.duoSplit"
+    /// The five Experiments switches validated on 2026-12-18, always on since.
+    private let graduatedSwitches = [
+        "dictus.keyboard.adaptiveTouch",
+        "dictus.keyboard.retroactiveCorrection",
+        "dictus.keyboard.keyTargets",
+        "dictus.keyboard.trackpadOwnFinger",
+        "dictus.keyboard.simultaneousTaps"
+    ]
 
     private var defaults: UserDefaults? {
         UserDefaults(suiteName: AppGroup.identifier)
@@ -29,6 +37,7 @@ final class RetiredKeysTests: XCTestCase {
         defaults?.removeObject(forKey: keyboardMode)
         defaults?.removeObject(forKey: keyboardDuoSplit)
         defaults?.removeObject(forKey: SharedKeys.keyboardDuoSplitSelected)
+        for key in graduatedSwitches { defaults?.removeObject(forKey: key) }
         defaults?.removeObject(forKey: SharedKeys.language)
     }
 
@@ -38,6 +47,16 @@ final class RetiredKeysTests: XCTestCase {
         XCTAssertEqual(SharedKeys.retiredDefaultKeyboardLayer, defaultKeyboardLayer)
         XCTAssertEqual(SharedKeys.retiredKeyboardMode, keyboardMode)
         XCTAssertEqual(SharedKeys.retiredKeyboardDuoSplit, keyboardDuoSplit)
+        XCTAssertEqual([
+            SharedKeys.retiredKeyboardAdaptiveTouch,
+            SharedKeys.retiredKeyboardRetroactiveCorrection,
+            SharedKeys.retiredKeyboardKeyTargets,
+            SharedKeys.retiredKeyboardTrackpadOwnFinger,
+            SharedKeys.retiredKeyboardSimultaneousTaps
+        ], graduatedSwitches)
+        for key in graduatedSwitches {
+            XCTAssertTrue(SharedKeys.retiredKeys.contains(key), key)
+        }
     }
 
     /// #888: a user who had chosen « open on 123 » loses the stored choice at launch.
@@ -61,6 +80,21 @@ final class RetiredKeysTests: XCTestCase {
 
         XCTAssertNil(defaults?.object(forKey: keyboardDuoSplit))
         XCTAssertEqual(defaults?.object(forKey: SharedKeys.keyboardDuoSplitSelected) as? Bool, true)
+    }
+
+    /// Pierre, 2026-12-18: the five validated Experiments switches are gone, their features
+    /// always on. A stored value, on or off, is cleared at launch: a tester who had turned
+    /// one off gets the feature like everyone else, and no stale value is left behind.
+    func testClearRemovesTheFiveGraduatedSwitches() {
+        for (index, key) in graduatedSwitches.enumerated() {
+            defaults?.set(index.isMultiple(of: 2), forKey: key)
+        }
+
+        SharedKeys.clearRetiredKeys()
+
+        for key in graduatedSwitches {
+            XCTAssertNil(defaults?.object(forKey: key), key)
+        }
     }
 
     func testClearKeepsLiveKeys() {

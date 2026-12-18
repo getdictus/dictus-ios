@@ -56,11 +56,10 @@ public struct PendingKey<Finger: Equatable, Key> {
     /// typing it: two thumbs landing together on e and r typed one letter, 20 times out of 20
     /// on the simulator, where Apple's keyboard typed both, 20 times out of 20.
     ///
-    /// `typesEveryFinger` is the « Doigts simultanés » Experiments switch
-    /// (`KeyboardFeatureSettings.isSimultaneousTapsEffective`). On, the earlier finger's key
-    /// is typed, as if the two fingers had landed a frame apart. Off, it is not: develop's
-    /// behaviour. The finger's own key is never typed by itself landing.
-    public func isTyped(byLandingOf finger: Finger, typesEveryFinger: Bool) -> Bool {
-        typesEveryFinger && finger != self.finger
+    /// The earlier finger's key is typed, as if the two fingers had landed a frame apart.
+    /// Always, with no switch since « Doigts simultanés » left the Experiments menu (Pierre,
+    /// 2026-12-18). The finger's own key is never typed by itself landing.
+    public func isTyped(byLandingOf finger: Finger) -> Bool {
+        finger != self.finger
     }
 }

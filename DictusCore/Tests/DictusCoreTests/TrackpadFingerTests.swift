@@ -9,10 +9,12 @@ import XCTest
 /// touch object `thumb`) slides left, a second finger lands on « r » 160 pt above (`other`),
 /// the thumb lifts, then the second finger. The caret went 127 → 58 → 24 in the host.
 ///
-/// `develop` replays them through the rule `LongPressCursorMovementController` follows with
-/// the switch off (`ownTouch(in:)`, `owns(_:)`, unchanged by #950); the switch on replays them
-/// through `TrackpadFinger`. Both feed the same `TrackpadCursor.Gesture`, with 10 pt
-/// characters and 20 pt lines, and a host that follows each move.
+/// `develop` replays them through the rule `LongPressCursorMovementController` followed before
+/// #950 (`ownTouch(in:)`, `owns(_:)`), kept here as the reference the fix is measured against;
+/// `ownFinger` replays them through `TrackpadFinger`, the only rule since « Trackpad: one
+/// finger only » left the Experiments menu (Pierre, 2026-12-18). Both feed the same
+/// `TrackpadCursor.Gesture`, with 10 pt characters and 20 pt lines, and a host that follows
+/// each move.
 final class TrackpadFingerTests: XCTestCase {
 
     private enum Finger: Hashable { case thumb, other }
@@ -118,11 +120,11 @@ final class TrackpadFingerTests: XCTestCase {
         replay.carets[thumbSlides.count + 3 - 1]
     }
 
-    // MARK: - Develop: the jump
+    // MARK: - Before #950: the jump
 
-    /// Switch off: the thumb's object slides to the second finger and the cursor follows it
+    /// The old rule: the thumb's object slides to the second finger and the cursor follows it
     /// up to the first line, as in the simulator (127 → 24 there).
-    func testWithTheSwitchOffTheHeldSecondFingerMakesTheCursorJump() {
+    func testTheOldRuleMadeTheHeldSecondFingerJumpTheCursor() {
         let replay = replay(secondFingerHeld, .develop)
         let beforeLift = caretBeforeTheLift(replay)
         XCTAssertEqual(beforeLift, 130, "the thumb's 100 pt left: 10 characters")
@@ -132,11 +134,11 @@ final class TrackpadFingerTests: XCTestCase {
         XCTAssertEqual(replay.endedAt, secondFingerHeld.count - 1, "ended by the second finger's lift, not the thumb's")
     }
 
-    // MARK: - Switch on: no jump
+    // MARK: - Now: no jump
 
-    /// Switch on: the lift where the thumb was ends the trackpad, so nothing that follows
-    /// moves the cursor.
-    func testWithTheSwitchOnTheHeldSecondFingerMovesNothing() {
+    /// The lift where the thumb was ends the trackpad, so nothing that follows moves the
+    /// cursor.
+    func testTheHeldSecondFingerMovesNothing() {
         let replay = replay(secondFingerHeld, .ownFinger)
         let beforeLift = caretBeforeTheLift(replay)
         XCTAssertEqual(beforeLift, 130)
@@ -144,9 +146,9 @@ final class TrackpadFingerTests: XCTestCase {
         XCTAssertEqual(replay.endedAt, thumbSlides.count + 3, "ended when the thumb lifted")
     }
 
-    /// Switch on: a second finger that lands, slides and lifts somewhere else moves nothing
-    /// and ends nothing; the thumb goes on.
-    func testWithTheSwitchOnAnotherFingerNeitherMovesNorEndsTheTrackpad() {
+    /// A second finger that lands, slides and lifts somewhere else moves nothing and ends
+    /// nothing; the thumb goes on.
+    func testAnotherFingerNeitherMovesNorEndsTheTrackpad() {
         let other = [CGPoint(x: 138, y: 30), CGPoint(x: 160, y: 60), CGPoint(x: 200, y: 90)]
         let events: [Event] = Array(thumbSlides.prefix(10))
             + [.began(.other, other[0]), .moved(.other, other[1]), .moved(.other, other[2]), .ended(.other, other[2])]
@@ -158,9 +160,9 @@ final class TrackpadFingerTests: XCTestCase {
         XCTAssertEqual(on.endedAt, events.count - 1)
     }
 
-    /// Switch on and a view that never said which finger is the trackpad's: the first finger
-    /// that moves is kept, where develop follows whichever comes first in each event.
-    func testWithTheSwitchOnAnUnknownFingerIsLatchedOnce() {
+    /// A view that never said which finger is the trackpad's: the first finger that moves is
+    /// kept, where the old rule followed whichever came first in each event.
+    func testAnUnknownFingerIsLatchedOnce() {
         var finger = TrackpadFinger<Finger>(owner: nil, at: start)
         XCTAssertTrue(finger.follows(.thumb, at: CGPoint(x: 210, y: 191)))
         XCTAssertFalse(finger.follows(.other, at: CGPoint(x: 138, y: 30)))
@@ -177,10 +179,10 @@ final class TrackpadFingerTests: XCTestCase {
         XCTAssertTrue(finger.isLifted(by: .other, at: CGPoint(x: 118.5, y: 191)))
     }
 
-    // MARK: - One finger: the same either way
+    // MARK: - One finger: the same as before
 
-    /// The thumb alone: every caret, and the end, the same with the switch off and on.
-    func testOneFingerAloneMovesTheSameWithTheSwitchOffAndOn() {
+    /// The thumb alone: every caret, and the end, the same with the old rule and the new one.
+    func testOneFingerAloneMovesAsWithTheOldRule() {
         let events = thumbSlides
             + [(118.0, 171.0), (120, 150), (125, 131)].map { Event.moved(.thumb, CGPoint(x: $0.0, y: $0.1)) }
             + [.ended(.thumb, CGPoint(x: 125, y: 131))]
@@ -190,32 +192,5 @@ final class TrackpadFingerTests: XCTestCase {
         XCTAssertEqual(off.endedAt, on.endedAt)
         XCTAssertEqual(on.endedAt, events.count - 1)
         XCTAssertNotEqual(on.caret, (text as NSString).length, "the thumb did move the cursor")
-    }
-
-    // MARK: - The switch
-
-    /// Off by default everywhere. Turned on, it acts in Debug and TestFlight builds; the App
-    /// Store build reads its default (off) whatever is stored (`ExperimentsMenu.value`, #1203).
-    func testTheSwitchIsOffByDefaultOnEveryBuild() throws {
-        let suite = "dictus.tests.trackpadOwnFinger"
-        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
-        store.removePersistentDomain(forName: suite)
-        defer { store.removePersistentDomain(forName: suite) }
-        let builds: [(name: String, channel: BuildChannel, configuration: BuildConfiguration)] = [
-            ("Debug", .testBuild, .debug),
-            ("TestFlight", .testBuild, .release),
-            ("App Store", .appStore, .release),
-        ]
-        for build in builds {
-            let settings = KeyboardFeatureSettings(store: store, channel: build.channel, configuration: build.configuration)
-            XCTAssertFalse(settings.isTrackpadOwnFingerEffective, "\(build.name), never touched")
-        }
-        KeyboardFeatureSettings(store: store).trackpadOwnFinger = true
-        for build in builds {
-            let settings = KeyboardFeatureSettings(store: store, channel: build.channel, configuration: build.configuration)
-            XCTAssertTrue(settings.trackpadOwnFinger, "\(build.name): the choice stays stored")
-            XCTAssertEqual(settings.isTrackpadOwnFingerEffective, build.name != "App Store", "\(build.name), turned on")
-        }
-        XCTAssertEqual(SharedKeys.keyboardTrackpadOwnFinger, "dictus.keyboard.trackpadOwnFinger")
     }
 }
