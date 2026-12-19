@@ -789,40 +789,45 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
     /// and the activity ends once the notice was read, as for an interruption's `.began`.
     func testAMediaServicesResetDuringTheRefusalWaitsForItsDwell() async throws {
         try await driveToProcessing()
+        let requested = Date()
         manager.endWithResult(preview: preview, ending: .keptInDictus)
-        try await Task.sleep(for: .milliseconds(300))
+        try await waitForRefusal()
 
         postMediaServicesReset()
-        try await Task.sleep(for: .seconds(1))
-        let activity = try XCTUnwrap(liveActivity, "the reset ended the activity under the notice")
-        XCTAssertEqual(activity.content.state.phase, .ready)
-        XCTAssertTrue(activity.content.state.isNotInserted)
-        XCTAssertTrue(manager.holdsDwellBackgroundTask, "the audio is gone: suspension must not eat the dwell's end")
-
-        try await Task.sleep(for: .seconds(LiveActivityReadyEnding.keptInDictus.displayDuration))
-        XCTAssertNil(liveActivity, "ended once the notice was read")
-        XCTAssertFalse(manager.holdsDwellBackgroundTask)
+        try await waitUntil("the reset protects the notice") { self.manager.holdsDwellBackgroundTask }
+        let ended = try await waitUntil("the notice ends", timeout: dwell + slack) { self.liveActivity == nil }
+        XCTAssertGreaterThanOrEqual(ended.timeIntervalSince(requested), dwell - tolerance)
+        try await waitUntil("the background task is released") { !self.manager.holdsDwellBackgroundTask }
     }
 
-    /// A media services reset while the alert the hand-off deferred is on screen: the
-    /// end waits for the alert's window.
     func testAMediaServicesResetDuringTheDeferredAlertWindowWaitsForIt() async throws {
+        try await checkResetDuringAlert(releaseFirst: false)
+    }
+
+    func testAMediaServicesResetOverridesAWarmReleaseWaitingForTheAlert() async throws {
+        try await checkResetDuringAlert(releaseFirst: true)
+    }
+
+    private func checkResetDuringAlert(releaseFirst: Bool) async throws {
         try await driveToProcessing()
         manager.parkAwaitingOutcome()
         manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
+        let requested = Date()
         manager.endParking(firePendingAlert: true)
-        try await waitUntil("the deferred alert is sent") { self.liveActivity?.content.state.voiceNote?.isAlerting == true }
+        try await waitForDeferredAlert(timeout: slack)
+        let activity = try XCTUnwrap(liveActivity)
 
-        postMediaServicesReset()
-        try await Task.sleep(for: .seconds(1))
-        XCTAssertNotNil(liveActivity, "the reset ended the activity under the alert")
-        XCTAssertEqual(liveActivity?.content.state.voiceNote?.isAlerting, true)
-        XCTAssertTrue(manager.holdsDwellBackgroundTask)
-
-        // ActivityKit can drop the activity from its list before activity.end() returns.
-        try await waitUntil("the alert ends and its background task is released", timeout: 5) {
-            self.liveActivity == nil && !self.manager.holdsDwellBackgroundTask
+        if releaseFirst {
+            NotificationCenter.default.post(name: .dictusWarmStateReleased, object: nil)
+            try await waitUntil("the warm release is deferred") { self.manager.holdsDwellBackgroundTask }
         }
+        postMediaServicesReset()
+        try await waitUntil("the alert is protected") { self.manager.holdsDwellBackgroundTask }
+        let ended = try await waitUntil("the alert ends", timeout: alertWindow + slack) { self.liveActivity == nil }
+        XCTAssertGreaterThanOrEqual(ended.timeIntervalSince(requested), alertWindow - tolerance)
+        try await waitUntil("the background task is released") { !self.manager.holdsDwellBackgroundTask }
+        // An ended activity can still show the voice note ring on the Lock Screen.
+        try await waitUntil("the reset dismisses the ring") { activity.activityState == .dismissed }
     }
 
     /// Nothing on screen to protect (the plain standby pill): the reset ends it at once.

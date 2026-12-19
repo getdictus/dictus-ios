@@ -241,7 +241,7 @@ class LiveActivityManager {
                 // leaves the count alone. It still ends the activity, after a refusal's
                 // notice or the deferred alert if one is on screen (#1292).
                 guard let self, isReset || !self.consumeHandledInterruptionNotice() else { return }
-                self.endUnlessHandoffHolds(.audioInterrupted)
+                self.endUnlessHandoffHolds(isReset ? .mediaServicesReset : .audioInterrupted)
             }
         }
 
@@ -1509,7 +1509,7 @@ extension LiveActivityManager: PolishHandoffIsland {
             endActivityForWarmStateRelease()
         case .interruptionFailed:
             endActivityForAudioInterruption(reason: "interruptionFailed")
-        case .audioInterrupted:
+        case .audioInterrupted, .mediaServicesReset:
             endActivityForAudioInterruption()
         }
     }
