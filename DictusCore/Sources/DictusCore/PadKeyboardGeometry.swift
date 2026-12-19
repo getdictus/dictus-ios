@@ -279,6 +279,15 @@ public struct KeyboardToolbarMetrics: Equatable, Sendable {
         )
     }
 
+    /// The host can report a phone idiom on iPad. Check the hardware before interpreting
+    /// the width, since even a landscape iPhone can exceed the floating keyboard threshold.
+    public static func resolve(
+        device: DeviceCapabilities, screen: CGSize, keyboardWidth: CGFloat
+    ) -> KeyboardToolbarMetrics {
+        guard device.isIPad else { return .phone }
+        return forPose(PadKeyboardPose.resolve(screen: screen, keyboardWidth: keyboardWidth))
+    }
+
     /// The bar for `pose`: `.pad` when docked, `.phone` when floating (iPadOS draws the
     /// iPhone's keyboard there, K5) or while the pose is unknown.
     public static func forPose(_ pose: PadKeyboardPose?) -> KeyboardToolbarMetrics {

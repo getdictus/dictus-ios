@@ -13,16 +13,30 @@ final class KeyboardToolbarMetricsTests: XCTestCase {
         PadKeyboardSize.allCases.flatMap { size in KeyPlaneOrientation.allCases.map { (size, $0) } }
     }
 
-    func testDockingRotatingAndFloatingOnIPad() {
-        let screen = CGSize(width: 834, height: 1194)
-        func bar(_ width: CGFloat) -> KeyboardToolbarMetrics {
-            .forPose(PadKeyboardPose.resolve(screen: screen, keyboardWidth: width))
+    private func device(_ identifier: String) -> DeviceCapabilities {
+        DeviceCapabilities(physicalMemoryGB: 8, availableMemoryMB: 0,
+                           deviceModelIdentifier: identifier, thermalState: .nominal)
+    }
+
+    func testLandscapeIPhoneKeepsPhoneBarEvenAboveFloatingWidthLimit() {
+        let bar = KeyboardToolbarMetrics.resolve(
+            device: device("iPhone16,2"), screen: CGSize(width: 932, height: 430), keyboardWidth: 932
+        )
+        XCTAssertEqual(bar, .phone)
+    }
+
+    func testDockingRotatingFloatingAndRedockingOnIPad() {
+        let pad = device("iPad17,4")
+        let portrait = CGSize(width: 1032, height: 1376)
+        let landscape = CGSize(width: 1376, height: 1032)
+        func bar(_ screen: CGSize, width: CGFloat) -> KeyboardToolbarMetrics {
+            .resolve(device: pad, screen: screen, keyboardWidth: width)
         }
-        XCTAssertEqual(bar(0), .phone)
-        XCTAssertEqual(bar(834).suggestionSlotWidth, 172)
-        XCTAssertEqual(bar(1194).suggestionSlotWidth, 275)
-        XCTAssertEqual(bar(320), .phone)
-        XCTAssertEqual(bar(834).pill, .pad)
+        XCTAssertEqual(bar(portrait, width: 0), .phone)
+        XCTAssertEqual(bar(portrait, width: 1032), .pad(.thirteenInch, .portrait))
+        XCTAssertEqual(bar(landscape, width: 1376), .pad(.thirteenInch, .landscape))
+        XCTAssertEqual(bar(landscape, width: 320), .phone)
+        XCTAssertEqual(bar(landscape, width: 1376), .pad(.thirteenInch, .landscape))
     }
 
     // MARK: - The iPhone bar, unchanged
