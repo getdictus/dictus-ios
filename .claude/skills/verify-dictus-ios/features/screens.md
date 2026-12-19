@@ -79,7 +79,7 @@ Captures are in [`docs/agents/screens/`](../../../../docs/agents/screens/), one 
 | `kbd.suggestions` | Suggestion bar above the keys (undo chip after a correction); with « Nouvelle barre de suggestions » on (on by default since 2.1, #502; always on in Release, its switch in Debug builds only), the capsule look of `typing.suggestion-capsules` | Rappels, `type bonjoru`, `space` (see typing.autocorrect) | typing.autocorrect | [oui](../../../../docs/agents/screens/kbd.suggestions.png) |
 | `sys.settings.full-access` | iOS Réglages → Claviers → Dictus, « Autoriser l'accès complet » on | full-access | dictation.keyboard | [oui](../../../../docs/agents/screens/sys.settings.full-access.png) |
 | `share.voice-note` | Share extension sheet | Partager → Dictus from a messaging app | voice-notes | non |
-| `widget.live-activity` | Live Activity in the Dynamic Island | leave Dictus with standby on (not reproduced) | live-activity | non |
+| `widget.live-activity` | Live Activity in the Dynamic Island | leave Dictus with standby on. For a reset during « Non inséré » or a deferred alert, see [#1292 tests](live-activity.md#sub-features) | live-activity, live-activity.media-reset | non |
 
 45 of 53 screens captured. Each « non » is explained in the Gotchas of the feature it belongs to: a model download, a recording of the Mac's microphone, Apple Intelligence, StoreKit or a messaging app.
 
