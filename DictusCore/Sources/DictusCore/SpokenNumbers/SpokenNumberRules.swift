@@ -74,12 +74,27 @@ struct SpokenNumberRules {
         return words[index].text
     }
 
-    /// Whether the span starting at `start` touches a digit run (#1221). The engine then wrote
-    /// one number half in digits ("5 cent 6", "2 millions"), and the words alone are not its
-    /// value, so the whole span stays as written.
-    private func touchesDigits(from start: Int) -> Bool {
+    /// Include trailing digits in the protected range so a suffix starts after them (#1221).
+    private func mixedNumberEnd(from start: Int) -> Int? {
         let end = spanEnd(from: start)
-        return digits(at: start - 1, gapBefore: start) != nil || digits(at: end, gapBefore: end) != nil
+        if digits(at: end, gapBefore: end) != nil { return end + 1 }
+        if joinsDigitContinuation(at: end, from: start) { return end + 2 }
+        return digits(at: start - 1, gapBefore: start) == nil ? nil : end
+    }
+
+    /// Mirror the parser's "one hundred and five", "vingt et un" and "soixante et onze".
+    /// A conjunction between independent amounts ("vingt et 30") ends the number.
+    private func joinsDigitContinuation(at end: Int, from start: Int) -> Bool {
+        guard end + 1 < words.count, words[end].key == lexicon.joiner,
+              sentence.joinsNumber(end), sentence.joinsNumber(end + 1),
+              let value = Int(words[end + 1].text),
+              let last = parser.pieces(in: start..<end).last, last.range.upperBound == end else { return false }
+        if !isFrench {
+            return lexicon.hundreds.contains(words[end - 1].key) && (1...99).contains(value)
+        }
+        // "cent vingt" ends in 20, but "quatre-vingt" ends in 80.
+        guard let tens = lexicon.tens[words[end - 1].key], last.value % 100 == tens else { return false }
+        return ((20...60).contains(tens) && value == 1) || (tens == 60 && value == 11)
     }
 
     /// Where a kept span ends once what belongs to it is taken too: its decimal part
@@ -92,17 +107,17 @@ struct SpokenNumberRules {
         let fraction = end + 1
         if fraction < words.count, words[end].key == lexicon.decimalMark, sentence.joinsNumber(end),
            sentence.joinsNumber(fraction) {
-            let fractionEnd = lexicon.isNumberWord(words[fraction].key) ? spanEnd(from: fraction)
-                : words[fraction].text.allSatisfy(\.isNumber) ? fraction + 1 : fraction
-            if fractionEnd > fraction, trigger(at: fractionEnd) != nil { end = fractionEnd }
+            let fractionEnd = words[fraction].text.allSatisfy(\.isNumber)
+                ? fraction + 1 : pieces(from: fraction).last?.range.upperBound
+            if let fractionEnd, trigger(at: fractionEnd) != nil { end = fractionEnd }
         }
         if case let .percent(percentEnd) = trigger(at: end) { end = percentEnd }
         return end
     }
 
     private func span(at start: Int) -> Rewrite? {
-        if lexicon.isNumberWord(words[start].key), touchesDigits(from: start) {
-            let end = keptEnd(after: spanEnd(from: start))
+        if lexicon.isNumberWord(words[start].key), let numberEnd = mixedNumberEnd(from: start) {
+            let end = keptEnd(after: numberEnd)
             return Rewrite(end: end, text: sentence.original(start..<end))
         }
         let pieces = pieces(from: start)
@@ -233,7 +248,7 @@ struct SpokenNumberRules {
         let hourWord = hour.range.upperBound
         guard isFrench, (0...24).contains(hour.value), hourWord < words.count,
               lexicon.hourWords.contains(words[hourWord].key), sentence.joinsNumber(hourWord),
-              hourWord + 1 < words.count, sentence.joinsNumber(hourWord + 1), !touchesDigits(from: hourWord + 1),
+              hourWord + 1 < words.count, sentence.joinsNumber(hourWord + 1), mixedNumberEnd(from: hourWord + 1) == nil,
               let minutes = pieces(from: hourWord + 1).first, (1...59).contains(minutes.value) else {
             return nil
         }
@@ -320,7 +335,7 @@ struct SpokenNumberRules {
         if let after = digits(at: day.end, gapBefore: day.end), after.count != 4 {
             return Rewrite(end: day.end, text: sentence.original(index..<day.end))
         }
-        if day.end < words.count, sentence.joinsNumber(day.end), !touchesDigits(from: day.end) {
+        if day.end < words.count, sentence.joinsNumber(day.end), mixedNumberEnd(from: day.end) == nil {
             let year = pieces(from: day.end)
             if let first = year.first, (1000...2999).contains(first.value) {
                 return Rewrite(end: first.range.upperBound, text: day.text + ", \(first.value)")

@@ -244,6 +244,18 @@ final class SpokenNumbersTests: XCTestCase {
         assertEnglish("December seven twenty twenty 6", "December 7 twenty twenty 6")
     }
 
+    func testDigitsAfterANumberJoinerStayWithTheNumber() {
+        assertEnglish("one hundred and 5 euros", "one hundred and 5 euros")
+        assertFrench("vingt et 1 euros", "vingt et 1 euros")
+        assertFrench("soixante-et-11 euros", "soixante-et-11 euros")
+        assertEnglish("twenty and 5 euros", "20 and 5 euros")
+        assertEnglish("one hundred and 200 euros", "100 and 200 euros")
+        assertFrench("vingt et 30 euros", "20 et 30 euros")
+        assertFrench("quatre-vingt et 1 euros", "80 et 1 euros")
+        assertFrench("vingt, et 1 euros", "20, et 1 euros")
+        assertEnglish("one hundred and, 5 euros", "100 and, 5 euros")
+    }
+
     /// Digits nearby that are not part of the same number change nothing.
     func testFrenchDigitsThatDoNotTouchTheSpan() {
         assertFrench("le quinze mars 2026", "le 15 mars 2026")
@@ -301,11 +313,14 @@ final class SpokenNumbersTests: XCTestCase {
         assertFrench("12 trois virgule cinq kilos", "12 trois virgule cinq kilos")
         assertEnglish("12 three point five percent", "12 three point five percent")
         assertFrench("5 cent six virgule 5 pour cent", "5 cent six virgule 5 pour cent")
+        assertFrench("5 cent 6 pour cent", "5 cent 6 pour cent")
+        assertFrench("vingt et 1 pour cent", "vingt et 1 pour cent")
     }
 
     /// A "virgule" with no unit or percent after it is the spoken comma: what follows it is a
     /// number of its own (#1307 review).
     func testKeptSpanStopsAtASpokenComma() {
+        assertFrench("5 cent six virgule vingt et trente euros", "5 cent six virgule 20 et 30 euros")
         assertFrench(
             "le dernier numéro est 5 cent six virgule vingt personnes ont répondu",
             "le dernier numéro est 5 cent six virgule 20 personnes ont répondu")
