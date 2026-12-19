@@ -25,8 +25,7 @@ import Foundation
 ///
 /// WHO GOES THROUGH IT: `KeyboardFeatureSettings.experiment` (numbers in digits) and the
 /// app's « iPad layout » (`MainTabView`). The dictation stats (#728) and the Pro accent
-/// colours (#1186) went through it until their switches were removed (Pierre, 2026-12-18). The « iPad keyboard » switch is
-/// stricter and needs no call: it acts in Debug builds only (`isIPadLayoutEffective`).
+/// colours (#1186) went through it until their switches were removed (Pierre, 2026-12-18).
 ///
 /// LIMIT: the receipt cannot tell an internal TestFlight tester from an external one (the
 /// Public Beta group); both read `sandboxReceipt`, so both get the menu and their choices.
