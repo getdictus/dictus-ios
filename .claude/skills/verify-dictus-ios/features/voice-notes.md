@@ -42,7 +42,7 @@ The targeted link with an ID, on a seeded History (`app.voice-note.result`, no s
 xcrun simctl openurl "$UDID" "dictus://voice-note?id=<the record's id>"   # iOS asks « Ouvrir dans « Dictus » ? »: tap-label Ouvrir
 ```
 
-Behind the cold-start overlay (#1298): quit Dictus, `openurl "dictus://dictate?source=keyboard"` (the swipe-back overlay comes up), the link above (nothing opens), launch another app, relaunch Dictus: the card opens. The log shows `action=linkHeld`, then `action=linkRestored` and the stack's `action=present details=source=link`.
+To test the cold-start overlay (#1298), quit Dictus and run `xcrun simctl openurl "$UDID" "dictus://dictate?source=keyboard"`. While the swipe-back overlay is visible, open the targeted link above. The card stays hidden. Open Settings to background Dictus, then run `xcrun simctl launch "$UDID" com.pivi.dictus` to bring the existing process back to the foreground. The card opens. Avoid `drive.sh relaunch` and `--terminate-running-process` because terminating Dictus discards the request held in memory. The log shows `action=linkHeld`, then `action=linkRestored` and the stack's `action=present details=source=link`.
 
 ## Gotchas
 
