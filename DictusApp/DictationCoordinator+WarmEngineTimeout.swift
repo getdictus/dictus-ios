@@ -30,11 +30,16 @@ extension DictationCoordinator {
     /// It waits for all three to be over, so the end of one never cuts another: a
     /// dictation finishing while a voice note transcribes leaves the release to the
     /// note's queue (#620). Recording always wins, again, inside `releaseWarmState`.
+    ///
+    /// The same moment ends a Bluetooth dictation's session, whatever the timeout (#1287).
     func releaseWarmStateIfImmediate(after event: String) {
-        guard WarmEngineTimeout.option() == .immediately,
-              !DictationSessionLivenessPolicy.isActive(status),
+        guard !DictationSessionLivenessPolicy.isActive(status),
               polishHandoffSession == nil,
               !VoiceNoteProcessor.shared.isRunning else { return }
+        guard WarmEngineTimeout.option() == .immediately else {
+            leaveBluetoothInput(after: event)
+            return
+        }
         releaseWarmEngine(reason: "immediately-\(event)")
     }
 }

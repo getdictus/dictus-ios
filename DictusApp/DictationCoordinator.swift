@@ -690,6 +690,7 @@ class DictationCoordinator: ObservableObject {
         // running and we're in background (Darwin notification from keyboard), attempting
         // to start will fail. The keyboard's fallback opens the URL scheme after 500ms.
         let appState = UIApplication.shared.applicationState
+        audioEngine.stopIfAnotherMicrophoneIsChosen()
         if !fromURL && appState != .active && !audioEngine.isEngineRunning {
             PersistentLog.log(.dictationDeferred(reason: "no engine running, appState=\(appState.rawValue)"))
             return
@@ -2042,6 +2043,8 @@ extension DictationCoordinator {
     func applyIdleTimeoutChangeToEngine() { audioEngine.applyIdleTimeoutChange() }
 
     func releaseWarmEngine(reason: String) { audioEngine.releaseWarmState(reason: reason) }
+
+    func leaveBluetoothInput(after event: String) { audioEngine.leaveBluetoothInput(after: event) }
 
     /// The tail of `updateStatus`: tell the keyboard, then, when the dictation is over
     /// (failed, cancelled, dismissed), release the engine if the timeout is Immediately.
