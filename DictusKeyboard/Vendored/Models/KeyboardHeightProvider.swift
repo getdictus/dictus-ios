@@ -41,6 +41,24 @@ struct KeyboardHeightProvider {
         traitCollection: UITraitCollection,
         rowCount: Int? = nil
     ) -> CGFloat {
+        // #1310 (K3): on iPad (native or compatibility host, known or unknown to DeviceKit),
+        // declare Apple's grid height from PadKeyboardGeometry (4 rows until K4b brings 5 rows
+        // on the 13"). Every iPhone stops at `isHardwareIPad == false` and follows the
+        // unchanged path below byte for byte.
+        if let pad = padGridHeight(for: deviceContext, rowCount: rowCount) {
+            let screen = deviceContext.padScreenSize ?? KeyboardSceneOrientation.screenSize
+            PersistentLog.log(.diagnosticProbe(
+                component: "KeyboardHeightProvider",
+                instanceID: "",
+                action: "padGridHeight",
+                details: "size=\(pad.size.rawValue) orientation=\(pad.orientation.rawValue) rows=\(pad.rowCount) "
+                    + "grid=\(pad.gridHeight) total=\(pad.declaredHeight) "
+                    + "screen=\(Int(screen.width))x\(Int(screen.height)) "
+                    + "traitIdiom=\(traitCollection.userInterfaceIdiom.rawValue)"
+            ))
+            return pad.gridHeight
+        }
+
         let heights = heights(for: deviceContext, traitCollection: traitCollection)
         let isLandscape = deviceContext.isLandscape
         // #1158: on the iPhone Duo with « Hauteurs iPhone Duo » on (Debug builds only, off by
@@ -73,6 +91,19 @@ struct KeyboardHeightProvider {
         }
 
         return adjustedHeight
+    }
+
+    /// The iPad grid height from `PadKeyboardGeometry` (#1310, K3), or nil on any non-iPad.
+    ///
+    /// Every iPhone stops at `isHardwareIPad == false` without reading the screen. Native and
+    /// compatibility hosts on iPad both receive the same Apple-proportioned height.
+    static func padGridHeight(for deviceContext: DeviceContext, rowCount: Int? = nil) -> PadGridHeight? {
+        PadGridHeight.resolve(
+            isIPad: deviceContext.isHardwareIPad,
+            screen: deviceContext.padScreenSize ?? KeyboardSceneOrientation.screenSize,
+            isLandscape: deviceContext.isLandscape,
+            rowCount: rowCount
+        )
     }
 
     /// The iPhone Duo posture whose grid height replaces this provider's own (#1158,
