@@ -1,0 +1,13 @@
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testQueuedRingUpdatesDoNotLandOverTheRefusal]' passed (3.045 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testStoppingTheActivityDuringADeferredEndReleasesTheBackgroundTask]' passed (1.242 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheAlertFiredAtAnOrdinaryReturnToStandbyKeepsItsWindow]' passed (2.801 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheBackgroundTaskIsHeldThroughAColdInterruptionEnd]' passed (1.262 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheBackgroundTaskIsHeldThroughTheActivityEndCall]' passed (1.258 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheDeferredAlertWindowAndItsEndWaitForItsWrite]' passed (9.783 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheDeferredAlertWindowStartsWhenTheAlertIsSent]' passed (9.747 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheRefusalsDwellAndDeferredEndWaitForItsWrite]' passed (9.780 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheRefusalWaitsForAParkedStandbyWriteInFlight]' passed (8.773 seconds).
+	 Executed 9 tests, with 0 failures (0 unexpected) in 47.691 (47.696) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 47.691 (47.732) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 47.691 (47.734) seconds
+** TEST SUCCEEDED **

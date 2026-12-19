@@ -1,0 +1,12 @@
+	 Executed 5279 tests, with 9 tests skipped and 0 failures (0 unexpected) in 57.840 (58.016) seconds
+Test Suite 'All tests' passed at 2026-12-19 10:50:38.311.
+	 Executed 5279 tests, with 9 tests skipped and 0 failures (0 unexpected) in 57.840 (58.017) seconds
+DictusCore/Tests/DictusCoreTests/LlamaLanguageModelTests.swift:10: -[DictusCoreTests.LlamaLanguageModelTests testAContextLongerThanABatchIsCut] : Test skipped - built without llama.cpp
+DictusCore/Tests/DictusCoreTests/LlamaLanguageModelTests.swift:10: -[DictusCoreTests.LlamaLanguageModelTests testNextWordsAreWholeWords] : Test skipped - built without llama.cpp
+DictusCore/Tests/DictusCoreTests/LlamaLanguageModelTests.swift:10: -[DictusCoreTests.LlamaLanguageModelTests testTheCacheGivesTheSameScoresAsAFreshContext] : Test skipped - built without llama.cpp
+DictusCore/Tests/DictusCoreTests/LlamaLanguageModelTests.swift:10: -[DictusCoreTests.LlamaLanguageModelTests testTheLikelyWordWinsAndEveryScoreIsALogProbability] : Test skipped - built without llama.cpp
+DictusCore/Tests/DictusCoreTests/LlamaLanguageModelTests.swift:10: -[DictusCoreTests.LlamaLanguageModelTests testTheSentenceDecidesBetweenTwoSpellings] : Test skipped - built without llama.cpp
+DictusCore/Tests/DictusCoreTests/ModelCatalogueSizeAuditTests.swift:100: -[DictusCoreTests.ModelCatalogueSizeAuditTests testDeclaredSizesMatchWhatTheRepositoriesServe] : Test skipped - Network audit — set DICTUS_MODEL_SIZE_AUDIT=1 to run it
+DictusCore/Tests/DictusCoreTests/Polish/TranslationTargetLiveAuditTests.swift:36: -[DictusCoreTests.TranslationTargetLiveAuditTests testEveryNewTargetTranslatesAndPassesTheGuardrail] : Test skipped - Live audit — set DICTUS_TRANSLATION_LIVE_AUDIT=1 on a Mac with Apple Intelligence
+DictusCore/Tests/DictusCoreTests/VoiceNotes/VoiceNoteFormatAuditTests.swift:91: -[DictusCoreTests.VoiceNoteFormatAuditTests testARealRadarSampleWhenProvided] : Test skipped - set DICTUS_RADAR_SAMPLE to a received Radar .m4a to run this
+DictusCore/Tests/DictusCoreTests/VoiceNotes/VoiceNoteReworkTests.swift:51: -[DictusCoreTests.VoiceNoteReworkTests testARealSignalSampleWhenProvided] : Test skipped - set DICTUS_SIGNAL_SAMPLE to a received Signal .mpg to run this

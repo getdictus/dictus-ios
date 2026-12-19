@@ -1,0 +1,10 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-19 10:39:40.791 Df DictusApp[31071:251a44c] [com.apple.activitykit:activityClient] Ending activity: 2BE48EC3-F16A-4BC8-B233-9E09AB2E0502
+2026-12-19 10:39:40.808 Df DictusApp[31071:251a487] [com.apple.activitykit:outputClient] Activity dismissed: 2BE48EC3-F16A-4BC8-B233-9E09AB2E0502
+2026-12-19 10:39:40.819 Df DictusApp[31071:251a2f3] [com.apple.activitykit:activityClient] Ending activity: 2BE48EC3-F16A-4BC8-B233-9E09AB2E0502; payload: FD95F3C8-DF41-47F6-86CC-02D767E350D7
+2026-12-19 10:39:45.810 Df DictusApp[31071:251c6a2] [com.apple.activitykit:activityClient] Ending activity: A3D5AC66-E8A4-4B31-83EE-849B27CFE351; payload: 26474DF4-D36B-4621-AB8D-72A36B77A2BE
+2026-12-19 10:39:45.816 Df DictusApp[31071:251a488] [com.apple.activitykit:outputClient] Activity dismissed: A3D5AC66-E8A4-4B31-83EE-849B27CFE351
+2026-12-19 10:39:50.619 Df DictusApp[31071:251a488] [com.apple.activitykit:activityClient] Ending activity: 3112DEE1-991C-4FFD-8DF1-F715EA24B6F6; payload: D2DF4390-2EF5-4983-8AB1-41211D4A3A17
+2026-12-19 10:39:50.625 Df DictusApp[31071:251c6a2] [com.apple.activitykit:outputClient] Activity dismissed: 3112DEE1-991C-4FFD-8DF1-F715EA24B6F6
+2026-12-19 10:39:52.437 Df DictusApp[31071:251c06c] [com.apple.activitykit:activityClient] Ending activity: 41EF912A-51FF-42DD-B75F-F0C0360B1EE5; payload: 6270194D-192E-4EDA-8866-66B40CCAC120
+2026-12-19 10:39:52.442 Df DictusApp[31071:251a488] [com.apple.activitykit:outputClient] Activity dismissed: 41EF912A-51FF-42DD-B75F-F0C0360B1EE5

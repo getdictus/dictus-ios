@@ -1,0 +1,49 @@
+Test Suite 'Selected tests' started at 2026-12-19 10:06:40.391.
+Test Suite 'DictusAppTests.xctest' started at 2026-12-19 10:06:40.391.
+Test Suite 'HandoffIslandHoldLiveActivityTests' started at 2026-12-19 10:06:40.391.
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetDuringTheDeferredAlertWindowWaitsForIt]' started.
+2026-12-19 10:07:21.221173+0100 DictusApp[8149:38810799] [app] Live Activity started in standby (id: F178586A-C31E-4188-95AF-3AA6F0F66CA9)
+2026-12-19 10:07:21.221234+0100 DictusApp[8149:38810799] [app] liveActivityStarted id=F178586A-C31E-4188-95AF-3AA6F0F66CA9
+2026-12-19 10:07:21.221526+0100 DictusApp[8149:38810799] [app] Live Activity ended -- warm state released after idle timeout
+2026-12-19 10:07:21.723042+0100 DictusApp[8149:38810799] [app] liveActivityTransition from=standby to=recording
+2026-12-19 10:07:21.725248+0100 DictusApp[8149:38810799] [app] Live Activity -> recording
+2026-12-19 10:07:21.775297+0100 DictusApp[8149:38810799] [app] liveActivityTransition from=recording to=transcribing
+2026-12-19 10:07:21.776622+0100 DictusApp[8149:38810799] [app] Live Activity -> transcribing
+2026-12-19 10:07:21.829629+0100 DictusApp[8149:38810799] [app] liveActivityTransition from=transcribing to=processing
+2026-12-19 10:07:21.830966+0100 DictusApp[8149:38810799] [app] Live Activity -> processing
+2026-12-19 10:07:21.884014+0100 DictusApp[8149:38810799] [app] liveActivityTransition from=processing to=standby-awaitingOutcome
+2026-12-19 10:07:21.936473+0100 DictusApp[8149:38810799] [app] liveActivityTransition from=standby to=end-deferred
+2026-12-19 10:07:25.899364+0100 DictusApp[8149:38810799] [app] liveActivityEnded reason=audioInterrupted
+DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:767: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetDuringTheDeferredAlertWindowWaitsForIt] : XCTAssertFalse failed
+2026-12-19 10:07:26.139762+0100 DictusApp[8149:38810799] [app] Live Activity ended -- audio session interrupted
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetDuringTheDeferredAlertWindowWaitsForIt]' failed (4.929 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetDuringTheRefusalWaitsForItsDwell]' started.
+2026-12-19 10:07:26.155283+0100 DictusApp[8149:38810799] [app] Live Activity started in standby (id: 56207BF6-B5E7-4BF3-B051-F969330FC66F)
+2026-12-19 10:07:26.155363+0100 DictusApp[8149:38810799] [app] liveActivityStarted id=56207BF6-B5E7-4BF3-B051-F969330FC66F
+2026-12-19 10:07:26.662138+0100 DictusApp[8149:38810799] [app] liveActivityTransition from=standby to=recording
+2026-12-19 10:07:26.670057+0100 DictusApp[8149:38810799] [app] Live Activity -> recording
+2026-12-19 10:07:26.721185+0100 DictusApp[8149:38810799] [app] liveActivityTransition from=recording to=transcribing
+2026-12-19 10:07:26.722740+0100 DictusApp[8149:38810799] [app] Live Activity -> transcribing
+2026-12-19 10:07:26.775605+0100 DictusApp[8149:38810799] [app] liveActivityTransition from=transcribing to=processing
+2026-12-19 10:07:26.776934+0100 DictusApp[8149:38810799] [app] Live Activity -> processing
+2026-12-19 10:07:26.830029+0100 DictusApp[8149:38810799] [app] liveActivityTransition from=processing to=ready
+unrecognised property keyunrecognised property key2026-12-19 10:07:27.137668+0100 DictusApp[8149:38810799] [app] liveActivityTransition from=ready to=end-deferred
+unrecognised property keyunrecognised property key2026-12-19 10:07:30.919060+0100 DictusApp[8149:38810799] [app] liveActivityEnded reason=audioInterrupted
+2026-12-19 10:07:30.940150+0100 DictusApp[8149:38810799] [app] Live Activity ended -- audio session interrupted
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetDuringTheRefusalWaitsForItsDwell]' passed (6.077 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetOverThePlainStandbyEndsAtOnce]' started.
+2026-12-19 10:07:32.223869+0100 DictusApp[8149:38810799] [app] Live Activity started in standby (id: E7B49A53-8D00-4510-AEDE-0CFBAA8AD1F8)
+2026-12-19 10:07:32.223943+0100 DictusApp[8149:38810799] [app] liveActivityStarted id=E7B49A53-8D00-4510-AEDE-0CFBAA8AD1F8
+2026-12-19 10:07:32.731739+0100 DictusApp[8149:38810799] [app] liveActivityEnded reason=audioInterrupted
+2026-12-19 10:07:32.741207+0100 DictusApp[8149:38810799] [app] Live Activity ended -- audio session interrupted
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetOverThePlainStandbyEndsAtOnce]' passed (0.566 seconds).
+Test Suite 'HandoffIslandHoldLiveActivityTests' failed at 2026-12-19 10:10:02.258.
+	 Executed 36 tests, with 1 failure (0 unexpected) in 201.852 (201.867) seconds
+Test Suite 'MediaServicesResetEndingTests' started at 2026-12-19 10:10:02.258.
+Test Suite 'MediaServicesResetEndingTests' passed at 2026-12-19 10:10:02.712.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.453 (0.454) seconds
+Test Suite 'DictusAppTests.xctest' failed at 2026-12-19 10:10:02.712.
+	 Executed 38 tests, with 1 failure (0 unexpected) in 202.305 (202.321) seconds
+Test Suite 'Selected tests' failed at 2026-12-19 10:10:02.712.
+	 Executed 38 tests, with 1 failure (0 unexpected) in 202.305 (202.321) seconds
+** TEST FAILED **

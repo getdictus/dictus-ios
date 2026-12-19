@@ -1,0 +1,22 @@
+Dictus simulator smoke test
+commit: d0da48d4 (fix/1292-media-reset-hold)
+xcode: Xcode 27.3 Build version 27C47 
+[10:50:39] step 1 device
+created device Dictus Smoke 1292 CCF36732 B2D8F27E-4F2F-4119-BF92-CAAC065C4147
+device: Dictus Smoke 1292 CCF36732 B2D8F27E-4F2F-4119-BF92-CAAC065C4147 (iOS-26-5 iPhone-17)
+[10:51:08] step 2 build
+[10:51:41] step 3 install and launch
+launched com.pivi.dictus pid 48522
+[10:51:49] step 4 liveness
+pid 48522 alive, appLaunched logged
+[10:51:52] step 5 navigation
+intro -> language -> intro
+[10:52:04] step 6 full access
+[10:52:33] step 7 select the Dictus keyboard
+DictusApp terminated: the mic tap will cold-start it
+[10:52:58] step 8 tap the mic
+[10:53:02] step 9 assert the no-model failure
+chain at log lines: tap 81, app launch 95, cold start 112, app failure 120, keyboard failure 115
+[10:53:06] step 10 evidence
+[10:53:09] step 11 cleanup
+SMOKE PASS commit=d0da48d4 device=B2D8F27E-4F2F-4119-BF92-CAAC065C4147 runtime=iOS-26-5 iPhone-17

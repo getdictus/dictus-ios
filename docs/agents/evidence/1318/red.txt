@@ -1,0 +1,14 @@
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetDuringTheDeferredAlertWindowWaitsForIt]' started.
+DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:762: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetDuringTheDeferredAlertWindowWaitsForIt] : XCTAssertNotNil failed - the reset ended the activity under the alert
+DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:763: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetDuringTheDeferredAlertWindowWaitsForIt] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(true)")
+DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:764: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetDuringTheDeferredAlertWindowWaitsForIt] : XCTAssertTrue failed
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetDuringTheDeferredAlertWindowWaitsForIt]' failed (2.061 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetDuringTheRefusalWaitsForItsDwell]' started.
+DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:741: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetDuringTheRefusalWaitsForItsDwell] : XCTUnwrap failed: expected non-nil value of type "Activity<DictusLiveActivityAttributes>" - the reset ended the activity under the notice
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetDuringTheRefusalWaitsForItsDwell]' failed (2.011 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetOverThePlainStandbyEndsAtOnce]' started.
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetOverThePlainStandbyEndsAtOnce]' passed (0.581 seconds).
+	 Executed 3 tests, with 4 failures (0 unexpected) in 4.652 (4.654) seconds
+	 Executed 3 tests, with 4 failures (0 unexpected) in 4.652 (4.655) seconds
+	 Executed 3 tests, with 4 failures (0 unexpected) in 4.652 (4.655) seconds
+** TEST FAILED **
