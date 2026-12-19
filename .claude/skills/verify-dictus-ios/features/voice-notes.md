@@ -16,7 +16,9 @@
 - `voice-notes.delete`: Delete a voice note from the reader.
 - `voice-notes.toggle`: « Messages vocaux » on/off switch.
 - `voice-notes.progress-activity`: A Live Activity follows a voice note being transcribed.
-- `voice-notes.link`: `dictus://voice-note?id=…` (the Live Activity's link) opens that note's result card, read or not. Behind the model preparation screen it opens when the screen closes (#1295); behind the cold-start swipe-back overlay, on the next return to Dictus (#1298).
+- `voice-notes.link` opens the voice note screen. A link received during model preparation opens when preparation ends (#1295). A link blocked by the cold-start swipe-back overlay opens on the next return to Dictus (#1298).
+  - The Live Activity uses `dictus://voice-note` without an ID to open the unread stack.
+  - The share extension and keyboard use `dictus://voice-note?id=…` to target a specific note, even one already read.
 
 ## How to get to it (user POV)
 
@@ -34,7 +36,7 @@
 
 Settings page: Pro on, then Réglages → `Dictus Pro, Pro actif` → `Messages vocaux, Transcrivez les messages vocaux que vous recevez, Activé`.
 
-The link, on a seeded History (`app.voice-note.result`, no share needed): write one voice note record, already read, into `transcription_history.json` at the root of the App Group container (`"source":"sharedFile"`, an `"openedAt"` date, dates in ISO 8601), set `dictus.hasCompletedOnboarding` and `dictus.debugProEntitlementForced` to YES in the group's plist (as `launch.sh --skip-onboarding` does), then:
+The targeted link with an ID, on a seeded History (`app.voice-note.result`, no share needed): write one voice note record, already read, into `transcription_history.json` at the root of the App Group container (`"source":"sharedFile"`, an `"openedAt"` date, dates in ISO 8601), set `dictus.hasCompletedOnboarding` and `dictus.debugProEntitlementForced` to YES in the group's plist (as `launch.sh --skip-onboarding` does), then:
 
 ```bash
 xcrun simctl openurl "$UDID" "dictus://voice-note?id=<the record's id>"   # iOS asks « Ouvrir dans « Dictus » ? »: tap-label Ouvrir

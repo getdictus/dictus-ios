@@ -48,8 +48,9 @@ final class VoiceNoteProcessor: ObservableObject {
     /// never drawn may outlive the activation (#1298).
     private var shownRequestID: UUID?
 
-    /// A link or island request the app left the foreground before showing (#1298),
-    /// presented again on the next activation.
+    /// Match the request, since another link can replace it before backgrounding.
+    private var swipeBackBlockedID: UUID?
+    /// A link blocked by the swipe-back overlay, for the next activation only (#1298).
     private var heldRequest: VoiceNoteStackRequest?
 
     private var runTask: Task<Void, Never>?
@@ -195,8 +196,7 @@ final class VoiceNoteProcessor: ObservableObject {
         // (or a delete), not because it was read here.
     }
 
-    /// `dictus://voice-note[?id=…]`, from the Live Activity: the voice note screen,
-    /// on the unread stack (see `VoiceNoteStackView`).
+    /// The Live Activity opens the unread stack. A targeted link supplies a note ID.
     func open(_ target: UUID?) {
         // The island's link names no note; the share extension's cold-path link does.
         // A screen the activation already raised shows the same cards: keep it rather
@@ -207,6 +207,10 @@ final class VoiceNoteProcessor: ObservableObject {
         presentation = VoiceNoteStackRequest(focus: target, source: target == nil ? "island" : "link")
     }
 
+    func swipeBackOverlayBlocked(_ request: VoiceNoteStackRequest) {
+        swipeBackBlockedID = request.id
+    }
+
     /// The voice note screen of `request` is on screen. Called by `VoiceNoteStackView`.
     func stackAppeared(_ request: VoiceNoteStackRequest) {
         shownRequestID = request.id
@@ -215,17 +219,15 @@ final class VoiceNoteProcessor: ObservableObject {
     /// The app left the foreground: the voice note screen closes with it, so the next
     /// activation opens a fresh one from what is unread then (`VoiceNoteStackSession`).
     ///
-    /// Except a link or island request whose screen never came up (#1298). The cold-start
-    /// swipe-back overlay hides the tabs and ends only here, so a link opened behind it was
-    /// cleared before anyone saw it, and a note already read never opened. That request is
-    /// held and presented again on the next activation. A request that was shown closes as
-    /// before (#620), and the app's own `auto` request is rebuilt from what is unread then.
+    /// Only an unseen link blocked by the swipe-back overlay survives (#1298).
+    /// Other blockers, including a paywall, keep the one-activation rule (#620).
     func appWentToBackground() {
         // The keyboard is about to be the surface in front of the user: whatever it
         // inserted is read here, and whatever outlived its window leaves it (#637, #639).
         reconcileKeyboardDeliveries(reason: "background")
+        defer { swipeBackBlockedID = nil }
         guard let request = presentation else { return }
-        if request.source != "auto", request.id != shownRequestID {
+        if request.id == swipeBackBlockedID, request.source != "auto", request.id != shownRequestID {
             heldRequest = request
             log("linkHeld", "source=\(request.source) focus=\(request.focus.map { String($0.uuidString.prefix(8)) } ?? "none")")
         }

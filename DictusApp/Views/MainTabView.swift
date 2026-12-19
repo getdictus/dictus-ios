@@ -281,6 +281,11 @@ struct MainTabView: View {
                 // The overlay has its own animation state and bilingual logic -- keeping it
                 // in a separate file follows "one file = one responsibility".
                 SwipeBackOverlayView(isPreparingMicrophone: coordinator.isRecoveringAudioSession)
+                    // Only this overlay ends by backgrounding. Record the request while it
+                    // is here, before either scene-phase handler can remove the overlay.
+                    .onReceive(voiceNotes.$presentation) { request in
+                        if let request { voiceNotes.swipeBackOverlayBlocked(request) }
+                    }
             } else {
                 // Main navigation (normal launch path): the tab bar, or on an iPad in a wide
                 // window with the « iPad layout » experiment on, a sidebar (#1174). The tab bar
