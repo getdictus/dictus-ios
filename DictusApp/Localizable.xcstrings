@@ -2379,28 +2379,6 @@
         }
       }
     },
-    "iPad keyboard" : {
-      "comment" : "Settings › Keyboard › Experiments, Debug builds only: switch for the keyboard's iPad layout (#1178).",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clavier iPad"
-          }
-        }
-      }
-    },
-    "On an iPad only. Nothing changes yet: the keyboard does not read this switch. Debug builds only." : {
-      "comment" : "Settings › Keyboard › Experiments, Debug builds only: footer of the iPad keyboard switch (#1178).",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sur un iPad uniquement. Rien ne change encore : le clavier ne lit pas encore ce réglage. Builds Debug uniquement."
-          }
-        }
-      }
-    },
     "Local language model" : {
       "comment" : "Settings › Experiments, Debug builds only: switch for the keyboard's local language model (#996).",
       "localizations" : {
