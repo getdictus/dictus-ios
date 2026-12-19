@@ -39,13 +39,28 @@ struct KeyboardHeightProvider {
     static func height(
         for deviceContext: DeviceContext,
         traitCollection: UITraitCollection,
-        rowCount: Int? = nil
+        rowCount: Int? = nil,
+        keyboardWidth: CGFloat? = nil
     ) -> CGFloat {
-        // #1310 (K3): on iPad (native or compatibility host, known or unknown to DeviceKit),
-        // declare Apple's grid height from PadKeyboardGeometry (4 rows until K4b brings 5 rows
-        // on the 13"). Every iPhone stops at `isHardwareIPad == false` and follows the
-        // unchanged path below byte for byte.
-        if let pad = padGridHeight(for: deviceContext, rowCount: rowCount) {
+        // #1310 (K3): on docked iPads (native or compatibility host, known or unknown to
+        // DeviceKit), declare Apple's 4-row grid height from PadKeyboardGeometry using the
+        // screen's shorter side. Floating iPad keyboards (< 500 pt, deferred to K5) and every
+        // iPhone fall through to `legacyHeight` byte for byte.
+        let hostIdiom: PadHostIdiom = traitCollection.userInterfaceIdiom == .pad
+            ? .nativePad
+            : .compatibilityPhone
+        let decision = PadGridHeight.decideGridHeight(
+            isIPad: deviceContext.isHardwareIPad,
+            hostIdiom: hostIdiom,
+            screen: deviceContext.padScreenSize ?? KeyboardSceneOrientation.screenSize,
+            isLandscape: deviceContext.isLandscape,
+            keyboardWidth: keyboardWidth,
+            rowCount: rowCount
+        ) { _ in
+            legacyHeight(for: deviceContext, traitCollection: traitCollection, rowCount: rowCount)
+        }
+
+        if let pad = decision.appliedPadGrid {
             let screen = deviceContext.padScreenSize ?? KeyboardSceneOrientation.screenSize
             PersistentLog.log(.diagnosticProbe(
                 component: "KeyboardHeightProvider",
@@ -54,11 +69,19 @@ struct KeyboardHeightProvider {
                 details: "size=\(pad.size.rawValue) orientation=\(pad.orientation.rawValue) rows=\(pad.rowCount) "
                     + "grid=\(pad.gridHeight) total=\(pad.declaredHeight) "
                     + "screen=\(Int(screen.width))x\(Int(screen.height)) "
+                    + "width=\(keyboardWidth.map { "\(Int($0))" } ?? "nil") "
                     + "traitIdiom=\(traitCollection.userInterfaceIdiom.rawValue)"
             ))
-            return pad.gridHeight
         }
 
+        return decision.gridHeight
+    }
+
+    private static func legacyHeight(
+        for deviceContext: DeviceContext,
+        traitCollection: UITraitCollection,
+        rowCount: Int?
+    ) -> CGFloat {
         let heights = heights(for: deviceContext, traitCollection: traitCollection)
         let isLandscape = deviceContext.isLandscape
         // #1158: on the iPhone Duo with « Hauteurs iPhone Duo » on (Debug builds only, off by
@@ -91,19 +114,6 @@ struct KeyboardHeightProvider {
         }
 
         return adjustedHeight
-    }
-
-    /// The iPad grid height from `PadKeyboardGeometry` (#1310, K3), or nil on any non-iPad.
-    ///
-    /// Every iPhone stops at `isHardwareIPad == false` without reading the screen. Native and
-    /// compatibility hosts on iPad both receive the same Apple-proportioned height.
-    static func padGridHeight(for deviceContext: DeviceContext, rowCount: Int? = nil) -> PadGridHeight? {
-        PadGridHeight.resolve(
-            isIPad: deviceContext.isHardwareIPad,
-            screen: deviceContext.padScreenSize ?? KeyboardSceneOrientation.screenSize,
-            isLandscape: deviceContext.isLandscape,
-            rowCount: rowCount
-        )
     }
 
     /// The iPhone Duo posture whose grid height replaces this provider's own (#1158,

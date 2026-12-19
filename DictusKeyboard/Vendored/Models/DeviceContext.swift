@@ -12,19 +12,19 @@ struct DeviceContext {
     let device: Device
     let isLandscape: Bool
     /// Hardware iPad guard (`DeviceCapabilities.isIPad`), cached once per extension process
-    /// (#1310, K3). Catches iPads unknown to DeviceKit (e.g. iPad mini A20 Pro, `iPad19,2`)
-    /// and stays true in both native and compatibility hosts.
+    /// (#1310, K3). Used solely by K3's declared-height decision; vendored theme size
+    /// categories below stay on DeviceKit's diagonal until K2 owns the iPad key plane.
     let isHardwareIPad: Bool
-    /// Screen size used to classify iPads via `PadKeyboardSize.forScreen` (#1310).
+    /// Screen size used solely for K3's screen-based iPad height lookup (#1310).
     /// Nil on iPhone so the iPhone path never touches `KeyboardSceneOrientation.screenSize`.
     let padScreenSize: CGSize?
 
-    private static let cachedIsHardwareIPad = DeviceCapabilities.current().isIPad
+    static let isHardwareIPadDevice = DeviceCapabilities.current().isIPad
 
     init(
         device: Device,
         isLandscape: Bool,
-        isHardwareIPad: Bool = Self.cachedIsHardwareIPad,
+        isHardwareIPad: Bool = Self.isHardwareIPadDevice,
         padScreenSize: CGSize? = nil
     ) {
         self.device = device
@@ -35,8 +35,8 @@ struct DeviceContext {
 
     // MARK: - Device Property Accessors
 
-    var isPad: Bool { device.isPad || isHardwareIPad }
-    var isPhone: Bool { !isHardwareIPad && device.isPhone }
+    var isPad: Bool { device.isPad }
+    var isPhone: Bool { device.isPhone }
     var hasSensorHousing: Bool { device.hasSensorHousing }
     /// The iPhone Duo (`iPhone19,4`), and its simulator. DeviceKit 5.10.0 (#1156).
     var isFoldable: Bool { device.isFoldable }
@@ -50,25 +50,16 @@ struct DeviceContext {
 
     // MARK: - iPad Size Categories
 
-    /// iPad size class from the screen's shorter side (`PadKeyboardSize`: mini < 800,
-    /// 11" < 1000, 13" otherwise) instead of DeviceKit's diagonal (#1310, K3). Nil on iPhone.
-    var padSize: PadKeyboardSize? {
-        guard isPad else { return nil }
-        let screen = padScreenSize ?? KeyboardSceneOrientation.screenSize
-        guard screen.width > 0, screen.height > 0 else { return nil }
-        return PadKeyboardSize.forScreen(screen)
-    }
-
     var isMiniIPad: Bool {
-        padSize == .mini
+        isPad && screenInches < 9
     }
 
     var isMediumIPad: Bool {
-        padSize == .elevenInch
+        isPad && !isMiniIPad && !isLargeIPad
     }
 
     var isLargeIPad: Bool {
-        padSize == .thirteenInch
+        isPad && screenInches >= 12
     }
 
     // MARK: - Orientation-Specific iPad Categories
@@ -96,7 +87,7 @@ struct DeviceContext {
     /// Orientation comes from the keyboard's own window scene since #982, through
     /// `KeyboardSceneOrientation`; it used to be `UIScreen.main.isDeviceLandscape`.
     static var current: DeviceContext {
-        let isHardwareIPad = Self.cachedIsHardwareIPad
+        let isHardwareIPad = Self.isHardwareIPadDevice
         return DeviceContext(
             device: Device.current,
             isLandscape: KeyboardSceneOrientation.current.isLandscape,
