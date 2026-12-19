@@ -763,8 +763,10 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         XCTAssertEqual(liveActivity?.content.state.voiceNote?.isAlerting, true)
         XCTAssertTrue(manager.holdsDwellBackgroundTask)
 
-        try await waitUntil("the end is carried out after the window", timeout: 5) { self.liveActivity == nil }
-        XCTAssertFalse(manager.holdsDwellBackgroundTask)
+        // ActivityKit can drop the activity from its list before activity.end() returns.
+        try await waitUntil("the alert ends and its background task is released", timeout: 5) {
+            self.liveActivity == nil && !self.manager.holdsDwellBackgroundTask
+        }
     }
 
     /// Nothing on screen to protect (the plain standby pill): the reset ends it at once.
