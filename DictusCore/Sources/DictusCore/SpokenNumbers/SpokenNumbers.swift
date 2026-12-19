@@ -27,7 +27,9 @@ import Foundation
 /// Never: the article ("un", "une", "one") or a scale word alone ("Mille excuses", "a
 /// hundred"), an ordinal outside a date ("premier ministre"), or an idiom of
 /// `SpokenNumberLexicon.idioms` ("cent fois"). "deux ou trois choses" stays: each number is
-/// small, simple and followed by nothing that counts.
+/// small, simple and followed by nothing that counts. Nor a span that touches a digit run
+/// ("5 cent 6 euros", "2 millions", #1221): the engine wrote that number half in digits, and
+/// it stays as written. Only the day of an English date may touch its digit year.
 ///
 /// Dates, times, decimals, percents and phone numbers are the small rules of
 /// `SpokenNumberRules`, each with its own trigger.
