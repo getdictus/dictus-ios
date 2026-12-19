@@ -18,6 +18,8 @@
 - `models.ipad-grid` (#1179, #1227): on an iPad in a regular-width window with the Experiments switch « Disposition iPad » on, the model cards sit in an adaptive grid (`GridItem(.adaptive(minimum: 320))`, two columns in portrait beside the sidebar, three in landscape) with the same sections; there is no swipe to delete there, the card's « … » menu carries the same delete and confirmation. `ModelsScreenLayout.resolve(isWide:iPadLayoutSwitch:channel:)` (DictusCore) decides: the grid only when the window is wide and the switch acts. Everywhere else (every iPhone, the iPad compatibility window, a compact window, the switch off, the App Store build) it is today's list, swipe to delete included.
 - `models.device-gating`: Models too heavy for the device are refused (memory, chip). On a pre-A14 iPhone or iPad Parakeet v3 is the only selectable model and the recommended one; every other row, Tiny and Base included, reads « Non compatible avec cet iPhone/iPad » (#963).
 
+On iPad, use ⌘2 and check `app.card-hover` on model cards in the list and the optional grid. Hovering must leave selection and downloads unchanged. Click ⓘ and check the languages sheet still opens.
+
 ## How to get to it (user POV)
 
 1. Open Dictus, tab Modèles.
