@@ -1,8 +1,10 @@
 // DictusCore/Tests/DictusCoreTests/KeyPlanePadTests.swift
 // Apple's iPad key plane inside Dictus's key grid (#1309, K2): the 20 pt iPadOS bottom band,
 // Apple's key height / pitch / gap / side & bottom insets for mini, 11" and 13" in portrait
-// and landscape, the Debug switch on vs off, floating fallback, and iPhone invariance.
+// and landscape, hardware gating (docked iPad vs floating vs iPhone), spatial decoder
+// alignment on visible keycaps, and explicit K3 (mini landscape) / K4 (key width) deferrals.
 import CoreGraphics
+import Foundation
 import XCTest
 @testable import DictusCore
 
@@ -21,6 +23,21 @@ final class KeyPlanePadTests: XCTestCase {
         [1, 1.5, 1.5, 3, 2, 1]
     ]
 
+    /// AZERTY spatial items matching `azertyPad`: letters on rows 1-3 and spacebar on row 4.
+    private var azertySpatialItems: [[KeyPlaneGeometry.SpatialKeyItem]] {
+        let row1 = Array("azertyuiop").map { KeyPlaneGeometry.SpatialKeyItem(kind: .letter($0), units: 1) }
+        let row2 = Array("qsdfghjklm").map { KeyPlaneGeometry.SpatialKeyItem(kind: .letter($0), units: 1) }
+        let row3: [KeyPlaneGeometry.SpatialKeyItem] = [KeyPlaneGeometry.SpatialKeyItem(kind: .other, units: 1.5)]
+            + Array("wxcvbn").map { KeyPlaneGeometry.SpatialKeyItem(kind: .letter($0), units: 1) }
+            + [KeyPlaneGeometry.SpatialKeyItem(kind: .other, units: 1),
+               KeyPlaneGeometry.SpatialKeyItem(kind: .other, units: 1.5)]
+        let row4: [KeyPlaneGeometry.SpatialKeyItem] = [
+            .init(kind: .other, units: 1), .init(kind: .other, units: 1.5), .init(kind: .other, units: 1.5),
+            .init(kind: .space, units: 3), .init(kind: .other, units: 2), .init(kind: .other, units: 1)
+        ]
+        return [row1, row2, row3, row4]
+    }
+
     /// QWERTY on iPad today: row 2 has two half-unit spacers, bottom row has globe + hide key.
     private let qwertyPad: [[CGFloat]] = [
         Array(repeating: 1, count: 10),
@@ -35,9 +52,25 @@ final class KeyPlanePadTests: XCTestCase {
 
     private func turned(_ size: CGSize) -> CGSize { CGSize(width: size.height, height: size.width) }
 
+    private func device(_ identifier: String) -> DeviceCapabilities {
+        DeviceCapabilities(physicalMemoryGB: 8, availableMemoryMB: 0,
+                           deviceModelIdentifier: identifier, thermalState: .nominal)
+    }
+
+    private static func frenchDecoder() throws -> SpatialDecoder {
+        let path = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("DictusKeyboard/Resources/fr.hextm").path
+        let model = try XCTUnwrap(SpatialDecoderModel(path: path), "no fr.hextm")
+        return SpatialDecoder(model: model)
+    }
+
     // MARK: - iPhone metrics pinned unchanged
 
-    /// Every iPhone key plane entry stays byte-for-byte identical to before K2.
+    /// Every iPhone key plane entry stays byte-for-byte identical to before K2, and
+    /// `forPadKeyboard` never activates on iPhone hardware (even in landscape where keyboard
+    /// width exceeds `PadKeyboardPose.floatingWidthLimit`).
     func testIPhoneKeyPlanesAreUnchanged() {
         struct Case {
             let sizeClass: KeyPlaneSizeClass
@@ -63,7 +96,6 @@ final class KeyPlanePadTests: XCTestCase {
                            "\(item.sizeClass) \(item.orientation)")
         }
 
-        // `forKeyboard` with duoLayout off or on an ordinary iPhone returns the exact same planes.
         let iPhone17 = CGSize(width: 402, height: 874)
         XCTAssertEqual(
             KeyPlaneGeometry.forKeyboard(mainScreen: iPhone17, sceneScreen: iPhone17, orientation: .portrait, isFoldable: false, duoLayout: false),
@@ -73,6 +105,14 @@ final class KeyPlanePadTests: XCTestCase {
             KeyPlaneGeometry.forKeyboard(mainScreen: iPhone17, sceneScreen: iPhone17, orientation: .landscape, isFoldable: false, duoLayout: false),
             KeyPlaneGeometry.apple(.standard, .landscape)
         )
+
+        // Landscape iPhones can be > 500 pt wide, so the hardware guard must keep them off the iPad plane.
+        for identifier in ["iPhone14,6", "iPhone17,1", "iPhone18,3", "iPhone19,4"] {
+            let phone = device(identifier)
+            XCTAssertNil(KeyPlaneGeometry.forPadKeyboard(device: phone, screen: iPhone17, keyboardWidth: 402), identifier)
+            XCTAssertNil(KeyPlaneGeometry.forPadKeyboard(device: phone, screen: turned(iPhone17), keyboardWidth: 874), identifier)
+            XCTAssertNil(KeyPlaneGeometry.forPadKeyboard(device: phone, screen: pro13Screen, keyboardWidth: 1032), identifier)
+        }
     }
 
     // MARK: - iPad key plane table (mini, 11", 13", portrait & landscape)
@@ -111,20 +151,11 @@ final class KeyPlanePadTests: XCTestCase {
         }
     }
 
-    // MARK: - Switch on vs off, docked vs floating
+    // MARK: - Hardware guard, docked vs floating
 
-    /// Switch off: always nil across every iPad size and orientation.
-    func testSwitchOffReturnsNilForEveryIPadPose() {
-        for screen in [miniScreen, air11Screen, pro13Screen] {
-            for reported in [screen, turned(screen)] {
-                XCTAssertNil(KeyPlaneGeometry.forPadKeyboard(screen: reported, keyboardWidth: screen.width, iPadLayout: false))
-                XCTAssertNil(KeyPlaneGeometry.forPadKeyboard(screen: reported, keyboardWidth: screen.height, iPadLayout: false))
-            }
-        }
-    }
-
-    /// Switch on, docked: selects mini / 11" / 13" and portrait / landscape from screen + keyboard width.
-    func testSwitchOnSelectsDockedPadKeyPlaneForAllThreeSizesAndBothOrientations() {
+    /// Docked iPad: selects mini / 11" / 13" and portrait / landscape from screen + keyboard width.
+    func testDockedIPadSelectsPadKeyPlaneForAllThreeSizesAndBothOrientations() {
+        let ipad = device("iPad16,9")
         let cases: [(CGSize, PadKeyboardSize)] = [
             (miniScreen, .mini),
             (air11Screen, .elevenInch),
@@ -133,12 +164,12 @@ final class KeyPlanePadTests: XCTestCase {
         for (screen, size) in cases {
             for reported in [screen, turned(screen)] {
                 XCTAssertEqual(
-                    KeyPlaneGeometry.forPadKeyboard(screen: reported, keyboardWidth: screen.width, iPadLayout: true),
+                    KeyPlaneGeometry.forPadKeyboard(device: ipad, screen: reported, keyboardWidth: screen.width),
                     PadKeyboardGeometry.apple(size, .portrait).keyPlane,
                     "\(size) portrait (reported \(reported))"
                 )
                 XCTAssertEqual(
-                    KeyPlaneGeometry.forPadKeyboard(screen: reported, keyboardWidth: screen.height, iPadLayout: true),
+                    KeyPlaneGeometry.forPadKeyboard(device: ipad, screen: reported, keyboardWidth: screen.height),
                     PadKeyboardGeometry.apple(size, .landscape).keyPlane,
                     "\(size) landscape (reported \(reported))"
                 )
@@ -146,23 +177,29 @@ final class KeyPlanePadTests: XCTestCase {
         }
     }
 
-    /// Floating (under 500 pt, K5) or unlaid-out view: nil even with switch on.
-    func testFloatingOrZeroBoundsReturnsNilEvenWithSwitchOn() {
+    /// Floating (under 500 pt, K5) or unlaid-out view: nil on iPad so floating stays untouched.
+    func testFloatingOrZeroBoundsReturnsNilOnIPad() {
+        let ipad = device("iPad17,4")
         XCTAssertNil(KeyPlaneGeometry.applePad(.floating))
         XCTAssertNil(KeyPlaneGeometry.applePad(nil))
         for screen in [miniScreen, air11Screen, pro13Screen] {
-            XCTAssertNil(KeyPlaneGeometry.forPadKeyboard(screen: screen, keyboardWidth: 320, iPadLayout: true))
-            XCTAssertNil(KeyPlaneGeometry.forPadKeyboard(screen: screen, keyboardWidth: 499.5, iPadLayout: true))
-            XCTAssertNil(KeyPlaneGeometry.forPadKeyboard(screen: screen, keyboardWidth: 0, iPadLayout: true))
+            XCTAssertNil(KeyPlaneGeometry.forPadKeyboard(device: ipad, screen: screen, keyboardWidth: 320))
+            XCTAssertNil(KeyPlaneGeometry.forPadKeyboard(device: ipad, screen: screen, keyboardWidth: 499.5))
+            XCTAssertNil(KeyPlaneGeometry.forPadKeyboard(device: ipad, screen: screen, keyboardWidth: 0))
         }
-        XCTAssertNil(KeyPlaneGeometry.forPadKeyboard(screen: .zero, keyboardWidth: 1032, iPadLayout: true))
+        XCTAssertNil(KeyPlaneGeometry.forPadKeyboard(device: ipad, screen: .zero, keyboardWidth: 1032))
     }
 
-    // MARK: - Screen-coordinate alignment against Apple's measured iPad rows
+    // MARK: - Screen-coordinate alignment & K3/K4 scope pins
 
     /// Anchored at the bottom of today's native Dictus grids (study, "## Measurements" & #1181
     /// `measure.txt`), the keycaps land on Apple's exact screen coordinates: height, pitch,
     /// horizontal gap, side inset, and bottom edge above the 20 pt iPadOS bottom band.
+    ///
+    /// - Width parity with Apple's narrower letter keycaps is deferred to K4: while K2 keeps
+    ///   the 10-key AZERTY row, each letter spans `(width - 2*sideInset - 9*keyGap) / 10`.
+    /// - Mini A20 Pro landscape (308 pt DeviceKit fallback grid < required 342.5 pt) is
+    ///   deferred to K3 (#1310) and safely falls back to the even grid here.
     func testAnchoredRowsMatchApplesMeasuredScreenPositions() throws {
         // iPad mini (A20 Pro) portrait: screen 756×1158, Dictus grid y=754..1138 (h=384).
         // Apple row 1 top = 881, row 4 bottom = 1130 (28 pt above screen bottom).
@@ -172,6 +209,7 @@ final class KeyPlanePadTests: XCTestCase {
         XCTAssertEqual(754 + miniP[0][0].cap.minY, 881, accuracy: accuracy)
         XCTAssertEqual(754 + miniP[3][0].cap.maxY, 1130, accuracy: accuracy)
         XCTAssertEqual(miniP[0][0].cap.height, 55.5, accuracy: accuracy)
+        XCTAssertEqual(miniP[0][0].cap.width, (756 - 2 * 6 - 9 * 12) / 10, accuracy: accuracy)
         XCTAssertEqual(miniP[1][0].cap.minY - miniP[0][0].cap.minY, 64.5, accuracy: accuracy)
         XCTAssertEqual(miniP[0][0].cap.minX, 6, accuracy: accuracy)
         XCTAssertEqual(miniP[0][9].cap.maxX, 750, accuracy: accuracy)
@@ -184,23 +222,26 @@ final class KeyPlanePadTests: XCTestCase {
         )
         XCTAssertEqual(332 + miniL[3][0].cap.maxY, 726.5, accuracy: accuracy)
         XCTAssertEqual(miniL[0][0].cap.height, 75, accuracy: accuracy)
+        XCTAssertEqual(miniL[0][0].cap.width, (1158 - 2 * 7 - 9 * 14) / 10, accuracy: accuracy)
         XCTAssertEqual(miniL[1][0].cap.minY - miniL[0][0].cap.minY, 86, accuracy: accuracy)
         XCTAssertEqual(miniL[0][0].cap.minX, 7, accuracy: accuracy)
         XCTAssertEqual(miniL[0][9].cap.maxX, 1151, accuracy: accuracy)
         XCTAssertEqual(miniL[0][1].cap.minX - miniL[0][0].cap.maxX, 14, accuracy: accuracy)
 
         // iPad mini (A20 Pro) landscape today uses DeviceKit's 308 pt fallback (< required 342.5):
-        // falls back cleanly to nil (even grid) until K3 fixes the height table.
+        // falls back cleanly to nil (even grid) until K3 (#1310) updates iPad heights.
         XCTAssertNil(PadKeyboardGeometry.apple(.mini, .landscape).keyPlane.layout(rows: azertyPad, width: 1158, height: 308))
 
         // iPad Air 11" portrait: screen 820×1180, Dictus grid y=846..1160 (h=314).
-        // Apple row 4 bottom = 1152 (28 pt above screen bottom), row 1 top = 905 (measured 906 ± 1).
+        // Apple row 4 bottom = 1152 (28 pt above screen bottom), row 1 top = 905.
+        // Ten-key letter width is 71.2 pt until K4 adds iPad's extra keys.
         let air11P = try XCTUnwrap(
             PadKeyboardGeometry.apple(.elevenInch, .portrait).keyPlane.layout(rows: azertyPad, width: 820, height: 314)
         )
         XCTAssertEqual(846 + air11P[0][0].cap.minY, 905, accuracy: accuracy)
         XCTAssertEqual(846 + air11P[3][0].cap.maxY, 1152, accuracy: accuracy)
         XCTAssertEqual(air11P[0][0].cap.height, 55, accuracy: accuracy)
+        XCTAssertEqual(air11P[0][0].cap.width, 71.2, accuracy: accuracy)
         XCTAssertEqual(air11P[1][0].cap.minY - air11P[0][0].cap.minY, 64, accuracy: accuracy)
         XCTAssertEqual(air11P[0][0].cap.minX, 9, accuracy: accuracy)
         XCTAssertEqual(air11P[0][9].cap.maxX, 811, accuracy: accuracy)
@@ -213,6 +254,7 @@ final class KeyPlanePadTests: XCTestCase {
         )
         XCTAssertEqual(402 + air11L[3][0].cap.maxY, 789, accuracy: accuracy)
         XCTAssertEqual(air11L[0][0].cap.height, 72.5, accuracy: accuracy)
+        XCTAssertEqual(air11L[0][0].cap.width, (1180 - 2 * 15 - 9 * 14) / 10, accuracy: accuracy)
         XCTAssertEqual(air11L[1][0].cap.minY - air11L[0][0].cap.minY, 84.3, accuracy: accuracy)
         XCTAssertEqual(air11L[0][0].cap.minX, 15, accuracy: accuracy)
         XCTAssertEqual(air11L[0][9].cap.maxX, 1165, accuracy: accuracy)
@@ -226,6 +268,7 @@ final class KeyPlanePadTests: XCTestCase {
         XCTAssertEqual(972 + pro13P[0][0].cap.minY, 1099, accuracy: accuracy)
         XCTAssertEqual(972 + pro13P[3][0].cap.maxY, 1352, accuracy: accuracy)
         XCTAssertEqual(pro13P[0][0].cap.height, 58, accuracy: accuracy)
+        XCTAssertEqual(pro13P[0][0].cap.width, (1032 - 2 * 3.5 - 9 * 7) / 10, accuracy: accuracy)
         XCTAssertEqual(pro13P[1][0].cap.minY - pro13P[0][0].cap.minY, 65, accuracy: accuracy)
         XCTAssertEqual(pro13P[0][0].cap.minX, 3.5, accuracy: accuracy)
         XCTAssertEqual(pro13P[0][9].cap.maxX, 1028.5, accuracy: accuracy)
@@ -239,10 +282,70 @@ final class KeyPlanePadTests: XCTestCase {
         XCTAssertEqual(536 + pro13L[0][0].cap.minY, 681, accuracy: accuracy)
         XCTAssertEqual(536 + pro13L[3][0].cap.maxY, 1008, accuracy: accuracy)
         XCTAssertEqual(pro13L[0][0].cap.height, 75, accuracy: accuracy)
+        XCTAssertEqual(pro13L[0][0].cap.width, (1376 - 2 * 5 - 9 * 10) / 10, accuracy: accuracy)
         XCTAssertEqual(pro13L[1][0].cap.minY - pro13L[0][0].cap.minY, 84, accuracy: accuracy)
         XCTAssertEqual(pro13L[0][0].cap.minX, 5, accuracy: accuracy)
         XCTAssertEqual(pro13L[0][9].cap.maxX, 1371, accuracy: accuracy)
         XCTAssertEqual(pro13L[0][1].cap.minX - pro13L[0][0].cap.maxX, 10, accuracy: accuracy)
+    }
+
+    // MARK: - Spatial decoder alignment regression (#1313)
+
+    /// Regression test: on iPad Pro 13" landscape (1376×476 grid), row 1's `hit` cell spans
+    /// y=0…224.5 while its visible keycap spans y=145…220. A tap in the lower half of A
+    /// (e.g. y=210, still inside A's visible keycap and hit target) must be scored closer to A
+    /// than to Q by the spatial decoder — not pulled onto Q by the stretched row-1 hit cell.
+    func testPadSpatialKeysScoreLowerHalfOfFirstRowOnRowOneLetter() throws {
+        let geometry = PadKeyboardGeometry.apple(.thirteenInch, .landscape).keyPlane
+        let slots = try XCTUnwrap(geometry.layout(rows: azertyPad, width: 1376, height: 476))
+        let keys = try XCTUnwrap(geometry.spatialKeys(slots: slots, rows: azertySpatialItems))
+
+        let aSlot = slots[0][0]
+        let qSlot = slots[1][0]
+        let uSlot = slots[0][6]
+
+        // Centres must come from visible keycaps (`cap`) and pitch from key-unit width × `rowPitch`.
+        XCTAssertEqual(try XCTUnwrap(keys.centres["a"]).y, aSlot.cap.midY, accuracy: accuracy)
+        XCTAssertEqual(try XCTUnwrap(keys.centres["q"]).y, qSlot.cap.midY, accuracy: accuracy)
+        XCTAssertEqual(keys.pitch.width, aSlot.cap.width + geometry.keyGap, accuracy: accuracy)
+        XCTAssertEqual(keys.pitch.height, geometry.rowPitch, accuracy: accuracy)
+
+        // Tap inside the lower half of visible keycap A (y=210, cap spans y=145…220).
+        let tapA = CGPoint(x: aSlot.cap.midX, y: 210)
+        XCTAssertTrue(aSlot.cap.contains(tapA))
+        XCTAssertTrue(aSlot.hit.contains(tapA))
+        let tapU = CGPoint(x: uSlot.cap.midX, y: uSlot.cap.midY)
+
+        // Distance to A's spatial centre must be smaller than distance to Q's.
+        let aCentre = try XCTUnwrap(keys.centres["a"])
+        let qCentre = try XCTUnwrap(keys.centres["q"])
+        XCTAssertLessThan(abs(tapA.y - aCentre.y), abs(tapA.y - qCentre.y))
+
+        // Full SpatialDecoder check: "au" must strictly beat "qu", and tapping the lower half
+        // of row-1 P (above row-2 M) for "port" must keep "port" rather than shifting to "mort".
+        let decoder = try Self.frenchDecoder()
+        let costAu = try XCTUnwrap(decoder.cost(of: "au", taps: [tapA, tapU], previous: nil, keys: keys))
+        let costQu = try XCTUnwrap(decoder.cost(of: "qu", taps: [tapA, tapU], previous: nil, keys: keys))
+        XCTAssertLessThan(costAu, costQu, "tap in lower half of A must score 'au' cheaper than 'qu'")
+        let decision = try XCTUnwrap(
+            decoder.decide(taps: [tapA, tapU], typed: "au", previous: nil, literalIsValid: true, keys: keys)
+        )
+        XCTAssertNil(decision.replacement, "tap in lower half of A must not autocorrect 'au' to 'qu'")
+
+        let pSlot = slots[0][9]
+        let oSlot = slots[0][8]
+        let rSlot = slots[0][3]
+        let tSlot = slots[0][4]
+        let portTaps = [
+            CGPoint(x: pSlot.cap.midX, y: 210),
+            CGPoint(x: oSlot.cap.midX, y: oSlot.cap.midY),
+            CGPoint(x: rSlot.cap.midX, y: rSlot.cap.midY),
+            CGPoint(x: tSlot.cap.midX, y: tSlot.cap.midY)
+        ]
+        let portDecision = try XCTUnwrap(
+            decoder.decide(taps: portTaps, typed: "port", previous: nil, literalIsValid: true, keys: keys)
+        )
+        XCTAssertNil(portDecision.replacement, "tap in lower half of P must not autocorrect 'port' to 'mort'")
     }
 
     // MARK: - Invariants across all 6 iPad poses
