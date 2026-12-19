@@ -1,0 +1,19 @@
+    t =     0.04s Type 'é' key with modifiers '⌘' (0x10)
+KEY é Modèles
+                      Button, 0x10aa54640, {{459.2, 36.0}, {98.5, 36.0}}, identifier: 'cpu', label: 'Modèles', Selected
+                        Button, 0x10aa54780, {{459.2, 36.0}, {98.5, 36.0}}, identifier: 'cpu', label: 'Modèles', Selected
+    t =     4.14s Type '"' key with modifiers '⌘' (0x10)
+KEY " Réglages
+                      Button, 0x10aa826c0, {{557.8, 36.0}, {104.0, 36.0}}, identifier: 'gearshape.fill', label: 'Réglages', Selected
+                        Button, 0x10aa82580, {{557.8, 36.0}, {104.0, 36.0}}, identifier: 'gearshape.fill', label: 'Réglages', Selected
+    t =     8.13s Type '&' key with modifiers '⌘' (0x10)
+KEY & Accueil
+                      Button, 0x1173e0640, {{370.2, 36.0}, {89.0, 36.0}}, identifier: 'house.fill', label: 'Accueil', Selected
+                        Button, 0x1173e0780, {{370.2, 36.0}, {89.0, 36.0}}, identifier: 'house.fill', label: 'Accueil', Selected
+    t =    11.94s Type 'f' key with modifiers '⌘' (0x10)
+KEY f Historique
+                      Button, 0x1173e17c0, {{370.2, 36.0}, {89.0, 36.0}}, identifier: 'house.fill', label: 'Accueil', Selected
+                        Button, 0x1173e1400, {{370.2, 36.0}, {89.0, 36.0}}, identifier: 'house.fill', label: 'Accueil', Selected
+    t =    15.41s Checking existence of `SearchField (First Match)`
+Test Case '-[ShortcutTests.Inputs testKeys]' passed (16.975 seconds).
+** TEST EXECUTE SUCCEEDED **

@@ -1,0 +1,26 @@
+Dictus simulator smoke test
+commit: 1ab15d98 (feature/1245-ipad-shortcuts-hover-drag)
+xcode: Xcode 27.3 Build version 27C47 
+frontmost app at start: OpenBot
+[23:38:39] step 1 device
+device: Dictus Smoke 1245 isolated 49332186-3451-4793-8FA5-866BD7111613 (iOS-26-5 iPhone-17)
+[23:39:12] step 2 build
+[23:39:31] step 3 install and launch
+launched com.pivi.dictus pid 44634
+[23:39:37] step 4 liveness
+pid 44634 alive, appLaunched logged
+[23:39:39] step 5 navigation
+intro -> language -> intro
+[23:39:49] step 6 full access
+[23:40:18] step 7 select the Dictus keyboard
+DictusApp terminated: the mic tap will cold-start it
+[23:40:39] step 8 tap the mic
+[23:40:43] step 9 assert the no-model failure
+chain at log lines: tap 83, app launch 97, cold start 114, app failure 122, keyboard failure 117
+[23:40:46] step 10 evidence
+screenshots: RUN/keyboard.png RUN/final.png
+evidence: RUN/evidence.log
+[23:40:49] step 11 cleanup
+frontmost app at end: OpenBot
+artifacts: RUN
+SMOKE PASS commit=1ab15d98 device=49332186-3451-4793-8FA5-866BD7111613 runtime=iOS-26-5 iPhone-17
