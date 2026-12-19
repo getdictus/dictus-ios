@@ -13,10 +13,20 @@ final class KeyboardToolbarMetricsTests: XCTestCase {
         PadKeyboardSize.allCases.flatMap { size in KeyPlaneOrientation.allCases.map { (size, $0) } }
     }
 
+    func testDockingRotatingAndFloatingOnIPad() {
+        let screen = CGSize(width: 834, height: 1194)
+        func bar(_ width: CGFloat) -> KeyboardToolbarMetrics {
+            .forPose(PadKeyboardPose.resolve(screen: screen, keyboardWidth: width))
+        }
+        XCTAssertEqual(bar(0), .phone)
+        XCTAssertEqual(bar(834).suggestionSlotWidth, 172)
+        XCTAssertEqual(bar(1194).suggestionSlotWidth, 275)
+        XCTAssertEqual(bar(320), .phone)
+        XCTAssertEqual(bar(834).pill, .pad)
+    }
+
     // MARK: - The iPhone bar, unchanged
 
-    /// The values the bar drew before #1181, literal for literal: switch off, or any iPhone,
-    /// the bar must stay pixel for pixel what it was.
     func testPhoneBarIsTodaysBar() {
         let phone = KeyboardToolbarMetrics.phone
         XCTAssertEqual(phone.topPadding, 4)

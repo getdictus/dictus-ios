@@ -29,8 +29,7 @@ import DictusCore
 /// previous word » (#980), « Predictive key targets » (#949), « Trackpad: one finger only »
 /// (#950) and « Simultaneous fingers » (#1089). The « iPad layout » switch
 /// (#1174) is the app's, not the keyboard's: it lives here because this is the one
-/// Experiments page. The « iPad keyboard » switch (#1178) is the keyboard's, Debug builds
-/// only, and so is « Local language model » (#996).
+/// Experiments page. « Local language model » (#996) is Debug only.
 struct KeyboardExperimentsView: View {
 
     @AppStorage(SharedKeys.dictationSpokenNumbersToDigits, store: UserDefaults(suiteName: AppGroup.identifier))
@@ -42,12 +41,6 @@ struct KeyboardExperimentsView: View {
     private var iPadLayout = false
 
     #if DEBUG
-    /// The « iPad keyboard » switch (#1178): Apple's iPad keyboard, built step by step behind
-    /// it. Acts only on iPad hardware in a Debug build (`KeyboardFeatureSettings.isIPadLayoutEffective`);
-    /// nothing reads it yet.
-    @AppStorage(SharedKeys.keyboardIPadLayout, store: UserDefaults(suiteName: AppGroup.identifier))
-    private var iPadKeyboard = KeyboardFeatureSettings.Defaults.iPadLayout
-
     /// The « Local language model » switch (#996): the model file the keyboard loads, empty
     /// when off, the default. `KeyboardLanguageModelSwitch` holds the key and the file name.
     @AppStorage(KeyboardLanguageModelSwitch.key, store: UserDefaults(suiteName: AppGroup.identifier))
@@ -60,7 +53,6 @@ struct KeyboardExperimentsView: View {
         List {
             iPadLayoutSection
             #if DEBUG
-            iPadKeyboardSection
             languageModelSection
             #endif
             spokenNumbersSection
@@ -89,19 +81,6 @@ struct KeyboardExperimentsView: View {
     }
 
     #if DEBUG
-    /// The keyboard's iPad layout (#1178), compiled into Debug builds only: a TestFlight or
-    /// App Store build has no row, and its keyboard ignores whatever is stored. Shown on every
-    /// device, like the « iPad layout » row above: on an iPhone it changes nothing, which its
-    /// footer says.
-    private var iPadKeyboardSection: some View {
-        Section {
-            Toggle("iPad keyboard", isOn: $iPadKeyboard)
-                .accessibilityIdentifier("settings.keyboard.experiments.iPadKeyboard")
-        } footer: {
-            Text("On an iPad only. Nothing changes yet: the keyboard does not read this switch. Debug builds only.")
-        }
-    }
-
     /// The keyboard's local language model (#996), compiled into Debug builds only: a
     /// TestFlight or App Store build has no row, and its keyboard never loads a model. On, the
     /// switch names the model file; the keyboard loads it at its next appearance. The file is

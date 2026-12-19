@@ -167,8 +167,7 @@ struct ToolbarView: View {
     var onMenuLongPress: (() -> Void)?
 
     /// The sizes the bar draws at (#1181): `.phone`, the bar as it has always been, unless
-    /// `KeyboardRootView` hands it the iPad bar (« Clavier iPad » switch on, docked iPad
-    /// keyboard). The bar's height is not in it: 52 pt in both (#166).
+    /// `KeyboardRootView` hands it the docked iPad bar. Both bars are 52 pt high (#166).
     var metrics: KeyboardToolbarMetrics = .phone
 
     /// Set when the long press on ☰ is recognised, cleared by the release it belongs

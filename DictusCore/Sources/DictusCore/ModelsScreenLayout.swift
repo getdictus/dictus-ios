@@ -6,8 +6,8 @@ import Foundation
 ///
 /// - `grid`: an adaptive grid, on an iPad in a wide window with the « iPad layout »
 ///   experiment on (#1179).
-/// - `list`: today's single-column list, everywhere else: every iPhone, today's iPad
-///   compatibility window, a compact tile, the switch off, and every App Store build.
+/// - `list`: today's single-column list, everywhere else: every iPhone,
+///   a compact iPad tile, the switch off, and every App Store build.
 ///
 /// WHY here and not in the view: the rule is the experiment's rule (`ExperimentsMenu`) and
 /// the width's, and only DictusCore's tests run (`swift test`), so the view passes in what

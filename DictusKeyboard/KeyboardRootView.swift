@@ -205,18 +205,11 @@ struct KeyboardRootView: View {
     }
 
     /// The bar at its sizes (#1181, K6a of docs/research/ipad-keyboard/README.md).
-    ///
-    /// With the « Clavier iPad » switch off, and on every iPhone (where the rule reads
-    /// nothing, `isIPadLayoutEffective`), it is the bar as it has always been, `.phone`.
-    /// With it on, the bar takes the iPad sizes for the pose the keyboard is in, which needs
-    /// the keyboard's width: hence the `GeometryReader`, in that branch only. Floating, or
-    /// before the keyboard has a width, the pose resolves to the iPhone bar.
-    ///
-    /// The switch cannot change while this view is on screen (it is a DictusApp setting), so
-    /// the branch never swaps under a gesture in flight (#79).
+    /// The host's idiom can be .phone on iPad. Check hardware first, then measure only
+    /// on iPad so a floating keyboard keeps the compact bar without affecting iPhone layout.
     @ViewBuilder
     private var toolbarContent: some View {
-        if KeyboardFeatureSettings.isIPadLayoutEffective(on: Self.device) {
+        if Self.device.isIPad {
             GeometryReader { geo in
                 toolbarView(metrics: Self.padToolbarMetrics(keyboardWidth: geo.size.width))
             }

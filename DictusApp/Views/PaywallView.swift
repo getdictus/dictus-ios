@@ -145,7 +145,7 @@ struct PaywallView: View {
         // geometry on both the logo does not jump when the hub opens the paywall. The
         // cross floats over the content. Absent while the thank-you screen is up, so
         // the only way forward from it is Continue.
-        .overlay(alignment: .topLeading) {
+        .overlay(alignment: Self.closeButtonAlignment) {
             if !showPurchaseSuccess {
                 floatingCloseButton
             }
@@ -318,7 +318,7 @@ struct PaywallView: View {
         .accessibilityLabel("Close")
         // Distinct ids: with the offers cover up, the hub's cross is still in the tree.
         .accessibilityIdentifier(showsSales ? "paywall.close" : "proHub.close")
-        .padding(.leading, 16)
+        .padding(Self.closeButtonAlignment == .topLeading ? .leading : .trailing, 16)
         .padding(.top, 4)
     }
 
@@ -1131,4 +1131,10 @@ struct PaywallView: View {
         }
         return "An error occurred."
     }
+}
+
+private extension PaywallView {
+    // iPadOS places its window controls over the leading corner in a resized window (#1163).
+    static let closeButtonAlignment: Alignment =
+        DeviceCapabilities.current().isIPad ? .topTrailing : .topLeading
 }
