@@ -64,6 +64,19 @@ final class ReleaseNotesTests: XCTestCase {
 
     // MARK: - The repository's notes
 
+    func testAllChangesPreserveEveryTitleAndSentenceInFileOrder() throws {
+        for locale in ["fr", "en", "de", "es"] {
+            let file = Self.repositoryFolder.appendingPathComponent("2.1.0/\(locale).txt")
+            let text = try String(contentsOf: file, encoding: .utf8)
+            let notes = try XCTUnwrap(ReleaseNotes.load(version: "2.1.0", language: locale, from: Self.repositoryFolder))
+            let sections = text.components(separatedBy: "## All changes")
+            XCTAssertEqual(sections.count, 2, locale)
+            let expected = try XCTUnwrap(sections.last).trimmingCharacters(in: .whitespacesAndNewlines)
+            let actual = notes.changes.map { "\($0.title)\n\($0.text)" }.joined(separator: "\n\n")
+            XCTAssertEqual(actual, expected, locale)
+        }
+    }
+
     func testTwoPointZeroPointTwoReadsInFrench() throws {
         let notes = try XCTUnwrap(ReleaseNotes.load(version: "2.0.2", language: "fr", from: Self.repositoryFolder))
         XCTAssertEqual(notes.title, "Nouveautés de la 2.0.2")

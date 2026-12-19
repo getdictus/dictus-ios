@@ -1,5 +1,5 @@
 // DictusApp/Onboarding/WhatsNewView.swift
-// What's new: the running version's highlights in a sheet after an update, and every change
+// What's new: the running version's highlights after an update, every change on expansion or
 // from Settings (#974).
 import SwiftUI
 import DictusCore
@@ -11,7 +11,7 @@ import DictusCore
 ///
 /// WHY A SHEET AND THREE LINES (Pierre's device test, validated by Titus on 2026-11-19): a
 /// full screen of six rows read as a wall. Half a screen, three short highlights and the app
-/// behind it is what an update deserves; the full list stays one tap away in Settings.
+/// behind it is what an update deserves; dragging up reveals the full list.
 struct WhatsNewView: View {
     let notes: ReleaseNotes
     /// Continue was tapped. Dragging the sheet down ends it too, through the presenter.
@@ -25,7 +25,14 @@ struct WhatsNewView: View {
     /// fit above Continue without dragging.
     @State private var isCompact = false
 
+    // A tall phone can exceed 420 pt even at medium. Only the detent selects the content.
+    @State private var selectedDetent = PresentationDetent.medium
+
     @Environment(\.scenePhase) private var scenePhase
+
+    func additionalChanges(at detent: PresentationDetent) -> [ReleaseNotes.Item] {
+        detent == .large ? notes.changes : []
+    }
 
     var body: some View {
         ScrollView {
@@ -33,6 +40,16 @@ struct WhatsNewView: View {
                 ReleaseNotesHeader(title: notes.title, isCompact: isCompact)
                 VStack(alignment: .leading, spacing: isCompact ? 10 : 18) {
                     ForEach(notes.highlights, id: \.title) { ReleaseNoteRow(item: $0, isCompact: isCompact) }
+                    let changes = additionalChanges(at: selectedDetent)
+                    if !changes.isEmpty {
+                        Text("More in this version")
+                            .font(.dmSans(.bold, size: 22, relativeTo: .title2))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
+                            .accessibilityIdentifier("whatsNew.more")
+                            .padding(.top, 8)
+                        ForEach(changes.indices, id: \.self) { ReleaseNoteRow(item: changes[$0]) }
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, isCompact ? 14 : 22)
@@ -56,7 +73,7 @@ struct WhatsNewView: View {
         }
         .onGeometryChange(for: Bool.self) { $0.size.height < 420 } action: { isCompact = $0 }
         .accessibilityIdentifier("whatsNew.notes")
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.medium, .large], selection: $selectedDetent)
         .presentationDragIndicator(.visible)
         .onAppear { recordSeenIfOnScreen() }
         .onChange(of: scenePhase) { _, _ in recordSeenIfOnScreen() }
