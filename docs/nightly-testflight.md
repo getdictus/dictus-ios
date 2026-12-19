@@ -211,8 +211,15 @@ rm ~/Library/LaunchAgents/solutions.pivi.dictus.morning-testflight.plist
 
 ## How the build number is set without a commit
 
-`NN` = the highest of App Store Connect's latest build number and the highest `build/NN`
-tag, plus one. The plists hold a literal number, so it cannot be passed as a build setting.
+`NN` = the highest of App Store Connect's latest build number, the highest `build/NN`
+tag and the highest `build-claim/NN` tag, plus one. Before building, the run claims `NN`
+on origin by pushing `build-claim/NN`, an annotated tag object at `develop`'s tip made for
+this attempt alone (a random nonce in its message). A tag push only creates, and accepts
+again only the object already there: so if `scripts/cut-testflight.sh` (it pushes its claim
+with its bump commit and `build/NN`) or another run, even at the same commit, already holds
+`NN`, the run fails before archiving. If the push reports an error, the run goes on only
+when origin holds this attempt's own object (the push landed and its answer was lost). A
+claim stays after a failed run, and that number is skipped: the 06:30 attempt takes the next. The plists hold a literal number, so it cannot be passed as a build setting.
 The script writes `NN` into the four plists of a throwaway detached worktree, checks that
 the diff is those four lines and nothing else, and marks the four files `skip-worktree` in
 that worktree's own index so `upload-testflight.sh` sees a clean tree. The worktree, and the

@@ -77,7 +77,7 @@ public struct AnimatedMicButton: View {
     public let showsPressFeedback: Bool
 
     /// The pill's size, glyph and halo placement (#1181): `.phone` everywhere but in the
-    /// keyboard bar on an iPad with the « Clavier iPad » switch on, which passes `.pad`.
+    /// docked keyboard bar on an iPad, which passes `.pad`.
     /// Ignored in circle mode: the Home mic keeps its 72 pt circle and its outside halo.
     public let pillMetrics: MicPillMetrics
 

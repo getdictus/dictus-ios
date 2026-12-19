@@ -90,34 +90,27 @@ struct GlobeKeyTutorialPage: View {
         )
     }
 
-    /// Extra room under Skip while the Dictus keyboard is up on an iPad (#983).
-    ///
-    /// WHY: on an iPad the app runs in an iPhone compatibility window, and there the Dictus
-    /// keyboard is drawn higher than the keyboard edge the page stops at. Measured on the
-    /// simulators (iPadOS 26.5, portrait and landscape): « Passer » touched the keyboard on
-    /// the iPad Pro 13" and sat entirely under it on the iPad mini, about 33 pt too low.
-    /// 32 pt clears the label on both; the field gives up the height (`field`). Apple's
-    /// keyboard and every iPhone
-    /// draw where the page expects, so they get nothing extra. The keyboard's own height
-    /// constraint stays untouched (#166).
-    private var skipKeyboardOverhang: CGFloat {
-        stage == .dictusKeyboard && Self.isIPad ? 32 : 0
-    }
-
     /// Read once: the hardware does not change while the page is up.
     private static let isIPad = DeviceCapabilities.current().isIPad
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            OnboardingHeader(title: Text("Try it now"), subtitle: instruction)
-                .padding(.horizontal, OnboardingMetrics.horizontalPadding)
-                .padding(.top, OnboardingMetrics.titleTopPadding)
-                .padding(.bottom, 20)
+            // The native keyboard safe area replaces the compatibility offset from #983.
+            // Only the header changes with the space available. The focused text view
+            // stays in the same position in the view hierarchy throughout a resize.
+            if Self.isIPad && stage == .dictusKeyboard {
+                ViewThatFits(in: .vertical) {
+                    practiceHeader
+                    // The mic banner below the field already gives the instruction.
+                    Color.clear.frame(height: 0)
+                }
+            } else {
+                practiceHeader
+            }
 
             field
                 .padding(.horizontal, OnboardingMetrics.horizontalPadding)
-                // Takes what the rest leaves (#700): the animation is sized first, and only
-                // shrinks once the field is down to its minimum.
+                // The field yields to the hint down to one editable line (#700).
                 .layoutPriority(-1)
 
             switch stage {
@@ -135,6 +128,7 @@ struct GlobeKeyTutorialPage: View {
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal, OnboardingMetrics.horizontalPadding)
                     .padding(.top, 14)
+                    .layoutPriority(Self.isIPad ? 1 : 0)
                     .transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .bottom)))
             }
 
@@ -151,7 +145,10 @@ struct GlobeKeyTutorialPage: View {
                             .transition(.opacity)
                     }
                 }
-                .padding(.bottom, OnboardingMetrics.buttonBottomPadding + skipKeyboardOverhang)
+                // Reserve the full Skip hit target above the iPad keyboard (#983).
+                .padding(.top, Self.isIPad ? OnboardingMetrics.skipRowSpacing : 0)
+                .padding(.bottom, Self.isIPad ? 16 : OnboardingMetrics.buttonBottomPadding)
+                .layoutPriority(Self.isIPad ? 1 : 0)
         }
         .animation(.easeInOut(duration: 0.3), value: stage)
         .animation(.easeInOut(duration: 0.3), value: showsContinue)
@@ -210,6 +207,13 @@ struct GlobeKeyTutorialPage: View {
         }
     }
 
+    private var practiceHeader: some View {
+        OnboardingHeader(title: Text("Try it now"), subtitle: instruction)
+            .padding(.horizontal, OnboardingMetrics.horizontalPadding)
+            .padding(.top, OnboardingMetrics.titleTopPadding)
+            .padding(.bottom, 20)
+    }
+
     // MARK: - Field
 
     /// The real text field, on a card, outlined in blue while it has the keyboard.
@@ -218,13 +222,8 @@ struct GlobeKeyTutorialPage: View {
     /// leaves it, which is everything above the keyboard once one is up. The UITextView
     /// scrolls internally if the dictation is longer than that.
     ///
-    /// WHY 60 PT AT LEAST (#700), AND ONE LINE UNDER THE ANIMATION (#845): on a 667 pt
-    /// screen (iPhone SE) with the keyboard up, the room between the title and the keyboard
-    /// is about 200 pt. While the animation shows, the field holds no text yet, so it gives
-    /// up its height to it, down to one line. It does the same for Skip's extra room on an
-    /// iPad (#983, `skipKeyboardOverhang`): the iPad mini's 667 pt canvas, under its taller
-    /// keyboard, already had the field at 60 pt, and the room would otherwise push the
-    /// progress bar off the top. The text view scrolls a dictation longer than that.
+    /// Keep at least one editable line under the globe animation (#845) or in a short
+    /// iPad window with Dictus docked. The text view scrolls longer dictations internally.
     private var field: some View {
         KeyboardDetectingTextField(
             text: $textFieldContent,
@@ -252,7 +251,7 @@ struct GlobeKeyTutorialPage: View {
             }
         )
         .accessibilityIdentifier("onboarding.firstDictation.field")
-        .frame(minHeight: stage == .otherKeyboard || skipKeyboardOverhang > 0 ? 22 : 60, maxHeight: .infinity)
+        .frame(minHeight: stage == .otherKeyboard || (Self.isIPad && stage == .dictusKeyboard) ? 22 : 60, maxHeight: .infinity)
         .padding(16)
         .onboardingCard(cornerRadius: 20)
         .overlay {
