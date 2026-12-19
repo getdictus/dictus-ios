@@ -3,10 +3,7 @@
 // rows Apple draws there, and the grid height those rows take (#1178, K1 of the plan in
 // docs/research/ipad-keyboard/README.md).
 //
-// The keyboard extension reads it behind the « Clavier iPad » Debug switch
-// (`KeyboardFeatureSettings.isIPadLayoutEffective`): the toolbar's sizes since K6a (#1181,
-// `KeyboardToolbarMetrics`, at the end of this file), the key plane and the heights in K2
-// and K3.
+// The extension uses the toolbar metrics for every docked iPad keyboard (#1181, #125).
 //
 // The rules that tell the iPad and the pose apart (the screen's shorter side, floating
 // under 500 pt, the orientation from the keyboard's width) are the ones Hex uses
@@ -229,8 +226,8 @@ public struct MicPillMetrics: Equatable, Sendable {
 /// Everything the keyboard's 52 pt bar draws at a size: its controls, its margins, its
 /// suggestion slots.
 ///
-/// `.phone` is the bar as it has always been, on every iPhone and on an iPad with the
-/// « Clavier iPad » switch off. `.pad` is K6a (study, "The toolbar against Apple's bar
+/// Floating keyboards and iPhones use `.phone`. Docked iPads use `.pad`
+/// (study, "The toolbar against Apple's bar
 /// (#1181)", "Proposed sizes"): against Apple's iPad keys, the controls keep the proportion
 /// they have on the iPhone (36 pt against 43 pt keys, 0.84), one size on every iPad and in
 /// both orientations, as Apple's own bar is. **The bar keeps its 52 pt in both**: the
@@ -304,6 +301,15 @@ public struct KeyboardToolbarMetrics: Equatable, Sendable {
             proPillHeight: 36, proTextSize: 17, proPillPadding: 15,
             suggestionSlotWidth: appleSuggestionSlotWidth(size, orientation)
         )
+    }
+
+    /// The host can report a phone idiom on iPad. Check the hardware before interpreting
+    /// the width, since even a landscape iPhone can exceed the floating keyboard threshold.
+    public static func resolve(
+        device: DeviceCapabilities, screen: CGSize, keyboardWidth: CGFloat
+    ) -> KeyboardToolbarMetrics {
+        guard device.isIPad else { return .phone }
+        return forPose(PadKeyboardPose.resolve(screen: screen, keyboardWidth: keyboardWidth))
     }
 
     /// The bar for `pose`: `.pad` when docked, `.phone` when floating (iPadOS draws the

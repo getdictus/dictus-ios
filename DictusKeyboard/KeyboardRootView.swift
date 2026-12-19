@@ -103,8 +103,7 @@ struct KeyboardRootView: View {
     /// Fixed toolbar height, matching `KeyboardViewController.toolbarHeight`.
     private let toolbarHeight: CGFloat = 52
 
-    /// The hardware, read once per process: whether this is an iPad, for the « Clavier
-    /// iPad » switch (#1181). The identifier does not change while the extension runs.
+    /// The hardware identifier is stable for the lifetime of the extension.
     private static let device = DeviceCapabilities.current()
 
     /// What this view presents.
@@ -204,33 +203,14 @@ struct KeyboardRootView: View {
             .accessibilityHidden(presentedMode == .emoji)
     }
 
-    /// The bar at its sizes (#1181, K6a of docs/research/ipad-keyboard/README.md).
-    ///
-    /// With the « Clavier iPad » switch off, and on every iPhone (where the rule reads
-    /// nothing, `isIPadLayoutEffective`), it is the bar as it has always been, `.phone`.
-    /// With it on, the bar takes the iPad sizes for the pose the keyboard is in, which needs
-    /// the keyboard's width: hence the `GeometryReader`, in that branch only. Floating, or
-    /// before the keyboard has a width, the pose resolves to the iPhone bar.
-    ///
-    /// The switch cannot change while this view is on screen (it is a DictusApp setting), so
-    /// the branch never swaps under a gesture in flight (#79).
-    @ViewBuilder
+    /// Measure the bar inside its fixed 52 pt frame. Docking and floating can change the
+    /// keyboard width without changing the screen or the host's size class.
     private var toolbarContent: some View {
-        if KeyboardFeatureSettings.isIPadLayoutEffective(on: Self.device) {
-            GeometryReader { geo in
-                toolbarView(metrics: Self.padToolbarMetrics(keyboardWidth: geo.size.width))
-            }
-        } else {
-            toolbarView(metrics: .phone)
+        GeometryReader { geo in
+            toolbarView(metrics: .resolve(
+                device: Self.device, screen: UIScreen.main.bounds.size, keyboardWidth: geo.size.width
+            ))
         }
-    }
-
-    /// The pose from the screen and the keyboard's width (`PadKeyboardPose`), and the bar
-    /// for it. `UIScreen.main`: the extension's screen, as `KeyboardMetrics` reads it; only
-    /// its shorter side counts here, which does not turn with the iPad.
-    private static func padToolbarMetrics(keyboardWidth: CGFloat) -> KeyboardToolbarMetrics {
-        let pose = PadKeyboardPose.resolve(screen: UIScreen.main.bounds.size, keyboardWidth: keyboardWidth)
-        return .forPose(pose)
     }
 
     private func toolbarView(metrics: KeyboardToolbarMetrics) -> some View {

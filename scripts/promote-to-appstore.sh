@@ -6,7 +6,8 @@
 # that were tested on TestFlight, even if develop has moved on since.
 #
 # What it does:
-#   1. Resolve the `build/N` tag -> commit C and marketing version X.Y.Z.
+#   1. Resolve origin's `build/N` tag -> commit C and marketing version X.Y.Z (a local
+#      tag that disagrees with origin's stops it).
 #   2. Create an ephemeral `release/X.Y.Z` branch at C and open a PR to main.
 #   3. Wait for required checks (SwiftLint + iOS (build + DictusCore + App Tests)), then merge with --admin.
 #   4. Tag `vX.Y.Z` (annotated) on main + push, create a GitHub Release.
@@ -33,15 +34,31 @@ case "$N" in
 esac
 
 TAG="build/$N"
-if ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
-  git fetch origin --tags --quiet
-  git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || {
-    echo "error: tag $TAG not found. Was build $N cut with cut-testflight.sh?" >&2; exit 1; }
+# Origin's tag decides the commit, never a local one: a local tag can be stale (a push
+# that was refused, an old clone), and it would pin the release to a commit that never
+# shipped. A local tag that disagrees with origin's stops here.
+if ! REMOTE_REFS=$(git ls-remote origin "refs/tags/$TAG" "refs/tags/$TAG^{}"); then
+  echo "error: cannot read the tag $TAG on origin (git ls-remote failed)." >&2; exit 1
 fi
+# An annotated tag lists its commit on a second line, "$TAG^{}": that line wins.
+COMMIT=$(printf '%s\n' "$REMOTE_REFS" | awk -v t="refs/tags/$TAG" \
+  '$2 == t { c = $1 } $2 == t "^{}" { p = $1 } END { print (p != "" ? p : c) }')
+if [ -z "$COMMIT" ]; then
+  echo "error: tag $TAG not found on origin. Was build $N cut with cut-testflight.sh?" >&2; exit 1
+fi
+LOCAL_COMMIT=$(git rev-parse -q --verify "refs/tags/$TAG^{commit}" || true)
+if [ -n "$LOCAL_COMMIT" ] && [ "$LOCAL_COMMIT" != "$COMMIT" ]; then
+  echo "error: the local tag $TAG is at $LOCAL_COMMIT, origin's is at $COMMIT." >&2
+  echo "  The local one is stale. Replace it with origin's, then run this again:" >&2
+  echo "    git tag -d $TAG && git fetch origin tag $TAG" >&2
+  exit 1
+fi
+git cat-file -e "$COMMIT^{commit}" 2>/dev/null || git fetch origin --tags --quiet
+git cat-file -e "$COMMIT^{commit}" 2>/dev/null || {
+  echo "error: commit $COMMIT (origin's $TAG) is not in this clone, even after a fetch." >&2; exit 1; }
 
-COMMIT=$(git rev-parse "$TAG^{commit}")
 TMP=$(mktemp); trap 'rm -f "$TMP"' EXIT
-git show "$TAG:DictusApp/Info.plist" > "$TMP"
+git show "$COMMIT:DictusApp/Info.plist" > "$TMP"
 VERSION=$($PB -c "Print :CFBundleShortVersionString" "$TMP")
 VTAG="v$VERSION"
 RELEASE_BRANCH="release/$VERSION"
