@@ -65,11 +65,15 @@ commits its bump. If App Store Connect cannot be read, the script stops before
 writing anything.
 
 The script refuses to run on a dirty / out-of-sync develop and refuses a
-duplicate build number. The bump commit and the tag go out in one atomic push: if
-origin refuses it, neither is sent, and the script prints the commands that undo
-what is left locally. When it cannot tell whether the push landed, it prints only
-the check to run first. After it runs, the build is traceable forever via its
-`build/N` tag — no manual tagging, nothing to forget.
+duplicate build number. The bump commit, the `build/N` tag and the claim
+`build-claim/N` go out in one atomic push: if origin refuses it, none is sent, and
+the script prints the command that removes the bump commit. The local `build/N` tag
+is created only after origin took the push, so a refused cut leaves no tag behind.
+The claim is a tag object made for that one attempt: a second cut or morning build
+that picked the same number is refused, even at the same commit. When the script
+cannot tell whether the push landed, it prints only the check to run first. After it
+runs, the build is traceable forever via its `build/N` tag — no manual tagging,
+nothing to forget.
 
 ## Runbook B — Promote a build to the App Store
 
@@ -91,7 +95,8 @@ scripts/promote-to-appstore.sh 18
 ```
 
 The script:
-1. Resolves `build/18` → commit X and marketing version `1.8.0`.
+1. Resolves origin's `build/18` → commit X and marketing version `1.8.0`. A local
+   `build/18` at another commit stops it: the local tag is stale.
 2. Creates an ephemeral `release/1.8.0` branch at X and opens a PR → `main`.
 3. Waits for required checks (`SwiftLint`, `iOS (build + DictusCore + App Tests)`), then merges with `--admin`
    (you are in main's bypass list; you cannot self-approve, so `--admin` is how

@@ -30,9 +30,9 @@ scripts/cut-testflight.sh 1.8.2      # only when opening a new cycle
 
 The bare form is the default and is right almost always. Pass a version only when the current one has already shipped to the App Store; passing it mid-cycle renames a release in flight. [`docs/VERSIONING.md`](../../../docs/VERSIONING.md) is the authority on which case you are in.
 
-The build number is the highest of App Store Connect's latest build and the highest `build/N` tag, plus one, never the number in `develop`'s plists. If the script says it cannot read App Store Connect, fix that (`asc auth doctor`) and run it again; do not set a number by hand.
+The build number is the highest of App Store Connect's latest build and the highest `build/N` or `build-claim/N` tag on origin, plus one, never the number in `develop`'s plists. A claimed number whose build failed is skipped, never reused. If the script says it cannot read App Store Connect, fix that (`asc auth doctor`) and run it again; do not set a number by hand.
 
-The script sets the four plists together, commits, tags `build/N` and pushes. It refuses a dirty tree, a branch other than `develop`, and a duplicate `build/N`.
+The script sets the four plists together, commits, and pushes develop, `build/N` and its claim `build-claim/N` in one atomic push; the local `build/N` tag appears only once origin took it. It refuses a dirty tree, a branch other than `develop`, and a duplicate `build/N`.
 
 **Before cutting, the lane must be empty.** [`docs/ROADMAP.md`](../../../docs/ROADMAP.md) holds the ordered queue and says what a cycle contains. Check the milestone has no open issues, run `cd DictusCore && swift test`, and run `swiftlint lint --strict --no-cache`. CI runs the same suite on every pull request and every push to `develop` (#534); the local run checks the exact commit you are about to cut, before a build number is spent on it.
 

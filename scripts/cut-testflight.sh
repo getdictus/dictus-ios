@@ -12,11 +12,12 @@
 #   3. Set CFBundleVersion to N in the 4 Info.plists (the share extension joined in #620).
 #   4. Optionally set CFBundleShortVersionString (marketing version) if passed.
 #   5. Commit `chore: bump to X.Y.Z (build N)`.
-#   6. Create the lightweight `build/N` tag on that commit.
-#   7. Push develop, the tag and the claim `build-claim/N` in one atomic push: all reach
-#      origin, or none. The morning build claims its number the same way before it
-#      uploads, so the two can never publish the same N. If the push is refused, print
-#      what is left locally and the commands that undo it.
+#   6. Make the claim: a new annotated tag object for this attempt alone, no ref.
+#   7. Push develop, `build/N` (lightweight, at the bump commit) and the claim
+#      `build-claim/N` in one atomic push: all reach origin, or none. The morning build
+#      claims its number the same way before it uploads, so the two can never publish
+#      the same N. If the push is refused, print the command that undoes the bump commit.
+#   8. Only then create the local `build/N` tag: a refused cut leaves no tag behind.
 #
 # If App Store Connect cannot be read, it stops before writing anything. There is no
 # fallback: a guessed number is one Apple may already have.
@@ -75,6 +76,17 @@ run_bounded() {
     alarm 0;
     exit(($? & 127) ? 128 + ($? & 127) : $? >> 8);
   ' "$@" </dev/null
+}
+
+# new_claim_object N COMMIT: write a new annotated tag object that claims build N for
+# COMMIT and print its id. No ref is made. Every call makes a different object (time,
+# process, random nonce): a tag push of an object origin already holds is accepted
+# again, so two attempts must never push the same one. nightly-testflight.sh has the
+# same function.
+new_claim_object() {
+  printf 'object %s\ntype commit\ntag build-claim/%s\ntagger Dictus build claim <build-claim@localhost> %s +0000\n\nClaim build %s for %s (pid %s, nonce %s)\n' \
+    "$2" "$1" "$(date +%s)" "$1" "$2" "$$" "$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')" \
+    | git mktag
 }
 
 asc_unreadable() {
@@ -241,55 +253,50 @@ done
 git add $PLISTS
 git commit -m "chore: bump to $VERSION (build $NEW_BUILD)"
 BUMP=$(git rev-parse HEAD)
-if ! git tag "build/$NEW_BUILD" "$BUMP"; then
-  if git rev-parse -q --verify "refs/tags/build/$NEW_BUILD" >/dev/null; then
-    # Another process (the morning build shares this clone's tags) took the tag since
-    # the last check. Leave its tag alone; only the local bump commit is ours to undo.
-    echo "error: the tag build/$NEW_BUILD appeared after the last check. Nothing was pushed." >&2
-    echo "  Left in this checkout: the bump commit $(git rev-parse --short "$BUMP") on develop. The existing tag is not ours: keep it." >&2
-  else
-    # No tag at all: git tag itself failed (signing, an editor that could not open...).
-    echo "error: creating the tag build/$NEW_BUILD failed (see git's message above). Nothing was pushed." >&2
-    echo "  Left in this checkout: the bump commit $(git rev-parse --short "$BUMP") on develop. Fix the cause before running this again." >&2
-  fi
-  echo "  To remove the bump commit:" >&2
-  echo "    git reset --hard $START_TIP" >&2
-  echo "  Then run this script again." >&2
+UNDO="git reset --hard $START_TIP"
+if ! CLAIM_ID=$(new_claim_object "$NEW_BUILD" "$BUMP"); then
+  echo "error: creating the claim for build $NEW_BUILD failed (see git's message above). Nothing was pushed." >&2
+  echo "  To remove the bump commit: $UNDO" >&2
   exit 1
 fi
-# The tag's own id: it differs from $BUMP when tag.gpgSign makes an annotated tag.
-TAG_ID=$(git rev-parse "refs/tags/build/$NEW_BUILD")
-if ! git push --atomic origin "$BUMP:refs/heads/develop" "refs/tags/build/$NEW_BUILD" \
-  "$BUMP:refs/tags/build-claim/$NEW_BUILD"; then
-  # A push can also fail after origin accepted it (connection lost): print the undo
-  # only once origin confirms that no ref is ours.
+# build/N goes to origin as the bump commit itself: no local tag exists until origin has
+# taken the push, so a refused cut leaves no build/N for promote-to-appstore.sh or the
+# morning build (same clone, same tags) to trip on.
+if ! git push --atomic origin "$BUMP:refs/heads/develop" "$BUMP:refs/tags/build/$NEW_BUILD" \
+  "$CLAIM_ID:refs/tags/build-claim/$NEW_BUILD"; then
+  # A push can also fail after origin accepted it (connection lost). The claim object
+  # exists only here: on origin, it proves the atomic push landed, develop and tag too.
   echo "" >&2
-  REMOTE_TAG_ID=""
+  REMOTE=""
   ORIGIN_READ=0
   if REMOTE=$(git ls-remote origin refs/heads/develop "refs/tags/build/$NEW_BUILD" "refs/tags/build-claim/$NEW_BUILD"); then
     ORIGIN_READ=1
-    REMOTE_TAG_ID=$(printf '%s\n' "$REMOTE" | awk -v r="refs/tags/build/$NEW_BUILD" '$2 == r { print $1 }')
   fi
-  if [ -n "$REMOTE_TAG_ID" ] && [ "$REMOTE_TAG_ID" = "$TAG_ID" ] \
-    && git fetch --quiet origin develop && git merge-base --is-ancestor "$BUMP" origin/develop; then
-    # Landed, and develop may have moved on since: it still contains the bump.
-    echo "The push reported an error, but the cut reached origin: build/$NEW_BUILD is ours and develop contains $BUMP." >&2
-    echo "  Nothing to undo. Archive and upload the bump commit $BUMP: this checkout is on it, run scripts/upload-testflight.sh." >&2
-    exit 0
-  elif [ "$ORIGIN_READ" -eq 1 ] && ! printf '%s\n' "$REMOTE" | grep -q -e "^$BUMP" -e "^$TAG_ID"; then
-    echo "error: the push was refused. Nothing reached origin: no bump commit, no tag." >&2
-    echo "  Left in this checkout: the bump commit $(git rev-parse --short "$BUMP") on develop, and the tag build/$NEW_BUILD." >&2
-    echo "  To remove both and come back to origin's develop:" >&2
-    echo "    git fetch origin develop && git tag -d build/$NEW_BUILD && git reset --hard origin/develop" >&2
+  REMOTE_CLAIM_ID=$(printf '%s\n' "$REMOTE" | awk -v r="refs/tags/build-claim/$NEW_BUILD" '$2 == r { print $1 }')
+  if [ "$REMOTE_CLAIM_ID" = "$CLAIM_ID" ]; then
+    echo "The push reported an error, but origin holds this cut's claim: develop and build/$NEW_BUILD landed with it." >&2
+  elif [ "$ORIGIN_READ" -eq 1 ] && ! printf '%s\n' "$REMOTE" | grep -q -e "^$BUMP" -e "^$CLAIM_ID"; then
+    echo "error: the push was refused. Nothing reached origin: no bump commit, no tag, no claim." >&2
+    echo "  Another cut or the morning build may hold build $NEW_BUILD (git ls-remote origin 'refs/tags/build-claim/*')." >&2
+    echo "  Left in this checkout: the bump commit $(git rev-parse --short "$BUMP") on develop, and no tag. To remove it:" >&2
+    echo "    $UNDO" >&2
     echo "  Then run this script again." >&2
+    exit 1
   else
     echo "error: the push failed, and it may have reached origin all the same. Check first:" >&2
-    echo "    git ls-remote origin refs/tags/build/$NEW_BUILD" >&2
-    echo "    git fetch origin develop && git merge-base --is-ancestor $BUMP origin/develop && echo contains" >&2
-    echo "  The cut is done if build/$NEW_BUILD is at $TAG_ID and develop contains $BUMP." >&2
+    echo "    git ls-remote origin refs/tags/build-claim/$NEW_BUILD" >&2
+    echo "  The cut is done if that prints $CLAIM_ID: then create the local tag with" >&2
+    echo "    git tag build/$NEW_BUILD $BUMP" >&2
+    echo "  Anything else: nothing of this cut is on origin, and '$UNDO' removes the bump commit." >&2
     echo "  Undo nothing until that check answers." >&2
+    exit 1
   fi
-  exit 1
+fi
+# Origin took build/N: only now the local tag, at the same commit. Create-only, and with
+# update-ref because tag.gpgSign would turn `git tag` into a signed tag, not this one.
+if ! git update-ref "refs/tags/build/$NEW_BUILD" "$BUMP" ""; then
+  echo "warning: build/$NEW_BUILD is on origin, but the local tag could not be created (see git's message above)." >&2
+  echo "  To take origin's: git tag -d build/$NEW_BUILD; git fetch origin tag build/$NEW_BUILD" >&2
 fi
 
 echo ""

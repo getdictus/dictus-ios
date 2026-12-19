@@ -21,8 +21,9 @@
 #    5. skip if HEAD's marketing version is the one on main (closed train, ASC refuses it)
 #    6. NN = max(highest build number in App Store Connect, highest build/NN tag,
 #       highest build-claim/NN tag) + 1
-#    6b. claim NN on origin: create-only push of the tag build-claim/NN at HEAD; refused
-#       (cut-testflight.sh or another run took NN) = fail before anything is built
+#    6b. claim NN on origin: create-only push of build-claim/NN, a tag object made for
+#       this attempt alone; refused (cut-testflight.sh or another run took NN) = fail
+#       before anything is built
 #    7. detached worktree at HEAD; CFBundleVersion = NN in the four plists, never committed
 #    8. scripts/upload-testflight.sh from that worktree: archive, export, upload, wait.
 #       Once the upload is committed the build exists in App Store Connect, so a
@@ -175,6 +176,19 @@ run_timeout() {
   fi
   return "$rc"
 }
+
+# --- build-claim helper ---------------------------------------------------------
+# new_claim_object REPO N COMMIT: write a new annotated tag object that claims build N
+# for COMMIT and print its id. No ref is made. Every call makes a different object
+# (time, process, random nonce): a tag push of an object origin already holds is
+# accepted again, so two attempts at the same commit must never push the same one.
+# cut-testflight.sh has the same function.
+new_claim_object() {
+  printf 'object %s\ntype commit\ntag build-claim/%s\ntagger Dictus build claim <build-claim@localhost> %s +0000\n\nClaim build %s for %s (pid %s, nonce %s)\n' \
+    "$3" "$2" "$(date +%s)" "$2" "$3" "$$" "$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')" \
+    | git -C "$1" mktag
+}
+# --- end build-claim helper
 
 # --- Credentials, before logging starts, never printed ----------------------
 # scripts/upload-testflight.sh reads ASC_KEY_ID and ASC_ISSUER_ID from the environment.
@@ -585,7 +599,7 @@ IDENTITY=$(security find-identity -v -p codesigning 2>/dev/null | awk '/"Apple D
 log "   preflight: API key readable, credentials $CRED_NOTE (not printed), signing identity present"
 
 if [ "$DRY_RUN" -eq 1 ]; then
-  would "claim build $NN on origin: git push origin $SHORT:refs/tags/build-claim/$NN (create-only; refused = fail, nothing built)"
+  would "claim build $NN on origin: a new annotated tag object at $SHORT, pushed to refs/tags/build-claim/$NN (create-only; refused = fail, nothing built)"
   would "sign a scratch file with the Apple Development identity (${T_PROBE}s timeout) to catch a keychain prompt before archiving"
   would "git worktree add --detach $CACHE_DIR/run-$DATE.XXXXXX/worktree $SHORT"
   would "set CFBundleVersion $NN in $PLISTS (no commit; git update-index --skip-worktree on those four)"
@@ -608,12 +622,23 @@ if [ "$DRY_RUN" -eq 1 ]; then
 fi
 
 # --- 6b. Claim NN on origin, before anything is built --------------------------
-# A tag push only creates: an existing build-claim/NN at another commit refuses it, so
-# a manual cut (scripts/cut-testflight.sh claims in its own push) cannot take the same
-# number while this run uploads. Same commit (the 06:30 retry): already there, accepted.
-run_timeout "$T_NET" "git push claim" git -C "$REPO" push --quiet origin "$SHA:refs/tags/build-claim/$NN" \
-  || fail "could not claim build $NN on origin (refs/tags/build-claim/$NN): another cut holds it, or the push failed. Nothing was built"
-log "6b. claimed build $NN on origin (build-claim/$NN at $SHORT)"
+# The claim is a tag object made for this attempt alone. A tag push only creates, and
+# accepts again only the object already there: one attempt wins NN, whether the other
+# is scripts/cut-testflight.sh (it claims in its own push) or another run (another Mac,
+# another cache), even at the same commit. A failed run's claim stays: the 06:30
+# attempt fetches it and takes the next number.
+CLAIM_ID=$(new_claim_object "$REPO" "$NN" "$SHA") \
+  || fail "could not create the claim object for build $NN. Nothing was built"
+if ! run_timeout "$T_NET" "git push claim" git -C "$REPO" push --quiet origin "$CLAIM_ID:refs/tags/build-claim/$NN"; then
+  # The push may have reached origin and lost its answer: this attempt's own object
+  # there, and nothing else, makes the claim ours.
+  REMOTE_CLAIM=$(run_timeout "$T_NET" "git ls-remote claim" git -C "$REPO" ls-remote origin "refs/tags/build-claim/$NN") \
+    || REMOTE_CLAIM=""
+  [ "${REMOTE_CLAIM%%[[:space:]]*}" = "$CLAIM_ID" ] \
+    || fail "could not claim build $NN on origin (refs/tags/build-claim/$NN): another run or cut holds it, or the push failed. Nothing was built"
+  log "6b. the claim push reported an error, but origin holds this attempt's claim"
+fi
+log "6b. claimed build $NN on origin (build-claim/$NN, claim ${CLAIM_ID:0:10}, at $SHORT)"
 
 # Keep the Mac awake for the length of the run; caffeinate exits with this script.
 caffeinate -i -s -w $$ &
