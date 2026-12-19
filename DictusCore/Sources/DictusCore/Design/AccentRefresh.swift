@@ -140,7 +140,8 @@ public final class AccentRefresh {
     /// apart (#1303, review of #1306). So only an explicit "no such file" is a new install.
     /// A read denied (by permissions, or by data protection before the first unlock), any
     /// other I/O error, or a file that does not decode keeps the colour already drawn
-    /// (`unreadableFile`).
+    /// (`unreadableFile`), and so does a process that gets no container URL at all
+    /// (`noContainerURL`).
     ///
     /// - Parameter read: reads the file; a test injects its errors.
     static func readCheck(
@@ -149,9 +150,9 @@ public final class AccentRefresh {
         read: (URL) throws -> Data = { try Data(contentsOf: $0) }
     ) -> ReadCheck {
         let unlocked = ProbedProtectedData(isProtectedDataAvailable: true)
-        guard let url else {
-            return ReadCheck(AppGroupReadCheck.state(of: store, protectedData: unlocked, fileValues: nil))
-        }
+        // No container URL: the file cannot even be looked for, so nothing proves a new
+        // install (review of #1306).
+        guard let url else { return .untrusted("noContainerURL") }
         let data: Data
         do {
             data = try read(url)

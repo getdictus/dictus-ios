@@ -186,6 +186,13 @@ final class AccentStaleAppGroupTests: XCTestCase {
         XCTAssertEqual(check(CocoaError(.fileReadUnknown)), .untrusted("unreadableFile"))
     }
 
+    /// No container URL means the process cannot see the App Group file at all: nothing
+    /// proves a new install, so the colour already drawn is kept.
+    func testNoContainerURLIsNotTrusted() throws {
+        XCTAssertEqual(AccentRefresh.readCheck(fileAt: nil, store: try scratchStore()),
+                       .untrusted("noContainerURL"))
+    }
+
     func testNoFileIsANewInstallAndTrusted() throws {
         let url = try scratchFile(nil)
         XCTAssertEqual(AccentRefresh.readCheck(fileAt: url, store: try scratchStore()), .trusted)
