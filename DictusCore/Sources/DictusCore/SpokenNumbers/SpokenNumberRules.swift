@@ -122,6 +122,12 @@ struct SpokenNumberRules {
         }
         let pieces = pieces(from: start)
         guard let last = pieces.last else { return nil }
+        // In "5 pour cent", "cent" belongs to the digit's percent phrase. In
+        // "5 pour cent vingt", the cardinal extends past that phrase and still means 120.
+        if isFrench, digits(at: start - 2, gapBefore: start - 1) != nil,
+           case let .percent(end) = trigger(at: start - 1), pieces.first?.range.upperBound == end {
+            return nil
+        }
         if let phone = phoneNumber(pieces) {
             return Rewrite(end: last.range.upperBound, text: phone)
         }
