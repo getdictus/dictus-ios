@@ -126,11 +126,43 @@ extension TrackpadCursor {
 
     /// Whether the finger went mostly along a line over its current leg (`legStart(of:)`: its
     /// last moves since it turned back along the line, the path starting afresh after a rest),
-    /// or by this move alone at the gesture's first.
+    /// or by this move alone at the gesture's first. A sustained move up or down at the
+    /// path's end (`steepRunStart(of:)`) is a leg of its own.
     static func isMostlyAlong(_ path: [Sample], dx: CGFloat, dy: CGFloat) -> Bool {
         guard path.count > 1, let last = path.last else { return isMostlyAlong(dx: dx, dy: dy) }
-        let first = path[legStart(of: path)]
+        let first = path[steepRunStart(of: path) ?? legStart(of: path)]
         return isMostlyAlong(dx: last.point.x - first.point.x, dy: last.point.y - first.point.y)
+    }
+
+    /// How many steep moves in a row, and how far up or down in points, make a move up or
+    /// down of its own rather than drift.
+    static let steepRun = (moves: 2, travel: CGFloat(8))
+
+    /// Where the path's last run of steep moves starts (each one steeper than
+    /// `isMostlyAlong(dx:dy:)`'s 34°), when it holds `steepRun` moves or more and goes
+    /// `steepRun.travel` or more up or down; otherwise nil.
+    ///
+    /// WHY (PR #1282's fourth review): the finger can go straight up from a drag along a line
+    /// with no rest and no turn sideways. 60 pt right, then 16 pt up at 120 Hz read as one leg,
+    /// 30 pt across for 16 up, along a line: the 16 pt went up at half, 8 pt, short of the
+    /// line 10 pt above. Drift stays damped: the reviews' drift came in one steep move
+    /// (1 pt back and 5 up, 1 pt and 8 up), not two.
+    static func steepRunStart(of path: [Sample]) -> Int? {
+        var start = path.count - 1
+        var moves = 0
+        while start > 0 {
+            let dx = path[start].point.x - path[start - 1].point.x
+            let dy = path[start].point.y - path[start - 1].point.y
+            // A still sample is no move: it neither ends the run nor counts in it.
+            if dx != 0 || dy != 0 {
+                guard !isMostlyAlong(dx: dx, dy: dy) else { break }
+                moves += 1
+            }
+            start -= 1
+        }
+        guard let last = path.last, moves >= steepRun.moves,
+              abs(last.point.y - path[start].point.y) >= steepRun.travel else { return nil }
+        return start
     }
 
     /// How far the finger must come back along the line from its leg's farthest point, in

@@ -315,6 +315,23 @@ final class TrackpadPaceTests: XCTestCase {
         XCTAssertEqual(gesture.state.layout.row(of: gesture.state.cursor), 3, "one row up after the rest")
     }
 
+    /// A drag along a line, then straight up with no rest and no turn sideways: the move up
+    /// reads as its own (PR #1282's fourth review). At 120 Hz from the middle of a 20 pt row
+    /// (`Rows`), 60 pt right in six moves, then 16 pt up in four. Read with the drag before
+    /// it, the leg was 30 pt across for 16 up, along a line, so the 16 pt went up at half,
+    /// 8 pt, short of the line 10 pt above.
+    func testAMoveStraightUpWithNoRestChangesRow() {
+        var gesture = Rows.gesture()
+        XCTAssertEqual(gesture.state.layout.row(of: gesture.state.cursor), 4)
+        let points = (1...6).map { CGPoint(x: CGFloat($0) * 10, y: 0) }
+            + (1...4).map { CGPoint(x: 60, y: -CGFloat($0) * 4) }
+        for (i, point) in points.enumerated() {
+            Rows.move(&gesture, to: point, at: 0.7 + Double(i) / 120)
+        }
+        _ = gesture.lift(at: 0.7 + 0.2)
+        XCTAssertEqual(gesture.state.layout.row(of: gesture.state.cursor), 3, "one row up")
+    }
+
     /// A drag that goes and comes back along its line stays on it (PR #1282's review): at
     /// 120 Hz from the middle of a 20 pt row (`Rows`), (0, 0) to (20, 0), (40, 0), (20, 0),
     /// then (0, -5). The path's two ends cancel out, so they read straight up and took the
