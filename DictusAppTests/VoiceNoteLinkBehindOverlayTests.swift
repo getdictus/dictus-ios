@@ -20,7 +20,6 @@ final class VoiceNoteLinkBehindOverlayTests: XCTestCase {
     private static let keys = [SharedKeys.activeModel, SharedKeys.lastVersionSeen]
     private var stored: [String: Any] = [:]
     private var window: UIWindow?
-    private var fixtureID: UUID?
 
     override func setUp() async throws {
         let defaults = AppGroup.defaults
@@ -40,9 +39,6 @@ final class VoiceNoteLinkBehindOverlayTests: XCTestCase {
         defer {
             window?.isHidden = true
             window = nil
-            if let fixtureID {
-                XCTAssertTrue(TranscriptionHistoryStore.shared.delete(id: fixtureID))
-            }
             for key in Self.keys { AppGroup.defaults.set(stored[key], forKey: key) }
         }
         // The sheet closes before the window goes: a window hidden mid-dismissal keeps the
@@ -94,19 +90,22 @@ final class VoiceNoteLinkBehindOverlayTests: XCTestCase {
 
     /// #1298: only the targeted link can reopen a note that is already read.
     func testALinkNeverShownBeforeTheAppLeftTheForegroundOpensOnTheNextReturn() async throws {
-        let root = try await showMainTabViewOnSettings()
+        // Unsigned CI builds have no App Group container. With a nil URL each store
+        // keeps its own in-memory records, so give both stores the same isolated file.
+        let directory = AppGroup.containerURL ?? FileManager.default.temporaryDirectory
+        let file = directory.appendingPathComponent("voice-note-\(UUID()).json")
+        let history = TranscriptionHistoryStore(fileURL: file)
+        let root = try await showMainTabViewOnSettings(history: history)
         let note = TranscriptionRecord(
             text: "Already read \(UUID())", language: "en", durationSeconds: 3,
             sttProvider: "test", source: .sharedFile
         ).withOpened(at: Date())
         // Write through a second store, as the share extension does, then read the file back.
-        let writer = TranscriptionHistoryStore(isEntitled: { true })
-        try XCTSkipIf(writer.count >= TranscriptionHistoryStore.maxRecords, "Avoid evicting an existing record")
+        let writer = TranscriptionHistoryStore(fileURL: file, isEntitled: { true })
         _ = try XCTUnwrap(writer.saveToFile(note))
-        fixtureID = note.id
-        let history = TranscriptionHistoryStore.shared
+        addTeardownBlock { try FileManager.default.removeItem(at: file) }
         history.reloadFromDisk()
-        XCTAssertNotNil(history.record(id: note.id)?.openedAt)
+        _ = try XCTUnwrap(history.record(id: note.id)?.openedAt, "The saved note must reload as already read")
 
         // Keep delivery and backgrounding in one turn so the host window cannot show the link.
         let processor = VoiceNoteProcessor.shared
@@ -161,7 +160,9 @@ final class VoiceNoteLinkBehindOverlayTests: XCTestCase {
 
     // MARK: - The app on screen
 
-    private func showMainTabViewOnSettings() async throws -> UIViewController {
+    private func showMainTabViewOnSettings(
+        history: TranscriptionHistoryStore? = nil
+    ) async throws -> UIViewController {
         let scene = try XCTUnwrap(
             UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
         )
@@ -172,7 +173,7 @@ final class VoiceNoteLinkBehindOverlayTests: XCTestCase {
             .environmentObject(SubscriptionManager(
                 proStatus: proStatus, listensForUpdates: false, scansAtLaunch: false
             ))
-            .environmentObject(TranscriptionHistoryStore.shared)
+            .environmentObject(history ?? TranscriptionHistoryStore.shared)
             .environmentObject(ProTrialCoordinator(proStatus: proStatus))
         let root = UIHostingController(rootView: view)
         let window = UIWindow(windowScene: scene)
