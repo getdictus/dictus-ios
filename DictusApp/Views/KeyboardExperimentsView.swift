@@ -19,10 +19,11 @@ import DictusCore
 /// build, the App Store one included: « Dictation stats on Home » (#728) and « Pro accent
 /// colors » (#1186, Settings › Appearance is listed on its own now).
 ///
-/// No keyboard feature is tested here on every test build any more. Spatial autocorrect, the
-/// bilingual check, the English settings, the letter before the apostrophe, everyday French
-/// words, the suggestion bar, swipe typing and the paste pill left in 2.1, on by default and
-/// switched on the Keyboard page (`KeyboardSettingsView`). Five more left on 2026-12-18,
+/// One keyboard feature is tested here on every test build: Apple's pace for the space-bar
+/// trackpad (#1279). Spatial autocorrect, the bilingual check, the English settings, the
+/// letter before the apostrophe, everyday French words, the suggestion bar, swipe typing and
+/// the paste pill left in 2.1, on by default and switched on the Keyboard page
+/// (`KeyboardSettingsView`). Five more left on 2026-12-18,
 /// validated by Pierre and always on for everyone, with no switch anywhere: Adaptive touch
 /// (#1014, still acting only on top of spatial autocorrect; its learning line, its reset and
 /// the line saying so when spatial autocorrect is off are on the Keyboard page), « Fix the
@@ -32,6 +33,11 @@ import DictusCore
 /// Experiments page. The « iPad keyboard » switch (#1178) is the keyboard's, Debug builds
 /// only, and so is « Local language model » (#996).
 struct KeyboardExperimentsView: View {
+
+    /// #1279: the space-bar trackpad goes as far as Apple's for a fast drag, and a drag along a
+    /// line stays on it. Off by default.
+    @AppStorage(SharedKeys.keyboardTrackpadApplePace, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var trackpadApplePace = KeyboardFeatureSettings.Defaults.trackpadApplePace
 
     @AppStorage(SharedKeys.dictationSpokenNumbersToDigits, store: UserDefaults(suiteName: AppGroup.identifier))
     private var spokenNumbersToDigits = KeyboardFeatureSettings.Defaults.spokenNumbersToDigits
@@ -58,6 +64,7 @@ struct KeyboardExperimentsView: View {
 
     var body: some View {
         List {
+            trackpadApplePaceSection
             iPadLayoutSection
             #if DEBUG
             iPadKeyboardSection
@@ -73,16 +80,26 @@ struct KeyboardExperimentsView: View {
 
     // MARK: - Sections
 
+    /// #1279: the space-bar trackpad at Apple's pace. The keyboard reads the switch at its next
+    /// appearance. First on the page, so it carries the page's header.
+    private var trackpadApplePaceSection: some View {
+        Section {
+            Toggle("Trackpad: Apple's speed", isOn: $trackpadApplePace)
+                .accessibilityIdentifier("settings.keyboard.experiments.trackpadApplePace")
+        } header: {
+            Text("Off by default. These features can change or disappear.")
+                .textCase(nil)
+        } footer: {
+            Text("Hold the space bar and drag: a quick drag moves the cursor as far as Apple's keyboard does, and a drag along a line no longer slips onto the line above or below.")
+        }
+    }
+
     /// The app's sidebar on an iPad (#1174). Shown on every device: on an iPhone it changes
-    /// nothing, which its footer says. First on the page since the keyboard's switches left
-    /// it (2026-12-18), so it carries the page's header.
+    /// nothing, which its footer says.
     private var iPadLayoutSection: some View {
         Section {
             Toggle("iPad layout", isOn: $iPadLayout)
                 .accessibilityIdentifier("settings.keyboard.experiments.iPadLayout")
-        } header: {
-            Text("Off by default. These features can change or disappear.")
-                .textCase(nil)
         } footer: {
             Text("On an iPad, in a wide window, the app shows a sidebar instead of the tab bar.")
         }

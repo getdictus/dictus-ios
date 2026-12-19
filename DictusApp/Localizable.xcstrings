@@ -6971,6 +6971,52 @@
         }
       }
     },
+    "Hold the space bar and drag: a quick drag moves the cursor as far as Apple's keyboard does, and a drag along a line no longer slips onto the line above or below." : {
+      "comment" : "Settings › Keyboard › Experiments: footer of the « Trackpad: Apple's speed » toggle (#1279).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halten Sie die Leertaste und ziehen Sie: Eine schnelle Bewegung bringt den Cursor so weit wie die Apple-Tastatur, und eine Bewegung entlang einer Zeile rutscht nicht mehr in die Zeile darüber oder darunter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantenga pulsada la barra espaciadora y deslice: un gesto rápido lleva el cursor tan lejos como el teclado de Apple, y un gesto a lo largo de una línea ya no se desliza a la línea de arriba o de abajo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez la barre d'espace et glissez : un geste rapide emmène le curseur aussi loin que le clavier d'Apple, et un geste le long d'une ligne ne glisse plus sur la ligne du dessus ou du dessous."
+          }
+        }
+      }
+    },
+    "Trackpad: Apple's speed" : {
+      "comment" : "Settings › Keyboard › Experiments: toggle that makes the space-bar trackpad move at the pace of Apple's keyboard (#1279).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad: Apple-Tempo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad: velocidad de Apple"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad : vitesse d'Apple"
+          }
+        }
+      }
+    },
     "Transcribed in %@, your dictation language. Apple's model does not detect the language." : {
       "comment" : "Voice note card: Apple's model, which cannot detect the language, read the note in the dictation language standing in for automatic detection (#1084). The argument is a language name.",
       "localizations" : {
