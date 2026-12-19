@@ -18,10 +18,30 @@ enum AudioSessionPurpose: String {
     case afterDictation
 }
 
-extension UnifiedAudioEngine {
+enum MicrophoneWait {
+    case ready, timedOut, cancelled
 
-    /// How long a start waits for the requested input, a Bluetooth link above all.
-    private static let requestedInputWaitMilliseconds = 2000
+    // A delayed poll can see a newly connected headset after the deadline.
+    static func result(elapsedMS: Int, ready: Bool) -> Self? {
+        if elapsedMS >= 2000 { return .timedOut }
+        return ready ? .ready : nil
+    }
+
+    func prepareForRecording(
+        clearPreference: () throws -> Void,
+        restoreStandby: () throws -> Void,
+        hasSafeInput: () -> Bool
+    ) throws {
+        guard self == .timedOut else { return }
+        try clearPreference()
+        try restoreStandby()
+        guard hasSafeInput() else {
+            throw AudioEngineError.audioHardwareUnavailable(reason: "unstable input after microphone timeout")
+        }
+    }
+}
+
+extension UnifiedAudioEngine {
 
     static func categoryOptions(bluetoothInput: Bool) -> AVAudioSession.CategoryOptions {
         var options: AVAudioSession.CategoryOptions = [.allowBluetoothA2DP, .defaultToSpeaker, .duckOthers]
@@ -53,10 +73,9 @@ extension UnifiedAudioEngine {
 
     /// Ask the active session for the chosen microphone, and return the port asked for.
     ///
-    /// Not a failure when iOS refuses: the dictation records from the microphone iOS picked,
-    /// which the log line names. A Bluetooth choice with no Bluetooth microphone connected
+    /// A Bluetooth choice with no Bluetooth microphone connected
     /// goes back to the standby options, so music is not degraded for nothing.
-    func requestInput(for microphone: AudioInputPreference) -> String? {
+    func requestInput(for microphone: AudioInputPreference) throws -> String? {
         let session = AVAudioSession.sharedInstance()
         guard !isRecording else { return session.preferredInput?.portType.rawValue }
 
@@ -70,12 +89,12 @@ extension UnifiedAudioEngine {
         do {
             if wanted?.uid != session.preferredInput?.uid { try session.setPreferredInput(wanted) }
             if usesBluetoothInput && wanted == nil {
-                try session.setCategory(.playAndRecord, options: Self.categoryOptions(bluetoothInput: false))
-                usesBluetoothInput = false
+                try restoreStandbyCategory()
             }
         } catch {
             logMicrophone("inputRequestFailed", "port=\(wanted?.portType.rawValue ?? "none") "
                 + "error=\(DictationFailureMessage.diagnostic(for: error)) \(routeStateDescription())")
+            if usesBluetoothInput { throw error }
         }
         return wanted?.portType.rawValue
     }
@@ -111,25 +130,45 @@ extension UnifiedAudioEngine {
         }
     }
 
-    /// Let the requested input come up before the engine builds its node. Returns at once
-    /// when nothing was requested (Automatic) or the route is already there.
-    ///
-    /// `setPreferredInput` can return before the route has changed, a Bluetooth link above
-    /// all, and a route changing under a started engine stops it. Past the limit the start
-    /// goes on with the route it has.
-    func waitForRequestedInput() async {
+    /// Never change the session while suspended. The coordinator checks ownership on return.
+    func waitForRequestedInput() async -> MicrophoneWait {
         let session = AVAudioSession.sharedInstance()
-        guard let requested = session.preferredInput?.portType else { return }
-        func isReady() -> Bool { session.currentRoute.inputs.contains { $0.portType == requested } }
-        guard !isReady() else { return }
-
-        let started = Date()
-        var waited = 0
-        while !isReady() && waited < Self.requestedInputWaitMilliseconds && !Task.isCancelled {
+        guard let requested = session.preferredInput else { return .ready }
+        let started = ProcessInfo.processInfo.systemUptime
+        while !Task.isCancelled {
+            let ready = session.currentRoute.inputs.contains { $0.uid == requested.uid }
+            let elapsed = Int((ProcessInfo.processInfo.systemUptime - started) * 1000)
+            if let result = MicrophoneWait.result(elapsedMS: elapsed, ready: ready) {
+                logMicrophone("requestedInputWait", "waitedMs=\(elapsed) ready=\(result == .ready) \(routeStateDescription())")
+                return result
+            }
             try? await Task.sleep(nanoseconds: 20_000_000)
-            waited = Int(Date().timeIntervalSince(started) * 1000)
         }
-        logMicrophone("requestedInputWait", "waitedMs=\(waited) ready=\(isReady()) \(routeStateDescription())")
+        return .cancelled
+    }
+
+    private func restoreStandbyCategory() throws {
+        guard usesBluetoothInput else { return }
+        let state = UIApplication.shared.applicationState
+        guard state == .active else {
+            throw ColdStartOutsideForegroundError(appState: state.sceneMarker.rawValue)
+        }
+        try AVAudioSession.sharedInstance().setCategory(.playAndRecord, options: Self.categoryOptions(bluetoothInput: false))
+        usesBluetoothInput = false
+    }
+
+    func prepareInputAfterWait(_ result: MicrophoneWait) throws {
+        let session = AVAudioSession.sharedInstance()
+        let bluetooth = usesBluetoothInput
+        try result.prepareForRecording(
+            clearPreference: { try session.setPreferredInput(nil) },
+            restoreStandby: restoreStandbyCategory,
+            hasSafeInput: {
+                let inputs = session.currentRoute.inputs
+                return session.preferredInput == nil && !inputs.isEmpty
+                    && (!bluetooth || !inputs.contains { $0.portType == .bluetoothHFP })
+            }
+        )
     }
 
     /// The dictation is over: give the Bluetooth microphone back, and music its quality.

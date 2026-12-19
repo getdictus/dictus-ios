@@ -5,8 +5,18 @@
 // the same reason `DictationCoordinator+SessionActivation.swift` exists. The timer itself
 // lives in `UnifiedAudioEngine`; what lives here is the part only the coordinator can
 // judge, whether a dictation or a voice note still needs the engine.
-import Foundation
+import UIKit
 import DictusCore
+
+enum WarmEngineAction {
+    case keep, restoreStandby, release
+
+    static func afterDictation(immediate: Bool, voiceNotesRunning: Bool, foreground: Bool) -> Self {
+        // A background transcription still needs the running engine to keep the app alive.
+        if voiceNotesRunning { return foreground ? .restoreStandby : .keep }
+        return immediate ? .release : .restoreStandby
+    }
+}
 
 extension DictationCoordinator {
 
@@ -27,19 +37,17 @@ extension DictationCoordinator {
     /// that, and from the keyboard the warm engine is what keeps Dictus running in
     /// the background while they do (`WarmEngineTimeoutOption.idleTimerInterval`).
     ///
-    /// It waits for all three to be over, so the end of one never cuts another: a
-    /// dictation finishing while a voice note transcribes leaves the release to the
-    /// note's queue (#620). Recording always wins, again, inside `releaseWarmState`.
-    ///
-    /// The same moment ends a Bluetooth dictation's session, whatever the timeout (#1287).
+    /// A foreground voice note needs no HFP input. Only full release waits for the queue.
     func releaseWarmStateIfImmediate(after event: String) {
-        guard !DictationSessionLivenessPolicy.isActive(status),
-              polishHandoffSession == nil,
-              !VoiceNoteProcessor.shared.isRunning else { return }
-        guard WarmEngineTimeout.option() == .immediately else {
-            leaveBluetoothInput(after: event)
-            return
+        guard !DictationSessionLivenessPolicy.isActive(status), polishHandoffSession == nil else { return }
+        switch WarmEngineAction.afterDictation(
+            immediate: WarmEngineTimeout.option() == .immediately,
+            voiceNotesRunning: VoiceNoteProcessor.shared.isRunning,
+            foreground: UIApplication.shared.applicationState == .active
+        ) {
+        case .keep: return
+        case .restoreStandby: leaveBluetoothInput(after: event)
+        case .release: releaseWarmEngine(reason: "immediately-\(event)")
         }
-        releaseWarmEngine(reason: "immediately-\(event)")
     }
 }

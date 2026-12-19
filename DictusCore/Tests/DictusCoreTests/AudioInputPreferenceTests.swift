@@ -54,7 +54,7 @@ final class AudioInputPreferenceTests: XCTestCase {
 
     func testBluetoothAsksForTheBluetoothMicrophoneOrNothing() {
         XCTAssertEqual(AudioInputPreference.bluetooth.requestedPort(among: [builtIn, hfp]), hfp)
-        XCTAssertEqual(AudioInputPreference.bluetooth.requestedPort(among: [builtIn, "BluetoothLE"]), "BluetoothLE")
+        XCTAssertNil(AudioInputPreference.bluetooth.requestedPort(among: [builtIn, "BluetoothLE"]))
         XCTAssertNil(AudioInputPreference.bluetooth.requestedPort(among: [builtIn, wired, car]))
     }
 
@@ -87,8 +87,16 @@ final class AudioInputPreferenceTests: XCTestCase {
             route: route(inputs: [car]), usesBluetoothInput: false))
     }
 
-    func testBluetoothStaysWarmWithoutABluetoothDevice() {
-        XCTAssertFalse(AudioInputPreference.bluetooth.needsSessionChange(route: route(), usesBluetoothInput: false))
+    func testWarmKeyboardProbesCallsOnlyCarEvenWhenStandbyShowsOnlyThePhone() {
+        let standby = route(inputs: [builtIn], outputs: ["Speaker"], available: [builtIn])
+        XCTAssertTrue(AudioInputPreference.bluetooth.needsSessionChange(route: standby, usesBluetoothInput: false))
+        XCTAssertEqual(AudioInputPreference.bluetooth.requestedPort(among: [builtIn, hfp]), hfp)
+        XCTAssertNil(AudioInputPreference.bluetooth.requestedPort(among: [builtIn]))
+    }
+
+    func testBluetoothDoesNotInferAMicrophoneFromTheOutput() {
+        XCTAssertFalse(AudioInputPreference.bluetooth.needsSessionChange(
+            route: route(outputs: ["BluetoothLE"]), usesBluetoothInput: true))
         XCTAssertTrue(AudioInputPreference.bluetooth.needsSessionChange(
             route: route(outputs: [a2dp]), usesBluetoothInput: false))
         XCTAssertFalse(AudioInputPreference.bluetooth.needsSessionChange(

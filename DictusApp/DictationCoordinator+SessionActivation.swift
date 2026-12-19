@@ -122,8 +122,8 @@ extension DictationCoordinator {
             log: { self.logActivation($0, $1) }
         )
         guard try await run.run(after: firstActivation) else { return false }
-        await engine.waitForRequestedInput()
-        guard mayReport(session, "microphone wait") else { return false }
+        let input = await engine.waitForRequestedInput()
+        guard input != .cancelled, !Task.isCancelled, mayReport(session, "microphone wait") else { return false }
 
         // The reset can land after DictusApp has left the foreground: a manual swipe during
         // the wait, or a host return that was not held (#853). iOS then refuses
@@ -135,6 +135,7 @@ extension DictationCoordinator {
             logActivation("engineStartSkipped", "appState=\(appState.rawValue) reason=recoveredOutsideForeground")
             throw ColdStartOutsideForegroundError(appState: appState.rawValue)
         }
+        try engine.prepareInputAfterWait(input)
         return true
     }
 

@@ -29,10 +29,7 @@ public enum AudioInputPreference: String, CaseIterable, Sendable {
     }
 
     public static let builtInMicrophone = "MicrophoneBuiltIn"
-    /// The two-way Bluetooth ports, in order of preference. LE covers LE Audio headsets and
-    /// hearing aids.
-    public static let bluetoothInputs = ["BluetoothHFP", "BluetoothLE"]
-    private static let bluetoothOutputs = bluetoothInputs + ["BluetoothA2DPOutput"]
+    public static let bluetoothMicrophone = "BluetoothHFP"
 
     /// The port to ask iOS for, among the ones it offers. `nil` asks for nothing and leaves
     /// the choice to iOS.
@@ -47,7 +44,7 @@ public enum AudioInputPreference: String, CaseIterable, Sendable {
         case .iPhone:
             return available.first { $0 == Self.builtInMicrophone }
         case .bluetooth:
-            return Self.bluetoothInputs.first(where: available.contains)
+            return available.first { $0 == Self.bluetoothMicrophone }
         }
     }
 
@@ -67,10 +64,9 @@ public enum AudioInputPreference: String, CaseIterable, Sendable {
             return usesBluetoothInput
                 || (!route.inputs.isEmpty && !route.inputs.contains(Self.builtInMicrophone))
         case .bluetooth:
-            // A Bluetooth microphone is not listed until the session allows it, so the output
-            // is what says a Bluetooth device is there. Without one, the start stays warm.
+            // Standby hides HFP. A calls-only car looks identical to the phone alone,
+            // so every Bluetooth start needs a foreground probe until HFP is enabled.
             return !usesBluetoothInput
-                && (route.overridesAnotherInput || route.outputs.contains(where: Self.bluetoothOutputs.contains))
         }
     }
 }

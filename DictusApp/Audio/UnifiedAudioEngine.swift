@@ -725,7 +725,7 @@ class UnifiedAudioEngine: ObservableObject {
         // process, and every later cold start would wait out the full reset timeout (#775).
         mediaServicesLost = false
 
-        let requested = requestInput(for: microphone)
+        let requested = try requestInput(for: microphone)
         PersistentLog.log(.audioSessionConfigured(
             category: "playAndRecord", purpose: purpose.rawValue, microphone: microphone.rawValue,
             requestedInput: requested ?? "none", route: portList(session.currentRoute.inputs)
