@@ -182,6 +182,30 @@ public struct KeyPlaneGeometry: Equatable, Sendable {
         return apple(.forScreen(screen), orientation)
     }
 
+    /// Apple's iPad key plane for `pose` inside Dictus's key grid (#1309, K2), or nil when
+    /// floating (K5) or while the pose is unknown.
+    public static func applePad(_ pose: PadKeyboardPose?) -> KeyPlaneGeometry? {
+        guard case .docked(let size, let orientation)? = pose else { return nil }
+        return PadKeyboardGeometry.apple(size, orientation).keyPlane
+    }
+
+    /// Apple's iPad key plane when the « Clavier iPad » Debug switch is effective on this
+    /// device and the keyboard is docked on `screen` at `keyboardWidth` (#1309, K2).
+    ///
+    /// - `iPadLayout` off (default, Release, or any iPhone): nil, so the keyboard keeps
+    ///   its current path unchanged.
+    /// - `iPadLayout` on, docked: `PadKeyboardGeometry.apple(size, orientation).keyPlane`.
+    /// - `iPadLayout` on, floating (`keyboardWidth < 500`) or unlaid-out (`<= 0`): nil
+    ///   (floating mode is K5).
+    public static func forPadKeyboard(
+        screen: CGSize,
+        keyboardWidth: CGFloat,
+        iPadLayout: Bool
+    ) -> KeyPlaneGeometry? {
+        guard iPadLayout else { return nil }
+        return applePad(PadKeyboardPose.resolve(screen: screen, keyboardWidth: keyboardWidth))
+    }
+
     /// The height four rows need: keycaps, the gaps between them, and the inset under them.
     public var requiredHeight: CGFloat {
         CGFloat(Self.rowCount - 1) * rowPitch + keyHeight + bottomInset

@@ -1613,27 +1613,48 @@ final internal class GiellaKeyboardView: UIView,
 
     private var rowNumberOfUnits: [CGFloat]!
 
+    /// Cached once per process: the hardware model never changes at runtime.
+    private static let deviceCapabilities = DeviceCapabilities.current()
+
     /// Apple's key plane for the current page and bounds (`KeyPlaneGeometry`), or nil where
-    /// the table does not apply and the even grid below stays: an iPad, the digit row's five
-    /// rows (#331), or a grid too short for Apple's rows.
+    /// the table does not apply and the even grid below stays: an iPad with « Clavier iPad »
+    /// off or floating (K5), the digit row's five rows (#331), or a grid too short for Apple's
+    /// rows.
     ///
     /// WHY here and not in the height: the grid's height is the declared keyboard height
-    /// (`KeyboardHeightProvider`, #166), which this does not touch. Only where the keys sit
-    /// inside it changes, so the keyboard is exactly as tall as before.
+    /// (`KeyboardHeightProvider`, #166), which this does not touch (K3 owns iPad heights). Only
+    /// where the keys sit inside it changes, so the keyboard is exactly as tall as before.
     private var planeSlots: [[KeyPlaneSlot]]?
     /// The table entry `planeSlots` was laid out from.
     private var planeGeometry: KeyPlaneGeometry?
 
     private func keyPlaneSlots() -> [[KeyPlaneSlot]]? {
+        guard bounds.width > 0, bounds.height > 0 else {
+            planeGeometry = nil
+            return nil
+        }
         let device = DeviceContext.current
-        guard device.isPhone, !shouldUseiPadLayout, bounds.width > 0, bounds.height > 0 else { return nil }
-        let geometry = keyPlaneGeometry(device)
-        planeGeometry = geometry
-        return geometry.layout(
+        let geometry: KeyPlaneGeometry
+        if device.isPhone, !shouldUseiPadLayout {
+            geometry = keyPlaneGeometry(device)
+        } else if KeyboardFeatureSettings.isIPadLayoutEffective(on: Self.deviceCapabilities),
+                  let padGeometry = KeyPlaneGeometry.forPadKeyboard(
+                      screen: KeyboardSceneOrientation.screenSize(seen: window?.windowScene?.screen.bounds.size),
+                      keyboardWidth: bounds.width,
+                      iPadLayout: true
+                  ) {
+            geometry = padGeometry
+        } else {
+            planeGeometry = nil
+            return nil
+        }
+        let slots = geometry.layout(
             rows: currentPage.map { row in row.map { $0.size.width } },
             width: bounds.width,
             height: bounds.height
         )
+        planeGeometry = slots != nil ? geometry : nil
+        return slots
     }
 
     /// Apple's key plane for this device and screen, before it is laid out.

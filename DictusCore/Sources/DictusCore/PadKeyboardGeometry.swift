@@ -165,6 +165,30 @@ public struct PadKeyboardGeometry: Equatable, Sendable {
     /// pose, because Dictus shows its toolbar under iPadOS's shortcut bar where Apple shows
     /// one bar (study, gap 8, line 172): a design question for Pierre, not a measurement.
     public var targetGridHeight: CGFloat { gridHeight(rows: rowCount) }
+
+    /// The 20 pt empty band iPadOS puts below every third-party keyboard's input view
+    /// (study, "## The toolbar against Apple's bar (#1181)"). Apple's `bottomInset` is
+    /// measured from the last row's keycaps to the bottom of the screen, whereas Dictus's
+    /// key grid already stops `systemBottomBand` pt above the screen bottom.
+    public static let systemBottomBand: CGFloat = 20
+
+    /// Distance from the last row's keycaps to the bottom edge of Dictus's key grid:
+    /// `bottomInset` minus iPadOS's 20 pt bottom band (`systemBottomBand`).
+    public var gridBottomInset: CGFloat {
+        max(0, bottomInset - Self.systemBottomBand)
+    }
+
+    /// This iPad geometry as a `KeyPlaneGeometry` inside Dictus's key grid, ready for
+    /// `KeyPlaneGeometry.layout(rows:width:height:)` (#1309, K2).
+    public var keyPlane: KeyPlaneGeometry {
+        KeyPlaneGeometry(
+            keyHeight: keyHeight,
+            rowPitch: rowPitch,
+            bottomInset: gridBottomInset,
+            sideInset: sideInset,
+            keyGap: keyGap
+        )
+    }
 }
 
 // MARK: - The toolbar (#1181, K6a)
