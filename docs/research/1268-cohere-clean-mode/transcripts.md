@@ -99,7 +99,7 @@ the failing cases are quoted, a few words each, in [the study](../1268-cohere-cl
 - clean reference: I wanted to tell you that the meeting tomorrow is moved to three pm.
 - **V:** Um, I wanted to tell you that the meeting tomorrow is, uh, moved to 3 p.m.
 - **C:** I wanted to tell you that the meeting tomorrow is, moved to 3 p.m.
-- V polished: Um, I wanted to tell you that the meeting tomorrow is moved to 3 p.m.
+- V polished: I wanted to tell you that the meeting tomorrow is moved to 3 p.m.
 - C polished: I wanted to tell you that the meeting tomorrow is moved to 3 p.m.
 
 ### `en-f02.wav`
@@ -109,7 +109,7 @@ the failing cases are quoted, a few words each, in [the study](../1268-cohere-cl
 - **V:** So, uh, I need to, to call the client before noon.
 - **C:** So, I need to call the client before noon.
 - V polished: So, I need to call the client before noon.
-- C polished: So, I need to call the client before noon.
+- C polished: So I need to call the client before noon.
 
 ### `en-f03.wav`
 

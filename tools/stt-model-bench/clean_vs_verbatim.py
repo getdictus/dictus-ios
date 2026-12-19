@@ -78,20 +78,11 @@ def repeats(words):
     return sum(1 for a, b in zip(words, words[1:]) if a == b)
 
 
-def removal_kind(words, start, end, lang):
-    """Why verbatim's words[start:end], absent from clean, may go."""
-    span = words[start:end]
+def removal_kind(span, lang, left, right):
+    """Only an exact adjacent copy in an equal alignment block proves a repeat."""
     if all(w in HESITATIONS[lang] for w in span):
         return "hesitation"
-    rest = [w for w in span if w not in HESITATIONS[lang]]
-    n = len(rest)
-    # Said again around it (a stutter, a false start): every word of the span, hesitations
-    # aside, is also said just before or just after it, so the text clean keeps still
-    # carries it. "que c'est [qui qui] qui je trouve" and "on est [on est sur] sur" are
-    # repeats; "ça s'avance [que ça s'annonce]" is not, `s'annonce` is said only there.
-    around = Counter(w for w in words[max(0, start - n - 2):start] + words[end:end + n + 2]
-                     if w not in HESITATIONS[lang])
-    if n and all(around[w] >= 1 for w in rest):
+    if left[-len(span):] == span or right[:len(span)] == span:
         return "repeat"
     return "other"
 
@@ -100,12 +91,23 @@ def diff(v, c, lang):
     """Removed spans (kind, words, context) and added/changed spans, verbatim → clean."""
     removed, added = [], []
     matcher = difflib.SequenceMatcher(a=v, b=c, autojunk=False)
-    for op, i1, i2, j1, j2 in matcher.get_opcodes():
+    ops = matcher.get_opcodes()
+
+    def retained(index):
+        if 0 <= index < len(ops):
+            op, _, _, start, end = ops[index]
+            if op == "equal":
+                return c[start:end]
+        return []
+
+    for index, (op, i1, i2, j1, j2) in enumerate(ops):
         if op == "equal":
             continue
         if op in ("delete", "replace") and i2 > i1:
             context = " ".join(v[max(0, i1 - 5):i1]) + " [" + " ".join(v[i1:i2]) + "] " + " ".join(v[i2:i2 + 5])
-            kind = removal_kind(v, i1, i2, lang) if op == "delete" else "changed"
+            kind = "changed"
+            if op == "delete":
+                kind = removal_kind(v[i1:i2], lang, retained(index - 1), retained(index + 1))
             removed.append((kind, v[i1:i2], context, c[j1:j2]))
         elif op == "insert":
             context = " ".join(c[max(0, j1 - 5):j1]) + " [+" + " ".join(c[j1:j2]) + "] " + " ".join(c[j2:j2 + 5])
@@ -183,12 +185,12 @@ def report(corpus, verbatim_path, clean_path, label):
 
     print("\n### Words verbatim has and clean does not\n")
     print("| language | clips | hesitation sounds | repeats, false starts | changed (replaced by another "
-          "word) | **other: content words lost** | words clean adds |")
+          "word) | **other: review** | words clean adds |")
     print("|---|---|---|---|---|---|---|")
     for (lang, g), s in sorted(stats.items(), key=lambda kv: (kv[0][0] != "fr", kv[0][1] == "all", kv[0][1])):
         print(f"| {lang} | {g} | {s['rm_hesitation']} | {s['rm_repeat']} | {s['rm_changed']} "
               f"| **{s['rm_other']}** | {s['added']} |")
-    for title, rows in [("Content words lost (other)", others)]:
+    for title, rows in [("Deletions to review (other)", others)]:
         print(f"\n{title}: {len(rows)}" + (":" if rows else "."))
         for short, lang, context in rows:
             print(f"- `{short}` ({lang}): … {context} …")
@@ -226,17 +228,26 @@ def fixtures(corpus, verbatim_path, clean_path, out_dir):
 
 def parse_show(path):
     """`polish-harness show` output → {fixture id: (polished text, outcome)}."""
-    results, current, polished = {}, None, None
-    for line in open(path):
-        line = line.rstrip("\n")
-        head = re.match(r"━━ \[(.+?)\] lang=", line)
-        if head:
-            current = head.group(1)
-        elif line.startswith("  polished: ") and current:
-            polished = line[len("  polished: "):]
-        elif line.strip().startswith("(") and current and polished is not None:
-            results[current] = (polished, line.strip()[1:].split(",")[0])
-            polished = None
+    results, current, lines = {}, None, None
+    with open(path) as source:
+        for line in source:
+            line = line.rstrip("\n")
+            head = re.match(r"━━ \[(.+?)\] lang=", line)
+            if head:
+                if current is not None or head[1] in results:
+                    raise ValueError(f"Incomplete or duplicate fixture in {path}: {head[1]}")
+                current = head[1]
+            elif lines is not None:
+                marker = re.fullmatch(r" {12}\((\w+), \d+ms, detected=.+→.+\)", line)
+                if marker:
+                    results[current] = ("\n".join(lines), marker[1])
+                    current, lines = None, None
+                else:
+                    lines.append(line)
+            elif current and line.startswith("  polished: "):
+                lines = [line[len("  polished: "):]]
+    if current is not None:
+        raise ValueError(f"Missing outcome for {current} in {path}")
     return results
 
 
@@ -247,7 +258,7 @@ def polish(corpus, verbatim_path, clean_path, show_verbatim, show_clean):
     cases = []
     for mode, rows in [("verbatim", verbatim), ("clean", clean)]:
         for file, row in rows.items():
-            if file not in shown[mode]:
+            if not row["text"].strip():
                 continue
             lang = clips[file]["language"]
             text, outcome = shown[mode][file]
@@ -267,7 +278,7 @@ def polish(corpus, verbatim_path, clean_path, show_verbatim, show_clean):
                 cases.append((mode, file.split("/")[-1], lang, "added", context))
     print("## Natural polish (Apple Foundation Models) on each output\n")
     print("| input | language | inputs | outcomes | hesitations in → out | polish removed: hesitations "
-          "| repeats | changed | **other (content)** | words polish adds |")
+          "| repeats | changed | **other (review)** | words polish adds |")
     print("|---|---|---|---|---|---|---|---|---|---|")
     for (mode, lang), t in sorted(totals.items(), key=lambda kv: (kv[0][1] != "fr", kv[0][0] != "verbatim")):
         outcomes = ", ".join(f"{k} {v}" for k, v in sorted(t.items())

@@ -85,11 +85,18 @@ $A --engine nano-clean --run cached --corpus $F --models $M --out $O/fillers-nan
 python3 -I clean_vs_verbatim.py report $C $O/voices-nano.tsv $O/voices-nano-clean.tsv --label voices
 python3 -I clean_vs_verbatim.py report $F $O/fillers-nano.tsv $O/fillers-nano-clean.tsv --label fillers
 # The shipped Natural polish on both outputs (Apple Intelligence on, from DictusCore/).
-python3 -I clean_vs_verbatim.py fixtures $C $O/voices-nano.tsv $O/voices-nano-clean.tsv $O/fx
 (cd ../../DictusCore && swift build -c release --product polish-harness --scratch-path /tmp/stt-bench/dc)
-/tmp/stt-bench/dc/release/polish-harness show $O/fx/verbatim.json > $O/show-verbatim.txt
-/tmp/stt-bench/dc/release/polish-harness show $O/fx/clean.json > $O/show-clean.txt
-python3 -I clean_vs_verbatim.py polish $C $O/voices-nano.tsv $O/voices-nano-clean.tsv $O/show-verbatim.txt $O/show-clean.txt
+for name in voices fillers; do
+  corpus=$C
+  if [ "$name" = fillers ]; then corpus=$F; fi
+  fx=$O/fx-$name
+  python3 -I clean_vs_verbatim.py fixtures "$corpus" "$O/$name-nano.tsv" "$O/$name-nano-clean.tsv" "$fx"
+  for mode in verbatim clean; do
+    /tmp/stt-bench/dc/release/polish-harness show "$fx/$mode.json" > "$fx/show-$mode.txt"
+  done
+  python3 -I clean_vs_verbatim.py polish "$corpus" "$O/$name-nano.tsv" "$O/$name-nano-clean.tsv" \
+    "$fx/show-verbatim.txt" "$fx/show-clean.txt"
+done
 rm -r /tmp/stt-bench   # ~4 GB of models
 ```
 

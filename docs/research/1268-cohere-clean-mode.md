@@ -42,11 +42,11 @@ synthetic speech (WER identical on all 13 reference clips), and decodes about 3 
   English has no human recording in the corpus, so this is the only English speech with fillers.
   TTS fillers are not human hesitations: this set checks what clean removes, not how often.
 - **Scoring** (`clean_vs_verbatim.py`): `tokens` of `tools/closing-phrase-bench/score.py`
-  (lowercase, punctuation stripped). Every word verbatim has and clean does not is sorted into
-  a hesitation sound, a repeat (each of its words is also said right before or after, so the
-  text keeps it: stutters, false starts), a changed word, or **other**: a candidate content word
-  lost. Every "other" and "changed" case was then read in context; the counts below are after
-  that reading.
+  (lowercase, punctuation stripped). A deletion counts as a repeat only if the entire span
+  matches the adjacent end or start of an unchanged alignment block. A word elsewhere in the
+  sentence is insufficient. We read all remaining non-hesitation deletions and replacements
+  in context. The 2026-12-19 recount used fresh decodes of the same corpus revision and
+  regenerated scripted clips. The timing table retains the original measurements.
 
 ## 2. Results [Mac]
 
@@ -75,22 +75,33 @@ The 9 ElevenLabs clips give byte-identical text in both modes; Pierre's 4 readin
 
 On the scripted set, clean keeps every negation and the spoken self-correction, keeps most
 French false starts (« tu peux, tu peux »), and leaves the comma the filler sat between
-(« est, décalée »). A hesitation the model mishears as a word (`eux`, twice in French) stays
-in both modes.
+(« est, décalée »). The model sometimes writes a French hesitation as the word `eux`.
 
-### Words verbatim has and clean does not, after reading each case
+### Words verbatim has and clean does not
 
-| language | corpus | hesitation sounds | repeats, false starts | **content words lost or changed** | words clean adds |
-|---|---|---|---|---|---|
-| fr | Pierre spontaneous (47) | 110 | 195 ¹ | **6, in 4 dictations** | 5, in 2 dictations |
-| fr | Pierre reading (4) | 2 | 2 ¹ | 0 | 0 |
-| fr | TTS, ElevenLabs (5) | 0 | 0 | 0 | 0 |
-| fr | scripted fillers (9) | 8 | 0 | 0 (`euh` read as `eux` once) | 0 |
-| en | TTS, ElevenLabs (4) | 0 | 0 | 0 | 0 |
-| en | scripted fillers (9) | 11 ² | 2 | 0 | 0 |
+The first four numeric columns count source tokens by alignment operation. The review column
+includes mixed spans such as a hesitation followed by a restart. The final column is a manual
+assessment of deletions and replacements together, not an additional set of tokens.
 
-¹ Includes the script's "other" cases that are stutters on reading: `inter inter interopérabilité`,
-`un deux un deuxième`. ² One is `ah`, the model's spelling of a scripted `uh`.
+| corpus | hesitation-only deletions | adjacent repeats | other deletions to review | replaced | inserted | content lost or changed after review |
+|---|---|---|---|---|---|---|
+| fr, spontaneous (47) | 110 | 83 | 114 | 4 | 5 | **6 in 4 dictations** |
+| fr, reading (4) | 2 | 0 | 2 | 0 | 0 | 0 |
+| fr, ElevenLabs (5) | 0 | 0 | 0 | 0 | 0 | 0 |
+| fr, scripted fillers (9) | 8 | 0 | 0 | 1 | 0 | 0 |
+| en, ElevenLabs (4) | 0 | 0 | 0 | 0 | 0 | 0 |
+| en, scripted fillers (9) | 10 | 2 | 1 | 0 | 0 | 0 |
+
+On spontaneous French the old window test marked 191 tokens as repeats. Of those, 83
+meet the stricter test. Reading the other 108 tokens in 41 spans found mixed hesitations,
+multiple stutters and restarts, with no additional content loss. The old figure of 195
+combined automatic and manual classifications and is superseded by the breakdown above.
+
+Of the remaining six deletion tokens, two are a false start before “deuxième”, three form
+the correction “que ça s'annonce” (one lost choice, “s'annonce”), and one is “ne”.
+The four replaced tokens account for two more negation changes and the two words of the
+product name (section 3). The reading drops two “inter” fragments. Scripted French changes
+“euh” to “eux” and scripted English drops “ah” for a spoken “uh”.
 
 ### Decode time per dictation, warm pass
 
@@ -148,26 +159,36 @@ false starts that clean drops and a same-word rule cannot see (« je vais, je va
 
 ### Natural polish (Apple Foundation Models)
 
-`polish-harness show` (DictusCore), the shipped pipeline and prompt, per-language path, one run
-per input. "Removed" is against the polish's own input.
+The original raw logs were unavailable. We reran `polish-harness show` on 2026-12-19 with
+the shipped pipeline and prompt, once per input. Each fixture ID matched a complete result
+(60 + 18 in each mode). The parser preserves blank lines and continuation lines up to the
+harness outcome marker. None of these 156 outputs contained a line break, so the parser
+change alone made no difference on this run. A multiline regression test covers that case.
 
-| input | language | inputs | outcomes | hesitations in → out | content words polish removed | words polish added |
-|---|---|---|---|---|---|---|
-| verbatim | fr | 56 | 52 success, 3 guardrail, 1 skipped | 137 → 23 | 23 | 3 |
-| clean | fr | 56 | 55 success, 1 guardrail | 0 → 0 | 18 | 1 |
-| verbatim | en | 4 | 4 success | 0 → 0 | 0 | 0 |
-| clean | en | 4 | 4 success | 0 → 0 | 0 | 0 |
-| verbatim | fr + en, scripted fillers | 18 | 18 success | 19 → 3 | 4 ³ | 0 |
-| clean | fr + en, scripted fillers | 18 | 17 success, 1 guardrail | 0 → 0 | 0 | 0 |
+Counts compare each output with its own input. “Review” counts deleted tokens that are
+neither hesitation-only spans nor exact adjacent repeats. It includes restarts and moved
+words, so it cannot be read as a count of lost content. Changes count replaced source tokens.
 
-³ All on English: « I don't ah » before « I don't want » (a false start and a hesitation the script
-counts together), and the « no » of « add two, no, three rows », which the polish dropped from
-verbatim and kept from clean.
+| corpus | input | n | outcomes | hesitations in → out | hesitation-only deletions | adjacent repeats | changed | review | inserted |
+|---|---|---|---|---|---|---|---|---|---|
+| voices fr | verbatim | 56 | rejectedGuardrail 2, skipped 1, success 53 | 137 → 21 | 93 | 70 | 11 | **116** | 4 |
+| voices fr | clean | 56 | rejectedGuardrail 2, success 54 | 0 → 0 | 0 | 0 | 4 | **19** | 1 |
+| voices en | verbatim | 4 | success 4 | 0 → 0 | 0 | 0 | 2 | **0** | 0 |
+| voices en | clean | 4 | success 4 | 0 → 0 | 0 | 0 | 2 | **0** | 0 |
+| fillers fr | verbatim | 9 | success 9 | 9 → 2 | 5 | 4 | 2 | **3** | 0 |
+| fillers fr | clean | 9 | rejectedGuardrail 1, success 8 | 0 → 0 | 0 | 6 | 1 | **0** | 0 |
+| fillers en | verbatim | 9 | success 9 | 10 → 0 | 7 | 2 | 0 | **11** | 0 |
+| fillers en | clean | 9 | success 9 | 0 → 0 | 0 | 6 | 0 | **0** | 0 |
 
-On clean input the polish brings no hesitation back and removes fewer content words in total.
-It is not uniformly safer: on `pierre/fr/fr-04-smart-modes-thoughts` it cut a 7-word clause
-from the clean transcript that it kept from verbatim. Apple FM is not deterministic and this is
-one run, so that case says the polish's own risk is unchanged by clean, not that clean causes it.
+On the same new French voice outputs the old classifier flagged 21 verbatim and 18 clean
+tokens for review. The strict test moved another 95 and 1 respectively out of repeats.
+The original run reported 23 and 18. Apple FM varies between runs.
+
+No hesitation returned on clean input. On one French clip (`fr-04-smart-modes-thoughts`),
+polish cut an eight-token clause from clean that it kept on verbatim. On another it moved
+“pas”, counted as a deletion and insertion. On scripted English it dropped “no” in the
+correction “two, no, three” on verbatim only. These observations do not establish that
+either input mode makes polish safer.
 
 ## 5. What would reopen this
 
