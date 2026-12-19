@@ -11,11 +11,32 @@ import UIKit
 struct DeviceContext {
     let device: Device
     let isLandscape: Bool
+    /// Hardware iPad guard (`DeviceCapabilities.isIPad`), cached once per extension process
+    /// (#1310, K3). Catches iPads unknown to DeviceKit (e.g. iPad mini A20 Pro, `iPad19,2`)
+    /// and stays true in both native and compatibility hosts.
+    let isHardwareIPad: Bool
+    /// Screen size used to classify iPads via `PadKeyboardSize.forScreen` (#1310).
+    /// Nil on iPhone so the iPhone path never touches `KeyboardSceneOrientation.screenSize`.
+    let padScreenSize: CGSize?
+
+    private static let cachedIsHardwareIPad = DeviceCapabilities.current().isIPad
+
+    init(
+        device: Device,
+        isLandscape: Bool,
+        isHardwareIPad: Bool = Self.cachedIsHardwareIPad,
+        padScreenSize: CGSize? = nil
+    ) {
+        self.device = device
+        self.isLandscape = isLandscape
+        self.isHardwareIPad = isHardwareIPad
+        self.padScreenSize = padScreenSize
+    }
 
     // MARK: - Device Property Accessors
 
-    var isPad: Bool { device.isPad }
-    var isPhone: Bool { device.isPhone }
+    var isPad: Bool { device.isPad || isHardwareIPad }
+    var isPhone: Bool { !isHardwareIPad && device.isPhone }
     var hasSensorHousing: Bool { device.hasSensorHousing }
     /// The iPhone Duo (`iPhone19,4`), and its simulator. DeviceKit 5.10.0 (#1156).
     var isFoldable: Bool { device.isFoldable }
@@ -29,16 +50,25 @@ struct DeviceContext {
 
     // MARK: - iPad Size Categories
 
+    /// iPad size class from the screen's shorter side (`PadKeyboardSize`: mini < 800,
+    /// 11" < 1000, 13" otherwise) instead of DeviceKit's diagonal (#1310, K3). Nil on iPhone.
+    var padSize: PadKeyboardSize? {
+        guard isPad else { return nil }
+        let screen = padScreenSize ?? KeyboardSceneOrientation.screenSize
+        guard screen.width > 0, screen.height > 0 else { return nil }
+        return PadKeyboardSize.forScreen(screen)
+    }
+
     var isMiniIPad: Bool {
-        isPad && screenInches < 9
+        padSize == .mini
     }
 
     var isMediumIPad: Bool {
-        isPad && !isMiniIPad && !isLargeIPad
+        padSize == .elevenInch
     }
 
     var isLargeIPad: Bool {
-        isPad && screenInches >= 12
+        padSize == .thirteenInch
     }
 
     // MARK: - Orientation-Specific iPad Categories
@@ -66,9 +96,12 @@ struct DeviceContext {
     /// Orientation comes from the keyboard's own window scene since #982, through
     /// `KeyboardSceneOrientation`; it used to be `UIScreen.main.isDeviceLandscape`.
     static var current: DeviceContext {
-        DeviceContext(
+        let isHardwareIPad = Self.cachedIsHardwareIPad
+        return DeviceContext(
             device: Device.current,
-            isLandscape: KeyboardSceneOrientation.current.isLandscape
+            isLandscape: KeyboardSceneOrientation.current.isLandscape,
+            isHardwareIPad: isHardwareIPad,
+            padScreenSize: isHardwareIPad ? KeyboardSceneOrientation.screenSize : nil
         )
     }
 }
@@ -118,14 +151,12 @@ enum KeyboardSceneOrientation {
         )
     }
 
-    /// The screen the keyboard is on, for the iPhone Duo's grid heights (#1158): the window
-    /// scene's, else the last one a scene gave, else `UIScreen.main` (before any scene was
-    /// seen, the first `viewDidLoad` of the process). The order is `KeyboardScreenMemory`'s,
-    /// tested in DictusCore.
+    /// The screen the keyboard is on, for the iPhone Duo's grid heights (#1158) and iPad's
+    /// screen-based size class (#1310): the window scene's, else the last one a scene gave,
+    /// else `UIScreen.main` (before any scene was seen, the first `viewDidLoad` of the
+    /// process). The order is `KeyboardScreenMemory`'s, tested in DictusCore.
     ///
-    /// Read by the height path only on a foldable iPhone with « Hauteurs iPhone Duo » on
-    /// (`KeyboardHeightProvider.duoPosture(for:)`), and by the key plane only with
-    /// « Disposition iPhone Duo » on (`screenSize(seen:)`), so neither switch off reads it.
+    /// On an ordinary iPhone this is never read unless a Duo switch is enabled.
     static var screenSize: CGSize { screenSize(seen: nil) }
 
     /// The same memory, given the screen of the window a caller is in when it has one: the
