@@ -200,16 +200,22 @@ final class KeyPlanePadTests: XCTestCase {
     ///   the 10-key AZERTY row, each letter spans `(width - 2*sideInset - 9*keyGap) / 10`.
     /// - Mini A20 Pro landscape (308 pt DeviceKit fallback grid < required 342.5 pt) is
     ///   deferred to K3 (#1310) and safely falls back to the even grid here.
+    private func tenKeyWidth(gridWidth: CGFloat, sideInset: CGFloat, keyGap: CGFloat) -> CGFloat {
+        let usableWidth: CGFloat = gridWidth - 2 * sideInset - 9 * keyGap
+        return usableWidth / 10
+    }
+
     func testAnchoredRowsMatchApplesMeasuredScreenPositions() throws {
         // iPad mini (A20 Pro) portrait: screen 756×1158, Dictus grid y=754..1138 (h=384).
         // Apple row 1 top = 881, row 4 bottom = 1130 (28 pt above screen bottom).
         let miniP = try XCTUnwrap(
             PadKeyboardGeometry.apple(.mini, .portrait).keyPlane.layout(rows: azertyPad, width: 756, height: 384)
         )
+        let miniPWidth: CGFloat = tenKeyWidth(gridWidth: 756, sideInset: 6, keyGap: 12)
         XCTAssertEqual(754 + miniP[0][0].cap.minY, 881, accuracy: accuracy)
         XCTAssertEqual(754 + miniP[3][0].cap.maxY, 1130, accuracy: accuracy)
         XCTAssertEqual(miniP[0][0].cap.height, 55.5, accuracy: accuracy)
-        XCTAssertEqual(miniP[0][0].cap.width, (756 - 2 * 6 - 9 * 12) / 10, accuracy: accuracy)
+        XCTAssertEqual(miniP[0][0].cap.width, miniPWidth, accuracy: accuracy)
         XCTAssertEqual(miniP[1][0].cap.minY - miniP[0][0].cap.minY, 64.5, accuracy: accuracy)
         XCTAssertEqual(miniP[0][0].cap.minX, 6, accuracy: accuracy)
         XCTAssertEqual(miniP[0][9].cap.maxX, 750, accuracy: accuracy)
@@ -220,9 +226,10 @@ final class KeyPlanePadTests: XCTestCase {
         let miniL = try XCTUnwrap(
             PadKeyboardGeometry.apple(.mini, .landscape).keyPlane.layout(rows: azertyPad, width: 1158, height: 404)
         )
+        let miniLWidth: CGFloat = tenKeyWidth(gridWidth: 1158, sideInset: 7, keyGap: 14)
         XCTAssertEqual(332 + miniL[3][0].cap.maxY, 726.5, accuracy: accuracy)
         XCTAssertEqual(miniL[0][0].cap.height, 75, accuracy: accuracy)
-        XCTAssertEqual(miniL[0][0].cap.width, (1158 - 2 * 7 - 9 * 14) / 10, accuracy: accuracy)
+        XCTAssertEqual(miniL[0][0].cap.width, miniLWidth, accuracy: accuracy)
         XCTAssertEqual(miniL[1][0].cap.minY - miniL[0][0].cap.minY, 86, accuracy: accuracy)
         XCTAssertEqual(miniL[0][0].cap.minX, 7, accuracy: accuracy)
         XCTAssertEqual(miniL[0][9].cap.maxX, 1151, accuracy: accuracy)
@@ -238,10 +245,12 @@ final class KeyPlanePadTests: XCTestCase {
         let air11P = try XCTUnwrap(
             PadKeyboardGeometry.apple(.elevenInch, .portrait).keyPlane.layout(rows: azertyPad, width: 820, height: 314)
         )
+        let air11PWidth: CGFloat = tenKeyWidth(gridWidth: 820, sideInset: 9, keyGap: 10)
+        XCTAssertEqual(air11PWidth, 71.2, accuracy: accuracy)
         XCTAssertEqual(846 + air11P[0][0].cap.minY, 905, accuracy: accuracy)
         XCTAssertEqual(846 + air11P[3][0].cap.maxY, 1152, accuracy: accuracy)
         XCTAssertEqual(air11P[0][0].cap.height, 55, accuracy: accuracy)
-        XCTAssertEqual(air11P[0][0].cap.width, 71.2, accuracy: accuracy)
+        XCTAssertEqual(air11P[0][0].cap.width, air11PWidth, accuracy: accuracy)
         XCTAssertEqual(air11P[1][0].cap.minY - air11P[0][0].cap.minY, 64, accuracy: accuracy)
         XCTAssertEqual(air11P[0][0].cap.minX, 9, accuracy: accuracy)
         XCTAssertEqual(air11P[0][9].cap.maxX, 811, accuracy: accuracy)
@@ -252,9 +261,10 @@ final class KeyPlanePadTests: XCTestCase {
         let air11L = try XCTUnwrap(
             PadKeyboardGeometry.apple(.elevenInch, .landscape).keyPlane.layout(rows: azertyPad, width: 1180, height: 398)
         )
+        let air11LWidth: CGFloat = tenKeyWidth(gridWidth: 1180, sideInset: 15, keyGap: 14)
         XCTAssertEqual(402 + air11L[3][0].cap.maxY, 789, accuracy: accuracy)
         XCTAssertEqual(air11L[0][0].cap.height, 72.5, accuracy: accuracy)
-        XCTAssertEqual(air11L[0][0].cap.width, (1180 - 2 * 15 - 9 * 14) / 10, accuracy: accuracy)
+        XCTAssertEqual(air11L[0][0].cap.width, air11LWidth, accuracy: accuracy)
         XCTAssertEqual(air11L[1][0].cap.minY - air11L[0][0].cap.minY, 84.3, accuracy: accuracy)
         XCTAssertEqual(air11L[0][0].cap.minX, 15, accuracy: accuracy)
         XCTAssertEqual(air11L[0][9].cap.maxX, 1165, accuracy: accuracy)
@@ -265,10 +275,11 @@ final class KeyPlanePadTests: XCTestCase {
         let pro13P = try XCTUnwrap(
             PadKeyboardGeometry.apple(.thirteenInch, .portrait).keyPlane.layout(rows: azertyPad, width: 1032, height: 384)
         )
+        let pro13PWidth: CGFloat = tenKeyWidth(gridWidth: 1032, sideInset: 3.5, keyGap: 7)
         XCTAssertEqual(972 + pro13P[0][0].cap.minY, 1099, accuracy: accuracy)
         XCTAssertEqual(972 + pro13P[3][0].cap.maxY, 1352, accuracy: accuracy)
         XCTAssertEqual(pro13P[0][0].cap.height, 58, accuracy: accuracy)
-        XCTAssertEqual(pro13P[0][0].cap.width, (1032 - 2 * 3.5 - 9 * 7) / 10, accuracy: accuracy)
+        XCTAssertEqual(pro13P[0][0].cap.width, pro13PWidth, accuracy: accuracy)
         XCTAssertEqual(pro13P[1][0].cap.minY - pro13P[0][0].cap.minY, 65, accuracy: accuracy)
         XCTAssertEqual(pro13P[0][0].cap.minX, 3.5, accuracy: accuracy)
         XCTAssertEqual(pro13P[0][9].cap.maxX, 1028.5, accuracy: accuracy)
@@ -279,10 +290,11 @@ final class KeyPlanePadTests: XCTestCase {
         let pro13L = try XCTUnwrap(
             PadKeyboardGeometry.apple(.thirteenInch, .landscape).keyPlane.layout(rows: azertyPad, width: 1376, height: 476)
         )
+        let pro13LWidth: CGFloat = tenKeyWidth(gridWidth: 1376, sideInset: 5, keyGap: 10)
         XCTAssertEqual(536 + pro13L[0][0].cap.minY, 681, accuracy: accuracy)
         XCTAssertEqual(536 + pro13L[3][0].cap.maxY, 1008, accuracy: accuracy)
         XCTAssertEqual(pro13L[0][0].cap.height, 75, accuracy: accuracy)
-        XCTAssertEqual(pro13L[0][0].cap.width, (1376 - 2 * 5 - 9 * 10) / 10, accuracy: accuracy)
+        XCTAssertEqual(pro13L[0][0].cap.width, pro13LWidth, accuracy: accuracy)
         XCTAssertEqual(pro13L[1][0].cap.minY - pro13L[0][0].cap.minY, 84, accuracy: accuracy)
         XCTAssertEqual(pro13L[0][0].cap.minX, 5, accuracy: accuracy)
         XCTAssertEqual(pro13L[0][9].cap.maxX, 1371, accuracy: accuracy)
