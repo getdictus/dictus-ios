@@ -300,6 +300,15 @@ final class SpokenNumbersTests: XCTestCase {
         assertFrench("12 trois pour cent", "12 trois pour cent")
         assertFrench("12 trois virgule cinq kilos", "12 trois virgule cinq kilos")
         assertEnglish("12 three point five percent", "12 three point five percent")
+        assertFrench("5 cent six virgule 5 pour cent", "5 cent six virgule 5 pour cent")
+    }
+
+    /// A "virgule" with no unit or percent after it is the spoken comma: what follows it is a
+    /// number of its own (#1307 review).
+    func testKeptSpanStopsAtASpokenComma() {
+        assertFrench(
+            "le dernier numéro est 5 cent six virgule vingt personnes ont répondu",
+            "le dernier numéro est 5 cent six virgule 20 personnes ont répondu")
     }
 
     /// An English day of any shape keeps the rule: digits after it are its year or nothing.
