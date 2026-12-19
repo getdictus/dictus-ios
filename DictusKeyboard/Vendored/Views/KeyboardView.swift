@@ -777,6 +777,14 @@ final internal class GiellaKeyboardView: UIView,
                 guard section < splitPlane.joined.count, item < splitPlane.joined[section].count else { return nil }
                 return splitPlane.joined[section][item].hit
             }
+        } else if isPadKeyPlane, let geometry = planeGeometry, let slots = planeSlots {
+            // Docked iPad plane (#1309): use visible keycap centres (`cap`) and `rowPitch` so
+            // extra top headroom in row 1's `hit` cell never skews spatial autocorrect, swipe,
+            // or Adaptive touch toward row 2 while `hit` keeps handling touch routing.
+            keys = geometry.spatialKeys(
+                slots: slots,
+                rows: currentPage.map { row in row.map(Self.spatialKeyItem) }
+            )
         } else {
             keys = Self.spatialKeys(of: currentPage) { [collectionView] section, item in
                 collectionView.layoutAttributesForItem(at: IndexPath(item: item, section: section))?.frame
@@ -785,6 +793,23 @@ final internal class GiellaKeyboardView: UIView,
         guard let keys else { return nil }
         spatialKeysCache = (size, currentPage.count, planeGeometry, keys)
         return keys
+    }
+
+    private static func spatialKeyItem(_ key: KeyDefinition) -> KeyPlaneGeometry.SpatialKeyItem {
+        let kind: KeyPlaneGeometry.SpatialKeyKind
+        switch key.type {
+        case .spacebar:
+            kind = .space
+        case .input(let character, let alternate) where alternate != "accent":
+            if character.count == 1, let letter = character.lowercased().first, letter.isLetter {
+                kind = .letter(letter)
+            } else {
+                kind = .other
+            }
+        default:
+            kind = .other
+        }
+        return KeyPlaneGeometry.SpatialKeyItem(kind: kind, units: key.size.width)
     }
 
     /// The letter keys of `rows` at the cells `frame` gives (section, item), as the spatial
@@ -1613,27 +1638,54 @@ final internal class GiellaKeyboardView: UIView,
 
     private var rowNumberOfUnits: [CGFloat]!
 
+    /// Cached once per process: the hardware model never changes at runtime.
+    private static let deviceCapabilities = DeviceCapabilities.current()
+
     /// Apple's key plane for the current page and bounds (`KeyPlaneGeometry`), or nil where
-    /// the table does not apply and the even grid below stays: an iPad, the digit row's five
-    /// rows (#331), or a grid too short for Apple's rows.
+    /// the table does not apply and the even grid below stays: a floating iPad keyboard (K5),
+    /// the digit row's five rows (#331), or a grid too short for Apple's rows.
     ///
     /// WHY here and not in the height: the grid's height is the declared keyboard height
-    /// (`KeyboardHeightProvider`, #166), which this does not touch. Only where the keys sit
-    /// inside it changes, so the keyboard is exactly as tall as before.
+    /// (`KeyboardHeightProvider`, #166), which this does not touch (K3 owns iPad heights). Only
+    /// where the keys sit inside it changes, so the keyboard is exactly as tall as before.
     private var planeSlots: [[KeyPlaneSlot]]?
     /// The table entry `planeSlots` was laid out from.
     private var planeGeometry: KeyPlaneGeometry?
+    /// True only while `planeSlots` comes from `KeyPlaneGeometry.forPadKeyboard` (#1309).
+    private var isPadKeyPlane = false
 
     private func keyPlaneSlots() -> [[KeyPlaneSlot]]? {
+        guard bounds.width > 0, bounds.height > 0 else {
+            planeGeometry = nil
+            isPadKeyPlane = false
+            return nil
+        }
         let device = DeviceContext.current
-        guard device.isPhone, !shouldUseiPadLayout, bounds.width > 0, bounds.height > 0 else { return nil }
-        let geometry = keyPlaneGeometry(device)
-        planeGeometry = geometry
-        return geometry.layout(
+        let geometry: KeyPlaneGeometry
+        let isPadPlane: Bool
+        if device.isPhone, !shouldUseiPadLayout {
+            geometry = keyPlaneGeometry(device)
+            isPadPlane = false
+        } else if let padGeometry = KeyPlaneGeometry.forPadKeyboard(
+            device: Self.deviceCapabilities,
+            screen: KeyboardSceneOrientation.screenSize(seen: window?.windowScene?.screen.bounds.size),
+            keyboardWidth: bounds.width
+        ) {
+            geometry = padGeometry
+            isPadPlane = true
+        } else {
+            planeGeometry = nil
+            isPadKeyPlane = false
+            return nil
+        }
+        let slots = geometry.layout(
             rows: currentPage.map { row in row.map { $0.size.width } },
             width: bounds.width,
             height: bounds.height
         )
+        planeGeometry = slots != nil ? geometry : nil
+        isPadKeyPlane = slots != nil && isPadPlane
+        return slots
     }
 
     /// Apple's key plane for this device and screen, before it is laid out.
@@ -1740,6 +1792,7 @@ final internal class GiellaKeyboardView: UIView,
         if let splitPlane {
             planeGeometry = splitPlane.geometry
             planeSlots = splitPlane.slots
+            isPadKeyPlane = false
         } else {
             planeSlots = keyPlaneSlots()
         }

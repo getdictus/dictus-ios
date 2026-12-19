@@ -182,6 +182,29 @@ public struct KeyPlaneGeometry: Equatable, Sendable {
         return apple(.forScreen(screen), orientation)
     }
 
+    /// Apple's iPad key plane for `pose` inside Dictus's key grid (#1309, K2), or nil when
+    /// floating (K5) or while the pose is unknown.
+    public static func applePad(_ pose: PadKeyboardPose?) -> KeyPlaneGeometry? {
+        guard case .docked(let size, let orientation)? = pose else { return nil }
+        return PadKeyboardGeometry.apple(size, orientation).keyPlane
+    }
+
+    /// Apple's iPad key plane on docked iPad hardware (#1309, K2), aligned with
+    /// `KeyboardToolbarMetrics.resolve(device:screen:keyboardWidth:)`.
+    ///
+    /// - Non-iPad hardware (`!device.isIPad`): nil, so every iPhone keeps its own key plane
+    ///   unchanged (even in landscape where width exceeds `PadKeyboardPose.floatingWidthLimit`).
+    /// - Docked iPad (`PadKeyboardPose.docked`): `PadKeyboardGeometry.apple(size, orientation).keyPlane`.
+    /// - Floating iPad (`keyboardWidth < 500`, K5) or unlaid-out view (`<= 0`): nil.
+    public static func forPadKeyboard(
+        device: DeviceCapabilities,
+        screen: CGSize,
+        keyboardWidth: CGFloat
+    ) -> KeyPlaneGeometry? {
+        guard device.isIPad else { return nil }
+        return applePad(PadKeyboardPose.resolve(screen: screen, keyboardWidth: keyboardWidth))
+    }
+
     /// The height four rows need: keycaps, the gaps between them, and the inset under them.
     public var requiredHeight: CGFloat {
         CGFloat(Self.rowCount - 1) * rowPitch + keyHeight + bottomInset
@@ -247,5 +270,60 @@ public extension KeyPlaneGeometry {
             result.append(row)
         }
         return result
+    }
+
+    /// A key as `spatialKeys(slots:rows:)` sees it: a letter, the space bar, or anything else.
+    enum SpatialKeyKind: Equatable, Sendable {
+        case letter(Character)
+        case space
+        case other
+    }
+
+    /// One key's kind and unit width, matching the `rows` passed to `layout(rows:width:height:)`.
+    struct SpatialKeyItem: Equatable, Sendable {
+        public let kind: SpatialKeyKind
+        public let units: CGFloat
+
+        public init(kind: SpatialKeyKind, units: CGFloat) {
+            self.kind = kind
+            self.units = units
+        }
+    }
+
+    /// Builds `SpatialDecoder.Keys` from laid-out `slots` using visible keycaps (`slot.cap`)
+    /// and this plane's `keyGap` and `rowPitch` (#1309).
+    ///
+    /// WHY `cap` + `rowPitch` instead of `hit` cells: when the grid is taller than the key
+    /// plane (e.g. iPad Pro 13" landscape before K3, where row 1's `hit` spans y=0…224.5 while
+    /// its keycap spans y=145…220), `hit.midY` sits far above the visible keys and `hit.height`
+    /// inflates `pitch.height`, pulling taps in the lower half of row 1 toward row 2. Using
+    /// `cap` centres and `(cap.width + keyGap) / units × rowPitch` keeps spatial autocorrect,
+    /// swipe decoding, and Adaptive touch aligned with the visible keycaps while `hit` keeps
+    /// tiling the grid for touch routing.
+    func spatialKeys(slots: [[KeyPlaneSlot]], rows: [[SpatialKeyItem]]) -> SpatialDecoder.Keys? {
+        var centres: [Character: CGPoint] = [:]
+        var pitch = CGSize.zero
+        var bottom: CGFloat = 0
+        var space: CGRect?
+        for (section, row) in rows.enumerated() where section < slots.count {
+            let slotRow = slots[section]
+            for (item, key) in row.enumerated() where item < slotRow.count {
+                let cap = slotRow[item].cap
+                switch key.kind {
+                case .space:
+                    space = cap
+                case .letter(let letter):
+                    centres[letter] = CGPoint(x: cap.midX, y: cap.midY)
+                    bottom = max(bottom, cap.midY)
+                    if pitch == .zero, key.units > 0 {
+                        pitch = CGSize(width: (cap.width + keyGap) / key.units, height: rowPitch)
+                    }
+                case .other:
+                    continue
+                }
+            }
+        }
+        guard !centres.isEmpty, pitch.width > 0, pitch.height > 0 else { return nil }
+        return SpatialDecoder.Keys(centres: centres, pitch: pitch, bottomRowY: bottom, space: space)
     }
 }
