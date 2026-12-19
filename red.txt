@@ -1,0 +1,7 @@
+DictusCore/Tests/DictusCoreTests/AudioInputPreferenceTests.swift:50: error: -[DictusCoreTests.AudioInputPreferenceTests testIPhoneAsksForTheBuiltInMicrophoneEvenInCarPlay] : XCTAssertEqual failed: ("Optional("CarAudio")") is not equal to ("Optional("MicrophoneBuiltIn")")
+DictusCore/Tests/DictusCoreTests/AudioInputPreferenceTests.swift:50: error: -[DictusCoreTests.AudioInputPreferenceTests testIPhoneAsksForTheBuiltInMicrophoneEvenInCarPlay] : XCTAssertEqual failed: ("Optional("MicrophoneWired")") is not equal to ("Optional("MicrophoneBuiltIn")")
+DictusCore/Tests/DictusCoreTests/AudioInputPreferenceTests.swift:50: error: -[DictusCoreTests.AudioInputPreferenceTests testIPhoneAsksForTheBuiltInMicrophoneEvenInCarPlay] : XCTAssertEqual failed: ("Optional("BluetoothHFP")") is not equal to ("Optional("MicrophoneBuiltIn")")
+Test Case '-[DictusCoreTests.AudioInputPreferenceTests testIPhoneAsksForTheBuiltInMicrophoneEvenInCarPlay]' failed (0.796 seconds).
+Test Suite 'AudioInputPreferenceTests' failed at 2026-12-18 21:06:07.140.
+	 Executed 9 tests, with 3 failures (0 unexpected) in 0.799 (0.799) seconds
+Test Suite 'DictusCoreTests.xctest' failed at 2026-12-18 21:06:07.140.

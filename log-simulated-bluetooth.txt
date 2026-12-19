@@ -1,0 +1,51 @@
+# Simulated Bluetooth headset (throwaway library injected in the simulator: A2DP output, HFP input up 600 ms after setPreferredInput)
+
+## In the app, Bluetooth
+[2026-12-17T11:13:41Z] DEBUG   [keyboard] <APP> diagnosticProbe component=UnifiedAudioEngine instanceID=microphone action=engineStoppedForMicrophone details=microphone=bluetooth outputs=BluetoothA2DPOutput route=MicrophoneBuiltIn available=MicrophoneBuiltIn preferred=none
+[2026-12-17T11:13:41Z] INFO    [dictation] <APP> dictationStarted fromURL=false appState=0 engineRunning=false
+[2026-12-17T11:13:41Z] INFO    [audio] <APP> audioSessionConfigured category=playAndRecord purpose=dictation microphone=bluetooth requestedInput=BluetoothHFP route=MicrophoneBuiltIn
+[2026-12-17T11:13:42Z] DEBUG   [keyboard] <APP> diagnosticProbe component=UnifiedAudioEngine instanceID=microphone action=requestedInputWait details=waitedMs=592 ready=true route=BluetoothHFP available=MicrophoneBuiltIn,BluetoothHFP preferred=BluetoothHFP
+[2026-12-17T11:13:42Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2026-12-17T11:13:48Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-17T11:13:48Z] DEBUG   [audio] <APP> engineCollectResult sampleCount=104065 engineRunning=true
+[2026-12-17T11:13:52Z] INFO    [transcription] <APP> transcriptionCompleted duration=3141ms words=14
+[2026-12-17T11:13:52Z] INFO    [audio] <APP> audioSessionConfigured category=playAndRecord purpose=afterDictation microphone=bluetooth requestedInput=none route=MicrophoneBuiltIn
+[2026-12-17T11:13:52Z] DEBUG   [audio] <APP> engineWarmUpSuccess context=unifiedEngine-warmUp
+
+## From the keyboard in Safari, Bluetooth, Dictus warm in the background
+[2026-12-17T11:17:41Z] DEBUG   [audio] <APP> engineDarwinStartReceived appState=2 engineRunning=true
+[2026-12-17T11:17:41Z] DEBUG   [keyboard] <APP> diagnosticProbe component=UnifiedAudioEngine instanceID=microphone action=engineStoppedForMicrophone details=microphone=bluetooth outputs=BluetoothA2DPOutput route=MicrophoneBuiltIn available=MicrophoneBuiltIn preferred=none
+[2026-12-17T11:17:41Z] INFO    [audio] <APP> warmStateReleased idleSeconds=34 reason=microphoneChange
+[2026-12-17T11:17:41Z] WARNING [dictation] <APP> dictationDeferred reason=no engine running, appState=2
+[2026-12-17T11:17:41Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=true isEngineDead=false hasBeenActive=false
+[2026-12-17T11:17:41Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
+[2026-12-17T11:17:41Z] INFO    [audio] <APP> audioSessionConfigured category=playAndRecord purpose=dictation microphone=bluetooth requestedInput=none route=MicrophoneBuiltIn
+[2026-12-17T11:17:41Z] WARNING [dictation] <APP> dictationDeferred reason=cold start deferred to didBecomeActive, appState=1
+[2026-12-17T11:17:42Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=0 engineRunning=false
+[2026-12-17T11:17:42Z] INFO    [audio] <APP> audioSessionConfigured category=playAndRecord purpose=dictation microphone=bluetooth requestedInput=BluetoothHFP route=MicrophoneBuiltIn
+[2026-12-17T11:17:42Z] DEBUG   [keyboard] <APP> diagnosticProbe component=UnifiedAudioEngine instanceID=microphone action=requestedInputWait details=waitedMs=606 ready=true route=BluetoothHFP available=MicrophoneBuiltIn,BluetoothHFP preferred=BluetoothHFP
+[2026-12-17T11:17:42Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2026-12-17T11:18:08Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-17T11:18:08Z] DEBUG   [audio] <APP> engineCollectResult sampleCount=409856 engineRunning=true
+[2026-12-17T11:18:13Z] INFO    [transcription] <APP> transcriptionCompleted duration=5261ms words=14
+[2026-12-17T11:18:14Z] INFO    [audio] <APP> warmStateReleased idleSeconds=5 reason=bluetoothInput-handoff
+
+## From the keyboard, Automatic, same simulated headset: stays warm, no HFP
+[2026-12-17T11:19:10Z] DEBUG   [audio] <APP> engineDarwinStartReceived appState=2 engineRunning=true
+[2026-12-17T11:19:10Z] INFO    [dictation] <APP> dictationStarted fromURL=false appState=2 engineRunning=true
+[2026-12-17T11:19:10Z] INFO    [audio] <APP> audioSessionConfigured category=playAndRecord purpose=dictation microphone=automatic requestedInput=none route=MicrophoneBuiltIn
+[2026-12-17T11:19:11Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2026-12-17T11:19:19Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-17T11:19:20Z] DEBUG   [audio] <APP> engineCollectResult sampleCount=147292 engineRunning=true
+[2026-12-17T11:19:25Z] INFO    [transcription] <APP> transcriptionCompleted duration=5671ms words=14
+
+## In the app, Bluetooth, cancelled
+[2026-12-17T11:19:54Z] DEBUG   [keyboard] <APP> diagnosticProbe component=UnifiedAudioEngine instanceID=microphone action=engineStoppedForMicrophone details=microphone=bluetooth outputs=BluetoothA2DPOutput route=MicrophoneBuiltIn available=MicrophoneBuiltIn preferred=none
+[2026-12-17T11:19:54Z] INFO    [dictation] <APP> dictationStarted fromURL=false appState=0 engineRunning=false
+[2026-12-17T11:19:54Z] INFO    [audio] <APP> audioSessionConfigured category=playAndRecord purpose=dictation microphone=bluetooth requestedInput=BluetoothHFP route=MicrophoneBuiltIn
+[2026-12-17T11:19:55Z] DEBUG   [keyboard] <APP> diagnosticProbe component=UnifiedAudioEngine instanceID=microphone action=requestedInputWait details=waitedMs=619 ready=true route=BluetoothHFP available=MicrophoneBuiltIn,BluetoothHFP preferred=BluetoothHFP
+[2026-12-17T11:19:55Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2026-12-17T11:20:01Z] DEBUG   [audio] <APP> engineCollectResult sampleCount=102464 engineRunning=true
+[2026-12-17T11:20:01Z] INFO    [dictation] <APP> statusChanged from=recording to=idle source=coordinator
+[2026-12-17T11:20:01Z] INFO    [audio] <APP> audioSessionConfigured category=playAndRecord purpose=afterDictation microphone=bluetooth requestedInput=none route=MicrophoneBuiltIn
+[2026-12-17T11:20:01Z] DEBUG   [audio] <APP> engineWarmUpSuccess context=unifiedEngine-warmUp
