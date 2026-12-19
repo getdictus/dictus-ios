@@ -1,0 +1,4 @@
+Done linting! Found 0 violations, 0 serious in 687 files.
+	 Executed 5297 tests, with 9 tests skipped and 0 failures (0 unexpected) in 105.853 (106.213) seconds
+	 Executed 73 tests, with 0 failures (0 unexpected) in 179.123 (179.172) seconds
+** TEST SUCCEEDED **
