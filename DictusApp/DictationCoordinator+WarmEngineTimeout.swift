@@ -11,7 +11,10 @@ import DictusCore
 enum WarmEngineAction {
     case keep, restoreStandby, release
 
-    static func afterDictation(immediate: Bool, voiceNotesRunning: Bool, foreground: Bool) -> Self {
+    static func afterDictation(
+        immediate: Bool, voiceNotesRunning: Bool, foreground: Bool, preparingMicrophone: Bool = false
+    ) -> Self {
+        guard !preparingMicrophone else { return .keep }
         // A background transcription still needs the running engine to keep the app alive.
         if voiceNotesRunning { return foreground ? .restoreStandby : .keep }
         return immediate ? .release : .restoreStandby
@@ -19,6 +22,13 @@ enum WarmEngineAction {
 }
 
 extension DictationCoordinator {
+
+    /// A dropped start may exit without publishing a status. Never clear a newer start.
+    func finishMicrophonePreparation(_ session: Int) {
+        guard preparingMicrophoneFor == session else { return }
+        preparingMicrophoneFor = nil
+        if session == dictationGeneration { releaseWarmStateIfImmediate(after: "startDropped") }
+    }
 
     /// The user changed the inactivity timeout in Settings: the warm engine takes the
     /// new window now rather than at its next dictation.
@@ -43,7 +53,8 @@ extension DictationCoordinator {
         switch WarmEngineAction.afterDictation(
             immediate: WarmEngineTimeout.option() == .immediately,
             voiceNotesRunning: VoiceNoteProcessor.shared.isRunning,
-            foreground: UIApplication.shared.applicationState == .active
+            foreground: UIApplication.shared.applicationState == .active,
+            preparingMicrophone: preparingMicrophoneFor == dictationGeneration
         ) {
         case .keep: return
         case .restoreStandby: leaveBluetoothInput(after: event)

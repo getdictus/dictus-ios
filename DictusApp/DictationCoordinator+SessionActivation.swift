@@ -39,13 +39,13 @@ extension DictationCoordinator {
     /// 250 ms ceiling lands in between (measured: `via=ceiling` before the retry's own
     /// activation line), so this first refusal is all it has to go on. A warm engine never
     /// recovers: its running engine means the session is up.
-    func activateSessionAtStart(engine: UnifiedAudioEngine) -> Result<Void, Error> {
-        let activation = Result { try engine.configureAudioSession(for: .dictation) }
+    func activateSessionAtStart(engine: UnifiedAudioEngine, microphone: AudioInputPreference) -> Result<Void, Error> {
+        let activation = Result { try engine.configureAudioSession(for: .dictation, microphone: microphone) }
         // A Bluetooth microphone takes longer to come up than the host return's ceiling, so
         // that start holds the foreground like a recovering one (#1287). The setting and not
         // `usesBluetoothInput`: a start parked while inactive has not switched yet.
         isRecoveringAudioSession = !engine.isEngineRunning
-            && (AudioInputPreference.current() == .bluetooth
+            && (microphone == .bluetooth
                 || ForegroundAudioRecoveryPolicy.sessionNeedsRecovery(
                     after: activation, mediaServicesLost: engine.mediaServicesLost))
         return activation
@@ -74,7 +74,8 @@ extension DictationCoordinator {
         after firstActivation: Result<Void, Error>,
         engine: UnifiedAudioEngine,
         session: Int,
-        origin: DictationOrigin
+        origin: DictationOrigin,
+        microphone: AudioInputPreference
     ) async throws -> Bool {
         // Whatever happens below, the recovery is over when this returns (#853). Cleared
         // before the caller's catch reports a failure, and on an abandoned start too.
@@ -100,7 +101,7 @@ extension DictationCoordinator {
         if needsRecovery { beginColdStartAssertion() }
 
         let run = AudioSessionActivationRun(
-            activate: { try engine.configureAudioSession(for: .dictation) },
+            activate: { try engine.configureAudioSession(for: .dictation, microphone: microphone) },
             mediaServicesLost: { engine.mediaServicesLost },
             mediaServicesResetCount: { engine.mediaServicesResetCount },
             sleep: { await self.sleepUnlessCancelled(milliseconds: $0) },
@@ -135,7 +136,7 @@ extension DictationCoordinator {
             logActivation("engineStartSkipped", "appState=\(appState.rawValue) reason=recoveredOutsideForeground")
             throw ColdStartOutsideForegroundError(appState: appState.rawValue)
         }
-        try engine.prepareInputAfterWait(input)
+        try engine.prepareInputAfterWait(input, microphone: microphone)
         return true
     }
 

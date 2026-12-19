@@ -32,7 +32,7 @@ final class IdleInputMuteCallSiteTests: XCTestCase {
     /// The unmute must be a `try` that runs before the start can record: a muted start
     /// captures silence, and a throw after `cancelIdleRelease()` would strand the engine.
     func testStartRecordingUnmutesBeforeItRecords() throws {
-        let body = try body(of: "func startRecording() throws {", in: Self.enginePath)
+        let body = try body(of: "func startRecording(microphone: AudioInputPreference) throws {", in: Self.enginePath)
         let unmute = "try setInputMuted(false, context: \"startRecording\")"
         let unmuteIndex = try XCTUnwrap(body.range(of: unmute)?.lowerBound,
                                         "startRecording() no longer unmutes the input")

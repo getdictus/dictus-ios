@@ -706,9 +706,10 @@ class UnifiedAudioEngine: ObservableObject {
     /// to call this through `try?`, so a refused activation left no line at all and the
     /// start carried on as if the session were up. Logging at the source covers every
     /// caller, and the thrown error names the call and its OSStatus for the caller's own line.
-    func configureAudioSession(for purpose: AudioSessionPurpose = .standby) throws {
+    func configureAudioSession(
+        for purpose: AudioSessionPurpose = .standby, microphone: AudioInputPreference = .current()
+    ) throws {
         let session = AVAudioSession.sharedInstance()
-        let microphone = AudioInputPreference.current()
         let bluetooth = wantsBluetoothInput(for: purpose, microphone: microphone)
         if !sessionConfigured || session.category != .playAndRecord || bluetooth != usesBluetoothInput {
             // The node keeps the format of the route it was built on, and HFP has another one.
@@ -944,7 +945,7 @@ class UnifiedAudioEngine: ObservableObject {
 
     /// Begin recording: purge idle audio and start accumulating samples.
     /// If the engine isn't running yet, starts it first (<100ms).
-    func startRecording() throws {
+    func startRecording(microphone: AudioInputPreference) throws {
         // WHY the call guard runs here as well as in `startEngine` (#483, CodeRabbit on
         // PR #513): a warm engine skips `startEngine()` entirely — the line thirty below
         // says so in its own words, written for #293 — and `startEngine` is the only other
@@ -974,6 +975,16 @@ class UnifiedAudioEngine: ObservableObject {
 
         if !engine.isRunning {
             try startEngine(context: "startRecording")
+        }
+        // The route can change while starting the engine, including on a warm start or retry.
+        if microphone == .iPhone {
+            do {
+                let inputs = AVAudioSession.sharedInstance().currentRoute.inputs.map(\.portType)
+                try MicrophoneWait.requireSelectedInput(microphone, inputs: inputs)
+            } catch {
+                _ = collectSamples() // Re-mute the idle engine and re-arm its timeout.
+                throw error
+            }
         }
         purgeState()
         recordingEpoch += 1

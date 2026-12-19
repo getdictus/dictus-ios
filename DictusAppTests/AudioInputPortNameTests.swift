@@ -44,6 +44,7 @@ final class AudioInputPortNameTests: XCTestCase {
         XCTAssertEqual(late, .timedOut)
         var steps: [String] = []
         try late.prepareForRecording(
+            microphone: .bluetooth, inputs: { [] },
             clearPreference: { steps.append("clear") },
             restoreStandby: { steps.append("standby") },
             hasSafeInput: { true }
@@ -53,10 +54,13 @@ final class AudioInputPortNameTests: XCTestCase {
 
     func testUnsafeFallbackFailsBeforeRecording() {
         XCTAssertThrowsError(try MicrophoneWait.timedOut.prepareForRecording(
+            microphone: .bluetooth, inputs: { [] },
             clearPreference: {}, restoreStandby: {}, hasSafeInput: { false }))
         XCTAssertThrowsError(try MicrophoneWait.timedOut.prepareForRecording(
+            microphone: .bluetooth, inputs: { [] },
             clearPreference: {}, restoreStandby: { throw CancellationError() }, hasSafeInput: { true }))
         XCTAssertNoThrow(try MicrophoneWait.ready.prepareForRecording(
+            microphone: .bluetooth, inputs: { [] },
             clearPreference: { XCTFail() }, restoreStandby: { XCTFail() }, hasSafeInput: { false }))
     }
 
@@ -69,5 +73,43 @@ final class AudioInputPortNameTests: XCTestCase {
         }
         XCTAssertEqual(WarmEngineAction.afterDictation(
             immediate: true, voiceNotesRunning: false, foreground: true), .release)
+    }
+
+    func testIPhoneNeverFallsBackToAnAccessoryAfterTimeoutOrRejectedPreference() {
+        for accessory in [AVAudioSession.Port.carAudio, .headsetMic] {
+            // With a rejected preference there is no preferred input to wait for.
+            for result in [MicrophoneWait.timedOut, .ready] {
+                XCTAssertThrowsError(try result.prepareForRecording(
+                    microphone: .iPhone, inputs: { [accessory] },
+                    clearPreference: {}, restoreStandby: { XCTFail() }, hasSafeInput: { true }))
+            }
+            XCTAssertNoThrow(try MicrophoneWait.timedOut.prepareForRecording(
+                microphone: .bluetooth, inputs: { [accessory] },
+                clearPreference: {}, restoreStandby: {}, hasSafeInput: { true }))
+        }
+        XCTAssertNoThrow(try MicrophoneWait.ready.prepareForRecording(
+            microphone: .iPhone, inputs: { [.builtInMic] },
+            clearPreference: { XCTFail() }, restoreStandby: { XCTFail() }, hasSafeInput: { false }))
+    }
+
+    func testVoiceNoteCompletionDuringMicrophonePreparationKeepsSession() {
+        for immediate in [false, true] {
+            XCTAssertEqual(WarmEngineAction.afterDictation(
+                immediate: immediate, voiceNotesRunning: false, foreground: true,
+                preparingMicrophone: true), .keep)
+        }
+    }
+
+    @MainActor
+    func testSilentBluetoothFailureAllowsImmediateRelease() {
+        let engine = UnifiedAudioEngine()
+        engine.usesBluetoothInput = true
+        engine.isRecording = true
+        XCTAssertEqual(engine.currentSampleCount, 0)
+        engine.stopFailedCapture()
+        XCTAssertFalse(engine.isRecording)
+        XCTAssertEqual(WarmEngineAction.afterDictation(
+            immediate: true, voiceNotesRunning: false, foreground: true), .release)
+        XCTAssertTrue(IdleReleasePolicy.canRelease(isWarm: true, isRecording: engine.isRecording))
     }
 }

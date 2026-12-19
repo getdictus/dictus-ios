@@ -27,11 +27,25 @@ enum MicrophoneWait {
         return ready ? .ready : nil
     }
 
+    static func requireSelectedInput(_ microphone: AudioInputPreference, inputs: [AVAudioSession.Port]) throws {
+        if microphone == .iPhone && !inputs.contains(.builtInMic) {
+            throw AudioEngineError.audioHardwareUnavailable(reason: "built-in microphone not routed")
+        }
+    }
+
     func prepareForRecording(
+        microphone: AudioInputPreference,
+        inputs: () -> [AVAudioSession.Port],
         clearPreference: () throws -> Void,
         restoreStandby: () throws -> Void,
         hasSafeInput: () -> Bool
     ) throws {
+        if microphone == .iPhone {
+            // A rejected request can leave preferredInput nil, so even "ready" needs a route check.
+            if self == .timedOut { try clearPreference() }
+            try Self.requireSelectedInput(microphone, inputs: inputs())
+            return
+        }
         guard self == .timedOut else { return }
         try clearPreference()
         try restoreStandby()
@@ -94,7 +108,7 @@ extension UnifiedAudioEngine {
         } catch {
             logMicrophone("inputRequestFailed", "port=\(wanted?.portType.rawValue ?? "none") "
                 + "error=\(DictationFailureMessage.diagnostic(for: error)) \(routeStateDescription())")
-            if usesBluetoothInput { throw error }
+            if usesBluetoothInput || microphone == .iPhone { throw error }
         }
         return wanted?.portType.rawValue
     }
@@ -106,10 +120,9 @@ extension UnifiedAudioEngine {
     /// In the background the warm state is released, because only the foreground may change
     /// the session: the keyboard gets no answer, opens Dictus, and the URL start finds the
     /// engine dead, which is what sends the user back to their app (#567).
-    func stopIfAnotherMicrophoneIsChosen() {
+    func stopIfAnotherMicrophoneIsChosen(_ microphone: AudioInputPreference) {
         guard isEngineRunning && !isRecording else { return }
         let session = AVAudioSession.sharedInstance()
-        let microphone = AudioInputPreference.current()
         // Automatic with nothing to undo: today's start, not one more question to iOS.
         guard microphone != .automatic || usesBluetoothInput || session.preferredInput != nil else { return }
         let route = AudioRouteSnapshot(
@@ -157,10 +170,11 @@ extension UnifiedAudioEngine {
         usesBluetoothInput = false
     }
 
-    func prepareInputAfterWait(_ result: MicrophoneWait) throws {
+    func prepareInputAfterWait(_ result: MicrophoneWait, microphone: AudioInputPreference) throws {
         let session = AVAudioSession.sharedInstance()
         let bluetooth = usesBluetoothInput
         try result.prepareForRecording(
+            microphone: microphone, inputs: { session.currentRoute.inputs.map(\.portType) },
             clearPreference: { try session.setPreferredInput(nil) },
             restoreStandby: restoreStandbyCategory,
             hasSafeInput: {
@@ -169,6 +183,11 @@ extension UnifiedAudioEngine {
                     && (!bluetooth || !inputs.contains { $0.portType == .bluetoothHFP })
             }
         )
+    }
+
+    /// A zero-sample failure can still have the capture flag set after the restart.
+    func stopFailedCapture() {
+        if isRecording { _ = collectSamples() }
     }
 
     /// The dictation is over: give the Bluetooth microphone back, and music its quality.
@@ -183,8 +202,6 @@ extension UnifiedAudioEngine {
     /// alive in the background.
     func leaveBluetoothInput(after event: String) {
         guard usesBluetoothInput else { return }
-        // A dictation that failed on a silent engine is over but was never collected.
-        if isRecording { _ = collectSamples() }
 
         guard UIApplication.shared.applicationState == .active else {
             releaseBluetoothSession(after: event)
