@@ -405,10 +405,14 @@ log "2. HEAD = origin/develop = $SHA ($SHORT), marketing version $VERSION"
 # --- 3. Already built? -------------------------------------------------------
 # Every integer build/NN tag is considered, not only the newest: the newest can sit on a
 # release branch while an older one already names develop's tip.
-TAGS_AT_HEAD=$(git -C "$REPO" tag --points-at "$SHA" -l 'build/*' | grep -E '^build/[0-9]+$' || true)
-HIGHEST_TAG_N=$(git -C "$REPO" tag -l 'build/*' | grep -E '^build/[0-9]+$' | sed 's#^build/##' | sort -n | tail -1)
+# One ref per line even with column.tag=always. An empty list is valid.
+TAGS_AT_HEAD=$(git -C "$REPO" for-each-ref --format='%(refname:strip=2)' --points-at "$SHA" 'refs/tags/build/*' \
+  | sed -n '/^build\/[1-9][0-9]*$/p') || fail "cannot list build tags at $SHORT"
+BUILD_NUMBERS=$(git -C "$REPO" for-each-ref --format='%(refname:strip=2)' 'refs/tags/build/*' \
+  | sed -n 's#^build/\([1-9][0-9]*\)$#\1#p' | sort -rn) || fail "cannot list build tags"
+HIGHEST_TAG_N=$(printf '%s\n' "$BUILD_NUMBERS" | sed -n '1p')
 HIGHEST_TAG_N=${HIGHEST_TAG_N:-0}
-for n in $(git -C "$REPO" tag -l 'build/*' | grep -E '^build/[0-9]+$' | sed 's#^build/##' | sort -rn); do
+for n in $BUILD_NUMBERS; do
   if git -C "$REPO" merge-base --is-ancestor "build/$n" "$SHA"; then PREV_TAG="build/$n"; break; fi
 done
 log "3. highest build tag: build/$HIGHEST_TAG_N; previous build on this line: ${PREV_TAG:-none}"
@@ -420,7 +424,7 @@ if [ -n "$TAGS_AT_HEAD" ]; then
   skip "$(echo "$TAGS_AT_HEAD" | tr '\n' ' ')already points to $SHORT, nothing new on develop"
   # Only a dry run gets here. So that it still shows the What to Test of this commit,
   # count the PRs from the build before the one at HEAD.
-  for n in $(git -C "$REPO" tag -l 'build/*' | grep -E '^build/[0-9]+$' | sed 's#^build/##' | sort -rn); do
+  for n in $BUILD_NUMBERS; do
     if [ "$(git -C "$REPO" rev-parse "build/$n^{commit}")" != "$SHA" ] \
        && git -C "$REPO" merge-base --is-ancestor "build/$n" "$SHA"; then PREV_TAG="build/$n"; break; fi
   done
@@ -482,14 +486,18 @@ fi
 NBN=$(run_timeout "$T_READ" "asc builds next-build-number" asc builds next-build-number \
   --app "$ASC_APP_ID" --platform IOS --output json 2>>"$LOG") \
   || fail "asc builds next-build-number failed (auth, network or a keychain prompt)"
-ASC_LATEST=$(printf '%s' "$NBN" | jq -r '.latestObservedBuildNumber // "0"')
-case "$ASC_LATEST" in ''|*[!0-9]*) fail "App Store Connect returned a non-integer latest build '$ASC_LATEST'" ;; esac
+ASC_LATEST=$(printf '%s' "$NBN" | jq -r '.latestObservedBuildNumber // empty' 2>/dev/null) \
+  || fail "cannot parse latestObservedBuildNumber from App Store Connect"
+case "$ASC_LATEST" in
+  ''|0*|*[!0-9]*) fail "App Store Connect must return a positive integer for latestObservedBuildNumber" ;;
+esac
 LATEST_INFO=$(run_timeout "$T_READ" "asc builds info" asc builds info --app "$ASC_APP_ID" \
   --build-number "$ASC_LATEST" --platform IOS --output json 2>>"$LOG" || true)
 ASC_LATEST_STATE=$(printf '%s' "$LATEST_INFO" | jq -r '.data.attributes.processingState // "unknown"' 2>/dev/null || echo unknown)
 # A claim (6b) holds a number from before its upload until its tag is pushed, and stays
 # after a failed run: that number is never reused. sed, not grep: none may exist yet.
-HIGHEST_CLAIM_N=$(git -C "$REPO" tag -l 'build-claim/*' | sed -n 's#^build-claim/\([0-9][0-9]*\)$#\1#p' | sort -n | tail -1)
+HIGHEST_CLAIM_N=$(git -C "$REPO" for-each-ref --format='%(refname:strip=2)' 'refs/tags/build-claim/*' \
+  | sed -n 's#^build-claim/\([1-9][0-9]*\)$#\1#p' | sort -n | tail -1) || fail "cannot list build claims"
 HIGHEST_CLAIM_N=${HIGHEST_CLAIM_N:-0}
 NN=$(( ASC_LATEST > HIGHEST_TAG_N ? ASC_LATEST : HIGHEST_TAG_N ))
 NN=$(( (NN > HIGHEST_CLAIM_N ? NN : HIGHEST_CLAIM_N) + 1 ))

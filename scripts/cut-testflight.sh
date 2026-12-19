@@ -4,7 +4,7 @@
 # What it does (deterministic, no room to forget a step):
 #   1. Verify we are on a clean `develop`, in sync with origin.
 #   2. Compute N = max(highest build number in App Store Connect, highest integer
-#      `build/N` or `build-claim/N` tag) + 1, after fetching the tags from origin. Same rule as step 6 of
+#      `build/N` or `build-claim/N` tag) + 1, including tags advertised by origin. Same rule as step 6 of
 #      nightly-testflight.sh. The number in develop's Info.plist is not used: the
 #      morning build never commits its bump, so that number is behind (#1275).
 #      Both sources are read again after the confirmation: if the number changed, or
@@ -110,27 +110,25 @@ if [ "$DRY_RUN" -eq 0 ]; then
   fi
 fi
 
-# Origin's tags too: the morning build pushes build/N from another checkout.
-REMOTE_TAGS=""
-if [ "$DRY_RUN" -eq 1 ]; then
-  # Read them without fetching: a fetch would create local tags.
-  if ! REMOTE_TAGS=$(git ls-remote --refs --tags origin 'refs/tags/build/*' 'refs/tags/build-claim/*'); then
-    echo "error: cannot list origin's tags (git ls-remote failed)." >&2
+# Read the branch and tags in one advertisement. Fetching would import tags even
+# on an ASC failure, and a divergent local tag could block the whole preflight.
+read_origin() {
+  if ! REMOTE_REFS=$(git ls-remote --refs origin refs/heads/develop 'refs/tags/build/*' 'refs/tags/build-claim/*'); then
+    echo "error: cannot list origin's refs (git ls-remote failed). Nothing was written." >&2
     exit 1
   fi
+  REMOTE_TIP=$(printf '%s\n' "$REMOTE_REFS" | awk '$2 == "refs/heads/develop" {print $1}')
   # Strip only the leading "<id><tab>refs/tags/": a nested name must stay whole.
-  REMOTE_TAGS=$(printf '%s\n' "$REMOTE_TAGS" | sed 's#^[0-9a-f]*[[:space:]]*refs/tags/##')
-else
-  if ! git fetch --quiet --tags origin develop; then
-    echo "error: git fetch from origin failed. Nothing was written." >&2
-    exit 1
-  fi
-  if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/develop)" ]; then
+  REMOTE_TAGS=$(printf '%s\n' "$REMOTE_REFS" | sed -n 's#^[0-9a-f]*[[:space:]]*refs/tags/##p')
+}
+
+read_origin
+if [ "$DRY_RUN" -eq 0 ]; then
+  START_TIP=$(git rev-parse HEAD)
+  if [ "$START_TIP" != "$REMOTE_TIP" ]; then
     echo "error: local develop is not in sync with origin/develop. Pull/push first." >&2
     exit 1
   fi
-  # Checked again after the prompt: the cut is made on this exact commit.
-  START_TIP=$(git rev-parse HEAD)
 fi
 
 # --- Compute the new build number -------------------------------------------
@@ -213,10 +211,7 @@ case "$ANSWER" in [yY]*) : ;; *) echo "Aborted."; exit 1 ;; esac
 
 # The prompt can wait a long time: read both sources again, and check that nothing
 # moved, before writing.
-if ! git fetch --quiet --tags origin develop; then
-  echo "error: git fetch from origin failed after the confirmation. Nothing was written." >&2
-  exit 1
-fi
+read_origin
 PROPOSED=$NEW_BUILD
 compute_number
 if [ "$NEW_BUILD" != "$PROPOSED" ]; then
@@ -226,7 +221,7 @@ if [ "$NEW_BUILD" != "$PROPOSED" ]; then
   exit 1
 fi
 require_free_tag
-if [ "$(git rev-parse origin/develop)" != "$START_TIP" ]; then
+if [ "$REMOTE_TIP" != "$START_TIP" ]; then
   echo "error: origin/develop moved while the prompt waited. Nothing was written." >&2
   echo "  Pull develop and run this again." >&2
   exit 1
