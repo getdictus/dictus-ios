@@ -44,6 +44,7 @@
 
 - **Never tap `onboarding.primary` on the language step** unless a download is wanted: it starts the model download. Jump past it with `set-default dictus.onboardingStep`.
 - `modelPreparation` downloads; `microphonePrompt` raises the system mic prompt; `firstDictation` records. Show them, do not complete them.
+- On a 13-inch iPad, launch at `firstDictation`, select Dictus and rotate to landscape. Type one character, then resize the window with the keyboard still docked. Check that the practice field retains focus and the character, and that Skip remains above the keyboard and advances the step (#983, #1311). In a short window the header yields to the field and the mic banner. Keep the input under three characters until testing Skip.
 - `firstDictation` reopens on the keyboard the device used last. To see the animation, long-press the globe (`Clavier suivant`) and pick an Apple keyboard; to see the banner, pick `Dictus, multilingue`. Typing three letters with the Dictus keyboard completes the step without a recording (Dictus keys are not in the accessibility tree: tap by coordinate).
 - On a fresh simulator, iOS's own keyboard tips (« Type français et anglais », swipe typing) cover the keyboard the first time it opens. Their `Continue` buttons come in pairs, so tap them by coordinate.
 - The 1 s fallback (« Touchez le champ… ») only shows when the focus fails, which a normal simulator run does not produce: neither Apple's nor Dictus's iPhone keyboard has a key that closes it.

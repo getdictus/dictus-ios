@@ -96,7 +96,7 @@ struct MainTabView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     /// Whether the root navigation is the sidebar rather than the tab bar: never on an
-    /// iPhone, never in today's iPad compatibility window (`AdaptiveLayout.isWide`).
+    /// iPhone or in a compact iPad window (`AdaptiveLayout.isWide`).
     private var usesSidebar: Bool {
         SidebarNavigationView.isUsed(
             experimentOn: ExperimentsMenu.value(iPadLayoutExperiment, default: false, on: .current),

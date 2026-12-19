@@ -52,9 +52,6 @@ public struct KeyboardFeatureSettings {
         /// On for everyone since 2.1 (Pierre, 2026-11-29, validated on build 51), like every
         /// default below marked "2.1": the switch moved from Experiments to the Keyboard page.
         public static let spatialAutocorrect = true
-        /// Off, and a Debug-only switch (#1178): Apple's iPad keyboard, built step by step
-        /// behind it (docs/research/ipad-keyboard/README.md, "## Plan").
-        public static let iPadLayout = false
         /// 2.1. Acts on a French or English keyboard only (`bilingualPair(for:)`).
         public static let bilingualAutocorrect = true
         /// On: Pierre's decision, 2026-11-24 (#609).
@@ -127,13 +124,6 @@ public struct KeyboardFeatureSettings {
     public var spatialAutocorrect: Bool {
         get { bool(SharedKeys.keyboardSpatialAutocorrect, default: Defaults.spatialAutocorrect) }
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardSpatialAutocorrect) }
-    }
-
-    /// The « Clavier iPad » switch, the stored choice only. Whether it acts is
-    /// `isIPadLayoutEffective(on:)`.
-    public var iPadLayout: Bool {
-        get { bool(SharedKeys.keyboardIPadLayout, default: Defaults.iPadLayout) }
-        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardIPadLayout) }
     }
 
     public var bilingualAutocorrect: Bool {
@@ -432,42 +422,6 @@ public struct KeyboardFeatureSettings {
     /// feature still on the Experiments page; none of the 2.1 features goes through it any more.
     public static func experiment(_ stored: Bool, default fallback: Bool, on channel: BuildChannel) -> Bool {
         ExperimentsMenu.value(stored, default: fallback, on: channel)
-    }
-
-    // MARK: - iPad keyboard
-
-    /// Whether the keyboard draws Apple's iPad keyboard (#1178, `PadKeyboardGeometry`): the
-    /// « Clavier iPad » switch, on iPad hardware, in a Debug build. Nothing reads it yet; the
-    /// keyboard starts to in K2 of the plan (docs/research/ipad-keyboard/README.md).
-    public func isIPadLayoutEffective(on device: DeviceCapabilities) -> Bool {
-        Self.isIPadLayoutEffective(store: store, on: device, in: configuration)
-    }
-
-    /// The same rule read straight from `store`, for the keyboard's layout pass. The model is
-    /// « Disposition iPhone Duo »'s (#1161), plus the hardware:
-    ///
-    /// - Not an iPad (`DeviceCapabilities.isIPad`, the identifier rule `HideKeyboardKey`
-    ///   uses): false, and the store is not read. Every iPhone keeps today's path, whatever
-    ///   is stored and whatever the build.
-    /// - A Release build (TestFlight and App Store): false, whatever is stored, and the store
-    ///   is not read either: the switch is shown in Debug builds only, so a Release build
-    ///   behaves as if nobody had touched it.
-    /// - A Debug build on an iPad: the stored switch, off when never written.
-    ///
-    /// WHY the hardware and not `userInterfaceIdiom`: the idiom follows the host app, `.phone`
-    /// in an iPhone-only app on an iPad (study, line 10); the identifier says iPad in both.
-    ///
-    /// `store` is an autoclosure, so the two "false" cases never touch it.
-    public static func isIPadLayoutEffective(
-        store: @autoclosure () -> UserDefaults = AppGroup.defaults,
-        on device: DeviceCapabilities,
-        in configuration: BuildConfiguration = .current
-    ) -> Bool {
-        guard device.isIPad else { return false }
-        switch configuration {
-        case .debug: return store().object(forKey: SharedKeys.keyboardIPadLayout) as? Bool ?? Defaults.iPadLayout
-        case .release: return false
-        }
     }
 
     // MARK: - Partner language
