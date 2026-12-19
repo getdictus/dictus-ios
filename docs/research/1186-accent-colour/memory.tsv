@@ -1,0 +1,7 @@
+build	run	pid	shown_once_MiB	peak_MiB	after_10_colour_changes_MiB	peak_MiB	after_10_more_appearances_MiB	peak_MiB
+base	1	20368	32.5	33.5	39.1	39.2	38.7	40.3
+proto	2	26798	32.3	33.2	32.4	33.2	32.2	33.7
+base	3	33288	32.6	33.5	32.6	33.5	39.0	40.6
+proto	4	39790	32.2	33.1	32.2	33.1	39.0	41.0
+base	5	46441	32.3	33.3	32.3	33.3	38.9	40.4
+proto	6	52700	32.3	33.3	32.3	33.3	39.3	40.9

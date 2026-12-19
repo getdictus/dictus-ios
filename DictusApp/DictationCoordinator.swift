@@ -65,6 +65,8 @@ class DictationCoordinator: ObservableObject {
     private var whisperKit: WhisperKit?
     /// Readable from `DictationCoordinator+EnginePolicy.swift`; written only here.
     private(set) var currentModelName: String?
+    /// The latest stopped dictation's model and stage, for its failure's log line (#1247).
+    private(set) var dictationRun: DictationRun?
     private var dictationTask: Task<Void, Never>?
 
     /// Fires ~1.5s into a recording to prewarm the Apple FM polish model (#141).
@@ -108,6 +110,17 @@ class DictationCoordinator: ObservableObject {
     /// second card for the same dictation. Nil when nothing was saved — an empty
     /// dictation, or a full history the record fell straight out of.
     var polishHandoffHistoryID: UUID?
+
+    /// The keyboard has left for a document this hand-off can no longer reach, and the
+    /// Island was parked on standby (#532). The hand-off stays open for the final post,
+    /// which brings the polished text to the card and the history, and shows the real
+    /// ending on the Island from that parked pill. The watchdog and a late
+    /// `polishWillRun` do not touch the parked pill. Cleared with `polishHandoffSession`.
+    var polishHandoffDisplayConcluded = false
+
+    /// The Island a keyboard hand-off drives (#532). The Live Activity in the app; a
+    /// recorder in the hosted tests, which read what the hand-off sends.
+    var handoffIsland: PolishHandoffIsland = LiveActivityManager.shared
 
     /// Which dictation the app is currently in. Moves when one starts and when one
     /// is abandoned -- see `DictationSessionGeneration` for why both matter.
@@ -596,7 +609,7 @@ class DictationCoordinator: ObservableObject {
     /// so the call would cost model residency in a backgrounded app for nothing.
     /// Keyboard-side prewarm was deliberately not added in its place: measured at
     /// 1.4% on PR #373, inside the spread of both arms, against holding a session in
-    /// a process under a ~50 MB ceiling while the user is still speaking.
+    /// a process under a memory ceiling (~177 MB measured on iPhone 15 Pro Max (#992), varies by device) while the user is still speaking.
     private func schedulePolishPrewarm() {
         guard dictationOrigin == .app else { return }
         polishPrewarmTask?.cancel()
@@ -664,6 +677,7 @@ class DictationCoordinator: ObservableObject {
 
         // New session supersedes any pending delayed reset (issue #60) and any
         // outstanding work from the previous one (#267).
+        logAbandonedDictation(reason: "superseded")
         sessionGeneration.beginSession()
         // Assigned after the duplicate guard above, so a rejected tap cannot
         // repoint a dictation that is already running at the other origin.
@@ -926,6 +940,8 @@ class DictationCoordinator: ObservableObject {
             return
         }
         isTranscribingInFlight = true
+        let run = DictationRun()
+        dictationRun = run
 
         dictationTask?.cancel()
         // The recording is ending; the prewarm (if it hasn't fired) is moot.
@@ -952,15 +968,24 @@ class DictationCoordinator: ObservableObject {
         LiveActivityManager.shared.startRecordingWatchdog()
 
         dictationTask = Task {
-            defer { self.isTranscribingInFlight = false }
+            defer {
+                self.isTranscribingInFlight = false
+                run.isOver = true
+            }
             do {
                 // Also where the engine goes quiet: it stays warm, and `collectSamples`
                 // mutes its input (#430), so there is no separate engine-stop step.
                 // Nil is a cancel (or another teardown) that took the recording during the
                 // post-roll: that path owns the status and the cleanup.
-                guard let samples = await audioEngine.collectSamples(
+                guard let recordedSamples = await audioEngine.collectSamples(
                     after: postRoll, sessionID: stopTrace?.sessionID ?? "app"
                 ) else { return }
+                #if DEBUG
+                // `-DictusDebugInjectAudio <wav>`: a simulator proof on known speech (#1068).
+                let samples = Self.injectedAudio(replacing: recordedSamples)
+                #else
+                let samples = recordedSamples
+                #endif
                 stopTrace?.log("samplesCollected")
 
                 guard !samples.isEmpty else {
@@ -1066,9 +1091,32 @@ class DictationCoordinator: ObservableObject {
                 // the back door #414 and #466 closed. With an empty vocabulary the
                 // transcript is handed straight back, which is why this wraps the
                 // call instead of adding a step of its own.
-                let transcript = DictationTranscript.corrected(
+                run.stage = .transcription
+                var transcript = DictationTranscript.corrected(
                     try await transcriptionService.transcribe(audioSamples: samples, languagePolicy: languagePolicy)
                 )
+                run.stage = .afterTranscription
+                // Numbers dictated in words, written in digits (#1068), behind its
+                // Experiments switch, off by default. Here for the vocabulary's reason: one
+                // call serves both origins, before the hand-off and before the polish. The
+                // language is the dictation's, or the keyboard's when the engine detects
+                // (Parakeet ignores the code; auto-detect passes none).
+                if KeyboardFeatureSettings().isSpokenNumbersToDigitsEffective {
+                    let before = transcript.text
+                    transcript = transcript.withSpokenNumbers(
+                        languageCode: languagePolicy.sttLanguageCode ?? languagePolicy.keyboardLanguage.rawValue
+                    )
+                    // Whether it changed the text, never the text: the log is exported.
+                    PersistentLog.log(.diagnosticProbe(
+                        component: "SpokenNumbers", instanceID: "dictation",
+                        action: transcript.text == before ? "unchanged" : "converted",
+                        details: "chars=\(before.count)->\(transcript.text.count)"
+                    ))
+                    #if DEBUG
+                    // Both texts in a Debug build's unified log, for the simulator proof.
+                    DictusLogger.app.info("SpokenNumbers raw=\(before, privacy: .public) final=\(transcript.text, privacy: .public)")
+                    #endif
+                }
                 // Counted here, for every user and both origins (#726): the keyboard's
                 // dictations transcribe in this process too, and this is the one line
                 // both tails below share. Counted once the transcript exists, so a
@@ -1130,6 +1178,12 @@ class DictationCoordinator: ObservableObject {
                     DictusLogger.app.error(
                         "Transcription failed: \(DictationFailureMessage.diagnostic(for: error), privacy: .public)")
                 }
+                // `TranscriptionService` writes `transcriptionFailed` for an error of its own.
+                // Any other one (a cancellation while waiting for the engine, a model load
+                // that never published, a step after the transcript) reached the user with
+                // no persistent line before #1247. Written before the session gate, like
+                // `recordingTooShort`: an abandoned run still failed.
+                logFailure(error, of: run)
                 // A cancelled task lands here, and so does one that failed for its
                 // own reasons after the session ended. Either way the failure
                 // belongs to a dictation that is over: writing `.failed` re-presents
@@ -1148,6 +1202,7 @@ class DictationCoordinator: ObservableObject {
         // `Task.cancel()` below is only a request -- neither WhisperKit nor Apple FM
         // promises to return promptly -- so the task can still finish seconds from
         // now, and this is what makes its outcome land nowhere.
+        logAbandonedDictation(reason: "cancelled")
         sessionGeneration.abandonSession()
         dictationTask?.cancel()
         dictationTask = nil
@@ -1248,23 +1303,9 @@ class DictationCoordinator: ObservableObject {
             }
         }
 
-        // The reverse pair (#361 decision 6). The keyboard runs the polish engine
-        // now, and sets its own `.processing` stage locally — it draws the overlay.
-        // What it cannot reach from its process is the Live Activity, so these two
-        // notifications carry that and nothing else.
-        DarwinNotificationCenter.addObserver(for: DarwinNotificationName.polishWillRun) { [weak self] in
-            DispatchQueue.main.async {
-                guard let self, let session = self.polishHandoffSession,
-                      self.mayReport(session, "keyboard processing stage") else { return }
-                LiveActivityManager.shared.transitionToProcessing()
-            }
-        }
-
-        DarwinNotificationCenter.addObserver(for: DarwinNotificationName.polishDidFinish) { [weak self] in
-            DispatchQueue.main.async {
-                self?.polishHandoffFinished()
-            }
-        }
+        // The reverse direction (#361 decision 6): the keyboard's polish hand-off
+        // reporting back. Registered next to the handlers it drives.
+        observeKeyboardPolishHandoff()
     }
 
     /// Forward waveform energy data to App Group for the keyboard extension to display.
@@ -1593,6 +1634,7 @@ extension DictationCoordinator {
         // as before the choice existed (`EffectiveSpeechEngine`). A preferred model is an
         // explicit request for that model, so it never resolves to Apple.
         if preferredModel == nil, case .apple(let code) = await AppleEngineAssets.effectiveEngine() {
+            if Self.isInsideEngineLoadForDictation { dictationRun?.model = AppleSpeechEngineIdentity.identifier }
             installAppleEngine(languageCode: code)
             return
         }
@@ -1604,6 +1646,10 @@ extension DictationCoordinator {
         let modelInfo = ModelInfo.forIdentifier(modelName)
         let engine = modelInfo?.engine ?? .whisperKit
 
+        // A dictation's own load only: a model picked while a dictation transcribes loads
+        // through here too, and that dictation is not using it (#1247).
+        if Self.isInsideEngineLoadForDictation { dictationRun?.model = modelName }
+
         switch engine {
         case .parakeet:
             try await ensureParakeetReady(modelName: modelName)
@@ -1611,6 +1657,9 @@ extension DictationCoordinator {
             // No iOS 16 fallback to write: the app's floor is iOS 17, which is also
             // FluidAudio 0.15.7's, and the catalogue hides Nemotron below it (#558).
             try await ensureNemotronReady(modelName: modelName)
+        case .cohere:
+            // iOS 17, like Nemotron: FluidAudio's floor and the catalogue's gate (#1164).
+            try await ensureCohereNanoReady(modelName: modelName)
         case .whisperKit, .apple:
             // `.apple` is unreachable here: no catalogue entry has that engine, and the
             // Apple choice was resolved above, before any model name.
@@ -1637,7 +1686,7 @@ private extension DictationCoordinator {
         let engine = AppleSpeechEngine(recognizer: recognizer, languageCode: languageCode)
         whisperKit = nil
         currentModelName = AppleSpeechEngineIdentity.identifier
-        transcriptionService.prepare(engine: engine)
+        transcriptionService.prepare(engine: engine, modelIdentifier: AppleSpeechEngineIdentity.identifier)
         AppleEngineAssets.log("engineInstalled", "engine=\(engine.engineName) lang=\(languageCode)")
     }
 
@@ -1709,11 +1758,22 @@ private extension DictationCoordinator {
                 DictusLogger.app.info("Initializing WhisperKit with model: \(modelName, privacy: .public)")
             }
 
+            // #897: the debug log names the audio encoder's compute units at every load,
+            // so a slow or stuck load on an A20 can be tied to the policy that ran.
+            let audioEncoderPolicy = DeviceCapabilities.current().audioEncoderComputePolicy(forModel: modelName)
+            PersistentLog.log(.diagnosticProbe(
+                component: "WhisperKitLoad",
+                instanceID: modelName,
+                action: "computePolicy",
+                details: "audioEncoder=\(audioEncoderPolicy.logLabel)"
+            ))
+
             let config = WhisperKitConfig(
                 model: modelName,
                 modelFolder: modelFolder.path,
-                // Issues #370/#612: pre-A14 chips need the audio encoder off the Neural Engine.
-                computeOptions: WhisperComputeOptions.current(),
+                // Issues #370/#612: pre-A14 chips need the audio encoder off the Neural Engine;
+                // #897: so does Turbo's on an A20 and later.
+                computeOptions: WhisperComputeOptions.options(for: audioEncoderPolicy),
                 verbose: false,
                 prewarm: true,
                 load: true,
@@ -1752,7 +1812,7 @@ private extension DictationCoordinator {
 
             // Share with TranscriptionService only — UnifiedAudioEngine doesn't need WhisperKit
             transcriptionService.prepare(whisperKit: kit)
-            transcriptionService.prepare(engine: whisperKitEngine)
+            transcriptionService.prepare(engine: whisperKitEngine, modelIdentifier: modelName)
 
             if #available(iOS 14.0, *) {
                 DictusLogger.app.info("WhisperKit ready with model: \(modelName, privacy: .public)")
@@ -1833,7 +1893,22 @@ private extension DictationCoordinator {
         )
     }
 
-    /// Load a FluidAudio engine (Parakeet or Nemotron) under the coordinator's rules.
+    /// Initialize the Cohere Transcribe 2 Nano engine (#1164). Nemotron's path, for
+    /// Nemotron's reasons: local-only load, one compile on the Neural Engine at a time.
+    @available(iOS 17.0, *)
+    func ensureCohereNanoReady(modelName: String) async throws {
+        if currentModelName == modelName, whisperKit == nil {
+            return
+        }
+        try await ensureFluidAudioEngineReady(
+            modelName: modelName,
+            component: "CohereNanoLoad",
+            installedDirectory: { CohereNanoEngine.installedModelDirectory() },
+            loadWarmedEngine: { try await self.warmedCohereNanoEngine(modelName: modelName) }
+        )
+    }
+
+    /// Load a FluidAudio engine (Parakeet, Nemotron or Cohere Nano) under the coordinator's rules.
     ///
     /// ONE PATH FOR BOTH (#558). It was Parakeet's alone, and every line of it answers an
     /// issue: the init lock (finding 2), the fail-fast on a missing cache (#249, #252), the
@@ -1927,7 +2002,7 @@ private extension DictationCoordinator {
             self.currentModelName = modelName
             self.clearAbandonedModel(ifMatches: modelName)
 
-            transcriptionService.prepare(engine: engine)
+            transcriptionService.prepare(engine: engine, modelIdentifier: modelName)
 
             if #available(iOS 14.0, *) {
                 DictusLogger.app.info("\(engine.engineName, privacy: .public) ready for model: \(modelName, privacy: .public)")
@@ -2030,6 +2105,7 @@ extension DictationCoordinator {
         // Same reasoning as `cancelDictation`: this teardown ends the session, so
         // the task must not report into it afterwards (#267). The `.failed` written
         // below is this handler speaking, not the task, and is not gated.
+        logAbandonedDictation(reason: "interrupted")
         sessionGeneration.abandonSession()
         dictationTask?.cancel()
         dictationTask = nil

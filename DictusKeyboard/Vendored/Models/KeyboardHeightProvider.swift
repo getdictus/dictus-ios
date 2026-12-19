@@ -43,7 +43,22 @@ struct KeyboardHeightProvider {
     ) -> CGFloat {
         let heights = heights(for: deviceContext, traitCollection: traitCollection)
         let isLandscape = deviceContext.isLandscape
-        let baseHeight = isLandscape ? heights.landscape : heights.portrait
+        // #1158: on the iPhone Duo with « Hauteurs iPhone Duo » on (Debug builds only, off by
+        // default), the four-row height Apple's rows need in the posture the keyboard is in.
+        // Anywhere else `posture` is nil and this is the height it always was.
+        let today = isLandscape ? heights.landscape : heights.portrait
+        let posture = duoPosture(for: deviceContext)
+        let baseHeight = DuoGridHeight.baseHeight(today: today, posture: posture)
+        if let posture {
+            let screen = KeyboardSceneOrientation.screenSize
+            PersistentLog.log(.diagnosticProbe(
+                component: "KeyboardHeightProvider",
+                instanceID: "",
+                action: "duoGridHeight",
+                details: "posture=\(posture.rawValue) base=\(baseHeight) today=\(today) rowCount=\(rowCount.map { "\($0)" } ?? "nil") "
+                    + "screen=\(Int(screen.width))x\(Int(screen.height))"
+            ))
+        }
 
         guard let rowCount = rowCount else {
             return baseHeight
@@ -58,6 +73,21 @@ struct KeyboardHeightProvider {
         }
 
         return adjustedHeight
+    }
+
+    /// The iPhone Duo posture whose grid height replaces this provider's own (#1158,
+    /// `DuoGridHeight`), or nil: not a foldable iPhone, « Hauteurs iPhone Duo » off (the
+    /// default, and always in Release), or the folded device turned.
+    ///
+    /// Any other iPhone stops at `isFoldable`: it reads neither the switch nor the screen.
+    /// The controller compares this with the posture the grid was built for, so a fold, an
+    /// unfold, a rotation or the switch rebuilds the grid when the height moves.
+    static func duoPosture(for deviceContext: DeviceContext) -> KeyPlaneDuoPosture? {
+        DuoGridHeight.posture(
+            isFoldable: deviceContext.isFoldable,
+            enabled: KeyboardFeatureSettings.isDuoGridHeightsEffective(),
+            screen: KeyboardSceneOrientation.screenSize
+        )
     }
 
     private static func heights(for deviceContext: DeviceContext, traitCollection: UITraitCollection) -> KeyboardHeight {

@@ -18,6 +18,11 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     /// KeyboardViewController.deinit; the singleton makes the leak benign.
     private let suggestionState = SuggestionState.shared
 
+    /// This controller's own `hasFullAccess`, for its toolbar's banner and its paste
+    /// offer (#1301): never another instance's, whatever `KeyboardState.controller` points
+    /// at. Lazy because `hasFullAccess` is not readable from a stored property's default.
+    private lazy var fullAccess = KeyboardFullAccess(controllerID: controllerID, isGranted: hasFullAccess)
+
     /// The giellakbd-ios UICollectionView keyboard, added as a direct UIKit subview.
     /// WHY not wrapped in UIViewRepresentable: SwiftUI recreates representable views
     /// on state changes, which would destroy/rebuild the UICollectionView and lose
@@ -55,6 +60,32 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     /// inner panel they do not, and without this marker the grid would keep its portrait
     /// height inside a keyboard declared at the landscape height. nil = never built yet.
     private var builtLandscape: Bool?
+
+    /// The iPhone Duo posture the grid's height was chosen for (#1158), nil when none applies:
+    /// not a Duo, or « Hauteurs iPhone Duo » off, so nil everywhere by default. A fold, an
+    /// unfold or the switch can move the height without moving the orientation (the cover and
+    /// the open panel turned are both portrait), so `reloadIfOrientationChanged` compares it too.
+    private var builtDuoPosture: KeyPlaneDuoPosture?
+
+    /// When this controller last began a size transition and last left the screen, in
+    /// `systemUptime` seconds (#1200). Together they tell iOS re-presenting the keyboard after
+    /// a rotation from a real new appearance; see `KeyboardRepresentation`.
+    private var lastTransitionAt: TimeInterval?
+    private var lastDisappearedAt: TimeInterval?
+
+    /// What the current appearance stands for (#1200): `.transition` when it is iOS putting the
+    /// keyboard back after a rotation, fold or unfold, which keeps the page; `.appearance`
+    /// otherwise, which opens on the letters (#889). Set at the top of `viewWillAppear`.
+    private var appearanceRebuild: KeyboardRebuild = .appearance
+
+    /// The field the keyboard types into, to tell a move to another field with the keyboard
+    /// up (#1222): see `KeyboardFieldSwitch`.
+    private var fieldSwitch = KeyboardFieldSwitch()
+
+    /// The field the suggestion row was computed in (#1285): see `SuggestionRowField`.
+    /// Static because the row is (`SuggestionState.shared`): the controller that appears
+    /// in the next app is not the one the row was typed through.
+    private static var suggestionRowField = SuggestionRowField()
 
     /// Delegate adapter that translates giellakbd-ios key events into Dictus actions.
     private var bridge: DictusKeyboardBridge?
@@ -141,8 +172,15 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     /// rather than one that is observed.
     private var didCountIntoLiveCensus = false
 
+    /// Ghost-overlay probes (build 77): when `viewDidLoad` ran, and whether this instance
+    /// has written its first-render line. Written once; the first-layout line rides on
+    /// `isFirstLayoutPass`.
+    private var viewDidLoadAt: CFTimeInterval = 0
+    private var didLogFirstRootRender = false
+
     override func viewDidLoad() {
         super.viewDidLoad()
+        viewDidLoadAt = CACurrentMediaTime()
         PersistentLog.source = "KBD"
         // #23. The swizzle is installed before `main` by a load-time constructor. This is
         // a retry for the case where the private class was not yet loaded then, and it
@@ -202,6 +240,7 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         let needsGlobe = needsInputModeSwitchKey
         builtNeedsGlobe = needsGlobe
         (builtNumberRow, builtLandscape) = (KeyboardLayouts.drawsDigitRow, DeviceContext.current.isLandscape)
+        builtDuoPosture = KeyboardHeightProvider.duoPosture(for: DeviceContext.current)
         let definition = KeyboardLayouts.current(needsGlobe: needsGlobe)
         let theme = Theme.current(for: traitCollection)
         let keyboard = GiellaKeyboardView(definition: definition, theme: theme)
@@ -224,9 +263,11 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         // the View struct creates a strong ref cycle through UIHostingController that
         // prevents stale controllers from deiniting across app-switches (#134).
         // The view accesses the controller through KeyboardState.shared.controller
-        // (weak), which is set in viewWillAppear below.
+        // (weak), which is set in viewWillAppear below. Full Access is the exception
+        // (#1301): that reference may point at another instance, or at none.
         let rootView = KeyboardRootView(
             controllerID: controllerID,
+            fullAccess: fullAccess,
             suggestionState: suggestionState,
             bridge: keyBridge,
             onLanguageChanged: { [weak self] newLang in
@@ -234,6 +275,11 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
             },
             onLayoutChanged: { [weak self] layout, language in
                 self?.handleLayoutChange(layout, for: language)
+            },
+            onFirstRender: { [weak self] presented in
+                guard let self, !self.didLogFirstRootRender else { return }
+                self.didLogFirstRootRender = true
+                self.logFirstFrame("firstRootRender", mode: presented, showsOverlay: presented == .recording)
             }
         )
         let hosting = UIHostingController(rootView: rootView)
@@ -391,6 +437,9 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         // to appear is the one on screen; see `KeyboardSceneOrientation`.
         KeyboardSceneOrientation.track(self)
 
+        // #1200: a re-presentation after a rotation keeps the page; read before anything below.
+        noteAppearanceKind()
+
         // #530: a new appearance is a new input context — iOS builds the proxy's
         // mirror afresh, so whatever it was over-reporting is gone and the surplus
         // accounting starts from zero. This is a reset, not the thing that makes the
@@ -454,6 +503,7 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         // has to be in place first. Nothing in the registration path reads it, so the
         // swap is an ordering change and not a behavioural one.
         KeyboardState.shared.controller = self
+        fullAccess.refresh(hasFullAccess)
         KeyboardState.shared.registerControllerAppearance(controllerID: controllerID)
         hasAppeared = true
         isAttached = true
@@ -480,18 +530,24 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         // moment we can find out. Same guarded shape as the globe above: the rebuild is a full
         // ~200 ms UICollectionView teardown, so it only runs when the answer actually moved.
         // With the setting off the value is false in both orientations and this never fires.
-        reloadIfNumberRowChanged(trigger: "viewWillAppear")
+        reloadIfNumberRowChanged(trigger: "viewWillAppear", rebuild: appearanceRebuild)
 
         // #982: the grid built in viewDidLoad may have read a different orientation than the
         // window scene now gives (iPhone Duo inner panel). Checked after the number row, whose
         // rebuild, if it ran, already refreshed the marker, so this never rebuilds twice.
-        reloadIfOrientationChanged()
+        reloadIfOrientationChanged(rebuild: appearanceRebuild)
 
         // Experiments (spatial autocorrect #1011, swipe typing #948): their switches live in
         // the app, so an appearance is the first moment a change can be seen. Off, swipe
         // typing leaves the view with no swipe controller and the space bar asks the spatial
         // decoder nothing.
         bridge?.refreshExperiments(trigger: "viewWillAppear")
+        // #1222: the field this appearance is in, a re-presentation's included.
+        noteFieldOnAppearance()
+        // #1285: KeyboardRootView.onAppear checked the clipboard before the controller
+        // above was wired, and an app switch never flips isKeyboardVisible, so this is
+        // the first check that can read Full Access for this keyboard.
+        postPasteOfferMoment(.controllerAttached)
 
         // (Re)subscribe to the keyboard area mode here, not in viewDidLoad.
         // WHY: iOS caches UIInputViewController instances across app-switches and
@@ -578,8 +634,11 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         }
 
         // Back to the letters if the keyboard was hidden on 123 or #+= (#889), before
-        // the shift state below is computed for the letters page.
-        bridge?.showLettersOnAppearance()
+        // the shift state below is computed for the letters page. Not when iOS is only
+        // putting the keyboard back after a rotation, fold or unfold (#1200).
+        if !appearanceRebuild.keepsPage {
+            bridge?.showLettersOnAppearance()
+        }
 
         // Set initial shift state based on the text field's autocapitalization setting.
         // WHY here and not viewDidLoad: The textDocumentProxy is not fully connected
@@ -620,6 +679,9 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         let lang = AppGroup.defaults.string(forKey: SharedKeys.language) ?? "fr"
         suggestionState.setLanguage(lang)
 
+        // #1186: the accent colour, reread at each appearance and live on the app's ping.
+        AccentRefresh.shared.keyboardWillAppear()
+
         PersistentLog.log(.diagnosticProbe(
             component: "KeyboardViewController",
             instanceID: controllerID,
@@ -655,6 +717,10 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         // We log both sizes and constraint constants so we can detect priority mismatches
         // where iOS imposed a different height than we asked for.
         logLayoutSnapshot(action: "viewDidAppear_settled")
+
+        // #982: `viewWillAppear` may have run outside a window (the re-presentation after a
+        // rotation), so its orientation was not the scene's. The view is in a window now.
+        if isOnScreen { reloadIfOrientationChanged(rebuild: appearanceRebuild) }
 
         // #281: record which text field we settled into. Emitted here rather than
         // from viewWillAppear because reading the proxy costs a synchronous round
@@ -695,6 +761,13 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         super.viewDidLayoutSubviews()
         if isFirstLayoutPass {
             isFirstLayoutPass = false
+            // What the UIKit layer shows at this instance's first layout: the overlay
+            // needs the hosting visible, the area in `.recording` and this instance its
+            // owner (the guard in `handleDictationStatusChange`).
+            let mode = KeyboardState.shared.areaMode
+            let showsOverlay = mode == .recording && hostingController?.view.isHidden == false
+                && KeyboardState.shared.activeControllerID == controllerID
+            logFirstFrame("firstLayout", mode: mode, showsOverlay: showsOverlay)
             // Defer constraint installation to the next runloop turn so we
             // don't mutate constraints inside iOS's own layout pass. Upstream
             // comment: "If this is removed, iPhone 5s glitches before finding
@@ -703,6 +776,23 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
                 self?.installInputViewHeightConstraint()
             }
         }
+    }
+
+    /// Ghost overlay (build 77): the recording overlay seen for a few milliseconds on an
+    /// opening keyboard, with every logged status idle. One line per instance at its first
+    /// SwiftUI render and its first layout, so the next capture says whether this process
+    /// could have drawn it. State only, nothing from the field.
+    private func logFirstFrame(_ action: String, mode: KeyboardAreaMode, showsOverlay: Bool) {
+        let state = KeyboardState.shared
+        let hosting = hostingController.map { ObjectIdentifier($0).debugDescription } ?? "nil"
+        let storedStatus = AppGroup.defaults.string(forKey: SharedKeys.dictationStatus) ?? "nil"
+        let sinceLoadMs = Int((CACurrentMediaTime() - viewDidLoadAt) * 1000)
+        PersistentLog.log(.diagnosticProbe(
+            component: "KeyboardViewController",
+            instanceID: controllerID,
+            action: action,
+            details: "controllerID=\(controllerID) hosting=\(hosting) status=\(state.dictationStatus.rawValue) storedStatus=\(storedStatus) mode=\(mode.rawValue) areaMode=\(state.areaMode.rawValue) showsOverlay=\(showsOverlay) live=\(KeyboardLifecycleProbe.liveCount) sinceLoadMs=\(sinceLoadMs)"
+        ))
     }
 
     /// Installs the 999-priority height constraint on kbInputView. Called once
@@ -769,6 +859,7 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         // We are off screen from here on, whether or not we keep ownership below
         // (#260): a detached controller must not adopt an ownerless dictation.
         isAttached = false
+        lastDisappearedAt = ProcessInfo.processInfo.systemUptime // #1200
 
         // A finger held on backspace when iOS takes the keyboard away never produces a
         // touchesEnded, and the repeat timer was cleared by nothing else (#390).
@@ -776,6 +867,8 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         stopMemoryTick()
         // What Adaptive touch learned reaches its file before iOS may end the process (#1014).
         AdaptiveTouchSwitch.save()
+        // The session's counts, for the Adaptive touch / retro measurement.
+        TypingSessionLog.end()
 
         // Restore system gesture recognizer delay (be a good citizen)
         restoreWindowGestureDelay()
@@ -903,8 +996,11 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     /// when this method is entered. `size` here is the input view's, not the screen's, so
     /// it cannot stand in for it either.
     ///
-    /// With the number row off, `drawsDigitRow` is false in both orientations, the guard
-    /// inside never opens, and this override adds nothing but a `super` call.
+    /// With the number row off, `drawsDigitRow` is false in both orientations and the number
+    /// row's check never opens. The orientation's does since #982: the grid height differs
+    /// between orientations even with four rows, and a fold or unfold on the iPhone Duo is
+    /// that case every time. Both are guarded by a real mismatch, so a transition that changes
+    /// neither (an iPad resize, a hot rotation back and forth) rebuilds nothing.
     ///
     /// WHY the `isOnScreen` guard: iOS caches UIInputViewController instances and rarely
     /// deallocates them (#128), so a rotation must not be taken as licence for a stale
@@ -914,9 +1010,20 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     /// mismatch. `onScreen=` is logged so a device capture can say which controllers got here.
     override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
         super.viewWillTransition(to: size, with: coordinator)
+        // #1200: on or off screen, iOS may follow this with a re-presentation of this controller.
+        lastTransitionAt = ProcessInfo.processInfo.systemUptime
+        PersistentLog.log(.diagnosticProbe(
+            component: "KeyboardViewController",
+            instanceID: controllerID,
+            action: "viewWillTransition",
+            details: "to=\(Int(size.width))x\(Int(size.height)) onScreen=\(isOnScreen)"
+        ))
         coordinator.animate(alongsideTransition: nil) { [weak self] _ in
             guard let self, self.isOnScreen else { return }
-            self.reloadIfNumberRowChanged(trigger: "rotation")
+            // A rotation, fold or unfold keeps the page and caps lock, as Apple's does (#982).
+            self.reloadIfNumberRowChanged(trigger: "rotation", rebuild: .transition)
+            // #982: after the number row, whose rebuild refreshes the marker, so never twice.
+            self.reloadIfOrientationChanged(rebuild: .transition)
         }
     }
 
@@ -1012,7 +1119,7 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
             // grid was built from, so a log where it disagrees with the height is the #331
             // failure mode (five rows in a four-row box, or the reverse). screen= is still
             // UIScreen.main; orientSource= says whether landscape= came from the window
-            // scene or fell back to that screen (#982).
+            // scene, from the last one read (`lastScene`), or from that screen (#982).
             details: "grid=\(keyGridHeight) total=\(total) screen=\(Int(screen.width))x\(Int(screen.height)) landscape=\(deviceContext.isLandscape) numberRow=\(KeyboardLayouts.drawsDigitRow) \(KeyboardSceneOrientation.probeDetails)"
         ))
         return total
@@ -1299,6 +1406,9 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         // A sent message empties the field under the same documentIdentifier (#872).
         bridge?.hostTextChanged()
         bridge?.noteAdaptiveHostChange()
+        // Another field with the keyboard up: back to the letters, before the shift below is
+        // computed for them (#1222).
+        showLettersIfFieldSwitched(trigger: "textDidChange")
         // When text changes externally (paste, cursor move, autocorrect by host app),
         // recheck autocapitalization. This ensures shift state stays correct even when
         // the user moves the cursor to a different position in the text.
@@ -1324,6 +1434,11 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         KeyboardState.shared.revalidateDictationUndo()
         // A caret the user moved: what Adaptive touch follows may be gone (#1014).
         bridge?.noteAdaptiveHostChange()
+        // Some hosts move focus between fields without emitting textDidChange (#1222, as
+        // above). Only then is the shift computed here, for the letters.
+        if showLettersIfFieldSwitched(trigger: "selectionDidChange") {
+            bridge?.updateCapitalization()
+        }
         // Some hosts move focus between fields without emitting textDidChange.
         // Re-read the field's input traits so the autocorrect/suggestions policy
         // matches the newly-focused field (#200).
@@ -1421,7 +1536,7 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     ///
     /// `trigger` names the caller in the log so a device capture says whether the change was
     /// noticed on appearance or on rotation.
-    private func reloadIfNumberRowChanged(trigger: String) {
+    private func reloadIfNumberRowChanged(trigger: String, rebuild: KeyboardRebuild = .appearance) {
         let drawsDigitRow = KeyboardLayouts.drawsDigitRow
         guard builtNumberRow != drawsDigitRow else { return }
 
@@ -1432,19 +1547,25 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
             details: "trigger=\(trigger) built=\(builtNumberRow.map(String.init(describing:)) ?? "nil") "
                 + "current=\(drawsDigitRow) landscape=\(DeviceContext.current.isLandscape) onScreen=\(isOnScreen)"
         ))
-        reloadKeyboardLayout()
+        reloadKeyboardLayout(for: rebuild)
     }
 
     /// Destroys the current GiellaKeyboardView and creates a new one
     /// with the current language and layout preferences from App Group.
-    private func reloadKeyboardLayout() {
+    ///
+    /// `rebuild` says whether the page on screen (123, `#+=`, caps lock, shift) is put back
+    /// on the new grid: only for a rotation, fold or unfold (#982, `KeyboardRebuild`). The
+    /// shift and symbols state the bridge keeps (`isManualShift`, caps lock before 123)
+    /// lives on the bridge, which outlives the grid, so the page is all that has to move.
+    private func reloadKeyboardLayout(for rebuild: KeyboardRebuild = .keysChanged) {
         guard let kbInputView = inputView else { return }
+        let keptPage = rebuild.pageToRestore(giellaKeyboard?.page)
 
         PersistentLog.log(.diagnosticProbe(
             component: "KeyboardViewController",
             instanceID: controllerID,
             action: "reloadLayout_begin",
-            details: "status=\(KeyboardState.shared.dictationStatus.rawValue) oldHosting=\(hostingHeightConstraint?.constant ?? -1) oldHeight=\(heightConstraint?.constant ?? -1) inputBounds=\(Int(kbInputView.bounds.width))x\(Int(kbInputView.bounds.height))"
+            details: "rebuild=\(rebuild.rawValue) keptPage=\(keptPage.map { "\($0)" } ?? "none") status=\(KeyboardState.shared.dictationStatus.rawValue) oldHosting=\(hostingHeightConstraint?.constant ?? -1) oldHeight=\(heightConstraint?.constant ?? -1) inputBounds=\(Int(kbInputView.bounds.width))x\(Int(kbInputView.bounds.height))"
         ))
 
         // Remove old keyboard. Stop its auto-repeat first: this controller and its
@@ -1459,10 +1580,14 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         let needsGlobe = needsInputModeSwitchKey
         builtNeedsGlobe = needsGlobe
         (builtNumberRow, builtLandscape) = (KeyboardLayouts.drawsDigitRow, DeviceContext.current.isLandscape)
+        builtDuoPosture = KeyboardHeightProvider.duoPosture(for: DeviceContext.current)
         let definition = KeyboardLayouts.current(needsGlobe: needsGlobe)
         let theme = Theme.current(for: traitCollection)
         let keyboard = GiellaKeyboardView(definition: definition, theme: theme)
         keyboard.translatesAutoresizingMaskIntoConstraints = false
+        if let keptPage {
+            keyboard.page = keptPage
+        }
 
         // Re-wire the bridge
         bridge?.keyboardView = keyboard
@@ -1566,22 +1691,155 @@ extension KeyboardViewController {
     /// Rebuilds the grid when it was built in another orientation than the keyboard's window
     /// scene now reports (#982), and only then.
     ///
-    /// Called from `viewWillAppear` only. A live rotation is left to `viewWillTransition`, which
-    /// behaves as it did before #982; this covers the one moment the orientation source itself
-    /// changes, from `UIScreen.main` (no window yet) to the window scene. On an ordinary iPhone
-    /// both give the same answer and this never fires (measured: no `orientationMismatchReload`
-    /// in portrait, landscape or rotation runs on an iPhone 17 simulator).
-    private func reloadIfOrientationChanged() {
+    /// Called from `viewWillAppear`, where the grid built in `viewDidLoad` meets the window
+    /// scene; from `viewWillTransition`'s completion, so a rotation, fold or unfold with the
+    /// number row off gets the other orientation's grid height too; and once from
+    /// `viewDidAppear`, in case `viewWillAppear` ran outside a window. The last two are guarded
+    /// by `isOnScreen` at the call site (#128), and every call by a real mismatch: the rebuild
+    /// sets the declared height (#166), so it never runs for nothing.
+    private func reloadIfOrientationChanged(rebuild: KeyboardRebuild = .appearance) {
         let orientation = KeyboardSceneOrientation.current
-        guard let builtLandscape, builtLandscape != orientation.isLandscape else { return }
+        // #1158: nil on every device but a Duo with its heights switch on, where it is nil too
+        // when built, so the condition is the orientation's alone anywhere else.
+        let duoPosture = KeyboardHeightProvider.duoPosture(for: DeviceContext.current)
+        guard let builtLandscape, builtLandscape != orientation.isLandscape || builtDuoPosture != duoPosture else { return }
 
         PersistentLog.log(.diagnosticProbe(
             component: "KeyboardViewController",
             instanceID: controllerID,
             action: "orientationMismatchReload",
             details: "built=\(builtLandscape) current=\(orientation.isLandscape) source=\(orientation.source.rawValue) "
-                + "onScreen=\(isOnScreen)"
+                + "onScreen=\(isOnScreen) rebuild=\(rebuild.rawValue) "
+                + "duoPosture=\(builtDuoPosture?.rawValue ?? "nil")>\(duoPosture?.rawValue ?? "nil")"
         ))
-        reloadKeyboardLayout()
+        reloadKeyboardLayout(for: rebuild)
+    }
+}
+
+// MARK: - Re-presentation after a rotation (#1200)
+
+// An extension for the same reason as the one above: the class body's length.
+extension KeyboardViewController {
+
+    /// Decides what this appearance stands for (#1200), from when this controller last began
+    /// a size transition and last left the screen (`KeyboardRepresentation`), and logs it.
+    ///
+    /// After some rotations iOS takes the keyboard off screen and puts the same controller
+    /// straight back (every turn of the iPhone Duo's open panel). That appearance is part of
+    /// the rotation: it keeps the page #982's rebuild kept, instead of opening on the letters
+    /// as a real appearance does (#889). `rebuild=` and both intervals are logged so a device
+    /// capture can say which kind each appearance was.
+    fileprivate func noteAppearanceKind() {
+        let now = ProcessInfo.processInfo.systemUptime
+        let sinceTransition = lastTransitionAt.map { now - $0 }
+        let sinceDisappearance = lastDisappearedAt.map { now - $0 }
+        appearanceRebuild = KeyboardRepresentation.rebuild(
+            sinceTransition: sinceTransition, sinceDisappearance: sinceDisappearance)
+        PersistentLog.log(.diagnosticProbe(
+            component: "KeyboardViewController",
+            instanceID: controllerID,
+            action: "appearanceKind",
+            details: "rebuild=\(appearanceRebuild.rawValue) "
+                + "sinceTransition=\(sinceTransition.map { String(format: "%.3f", $0) } ?? "nil") "
+                + "sinceDisappearance=\(sinceDisappearance.map { String(format: "%.3f", $0) } ?? "nil") "
+                + "page=\(giellaKeyboard.map { "\($0.page)" } ?? "none")"
+        ))
+    }
+}
+
+// MARK: - Letters on a field change (#1222)
+
+extension KeyboardViewController {
+
+    /// Takes the field this appearance is in as the one the keyboard types into. A
+    /// re-presentation after a turn (#1200) takes the same field again, so the turn is never
+    /// read as a field change.
+    fileprivate func noteFieldOnAppearance() {
+        let document = currentDocument()
+        fieldSwitch.appeared(in: document)
+        // #1285: the baseline above is now this field, so no later callback can see the
+        // move from the field the row was typed in. Same-field re-presentations keep it.
+        dropSuggestionsFromAnotherField(document, trigger: "viewWillAppear")
+        PersistentLog.log(.diagnosticProbe(
+            component: "KeyboardViewController",
+            instanceID: controllerID,
+            action: "fieldBaseline",
+            details: "doc=\(Self.shortDocument(fieldSwitch.document)) rebuild=\(appearanceRebuild.rawValue)"
+        ))
+    }
+
+    /// Drops the suggestion row when it was computed in another field than `document`
+    /// (#1285): above Paste it would hide a recent copy here until a keystroke.
+    ///
+    /// - Returns: whether the keyboard is in another field than the row's.
+    @discardableResult
+    private func dropSuggestionsFromAnotherField(_ document: String?, trigger: String) -> Bool {
+        let rowField = Self.suggestionRowField.document
+        guard Self.suggestionRowField.entered(document) else { return false }
+        let hadRow = !suggestionState.suggestions.isEmpty
+        if !PasteOfferMoment.fieldEntered.keepsSuggestions {
+            suggestionState.clearDroppingPending()
+        }
+        PersistentLog.log(.diagnosticProbe(
+            component: "KeyboardViewController",
+            instanceID: controllerID,
+            action: "suggestionRowLeft",
+            details: "trigger=\(trigger) from=\(Self.shortDocument(rowField)) "
+                + "to=\(Self.shortDocument(document)) hadRow=\(hadRow)"
+        ))
+        return true
+    }
+
+    /// Sends the keyboard back to the letters when the host now edits another document than
+    /// the one it was last seen in (`KeyboardFieldSwitch`, `KeyboardPageEvent.fieldSwitched`),
+    /// as Apple's keyboard does. The reset is #889's, with its #504 state.
+    ///
+    /// - Returns: whether the field changed, so a caller that computes no shift of its own
+    ///   can compute it for the letters.
+    @discardableResult
+    fileprivate func showLettersIfFieldSwitched(trigger: String) -> Bool {
+        let document = currentDocument()
+        let previous = fieldSwitch.document
+        // #1285: the row describes the word typed in the field just left. Asked of the
+        // row's own field, not of `fieldSwitch`, which adopts the first known field after
+        // an appearance that read none without calling it a change.
+        let leftRowField = dropSuggestionsFromAnotherField(document, trigger: trigger)
+        let switched = fieldSwitch.hostChanged(document: document)
+        if switched || leftRowField {
+            postPasteOfferMoment(.fieldEntered)
+        }
+        guard switched else { return false }
+        let page = giellaKeyboard.map { "\($0.page)" } ?? "none"
+        if !KeyboardPageEvent.fieldSwitched.keepsPage {
+            bridge?.showLettersOnAppearance()
+        }
+        PersistentLog.log(.diagnosticProbe(
+            component: "KeyboardViewController",
+            instanceID: controllerID,
+            action: "fieldSwitch",
+            details: "trigger=\(trigger) from=\(Self.shortDocument(previous)) "
+                + "to=\(Self.shortDocument(fieldSwitch.document)) page=\(page)"
+        ))
+        return true
+    }
+
+    /// Asks the toolbar to re-check the Paste offer (#1285). The root view only acts on it
+    /// while its controller owns the keyboard area.
+    fileprivate func postPasteOfferMoment(_ moment: PasteOfferMoment) {
+        NotificationCenter.default.post(
+            name: .dictusPasteOfferMoment,
+            object: self,
+            userInfo: [Notification.Name.dictusPasteOfferMomentKey: moment]
+        )
+    }
+
+    /// The document the proxy edits, nil before the host session exists (the shim never traps).
+    private func currentDocument() -> String? {
+        DictusTextProxyIdentity.documentIdentifier(of: textDocumentProxy)?.uuidString
+    }
+
+    /// The first 8 characters of a document identifier, enough to tell fields apart in a log.
+    private static func shortDocument(_ document: String?) -> String {
+        document.map { String($0.prefix(8)) } ?? "nil"
     }
 }

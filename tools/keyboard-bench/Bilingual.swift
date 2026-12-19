@@ -170,6 +170,10 @@ final class CheckingCorrector: Corrector {
     func committedAcrossSpace(_ repaired: String) {
         keyboard.commitAcrossSpace(repaired)
     }
+
+    func retroactiveRules(previous: String, word: String) -> [ContextualHomograph] {
+        keyboard.retroactiveRules(previous: previous, word: word)
+    }
 }
 
 /// Runs `body`, then puts back the active language and the layouts it set in the

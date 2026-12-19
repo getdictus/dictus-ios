@@ -10,7 +10,7 @@ import WhisperKit
 /// Dictus initialises WhisperKit at four sites (DictationCoordinator, ModelManager,
 /// TranscriptionService, WhisperKitEngine). A copy of the rule at each one is a copy
 /// that can drift, and the one that drifts is the one that silently puts an iPhone 11
-/// back on the Neural Engine. All four call `current()`.
+/// back on the Neural Engine. All four call `current(forModel:)`.
 ///
 /// WHY it can return nil rather than always building an options object:
 /// `WhisperKitConfig.computeOptions` is optional and every site passes nothing today.
@@ -19,9 +19,11 @@ import WhisperKit
 /// so no default can be accidentally restated wrongly here.
 enum WhisperComputeOptions {
 
-    /// Compute options for the current device, or nil to keep WhisperKit's own default.
-    static func current() -> ModelComputeOptions? {
-        options(for: DeviceCapabilities.current().audioEncoderComputePolicy)
+    /// Compute options for `modelIdentifier` on the current device, or nil to keep
+    /// WhisperKit's own default. The model matters since #897: on an A20 and later the
+    /// Turbo audio encoder leaves the Neural Engine, every other model keeps it.
+    static func current(forModel modelIdentifier: String) -> ModelComputeOptions? {
+        options(for: DeviceCapabilities.current().audioEncoderComputePolicy(forModel: modelIdentifier))
     }
 
     /// Pure mapping, split out so it can be reasoned about without reading the device.

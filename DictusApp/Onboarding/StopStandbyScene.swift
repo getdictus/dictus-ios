@@ -534,9 +534,9 @@ private struct SceneMicButton: View {
     var body: some View {
         Image(systemName: "mic.fill")
             .font(.system(size: 14, weight: .semibold))
-            .foregroundColor(.white)
+            .foregroundColor(.dictusOnAccent)
             .frame(width: diameter, height: diameter)
-            .background(Circle().fill(Color.dictusAccent))
+            .background(Circle().fill(Color.dictusAccentSurface))
     }
 }
 
@@ -564,7 +564,7 @@ private struct SceneLogoBars: View {
         switch index {
         case 1:
             return AnyShapeStyle(LinearGradient(
-                colors: [.dictusGradientStart, .dictusGradientEnd], startPoint: .top, endPoint: .bottom
+                colors: [.dictusAccentSurfaceGradientStart, .dictusAccentSurfaceGradientEnd], startPoint: .top, endPoint: .bottom
             ))
         case 0:
             return AnyShapeStyle(Color.white.opacity(0.45))

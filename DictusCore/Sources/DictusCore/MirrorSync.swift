@@ -131,6 +131,12 @@ public final class MirrorSyncState {
     /// edits do not account for. Every automatic counting site refuses while it is set.
     public var isSuspect: Bool { surplus > 0 }
 
+    /// True while a surplus sits dormant behind a boundary this keyboard wrote
+    /// (`noteBoundaryInserted`). The sites that count only the current word ignore it, since
+    /// it lies behind them; a site that counts across that boundary, into the word before
+    /// (`RetroactiveCountingSite`, #980), must refuse while it is set.
+    public var hasDormantSurplus: Bool { dormantSurplus > 0 }
+
     /// When the current suspect period began. The DEBUG report of how long suspicion
     /// lasts is what makes refusal acceptable rather than the session-long blackout of
     /// the first attempt — the captures measure it at 0.4 to 2.9 seconds.

@@ -121,7 +121,7 @@ private struct MicHalo: View {
             Circle()
                 .fill(
                     LinearGradient(
-                        colors: [.dictusAccentHighlight, .dictusGradientEnd],
+                        colors: [.dictusAccentSurfaceGradientStart, .dictusAccentSurfaceGradientEnd],
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -130,7 +130,7 @@ private struct MicHalo: View {
                 .shadow(color: .dictusAccent.opacity(0.35), radius: 16, y: 6)
             Image(systemName: "mic")
                 .font(.system(size: 36, weight: .medium))
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.dictusOnAccent)
         }
         .accessibilityHidden(true)
     }

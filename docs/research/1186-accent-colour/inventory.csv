@@ -1,0 +1,58 @@
+file,screen,dictusAccent,dictusAccentHighlight,dictusGradientStart,dictusGradientEnd,total_in_code,in_comments
+DictusApp/Views/MainTabView.swift,App-wide tint,1,0,0,0,1,0
+DictusCore/Sources/DictusCore/Design/DictusColors.swift,Declaration,1,1,1,1,4,0
+DictusApp/Views/HistoryView.swift,History,3,0,0,0,3,1
+DictusApp/Views/TranscriptionDetailView.swift,History,2,0,0,0,2,0
+DictusApp/Views/HomeSmartModeRing.swift,Home,3,0,0,1,4,0
+DictusApp/Views/HomeView.swift,Home,2,0,1,1,4,0
+DictusApp/Views/ProBannerView.swift,Home,4,2,0,0,6,0
+DictusApp/Views/SwipeUpHintView.swift,Home,3,0,0,0,3,0
+DictusApp/VoiceNotes/VoiceNoteCardView.swift,Home,5,0,0,0,5,0
+DictusApp/VoiceNotes/VoiceNoteStackView.swift,Home,1,0,0,0,1,0
+DictusKeyboard/Views/KeyboardPanelView.swift,Keyboard,1,0,0,0,1,0
+DictusKeyboard/Views/KeyboardWaveformView.swift,Keyboard,0,0,1,0,1,0
+DictusKeyboard/Views/RecordingOverlay.swift,Keyboard,2,0,0,0,2,0
+DictusKeyboard/Views/SmartModeFanView.swift,Keyboard,2,0,1,1,4,0
+DictusKeyboard/Views/SuggestionBarView.swift,Keyboard,4,0,0,0,4,0
+DictusKeyboard/Views/ToolbarView.swift,Keyboard,11,0,1,1,13,0
+DictusKeyboard/Views/VoiceNoteReaderView.swift,Keyboard,2,0,0,0,2,0
+DictusApp/Views/AppleEngineCardView.swift,Models,4,0,0,0,4,0
+DictusApp/Views/GaugeBarView.swift,Models,1,1,0,0,2,0
+DictusApp/Views/ModelCardView.swift,Models,7,1,0,0,8,0
+DictusApp/Views/ModelLanguageDetailView.swift,Models,1,0,0,0,1,0
+DictusApp/Views/ModelLoadingOverlay.swift,Models,2,0,0,0,2,0
+DictusApp/Views/ModelPreparationParts.swift,Models,3,0,0,0,3,0
+DictusApp/Onboarding/AppleIntelligencePage.swift,Onboarding,8,0,0,0,8,0
+DictusApp/Onboarding/AppleModelPreparationPage.swift,Onboarding,3,0,0,0,3,0
+DictusApp/Onboarding/FullAccessExplainerPage.swift,Onboarding,3,0,0,0,3,0
+DictusApp/Onboarding/GlobeKeyTutorialPage.swift,Onboarding,8,0,0,0,8,0
+DictusApp/Onboarding/HistoryScene.swift,Onboarding,1,0,0,0,1,0
+DictusApp/Onboarding/KeyboardSetupPage.swift,Onboarding,6,0,0,0,6,0
+DictusApp/Onboarding/LanguageSetupPage.swift,Onboarding,3,0,0,0,3,0
+DictusApp/Onboarding/MicPermissionPage.swift,Onboarding,4,1,0,1,6,0
+DictusApp/Onboarding/ModelDownloadPage.swift,Onboarding,3,0,0,0,3,0
+DictusApp/Onboarding/OnboardingScenePage.swift,Onboarding,1,0,0,0,1,0
+DictusApp/Onboarding/OnboardingShell.swift,Onboarding,8,0,0,0,8,0
+DictusApp/Onboarding/SettingsChecklistPictureCard.swift,Onboarding,1,0,0,0,1,0
+DictusApp/Onboarding/SmartModePickPage.swift,Onboarding,9,0,0,0,9,0
+DictusApp/Onboarding/SmartModesScene.swift,Onboarding,7,0,1,0,8,0
+DictusApp/Onboarding/StopStandbyScene.swift,Onboarding,4,0,1,1,6,0
+DictusApp/Onboarding/VocabularyScene.swift,Onboarding,7,0,0,0,7,0
+DictusApp/Onboarding/VoiceNotesScene.swift,Onboarding,3,0,0,0,3,0
+DictusApp/Onboarding/WelcomePage.swift,Onboarding,1,0,0,0,1,0
+DictusApp/Views/PaywallSalesSections.swift,Paywall,7,0,1,1,9,0
+DictusApp/Views/PaywallView.swift,Paywall,8,1,0,0,9,0
+DictusApp/Views/ProTrialAnnouncementView.swift,Paywall,2,4,1,1,8,0
+DictusApp/Views/ProTrialPaywallSections.swift,Paywall,3,0,0,0,3,0
+DictusApp/Views/ProFeatureSceneSheet.swift,Pro hub,1,0,0,0,1,0
+DictusApp/Views/ProHubSections.swift,Pro hub,7,1,1,1,10,0
+DictusApp/Views/RecordingView.swift,Recording,1,0,0,0,1,0
+DictusApp/Views/SwipeBackOverlayView.swift,Recording,6,0,1,0,7,0
+DictusApp/Views/SettingsView.swift,Settings,2,0,0,0,2,0
+DictusApp/Views/SmartModeListView.swift,Settings,4,0,0,0,4,0
+DictusShare/ShareStatusView.swift,Share extension,1,2,0,0,3,0
+DictusCore/Sources/DictusCore/Design/AnimatedMicButton.swift,Shared component,4,1,0,0,5,0
+DictusCore/Sources/DictusCore/Design/BrandWaveform.swift,Shared component,0,0,1,0,1,1
+DictusCore/Sources/DictusCore/Design/DictusIconTile.swift,Shared component,2,0,0,0,2,0
+DictusCore/Sources/DictusCore/Design/DictusLogo.swift,Shared component,0,0,1,1,2,0
+DictusCore/Sources/DictusCore/Design/ProcessingAnimation.swift,Shared component,0,0,1,1,2,0

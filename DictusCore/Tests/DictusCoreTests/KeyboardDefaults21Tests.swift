@@ -114,16 +114,16 @@ final class KeyboardDefaults21Tests: XCTestCase {
         }
     }
 
-    /// Adaptive touch ships in 2.1 as an opt-in experiment (Pierre, 2026-12-02): off by
-    /// default on every build, and its page is in the App Store build too.
-    func testAdaptiveTouchStaysAnExperimentOffByDefault() {
-        XCTAssertFalse(KeyboardFeatureSettings.Defaults.adaptiveTouch)
+    /// Adaptive touch shipped in 2.1 as an opt-in experiment (Pierre, 2026-12-02), and left
+    /// the Experiments menu on for everyone on 2026-12-18: on by default on every build.
+    /// Since #1203 the Experiments page is in test builds only.
+    func testAdaptiveTouchIsOnByDefaultOnEveryBuild() {
         for channel in [BuildChannel.testBuild, .appStore] {
             for configuration in [BuildConfiguration.debug, .release] {
                 let untouched = KeyboardFeatureSettings(store: defaults, channel: channel, configuration: configuration)
-                XCTAssertFalse(untouched.isAdaptiveTouchEffective, "\(channel) \(configuration)")
+                XCTAssertTrue(untouched.isAdaptiveTouchEffective, "\(channel) \(configuration)")
             }
-            XCTAssertTrue(KeyboardFeatureSettings.isExperimentsPageVisible(on: channel), "\(channel)")
+            XCTAssertEqual(KeyboardFeatureSettings.isExperimentsPageVisible(on: channel), channel == .testBuild, "\(channel)")
         }
     }
 }

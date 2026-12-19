@@ -28,6 +28,12 @@ import Foundation
 /// English context choice, the letter before the apostrophe, the paste pill, the suggestion
 /// bar's look and the delete swipe from here.
 ///
+/// Five former Experiments switches have no switch and no key any more (Pierre, 2026-12-18:
+/// validated, always on for everyone): Adaptive touch, which still acts only on top of
+/// spatial autocorrect (`isAdaptiveTouchEffective`), the retroactive correction (#980),
+/// predictive key targets (#949), the trackpad's one-finger rule (#950) and simultaneous
+/// fingers (#1089). Their keys are retired (`SharedKeys.retiredKeys`).
+///
 /// WHY "absent means default" is also what keeps a user's choice when a default changes
 /// (2.1 turned nine of them on): a switch the user flipped is stored, true or false, and a
 /// stored value always wins; only a key that was never written follows the new default.
@@ -46,8 +52,9 @@ public struct KeyboardFeatureSettings {
         /// On for everyone since 2.1 (Pierre, 2026-11-29, validated on build 51), like every
         /// default below marked "2.1": the switch moved from Experiments to the Keyboard page.
         public static let spatialAutocorrect = true
-        /// Still an experiment: off, and on the Experiments page only.
-        public static let adaptiveTouch = false
+        /// Off, and a Debug-only switch (#1178): Apple's iPad keyboard, built step by step
+        /// behind it (docs/research/ipad-keyboard/README.md, "## Plan").
+        public static let iPadLayout = false
         /// 2.1. Acts on a French or English keyboard only (`bilingualPair(for:)`).
         public static let bilingualAutocorrect = true
         /// On: Pierre's decision, 2026-11-24 (#609).
@@ -70,6 +77,18 @@ public struct KeyboardFeatureSettings {
         public static let englishContractions = true
         /// 2.1 (#1078, Pierre, 2026-11-30).
         public static let frenchEverydayWords = true
+        /// Still an experiment (#1068, Titus, 2026-12-08): off, and on the Experiments page
+        /// only. A dictation feature, read by DictusApp.
+        public static let spokenNumbersToDigits = false
+        /// Off, and a Debug-only switch (#1157, Pierre, 2026-12-07): the iPhone Duo's own key
+        /// plane, still to be checked on a device.
+        public static let duoKeyPlane = false
+        /// Off, and a Debug-only switch of its own (#1158, Pierre, 2026-12-07): the iPhone Duo's
+        /// grid heights, which set the keyboard's declared height (#166).
+        public static let duoGridHeights = false
+        /// Joined (#1190): the ☰ panel's choice before the user makes one. No switch gates it
+        /// any more (Pierre, 2026-12-14): every foldable iPhone offers the choice.
+        public static let duoSplitSelected = false
     }
 
     private let store: UserDefaults
@@ -110,10 +129,11 @@ public struct KeyboardFeatureSettings {
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardSpatialAutocorrect) }
     }
 
-    /// The user's choice only. Whether it has an effect is `isAdaptiveTouchEffective`.
-    public var adaptiveTouch: Bool {
-        get { bool(SharedKeys.keyboardAdaptiveTouch, default: Defaults.adaptiveTouch) }
-        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardAdaptiveTouch) }
+    /// The « Clavier iPad » switch, the stored choice only. Whether it acts is
+    /// `isIPadLayoutEffective(on:)`.
+    public var iPadLayout: Bool {
+        get { bool(SharedKeys.keyboardIPadLayout, default: Defaults.iPadLayout) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardIPadLayout) }
     }
 
     public var bilingualAutocorrect: Bool {
@@ -171,17 +191,47 @@ public struct KeyboardFeatureSettings {
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardFrenchEverydayWords) }
     }
 
+    /// The user's choice only. Whether it acts is `isSpokenNumbersToDigitsEffective`.
+    public var spokenNumbersToDigits: Bool {
+        get { bool(SharedKeys.dictationSpokenNumbersToDigits, default: Defaults.spokenNumbersToDigits) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.dictationSpokenNumbersToDigits) }
+    }
+
+    /// The user's choice only. Whether it acts is `isDuoKeyPlaneEffective`.
+    public var duoKeyPlane: Bool {
+        get { bool(SharedKeys.keyboardDuoKeyPlane, default: Defaults.duoKeyPlane) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardDuoKeyPlane) }
+    }
+
+    /// The user's choice only. Whether it acts is `isDuoGridHeightsEffective`.
+    public var duoGridHeights: Bool {
+        get { bool(SharedKeys.keyboardDuoGridHeights, default: Defaults.duoGridHeights) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardDuoGridHeights) }
+    }
+
+    /// The ☰ panel's « Séparé » (true) or « Joint » (false). It splits the keyboard only on the
+    /// Duo open upright (`DuoSplitKeyboard.applies`); nothing else reads it.
+    public var duoSplitSelected: Bool {
+        get { bool(SharedKeys.keyboardDuoSplitSelected, default: Defaults.duoSplitSelected) }
+        nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardDuoSplitSelected) }
+    }
+
     // MARK: - Rules
 
-    /// Whether Adaptive touch acts: its Experiments switch, off by default and the user's
-    /// choice on every build since 2.1 (Pierre, 2026-12-02), and only while spatial
-    /// autocorrect acts too — it moves the key centres the spatial decoder reads, so
-    /// without the decoder it has nothing to act on. The decoder as it acts
-    /// (`isSpatialAutocorrectEffective`), not its stored switch: in Release the decoder is
-    /// always on, whatever is stored. The keyboard reads it at each appearance
+    /// Whether Adaptive touch acts: always on, on every build, with no switch (Pierre,
+    /// 2026-12-18), but only while spatial autocorrect acts too — it moves the key centres
+    /// the spatial decoder reads, so without the decoder it has nothing to act on. The
+    /// decoder as it acts (`isSpatialAutocorrectEffective`), not its stored switch: in
+    /// Release the decoder is always on, whatever is stored, so only a Debug build with
+    /// spatial autocorrect turned off idles it. The keyboard reads it at each appearance
     /// (`AdaptiveTouchRuntime.refresh`).
-    public var isAdaptiveTouchEffective: Bool {
-        Self.experiment(adaptiveTouch, default: Defaults.adaptiveTouch, on: channel) && isSpatialAutocorrectEffective
+    public var isAdaptiveTouchEffective: Bool { isSpatialAutocorrectEffective }
+
+    /// Whether dictated numbers are written in digits (`SpokenNumbers`, #1068): its
+    /// Experiments switch, off by default. DictusApp reads it once per dictation, right after
+    /// the transcript exists (`DictationTranscript.withSpokenNumbers`).
+    public var isSpokenNumbersToDigitsEffective: Bool {
+        Self.experiment(spokenNumbersToDigits, default: Defaults.spokenNumbersToDigits, on: channel)
     }
 
     /// Spatial autocorrect as it acts in this build, from a stored value the caller already
@@ -193,28 +243,16 @@ public struct KeyboardFeatureSettings {
         alwaysOnInRelease(stored, in: configuration)
     }
 
-    /// The same rule on values the caller already holds — the screen's `@AppStorage`
-    /// bindings, which redraw on change where a read of the store would not. The channel
-    /// is left out: the screen exists only where the stored switches act.
-    public static func isAdaptiveTouchEffective(adaptiveTouch: Bool, spatialAutocorrect: Bool) -> Bool {
-        adaptiveTouch && spatialAutocorrect
-    }
-
     /// Whether the app shows its Experiments page: on every build since 2.1, the App Store
     /// one included (Pierre, 2026-12-02: adaptive touch ships as an opt-in experiment).
     /// From 2026-11-24 to then it was test builds (Debug, TestFlight) only.
     public var isExperimentsPageVisible: Bool { Self.isExperimentsPageVisible(on: channel) }
 
-    /// The rule behind `isExperimentsPageVisible`.
-    ///
-    /// WHY it still takes a `BuildChannel`: a future experiment may again be meant for
-    /// test builds only, and the channel is the one detection the app and the keyboard
-    /// share (#861). Both channels answer true today, so the keyboard's view of the
-    /// channel, which may read `.appStore` from a TestFlight install, changes nothing.
+    /// The rule behind `isExperimentsPageVisible`. Since #1203 it is `ExperimentsMenu`'s:
+    /// test builds (Debug, TestFlight) only, the App Store build never, whatever the summary
+    /// above says of 2.1.
     public static func isExperimentsPageVisible(on channel: BuildChannel) -> Bool {
-        switch channel {
-        case .testBuild, .appStore: return true
-        }
+        ExperimentsMenu.isVisible(on: channel)
     }
 
     // MARK: - Experiments as the keyboard applies them
@@ -328,6 +366,59 @@ public struct KeyboardFeatureSettings {
         }
     }
 
+    /// The iPhone Duo key plane (#1157, `KeyPlaneGeometry.forKeyboard`): the stored switch in a
+    /// Debug build, off in Release. The keyboard reads it each time it lays out its keys.
+    public var isDuoKeyPlaneEffective: Bool { Self.offInRelease(duoKeyPlane, in: configuration) }
+
+    /// The same rule read straight from `store`, for the keyboard's layout pass, which runs
+    /// on every page change: a Release build reads nothing at all, not even the channel
+    /// `forKeyboard` would read.
+    public static func isDuoKeyPlaneEffective(
+        store: @autoclosure () -> UserDefaults = AppGroup.defaults,
+        in configuration: BuildConfiguration = .current
+    ) -> Bool {
+        offInRelease(
+            store().object(forKey: SharedKeys.keyboardDuoKeyPlane) as? Bool ?? Defaults.duoKeyPlane,
+            in: configuration
+        )
+    }
+
+    /// The iPhone Duo grid heights (#1158, `DuoGridHeight`): the stored switch in a Debug
+    /// build, off in Release. The keyboard reads it each time it computes its height.
+    ///
+    /// WHY a switch of its own and not « Disposition iPhone Duo » (#1157): this one moves the
+    /// declared height (#166), the zone that has regressed three times, and the key plane does
+    /// not. Apart, a device test can turn the heights off and keep the plane, and tell which
+    /// of the two a fault comes from; each one alone is safe (the plane falls back to its even
+    /// grid where the grid is too short, and a taller grid keeps its keys at the bottom).
+    public var isDuoGridHeightsEffective: Bool { Self.offInRelease(duoGridHeights, in: configuration) }
+
+    /// The same rule read straight from `store`, for the keyboard's height computation: a
+    /// Release build reads nothing at all.
+    public static func isDuoGridHeightsEffective(
+        store: @autoclosure () -> UserDefaults = AppGroup.defaults,
+        in configuration: BuildConfiguration = .current
+    ) -> Bool {
+        offInRelease(
+            store().object(forKey: SharedKeys.keyboardDuoGridHeights) as? Bool ?? Defaults.duoGridHeights,
+            in: configuration
+        )
+    }
+
+    /// A Debug-only switch for a change still being checked: the stored switch in a Debug
+    /// build, off in a Release build (TestFlight and App Store), whatever is stored. The
+    /// opposite of `alwaysOnInRelease(_:in:)`, which is for features that ship.
+    ///
+    /// WHY off rather than the stored value: the switch is shown in Debug builds only, so a
+    /// Release build must behave as if nobody had touched it, byte for byte as before the
+    /// change. `stored` is an autoclosure, so Release never reads the store.
+    public static func offInRelease(_ stored: @autoclosure () -> Bool, in configuration: BuildConfiguration) -> Bool {
+        switch configuration {
+        case .debug: return stored()
+        case .release: return false
+        }
+    }
+
     /// Whether a space may correct the word at all: the general Autocorrect switch, and a
     /// field that allows it (`HostFieldPolicy`). The keyboard's space path asks this before
     /// any correction runs, so with the switch off none of the features above acts,
@@ -336,11 +427,47 @@ public struct KeyboardFeatureSettings {
         autocorrect && hostAllowsAutocorrect
     }
 
-    /// An Experiments switch as it acts: `stored` where the page exists, `fallback` where it
-    /// does not. For a feature still on the Experiments page; none of the 2.1 features
-    /// goes through it any more.
+    /// An Experiments switch as it acts: `stored` in a test build, `fallback` (its default)
+    /// in the App Store build, whatever is stored (`ExperimentsMenu.value`, #1203). For a
+    /// feature still on the Experiments page; none of the 2.1 features goes through it any more.
     public static func experiment(_ stored: Bool, default fallback: Bool, on channel: BuildChannel) -> Bool {
-        isExperimentsPageVisible(on: channel) ? stored : fallback
+        ExperimentsMenu.value(stored, default: fallback, on: channel)
+    }
+
+    // MARK: - iPad keyboard
+
+    /// Whether the keyboard draws Apple's iPad keyboard (#1178, `PadKeyboardGeometry`): the
+    /// « Clavier iPad » switch, on iPad hardware, in a Debug build. Nothing reads it yet; the
+    /// keyboard starts to in K2 of the plan (docs/research/ipad-keyboard/README.md).
+    public func isIPadLayoutEffective(on device: DeviceCapabilities) -> Bool {
+        Self.isIPadLayoutEffective(store: store, on: device, in: configuration)
+    }
+
+    /// The same rule read straight from `store`, for the keyboard's layout pass. The model is
+    /// « Disposition iPhone Duo »'s (#1161), plus the hardware:
+    ///
+    /// - Not an iPad (`DeviceCapabilities.isIPad`, the identifier rule `HideKeyboardKey`
+    ///   uses): false, and the store is not read. Every iPhone keeps today's path, whatever
+    ///   is stored and whatever the build.
+    /// - A Release build (TestFlight and App Store): false, whatever is stored, and the store
+    ///   is not read either: the switch is shown in Debug builds only, so a Release build
+    ///   behaves as if nobody had touched it.
+    /// - A Debug build on an iPad: the stored switch, off when never written.
+    ///
+    /// WHY the hardware and not `userInterfaceIdiom`: the idiom follows the host app, `.phone`
+    /// in an iPhone-only app on an iPad (study, line 10); the identifier says iPad in both.
+    ///
+    /// `store` is an autoclosure, so the two "false" cases never touch it.
+    public static func isIPadLayoutEffective(
+        store: @autoclosure () -> UserDefaults = AppGroup.defaults,
+        on device: DeviceCapabilities,
+        in configuration: BuildConfiguration = .current
+    ) -> Bool {
+        guard device.isIPad else { return false }
+        switch configuration {
+        case .debug: return store().object(forKey: SharedKeys.keyboardIPadLayout) as? Bool ?? Defaults.iPadLayout
+        case .release: return false
+        }
     }
 
     // MARK: - Partner language

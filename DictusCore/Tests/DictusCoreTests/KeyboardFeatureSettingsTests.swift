@@ -32,7 +32,6 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
     /// it. Pinned here so a rename is a decision, not an accident.
     func testTheKeysAreTheAgreedStrings() {
         XCTAssertEqual(SharedKeys.keyboardSpatialAutocorrect, "dictus.keyboard.spatialAutocorrect")
-        XCTAssertEqual(SharedKeys.keyboardAdaptiveTouch, "dictus.keyboard.adaptiveTouch")
         XCTAssertEqual(SharedKeys.keyboardBilingualAutocorrect, "dictus.keyboard.bilingualAutocorrect")
         XCTAssertEqual(SharedKeys.keyboardPartnerLanguage, "dictus.keyboard.partnerLanguage")
         XCTAssertEqual(SharedKeys.keyboardDeleteWordSwipe, "dictus.keyboard.deleteWordSwipe")
@@ -52,7 +51,6 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
     func testAnUntouchedInstallReadsTheAgreedDefaults() {
         let fresh = settings()
         XCTAssertTrue(fresh.spatialAutocorrect, "on since 2.1")
-        XCTAssertFalse(fresh.adaptiveTouch, "still an experiment")
         XCTAssertTrue(fresh.bilingualAutocorrect, "on since 2.1")
         XCTAssertTrue(fresh.deleteWordSwipe, "Delete-word swipe is on by default (#609)")
         XCTAssertTrue(fresh.swipeTyping, "on since 2.1")
@@ -64,7 +62,6 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
     func testAnUntouchedInstallReadsDefaultsAndWritesNothing() {
         let fresh = settings()
         XCTAssertEqual(fresh.spatialAutocorrect, KeyboardFeatureSettings.Defaults.spatialAutocorrect)
-        XCTAssertEqual(fresh.adaptiveTouch, KeyboardFeatureSettings.Defaults.adaptiveTouch)
         XCTAssertEqual(fresh.bilingualAutocorrect, KeyboardFeatureSettings.Defaults.bilingualAutocorrect)
         XCTAssertEqual(fresh.deleteWordSwipe, KeyboardFeatureSettings.Defaults.deleteWordSwipe)
         XCTAssertEqual(fresh.swipeTyping, KeyboardFeatureSettings.Defaults.swipeTyping)
@@ -78,7 +75,6 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
     func testEverySwitchReadsBackWhatWasWritten() {
         let writer = settings()
         writer.spatialAutocorrect = true
-        writer.adaptiveTouch = true
         writer.bilingualAutocorrect = true
         writer.deleteWordSwipe = false
         writer.swipeTyping = true
@@ -87,7 +83,6 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
         // A second instance on the same store, the way the keyboard reads what the app wrote.
         let reader = settings()
         XCTAssertTrue(reader.spatialAutocorrect)
-        XCTAssertTrue(reader.adaptiveTouch)
         XCTAssertTrue(reader.bilingualAutocorrect)
         XCTAssertFalse(reader.deleteWordSwipe)
         XCTAssertTrue(reader.swipeTyping)
@@ -104,49 +99,35 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
 
     // MARK: - Adaptive touch
 
-    func testAdaptiveTouchIsEffectiveOnlyWithTheSpatialDecoder() {
-        func rule(_ adaptive: Bool, _ spatial: Bool) -> Bool {
-            KeyboardFeatureSettings.isAdaptiveTouchEffective(adaptiveTouch: adaptive, spatialAutocorrect: spatial)
+    /// Pierre, 2026-12-18: Adaptive touch has no switch and acts on every build, the App
+    /// Store one included, on an untouched install.
+    func testAdaptiveTouchActsOnEveryBuildWithNoSwitch() {
+        for channel in [BuildChannel.testBuild, .appStore] {
+            for configuration in [BuildConfiguration.debug, .release] {
+                let untouched = KeyboardFeatureSettings(store: defaults, channel: channel, configuration: configuration)
+                XCTAssertTrue(untouched.isAdaptiveTouchEffective, "\(channel) \(configuration)")
+            }
         }
-        XCTAssertTrue(rule(true, true))
-        XCTAssertFalse(rule(true, false), "no decoder, nothing for the key centres to act on")
-        XCTAssertFalse(rule(false, true))
-        XCTAssertFalse(rule(false, false))
     }
 
-    /// In Debug, where spatial autocorrect follows its switch.
-    func testTheStoredSwitchesFollowTheSameRule() {
-        let stored = KeyboardFeatureSettings(store: defaults, channel: .testBuild, configuration: .debug)
-        stored.adaptiveTouch = true
-        stored.spatialAutocorrect = false
-        XCTAssertFalse(stored.isAdaptiveTouchEffective)
-        XCTAssertTrue(stored.adaptiveTouch, "the user's choice is kept while it has no effect")
-        stored.spatialAutocorrect = true
-        XCTAssertTrue(stored.isAdaptiveTouchEffective)
+    /// It still acts only with the spatial decoder: in Debug, where spatial autocorrect
+    /// follows its switch, turning the decoder off idles it.
+    func testAdaptiveTouchActsOnlyWithTheSpatialDecoder() {
+        let debug = KeyboardFeatureSettings(store: defaults, channel: .testBuild, configuration: .debug)
+        debug.spatialAutocorrect = false
+        XCTAssertFalse(debug.isAdaptiveTouchEffective, "no decoder, nothing for the key centres to act on")
+        debug.spatialAutocorrect = true
+        XCTAssertTrue(debug.isAdaptiveTouchEffective)
     }
 
-    /// The Experiments page is on every build since 2.1: the App Store build follows the switch.
-    func testAdaptiveTouchFollowsItsSwitchOnTheAppStoreChannel() {
-        let appStore = settings(.appStore)
-        appStore.adaptiveTouch = true
-        appStore.spatialAutocorrect = true
-        XCTAssertTrue(appStore.isAdaptiveTouchEffective, "the App Store build follows a stored true")
-        XCTAssertTrue(settings(.testBuild).isAdaptiveTouchEffective)
-        appStore.adaptiveTouch = false
-        XCTAssertFalse(appStore.isAdaptiveTouchEffective)
-    }
-
-    /// A TestFlight build is a Release build on the test channel: Adaptive touch follows its
-    /// Experiments switch, and spatial autocorrect is always on there, so a stored spatial
-    /// off left from before 2.1 does not cut it. Default off.
-    func testOnTestFlightAdaptiveTouchFollowsItsSwitchOverTheAlwaysOnDecoder() {
-        let testFlight = KeyboardFeatureSettings(store: defaults, channel: .testBuild, configuration: .release)
-        XCTAssertFalse(testFlight.isAdaptiveTouchEffective, "off by default")
-        testFlight.spatialAutocorrect = false
-        testFlight.adaptiveTouch = true
-        XCTAssertTrue(testFlight.isAdaptiveTouchEffective)
-        let appStore = KeyboardFeatureSettings(store: defaults, channel: .appStore, configuration: .release)
-        XCTAssertTrue(appStore.isAdaptiveTouchEffective, "the App Store build follows the switch since 2.1")
+    /// A Release build (TestFlight, App Store) keeps the decoder on whatever is stored, so a
+    /// stored spatial off left from before 2.1 does not idle Adaptive touch there.
+    func testInReleaseAStoredSpatialOffDoesNotIdleAdaptiveTouch() {
+        for channel in [BuildChannel.testBuild, .appStore] {
+            let release = KeyboardFeatureSettings(store: defaults, channel: channel, configuration: .release)
+            release.spatialAutocorrect = false
+            XCTAssertTrue(release.isAdaptiveTouchEffective, "\(channel)")
+        }
     }
 
     // MARK: - Partner language
@@ -260,10 +241,10 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
 
     // MARK: - Experiments page
 
-    /// Since 2.1 (Pierre, 2026-12-02): adaptive touch ships there as an opt-in experiment.
-    func testTheExperimentsPageIsShownInTheAppStoreBuild() {
-        XCTAssertTrue(KeyboardFeatureSettings.isExperimentsPageVisible(on: .appStore))
-        XCTAssertTrue(settings(.appStore).isExperimentsPageVisible)
+    /// Since #1203 (Pierre, 2026-12-09): test builds only.
+    func testTheExperimentsPageIsHiddenInTheAppStoreBuild() {
+        XCTAssertFalse(KeyboardFeatureSettings.isExperimentsPageVisible(on: .appStore))
+        XCTAssertFalse(settings(.appStore).isExperimentsPageVisible)
     }
 
     func testTheExperimentsPageIsShownOnATestBuild() {
@@ -283,17 +264,18 @@ final class KeyboardFeatureSettingsTests: XCTestCase {
         XCTAssertTrue(visible(isDebug: true, receipt: nil), "Debug")
         XCTAssertTrue(visible(isDebug: true, receipt: "receipt"), "Debug, whatever its receipt")
         XCTAssertTrue(visible(isDebug: false, receipt: "sandboxReceipt"), "TestFlight")
-        XCTAssertTrue(visible(isDebug: false, receipt: "receipt"), "App Store, since 2.1")
-        XCTAssertTrue(visible(isDebug: false, receipt: nil), "no receipt URL")
+        XCTAssertFalse(visible(isDebug: false, receipt: "receipt"), "App Store, since #1203")
+        XCTAssertFalse(visible(isDebug: false, receipt: nil), "no receipt URL")
     }
 
     /// The page is a property of the binary, not of the store: nothing in the App Group
-    /// hides it in the App Store build.
-    func testNoStoredValueHidesThePageInTheAppStoreBuild() {
-        let stored = settings(.appStore)
-        stored.spatialAutocorrect = false
-        stored.bilingualAutocorrect = false
-        stored.adaptiveTouch = false
-        XCTAssertTrue(stored.isExperimentsPageVisible)
+    /// shows it in the App Store build, nor hides it in a test build.
+    func testNoStoredValueMovesThePage() {
+        for channel in [BuildChannel.testBuild, .appStore] {
+            let stored = settings(channel)
+            stored.spatialAutocorrect = false
+            stored.bilingualAutocorrect = false
+            XCTAssertEqual(stored.isExperimentsPageVisible, channel == .testBuild, "\(channel)")
+        }
     }
 }

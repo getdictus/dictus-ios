@@ -215,6 +215,8 @@ struct OnboardingView: View {
                 ))
                 .id(step) // Force SwiftUI to treat each page as a unique view for transitions
             }
+            // The top bar and the page together, over the full-window background above.
+            .readableContentWidth()
         }
         .alert(keepOpenWarningTitle, isPresented: keepOpenWarning) {
             Button("Got it") {}

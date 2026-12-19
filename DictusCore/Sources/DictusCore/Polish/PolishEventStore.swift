@@ -86,7 +86,7 @@ public struct PolishDebugEntry: Identifiable, Sendable, Codable {
 /// single-writer and the concurrency story does not change. The keyboard's whole
 /// interaction with this file is `append`, which deliberately does not bootstrap:
 /// a read of the seven-day window would pull the entire file into a process living
-/// under a ~50 MB ceiling, which is the one thing the extension cannot afford.
+/// under a memory ceiling (~177 MB measured on iPhone 15 Pro Max (#992), varies by device), which is the one thing the extension cannot afford.
 ///
 /// Appends go through `NSFileCoordinator`, for the reason `PersistentLog` does:
 /// `FileHandle(forWritingTo:)` seeks and writes as two steps, and two processes
@@ -206,12 +206,17 @@ public enum PolishEventStore {
         return size > 0
     }
 
-    static func clear(at url: URL) {
+    /// Returns false when the file may still hold dictated text (#1278).
+    @discardableResult
+    static func clear(at url: URL) -> Bool {
         let coordinator = NSFileCoordinator()
         var error: NSError?
+        var written = false
         coordinator.coordinate(writingItemAt: url, options: .forReplacing, error: &error) { coordURL in
-            try? "".write(to: coordURL, atomically: true, encoding: .utf8)
+            written = (try? "".write(to: coordURL, atomically: true, encoding: .utf8)) != nil
         }
+        // A file that could not be replaced, but was empty or not there, held nothing.
+        return written || (!FileManager.default.isUnreadable(url) && !hasEntries(at: url))
     }
 
     /// Decode without coordinating. Only ever called from inside a coordination

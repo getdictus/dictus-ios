@@ -38,8 +38,9 @@ public struct DictusIconTile: View {
         )
 
         // Forcing the dark color scheme keeps DictusLogo's side bars white on the
-        // dark tile in light mode too, matching the app icon.
-        DictusLogo(height: logoHeight)
+        // dark tile in light mode too, matching the app icon. The brand blue bar, not a
+        // Pro colour: this is a picture of the Home Screen icon, which stays blue (#1235).
+        DictusLogo(height: logoHeight, followsAccent: false)
             .environment(\.colorScheme, .dark)
             .frame(width: side, height: side)
             .background(
@@ -53,11 +54,13 @@ public struct DictusIconTile: View {
                 )
             )
             .overlay(
-                // The icon's faint accent rim, fading out toward the bottom-right.
+                // The icon's faint blue rim, fading out toward the bottom-right.
                 // strokeBorder draws inside the shape, so the tile keeps its size.
+                // The brand blue, not the accent token: the icon stays the icon
+                // whatever colour a Pro subscriber picks (#1186).
                 tileShape.strokeBorder(
                     LinearGradient(
-                        colors: [Color.dictusAccent.opacity(0.5), Color.dictusAccent.opacity(0)],
+                        colors: [Color.dictusBrandAccent.opacity(0.5), Color.dictusBrandAccent.opacity(0)],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     ),

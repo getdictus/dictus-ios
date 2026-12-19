@@ -1,5 +1,5 @@
 // DictusApp/Views/KeyboardSettingsView.swift
-// Settings › Keyboard: layout, typing, feedback, learned words, and the test builds' Experiments row.
+// Settings › Keyboard: layout, typing, feedback, learned words.
 import SwiftUI
 import DictusCore
 
@@ -17,6 +17,11 @@ import DictusCore
 /// are always on in Release and have their switch in a Debug-only section, for tests and
 /// the bench (Pierre, 2026-11-30: the page was too busy on build 52). The decision is
 /// `KeyboardFeatureSettings.alwaysOnInRelease`, not this page.
+///
+/// Adaptive touch (#1014) has no switch: it left the Experiments menu on for everyone
+/// (Pierre, 2026-12-18) and acts whenever spatial autocorrect does. Its section here shows
+/// what it has learned, its reset, and, when spatial autocorrect is off (a Debug build
+/// only: it is always on in Release), the line that says adaptive touch is idle.
 ///
 /// The keyboard features that ship behind a switch take their key from `SharedKeys` and
 /// their default from `KeyboardFeatureSettings.Defaults`, never from a literal here: that
@@ -89,12 +94,31 @@ struct KeyboardSettingsView: View {
     @AppStorage(SharedKeys.keyboardPasteTranscription, store: UserDefaults(suiteName: AppGroup.identifier))
     private var pasteTranscription = KeyboardFeatureSettings.Defaults.pasteTranscription
 
+    /// The iPhone Duo's key plane (#1157): Debug builds only, off by default, and off in
+    /// Release whatever is stored (`KeyboardFeatureSettings.isDuoKeyPlaneEffective`).
+    @AppStorage(SharedKeys.keyboardDuoKeyPlane, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var duoKeyPlane = KeyboardFeatureSettings.Defaults.duoKeyPlane
+
+    /// The iPhone Duo's grid heights (#1158): Debug builds only, off by default, and off in
+    /// Release whatever is stored (`KeyboardFeatureSettings.isDuoGridHeightsEffective`).
+    @AppStorage(SharedKeys.keyboardDuoGridHeights, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var duoGridHeights = KeyboardFeatureSettings.Defaults.duoGridHeights
+
     /// Bumped whenever the Layout picker writes, to re-evaluate the body. Since #272 the
     /// layout is stored per keyboard language, so there is no single key to observe.
     @State private var layoutRevision = 0
 
     /// Confirmation dialog for resetting the learned-words dictionary (#222).
     @State private var showResetDictionaryConfirmation = false
+
+    @State private var showAdaptiveTouchResetConfirmation = false
+
+    /// What Adaptive touch has learned so far, from the App Group file the keyboard writes
+    /// each time it goes away (`AdaptiveTouchStatus.stored`). Re-read when the page appears
+    /// and when the app comes back to the foreground: the user types elsewhere, then
+    /// returns here.
+    @State private var learned: AdaptiveTouchStatus?
+    @Environment(\.scenePhase) private var scenePhase
 
     private var keyboardLanguage: SupportedLanguage {
         SupportedLanguage(rawValue: language) ?? .french
@@ -128,30 +152,39 @@ struct KeyboardSettingsView: View {
             suggestionsSection
             feedbackSection
             learnedWordsSection
+            adaptiveTouchSection
 
             // Debug builds only (`areDebugOnlySwitchesVisible`): TestFlight and the App
             // Store have no switch for these seven, which are always on there.
             if KeyboardFeatureSettings().areDebugOnlySwitchesVisible {
                 debugOnlySection
+                duoKeyPlaneSection
+                duoGridHeightsSection
             }
 
-            // Every build since 2.1, the App Store one included (`isExperimentsPageVisible`):
-            // adaptive touch ships there as an opt-in experiment, off by default.
-            if KeyboardFeatureSettings().isExperimentsPageVisible {
-                Section {
-                    NavigationLink("Experiments") {
-                        KeyboardExperimentsView()
-                    }
-                    .accessibilityIdentifier("settings.keyboard.experiments")
-                } footer: {
-                    Text("Keyboard features still being tested, off by default.")
-                }
-            }
+            // The Experiments row left this page for Settings in #1203 (`ExperimentsMenu`):
+            // test builds only, and several of its switches are not the keyboard's.
         }
         .scrollContentBackground(.hidden)
         .background(Color.dictusBackground.ignoresSafeArea())
         .navigationTitle("Keyboard")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear(perform: readLearnedStatus)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { readLearnedStatus() }
+        }
+        .navigationDestination(for: Page.self) { page in
+            switch page {
+            case .sounds: SoundSettingsView()
+            }
+        }
+    }
+
+    /// The pages this one opens (#1176). Pushed as values rather than views so that the
+    /// stack holding them can be emptied: the iPad's Settings column does, when another
+    /// page is chosen beside the list (`SidebarNavigationView`).
+    enum Page: Hashable {
+        case sounds
     }
 
     // MARK: - Sections
@@ -321,14 +354,36 @@ struct KeyboardSettingsView: View {
         }
     }
 
+    /// The iPhone Duo's key plane (#1157), under the Debug section. Its own section because
+    /// its footer says the opposite of the one above: off, not on, in TestFlight and the App
+    /// Store.
+    private var duoKeyPlaneSection: some View {
+        Section {
+            Toggle("iPhone Duo layout", isOn: $duoKeyPlane)
+                .accessibilityIdentifier("settings.keyboard.duoKeyPlane")
+        } footer: {
+            Text("iPhone Duo only: Apple's key sizes, folded and open. Debug builds only; off in TestFlight and App Store builds.")
+        }
+    }
+
+    /// The iPhone Duo's grid heights (#1158), right under the key plane's switch. A switch of
+    /// its own because it moves the keyboard's declared height (#166), which the key plane
+    /// does not (`KeyboardFeatureSettings.isDuoGridHeightsEffective` says why).
+    private var duoGridHeightsSection: some View {
+        Section {
+            Toggle("iPhone Duo heights", isOn: $duoGridHeights)
+                .accessibilityIdentifier("settings.keyboard.duoGridHeights")
+        } footer: {
+            Text("iPhone Duo only: the keyboard's height for each posture, so Apple's rows fit. Debug builds only; off in TestFlight and App Store builds.")
+        }
+    }
+
     /// What a key press feels and sounds like.
     private var feedbackSection: some View {
         Section {
             Toggle("Haptic feedback", isOn: $hapticsEnabled)
 
-            NavigationLink("Sounds") {
-                SoundSettingsView()
-            }
+            NavigationLink("Sounds", value: Page.sounds)
         } header: {
             Text("Feedback")
         }
@@ -359,5 +414,83 @@ struct KeyboardSettingsView: View {
         } header: {
             Text("Learned words")
         }
+    }
+
+    /// Spatial autocorrect as it acts, not its stored switch: always on in Release, where
+    /// its switch is gone (`KeyboardFeatureSettings.alwaysOnInRelease`), so a stored off
+    /// must not say adaptive touch is idle there.
+    private var isSpatialAutocorrectEffective: Bool {
+        KeyboardFeatureSettings.isSpatialAutocorrectEffective(stored: spatialAutocorrect)
+    }
+
+    /// Adaptive touch (#1014): no switch, on whenever spatial autocorrect acts
+    /// (`KeyboardFeatureSettings.isAdaptiveTouchEffective`). It moves the key centres the
+    /// spatial decoder reads, so without the decoder it acts on nothing, which the footer
+    /// says. Moved here from the Experiments menu with its learning line and its reset
+    /// (Pierre, 2026-12-18).
+    private var adaptiveTouchSection: some View {
+        Section {
+            // WHY a learning line: a feature that waits for 400 taps over 3 sessions must
+            // tell the user when it starts acting, or it looks broken.
+            if isSpatialAutocorrectEffective {
+                learningStatusLine
+            }
+
+            // Enabled whatever spatial autocorrect says: what was learned stays in the file
+            // until a reset, and forgetting it is always the user's to ask.
+            Button("Reset adaptive touch", role: .destructive) {
+                showAdaptiveTouchResetConfirmation = true
+            }
+            .accessibilityIdentifier("settings.keyboard.adaptiveTouchReset")
+            .confirmationDialog(
+                "Reset adaptive touch?",
+                isPresented: $showAdaptiveTouchResetConfirmation,
+                titleVisibility: .visible
+            ) {
+                Button("Forget what it learned", role: .destructive) {
+                    // Deletes the App Group file and bumps the `adaptiveTouch.resetAt`
+                    // stamp: a keyboard still holding the averages drops them at its next
+                    // session or save, and starts over.
+                    AdaptiveTouchStore.requestReset()
+                    learned = nil
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("The keyboard forgets where you tap each key and starts learning again from your next words.")
+            }
+        } header: {
+            Text("Adaptive touch")
+        } footer: {
+            VStack(alignment: .leading, spacing: 4) {
+                if !isSpatialAutocorrectEffective {
+                    Text("Inactive: spatial autocorrect is off. Turn it on in the Debug section below for adaptive touch to work.")
+                        .accessibilityIdentifier("settings.keyboard.adaptiveTouchInactive")
+                }
+                Text("Learns where you actually tap each key, and reads your taps with those positions. Stays on this \(DeviceNoun.current).")
+            }
+        }
+    }
+
+    /// Learning, with the counts against the gate (`AdaptiveTouchModel.activeTaps`,
+    /// `activeSessions`), until the keyboard uses the learned positions: the same counts the
+    /// keyboard logs as `adaptiveTouchStatus` (#1081).
+    private var learningStatusLine: some View {
+        let status = learned ?? AdaptiveTouchStatus(model: AdaptiveTouchModel())
+        return Group {
+            if status.active {
+                Text("Active: the keyboard reads your taps with your own key positions.")
+            } else {
+                Text("Learning: \(Int(status.labelled))/\(AdaptiveTouchModel.activeTaps) taps, \(Int(status.sessions))/\(AdaptiveTouchModel.activeSessions) sessions.")
+            }
+        }
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+        .accessibilityIdentifier("settings.keyboard.adaptiveTouchStatus")
+    }
+
+    private func readLearnedStatus() {
+        let data = AdaptiveTouchStore.defaultURL.flatMap { try? Data(contentsOf: $0) }
+        let defaults = UserDefaults(suiteName: AppGroup.identifier)
+        learned = AdaptiveTouchStatus.stored(data: data, resetAt: AdaptiveTouchStore.resetAt(defaults)).1
     }
 }

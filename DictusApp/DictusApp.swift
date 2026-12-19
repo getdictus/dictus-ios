@@ -193,6 +193,7 @@ struct DictusApp: App {
         ModelHub.offlineMode = true
 
         PersistentLog.source = "APP"
+        InFlightModelWork.shared.observeMemoryWarnings()
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
         // Whether this launch happened before the first unlock after a boot (#868). Its
         // diagnostic writes a test key, so it waits for protected data like every other
@@ -328,6 +329,10 @@ struct DictusApp: App {
     /// unlock would turn into defaults written over the user's settings (#868). Runs once
     /// per process, through `appGroupLaunchWork`.
     private static func runAppGroupLaunchWork() {
+        // A model load or decode the previous process never finished (#1247). Before any
+        // model is loaded here, and once the log can be written.
+        InFlightModelWork.shared.reportInterrupted()
+
         // What's new's key (#685, #974), before `MainTabView` asks whether it is due. A
         // launch that has not completed onboarding is a new install: recorded as up to date
         // now, so its onboarding is never followed by What's new. An existing user's first
@@ -381,11 +386,17 @@ struct DictusApp: App {
         Self.applyKeyboardDebugArgument("DictusDebugSpatialAutocorrect") { KeyboardFeatureSettings().spatialAutocorrect = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugBilingualAutocorrect") { KeyboardFeatureSettings().bilingualAutocorrect = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugPasteTranscription") { KeyboardFeatureSettings().pasteTranscription = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugSpokenNumbers") { KeyboardFeatureSettings().spokenNumbersToDigits = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugAppleDictionary") { KeyboardFeatureSettings().appleDictionary = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugEnglishCapitalI") { KeyboardFeatureSettings().englishCapitalI = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugEnglishContractions") { KeyboardFeatureSettings().englishContractions = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugFrenchEverydayWords") { KeyboardFeatureSettings().frenchEverydayWords = $0 }
-        Self.applyAdaptiveTouchArguments()
+        Self.applyKeyboardDebugArgument("DictusDebugIPadLayout") { KeyboardFeatureSettings().iPadLayout = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugDuoKeyPlane") { KeyboardFeatureSettings().duoKeyPlane = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugDuoGridHeights") { KeyboardFeatureSettings().duoGridHeights = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugForcePro") { PremiumFlags.debugProEntitlementForced = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugSeedDictationStats") { if $0 { Self.dictationStatsSeedWork.runIfAvailable() } }
+        Self.applyAdaptiveTouchResetArgument()
         DictationCoordinator.shared.applyInjectedFailureArgument()
         #endif
     }
@@ -412,31 +423,68 @@ struct DictusApp: App {
     /// - `DictusDebugAppleDictionary`: Apple's dictionary in English (#1102).
     /// - `DictusDebugEnglishCapitalI`: the English pronoun's capital (#1103).
     /// - `DictusDebugEnglishContractions`: English contractions from the word pairs (#1104).
+    /// - `DictusDebugIPadLayout`: the « iPad keyboard » switch (#1178), acting on an iPad only.
+    /// - `DictusDebugSpokenNumbers`: dictated numbers in digits (#1068), read by this app.
+    /// - `DictusDebugDuoKeyPlane`: the iPhone Duo's key plane (#1157).
+    /// - `DictusDebugDuoGridHeights`: the iPhone Duo's grid heights (#1158).
+    /// - `DictusDebugForcePro`: Settings' forced Pro entitlement (#460), for the stats screen;
+    /// - `DictusDebugSeedDictationStats`: `YES` replaces the dictation tally with 21 made-up
+    ///   days and, when the History is entitled and empty, adds a few dictations to it
+    ///   (`seedDictationStats`). Overwrites the real counts: Debug only, for screenshots.
     ///
     /// It writes the Experiments page's own switch (`KeyboardFeatureSettings`), so the page
     /// shows what the argument set and the keyboard reads it at its next appearance, like a
     /// tap on the switch. WHY keep an argument at all: a script reaches the switch without
     /// driving the Experiments page. Written with the launch's other App Group writes, once
     /// protected data is available.
+    /// The seed below, once per process: the arguments are applied again at every activation,
+    /// and a second replacement would drop what was dictated since the launch.
+    private static let dictationStatsSeedWork = ProtectedDataLaunchWork(
+        isReady: { DictusApp.appGroupRead().state == .trusted },
+        work: { DictusApp.seedDictationStats() }
+    )
+
+    /// The seeded history behind #728's screenshots. The tally is replaced whole; the
+    /// History only filled when it is empty, so relaunching with the argument does not
+    /// stack copies, and only when entitled, since `append` refuses otherwise. Saved as
+    /// automatic detection and unmeasured, like a record from before #728's measure: the
+    /// stats screen must find French and English in the texts, and leave the last one out
+    /// as too short to classify.
+    ///
+    /// Run through `dictationStatsSeedWork`, never directly.
+    private static func seedDictationStats() {
+        let now = Date()
+        DictationTally.replaceForDebug(DictationStats.debugSeedDays(now: now, calendar: .current))
+        let history = TranscriptionHistoryStore.shared
+        guard history.isEmpty, HistoryAvailability.isEntitled else { return }
+        let samples = [
+            "Bonjour à tous, la réunion de demain est décalée à quinze heures, pensez à apporter vos notes.",
+            "Penser à acheter du pain, des tomates et du fromage en rentrant ce soir.",
+            "Thanks for the update, I will review the draft tonight and send my comments tomorrow morning.",
+            "Je serai en retard de dix minutes, commencez sans moi.",
+            "Can we move our call to Thursday afternoon?",
+            "Oui, merci !"
+        ]
+        for (index, sample) in samples.enumerated() {
+            history.append(TranscriptionRecord(text: sample, language: TranscriptionRecord.autoDetectedCode,
+                                               durationSeconds: 6,
+                                               createdAt: now.addingTimeInterval(-Double(index) * 3_600),
+                                               sttProvider: SpeechEngine.parakeet.rawValue))
+        }
+    }
+
     private static func applyKeyboardDebugArgument(_ argument: String, write: (Bool) -> Void) {
         guard ProcessInfo.processInfo.arguments.contains("-\(argument)") else { return }
         write(UserDefaults.standard.bool(forKey: argument))
     }
 
-    /// `-DictusDebugAdaptiveTouch YES` (or `NO`) turns Adaptive touch on or off (#1014): the
-    /// keyboard learns where this user lands on each key, for the spatial decoder, which
-    /// must be on too. It writes the Experiments page's own switch
-    /// (`SharedKeys.keyboardAdaptiveTouch`), like the decoder's argument.
-    /// `-DictusDebugAdaptiveTouchReset YES` forgets what it learned, as the page's reset
-    /// and Reset learned words do.
-    private static func applyAdaptiveTouchArguments() {
-        let arguments = ProcessInfo.processInfo.arguments
-        let toggle = "DictusDebugAdaptiveTouch"
-        if arguments.contains("-\(toggle)") {
-            KeyboardFeatureSettings().adaptiveTouch = UserDefaults.standard.bool(forKey: toggle)
-        }
+    /// `-DictusDebugAdaptiveTouchReset YES` forgets what Adaptive touch learned (#1014), as the
+    /// Keyboard page's « Reset adaptive touch » does. There is no on/off argument any more:
+    /// Adaptive touch has no switch since it left the Experiments menu (Pierre, 2026-12-18)
+    /// and acts whenever spatial autocorrect does (`-DictusDebugSpatialAutocorrect NO` idles it).
+    private static func applyAdaptiveTouchResetArgument() {
         let reset = "DictusDebugAdaptiveTouchReset"
-        if arguments.contains("-\(reset)"), UserDefaults.standard.bool(forKey: reset) {
+        if ProcessInfo.processInfo.arguments.contains("-\(reset)"), UserDefaults.standard.bool(forKey: reset) {
             AdaptiveTouchStore.requestReset()
         }
     }
@@ -493,6 +541,14 @@ struct DictusApp: App {
                 .environmentObject(trialCoordinator)
                 .onOpenURL { url in
                     handleIncomingURL(url)
+                }
+                // Every entitlement refresh (StoreKit's launch scan, the return to the
+                // foreground, a purchase, an expiry, the debug override) re-checks the
+                // Home Screen icon, so Pro ending brings Dictus blue back (#1239).
+                // `@Published` emits on each assignment, equal or not, and the switcher
+                // calls iOS only when the icon has to change.
+                .onReceive(proStatus.$isProActive.combineLatest(proStatus.$hasResolvedEntitlements)) { _, resolved in
+                    AppIconSwitcher.entitlementRefreshed(entitlementsResolved: resolved)
                 }
                 .onReceive(NotificationCenter.default.publisher(
                     for: UIApplication.protectedDataDidBecomeAvailableNotification

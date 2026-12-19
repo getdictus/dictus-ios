@@ -358,6 +358,17 @@ public enum LogEvent: Sendable {
     /// (`AdaptiveTouchStatus.logFields`). Counts and one key name, never a typed letter. Off,
     /// `stored` says what the App Group file holds and `status` summarizes it when it is valid.
     case adaptiveTouchStatus(on: Bool, stored: AdaptiveTouchStatus.Stored, status: AdaptiveTouchStatus?)
+    /// The keyboard read whether "Fix the previous word" corrects the word before the one
+    /// the space bar commits (#980). `on` is `RetroactiveChoice.isOn` in the keyboard, always
+    /// true since the switch left the Experiments menu (Pierre, 2026-12-18), read with
+    /// `adaptiveTouchConfigured`; `trigger` as above. Diagnostic for the Adaptive touch /
+    /// retro A/B/A measurement, always logged.
+    case retroactiveCorrectionConfigured(on: Bool, trigger: String)
+    /// One keyboard session's counts, written when the keyboard goes away; none for a session
+    /// that counted nothing (`TypingSessionCounters`). Keys, backspaces, corrections applied
+    /// and undone, suggestions picked, and the two switches as they acted. Counts only, never
+    /// a character, a word or a key name.
+    case typingSession(TypingSessionCounters)
     /// A swipe ended. `points` is the stroke's touch count, `decodeMs` how long the decode on
     /// lift took, `readings` how many words it read, `outcome` what went in (`word`,
     /// `slidTap`, `none`, `cancelled`).
@@ -608,6 +619,9 @@ public enum LogEvent: Sendable {
     case appWillResignActive
     case appDidEnterBackground
     case appWhisperKitLoaded(modelName: String)
+    /// DictusApp asked the system for an App Store rating (#448), in `version`. Only that
+    /// it asked: the app cannot know whether the sheet appeared or what the user did.
+    case reviewPromptRequested(version: String)
     case deviceCapabilitySnapshot(model: String, ramGB: Int, availableMemoryMB: Int, thermalState: String)
 
     // MARK: Polish
@@ -831,6 +845,7 @@ public enum LogEvent: Sendable {
              .keyboardDidAppear, .keyboardMicTapped,
              .dictationMessageSet, .dictationMessageDisplayed,
              .appLaunched, .appLaunchState, .appBackgroundSessionEvents, .appWhisperKitLoaded,
+             .reviewPromptRequested,
              .logExportCompleted,
              .deviceCapabilitySnapshot,
              .liveActivityStarted, .liveActivityTransition, .liveActivityEnded,
@@ -854,6 +869,7 @@ public enum LogEvent: Sendable {
              .keyboardDidDisappear, .keyboardTextInserted,
              .keyRepeatStarted, .keyRepeatStopped, .deleteSwipeEnded,
              .swipeTypingConfigured, .spatialAutocorrectConfigured, .adaptiveTouchConfigured, .adaptiveTouchStatus, .swipeEnded,
+             .retroactiveCorrectionConfigured, .typingSession,
              .appDidBecomeActive, .appWillResignActive, .appDidEnterBackground,
              .rapidTapRejected,
              .engineWarmUpAttempt, .engineWarmUpSuccess,
@@ -1063,6 +1079,10 @@ public enum LogEvent: Sendable {
         case .adaptiveTouchStatus(let on, let stored, let status):
             let fields = status.map { " " + $0.logFields } ?? ""
             return on ? "on=true\(fields)" : "on=false stored=\(stored.rawValue)\(fields)"
+        case .retroactiveCorrectionConfigured(let on, let trigger):
+            return "on=\(on) trigger=\(trigger)"
+        case .typingSession(let counters):
+            return counters.logFields
         case .hostFieldPolicyChanged(let decision, let autocorrect, let suggestions, let reason, let traits):
             return "decision=\(decision) autocorrect=\(autocorrect) suggestions=\(suggestions) "
                 + "reason=\"\(reason)\" \(traits)"
@@ -1147,6 +1167,8 @@ public enum LogEvent: Sendable {
             return ""
         case .appWhisperKitLoaded(let modelName):
             return "model=\(modelName)"
+        case .reviewPromptRequested(let version):
+            return "version=\(version)"
 
         // Animation
         case .dictationMessageSet(let reason, let owner, let visible):
@@ -1354,6 +1376,7 @@ extension LogEvent {
              .hostReturn, .hostFieldPolicyChanged,
              .keyRepeatStarted, .keyRepeatStopped, .deleteSwipeEnded,
              .swipeTypingConfigured, .spatialAutocorrectConfigured, .adaptiveTouchConfigured, .adaptiveTouchStatus, .swipeEnded,
+             .retroactiveCorrectionConfigured, .typingSession,
              .overlayShown, .overlayHidden, .rapidTapRejected,
              .dictationMessageSet, .dictationMessageDisplayed, .dictationMessageCleared,
              .waveformAppeared, .waveformDisappeared, .waveformHeartbeat, .waveformStall,
@@ -1392,7 +1415,7 @@ extension LogEvent {
             return .lifecycle
         case .appLaunched, .appLaunchState, .appBackgroundSessionEvents, .appDidBecomeActive,
              .appWillResignActive,
-             .appDidEnterBackground, .appWhisperKitLoaded, .deviceCapabilitySnapshot:
+             .appDidEnterBackground, .appWhisperKitLoaded, .reviewPromptRequested, .deviceCapabilitySnapshot:
             return .lifecycle
         // Polish is the stage after the STT result and before the App Group
         // write, so it reads with the transcription stream rather than as a
@@ -1462,6 +1485,8 @@ extension LogEvent {
         case .spatialAutocorrectConfigured: return "spatialAutocorrectConfigured"
         case .adaptiveTouchConfigured: return "adaptiveTouchConfigured"
         case .adaptiveTouchStatus: return "adaptiveTouchStatus"
+        case .retroactiveCorrectionConfigured: return "retroactiveCorrectionConfigured"
+        case .typingSession: return "typingSession"
         case .hostFieldPolicyChanged: return "hostFieldPolicyChanged"
         case .swipeEnded: return "swipeEnded"
         case .deleteSwipeEnded: return "deleteSwipeEnded"
@@ -1504,6 +1529,7 @@ extension LogEvent {
         case .appWillResignActive: return "appWillResignActive"
         case .appDidEnterBackground: return "appDidEnterBackground"
         case .appWhisperKitLoaded: return "appWhisperKitLoaded"
+        case .reviewPromptRequested: return "reviewPromptRequested"
         case .overlayShown: return "overlayShown"
         case .overlayHidden: return "overlayHidden"
         case .statusChanged: return "statusChanged"

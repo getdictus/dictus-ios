@@ -54,7 +54,7 @@ public struct AnimatedMicButton: View {
     /// for Apple's keyboard in the same field. Disabling this one line dropped it to
     /// 10.5 fps, twice in a row, with nothing else changed. The maintainer's call is
     /// that a 56×36 pill is too small for the effect to be perceptible anyway, so a
-    /// keyboard extension under a ~50 MB ceiling should not hold a compositing loop
+    /// keyboard extension under a memory ceiling (~177 MB measured on iPhone 15 Pro Max (#992), varies by device) should not hold a compositing loop
     /// open for its whole lifetime to draw it.
     ///
     /// It gates the idle glow only. `startRecordingAnimation` and
@@ -76,6 +76,24 @@ public struct AnimatedMicButton: View {
     /// press would keep the mic shrunk while the dial grows it.
     public let showsPressFeedback: Bool
 
+    /// The pill's size, glyph and halo placement (#1181): `.phone` everywhere but in the
+    /// keyboard bar on an iPad with the « Clavier iPad » switch on, which passes `.pad`.
+    /// Ignored in circle mode: the Home mic keeps its 72 pt circle and its outside halo.
+    public let pillMetrics: MicPillMetrics
+
+    /// What VoiceOver calls the button, or nil to leave it as SwiftUI derives it (#397).
+    ///
+    /// A parameter rather than a string written here because DictusCore ships no string
+    /// catalog: each target owns its words, the way `SmartMode.localizedDisplayName` has
+    /// a twin per target. Nil by default so a caller that sets its own label, as the
+    /// app's Home mic does, keeps it unchanged.
+    public let spokenLabel: String?
+
+    /// What VoiceOver reads after the label — the dictation's state and the armed
+    /// Smart Mode — or nil for no value (#397). Applied only with a `spokenLabel`: a
+    /// value without a label would be the unnamed button this exists to fix.
+    public let spokenValue: String?
+
     public let onTap: () -> Void
 
     public init(status: DictationStatus,
@@ -84,6 +102,9 @@ public struct AnimatedMicButton: View {
                 animatesIdleGlow: Bool = true,
                 face: MicFace? = nil,
                 showsPressFeedback: Bool = true,
+                pillMetrics: MicPillMetrics = .phone,
+                spokenLabel: String? = nil,
+                spokenValue: String? = nil,
                 onTap: @escaping () -> Void) {
         self.status = status
         self.isPill = isPill
@@ -91,6 +112,9 @@ public struct AnimatedMicButton: View {
         self.animatesIdleGlow = animatesIdleGlow
         self.face = face
         self.showsPressFeedback = showsPressFeedback
+        self.pillMetrics = pillMetrics
+        self.spokenLabel = spokenLabel
+        self.spokenValue = spokenValue
         self.onTap = onTap
     }
 
@@ -122,9 +146,14 @@ public struct AnimatedMicButton: View {
     /// Reduce Motion stills the idle glow, as `animatesIdleGlow == false` does (#489).
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Circle mode: 72pt diameter. Pill mode: 56x36 capsule for keyboard toolbar.
-    private var buttonWidth: CGFloat { isPill ? 56 : 72 }
-    private var buttonHeight: CGFloat { isPill ? 36 : 72 }
+    /// Circle mode: 72pt diameter. Pill mode: `pillMetrics`, 56x36 in the keyboard toolbar
+    /// (72x46 on an iPad with the switch on, #1181).
+    private var buttonWidth: CGFloat { isPill ? pillMetrics.width : 72 }
+    private var buttonHeight: CGFloat { isPill ? pillMetrics.height : 72 }
+
+    /// Whether the halo is drawn as a ring inside the pill's edge, over the fill (#1181).
+    /// Never in circle mode.
+    private var ringsInside: Bool { isPill && pillMetrics.ringsInside }
 
     /// Returns Capsule or Circle based on isPill.
     /// WHY AnyShape: @ViewBuilder wraps conditionals in _ConditionalContent which
@@ -155,8 +184,11 @@ public struct AnimatedMicButton: View {
             onTap()
         } label: {
             ZStack {
-                // Background ring effects
-                ringEffect
+                // Background ring effects. An inside ring (#1181) is drawn over the fill
+                // instead, below: behind it, the fill would hide it.
+                if !ringsInside {
+                    ringEffect
+                }
 
                 // Main button shape (circle or pill)
                 mainShape()
@@ -175,6 +207,10 @@ public struct AnimatedMicButton: View {
                         .frame(width: buttonWidth, height: buttonHeight)
                 }
 
+                if ringsInside {
+                    ringEffect
+                }
+
                 // Mic icon, or the armed mode's face on the Home mic
                 if let restingFace {
                     VStack(spacing: 1) {
@@ -186,11 +222,11 @@ public struct AnimatedMicButton: View {
                                 .lineLimit(1)
                         }
                     }
-                    .foregroundColor(.white)
+                    .foregroundColor(glyphColor)
                 } else {
                     Image(systemName: "mic.fill")
-                        .font(.system(size: isPill ? 14 : 16, weight: .medium))
-                        .foregroundColor(.white)
+                        .font(.system(size: isPill ? pillMetrics.glyphSize : 16, weight: .medium))
+                        .foregroundColor(glyphColor)
                         .scaleEffect(status == .recording ? pulseScale * 0.9 + 0.1 : 1.0)
                 }
 
@@ -201,6 +237,7 @@ public struct AnimatedMicButton: View {
         .buttonStyle(GlassPressStyle(pressedScale: showsPressFeedback ? 0.88 : 1,
                                      pressedOpacity: showsPressFeedback ? 0.85 : 1))
         .disabled(!isTappable)
+        .modifier(SpokenText(label: spokenLabel, value: spokenValue))
         .onChange(of: status) { newStatus in
             handleStatusChange(from: previousStatus, to: newStatus)
             previousStatus = newStatus
@@ -211,6 +248,28 @@ public struct AnimatedMicButton: View {
         }
         .onAppear {
             startIdleAnimation()
+        }
+    }
+
+    // MARK: - VoiceOver
+
+    /// Applies `spokenLabel` and `spokenValue` only when given, so a caller passing
+    /// neither gets exactly the button it had before #397.
+    ///
+    /// The branch cannot flip the button's identity mid-life: a call site passes a label
+    /// or it does not, and the value takes the same branch as the label.
+    private struct SpokenText: ViewModifier {
+        let label: String?
+        let value: String?
+
+        func body(content: Content) -> some View {
+            if let label {
+                content
+                    .accessibilityLabel(Text(verbatim: label))
+                    .accessibilityValue(Text(verbatim: value ?? ""))
+            } else {
+                content
+            }
         }
     }
 
@@ -231,12 +290,22 @@ public struct AnimatedMicButton: View {
     private var armedBadge: some View {
         if let badge {
             badgeContent(badge)
-                .foregroundColor(.dictusAccent)
+                .foregroundColor(badgeGlyphColor)
                 .frame(width: badgeDiameter, height: badgeDiameter)
                 .background(Circle().fill(.white))
                 .shadow(color: .black.opacity(0.18), radius: 1.5, y: 0.5)
                 .offset(x: badgeOffset.width, y: badgeOffset.height)
         }
+    }
+
+    /// The badge glyph on its white disc. Blue draws the accent, as it always has. A Pro
+    /// colour draws its light-mode text tone in both appearances (#1235): in dark mode the
+    /// accent is the pastel, too pale on white, while the text tone reads at 4.5:1 or more
+    /// on #FFFFFF.
+    private var badgeGlyphColor: Color {
+        let choice = AccentTheme.shared.choice
+        guard choice.palette != .blue else { return .dictusAccent }
+        return Color(hex: choice.swatch(.light).accent)
     }
 
     /// Text rides smaller than a glyph, and rounded.
@@ -263,17 +332,27 @@ public struct AnimatedMicButton: View {
     /// Placed against the corner of the *button*, not of the ring: the ring is a glow
     /// and has no edge the eye reads as the button's own.
     private var badgeOffset: CGSize {
-        isPill ? CGSize(width: 24, height: 13) : CGSize(width: 25, height: 25)
+        isPill ? pillMetrics.badgeOffset : CGSize(width: 25, height: 25)
     }
 
     // MARK: - Ring Effects
 
     @ViewBuilder
     private var ringEffect: some View {
+        if ringsInside {
+            insideRingEffect
+        } else {
+            outsideRingEffect
+        }
+    }
+
+    @ViewBuilder
+    private var outsideRingEffect: some View {
         switch status {
         case .idle, .ready, .failed:
-            // Glass ring with soft glow pulsing 0.3-0.6 opacity over 2s
-            DictusHalo(isPill: isPill, color: .dictusAccent, opacity: glowOpacity, lineWidth: 2)
+            // Glass ring with soft glow pulsing 0.3-0.6 opacity over 2s. The colour's fill, not
+            // its text tone: a glow is not text, and stays the colour in light mode (#1248).
+            DictusHalo(isPill: isPill, color: .dictusAccentSurface, opacity: glowOpacity, lineWidth: 2)
 
         case .recording:
             // Red pulse ring scaling 1.0-1.3 over 0.8s
@@ -282,7 +361,29 @@ public struct AnimatedMicButton: View {
 
         case .transcribing, .processing, .requested:
             // Static glass ring during transcription and the LLM stage
-            DictusHalo(isPill: isPill, color: .dictusAccent, opacity: 0.4, lineWidth: 2)
+            DictusHalo(isPill: isPill, color: .dictusAccentSurface, opacity: 0.4, lineWidth: 2)
+        }
+    }
+
+    /// The iPad pill's halo (#1181): the same three states as a ring just inside the pill's
+    /// edge, so nothing overhangs the 72 × 46 pill in the 52 pt bar.
+    ///
+    /// - White, not the status colour: the ring now lies on the pill's own fill, which already
+    ///   carries the status (accent at rest, red recording), and an accent ring on an accent
+    ///   fill would not show.
+    /// - The recording pulse breathes the ring's opacity (0.5 to 0.95) instead of scaling it:
+    ///   scaled 1.3 times it would leave the pill, which is what this placement removes.
+    @ViewBuilder
+    private var insideRingEffect: some View {
+        let size = CGSize(width: buttonWidth, height: buttonHeight)
+        switch status {
+        case .idle, .ready, .failed:
+            DictusHalo(isPill: true, color: .white, opacity: glowOpacity, lineWidth: 2, insideOf: size)
+        case .recording:
+            DictusHalo(isPill: true, color: .white, opacity: 0.5 + Double(pulseScale - 1) * 1.5,
+                       lineWidth: 3, insideOf: size)
+        case .transcribing, .processing, .requested:
+            DictusHalo(isPill: true, color: .white, opacity: 0.4, lineWidth: 2, insideOf: size)
         }
     }
 
@@ -318,7 +419,18 @@ public struct AnimatedMicButton: View {
         case .transcribing, .processing:
             return .dictusAccentHighlight.opacity(0.5)
         default:
-            return restingFace?.fill ?? .dictusAccent
+            return restingFace?.fill ?? .dictusAccentSurface
+        }
+    }
+
+    /// The glyph: white on red and on the post-recording stages, as always; at rest the ink
+    /// of the accent's fill (#1235), white on blue and navy on a pastel.
+    private var glyphColor: Color {
+        switch status {
+        case .recording, .transcribing, .processing:
+            return .white
+        default:
+            return .dictusOnAccent
         }
     }
 
@@ -411,28 +523,51 @@ public struct AnimatedMicButton: View {
 /// behind — 66 × 46 around the 56 × 36 pill — with a coloured stroke on its edge.
 /// It is a *background*: the caller draws its button on top, centred, and the ring
 /// shows as a 5 pt rim around it.
+///
+/// With `insideOf` (#1181, the iPad bar), it is instead a bare stroke just inside the edge of
+/// a control of that size, with no glass: an *overlay*, drawn over the control.
 public struct DictusHalo: View {
     public let isPill: Bool
     public let color: Color
     public let opacity: Double
     public let lineWidth: CGFloat
+    /// The control the ring lies inside, or nil for the glass ring outside it.
+    public let insideSize: CGSize?
 
     /// The ring's size for each shape: 66 × 46 for the pill, 92 for the circle.
     public static func size(isPill: Bool) -> CGSize {
         isPill ? CGSize(width: 66, height: 46) : CGSize(width: 92, height: 92)
     }
 
-    public init(isPill: Bool, color: Color, opacity: Double, lineWidth: CGFloat) {
+    public init(isPill: Bool, color: Color, opacity: Double, lineWidth: CGFloat,
+                insideOf insideSize: CGSize? = nil) {
         self.isPill = isPill
         self.color = color
         self.opacity = opacity
         self.lineWidth = lineWidth
+        self.insideSize = insideSize
     }
 
     public var body: some View {
+        if let insideSize {
+            // `strokeBorder` keeps the whole line inside the shape's frame.
+            Group {
+                if isPill {
+                    Capsule().strokeBorder(color.opacity(opacity), lineWidth: lineWidth)
+                } else {
+                    Circle().strokeBorder(color.opacity(opacity), lineWidth: lineWidth)
+                }
+            }
+            .frame(width: insideSize.width, height: insideSize.height)
+        } else {
+            outsideRing
+        }
+    }
+
+    private var outsideRing: some View {
         let size = Self.size(isPill: isPill)
         let shape = isPill ? AnyShape(Capsule()) : AnyShape(Circle())
-        shape
+        return shape
             .fill(Color.clear)
             .frame(width: size.width, height: size.height)
             .dictusGlass(in: shape)

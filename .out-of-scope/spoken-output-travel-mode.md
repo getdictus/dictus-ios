@@ -10,7 +10,7 @@ the user is already in. Speaking a result aloud is not a variant of that — it 
 a different kind of output, and there is no surface in the product that can
 carry it.
 
-The keyboard cannot carry it. It runs under a ~50 MB ceiling and owns no audio
+The keyboard cannot carry it. It runs under a memory ceiling (~177 MB measured on an iPhone 15 Pro Max, #992, varies by iPhone) and owns no audio
 session; recording itself had to be moved into DictusApp for exactly that
 reason, and the cross-process machinery that move required is the source of a
 long tail of issues (#249, #260, #261, #262). Adding audio *output* to the

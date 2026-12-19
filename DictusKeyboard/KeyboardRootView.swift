@@ -22,6 +22,10 @@ import DictusCore
 /// pipeline for zero dead zones. Mixing UIKit keys + SwiftUI chrome gives us both.
 struct KeyboardRootView: View {
     let controllerID: String
+    /// Full Access as the controller that created this view sees it (#1301). Read for the
+    /// banner and the paste offer instead of `state.controller`, which is shared by every
+    /// keyboard instance and may point at another one, or at none.
+    @ObservedObject var fullAccess: KeyboardFullAccess
     @ObservedObject private var state = KeyboardState.shared
     @ObservedObject private var waveformDriver = KeyboardWaveformDriver.shared
     /// Everything Smart Mode: the armed mode's name, the discovery hint, and the
@@ -53,6 +57,10 @@ struct KeyboardRootView: View {
     /// layout is on screen.
     var onLayoutChanged: ((LayoutType, SupportedLanguage) -> Void)?
 
+    /// Ghost-overlay probe (build 77): told what this view presents when it first
+    /// appears. The controller logs it, once per instance.
+    var onFirstRender: ((KeyboardAreaMode) -> Void)?
+
     /// What the panel bar's Pro entry shows (#593): nothing, the brand pill, or the
     /// trial's two-day reminder.
     ///
@@ -60,7 +68,7 @@ struct KeyboardRootView: View {
     /// the extension reads Pro status from the App Group, and a subscription
     /// cannot be bought while the keyboard is the frontmost surface — so a read
     /// each time the panel opens is both sufficient and cheaper than keeping an
-    /// ObservableObject alive in a 50 MB process.
+    /// ObservableObject alive in a memory-capped process (~177 MB measured on iPhone 15 Pro Max (#992), varies by device).
     @State private var proPromotion: ProPromotionEntry = .hidden
 
     /// Whether the toolbar offers Paste (#634). Refreshed on appearance, when the
@@ -94,6 +102,10 @@ struct KeyboardRootView: View {
 
     /// Fixed toolbar height, matching `KeyboardViewController.toolbarHeight`.
     private let toolbarHeight: CGFloat = 52
+
+    /// The hardware, read once per process: whether this is an iPad, for the « Clavier
+    /// iPad » switch (#1181). The identifier does not change while the extension runs.
+    private static let device = DeviceCapabilities.current()
 
     /// What this view presents.
     ///
@@ -180,8 +192,50 @@ struct KeyboardRootView: View {
     /// The suggestion slots are only filled in `.keys`: every other presentation
     /// hides the key grid, so there is no word being typed to suggest for.
     private var toolbar: some View {
+        toolbarContent
+            // Emoji mode (#1027): the panel takes the whole keyboard, as Hex's does (its
+            // `openEmojiPanel` hides the strip, FullKeyboardView+Emoji.swift, github.com/anomalyco/hex,
+            // MIT). The bar stays in the hierarchy (#79: its identity must survive mode changes)
+            // and folds to 0 pt; the keyboard's height (#166) does not move.
+            .frame(height: presentedMode == .emoji ? 0 : toolbarHeight)
+            .clipped()
+            .opacity(presentedMode == .emoji ? 0 : 1)
+            .allowsHitTesting(presentedMode != .emoji)
+            .accessibilityHidden(presentedMode == .emoji)
+    }
+
+    /// The bar at its sizes (#1181, K6a of docs/research/ipad-keyboard/README.md).
+    ///
+    /// With the « Clavier iPad » switch off, and on every iPhone (where the rule reads
+    /// nothing, `isIPadLayoutEffective`), it is the bar as it has always been, `.phone`.
+    /// With it on, the bar takes the iPad sizes for the pose the keyboard is in, which needs
+    /// the keyboard's width: hence the `GeometryReader`, in that branch only. Floating, or
+    /// before the keyboard has a width, the pose resolves to the iPhone bar.
+    ///
+    /// The switch cannot change while this view is on screen (it is a DictusApp setting), so
+    /// the branch never swaps under a gesture in flight (#79).
+    @ViewBuilder
+    private var toolbarContent: some View {
+        if KeyboardFeatureSettings.isIPadLayoutEffective(on: Self.device) {
+            GeometryReader { geo in
+                toolbarView(metrics: Self.padToolbarMetrics(keyboardWidth: geo.size.width))
+            }
+        } else {
+            toolbarView(metrics: .phone)
+        }
+    }
+
+    /// The pose from the screen and the keyboard's width (`PadKeyboardPose`), and the bar
+    /// for it. `UIScreen.main`: the extension's screen, as `KeyboardMetrics` reads it; only
+    /// its shorter side counts here, which does not turn with the iPad.
+    private static func padToolbarMetrics(keyboardWidth: CGFloat) -> KeyboardToolbarMetrics {
+        let pose = PadKeyboardPose.resolve(screen: UIScreen.main.bounds.size, keyboardWidth: keyboardWidth)
+        return .forPose(pose)
+    }
+
+    private func toolbarView(metrics: KeyboardToolbarMetrics) -> some View {
         ToolbarView(
-            hasFullAccess: state.controller?.hasFullAccess ?? false,
+            showsFullAccessBanner: fullAccess.showsBanner,
             dictationStatus: state.dictationStatus,
             supportsDictation: state.supportsDictation,
             onMicTap: { state.startRecording() },
@@ -213,23 +267,17 @@ struct KeyboardRootView: View {
             onSmartModeFanOpen: { smartModes.open() },
             onSmartModeFanDrag: { y in smartModes.track(y: y) },
             onSmartModeFanRelease: { smartModes.commit() },
+            smartModeActions: smartModes.accessibilityEntries,
+            onSmartModeAction: { entry in smartModes.performAccessibilityAction(entry) },
             isSmartModeFanOpen: smartModes.fan != nil,
             ringsMenuForVoiceNotes: voiceNotes.showsMenuHalo,
             offersPanelHint: voiceNotes.offersPanelHint,
             // #639: the ☰'s tap is the voice note reader; its long press opens the
             // panel through `onPanelToggle` above and retires the panel hint here.
             onMenuTap: { voiceNotes.openFromTap() },
-            onMenuLongPress: { voiceNotes.menuLongPressRecognised() }
+            onMenuLongPress: { voiceNotes.menuLongPressRecognised() },
+            metrics: metrics
         )
-        // Emoji mode (#1027): the panel takes the whole keyboard, as Hex's does (its
-        // `openEmojiPanel` hides the strip, FullKeyboardView+Emoji.swift, github.com/anomalyco/hex,
-        // MIT). The bar stays in the hierarchy (#79: its identity must survive mode changes)
-        // and folds to 0 pt; the keyboard's height (#166) does not move.
-        .frame(height: presentedMode == .emoji ? 0 : toolbarHeight)
-        .clipped()
-        .opacity(presentedMode == .emoji ? 0 : 1)
-        .allowsHitTesting(presentedMode != .emoji)
-        .accessibilityHidden(presentedMode == .emoji)
     }
 
     /// What fills the keyboard area under the bar. `.keys` puts nothing here — the
@@ -285,7 +333,12 @@ struct KeyboardRootView: View {
                     // the first one takes the second away. The ✕ in the bar is the
                     // only way out.
                     onLanguageChanged: { language in onLanguageChanged?(language) },
-                    onLayoutChanged: { layout, language in onLayoutChanged?(layout, language) }
+                    onLayoutChanged: { layout, language in onLayoutChanged?(layout, language) },
+                    // #1190: the Duo's split keyboard, offered on every foldable iPhone. The
+                    // choice only redraws the key grid in place: the split keeps the joined
+                    // keyboard's height (#166).
+                    showsSplitControl: DeviceContext.current.isFoldable,
+                    onSplitChanged: { _ in bridge?.keyboardView?.update() }
                 )
             }
 
@@ -321,7 +374,8 @@ struct KeyboardRootView: View {
                     // sticky mode safe, so naming a mode this dictation will not
                     // run is the one thing it must never do. It already draws
                     // nothing for Normal, and a mode that will not run *is* Normal.
-                    armedSmartMode: smartModes.effectiveMode
+                    armedSmartMode: smartModes.effectiveMode,
+                    controllerID: controllerID
                 )
             } else if presentedMode == .voiceNoteResult, let reader = voiceNotes.reader {
                 // The voice note reader (#637): the whole surface, toolbar band
@@ -444,8 +498,19 @@ struct KeyboardRootView: View {
             // hidden controller recording it first would make the visible one skip.
             guard state.activeControllerID == controllerID, state.isKeyboardVisible,
                   suggestionState.suggestions.isEmpty,
-                  state.controller?.hasFullAccess == true,
-                  UIPasteboard.general.changeCount != clipboardOffer.lastSeenChangeCount else { return }
+                  fullAccess.isGranted,
+                  PasteOfferMoment.documentChanged.checksUnmovedClipboard
+                    || UIPasteboard.general.changeCount != clipboardOffer.lastSeenChangeCount else { return }
+            refreshPasteOffer()
+        }
+        // The controller is wired, or the host moved to another field (#1285). onAppear's
+        // check ran before the controller existed, and a field switch would otherwise
+        // only reach the check above, which skips a clipboard already seen.
+        .onReceive(NotificationCenter.default.publisher(for: .dictusPasteOfferMoment)) { note in
+            guard state.activeControllerID == controllerID, state.isKeyboardVisible,
+                  let moment = note.userInfo?[Notification.Name.dictusPasteOfferMomentKey] as? PasteOfferMoment,
+                  moment.checksUnmovedClipboard
+                    || UIPasteboard.general.changeCount != clipboardOffer.lastSeenChangeCount else { return }
             refreshPasteOffer()
         }
         // Takes Paste down when its window runs out, on a keyboard nobody touches.
@@ -463,6 +528,7 @@ struct KeyboardRootView: View {
                 action: "onAppear",
                 details: "status=\(state.dictationStatus.rawValue) visible=\(state.isKeyboardVisible) owner=\(state.activeControllerID ?? "none") controllerID=\(controllerID)"
             ))
+            onFirstRender?(presentedMode)
             // state.controller is set by KeyboardViewController.viewWillAppear to avoid
             // a strong ref cycle through the hosting view (#134). openURL must stay
             // here — it's a SwiftUI @Environment value, only capturable from a View.
@@ -563,7 +629,7 @@ struct KeyboardRootView: View {
     /// never the item itself, and nothing at all without Full Access.
     private func refreshPasteOffer() {
         offersPaste = clipboardOffer.isOffered(
-            hasFullAccess: state.controller?.hasFullAccess ?? false,
+            hasFullAccess: fullAccess.isGranted,
             pasteboard: Self.pasteboardSnapshot()
         )
         pasteOfferExpiry = offersPaste ? clipboardOffer.expiry() : nil
@@ -713,6 +779,7 @@ struct KeyboardRootView: View {
                 let mirrorBefore = bridge?.mirrorLength() ?? 0
                 proxy.insertText(" ")
                 bridge?.observeMirror(before: mirrorBefore, inserted: 1)
+                TypingSessionLog.counters.suggestionPicked()
             } else {
                 replaceCurrentWord(
                     proxy: proxy,
@@ -821,6 +888,7 @@ struct KeyboardRootView: View {
             proxy.insertText(" ")
         }
         proxy.insertText(afterCorrection)
+        TypingSessionLog.counters.correctionUndone()
         bridge?.observeMirror(
             before: mirrorBefore,
             deleted: deleteCount,
@@ -862,12 +930,15 @@ struct KeyboardRootView: View {
         guard let (prefix, word) = AutocorrectRejectionMemory.wordAtCursor(
             context: proxy.documentContextBeforeInput
         ) else { return }
-        guard bridge?.rejectionMemory?.typedWordKept(prefix: prefix, word: word, rowWord: rowWord) == true
+        // Slot 1 is the correction the space would have made, in the corrections row only.
+        let refused = suggestionState.suggestions.count > 1 ? suggestionState.suggestions[1] : nil
+        guard bridge?.rejectionMemory?.typedWordKept(
+            prefix: prefix, word: word, rowWord: rowWord,
+            correction: suggestionState.mode == .corrections ? refused : nil
+        ) == true
         else { return }
         #if DEBUG
-        // Slot 1 of the corrections row is the correction the space would have made.
-        let refused = suggestionState.suggestions.count > 1 ? suggestionState.suggestions[1] : ""
-        AutocorrectDebugLog.autocorrectRefused(corrected: refused, by: "typed-word")
+        AutocorrectDebugLog.autocorrectRefused(corrected: refused ?? "", by: "typed-word")
         #endif
         UserDictionary.shared.learn(word)
     }
@@ -917,6 +988,8 @@ struct KeyboardRootView: View {
         replacement: String,
         addSpace: Bool
     ) {
+        // A suggestion written: counted here, past the stale-row checks that skip this (#1250).
+        TypingSessionLog.counters.suggestionPicked()
         // #548: both callers derive `deleteCount` from AutocorrectReplacement.check
         // over the live mirror, so it is never larger than the mirror holds.
         let mirrorBefore = bridge?.mirrorLength() ?? 0
@@ -955,4 +1028,9 @@ struct KeyboardRootView: View {
 extension Notification.Name {
     /// The host's text or selection changed, posted by `KeyboardViewController` (#634).
     static let dictusHostDocumentDidChange = Notification.Name("DictusHostDocumentDidChange")
+
+    /// A `PasteOfferMoment` from `KeyboardViewController`: the controller is wired, or the
+    /// host moved to another field (#1285). The moment is under `dictusPasteOfferMomentKey`.
+    static let dictusPasteOfferMoment = Notification.Name("DictusPasteOfferMoment")
+    static let dictusPasteOfferMomentKey = "moment"
 }

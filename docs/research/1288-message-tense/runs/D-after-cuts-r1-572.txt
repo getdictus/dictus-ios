@@ -1,0 +1,284 @@
+
+━━ [1-message] lang=fr stt=PK
+  raw:      Yo man, j'espère que tu vas bien. Écoute, je suis en train de regarder le projet, je t'ai pas répondu mais je suis en train de travailler dessus, je te tiens au jus dès que dès que... dès que j'ai avancé un petit peu plus dessus, s'il te plaît. Enfin pardon, pas s'il te plaît je me suis planté.
+  polished #1: Yo man, j'espère que tu vas bien.
+
+Écoute, je suis en train de regarder le projet, je t'ai pas répondu mais je suis en train de travailler dessus.
+
+Je te tiens au jus dès que dès que... dès que j'ai avancé un petit peu plus dessus, s'il te plaît.
+
+Enfin pardon, pas s'il te plaît je me suis planté.
+            (success, 2402ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #2: Yo man, j'espère que tu vas bien.
+
+Écoute, je suis en train de regarder le projet, je t'ai pas répondu mais je suis en train de travailler dessus.
+
+Je te tiens au jus dès que dès que... dès que j'ai avancé un petit peu plus dessus, s'il te plaît.
+
+Enfin pardon, pas s'il te plaît je me suis planté.
+            (success, 1984ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #3: Yo man, j'espère que tu vas bien.
+
+Écoute, je suis en train de regarder le projet, je t'ai pas répondu mais je suis en train de travailler dessus, je te tiens au jus dès que dès que... dès que j'ai avancé un petit peu plus dessus, s'il te plaît.
+
+Enfin pardon, pas s'il te plaît je me suis planté.
+            (success, 1944ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #4: Yo man, j'espère que tu vas bien.
+
+Écoute, je suis en train de regarder le projet, je t'ai pas répondu mais je suis en train de travailler dessus, je te tiens au jus dès que dès que... dès que j'ai avancé un petit peu plus dessus, s'il te plaît.
+
+Enfin pardon, pas s'il te plaît je me suis planté.
+            (success, 1944ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #5: Yo man, j'espère que tu vas bien.
+
+Écoute, je suis en train de regarder le projet, je t'ai pas répondu mais je suis en train de travailler dessus, je te tiens au jus dès que dès que... dès que j'ai avancé un petit peu plus dessus, s'il te plaît.
+
+Enfin pardon, pas s'il te plaît je me suis planté
+            (success, 1923ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #6: Yo man, j'espère que tu vas bien.
+
+Écoute, je suis en train de regarder le projet, je t'ai pas répondu mais je suis en train de travailler dessus, je te tiens au jus dès que dès que... dès que j'ai avancé un petit peu plus dessus, s'il te plaît.
+
+Enfin pardon, pas s'il te plaît je me suis planté.
+            (success, 2042ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #7: Yo man, j'espère que tu vas bien.
+
+Écoute, je suis en train de regarder le projet, je t'ai pas répondu mais je suis en train de travailler dessus.
+
+Je te tiens au jus dès que dès que... dès que j'ai avancé un petit peu plus dessus, s'il te plaît.
+
+Enfin pardon, pas s'il te plaît je me suis planté.
+            (success, 2207ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #8: Yo man, j'espère que tu vas bien.
+
+Écoute, je suis en train de regarder le projet, je t'ai pas répondu mais je suis en train de travailler dessus.
+
+Je te tiens au jus dès que dès que... dès que j'ai avancé un petit peu plus dessus, s'il te plaît.
+
+Enfin pardon, pas s'il te plaît je me suis planté.
+            (success, 2121ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #9: Yo man, j'espère que tu vas bien.
+
+Écoute, je suis en train de regarder le projet, je t'ai pas répondu mais je suis en train de travailler dessus.
+
+Je te tiens au jus dès que dès que... dès que j'ai avancé un petit peu plus dessus, s'il te plaît.
+
+Enfin pardon, pas s'il te plaît je me suis planté.
+            (success, 1994ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #10: Yo man, j'espère que tu vas bien.
+
+Écoute, je suis en train de regarder le projet, je t'ai pas répondu mais je suis en train de travailler dessus, je te tiens au jus dès que dès que... dès que j'ai avancé un petit peu plus dessus, s'il te plaît.
+
+Enfin pardon, pas s'il te plaît je me suis planté.
+            (success, 2218ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+
+━━ [2-message] lang=fr stt=PK
+  raw:      Salut Manu comment tu vas ? Est-ce que tu pourrais checker si tu as bien reçu le mail que je t'ai envoyé tout à l'heure s'il te plaît ? Des bisous.
+  polished #1: Salut Manu, comment tu vas ?
+
+Est-ce que tu pourrais checker si tu as bien reçu le mail que je t'ai envoyé tout à l'heure s'il te plaît ?
+
+Des bisous.
+            (success, 1835ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #2: Salut Manu, comment tu vas ?
+
+Est-ce que tu pourrais checker si tu as bien reçu le mail que je t'ai envoyé tout à l'heure s'il te plaît ?
+
+Des bisous.
+            (success, 1397ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #3: Salut Manu, comment tu vas ?
+
+Est-ce que tu pourrais checker si tu as bien reçu le mail que je t'ai envoyé tout à l'heure s'il te plaît ?
+
+Des bisous.
+            (success, 1362ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #4: Salut Manu, comment tu vas ?
+
+Est-ce que tu pourrais checker si tu as bien reçu le mail que je t'ai envoyé tout à l'heure s'il te plaît ?
+
+Des bisous.
+            (success, 1337ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #5: Salut Manu, comment tu vas ?
+
+Est-ce que tu pourrais checker si tu as bien reçu le mail que je t'ai envoyé tout à l'heure s'il te plaît ?
+
+Des bisous.
+            (success, 1343ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #6: Salut Manu, comment tu vas ?
+
+Est-ce que tu pourrais checker si tu as bien reçu le mail que je t'ai envoyé tout à l'heure s'il te plaît ?
+
+Des bisous.
+            (success, 1350ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #7: Salut Manu, comment tu vas ?
+
+Est-ce que tu pourrais checker si tu as bien reçu le mail que je t'ai envoyé tout à l'heure s'il te plaît ?
+
+Des bisous.
+            (success, 1343ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #8: Salut Manu, comment tu vas ?
+
+Est-ce que tu pourrais checker si tu as bien reçu le mail que je t'ai envoyé tout à l'heure s'il te plaît ?
+
+Des bisous.
+            (success, 1324ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #9: Salut Manu, comment tu vas ?
+
+Est-ce que tu pourrais checker si tu as bien reçu le mail que je t'ai envoyé tout à l'heure s'il te plaît ?
+
+Des bisous.
+            (success, 1352ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #10: Salut Manu, comment tu vas ?
+
+Est-ce que tu pourrais checker si tu as bien reçu le mail que je t'ai envoyé tout à l'heure s'il te plaît ?
+
+Des bisous.
+            (success, 1382ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+
+━━ [3-message] lang=fr stt=PK
+  raw:      Je te tiens au jus, je vais tester ça rapidement. Il faut juste que je prenne l'abonnement pour pouvoir essayer. Mais honnêtement, de ce que j'ai cru comprendre, c'est peut-être un petit peu moins bien que Hermes et OpenClaw.
+  polished #1: Je te tiens au jus, je vais tester ça rapidement.
+
+Il faut juste que je prenne l'abonnement pour pouvoir essayer.
+
+Mais honnêtement, de ce que j'ai cru comprendre, c'est peut-être un petit peu moins bien que Hermes et OpenClaw.
+            (success, 1791ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #2: Je te tiens au jus, je vais tester ça rapidement.
+
+Il faut juste que je prenne l'abonnement pour pouvoir essayer.
+
+Mais honnêtement, de ce que j'ai cru comprendre, c'est peut-être un petit peu moins bien que Hermes et OpenClaw.
+            (success, 1751ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #3: Je te tiens au jus, je vais tester ça rapidement.
+
+Il faut juste que je prenne l'abonnement pour pouvoir essayer.
+
+Mais honnêtement, de ce que j'ai cru comprendre, c'est peut-être un petit peu moins bien que Hermes et OpenClaw.
+            (success, 1850ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #4: Je te tiens au jus, je vais tester ça rapidement.
+
+Il faut juste que je prenne l'abonnement pour pouvoir essayer.
+
+Mais honnêtement, de ce que j'ai cru comprendre, c'est peut-être un petit peu moins bien que Hermes et OpenClaw !
+            (success, 1805ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #5: Je te tiens au jus, je vais tester ça rapidement.
+
+Il faut juste que je prenne l'abonnement pour pouvoir essayer.
+
+Mais honnêtement, de ce que j'ai cru comprendre, c'est peut-être un petit peu moins bien que Hermes et OpenClaw.
+            (success, 1714ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #6: Je te tiens au jus, je vais tester ça rapidement.
+
+Il faut juste que je prenne l'abonnement pour pouvoir essayer.
+
+Mais honnêtement, de ce que j'ai cru comprendre, c'est peut-être un petit peu moins bien que Hermes et OpenClaw.
+            (success, 1688ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #7: Je te tiens au jus, je vais tester ça rapidement.
+
+Il faut juste que je prenne l'abonnement pour pouvoir essayer.
+
+Mais honnêtement, de ce que j'ai cru comprendre, c'est peut-être un petit peu moins bien que Hermes et OpenClaw.
+            (success, 1741ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #8: Je te tiens au jus, je vais tester ça rapidement.
+
+Il faut juste que je prenne l'abonnement pour pouvoir essayer.
+
+Mais honnêtement, de ce que j'ai cru comprendre, c'est peut-être un petit peu moins bien que Hermes et OpenClaw !
+            (success, 1694ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #9: Je te tiens au jus, je vais tester ça rapidement.
+
+Il faut juste que je prenne l'abonnement pour pouvoir essayer.
+
+Mais honnêtement, de ce que j'ai cru comprendre, c'est peut-être un petit peu moins bien que Hermes et OpenClaw !
+            (success, 1658ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #10: Je te tiens au jus, je vais tester ça rapidement.
+
+Il faut juste que je prenne l'abonnement pour pouvoir essayer.
+
+Mais honnêtement, de ce que j'ai cru comprendre, c'est peut-être un petit peu moins bien que Hermes et OpenClaw.
+            (success, 1677ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+
+━━ [4-message] lang=fr stt=PK
+  raw:      Yo les gars, vous savez comment on peut voir les limites d'usage du modèle Astra. Parce que ce matin j'ai voulu le tester et visiblement j'ai atteint les limites. Mais quand je vais voir dans les dans les settings utilisation de ChatGPT, je vois juste l'usage global, je vois pas l'usage par modèle. Si vous avez l'info les gars, je suis preneur.
+  polished #1: Yo les gars, vous savez comment on peut voir les limites d'usage du modèle Astra.
+
+Parce que ce matin j'ai voulu le tester et visiblement j'ai atteint les limites.
+
+Mais quand je vais voir dans les dans les settings utilisation de ChatGPT, je vois juste l'usage global, je vois pas l'usage par modèle.
+
+Si vous avez l'info les gars, je suis preneur.
+            (success, 2110ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #2: Yo les gars, vous savez comment on peut voir les limites d'usage du modèle Astra.
+
+Parce que ce matin j'ai voulu le tester et visiblement j'ai atteint les limites.
+
+Mais quand je vais voir dans les dans les settings utilisation de ChatGPT, je vois juste l'usage global, je vois pas l'usage par modèle.
+
+Si vous avez l'info les gars, je suis preneur.
+            (success, 2064ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #3: Yo les gars, vous savez comment on peut voir les limites d'usage du modèle Astra.
+
+Parce que ce matin j'ai voulu le tester et visiblement j'ai atteint les limites.
+
+Mais quand je vais voir dans les dans les settings utilisation de ChatGPT, je vois juste l'usage global, je vois pas l'usage par modèle.
+
+Si vous avez l'info les gars, je suis preneur.
+            (success, 2489ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #4: Yo les gars, vous savez comment on peut voir les limites d'usage du modèle Astra.
+
+Ce matin j'ai voulu le tester et visiblement j'ai atteint les limites.
+
+Mais quand je vais voir dans les dans les settings utilisation de ChatGPT, je vois juste l'usage global, je vois pas l'usage par modèle.
+
+Si vous avez l'info les gars, je suis preneur.
+            (success, 2033ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #5: Yo les gars, vous savez comment on peut voir les limites d'usage du modèle Astra.
+
+Parce que ce matin j'ai voulu le tester et visiblement j'ai atteint les limites.
+
+Mais quand je vais voir dans les dans les settings utilisation de ChatGPT, je vois juste l'usage global, je vois pas l'usage par modèle.
+
+Si vous avez l'info les gars, je suis preneur.
+            (success, 2062ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #6: Yo les gars, vous savez comment on peut voir les limites d'usage du modèle Astra.
+
+Ce matin j'ai voulu le tester et visiblement j'ai atteint les limites.
+
+Mais quand je vais voir dans les dans les settings utilisation de ChatGPT, je vois juste l'usage global, je vois pas l'usage par modèle.
+
+Si vous avez l'info les gars, je suis preneur.
+            (success, 2006ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #7: Yo les gars, vous savez comment on peut voir les limites d'usage du modèle Astra
+
+Parce que ce matin j'ai voulu le tester et visiblement j'ai atteint les limites
+
+Mais quand je vais voir dans les dans les settings utilisation de ChatGPT, je vois juste l'usage global, je vois pas l'usage par modèle
+
+Si vous avez l'info les gars, je suis preneur
+            (success, 2044ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #8: Yo les gars, vous savez comment on peut voir les limites d'usage du modèle Astra.
+
+Parce que ce matin j'ai voulu le tester et visiblement j'ai atteint les limites.
+
+Mais quand je vais voir dans les dans les settings utilisation de ChatGPT, je vois juste l'usage global, je vois pas l'usage par modèle.
+
+Si vous avez l'info les gars, je suis preneur.
+            (success, 2006ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #9: Yo les gars, vous savez comment on peut voir les limites d'usage du modèle Astra
+
+Parce que ce matin j'ai voulu le tester et visiblement j'ai atteint les limites
+
+Mais quand je vais voir dans les dans les settings utilisation de ChatGPT, je vois juste l'usage global, je vois pas l'usage par modèle
+
+Si vous avez l'info les gars, je suis preneur
+            (success, 1915ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #10: Yo les gars, vous savez comment on peut voir les limites d'usage du modèle Astra.
+
+Parce que ce matin j'ai voulu le tester et visiblement j'ai atteint les limites.
+
+Mais quand je vais voir dans les dans les settings utilisation de ChatGPT, je vois juste l'usage global, je vois pas l'usage par modèle.
+
+Si vous avez l'info les gars, je suis preneur.
+            (success, 1991ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+
+── outcomes: 40/40 success

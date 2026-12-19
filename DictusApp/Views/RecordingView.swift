@@ -64,13 +64,6 @@ struct RecordingView: View {
     /// Where Home's mic is on screen, which the button below lines up on (#788).
     @ObservedObject private var micAnchor = PrimaryMicAnchor.shared
 
-    /// Height of the slot the mic / stop button is centred in.
-    private static let micSlotHeight: CGFloat = 100
-
-    /// Space under that slot when there is no Home mic to line up on: onboarding, or a
-    /// launch that never drew Home. The layout this screen always had.
-    private static let defaultBottomSpacing: CGFloat = 40
-
     init(mode: RecordingMode, onComplete: (() -> Void)? = nil) {
         self.mode = mode
         self.onComplete = onComplete
@@ -178,20 +171,16 @@ struct RecordingView: View {
                     }
                     .frame(maxHeight: .infinity)
 
-                    // MARK: - Waveform (always visible, anchored in bottom third)
-                    waveformSection
-                        .padding(.horizontal)
-                        .frame(height: 120)
-
-                    // MARK: - Status text (duration or processing indicator)
-                    statusText
-                        .frame(height: 30)
-                        .padding(.top, 8)
-
-                    // MARK: - Mic / Stop button (always in same position)
-                    micOrStopButton
-                        .frame(height: Self.micSlotHeight)
-                        .padding(.top, 16)
+                    // MARK: - Stage: waveform, timer, mic / stop button (#1185)
+                    RecordingStage(
+                        status: displayedStatus,
+                        energyLevels: coordinator.bufferEnergy,
+                        elapsedSeconds: coordinator.bufferSeconds,
+                        showsCopiedFeedback: showCopiedFeedback,
+                        showsResult: showResult,
+                        onStart: startRecording,
+                        onStop: stopRecording
+                    )
 
                     // Whatever lifts the button's centre to the height of Home's mic, so the
                     // one the user just tapped does not jump down when this screen covers it
@@ -273,134 +262,9 @@ struct RecordingView: View {
         PrimaryMicAnchor.bottomSpacing(
             anchorY: mode == .standalone ? micAnchor.centerY : nil,
             containerMaxY: geo.frame(in: .global).maxY,
-            slotHeight: Self.micSlotHeight,
-            fallback: Self.defaultBottomSpacing
+            slotHeight: RecordingStage.micSlotHeight,
+            fallback: RecordingStage.defaultBottomSpacing
         )
-    }
-
-    // MARK: - Waveform Section
-
-    /// Always-visible waveform that changes behavior based on state.
-    /// Single BrandWaveform instance — properties change dynamically instead of
-    /// swapping 3 separate instances. Prevents ghost CADisplayLinks when the app
-    /// continues its run loop in background (UIBackgroundModes:audio).
-    private var waveformSection: some View {
-        BrandWaveform(
-            energyLevels: displayedStatus == .recording
-                ? coordinator.bufferEnergy
-                : Array(repeating: Float(0), count: 30),
-            maxHeight: 120,
-            animation: waveformAnimation,
-            isActive: displayedStatus == .recording || isPostRecordingStage
-        )
-        .opacity(displayedStatus == .recording ? 0.5 :
-                 isPostRecordingStage ? 0.3 : 0.15)
-    }
-
-    /// The animation for the current stage.
-    ///
-    /// This screen draws the same three animations as the keyboard overlay, from
-    /// the same `ProcessingWaveform` maths (#267). An earlier round shared one
-    /// animation across both post-recording stages, on the argument that the
-    /// distinction belongs where the user waits during a keyboard dictation. Device
-    /// testing settled it the other way: someone dictating inside DictusApp is
-    /// waiting on this screen, and it owes them the same answer.
-    ///
-    /// Driven by `displayedStatus` rather than the coordinator's, so the animation and
-    /// the label below change together (#309).
-    private var waveformAnimation: WaveformAnimation {
-        switch displayedStatus {
-        case .recording:
-            return .micLevels
-        case .transcribing:
-            return .sweep
-        case .processing:
-            return .travellingPeak
-        case .idle, .requested, .ready, .failed:
-            return .still
-        }
-    }
-
-    /// Whether the pipeline is past the microphone and working on the audio or the
-    /// transcript. Drives opacity and the disabled mic button, both of which are
-    /// the same for either stage.
-    private var isPostRecordingStage: Bool {
-        displayedStatus == .transcribing || displayedStatus == .processing
-    }
-
-    // MARK: - Status Text
-
-    @ViewBuilder
-    private var statusText: some View {
-        if displayedStatus == .recording {
-            Text(formattedTime)
-                .font(.system(size: 20, weight: .light, design: .monospaced))
-                .foregroundStyle(.secondary)
-        } else if displayedStatus == .transcribing {
-            Text("Transcribing...")
-                .font(.dictusCaption)
-                .foregroundStyle(.secondary)
-        } else if displayedStatus == .processing {
-            // The waveform is shared between the two stages here, but the label is
-            // not: naming the wrong stage is the complaint #267 exists to fix, and
-            // it costs a user dictating inside DictusApp the same six seconds of
-            // wondering whether the app has hung.
-            Text("Processing...")
-                .font(.dictusCaption)
-                .foregroundStyle(.secondary)
-        } else if showCopiedFeedback {
-            Text("Copied!")
-                .font(.dictusCaption)
-                .foregroundStyle(Color.dictusSuccess)
-        } else if showResult {
-            Text("Tap text to copy")
-                .font(.dictusCaption)
-                .foregroundStyle(.secondary.opacity(0.6))
-        } else {
-            // Empty placeholder to maintain layout
-            Text(" ")
-                .font(.dictusCaption)
-        }
-    }
-
-    // MARK: - Mic / Stop Button
-
-    /// Always-present button that changes appearance based on state.
-    /// WHY always present: Prevents layout jumps. The button is the visual anchor
-    /// of the screen — it transforms in place (mic → stop → shimmer → mic).
-    @ViewBuilder
-    private var micOrStopButton: some View {
-        if displayedStatus == .recording {
-            // Red stop button with glass ring
-            Button(action: stopRecording) {
-                ZStack {
-                    // Glass ring behind the stop button
-                    Circle()
-                        .fill(Color.clear)
-                        .frame(width: 96, height: 96)
-                        .dictusGlass(in: Circle())
-                    Circle()
-                        .fill(Color.dictusRecording)
-                        .frame(width: 72, height: 72)
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(Color.white)
-                        .frame(width: 26, height: 26)
-                }
-            }
-            .buttonStyle(GlassPressStyle(pressedScale: 0.88))
-            .accessibilityLabel("Stop recording")
-        } else if isPostRecordingStage {
-            // Shimmer mic during processing (disabled). The status is passed
-            // through rather than pinned to `.transcribing` so the button reflects
-            // the stage it is actually in (#267); the shimmer is the same for both.
-            AnimatedMicButton(status: displayedStatus) {}
-                .disabled(true)
-        } else {
-            // Idle / result state: mic button ready for (new) recording
-            AnimatedMicButton(status: .idle) {
-                startRecording()
-            }
-        }
     }
 
     // MARK: - Actions
@@ -502,14 +366,6 @@ struct RecordingView: View {
         }
     }
 
-    // MARK: - Helpers
-
-    private var formattedTime: String {
-        let totalSeconds = Int(coordinator.bufferSeconds)
-        let minutes = totalSeconds / 60
-        let seconds = totalSeconds % 60
-        return String(format: "%d:%02d", minutes, seconds)
-    }
 }
 
 #Preview("Recording - Idle") {

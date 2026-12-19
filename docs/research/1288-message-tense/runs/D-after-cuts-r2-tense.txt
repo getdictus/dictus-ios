@@ -1,0 +1,674 @@
+
+━━ [T1-trip] lang=fr stt=PK
+  raw:      Coucou, alors on est partis ce matin vers neuf heures, on a pris l'autoroute et on a roulé euh on a roulé deux heures sans s'arrêter. Là on est sur une aire de repos, on mange un sandwich. On a eu des bouchons avant le péage mais ça s'est bien passé. On va repartir dans dix minutes et je vais conduire jusqu'au bout. On va arriver vers seize heures je pense.
+  polished #1: Coucou, on est partis ce matin vers neuf heures, on a pris l'autoroute et on a roulé
+
+on a roulé deux heures sans s'arrêter
+
+Là on est sur une aire de repos, on mange un sandwich
+
+On a eu des bouchons avant le péage mais ça s'est bien passé
+
+On va repartir dans dix minutes et je vais conduire jusqu'au bout
+
+On va arriver vers seize heures je pense
+            (success, 2107ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #2: Coucou, on est partis ce matin vers neuf heures, on a pris l'autoroute et on a roulé deux heures sans s'arrêter.
+
+Là on est sur une aire de repos, on mange un sandwich. On a eu des bouchons avant le péage mais ça s'est bien passé.
+
+On va repartir dans dix minutes et je vais conduire jusqu'au bout. On va arriver vers seize heures je pense.
+            (success, 1942ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #3: Coucou, on est partis ce matin vers neuf heures, on a pris l'autoroute et on a roulé
+
+on a roulé deux heures sans s'arrêter
+
+Là on est sur une aire de repos, on mange un sandwich
+
+On a eu des bouchons avant le péage mais ça s'est bien passé
+
+On va repartir dans dix minutes et je vais conduire jusqu'au bout
+
+On va arriver vers seize heures je pense
+            (success, 2096ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #4: Coucou, alors on est partis ce matin vers neuf heures, on a pris l'autoroute et on a roulé
+
+on a roulé deux heures sans s'arrêter
+
+Là on est sur une aire de repos, on mange un sandwich
+
+On a eu des bouchons avant le péage mais ça s'est bien passé
+
+On va repartir dans dix minutes et je vais conduire jusqu'au bout
+
+On va arriver vers seize heures je pense
+            (success, 2275ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #5: Coucou, on est partis ce matin vers neuf heures
+
+On a pris l'autoroute et on a roulé deux heures sans s'arrêter
+
+Là on est sur une aire de repos, on mange un sandwich
+
+On a eu des bouchons avant le péage mais ça s'est bien passé
+
+On va repartir dans dix minutes et je vais conduire jusqu'au bout
+
+On va arriver vers seize heures je pense
+            (success, 2029ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #6: Coucou, alors on est partis ce matin vers neuf heures, on a pris l'autoroute et on a roulé deux heures sans s'arrêter.
+
+Là on est sur une aire de repos, on mange un sandwich.
+
+On a eu des bouchons avant le péage mais ça s'est bien passé.
+
+On va repartir dans dix minutes et je vais conduire jusqu'au bout.
+
+On va arriver vers seize heures je pense.
+            (success, 2058ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #7: Coucou, on est partis ce matin vers neuf heures
+
+On a pris l'autoroute et on a roulé deux heures sans s'arrêter
+
+Là on est sur une aire de repos, on mange un sandwich
+
+On a eu des bouchons avant le péage mais ça s'est bien passé
+
+On va repartir dans dix minutes et je vais conduire jusqu'au bout
+
+On va arriver vers seize heures je pense
+            (success, 1979ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #8: Coucou, alors on est partis ce matin vers neuf heures, on a pris l'autoroute et on a roulé
+
+on a roulé deux heures sans s'arrêter
+
+Là on est sur une aire de repos, on mange un sandwich
+
+On a eu des bouchons avant le péage mais ça s'est bien passé
+
+On va repartir dans dix minutes et je vais conduire jusqu'au bout
+
+On va arriver vers seize heures je pense
+            (success, 2051ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #9: Coucou, alors on est partis ce matin vers neuf heures, on a pris l'autoroute et on a roulé
+
+deux heures sans s'arrêter.
+
+Là on est sur une aire de repos, on mange un sandwich.
+
+On a eu des bouchons avant le péage mais ça s'est bien passé.
+
+On va repartir dans dix minutes et je vais conduire jusqu'au bout.
+
+On va arriver vers seize heures je pense.
+            (success, 2156ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #10: Coucou, alors on est partis ce matin vers neuf heures, on a pris l'autoroute et on a roulé deux heures sans s'arrêter.
+
+Là on est sur une aire de repos, on mange un sandwich.
+
+On a eu des bouchons avant le péage mais ça s'est bien passé.
+
+On va repartir dans dix minutes et je vais conduire jusqu'au bout.
+
+On va arriver vers seize heures je pense.
+            (success, 2041ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+
+━━ [T2-moods] lang=fr stt=PK
+  raw:      Bonjour, je voulais vous dire que j'avais déjà appelé le garage hier, ils étaient fermés. J'ai rappelé ce matin et ils ont regardé la voiture. Ils la garderont jusqu'à jeudi. Il faudrait que vous passiez signer le papier, et ce serait bien que je vienne avec vous. Vous pourriez me dire quand vous serez disponible ?
+  polished #1: Bonjour, je voulais vous dire que j'avais déjà appelé le garage hier, ils étaient fermés.
+
+J'ai rappelé ce matin et ils ont regardé la voiture. Ils la garderont jusqu'à jeudi.
+
+Il faudrait que vous passiez signer le papier, et ce serait bien que je vienne avec vous.
+
+Vous pourriez me dire quand vous serez disponible ?
+            (success, 1878ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #2: Bonjour, je voulais vous dire que j'avais déjà appelé le garage hier, ils étaient fermés.
+
+J'ai rappelé ce matin et ils ont regardé la voiture.
+
+Ils la garderont jusqu'à jeudi.
+
+Il faudrait que vous passiez signer le papier, et ce serait bien que je vienne avec vous.
+
+Vous pourriez me dire quand vous serez disponible ?
+            (success, 1854ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #3: Bonjour, je voulais vous dire que j'avais déjà appelé le garage hier, ils étaient fermés.
+
+J'ai rappelé ce matin et ils ont regardé la voiture.
+
+Ils la garderont jusqu'à jeudi.
+
+Il faudrait que vous passiez signer le papier, et ce serait bien que je vienne avec vous.
+
+Vous pourriez me dire quand vous serez disponible ?
+            (success, 1854ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #4: Bonjour, je voulais vous dire que j'avais déjà appelé le garage hier, ils étaient fermés.
+
+J'ai rappelé ce matin et ils ont regardé la voiture.
+
+Ils la garderont jusqu'à jeudi.
+
+Il faudrait que vous passiez signer le papier, et ce serait bien que je vienne avec vous.
+
+Vous pourriez me dire quand vous serez disponible ?
+            (success, 1844ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #5: Bonjour, je voulais vous dire que j'avais déjà appelé le garage hier, ils étaient fermés.
+
+J'ai rappelé ce matin et ils ont regardé la voiture.
+
+Ils la garderont jusqu'à jeudi.
+
+Il faudrait que vous passiez signer le papier, et ce serait bien que je vienne avec vous.
+
+Vous pourriez me dire quand vous serez disponible ?
+            (success, 1823ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #6: Bonjour, je voulais vous dire que j'avais déjà appelé le garage hier, ils étaient fermés.
+
+J'ai rappelé ce matin et ils ont regardé la voiture.
+
+Ils la garderont jusqu'à jeudi.
+
+Il faudrait que vous passiez signer le papier, et ce serait bien que je vienne avec vous.
+
+Vous pourriez me dire quand vous serez disponible ?
+            (success, 1816ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #7: Bonjour, je voulais vous dire que j'avais déjà appelé le garage hier, ils étaient fermés.
+
+J'ai rappelé ce matin et ils ont regardé la voiture. Ils la garderont jusqu'à jeudi.
+
+Il faudrait que vous passiez signer le papier, et ce serait bien que je vienne avec vous.
+
+Vous pourriez me dire quand vous serez disponible ?
+            (success, 1866ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #8: Bonjour, je voulais vous dire que j'avais déjà appelé le garage hier, ils étaient fermés.
+
+J'ai rappelé ce matin et ils ont regardé la voiture.
+
+Ils la garderont jusqu'à jeudi.
+
+Il faudrait que vous passiez signer le papier, et ce serait bien que je vienne avec vous.
+
+Vous pourriez me dire quand vous serez disponible ?
+            (success, 2023ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #9: Bonjour, je voulais vous dire que j'avais déjà appelé le garage hier, ils étaient fermés.
+
+J'ai rappelé ce matin et ils ont regardé la voiture.
+
+Ils la garderont jusqu'à jeudi.
+
+Il faudrait que vous passiez signer le papier, et ce serait bien que je vienne avec vous.
+
+Vous pourriez me dire quand vous serez disponible ?
+            (success, 2073ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #10: Bonjour, je voulais vous dire que j'avais déjà appelé le garage hier, ils étaient fermés.
+
+J'ai rappelé ce matin et ils ont regardé la voiture.
+
+Ils la garderont jusqu'à jeudi.
+
+Il faudrait que vous passiez signer le papier, et ce serait bien que je vienne avec vous.
+
+Vous pourriez me dire quand vous serez disponible ?
+            (success, 2102ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+
+━━ [T3-narrative-past] lang=fr stt=PK
+  raw:      Salut toi, bon hier on a fait la route sous la pluie, euh c'était long. On s'est arrêtés à midi, enfin non à treize heures, et on a mangé dans la voiture. J'ai pas vu le temps passer. Après on a raté la sortie et on a fait demi-tour. Je t'appellerai ce soir.
+  polished #1: Salut toi, bon hier on a fait la route sous la pluie, c'était long
+
+On s'est arrêtés à midi, enfin non à treize heures, et on a mangé dans la voiture
+
+J'ai pas vu le temps passer
+
+Après on a raté la sortie et on a fait demi-tour
+
+Je t'appellerai ce soir
+            (success, 1945ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #2: Salut toi, bon hier on a fait la route sous la pluie, c'était long
+
+On s'est arrêtés à midi, enfin non à treize heures, et on a mangé dans la voiture
+
+J'ai pas vu le temps passer
+
+Après on a raté la sortie et on a fait demi-tour
+
+Je t'appellerai ce soir.
+            (success, 1928ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #3: Salut toi, bon hier on a fait la route sous la pluie, c'était long
+
+On s'est arrêtés à midi, enfin non à treize heures, et on a mangé dans la voiture
+
+J'ai pas vu le temps passer
+
+Après on a raté la sortie et on a fait demi-tour
+
+Je t'appellerai ce soir
+            (success, 1866ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #4: Salut toi, bon hier on a fait la route sous la pluie, c'était long
+
+On s'est arrêtés à midi, enfin non à treize heures, et on a mangé dans la voiture
+
+J'ai pas vu le temps passer
+
+Après on a raté la sortie et on a fait demi-tour
+
+Je t'appellerai ce soir
+            (success, 1879ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #5: Salut toi, bon hier on a fait la route sous la pluie, c'était long
+
+On s'est arrêtés à midi, enfin non à treize heures, et on a mangé dans la voiture
+
+J'ai pas vu le temps passer
+
+Après on a raté la sortie et on a fait demi-tour
+
+Je t'appellerai ce soir
+            (success, 1865ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #6: Salut toi, bon hier on a fait la route sous la pluie, c'était long
+
+On s'est arrêtés à midi, enfin non à treize heures, et on a mangé dans la voiture
+
+J'ai pas vu le temps passer
+
+Après on a raté la sortie et on a fait demi-tour
+
+Je t'appellerai ce soir
+            (success, 1853ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #7: Salut toi, bon hier on a fait la route sous la pluie, c'était long
+
+On s'est arrêtés à midi, enfin non à treize heures, et on a mangé dans la voiture
+
+J'ai pas vu le temps passer
+
+Après on a raté la sortie et on a fait demi-tour
+
+Je t'appellerai ce soir
+            (success, 1832ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #8: Salut toi, bon hier on a fait la route sous la pluie, c'était long
+
+On s'est arrêtés à midi, enfin non à treize heures, et on a mangé dans la voiture
+
+J'ai pas vu le temps passer
+
+Après on a raté la sortie et on a fait demi-tour
+
+Je t'appellerai ce soir
+            (success, 2034ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #9: Salut toi, bon hier on a fait la route sous la pluie, c'était long
+
+On s'est arrêtés à midi, enfin non à treize heures, et on a mangé dans la voiture
+
+J'ai pas vu le temps passer
+
+Après on a raté la sortie et on a fait demi-tour
+
+Je t'appellerai ce soir
+            (success, 1814ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #10: Salut toi, bon hier on a fait la route sous la pluie, c'était long
+
+On s'est arrêtés à midi, enfin non à treize heures, et on a mangé dans la voiture. J'ai pas vu le temps passer.
+
+Après on a raté la sortie et on a fait demi-tour. Je t'appellerai ce soir.
+            (success, 1884ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+
+━━ [T4-trip-en] lang=en stt=PK
+  raw:      Hey, so we left this morning around nine, we took the motorway and we drove uh we drove two hours without stopping. Right now we're at a rest area, we're having a sandwich. We hit some traffic before the toll but it went fine. We're going to leave again in ten minutes and I'll drive the rest of the way. We should get there around four I think.
+  polished #1: Hey, so we left this morning around nine
+
+We took the motorway and we drove two hours without stopping
+
+Right now we're at a rest area, we're having a sandwich
+
+We hit some traffic before the toll but it went fine
+
+We're going to leave again in ten minutes and I'll drive the rest of the way
+
+We should get there around four I think
+            (success, 1828ms, detected=en→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #2: Hey, so we left this morning around nine
+
+We took the motorway and we drove two hours without stopping
+
+Right now we're at a rest area, we're having a sandwich
+
+We hit some traffic before the toll but it went fine
+
+We're going to leave again in ten minutes and I'll drive the rest of the way
+
+We should get there around four I think
+            (success, 1778ms, detected=en→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #3: Hey, so we left this morning around nine, we took the motorway and we drove two hours without stopping
+
+Right now we're at a rest area, we're having a sandwich
+
+We hit some traffic before the toll but it went fine
+
+We're going to leave again in ten minutes and I'll drive the rest of the way
+
+We should get there around four I think
+            (success, 1772ms, detected=en→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #4: Hey, so we left this morning around nine, we took the motorway and we drove two hours without stopping.
+
+Right now we're at a rest area, we're having a sandwich.
+
+We hit some traffic before the toll but it went fine.
+
+We're going to leave again in ten minutes and I'll drive the rest of the way.
+
+We should get there around four I think.
+            (success, 1924ms, detected=en→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #5: Hey, so we left this morning around nine
+
+We took the motorway and we drove two hours without stopping
+
+Right now we're at a rest area, we're having a sandwich
+
+We hit some traffic before the toll but it went fine
+
+We're going to leave again in ten minutes and I'll drive the rest of the way
+
+We should get there around four I think
+            (success, 1849ms, detected=en→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #6: Hey, so we left this morning around nine, we took the motorway and we drove two hours without stopping.
+
+Right now we're at a rest area, we're having a sandwich.
+
+We hit some traffic before the toll but it went fine.
+
+We're going to leave again in ten minutes and I'll drive the rest of the way.
+
+We should get there around four I think.
+            (success, 2199ms, detected=en→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #7: Hey, so we left this morning around nine
+
+We took the motorway and we drove two hours without stopping
+
+Right now we're at a rest area, we're having a sandwich
+
+We hit some traffic before the toll but it went fine
+
+We're going to leave again in ten minutes and I'll drive the rest of the way
+
+We should get there around four I think
+            (success, 1879ms, detected=en→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #8: Hey, so we left this morning around nine
+
+We took the motorway and we drove two hours without stopping
+
+Right now we're at a rest area, we're having a sandwich
+
+We hit some traffic before the toll but it went fine
+
+We're going to leave again in ten minutes and I'll drive the rest of the way
+
+We should get there around four I think
+            (success, 1761ms, detected=en→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #9: Hey, so we left this morning around nine
+
+We took the motorway and we drove two hours without stopping
+
+Right now we're at a rest area, we're having a sandwich
+
+We hit some traffic before the toll but it went fine
+
+We're going to leave again in ten minutes and I'll drive the rest of the way
+
+We should get there around four I think
+            (success, 1760ms, detected=en→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #10: Hey, so we left this morning around nine, we took the motorway and we drove two hours without stopping.
+
+Right now we're at a rest area, we're having a sandwich.
+
+We hit some traffic before the toll but it went fine.
+
+We're going to leave again in ten minutes and I'll drive the rest of the way.
+
+We should get there around four I think.
+            (success, 1908ms, detected=en→smart.message, contract=0.20–1.10/sameAsInput)
+
+━━ [T5-back-and-forth] lang=fr stt=PK
+  raw:      Alors, du coup, on a pris la voiture ce matin, on est partis à huit heures, et euh on arrive au péage et là on a attendu, on a attendu une demi-heure. Après on a repris la route, on s'est arrêtés, on a pris un café. Là je conduis plus, c'est ma sœur qui conduit. On est passés par la montagne, il y avait du monde. On va faire une pause bientôt et puis on va arriver ce soir, on va manger sur place.
+  polished #1: Alors, du coup, on a pris la voiture ce matin, on est partis à huit heures
+
+On arrive au péage et là on a attendu, on a attendu une demi-heure
+
+Après on a repris la route, on s'est arrêtés, on a pris un café
+
+Là je conduis plus, c'est ma sœur qui conduit
+
+On est passés par la montagne, il y avait du monde
+
+On va faire une pause bientôt et puis on va arriver ce soir, on va manger sur place
+            (success, 2441ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #2: Alors, du coup, on a pris la voiture ce matin, on est partis à huit heures
+
+Et là on arrive au péage et là on a attendu, on a attendu une demi-heure
+
+Après on a repris la route, on s'est arrêtés, on a pris un café
+
+Là je conduis plus, c'est ma sœur qui conduit
+
+On est passés par la montagne, il y avait du monde
+
+On va faire une pause bientôt et puis on va arriver ce soir, on va manger sur place
+            (success, 2510ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #3: Alors, du coup, on a pris la voiture ce matin, on est partis à huit heures
+
+On arrive au péage et là on a attendu, on a attendu une demi-heure
+
+Après on a repris la route, on s'est arrêtés, on a pris un café
+
+Là je conduis plus, c'est ma sœur qui conduit
+
+On est passés par la montagne, il y avait du monde
+
+On va faire une pause bientôt et puis on va arriver ce soir, on va manger sur place
+            (success, 2419ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #4: Alors, du coup, on a pris la voiture ce matin, on est partis à huit heures
+
+On arrive au péage et là on a attendu, on a attendu une demi-heure
+
+Après on a repris la route, on s'est arrêtés, on a pris un café
+
+Là je conduis plus, c'est ma sœur qui conduit
+
+On est passés par la montagne, il y avait du monde
+
+On va faire une pause bientôt et puis on va arriver ce soir, on va manger sur place
+            (success, 2477ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #5: Alors, du coup, on a pris la voiture ce matin, on est partis à huit heures
+
+Et là on arrive au péage et là on a attendu, on a attendu une demi-heure
+
+Après on a repris la route, on s'est arrêtés, on a pris un café
+
+Là je conduis plus, c'est ma sœur qui conduit
+
+On est passés par la montagne, il y avait du monde
+
+On va faire une pause bientôt et puis on va arriver ce soir, on va manger sur place
+            (success, 2330ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #6: Alors, du coup, on a pris la voiture ce matin, on est partis à huit heures, et on arrive au péage et là on a attendu, on a attendu une demi-heure.
+
+Après on a repris la route, on s'est arrêtés, on a pris un café.
+
+Là je conduis plus, c'est ma sœur qui conduit.
+
+On est passés par la montagne, il y avait du monde.
+
+On va faire une pause bientôt et puis on va arriver ce soir, on va manger sur place.
+            (success, 2500ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #7: Alors, du coup, on a pris la voiture ce matin, on est partis à huit heures
+
+Et là on arrive au péage et là on a attendu, on a attendu une demi-heure
+
+Après on a repris la route, on s'est arrêtés, on a pris un café
+
+Là je conduis plus, c'est ma sœur qui conduit
+
+On est passés par la montagne, il y avait du monde
+
+On va faire une pause bientôt et puis on va arriver ce soir, on va manger sur place
+            (success, 2388ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #8: Alors, du coup, on a pris la voiture ce matin, on est partis à huit heures
+
+Et là on arrive au péage et là on a attendu, on a attendu une demi-heure
+
+Après on a repris la route, on s'est arrêtés, on a pris un café
+
+Là je conduis plus, c'est ma sœur qui conduit
+
+On est passés par la montagne, il y avait du monde
+
+On va faire une pause bientôt et puis on va arriver ce soir, on va manger sur place
+            (success, 2408ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #9: Alors, du coup, on a pris la voiture ce matin, on est partis à huit heures
+
+Et là on arrive au péage et là on a attendu, on a attendu une demi-heure
+
+Après on a repris la route, on s'est arrêtés, on a pris un café
+
+Là je conduis plus, c'est ma sœur qui conduit
+
+On est passés par la montagne, il y avait du monde
+
+On va faire une pause bientôt et puis on va arriver ce soir, on va manger sur place
+            (success, 2374ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #10: Alors, du coup, on a pris la voiture ce matin, on est partis à huit heures
+
+Et là on arrive au péage et là on a attendu, on a attendu une demi-heure
+
+Après on a repris la route, on s'est arrêtés, on a pris un café
+
+Là je conduis plus, c'est ma sœur qui conduit
+
+On est passés par la montagne, il y avait du monde
+
+On va faire une pause bientôt et puis on va arriver ce soir, on va manger sur place
+            (success, 2366ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+
+━━ [T6-stutter] lang=fr stt=PK
+  raw:      Ouais salut. Donc on a on a quitté la maison ce matin. Euh, on a fait trois heures de route. On est passé devant le lac. Et là on mange. On a pris des photos, je te les envoie. Et on a trouvé une station, on a fait le plein, c'était pas cher. Et on va, on va reprendre la route et on va arriver à l'hôtel vers vingt heures.
+  polished #1: Ouais salut, on a quitté la maison ce matin.
+
+On a fait trois heures de route.
+
+On est passé devant le lac. Et là on mange.
+
+On a pris des photos, je te les envoie.
+
+On a trouvé une station, on a fait le plein, c'était pas cher.
+
+On va reprendre la route et on va arriver à l'hôtel vers vingt heures.
+            (success, 2009ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #2: Ouais salut, on a quitté la maison ce matin
+
+On a fait trois heures de route, on est passé devant le lac
+
+Et là on mange, on a pris des photos, je te les envoie
+
+On a trouvé une station, on a fait le plein, c'était pas cher
+
+On va reprendre la route et on va arriver à l'hôtel vers vingt heures
+            (success, 2124ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #3: Ouais salut, on a quitté la maison ce matin
+
+On a fait trois heures de route, on est passé devant le lac
+
+Et là on mange, on a pris des photos, je te les envoie
+
+On a trouvé une station, on a fait le plein, c'était pas cher
+
+On va reprendre la route et on va arriver à l'hôtel vers vingt heures
+            (success, 2052ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #4: Ouais salut, donc on a quitté la maison ce matin
+
+On a fait trois heures de route
+
+On est passé devant le lac
+
+Et là on mange
+
+On a pris des photos, je te les envoie
+
+Et on a trouvé une station, on a fait le plein, c'était pas cher
+
+Et on va, on va reprendre la route et on va arriver à l'hôtel vers vingt heures
+            (success, 1876ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #5: Ouais salut, on a quitté la maison ce matin.
+
+On a fait trois heures de route.
+
+On est passé devant le lac. Et là on mange.
+
+On a pris des photos, je te les envoie.
+
+On a trouvé une station, on a fait le plein, c'était pas cher.
+
+On va, on va reprendre la route et on va arriver à l'hôtel vers vingt heures.
+            (success, 1964ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #6: Ouais salut, donc on a quitté la maison ce matin
+
+Euh, on a fait trois heures de route
+
+On est passé devant le lac
+
+Et là on mange
+
+On a pris des photos, je te les envoie
+
+Et on a trouvé une station, on a fait le plein, c'était pas cher
+
+Et on va, on va reprendre la route et on va arriver à l'hôtel vers vingt heures
+            (success, 1979ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #7: Ouais salut, donc on a quitté la maison ce matin
+
+On a fait trois heures de route, on est passé devant le lac
+
+Et là on mange, on a pris des photos, je te les envoie
+
+On a trouvé une station, on a fait le plein, c'était pas cher
+
+Et on va, on va reprendre la route et on va arriver à l'hôtel vers vingt heures
+            (success, 1922ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #8: Ouais salut
+
+Donc on a quitté la maison ce matin
+
+Euh on a fait trois heures de route
+
+On est passé devant le lac
+
+Et là on mange
+
+On a pris des photos je te les envoie
+
+Et on a trouvé une station on a fait le plein c'était pas cher
+
+Et on va on va reprendre la route et on va arriver à l'hôtel vers vingt heures
+            (success, 2084ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #9: Ouais salut, donc on a quitté la maison ce matin.
+
+Euh, on a fait trois heures de route.
+
+On est passé devant le lac. Et là on mange.
+
+On a pris des photos, je te les envoie.
+
+Et on a trouvé une station, on a fait le plein, c'était pas cher.
+
+Et on va, on va reprendre la route et on va arriver à l'hôtel vers vingt heures.
+            (success, 2173ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+  polished #10: Ouais salut, donc on a quitté la maison ce matin.
+
+On a fait trois heures de route.
+
+On est passé devant le lac. Et là on mange.
+
+On a pris des photos, je te les envoie.
+
+On a trouvé une station, on a fait le plein, c'était pas cher.
+
+On va, on va reprendre la route et on va arriver à l'hôtel vers vingt heures.
+            (success, 2278ms, detected=fr→smart.message, contract=0.20–1.10/sameAsInput)
+
+── outcomes: 60/60 success

@@ -67,11 +67,23 @@ final class ModelCatalogueSizeAuditTests: XCTestCase {
             )
         }
 
+        /// Mirrors `Configuration.cohereNano()` (#1164): three entries of `q8/`.
+        static func cohereNano() -> RepoSource {
+            RepoSource(
+                repoPath: CohereNanoModelRepository.repositoryID,
+                directoryPatterns: CohereNanoModelRepository.downloadPrefixes(
+                    requiredModelBundles: ["cohere_encoder.mlmodelc", "cohere_decoder_cache_external_v3.mlmodelc"]
+                ),
+                includesRootMetadata: false
+            )
+        }
+
         static func forModel(_ model: ModelInfo) -> RepoSource {
             switch model.engine {
             case .whisperKit: return .whisperKit(variant: model.identifier)
             case .parakeet: return .parakeet()
             case .nemotron: return .nemotron()
+            case .cohere: return .cohereNano()
             // No catalogue entry has this engine (`testAppleIsNotACatalogueDownload`).
             case .apple: preconditionFailure("Apple's engine is not a catalogue download")
             }

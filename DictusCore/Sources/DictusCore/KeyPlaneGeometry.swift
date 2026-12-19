@@ -37,6 +37,36 @@ public enum KeyPlaneOrientation: String, CaseIterable, Sendable {
     case landscape
 }
 
+/// The iPhone Duo postures whose key plane Apple draws differently from any iPhone (#1157),
+/// from the size of the screen the keyboard is on.
+///
+/// WHY the screen and not the size classes or the orientation: on the open panel both poses
+/// are regular/regular, and the upright one is a landscape interface (951×669). Only the
+/// screen's shape tells them apart, which is what Hex's `KeyboardPosture.current(screenSize:
+/// isFoldable:)` reads (https://github.com/anomalyco/hex, branch `dev`,
+/// `ios/HEXShared/FullKeyboard/KeyboardLayout.swift:148-189`, MIT, Copyright (c) 2026
+/// Christopher Langton). No Hex code is copied.
+public enum KeyPlaneDuoPosture: String, CaseIterable, Sendable {
+    /// Folded, upright: the 466×678 cover.
+    case cover
+    /// Open, held upright: the inner panel, wider than tall (951×669).
+    case openUpright
+    /// Open, turned: the inner panel, taller than wide (669×951).
+    case openTurned
+
+    /// The posture for the screen the keyboard is on, or nil for the folded device turned
+    /// (678×466), which keeps the iPhone plane: Apple's rows there were not part of #1157.
+    ///
+    /// The cover is the screen whose shorter side is under 600 pt, as in Hex.
+    public static func forScreen(_ size: CGSize) -> KeyPlaneDuoPosture? {
+        guard size.width > 0, size.height > 0 else { return nil }
+        if min(size.width, size.height) < 600 {
+            return size.height > size.width ? .cover : nil
+        }
+        return size.width > size.height ? .openUpright : .openTurned
+    }
+}
+
 /// Apple's letter keys as they sit inside Dictus's key grid: the grid is the view under the
 /// toolbar whose height `KeyboardHeightProvider` declares, and that height is not this type's
 /// business (#166). Everything here is measured from the grid's own edges.
@@ -93,6 +123,63 @@ public struct KeyPlaneGeometry: Equatable, Sendable {
             // 82 and 106 device pixels at 3x: 27.33 pt keycaps on a 35.33 pt pitch.
             return KeyPlaneGeometry(keyHeight: 82.0 / 3, rowPitch: 106.0 / 3, bottomInset: 4, sideInset: 4, keyGap: 6)
         }
+    }
+
+    /// Apple's key plane on the iPhone Duo (iOS 27.2 Duo simulator, runtime 24B91016s, #785
+    /// keyboard study, `docs/research/785-keyboard-iphone-duo/`), in Dictus's grid. iOS sets a
+    /// third-party keyboard in a platter 7 pt in from the screen's sides on the cover and on
+    /// the open panel turned, 75 pt in on the open panel upright, so the side insets are
+    /// Apple's keycaps' screen x less that platter inset.
+    ///
+    /// - Cover: 45 pt keys on a 56 pt pitch (11 pt between rows), 40 pt wide, from screen x 6.7:
+    ///   flush with the platter, 6 pt apart. Apple's last row ends 7 pt above where Dictus's
+    ///   216 pt grid ends; the four rows need 213 pt, so the inset under them is the 3 pt that
+    ///   grid has left until the Duo's heights (#1158).
+    /// - Open, upright: 39 pt keys on a 51.7 pt pitch, 69 pt wide and 10 pt apart, from
+    ///   screen x 85 (10 pt in the platter); last row 4 pt above the grid's bottom.
+    /// - Open, turned: 46 pt keys on a 59.7 pt pitch, 55.2 pt wide and 9 pt apart, from
+    ///   screen x 18 (11 pt in the platter); last row 3 pt above the grid's bottom.
+    ///
+    /// The three rows match Hex's (`KeyboardLayout.swift:459-475`). Both open postures need
+    /// a taller grid than the Duo has today (198 and 228 pt against 170 and 216): until #1158
+    /// gives it, `layout` answers nil there and the keyboard keeps its even grid, as on any
+    /// grid too short for Apple's rows.
+    public static func appleDuo(_ posture: KeyPlaneDuoPosture) -> KeyPlaneGeometry {
+        switch posture {
+        case .cover:
+            return KeyPlaneGeometry(keyHeight: 45, rowPitch: 56, bottomInset: 3, sideInset: 0, keyGap: 6)
+        case .openUpright:
+            return KeyPlaneGeometry(keyHeight: 39, rowPitch: 51.7, bottomInset: 4, sideInset: 10, keyGap: 10)
+        case .openTurned:
+            return KeyPlaneGeometry(keyHeight: 46, rowPitch: 59.7, bottomInset: 3, sideInset: 11, keyGap: 9)
+        }
+    }
+
+    /// The key plane the keyboard draws (`KeyboardView.keyPlaneSlots`).
+    ///
+    /// - `duoLayout` off (the default, and always in Release): today's plane, from
+    ///   `mainScreen` (`UIScreen.main`), exactly as before #1157.
+    /// - `duoLayout` on: the screen the keyboard's window is on (`sceneScreen`, or
+    ///   `mainScreen` when the view has no window yet). On a foldable iPhone in one of the
+    ///   three `KeyPlaneDuoPosture`s, Apple's Duo plane; anywhere else, the iPhone plane of
+    ///   that screen, which on an ordinary iPhone is the same screen and so the same plane.
+    ///
+    /// WHY the scene's screen: on the Duo `UIScreen.main` is the cover even while the
+    /// keyboard is on the inner panel, so every pose got the iPhone SE's plane (#1157).
+    /// Apple deprecated `UIScreen.main` in iOS 26 for the same reason.
+    public static func forKeyboard(
+        mainScreen: CGSize,
+        sceneScreen: CGSize?,
+        orientation: KeyPlaneOrientation,
+        isFoldable: Bool,
+        duoLayout: Bool
+    ) -> KeyPlaneGeometry {
+        guard duoLayout else { return apple(.forScreen(mainScreen), orientation) }
+        let screen = sceneScreen ?? mainScreen
+        if isFoldable, let posture = KeyPlaneDuoPosture.forScreen(screen) {
+            return appleDuo(posture)
+        }
+        return apple(.forScreen(screen), orientation)
     }
 
     /// The height four rows need: keycaps, the gaps between them, and the inset under them.

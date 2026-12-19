@@ -27,7 +27,9 @@ import DictusCore
 /// surface anyone dictates from, and the mic's absence is what makes the state
 /// unambiguous.
 struct ToolbarView: View {
-    let hasFullAccess: Bool
+    /// Whether « Accès complet requis » replaces the bar: `KeyboardFullAccess.showsBanner` of
+    /// this keyboard's own controller (#1301), the decision `KeyboardFullAccessTests` covers.
+    let showsFullAccessBanner: Bool
     let dictationStatus: DictationStatus
 
     /// Whether this device can dictate from the keyboard at all (#635). False on a
@@ -134,6 +136,13 @@ struct ToolbarView: View {
     /// Release: arm what is highlighted and start recording, or abort.
     var onSmartModeFanRelease: (() -> Void)?
 
+    /// The fan rows the mic pill offers VoiceOver as custom actions (#397), in rotor
+    /// order. `KeyboardSmartModeState.accessibilityEntries`.
+    var smartModeActions: [SmartModeFanEntry] = []
+
+    /// Performs one of `smartModeActions`: arms that row's mode, or disarms for Normal.
+    var onSmartModeAction: ((SmartModeFanEntry) -> Void)?
+
     /// Whether the fan is on screen right now.
     ///
     /// Guards re-entry into `onSmartModeFanOpen`, and it is deliberately the *state*
@@ -156,6 +165,11 @@ struct ToolbarView: View {
     /// A long press on ☰ was recognised and the panel is opening (#639): retires the
     /// panel hint. The panel itself opens through `onPanelToggle`.
     var onMenuLongPress: (() -> Void)?
+
+    /// The sizes the bar draws at (#1181): `.phone`, the bar as it has always been, unless
+    /// `KeyboardRootView` hands it the iPad bar (« Clavier iPad » switch on, docked iPad
+    /// keyboard). The bar's height is not in it: 52 pt in both (#166).
+    var metrics: KeyboardToolbarMetrics = .phone
 
     /// Set when the long press on ☰ is recognised, cleared by the release it belongs
     /// to — the `fanGestureDidOpen` arrangement, for the ☰.
@@ -226,7 +240,7 @@ struct ToolbarView: View {
         // full toolbar width, independent of the mic pill position on the right.
         // Both layers are vertically centered by the ZStack's default alignment.
         ZStack {
-            if !hasFullAccess {
+            if showsFullAccessBanner {
                 fullAccessBar
             } else if isPanelOpen {
                 panelBar
@@ -234,10 +248,23 @@ struct ToolbarView: View {
                 dictationBar
             }
         }
-        .padding(.horizontal, 12)
+        // #1301: which controller's Full Access decided the banner, when the bar first
+        // appears and each time the decision changes. Values only, nothing from the field.
+        .onChange(of: showsFullAccessBanner, initial: true) { _, banner in
+            PersistentLog.log(.diagnosticProbe(
+                component: "ToolbarView",
+                instanceID: messageProbeControllerID,
+                action: "fullAccessBanner",
+                details: "hasFullAccess=\(!banner) banner=\(banner) controllerID=\(messageProbeControllerID)"
+            ))
+        }
+        // 12 pt on the iPhone; on the iPad, Apple's key inset (#1181).
+        .padding(.horizontal, metrics.sideMargin)
         // Push content down so the mic ring/glow doesn't get clipped by the
-        // iOS keyboard container's native top border (~2pt separator).
-        .padding(.top, 4)
+        // iOS keyboard container's native top border (~2pt separator). 0 on the
+        // iPad (#1181): its halo is inside the pill, and the 46 pt controls sit
+        // centred, 3 pt above and 3 under.
+        .padding(.top, metrics.topPadding)
         // WHY 52pt: The AnimatedMicButton pill (36pt tall) has ring/glow effects
         // extending to 46pt. With 4pt top padding, 52pt total provides enough
         // breathing room above and below the pill without clipping.
@@ -292,6 +319,40 @@ struct ToolbarView: View {
                 disabledMic
             }
         }
+        .overlay { centredSuggestions }
+    }
+
+    /// The iPad's suggestions (#1181): Apple's slots, at Apple's width, centred on the
+    /// screen as Apple's are, over the bar rather than in the space between its controls.
+    /// The bar is as wide as the keyboard and its margins are even, so its centre is the
+    /// screen's. The slot widths leave the mic clear in every pose (`KeyboardToolbarMetricsTests`).
+    /// On the iPhone (`suggestionSlotWidth` nil) this is empty and the slots fill the centre
+    /// slot, as before.
+    @ViewBuilder
+    private var centredSuggestions: some View {
+        if let slotWidth = metrics.suggestionSlotWidth, centreSlot == .suggestions {
+            suggestionBar
+                .frame(width: slotWidth * CGFloat(suggestions.count))
+        }
+    }
+
+    private var suggestionBar: some View {
+        SuggestionBarView(
+            suggestions: suggestions,
+            mode: suggestionMode,
+            onTap: { index in onSuggestionTap?(index) },
+            slotHeight: metrics.controlHeight,
+            hitOutsets: suggestionHitOutsets
+        )
+    }
+
+    /// On the iPhone the slots run from the bar's leading margin to the mic, and the space
+    /// around them is theirs to take taps on too: the top padding above them, the side margin
+    /// before the first, and the `HStack`'s gap before the mic (8 pt, its default spacing).
+    /// The iPad's centred slots (`centredSuggestions`) reach only their own edges.
+    private var suggestionHitOutsets: EdgeInsets {
+        guard metrics.suggestionSlotWidth == nil else { return EdgeInsets() }
+        return EdgeInsets(top: metrics.topPadding, leading: metrics.sideMargin, bottom: 0, trailing: 8)
     }
 
     /// The one occupant of the centre slot, resolved by the priority table in
@@ -331,11 +392,12 @@ struct ToolbarView: View {
             dictationUndoButton
             Spacer()
         case .suggestions:
-            SuggestionBarView(
-                suggestions: suggestions,
-                mode: suggestionMode,
-                onTap: { index in onSuggestionTap?(index) }
-            )
+            if metrics.suggestionSlotWidth == nil {
+                suggestionBar
+            } else {
+                // Drawn centred over the bar instead (`centredSuggestions`).
+                Spacer()
+            }
         case .paste:
             pasteButton
             Spacer()
@@ -434,6 +496,11 @@ struct ToolbarView: View {
             isPill: true,
             badge: effectiveSmartMode?.badge,
             animatesIdleGlow: false,
+            pillMetrics: metrics.pill,
+            spokenLabel: MicPillSpeech.label,
+            spokenValue: MicPillSpeech.value(
+                status: dictationStatus, armed: armedSmartMode, effective: effectiveSmartMode
+            ),
             onTap: {
                 guard !fanGestureDidOpen else {
                     fanGestureDidOpen = false
@@ -443,6 +510,29 @@ struct ToolbarView: View {
             }
         )
         .simultaneousGesture(fanGesture)
+        // The fan without the gesture, which VoiceOver takes for itself (#397): one
+        // rotor action per row, built from the fan's own rows. Only at rest — the fan
+        // refuses to open while a dictation owns the area, and an action that the
+        // same refusal would swallow should not be offered.
+        //
+        // Reversed on purpose: SwiftUI publishes the actions this builder declares
+        // last-first (measured on the iOS 27.2 simulator, #397 — declared Structuré,
+        // Liste, → EN, the element's `accessibilityCustomActions` came out → EN, Liste,
+        // Structuré). VoiceOver reads that array in order, and the rotor must read
+        // in the fan's order.
+        .accessibilityActions {
+            if isMicResting {
+                ForEach(Array(smartModeActions.reversed())) { entry in
+                    Button(MicPillSpeech.actionName(for: entry)) { onSmartModeAction?(entry) }
+                }
+            }
+        }
+    }
+
+    /// Whether the mic is in a state where a tap starts a dictation, which is when the
+    /// fan may open: `AnimatedMicButton.isTappable`'s three states.
+    private var isMicResting: Bool {
+        dictationStatus == .idle || dictationStatus == .ready || dictationStatus == .failed
     }
 
     /// Long-press, then drag, then release — one continuous gesture, because that is
@@ -767,7 +857,8 @@ struct ToolbarView: View {
     /// pill carries the Smart Mode fan's long press, which starts a dictation on
     /// release. This one carries nothing.
     private var disabledMic: some View {
-        AnimatedMicButton(status: .idle, isPill: true, animatesIdleGlow: false, onTap: {})
+        AnimatedMicButton(status: .idle, isPill: true, animatesIdleGlow: false,
+                          pillMetrics: metrics.pill, spokenLabel: MicPillSpeech.label, onTap: {})
             .disabled(true)
             .opacity(0.4)
     }
@@ -817,8 +908,8 @@ struct ToolbarView: View {
             HapticFeedback.keyTapped()
             onMenuTap?()
         } label: {
-            barIcon(systemName: "line.3.horizontal", size: 17, width: Self.micPillWidth, shape: .capsule,
-                    ringed: ringsMenuForVoiceNotes)
+            barIcon(systemName: "line.3.horizontal", size: metrics.menuGlyphSize, width: metrics.pill.width,
+                    shape: .capsule, ringed: ringsMenuForVoiceNotes)
         }
         .buttonStyle(GlassPressStyle())
         .simultaneousGesture(menuLongPress)
@@ -880,7 +971,7 @@ struct ToolbarView: View {
             )
             // Same split as `barIcon`: the capsule is what the eye sees, the 44 pt
             // frame is what a finger hits.
-            .frame(height: 44)
+            .frame(height: hitHeight)
             .contentShape(Rectangle())
         }
         .buttonStyle(GlassPressStyle())
@@ -913,7 +1004,7 @@ struct ToolbarView: View {
             .padding(.horizontal, 12)
             .frame(maxWidth: .infinity, minHeight: iconDiameter)
             .background(Capsule().fill(Color.dictusAccent.opacity(0.12)))
-            .frame(height: 44)
+            .frame(height: hitHeight)
             .contentShape(Rectangle())
         }
         .buttonStyle(GlassPressStyle())
@@ -948,7 +1039,7 @@ struct ToolbarView: View {
             .padding(.horizontal, 14)
             .frame(height: iconDiameter)
             .background(Capsule().fill(Color.dictusAccent.opacity(0.12)))
-            .frame(height: 44)
+            .frame(height: hitHeight)
             .contentShape(Rectangle())
         }
         .buttonStyle(GlassPressStyle())
@@ -997,7 +1088,7 @@ struct ToolbarView: View {
             HapticFeedback.keyTapped()
             onPanelToggle?()
         } label: {
-            barIcon(systemName: systemName, size: 17, width: Self.micPillWidth, shape: .capsule)
+            barIcon(systemName: systemName, size: metrics.menuGlyphSize, width: metrics.pill.width, shape: .capsule)
         }
         .buttonStyle(GlassPressStyle())
         .accessibilityLabel(label)
@@ -1008,25 +1099,27 @@ struct ToolbarView: View {
             HapticFeedback.keyTapped()
             onSettingsTap?()
         } label: {
-            barIcon(systemName: "gearshape", size: 19, width: iconDiameter, shape: .circle)
+            barIcon(systemName: "gearshape", size: metrics.gearGlyphSize, width: iconDiameter, shape: .circle)
         }
         .buttonStyle(GlassPressStyle())
         .accessibilityLabel(Text("Open Dictus"))
     }
 
-    /// Width and height of `AnimatedMicButton`'s pill body, mirrored here so the
-    /// panel toggle is the same object as the mic rather than a smaller cousin.
-    /// Kept in sync by hand: the mic owns these numbers, this is a deliberate
-    /// visual echo of them, not a shared constant to be refactored away.
-    private static let micPillWidth: CGFloat = 56
+    // The panel toggle takes the mic pill's width, `metrics.pill.width` (56 pt, 72 on the
+    // iPad), so it is the same object as the mic rather than a smaller cousin (#641). Since
+    // #1181 both read the one `MicPillMetrics`, so the twins cannot drift apart per device.
 
     /// The ☰'s "voice note waiting" halo opacity (#639): the keyboard mic's resting
     /// value (`AnimatedMicButton.startIdleAnimation`, static since #510), so the two
     /// auras opposite each other in the bar are the same object.
     private static let haloOpacity: Double = 0.45
 
-    /// Diameter of the round icon buttons, and the height of every bar control.
-    private var iconDiameter: CGFloat { 36 }
+    /// Diameter of the round icon buttons, and the height of every bar control: 36 pt,
+    /// 46 on the iPad (#1181).
+    private var iconDiameter: CGFloat { metrics.controlHeight }
+
+    /// The touch target's height: at least 44 pt, and never shorter than the control.
+    private var hitHeight: CGFloat { max(44, iconDiameter) }
 
     /// Shape of a bar icon's glass backing.
     private enum BarIconShape { case circle, capsule }
@@ -1062,6 +1155,10 @@ struct ToolbarView: View {
     /// goes: its centre stays where the reader's and the panel's `✕` sit, and the
     /// ring overhangs by 5 pt on each side the way the mic's does.
     ///
+    /// On the iPad (#1181) the mic's halo is a ring inside its pill (`MicPillMetrics.ringsInside`),
+    /// so the ☰'s is too: the same 2 pt accent stroke, laid over the capsule's inner edge.
+    /// The two keep one silhouette, the 72 × 46 capsule, which is what #641 asked of them.
+    ///
     /// While ringed, the glyph itself takes the accent too (trial approved by Pierre,
     /// fifth round of #641): the three lines in the halo's blue say "notes are here"
     /// even where the glass ring reads faintly. Not animated, like the halo it goes
@@ -1080,12 +1177,19 @@ struct ToolbarView: View {
             .frame(width: width, height: iconDiameter)
             .dictusGlass(in: shape == .capsule ? AnyShape(Capsule()) : AnyShape(Circle()))
             .background {
-                if ringed {
+                if ringed, !metrics.pill.ringsInside {
                     DictusHalo(isPill: shape == .capsule, color: .dictusAccent,
                                opacity: Self.haloOpacity, lineWidth: 2)
                 }
             }
-            .frame(width: max(width, 44), height: 44)
+            .overlay {
+                if ringed, metrics.pill.ringsInside {
+                    DictusHalo(isPill: shape == .capsule, color: .dictusAccent,
+                               opacity: Self.haloOpacity, lineWidth: 2,
+                               insideOf: CGSize(width: width, height: iconDiameter))
+                }
+            }
+            .frame(width: max(width, 44), height: hitHeight)
             .contentShape(Rectangle())
     }
 
@@ -1104,7 +1208,7 @@ struct ToolbarView: View {
             onProTap?()
         } label: {
             proEntryLabel
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: metrics.proTextSize, weight: .semibold))
                 .foregroundStyle(
                     LinearGradient(
                         colors: [.dictusGradientStart, .dictusGradientEnd],
@@ -1112,15 +1216,15 @@ struct ToolbarView: View {
                         endPoint: .trailing
                     )
                 )
-                .padding(.horizontal, 12)
-                .frame(height: 28)
+                .padding(.horizontal, metrics.proPillPadding)
+                .frame(height: metrics.proPillHeight)
                 .background(
                     Capsule().fill(Color.white)
                 )
                 .shadow(color: .black.opacity(0.18), radius: 3, x: 0, y: 1)
-                // The pill stays 28 pt tall; only the touch target grows to 44.
-                // See `barIcon` for why the two are separated.
-                .frame(height: 44)
+                // The pill stays 28 pt tall (36 on the iPad); only the touch target
+                // grows to 44. See `barIcon` for why the two are separated.
+                .frame(height: hitHeight)
                 .contentShape(Rectangle())
         }
         .buttonStyle(GlassPressStyle())
@@ -1146,9 +1250,48 @@ struct ToolbarView: View {
 ///
 /// Lives here rather than in its own file because it has no other caller and a new
 /// file would mean editing `project.pbxproj`.
-private struct ToolbarPasteControl: UIViewRepresentable {
+///
+/// WHY an identity keyed on the accent drawn (#1186): `UIPasteControl` cannot be
+/// recoloured. Its configuration is immutable once built, and setting
+/// `configuration.baseBackgroundColor` afterwards raises an assertion
+/// (`_UIImmutablePasteControlConfiguration`) that ended the keyboard on the simulator. It
+/// also resolves a light/dark colour once, when built. A control swapped by hand inside a
+/// container stayed blank until the next trait change (simulator, iOS 26.5). So a change of
+/// the value drawn (a new colour, or an appearance whose value differs) gives the
+/// representable a new identity, and SwiftUI builds a new control through `makeUIView`, the
+/// path that draws at once. The shipped blue is one value in both appearances, so with the
+/// switches off the key never moves and the control lives as it did before #1186.
+///
+/// The key holds both values drawn, fill and ink (#1235): a pastel fill carries navy, blue
+/// carries white, and a change of either must build a new control.
+private struct ToolbarPasteControl: View {
     /// The pill's height. The width stays the control's own, which fits its title.
     let height: CGFloat
+    let onPaste: ([NSItemProvider]) -> Void
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        // Reading the theme here makes this body depend on it (Observation).
+        let appearance: AccentAppearance = colorScheme == .dark ? .dark : .light
+        let swatch = AccentTheme.shared.choice.swatch(appearance)
+        let drawn = PasteControlColours(background: swatch.surface, foreground: swatch.onSurface)
+        PasteControlRepresentable(height: height, appearance: appearance, onPaste: onPaste)
+            .id(drawn)
+    }
+}
+
+/// The two values a `UIPasteControl` freezes at creation, as the identity that rebuilds it.
+private struct PasteControlColours: Hashable {
+    let background: UInt
+    let foreground: UInt
+}
+
+/// The `UIPasteControl` itself, built once per identity of `ToolbarPasteControl`.
+private struct PasteControlRepresentable: UIViewRepresentable {
+    let height: CGFloat
+    /// The appearance the colour is resolved for (see `ToolbarPasteControl`).
+    let appearance: AccentAppearance
     let onPaste: ([NSItemProvider]) -> Void
 
     func makeCoordinator() -> PasteTarget {
@@ -1156,11 +1299,13 @@ private struct ToolbarPasteControl: UIViewRepresentable {
     }
 
     func makeUIView(context: Context) -> UIPasteControl {
+        let traits = UITraitCollection(userInterfaceStyle: appearance == .dark ? .dark : .light)
         let configuration = UIPasteControl.Configuration()
         configuration.displayMode = .iconAndLabel
         configuration.cornerStyle = .capsule
-        configuration.baseBackgroundColor = UIColor(Color.dictusAccent)
-        configuration.baseForegroundColor = .white
+        // The accent as a fill and its ink (#1235): white on blue, navy on a pastel.
+        configuration.baseBackgroundColor = UIColor(Color.dictusAccentSurface).resolvedColor(with: traits)
+        configuration.baseForegroundColor = UIColor(Color.dictusOnAccent).resolvedColor(with: traits)
         let control = UIPasteControl(configuration: configuration)
         // `target` is weak; SwiftUI keeps the coordinator alive as long as the view.
         control.target = context.coordinator

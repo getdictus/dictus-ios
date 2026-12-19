@@ -1,5 +1,13 @@
 // swift-tools-version: 5.9
+import Foundation
 import PackageDescription
+
+// llama.cpp, for the keyboard's local language model (#996), when
+// tools/keyboard-lm/build-llama.sh has copied it here. The folder is gitignored, so CI and
+// every checkout that did not run the script build DictusCore without it, exactly as
+// before, and the model code compiles out (`#if canImport(llama)`).
+let llamaPath = "LocalLlama/llama.xcframework"
+let hasLlama = FileManager.default.fileExists(atPath: Context.packageDirectory + "/" + llamaPath)
 
 let package = Package(
     name: "DictusCore",
@@ -11,12 +19,13 @@ let package = Package(
     ],
     targets: [
         // The emoji panel's search indexes (#1027): memory-mapped at run time, so their pages
-        // stay clean and do not count against the keyboard extension's ~50 MB. Copied as files,
+        // stay clean and do not count against the keyboard extension's memory limit (~177 MB measured on iPhone 15 Pro Max (#992), varies by device). Copied as files,
         // not processed, so they keep the exact bytes `EmojiLibrary` searches in place. The
         // folder must not be called "Resources": in a flat iOS bundle codesign then takes the
         // bundle for a macOS one and refuses it ("bundle format unrecognized").
         .target(
             name: "DictusCore",
+            dependencies: hasLlama ? ["llama"] : [],
             path: "Sources/DictusCore",
             resources: [.copy("Emoji/EmojiIndex")]
         ),
@@ -25,7 +34,7 @@ let package = Package(
         //
         // WHY its own target rather than a folder in DictusCore or a file in the
         // harness. It is measurement code, not product code, so it has no business
-        // shipping inside the keyboard extension's ~50 MB — but the harness is a
+        // shipping inside the keyboard extension's memory limit (~177 MB measured on iPhone 15 Pro Max (#992), varies by device) — but the harness is a
         // macOS-only executable and a test target cannot import one without breaking
         // the iOS Simulator destination `swift test` also runs on (#301). A plain
         // library both can depend on is the only shape that is testable AND absent
@@ -58,5 +67,5 @@ let package = Package(
             path: "Tests/DictusCoreTests",
             resources: [.copy("Fixtures")]
         )
-    ]
+    ] + (hasLlama ? [.binaryTarget(name: "llama", path: llamaPath)] : [])
 )

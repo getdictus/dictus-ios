@@ -149,4 +149,63 @@ final class DeviceCapabilitiesTests: XCTestCase {
     func testTheIPadProM4KeepsTheWhisperKitDefault() {
         XCTAssertEqual(makeCapabilities(ramGB: 8, model: "iPad16,5").audioEncoderComputePolicy, .whisperKitDefault)
     }
+
+    // MARK: - Dual-ANE compiler target (issue #897)
+
+    private let turbo = "openai_whisper-large-v3-v20240930_turbo_632MB"
+    private let legacyTurbo = "openai_whisper-large-v3_turbo_954MB"
+
+    /// The A20 (`iPhone19,*`) and every later iPhone family are detected; the A19 and older,
+    /// every iPad and every non-iPhone identifier are not.
+    func testDualANETargetStartsAtTheA20() {
+        for identifier in ["iPhone19,1", "iPhone19,2", "iPhone19,3", "iPhone19,7", "iPhone20,1", "iPhone110,1"] {
+            XCTAssertTrue(makeCapabilities(ramGB: 12, model: identifier).hasDualANECompilerTarget, identifier)
+        }
+        for identifier in ["iPhone18,1", "iPhone18,2", "iPhone17,1", "iPhone14,2", "iPhone1,1",
+                           "iPad17,3", "iPad19,1", "iPad16,5", "Mac18,5", "arm64", "iPhone19"] {
+            XCTAssertFalse(makeCapabilities(ramGB: 12, model: identifier).hasDualANECompilerTarget, identifier)
+        }
+    }
+
+    /// On an A20 both Turbo variants compile their audio encoder for CPU + GPU, so their
+    /// preparation no longer waits on the dual-ANE compile of argmax-oss-swift#560.
+    func testTurboLeavesTheNeuralEngineOnTheA20() {
+        for identifier in ["iPhone19,2", "iPhone19,3", "iPhone20,1"] {
+            let device = makeCapabilities(ramGB: 12, model: identifier)
+            XCTAssertEqual(device.audioEncoderComputePolicy(forModel: turbo), .cpuAndGPU, identifier)
+            XCTAssertEqual(device.audioEncoderComputePolicy(forModel: legacyTurbo), .cpuAndGPU, identifier)
+        }
+    }
+
+    /// Every other Whisper model keeps the Neural Engine on an A20: #897 is a Turbo report.
+    func testOtherModelsKeepTheDefaultOnTheA20() {
+        let device = makeCapabilities(ramGB: 12, model: "iPhone19,2")
+        for model in ["openai_whisper-small_216MB", "openai_whisper-medium", "openai_whisper-base", "unknown"] {
+            XCTAssertEqual(device.audioEncoderComputePolicy(forModel: model), .whisperKitDefault, model)
+        }
+        XCTAssertEqual(device.audioEncoderComputePolicy, .whisperKitDefault)
+    }
+
+    /// Turbo keeps the Neural Engine on every chip Argmax lists for it, the A19 included,
+    /// and on the iPads.
+    func testTurboKeepsTheDefaultBelowTheA20() {
+        for identifier in ["iPhone18,1", "iPhone18,2", "iPhone17,1", "iPhone16,2", "iPhone14,2",
+                           "iPad16,1", "iPad17,3", "arm64"] {
+            XCTAssertEqual(makeCapabilities(ramGB: 8, model: identifier).audioEncoderComputePolicy(forModel: turbo),
+                           .whisperKitDefault, identifier)
+        }
+    }
+
+    /// The pre-A14 rule still moves every model, whichever model is asked about.
+    func testPreA14RuleStillAppliesPerModel() {
+        let device = makeCapabilities(model: "iPhone12,1")
+        for model in [turbo, "openai_whisper-base", "unknown"] {
+            XCTAssertEqual(device.audioEncoderComputePolicy(forModel: model), .cpuAndGPU, model)
+        }
+    }
+
+    func testPolicyLogLabels() {
+        XCTAssertEqual(DeviceCapabilities.AudioEncoderComputePolicy.whisperKitDefault.logLabel, "default")
+        XCTAssertEqual(DeviceCapabilities.AudioEncoderComputePolicy.cpuAndGPU.logLabel, "cpuAndGPU")
+    }
 }

@@ -100,6 +100,10 @@ public struct LanguageProfile: Sendable {
     /// between, such as French `a` and `à` (#501). Empty for every other language,
     /// so nothing of this kind fires outside French.
     public let contextualHomographs: [ContextualHomograph]
+    /// The homographs the word after decides, once it is committed (#980): `a` / `à`,
+    /// `ma` / `m'a`, `sa` / `ça`... (`ContextualHomograph.retroactiveForm`). Empty for every
+    /// other language than French.
+    public let retroactiveHomographs: [ContextualHomograph]
 
     /// What a held letter key offers, keyed by lowercase base letter, as Apple's keyboard
     /// for this language shows it (#1042). Variants only, lowercase, nearest the base
@@ -133,6 +137,7 @@ public struct LanguageProfile: Sendable {
         misspellings: [String: String] = [:],
         contextualContractions: [ContextualContraction] = [],
         contextualHomographs: [ContextualHomograph] = [],
+        retroactiveHomographs: [ContextualHomograph] = [],
         longPressAccents: [String: [String]],
         lettersWithOwnKey: [String] = []
     ) {
@@ -155,6 +160,7 @@ public struct LanguageProfile: Sendable {
         self.misspellings = misspellings
         self.contextualContractions = contextualContractions
         self.contextualHomographs = contextualHomographs
+        self.retroactiveHomographs = retroactiveHomographs
         self.longPressAccents = longPressAccents
         self.lettersWithOwnKey = lettersWithOwnKey
     }

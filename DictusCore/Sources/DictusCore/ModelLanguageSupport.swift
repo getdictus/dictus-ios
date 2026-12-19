@@ -32,6 +32,8 @@ public struct ModelLanguageSupport: Equatable, Sendable {
         /// Nemotron 3.5 ASR multilingual: the 28 languages (32 locales) NVIDIA ships
         /// as transcribing out of the box (#558).
         case nemotronMultilingual
+        /// Cohere Transcribe 2 Nano: the 14 languages of its model card (#1164).
+        case cohereNano
     }
 
     /// A curated quality note attached to a highlighted language on a
@@ -258,6 +260,21 @@ extension ModelLanguageSupport {
     )
 }
 
+extension ModelLanguageSupport {
+    /// Cohere Transcribe 2 Nano (#1164).
+    ///
+    /// SOURCE OF TRUTH: `CohereNanoLanguage.supportedCodes`, the 14 languages of the model
+    /// card (`CohereLabs/cohere-transcribe-2.0-nano`, read 2026-12-09), so the language sheet
+    /// and the code the engine is forced to cannot disagree.
+    static let cohereNano = ModelLanguageSupport(
+        coverage: .cohereNano,
+        highlights: testedHighlights,
+        additionalCodes: CohereNanoLanguage.supportedCodes
+            .subtracting(testedHighlights.map(\.code))
+            .sorted()
+    )
+}
+
 // MARK: - ModelInfo accessor
 
 extension ModelInfo {
@@ -283,6 +300,8 @@ extension ModelInfo {
             return .parakeetV3
         case NemotronModelRepository.catalogueIdentifier:
             return .nemotron35
+        case CohereNanoModelRepository.catalogueIdentifier:
+            return .cohereNano
         default:
             // tiny / base / small / small_216MB, plus any future Whisper
             // entry until it is explicitly classified above. Defaulting to
@@ -295,6 +314,8 @@ extension ModelInfo {
                 return .parakeetV3
             case .nemotron:
                 return .nemotron35
+            case .cohere:
+                return .cohereNano
             case .apple:
                 // No catalogue entry has this engine (Apple is chosen outside the
                 // catalogue, `SpeechEngineChoice`); the most conservative claim.

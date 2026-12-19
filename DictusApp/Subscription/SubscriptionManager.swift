@@ -34,6 +34,13 @@ final class SubscriptionManager: ObservableObject {
     /// in Apple's sheet or a refund moves it without the hub asking.
     @Published private(set) var ownership: ProOwnership?
 
+    /// The transaction the hub's "Request a refund" opens Apple's sheet for, or nil
+    /// for no button (#1224). Decided by `ProRefund.transactionToRefund`: a paid
+    /// subscription or the lifetime, never a free trial or a revoked purchase.
+    /// Published by the same scans as `ownership`, so a refund that revokes the
+    /// purchase takes the button away with Pro.
+    @Published private(set) var refundableTransactionID: UInt64?
+
     /// Identifiers live in `DictusCore.ProProductID`, which the DictusCore test
     /// suite checks against the local StoreKit configuration — this target has
     /// no tests of its own and an identifier typo is unrecoverable (#215).
@@ -356,7 +363,9 @@ final class SubscriptionManager: ObservableObject {
             action: "entitlementScan",
             details: "active=\(isActive) source=\(source) entitlements=\(seen.isEmpty ? "none" : seen.joined(separator: "; "))"
         )
-        let scannedOwnership = isActive ? await readOwnership(entitlements: owned) : ProOwnership.none
+        let ownedTransactions = isActive ? await ownedTransactions(entitlements: owned) : []
+        let scannedOwnership = isActive ? await readOwnership(transactions: ownedTransactions) : ProOwnership.none
+        let refundable = ProRefund.transactionToRefund(among: ownedTransactions.map(Self.refundCandidate))
         // A newer scan started while this one was suspended: its result is at least
         // as fresh, so this one publishes nothing, neither the App Group entitlement
         // nor `ownership`.
@@ -367,21 +376,18 @@ final class SubscriptionManager: ObservableObject {
         // Before `setProActive`, so the hub never renders a paid state with the
         // previous scan's plan under it.
         ownership = scannedOwnership
+        refundableTransactionID = refundable
         proStatus.setProActive(isActive)
     }
 
-    /// What the user owns, read for the hub (#216).
+    /// The verified, unrevoked, unexpired transactions that grant Pro: one per product
+    /// owned, the latest of each (#216, #1224).
     ///
     /// WHY the latest transactions on top of `entitlements`: the same iOS 27.0 sandbox
     /// gap `entitlementFromOtherSources` documents. `currentEntitlements` can come back
     /// empty for a subscription that is paid, and the hub must still name the plan
-    /// rather than fall back to "unknown".
-    ///
-    /// WHY the renewal date comes from the group status and not from the transaction:
-    /// `expirationDate` is the end of the period, and whether that is a renewal or the
-    /// last day of Pro is in the renewal info alone. A subscriber who cancelled in
-    /// Apple's sheet has to read "Ends on", not "Renews on".
-    private func readOwnership(entitlements: [Transaction]) async -> ProOwnership {
+    /// rather than fall back to "unknown", and still offer the refund of what was paid.
+    private func ownedTransactions(entitlements: [Transaction]) async -> [Transaction] {
         var transactions = entitlements
         for id in productIDs.sorted() where !transactions.contains(where: { $0.productID == id }) {
             guard case .verified(let transaction)? = await Transaction.latest(for: id),
@@ -389,7 +395,16 @@ final class SubscriptionManager: ObservableObject {
             if let expires = transaction.expirationDate, expires <= Date() { continue }
             transactions.append(transaction)
         }
+        return transactions
+    }
 
+    /// What the user owns, read for the hub (#216), from `ownedTransactions`.
+    ///
+    /// WHY the renewal date comes from the group status and not from the transaction:
+    /// `expirationDate` is the end of the period, and whether that is a renewal or the
+    /// last day of Pro is in the renewal info alone. A subscriber who cancelled in
+    /// Apple's sheet has to read "Ends on", not "Renews on".
+    private func readOwnership(transactions: [Transaction]) async -> ProOwnership {
         let ownsLifetime = transactions.contains { $0.productID == ProProductID.lifetime }
 
         // The subscription group's status: which plan is live, and its renewal info.
@@ -453,6 +468,54 @@ final class SubscriptionManager: ObservableObject {
             return "subscriptionStatus"
         }
         return nil
+    }
+
+    /// The refund rule's view of a transaction (#1224). See `ProRefundCandidate`.
+    ///
+    /// WHY `offer` only from iOS 17.2: it does not exist before. On 17.0 and 17.1 an
+    /// Apple free trial still reads as not refundable through its zero `price`.
+    nonisolated private static func refundCandidate(_ transaction: Transaction) -> ProRefundCandidate {
+        let kind: ProRefundCandidate.Kind
+        switch transaction.productType {
+        case .autoRenewable: kind = .subscription
+        case .nonConsumable: kind = .lifetime
+        default: kind = .other
+        }
+        var isFreeTrialOffer = false
+        if #available(iOS 17.2, *) {
+            isFreeTrialOffer = transaction.offer?.paymentMode == .freeTrial
+        }
+        return ProRefundCandidate(
+            transactionID: transaction.id,
+            kind: kind,
+            purchaseDate: transaction.purchaseDate,
+            isRevoked: transaction.revocationDate != nil,
+            isFreeTrialOffer: isFreeTrialOffer,
+            price: transaction.price
+        )
+    }
+
+    /// Logs how Apple's refund sheet closed, then re-reads the entitlements (#1224).
+    ///
+    /// WHY a re-read and not a status change here: `.success` only means the request
+    /// was sent. Apple decides later, sometimes days later, and a granted refund
+    /// revokes the transaction, which `Transaction.updates` delivers and
+    /// `listenForTransactions()` turns into a scan that ends Pro. The re-read covers a
+    /// decision already made when the sheet closes (StoreKit testing refunds at once).
+    func refundSheetClosed(_ result: Result<Transaction.RefundRequestStatus, Transaction.RefundRequestError>) {
+        switch result {
+        case .success(let status):
+            let label: String
+            switch status {
+            case .success: label = "requested"
+            case .userCancelled: label = "cancelled"
+            @unknown default: label = "unknown"
+            }
+            Self.logStoreKit(action: "refundSheetClosed", details: "result=\(label)")
+        case .failure(let error):
+            PersistentLog.log(.subscriptionError(action: "refundRequest", error: LoggedError.domainAndCode(error)))
+        }
+        Task { await updateProStatus() }
     }
 
     nonisolated private static func describe(_ transaction: Transaction) -> String {

@@ -57,6 +57,8 @@ final class KeyView: UIView {
                     : regularColor
             }
 
+            refreshReturnGlyph()
+
             if !active {
                 percentageAlternative = 0.0
             }
@@ -354,19 +356,31 @@ final class KeyView: UIView {
             if !returnKey.isEnabled {
                 label.textColor = theme.textColor.withAlphaComponent(Self.offGlyphAlpha)
             } else if style.isAction {
-                label.textColor = .white
+                label.textColor = Self.returnActionInk
             }
         } else {
             sfSymbol(named: style.symbol, traits: traits, tintColor: returnGlyphColor)
         }
     }
 
-    /// The return glyph's colour: white on the blue key, faint while the key is off.
+    /// The return glyph's colour: the accent's ink on the acting key (white on blue), faint
+    /// while the key is off.
     private var returnGlyphColor: UIColor {
         guard returnKey.isEnabled else {
             return theme.textColor.withAlphaComponent(Self.offGlyphAlpha)
         }
-        return returnKey.style.isAction ? .white : theme.textColor
+        return returnKey.style.isAction ? Self.returnActionInk : theme.textColor
+    }
+
+    /// The acting return key's glyph (#1248): the key's own text colour while pressed, since
+    /// a pastel's dark ink would vanish on the pressed fill; the accent's ink at rest, read
+    /// again so a colour picked while the keyboard stays open never leaves the previous
+    /// palette's ink on the new fill.
+    private func refreshReturnGlyph() {
+        guard case .returnkey = key.type, returnKey.style.isAction, returnKey.isEnabled else { return }
+        let color = active ? theme.textColor : returnGlyphColor
+        imageView?.tintColor = color
+        if imageView == nil { label.textColor = color }
     }
 
     /// Apple's off return key keeps a faint trace of its glyph (Hex measured 10% on
@@ -374,9 +388,19 @@ final class KeyView: UIView {
     /// Dictus greys.
     private static let offGlyphAlpha: CGFloat = 0.25
 
-    /// The blue of the acting return key. Apple's keyboard uses the system blue, and so
-    /// does this key, so that it looks like the keyboard it stands in for.
-    static let returnActionColor = UIColor.systemBlue
+    /// The acting return key: the accent's fill, the same in light and dark mode (#1248).
+    /// Dictus blue #3D7EFF rather than Apple's system blue, or a Pro subscriber's colour.
+    /// Behind the « Couleurs d'accent Pro » switch in test builds until it was removed
+    /// (Pierre, 2026-12-18); the system blue before that.
+    static var returnActionColor: UIColor { accentColor(\.surface) }
+
+    /// The glyph on the acting return key: the accent's ink, white on blue.
+    static var returnActionInk: UIColor { accentColor(\.onSurface) }
+
+    private static func accentColor(_ token: KeyPath<AccentSwatch, UInt>) -> UIColor {
+        let hex = AccentTheme.shared.choice.swatch(.light)[keyPath: token]
+        return UIColor(r: CGFloat((hex >> 16) & 0xFF), g: CGFloat((hex >> 8) & 0xFF), b: CGFloat(hex & 0xFF))
+    }
 
     /// The language of the return key's words: the keyboard's, as on Apple's keyboard, whose
     /// French layout says « accéder » and English one "go" whatever the iPhone's language

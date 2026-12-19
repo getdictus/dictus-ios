@@ -68,7 +68,7 @@ import Foundation
 ///
 /// WHY a value type with no state: a swipe is decoded once, when the finger lifts. Everything
 /// it needs (the candidates, the templates, the alignment rows) lives on that call's stack
-/// and heap and is freed when it returns, so the keyboard's ~50 MB only carries the model's
+/// and heap and is freed when it returns, so the keyboard's memory budget (~177 MB measured on iPhone 15 Pro Max (#992), varies by device) only carries the model's
 /// mapped pages, which iOS may drop.
 public struct SwipeDecoder: Sendable {
     /// Tuned on synthetic swipes of the autocorrect benchmark's held-out dev sentences

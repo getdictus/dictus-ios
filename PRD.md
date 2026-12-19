@@ -161,7 +161,7 @@ Dictus/
 
 ### 5.3 Key iOS constraints
 
-> ⚠️ **Extension memory limit (~50MB)**  
+> ⚠️ **Extension memory limit (~177 MB measured on iPhone 15 Pro Max, #992; varies by iPhone)**  
 > Keyboard extensions have a strict RAM limit. Medium and large Whisper models cannot be loaded directly in the extension. Dictus restricts the keyboard to tiny/base/small models. Larger models can be used via the main app's test screen only.
 
 > ⚠️ **Full Access required**  

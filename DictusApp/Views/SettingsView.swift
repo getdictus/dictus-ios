@@ -102,7 +102,7 @@ struct SettingsView: View {
         switch activeEngine {
         case .whisperKit, nil:
             return true
-        case .parakeet, .nemotron, .apple:
+        case .parakeet, .nemotron, .apple, .cohere:
             return false
         }
     }
@@ -117,6 +117,9 @@ struct SettingsView: View {
     /// Confirmation dialog for emptying the transcription history (#70).
     @State private var showClearHistoryConfirmation = false
 
+    /// What "Clear history" could not delete, for its alert (#1278).
+    @State private var clearHistoryFailure: HistoryDeletionFailure?
+
     /// Whether "Clear history" has anything to delete, polish journal included
     /// (#906). Kept in state because nothing publishes a change to the journal:
     /// refreshed when the screen appears, when the app comes back to the
@@ -124,6 +127,15 @@ struct SettingsView: View {
     @State private var hasSomethingToClear = false
 
     @Environment(\.scenePhase) private var scenePhase
+
+    /// The page beside this list in the iPad's two columns (#1176), or nil in the single
+    /// column every iPhone draws. Set, a row that opens a page selects it instead of
+    /// pushing it (`SidebarNavigationView`).
+    private let columnSelection: Binding<SettingsPage>?
+
+    init(columnSelection: Binding<SettingsPage>? = nil) {
+        self.columnSelection = columnSelection
+    }
 
     /// The feedback sheet (#565). Its content lives in `FeedbackComposer` so a
     /// closed sheet keeps what the user typed.
@@ -161,10 +173,8 @@ struct SettingsView: View {
         // Read the revision so flipping the switch redraws this gate, the same
         // reason the binding below reads it.
         _ = proEntitlementRevision
-        return PremiumFlags.paywallVisible || PremiumFlags.debugProEntitlementForced
-        #else
-        return PremiumFlags.paywallVisible
         #endif
+        return ProEntry.isVisible
     }
 
     #if DEBUG
@@ -328,10 +338,27 @@ struct SettingsView: View {
             // Section 2: Keyboard. One row since the page split: its settings, grouped
             // by kind, live in `KeyboardSettingsView`.
             Section {
-                NavigationLink("Keyboard") {
-                    KeyboardSettingsView()
+                pageRow("Keyboard", opens: .keyboard)
+                    .accessibilityIdentifier("settings.keyboard")
+            }
+
+            // The Pro accent colour (#1186): on every build since its Experiments switch
+            // was removed (Pierre, 2026-12-18).
+            Section {
+                pageRow("Appearance", opens: .appearance)
+                    .accessibilityIdentifier("settings.appearance")
+            }
+
+            // The switches of features under test (#1203): Debug and TestFlight builds only,
+            // never the App Store one (`ExperimentsMenu`, which hides it on any doubt). Its own
+            // section, out of Keyboard: several of its switches are not the keyboard's.
+            if ExperimentsMenu.isVisibleInThisApp {
+                Section {
+                    pageRow("Experiments", opens: .experiments)
+                        .accessibilityIdentifier("settings.experiments")
+                } footer: {
+                    Text("Features still being tested, off by default. TestFlight and Debug builds only.")
                 }
-                .accessibilityIdentifier("settings.keyboard")
             }
 
             #if DEBUG
@@ -421,17 +448,19 @@ struct SettingsView: View {
                     // perform on the device than holding still on a List row,
                     // and the secret-gesture posture stays the same.
                     .onTapGesture(count: 5) {
-                        showPolishDebug = true
+                        if let columnSelection {
+                            columnSelection.wrappedValue = .polishDebug
+                        } else {
+                            showPolishDebug = true
+                        }
                     }
 
                 // Every change of the running version, the list App Store Connect gets;
                 // the sheet after the update shows only its highlights (#974). Absent on a
                 // version without notes.
-                if let releaseNotes {
-                    NavigationLink("What's new") {
-                        ReleaseNotesListView(notes: releaseNotes)
-                    }
-                    .accessibilityIdentifier("settings.whatsNew")
+                if releaseNotes != nil {
+                    pageRow("What's new", opens: .whatsNew)
+                        .accessibilityIdentifier("settings.whatsNew")
                 }
 
                 Button {
@@ -463,17 +492,11 @@ struct SettingsView: View {
                     }
                 }
 
-                NavigationLink("Licenses") {
-                    LicensesView()
-                }
+                pageRow("Licenses", opens: .licenses)
 
-                NavigationLink("Diagnostic") {
-                    diagnosticView
-                }
+                pageRow("Diagnostic", opens: .diagnostic)
 
-                NavigationLink("Debug Logs") {
-                    DebugLogView()
-                }
+                pageRow("Debug Logs", opens: .debugLogs)
 
                 Button {
                     exportLogs()
@@ -494,6 +517,7 @@ struct SettingsView: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .readableContentWidth()
         .background(Color.dictusBackground.ignoresSafeArea())
         .navigationTitle("Settings")
         .onAppear(perform: refreshHasSomethingToClear)
@@ -501,8 +525,12 @@ struct SettingsView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { refreshHasSomethingToClear() }
         }
+        // The pages the rows push in the single column, as values (`SettingsPage`).
+        .navigationDestination(for: SettingsPage.self) { page in
+            SettingsPageView(page: page)
+        }
         .navigationDestination(isPresented: $showPolishDebug) {
-            PolishDebugView()
+            SettingsPageView(page: .polishDebug)
         }
         .paywallCover(isPresented: $showPaywall)
         .sheet(isPresented: $showFeedback) {
@@ -573,14 +601,36 @@ struct SettingsView: View {
             titleVisibility: .visible
         ) {
             Button("Delete all", role: .destructive) {
-                // Shared voice notes among them leave the keyboard too (#639).
-                VoiceNoteProcessor.shared.withdrawKeyboardDeliveries(history.records.map(\.id), reason: "historyCleared")
-                ClearHistory.run(history: history)
+                // Shared voice notes leave their queue and the keyboard too (#1278, #639).
+                clearHistoryFailure = VoiceNoteProcessor.shared.clearHistory()
                 refreshHasSomethingToClear()
             }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Every transcription saved on this device will be deleted. This cannot be undone.")
+        }
+        .historyDeletionAlert($clearHistoryFailure)
+    }
+
+    /// A row that opens `page`: pushed in the single column, shown beside the list in the
+    /// iPad's two columns, where the row stays highlighted while its page is up (#1176).
+    @ViewBuilder
+    private func pageRow(_ title: LocalizedStringKey, opens page: SettingsPage) -> some View {
+        if let columnSelection {
+            Button {
+                columnSelection.wrappedValue = page
+            } label: {
+                HStack {
+                    Text(title)
+                        .foregroundColor(.primary)
+                    Spacer()
+                    listDisclosureIndicator
+                }
+            }
+            .listRowBackground(columnSelection.wrappedValue == page ? Color.dictusAccent.opacity(0.2) : nil)
+            .accessibilityAddTraits(columnSelection.wrappedValue == page ? .isSelected : [])
+        } else {
+            NavigationLink(title, value: page)
         }
     }
 
@@ -608,7 +658,9 @@ struct SettingsView: View {
         isExporting = true
         Task {
             let start = CFAbsoluteTimeGetCurrent()
-            let content = PersistentLog.exportContent()
+            // The typing measurement's daily totals ride along (#1250): they outlive the
+            // rotating log, so one export at the end of the protocol carries all its days.
+            let content = PersistentLog.exportContent() + TypingSessionDailyStore.exportSection()
             let duration = CFAbsoluteTimeGetCurrent() - start
             PersistentLog.log(.logExportCompleted(durationMs: Int(duration * 1000), sizeBytes: content.utf8.count))
             let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent("dictus-logs.txt")
@@ -626,7 +678,13 @@ struct SettingsView: View {
     /// no footer is shown (the toggle alone is enough).
     @ViewBuilder
     private var polishStateFooter: some View {
+        #if DEBUG
+        // #1058: the Debug "Simulate no Apple Intelligence" switch shows the
+        // unsupported-device notice, which no simulator reports on its own.
+        let state = appleIntelligenceUnsupported ? .deviceNotEligible : PolishAvailability.state
+        #else
         let state = PolishAvailability.state
+        #endif
         if state != .available {
             VStack(alignment: .leading, spacing: 6) {
                 Text(polishStateMessage(for: state))
@@ -662,6 +720,11 @@ struct SettingsView: View {
         case .modelNotReady:
             return "The Apple Intelligence model is downloading on your device. Try again in a few minutes."
         case .deviceNotEligible:
+            // #1058: an iPad has its own chip list (support.apple.com/121115). Read from the
+            // hardware identifier, since the iPhone-only app reports `.phone` on an iPad.
+            if DeviceCapabilities.current().isIPad {
+                return "Apple Intelligence isn't supported on this device. Polish requires an iPad with an M1 chip or later, or an iPad mini with an A17 Pro chip or later."
+            }
             return "Apple Intelligence isn't supported on this device. Polish requires an iPhone 15 Pro / 15 Pro Max or newer."
         case .osTooOld:
             return "Polish requires iOS 26 or later."
@@ -694,17 +757,6 @@ struct SettingsView: View {
         let marketing = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
         return "\(marketing) (\(build))"
-    }
-
-    /// Diagnostic detail view showing App Group health.
-    ///
-    /// WHY inline computation:
-    /// DiagnosticDetailView requires a DiagnosticResult, which we compute
-    /// on demand by running the diagnostic check. This is cheap (reads/writes
-    /// a single UserDefaults key) and always shows fresh results.
-    private var diagnosticView: some View {
-        DiagnosticDetailView(result: AppGroupDiagnostic.run())
-            .navigationTitle("Diagnostic")
     }
 }
 

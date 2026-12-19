@@ -45,4 +45,21 @@ public struct PendingKey<Finger: Equatable, Key> {
     public func ownFinger<Fingers: Sequence>(among fingers: Fingers) -> Finger? where Fingers.Element == Finger {
         fingers.first { $0 == finger }
     }
+
+    /// Whether `finger`, landing in the same touch event as the pending key's own finger,
+    /// types the pending key before its own key takes its place (#1089, touch study of
+    /// 2026-12-15).
+    ///
+    /// UIKit hands every finger that lands within one frame to a single `touchesBegan`. The
+    /// keyboard types the key pending before that event, then presses each new finger's key
+    /// in turn, so the second finger of the same event replaced the first one's key without
+    /// typing it: two thumbs landing together on e and r typed one letter, 20 times out of 20
+    /// on the simulator, where Apple's keyboard typed both, 20 times out of 20.
+    ///
+    /// The earlier finger's key is typed, as if the two fingers had landed a frame apart.
+    /// Always, with no switch since « Doigts simultanés » left the Experiments menu (Pierre,
+    /// 2026-12-18). The finger's own key is never typed by itself landing.
+    public func isTyped(byLandingOf finger: Finger) -> Bool {
+        finger != self.finger
+    }
 }

@@ -1,6 +1,7 @@
 // DictusApp/Views/MainTabView.swift
 // Root navigation container with 3 tabs and full-screen recording overlay.
 import SwiftUI
+import StoreKit
 import DictusCore
 
 /// Root view presenting the 3-tab navigation structure.
@@ -72,11 +73,36 @@ struct MainTabView: View {
     /// when the app goes to the background.
     @State private var activationOpenedByURL: Bool
 
+    /// Why the app is in the foreground this activation, for the rating request (#448).
+    /// Seeded from the launch, set by `.onOpenURL`, back to a voluntary visit when the app
+    /// goes to the background.
+    @State private var foregroundReason: ReviewPrompt.ForegroundReason
+
+    /// Whether this process launched before onboarding was complete: the install's first
+    /// launch, which never asks for a rating, even once onboarding ends (#448).
+    private let launchedBeforeOnboarding: Bool
+
     /// The shared voice notes (#620): what the Live Activity link or the cold path
     /// asked to show.
     @ObservedObject private var voiceNotes = VoiceNoteProcessor.shared
 
     @Environment(\.scenePhase) private var scenePhase
+
+    /// The « iPad layout » experiment (#1174), off by default. The stored value only: it acts
+    /// through `usesSidebar`, which reads it at its default in the App Store build (#1203).
+    @AppStorage(SidebarNavigationView.experimentKey, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var iPadLayoutExperiment = false
+
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    /// Whether the root navigation is the sidebar rather than the tab bar: never on an
+    /// iPhone, never in today's iPad compatibility window (`AdaptiveLayout.isWide`).
+    private var usesSidebar: Bool {
+        SidebarNavigationView.isUsed(
+            experimentOn: ExperimentsMenu.value(iPadLayoutExperiment, default: false, on: .current),
+            horizontalSizeClass: horizontalSizeClass
+        )
+    }
 
     /// Seeds the presentation state from the URL this process was launched with (issue #264).
     ///
@@ -113,6 +139,10 @@ struct MainTabView: View {
         let openedByURL = ColdStartLaunch.carriedURL
         let launchedInForeground = UIApplication.shared.applicationState != .background
         _activationOpenedByURL = State(initialValue: openedByURL)
+        _foregroundReason = State(
+            initialValue: launchIntent != nil ? .keyboardDictation : openedByURL ? .otherLink : .voluntaryVisit
+        )
+        launchedBeforeOnboarding = !onboarded
         _whatsNewNotes = State(
             initialValue: launchedInForeground
                 && WhatsNew.mayAppear(displayIsFree: true, activationOpenedByURL: openedByURL)
@@ -198,6 +228,31 @@ struct MainTabView: View {
         )
     }
 
+    /// Whether Home is what the user sees, alone: the Home tab, the app active, and nothing
+    /// over it (no dictation, preparation, paywall, What's new, trial screen or voice note).
+    /// The only moment the rating request may come (#448).
+    private var homeIsAloneOnScreen: Bool {
+        selectedTab == 0
+            && scenePhase == .active
+            && mayRaiseTrialScreens
+            && trialCoordinator.announcement == nil
+            && !trialCoordinator.showsEndOfTrialPaywall
+            && voiceNotes.presentation == nil
+    }
+
+    /// The voice note sheet's presentation in the tab bar layout: the processor's request,
+    /// held back while the preparation screen or the cold-start overlay replaces the tabs, so
+    /// the sheet is never shown over either. Behind the preparation screen the request waits,
+    /// and the note opens when the screen closes (#1295). Behind the cold-start overlay it
+    /// does not: that overlay ends when the app goes to the background, which clears the
+    /// request (`VoiceNoteProcessor.appWentToBackground`, #1298).
+    private var tabBarVoiceNotePresentation: Binding<VoiceNoteStackRequest?> {
+        Binding(
+            get: { preparation == nil && !isColdStartMode && !usesSidebar ? voiceNotes.presentation : nil },
+            set: { voiceNotes.presentation = $0 }
+        )
+    }
+
     /// The voice note sheet's presentation, read from and written back to the
     /// processor, which is what the Live Activity link and the cold path set.
     private var voiceNotePresentation: Binding<VoiceNoteStackRequest?> {
@@ -226,51 +281,57 @@ struct MainTabView: View {
                 // in a separate file follows "one file = one responsibility".
                 SwipeBackOverlayView(isPreparingMicrophone: coordinator.isRecoveringAudioSession)
             } else {
-                // Main tab navigation (normal launch path)
-                TabView(selection: $selectedTab) {
-                    // Tab 0: Home dashboard
-                    NavigationStack {
-                        HomeView(modelManager: modelManager)
-                    }
-                    // On the Home stack rather than the TabView, which already carries
-                    // the trial's sheet: one sheet per view is what SwiftUI honours.
-                    // Shown only from the ordinary navigation — never over the cold
-                    // start overlay or the preparation screen, which replace it.
-                    .sheet(item: voiceNotePresentation) { request in
-                        VoiceNoteStackView(request: request)
-                            // A new request is a new screen, never the previous one kept.
-                            .id(request.id)
-                    }
-                    .tabItem {
-                        Label("Home", systemImage: "house.fill")
-                    }
-                    .tag(0)
+                // Main navigation (normal launch path): the tab bar, or on an iPad in a wide
+                // window with the « iPad layout » experiment on, a sidebar (#1174). The tab bar
+                // is untouched; every presentation below hangs off whichever is drawn.
+                Group {
+                    if usesSidebar {
+                        SidebarNavigationView(
+                            modelManager: modelManager,
+                            selectedTab: $selectedTab,
+                            showsPaywall: $showsPaywall,
+                            voiceNotePresentation: voiceNotePresentation
+                        )
+                    } else {
+                        TabView(selection: $selectedTab) {
+                            // Tab 0: Home dashboard
+                            NavigationStack {
+                                HomeView(modelManager: modelManager)
+                            }
+                            // The screens keep the accent's text tone; only the tab bar takes
+                            // `dictusTabSelected` (#1248).
+                            .tint(.dictusAccent)
+                            .tabItem {
+                                Label("Home", systemImage: "house.fill")
+                            }
+                            .tag(0)
 
-                    // Tab 1: Model management
-                    NavigationStack {
-                        ModelManagerView(modelManager: modelManager)
-                    }
-                    .tabItem {
-                        Label("Models", systemImage: "cpu")
-                    }
-                    .tag(1)
+                            // Tab 1: Model management
+                            NavigationStack {
+                                ModelManagerView(modelManager: modelManager)
+                            }
+                            .tint(.dictusAccent)
+                            .tabItem {
+                                Label("Models", systemImage: "cpu")
+                            }
+                            .tag(1)
 
-                    // Tab 2: Settings
-                    NavigationStack {
-                        SettingsView()
+                            // Tab 2: Settings
+                            NavigationStack {
+                                SettingsView()
+                            }
+                            .tint(.dictusAccent)
+                            .tabItem {
+                                Label("Settings", systemImage: "gearshape.fill")
+                            }
+                            .tag(2)
+                        }
+                        // The selected tab: the Pro colour, or the label colour with one
+                        // line (`Color.dictusTabSelectedFollowsAccent`, #1248).
+                        .tint(.dictusTabSelected)
                     }
-                    .tabItem {
-                        Label("Settings", systemImage: "gearshape.fill")
-                    }
-                    .tag(2)
                 }
                 .tint(.dictusAccent)
-                // The voice note sheet hangs off the Home tab; a sheet on a tab that is
-                // not on screen does not present, so a Live Activity tap brings Home
-                // forward first.
-                .onChange(of: voiceNotes.presentation) { _, presentation in
-                    if presentation != nil { selectedTab = 0 }
-                }
                 // Dismissing a sheet is the app becoming idle again: a voice note that
                 // waited behind it may come up now (`VoiceNoteStackPresentationPolicy`).
                 .onChange(of: showsPaywall) { _, shown in
@@ -305,6 +366,14 @@ struct MainTabView: View {
                 .onAppear {
                     trialCoordinator.evaluate(canPresent: mayRaiseTrialScreens)
                 }
+                // The App Store rating request (#448): only here, with the tabs, so never
+                // over the cold-start overlay of a keyboard dictation.
+                .modifier(ReviewPromptTrigger(
+                    homeIsAloneOnScreen: homeIsAloneOnScreen,
+                    foregroundReason: foregroundReason,
+                    dictationInProgress: coordinator.status != .idle,
+                    isFirstLaunch: launchedBeforeOnboarding
+                ))
                 // The trial screens wait for StoreKit's first scan; this is the
                 // evaluation that runs when it lands.
                 .onChange(of: proStatus.hasResolvedEntitlements) { _, resolved in
@@ -329,6 +398,46 @@ struct MainTabView: View {
         // state is a no-op. It remains the only path for every URL that arrives while the
         // process is already alive.
         .paywallCover(isPresented: $showsPaywall)
+        // The voice note sheet of the tab bar layout (#620). On a background of the ZStack,
+        // which never leaves the tree: hung on the Home stack, it presented in the same
+        // update that rebuilt the tabs after the preparation screen, before the tab bar was
+        // in the window, and UIKit refused it for good (#1295; 11 of 45 runs of
+        // `VoiceNoteLinkBehindOverlayTests` on a simulator). A background view because the
+        // ZStack already carries the paywall's cover: one presentation per view is what
+        // SwiftUI honours.
+        .background {
+            Color.clear.sheet(item: tabBarVoiceNotePresentation) { request in
+                VoiceNoteStackView(request: request)
+                    // A new request is a new screen, never the previous one kept.
+                    .id(request.id)
+            }
+        }
+        // History is a sidebar screen only (#1179); the tab bar has no tab for it. A window
+        // that narrows on it (Split View, Stage Manager) lands on Home, where History is the
+        // sheet again. On the ZStack, which never leaves the tree, so a narrowing that
+        // happens behind the preparation screen or the cold-start overlay is caught too.
+        .onChange(of: usesSidebar) { _, sidebar in
+            if !sidebar && selectedTab == SidebarNavigationView.historyTab { selectedTab = 0 }
+        }
+        // The Pro accent colour (#1186) is drawn only while Pro is active: a trial that ends
+        // or a purchase that lands repaints the app without a relaunch. On the ZStack for the
+        // same reason: the launch's entitlement scan lands about a second in, often behind
+        // the preparation screen or the cold-start overlay (#1290). The ping repaints a
+        // keyboard left on screen in another app (`AccentRefresh`), as a colour change does.
+        // `preview(nil)` rather than `reload()`: a purchase that lands while a free user
+        // tries a colour in Appearance drops that preview, so the app draws the stored colour
+        // the keyboard is pinged to draw. With no preview it is a plain reload.
+        .onChange(of: proStatus.isProActive) { _, _ in
+            AccentTheme.shared.preview(nil)
+            DarwinNotificationCenter.post(DarwinNotificationName.accentChanged)
+        }
+        // A Live Activity tap brings Home forward: the note opens over Home, and closing it
+        // leaves the user there.
+        // On the ZStack, which never leaves the tree: a link opened behind the preparation
+        // screen selects Home there, and the note opens when the tabs come back (#1295).
+        .onChange(of: voiceNotes.presentation) { _, presentation in
+            if presentation != nil { selectedTab = 0 }
+        }
         // The preparation screen and the cold-start overlay replace the tab bar without
         // being sheets; the voice note stack waits for them to go.
         // What's new's sheet would sit on the same tabs (#974).
@@ -343,6 +452,7 @@ struct MainTabView: View {
             // If it was already on screen and recorded, it steps aside all the same: the
             // screen the URL asks for cannot come up over its sheet.
             activationOpenedByURL = true
+            foregroundReason = KeyboardDictationURL.intent(from: url) != nil ? .keyboardDictation : .otherLink
             if whatsNewNotes != nil {
                 whatsNewNotes = nil
             }
@@ -474,12 +584,122 @@ struct MainTabView: View {
             if newPhase == .background {
                 isColdStartMode = false
                 activationOpenedByURL = false
+                foregroundReason = .voluntaryVisit
                 // The launch intent describes the frame this process launched into.
                 // Forgetting it here keeps a view rebuilt later in the same process
                 // from replaying the cold-start overlay (issue #264).
                 ColdStartLaunch.clear()
             }
         }
+    }
+}
+
+/// Asks the system for an App Store rating once Home has been alone on screen for a moment,
+/// when `ReviewPrompt.shouldRequest` allows it (#448).
+///
+/// WHY A TASK KEYED ON THE MOMENT: `.task(id:)` starts when the moment begins and is
+/// cancelled the instant any part of it changes: the user leaves Home, a sheet comes up, a
+/// dictation starts, a URL arrives (a URL handled just after activation turns the reason
+/// to `.keyboardDictation` inside the delay). So the request only goes out if the whole
+/// moment held for `delay`.
+///
+/// WHY A DELAY: the sheet would otherwise cover Home the instant it opens, before the user
+/// has seen what they came for.
+///
+/// WHY ALSO ASK UIKIT (CodeRabbit on PR #1229): Home presents its own sheets (history, its
+/// paywall) from state `MainTabView` cannot see. So the window is checked every
+/// `presentationPoll`, and the delay runs from the first check that finds nothing presented
+/// over it: a sheet still up holds the request back, and one opened and closed within the
+/// delay still earns a full delay counted from the check that saw it gone. A presentation
+/// opened and closed between two checks can be missed.
+///
+/// Never in DictusKeyboard: the request needs a window scene, which the extension lacks.
+private struct ReviewPromptTrigger: ViewModifier {
+    let homeIsAloneOnScreen: Bool
+    let foregroundReason: ReviewPrompt.ForegroundReason
+    let dictationInProgress: Bool
+    let isFirstLaunch: Bool
+
+    @Environment(\.requestReview) private var requestReview
+
+    /// How long Home must stay alone on screen before the request.
+    private static let delay: Duration = .seconds(2)
+
+    /// How often the window is checked for a presentation during the delay.
+    private static let presentationPoll: Duration = .milliseconds(500)
+
+    /// Whether a sheet or cover is presented over the app's key window, whoever presented it.
+    @MainActor
+    private static var somethingIsPresented: Bool {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .first(where: \.isKeyWindow)?
+            .rootViewController?
+            .presentedViewController != nil
+    }
+
+    private struct Moment: Equatable {
+        let homeIsAloneOnScreen: Bool
+        let foregroundReason: ReviewPrompt.ForegroundReason
+        let dictationInProgress: Bool
+    }
+
+    func body(content: Content) -> some View {
+        content.task(id: Moment(
+            homeIsAloneOnScreen: homeIsAloneOnScreen,
+            foregroundReason: foregroundReason,
+            dictationInProgress: dictationInProgress
+        )) {
+            // No StoreKit call under the unit-test host: see `DictusApp.isUnitTestHost`.
+            guard homeIsAloneOnScreen, !DictusApp.isUnitTestHost else { return }
+            let clock = ContinuousClock()
+            // When the window was last seen clear with nothing in between, nil while presented.
+            var clearSince: ContinuousClock.Instant? = clock.now
+            while true {
+                do { try await Task.sleep(for: Self.presentationPoll) } catch { return }
+                if Self.somethingIsPresented {
+                    clearSince = nil
+                    continue
+                }
+                let since = clearSince ?? clock.now
+                clearSince = since
+                if since.duration(to: clock.now) >= Self.delay { break }
+            }
+            let version = WhatsNew.runningVersion
+            guard ReviewPrompt.shouldRequest(
+                usage: Self.usage(),
+                moment: .init(
+                    foregroundReason: foregroundReason,
+                    dictationInProgress: dictationInProgress,
+                    isFirstLaunch: isFirstLaunch,
+                    onboardingCompleted: KeyboardOnboardingGate.isOnboardingCompleted()
+                ),
+                lastRequestedVersion: ReviewPrompt.lastRequestedVersion(),
+                currentVersion: version
+            ) else { return }
+            ReviewPrompt.recordRequested(version: version)
+            requestReview()
+            PersistentLog.log(.reviewPromptRequested(version: version))
+        }
+    }
+
+    /// The user's real usage from `DictationTally`.
+    ///
+    /// Debug builds only: `-DictusDebugReviewPromptUsage YES` on the launch line reads the
+    /// usage as just over the thresholds, so a simulator can show the sheet without a fake
+    /// tally written over the user's real one. Nothing of it is in TestFlight or App Store
+    /// builds. `xcrun simctl launch <udid> com.pivi.dictus -DictusDebugReviewPromptUsage YES`
+    private static func usage() -> ReviewPrompt.Usage {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "DictusDebugReviewPromptUsage") {
+            return ReviewPrompt.Usage(
+                daysWithDictation: ReviewPrompt.minimumDaysWithDictation,
+                words: ReviewPrompt.minimumWords
+            )
+        }
+        #endif
+        return ReviewPrompt.usage()
     }
 }
 

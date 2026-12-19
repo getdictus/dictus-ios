@@ -108,10 +108,10 @@ struct PaywallPlanRow: View {
                     if let badge {
                         Text(verbatim: badge)
                             .font(.dmSans(.bold, size: 12, relativeTo: .caption))
-                            .foregroundColor(.white)
+                            .foregroundColor(.dictusOnAccent)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)
-                            .background(Color.dictusAccent, in: Capsule())
+                            .background(Color.dictusAccentSurface, in: Capsule())
                     }
                 }
                 .lineLimit(1)
@@ -256,13 +256,7 @@ struct PurchaseSuccessView: View {
 
             Text("Welcome to Dictus Pro")
                 .font(.system(.title, design: .rounded, weight: .bold))
-                .foregroundStyle(
-                    LinearGradient(
-                        colors: [.dictusGradientStart, .dictusGradientEnd],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
+                .dictusAccentTitle()
                 .padding(.top, 28)
                 .opacity(successEntrance ? 1 : 0)
                 .offset(y: successEntrance ? 0 : 12)
@@ -287,8 +281,8 @@ struct PurchaseSuccessView: View {
                     .font(.dictusSubheading)
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Color.dictusAccent)
-                    .foregroundColor(.white)
+                    .background(Color.dictusAccentSurface)
+                    .foregroundColor(.dictusOnAccent)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
             }
             .buttonStyle(GlassPressStyle())

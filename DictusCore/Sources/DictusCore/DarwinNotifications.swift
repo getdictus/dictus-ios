@@ -50,6 +50,21 @@ public enum DarwinNotificationName {
     /// hands it over. A 10 s watchdog covers the keyboard never getting here.
     public static let polishDidFinish = "com.pivi.dictus.polishDidFinish" as CFString
 
+    /// Posted by the keyboard when it leaves for a document this dictation can no
+    /// longer reach, while the generation is still running (keyboard -> app, #532).
+    ///
+    /// Not `polishDidFinish`: the dictation is not over. Until #532 the keyboard sent
+    /// `polishDidFinish` here, the app read "nothing produced", forgot the hand-off,
+    /// flashed "Done", and the real ending — almost always a refusal, with the
+    /// polished text — arrived to a session nobody was waiting on. The card kept the
+    /// raw and the user was told nothing. Same token as `polishDidFinish`
+    /// (`SharedKeys.lastPolishedHandoffToken`), written before the post.
+    ///
+    /// The app parks the Live Activity on standby and keeps waiting. It shows no
+    /// ending yet: the document can come back before the insertion gate runs, so only
+    /// the final `polishDidFinish` knows whether the text was typed.
+    public static let polishDisplayConcluded = "com.pivi.dictus.polishDisplayConcluded" as CFString
+
     /// Posted by DictusApp when the warm-state engine is released after the idle
     /// timeout (issue #106 Phase B). Consumers should treat the next dictation
     /// request as a cold start. Used to dismiss the Dynamic Island standby indicator
@@ -78,6 +93,12 @@ public enum DarwinNotificationName {
     /// best-effort like every Darwin signal: a suspended app misses it, and every
     /// app entry point reconciles anyway.
     public static let voiceNoteKeyboardReceipt = "com.pivi.dictus.voiceNoteKeyboardReceipt" as CFString
+
+    /// DictusApp -> keyboard: the accent colour's App Group keys changed (#1186). A
+    /// keyboard on screen rereads them and repaints at once (`AccentRefresh`).
+    /// Payload-free and best-effort: a suspended keyboard misses it, so the keyboard
+    /// rereads on every appearance anyway.
+    public static let accentChanged = "com.pivi.dictus.accentChanged" as CFString
 }
 
 /// Global callback registry for Darwin notifications.

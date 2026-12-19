@@ -154,6 +154,9 @@ final class BilingualKeyboard {
     /// decided English: the window in English and the English engine's own decision. Read by
     /// the English context choice (#1104), which acts on English words only.
     private var decidedEnglish: [(word: String, english: Bool)] = []
+    /// The last two words `commit` decided, as typed (lowercase), and the language each was
+    /// decided in. Read by the retroactive correction (#980), which acts on French words only.
+    private var decidedLanguages: [(word: String, language: SupportedLanguage)] = []
     /// Each commit's language and decision, for the bench's trace; nil in the keyboard.
     var onCommit: ((String, SupportedLanguage, BilingualCheck.Decision) -> Void)?
 
@@ -197,7 +200,8 @@ final class BilingualKeyboard {
         spatial: SpatialCorrection.Input?,
         context: String,
         appleDictionary: AppleDictionaryWords.Conditions = .off,
-        capitalI: EnglishCapitalI.Conditions = .off
+        capitalI: EnglishCapitalI.Conditions = .off,
+        textBefore: String? = nil
     ) -> CorrectionProposal? {
         // #1078: French slang votes French and is decided French (`FrenchEverydayWords.keepsInPair`).
         let switchOn = appleDictionary.frenchEverydayWords
@@ -213,12 +217,14 @@ final class BilingualKeyboard {
         let active = FrenchEverydayWords.keepsInPair(word, primary: pair.primary, secondary: pair.secondary,
                                                      switchOn: switchOn) ? .french : windowLanguage
         let query = Query(word: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
-                          spatial: spatial, context: context, appleDictionary: appleDictionary)
+                          spatial: spatial, context: context, appleDictionary: appleDictionary,
+                          textBefore: textBefore)
         var decision = decide(query, active: active, asksOther: true, logs: true)
         // #1104: what the check decided, before the capital below, which changes no rule.
         let english = active == .english && (decision.rule == .active || decision.rule == .alone)
         lock.lock()
         decidedEnglish = Array((decidedEnglish + [(word.lowercased(), english)]).suffix(2))
+        decidedLanguages = Array((decidedLanguages + [(word.lowercased(), active)]).suffix(2))
         lock.unlock()
         decision.proposal = EnglishCapitalI.applied(to: decision.proposal, typed: word, language: active,
                                                     conditions: capitalI)
@@ -257,6 +263,16 @@ final class BilingualKeyboard {
               revision.span.lowercased().hasPrefix(decided[0].word + " ")
         else { return nil }
         return revision
+    }
+
+    /// The languages `commit` decided `previous` and then `word` in, the two words as typed;
+    /// empty unless they are the last two it decided (#980).
+    func lastTwoDecidedLanguages(previous: String, word: String) -> [SupportedLanguage] {
+        lock.lock()
+        defer { lock.unlock() }
+        guard decidedLanguages.count == 2, decidedLanguages[0].word == previous.lowercased(),
+              decidedLanguages[1].word == word.lowercased() else { return [] }
+        return decidedLanguages.map(\.language)
     }
 
     /// What `commit` last decided, when it was for `word`.
@@ -307,10 +323,11 @@ final class BilingualKeyboard {
     func preview(
         _ partial: String, previousWord: String?, isAtSentenceStart: Bool, context: String,
         appleDictionary: AppleDictionaryWords.Conditions = .off,
-        capitalI: EnglishCapitalI.Conditions = .off
+        capitalI: EnglishCapitalI.Conditions = .off,
+        textBefore: String? = nil
     ) -> CorrectionProposal? {
         let query = Query(word: partial, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
-                          spatial: nil, context: context, appleDictionary: appleDictionary)
+                          spatial: nil, context: context, appleDictionary: appleDictionary, textBefore: textBefore)
         let active = language
         return EnglishCapitalI.applied(to: decide(query, active: active, asksOther: false, logs: false).proposal,
                                        typed: partial, language: active, conditions: capitalI)
@@ -326,6 +343,9 @@ final class BilingualKeyboard {
         let context: String
         /// For the active language's engine only (#1102).
         let appleDictionary: AppleDictionaryWords.Conditions
+        /// What the keyboard's language model reads (#996), for the active language's engine
+        /// only: the partner's engine holds no model.
+        let textBefore: String?
     }
 
     private func decide(_ query: Query, active: SupportedLanguage, asksOther: Bool, logs: Bool) -> BilingualCheck.Decision {
@@ -341,7 +361,8 @@ final class BilingualKeyboard {
         guard let activeEvidence = evidence(active) else {
             let proposal = own.correctionProposal(for: word, previousWord: previousWord,
                                                   isAtSentenceStart: isAtSentenceStart, spatial: spatial,
-                                                  context: query.context, appleDictionary: query.appleDictionary)
+                                                  context: query.context, appleDictionary: query.appleDictionary,
+                                                  textBefore: query.textBefore)
             return BilingualCheck.Decision(proposal: proposal, rule: .alone)
         }
         // A partner still loading, or one whose dictionary takes any letters, is none.
@@ -351,7 +372,7 @@ final class BilingualKeyboard {
             own: { otherKnows in
                 own.correctionProposal(for: word, previousWord: previousWord, isAtSentenceStart: isAtSentenceStart,
                                        spatial: spatial, otherLanguageKnowsWord: otherKnows, context: query.context,
-                                       appleDictionary: query.appleDictionary)
+                                       appleDictionary: query.appleDictionary, textBefore: query.textBefore)
             },
             theirs: {
                 guard asksOther else { return nil }

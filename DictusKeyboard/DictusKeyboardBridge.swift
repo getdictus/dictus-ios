@@ -178,6 +178,16 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     /// word after it (review of #1114).
     fileprivate var lastCommitWasTextReplacement = false
 
+    /// The word the last space bar press committed, as typed and as written, while the
+    /// retroactive correction is on (#980): the next word may correct it
+    /// (`RetroactiveCountingSite.revise`). Nil while the switch is off.
+    fileprivate var retroactivePrevious: RetroactiveCorrection.CommittedWord?
+
+    /// The word the space bar press in progress commits, as typed and as written, for
+    /// `retroactivePrevious`. Nil when the press commits no single word (a digit, a swiped word,
+    /// an elision across the space, a text replacement's phrase).
+    fileprivate var spaceCommit: (typed: String, written: String)?
+
     /// The document, behind the seam the counting sites are tested through (#530).
     /// Rebuilt on demand because `controller` is weak and may be swapped out.
     var documentEditor: TextDocumentEditing { ProxyDocumentEditor(controller: controller) }
@@ -386,27 +396,32 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
 
     /// Whether the held backspace provably has nothing left to delete.
     ///
-    /// WHY three conditions rather than just the context (#419): **"nothing before the
-    /// cursor" does not mean "nothing to delete"**. Select all three words of a field
-    /// and the selection starts at offset 0, so the before-context is empty while a
-    /// perfectly valid deletion is pending. A context-only rule shipped once and was
-    /// reverted for exactly that case; `selectedText` (iOS 11+) is what tells the two
-    /// apart, and it is why this predicate can exist at all.
+    /// The rule is `HeldDeleteTarget.hasNothingToDelete` in DictusCore, where its cases are
+    /// tested: a selection is a pending deletion (the select-all case that reverted the
+    /// first attempt at #419); a `nil` before-context with text shared after the caret is a
+    /// caret at the start of a field that still holds text, which is how UIKit reports it
+    /// (#431, measured); everything else is #419's rule unchanged, so an empty `""`
+    /// before-context with `hasText == true` keeps repeating, and a `nil` context on both
+    /// sides (a secure field, #286) lets `hasText` alone decide.
     ///
-    /// `hasText` comes from `UIKeyInput`, which `UITextDocumentProxy` inherits. It
-    /// answers with a boolean rather than with content, so a host that withholds the
-    /// context can still answer it -- which is what a secure field needs, since there
-    /// an empty context must never be read as an empty document.
+    /// `hasText` comes from `UIKeyInput`, which `UITextDocumentProxy` inherits. It answers
+    /// with a boolean rather than with content, so a host that withholds the context can
+    /// still answer it.
     ///
     /// **Not verified.** No case could be constructed in the simulator in which this
-    /// extension serves a secure field: iOS declined to offer Dictus at all to a host
-    /// app that merely had a secure field in its hierarchy. If a secure field did
-    /// report `hasText == false` while holding text, the cost is a missing tap on a
-    /// backspace that still works -- not a deletion that fails to happen.
+    /// extension serves a secure field: iOS declined to offer Dictus at all to a host app
+    /// that merely had a secure field in its hierarchy (#419). If a secure field did report
+    /// `hasText == false` while holding text, or a host withheld the text before the caret
+    /// while sharing the text after it, the repeat would stop after the touch-down deletion:
+    /// the finger would have to lift and press again. The touch-down deletion itself never
+    /// passes through here.
     private func hasNothingToDelete(_ proxy: UITextDocumentProxy) -> Bool {
-        guard !proxy.hasText else { return false }
-        guard (proxy.selectedText ?? "").isEmpty else { return false }
-        return (proxy.documentContextBeforeInput ?? "").isEmpty
+        HeldDeleteTarget.hasNothingToDelete(
+            hasText: proxy.hasText,
+            selectedText: proxy.selectedText,
+            contextBeforeInput: proxy.documentContextBeforeInput,
+            contextAfterInput: proxy.documentContextAfterInput
+        )
     }
 
     func didMoveCursor(_ movement: Int) {
@@ -462,6 +477,9 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         AppleDictionaryAutocorrect.readHostField(proxy.autocapitalizationType)
         state.englishCapitalI.hostAddsCapitals = SuggestionState.addsCapitals(proxy)
         let policy = state.readHostPolicy(from: proxy, fieldFocused: fieldFocused)
+        // Before the guard: a URL field and an e-mail field can share a policy and still be
+        // two fields, and the row follows the field, not the policy (#1148).
+        refreshFieldPeriodKey()
         guard policy != state.hostPolicy else { return }
 
         // In every build (#1127): TestFlight logs could not say whether a host had turned
@@ -502,6 +520,7 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     /// NOTE: Haptic and click fire in GiellaKeyboardView.touchesBegan() for ALL keys
     /// on touchDown, so neither is emitted here.
     private func handleInputKey(_ character: String) {
+        TypingSessionLog.counters.keyTyped()
         spaceAfterSwipedWord(before: character)
         revertCorrectionInsideAddress(before: character)
         learnWordMovedPast()
@@ -555,6 +574,7 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     /// Handle backspace/delete key. Always deletes one character.
     /// Autocorrect undo is handled by tapping the suggestion bar, not backspace.
     private func handleBackspace() {
+        TypingSessionLog.counters.backspaced()
         // #530: THE measured trigger. In the 2026-09-10 capture this deleteBackward()
         // never reached the mirror — the keyboard's prediction went 54 to 53 while the
         // mirror stayed at 49 — and every character count taken off the mirror after
@@ -611,6 +631,7 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     /// The algorithm: trim trailing spaces, find the previous word boundary (last space),
     /// delete everything from cursor back to that boundary.
     private func handleWordDelete() {
+        TypingSessionLog.counters.backspaced()
         suggestionState?.pendingUndo = nil
         AdaptiveTouchSwitch.current?.forget()
         guard let proxy = controller?.textDocumentProxy,
@@ -685,8 +706,14 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     /// behavior -- corrections appear only when the user finishes the word (space/return).
     /// Correcting mid-word would be disorienting as the text changes while typing.
     private func handleSpace() {
+        TypingSessionLog.counters.keyTyped()
         // #1104: what the space bar left, whichever path below writes the space.
-        defer { noteContractionAnchor() }
+        // #980: and the word it committed, for the next word's retroactive correction.
+        spaceCommit = nil
+        defer {
+            noteContractionAnchor()
+            noteRetroactivePrevious()
+        }
         secondToLastInsertedCharacter = lastInsertedCharacter
         learnWordMovedPast()
         closeUndoWindowAtSpace()
@@ -821,6 +848,7 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     /// Going through handleSpace() would trigger autocorrect which might
     /// "correct" a perfectly valid prediction.
     func handlePredictionTap(word: String) {
+        TypingSessionLog.counters.suggestionPicked()
         learnWordMovedPast()
         let proxy = controller?.textDocumentProxy
         // #548: the edit is reported before the trailing space settles the suspicion.
@@ -854,6 +882,7 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     /// previous character with the accented version is how iOS native French keyboards
     /// handle accent insertion as well.
     private func handleAdaptiveAccentKey() {
+        TypingSessionLog.counters.keyTyped()
         let label = FrenchAdaptiveKey.label(
             afterTyping: lastInsertedCharacter,
             precedingChar: secondToLastInsertedCharacter
@@ -992,6 +1021,9 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     /// came back there only some of the time. The #504 state goes with the page: a
     /// space must not count characters typed on symbols before the keyboard was
     /// hidden, and caps lock is not given back, as on Android (#291).
+    ///
+    /// Also called when the keyboard, still up, moves to another text field (#1222,
+    /// `KeyboardFieldSwitch`).
     func showLettersOnAppearance() {
         typedOnSymbols = false
         capsLockBeforeSymbols = false
@@ -1035,6 +1067,8 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
 
         // #1014: the word ends here, corrected or not, and the one before it stood.
         var adaptiveEnd = AdaptiveWordEnd()
+        // #980: kept as typed unless a branch below writes something else.
+        spaceCommit = (freshWord, freshWord)
         defer { noteAdaptiveFinish(before: context, adaptiveEnd) }
 
         // The user's text replacement shortcut (#1022) is looked up first: on Apple's
@@ -1123,6 +1157,8 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             journalFinal = elision
             #endif
             adaptiveEnd = AdaptiveWordEnd(correction: elision, revisesPrevious: true)
+            // #980: two words became one span; the next word revises neither.
+            spaceCommit = nil
             return true
         }
 
@@ -1134,10 +1170,12 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             : nil
         // #1104: the English context choice, on a word the engine keeps. Its switch off,
         // `decided` itself.
-        let checked = autocorrectRuns && ContractionChoice.isOn
+        let ranked = autocorrectRuns && ContractionChoice.isOn
             ? state.contractionChoice(applyingTo: decided, for: freshWord, context: context,
                                       isAtSentenceStart: atSentenceStart, hostAddsCapitals: hostAddsCapitals())
             : decided
+        // #1264: where a correction was refused, another word is corrected without it.
+        let checked = memory.withoutRefusals(ranked, prefix: prefix, word: freshWord)
         let proposal = expansion ?? checked?.autocorrection?.correction
         let offersCorrections = checked?.suggestionRow(typedWord: freshWord) != nil
         #if DEBUG
@@ -1150,13 +1188,14 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         }
         #endif
 
-        switch memory.commit(
+        let decision = memory.commit(
             prefix: prefix, word: freshWord, proposedCorrection: proposal,
             offersCorrections: offersCorrections,
             countable: wordWasEvaluated,
             allowsCasingChange: state.allowsCasingChange(proposal, of: freshWord),
             isTextReplacement: expansion != nil
-        ) {
+        )
+        switch decision {
         case .correct:
             guard let correction = proposal else { return false }
             // Boundary-safe replacement (#191): re-read the LIVE context and
@@ -1178,7 +1217,8 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
                 previousWord: previousWord
             ) {
             case .applied:
-                memory.correctionApplied(prefix: prefix, corrected: correction)
+                memory.correctionApplied(prefix: prefix, typed: freshWord, corrected: correction)
+                TypingSessionLog.counters.correctionApplied(expansion == nil ? .autocorrection : .textReplacement)
                 // #1031: a shortcut the user typed on purpose is no correction of a mistyped word.
                 if expansion != nil {
                     adaptiveEnd.expansion = correction
@@ -1187,6 +1227,8 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
                 }
                 // #1104: a shortcut's phrase is the user's own text; no revision after it.
                 lastCommitWasTextReplacement = expansion != nil && trailing == " "
+                // #980: the same for the retroactive correction.
+                spaceCommit = expansion == nil ? (freshWord, correction) : nil
                 #if DEBUG
                 journalFinal = correction
                 #endif
@@ -1208,16 +1250,13 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
                 return false
             }
 
-        case .keepAndLearn:
-            // The user refused a correction at this very place (#872): keep what
-            // they typed, and one refusal is enough to learn it, as on Apple's
-            // keyboard. `learn` and not `recordUsage` — see `UserDictionary.learn`.
+        case .keepAndLearn, .keepInsisted:
+            // The user refused the correction of this very word here (#872, #1264): keep
+            // what they typed, and teach it as the refusal says.
             #if DEBUG
             AutocorrectDebugLog.autocorrectSkipped(word: freshWord, reason: "refused-here")
             #endif
-            if wordWasEvaluated {
-                UserDictionary.shared.learn(freshWord)
-            }
+            if wordWasEvaluated { UserDictionary.shared.noteInsistence(on: freshWord, decision) }
             return false
 
         case .keep(let countUsage):
@@ -1245,6 +1284,11 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             // "we'll see"). Its switch off, nothing.
             if autocorrectRuns, ContractionChoice.isOn,
                reviseContractionBeforeCursor(context: context, word: freshWord, trailing: trailing) {
+                return true
+            }
+            // #980: or correct the word before it (`une machine a laver` -> `à laver`), when
+            // nothing else changed at this space. Its switch off, nothing.
+            if autocorrectRuns, RetroactiveChoice.isOn, reviseRetroactively(word: freshWord, trailing: trailing) {
                 return true
             }
             return false
@@ -1282,14 +1326,21 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             mirror: mirrorSync
         )
         guard case .applied = outcome else { return outcome }
+        didReplaceBeforeCursor(state: state, original: freshWord, corrected: correction, trailing: trailing)
+        return outcome
+    }
 
+    /// What follows a replacement the space bar wrote before the cursor: the undo chip, then,
+    /// after a space, the bar's predictions, the shift and the accent key. Shared by
+    /// `applyAutocorrect` and the retroactive correction (#980).
+    private func didReplaceBeforeCursor(state: SuggestionState, original: String, corrected: String, trailing: String) {
         // Store undo state — user can tap suggestion bar to revert
         state.pendingUndo = AutocorrectState(
-            originalWord: freshWord,
-            correctedWord: correction,
+            originalWord: original,
+            correctedWord: corrected,
             insertedSpace: !trailing.isEmpty
         )
-        guard !trailing.isEmpty else { return outcome }
+        guard !trailing.isEmpty else { return }
         lastInsertedCharacter = " "
         // No haptic on autocorrect (#224): the spacebar touchDown tick already fired
         // ~100ms earlier, and stacking a second haptic reads as a keyboard glitch.
@@ -1304,7 +1355,6 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         state.updatePredictions(context: correctedContext)
         updateCapitalization()
         updateAccentKeyDisplay()
-        return outcome
     }
 
     // MARK: - Auto-full-stop
@@ -1549,7 +1599,8 @@ extension DictusKeyboardBridge {
         #endif
         switch applyAutocorrect(state: state, freshWord: span, correction: elision, trailing: trailing, previousWord: nil) {
         case .applied:
-            memory.correctionApplied(prefix: prefix, corrected: elision)
+            memory.correctionApplied(prefix: prefix, typed: span, corrected: elision)
+            TypingSessionLog.counters.correctionApplied(.autocorrection)
             BilingualAutocorrect.current?.commitAcrossSpace(elision)
             return elision
         case .refused(let reason):
@@ -1587,7 +1638,8 @@ extension DictusKeyboardBridge {
         switch applyAutocorrect(state: state, freshWord: revision.span, correction: revision.replacement,
                                 trailing: trailing, previousWord: nil) {
         case .applied:
-            memory.correctionApplied(prefix: prefix, corrected: revision.replacement)
+            memory.correctionApplied(prefix: prefix, typed: revision.span, corrected: revision.replacement)
+            TypingSessionLog.counters.correctionApplied(.autocorrection)
             return true
         case .refused(let reason):
             #if DEBUG
@@ -1598,6 +1650,41 @@ extension DictusKeyboardBridge {
             #endif
             return false
         }
+    }
+
+    /// `une machine a laver` -> `une machine à laver` (#980): the word the space bar keeps
+    /// corrects the one the last space committed, both words rewritten, with the usual undo
+    /// chip (it restores both). The rule, the anchor check, the mirror's refusals (suspect or
+    /// dormant surplus) and the rejection memory are all `RetroactiveCountingSite.revise`'s.
+    /// Called only where this press changed nothing else: one visible change per space.
+    /// Returns whether the two were replaced.
+    fileprivate func reviseRetroactively(word: String, trailing: String) -> Bool {
+        guard let state = suggestionState, let memory = rejectionMemory, let previous = retroactivePrevious
+        else { return false }
+        guard let revision = RetroactiveCountingSite.revise(
+            editor: documentEditor,
+            at: .init(word: word, previous: previous, rules: state.retroactiveRules(previous: previous.typed, word: word),
+                      changedText: false, trailing: trailing),
+            memory: memory, mirror: mirrorSync
+        ) else { return false }
+        TypingSessionLog.counters.correctionApplied(.retroRevision)
+        didReplaceBeforeCursor(state: state, original: revision.span, corrected: revision.replacement, trailing: trailing)
+        return true
+    }
+
+    /// Records the word the space bar committed and the text it left, for the next word's
+    /// retroactive correction (#980). Nothing while the switch is off.
+    fileprivate func noteRetroactivePrevious() {
+        let commit = spaceCommit
+        spaceCommit = nil
+        guard RetroactiveChoice.isOn, let commit,
+              let context = controller?.textDocumentProxy.documentContextBeforeInput else {
+            retroactivePrevious = nil
+            return
+        }
+        retroactivePrevious = RetroactiveCorrection.CommittedWord(
+            anchor: context, typed: commit.typed, written: commit.written
+        )
     }
 
     /// Records what the space bar left before the cursor, for the next word's revision

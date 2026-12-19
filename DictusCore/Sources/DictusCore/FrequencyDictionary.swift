@@ -7,7 +7,7 @@ import Foundation
 /// WHY a struct with mutating load:
 /// FrequencyDictionary is a value type holding a simple [String: Int] dictionary.
 /// Load is mutating because we only load the active language (not both at once)
-/// to keep memory usage low -- important for keyboard extension's ~50MB limit.
+/// to keep memory usage low -- important for the keyboard extension's memory limit (~177 MB measured on iPhone 15 Pro Max (#992), varies by device).
 /// The `load(from:)` entry point accepts raw Data so unit tests can inject
 /// JSON without needing a Bundle, keeping tests fast and deterministic.
 public struct FrequencyDictionary {
@@ -22,7 +22,7 @@ public struct FrequencyDictionary {
     /// Maximum words to keep in memory. Only the most frequent words are retained.
     /// This dictionary is only used for ranking UITextChecker completions —
     /// we don't need rare words for ranking purposes.
-    /// 10K words ≈ 3 MiB vs 40K ≈ 6 MiB. Every MiB counts in a 50MB extension.
+    /// 10K words ≈ 3 MiB vs 40K ≈ 6 MiB. Every MiB counts in an extension with a memory limit (~177 MB measured on iPhone 15 Pro Max (#992), varies by device).
     private static let maxWords = 10000
 
     public init() {}

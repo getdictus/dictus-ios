@@ -18,13 +18,13 @@ extension DictusKeyboardBridge {
     func noteSpatialTap(_ typed: String, context: String?, replacing: Bool = false) {
         guard SpatialAutocorrect.isOn else { return }
         spatialTouches.typed(
-            typed, at: keyboardView?.lastTriggerPoint, keys: keyboardView?.spatialKeys(),
+            typed, at: keyboardView?.spatialTriggerPoint, keys: keyboardView?.spatialKeys(),
             token: SpatialTouchBuffer.token(before: context), replacing: replacing
         )
         // #1014: a letter key's letter. The accent key's vowel keeps the vowel key's tap, and
         // its apostrophe is no letter.
         guard !replacing, typed.count == 1, typed.first?.isLetter == true, let adaptive = adaptiveLearner else { return }
-        adaptive.typed(typed, at: keyboardView?.lastTriggerPoint, slid: keyboardView?.lastTriggerSlid ?? false,
+        adaptive.typed(typed, at: keyboardView?.spatialTriggerPoint, slid: keyboardView?.lastTriggerSlid ?? false,
                        keys: keyboardView?.spatialKeys())
     }
 
@@ -59,8 +59,8 @@ extension DictusKeyboardBridge {
     /// Reads the Experiments switches the app may have changed while the keyboard was away:
     /// the suggestion bar's look, Apple's dictionary in English, the English capital I,
     /// spatial autocorrect, Adaptive touch and the bilingual check here, from the same
-    /// settings, then swipe typing. Called for every new keyboard view and at every
-    /// appearance.
+    /// settings, then swipe typing and key targets (#949). Called for every new keyboard view
+    /// and at every appearance.
     func refreshExperiments(trigger: String) {
         let settings = KeyboardFeatureSettings.forKeyboard()
         SuggestionBarLook.shared.refresh(settings)
@@ -81,10 +81,15 @@ extension DictusKeyboardBridge {
         let channel = AppDistribution.recorded()?.rawValue ?? "none"
         PersistentLog.log(.spatialAutocorrectConfigured(on: isOn, channel: channel, trigger: trigger))
         PersistentLog.log(.adaptiveTouchConfigured(on: adaptiveOn, trigger: trigger))
+        PersistentLog.log(.retroactiveCorrectionConfigured(on: RetroactiveChoice.isOn, trigger: trigger))
+        if trigger == "viewWillAppear" { TypingSessionLog.appeared(adaptive: adaptiveOn, retro: RetroactiveChoice.isOn) }
         // #1081: what it learned, from the learner in memory (the App Group file while off),
         // once per appearance and never per keystroke.
         PersistentLog.log(AdaptiveTouchSwitch.statusEvent())
         refreshSwipeTyping(trigger: trigger)
+        refreshKeyTargets(trigger: trigger)
+        // #1148: a new view starts without the « . » key; it gets it back for the field in focus.
+        refreshFieldPeriodKey()
     }
 }
 

@@ -125,6 +125,7 @@ struct PaywallView: View {
                         .frame(minHeight: proxy.size.height)
                 } else {
                     hubContent
+                        .readableContentWidth()
                 }
             }
             // Scrolls only when the content outgrows the screen: large Dynamic Type,
@@ -527,8 +528,8 @@ struct PaywallView: View {
                 .font(.dictusSubheading)
                 .frame(maxWidth: .infinity)
                 .padding()
-                .background(Color.dictusAccent)
-                .foregroundColor(.white)
+                .background(Color.dictusAccentSurface)
+                .foregroundColor(.dictusOnAccent)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(GlassPressStyle())
@@ -544,7 +545,9 @@ struct PaywallView: View {
             ),
             lifetimePrice: subscriptionManager.lifetimeProduct?.displayPrice,
             isPurchasing: subscriptionManager.purchaseState == .purchasing,
-            buyLifetime: buyLifetime
+            buyLifetime: buyLifetime,
+            refundTransactionID: subscriptionManager.refundableTransactionID,
+            refundSheetClosed: { subscriptionManager.refundSheetClosed($0) }
         )
     }
 
@@ -883,7 +886,7 @@ struct PaywallView: View {
             Group {
                 if subscriptionManager.purchaseState == .purchasing {
                     ProgressView()
-                        .tint(.white)
+                        .tint(.dictusOnAccent)
                 } else {
                     ctaTitle
                         .font(.dmSans(.semiBold, size: 17, relativeTo: .headline))
@@ -896,8 +899,8 @@ struct PaywallView: View {
             }
             .frame(maxWidth: .infinity, minHeight: space(52, compact: 48))
             // The brand blue in light and dark mode alike (#913).
-            .background(Color.dictusAccent)
-            .foregroundColor(.white)
+            .background(Color.dictusAccentSurface)
+            .foregroundColor(.dictusOnAccent)
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(GlassPressStyle())

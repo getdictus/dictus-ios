@@ -30,12 +30,30 @@ public enum SpatialCorrection {
         public var isLearned: Bool
         /// The trie's correction from the letters, when it has one.
         public var trieCorrection: String?
+        /// The trie's candidates, best first, lowercase and without the apostrophe prefix,
+        /// when it kept the word too (#1265): they spell the decoder's reading
+        /// (`spelling(of:after:ranking:model:)`).
+        public var trieRanking: [String]
 
-        public init(isKnown: Bool, isLearned: Bool, trieCorrection: String? = nil) {
+        public init(isKnown: Bool, isLearned: Bool, trieCorrection: String? = nil, trieRanking: [String] = []) {
             self.isKnown = isKnown
             self.isLearned = isLearned
             self.trieCorrection = trieCorrection
+            self.trieRanking = trieRanking
         }
+    }
+
+    /// Whether the decoder should read `word` as a word already (`Facts.isKnown`): the
+    /// dictionary has it, or the trie's correction has the same letters, accents and case
+    /// aside (#1261). `visualisee` is `visualisée` once its accent is back; read as unknown, a tap
+    /// near the r made it `visualiser`, a commoner sibling in the word-pair model, and the
+    /// accent the trie restored was lost. Known, the decoder changes it only on its larger
+    /// margin, as it would `visualisée` typed with its accent.
+    public static func isKnown(_ word: String, dictionaryKnows: Bool, trieCorrection: String?) -> Bool {
+        if dictionaryKnows { return true }
+        guard let trieCorrection else { return false }
+        return SpatialDecoder.withoutAccents(trieCorrection.lowercased())
+            == SpatialDecoder.withoutAccents(word.lowercased())
     }
 
     public struct Result: Equatable {
@@ -43,6 +61,23 @@ public enum SpatialCorrection {
         public var correction: String
         /// The other readings that beat the word, for the bar.
         public var alternatives: [String]
+        /// The letters are the decoder's and the accents the trie's (#1265): the accent
+        /// rules then have their say on it, as on a word the trie corrects.
+        public var isSpelledByTrie = false
+    }
+
+    /// `reading`, the decoder's, in the accents the trie ranks first for the same letters,
+    /// when the word before says nothing of them (#1265).
+    ///
+    /// WHY: the taps cannot tell `marche` from `marché`, whose é is typed on the e key. What
+    /// is left is the word pair, and without one the bare frequency in Google Books, where
+    /// `marché` is the commoner: `que lqeche` gave `marché` although the trie ranks `marche`
+    /// first. After `au`, the model has the pair `au marché`, and the decoder's spelling
+    /// stands: that is the evidence the trie's n-grams may lack.
+    static func spelling(of reading: String, after previous: String?, ranking: [String], model: SpatialDecoderModel) -> String {
+        guard !reading.contains(" "), !(previous.map { model.hasPair($0, reading) } ?? false) else { return reading }
+        let letters = SpatialDecoder.withoutAccents(reading)
+        return ranking.first { SpatialDecoder.withoutAccents($0) == letters } ?? reading
     }
 
     /// The decoder's replacement for `word`, or nil to leave the word to the rest of the
@@ -142,8 +177,10 @@ public enum SpatialCorrection {
             guard capitalised, let first = whole.first else { return whole }
             return first.uppercased() + whole.dropFirst()
         }
-        let alternatives = decision.readings.map(\.text).filter { $0 != replacement }.map(display)
-        return Result(correction: display(replacement), alternatives: alternatives)
+        let spelled = spelling(of: replacement, after: previous, ranking: facts.trieRanking, model: decoder.model)
+        let others = decision.readings.map(\.text).filter { $0 != replacement && $0 != spelled }
+        let alternatives = (spelled == replacement ? others : [replacement] + others).map(display)
+        return Result(correction: display(spelled), alternatives: alternatives, isSpelledByTrie: spelled != replacement)
     }
 
     /// Whether `reading` is the letters of `typed`, in order, with nothing but spaces,

@@ -81,7 +81,7 @@ def main():
     print("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
     timing = []
     broken_rows = []
-    for lang in sorted({r["lang"] for r in model}, key=["fr", "en"].index):
+    for lang in sorted({r["lang"] for r in model}, key=["fr", "en", "es", "de"].index):
         rows = [r for r in model if r["lang"] == lang and r["intended"] != "space"]
         letters = len(rows)
         wrong_plain = sum(1 for r in plain if r["lang"] == lang and r["intended"] != "space"

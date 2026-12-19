@@ -59,20 +59,20 @@ public enum ModelPreparationContext: String, Codable, CaseIterable, Sendable {
 
     /// The line at the foot of the preparation screen about leaving it.
     ///
-    /// WHY THE ONBOARDING HAS ITS OWN LINE, AND ONLY WHILE DOWNLOADING (#675, #649 decision
-    /// 6): "stay on this page" stopped being true of the download once it moved to a
-    /// background `URLSession` (#449), which survives the user leaving and even iOS killing
-    /// the app. The onboarding is where a user is most likely to leave (the keyboard step
-    /// sends them to Settings), so it says so. It is still true of the compile and the
-    /// load: the compile does not start while the app is in the background (#472), so
-    /// those phases keep asking the user to stay. The other contexts are unchanged; a
-    /// download from the Models screen would also survive, but that screen is not the
-    /// named onboarding variant this was approved for.
+    /// WHY THE ONBOARDING AND THE MODELS SCREEN SAY THE DOWNLOAD CONTINUES, AND ONLY WHILE
+    /// DOWNLOADING (#675, #649 decision 6, #1242): "stay on this page" stopped being true of
+    /// the download once it moved to a background `URLSession` (#449), which survives the
+    /// user leaving and even iOS killing the app. The onboarding said so first (the keyboard
+    /// step sends users to Settings); the Models screen starts the same download, so since
+    /// #1242 it says the same thing rather than ask for something that is not needed. It is
+    /// still true of the compile and the load: the compile does not start while the app is
+    /// in the background (#472), so those phases keep asking the user to stay. The two
+    /// prepare-only contexts are unchanged: they prepare a model already on disk.
     ///
     /// - Parameter isDownloading: whether the screen is in its download phase.
     public func leaveNotice(isDownloading: Bool) -> ModelPreparationLeaveNotice {
         switch self {
-        case .onboarding where isDownloading:
+        case .onboarding where isDownloading, .modelSelection where isDownloading:
             return .downloadContinuesInBackground
         case .keyboardColdStart:
             return .waitForPreparation
@@ -88,7 +88,8 @@ public enum ModelPreparationLeaveNotice: Equatable, Sendable {
     case stayOnPage
     /// "Please wait for preparation to finish." For a user whose next move is to leave.
     case waitForPreparation
-    /// "The download continues if you leave the app." The onboarding variant.
+    /// "The download continues if you leave the app." Onboarding and Models screen, while
+    /// downloading (#675, #1242).
     case downloadContinuesInBackground
 }
 

@@ -3,8 +3,10 @@ import CoreGraphics
 import XCTest
 @testable import DictusCore
 
-/// Adaptive touch's Experiments switch as the keyboard runs it (#1014): off, it labels
-/// nothing, writes nothing and leaves the decoder its stock centres; on, it learns.
+/// Adaptive touch as the keyboard runs it (#1014). It has no switch since it left the
+/// Experiments menu (Pierre, 2026-12-18): it acts whenever spatial autocorrect does, so the
+/// only way off is spatial autocorrect off, in a Debug build. Off, it labels nothing, writes
+/// nothing and leaves the decoder its stock centres; on, it learns.
 final class AdaptiveTouchRuntimeTests: XCTestCase {
     private static let keys = SpatialDecoderTests.keys(SpatialDecoderTests.qwerty)
     private static let bias = CGVector(dx: 0, dy: 0.25)
@@ -36,9 +38,10 @@ final class AdaptiveTouchRuntimeTests: XCTestCase {
         }
     }
 
-    private func settings(adaptive: Bool, spatial: Bool, channel: BuildChannel = .testBuild) -> KeyboardFeatureSettings {
-        let settings = KeyboardFeatureSettings(store: defaults, channel: channel)
-        settings.adaptiveTouch = adaptive
+    /// A Debug build, where spatial autocorrect follows its switch: the one case that can
+    /// turn Adaptive touch off.
+    private func settings(spatial: Bool, channel: BuildChannel = .testBuild) -> KeyboardFeatureSettings {
+        let settings = KeyboardFeatureSettings(store: defaults, channel: channel, configuration: .debug)
         settings.spatialAutocorrect = spatial
         return settings
     }
@@ -68,12 +71,11 @@ final class AdaptiveTouchRuntimeTests: XCTestCase {
         SpatialCorrection.Input(taps: SpatialDecoderTests.taps("the", on: Self.keys), keys: Self.keys)
     }
 
-    /// A profile already in use on disk, as a keyboard that learned while the switch was on
-    /// leaves it.
+    /// A profile already in use on disk, as a keyboard that learned leaves it.
     private func learnProfileOnDisk() throws {
         let learner = AdaptiveTouch(storage: .file(url), defaults: defaults)
         let on = AdaptiveTouchRuntime { learner }
-        on.refresh(settings(adaptive: true, spatial: true))
+        on.refresh(settings(spatial: true))
         type(through: on, sessions: 12)
         XCTAssertNotNil(learner.personalKeys(for: Self.keys), "the profile is in use")
         XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
@@ -89,47 +91,37 @@ final class AdaptiveTouchRuntimeTests: XCTestCase {
 
     // MARK: - Off
 
-    func testOffLabelsNothingWritesNothing() {
+    func testSpatialOffLabelsNothingWritesNothing() {
         let runtime = runtime()
-        runtime.refresh(settings(adaptive: false, spatial: true))
+        runtime.refresh(settings(spatial: false))
         assertCutOff(runtime)
     }
 
     func testOffTheDecoderGetsTheStockKeysEvenWithAProfileOnDisk() throws {
         try learnProfileOnDisk()
         let runtime = runtime()
-        runtime.refresh(settings(adaptive: false, spatial: true))
+        runtime.refresh(settings(spatial: false))
         let input = runtime.decoderInput(stockInput)
         XCTAssertEqual(input?.keys, Self.keys)
         XCTAssertNil(input?.baseline, "no personal keys, no baseline")
         XCTAssertEqual(learnersMade, 0)
     }
 
-    func testSpatialOffCutsItWithAdaptiveOn() throws {
-        let runtime = runtime()
-        runtime.refresh(settings(adaptive: true, spatial: false))
-        assertCutOff(runtime)
-
-        try learnProfileOnDisk()
-        XCTAssertNil(runtime.decoderInput(stockInput)?.baseline)
-    }
-
-    /// Since 2.1 the user's opt-in acts in the App Store build too (Pierre, 2026-12-02).
-    func testTheAppStoreChannelFollowsAStoredTrue() {
-        let runtime = runtime()
-        let stored = settings(adaptive: true, spatial: true, channel: .appStore)
-        XCTAssertTrue(runtime.refresh(stored))
-        XCTAssertNotNil(runtime.current, "the keyboard learns")
-        XCTAssertFalse(runtime.refresh(settings(adaptive: false, spatial: true, channel: .appStore)))
-        XCTAssertFalse(runtime.isOn)
-        XCTAssertNil(runtime.current, "turned off, the learner is dropped")
+    /// No channel rule any more: the App Store build learns as a test build does, with
+    /// nothing stored.
+    func testEveryChannelLearns() {
+        for channel in [BuildChannel.testBuild, .appStore] {
+            let runtime = runtime()
+            XCTAssertTrue(runtime.refresh(settings(spatial: true, channel: channel)), "\(channel)")
+            XCTAssertNotNil(runtime.current, "\(channel) learns")
+        }
     }
 
     // MARK: - On
 
     func testOnLearnsWritesAndHandsTheDecoderPersonalKeys() throws {
         let runtime = runtime()
-        XCTAssertTrue(runtime.refresh(settings(adaptive: true, spatial: true)))
+        XCTAssertTrue(runtime.refresh(settings(spatial: true)))
         type(through: runtime, sessions: 12)
         let learner = try XCTUnwrap(runtime.current)
         XCTAssertGreaterThan(learner.model.contexts.map(\.accepted).max() ?? 0, 0, "taps were labelled")
@@ -144,11 +136,11 @@ final class AdaptiveTouchRuntimeTests: XCTestCase {
 
     func testTurningItOffDropsTheLearner() throws {
         let runtime = runtime()
-        runtime.refresh(settings(adaptive: true, spatial: true))
+        runtime.refresh(settings(spatial: true))
         type(through: runtime, sessions: 12)
         XCTAssertNotNil(runtime.decoderInput(stockInput)?.baseline)
 
-        XCTAssertFalse(runtime.refresh(settings(adaptive: false, spatial: true)))
+        XCTAssertFalse(runtime.refresh(settings(spatial: false)))
         XCTAssertNil(runtime.current)
         XCTAssertNil(runtime.decoderInput(stockInput)?.baseline, "back to the stock centres at once")
     }
@@ -157,16 +149,16 @@ final class AdaptiveTouchRuntimeTests: XCTestCase {
 
     func testTheResetDeletesTheFileAndTheKeyboardStartsOver() throws {
         let runtime = runtime()
-        runtime.refresh(settings(adaptive: true, spatial: true))
+        runtime.refresh(settings(spatial: true))
         type(through: runtime, sessions: 12)
         XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
 
-        // The Experiments page's « Reset adaptive touch ».
+        // The Keyboard page's « Reset adaptive touch ».
         AdaptiveTouchStore.requestReset(defaults: defaults, url: url)
         XCTAssertFalse(FileManager.default.fileExists(atPath: url.path), "the file is gone")
 
         // The keyboard's next appearance: a refresh, then a session.
-        runtime.refresh(settings(adaptive: true, spatial: true))
+        runtime.refresh(settings(spatial: true))
         let learner = try XCTUnwrap(runtime.current)
         learner.beginSession()
         XCTAssertEqual(learner.model.contexts.map(\.accepted).max(), 0, "starts over")

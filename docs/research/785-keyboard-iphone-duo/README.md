@@ -20,7 +20,7 @@ This study is the keyboard side, and it includes #982.
 7. **PR 3 (2.2):** key plane from the keyboard's own screen, with Duo entries. Today `KeyPlaneSizeClass.forScreen(UIScreen.main)` gives every Duo pose the iPhone SE's key plane.
 8. **PR 4 (2.2):** Duo grid heights per pose, from Apple's measured rows below. This is the declared-height zone (#166), so it goes alone, last, with a device test.
 9. **Optional:** delete `DeviceClass` / `KeyMetrics` (dead code holding the last `UIScreen.main` read outside the log line).
-10. Not planned: Apple's split keyboard at partial fold (it splits below 180°). Nothing tells a keyboard extension the hinge angle.
+10. Not planned: Apple's split keyboard at partial fold (it splits below 180°). Nothing tells a keyboard extension the hinge angle. **Re-checked in #1181:** iOS 27.1 added hinge APIs (`UIHingeInteraction`, SwiftUI's `onHingeChange`, `.division` reserved regions); the app gets them, the keyboard extension gets none of them. See [Split keyboard at half fold](#split-keyboard-at-half-fold-1181).
 
 ## Method
 
@@ -283,7 +283,7 @@ Hex's keyboard sizes itself from its **window's scene screen** and its **traits*
   - The archive guide. https://developer.apple.com/library/archive/documentation/General/Conceptual/ExtensibilityPG/CustomKeyboard.html
 - **`viewWillTransition(to:with:)`**.
   - https://developer.apple.com/documentation/uikit/uicontentcontainer/viewwilltransition(to:with:)
-- **Hinge APIs, for apps only.**
+- **Hinge APIs, for apps only** (measured in #1181: none reaches a keyboard extension).
   - `UIHingeInteraction`: "Don't use hinge updates for layout." https://developer.apple.com/documentation/uikit/uihingeinteraction
   - `UIView.reservedRegions(kind:options:)`. https://developer.apple.com/documentation/uikit/uiview/reservedregions(kind:options:)
   - Developer forum thread 847963 reports reserved regions not working in keyboard extensions (FB24979539). Unofficial, no Apple answer. https://developer.apple.com/forums/thread/847963
@@ -378,7 +378,7 @@ Each PR has one purpose. They are in the order to do them. "Shared" means a file
 
 ### Not planned
 
-- **Apple's split at partial fold.** A keyboard extension gets no hinge angle: no geometry change fires between 120° and 180°, and reserved regions reportedly do not work in extensions.
+- **Apple's split at partial fold.** A keyboard extension gets no hinge angle: no geometry change fires between 120° and 180°, and reserved regions reportedly do not work in extensions. #1181 measured it: the iOS 27.1 hinge APIs reach the app and not the extension. Options and recommendation in [Split keyboard at half fold](#split-keyboard-at-half-fold-1181).
 - **Changing what "landscape" means for the open, upright Duo.** Apple's Duo rows are neither the iPhone portrait nor the landscape ones, and PR 3 and PR 4 encode them directly.
 
 ### Issue drafts (not filed)
@@ -473,6 +473,120 @@ Each PR has one purpose. They are in the order to do them. "Shared" means a file
 >
 > ## TestFlight
 > fr: Rien à tester : suppression de code mort.
+
+## Split keyboard at half fold (#1181)
+
+Pierre, 2026-12-08: half-folded, Apple splits its keyboard in two halves for the thumbs. Can Dictus know when to do the same? This section re-checks the SDK, measures what an extension gets on the Duo simulator, reads Hex, and lists the options.
+
+**How.**
+
+- **Simulator.** `dictus-1181-duo`: iPhone Duo, runtime 24B91016s, slimmed, deleted after the run.
+- **Hinge.** Moved with this study's `hinge` helper (Appendix A).
+- **Host.** KbProbe, which now also adds a `UIHingeInteraction` and logs its reserved regions: the control.
+- **Keyboard: a probe extension, `hingekbd`.** A bare keyboard extension embedded in KbProbe and built with `swiftc -application-extension`. It logs (subsystem `hingekbd`):
+  - `UIHingeInteraction` on its input view;
+  - SwiftUI's `onHingeChange`, in a hosted view;
+  - `reservedRegions(kind: .division / .occlusion, options: .includeInactive)` on the input view, its superview and its window;
+  - the window scene's effective geometry and screen, `UIScreen.main`, `UIScreen.screens`;
+  - the traits, and every trait change;
+  - **every** `NotificationCenter` notification posted in its process;
+  - `UIDevice` orientation;
+  - CoreMotion's availability and any device-motion sample.
+- **Poses.** Upright at 180°, then 165, 150, 120, 90 and 60°, back to 180°, folded, open again, turned at 180° and 120°, folded turned. Then a short run (upright 180 → 120 → 180, turned 180 → 120 → 180) for the probe, for Apple's keyboard and for Dictus.
+
+### The SDK (iOS 27.2 on the M1, Xcode 27.2)
+
+`grep` over `iPhoneOS27.2.sdk` (headers and `.swiftinterface`):
+
+| Symbol | Where | Marked unavailable to extensions? | In the keyboard extension (measured) | In the app (control) |
+| --- | --- | --- | --- | --- |
+| `UIHinge` (`status`: unknown, closed, `partiallyOpen`, fullyOpen; `angle` in radians), iOS 27.1 | `UIKit.framework/Headers/UIHinge.h:15-29`, `:56-70` | no | never delivered | delivered |
+| `UIHingeInteraction(updateHandler:)`: "invoked with the initial hinge state, and again whenever there is an update", `nil` hinge outside a hierarchy that provides them | `UIHingeInteraction.h:52-63` | no | **handler never called**, not even with `nil` | called at every step: `status=3 angleDeg=180.0`, then `status=2` from 175° down (164.7, 154.4, 123.5, 92.6…) |
+| SwiftUI `DeviceHinge`, `DeviceHingeContext`, `View.onHingeChange(isEnabled:_:)`, iOS 27.1 | `SwiftUICore.swiftinterface:16799-16831`, `:24305` | no | never called | (not tried in the app) |
+| `UIView.reservedRegions(kind:options:)`, kinds `occlusion` and `division` ("A region where an element should divide into two separate regions"), iOS 27.1 | `UIView.h:762-770`, `UIViewReservedRegion.h:55-66` | no | **empty** on the input view, its superview and its window, at every angle | `div:456,0,40x669` **active at 120°**, inactive at 180° (the hinge, 40 pt wide); turned: `div:0,456,669x40` |
+| Scene geometry (`effectiveGeometry`, `interfaceOrientation`, `coordinateSpace`), `UIScreen.screens`, traits | `UIWindowScene.h`, `UIWindowSceneGeometry.h` | no | **no change between 180° and 60° upright**; they change only on fold, unfold and rotation | same |
+| Keyboard frame | | | unchanged upright: probe 951 × 239, Apple 951 × 264 joined **and** split | |
+| Notifications | | | 37 distinct names seen in the extension's process over the run, **none while the hinge moved from 180° down to 60° upright (no `hingekbd` line at all in those 35 s)**. `UISSystemReferenceAngleChangedNotification` fired 5 times, on fold, unfold and rotation only | |
+| `UIDevice.orientation` | | | 0 (unknown) throughout | |
+| CoreMotion | `CoreMotion.framework/Headers/` | | no hinge: no `hinge`, `fold` or `posture` symbol in CoreMotion, UIKit or SwiftUI headers. `CMMotionManager.deviceMotionBody` (iOS 27, `CMMotionManager.h:343`) takes a `CMBodyIdentifiable`, which `UIView` adopts (`UIView.h:792`): motion referred to a view, not an angle between panels. On the simulator `deviceMotion`, accelerometer and gyro are all unavailable, so nothing was measurable (`authorizationStatus` 3 without Full Access). And even on a device, one panel's gravity cannot give the angle between two panels | |
+
+The hinge APIs compile in an extension (the probe was built with `-application-extension`). `NS_EXTENSION_UNAVAILABLE` is on none of them, unlike `UIApplication.sharedApplication` (`UIApplication.h:87`). They are silent at run time. This matches the unanswered forum report already cited (thread 847963, FB24979539).
+
+**One indirect signal, in the other pose.** Turned (the inner panel taller than wide, the fold horizontal) and half folded, iOS gives the keyboard the lower half:
+
+- Apple's frame goes from 669 × 350 to **669 × 496**, its top at the fold (y 456).
+- The probe extension's view grows from 216 to **321 pt**, by layout only.
+- Dictus keeps its 268 pt at the bottom and leaves an empty band above its toolbar (capture below). No `computeKbHeight` runs.
+
+This is not the split pose: Apple stays joined there. It belongs with Duo PR 4 (the height following what iOS gives), not with a split.
+
+**Verdict.** The hinge exists in the SDK since iOS 27.1, and nothing in the headers keeps an extension from asking. But on this runtime iOS gives a keyboard extension **no hinge state, no angle, no division region and no other change** between flat and half folded upright. The only thing that tells "upright and open" from "upright and half folded" is the hinge, and the extension does not get it.
+
+Limits: simulator only (a device may behave differently), and a seed runtime (Apple may change it).
+
+### Apple's keyboard, re-checked (same simulator)
+
+- **Upright at 180°: joined.** 951 × 264.
+- **Upright at 120°: split.**
+  - The halves are at the screen's sides and the gap between them is the division region (x 456 to 496).
+  - The suggestions move over the right half.
+  - Same frame as joined.
+  - This confirms #785.
+- **Turned at 120°: joined**, in the lower half (669 × 496).
+
+Hex's doc says the iOS 27.2 simulator has Apple's split off until `KeyboardShouldSplitInDefaultContext` is set. On this fresh device the key was absent from the global domain, and Apple split at 120°. The iPad's Réglages → Clavier lists « Clavier dissocié »; the iPhone Duo's keyboard preference was not read.
+
+Apple's first appearance showed its swipe-typing introduction over the keys. One tap on « Continue » dismissed it before the run.
+
+### Hex (anomalyco/hex, `dev` at `0bc0d8d`, MIT)
+
+Hex splits **by posture, never by hinge**:
+
+- **No hinge API.** No `UIHinge`, `onHingeChange` or `reservedRegions` anywhere under `ios/` (grep).
+- **Posture from the screen.** `KeyboardPosture.current(screenSize:isFoldable:)` (`ios/HEXShared/FullKeyboard/KeyboardLayout.swift:161`) gives `.unfoldedWide` when the inner screen is wider than tall. `splitsKeyboard` is `self == .unfoldedWide` (`:170`). The split keys are built at `:708` and their geometry is `SplitGeometry` (`:1303`).
+- **Foldable from the model identifier**, `iPhone19,4` (`ios/HEXShared/FullKeyboard/View/FullKeyboardView.swift:469-472`).
+- **A Labs switch.** Réglages › Labs › « Join the keyboard when unfolded », off by default (`ios/HEXMobile/Settings/ExperimentsSettingsPage.swift:317`).
+- **Hex's reason, in its doc** (`ios/docs/keyboard.md`, "## Split keyboard (iPhone Duo)", line 1218): "Apple's split follows its own Split Keyboard preference, which a keyboard extension can't read, so Hex splits whenever the Duo is in that posture."
+- **Taps.** Spatial autocorrect reads them as on the unsplit keyboard (`KeyboardLayout.unsplitX`), so the key duplicated on both halves (G, V) is one key.
+
+So Hex splits the Duo open and flat, where Apple's keyboard is joined.
+
+### Options, since no signal reaches the extension
+
+| Option | What Dictus does | What it loses against Apple | Cost (files, risk) |
+| --- | --- | --- | --- |
+| **1. Split whenever the Duo is open upright** (Hex's default) | Split at 180° as at 120°, from the scene's screen (951 × 669) and DeviceKit's `isFoldable` | Apple is **joined** flat and splits only below about 165°. Dictus would be split on a table, with two hands, where every other app shows one keyboard. Apple's own split preference is not readable | **L, high.** A split layout in the vendored grid: `KeyboardLayouts.swift` (halves, the duplicated middle key, two spaces); `KeyPlaneGeometry.swift` (a split plane, after Duo PR 3); `Vendored/Views/KeyboardView.swift` (the plane); the swipe and spatial-autocorrect key maps (taps read as unsplit, as Hex does); `ToolbarView.swift` and `RecordingOverlay.swift` (bar over the right half, a centred column). The frame does not change (Apple's split keeps 951 × 264), so the declared height need not move. A Duo device for typing and swipe |
+| **2. A control to split and join** | Joined by default. A switch in the ☰ panel (or Réglages), remembered in the App Group, applied when the Duo is open upright | No automatic change with the hinge: the user flips it. One more setting | **L, high.** The same split layout as option 1, plus the switch: `KeyboardPanelView.swift`, `SharedKeys` / `KeyboardFeatureSettings`, the DictusApp settings row. Same device test |
+| **3. Nothing** | Joined at every angle, as today | Thumb typing half folded, held like a book | none |
+
+**Recommendation: option 3 for now.**
+
+- File a Feedback asking that `UIHingeInteraction` and `.division` reserved regions reach keyboard extensions.
+- Keep `hingekbd` (on the proofs branch) and rerun it on each new Duo runtime. It takes a minute and needs no Dictus build.
+- If the signal arrives, split exactly where Apple does: on the division region, with its gap, guessing nothing.
+- If Pierre wants a split before that, take **option 2**, off by default, after Duo PR 3 and PR 4, which give it Apple's Duo key plane. Not option 1: it would split the keyboard flat, against what Apple's keyboard shows in every other app on this runtime.
+
+### Proofs for this section
+
+Branch [`proofs/1184`](https://github.com/getdictus/dictus-ios/tree/proofs/1184/docs/agents/evidence/1181/duo), folder `docs/agents/evidence/1181/duo/`.
+
+**Folders.** Each holds a `run.log` (`log show` of the probe, `hingekbd` and Dictus) and a `poses.txt` (the time of each pose).
+
+- `hingekbd/`: the full pose run;
+- `hingekbd-window/`: the short run, with the window and superview queries;
+- `apple/`: Apple's keyboard;
+- `dictus/`: Dictus.
+
+**Captures.**
+
+- Probe, upright at 120° (host: division region active; extension: `regions=none`): https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1184/docs/agents/evidence/1181/duo/hingekbd/02-partial-120.png
+- Probe, turned at 120° (extension view 655 × 321): https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1184/docs/agents/evidence/1181/duo/hingekbd/07-open-turned-partial-120.png
+- Apple, upright at 180°, joined: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1184/docs/agents/evidence/1181/duo/apple/01-upright-180.png
+- Apple, upright at 120°, split: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1184/docs/agents/evidence/1181/duo/apple/02-upright-120.png
+- Apple, turned at 120°, lower half: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1184/docs/agents/evidence/1181/duo/apple/05-turned-120.png
+- Dictus, turned at 120°, empty band: https://raw.githubusercontent.com/getdictus/dictus-ios/proofs/1184/docs/agents/evidence/1181/duo/dictus/05-turned-120.png
+
+**Tools.** `tools/hingekbd.swift`, `tools/kbprobe.swift`, `tools/build.sh` (builds KbProbe with the extension, no Xcode project), `tools/duo-poses.sh`, `tools/duo-short.sh`.
 
 ## Limits
 

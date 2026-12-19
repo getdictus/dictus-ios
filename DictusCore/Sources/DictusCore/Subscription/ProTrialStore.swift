@@ -132,8 +132,8 @@ public struct SystemProTrialKeychain: ProTrialKeychain {
 /// **The keyboard reads the mirror and only the mirror.** The extension decides Pro
 /// through `ProStatusManager.isProActiveStatic`, which goes to the App Group, so the
 /// trial end has to be there for the keyboard to agree with the app (#593). The
-/// Keychain is never read from the extension: it has no business with the 50 MB
-/// process, and a mirror the app keeps current is what #401 already established as
+/// Keychain is never read from the extension: it has no business with a
+/// process under a memory ceiling (~177 MB measured on iPhone 15 Pro Max (#992), varies by device), and a mirror the app keeps current is what #401 already established as
 /// the way two processes agree on one answer.
 ///
 /// Every write goes Keychain first, then mirror. A record that reached the mirror

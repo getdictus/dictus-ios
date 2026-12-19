@@ -6,7 +6,22 @@
 // #146, the reason `DictationCoordinator+WarmEngineTimeout.swift` exists. Moved from
 // there; #851 adds the stage start to `startStageWatchdog` and the two methods at the end.
 import Foundation
+import UIKit
 import DictusCore
+
+/// One stopped dictation, as its failure's log line describes it (#1247). An object per
+/// dictation, so a cancelled task that finishes late cannot write over the next one's.
+@MainActor
+final class DictationRun {
+    var stage = DictationFailureStage.beforeTranscription
+    /// The model it asked for: the one selected at the stop, so a cancel before the load names
+    /// it and not the model still loaded, then the one its load resolves to. A model picked
+    /// while it transcribes does not change it.
+    var model = ActiveSpeechEngine.current()?.identifier
+    /// Its task ended.
+    var isOver = false
+    var wasAbandoned = false
+}
 
 extension DictationCoordinator {
 
@@ -15,6 +30,12 @@ extension DictationCoordinator {
     /// an extension can only add stored properties that way; kept here, not in
     /// DictationCoordinator.swift, which sits at the #146 file-length budget.
     private static var transcriptionAudioSeconds: TimeInterval = 0
+
+    /// DictusApp's heartbeat during a post-recording stage (#1152): armed and disarmed
+    /// with the stage watchdog below, because the audio engine that otherwise writes
+    /// the heartbeat may be stopped (an interruption, #851) while the stage runs.
+    /// Static for the reason `transcriptionAudioSeconds` is.
+    private static let stageHeartbeat = StageHeartbeat()
 
     /// Enters `.transcribing` for a recording of `audioSeconds`, so the stage watchdog
     /// armed by `updateStatus` is sized for it (#963).
@@ -60,6 +81,7 @@ extension DictationCoordinator {
     func startStageWatchdog(for status: DictationStatus, stageStartedAt: Date = Date()) {
         stopStageWatchdog()
         guard let timeout = stageWatchdogTimeout(for: status) else { return }
+        Self.stageHeartbeat.arm()
         let armedAt = Date()
         stageWatchdog = Timer.scheduledTimer(withTimeInterval: timeout, repeats: false) { [weak self] _ in
             guard let self = self else { return }
@@ -91,13 +113,51 @@ extension DictationCoordinator {
     /// the failure every other lost dictation already reports, which the keyboard
     /// holds until the user acts.
     func endStuckStage() {
+        // `watchdogReset` names the stage, not the model (#1247): said here, before the
+        // cancel, so a timed-out dictation carries the model it was waiting on.
+        PersistentLog.log(.diagnosticProbe(
+            component: "DictationCoordinator", instanceID: status.rawValue,
+            action: "stageTimedOut", details: "model=\(failureModelLabel(of: dictationRun))"
+        ))
         cancelDictation()
         handleError(DictationFailureMessage.unexplainedFailure)
+    }
+
+    /// The model a failed dictation was using, for its log line (#1247).
+    private func failureModelLabel(of run: DictationRun?) -> String {
+        DictationFailureStage.modelLabel(
+            requested: run?.model, loaded: currentModelName,
+            active: defaults.string(forKey: SharedKeys.activeModel))
+    }
+
+    /// Log an error a dictation's task ended on, unless another line already says it (#1247):
+    /// `TranscriptionService` logs its own, and `logAbandonedDictation` logged the cancellation
+    /// of an abandoned run.
+    func logFailure(_ error: Error, of run: DictationRun) {
+        guard run.stage != .transcription, !(run.wasAbandoned && error is CancellationError) else { return }
+        PersistentLog.log(.dictationFailed(error: "stage=\(run.stage.rawValue) model=\(failureModelLabel(of: run)) "
+            + DictationFailureMessage.diagnostic(for: error)))
+    }
+
+    /// Log the dictation a cancel, an interruption or a new dictation is about to abandon (#1247).
+    ///
+    /// WHY AT THE TEARDOWN and not in the dictation's task: the task can end without throwing,
+    /// on a post-roll that lost its recording or at the abandoned-session guard. Called before
+    /// the session is abandoned. A cancel while still recording logs nothing here: no model
+    /// was at work.
+    func logAbandonedDictation(reason: String) {
+        guard let run = dictationRun, !run.isOver, !run.wasAbandoned else { return }
+        run.wasAbandoned = true
+        PersistentLog.log(.diagnosticProbe(
+            component: "DictationCoordinator", instanceID: run.stage.rawValue,
+            action: "dictationAbandoned", details: "reason=\(reason) model=\(failureModelLabel(of: run))"
+        ))
     }
 
     func stopStageWatchdog() {
         stageWatchdog?.invalidate()
         stageWatchdog = nil
+        Self.stageHeartbeat.disarm()
     }
 
     /// The stage watchdog fired: re-arm it, and return true, when it fired late because
@@ -141,6 +201,7 @@ extension DictationCoordinator {
     ///   (#931), through the same `handleError` the catch in `stopDictation` calls.
     /// - `stuckTranscription`: a 19 s recording whose transcription never came back,
     ///   ended by the stage watchdog's own ending, `endStuckStage`.
+    /// - `slowTranscription`: see `playSlowTranscriptionAfterInterruption` (#1152).
     ///
     /// Debug only: nothing of it is compiled into a TestFlight or App Store build.
     func applyInjectedFailureArgument() {
@@ -159,8 +220,39 @@ extension DictationCoordinator {
         case "stuckTranscription":
             enterTranscription(audioSeconds: 19)
             endStuckStage()
+        case "slowTranscription":
+            playSlowTranscriptionAfterInterruption()
         default:
             break
+        }
+    }
+
+    /// The stage #1152 failed on: a keyboard dictation's transcription that runs 15 s
+    /// with the audio engine stopped, as after a Siri or call interruption (#851) with
+    /// Whisper Medium. Nothing writes the engine's heartbeat during it, so only the
+    /// stage heartbeat can keep the keyboard's 5 s watchdog quiet.
+    ///
+    /// Eight seconds after launch, to leave time to bring a host app and the Dictus
+    /// keyboard back to the front; then a last engine heartbeat and `.transcribing` for 15 s; then the keyboard
+    /// hand-off of a fixed sentence. A background task keeps the simulator from
+    /// suspending the app meanwhile.
+    private func playSlowTranscriptionAfterInterruption() {
+        let task = UIApplication.shared.beginBackgroundTask(withName: "DictusDebugSlowTranscription")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [self] in
+            // The engine's last beat, written just before the interruption stopped it.
+            defaults.set(Date().timeIntervalSince1970, forKey: SharedKeys.recordingHeartbeat)
+            enterTranscription(audioSeconds: 19)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [self] in
+                defer { UIApplication.shared.endBackgroundTask(task) }
+                guard status == .transcribing else { return }
+                handOffToKeyboard(
+                    transcript: .corrected("Texte arrivé après une transcription lente."),
+                    languagePolicy: TranscriptionLanguagePolicy.snapshot(),
+                    smartMode: SmartModeStore.resolveArmedMode(),
+                    audioDuration: 19,
+                    session: -1
+                )
+            }
         }
     }
 }

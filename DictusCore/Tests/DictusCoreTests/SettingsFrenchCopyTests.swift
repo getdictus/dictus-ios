@@ -15,14 +15,16 @@ final class SettingsFrenchCopyTests: XCTestCase {
     private static let settingsSource = "DictusApp/Views/SettingsView.swift"
 
     /// Every Settings string #792 found without a French value. The polish footer's
-    /// six sentences, one per `PolishAvailabilityState` that has a message, are all
-    /// here: the simulator shows only one of them, so the catalogue is the only place
-    /// the other five can be checked.
+    /// sentences, one per `PolishAvailabilityState` that has a message plus the iPad
+    /// variant of `deviceNotEligible` (#1058), are all here: the simulator shows only
+    /// one of them, so the catalogue is the only place the others can be checked.
     private static let keys = [
         // #984: the device noun (iPhone or iPad) is a placeholder.
         "Apple Intelligence is required for polish. Enable it in %@ Settings → Apple Intelligence & Siri. Apple requires Siri and your %@ to use the same language — if Siri is in English and your %@ is in French (or vice versa), Apple Intelligence stays off.",
         "The Apple Intelligence model is downloading on your device. Try again in a few minutes.",
         "Apple Intelligence isn't supported on this device. Polish requires an iPhone 15 Pro / 15 Pro Max or newer.",
+        // #1058: an iPad names its own chips.
+        "Apple Intelligence isn't supported on this device. Polish requires an iPad with an M1 chip or later, or an iPad mini with an A17 Pro chip or later.",
         "Polish requires iOS 26 or later.",
         "Polish isn't available in this build of Dictus.",
         "Apple Intelligence is unavailable (%@).",

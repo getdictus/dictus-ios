@@ -1,0 +1,23 @@
+colour,appearance,kind,seed,dictusAccent,oklch_lightness_shift,dictusAccentHighlight,dictusGradientStart,dictusGradientEnd,verdict
+Bleu (shipped),light,shipped,#3D7EFF,#3D7EFF,+0.000,#6BA3FF,#6BA3FF,#2563EB,kept
+Bleu (shipped),light,solved,#3D7EFF,#0D4DCA,-0.151,#3E74CB,#3E74CB,#0035AD,kept
+Bleu (shipped),dark,shipped,#3D7EFF,#3D7EFF,+0.000,#6BA3FF,#6BA3FF,#2563EB,kept
+Bleu (shipped),dark,solved,#3D7EFF,#4886FF,+0.019,#76AAFF,#76AAFF,#306CEB,kept
+Indigo,light,solved,#6366F1,#4843CC,-0.106,#606ECE,#606ECE,#3921B8,rejected: too close to Bleu (shipped) (ΔE 0.064)
+Indigo,dark,solved,#6366F1,#757DFF,+0.062,#94A4FF,#94A4FF,#6162EA,rejected: too close to Bleu (shipped) (ΔE 0.064)
+Violet,light,solved,#8B5CF6,#6932CC,-0.121,#7B65D0,#7B65D0,#5700B5,kept
+Violet,dark,solved,#8B5CF6,#9871FF,+0.049,#AE9EFF,#AE9EFF,#8455EA,kept
+Orchidée,light,solved,#C026D3,#9500A6,-0.109,#A353B4,#A353B4,#760082,kept
+Orchidée,dark,solved,#C026D3,#D945EC,+0.072,#E585F8,#E585F8,#C40DD5,kept
+Rose,light,solved,#EC4899,#A70064,-0.179,#B44F81,#B44F81,#84004D,rejected: too close to recording red
+Rose,dark,solved,#EC4899,#ED4999,+0.001,#F783B9,#F783B9,#D61F81,rejected: too close to recording red
+Sarcelle,light,solved,#0891B2,#006078,-0.154,#467A8A,#467A8A,#00495D,kept
+Sarcelle,dark,solved,#0891B2,#1596B7,+0.015,#67B1C7,#67B1C7,#007E9C,kept
+Ambre,light,solved,#D97706,#874800,-0.197,#9A6945,#9A6945,#693700,rejected: too close to recording red
+Ambre,dark,solved,#D97706,#D97706,+0.000,#E99E67,#E99E67,#B86500,rejected: too close to recording red
+Orange,light,solved,#F97316,#923F00,-0.234,#A36446,#A36446,#723000,rejected: too close to recording red
+Orange,dark,solved,#F97316,#F26D05,-0.018,#FE9A6C,#FE9A6C,#CF5D00,rejected: too close to recording red
+Or,light,solved,#CA8A04,#795000,-0.215,#8E6E44,#8E6E44,#5E3E00,kept
+Or,dark,solved,#CA8A04,#C88800,-0.005,#DCAA67,#DCAA67,#AA7400,kept
+Graphite,light,solved,#64748B,#4A5A6F,-0.093,#687585,#687585,#35455B,kept
+Graphite,dark,solved,#64748B,#7C8DA4,+0.083,#9DAABB,#9DAABB,#65768E,kept

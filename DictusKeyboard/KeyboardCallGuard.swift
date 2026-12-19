@@ -28,7 +28,7 @@ extension KeyboardState {
     /// Build the process's call observer, and write down what it cost.
     ///
     /// The `footprintKB` bracket is the answer to the question #483 made a precondition:
-    /// the extension has ~50 MB, and "CallKit is small" is a claim that needed a number.
+    /// the extension has a memory limit (~177 MB measured on iPhone 15 Pro Max (#992), varies by device), and "CallKit is small" is a claim that needed a number.
     /// It is kept rather than removed after the probe because the number that matters is
     /// the one from a device, and this is what will carry it (#255 — the log's reader is
     /// an agent).
