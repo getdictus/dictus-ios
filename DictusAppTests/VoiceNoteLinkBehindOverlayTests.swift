@@ -1,5 +1,6 @@
 // DictusAppTests/VoiceNoteLinkBehindOverlayTests.swift
-// A voice note link opened behind a full-screen overlay opens its note when it closes (#1295).
+// A voice note link opened behind a full-screen overlay opens its note when it closes (#1295),
+// or on the next return to the app when the app leaves the foreground first (#1298).
 import SwiftUI
 import XCTest
 @testable import DictusCore
@@ -76,6 +77,55 @@ final class VoiceNoteLinkBehindOverlayTests: XCTestCase {
         try await waitUntil("the note opens over the tabs") { Self.presentsASheet(root) }
         XCTAssertEqual(Self.tabs(in: root)?.selectedIndex, Self.home)
         XCTAssertEqual(VoiceNoteProcessor.shared.presentation?.focus, note)
+    }
+
+    /// #1298: the cold-start swipe-back overlay only ends when the app goes to the background,
+    /// and the voice note screen lasts one activation (#620), so the request used to be
+    /// cleared there before it was ever drawn. A request nobody saw now waits for the next
+    /// return. The preparation screen stands in for the overlay: both hide the tabs, and the
+    /// processor cannot tell them apart. The link names a note that is not unread, as an
+    /// already-read note is not: the app's own "unread notes" path would never raise it, so
+    /// only the link can open it (`VoiceNoteStackSession` opens a read or unknown focus alone).
+    func testALinkNeverShownBeforeTheAppLeftTheForegroundOpensOnTheNextReturn() async throws {
+        let root = try await showMainTabViewOnSettings()
+        try await raisePreparation(over: root)
+
+        // The link, then `.background`, in one main-actor turn: no window can draw the sheet
+        // in between. With a one-second wait here, a full run of DictusAppTests saw another
+        // window draw it (two `present` lines in the log while this window still showed the
+        // preparation screen), and a request shown anywhere rightly closes with the activation. That the note never
+        // opens over the screen hiding the tabs is #1295's test, above.
+        let note = UUID()
+        VoiceNoteProcessor.shared.open(note)
+        VoiceNoteProcessor.shared.appWentToBackground()
+        XCTAssertNil(VoiceNoteProcessor.shared.presentation, "nothing is presented while the app is away")
+        // What `DictusApp` calls on the next `.active`.
+        VoiceNoteProcessor.shared.appBecameActive()
+        XCTAssertEqual(VoiceNoteProcessor.shared.presentation?.focus, note,
+                       "the link the user opened must come back on the next return")
+
+        endPreparation()
+        try await waitUntil("the note opens once the tabs are back") { Self.presentsASheet(root) }
+        XCTAssertEqual(Self.tabs(in: root)?.selectedIndex, Self.home)
+        XCTAssertEqual(VoiceNoteProcessor.shared.presentation?.focus, note)
+    }
+
+    /// #620 still holds for a note that was really shown: the screen closes when the app
+    /// leaves the foreground, and the next return does not bring that link back.
+    func testANoteReallyShownStillClosesWhenTheAppLeavesTheForeground() async throws {
+        let root = try await showMainTabViewOnSettings()
+
+        let note = UUID()
+        VoiceNoteProcessor.shared.open(note)
+        try await waitUntil("the note opens over the tabs") { Self.presentsASheet(root) }
+
+        VoiceNoteProcessor.shared.appWentToBackground()
+        XCTAssertNil(VoiceNoteProcessor.shared.presentation)
+        try await waitUntil("the sheet closes with the app") { !Self.presentsASheet(root) && !Self.aSheetIsClosing() }
+
+        VoiceNoteProcessor.shared.appBecameActive()
+        XCTAssertNotEqual(VoiceNoteProcessor.shared.presentation?.focus, note,
+                          "a link already shown must not come back on the next return")
     }
 
     /// The control for the first test: Settings really was the selected tab, and only a link

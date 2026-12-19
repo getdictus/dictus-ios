@@ -44,6 +44,14 @@ final class VoiceNoteProcessor: ObservableObject {
     /// the cold path. `MainTabView` binds to it.
     @Published var presentation: VoiceNoteStackRequest?
 
+    /// The request whose screen really came up (`stackAppeared`). Only a request that was
+    /// never drawn may outlive the activation (#1298).
+    private var shownRequestID: UUID?
+
+    /// A link or island request the app left the foreground before showing (#1298),
+    /// presented again on the next activation.
+    private var heldRequest: VoiceNoteStackRequest?
+
     private var runTask: Task<Void, Never>?
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
     private var didStart = false
@@ -103,6 +111,16 @@ final class VoiceNoteProcessor: ObservableObject {
         reconcileKeyboardDeliveries(reason: "active")
         VoiceNoteIslandDriver.shared.arrived(store.ingestInbox().map(\.id))
         if store.queue.hasPendingWork { processQueue() }
+        // A link opened behind the cold-start overlay comes back now (#1298), before the
+        // unread check below, so that check sees a screen already asked for. A link that
+        // arrived with this activation is newer and already in `presentation`: it wins.
+        if let held = heldRequest {
+            heldRequest = nil
+            if presentation == nil {
+                presentation = held
+                log("linkRestored", "source=\(held.source) focus=\(held.focus.map { String($0.uuidString.prefix(8)) } ?? "none")")
+            }
+        }
         // Any door into the app — icon, island, link, switcher, launch — raises the
         // stack when a note is ready and unread (smoke test of 7fdf2e1c). A finished
         // note's ring stays until it is read or its five minutes are up (#620
@@ -184,16 +202,33 @@ final class VoiceNoteProcessor: ObservableObject {
         // A screen the activation already raised shows the same cards: keep it rather
         // than close and reopen it (never two presentations in a row).
         if target == nil, presentation != nil { return }
+        // The newest request replaces one held from an earlier activation (#1298).
+        heldRequest = nil
         presentation = VoiceNoteStackRequest(focus: target, source: target == nil ? "island" : "link")
+    }
+
+    /// The voice note screen of `request` is on screen. Called by `VoiceNoteStackView`.
+    func stackAppeared(_ request: VoiceNoteStackRequest) {
+        shownRequestID = request.id
     }
 
     /// The app left the foreground: the voice note screen closes with it, so the next
     /// activation opens a fresh one from what is unread then (`VoiceNoteStackSession`).
+    ///
+    /// Except a link or island request whose screen never came up (#1298). The cold-start
+    /// swipe-back overlay hides the tabs and ends only here, so a link opened behind it was
+    /// cleared before anyone saw it, and a note already read never opened. That request is
+    /// held and presented again on the next activation. A request that was shown closes as
+    /// before (#620), and the app's own `auto` request is rebuilt from what is unread then.
     func appWentToBackground() {
         // The keyboard is about to be the surface in front of the user: whatever it
         // inserted is read here, and whatever outlived its window leaves it (#637, #639).
         reconcileKeyboardDeliveries(reason: "background")
-        guard presentation != nil else { return }
+        guard let request = presentation else { return }
+        if request.source != "auto", request.id != shownRequestID {
+            heldRequest = request
+            log("linkHeld", "source=\(request.source) focus=\(request.focus.map { String($0.uuidString.prefix(8)) } ?? "none")")
+        }
         presentation = nil
     }
 
