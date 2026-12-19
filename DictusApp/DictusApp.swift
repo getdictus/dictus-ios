@@ -669,6 +669,7 @@ struct DictusApp: App {
                         .environmentObject(subscriptionManager)
                 }
         }
+        .commands { IPadCommands() }
     }
 
     /// In-memory flag: true after the app has handled its first URL or become active.

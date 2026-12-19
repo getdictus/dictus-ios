@@ -50,6 +50,7 @@ struct HistoryView: View {
 
     /// What the search field holds (#621). Empty shows every record.
     @State private var query = ""
+    @Environment(\.historySearchRequested) private var searchRequested
 
     /// The records the query finds, newest first. Recomputed on every body pass,
     /// which is a linear scan of a capped in-memory list; see `TranscriptionSearch`.
@@ -101,6 +102,10 @@ struct HistoryView: View {
             HistoryRecordDetail(record: record)
         }
         .historyDeletionAlert($deletionFailure)
+        .onAppear {
+            // An empty History has no search field to consume the request.
+            if history.records.isEmpty || !isAvailable { searchRequested.wrappedValue = false }
+        }
     }
 
     /// Whether the user has Dictus Pro at all. Without it the screen is locked.
@@ -173,7 +178,7 @@ struct HistoryView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .searchable(text: $query, prompt: Text("Search transcriptions"))
+        .modifier(HistorySearchField(isEnabled: true, query: $query))
         .overlay {
             if visibleRecords.isEmpty {
                 noResultsState
@@ -252,6 +257,7 @@ struct HistoryView: View {
                         }
                 }
                 .buttonStyle(GlassPressStyle(pressedScale: 0.98))
+                .modifier(HistoryCardInput(record: record, isAvailable: isAvailable))
                 .accessibilityAddTraits(isShownInColumn(record) ? .isSelected : [])
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
@@ -496,6 +502,20 @@ extension View {
     }
 }
 
+/// Match Copy's payload and gate. A disabled list must not offer a drag provider.
+private struct HistoryCardInput: ViewModifier {
+    let record: TranscriptionRecord
+    let isAvailable: Bool
+
+    func body(content: Content) -> some View {
+        if UIDevice.current.userInterfaceIdiom == .pad && isAvailable {
+            content.iPadCardHover().draggable(record.text)
+        } else {
+            content
+        }
+    }
+}
+
 /// `.searchable`, applied only when the list has something the user may search.
 ///
 /// WHY a modifier and not `.searchable` with an empty prompt: a search field is a
@@ -503,12 +523,38 @@ extension View {
 private struct HistorySearchField: ViewModifier {
     let isEnabled: Bool
     @Binding var query: String
+    @Environment(\.historySearchRequested) private var searchRequested
+    @State private var presented = false
+    @FocusState private var focused: Bool
 
     func body(content: Content) -> some View {
-        if isEnabled {
-            content.searchable(text: $query, prompt: Text("Search transcriptions"))
-        } else {
+        if !isEnabled {
             content
+        } else if UIDevice.current.userInterfaceIdiom == .pad {
+            searchField(content)
+                .focusedSceneValue(\.findInHistory, focus)
+                .onChange(of: searchRequested.wrappedValue, initial: true) { _, requested in
+                    guard requested else { return }
+                    searchRequested.wrappedValue = false
+                    focus()
+                }
+        } else {
+            content.searchable(text: $query, prompt: Text("Search transcriptions"))
         }
+    }
+
+    @ViewBuilder
+    private func searchField(_ content: Content) -> some View {
+        let field = content.searchable(text: $query, isPresented: $presented, prompt: Text("Search transcriptions"))
+        if #available(iOS 18, *) {
+            field.searchFocused($focused)
+        } else {
+            field
+        }
+    }
+
+    private func focus() {
+        presented = true
+        focused = true
     }
 }
