@@ -83,13 +83,18 @@ struct SpokenNumberRules {
     }
 
     /// Where a kept span ends once what belongs to it is taken too: its decimal part
-    /// ("virgule cinq") and its percent ("pour cent"), which would otherwise be rewritten
-    /// apart from it ("12 trois virgule 5 %", "12 trois pour 100").
+    /// ("virgule cinq", "virgule 5") and its percent ("pour cent"), which would otherwise be
+    /// rewritten apart from it ("12 trois virgule 5 %", "12 trois pour 100"). The decimal
+    /// only before a unit or a percent, as in `decimal(_:)`: otherwise "virgule" is the
+    /// spoken comma, and the number after it is its own.
     private func keptEnd(after end: Int) -> Int {
         var end = end
-        if end + 1 < words.count, words[end].key == lexicon.decimalMark, sentence.joinsNumber(end),
-           sentence.joinsNumber(end + 1), lexicon.isNumberWord(words[end + 1].key) {
-            end = spanEnd(from: end + 1)
+        let fraction = end + 1
+        if fraction < words.count, words[end].key == lexicon.decimalMark, sentence.joinsNumber(end),
+           sentence.joinsNumber(fraction) {
+            let fractionEnd = lexicon.isNumberWord(words[fraction].key) ? spanEnd(from: fraction)
+                : words[fraction].text.allSatisfy(\.isNumber) ? fraction + 1 : fraction
+            if fractionEnd > fraction, trigger(at: fractionEnd) != nil { end = fractionEnd }
         }
         if case let .percent(percentEnd) = trigger(at: end) { end = percentEnd }
         return end
