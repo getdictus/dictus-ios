@@ -1,5 +1,6 @@
 // DictusAppTests/VoiceNoteLinkBehindOverlayTests.swift
-// A voice note link opened behind a full-screen overlay opens its note when it closes (#1295).
+// A voice note link opened behind a full-screen overlay opens its note when it closes (#1295),
+// or on the next return if the cold-start swipe-back overlay blocked it (#1298).
 import SwiftUI
 import XCTest
 @testable import DictusCore
@@ -78,6 +79,73 @@ final class VoiceNoteLinkBehindOverlayTests: XCTestCase {
         XCTAssertEqual(VoiceNoteProcessor.shared.presentation?.focus, note)
     }
 
+    func testAnUnshownIslandRequestWithoutTheSwipeBackOverlayExpiresInTheBackground() {
+        let processor = VoiceNoteProcessor.shared
+        processor.open(nil)
+        XCTAssertEqual(processor.presentation?.source, "island")
+        processor.appWentToBackground()
+        processor.appBecameActive()
+        XCTAssertNotEqual(processor.presentation?.source, "island")
+    }
+
+    /// #1298: only the targeted link can reopen a note that is already read.
+    func testALinkNeverShownBeforeTheAppLeftTheForegroundOpensOnTheNextReturn() async throws {
+        // Unsigned CI builds have no App Group container. With a nil URL each store
+        // keeps its own in-memory records, so give both stores the same isolated file.
+        let directory = AppGroup.containerURL ?? FileManager.default.temporaryDirectory
+        let file = directory.appendingPathComponent("voice-note-\(UUID()).json")
+        let history = TranscriptionHistoryStore(fileURL: file)
+        let root = try await showMainTabViewOnSettings(history: history)
+        let note = TranscriptionRecord(
+            text: "Already read \(UUID())", language: "en", durationSeconds: 3,
+            sttProvider: "test", source: .sharedFile
+        ).withOpened(at: Date())
+        // Write through a second store, as the share extension does, then read the file back.
+        let writer = TranscriptionHistoryStore(fileURL: file, isEntitled: { true })
+        _ = try XCTUnwrap(writer.saveToFile(note))
+        addTeardownBlock { try FileManager.default.removeItem(at: file) }
+        history.reloadFromDisk()
+        _ = try XCTUnwrap(history.record(id: note.id)?.openedAt, "The saved note must reload as already read")
+
+        // Keep delivery and backgrounding in one turn so the host window cannot show the link.
+        let processor = VoiceNoteProcessor.shared
+        processor.open(note.id)
+        // The callback installed on SwipeBackOverlayView in MainTabView.
+        processor.swipeBackOverlayBlocked(try XCTUnwrap(processor.presentation))
+        processor.appWentToBackground()
+        XCTAssertNil(processor.presentation)
+        processor.appBecameActive()
+        XCTAssertEqual(processor.presentation?.focus, note.id)
+        try await waitUntil("the restored sheet displays the saved transcript") {
+            guard let sheet = root.presentedViewController else { return false }
+            return Self.showsTranscript(note.text, in: sheet.view)
+        }
+        XCTAssertEqual(Self.tabs(in: root)?.selectedIndex, Self.home)
+    }
+
+    private static func showsTranscript(_ text: String, in view: UIView) -> Bool {
+        if let transcript = view as? UITextView { return transcript.text == text }
+        return view.subviews.contains { showsTranscript(text, in: $0) }
+    }
+
+    /// #620 still holds for a note that was really shown: the screen closes when the app
+    /// leaves the foreground, and the next return does not bring that link back.
+    func testANoteReallyShownStillClosesWhenTheAppLeavesTheForeground() async throws {
+        let root = try await showMainTabViewOnSettings()
+
+        let note = UUID()
+        VoiceNoteProcessor.shared.open(note)
+        try await waitUntil("the note opens over the tabs") { Self.presentsASheet(root) }
+
+        VoiceNoteProcessor.shared.appWentToBackground()
+        XCTAssertNil(VoiceNoteProcessor.shared.presentation)
+        try await waitUntil("the sheet closes with the app") { !Self.presentsASheet(root) && !Self.aSheetIsClosing() }
+
+        VoiceNoteProcessor.shared.appBecameActive()
+        XCTAssertNotEqual(VoiceNoteProcessor.shared.presentation?.focus, note,
+                          "a link already shown must not come back on the next return")
+    }
+
     /// The control for the first test: Settings really was the selected tab, and only a link
     /// takes the user off it.
     func testWithoutALinkThePreparationScreenGivesSettingsBack() async throws {
@@ -92,7 +160,9 @@ final class VoiceNoteLinkBehindOverlayTests: XCTestCase {
 
     // MARK: - The app on screen
 
-    private func showMainTabViewOnSettings() async throws -> UIViewController {
+    private func showMainTabViewOnSettings(
+        history: TranscriptionHistoryStore? = nil
+    ) async throws -> UIViewController {
         let scene = try XCTUnwrap(
             UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
         )
@@ -103,7 +173,7 @@ final class VoiceNoteLinkBehindOverlayTests: XCTestCase {
             .environmentObject(SubscriptionManager(
                 proStatus: proStatus, listensForUpdates: false, scansAtLaunch: false
             ))
-            .environmentObject(TranscriptionHistoryStore.shared)
+            .environmentObject(history ?? TranscriptionHistoryStore.shared)
             .environmentObject(ProTrialCoordinator(proStatus: proStatus))
         let root = UIHostingController(rootView: view)
         let window = UIWindow(windowScene: scene)

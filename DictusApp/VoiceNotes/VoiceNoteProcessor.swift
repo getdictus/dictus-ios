@@ -44,6 +44,15 @@ final class VoiceNoteProcessor: ObservableObject {
     /// the cold path. `MainTabView` binds to it.
     @Published var presentation: VoiceNoteStackRequest?
 
+    /// The request whose screen really came up (`stackAppeared`). Only a request that was
+    /// never drawn may outlive the activation (#1298).
+    private var shownRequestID: UUID?
+
+    /// Match the request, since another link can replace it before backgrounding.
+    private var swipeBackBlockedID: UUID?
+    /// A link blocked by the swipe-back overlay, for the next activation only (#1298).
+    private var heldRequest: VoiceNoteStackRequest?
+
     private var runTask: Task<Void, Never>?
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
     private var didStart = false
@@ -103,6 +112,16 @@ final class VoiceNoteProcessor: ObservableObject {
         reconcileKeyboardDeliveries(reason: "active")
         VoiceNoteIslandDriver.shared.arrived(store.ingestInbox().map(\.id))
         if store.queue.hasPendingWork { processQueue() }
+        // A link opened behind the cold-start overlay comes back now (#1298), before the
+        // unread check below, so that check sees a screen already asked for. A link that
+        // arrived with this activation is newer and already in `presentation`: it wins.
+        if let held = heldRequest {
+            heldRequest = nil
+            if presentation == nil {
+                presentation = held
+                log("linkRestored", "source=\(held.source) focus=\(held.focus.map { String($0.uuidString.prefix(8)) } ?? "none")")
+            }
+        }
         // Any door into the app — icon, island, link, switcher, launch — raises the
         // stack when a note is ready and unread (smoke test of 7fdf2e1c). A finished
         // note's ring stays until it is read or its five minutes are up (#620
@@ -177,23 +196,41 @@ final class VoiceNoteProcessor: ObservableObject {
         // (or a delete), not because it was read here.
     }
 
-    /// `dictus://voice-note[?id=…]`, from the Live Activity: the voice note screen,
-    /// on the unread stack (see `VoiceNoteStackView`).
+    /// The Live Activity opens the unread stack. A targeted link supplies a note ID.
     func open(_ target: UUID?) {
         // The island's link names no note; the share extension's cold-path link does.
         // A screen the activation already raised shows the same cards: keep it rather
         // than close and reopen it (never two presentations in a row).
         if target == nil, presentation != nil { return }
+        // The newest request replaces one held from an earlier activation (#1298).
+        heldRequest = nil
         presentation = VoiceNoteStackRequest(focus: target, source: target == nil ? "island" : "link")
+    }
+
+    func swipeBackOverlayBlocked(_ request: VoiceNoteStackRequest) {
+        swipeBackBlockedID = request.id
+    }
+
+    /// The voice note screen of `request` is on screen. Called by `VoiceNoteStackView`.
+    func stackAppeared(_ request: VoiceNoteStackRequest) {
+        shownRequestID = request.id
     }
 
     /// The app left the foreground: the voice note screen closes with it, so the next
     /// activation opens a fresh one from what is unread then (`VoiceNoteStackSession`).
+    ///
+    /// Only an unseen link blocked by the swipe-back overlay survives (#1298).
+    /// Other blockers, including a paywall, keep the one-activation rule (#620).
     func appWentToBackground() {
         // The keyboard is about to be the surface in front of the user: whatever it
         // inserted is read here, and whatever outlived its window leaves it (#637, #639).
         reconcileKeyboardDeliveries(reason: "background")
-        guard presentation != nil else { return }
+        defer { swipeBackBlockedID = nil }
+        guard let request = presentation else { return }
+        if request.id == swipeBackBlockedID, request.source != "auto", request.id != shownRequestID {
+            heldRequest = request
+            log("linkHeld", "source=\(request.source) focus=\(request.focus.map { String($0.uuidString.prefix(8)) } ?? "none")")
+        }
         presentation = nil
     }
 
