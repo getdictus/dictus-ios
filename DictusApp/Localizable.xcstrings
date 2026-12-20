@@ -6375,6 +6375,29 @@
         }
       }
     },
+    "More in this version" : {
+      "comment" : "Heading above the full list in the expanded What's new sheet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr in dieser Version"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más en esta versión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus dans cette version"
+          }
+        }
+      }
+    },
     "Needs a transcription language, not automatic detection." : {
       "comment" : "Greyed Apple engine card: the transcription language is set to automatic detection.",
       "localizations" : {
