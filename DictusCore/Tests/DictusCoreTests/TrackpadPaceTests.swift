@@ -332,6 +332,28 @@ final class TrackpadPaceTests: XCTestCase {
         XCTAssertEqual(gesture.state.layout.row(of: gesture.state.cursor), 3, "one row up")
     }
 
+    /// Drift split across samples stays drift (PR #1282's fifth review): at 120 Hz from the
+    /// middle of a 20 pt row (`Rows`), (25, 0), (50, 0), (50, -4), (50, -8). Two steep moves
+    /// and 8 pt up made a move up of its own, so the second 4 pt took about 2.2 times, 10.8 pt
+    /// in all, onto the row above; in one sample the same 8 pt stayed damped. Up to 10 pt
+    /// (the documented drift), split or not, the drag stays on its row.
+    func testDriftSplitAcrossSamplesStaysDamped() {
+        for drift: CGFloat in [8, 10] {
+            var gesture = Rows.gesture()
+            XCTAssertEqual(gesture.state.layout.row(of: gesture.state.cursor), 4)
+            let points = [
+                CGPoint(x: 25, y: 0), CGPoint(x: 50, y: 0),
+                CGPoint(x: 50, y: -drift / 2), CGPoint(x: 50, y: -drift)
+            ]
+            for (i, point) in points.enumerated() {
+                Rows.move(&gesture, to: point, at: 0.7 + Double(i) / 120)
+            }
+            XCTAssertEqual(gesture.lastVerticalGain, TrackpadCursor.slantDamping, "\(drift) pt: the drift is damped")
+            _ = gesture.lift(at: 0.7 + 0.1)
+            XCTAssertEqual(gesture.state.layout.row(of: gesture.state.cursor), 4, "\(drift) pt: still on its row")
+        }
+    }
+
     /// A drag that goes and comes back along its line stays on it (PR #1282's review): at
     /// 120 Hz from the middle of a 20 pt row (`Rows`), (0, 0) to (20, 0), (40, 0), (20, 0),
     /// then (0, -5). The path's two ends cancel out, so they read straight up and took the

@@ -134,19 +134,26 @@ extension TrackpadCursor {
         return isMostlyAlong(dx: last.point.x - first.point.x, dy: last.point.y - first.point.y)
     }
 
-    /// How many steep moves in a row, and how far up or down in points, make a move up or
-    /// down of its own rather than drift.
-    static let steepRun = (moves: 2, travel: CGFloat(8))
+    /// How many steep moves in a row, and how far up or down in points they must go past,
+    /// make a move up or down of its own rather than drift: 10 pt, the drift a drag along a
+    /// line keeps on its row (`testAFastDragAlongALineStaysOnIt`).
+    static let steepRun = (moves: 2, travel: CGFloat(10))
 
     /// Where the path's last run of steep moves starts (each one steeper than
     /// `isMostlyAlong(dx:dy:)`'s 34°), when it holds `steepRun` moves or more and goes
-    /// `steepRun.travel` or more up or down; otherwise nil.
+    /// more than `steepRun.travel` up or down; otherwise nil.
     ///
     /// WHY (PR #1282's fourth review): the finger can go straight up from a drag along a line
     /// with no rest and no turn sideways. 60 pt right, then 16 pt up at 120 Hz read as one leg,
     /// 30 pt across for 16 up, along a line: the 16 pt went up at half, 8 pt, short of the
     /// line 10 pt above. Drift stays damped: the reviews' drift came in one steep move
     /// (1 pt back and 5 up, 1 pt and 8 up), not two.
+    ///
+    /// WHY past 10 pt (PR #1282's fifth review): the same drift split across samples, 25 pt
+    /// right twice then 4 pt up twice, made a run of two steep moves and 8 pt. Its second
+    /// 4 pt took about 2.2 times, 10.8 pt in all, onto the row above, where the 8 pt in one
+    /// sample stayed damped. Drift up to 10 pt stays damped however it is split; the 16 pt
+    /// move up still changes row.
     static func steepRunStart(of path: [Sample]) -> Int? {
         var start = path.count - 1
         var moves = 0
@@ -161,7 +168,7 @@ extension TrackpadCursor {
             start -= 1
         }
         guard let last = path.last, moves >= steepRun.moves,
-              abs(last.point.y - path[start].point.y) >= steepRun.travel else { return nil }
+              abs(last.point.y - path[start].point.y) > steepRun.travel else { return nil }
         return start
     }
 
