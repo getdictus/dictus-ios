@@ -50,6 +50,7 @@ final class RecordingOverlayMetricsTests: XCTestCase {
         XCTAssertEqual(phone.badgeHeight, 28)
         XCTAssertEqual(phone.badgeVerticalOffset, 2, accuracy: accuracy)
         XCTAssertEqual(phone.timerFontSize, 20)
+        XCTAssertFalse(phone.reservesRenderedTimerLineHeight)
         XCTAssertEqual(phone.topBarHeight, KeyboardToolbarMetrics.barHeight, accuracy: accuracy)
     }
 
@@ -110,6 +111,7 @@ final class RecordingOverlayMetricsTests: XCTestCase {
         XCTAssertEqual(pad.badgeHeight, 36)
         XCTAssertEqual(pad.badgeVerticalOffset, 0, accuracy: accuracy)
         XCTAssertEqual(pad.timerFontSize, 24)
+        XCTAssertTrue(pad.reservesRenderedTimerLineHeight)
         XCTAssertEqual(pad.topBarHeight, KeyboardToolbarMetrics.barHeight, accuracy: accuracy)
         // Top padding matches K6a toolbar's control clearance so pills never jump vertically.
         XCTAssertEqual(
@@ -168,13 +170,53 @@ final class RecordingOverlayMetricsTests: XCTestCase {
         XCTAssertEqual(resolve(landscape, width: 1376), .pad)
     }
 
-    func testWaveformBarWidthStaysProportionateOnDockedIPad() {
-        // KeyboardWaveformView draws 30 bars with 2 pt spacing (58 pt total gaps).
-        let barCount: CGFloat = 30
-        let totalGap: CGFloat = (barCount - 1) * 2
-        let pad = RecordingOverlayMetrics.pad
-        let waveformWidth = (pad.columnMaxWidth ?? 0) - 2 * pad.waveformHorizontalPadding
-        let barWidth = (waveformWidth - totalGap) / barCount
-        XCTAssertEqual(barWidth, 14.6, accuracy: 0.05)
+    func testDockedIPadResolvedLayoutCapsColumnAndWaveformBars() {
+        // Exercises the exact production `resolveLayout` calculation consumed by
+        // `KeyboardRootView`, `RecordingOverlay` (`columnMaxWidth`), and
+        // `KeyboardWaveformView` (`waveformBarCount`, `waveformBarSpacing`).
+        let pad = device("iPad17,4")
+        for (name, screen) in padScreens {
+            for width in [screen.width, screen.height] {
+                let resolved = RecordingOverlayMetrics.resolveLayout(
+                    device: pad, screen: screen, keyboardWidth: width
+                )
+                XCTAssertEqual(resolved.metrics, .pad, "\(name) width=\(width)")
+                XCTAssertEqual(resolved.layout.columnMaxWidth, 520, "\(name) width=\(width)")
+                XCTAssertEqual(resolved.layout.columnWidth, 520, accuracy: accuracy, "\(name) width=\(width)")
+                XCTAssertEqual(resolved.layout.waveformWidth, 496, accuracy: accuracy, "\(name) width=\(width)")
+                XCTAssertEqual(resolved.layout.waveformBarCount, ProcessingWaveform.barCount)
+                XCTAssertEqual(resolved.layout.waveformBarSpacing, RecordingOverlayLayout.waveformBarSpacing)
+                XCTAssertEqual(resolved.layout.waveformBarWidth, 14.6, accuracy: 0.05, "\(name) width=\(width)")
+                XCTAssertEqual(resolved.layout.pillSpacing, 352, accuracy: accuracy, "\(name) width=\(width)")
+                XCTAssertEqual(
+                    resolved.layout.columnWidth + 2 * resolved.layout.sideMargin,
+                    width,
+                    accuracy: accuracy,
+                    "\(name) width=\(width)"
+                )
+            }
+        }
+    }
+
+    func testPhoneAndFloatingResolvedLayoutStaysUncapped() {
+        let iphone = device("iPhone16,2")
+        let phonePortrait = RecordingOverlayMetrics.resolveLayout(
+            device: iphone, screen: CGSize(width: 430, height: 932), keyboardWidth: 430
+        )
+        XCTAssertEqual(phonePortrait.metrics, .phone)
+        XCTAssertNil(phonePortrait.layout.columnMaxWidth)
+        XCTAssertEqual(phonePortrait.layout.columnWidth, 430, accuracy: accuracy)
+        XCTAssertEqual(phonePortrait.layout.sideMargin, 0, accuracy: accuracy)
+        XCTAssertEqual(phonePortrait.layout.waveformWidth, 426, accuracy: accuracy)
+
+        let pad = device("iPad17,4")
+        let floating = RecordingOverlayMetrics.resolveLayout(
+            device: pad, screen: CGSize(width: 1032, height: 1376), keyboardWidth: 320
+        )
+        XCTAssertEqual(floating.metrics, .phone)
+        XCTAssertNil(floating.layout.columnMaxWidth)
+        XCTAssertEqual(floating.layout.columnWidth, 320, accuracy: accuracy)
+        XCTAssertEqual(floating.layout.sideMargin, 0, accuracy: accuracy)
+        XCTAssertEqual(floating.layout.waveformWidth, 316, accuracy: accuracy)
     }
 }

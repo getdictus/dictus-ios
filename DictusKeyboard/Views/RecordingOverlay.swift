@@ -54,6 +54,9 @@ struct RecordingOverlay: View {
     /// keyboards, `.pad` (centred column with K6a pill sizes) on docked iPad keyboards (#1320).
     let metrics: RecordingOverlayMetrics
 
+    /// Concrete column and waveform layout resolved for the current keyboard width (#1320).
+    let layout: RecordingOverlayLayout
+
     @State private var instanceID = String(UUID().uuidString.prefix(8))
 
     /// Adaptive foreground color -- dark on light keyboard, light on dark keyboard.
@@ -76,7 +79,8 @@ struct RecordingOverlay: View {
         onStop: @escaping () -> Void,
         armedSmartMode: SmartMode? = nil,
         controllerID: String = "unknown",
-        metrics: RecordingOverlayMetrics = .phone
+        metrics: RecordingOverlayMetrics = .phone,
+        layout: RecordingOverlayLayout? = nil
     ) {
         self.dictationStatus = dictationStatus
         self.waveformEnergy = waveformEnergy
@@ -87,6 +91,7 @@ struct RecordingOverlay: View {
         self.armedSmartMode = armedSmartMode
         self.controllerID = controllerID
         self.metrics = metrics
+        self.layout = layout ?? metrics.layout(for: metrics.columnMaxWidth ?? 0)
         self._timerFontSize = ScaledMetric(wrappedValue: metrics.timerFontSize)
     }
 
@@ -120,7 +125,9 @@ struct RecordingOverlay: View {
 
                 KeyboardWaveformView(
                     maxHeight: metrics.waveformMaxHeight,
-                    driver: waveformDriver
+                    driver: waveformDriver,
+                    barCount: layout.waveformBarCount,
+                    barSpacing: layout.waveformBarSpacing
                 )
                 .padding(.horizontal, metrics.waveformHorizontalPadding)
 
@@ -135,7 +142,7 @@ struct RecordingOverlay: View {
         // iPad-proportioned column (#1320, K6b). When `columnMaxWidth` is nil (iPhone
         // and floating iPad), this is a no-op and view identity stays stable across
         // docking / floating transitions.
-        .frame(maxWidth: metrics.columnMaxWidth)
+        .frame(maxWidth: layout.columnMaxWidth)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.clear)
         .onAppear {
@@ -266,6 +273,35 @@ struct RecordingOverlay: View {
 
     // MARK: - Footer (varies by state)
 
+    /// Styled timer line shared between active recording and docked iPad inactive
+    /// placeholders so both reserve the exact same rendered line height.
+    private func timerText(_ value: String) -> some View {
+        Text(value)
+            .font(.system(size: timerFontSize, weight: .medium, design: .monospaced))
+            .foregroundColor(foregroundColor)
+            .padding(.bottom, 4)
+    }
+
+    /// Placeholder reserving the timer row's height in inactive states so the centred
+    /// waveform never shifts vertically when the timer appears or disappears.
+    ///
+    /// On docked iPad (`metrics.reservesRenderedTimerLineHeight`), render the same styled
+    /// timer text hidden so SwiftUI reserves its actual rendered line height instead of
+    /// only the smaller raw font size. Compact layouts (iPhone and floating iPad) keep the
+    /// existing `Color.clear` placeholder unchanged to preserve #1320's scope.
+    @ViewBuilder
+    private var inactiveTimerPlaceholder: some View {
+        if metrics.reservesRenderedTimerLineHeight {
+            timerText(formattedTime)
+                .hidden()
+                .accessibilityHidden(true)
+        } else {
+            Color.clear
+                .frame(height: timerFontSize)
+                .padding(.bottom, 4)
+        }
+    }
+
     /// Footer with status text and optional timer.
     /// WHY matching heights: Each state reserves the same total footer height
     /// (timer line + caption line + padding) so the BrandWaveform above never
@@ -274,10 +310,7 @@ struct RecordingOverlay: View {
     private var footer: some View {
         switch dictationStatus {
         case .requested:
-            // Reserve timer height (invisible) so waveform doesn't shift
-            Color.clear
-                .frame(height: timerFontSize)
-                .padding(.bottom, 4)
+            inactiveTimerPlaceholder
 
             Text("Starting...")
                 .font(.dictusCaption)
@@ -285,10 +318,7 @@ struct RecordingOverlay: View {
                 .padding(.bottom, 8)
 
         case .transcribing:
-            // Reserve timer height (invisible) so waveform doesn't shift
-            Color.clear
-                .frame(height: timerFontSize)
-                .padding(.bottom, 4)
+            inactiveTimerPlaceholder
 
             Text("Transcribing...")
                 .font(.dictusCaption)
@@ -299,9 +329,7 @@ struct RecordingOverlay: View {
             // Same two lines, same heights, same paddings as every other state --
             // only the caption differs. Naming the stage is half of #267: the
             // animation says "something else is happening", the label says what.
-            Color.clear
-                .frame(height: timerFontSize)
-                .padding(.bottom, 4)
+            inactiveTimerPlaceholder
 
             // #79 will want the armed Smart Mode's name here instead of the generic
             // stage name. There is no armed mode to read today -- `ProFeature`
@@ -313,10 +341,7 @@ struct RecordingOverlay: View {
                 .padding(.bottom, 8)
 
         default:
-            Text(formattedTime)
-                .font(.system(size: timerFontSize, weight: .medium, design: .monospaced))
-                .foregroundColor(foregroundColor)
-                .padding(.bottom, 4)
+            timerText(formattedTime)
 
             Text("Listening...")
                 .font(.dictusCaption)

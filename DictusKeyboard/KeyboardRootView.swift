@@ -346,6 +346,9 @@ struct KeyboardRootView: View {
                 // into an iPad-proportioned column while floating iPads and iPhones stay
                 // full-width (#1320, K6b).
                 GeometryReader { geo in
+                    let resolved = RecordingOverlayMetrics.resolveLayout(
+                        device: Self.device, screen: UIScreen.main.bounds.size, keyboardWidth: geo.size.width
+                    )
                     RecordingOverlay(
                         dictationStatus: state.displayedDictationStatus,
                         waveformEnergy: state.waveformEnergy,
@@ -360,9 +363,8 @@ struct KeyboardRootView: View {
                         // nothing for Normal, and a mode that will not run *is* Normal.
                         armedSmartMode: smartModes.effectiveMode,
                         controllerID: controllerID,
-                        metrics: .resolve(
-                            device: Self.device, screen: UIScreen.main.bounds.size, keyboardWidth: geo.size.width
-                        )
+                        metrics: resolved.metrics,
+                        layout: resolved.layout
                     )
                     .frame(width: geo.size.width, height: geo.size.height)
                 }

@@ -418,6 +418,15 @@ public struct RecordingOverlayMetrics: Equatable, Sendable {
         return forPose(PadKeyboardPose.resolve(screen: screen, keyboardWidth: keyboardWidth))
     }
 
+    /// Resolve both metrics and concrete layout consumed by `RecordingOverlay` and
+    /// `KeyboardWaveformView` at `keyboardWidth`.
+    public static func resolveLayout(
+        device: DeviceCapabilities, screen: CGSize, keyboardWidth: CGFloat
+    ) -> (metrics: RecordingOverlayMetrics, layout: RecordingOverlayLayout) {
+        let metrics = resolve(device: device, screen: screen, keyboardWidth: keyboardWidth)
+        return (metrics, metrics.layout(for: keyboardWidth))
+    }
+
     /// `.pad` when docked on iPad; `.phone` when floating or while the pose is unknown.
     public static func forPose(_ pose: PadKeyboardPose?) -> RecordingOverlayMetrics {
         guard case .docked = pose else { return .phone }
@@ -435,6 +444,37 @@ public struct RecordingOverlayMetrics: Equatable, Sendable {
         (topBarTopPadding - topBarBottomPadding) / 2
     }
 
+    /// Whether inactive recording footers render a hidden styled timer text so SwiftUI
+    /// reserves the actual rendered line height (preventing vertical waveform shifts on
+    /// docked iPad where the 24 pt timer line height exceeds its font size). Compact
+    /// layouts (iPhone and floating iPad) keep the existing placeholder unchanged.
+    public var reservesRenderedTimerLineHeight: Bool {
+        columnMaxWidth != nil
+    }
+
+    /// Concrete layout consumed by `RecordingOverlay` and `KeyboardWaveformView` at
+    /// `keyboardWidth`, keeping the 520 pt cap and waveform geometry in one place.
+    public func layout(for keyboardWidth: CGFloat) -> RecordingOverlayLayout {
+        let effectiveWidth = max(0, contentWidth(for: keyboardWidth))
+        let side = max(0, (keyboardWidth - effectiveWidth) / 2)
+        let pillsGap = max(0, effectiveWidth - topBarLeadingPadding - topBarTrailingPadding - 2 * pill.width)
+        let waveformWidth = max(0, effectiveWidth - 2 * waveformHorizontalPadding)
+        let barCount = RecordingOverlayLayout.waveformBarCount
+        let barSpacing = RecordingOverlayLayout.waveformBarSpacing
+        let totalGap = CGFloat(max(barCount - 1, 0)) * barSpacing
+        let barWidth = barCount > 0 ? max(0, (waveformWidth - totalGap) / CGFloat(barCount)) : 0
+        return RecordingOverlayLayout(
+            columnWidth: effectiveWidth,
+            columnMaxWidth: columnMaxWidth,
+            sideMargin: side,
+            pillSpacing: pillsGap,
+            waveformWidth: waveformWidth,
+            waveformBarWidth: barWidth,
+            waveformBarCount: barCount,
+            waveformBarSpacing: barSpacing
+        )
+    }
+
     /// Effective column width inside a keyboard `keyboardWidth` pt wide.
     public func contentWidth(for keyboardWidth: CGFloat) -> CGFloat {
         columnMaxWidth.map { min($0, keyboardWidth) } ?? keyboardWidth
@@ -448,5 +488,43 @@ public struct RecordingOverlayMetrics: Equatable, Sendable {
     /// Clear horizontal gap between the cancel and validate pills inside the column.
     public func pillSpacing(for keyboardWidth: CGFloat) -> CGFloat {
         max(0, contentWidth(for: keyboardWidth) - topBarLeadingPadding - topBarTrailingPadding - 2 * pill.width)
+    }
+}
+
+/// Concrete layout resolved for a specific keyboard width, shared between the renderer
+/// (`RecordingOverlay` / `KeyboardWaveformView`) and unit tests (#1320).
+///
+/// `RecordingOverlay` applies `columnMaxWidth` directly and passes `waveformBarCount` and
+/// `waveformBarSpacing` to `KeyboardWaveformView`, so unit tests asserting on this value
+/// exercise the exact cap and waveform geometry drawn on screen.
+public struct RecordingOverlayLayout: Equatable, Sendable {
+    /// Number of vertical bars rendered by `KeyboardWaveformView` and driven by
+    /// `KeyboardWaveformDriver` (shared with `ProcessingWaveform.barCount`).
+    public static let waveformBarCount = ProcessingWaveform.barCount
+    /// Horizontal gap between consecutive bars in `KeyboardWaveformView`.
+    public static let waveformBarSpacing: CGFloat = 2
+
+    public let columnWidth: CGFloat
+    public let columnMaxWidth: CGFloat?
+    public let sideMargin: CGFloat
+    public let pillSpacing: CGFloat
+    public let waveformWidth: CGFloat
+    public let waveformBarWidth: CGFloat
+    public let waveformBarCount: Int
+    public let waveformBarSpacing: CGFloat
+
+    public init(
+        columnWidth: CGFloat, columnMaxWidth: CGFloat?, sideMargin: CGFloat,
+        pillSpacing: CGFloat, waveformWidth: CGFloat, waveformBarWidth: CGFloat,
+        waveformBarCount: Int, waveformBarSpacing: CGFloat
+    ) {
+        self.columnWidth = columnWidth
+        self.columnMaxWidth = columnMaxWidth
+        self.sideMargin = sideMargin
+        self.pillSpacing = pillSpacing
+        self.waveformWidth = waveformWidth
+        self.waveformBarWidth = waveformBarWidth
+        self.waveformBarCount = waveformBarCount
+        self.waveformBarSpacing = waveformBarSpacing
     }
 }
