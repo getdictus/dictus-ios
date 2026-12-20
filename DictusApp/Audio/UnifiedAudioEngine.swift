@@ -245,6 +245,20 @@ class UnifiedAudioEngine: ObservableObject {
     /// The snapshot now reads the real value.
     private(set) var sessionConfigured = false
 
+    /// Tracks the category options, even after a voice note moves off the HFP route.
+    var usesBluetoothInput = false {
+        didSet { if !usesBluetoothInput { keepingVoiceNoteEngine = false } }
+    }
+    var voiceNoteRouteCheck: Task<Void, Never>?
+    var keepingVoiceNoteEngine = false {
+        didSet {
+            if !keepingVoiceNoteEngine {
+                voiceNoteRouteCheck?.cancel()
+                voiceNoteRouteCheck = nil
+            }
+        }
+    }
+
     /// Whether the audio server is down: `mediaServicesWereLost` has been posted and neither
     /// its `mediaServicesWereReset` nor a successful `setActive(true)` has followed (#775).
     /// While it is, no activation can succeed, so a dictation start waits for the reset
@@ -426,7 +440,14 @@ class UnifiedAudioEngine: ObservableObject {
             MainActor.assumeIsolated { self?.handleMediaServicesReset() }
         }
 
-        notificationObservers = [interruptionToken, routeChangeToken, mediaLostToken, mediaResetToken]
+        let formatToken = center.addObserver(forName: .AVAudioEngineConfigurationChange, object: nil, queue: nil) { [weak self] note in
+            guard let changed = note.object as? AVAudioEngine else { return }
+            Task { @MainActor in
+                guard let self, changed === self.engine, !self.isInterrupted else { return }
+                self.resumeVoiceNoteEngineIfNeeded()
+            }
+        }
+        notificationObservers = [interruptionToken, routeChangeToken, mediaLostToken, mediaResetToken, formatToken]
     }
 
     /// AVAudioSession interruption handler.
@@ -614,6 +635,7 @@ class UnifiedAudioEngine: ObservableObject {
         cancelIdleRelease()
         replaceEngine()
         sessionConfigured = false
+        usesBluetoothInput = false
         isInterrupted = true
         isRecording = false
         isRecordingFlag = false
@@ -653,7 +675,9 @@ class UnifiedAudioEngine: ObservableObject {
     /// new engine exists so any in-flight tap callback from the old one sees a stale
     /// generation and bails out, instead of writing into shared audio-thread state and
     /// racing the new engine's tap.
-    private func replaceEngine() {
+    ///
+    /// Internal for `+Microphone`, which needs a node built on the new route (#1287).
+    func replaceEngine() {
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()
         engineGeneration &+= 1
@@ -672,6 +696,8 @@ class UnifiedAudioEngine: ObservableObject {
     /// .allowBluetoothA2DP keeps A2DP output on AirPods without activating HFP:
     /// built-in mic is used for recording, AirPods controls stay with media apps.
     /// Confirmed via WhisperFlow reverse-engineering (same NoBluetooth approach).
+    /// HFP is added only for a dictation whose user chose the Bluetooth microphone, and only
+    /// while it lasts (#1287): see `UnifiedAudioEngine+Microphone.swift`.
     ///
     /// WHY .duckOthers:
     /// Automatically lowers other apps' volume (~60%) while Dictus's engine is active.
@@ -696,12 +722,18 @@ class UnifiedAudioEngine: ObservableObject {
     /// to call this through `try?`, so a refused activation left no line at all and the
     /// start carried on as if the session were up. Logging at the source covers every
     /// caller, and the thrown error names the call and its OSStatus for the caller's own line.
-    func configureAudioSession() throws {
+    func configureAudioSession(
+        for purpose: AudioSessionPurpose = .standby, microphone: AudioInputPreference = .current()
+    ) throws {
         let session = AVAudioSession.sharedInstance()
-        if !sessionConfigured || session.category != .playAndRecord {
+        let bluetooth = wantsBluetoothInput(for: purpose, microphone: microphone)
+        if !sessionConfigured || session.category != .playAndRecord || bluetooth != usesBluetoothInput {
+            // The node keeps the format of the route it was built on, and HFP has another one.
+            if bluetooth != usesBluetoothInput { replaceEngine() }
             try activationStep(.setCategory) {
-                try session.setCategory(.playAndRecord, options: [.allowBluetoothA2DP, .defaultToSpeaker, .duckOthers])
+                try session.setCategory(.playAndRecord, options: Self.categoryOptions(bluetoothInput: bluetooth))
             }
+            usesBluetoothInput = bluetooth
         }
         try activationStep(.setActive) { try session.setActive(true) }
         sessionConfigured = true
@@ -710,7 +742,11 @@ class UnifiedAudioEngine: ObservableObject {
         // process, and every later cold start would wait out the full reset timeout (#775).
         mediaServicesLost = false
 
-        PersistentLog.log(.audioSessionConfigured(category: "playAndRecord"))
+        let requested = try requestInput(for: microphone)
+        PersistentLog.log(.audioSessionConfigured(
+            category: "playAndRecord", purpose: purpose.rawValue, microphone: microphone.rawValue,
+            requestedInput: requested ?? "none", route: portList(session.currentRoute.inputs)
+        ))
         applyHapticsAllowance(context: "configureAudioSession")
     }
 
@@ -867,7 +903,7 @@ class UnifiedAudioEngine: ObservableObject {
     /// unbounded. A device log showed 8h18m of continuous engine time with no
     /// dictation in the window. Arm on *entering the state*, not on the one event
     /// that happened to precede it in the original design.
-    func warmUp() throws {
+    func warmUp(forVoiceNote: Bool = false) throws {
         // Cancel any pending idle release — we're explicitly going back warm.
         cancelIdleRelease()
 
@@ -885,14 +921,12 @@ class UnifiedAudioEngine: ObservableObject {
             return
         }
 
-        // Immediately keeps no standby (#380 decision 2), so a warm-up that is not a
-        // dictation has nothing to warm: starting the engine here would only open the
-        // session for the release to close it again. The next dictation starts the
-        // engine itself, as it does after any release.
+        // Immediately skips idle standby. When leaving HFP replaces a voice note's
+        // engine, restart it until the queue drains and requests release (#1287).
         //
         // Returning rather than throwing, for the reason the permission gate below
         // gives: the model load around this call is fine, and must publish `.ready`.
-        if WarmEngineTimeout.option() == .immediately {
+        if !WarmEngineTimeout.option().shouldWarmUp(forVoiceNote: forVoiceNote) {
             PersistentLog.log(.engineWarmUpSkipped(context: "unifiedEngine-warmUp", reason: "timeout=immediately"))
             return
         }
@@ -925,7 +959,7 @@ class UnifiedAudioEngine: ObservableObject {
 
     /// Begin recording: purge idle audio and start accumulating samples.
     /// If the engine isn't running yet, starts it first (<100ms).
-    func startRecording() throws {
+    func startRecording(microphone: AudioInputPreference) throws {
         // WHY the call guard runs here as well as in `startEngine` (#483, CodeRabbit on
         // PR #513): a warm engine skips `startEngine()` entirely — the line thirty below
         // says so in its own words, written for #293 — and `startEngine` is the only other
@@ -955,6 +989,16 @@ class UnifiedAudioEngine: ObservableObject {
 
         if !engine.isRunning {
             try startEngine(context: "startRecording")
+        }
+        // The route can change while starting the engine, including on a warm start or retry.
+        if microphone == .iPhone {
+            do {
+                let inputs = AVAudioSession.sharedInstance().currentRoute.inputs.map(\.portType)
+                try MicrophoneWait.requireSelectedInput(microphone, inputs: inputs)
+            } catch {
+                _ = collectSamples() // Re-mute the idle engine and re-arm its timeout.
+                throw error
+            }
         }
         purgeState()
         recordingEpoch += 1
@@ -1022,6 +1066,7 @@ class UnifiedAudioEngine: ObservableObject {
         PersistentLog.log(.audioEngineStopped)
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         sessionConfigured = false
+        usesBluetoothInput = false
         logHapticsAllowance(context: "deactivateSession")
 
         bufferEnergy = []
@@ -1137,6 +1182,7 @@ class UnifiedAudioEngine: ObservableObject {
             options: .notifyOthersOnDeactivation
         )
         sessionConfigured = false
+        usesBluetoothInput = false
         converter = nil
         lastUnconvertibleInputFormat = nil
         lastIdleStartTime = nil
@@ -1416,7 +1462,7 @@ class UnifiedAudioEngine: ObservableObject {
     /// shown the built-in mic by the time the guard ran and told the reader nothing;
     /// `available` and `preferred` are what separate "nothing is connected" from "we
     /// asked for a device that is gone".
-    private func routeStateDescription() -> String {
+    func routeStateDescription() -> String {
         let session = AVAudioSession.sharedInstance()
         return "route=\(portList(session.currentRoute.inputs))"
             + " available=\(portList(session.availableInputs ?? []))"

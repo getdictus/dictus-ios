@@ -21,6 +21,24 @@ import DictusCore
 /// is why `reportStrandedColdStart()` did not move over with the rest: a purpose-built
 /// method crossing the line is a much smaller door than the general failure path.
 extension DictationCoordinator {
+    /// Both lifecycle exits consume the same parked generation. No task was created
+    /// when it parked, so there is no task defer to release an abandoned activation.
+    func takeParkedStart(storedStatus: DictationStatus?, release: (() -> Void)? = nil) -> ColdStartResolution {
+        guard let parked = pendingColdStartDictation else { return .none }
+        pendingColdStartDictation = nil
+        guard preparingMicrophoneFor == parked else { return .none }
+        preparingMicrophoneFor = nil
+        isRecoveringAudioSession = false
+        let resolution = ColdStartResolutionPolicy.resolution(
+            isPending: true,
+            storedStatus: parked == dictationGeneration ? storedStatus : nil,
+            coordinatorStatus: status)
+        if resolution != .retry {
+            if let release { release() } else { releaseWarmEngine(reason: "parkedStartDropped") }
+        }
+        return resolution
+    }
+
     /// Give a parked cold start its last chance, at the moment the app leaves the
     /// foreground (issue #311).
     ///
@@ -68,26 +86,15 @@ extension DictationCoordinator {
     /// about. The compiler should ask.
     func resolvePendingColdStartOnBackground() -> Bool {
         let storedRaw = AppGroup.defaults.string(forKey: SharedKeys.dictationStatus)
-        let resolution = ColdStartResolutionPolicy.resolution(
-            isPending: pendingColdStartDictation,
-            storedStatus: storedRaw.flatMap(DictationStatus.init(rawValue:)),
-            coordinatorStatus: status
-        )
+        let resolution = takeParkedStart(storedStatus: storedRaw.flatMap(DictationStatus.init(rawValue:)))
         guard resolution != .none else { return false }
 
-        // Taken before anything else runs: from here on there is a request only this
+        // From here on there is a request only this
         // process can resolve, and it must not be suspended mid-resolution. It covers
         // the log writes too, which are async and are the evidence the device
         // validation greps for.
         beginColdStartAssertion()
 
-        // Cleared before acting, not after: every branch below is terminal for this
-        // parked request, and leaving the flag set would let a later `didBecomeActive`
-        // start a second dictation for a request already resolved.
-        pendingColdStartDictation = false
-        // The parked start's activation may have raised it (#853). Nothing will recover a
-        // start that is reported or dropped here, and a retry re-reads it in `startDictation`.
-        isRecoveringAudioSession = false
         PersistentLog.log(.coldStartStranded(
             keyboardStatus: storedRaw ?? "nil",
             action: resolution.rawValue

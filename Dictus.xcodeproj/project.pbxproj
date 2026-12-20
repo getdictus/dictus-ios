@@ -83,6 +83,7 @@
 		AA000045 /* UnifiedAudioEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100045 /* UnifiedAudioEngine.swift */; };
 		AA000390 /* UnifiedAudioEngine+IdleRelease.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100390 /* UnifiedAudioEngine+IdleRelease.swift */; };
 		AA001085 /* UnifiedAudioEngine+PostRoll.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA101085 /* UnifiedAudioEngine+PostRoll.swift */; };
+		AA001287 /* UnifiedAudioEngine+Microphone.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA101287 /* UnifiedAudioEngine+Microphone.swift */; };
 		AA000200 /* ObjCExceptionCatcher.m in Sources */ = {isa = PBXBuildFile; fileRef = AA100200 /* ObjCExceptionCatcher.m */; };
 		AA361002 /* TextProxyIdentity.m in Sources */ = {isa = PBXBuildFile; fileRef = AA361001 /* TextProxyIdentity.m */; };
 		AA023004 /* HostArbiterActivation.m in Sources */ = {isa = PBXBuildFile; fileRef = AA023003 /* HostArbiterActivation.m */; };
@@ -293,6 +294,7 @@
 		TF9000001295 /* VoiceNoteLinkBehindOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001295 /* VoiceNoteLinkBehindOverlayTests.swift */; };
 		TF9000001245 /* IPadCommandsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001245 /* IPadCommandsTests.swift */; };
 		TF9000000933 /* StuckStageEndingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000933 /* StuckStageEndingTests.swift */; };
+		TF9000001287 /* AudioInputPortNameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001287 /* AudioInputPortNameTests.swift */; };
 		TF9000001039 /* WhatsNewViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001039 /* WhatsNewViewTests.swift */; };
 		TF9000001247 /* DictationFailureLogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001247 /* DictationFailureLogTests.swift */; };
 		TF9000000391 /* SmartModeFailureCleanupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000391 /* SmartModeFailureCleanupTests.swift */; };
@@ -401,6 +403,7 @@
 		AA100045 /* UnifiedAudioEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnifiedAudioEngine.swift; sourceTree = "<group>"; };
 		AA100390 /* UnifiedAudioEngine+IdleRelease.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UnifiedAudioEngine+IdleRelease.swift"; sourceTree = "<group>"; };
 		AA101085 /* UnifiedAudioEngine+PostRoll.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UnifiedAudioEngine+PostRoll.swift"; sourceTree = "<group>"; };
+		AA101287 /* UnifiedAudioEngine+Microphone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UnifiedAudioEngine+Microphone.swift"; sourceTree = "<group>"; };
 		AA100200 /* ObjCExceptionCatcher.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ObjCExceptionCatcher.m; sourceTree = "<group>"; };
 		AA361001 /* TextProxyIdentity.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TextProxyIdentity.m; sourceTree = "<group>"; };
 		AA023003 /* HostArbiterActivation.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = HostArbiterActivation.m; sourceTree = "<group>"; };
@@ -657,6 +660,7 @@
 		TF9100001295 /* VoiceNoteLinkBehindOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceNoteLinkBehindOverlayTests.swift; sourceTree = "<group>"; };
 		TF9100001245 /* IPadCommandsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadCommandsTests.swift; sourceTree = "<group>"; };
 		TF9100000933 /* StuckStageEndingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StuckStageEndingTests.swift; sourceTree = "<group>"; };
+		TF9100001287 /* AudioInputPortNameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioInputPortNameTests.swift; sourceTree = "<group>"; };
 		TF9100001039 /* WhatsNewViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNewViewTests.swift; sourceTree = "<group>"; };
 		TF9100001247 /* DictationFailureLogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationFailureLogTests.swift; sourceTree = "<group>"; };
 		TF9100000391 /* SmartModeFailureCleanupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartModeFailureCleanupTests.swift; sourceTree = "<group>"; };
@@ -894,6 +898,7 @@
 				AA100045 /* UnifiedAudioEngine.swift */,
 				AA100390 /* UnifiedAudioEngine+IdleRelease.swift */,
 				AA101085 /* UnifiedAudioEngine+PostRoll.swift */,
+				AA101287 /* UnifiedAudioEngine+Microphone.swift */,
 				AA1003A1 /* WhisperComputeOptions.swift */,
 				AA1003B0 /* DictationFailureMessage.swift */,
 				AA100201 /* ObjCExceptionCatcher.h */,
@@ -1273,6 +1278,7 @@
 				TF9100001295 /* VoiceNoteLinkBehindOverlayTests.swift */,
 				TF9100001245 /* IPadCommandsTests.swift */,
 				TF9100000933 /* StuckStageEndingTests.swift */,
+				TF9100001287 /* AudioInputPortNameTests.swift */,
 				TF9100001039 /* WhatsNewViewTests.swift */,
 				TF9100001247 /* DictationFailureLogTests.swift */,
 				TF9100000391 /* SmartModeFailureCleanupTests.swift */,
@@ -1645,6 +1651,7 @@
 				AA000045 /* UnifiedAudioEngine.swift in Sources */,
 				AA000390 /* UnifiedAudioEngine+IdleRelease.swift in Sources */,
 				AA001085 /* UnifiedAudioEngine+PostRoll.swift in Sources */,
+				AA001287 /* UnifiedAudioEngine+Microphone.swift in Sources */,
 				AA000200 /* ObjCExceptionCatcher.m in Sources */,
 				AA000041 /* TranscriptionService.swift in Sources */,
 				AA0003A1 /* WhisperComputeOptions.swift in Sources */,
@@ -1880,6 +1887,7 @@
 				TF9000001295 /* VoiceNoteLinkBehindOverlayTests.swift in Sources */,
 				TF9000001245 /* IPadCommandsTests.swift in Sources */,
 				TF9000000933 /* StuckStageEndingTests.swift in Sources */,
+				TF9000001287 /* AudioInputPortNameTests.swift in Sources */,
 				TF9000001039 /* WhatsNewViewTests.swift in Sources */,
 				TF9000001247 /* DictationFailureLogTests.swift in Sources */,
 				TF9000000391 /* SmartModeFailureCleanupTests.swift in Sources */,
