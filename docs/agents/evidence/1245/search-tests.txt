@@ -1,0 +1,47 @@
+Full-screen iPad, before the fix
+    t =     0.26s Type 'f' key with modifiers '⌘' (0x10)
+    t =     1.06s Type 'Lyon' into Application 'com.pivi.dictus'
+    t =     2.56s     Retrying `Type 'Lyon' into Application 'com.pivi.dictus'` (attempt #2)
+    t =     4.08s     Retrying `Type 'Lyon' into Application 'com.pivi.dictus'` (attempt #3)
+Inputs.swift:11: error: -[ShortcutTests.Inputs testDetailFind] : Failed to synthesize event: Neither element nor any descendant has keyboard focus.
+Full-screen iPad, after the fix
+    t =     0.22s Type 'f' key with modifiers '⌘' (0x10)
+    t =     1.04s Type 'Lyon' into Application 'com.pivi.dictus'
+Test Case '-[ShortcutTests.Inputs testDetailFind]' passed (4.939 seconds).
+** TEST EXECUTE SUCCEEDED **
+Tiled iPad, standalone test in the verification map
+    t =     0.28s Type 'f' key with modifiers '⌘' (0x10)
+    t =     1.81s Type 'Lyon' into Application 'com.pivi.dictus'
+Test Case '-[ShortcutTests.Inputs testDetailFind]' passed (3.817 seconds).
+** TEST SUCCEEDED **
+App tests on iPhone 17, iOS 27.2
+Test Case '-[DictusAppTests.IPadCommandsTests testDismissingHistoryCancelsFindBeforeManualReopen]' passed (0.002 seconds).
+Test Case '-[DictusAppTests.IPadCommandsTests testFindCannotRevealLockedOrHiddenHistory]' passed (0.002 seconds).
+Test Case '-[DictusAppTests.IPadCommandsTests testFindFromSettingsOpensHomeSheetOrSidebarColumn]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.IPadCommandsTests testTabShortcutsDismissHistoryAndCancelPendingFocus]' passed (0.003 seconds).
+Test Suite 'IPadCommandsTests' passed at 2026-12-20 02:36:10.934.
+	 Executed 74 tests, with 0 failures (0 unexpected) in 183.533 (183.661) seconds
+Find while the sheet was already empty (two runs)
+    t =     0.09s Type 'f' key with modifiers '⌘' (0x10)
+Test Case '-[ShortcutTests.Inputs testFindInEmptyHistory]' passed (0.727 seconds).
+    t =     0.05s Type 'f' key with modifiers '⌘' (0x10)
+Test Case '-[ShortcutTests.Inputs testFindInEmptyHistory]' passed (0.639 seconds).
+Page: com.pivi.dictus
+App: com.pivi.dictus
+Snapshot: 14 nodes
+@e1 [other] "Dictus"
+@e2 [other] "fermer le pop-up"
+@e3 [button] "Poignée de feuille"
+@e4 [navigation-bar] "Historique"
+@e5 [other] "Fermer"
+@e6 [button] "Fermer"
+@e7 [text] "Historique"
+@e8 [search] "Rechercher dans les transcriptions" [editable]
+@e9 [image] "Rechercher"
+@e10 [collection]
+@e11 [cell] "Réserver le train pour Lyon.
+Départ à 8 h 30."
+@e12 [button] "Réserver le train pour Lyon.
+Départ à 8 h 30., 2:25, ·, FR, ·, 6s"
+@e13 [other] "Barre de défilement verticale, 1 page" [scrollable]
+@e14 [other] "Barre de défilement verticale, 1 page" [scrollable]

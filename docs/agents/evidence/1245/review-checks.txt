@@ -1,0 +1,5 @@
+Done linting! Found 0 violations, 0 serious in 687 files.
+	 Executed 5297 tests, with 9 tests skipped and 0 failures (0 unexpected) in 87.420 (87.651) seconds
+	 Executed 74 tests, with 0 failures (0 unexpected) in 183.533 (183.664) seconds
+** TEST SUCCEEDED **
+SMOKE PASS commit=8556283f device=9AF0A0ED-C340-4AA8-B154-73F124B1E60E runtime=iOS-26-5 iPhone-17

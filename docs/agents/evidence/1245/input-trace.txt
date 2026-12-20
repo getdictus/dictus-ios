@@ -1,0 +1,26 @@
+Press and hold Command (full-screen Home)
+    t =     0.02s Perform with modifiers '⌘' (0x10)
+    t =     0.02s     Set modifier keys
+    t =    10.53s     Restore modifier keys
+Test Case '-[ShortcutTests.Inputs testCommandMenu]' passed (16.139 seconds).
+Hover in the History sheet (full screen then tiled)
+    t =     0.10s Hover over Button (First Match)
+    t =     0.15s     Check for interrupting elements affecting "Envoyer le compte rendu de la réunion vendredi., 2:13, ·, FR, ·, 7s" Button
+    t =     0.21s     Synthesize event
+    t =     8.56s Hover over SearchField (First Match)
+    t =     8.60s     Check for interrupting elements affecting "Rechercher dans les transcriptions" SearchField
+    t =     8.66s     Synthesize event
+Test Case '-[ShortcutTests.Inputs testHover]' passed (16.348 seconds).
+    t =     0.09s Hover over Button (First Match)
+    t =     0.13s     Check for interrupting elements affecting "Envoyer le compte rendu de la réunion vendredi., 2:13, ·, FR, ·, 7s" Button
+    t =     0.24s     Synthesize event
+    t =     8.60s Hover over SearchField (First Match)
+    t =     8.64s     Check for interrupting elements affecting "Rechercher dans les transcriptions" SearchField
+    t =     8.75s     Synthesize event
+Test Case '-[ShortcutTests.Inputs testHover]' passed (16.481 seconds).
+Drop in Reminders
+    t =     0.37s Press Button (First Match) for 1.1 seconds, drag to "Titre" TextField with velocity of 250.00 pixels per second, and then hold for 1.5 seconds
+    t =     0.55s     Check for interrupting elements affecting "Envoyer le compte rendu de la réunion vendredi., 2:13, ·, FR, ·, 7s" Button
+    t =     1.14s         Find the "Titre" TextField
+Test Case '-[ShortcutTests.Inputs testDropInReminders]' passed (8.336 seconds).
+** TEST EXECUTE SUCCEEDED **
