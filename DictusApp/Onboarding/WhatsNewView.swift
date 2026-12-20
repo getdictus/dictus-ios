@@ -34,29 +34,33 @@ struct WhatsNewView: View {
         detent == .large ? notes.changes : []
     }
 
+    func notesContent(at detent: PresentationDetent, isCompact: Bool) -> some View {
+        VStack(spacing: 0) {
+            ReleaseNotesHeader(title: notes.title, isCompact: isCompact)
+            VStack(alignment: .leading, spacing: isCompact ? 10 : 18) {
+                ForEach(notes.highlights, id: \.title) { ReleaseNoteRow(item: $0, isCompact: isCompact) }
+                let changes = additionalChanges(at: detent)
+                if !changes.isEmpty {
+                    Text("More in this version")
+                        .font(.dmSans(.bold, size: 22, relativeTo: .title2))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityIdentifier("whatsNew.more")
+                        .padding(.top, 8)
+                    ForEach(changes.indices, id: \.self) { ReleaseNoteRow(item: changes[$0]) }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, isCompact ? 14 : 22)
+        }
+        .padding(.horizontal, isCompact ? 24 : 28)
+        .padding(.top, isCompact ? 22 : 28)
+        .padding(.bottom, isCompact ? 8 : 16)
+    }
+
     var body: some View {
         ScrollView {
-            VStack(spacing: 0) {
-                ReleaseNotesHeader(title: notes.title, isCompact: isCompact)
-                VStack(alignment: .leading, spacing: isCompact ? 10 : 18) {
-                    ForEach(notes.highlights, id: \.title) { ReleaseNoteRow(item: $0, isCompact: isCompact) }
-                    let changes = additionalChanges(at: selectedDetent)
-                    if !changes.isEmpty {
-                        Text("More in this version")
-                            .font(.dmSans(.bold, size: 22, relativeTo: .title2))
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityAddTraits(.isHeader)
-                            .accessibilityIdentifier("whatsNew.more")
-                            .padding(.top, 8)
-                        ForEach(changes.indices, id: \.self) { ReleaseNoteRow(item: changes[$0]) }
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, isCompact ? 14 : 22)
-            }
-            .padding(.horizontal, isCompact ? 24 : 28)
-            .padding(.top, isCompact ? 22 : 28)
-            .padding(.bottom, isCompact ? 8 : 16)
+            notesContent(at: selectedDetent, isCompact: isCompact)
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) {

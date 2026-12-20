@@ -44,7 +44,7 @@ At medium height, verify only the highlights appear. Drag the grabber to full he
 
 ## Gotchas
 
-- The running version needs a matching `ReleaseNotes/<version>/` directory. Without it there is no sheet. For #1039 the simulator proof uses unchanged 2.1.0 files copied into the 2.2.0 folder of a disposable app bundle. Captures live only on the local `proofs/1039-pending` branch.
+- The running version needs a matching `ReleaseNotes/<version>/` directory. Without it there is no sheet. For #1039 the simulator proof uses unchanged 2.1.0 files copied into the 2.2.0 folder of a disposable app bundle. The [expanded capture](https://github.com/getdictus/dictus-ios/blob/proofs/1323/docs/agents/screens/app.whats-new.expanded.png) lives on the proof branch to keep PNGs out of the code diff.
 
 - **Never tap `onboarding.primary` on the language step** unless a download is wanted: it starts the model download. Jump past it with `set-default dictus.onboardingStep`.
 - `modelPreparation` downloads; `microphonePrompt` raises the system mic prompt; `firstDictation` records. Show them, do not complete them.
