@@ -151,7 +151,9 @@ final class AudioInputPortNameTests: XCTestCase {
         engine.usesBluetoothInput = true
         engine.scheduleIdleRelease(context: "afterDictation")
         var requested: AVAudioSession.Port?
-        engine.keepEngineForVoiceNotes(inputs: [.bluetoothHFP, .builtInMic]) { requested = $0 }
+        engine.keepEngineForVoiceNotes(
+            inputs: [.bluetoothHFP, .builtInMic], currentInputs: { [.builtInMic] },
+            request: { requested = $0 })
         XCTAssertEqual(requested, .builtInMic)
         XCTAssertNil(engine.lastIdleStartTime)
         engine.scheduleIdleRelease(context: "warmUp")
@@ -159,6 +161,90 @@ final class AudioInputPortNameTests: XCTestCase {
         engine.usesBluetoothInput = false
         engine.scheduleIdleRelease(context: "standby")
         XCTAssertNotNil(engine.lastIdleStartTime)
+    }
+
+    @MainActor
+    func testRejectedVoiceNoteInputReleasesBluetoothImmediately() {
+        let engine = UnifiedAudioEngine()
+        engine.usesBluetoothInput = true
+        engine.keepEngineForVoiceNotes(inputs: [.builtInMic], currentInputs: {
+            XCTFail("A rejected request must not wait for a route")
+            return []
+        }, request: { _ in throw AudioEngineError.permissionDenied })
+        XCTAssertFalse(engine.usesBluetoothInput)
+        XCTAssertFalse(engine.keepingVoiceNoteEngine)
+        XCTAssertNil(engine.voiceNoteRouteCheck)
+    }
+
+    @MainActor
+    func testVoiceNoteReleasesBluetoothWhenRouteStaysOnHFP() async throws {
+        let engine = UnifiedAudioEngine()
+        engine.usesBluetoothInput = true
+        engine.keepEngineForVoiceNotes(inputs: [.builtInMic], currentInputs: { [.bluetoothHFP] }, request: { _ in })
+        let check = try XCTUnwrap(engine.voiceNoteRouteCheck)
+        await check.value
+        XCTAssertFalse(engine.usesBluetoothInput)
+        XCTAssertFalse(engine.keepingVoiceNoteEngine)
+    }
+
+    @MainActor
+    func testVoiceNoteKeepsEngineWhenStandbyArrivesWithinDeadline() async throws {
+        let engine = UnifiedAudioEngine()
+        engine.usesBluetoothInput = true
+        var routes: [[AVAudioSession.Port]] = [[.bluetoothHFP], [], [.builtInMic]]
+        engine.keepEngineForVoiceNotes(inputs: [.builtInMic], currentInputs: {
+            routes.isEmpty ? [] : routes.removeFirst()
+        }, request: { _ in })
+        let check = try XCTUnwrap(engine.voiceNoteRouteCheck)
+        await check.value
+        XCTAssertTrue(routes.isEmpty)
+        XCTAssertTrue(engine.keepingVoiceNoteEngine)
+        XCTAssertNil(engine.lastIdleStartTime)
+    }
+
+    @MainActor
+    func testOldVoiceNoteCheckCannotReleaseANewerBluetoothSession() async throws {
+        let engine = UnifiedAudioEngine()
+        engine.usesBluetoothInput = true
+        engine.keepEngineForVoiceNotes(inputs: [.builtInMic], currentInputs: { [.bluetoothHFP] }, request: { _ in })
+        let check = try XCTUnwrap(engine.voiceNoteRouteCheck)
+        engine.stopIfAnotherMicrophoneIsChosen(.bluetooth)
+        await check.value
+        XCTAssertTrue(check.isCancelled)
+        XCTAssertTrue(engine.usesBluetoothInput)
+    }
+
+    @MainActor
+    func testDroppedParkedStartReleasesOnceAcrossBothLifecycleExits() {
+        let coordinator = DictationCoordinator.shared
+        for storedStatus: DictationStatus? in [.idle, nil] {
+            coordinator.pendingColdStartDictation = coordinator.dictationGeneration
+            coordinator.preparingMicrophoneFor = coordinator.dictationGeneration
+            coordinator.isRecoveringAudioSession = true
+            var releases = 0
+            let result = coordinator.takeParkedStart(storedStatus: storedStatus) { releases += 1 }
+            XCTAssertEqual(result, .dropped)
+            XCTAssertNil(coordinator.pendingColdStartDictation)
+            XCTAssertNil(coordinator.preparingMicrophoneFor)
+            XCTAssertFalse(coordinator.isRecoveringAudioSession)
+            let secondExit = coordinator.takeParkedStart(storedStatus: .requested) { releases += 1 }
+            XCTAssertEqual(secondExit, .none)
+            XCTAssertEqual(releases, 1)
+        }
+    }
+
+    @MainActor
+    func testDroppedParkedStartCannotClearNewMicrophoneOwner() {
+        let coordinator = DictationCoordinator.shared
+        defer { coordinator.endMicrophonePreparation() }
+        coordinator.pendingColdStartDictation = coordinator.dictationGeneration - 1
+        coordinator.preparingMicrophoneFor = coordinator.dictationGeneration
+        coordinator.isRecoveringAudioSession = true
+        let result = coordinator.takeParkedStart(storedStatus: .idle) { XCTFail("New owner") }
+        XCTAssertEqual(result, .none)
+        XCTAssertNil(coordinator.pendingColdStartDictation)
+        XCTAssertEqual(coordinator.preparingMicrophoneFor, coordinator.dictationGeneration)
+        XCTAssertTrue(coordinator.isRecoveringAudioSession)
     }
 
     func testImmediateRestartsTheReplacementForAVoiceNoteUntilTheQueueDrains() {

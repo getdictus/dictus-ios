@@ -144,7 +144,7 @@ class DictationCoordinator: ObservableObject {
     ///
     /// Not `private` only because the second consumer lives in `ColdStartResolution.swift`
     /// and `private` is file-scoped. Still single-writer.
-    var pendingColdStartDictation = false
+    var pendingColdStartDictation: Int?
 
     /// Background execution assertion held across the resolution of a parked cold
     /// start (#311). `.invalid` when none is held. Managed entirely from
@@ -573,12 +573,11 @@ class DictationCoordinator: ObservableObject {
                 // This stays the primary path — it is the one that runs from a fully
                 // active app with a recovered audio session. The background path added
                 // in #311 is the fallback for when this event never arrives.
-                if self.pendingColdStartDictation {
-                    self.pendingColdStartDictation = false
+                if self.pendingColdStartDictation != nil {
                     // Only retry if keyboard is still waiting (watchdog hasn't reset to idle)
                     let keyboardStatus = self.defaults.string(forKey: SharedKeys.dictationStatus) ?? "nil"
                     PersistentLog.log(.coldStartRetry(keyboardStatus: keyboardStatus))
-                    if keyboardStatus == DictationStatus.requested.rawValue {
+                    if self.takeParkedStart(storedStatus: DictationStatus(rawValue: keyboardStatus)) == .retry {
                         self.startDictation(fromURL: true, origin: .keyboard)
                     }
                     return
@@ -809,7 +808,7 @@ class DictationCoordinator: ObservableObject {
             // second defer there would re-park the request with nothing left to unpark
             // it, which is the bug this whole change is about.
             if appState != .active && !allowInactiveStart {
-                pendingColdStartDictation = true
+                pendingColdStartDictation = session
                 PersistentLog.log(.dictationDeferred(
                     reason: "cold start deferred to didBecomeActive, appState=\(appState.rawValue)"))
                 return

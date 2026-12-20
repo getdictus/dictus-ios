@@ -249,7 +249,15 @@ class UnifiedAudioEngine: ObservableObject {
     var usesBluetoothInput = false {
         didSet { if !usesBluetoothInput { keepingVoiceNoteEngine = false } }
     }
-    var keepingVoiceNoteEngine = false
+    var voiceNoteRouteCheck: Task<Void, Never>?
+    var keepingVoiceNoteEngine = false {
+        didSet {
+            if !keepingVoiceNoteEngine {
+                voiceNoteRouteCheck?.cancel()
+                voiceNoteRouteCheck = nil
+            }
+        }
+    }
 
     /// Whether the audio server is down: `mediaServicesWereLost` has been posted and neither
     /// its `mediaServicesWereReset` nor a successful `setActive(true)` has followed (#775).

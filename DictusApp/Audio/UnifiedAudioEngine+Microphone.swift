@@ -33,6 +33,22 @@ enum MicrophoneWait {
         }
     }
 
+    /// A successful input request can precede the hardware route change.
+    @MainActor
+    static func waitForStandby(
+        ownsSession: () -> Bool, inputs: () -> [AVAudioSession.Port]
+    ) async -> Self {
+        let budget = Double(ForegroundAudioRecoveryPolicy.standbyRouteWaitMilliseconds) / 1000
+        let deadline = ProcessInfo.processInfo.systemUptime + budget
+        while ownsSession() && !Task.isCancelled {
+            guard ProcessInfo.processInfo.systemUptime < deadline else { return .timedOut }
+            let ports = inputs()
+            if !ports.isEmpty && !ports.contains(.bluetoothHFP) { return .ready }
+            try? await Task.sleep(nanoseconds: 20_000_000)
+        }
+        return .cancelled
+    }
+
     /// Only the start that still owns the session may deactivate it after a failed switch.
     @MainActor
     func prepareForRecording(
@@ -52,17 +68,11 @@ enum MicrophoneWait {
         if microphone == .iPhone {
             try Self.requireSelectedInput(microphone, inputs: inputs())
         } else if self == .timedOut {
-            // setCategory can return before the old HFP port disappears.
-            let started = ProcessInfo.processInfo.systemUptime
-            let budget = Double(ForegroundAudioRecoveryPolicy.standbyRouteWaitMilliseconds) / 1000
-            while true {
-                guard ownsSession(), !Task.isCancelled else { return false }
-                let ports = inputs()
-                if !ports.isEmpty && !ports.contains(.bluetoothHFP) { break }
-                guard ProcessInfo.processInfo.systemUptime - started < budget else {
-                    throw AudioEngineError.audioHardwareUnavailable(reason: "unstable input after microphone timeout")
-                }
-                try? await Task.sleep(nanoseconds: 20_000_000)
+            switch await Self.waitForStandby(ownsSession: ownsSession, inputs: inputs) {
+            case .ready: break
+            case .cancelled: return false
+            case .timedOut:
+                throw AudioEngineError.audioHardwareUnavailable(reason: "unstable input after microphone timeout")
             }
         }
         prepared = true
@@ -220,7 +230,12 @@ extension UnifiedAudioEngine {
 
     /// Background category changes can fail (#925). Switch off the HFP route in place
     /// and keep the category until the queue drains or the app returns to the foreground.
-    func keepEngineForVoiceNotes(inputs: [AVAudioSession.Port], request: (AVAudioSession.Port?) throws -> Void) {
+    func keepEngineForVoiceNotes(
+        inputs: [AVAudioSession.Port],
+        currentInputs: @escaping () -> [AVAudioSession.Port],
+        request: (AVAudioSession.Port?) throws -> Void
+    ) {
+        guard !keepingVoiceNoteEngine else { return }
         cancelIdleRelease()
         keepingVoiceNoteEngine = true
         let standby = inputs.contains(.builtInMic) ? .builtInMic : inputs.first { $0 != .bluetoothHFP }
@@ -228,6 +243,14 @@ extension UnifiedAudioEngine {
             try request(standby)
         } catch {
             logMicrophone("voiceNoteRouteFailed", DictationFailureMessage.diagnostic(for: error))
+            return releaseBluetoothSession(after: "voiceNoteRouteFailed")
+        }
+        // A new start or a drained queue cancels this check before reusing the session.
+        voiceNoteRouteCheck = Task { [weak self] in
+            let result = await MicrophoneWait.waitForStandby(
+                ownsSession: { self?.keepingVoiceNoteEngine == true }, inputs: currentInputs)
+            guard result == .timedOut, !Task.isCancelled, let self, !self.isRecording else { return }
+            self.releaseBluetoothSession(after: "voiceNoteRouteTimeout")
         }
     }
 
@@ -248,9 +271,13 @@ extension UnifiedAudioEngine {
             guard forVoiceNote else { return releaseBluetoothSession(after: event) }
             let session = AVAudioSession.sharedInstance()
             let inputs = session.availableInputs ?? []
-            keepEngineForVoiceNotes(inputs: inputs.map(\.portType)) { port in
+            keepEngineForVoiceNotes(inputs: inputs.map(\.portType), currentInputs: {
+                let route = session.currentRoute
+                guard !route.outputs.contains(where: { $0.portType == .bluetoothHFP }) else { return [] }
+                return route.inputs.map(\.portType)
+            }, request: { port in
                 try session.setPreferredInput(inputs.first { $0.portType == port })
-            }
+            })
             return
         }
         do {
