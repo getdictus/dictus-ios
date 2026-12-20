@@ -47,7 +47,8 @@ extension DictationCoordinator {
         isRecoveringAudioSession = !engine.isEngineRunning
             && (microphone == .bluetooth
                 || ForegroundAudioRecoveryPolicy.sessionNeedsRecovery(
-                    after: activation, mediaServicesLost: engine.mediaServicesLost))
+                    after: activation, mediaServicesLost: engine.mediaServicesLost,
+                    preferredInputPending: engine.preferredInputPending))
         return activation
     }
 
@@ -79,19 +80,20 @@ extension DictationCoordinator {
     ) async throws -> Bool {
         // Whatever happens below, the recovery is over when this returns (#853). Cleared
         // before the caller's catch reports a failure, and on an abandoned start too.
-        defer { isRecoveringAudioSession = false }
+        defer {
+            if preparingMicrophoneFor == session { isRecoveringAudioSession = false }
+        }
 
         // The cold start's own abandonment check, moved in here so the coordinator's class
         // body stays inside its #146 length budget.
         guard mayReport(session, "cold start") else { return false }
 
-        // Sampled before the run, on the same two inputs its first decision reads with no
-        // await in between: this is whether the run will do anything but return at once.
-        // Re-read rather than trusted from `activateSessionAtStart`, since a loss can have
-        // been posted during the microphone-permission await.
-        // Waiting for a Bluetooth microphone needs the same protections (#1287).
-        let needsRecovery = engine.usesBluetoothInput || ForegroundAudioRecoveryPolicy.sessionNeedsRecovery(
-            after: firstActivation, mediaServicesLost: engine.mediaServicesLost)
+        // A route change can finish during the permission await or begin after activation.
+        // Keep the hold through the final foreground check even once the port is ready.
+        let needsRecovery = isRecoveringAudioSession || engine.usesBluetoothInput
+            || ForegroundAudioRecoveryPolicy.sessionNeedsRecovery(
+                after: firstActivation, mediaServicesLost: engine.mediaServicesLost,
+                preferredInputPending: engine.preferredInputPending)
         isRecoveringAudioSession = needsRecovery
         // A recovering start can wait seconds for the audio server, and with a host that has no
         // return scheme the user swipes back during that wait (#899). Without an assertion iOS

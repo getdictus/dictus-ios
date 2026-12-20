@@ -12,10 +12,13 @@ enum WarmEngineAction: Equatable {
     case keep, restoreStandby(forVoiceNote: Bool), release
 
     static func afterDictation(
-        immediate: Bool, voiceNotesRunning: Bool, foreground: Bool, preparingMicrophone: Bool = false
+        immediate: Bool, voiceNotesRunning: Bool, foreground: Bool,
+        usesBluetoothInput: Bool = false, preparingMicrophone: Bool = false
     ) -> Self {
         guard !preparingMicrophone else { return .keep }
-        // A background transcription still needs the running engine to keep the app alive.
+        // Voice notes have their own background task. Keeping HFP would tie up media
+        // controls until the entire queue drains. Ordinary standby stays available.
+        if usesBluetoothInput && !foreground { return .release }
         if voiceNotesRunning { return foreground ? .restoreStandby(forVoiceNote: true) : .keep }
         return immediate ? .release : .restoreStandby(forVoiceNote: false)
     }
@@ -47,18 +50,21 @@ extension DictationCoordinator {
     /// that, and from the keyboard the warm engine is what keeps Dictus running in
     /// the background while they do (`WarmEngineTimeoutOption.idleTimerInterval`).
     ///
-    /// A foreground voice note needs no HFP input. Only full release waits for the queue.
+    /// Restore standby in front or release HFP in the background once the hand-off ends.
     func releaseWarmStateIfImmediate(after event: String) {
         guard !DictationSessionLivenessPolicy.isActive(status), polishHandoffSession == nil else { return }
         switch WarmEngineAction.afterDictation(
             immediate: WarmEngineTimeout.option() == .immediately,
             voiceNotesRunning: VoiceNoteProcessor.shared.isRunning,
             foreground: UIApplication.shared.applicationState == .active,
+            usesBluetoothInput: usesBluetoothInput,
             preparingMicrophone: preparingMicrophoneFor == dictationGeneration
         ) {
         case .keep: return
         case .restoreStandby(let forVoiceNote): leaveBluetoothInput(after: event, forVoiceNote: forVoiceNote)
-        case .release: releaseWarmEngine(reason: "immediately-\(event)")
+        case .release:
+            let reason = usesBluetoothInput ? "bluetoothInput" : "immediately"
+            releaseWarmEngine(reason: "\(reason)-\(event)")
         }
     }
 }

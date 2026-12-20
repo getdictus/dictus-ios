@@ -75,8 +75,21 @@ final class AudioInputPortNameTests: XCTestCase {
             immediate: true, voiceNotesRunning: false, foreground: true), .release)
     }
 
+    func testBackgroundVoiceNoteKeepsOrdinaryStandbyButReleasesHFPAfterHandoffOrCancel() {
+        for immediate in [false, true] {
+            XCTAssertEqual(WarmEngineAction.afterDictation(
+                immediate: immediate, voiceNotesRunning: true, foreground: false, usesBluetoothInput: true), .release)
+            XCTAssertEqual(WarmEngineAction.afterDictation(
+                immediate: immediate, voiceNotesRunning: true, foreground: false, usesBluetoothInput: false), .keep)
+            XCTAssertEqual(WarmEngineAction.afterDictation(
+                immediate: immediate, voiceNotesRunning: true, foreground: false,
+                usesBluetoothInput: true, preparingMicrophone: true), .keep)
+        }
+    }
+
     func testImmediateRestartsTheReplacementForAVoiceNoteUntilTheQueueDrains() {
-        let action = WarmEngineAction.afterDictation(immediate: true, voiceNotesRunning: true, foreground: true)
+        let action = WarmEngineAction.afterDictation(
+            immediate: true, voiceNotesRunning: true, foreground: true, usesBluetoothInput: true)
         guard case .restoreStandby(let forVoiceNote) = action else { return XCTFail("Expected HFP teardown") }
         XCTAssertTrue(WarmEngineTimeoutOption.immediately.shouldWarmUp(forVoiceNote: forVoiceNote))
         XCTAssertEqual(WarmEngineAction.afterDictation(

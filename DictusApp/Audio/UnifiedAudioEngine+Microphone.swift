@@ -143,6 +143,13 @@ extension UnifiedAudioEngine {
         }
     }
 
+    /// Match the wait below by UID, including when switching from CarPlay to the phone.
+    var preferredInputPending: Bool {
+        let session = AVAudioSession.sharedInstance()
+        guard let requested = session.preferredInput else { return false }
+        return !session.currentRoute.inputs.contains { $0.uid == requested.uid }
+    }
+
     /// Never change the session while suspended. The coordinator checks ownership on return.
     func waitForRequestedInput() async -> MicrophoneWait {
         let session = AVAudioSession.sharedInstance()

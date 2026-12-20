@@ -2053,6 +2053,8 @@ private extension DictationCoordinator {
 extension DictationCoordinator {
     func applyIdleTimeoutChangeToEngine() { audioEngine.applyIdleTimeoutChange() }
 
+    var usesBluetoothInput: Bool { audioEngine.usesBluetoothInput }
+
     func releaseWarmEngine(reason: String) { audioEngine.releaseWarmState(reason: reason) }
 
     func leaveBluetoothInput(after event: String, forVoiceNote: Bool) {

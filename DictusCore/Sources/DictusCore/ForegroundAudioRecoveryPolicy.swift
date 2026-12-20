@@ -84,20 +84,18 @@ public enum ForegroundAudioRecoveryPolicy {
     }
 
     /// Whether a cold start's audio session has to recover before the engine can start: its
-    /// own activation was refused (`'msrv'`, `'!int'`, any code), or the audio server is
-    /// known to be down.
-    ///
-    /// This is exactly when `AudioSessionActivationRun` does more than return at once: it
-    /// decides on the same two inputs, first thing, with no await before.
+    /// activation failed, the audio server is down, or a requested input is still switching.
+    /// A successful activation alone does not mean the requested microphone is routed.
     ///
     /// WHY any refusal and not only `'msrv'`: whatever the code, the run then retries and may
     /// wait for a reset, and none of that can end in a started engine from the background.
     public static func sessionNeedsRecovery(
         after firstActivation: Result<Void, Error>,
-        mediaServicesLost: Bool
+        mediaServicesLost: Bool,
+        preferredInputPending: Bool = false
     ) -> Bool {
         if case .failure = firstActivation { return true }
-        return mediaServicesLost
+        return mediaServicesLost || preferredInputPending
     }
 
     /// - Parameter sessionNeedsRecovery: sampled when the ordinary ceiling is reached, so a

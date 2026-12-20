@@ -52,6 +52,23 @@ final class ForegroundAudioRecoveryPolicyTests: XCTestCase {
         XCTAssertEqual(ForegroundAudioRecoveryPolicy.recordingWaitCeilingMilliseconds, 250)
     }
 
+    func testBuiltInInputArrivingAfterHostCeilingStillRequiresForeground() {
+        let ceiling = ForegroundAudioRecoveryPolicy.recordingWaitCeilingMilliseconds
+        let arrival = 400
+        func needsHold(at milliseconds: Int) -> Bool {
+            let input = milliseconds < arrival ? "CarAudio" : "MicrophoneBuiltIn"
+            return ForegroundAudioRecoveryPolicy.sessionNeedsRecovery(
+                after: .success(()), mediaServicesLost: false,
+                preferredInputPending: input != AudioInputPreference.builtInMicrophone)
+        }
+        let held = needsHold(at: ceiling)
+        XCTAssertEqual(ForegroundAudioRecoveryPolicy.returnAtCeiling(sessionNeedsRecovery: held),
+                       .hold(untilMilliseconds: ForegroundAudioRecoveryPolicy.recoveryHoldCeilingMilliseconds))
+        XCTAssertFalse(needsHold(at: arrival))
+        XCTAssertFalse(ForegroundAudioRecoveryPolicy.mayStartEngine(afterRecovery: held, appState: .background))
+        XCTAssertTrue(ForegroundAudioRecoveryPolicy.mayStartEngine(afterRecovery: held, appState: .active))
+    }
+
     /// Any refused activation holds, not only `'msrv'`: the run retries it and may wait for a
     /// reset, and neither can end in a started engine once the app has left.
     func testAnyRefusedActivationHoldsTheReturn() {
