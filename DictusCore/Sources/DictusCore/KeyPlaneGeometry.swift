@@ -326,4 +326,37 @@ public extension KeyPlaneGeometry {
         guard !centres.isEmpty, pitch.width > 0, pitch.height > 0 else { return nil }
         return SpatialDecoder.Keys(centres: centres, pitch: pitch, bottomRowY: bottom, space: space)
     }
+
+    /// The ghost frame and popup sizing derived from a key's slot when opening an accent
+    /// overlay on the docked iPad key plane (#1313).
+    ///
+    /// WHY anchor to `slot.cap` instead of `slot.hit`: on tall iPad grids (e.g. Pro 13"
+    /// landscape before K3, where row 1's `hit` spans y=0…224.5 while `cap` spans y=145…220),
+    /// initializing `GhostKeyView` from the full `hit` cell vertically recenters the cap at
+    /// ~y=150 and inflates popup sizing to 224.5 pt, pushing first-row accent choices above
+    /// the toolbar. Anchoring directly to `slot.cap` keeps the popup over the visible keycap
+    /// while `slot.hit` continues handling touch and gesture routing.
+    struct PopupAnchor: Equatable, Sendable {
+        public let ghostFrame: CGRect
+        public let overlayBottomY: CGFloat
+        public let overlayMinHeight: CGFloat
+        public let optionHeight: CGFloat
+        public let contentBottomY: CGFloat
+    }
+
+    /// Computes the visible-cap popup ghost frame and sizing for `slot` on the docked iPad
+    /// key plane (#1313).
+    func popupAnchor(for slot: KeyPlaneSlot, popupCornerRadius: CGFloat) -> PopupAnchor {
+        let cap = slot.cap
+        let overlayBottomY = cap.maxY + 0.5
+        let optionHeight = max(24.0, (cap.height - popupCornerRadius * 2) * 0.6)
+        let contentBottomY = overlayBottomY - cap.height - popupCornerRadius
+        return PopupAnchor(
+            ghostFrame: cap,
+            overlayBottomY: overlayBottomY,
+            overlayMinHeight: cap.height,
+            optionHeight: optionHeight,
+            contentBottomY: contentBottomY
+        )
+    }
 }

@@ -433,7 +433,11 @@ final internal class GiellaKeyboardView: UIView,
         let key = currentPage[indexPath.section][indexPath.row]
         removeAllOverlays()
 
-        ghostKeyView = GhostKeyView(keyView: keyView, in: self)
+        if let anchor = padPopupAnchor(at: indexPath) {
+            ghostKeyView = GhostKeyView(capFrame: anchor.ghostFrame)
+        } else {
+            ghostKeyView = GhostKeyView(keyView: keyView, in: self)
+        }
         guard let ghostKeyView = ghostKeyView else {
             return
         }
@@ -599,8 +603,26 @@ final internal class GiellaKeyboardView: UIView,
         return bounds
     }
 
+    /// Visible-cap popup anchor on the docked iPad key plane (#1313), or nil on iPhone /
+    /// floating / even-grid layouts so their existing overlay path stays untouched.
+    private func padPopupAnchor(at indexPath: IndexPath) -> KeyPlaneGeometry.PopupAnchor? {
+        guard isPadKeyPlane,
+              let geometry = planeGeometry,
+              let slots = planeSlots,
+              indexPath.section < slots.count,
+              indexPath.row < slots[indexPath.section].count else { return nil }
+        return geometry.popupAnchor(
+            for: slots[indexPath.section][indexPath.row],
+            popupCornerRadius: theme.popupCornerRadius
+        )
+    }
+
     func longpressHeldKeyFrame() -> CGRect? {
-        activeKey.flatMap { collectionView.layoutAttributesForItem(at: $0.indexPath)?.frame }
+        guard let indexPath = activeKey?.indexPath else { return nil }
+        if let anchor = padPopupAnchor(at: indexPath) {
+            return anchor.ghostFrame
+        }
+        return collectionView.layoutAttributesForItem(at: indexPath)?.frame
     }
 
     func longpressKeySize() -> CGSize {
@@ -629,8 +651,16 @@ final internal class GiellaKeyboardView: UIView,
             ))
         }
         // Reduce height to 60% so first-row popups stay within keyboard bounds (#69).
-        var height = ((bounds.size.height / CGFloat(currentPage.count)) - theme.popupCornerRadius * 2) * 0.6
-        height = max(24.0, height)
+        // On the docked iPad plane (#1313), derive option height from the visible keycap height
+        // rather than the grid's average row height so row-1 accent popups match the visible cap.
+        let height: CGFloat
+        if let indexPath = activeKey?.indexPath, let anchor = padPopupAnchor(at: indexPath) {
+            height = anchor.optionHeight
+        } else if isPadKeyPlane, let geometry = planeGeometry {
+            height = max(24.0, (geometry.keyHeight - theme.popupCornerRadius * 2) * 0.6)
+        } else {
+            height = max(24.0, ((bounds.size.height / CGFloat(currentPage.count)) - theme.popupCornerRadius * 2) * 0.6)
+        }
         return CGSize(
             width: width,
             height: height
@@ -1960,6 +1990,25 @@ final class GhostKeyView: UIView {
         contentView.centerYAnchor.constraint(equalTo: self.centerYAnchor).enable(priority: .required)
         contentView.widthAnchor.constraint(equalToConstant: contentView.frame.width).enable(priority: .required)
         contentView.heightAnchor.constraint(equalToConstant: contentView.frame.height).enable(priority: .required)
+
+        isUserInteractionEnabled = false
+    }
+
+    /// Initializes a ghost anchored directly to an explicit visible keycap frame in keyboard
+    /// coordinates (docked iPad key plane, #1313), so a tall row-1 hit cell never vertically
+    /// recenters the cap or inflates popup sizing.
+    init(capFrame: CGRect) {
+        contentView = UIView(frame: CGRect(origin: .zero, size: capFrame.size))
+        contentView.translatesAutoresizingMaskIntoConstraints = false
+
+        super.init(frame: capFrame)
+
+        self.addSubview(contentView)
+
+        contentView.centerXAnchor.constraint(equalTo: self.centerXAnchor).enable(priority: .required)
+        contentView.centerYAnchor.constraint(equalTo: self.centerYAnchor).enable(priority: .required)
+        contentView.widthAnchor.constraint(equalToConstant: capFrame.width).enable(priority: .required)
+        contentView.heightAnchor.constraint(equalToConstant: capFrame.height).enable(priority: .required)
 
         isUserInteractionEnabled = false
     }

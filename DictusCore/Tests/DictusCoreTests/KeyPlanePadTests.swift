@@ -360,6 +360,44 @@ final class KeyPlanePadTests: XCTestCase {
         XCTAssertNil(portDecision.replacement, "tap in lower half of P must not autocorrect 'port' to 'mort'")
     }
 
+    // MARK: - First-row accent popup anchoring regression (#1313)
+
+    /// Regression test: on iPad Pro 13" landscape (1376×476 grid), row 1's hit cell spans
+    /// y=0…224.5 while its visible cap spans y=145…220. Long-pressing a row-1 letter (e.g. E)
+    /// must anchor the popup ghost directly to the visible cap (`y=145…220`, height `75`) and
+    /// size the popup from the cap height rather than the 224.5 pt hit cell, keeping the
+    /// accent choices directly above the visible key inside the grid (`contentBottomY > 0`).
+    func testPadFirstRowAccentPopupAnchorsToVisibleCapOnPro13Landscape() throws {
+        let geometry = PadKeyboardGeometry.apple(.thirteenInch, .landscape).keyPlane
+        let slots = try XCTUnwrap(geometry.layout(rows: azertyPad, width: 1376, height: 476))
+        let eSlot = slots[0][2] // 'e' on row 1 of AZERTY
+        let popupCornerRadius: CGFloat = 12
+
+        // Precondition: hit cell reaches the top of the grid (y=0…224.5), cap sits at y=145…220.
+        XCTAssertEqual(eSlot.hit.minY, 0, accuracy: accuracy)
+        XCTAssertEqual(eSlot.hit.height, 224.5, accuracy: accuracy)
+        XCTAssertEqual(eSlot.cap.minY, 145, accuracy: accuracy)
+        XCTAssertEqual(eSlot.cap.maxY, 220, accuracy: accuracy)
+        XCTAssertEqual(eSlot.cap.height, 75, accuracy: accuracy)
+
+        let anchor = geometry.popupAnchor(for: eSlot, popupCornerRadius: popupCornerRadius)
+
+        // Ghost frame must match the visible cap, not the stretched hit cell.
+        XCTAssertEqual(anchor.ghostFrame, eSlot.cap)
+        XCTAssertEqual(anchor.overlayBottomY, eSlot.cap.maxY + 0.5, accuracy: accuracy)
+        XCTAssertEqual(anchor.overlayMinHeight, eSlot.cap.height, accuracy: accuracy)
+
+        // Option height must derive from cap height (75 pt), not hit height (224.5 pt).
+        let expectedOptionHeight: CGFloat = max(24.0, (eSlot.cap.height - popupCornerRadius * 2) * 0.6)
+        XCTAssertEqual(anchor.optionHeight, expectedOptionHeight, accuracy: accuracy)
+
+        // Accent choices sit directly above the visible keycap and stay well inside the grid
+        // (even for a 2-row French 'e' popup of 5 accents).
+        XCTAssertEqual(anchor.contentBottomY, eSlot.cap.minY + 0.5 - popupCornerRadius, accuracy: accuracy)
+        let twoRowPopupTopY: CGFloat = anchor.contentBottomY - anchor.optionHeight * 2 - popupCornerRadius
+        XCTAssertGreaterThan(twoRowPopupTopY, 0, "first-row accent popup must stay inside the keyboard grid, not over the toolbar")
+    }
+
     // MARK: - Invariants across all 6 iPad poses
 
     /// Touch targets tile the full grid with zero dead zones and zero overlap, keycaps sit
@@ -420,10 +458,16 @@ final class KeyPlanePadTests: XCTestCase {
         }
     }
 
-    /// Compat-host landscape grids (too short before K3) and five-row pages safely fall back to nil.
+    /// Landscape iPhone-compatibility host grids across all three iPad sizes (mini 272 pt,
+    /// Air 11" 202 pt, Pro 13" 272 pt — all shorter than their Apple plane, deferred to K3)
+    /// and five-row pages safely fall back to nil (keeping the even grid).
     func testTooShortGridsAndFiveRowPagesKeepEvenGrid() {
+        let miniL = PadKeyboardGeometry.apple(.mini, .landscape).keyPlane
         let air11L = PadKeyboardGeometry.apple(.elevenInch, .landscape).keyPlane
+        let pro13L = PadKeyboardGeometry.apple(.thirteenInch, .landscape).keyPlane
+        XCTAssertNil(miniL.layout(rows: azertyPad, width: 1158, height: 272))
         XCTAssertNil(air11L.layout(rows: azertyPad, width: 1180, height: 202))
+        XCTAssertNil(pro13L.layout(rows: azertyPad, width: 1376, height: 272))
         XCTAssertNil(air11L.layout(rows: azertyPad, width: 1180, height: air11L.requiredHeight - 1))
         XCTAssertNotNil(air11L.layout(rows: azertyPad, width: 1180, height: air11L.requiredHeight))
 
