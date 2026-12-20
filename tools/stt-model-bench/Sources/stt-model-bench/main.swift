@@ -18,8 +18,12 @@
 //   nano-auto       the same model, language left to the model (`<|unklang|>`).
 //   nano-raw        `nano` without `CohereNanoCapRecovery`: a capped window keeps its dropped
 //                   tail, as before #1164's recovery. Its caps are printed on stderr.
+//   nano-clean      `nano` with Cohere's clean transcript mode (`<|clean|>` in the prompt)
+//                   instead of FluidAudio's default verbatim (#1268).
 // `--lid <tsv>` (nano only) also probes, on every clip of the corpus (all languages), what the
 // decoder predicts at the language slot of the prompt (see `languageProbe`).
+// `--unreferenced` (#1268) also decodes the French and English clips that have no reference
+// transcript (Pierre's spontaneous dictations), where the fillers are.
 //
 // Every text goes through `NonSpeechMarkers.spokenText`, as in `TranscriptionService`.
 // Runs on macOS: memory and speed figures are a Mac's, not an iPhone's.
@@ -234,18 +238,22 @@ struct NanoEngine: Engine {
     /// `CohereNanoCapRecovery`, as in `CohereNanoEngine`. Off for `nano-raw`, which shows
     /// what a capped window dropped before #1164's recovery.
     let recoversCappedWindows: Bool
+    /// Verbatim keeps fillers and repetitions, clean leaves them out (#1268).
+    let transcriptMode: CohereAsrConfig.TranscriptMode
 
     func transcribe(_ samples: [Float], language: String) async throws -> String {
         let forced = detectsLanguage ? nil : CohereAsrConfig.Language(rawValue: language)
         guard recoversCappedWindows else {
             // nano-raw: FluidAudio's own text, with neither the recovery nor the loop guard (#1276).
-            let result = try await pipeline.transcribeLong(audio: samples, models: models, language: forced)
+            let result = try await pipeline.transcribeLong(
+                audio: samples, models: models, language: forced, transcriptMode: transcriptMode)
             FileHandle.standardError.write(Data("capped raw=\(result.cappedWindows)\n".utf8))
             return result.text
         }
         var rawCapped = 0
         let outcome = try await CohereNanoCapRecovery.transcribe(samples, language: forced?.rawValue) { piece in
-            let result = try await pipeline.transcribeLong(audio: piece, models: models, language: forced)
+            let result = try await pipeline.transcribeLong(
+                audio: piece, models: models, language: forced, transcriptMode: transcriptMode)
             rawCapped += result.cappedWindows
             return CohereNanoCapRecovery.Decoded(text: result.text, cappedWindows: result.cappedWindows)
         }
@@ -367,7 +375,7 @@ func makeEngine(_ spec: String, models: URL) async throws -> (engine: Engine, fo
         try await manager.loadModels(from: folder)
         return (NemotronEngine(manager: manager), folder, nil)
     #if COHERE
-    case "nano", "nano-auto", "nano-raw":
+    case "nano", "nano-auto", "nano-raw", "nano-clean":
         let root = models.appendingPathComponent("cohere-transcribe-2.0-nano-coreml")
         try await downloadSelected(
             repo: CohereNanoModelRepository.repositoryID,
@@ -379,7 +387,8 @@ func makeEngine(_ spec: String, models: URL) async throws -> (engine: Engine, fo
         let loaded = try await CoherePipeline.loadModels(
             encoderDir: folder, decoderDir: folder, vocabDir: folder, model: .transcribe2Nano)
         return (NanoEngine(pipeline: CoherePipeline(), models: loaded, detectsLanguage: spec == "nano-auto",
-                           recoversCappedWindows: spec != "nano-raw"),
+                           recoversCappedWindows: spec != "nano-raw",
+                           transcriptMode: spec == "nano-clean" ? .clean : .verbatim),
                 folder, loaded)
     #endif
     default:
@@ -406,15 +415,17 @@ func format(_ value: Double) -> String { String(format: "%.3f", value) }
 guard let corpusPath = argument("--corpus"), let spec = argument("--engine"),
       let modelsPath = argument("--models"), let outPath = argument("--out") else {
     FileHandle.standardError.write(Data(
-        "usage: stt-model-bench --engine <whisper-small|whisper-turbo|parakeet-v3|nemotron|nano|nano-auto|nano-raw> --corpus <dictus-test-voices> --models <scratch dir> --out <tsv> [--run <label>] [--lid <tsv>]\n".utf8))
+        "usage: stt-model-bench --engine <whisper-small|whisper-turbo|parakeet-v3|nemotron|nano|nano-auto|nano-raw|nano-clean> --corpus <dictus-test-voices> --models <scratch dir> --out <tsv> [--run <label>] [--lid <tsv>] [--unreferenced]\n".utf8))
     exit(2)
 }
 let corpus = URL(fileURLWithPath: corpusPath)
 let models = URL(fileURLWithPath: modelsPath)
 let runLabel = argument("--run") ?? "run"
 let clips = try readManifest(corpus)
-// Timed and scored: French and English clips with a reference transcript.
-let scored = clips.filter { $0.hasReference && ["fr", "en"].contains($0.language) }
+// Timed and scored: French and English clips with a reference transcript, and with
+// `--unreferenced` the ones without (#1268), which score.py leaves out of the WER.
+let includesUnreferenced = CommandLine.arguments.contains("--unreferenced")
+let scored = clips.filter { ($0.hasReference || includesUnreferenced) && ["fr", "en"].contains($0.language) }
 
 let sampler = PeakSampler()
 let beforeLoad = footprintMB()

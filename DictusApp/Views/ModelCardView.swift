@@ -148,6 +148,7 @@ struct ModelCardView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(GlassPressStyle(pressedScale: 0.95))
+        .iPadCardHover()
         .disabled(isCardDisabled)
         // Issue #369: recess an incompatible card rather than hiding it. Opacity
         // over the finished glass card keeps the Liquid Glass language already in

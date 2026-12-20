@@ -4,7 +4,8 @@ One file per version and language, used in three places (#974):
 
 - **The app's sheet.** After an update, the first launch that can show it opens a sheet at half
   height over the tabs (drag it up for the full height) with the version's **highlights**: at
-  most three, a bold title and one line each.
+  most three, a bold title and one line each. At full height, « More in this version » lists
+  every change below the highlights in file order, including the longer versions of the highlights.
 - **Settings › About › What's new.** Every change of the running version.
 - **App Store Connect.** The App Store version's « What's New », from **every change**, in the
   five store locales.

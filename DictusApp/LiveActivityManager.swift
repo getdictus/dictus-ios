@@ -232,13 +232,16 @@ class LiveActivityManager {
             forName: .dictusAudioSessionInterrupted,
             object: nil,
             queue: .main
-        ) { [weak self] _ in
+        ) { [weak self] notification in
+            let isReset = notification.userInfo?[UnifiedAudioEngine.interruptionCauseKey] as? String == DictationInterruptionCause.mediaServicesReset.rawValue
             Task { @MainActor in
                 // An interruption's `.began` was already handled, synchronously, by
                 // `handleInterruptionBegan()` (#353). A media services reset posts the
-                // same notification on its own and still ends the activity.
-                guard let self, !self.consumeHandledInterruptionNotice() else { return }
-                self.endActivityForAudioInterruption()
+                // same notification on its own, never paired with that call, so it
+                // leaves the count alone. It still ends the activity, after a refusal's
+                // notice or the deferred alert if one is on screen (#1292).
+                guard let self, isReset || !self.consumeHandledInterruptionNotice() else { return }
+                self.endUnlessHandoffHolds(isReset ? .mediaServicesReset : .audioInterrupted)
             }
         }
 
@@ -1506,7 +1509,7 @@ extension LiveActivityManager: PolishHandoffIsland {
             endActivityForWarmStateRelease()
         case .interruptionFailed:
             endActivityForAudioInterruption(reason: "interruptionFailed")
-        case .audioInterrupted:
+        case .audioInterrupted, .mediaServicesReset:
             endActivityForAudioInterruption()
         }
     }
@@ -1558,13 +1561,18 @@ extension LiveActivityManager: PolishHandoffIsland {
     /// The warm engine was released (#106, #380). The activity ends, unless a refused
     /// insertion's notice is on screen, or the alert the hand-off deferred: then it
     /// ends when that is over (#532). The audio is already off either way.
-    func warmStateWasReleased() {
-        guard !handoffHold.defersEnd(.warmStateReleased, phaseIsReady: currentPhase == .ready) else {
+    func warmStateWasReleased() { endUnlessHandoffHolds(.warmStateReleased) }
+
+    /// End the activity now, or, while a refused insertion's notice or the alert the
+    /// hand-off deferred is on screen, once that is over (#532). Used by the engine
+    /// release and by a media services reset (#1292), whose audio is already gone.
+    func endUnlessHandoffHolds(_ end: HandoffIslandHold.ActivityEnd) {
+        guard !handoffHold.defersEnd(end, phaseIsReady: currentPhase == .ready) else {
             PersistentLog.log(.liveActivityTransition(from: currentPhase.rawValue, to: "end-deferred"))
             beginDwellBackgroundTask()
             return
         }
-        endActivityForWarmStateRelease()
+        carryOut(end)
     }
 
     /// An interruption's settlement while a ready ending is on screen, or the alert the

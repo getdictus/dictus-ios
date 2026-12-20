@@ -190,7 +190,10 @@ final class LogEventTests: XCTestCase {
     }
 
     func testAudioSessionConfiguredIsInfoAudio() {
-        let event = LogEvent.audioSessionConfigured(category: "playAndRecord")
+        let event = LogEvent.audioSessionConfigured(category: "playAndRecord", purpose: "dictation", microphone: "bluetooth",
+                                    requestedInput: "BluetoothHFP", route: "BluetoothHFP")
+        XCTAssertEqual(event.message, "category=playAndRecord purpose=dictation microphone=bluetooth "
+            + "requestedInput=BluetoothHFP route=BluetoothHFP")
         XCTAssertEqual(event.level, .info)
         XCTAssertEqual(event.subsystem, .audio)
     }
