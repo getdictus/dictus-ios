@@ -32,6 +32,7 @@ extension UnifiedAudioEngine {
     ///   `warmStateReleased idleSeconds` read stays the original one.
     func scheduleIdleRelease(context: String, idleSince: Date = Date()) {
         cancelIdleRelease()
+        guard !keepingVoiceNoteEngine else { return }
         lastIdleStartTime = idleSince
         let option = WarmEngineTimeout.option()
         armedIdleReleaseInterval = option.idleTimerInterval

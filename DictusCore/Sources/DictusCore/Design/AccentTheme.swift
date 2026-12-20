@@ -58,7 +58,7 @@ public struct AccentColors {
 }
 
 /// The accent the running process draws, read from the App Group through
-/// `AccentSettings` (its switch, the stored colour, Pro, the build).
+/// `AccentSettings` (the stored colour, Pro).
 ///
 /// WHY `@Observable` (iOS 17's Observation, the project's minimum): SwiftUI records every
 /// observable property a `body` reads, whatever the path. `Color.dictusAccent` reads
@@ -69,19 +69,17 @@ public struct AccentColors {
 /// environment to receive a value from. One instance per process, read once at the first
 /// token drawn (in practice at launch) and again whenever a caller asks (`reload()`).
 ///
-/// Who reloads: the app, after a choice, a switch or a change of Pro status; the keyboard
+/// Who reloads: the app, after a choice or a change of Pro status; the keyboard
 /// at each appearance and on the app's Darwin ping (`AccentRefresh`).
 @Observable
 public final class AccentTheme {
 
     /// The process's theme. Its first read happens on the first token drawn.
-    public static let shared = AccentTheme(
-        read: { AccentSettings.forThisProcess().effective },
-        readSwitch: {
-            let settings = AccentSettings.forThisProcess()
-            return settings.areSwitchesAvailable && settings.proPaletteSwitch
-        }
-    )
+    public static let shared = AccentTheme(read: { AccentSettings().effective })
+
+    /// Posted when `reload()` or `preview(_:)` changes the choice. SwiftUI redraws on its own;
+    /// a UIKit view that caches a colour (the keyboard's acting return key) repaints on this.
+    public static let didChange = Notification.Name("dictus.accentThemeDidChange")
 
     /// The choice drawn now.
     public private(set) var choice: AccentChoice
@@ -89,12 +87,6 @@ public final class AccentTheme {
     /// Whether the brand blue is drawn: the screens that draw blue as it ships (gradient
     /// titles, the plain trial badge) and a Pro colour differently (#1248 rule v2) ask this.
     public var drawsBrandBlue: Bool { choice.palette == .blue }
-
-    /// Whether « Couleurs d'accent Pro » is on in a test build, whatever colour is drawn.
-    /// The one change #1248 makes to blue itself (the keyboard's return key in Dictus blue
-    /// rather than the system blue) stays behind the switch, and blue with the switch on
-    /// is the same `choice` as with it off, so it asks this.
-    @ObservationIgnored public private(set) var isProPaletteSwitchOn: Bool
 
     /// The colours of `choice`. The tokens read this, so this is what views observe.
     public private(set) var colors: AccentColors
@@ -104,7 +96,6 @@ public final class AccentTheme {
     @ObservationIgnored private var cache: [AccentChoice: AccentColors] = [:]
 
     @ObservationIgnored private let read: () -> AccentChoice
-    @ObservationIgnored private let readSwitch: () -> Bool
 
     /// A choice drawn in place of the stored one, while Settings › Appearance lets a user
     /// without Pro try a colour (#1235). Never written to the App Group, so the keyboard and
@@ -113,10 +104,8 @@ public final class AccentTheme {
 
     /// - Parameter read: where the choice comes from. The App Group in the app and its
     ///   extensions; a closure a test drives.
-    init(read: @escaping () -> AccentChoice, readSwitch: @escaping () -> Bool = { false }) {
+    init(read: @escaping () -> AccentChoice) {
         self.read = read
-        self.readSwitch = readSwitch
-        isProPaletteSwitchOn = readSwitch()
         let choice = read()
         let colors = AccentColors(choice)
         self.choice = choice
@@ -130,13 +119,13 @@ public final class AccentTheme {
     ///   view redraws.
     @discardableResult
     public func reload() -> Bool {
-        isProPaletteSwitchOn = readSwitch()
         let next = previewed ?? read()
         guard next != choice else { return false }
         let nextColors = cache[next] ?? AccentColors(next)
         cache[next] = nextColors
         choice = next
         colors = nextColors
+        NotificationCenter.default.post(name: Self.didChange, object: self)
         return true
     }
 

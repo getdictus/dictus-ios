@@ -27,7 +27,9 @@ import DictusCore
 /// surface anyone dictates from, and the mic's absence is what makes the state
 /// unambiguous.
 struct ToolbarView: View {
-    let hasFullAccess: Bool
+    /// Whether « Accès complet requis » replaces the bar: `KeyboardFullAccess.showsBanner` of
+    /// this keyboard's own controller (#1301), the decision `KeyboardFullAccessTests` covers.
+    let showsFullAccessBanner: Bool
     let dictationStatus: DictationStatus
 
     /// Whether this device can dictate from the keyboard at all (#635). False on a
@@ -165,8 +167,7 @@ struct ToolbarView: View {
     var onMenuLongPress: (() -> Void)?
 
     /// The sizes the bar draws at (#1181): `.phone`, the bar as it has always been, unless
-    /// `KeyboardRootView` hands it the iPad bar (« Clavier iPad » switch on, docked iPad
-    /// keyboard). The bar's height is not in it: 52 pt in both (#166).
+    /// `KeyboardRootView` hands it the docked iPad bar. Both bars are 52 pt high (#166).
     var metrics: KeyboardToolbarMetrics = .phone
 
     /// Set when the long press on ☰ is recognised, cleared by the release it belongs
@@ -238,13 +239,23 @@ struct ToolbarView: View {
         // full toolbar width, independent of the mic pill position on the right.
         // Both layers are vertically centered by the ZStack's default alignment.
         ZStack {
-            if !hasFullAccess {
+            if showsFullAccessBanner {
                 fullAccessBar
             } else if isPanelOpen {
                 panelBar
             } else {
                 dictationBar
             }
+        }
+        // #1301: which controller's Full Access decided the banner, when the bar first
+        // appears and each time the decision changes. Values only, nothing from the field.
+        .onChange(of: showsFullAccessBanner, initial: true) { _, banner in
+            PersistentLog.log(.diagnosticProbe(
+                component: "ToolbarView",
+                instanceID: messageProbeControllerID,
+                action: "fullAccessBanner",
+                details: "hasFullAccess=\(!banner) banner=\(banner) controllerID=\(messageProbeControllerID)"
+            ))
         }
         // 12 pt on the iPhone; on the iPad, Apple's key inset (#1181).
         .padding(.horizontal, metrics.sideMargin)

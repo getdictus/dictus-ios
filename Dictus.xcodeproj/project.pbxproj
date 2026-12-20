@@ -28,6 +28,9 @@
 		AA361014 /* SmartModeListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA361013 /* SmartModeListView.swift */; };
 		6220A002 /* TranslationTargetPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6220A001 /* TranslationTargetPickerView.swift */; };
 		AA489002 /* HomeSmartModeRing.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA489001 /* HomeSmartModeRing.swift */; };
+		AA728002 /* HomeStatsCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA728001 /* HomeStatsCard.swift */; };
+		AA728004 /* DictationStatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA728003 /* DictationStatsView.swift */; };
+		AA728006 /* DictationStatsShareImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA728005 /* DictationStatsShareImage.swift */; };
 		AA800081 /* VocabularyListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA800181 /* VocabularyListView.swift */; };
 		AA512071 /* VocabularySuggestionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA512171 /* VocabularySuggestionsView.swift */; };
 		AA512079 /* VocabularyPairReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA512179 /* VocabularyPairReviewView.swift */; };
@@ -80,6 +83,7 @@
 		AA000045 /* UnifiedAudioEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100045 /* UnifiedAudioEngine.swift */; };
 		AA000390 /* UnifiedAudioEngine+IdleRelease.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100390 /* UnifiedAudioEngine+IdleRelease.swift */; };
 		AA001085 /* UnifiedAudioEngine+PostRoll.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA101085 /* UnifiedAudioEngine+PostRoll.swift */; };
+		AA001287 /* UnifiedAudioEngine+Microphone.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA101287 /* UnifiedAudioEngine+Microphone.swift */; };
 		AA000200 /* ObjCExceptionCatcher.m in Sources */ = {isa = PBXBuildFile; fileRef = AA100200 /* ObjCExceptionCatcher.m */; };
 		AA361002 /* TextProxyIdentity.m in Sources */ = {isa = PBXBuildFile; fileRef = AA361001 /* TextProxyIdentity.m */; };
 		AA023004 /* HostArbiterActivation.m in Sources */ = {isa = PBXBuildFile; fileRef = AA023003 /* HostArbiterActivation.m */; };
@@ -113,6 +117,7 @@
 		AA000062 /* KeyboardWaveformView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100062 /* KeyboardWaveformView.swift */; };
 		AA000071 /* TestDictationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100071 /* TestDictationView.swift */; };
 		AA000090 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100090 /* MainTabView.swift */; };
+		IP00001245 /* IPadCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = IP10001245 /* IPadCommands.swift */; };
 		AA000091 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100091 /* HomeView.swift */; };
 		AA0B1168 /* AdaptiveLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1B1168 /* AdaptiveLayout.swift */; };
 		AA0B1174 /* SidebarNavigationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1B1174 /* SidebarNavigationView.swift */; };
@@ -287,7 +292,11 @@
 		TF9000000001 /* SubscriptionForegroundRefreshTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000001 /* SubscriptionForegroundRefreshTests.swift */; };
 		TF9000001224 /* SubscriptionRefundRevocationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001224 /* SubscriptionRefundRevocationTests.swift */; };
 		TF9000001290 /* AccentFollowsProTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001290 /* AccentFollowsProTests.swift */; };
+		TF9000001295 /* VoiceNoteLinkBehindOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001295 /* VoiceNoteLinkBehindOverlayTests.swift */; };
+		TF9000001245 /* IPadCommandsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001245 /* IPadCommandsTests.swift */; };
 		TF9000000933 /* StuckStageEndingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000933 /* StuckStageEndingTests.swift */; };
+		TF9000001287 /* AudioInputPortNameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001287 /* AudioInputPortNameTests.swift */; };
+		TF9000001039 /* WhatsNewViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001039 /* WhatsNewViewTests.swift */; };
 		TF9000001247 /* DictationFailureLogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001247 /* DictationFailureLogTests.swift */; };
 		TF9000000391 /* SmartModeFailureCleanupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000391 /* SmartModeFailureCleanupTests.swift */; };
 		TF9000000532 /* RefusedInsertionLiveActivityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000532 /* RefusedInsertionLiveActivityTests.swift */; };
@@ -395,6 +404,7 @@
 		AA100045 /* UnifiedAudioEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnifiedAudioEngine.swift; sourceTree = "<group>"; };
 		AA100390 /* UnifiedAudioEngine+IdleRelease.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UnifiedAudioEngine+IdleRelease.swift"; sourceTree = "<group>"; };
 		AA101085 /* UnifiedAudioEngine+PostRoll.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UnifiedAudioEngine+PostRoll.swift"; sourceTree = "<group>"; };
+		AA101287 /* UnifiedAudioEngine+Microphone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UnifiedAudioEngine+Microphone.swift"; sourceTree = "<group>"; };
 		AA100200 /* ObjCExceptionCatcher.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ObjCExceptionCatcher.m; sourceTree = "<group>"; };
 		AA361001 /* TextProxyIdentity.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TextProxyIdentity.m; sourceTree = "<group>"; };
 		AA023003 /* HostArbiterActivation.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = HostArbiterActivation.m; sourceTree = "<group>"; };
@@ -432,6 +442,7 @@
 		AA100062 /* KeyboardWaveformView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardWaveformView.swift; sourceTree = "<group>"; };
 		AA100071 /* TestDictationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestDictationView.swift; sourceTree = "<group>"; };
 		AA100090 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
+		IP10001245 /* IPadCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadCommands.swift; sourceTree = "<group>"; };
 		AA100091 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		AA1B1168 /* AdaptiveLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveLayout.swift; sourceTree = "<group>"; };
 		AA1B1174 /* SidebarNavigationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarNavigationView.swift; sourceTree = "<group>"; };
@@ -546,6 +557,9 @@
 		AA361013 /* SmartModeListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartModeListView.swift; sourceTree = "<group>"; };
 		6220A001 /* TranslationTargetPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationTargetPickerView.swift; sourceTree = "<group>"; };
 		AA489001 /* HomeSmartModeRing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeSmartModeRing.swift; sourceTree = "<group>"; };
+		AA728001 /* HomeStatsCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeStatsCard.swift; sourceTree = "<group>"; };
+		AA728003 /* DictationStatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationStatsView.swift; sourceTree = "<group>"; };
+		AA728005 /* DictationStatsShareImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationStatsShareImage.swift; sourceTree = "<group>"; };
 		AA800181 /* VocabularyListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyListView.swift; sourceTree = "<group>"; };
 		AA512171 /* VocabularySuggestionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularySuggestionsView.swift; sourceTree = "<group>"; };
 		AA512179 /* VocabularyPairReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyPairReviewView.swift; sourceTree = "<group>"; };
@@ -645,7 +659,11 @@
 		TF9100000001 /* SubscriptionForegroundRefreshTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionForegroundRefreshTests.swift; sourceTree = "<group>"; };
 		TF9100001224 /* SubscriptionRefundRevocationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionRefundRevocationTests.swift; sourceTree = "<group>"; };
 		TF9100001290 /* AccentFollowsProTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccentFollowsProTests.swift; sourceTree = "<group>"; };
+		TF9100001295 /* VoiceNoteLinkBehindOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceNoteLinkBehindOverlayTests.swift; sourceTree = "<group>"; };
+		TF9100001245 /* IPadCommandsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadCommandsTests.swift; sourceTree = "<group>"; };
 		TF9100000933 /* StuckStageEndingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StuckStageEndingTests.swift; sourceTree = "<group>"; };
+		TF9100001287 /* AudioInputPortNameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioInputPortNameTests.swift; sourceTree = "<group>"; };
+		TF9100001039 /* WhatsNewViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNewViewTests.swift; sourceTree = "<group>"; };
 		TF9100001247 /* DictationFailureLogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationFailureLogTests.swift; sourceTree = "<group>"; };
 		TF9100000391 /* SmartModeFailureCleanupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartModeFailureCleanupTests.swift; sourceTree = "<group>"; };
 		TF9100000532 /* RefusedInsertionLiveActivityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RefusedInsertionLiveActivityTests.swift; sourceTree = "<group>"; };
@@ -882,6 +900,7 @@
 				AA100045 /* UnifiedAudioEngine.swift */,
 				AA100390 /* UnifiedAudioEngine+IdleRelease.swift */,
 				AA101085 /* UnifiedAudioEngine+PostRoll.swift */,
+				AA101287 /* UnifiedAudioEngine+Microphone.swift */,
 				AA1003A1 /* WhisperComputeOptions.swift */,
 				AA1003B0 /* DictationFailureMessage.swift */,
 				AA100201 /* ObjCExceptionCatcher.h */,
@@ -914,6 +933,7 @@
 			isa = PBXGroup;
 			children = (
 				AA100090 /* MainTabView.swift */,
+				IP10001245 /* IPadCommands.swift */,
 				AA100091 /* HomeView.swift */,
 				AA1B1168 /* AdaptiveLayout.swift */,
 				AA1B1174 /* SidebarNavigationView.swift */,
@@ -949,6 +969,9 @@
 				AA361013 /* SmartModeListView.swift */,
 				6220A001 /* TranslationTargetPickerView.swift */,
 				AA489001 /* HomeSmartModeRing.swift */,
+				AA728001 /* HomeStatsCard.swift */,
+				AA728003 /* DictationStatsView.swift */,
+				AA728005 /* DictationStatsShareImage.swift */,
 				AA800181 /* VocabularyListView.swift */,
 				AA512171 /* VocabularySuggestionsView.swift */,
 				AA512179 /* VocabularyPairReviewView.swift */,
@@ -1255,7 +1278,11 @@
 				TF9100000001 /* SubscriptionForegroundRefreshTests.swift */,
 				TF9100001224 /* SubscriptionRefundRevocationTests.swift */,
 				TF9100001290 /* AccentFollowsProTests.swift */,
+				TF9100001295 /* VoiceNoteLinkBehindOverlayTests.swift */,
+				TF9100001245 /* IPadCommandsTests.swift */,
 				TF9100000933 /* StuckStageEndingTests.swift */,
+				TF9100001287 /* AudioInputPortNameTests.swift */,
+				TF9100001039 /* WhatsNewViewTests.swift */,
 				TF9100001247 /* DictationFailureLogTests.swift */,
 				TF9100000391 /* SmartModeFailureCleanupTests.swift */,
 				TF9100000532 /* RefusedInsertionLiveActivityTests.swift */,
@@ -1627,6 +1654,7 @@
 				AA000045 /* UnifiedAudioEngine.swift in Sources */,
 				AA000390 /* UnifiedAudioEngine+IdleRelease.swift in Sources */,
 				AA001085 /* UnifiedAudioEngine+PostRoll.swift in Sources */,
+				AA001287 /* UnifiedAudioEngine+Microphone.swift in Sources */,
 				AA000200 /* ObjCExceptionCatcher.m in Sources */,
 				AA000041 /* TranscriptionService.swift in Sources */,
 				AA0003A1 /* WhisperComputeOptions.swift in Sources */,
@@ -1646,6 +1674,7 @@
 				AA000051 /* ModelManagerView.swift in Sources */,
 				AA000071 /* TestDictationView.swift in Sources */,
 				AA000090 /* MainTabView.swift in Sources */,
+				IP00001245 /* IPadCommands.swift in Sources */,
 				AA000091 /* HomeView.swift in Sources */,
 				AA0B1168 /* AdaptiveLayout.swift in Sources */,
 				AA0B1174 /* SidebarNavigationView.swift in Sources */,
@@ -1729,6 +1758,9 @@
 				AA361014 /* SmartModeListView.swift in Sources */,
 				6220A002 /* TranslationTargetPickerView.swift in Sources */,
 				AA489002 /* HomeSmartModeRing.swift in Sources */,
+				AA728002 /* HomeStatsCard.swift in Sources */,
+				AA728004 /* DictationStatsView.swift in Sources */,
+				AA728006 /* DictationStatsShareImage.swift in Sources */,
 				AA800081 /* VocabularyListView.swift in Sources */,
 				AA512071 /* VocabularySuggestionsView.swift in Sources */,
 				AA512079 /* VocabularyPairReviewView.swift in Sources */,
@@ -1856,7 +1888,11 @@
 				TF9000000001 /* SubscriptionForegroundRefreshTests.swift in Sources */,
 				TF9000001224 /* SubscriptionRefundRevocationTests.swift in Sources */,
 				TF9000001290 /* AccentFollowsProTests.swift in Sources */,
+				TF9000001295 /* VoiceNoteLinkBehindOverlayTests.swift in Sources */,
+				TF9000001245 /* IPadCommandsTests.swift in Sources */,
 				TF9000000933 /* StuckStageEndingTests.swift in Sources */,
+				TF9000001287 /* AudioInputPortNameTests.swift in Sources */,
+				TF9000001039 /* WhatsNewViewTests.swift in Sources */,
 				TF9000001247 /* DictationFailureLogTests.swift in Sources */,
 				TF9000000391 /* SmartModeFailureCleanupTests.swift in Sources */,
 				TF9000000532 /* RefusedInsertionLiveActivityTests.swift in Sources */,
@@ -2090,7 +2126,7 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OBJC_BRIDGING_HEADER = "DictusApp/DictusApp-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -2118,7 +2154,7 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OBJC_BRIDGING_HEADER = "DictusApp/DictusApp-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -2146,7 +2182,7 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OBJC_BRIDGING_HEADER = "DictusKeyboard/DictusKeyboard-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -2174,7 +2210,7 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OBJC_BRIDGING_HEADER = "DictusKeyboard/DictusKeyboard-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -2196,7 +2232,7 @@
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -2218,7 +2254,7 @@
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -2240,7 +2276,7 @@
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -2262,7 +2298,7 @@
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -2278,7 +2314,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DictusApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DictusApp";
 			};
 			name = Debug;
@@ -2295,7 +2331,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DictusApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DictusApp";
 			};
 			name = Release;

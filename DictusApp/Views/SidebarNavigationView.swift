@@ -45,7 +45,7 @@ struct SidebarNavigationView: View {
     @ObservedObject private var switches = ProFeatureSwitches.shared
 
     /// Whether the root navigation is this sidebar: a wide window (`AdaptiveLayout.isWide`,
-    /// which is false on every iPhone and in today's iPad compatibility window) and the
+    /// which is false on every iPhone and in compact iPad windows) and the
     /// experiment on.
     @MainActor
     static func isUsed(experimentOn: Bool, horizontalSizeClass: UserInterfaceSizeClass?) -> Bool {
@@ -172,7 +172,7 @@ struct SidebarNavigationView: View {
                     NavigationStack {
                         switch selectedTab {
                         case 1: ModelManagerView(modelManager: modelManager)
-                        default: HomeView(modelManager: modelManager)
+                        default: HomeView(modelManager: modelManager, showHistory: .constant(false))
                         }
                     }
                     // One stack per screen, as each tab has its own: without the id a

@@ -77,6 +77,7 @@ struct AppleEngineCardView: View {
             content.contentShape(Rectangle())
         }
         .buttonStyle(GlassPressStyle(pressedScale: 0.95))
+        .iPadCardHover()
         .disabled(!state.isSelectable)
         // Same recess as an incompatible model card (#369).
         .opacity(state.isSelectable ? 1 : 0.55)

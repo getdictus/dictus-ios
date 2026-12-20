@@ -33,7 +33,7 @@ struct HomeView: View {
     @State private var switchedToModelName: String?
 
     /// Drives the history sheet (#70).
-    @State private var showHistory = false
+    @Binding var showHistory: Bool
 
     /// Set by the iPad sidebar layout, which shows History as a column instead of this
     /// screen's sheet (#1179). Nil everywhere else.
@@ -79,7 +79,35 @@ struct HomeView: View {
     /// mic's face on the way back here: the switch writes the App Group, which publishes nothing.
     @ObservedObject private var switches = ProFeatureSwitches.shared
 
+    /// The figures behind the Home card, nil until first read. Read from the App
+    /// Group on appear and on return to the foreground, like `smartModeMic`, when a dictation
+    /// ends and when the day changes: the tally is written by the dictation pipeline, which
+    /// publishes nothing.
+    @State private var dictationStats: DictationStats?
+
+    /// Whether the stats card is among the cards. Without it Home is laid out as it was
+    /// before #728: neither the trial reminder's folding nor the scroll's fade applies.
+    private var showsStatsCard: Bool { dictationStats?.showsHomeFigure == true }
+
+    /// The stats screen's languages, measured on the History's texts (#728). Computed off
+    /// the main actor when the History changes, never in a view body.
+    @State private var dictationLanguages: DictationStats.LanguageBreakdown = .empty
+
+    /// Drives the Pro stats screen (#728).
+    @State private var showStats = false
+
     private static let dashboardSpace = "home.dashboard"
+
+    /// The fade at the bottom of the cards when they scroll.
+    private static let scrollFadeHeight: CGFloat = 32
+
+    /// Whether the Home Pro card is the trial reminder, « Votre essai Pro se termine dans
+    /// N jours » (#593). Only that state can fold into the header badge.
+    private var showsTrialReminder: Bool {
+        guard PremiumFlags.paywallVisible else { return false }
+        if case .trialEnding = proStatus.homeCardContent(activeFeatures: switches.onCount) { return true }
+        return false
+    }
 
     /// What the history offers this user (#70, corrected 2026-08-28): the feature is
     /// Pro, so the hint and the gesture are open, locked, or absent.
@@ -123,14 +151,42 @@ struct HomeView: View {
             // the history (#70) away from most of the screen. Here it exists only on
             // the screens that need it, and there the mic and the hint below it,
             // which stay outside, are still where the swipe starts.
+            //
+            // With the stats card (#728), three steps, the first that fits wins. When the cards do not fit as they
+            // are, the trial reminder card folds into the header's « Pro · N jours
+            // restants » badge, which already says the same thing and opens the same
+            // hub (`foldsTrialReminder`). That is what lets the stats card (#728) sit on
+            // an iPhone 15 Pro Max with no scrolling. Only then do the cards scroll, still
+            // folded, so the time-sensitive line stays at the top rather than under the fold.
             ViewThatFits(in: .vertical) {
                 // Centred in the space above the mic. A frame and not a `Spacer` on
                 // each side: two collapsed spacers in a 24 pt stack still cost 64 pt,
                 // which is what tipped an iPhone SE height into scrolling.
-                dashboardCards
+                dashboardCards(foldsTrialReminder: false)
                     .frame(maxHeight: .infinity)
-                ScrollView {
-                    dashboardCards
+                if showsStatsCard {
+                    dashboardCards(foldsTrialReminder: true)
+                        .frame(maxHeight: .infinity)
+                    ScrollView {
+                        dashboardCards(foldsTrialReminder: true)
+                    }
+                    // A card crossing the bottom edge fades out instead of being sliced,
+                    // and the indicator flashes once: both say « there is more below ».
+                    // The content margin is the fade's height, so the last card, scrolled
+                    // to, sits above the fade in full.
+                    .contentMargins(.bottom, Self.scrollFadeHeight, for: .scrollContent)
+                    .mask {
+                        VStack(spacing: 0) {
+                            Rectangle()
+                            LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                                .frame(height: Self.scrollFadeHeight)
+                        }
+                    }
+                    .scrollIndicatorsFlash(onAppear: true)
+                } else {
+                    ScrollView {
+                        dashboardCards(foldsTrialReminder: false)
+                    }
                 }
             }
             .homeSmartModeRingBackdrop(ringSession != nil)
@@ -226,10 +282,18 @@ struct HomeView: View {
                 .environmentObject(proStatus)
         }
         .paywallCover(isPresented: $showPaywall)
+        .sheet(isPresented: $showStats) {
+            if let dictationStats {
+                NavigationStack {
+                    DictationStatsView(stats: dictationStats, languages: dictationLanguages)
+                }
+            }
+        }
         .onAppear {
             // Refresh model state every time HomeView appears.
             modelManager.loadState()
             refreshSmartMode()
+            refreshDictationStats()
             // Apple's engine may have changed since (a language change, an install). Only
             // read for a user who picked it (#1057).
             Task { await modelManager.refreshAppleEngineReadiness() }
@@ -239,7 +303,31 @@ struct HomeView: View {
         // has to catch up — the keyboard does the same on every appearance
         // (`KeyboardState.refreshFromDefaults`), which is what makes the two agree.
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { refreshSmartMode() }
+            if phase == .active {
+                refreshSmartMode()
+                refreshDictationStats()
+            }
+        }
+        // The languages, once per History change rather than in the sheet's body: an old
+        // record is measured from its text, a few milliseconds each (#728).
+        .task(id: dictationStats == nil ? nil : history.records) {
+            guard dictationStats != nil else { return }
+            let records = history.records
+            let breakdown = await Task.detached(priority: .utility) {
+                DictationLanguageCache.shared.breakdown(of: records)
+            }.value
+            if !Task.isCancelled { dictationLanguages = breakdown }
+        }
+        // A dictation adds to the tally when its transcript exists, then ends one way or
+        // another. Its end and not `lastResult`: a failed Smart Mode or a cancelled polish
+        // counted the words and sets no result.
+        .onChange(of: coordinator.status) { _, status in
+            if !DictationSessionLivenessPolicy.isActive(status) { refreshDictationStats() }
+        }
+        // Home left open past midnight: the seven days moved (#728). Received on the main
+        // run loop because Foundation posts it on a thread of its choosing.
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
+            refreshDictationStats()
         }
         .onChange(of: proStatus.isProActive) { _, _ in refreshSmartMode() }
         .onChange(of: switches.values) { _, _ in refreshSmartMode() }
@@ -263,13 +351,18 @@ struct HomeView: View {
     // MARK: - Dashboard Cards
 
     /// Logo, model, last transcription and Pro card.
-    private var dashboardCards: some View {
-        VStack(spacing: 24) {
+    ///
+    /// - Parameter foldsTrialReminder: the trial reminder card is left out and the
+    ///   header's badge opens the hub in its place. Nothing changes in any other state.
+    private func dashboardCards(foldsTrialReminder: Bool) -> some View {
+        let folded = foldsTrialReminder && showsTrialReminder
+        return VStack(spacing: 24) {
             // Logo mark
-            logoSection
+            logoSection(opensTrialOffer: folded)
 
             // Model status card
             modelStatusCard
+                .iPadCardHover()
                 // The card's « Utiliser » with the model not ready yet (#1057): the usual
                 // preparation screen, as Models shows it. On this card and not on the try
                 // card, which is gone the moment « Utiliser » is tapped.
@@ -295,21 +388,44 @@ struct HomeView: View {
             // The user said Non to the recommended model at the end of the onboarding (#1057).
             if showsTryModelCard {
                 tryModelCard
+                    .iPadCardHover()
+            }
+
+            // The free dictation figure (#728), on every build. Absent, not empty, while
+            // the last seven days hold nothing: the stack then lays out exactly as it did
+            // without it.
+            if let dictationStats, dictationStats.showsHomeFigure {
+                HomeStatsCard(
+                    stats: dictationStats,
+                    isPro: proStatus.isProActive,
+                    paywallVisible: PremiumFlags.paywallVisible,
+                    openStats: { showStats = true },
+                    openPaywall: { showPaywall = true }
+                )
+                .iPadCardHover()
             }
 
             // Last transcription preview
             if let result = coordinator.lastResult {
                 transcriptionCard(result: result)
+                    .iPadCardHover()
             }
 
             // The Home Pro card: the offer, the trial reminder, or since #216 decision
             // 16 a subscriber's way into the hub. Gated behind
             // PremiumFlags.paywallVisible until the first Pro
             // feature ships and ASC setup is done (#236, #79, #215).
-            if PremiumFlags.paywallVisible {
+            if PremiumFlags.paywallVisible, !folded {
                 ProBannerView { showPaywall = true }
+                    .iPadCardHover()
             }
         }
+    }
+
+    /// Reads the dictation figures again (#728). On every build since the Experiments switch
+    /// « Dictation stats on Home » was removed (Pierre, 2026-12-18).
+    private func refreshDictationStats() {
+        dictationStats = DictationStats.current()
     }
 
     // MARK: - Logo Section
@@ -317,7 +433,10 @@ struct HomeView: View {
     /// Static 3-bar brand logo at the top of the home screen.
     /// Subscribers see the Dictus Pro gradient wordmark from the paywall hero,
     /// a quiet permanent reminder of what they unlocked.
-    private var logoSection: some View {
+    ///
+    /// - Parameter opensTrialOffer: the trial reminder card is folded into the badge
+    ///   (`dashboardCards(foldsTrialReminder:)`), so the badge takes its tap and a chevron.
+    private func logoSection(opensTrialOffer: Bool) -> some View {
         VStack(spacing: 8) {
             DictusLogo(height: 60)
                 .padding(.top, 8)
@@ -330,7 +449,15 @@ struct HomeView: View {
                 // (#593): discreet, never a nag, and honest about the wordmark above
                 // it, which would otherwise read as a subscription.
                 if let daysLeft = proStatus.trialBadgeDaysLeft {
-                    ProTrialBadge(daysLeft: daysLeft)
+                    if opensTrialOffer {
+                        Button { showPaywall = true } label: {
+                            ProTrialBadge(daysLeft: daysLeft, showsChevron: true)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("home.trialBadge")
+                    } else {
+                        ProTrialBadge(daysLeft: daysLeft)
+                    }
                 }
             } else {
                 Text("Dictus")
@@ -830,7 +957,7 @@ struct HomeView: View {
 
 #Preview {
     NavigationStack {
-        HomeView(modelManager: ModelManager())
+        HomeView(modelManager: ModelManager(), showHistory: .constant(false))
             .environmentObject(DictationCoordinator.shared)
             .environmentObject(ProStatusManager())
             .environmentObject(TranscriptionHistoryStore.shared)

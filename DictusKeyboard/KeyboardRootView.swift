@@ -22,6 +22,10 @@ import DictusCore
 /// pipeline for zero dead zones. Mixing UIKit keys + SwiftUI chrome gives us both.
 struct KeyboardRootView: View {
     let controllerID: String
+    /// Full Access as the controller that created this view sees it (#1301). Read for the
+    /// banner and the paste offer instead of `state.controller`, which is shared by every
+    /// keyboard instance and may point at another one, or at none.
+    @ObservedObject var fullAccess: KeyboardFullAccess
     @ObservedObject private var state = KeyboardState.shared
     @ObservedObject private var waveformDriver = KeyboardWaveformDriver.shared
     /// Everything Smart Mode: the armed mode's name, the discovery hint, and the
@@ -52,6 +56,10 @@ struct KeyboardRootView: View {
     /// The controller decides whether it has to rebuild — only the active language's
     /// layout is on screen.
     var onLayoutChanged: ((LayoutType, SupportedLanguage) -> Void)?
+
+    /// Ghost-overlay probe (build 77): told what this view presents when it first
+    /// appears. The controller logs it, once per instance.
+    var onFirstRender: ((KeyboardAreaMode) -> Void)?
 
     /// What the panel bar's Pro entry shows (#593): nothing, the brand pill, or the
     /// trial's two-day reminder.
@@ -95,8 +103,7 @@ struct KeyboardRootView: View {
     /// Fixed toolbar height, matching `KeyboardViewController.toolbarHeight`.
     private let toolbarHeight: CGFloat = 52
 
-    /// The hardware, read once per process: whether this is an iPad, for the « Clavier
-    /// iPad » switch (#1181). The identifier does not change while the extension runs.
+    /// The hardware identifier is stable for the lifetime of the extension.
     private static let device = DeviceCapabilities.current()
 
     /// What this view presents.
@@ -196,38 +203,19 @@ struct KeyboardRootView: View {
             .accessibilityHidden(presentedMode == .emoji)
     }
 
-    /// The bar at its sizes (#1181, K6a of docs/research/ipad-keyboard/README.md).
-    ///
-    /// With the « Clavier iPad » switch off, and on every iPhone (where the rule reads
-    /// nothing, `isIPadLayoutEffective`), it is the bar as it has always been, `.phone`.
-    /// With it on, the bar takes the iPad sizes for the pose the keyboard is in, which needs
-    /// the keyboard's width: hence the `GeometryReader`, in that branch only. Floating, or
-    /// before the keyboard has a width, the pose resolves to the iPhone bar.
-    ///
-    /// The switch cannot change while this view is on screen (it is a DictusApp setting), so
-    /// the branch never swaps under a gesture in flight (#79).
-    @ViewBuilder
+    /// Measure the bar inside its fixed 52 pt frame. Docking and floating can change the
+    /// keyboard width without changing the screen or the host's size class.
     private var toolbarContent: some View {
-        if KeyboardFeatureSettings.isIPadLayoutEffective(on: Self.device) {
-            GeometryReader { geo in
-                toolbarView(metrics: Self.padToolbarMetrics(keyboardWidth: geo.size.width))
-            }
-        } else {
-            toolbarView(metrics: .phone)
+        GeometryReader { geo in
+            toolbarView(metrics: .resolve(
+                device: Self.device, screen: UIScreen.main.bounds.size, keyboardWidth: geo.size.width
+            ))
         }
-    }
-
-    /// The pose from the screen and the keyboard's width (`PadKeyboardPose`), and the bar
-    /// for it. `UIScreen.main`: the extension's screen, as `KeyboardMetrics` reads it; only
-    /// its shorter side counts here, which does not turn with the iPad.
-    private static func padToolbarMetrics(keyboardWidth: CGFloat) -> KeyboardToolbarMetrics {
-        let pose = PadKeyboardPose.resolve(screen: UIScreen.main.bounds.size, keyboardWidth: keyboardWidth)
-        return .forPose(pose)
     }
 
     private func toolbarView(metrics: KeyboardToolbarMetrics) -> some View {
         ToolbarView(
-            hasFullAccess: state.controller?.hasFullAccess ?? false,
+            showsFullAccessBanner: fullAccess.showsBanner,
             dictationStatus: state.dictationStatus,
             supportsDictation: state.supportsDictation,
             onMicTap: { state.startRecording() },
@@ -366,7 +354,8 @@ struct KeyboardRootView: View {
                     // sticky mode safe, so naming a mode this dictation will not
                     // run is the one thing it must never do. It already draws
                     // nothing for Normal, and a mode that will not run *is* Normal.
-                    armedSmartMode: smartModes.effectiveMode
+                    armedSmartMode: smartModes.effectiveMode,
+                    controllerID: controllerID
                 )
             } else if presentedMode == .voiceNoteResult, let reader = voiceNotes.reader {
                 // The voice note reader (#637): the whole surface, toolbar band
@@ -489,7 +478,7 @@ struct KeyboardRootView: View {
             // hidden controller recording it first would make the visible one skip.
             guard state.activeControllerID == controllerID, state.isKeyboardVisible,
                   suggestionState.suggestions.isEmpty,
-                  state.controller?.hasFullAccess == true,
+                  fullAccess.isGranted,
                   PasteOfferMoment.documentChanged.checksUnmovedClipboard
                     || UIPasteboard.general.changeCount != clipboardOffer.lastSeenChangeCount else { return }
             refreshPasteOffer()
@@ -519,6 +508,7 @@ struct KeyboardRootView: View {
                 action: "onAppear",
                 details: "status=\(state.dictationStatus.rawValue) visible=\(state.isKeyboardVisible) owner=\(state.activeControllerID ?? "none") controllerID=\(controllerID)"
             ))
+            onFirstRender?(presentedMode)
             // state.controller is set by KeyboardViewController.viewWillAppear to avoid
             // a strong ref cycle through the hosting view (#134). openURL must stay
             // here — it's a SwiftUI @Environment value, only capturable from a View.
@@ -619,7 +609,7 @@ struct KeyboardRootView: View {
     /// never the item itself, and nothing at all without Full Access.
     private func refreshPasteOffer() {
         offersPaste = clipboardOffer.isOffered(
-            hasFullAccess: state.controller?.hasFullAccess ?? false,
+            hasFullAccess: fullAccess.isGranted,
             pasteboard: Self.pasteboardSnapshot()
         )
         pasteOfferExpiry = offersPaste ? clipboardOffer.expiry() : nil

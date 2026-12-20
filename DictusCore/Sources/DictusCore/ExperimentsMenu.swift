@@ -19,14 +19,13 @@ import Foundation
 /// in a TestFlight install, `receipt` in an App Store one. The app reads its own receipt
 /// (`BuildChannel.current`, `AppDistribution.current`); an extension reads what the app
 /// recorded (`AppDistribution.recordedChannel`, the channel `KeyboardFeatureSettings.forKeyboard`
-/// and `AccentSettings.channelOfThisProcess` pass in), since its own receipt is not
+/// passes in), since its own receipt is not
 /// documented. Every doubt (no receipt URL, a name StoreKit does not use, nothing recorded)
 /// reads as the App Store: the menu is hidden and the switches are at their default.
 ///
-/// WHO GOES THROUGH IT: `KeyboardFeatureSettings.experiment` (adaptive touch, the retroactive
-/// correction, numbers in digits, predictive key targets), `AccentSettings` (the two accent
-/// switches) and the app's « iPad layout » (`MainTabView`). The « iPad keyboard » switch is
-/// stricter and needs no call: it acts in Debug builds only (`isIPadLayoutEffective`).
+/// WHO GOES THROUGH IT: `KeyboardFeatureSettings.experiment` (numbers in digits) and the
+/// app's « iPad layout » (`MainTabView`). The dictation stats (#728) and the Pro accent
+/// colours (#1186) went through it until their switches were removed (Pierre, 2026-12-18).
 ///
 /// LIMIT: the receipt cannot tell an internal TestFlight tester from an external one (the
 /// Public Beta group); both read `sandboxReceipt`, so both get the menu and their choices.

@@ -10,11 +10,8 @@ import Foundation
 /// WHY iPad only: an iPhone's keyboard has no such key (the user scrolls or taps outside),
 /// and Apple's iPad keyboard does. Every iPhone keeps exactly the row it has today.
 ///
-/// WHY the hardware identifier and not `userInterfaceIdiom`: Dictus ships iPhone-only
-/// (`TARGETED_DEVICE_FAMILY = 1`) and runs on an iPad in compatibility mode (#125, #783), where
-/// the idiom reports `.phone`. The identifier still says `iPad14,1` there, and it would say the
-/// same if the target ever became universal, so one rule covers both. It is the rule the app
-/// already uses for the same question (`DeviceCapabilities.isIPad`, #612), and it needs no
+/// The host app can still run in iPhone compatibility mode on iPad. Use the hardware
+/// identifier (`DeviceCapabilities.isIPad`, #612) independently of the host's idiom. It needs no
 /// table: an iPad released after this code still starts with `iPad`, where DeviceKit's
 /// `Device.isPad` reads an identifier it does not know as `.unknown`, not an iPad.
 public enum HideKeyboardKey {

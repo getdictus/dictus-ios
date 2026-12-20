@@ -65,6 +65,8 @@ def main():
             if phase != "warm" or run != "cached":
                 continue
             clip = clips[row["file"]]
+            if not clip.get("text"):
+                continue  # `--unreferenced` rows (#1268): nothing to score against
             lang = row["language"]
             errors, _, ref_len = align(tokens(clip["text"], lang), tokens(row["text"], lang))
             for key in [(engine, lang, group(clip)), (engine, lang, "all")]:

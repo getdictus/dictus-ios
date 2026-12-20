@@ -39,6 +39,13 @@ final class WarmEngineTimeoutTests: XCTestCase {
         XCTAssertNil(WarmEngineTimeoutOption.unlimited.interval)
     }
 
+    func testImmediatelyOnlySkipsIdleWarmUp() {
+        for timeout in WarmEngineTimeoutOption.allCases {
+            XCTAssertTrue(timeout.shouldWarmUp(forVoiceNote: true))
+            XCTAssertEqual(timeout.shouldWarmUp(forVoiceNote: false), timeout != .immediately)
+        }
+    }
+
     func testUnlimitedArmsNoTimer() {
         XCTAssertNil(WarmEngineTimeoutOption.unlimited.idleTimerInterval)
     }
