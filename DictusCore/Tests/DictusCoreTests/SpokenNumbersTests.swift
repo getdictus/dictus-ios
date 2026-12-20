@@ -306,6 +306,16 @@ final class SpokenNumbersTests: XCTestCase {
         assertFrench("en 2026 vingt personnes", "en 2026 vingt personnes")
     }
 
+    func testPercentAfterDigitsStaysAsWritten() {
+        assertFrench("5 pour cent", "5 pour cent")
+        assertFrench("3,5 pour cent", "3,5 pour cent")
+        assertFrench("5 pour cent de plus", "5 pour cent de plus")
+        assertFrench("100 pour cent", "100 pour cent")
+        assertFrench("5 pour cent vingt", "5 pour 120")
+        assertEnglish("5 percent", "5 percent")
+        assertEnglish("3.5 per cent", "3.5 per cent")
+    }
+
     /// What follows a kept span stays with it: its decimal, its percent (#1307 review).
     func testKeptSpanKeepsItsDecimalAndPercent() {
         assertFrench("12 trois virgule cinq pour cent", "12 trois virgule cinq pour cent")

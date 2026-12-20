@@ -33,7 +33,7 @@ struct HomeView: View {
     @State private var switchedToModelName: String?
 
     /// Drives the history sheet (#70).
-    @State private var showHistory = false
+    @Binding var showHistory: Bool
 
     /// Set by the iPad sidebar layout, which shows History as a column instead of this
     /// screen's sheet (#1179). Nil everywhere else.
@@ -362,6 +362,7 @@ struct HomeView: View {
 
             // Model status card
             modelStatusCard
+                .iPadCardHover()
                 // The card's « Utiliser » with the model not ready yet (#1057): the usual
                 // preparation screen, as Models shows it. On this card and not on the try
                 // card, which is gone the moment « Utiliser » is tapped.
@@ -387,6 +388,7 @@ struct HomeView: View {
             // The user said Non to the recommended model at the end of the onboarding (#1057).
             if showsTryModelCard {
                 tryModelCard
+                    .iPadCardHover()
             }
 
             // The free dictation figure (#728), on every build. Absent, not empty, while
@@ -400,11 +402,13 @@ struct HomeView: View {
                     openStats: { showStats = true },
                     openPaywall: { showPaywall = true }
                 )
+                .iPadCardHover()
             }
 
             // Last transcription preview
             if let result = coordinator.lastResult {
                 transcriptionCard(result: result)
+                    .iPadCardHover()
             }
 
             // The Home Pro card: the offer, the trial reminder, or since #216 decision
@@ -413,6 +417,7 @@ struct HomeView: View {
             // feature ships and ASC setup is done (#236, #79, #215).
             if PremiumFlags.paywallVisible, !folded {
                 ProBannerView { showPaywall = true }
+                    .iPadCardHover()
             }
         }
     }
@@ -952,7 +957,7 @@ struct HomeView: View {
 
 #Preview {
     NavigationStack {
-        HomeView(modelManager: ModelManager())
+        HomeView(modelManager: ModelManager(), showHistory: .constant(false))
             .environmentObject(DictationCoordinator.shared)
             .environmentObject(ProStatusManager())
             .environmentObject(TranscriptionHistoryStore.shared)

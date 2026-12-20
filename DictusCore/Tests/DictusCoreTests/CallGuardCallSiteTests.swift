@@ -22,7 +22,7 @@ final class CallGuardCallSiteTests: XCTestCase {
 
     /// The path the app's own mic button takes when the engine is already warm.
     func testStartRecordingAsksTheCallGuard() throws {
-        let body = try body(of: "func startRecording() throws {", in: Self.enginePath)
+        let body = try body(of: "func startRecording(microphone: AudioInputPreference) throws {", in: Self.enginePath)
         XCTAssertTrue(body.contains(Self.guardCall),
                       "startRecording() no longer asks the call guard, so a dictation on a warm "
                       + "engine would never consult CallKit")
@@ -32,7 +32,7 @@ final class CallGuardCallSiteTests: XCTestCase {
     /// the timer that bounds a warm engine (#256): a guard that throws after it would leave
     /// the engine warm with nothing armed to release it.
     func testTheGuardRunsBeforeAnythingItCouldStrand() throws {
-        let body = try body(of: "func startRecording() throws {", in: Self.enginePath)
+        let body = try body(of: "func startRecording(microphone: AudioInputPreference) throws {", in: Self.enginePath)
         let guardIndex = try XCTUnwrap(body.range(of: Self.guardCall)?.lowerBound)
 
         for statement in ["cancelIdleRelease()", "engine.isRunning", "isRecording = true"] {

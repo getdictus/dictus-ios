@@ -125,6 +125,8 @@ class DictationCoordinator: ObservableObject {
     /// Which dictation the app is currently in. Moves when one starts and when one
     /// is abandoned -- see `DictationSessionGeneration` for why both matter.
     private var sessionGeneration = DictationSessionGeneration()
+    /// The start owns the session before the first activation, while status can still be idle.
+    var preparingMicrophoneFor: Int?
 
     /// The generation delayed UI closures capture (issue #60). RecordingView's
     /// dismiss and onboarding auto-advance bail out when it has moved on, so a
@@ -142,7 +144,7 @@ class DictationCoordinator: ObservableObject {
     ///
     /// Not `private` only because the second consumer lives in `ColdStartResolution.swift`
     /// and `private` is file-scoped. Still single-writer.
-    var pendingColdStartDictation = false
+    var pendingColdStartDictation: Int?
 
     /// Background execution assertion held across the resolution of a parked cold
     /// start (#311). `.invalid` when none is held. Managed entirely from
@@ -377,9 +379,7 @@ class DictationCoordinator: ObservableObject {
 
     /// Keep the warm audio engine, and with it the process, alive while a voice note
     /// transcribes in the background (#620). See `UnifiedAudioEngine.extendWarmWindow`.
-    func extendWarmWindowForVoiceNote() {
-        audioEngine.extendWarmWindow()
-    }
+    func extendWarmWindowForVoiceNote() { audioEngine.extendWarmWindow() }
 
     private init() {
         // Forward UnifiedAudioEngine's energy levels and seconds to coordinator.
@@ -573,17 +573,17 @@ class DictationCoordinator: ObservableObject {
                 // This stays the primary path — it is the one that runs from a fully
                 // active app with a recovered audio session. The background path added
                 // in #311 is the fallback for when this event never arrives.
-                if self.pendingColdStartDictation {
-                    self.pendingColdStartDictation = false
+                if self.pendingColdStartDictation != nil {
                     // Only retry if keyboard is still waiting (watchdog hasn't reset to idle)
                     let keyboardStatus = self.defaults.string(forKey: SharedKeys.dictationStatus) ?? "nil"
                     PersistentLog.log(.coldStartRetry(keyboardStatus: keyboardStatus))
-                    if keyboardStatus == DictationStatus.requested.rawValue {
+                    if self.takeParkedStart(storedStatus: DictationStatus(rawValue: keyboardStatus)) == .retry {
                         self.startDictation(fromURL: true, origin: .keyboard)
                     }
                     return
                 }
 
+                if self.audioEngine.keepingVoiceNoteEngine { self.releaseWarmStateIfImmediate(after: "foreground") }
                 await self.warmUpEngineOnForeground()
             }
         }
@@ -690,6 +690,8 @@ class DictationCoordinator: ObservableObject {
         // running and we're in background (Darwin notification from keyboard), attempting
         // to start will fail. The keyboard's fallback opens the URL scheme after 500ms.
         let appState = UIApplication.shared.applicationState
+        let microphone = AudioInputPreference.current()
+        audioEngine.stopIfAnotherMicrophoneIsChosen(microphone)
         if !fromURL && appState != .active && !audioEngine.isEngineRunning {
             PersistentLog.log(.dictationDeferred(reason: "no engine running, appState=\(appState.rawValue)"))
             return
@@ -755,7 +757,8 @@ class DictationCoordinator: ObservableObject {
         // was refused (#853). It has to be here, before the cold start's defer below: the
         // host return reads it at its 250 ms ceiling, which in the capture lands before
         // `didBecomeActive` retries, so this call's own `'msrv'` is the only signal by then.
-        let firstActivation = activateSessionAtStart(engine: audioEngine)
+        preparingMicrophoneFor = dictationGeneration
+        let firstActivation = activateSessionAtStart(engine: audioEngine, microphone: microphone)
 
         // The session these start paths belong to. `ensureMicrophonePermission` is
         // an await even when permission is already granted, so a cancel queued on
@@ -765,6 +768,7 @@ class DictationCoordinator: ObservableObject {
         if audioEngine.isEngineRunning {
             // WARM START: engine already running → purge + record (instant)
             dictationTask = Task {
+                defer { finishMicrophonePreparation(session) }
                 do {
                     let hasPermission = try await audioEngine.ensureMicrophonePermission()
                     guard hasPermission else {
@@ -777,12 +781,13 @@ class DictationCoordinator: ObservableObject {
                     // capturing for a dictation the user called off -- the orphaned
                     // engine of #60, arrived at from the other end.
                     guard mayReport(session, "warm start") else { return }
+                    if microphone == .iPhone { try firstActivation.get() }
+                    try audioEngine.startRecording(microphone: microphone)
                     updateStatus(.recording)
                     LiveActivityManager.shared.transitionToRecording()
-                    try audioEngine.startRecording()
                     PersistentLog.log(.audioEngineStarted)
                     schedulePolishPrewarm()
-                    await verifyAudioFlow()
+                    await verifyAudioFlow(microphone: microphone)
                 } catch {
                     PersistentLog.log(.dictationFailed(
                         error: "Warm start: \(DictationFailureMessage.diagnostic(for: error))"))
@@ -803,7 +808,7 @@ class DictationCoordinator: ObservableObject {
             // second defer there would re-park the request with nothing left to unpark
             // it, which is the bug this whole change is about.
             if appState != .active && !allowInactiveStart {
-                pendingColdStartDictation = true
+                pendingColdStartDictation = session
                 PersistentLog.log(.dictationDeferred(
                     reason: "cold start deferred to didBecomeActive, appState=\(appState.rawValue)"))
                 return
@@ -816,6 +821,7 @@ class DictationCoordinator: ObservableObject {
                 // permission denial, and the `mayReport` guards that drop an abandoned
                 // session. A no-op when no assertion is held, which is every other call.
                 defer { self.endColdStartAssertion(reason: "task-exit") }
+                defer { finishMicrophonePreparation(session) }
                 do {
                     let hasPermission = try await audioEngine.ensureMicrophonePermission()
                     guard hasPermission else {
@@ -825,8 +831,10 @@ class DictationCoordinator: ObservableObject {
                     }
                     // Checks `mayReport(session, "cold start")` first, then makes sure the
                     // session is up before the engine waits on its route (#775).
-                    guard try await activateSessionForColdStart(after: firstActivation, engine: audioEngine, session: session, origin: origin) else { return }
-                    try audioEngine.startRecording()
+                    guard try await activateSessionForColdStart(
+                        after: firstActivation, engine: audioEngine, session: session, origin: origin, microphone: microphone
+                    ) else { return }
+                    try audioEngine.startRecording(microphone: microphone)
                     updateStatus(.recording)
                     LiveActivityManager.shared.transitionToRecording()
                     PersistentLog.log(.audioEngineStarted)
@@ -836,7 +844,7 @@ class DictationCoordinator: ObservableObject {
                     // seconds, does not sit on an assertion it no longer needs.
                     endColdStartAssertion(reason: "engine-started")
                     schedulePolishPrewarm()
-                    await verifyAudioFlow()
+                    await verifyAudioFlow(microphone: microphone)
 
                     // Load the transcription model in parallel while recording
                     self.setModelLoadState(.loading, reason: "cold-start-load")
@@ -1456,6 +1464,8 @@ class DictationCoordinator: ObservableObject {
     /// is no longer `private` is narrow: `DictationHandoff.swift` needs it, and Swift
     /// scopes `private` to the file. Nothing outside this type may call it.
     func updateStatus(_ newStatus: DictationStatus) {
+        if newStatus == .recording || newStatus == .failed { endMicrophonePreparation() }
+        if newStatus == .failed { audioEngine.stopFailedCapture() }
         // Invariant (issue #60): entering .idle while the engine is still capturing
         // means some path skipped the teardown. Stop capture (engine stays warm per
         // #106), force the Live Activity out of .recording, and log the violation so
@@ -1497,7 +1507,7 @@ class DictationCoordinator: ObservableObject {
     /// Verify audio samples are actually being captured after startRecording.
     /// Detects "zombie engine" state where engine.isRunning but tap receives no buffers.
     /// If 0 samples after 2s, force-restarts the engine and retries once.
-    private func verifyAudioFlow() async {
+    private func verifyAudioFlow(microphone: AudioInputPreference) async {
         do {
             try await Task.sleep(nanoseconds: 2_000_000_000)
         } catch { return } // Task cancelled (user stopped recording)
@@ -1512,7 +1522,7 @@ class DictationCoordinator: ObservableObject {
         // Force restart: stop engine, reconfigure, restart
         audioEngine.forceRestart()
         do {
-            try audioEngine.startRecording()
+            try audioEngine.startRecording(microphone: microphone)
         } catch {
             handleError(DictationFailureMessage.microphoneStoppedResponding)
             return
@@ -2041,7 +2051,13 @@ private extension DictationCoordinator {
 extension DictationCoordinator {
     func applyIdleTimeoutChangeToEngine() { audioEngine.applyIdleTimeoutChange() }
 
+    var usesBluetoothInput: Bool { audioEngine.usesBluetoothInput }
+
     func releaseWarmEngine(reason: String) { audioEngine.releaseWarmState(reason: reason) }
+
+    func leaveBluetoothInput(after event: String, forVoiceNote: Bool) {
+        audioEngine.leaveBluetoothInput(after: event, forVoiceNote: forVoiceNote)
+    }
 
     /// The tail of `updateStatus`: tell the keyboard, then, when the dictation is over
     /// (failed, cancelled, dismissed), release the engine if the timeout is Immediately.
