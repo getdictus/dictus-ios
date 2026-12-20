@@ -1466,7 +1466,7 @@ class DictationCoordinator: ObservableObject {
     /// is no longer `private` is narrow: `DictationHandoff.swift` needs it, and Swift
     /// scopes `private` to the file. Nothing outside this type may call it.
     func updateStatus(_ newStatus: DictationStatus) {
-        if newStatus == .recording || newStatus == .failed { preparingMicrophoneFor = nil }
+        if newStatus == .recording || newStatus == .failed { endMicrophonePreparation() }
         if newStatus == .failed { audioEngine.stopFailedCapture() }
         // Invariant (issue #60): entering .idle while the engine is still capturing
         // means some path skipped the teardown. Stop capture (engine stays warm per

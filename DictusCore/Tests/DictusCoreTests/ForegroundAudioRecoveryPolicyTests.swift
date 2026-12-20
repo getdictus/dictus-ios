@@ -95,6 +95,20 @@ final class ForegroundAudioRecoveryPolicyTests: XCTestCase {
         XCTAssertGreaterThan(ForegroundAudioRecoveryPolicy.recoveryHoldCeilingMilliseconds, 2788)
     }
 
+    func testLateResetStillLeavesTimeForPreferredInputAndStandbyFallback() {
+        let lateReset = AudioSessionActivationPolicy.retryDelayMilliseconds
+            + AudioSessionActivationPolicy.mediaServicesResetTimeoutMilliseconds
+            + AudioSessionActivationPolicy.lateMediaServicesResetTimeoutMilliseconds
+        let routing = ForegroundAudioRecoveryPolicy.preferredInputWaitMilliseconds
+            + ForegroundAudioRecoveryPolicy.standbyRouteWaitMilliseconds
+            + AudioStartReadinessPolicy.inputRouteWaitMilliseconds
+        let needed = lateReset + routing + ForegroundAudioRecoveryPolicy.engineStartMarginMilliseconds
+        guard case .hold(let ceiling) = ForegroundAudioRecoveryPolicy.returnAtCeiling(sessionNeedsRecovery: true)
+        else { return XCTFail("The host must wait for the late reset") }
+        XCTAssertGreaterThanOrEqual(ceiling, needed)
+        XCTAssertLessThan(ceiling, 15_000)
+    }
+
     /// And it must end well before the keyboard's 15 s cold-start grace gives up on the start.
     func testTheHoldEndsInsideTheKeyboardsColdStartGrace() {
         XCTAssertLessThan(ForegroundAudioRecoveryPolicy.recoveryHoldCeilingMilliseconds, 15_000)

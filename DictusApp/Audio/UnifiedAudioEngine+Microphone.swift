@@ -23,7 +23,7 @@ enum MicrophoneWait {
 
     // A delayed poll can see a newly connected headset after the deadline.
     static func result(elapsedMS: Int, ready: Bool) -> Self? {
-        if elapsedMS >= 2000 { return .timedOut }
+        if elapsedMS >= ForegroundAudioRecoveryPolicy.preferredInputWaitMilliseconds { return .timedOut }
         return ready ? .ready : nil
     }
 
@@ -33,24 +33,41 @@ enum MicrophoneWait {
         }
     }
 
+    /// Only the start that still owns the session may deactivate it after a failed switch.
+    @MainActor
     func prepareForRecording(
         microphone: AudioInputPreference,
         inputs: () -> [AVAudioSession.Port],
-        clearPreference: () throws -> Void,
-        restoreStandby: () throws -> Void,
-        hasSafeInput: () -> Bool
-    ) throws {
+        resetInput: () throws -> Void,
+        ownsSession: () -> Bool,
+        deactivate: () -> Void
+    ) async throws -> Bool {
+        guard ownsSession(), self != .cancelled else { return false }
         if microphone == .iPhone {
-            // A rejected request can leave preferredInput nil, so even "ready" needs a route check.
-            if self == .timedOut { try clearPreference() }
+            if self == .timedOut { try resetInput() }
             try Self.requireSelectedInput(microphone, inputs: inputs())
-            return
+            return true
         }
-        guard self == .timedOut else { return }
-        try clearPreference()
-        try restoreStandby()
-        guard hasSafeInput() else {
-            throw AudioEngineError.audioHardwareUnavailable(reason: "unstable input after microphone timeout")
+        guard self == .timedOut else { return true }
+        do {
+            try resetInput()
+            // setCategory can return before the old HFP port disappears.
+            let started = ProcessInfo.processInfo.systemUptime
+            let budget = Double(ForegroundAudioRecoveryPolicy.standbyRouteWaitMilliseconds) / 1000
+            while ownsSession() {
+                let ports = inputs()
+                if !ports.isEmpty && !ports.contains(.bluetoothHFP) { return true }
+                guard ProcessInfo.processInfo.systemUptime - started < budget else {
+                    throw AudioEngineError.audioHardwareUnavailable(reason: "unstable input after microphone timeout")
+                }
+                try await Task.sleep(nanoseconds: 20_000_000)
+            }
+            return false
+        } catch {
+            guard ownsSession() else { return false }
+            // Standby has already cleared usesBluetoothInput. No engine or idle timer exists yet.
+            deactivate()
+            throw error
         }
     }
 }
@@ -177,18 +194,22 @@ extension UnifiedAudioEngine {
         usesBluetoothInput = false
     }
 
-    func prepareInputAfterWait(_ result: MicrophoneWait, microphone: AudioInputPreference) throws {
+    func prepareInputAfterWait(
+        _ result: MicrophoneWait, microphone: AudioInputPreference, ownsSession: () -> Bool
+    ) async throws -> Bool {
         let session = AVAudioSession.sharedInstance()
-        let bluetooth = usesBluetoothInput
-        try result.prepareForRecording(
-            microphone: microphone, inputs: { session.currentRoute.inputs.map(\.portType) },
-            clearPreference: { try session.setPreferredInput(nil) },
-            restoreStandby: restoreStandbyCategory,
-            hasSafeInput: {
-                let inputs = session.currentRoute.inputs
-                return session.preferredInput == nil && !inputs.isEmpty
-                    && (!bluetooth || !inputs.contains { $0.portType == .bluetoothHFP })
-            }
+        return try await result.prepareForRecording(
+            microphone: microphone,
+            inputs: {
+                if result == .timedOut && microphone == .bluetooth && session.preferredInput != nil { return [] }
+                return session.currentRoute.inputs.map(\.portType)
+            },
+            resetInput: {
+                try session.setPreferredInput(nil)
+                if microphone == .bluetooth { try self.restoreStandbyCategory() }
+            },
+            ownsSession: ownsSession,
+            deactivate: deactivateSession
         )
     }
 

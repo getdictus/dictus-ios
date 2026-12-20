@@ -1,6 +1,7 @@
 // DictusAppTests/AudioInputPortNameTests.swift
 // The port names DictusCore spells by hand are the ones AVAudioSession uses (#1287).
 import AVFoundation
+import Combine
 import XCTest
 import DictusCore
 @testable import DictusApp
@@ -37,31 +38,84 @@ final class AudioInputPortNameTests: XCTestCase {
         XCTAssertTrue(UnifiedAudioEngine.categoryOptions(bluetoothInput: true).contains(.allowBluetoothHFP))
     }
 
-    func testHFPArrivingAfterDeadlineCannotWinTheStart() throws {
+    @MainActor
+    func testHFPArrivingAfterDeadlineWaitsForStandbyToSettle() async throws {
         XCTAssertNil(MicrophoneWait.result(elapsedMS: 1999, ready: false))
         XCTAssertEqual(MicrophoneWait.result(elapsedMS: 1999, ready: true), .ready)
         let late = try XCTUnwrap(MicrophoneWait.result(elapsedMS: 2001, ready: true))
         XCTAssertEqual(late, .timedOut)
-        var steps: [String] = []
-        try late.prepareForRecording(
-            microphone: .bluetooth, inputs: { [] },
-            clearPreference: { steps.append("clear") },
-            restoreStandby: { steps.append("standby") },
-            hasSafeInput: { true }
-        )
-        XCTAssertEqual(steps, ["clear", "standby"])
+        var routes: [[AVAudioSession.Port]] = [[.bluetoothHFP], [], [.builtInMic]]
+        var reset = false
+        let ready = try await late.prepareForRecording(
+            microphone: .bluetooth,
+            inputs: {
+                XCTAssertTrue(reset)
+                return routes.removeFirst()
+            },
+            resetInput: { reset = true }, ownsSession: { true },
+            deactivate: { XCTFail("The standby route recovered") })
+        XCTAssertTrue(ready)
+        XCTAssertTrue(routes.isEmpty)
     }
 
-    func testUnsafeFallbackFailsBeforeRecording() {
-        XCTAssertThrowsError(try MicrophoneWait.timedOut.prepareForRecording(
-            microphone: .bluetooth, inputs: { [] },
-            clearPreference: {}, restoreStandby: {}, hasSafeInput: { false }))
-        XCTAssertThrowsError(try MicrophoneWait.timedOut.prepareForRecording(
-            microphone: .bluetooth, inputs: { [] },
-            clearPreference: {}, restoreStandby: { throw CancellationError() }, hasSafeInput: { true }))
-        XCTAssertNoThrow(try MicrophoneWait.ready.prepareForRecording(
-            microphone: .bluetooth, inputs: { [] },
-            clearPreference: { XCTFail() }, restoreStandby: { XCTFail() }, hasSafeInput: { false }))
+    @MainActor
+    func testFailedStandbyDeactivatesEvenAfterClearingHFPWithDefaultTimeout() async {
+        XCTAssertEqual(WarmEngineTimeoutOption.defaultOption, .tenMinutes)
+        for ports: [AVAudioSession.Port] in [[], [.bluetoothHFP]] {
+            var usesHFP = true
+            var releases = 0
+            do {
+                _ = try await MicrophoneWait.timedOut.prepareForRecording(
+                    microphone: .bluetooth, inputs: { ports },
+                    resetInput: { usesHFP = false }, ownsSession: { true },
+                    deactivate: {
+                        XCTAssertFalse(usesHFP)
+                        releases += 1
+                    })
+                XCTFail("An empty or HFP route cannot start the fallback")
+            } catch {
+                XCTAssertEqual(releases, 1)
+            }
+        }
+    }
+
+    @MainActor
+    func testStandbyResetErrorDeactivatesButSupersededWaitLeavesNewSessionAlone() async throws {
+        var releases = 0
+        do {
+            _ = try await MicrophoneWait.timedOut.prepareForRecording(
+                microphone: .bluetooth, inputs: { [] }, resetInput: { throw AudioEngineError.permissionDenied },
+                ownsSession: { true }, deactivate: { releases += 1 })
+            XCTFail("A refused reset must fail the start")
+        } catch { XCTAssertEqual(releases, 1) }
+
+        var owns = true
+        let ready = try await MicrophoneWait.timedOut.prepareForRecording(
+            microphone: .bluetooth, inputs: { owns = false; return [] }, resetInput: {},
+            ownsSession: { owns }, deactivate: { XCTFail("A newer start owns the session") })
+        XCTAssertFalse(ready)
+    }
+
+    @MainActor
+    func testDeniedColdBluetoothStartClearsHoldBeforeFailureIsPublished() {
+        let coordinator = DictationCoordinator.shared
+        defer {
+            coordinator.resetStatus()
+            DictationErrorChannel.clear()
+        }
+        // A Bluetooth cold start holds host return before asking for permission.
+        coordinator.preparingMicrophoneFor = coordinator.dictationGeneration
+        coordinator.isRecoveringAudioSession = true
+        var heldAtFailure: Bool?
+        let observation = coordinator.$status.dropFirst().sink { status in
+            if status == .failed { heldAtFailure = coordinator.isRecoveringAudioSession }
+        }
+        coordinator.handleError(DictationFailureMessage.microphonePermissionDenied)
+        observation.cancel()
+        XCTAssertEqual(heldAtFailure, false)
+        XCTAssertNil(coordinator.preparingMicrophoneFor)
+        XCTAssertEqual(ForegroundAudioRecoveryPolicy.returnAtCeiling(
+            sessionNeedsRecovery: coordinator.isRecoveringAudioSession), .openNow)
     }
 
     func testVoiceNotesKeepEngineButReturnForegroundBluetoothAfterHandoff() {
@@ -96,21 +150,26 @@ final class AudioInputPortNameTests: XCTestCase {
             immediate: true, voiceNotesRunning: false, foreground: true), .release)
     }
 
-    func testIPhoneNeverFallsBackToAnAccessoryAfterTimeoutOrRejectedPreference() {
+    @MainActor
+    func testIPhoneNeverFallsBackToAnAccessoryAfterTimeoutOrRejectedPreference() async throws {
         for accessory in [AVAudioSession.Port.carAudio, .headsetMic] {
-            // With a rejected preference there is no preferred input to wait for.
             for result in [MicrophoneWait.timedOut, .ready] {
-                XCTAssertThrowsError(try result.prepareForRecording(
-                    microphone: .iPhone, inputs: { [accessory] },
-                    clearPreference: {}, restoreStandby: { XCTFail() }, hasSafeInput: { true }))
+                do {
+                    _ = try await result.prepareForRecording(
+                        microphone: .iPhone, inputs: { [accessory] }, resetInput: {},
+                        ownsSession: { true }, deactivate: { XCTFail() })
+                    XCTFail("The accessory cannot satisfy iPhone mode")
+                } catch is AudioEngineError {}
             }
-            XCTAssertNoThrow(try MicrophoneWait.timedOut.prepareForRecording(
-                microphone: .bluetooth, inputs: { [accessory] },
-                clearPreference: {}, restoreStandby: {}, hasSafeInput: { true }))
+            let fallback = try await MicrophoneWait.timedOut.prepareForRecording(
+                microphone: .bluetooth, inputs: { [accessory] }, resetInput: {},
+                ownsSession: { true }, deactivate: { XCTFail() })
+            XCTAssertTrue(fallback)
         }
-        XCTAssertNoThrow(try MicrophoneWait.ready.prepareForRecording(
-            microphone: .iPhone, inputs: { [.builtInMic] },
-            clearPreference: { XCTFail() }, restoreStandby: { XCTFail() }, hasSafeInput: { false }))
+        let ready = try await MicrophoneWait.ready.prepareForRecording(
+            microphone: .iPhone, inputs: { [.builtInMic] }, resetInput: { XCTFail() },
+            ownsSession: { true }, deactivate: { XCTFail() })
+        XCTAssertTrue(ready)
     }
 
     func testVoiceNoteCompletionDuringMicrophonePreparationKeepsSession() {

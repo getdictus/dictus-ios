@@ -31,6 +31,14 @@ extension DictationCoordinator {
         }
     }
 
+    /// Permission denial can skip the activation helper. Clear the owning start's hold
+    /// before publishing failure, or the host return can miss the failure notification.
+    func endMicrophonePreparation() {
+        guard preparingMicrophoneFor == dictationGeneration else { return }
+        isRecoveringAudioSession = false
+        preparingMicrophoneFor = nil
+    }
+
     /// `startDictation`'s own activation, which also says whether a cold start will have to
     /// recover its session (#853).
     ///
@@ -138,7 +146,17 @@ extension DictationCoordinator {
             logActivation("engineStartSkipped", "appState=\(appState.rawValue) reason=recoveredOutsideForeground")
             throw ColdStartOutsideForegroundError(appState: appState.rawValue)
         }
-        try engine.prepareInputAfterWait(input, microphone: microphone)
+        func ownsSession() -> Bool {
+            !Task.isCancelled && preparingMicrophoneFor == session && dictationGeneration == session
+        }
+        guard try await engine.prepareInputAfterWait(input, microphone: microphone, ownsSession: ownsSession),
+              ownsSession() else { return false }
+        // The user can swipe back while the standby route settles.
+        let finalState = UIApplication.shared.applicationState.sceneMarker
+        guard ForegroundAudioRecoveryPolicy.mayStartEngine(afterRecovery: needsRecovery, appState: finalState) else {
+            engine.deactivateSession()
+            throw ColdStartOutsideForegroundError(appState: finalState.rawValue)
+        }
         return true
     }
 
