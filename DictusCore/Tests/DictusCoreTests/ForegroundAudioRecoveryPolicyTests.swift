@@ -52,6 +52,23 @@ final class ForegroundAudioRecoveryPolicyTests: XCTestCase {
         XCTAssertEqual(ForegroundAudioRecoveryPolicy.recordingWaitCeilingMilliseconds, 250)
     }
 
+    func testBuiltInInputArrivingAfterHostCeilingStillRequiresForeground() {
+        let ceiling = ForegroundAudioRecoveryPolicy.recordingWaitCeilingMilliseconds
+        let arrival = 400
+        func needsHold(at milliseconds: Int) -> Bool {
+            let input = milliseconds < arrival ? "CarAudio" : "MicrophoneBuiltIn"
+            return ForegroundAudioRecoveryPolicy.sessionNeedsRecovery(
+                after: .success(()), mediaServicesLost: false,
+                preferredInputPending: input != AudioInputPreference.builtInMicrophone)
+        }
+        let held = needsHold(at: ceiling)
+        XCTAssertEqual(ForegroundAudioRecoveryPolicy.returnAtCeiling(sessionNeedsRecovery: held),
+                       .hold(untilMilliseconds: ForegroundAudioRecoveryPolicy.recoveryHoldCeilingMilliseconds))
+        XCTAssertFalse(needsHold(at: arrival))
+        XCTAssertFalse(ForegroundAudioRecoveryPolicy.mayStartEngine(afterRecovery: held, appState: .background))
+        XCTAssertTrue(ForegroundAudioRecoveryPolicy.mayStartEngine(afterRecovery: held, appState: .active))
+    }
+
     /// Any refused activation holds, not only `'msrv'`: the run retries it and may wait for a
     /// reset, and neither can end in a started engine once the app has left.
     func testAnyRefusedActivationHoldsTheReturn() {
@@ -76,6 +93,20 @@ final class ForegroundAudioRecoveryPolicyTests: XCTestCase {
         XCTAssertGreaterThan(ForegroundAudioRecoveryPolicy.recoveryHoldCeilingMilliseconds, budget)
         // The capture's reset came after 2727 ms and 2788 ms.
         XCTAssertGreaterThan(ForegroundAudioRecoveryPolicy.recoveryHoldCeilingMilliseconds, 2788)
+    }
+
+    func testLateResetStillLeavesTimeForPreferredInputAndStandbyFallback() {
+        let lateReset = AudioSessionActivationPolicy.retryDelayMilliseconds
+            + AudioSessionActivationPolicy.mediaServicesResetTimeoutMilliseconds
+            + AudioSessionActivationPolicy.lateMediaServicesResetTimeoutMilliseconds
+        let routing = ForegroundAudioRecoveryPolicy.preferredInputWaitMilliseconds
+            + ForegroundAudioRecoveryPolicy.standbyRouteWaitMilliseconds
+            + AudioStartReadinessPolicy.inputRouteWaitMilliseconds
+        let needed = lateReset + routing + ForegroundAudioRecoveryPolicy.engineStartMarginMilliseconds
+        guard case .hold(let ceiling) = ForegroundAudioRecoveryPolicy.returnAtCeiling(sessionNeedsRecovery: true)
+        else { return XCTFail("The host must wait for the late reset") }
+        XCTAssertGreaterThanOrEqual(ceiling, needed)
+        XCTAssertLessThan(ceiling, 15_000)
     }
 
     /// And it must end well before the keyboard's 15 s cold-start grace gives up on the start.

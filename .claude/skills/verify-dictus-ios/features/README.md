@@ -4,6 +4,8 @@ Every user-facing feature of Dictus iOS, one file each. The **ID is the feature'
 
 Each file has the same four sections: **Sub-features** (each with its own stable ID), **How to get to it (user POV)**, **Driving it with axe + Argent** (the recipe, with `drive.sh` from `../SKILL.md`), **Gotchas** (including what the simulator cannot show). Screens are mapped in [screens.md](screens.md), which also describes the keyboard top bar's states and transitions.
 
+For native iPad windows, rotation, resizing and the default docked keyboard bar, see [the iPad checks](screens.md#native-ipad-windows-125-985). The simulator capture column below covers the standard iPhone run.
+
 **Tier.** *Gratuit* is available to everyone. *Pro* is gated by `FeatureGate.isAvailable(_:)` (`DictusCore/Sources/DictusCore/Subscription/ProFeature.swift`): Pro active **and** the feature's own switch. Since #279 `PremiumFlags.paywallVisible` is `true`: at the end of onboarding, a user on a device that can run Smart Modes, who has not paid and has no earlier trial in the Keychain, is offered the 14-day trial (`ProTrialPolicy.mayStart`); Pro is on sale from the Home card, the Settings row and the keyboard panel's pill. A Debug build still reaches every Pro feature without a trial with `drive.sh set-default dictus.debugProEntitlementForced -bool YES`.
 
 | ID | Feature | Tier | Drivable in the simulator |
@@ -15,7 +17,7 @@ Each file has the same four sections: **Sub-features** (each with its own stable
 | [`models.transcription`](models.transcription.md) | Transcription models | Gratuit | Yes (download is real traffic); RAM gates no |
 | [`polish`](polish.md) | Polish | Gratuit, needs Apple Intelligence | Toggle only |
 | [`smart-modes`](smart-modes.md) | Smart Modes | Pro | Fan, Home ring and settings; no rewrite (no Apple Intelligence); the refusal message with Debug keys (#455) |
-| [`history`](history.md) | History of transcriptions | Pro | Empty state and settings |
+| [`history`](history.md) | History of transcriptions | Pro | Empty state, settings and seeded records on iPad |
 | [`vocabulary`](vocabulary.md) | Custom vocabulary | Pro | Yes, except its effect on a transcript |
 | [`voice-notes`](voice-notes.md) | Voice notes transcription | Pro | Keyboard reader and settings; no share sheet |
 | [`typing.autocorrect`](typing.autocorrect.md) | Autocorrect and suggestions | Gratuit | Yes, keys by coordinate |
@@ -35,7 +37,7 @@ Out of the map on purpose: the "Developer" section of Réglages (Debug builds on
 
 ## All IDs
 
-Every ID in this map, in one table: the 22 features first, then their 157 sub-features (in the order of the feature files), then the 64 screens of [screens.md](screens.md) — 243 IDs in all. **Gratuit/Pro** is the tier of the feature the ID belongs to. **Spécifique iOS** is « oui » when the ID has no Android equivalent to compare against: the keyboard-to-app hand-off and Full Access (an iOS keyboard extension cannot record and must ask for Full Access), return to the host app, Apple Intelligence (polish), the Dynamic Island (Live Activity, stopping standby), and the App Group check.
+Every ID in this map, in one table: the 22 features first, then their 162 sub-features (in the order of the feature files), then the 65 screens of [screens.md](screens.md) — 249 IDs in all. **Gratuit/Pro** is the tier of the feature the ID belongs to. **Spécifique iOS** is « oui » when the ID has no Android equivalent to compare against: the keyboard-to-app hand-off and Full Access (an iOS keyboard extension cannot record and must ask for Full Access), return to the host app, Apple Intelligence (polish), the Dynamic Island (Live Activity, stopping standby), and the App Group check.
 
 | ID | Gratuit/Pro | Spécifique iOS |
 | --- | --- | --- |
@@ -71,10 +73,13 @@ Every ID in this map, in one table: the 22 features first, then their 157 sub-fe
 | `dictation.device-gating` | Gratuit | non |
 | `dictation.onboarding-gate` | Gratuit | oui |
 | `dictation.recovered-banner` | Gratuit | non |
+| `app.tab-shortcuts` | Gratuit | oui |
+| `app.card-hover` | Gratuit | oui |
 | `dictation.start-in-app` | Gratuit | non |
 | `dictation.copy-last` | Gratuit | non |
 | `dictation.download-prompt` | Gratuit | non |
 | `dictation.from-widget` | Gratuit | non |
+| `dictation.microphone` | Gratuit | non |
 | `return.swipe-back` | Gratuit | oui |
 | `return.auto-return` | Gratuit | oui |
 | `stats.home-figure` | Gratuit | non |
@@ -106,6 +111,7 @@ Every ID in this map, in one table: the 22 features first, then their 157 sub-fe
 | `smart-modes.fan-voiceover` | Pro | non |
 | `history.list` | Pro | non |
 | `history.search` | Pro | non |
+| `history.drag-text` | Pro | non |
 | `history.delete` | Pro | non |
 | `history.detail` | Pro | non |
 | `history.clear` | Gratuit (journal), Pro (history) | non |
@@ -129,6 +135,7 @@ Every ID in this map, in one table: the 22 features first, then their 157 sub-fe
 | `voice-notes.delete` | Pro | non |
 | `voice-notes.toggle` | Pro | non |
 | `voice-notes.progress-activity` | Pro | oui |
+| `voice-notes.link` | Pro | oui |
 | `typing.suggestions` | Gratuit | non |
 | `typing.paste-offer` | Gratuit | non |
 | `typing.autocorrect-on-space` | Gratuit | non |
@@ -233,6 +240,7 @@ Every ID in this map, in one table: the 22 features first, then their 157 sub-fe
 | `app.onboarding.stop-standby` | Gratuit | oui |
 | `app.onboarding.completion` | Gratuit | non |
 | `app.whats-new` | Gratuit | non |
+| `app.whats-new.expanded` | Gratuit | non |
 | `app.home` | Gratuit | non |
 | `app.stats` | Pro | non |
 | `app.home.smart-mode-ring` | Pro | non |

@@ -2,10 +2,7 @@ import SwiftUI
 import UIKit
 
 /// The iPad layout rules, read in one place (#1168, iPad plan #783).
-///
-/// Dormant until DictusApp targets iPad (plan row 7). Today the app ships iPhone only, so on
-/// an iPad it runs in a compatibility window where the idiom is `.phone`: `isWide` is false
-/// there, exactly as on an iPhone, and nothing drawn through these rules changes.
+/// Narrow iPad windows use the compact layout, including when resized in Split View.
 enum AdaptiveLayout {
     /// The widest a column of text and cards gets in a wide window.
     ///
@@ -17,8 +14,7 @@ enum AdaptiveLayout {
     /// Whether the window is wide enough for the iPad layout.
     ///
     /// WHY the idiom as well as the size class: a large iPhone in landscape (Plus, Pro Max)
-    /// also reports a regular width, and the iPhone layout must not change. The idiom is
-    /// also what keeps today's iPad build, an iPhone app in a compatibility window, out.
+    /// also reports a regular width, and the iPhone layout must not change.
     @MainActor
     static func isWide(_ horizontalSizeClass: UserInterfaceSizeClass?) -> Bool {
         horizontalSizeClass == .regular && UIDevice.current.userInterfaceIdiom == .pad
@@ -46,6 +42,17 @@ private struct ReadableContentWidth: ViewModifier {
 }
 
 extension View {
+    /// Pointer input works in compact iPad windows too.
+    @MainActor @ViewBuilder
+    func iPadCardHover() -> some View {
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            contentShape(.hoverEffect, RoundedRectangle(cornerRadius: 16))
+                .hoverEffect(.highlight)
+        } else {
+            self
+        }
+    }
+
     /// The content at Apple's readable width, centred, on an iPad in a regular-width
     /// window; unchanged everywhere else (`AdaptiveLayout`).
     func readableContentWidth() -> some View {

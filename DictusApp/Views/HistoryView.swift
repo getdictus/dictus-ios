@@ -50,6 +50,7 @@ struct HistoryView: View {
 
     /// What the search field holds (#621). Empty shows every record.
     @State private var query = ""
+    @Environment(\.historySearchRequested) private var searchRequested
 
     /// The records the query finds, newest first. Recomputed on every body pass,
     /// which is a linear scan of a capped in-memory list; see `TranscriptionSearch`.
@@ -58,6 +59,21 @@ struct HistoryView: View {
     }
 
     var body: some View {
+        // Keep Find on the stack while a pushed detail hides the list.
+        historyScreen
+            .focusedSceneValue(\.findInHistory, searchRequested)
+            .onChange(of: searchRequested.wrappedValue, initial: true) { _, requested in
+                guard requested else { return }
+                guard searchIsEnabled else {
+                    searchRequested.wrappedValue = false
+                    return
+                }
+                selection = nil
+            }
+    }
+
+    @ViewBuilder
+    private var historyScreen: some View {
         // A column has no stack of its own either: the split view gives it its bar, and the
         // sidebar, not a close chevron, is the way back to Home.
         if isPushed || columnSelection != nil {
@@ -173,7 +189,7 @@ struct HistoryView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .searchable(text: $query, prompt: Text("Search transcriptions"))
+        .modifier(HistorySearchField(isEnabled: true, query: $query))
         .overlay {
             if visibleRecords.isEmpty {
                 noResultsState
@@ -209,22 +225,22 @@ struct HistoryView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .modifier(HistorySearchField(isEnabled: pushedSearchIsEnabled, query: $query))
+        .modifier(HistorySearchField(isEnabled: searchIsEnabled, query: $query))
         .overlay {
-            if pushedSearchIsEnabled && visibleRecords.isEmpty {
+            if searchIsEnabled && visibleRecords.isEmpty {
                 noResultsState
             }
         }
         // A query left in place when the switch goes off would keep the locked list
         // filtered by a field the user can no longer see.
-        .onChange(of: pushedSearchIsEnabled) { _, enabled in
+        .onChange(of: searchIsEnabled) { _, enabled in
             if !enabled { query = "" }
         }
     }
 
-    /// Whether the pushed history offers its search field: records to search, and
+    /// Whether history offers its search field: records to search, and
     /// History switched on.
-    private var pushedSearchIsEnabled: Bool {
+    private var searchIsEnabled: Bool {
         !history.records.isEmpty && isAvailable
     }
 
@@ -252,6 +268,7 @@ struct HistoryView: View {
                         }
                 }
                 .buttonStyle(GlassPressStyle(pressedScale: 0.98))
+                .modifier(HistoryCardInput(record: record, isAvailable: isAvailable))
                 .accessibilityAddTraits(isShownInColumn(record) ? .isSelected : [])
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
@@ -496,6 +513,20 @@ extension View {
     }
 }
 
+/// Match Copy's payload and gate. A disabled list must not offer a drag provider.
+private struct HistoryCardInput: ViewModifier {
+    let record: TranscriptionRecord
+    let isAvailable: Bool
+
+    func body(content: Content) -> some View {
+        if UIDevice.current.userInterfaceIdiom == .pad && isAvailable {
+            content.iPadCardHover().draggable(record.text)
+        } else {
+            content
+        }
+    }
+}
+
 /// `.searchable`, applied only when the list has something the user may search.
 ///
 /// WHY a modifier and not `.searchable` with an empty prompt: a search field is a
@@ -503,12 +534,40 @@ extension View {
 private struct HistorySearchField: ViewModifier {
     let isEnabled: Bool
     @Binding var query: String
+    @Environment(\.historySearchRequested) private var searchRequested
+    @State private var listVisible = false
+    @State private var presented = false
+    @FocusState private var focused: Bool
 
     func body(content: Content) -> some View {
-        if isEnabled {
-            content.searchable(text: $query, prompt: Text("Search transcriptions"))
-        } else {
+        if !isEnabled {
             content
+        } else if UIDevice.current.userInterfaceIdiom == .pad {
+            searchField(content)
+                .onAppear { listVisible = true }
+                .onDisappear { listVisible = false }
+                .onChange(of: listVisible && searchRequested.wrappedValue) { _, requested in
+                    guard requested else { return }
+                    searchRequested.wrappedValue = false
+                    focus()
+                }
+        } else {
+            content.searchable(text: $query, prompt: Text("Search transcriptions"))
         }
+    }
+
+    @ViewBuilder
+    private func searchField(_ content: Content) -> some View {
+        let field = content.searchable(text: $query, isPresented: $presented, prompt: Text("Search transcriptions"))
+        if #available(iOS 18, *) {
+            field.searchFocused($focused)
+        } else {
+            field
+        }
+    }
+
+    private func focus() {
+        presented = true
+        focused = true
     }
 }

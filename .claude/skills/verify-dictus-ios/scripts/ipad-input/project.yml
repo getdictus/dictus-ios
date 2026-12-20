@@ -1,0 +1,20 @@
+name: InputChecks
+options:
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  ShortcutTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [ShortcutTests]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.pivi.dictus.inputchecks
+      GENERATE_INFOPLIST_FILE: YES
+      TARGETED_DEVICE_FAMILY: "2"
+schemes:
+  InputChecks:
+    build:
+      targets:
+        ShortcutTests: [test]
+    test:
+      targets: [ShortcutTests]

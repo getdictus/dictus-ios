@@ -22,7 +22,20 @@ struct MainTabView: View {
     @EnvironmentObject var proStatus: ProStatusManager
     @StateObject private var modelManager = ModelManager()
 
-    @State private var selectedTab: Int = 0
+    @State private var navigation = TabNavigation()
+    @ObservedObject private var featureSwitches = ProFeatureSwitches.shared
+
+    private var historyIsOpen: Bool {
+        _ = featureSwitches.isOn(.history)
+        _ = proStatus.isProActive
+        return HistoryAvailability.entryPoint == .open
+    }
+
+    private func navigate(_ shortcut: TabNavigation.Shortcut) {
+        // Leave onboarding, paywalls and unrelated sheets in charge of their own input.
+        guard navigation.historySheet || !ReviewPromptTrigger.somethingIsPresented else { return }
+        navigation.perform(shortcut, sidebar: usesSidebar, history: HistoryAvailability.entryPoint)
+    }
 
     /// In-memory flag: true after the first URL has been handled in this process.
     /// Resets naturally when iOS terminates the process (true cold start).
@@ -96,7 +109,7 @@ struct MainTabView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     /// Whether the root navigation is the sidebar rather than the tab bar: never on an
-    /// iPhone, never in today's iPad compatibility window (`AdaptiveLayout.isWide`).
+    /// iPhone or in a compact iPad window (`AdaptiveLayout.isWide`).
     private var usesSidebar: Bool {
         SidebarNavigationView.isUsed(
             experimentOn: ExperimentsMenu.value(iPadLayoutExperiment, default: false, on: .current),
@@ -232,7 +245,7 @@ struct MainTabView: View {
     /// over it (no dictation, preparation, paywall, What's new, trial screen or voice note).
     /// The only moment the rating request may come (#448).
     private var homeIsAloneOnScreen: Bool {
-        selectedTab == 0
+        navigation.tab == 0
             && scenePhase == .active
             && mayRaiseTrialScreens
             && trialCoordinator.announcement == nil
@@ -243,9 +256,10 @@ struct MainTabView: View {
     /// The voice note sheet's presentation in the tab bar layout: the processor's request,
     /// held back while the preparation screen or the cold-start overlay replaces the tabs, so
     /// the sheet is never shown over either. Behind the preparation screen the request waits,
-    /// and the note opens when the screen closes (#1295). Behind the cold-start overlay it
-    /// does not: that overlay ends when the app goes to the background, which clears the
-    /// request (`VoiceNoteProcessor.appWentToBackground`, #1298).
+    /// and the note opens when the screen closes (#1295). The cold-start overlay ends only
+    /// when the app goes to the background; the processor holds a request never shown across
+    /// that, and the note opens on the next return (`VoiceNoteProcessor.appWentToBackground`,
+    /// #1298).
     private var tabBarVoiceNotePresentation: Binding<VoiceNoteStackRequest?> {
         Binding(
             get: { preparation == nil && !isColdStartMode && !usesSidebar ? voiceNotes.presentation : nil },
@@ -280,6 +294,11 @@ struct MainTabView: View {
                 // The overlay has its own animation state and bilingual logic -- keeping it
                 // in a separate file follows "one file = one responsibility".
                 SwipeBackOverlayView(isPreparingMicrophone: coordinator.isRecoveringAudioSession)
+                    // Only this overlay ends by backgrounding. Record the request while it
+                    // is here, before either scene-phase handler can remove the overlay.
+                    .onReceive(voiceNotes.$presentation) { request in
+                        if let request { voiceNotes.swipeBackOverlayBlocked(request) }
+                    }
             } else {
                 // Main navigation (normal launch path): the tab bar, or on an iPad in a wide
                 // window with the « iPad layout » experiment on, a sidebar (#1174). The tab bar
@@ -288,15 +307,15 @@ struct MainTabView: View {
                     if usesSidebar {
                         SidebarNavigationView(
                             modelManager: modelManager,
-                            selectedTab: $selectedTab,
+                            selectedTab: $navigation.tab,
                             showsPaywall: $showsPaywall,
                             voiceNotePresentation: voiceNotePresentation
                         )
                     } else {
-                        TabView(selection: $selectedTab) {
+                        TabView(selection: $navigation.tab) {
                             // Tab 0: Home dashboard
                             NavigationStack {
-                                HomeView(modelManager: modelManager)
+                                HomeView(modelManager: modelManager, showHistory: $navigation.historySheet)
                             }
                             // The screens keep the accent's text tone; only the tab bar takes
                             // `dictusTabSelected` (#1248).
@@ -332,6 +351,9 @@ struct MainTabView: View {
                     }
                 }
                 .tint(.dictusAccent)
+                .environment(\.historySearchRequested, $navigation.searchRequested)
+                .focusedSceneValue(\.navigateDictus, coordinator.status == .idle ? navigate : nil)
+                .focusedSceneValue(\.historyIsOpen, historyIsOpen)
                 // Dismissing a sheet is the app becoming idle again: a voice note that
                 // waited behind it may come up now (`VoiceNoteStackPresentationPolicy`).
                 .onChange(of: showsPaywall) { _, shown in
@@ -417,7 +439,7 @@ struct MainTabView: View {
         // sheet again. On the ZStack, which never leaves the tree, so a narrowing that
         // happens behind the preparation screen or the cold-start overlay is caught too.
         .onChange(of: usesSidebar) { _, sidebar in
-            if !sidebar && selectedTab == SidebarNavigationView.historyTab { selectedTab = 0 }
+            if !sidebar && navigation.tab == SidebarNavigationView.historyTab { navigation.tab = 0 }
         }
         // The Pro accent colour (#1186) is drawn only while Pro is active: a trial that ends
         // or a purchase that lands repaints the app without a relaunch. On the ZStack for the
@@ -436,7 +458,7 @@ struct MainTabView: View {
         // On the ZStack, which never leaves the tree: a link opened behind the preparation
         // screen selects Home there, and the note opens when the tabs come back (#1295).
         .onChange(of: voiceNotes.presentation) { _, presentation in
-            if presentation != nil { selectedTab = 0 }
+            if presentation != nil { navigation.tab = 0 }
         }
         // The preparation screen and the cold-start overlay replace the tab bar without
         // being sheets; the voice note stack waits for them to go.
@@ -491,7 +513,7 @@ struct MainTabView: View {
                     component: "recoveredTranscription", instanceID: "0", action: "opened",
                     details: "source=keyboard chars=\(recovered?.count ?? 0)"
                 ))
-                selectedTab = 0
+                navigation.tab = 0
                 return
             }
 
@@ -606,7 +628,7 @@ struct MainTabView: View {
 /// WHY A DELAY: the sheet would otherwise cover Home the instant it opens, before the user
 /// has seen what they came for.
 ///
-/// WHY ALSO ASK UIKIT (CodeRabbit on PR #1229): Home presents its own sheets (history, its
+/// WHY ALSO ASK UIKIT (CodeRabbit on PR #1229): Home presents its own sheets (stats, its
 /// paywall) from state `MainTabView` cannot see. So the window is checked every
 /// `presentationPoll`, and the delay runs from the first check that finds nothing presented
 /// over it: a sheet still up holds the request back, and one opened and closed within the
@@ -630,7 +652,7 @@ private struct ReviewPromptTrigger: ViewModifier {
 
     /// Whether a sheet or cover is presented over the app's key window, whoever presented it.
     @MainActor
-    private static var somethingIsPresented: Bool {
+    static var somethingIsPresented: Bool {
         UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .flatMap(\.windows)

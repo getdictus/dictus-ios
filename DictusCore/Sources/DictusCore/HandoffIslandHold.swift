@@ -86,15 +86,20 @@ public struct HandoffIslandHold: Equatable, Sendable {
         case interruptionFailed
         /// An audio interruption began over the ready ending (#353).
         case audioInterrupted
+        /// A media services reset must dismiss even a voice note ring (#1292).
+        case mediaServicesReset
     }
 
     /// Something asks for the activity to end. Returns true when the end must wait for
     /// the refusal's dwell, false to end it now as before #532. `phaseIsReady` is
     /// whether a ready ending is still on screen: a notice whose dwell is over has
-    /// nothing left to protect. The first end asked for is the one carried out.
+    /// nothing left to protect. The first request wins unless a reset supersedes a
+    /// warm release, which would otherwise keep the ring on the Lock Screen.
     public mutating func defersEnd(_ end: ActivityEnd, phaseIsReady: Bool) -> Bool {
         guard (phaseIsReady && isShowingRefusal) || isPresentingAlert else { return false }
-        deferredEnd = deferredEnd ?? end
+        if deferredEnd == nil || (deferredEnd == .warmStateReleased && end == .mediaServicesReset) {
+            deferredEnd = end
+        }
         return true
     }
 

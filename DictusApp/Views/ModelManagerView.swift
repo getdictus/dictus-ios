@@ -86,7 +86,7 @@ struct ModelManagerView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     /// A grid on an iPad in a wide window with the experiment on; today's list everywhere
-    /// else, every iPhone and today's iPad compatibility window included (`AdaptiveLayout.isWide`).
+    /// else, including every iPhone and compact iPad window (`AdaptiveLayout.isWide`).
     private var layout: ModelsScreenLayout {
         ModelsScreenLayout.resolve(
             isWide: AdaptiveLayout.isWide(horizontalSizeClass),
@@ -278,7 +278,7 @@ struct ModelManagerView: View {
         }
     }
 
-    /// The single-column list, unchanged: every iPhone, today's iPad window, a compact tile,
+    /// The single-column list, unchanged: every iPhone, a compact tile,
     /// the experiment off.
     private var modelList: some View {
         List {

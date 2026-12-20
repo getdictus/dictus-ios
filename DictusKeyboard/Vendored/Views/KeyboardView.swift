@@ -433,7 +433,11 @@ final internal class GiellaKeyboardView: UIView,
         let key = currentPage[indexPath.section][indexPath.row]
         removeAllOverlays()
 
-        ghostKeyView = GhostKeyView(keyView: keyView, in: self)
+        if let anchor = padPopupAnchor(at: indexPath) {
+            ghostKeyView = GhostKeyView(capFrame: anchor.ghostFrame)
+        } else {
+            ghostKeyView = GhostKeyView(keyView: keyView, in: self)
+        }
         guard let ghostKeyView = ghostKeyView else {
             return
         }
@@ -599,8 +603,26 @@ final internal class GiellaKeyboardView: UIView,
         return bounds
     }
 
+    /// Visible-cap popup anchor on the docked iPad key plane (#1313), or nil on iPhone /
+    /// floating / even-grid layouts so their existing overlay path stays untouched.
+    private func padPopupAnchor(at indexPath: IndexPath) -> KeyPlaneGeometry.PopupAnchor? {
+        guard isPadKeyPlane,
+              let geometry = planeGeometry,
+              let slots = planeSlots,
+              indexPath.section < slots.count,
+              indexPath.row < slots[indexPath.section].count else { return nil }
+        return geometry.popupAnchor(
+            for: slots[indexPath.section][indexPath.row],
+            popupCornerRadius: theme.popupCornerRadius
+        )
+    }
+
     func longpressHeldKeyFrame() -> CGRect? {
-        activeKey.flatMap { collectionView.layoutAttributesForItem(at: $0.indexPath)?.frame }
+        guard let indexPath = activeKey?.indexPath else { return nil }
+        if let anchor = padPopupAnchor(at: indexPath) {
+            return anchor.ghostFrame
+        }
+        return collectionView.layoutAttributesForItem(at: indexPath)?.frame
     }
 
     func longpressKeySize() -> CGSize {
@@ -629,8 +651,16 @@ final internal class GiellaKeyboardView: UIView,
             ))
         }
         // Reduce height to 60% so first-row popups stay within keyboard bounds (#69).
-        var height = ((bounds.size.height / CGFloat(currentPage.count)) - theme.popupCornerRadius * 2) * 0.6
-        height = max(24.0, height)
+        // On the docked iPad plane (#1313), derive option height from the visible keycap height
+        // rather than the grid's average row height so row-1 accent popups match the visible cap.
+        let height: CGFloat
+        if let indexPath = activeKey?.indexPath, let anchor = padPopupAnchor(at: indexPath) {
+            height = anchor.optionHeight
+        } else if isPadKeyPlane, let geometry = planeGeometry {
+            height = max(24.0, (geometry.keyHeight - theme.popupCornerRadius * 2) * 0.6)
+        } else {
+            height = max(24.0, ((bounds.size.height / CGFloat(currentPage.count)) - theme.popupCornerRadius * 2) * 0.6)
+        }
         return CGSize(
             width: width,
             height: height
@@ -777,6 +807,14 @@ final internal class GiellaKeyboardView: UIView,
                 guard section < splitPlane.joined.count, item < splitPlane.joined[section].count else { return nil }
                 return splitPlane.joined[section][item].hit
             }
+        } else if isPadKeyPlane, let geometry = planeGeometry, let slots = planeSlots {
+            // Docked iPad plane (#1309): use visible keycap centres (`cap`) and `rowPitch` so
+            // extra top headroom in row 1's `hit` cell never skews spatial autocorrect, swipe,
+            // or Adaptive touch toward row 2 while `hit` keeps handling touch routing.
+            keys = geometry.spatialKeys(
+                slots: slots,
+                rows: currentPage.map { row in row.map(Self.spatialKeyItem) }
+            )
         } else {
             keys = Self.spatialKeys(of: currentPage) { [collectionView] section, item in
                 collectionView.layoutAttributesForItem(at: IndexPath(item: item, section: section))?.frame
@@ -785,6 +823,23 @@ final internal class GiellaKeyboardView: UIView,
         guard let keys else { return nil }
         spatialKeysCache = (size, currentPage.count, planeGeometry, keys)
         return keys
+    }
+
+    private static func spatialKeyItem(_ key: KeyDefinition) -> KeyPlaneGeometry.SpatialKeyItem {
+        let kind: KeyPlaneGeometry.SpatialKeyKind
+        switch key.type {
+        case .spacebar:
+            kind = .space
+        case .input(let character, let alternate) where alternate != "accent":
+            if character.count == 1, let letter = character.lowercased().first, letter.isLetter {
+                kind = .letter(letter)
+            } else {
+                kind = .other
+            }
+        default:
+            kind = .other
+        }
+        return KeyPlaneGeometry.SpatialKeyItem(kind: kind, units: key.size.width)
     }
 
     /// The letter keys of `rows` at the cells `frame` gives (section, item), as the spatial
@@ -1613,27 +1668,54 @@ final internal class GiellaKeyboardView: UIView,
 
     private var rowNumberOfUnits: [CGFloat]!
 
+    /// Cached once per process: the hardware model never changes at runtime.
+    private static let deviceCapabilities = DeviceCapabilities.current()
+
     /// Apple's key plane for the current page and bounds (`KeyPlaneGeometry`), or nil where
-    /// the table does not apply and the even grid below stays: an iPad, the digit row's five
-    /// rows (#331), or a grid too short for Apple's rows.
+    /// the table does not apply and the even grid below stays: a floating iPad keyboard (K5),
+    /// the digit row's five rows (#331), or a grid too short for Apple's rows.
     ///
     /// WHY here and not in the height: the grid's height is the declared keyboard height
-    /// (`KeyboardHeightProvider`, #166), which this does not touch. Only where the keys sit
-    /// inside it changes, so the keyboard is exactly as tall as before.
+    /// (`KeyboardHeightProvider`, #166), which this does not touch (K3 owns iPad heights). Only
+    /// where the keys sit inside it changes, so the keyboard is exactly as tall as before.
     private var planeSlots: [[KeyPlaneSlot]]?
     /// The table entry `planeSlots` was laid out from.
     private var planeGeometry: KeyPlaneGeometry?
+    /// True only while `planeSlots` comes from `KeyPlaneGeometry.forPadKeyboard` (#1309).
+    private var isPadKeyPlane = false
 
     private func keyPlaneSlots() -> [[KeyPlaneSlot]]? {
+        guard bounds.width > 0, bounds.height > 0 else {
+            planeGeometry = nil
+            isPadKeyPlane = false
+            return nil
+        }
         let device = DeviceContext.current
-        guard device.isPhone, !shouldUseiPadLayout, bounds.width > 0, bounds.height > 0 else { return nil }
-        let geometry = keyPlaneGeometry(device)
-        planeGeometry = geometry
-        return geometry.layout(
+        let geometry: KeyPlaneGeometry
+        let isPadPlane: Bool
+        if device.isPhone, !shouldUseiPadLayout {
+            geometry = keyPlaneGeometry(device)
+            isPadPlane = false
+        } else if let padGeometry = KeyPlaneGeometry.forPadKeyboard(
+            device: Self.deviceCapabilities,
+            screen: KeyboardSceneOrientation.screenSize(seen: window?.windowScene?.screen.bounds.size),
+            keyboardWidth: bounds.width
+        ) {
+            geometry = padGeometry
+            isPadPlane = true
+        } else {
+            planeGeometry = nil
+            isPadKeyPlane = false
+            return nil
+        }
+        let slots = geometry.layout(
             rows: currentPage.map { row in row.map { $0.size.width } },
             width: bounds.width,
             height: bounds.height
         )
+        planeGeometry = slots != nil ? geometry : nil
+        isPadKeyPlane = slots != nil && isPadPlane
+        return slots
     }
 
     /// Apple's key plane for this device and screen, before it is laid out.
@@ -1740,6 +1822,7 @@ final internal class GiellaKeyboardView: UIView,
         if let splitPlane {
             planeGeometry = splitPlane.geometry
             planeSlots = splitPlane.slots
+            isPadKeyPlane = false
         } else {
             planeSlots = keyPlaneSlots()
         }
@@ -1907,6 +1990,25 @@ final class GhostKeyView: UIView {
         contentView.centerYAnchor.constraint(equalTo: self.centerYAnchor).enable(priority: .required)
         contentView.widthAnchor.constraint(equalToConstant: contentView.frame.width).enable(priority: .required)
         contentView.heightAnchor.constraint(equalToConstant: contentView.frame.height).enable(priority: .required)
+
+        isUserInteractionEnabled = false
+    }
+
+    /// Initializes a ghost anchored directly to an explicit visible keycap frame in keyboard
+    /// coordinates (docked iPad key plane, #1313), so a tall row-1 hit cell never vertically
+    /// recenters the cap or inflates popup sizing.
+    init(capFrame: CGRect) {
+        contentView = UIView(frame: CGRect(origin: .zero, size: capFrame.size))
+        contentView.translatesAutoresizingMaskIntoConstraints = false
+
+        super.init(frame: capFrame)
+
+        self.addSubview(contentView)
+
+        contentView.centerXAnchor.constraint(equalTo: self.centerXAnchor).enable(priority: .required)
+        contentView.centerYAnchor.constraint(equalTo: self.centerYAnchor).enable(priority: .required)
+        contentView.widthAnchor.constraint(equalToConstant: capFrame.width).enable(priority: .required)
+        contentView.heightAnchor.constraint(equalToConstant: capFrame.height).enable(priority: .required)
 
         isUserInteractionEnabled = false
     }

@@ -50,19 +50,33 @@ struct WelcomePage: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ScrollView(.horizontal) {
-                HStack(spacing: 0) {
-                    ForEach(OnboardingIntroScene.allCases, id: \.self) { scene in
-                        IntroScenePage(scene: scene, isCurrent: page == scene)
-                            .containerRelativeFrame(.horizontal)
-                            .id(scene)
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal) {
+                    HStack(spacing: 0) {
+                        ForEach(OnboardingIntroScene.allCases, id: \.self) { scene in
+                            IntroScenePage(scene: scene, isCurrent: page == scene)
+                                .containerRelativeFrame(.horizontal)
+                                .id(scene)
+                        }
                     }
+                    .scrollTargetLayout()
                 }
-                .scrollTargetLayout()
+                .scrollTargetBehavior(.paging)
+                .scrollIndicators(.hidden)
+                .scrollPosition(id: scrolledPage)
+                // Back onto the current page whenever the width changes (#1163).
+                //
+                // WHY: a rotation or a window resize gives every page the new width, but
+                // the scroll view keeps its offset in points, so it comes to rest between
+                // two pages, the next one's text showing at the edge (seen on iPad). The
+                // page itself has not changed, so `scrollPosition` has nothing to re-apply:
+                // the scroll has to be asked for, without animation, as a jump.
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { _ in
+                    var jump = Transaction()
+                    jump.disablesAnimations = true
+                    withTransaction(jump) { proxy.scrollTo(page, anchor: .leading) }
+                }
             }
-            .scrollTargetBehavior(.paging)
-            .scrollIndicators(.hidden)
-            .scrollPosition(id: scrolledPage)
             .opacity(pagesOpacity)
 
             IntroPageDots(current: page)

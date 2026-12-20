@@ -65,10 +65,6 @@ public enum SharedKeys {
 
     /// Bool, default false: the space bar reads where the finger landed on each key (#1011).
     public static let keyboardSpatialAutocorrect = "dictus.keyboard.spatialAutocorrect"
-    /// Bool, default false: the « Clavier iPad » Debug switch, Apple's iPad keyboard on an
-    /// iPad (#1178, `PadKeyboardGeometry`). Read on iPad hardware only, in Debug builds only:
-    /// off in Release whatever is stored. See `KeyboardFeatureSettings.isIPadLayoutEffective`.
-    public static let keyboardIPadLayout = "dictus.keyboard.iPadLayout"
     /// Bool, default false: the keyboard also corrects its partner language (#1015).
     public static let keyboardBilingualAutocorrect = "dictus.keyboard.bilingualAutocorrect"
     /// String, a `SupportedLanguage` raw value: the second language the bilingual check
@@ -264,6 +260,11 @@ public enum SharedKeys {
     // Live Activity preference
     /// Whether Live Activity (Dynamic Island + Lock Screen) is enabled, default true
     public static let liveActivityEnabled = "dictus.liveActivityEnabled"
+
+    // Microphone (issue #1287)
+    /// Raw value of `AudioInputPreference`: the microphone the next dictation records from.
+    /// Missing means Automatic, the behaviour before the setting.
+    public static let audioInputPreference = "dictus.audioInputPreference"
 
     // Inactivity timeout (issue #380)
     /// Raw value of `WarmEngineTimeoutOption`: how long the warm audio engine waits after
