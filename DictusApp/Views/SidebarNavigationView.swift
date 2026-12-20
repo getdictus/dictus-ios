@@ -172,7 +172,7 @@ struct SidebarNavigationView: View {
                     NavigationStack {
                         switch selectedTab {
                         case 1: ModelManagerView(modelManager: modelManager)
-                        default: HomeView(modelManager: modelManager)
+                        default: HomeView(modelManager: modelManager, showHistory: .constant(false))
                         }
                     }
                     // One stack per screen, as each tab has its own: without the id a

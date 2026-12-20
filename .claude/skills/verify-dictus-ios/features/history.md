@@ -8,7 +8,8 @@
 ## Sub-features
 
 - `history.list`: The last 200 dictations, kept on the phone only.
-- `history.search`: « Rechercher dans les transcriptions ».
+- `history.search` — « Rechercher dans les transcriptions ». On iPad with available records, ⌘F opens History and focuses search. Repeat after dismissing search to check focus returns.
+- `history.drag-text` (#1245) — Drag an unlocked iPad card to Notes. Compare the full text including accents and line breaks. The timestamp, badges, audio and voice note summary must stay in Dictus.
 - `history.delete`: Delete one entry (swipe or context menu).
 - `history.detail`: An entry's detail: copy, share, add a word to the vocabulary.
 - `history.clear`: « Effacer l'historique » in Réglages → Transcription. Since #906 it empties the history **and** the polish journal (`polish_events.jsonl` in the App Group, every dictation of the last 7 days, Pro or not). The row shows for a subscriber, and for anyone with saved transcriptions or a non-empty journal, so a free user who dictated this week sees it; it is enabled while either store holds something, and the count is drawn only when the history is not empty.
@@ -54,9 +55,25 @@ cat "$GROUP_DIR/transcription_history.json"              # []
 
 Seed lines are easiest to produce with `PolishEventStore.encoder` and `TranscriptionHistoryStore.encoder` from a throwaway test in `DictusCore` (delete it afterwards). After the clear, a free user's row disappears (nothing left to delete); a Pro user's stays, disabled, with no count.
 
+### Find from a record detail
+
+On the iPad simulator, use the default tabs and seed three records as above, exactly one containing “Lyon”. Open a different record in the History sheet. Leave Dictus in front. The standalone XCUITest sends ⌘F and types “Lyon” without a tap or delay. It checks the search value, result count and matching text. Run from the repository root with the simulator UDID in `UDID`.
+
+```bash
+run=$(mktemp -d)
+cp -R .claude/skills/verify-dictus-ios/scripts/ipad-input/. "$run/"
+(cd "$run" && xcodegen generate && xcodebuild test -scheme InputChecks \
+  -derivedDataPath "$run/DerivedData" -parallel-testing-enabled NO \
+  -destination "platform=iOS Simulator,id=$UDID")
+```
+
+With empty History, press ⌘F while the sheet is already open and dismiss it. Save a dictation and reopen History manually. Search should stay inactive.
+
 ## Gotchas
 
-- **`history.ipad-column` requires a regular-width iPad window.** Run the universal build on an iPad simulator with `dictus.experiments.iPadLayout` true in the App Group. A non-empty list needs records: write a JSON array of `TranscriptionRecord` to `transcription_history.json` in the App Group while the app is stopped, which also gets past the « not drivable without a real dictation » limit below for the list, search, delete and detail. Not captured in `docs/agents/screens/`, whose captures are iPhone 17; the iPad captures (portrait, landscape, a compact and a regular window, the switch off, deep links, the narrowing behind the cold-start overlay) are on `proofs/1233`, its README describing the seed,, `docs/agents/evidence/1233-ipad-history-column/`. A narrowing behind the preparation screen cannot be followed to its end on a simulator: no model downloads there, and the screen never closes.
+- See [iPad input checks](screens.md#ipad-input-1245) for both presentations. Use the seed below to exercise search and drag. Static captures cannot establish pointer feedback or what another app accepts. With History disabled or locked, verify that ⌘F and drag never expose records.
 
-- **Not drivable in the simulator without a real dictation:** a non-empty list, the detail screen, search results. Entries come only from a transcription (model + recording). The empty state is what an agent can show.
+- **`history.ipad-column` requires a regular-width iPad window.** Run the universal build on an iPad simulator with `dictus.experiments.iPadLayout` true in the App Group. A non-empty list needs records: write a JSON array of `TranscriptionRecord` to `transcription_history.json` in the App Group while the app is stopped, then relaunch and check the list, search, delete and detail. Not captured in `docs/agents/screens/`, whose captures are iPhone 17; the iPad captures (portrait, landscape, a compact and a regular window, the switch off, deep links, the narrowing behind the cold-start overlay) are on `proofs/1233`, its README describing the seed, `docs/agents/evidence/1233-ipad-history-column/`. A narrowing behind the preparation screen cannot be followed to its end on a simulator: no model downloads there, and the screen never closes.
+
+- A synthetic record exercises the UI only. Use a real dictation on device to check that recording saves the expected text.
 - `Historique` also labels the Pro hub row and the switch on its page: use the Home tab first so the right one is on top.
