@@ -3,7 +3,7 @@
 - **ID:** `onboarding`
 - **Tier:** Gratuit (Free) — Pro scenes shown to all eligible devices
 - **Targets:** DictusApp + DictusCore
-- **Screens:** `app.onboarding.*` (14 steps), `app.whats-new` — see [screens.md](screens.md)
+- **Screens:** `app.onboarding.*` (14 steps), `app.whats-new`, `app.whats-new.expanded` — see [screens.md](screens.md)
 
 ## Sub-features
 
@@ -19,7 +19,7 @@
 - `onboarding.stop-standby`: How to stop Dictus from the Dynamic Island.
 - `onboarding.completion`: « C'est prêt ».
 - `onboarding.resume`: An interrupted onboarding resumes at the same step.
-- `onboarding.whats-new`: An existing user sees the new Pro scenes once.
+- `onboarding.whats-new`: An existing user sees the running version's highlights once after an update. Drag the grabber up for all changes below the highlights. Continue stays available while scrolling.
 
 ## How to get to it (user POV)
 
@@ -40,7 +40,11 @@
 .claude/skills/verify-dictus-ios/scripts/drive.sh set-default dictus.lastVersionSeen -string 1.8.0
 ```
 
+At medium height, verify only the highlights appear. Drag the grabber to full height and find `whatsNew.more` (« Plus dans cette version »). Compare the rows against `## All changes` in file order, including titles repeated from the highlights. Scroll to the last sentence, return to the top and collapse. The extra heading and rows disappear. Repeat at an accessibility text size. On iPhone, use the VoiceOver headings rotor to reach the section and swipe through the title and sentence of each row.
+
 ## Gotchas
+
+- The running version needs a matching `ReleaseNotes/<version>/` directory. Without it there is no sheet. For #1039 the simulator proof uses unchanged 2.1.0 files copied into the 2.2.0 folder of a disposable app bundle. The [expanded capture](https://github.com/getdictus/dictus-ios/blob/proofs/1323/docs/agents/screens/app.whats-new.expanded.png) lives on the proof branch to keep PNGs out of the code diff.
 
 - **Never tap `onboarding.primary` on the language step** unless a download is wanted: it starts the model download. Jump past it with `set-default dictus.onboardingStep`.
 - `modelPreparation` downloads; `microphonePrompt` raises the system mic prompt; `firstDictation` records. Show them, do not complete them.

@@ -97,7 +97,7 @@ final class HandoffIslandHoldTests: XCTestCase {
     /// After a refusal's dwell, the deferred alert fires first and the end that waited
     /// for the dwell waits for the alert's window, whichever end it is.
     func testADeferredEndWaitsForTheAlertWindowToo() {
-        for end: HandoffIslandHold.ActivityEnd in [.warmStateReleased, .interruptionFailed, .audioInterrupted] {
+        for end: HandoffIslandHold.ActivityEnd in [.warmStateReleased, .interruptionFailed, .audioInterrupted, .mediaServicesReset] {
             var hold = HandoffIslandHold()
             hold.show(.keptInDictus)
             XCTAssertTrue(hold.defersEnd(end, phaseIsReady: true))
@@ -120,6 +120,16 @@ final class HandoffIslandHoldTests: XCTestCase {
 
         XCTAssertTrue(hold.defersEnd(.warmStateReleased, phaseIsReady: false))
         XCTAssertEqual(hold.alertWindowEnded(window), .warmStateReleased)
+    }
+
+    func testResetOverridesWarmReleaseWithoutRestartingTheAlertWindow() {
+        var hold = HandoffIslandHold()
+        let window = hold.alertPresented(thenEnd: nil)
+        XCTAssertTrue(hold.defersEnd(.warmStateReleased, phaseIsReady: false))
+        XCTAssertTrue(hold.defersEnd(.mediaServicesReset, phaseIsReady: false))
+        XCTAssertTrue(hold.defersEnd(.warmStateReleased, phaseIsReady: false))
+        XCTAssertEqual(hold.alertWindowEnded(window), .mediaServicesReset)
+        XCTAssertNil(hold.alertWindowEnded(window))
     }
 
     /// A window with no end asked for closes on nothing.
