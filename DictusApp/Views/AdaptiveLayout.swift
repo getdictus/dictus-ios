@@ -42,6 +42,17 @@ private struct ReadableContentWidth: ViewModifier {
 }
 
 extension View {
+    /// Pointer input works in compact iPad windows too.
+    @MainActor @ViewBuilder
+    func iPadCardHover() -> some View {
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            contentShape(.hoverEffect, RoundedRectangle(cornerRadius: 16))
+                .hoverEffect(.highlight)
+        } else {
+            self
+        }
+    }
+
     /// The content at Apple's readable width, centred, on an iPad in a regular-width
     /// window; unchanged everywhere else (`AdaptiveLayout`).
     func readableContentWidth() -> some View {
