@@ -783,6 +783,72 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         }
     }
 
+    // MARK: - A media services reset (#1292)
+
+    /// A media services reset during the refusal notice: the engine is rebuilt at once,
+    /// and the activity ends once the notice was read, as for an interruption's `.began`.
+    func testAMediaServicesResetDuringTheRefusalWaitsForItsDwell() async throws {
+        try await driveToProcessing()
+        let requested = Date()
+        manager.endWithResult(preview: preview, ending: .keptInDictus)
+        try await waitForRefusal()
+
+        postMediaServicesReset()
+        try await waitUntil("the reset protects the notice") { self.manager.holdsDwellBackgroundTask }
+        let ended = try await waitUntil("the notice ends", timeout: dwell + slack) { self.liveActivity == nil }
+        XCTAssertGreaterThanOrEqual(ended.timeIntervalSince(requested), dwell - tolerance)
+        try await waitUntil("the background task is released") { !self.manager.holdsDwellBackgroundTask }
+    }
+
+    func testAMediaServicesResetDuringTheDeferredAlertWindowWaitsForIt() async throws {
+        try await checkResetDuringAlert(releaseFirst: false)
+    }
+
+    func testAMediaServicesResetOverridesAWarmReleaseWaitingForTheAlert() async throws {
+        try await checkResetDuringAlert(releaseFirst: true)
+    }
+
+    private func checkResetDuringAlert(releaseFirst: Bool) async throws {
+        try await driveToProcessing()
+        manager.parkAwaitingOutcome()
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
+        let requested = Date()
+        manager.endParking(firePendingAlert: true)
+        try await waitForDeferredAlert(timeout: slack)
+        let activity = try XCTUnwrap(liveActivity)
+
+        if releaseFirst {
+            NotificationCenter.default.post(name: .dictusWarmStateReleased, object: nil)
+            try await waitUntil("the warm release is deferred") { self.manager.holdsDwellBackgroundTask }
+        }
+        postMediaServicesReset()
+        try await waitUntil("the alert is protected") { self.manager.holdsDwellBackgroundTask }
+        let ended = try await waitUntil("the alert ends", timeout: alertWindow + slack) { self.liveActivity == nil }
+        XCTAssertGreaterThanOrEqual(ended.timeIntervalSince(requested), alertWindow - tolerance)
+        try await waitUntil("the background task is released") { !self.manager.holdsDwellBackgroundTask }
+        // An ended activity can still show the voice note ring on the Lock Screen.
+        try await waitUntil("the reset dismisses the ring") { activity.activityState == .dismissed }
+    }
+
+    /// Nothing on screen to protect (the plain standby pill): the reset ends it at once.
+    func testAMediaServicesResetOverThePlainStandbyEndsAtOnce() async throws {
+        XCTAssertEqual(liveActivity?.content.state.phase, .standby)
+
+        postMediaServicesReset()
+        try await waitUntil("the activity ends", timeout: 1) { self.liveActivity == nil }
+        XCTAssertFalse(manager.hasLiveActivity)
+        XCTAssertFalse(manager.holdsDwellBackgroundTask)
+    }
+
+    /// The post `UnifiedAudioEngine.handleMediaServicesReset()` sends, with no
+    /// `handleInterruptionBegan()` before it.
+    private func postMediaServicesReset() {
+        NotificationCenter.default.post(
+            name: .dictusAudioSessionInterrupted, object: nil,
+            userInfo: [UnifiedAudioEngine.interruptionCauseKey: DictationInterruptionCause.mediaServicesReset.rawValue]
+        )
+    }
+
     // MARK: - Helpers
 
     private var liveActivity: Activity<DictusLiveActivityAttributes>? {
