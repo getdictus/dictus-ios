@@ -59,6 +59,21 @@ struct HistoryView: View {
     }
 
     var body: some View {
+        // Keep Find on the stack while a pushed detail hides the list.
+        historyScreen
+            .focusedSceneValue(\.findInHistory, searchRequested)
+            .onChange(of: searchRequested.wrappedValue, initial: true) { _, requested in
+                guard requested else { return }
+                guard searchIsEnabled else {
+                    searchRequested.wrappedValue = false
+                    return
+                }
+                selection = nil
+            }
+    }
+
+    @ViewBuilder
+    private var historyScreen: some View {
         // A column has no stack of its own either: the split view gives it its bar, and the
         // sidebar, not a close chevron, is the way back to Home.
         if isPushed || columnSelection != nil {
@@ -102,10 +117,6 @@ struct HistoryView: View {
             HistoryRecordDetail(record: record)
         }
         .historyDeletionAlert($deletionFailure)
-        .onAppear {
-            // An empty History has no search field to consume the request.
-            if history.records.isEmpty || !isAvailable { searchRequested.wrappedValue = false }
-        }
     }
 
     /// Whether the user has Dictus Pro at all. Without it the screen is locked.
@@ -214,22 +225,22 @@ struct HistoryView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .modifier(HistorySearchField(isEnabled: pushedSearchIsEnabled, query: $query))
+        .modifier(HistorySearchField(isEnabled: searchIsEnabled, query: $query))
         .overlay {
-            if pushedSearchIsEnabled && visibleRecords.isEmpty {
+            if searchIsEnabled && visibleRecords.isEmpty {
                 noResultsState
             }
         }
         // A query left in place when the switch goes off would keep the locked list
         // filtered by a field the user can no longer see.
-        .onChange(of: pushedSearchIsEnabled) { _, enabled in
+        .onChange(of: searchIsEnabled) { _, enabled in
             if !enabled { query = "" }
         }
     }
 
-    /// Whether the pushed history offers its search field: records to search, and
+    /// Whether history offers its search field: records to search, and
     /// History switched on.
-    private var pushedSearchIsEnabled: Bool {
+    private var searchIsEnabled: Bool {
         !history.records.isEmpty && isAvailable
     }
 
@@ -524,6 +535,7 @@ private struct HistorySearchField: ViewModifier {
     let isEnabled: Bool
     @Binding var query: String
     @Environment(\.historySearchRequested) private var searchRequested
+    @State private var listVisible = false
     @State private var presented = false
     @FocusState private var focused: Bool
 
@@ -532,8 +544,9 @@ private struct HistorySearchField: ViewModifier {
             content
         } else if UIDevice.current.userInterfaceIdiom == .pad {
             searchField(content)
-                .focusedSceneValue(\.findInHistory, focus)
-                .onChange(of: searchRequested.wrappedValue, initial: true) { _, requested in
+                .onAppear { listVisible = true }
+                .onDisappear { listVisible = false }
+                .onChange(of: listVisible && searchRequested.wrappedValue) { _, requested in
                     guard requested else { return }
                     searchRequested.wrappedValue = false
                     focus()

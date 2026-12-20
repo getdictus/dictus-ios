@@ -89,10 +89,10 @@ Use the universal build with default settings. Check Welcome, Home, Models, Sett
 
 ### iPad input (#1245)
 
-Use a hardware keyboard and trackpad with the default tabs, then repeat with the optional sidebar. No input switch is required. The iPad captures live on the PR’s proofs branch under `docs/agents/evidence/1245/`.
+Use a hardware keyboard and trackpad with the default tabs, then repeat with the optional sidebar. No input switch is required. See [the iPad recordings, menu and test results](https://github.com/getdictus/dictus-ios/tree/proofs/1324/docs/agents/evidence/1245).
 
 1. Hold ⌘ and check the localized commands. Press ⌘2 (`app.models`), ⌘3 (`app.settings`) and ⌘1 (`app.home`). Check the selected screen each time.
-2. With Pro and two distinct transcriptions, press ⌘F from Models. Type immediately, verify filtering, clear the query and refocus with ⌘F. Check both `app.history` and `app.history.ipad-column`.
+2. With Pro and two distinct transcriptions, press ⌘F from Models. Type immediately, verify filtering, clear the query and refocus with ⌘F. Check both `app.history` and `app.history.ipad-column`. Open a detail from the sheet, press ⌘F and type immediately. The list should return with just the matching records. See the [regression test](history.md#find-from-a-record-detail).
 3. Hover over Home, History and Models cards and move away. Check the highlight follows the pointer without opening anything. Drag a History card to Notes and compare the plain text. Then check a tap still opens the record and a long press still offers its menu.
 
 ## The keyboard's top bar: states and transitions

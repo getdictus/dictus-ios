@@ -25,6 +25,15 @@ final class IPadCommandsTests: XCTestCase {
         }
     }
 
+    func testDismissingHistoryCancelsFindBeforeManualReopen() {
+        var navigation = TabNavigation(historySheet: true)
+        navigation.perform(.find, sidebar: false, history: .open)
+        XCTAssertTrue(navigation.searchRequested)
+        navigation.historySheet = false
+        navigation.historySheet = true
+        XCTAssertFalse(navigation.searchRequested)
+    }
+
     func testTabShortcutsDismissHistoryAndCancelPendingFocus() {
         let tabs: [TabNavigation.Shortcut] = [.home, .models, .settings]
         for (index, shortcut) in tabs.enumerated() {

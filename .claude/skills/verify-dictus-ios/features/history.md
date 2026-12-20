@@ -55,6 +55,20 @@ cat "$GROUP_DIR/transcription_history.json"              # []
 
 Seed lines are easiest to produce with `PolishEventStore.encoder` and `TranscriptionHistoryStore.encoder` from a throwaway test in `DictusCore` (delete it afterwards). After the clear, a free user's row disappears (nothing left to delete); a Pro user's stays, disabled, with no count.
 
+### Find from a record detail
+
+On the iPad simulator, use the default tabs and seed three records as above, exactly one containing “Lyon”. Open a different record in the History sheet. Leave Dictus in front. The standalone XCUITest sends ⌘F and types “Lyon” without a tap or delay. It checks the search value, result count and matching text. Run from the repository root with the simulator UDID in `UDID`.
+
+```bash
+run=$(mktemp -d)
+cp -R .claude/skills/verify-dictus-ios/scripts/ipad-input/. "$run/"
+(cd "$run" && xcodegen generate && xcodebuild test -scheme InputChecks \
+  -derivedDataPath "$run/DerivedData" -parallel-testing-enabled NO \
+  -destination "platform=iOS Simulator,id=$UDID")
+```
+
+With empty History, press ⌘F while the sheet is already open and dismiss it. Save a dictation and reopen History manually. Search should stay inactive.
+
 ## Gotchas
 
 - See [iPad input checks](screens.md#ipad-input-1245) for both presentations. Use the seed below to exercise search and drag. Static captures cannot establish pointer feedback or what another app accepts. With History disabled or locked, verify that ⌘F and drag never expose records.

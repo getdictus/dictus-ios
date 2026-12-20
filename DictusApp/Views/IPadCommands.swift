@@ -6,7 +6,11 @@ import DictusCore
 /// switch to Home until the sheet's list appears and can focus its search field.
 struct TabNavigation {
     var tab = 0
-    var historySheet = false
+    var historySheet = false {
+        didSet {
+            if oldValue && !historySheet { searchRequested = false }
+        }
+    }
     var searchRequested = false
 
     enum Shortcut {
@@ -34,7 +38,7 @@ struct TabNavigation {
 extension FocusedValues {
     @Entry var navigateDictus: ((TabNavigation.Shortcut) -> Void)?
     @Entry var historyIsOpen: Bool?
-    @Entry var findInHistory: (() -> Void)?
+    @Entry var findInHistory: Binding<Bool>?
 }
 
 extension EnvironmentValues {
@@ -59,7 +63,7 @@ struct IPadCommands: Commands {
                 if historyIsOpen == true {
                     Button("Search transcriptions") {
                         if let findInHistory {
-                            findInHistory()
+                            findInHistory.wrappedValue = true
                         } else {
                             navigate(.find)
                         }
