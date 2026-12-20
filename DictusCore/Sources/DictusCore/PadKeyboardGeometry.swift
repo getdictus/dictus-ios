@@ -162,6 +162,37 @@ public struct PadKeyboardGeometry: Equatable, Sendable {
     /// pose, because Dictus shows its toolbar under iPadOS's shortcut bar where Apple shows
     /// one bar (study, gap 8, line 172): a design question for Pierre, not a measurement.
     public var targetGridHeight: CGFloat { gridHeight(rows: rowCount) }
+
+    /// The 20 pt empty band iPadOS puts below every third-party keyboard's input view
+    /// (study, "## The toolbar against Apple's bar (#1181)"). Apple's `bottomInset` is
+    /// measured from the last row's keycaps to the bottom of the screen, whereas Dictus's
+    /// key grid already stops `systemBottomBand` pt above the screen bottom.
+    public static let systemBottomBand: CGFloat = 20
+
+    /// Distance from the last row's keycaps to the bottom edge of Dictus's key grid:
+    /// `bottomInset` minus iPadOS's 20 pt bottom band (`systemBottomBand`).
+    public var gridBottomInset: CGFloat {
+        max(0, bottomInset - Self.systemBottomBand)
+    }
+
+    /// This iPad geometry as a `KeyPlaneGeometry` inside Dictus's key grid, ready for
+    /// `KeyPlaneGeometry.layout(rows:width:height:)` (#1309, K2).
+    ///
+    /// Width parity with Apple's letter keycaps (e.g. 55 pt on Air 11" portrait) is
+    /// deliberately deferred to K4: Dictus still draws the ten-key iPhone AZERTY row in K2
+    /// (without Delete on row 1, Return on row 2, or Tab/Caps Lock), so a row cannot satisfy
+    /// Apple's outer side insets, horizontal gaps, and letter width simultaneously. K2 keeps
+    /// Apple's measured side insets and gaps and divides the remaining width across the
+    /// current row's units: `(width - 2 * sideInset - 9 * keyGap) / 10`.
+    public var keyPlane: KeyPlaneGeometry {
+        KeyPlaneGeometry(
+            keyHeight: keyHeight,
+            rowPitch: rowPitch,
+            bottomInset: gridBottomInset,
+            sideInset: sideInset,
+            keyGap: keyGap
+        )
+    }
 }
 
 // MARK: - The toolbar (#1181, K6a)
