@@ -6,8 +6,8 @@ import Foundation
 /// the root of the repository, copied whole into the app bundle.
 ///
 /// WHY ONE FILE FOR THE APP AND APP STORE CONNECT: the store's « What's New » and the app's
-/// sheet tell the same version, written once and approved once. The app shows at most three
-/// highlights, picked by Pierre at the version bump; App Store Connect gets the full list,
+/// sheet tell the same version, written once and approved once. The sheet opens with up to
+/// three highlights and expands to show the full list. App Store Connect gets that list,
 /// which `scripts/release-notes.sh` turns into its plain text. See `docs/release-notes.md`.
 ///
 /// The format, blocks separated by a blank line:
@@ -39,7 +39,7 @@ public struct ReleaseNotes: Equatable, Sendable {
     public let title: String
     /// What the app's sheet shows after the update: one to three changes.
     public let highlights: [Item]
-    /// Every change, for App Store Connect and the Settings row.
+    /// Every change, for the expanded sheet, Settings and App Store Connect.
     public let changes: [Item]
 
     /// The most highlights the sheet shows (#974, Pierre and Titus, 2026-11-19).
