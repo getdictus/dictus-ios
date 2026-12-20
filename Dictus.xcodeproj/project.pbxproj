@@ -116,6 +116,7 @@
 		AA000062 /* KeyboardWaveformView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100062 /* KeyboardWaveformView.swift */; };
 		AA000071 /* TestDictationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100071 /* TestDictationView.swift */; };
 		AA000090 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100090 /* MainTabView.swift */; };
+		IP00001245 /* IPadCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = IP10001245 /* IPadCommands.swift */; };
 		AA000091 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100091 /* HomeView.swift */; };
 		AA0B1168 /* AdaptiveLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1B1168 /* AdaptiveLayout.swift */; };
 		AA0B1174 /* SidebarNavigationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1B1174 /* SidebarNavigationView.swift */; };
@@ -290,6 +291,7 @@
 		TF9000001224 /* SubscriptionRefundRevocationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001224 /* SubscriptionRefundRevocationTests.swift */; };
 		TF9000001290 /* AccentFollowsProTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001290 /* AccentFollowsProTests.swift */; };
 		TF9000001295 /* VoiceNoteLinkBehindOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001295 /* VoiceNoteLinkBehindOverlayTests.swift */; };
+		TF9000001245 /* IPadCommandsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001245 /* IPadCommandsTests.swift */; };
 		TF9000000933 /* StuckStageEndingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000933 /* StuckStageEndingTests.swift */; };
 		TF9000001039 /* WhatsNewViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001039 /* WhatsNewViewTests.swift */; };
 		TF9000001247 /* DictationFailureLogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001247 /* DictationFailureLogTests.swift */; };
@@ -436,6 +438,7 @@
 		AA100062 /* KeyboardWaveformView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardWaveformView.swift; sourceTree = "<group>"; };
 		AA100071 /* TestDictationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestDictationView.swift; sourceTree = "<group>"; };
 		AA100090 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
+		IP10001245 /* IPadCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadCommands.swift; sourceTree = "<group>"; };
 		AA100091 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		AA1B1168 /* AdaptiveLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveLayout.swift; sourceTree = "<group>"; };
 		AA1B1174 /* SidebarNavigationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarNavigationView.swift; sourceTree = "<group>"; };
@@ -652,6 +655,7 @@
 		TF9100001224 /* SubscriptionRefundRevocationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionRefundRevocationTests.swift; sourceTree = "<group>"; };
 		TF9100001290 /* AccentFollowsProTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccentFollowsProTests.swift; sourceTree = "<group>"; };
 		TF9100001295 /* VoiceNoteLinkBehindOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceNoteLinkBehindOverlayTests.swift; sourceTree = "<group>"; };
+		TF9100001245 /* IPadCommandsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadCommandsTests.swift; sourceTree = "<group>"; };
 		TF9100000933 /* StuckStageEndingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StuckStageEndingTests.swift; sourceTree = "<group>"; };
 		TF9100001039 /* WhatsNewViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNewViewTests.swift; sourceTree = "<group>"; };
 		TF9100001247 /* DictationFailureLogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationFailureLogTests.swift; sourceTree = "<group>"; };
@@ -922,6 +926,7 @@
 			isa = PBXGroup;
 			children = (
 				AA100090 /* MainTabView.swift */,
+				IP10001245 /* IPadCommands.swift */,
 				AA100091 /* HomeView.swift */,
 				AA1B1168 /* AdaptiveLayout.swift */,
 				AA1B1174 /* SidebarNavigationView.swift */,
@@ -1266,6 +1271,7 @@
 				TF9100001224 /* SubscriptionRefundRevocationTests.swift */,
 				TF9100001290 /* AccentFollowsProTests.swift */,
 				TF9100001295 /* VoiceNoteLinkBehindOverlayTests.swift */,
+				TF9100001245 /* IPadCommandsTests.swift */,
 				TF9100000933 /* StuckStageEndingTests.swift */,
 				TF9100001039 /* WhatsNewViewTests.swift */,
 				TF9100001247 /* DictationFailureLogTests.swift */,
@@ -1658,6 +1664,7 @@
 				AA000051 /* ModelManagerView.swift in Sources */,
 				AA000071 /* TestDictationView.swift in Sources */,
 				AA000090 /* MainTabView.swift in Sources */,
+				IP00001245 /* IPadCommands.swift in Sources */,
 				AA000091 /* HomeView.swift in Sources */,
 				AA0B1168 /* AdaptiveLayout.swift in Sources */,
 				AA0B1174 /* SidebarNavigationView.swift in Sources */,
@@ -1871,6 +1878,7 @@
 				TF9000001224 /* SubscriptionRefundRevocationTests.swift in Sources */,
 				TF9000001290 /* AccentFollowsProTests.swift in Sources */,
 				TF9000001295 /* VoiceNoteLinkBehindOverlayTests.swift in Sources */,
+				TF9000001245 /* IPadCommandsTests.swift in Sources */,
 				TF9000000933 /* StuckStageEndingTests.swift in Sources */,
 				TF9000001039 /* WhatsNewViewTests.swift in Sources */,
 				TF9000001247 /* DictationFailureLogTests.swift in Sources */,

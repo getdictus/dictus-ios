@@ -17,7 +17,7 @@ For native iPad windows, rotation, resizing and the default docked keyboard bar,
 | [`models.transcription`](models.transcription.md) | Transcription models | Gratuit | Yes (download is real traffic); RAM gates no |
 | [`polish`](polish.md) | Polish | Gratuit, needs Apple Intelligence | Toggle only |
 | [`smart-modes`](smart-modes.md) | Smart Modes | Pro | Fan, Home ring and settings; no rewrite (no Apple Intelligence); the refusal message with Debug keys (#455) |
-| [`history`](history.md) | History of transcriptions | Pro | Empty state and settings |
+| [`history`](history.md) | History of transcriptions | Pro | Empty state, settings and seeded records on iPad |
 | [`vocabulary`](vocabulary.md) | Custom vocabulary | Pro | Yes, except its effect on a transcript |
 | [`voice-notes`](voice-notes.md) | Voice notes transcription | Pro | Keyboard reader and settings; no share sheet |
 | [`typing.autocorrect`](typing.autocorrect.md) | Autocorrect and suggestions | Gratuit | Yes, keys by coordinate |
@@ -37,7 +37,7 @@ Out of the map on purpose: the "Developer" section of Réglages (Debug builds on
 
 ## All IDs
 
-Every ID in this map, in one table: the 22 features first, then their 158 sub-features (in the order of the feature files), then the 65 screens of [screens.md](screens.md) — 245 IDs in all. **Gratuit/Pro** is the tier of the feature the ID belongs to. **Spécifique iOS** is « oui » when the ID has no Android equivalent to compare against: the keyboard-to-app hand-off and Full Access (an iOS keyboard extension cannot record and must ask for Full Access), return to the host app, Apple Intelligence (polish), the Dynamic Island (Live Activity, stopping standby), and the App Group check.
+Every ID in this map, in one table: the 22 features first, then their 161 sub-features (in the order of the feature files), then the 65 screens of [screens.md](screens.md) — 248 IDs in all. **Gratuit/Pro** is the tier of the feature the ID belongs to. **Spécifique iOS** is « oui » when the ID has no Android equivalent to compare against: the keyboard-to-app hand-off and Full Access (an iOS keyboard extension cannot record and must ask for Full Access), return to the host app, Apple Intelligence (polish), the Dynamic Island (Live Activity, stopping standby), and the App Group check.
 
 | ID | Gratuit/Pro | Spécifique iOS |
 | --- | --- | --- |
@@ -73,6 +73,8 @@ Every ID in this map, in one table: the 22 features first, then their 158 sub-fe
 | `dictation.device-gating` | Gratuit | non |
 | `dictation.onboarding-gate` | Gratuit | oui |
 | `dictation.recovered-banner` | Gratuit | non |
+| `app.tab-shortcuts` | Gratuit | oui |
+| `app.card-hover` | Gratuit | oui |
 | `dictation.start-in-app` | Gratuit | non |
 | `dictation.copy-last` | Gratuit | non |
 | `dictation.download-prompt` | Gratuit | non |
@@ -108,6 +110,7 @@ Every ID in this map, in one table: the 22 features first, then their 158 sub-fe
 | `smart-modes.fan-voiceover` | Pro | non |
 | `history.list` | Pro | non |
 | `history.search` | Pro | non |
+| `history.drag-text` | Pro | non |
 | `history.delete` | Pro | non |
 | `history.detail` | Pro | non |
 | `history.clear` | Gratuit (journal), Pro (history) | non |

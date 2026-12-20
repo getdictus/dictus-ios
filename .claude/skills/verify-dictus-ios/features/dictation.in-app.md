@@ -7,6 +7,9 @@
 
 ## Sub-features
 
+- `app.tab-shortcuts` (#1245) — On iPad, ⌘1 opens Home, ⌘2 Models and ⌘3 Settings. The order stays the same when the sidebar includes History.
+- `app.card-hover` (#1245) — Move an iPad pointer over the model status, suggested model, stats, last transcription or Pro card when present. Only the card under the pointer should highlight. Repeat on Models and History. See [iPad input checks](screens.md#ipad-input-1245).
+
 - `dictation.start-in-app`: The round mic at the bottom of Home (VoiceOver « Nouvelle dictée », #788) opens a full-screen recording.
 - `dictation.copy-last`: The last transcription card copies its text on tap.
 - `dictation.download-prompt`: Without a model, Home asks to download one instead of offering a dictation.

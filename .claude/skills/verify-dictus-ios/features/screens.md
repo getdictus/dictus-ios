@@ -88,6 +88,14 @@ Captures are in [`docs/agents/screens/`](../../../../docs/agents/screens/), one 
 
 Use the universal build with default settings. Check Welcome, Home, Models, Settings, Appearance and the paywall or Pro hub in portrait and landscape. Change Welcome pages before rotating and check that the same page stays centred. Close the paywall at the upper right. Tile Dictus beside another app, resize it, rotate and relaunch. Check that the entire window, navigation and window controls remain reachable. The separate sidebar experiment is optional.
 
+### iPad input (#1245)
+
+Use a hardware keyboard and trackpad with the default tabs, then repeat with the optional sidebar. No input switch is required. See [the iPad recordings, menu and test results](https://github.com/getdictus/dictus-ios/tree/proofs/1324/docs/agents/evidence/1245).
+
+1. Hold ⌘ and check the localized commands. Press ⌘2 (`app.models`), ⌘3 (`app.settings`) and ⌘1 (`app.home`). Check the selected screen each time.
+2. With Pro and two distinct transcriptions, press ⌘F from Models. Type immediately, verify filtering, clear the query and refocus with ⌘F. Check both `app.history` and `app.history.ipad-column`. Open a detail from the sheet, press ⌘F and type immediately. The list should return with just the matching records. See the [regression test](history.md#find-from-a-record-detail).
+3. Hover over Home, History and Models cards and move away. Check the highlight follows the pointer without opening anything. Drag a History card to Notes and compare the plain text. Then check a tap still opens the record and a long press still offers its menu.
+
 ## The keyboard's top bar: states and transitions
 
 The strip above the keys is the keyboard's one control surface: suggestions, the mic, the menu, dictation feedback and dictation undo all take turns in the same 52 pt band, which never changes height. This section describes what the user sees in it and what moves it from one state to the next, so another platform can build the same bar ([dictus-android#139](https://github.com/getdictus/dictus-android/issues/139)). It describes behaviour, not implementation.
