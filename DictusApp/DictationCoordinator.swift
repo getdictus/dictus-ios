@@ -2055,7 +2055,9 @@ extension DictationCoordinator {
 
     func releaseWarmEngine(reason: String) { audioEngine.releaseWarmState(reason: reason) }
 
-    func leaveBluetoothInput(after event: String) { audioEngine.leaveBluetoothInput(after: event) }
+    func leaveBluetoothInput(after event: String, forVoiceNote: Bool) {
+        audioEngine.leaveBluetoothInput(after: event, forVoiceNote: forVoiceNote)
+    }
 
     /// The tail of `updateStatus`: tell the keyboard, then, when the dictation is over
     /// (failed, cancelled, dismissed), release the engine if the timeout is Immediately.

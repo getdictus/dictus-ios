@@ -197,10 +197,10 @@ extension UnifiedAudioEngine {
     /// change of route: the warm state is released instead. That costs nothing the next
     /// keyboard dictation would have kept, since it has to come to the foreground anyway.
     ///
-    /// Called once nothing needs the engine (`releaseWarmStateIfImmediate`), not when the
+    /// Called once the dictation and hand-off are over (`releaseWarmStateIfImmediate`), not when the
     /// recording stops: until the text is delivered, the running engine is what keeps Dictus
     /// alive in the background.
-    func leaveBluetoothInput(after event: String) {
+    func leaveBluetoothInput(after event: String, forVoiceNote: Bool) {
         guard usesBluetoothInput else { return }
 
         guard UIApplication.shared.applicationState == .active else {
@@ -209,7 +209,7 @@ extension UnifiedAudioEngine {
         }
         do {
             try configureAudioSession(for: .afterDictation)
-            try warmUp()
+            try warmUp(forVoiceNote: forVoiceNote)
         } catch {
             logMicrophone("bluetoothReturnFailed", "error=\(DictationFailureMessage.diagnostic(for: error))")
             releaseBluetoothSession(after: event)

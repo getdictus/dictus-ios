@@ -50,7 +50,7 @@ final class WarmUpPermissionGateTests: XCTestCase {
     private static let gateCall = "WarmUpPermissionGate.skipReason("
 
     func testWarmUpAsksTheGateBeforeStartingTheEngine() throws {
-        let body = try body(of: "func warmUp() throws {", in: Self.enginePath)
+        let body = try body(of: "func warmUp(forVoiceNote: Bool = false) throws {", in: Self.enginePath)
         let gateIndex = try XCTUnwrap(body.range(of: Self.gateCall)?.lowerBound,
                                       "warmUp() no longer asks WarmUpPermissionGate")
         let startIndex = try XCTUnwrap(body.range(of: "startEngine(context:")?.lowerBound,
@@ -63,7 +63,7 @@ final class WarmUpPermissionGateTests: XCTestCase {
     /// skip has to return. A `throw` between the gate and the engine start would report a
     /// healthy model as a failed load.
     func testTheSkipReturnsInsteadOfThrowing() throws {
-        let body = try body(of: "func warmUp() throws {", in: Self.enginePath)
+        let body = try body(of: "func warmUp(forVoiceNote: Bool = false) throws {", in: Self.enginePath)
         let gateRange = try XCTUnwrap(body.range(of: Self.gateCall))
         let startRange = try XCTUnwrap(body.range(of: "startEngine(context:"))
         let skipBranch = body[gateRange.upperBound..<startRange.lowerBound]

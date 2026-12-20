@@ -22,7 +22,7 @@ final class IdleInputMuteCallSiteTests: XCTestCase {
 
     /// A warm-up opens the input with nobody recording, on launch and on every foreground.
     func testWarmUpMutesBothWaysOut() throws {
-        let body = try body(of: "func warmUp() throws {", in: Self.enginePath)
+        let body = try body(of: "func warmUp(forVoiceNote: Bool = false) throws {", in: Self.enginePath)
         XCTAssertTrue(body.contains("muteInputIfIdle(context: \"warmUp\")"),
                       "a cold warm-up no longer mutes the input it starts")
         XCTAssertTrue(body.contains("muteInputIfIdle(context: \"warmUp-alreadyRunning\")"),

@@ -8,16 +8,16 @@
 import UIKit
 import DictusCore
 
-enum WarmEngineAction {
-    case keep, restoreStandby, release
+enum WarmEngineAction: Equatable {
+    case keep, restoreStandby(forVoiceNote: Bool), release
 
     static func afterDictation(
         immediate: Bool, voiceNotesRunning: Bool, foreground: Bool, preparingMicrophone: Bool = false
     ) -> Self {
         guard !preparingMicrophone else { return .keep }
         // A background transcription still needs the running engine to keep the app alive.
-        if voiceNotesRunning { return foreground ? .restoreStandby : .keep }
-        return immediate ? .release : .restoreStandby
+        if voiceNotesRunning { return foreground ? .restoreStandby(forVoiceNote: true) : .keep }
+        return immediate ? .release : .restoreStandby(forVoiceNote: false)
     }
 }
 
@@ -57,7 +57,7 @@ extension DictationCoordinator {
             preparingMicrophone: preparingMicrophoneFor == dictationGeneration
         ) {
         case .keep: return
-        case .restoreStandby: leaveBluetoothInput(after: event)
+        case .restoreStandby(let forVoiceNote): leaveBluetoothInput(after: event, forVoiceNote: forVoiceNote)
         case .release: releaseWarmEngine(reason: "immediately-\(event)")
         }
     }

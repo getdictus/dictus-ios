@@ -887,7 +887,7 @@ class UnifiedAudioEngine: ObservableObject {
     /// unbounded. A device log showed 8h18m of continuous engine time with no
     /// dictation in the window. Arm on *entering the state*, not on the one event
     /// that happened to precede it in the original design.
-    func warmUp() throws {
+    func warmUp(forVoiceNote: Bool = false) throws {
         // Cancel any pending idle release — we're explicitly going back warm.
         cancelIdleRelease()
 
@@ -905,14 +905,12 @@ class UnifiedAudioEngine: ObservableObject {
             return
         }
 
-        // Immediately keeps no standby (#380 decision 2), so a warm-up that is not a
-        // dictation has nothing to warm: starting the engine here would only open the
-        // session for the release to close it again. The next dictation starts the
-        // engine itself, as it does after any release.
+        // Immediately skips idle standby. When leaving HFP replaces a voice note's
+        // engine, restart it until the queue drains and requests release (#1287).
         //
         // Returning rather than throwing, for the reason the permission gate below
         // gives: the model load around this call is fine, and must publish `.ready`.
-        if WarmEngineTimeout.option() == .immediately {
+        if !WarmEngineTimeout.option().shouldWarmUp(forVoiceNote: forVoiceNote) {
             PersistentLog.log(.engineWarmUpSkipped(context: "unifiedEngine-warmUp", reason: "timeout=immediately"))
             return
         }
