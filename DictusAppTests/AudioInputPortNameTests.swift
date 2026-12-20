@@ -129,16 +129,36 @@ final class AudioInputPortNameTests: XCTestCase {
             immediate: true, voiceNotesRunning: false, foreground: true), .release)
     }
 
-    func testBackgroundVoiceNoteKeepsOrdinaryStandbyButReleasesHFPAfterHandoffOrCancel() {
+    func testBackgroundVoiceNoteKeepsItsEngineUntilTheQueueDrains() {
         for immediate in [false, true] {
             XCTAssertEqual(WarmEngineAction.afterDictation(
-                immediate: immediate, voiceNotesRunning: true, foreground: false, usesBluetoothInput: true), .release)
+                immediate: immediate, voiceNotesRunning: true, foreground: false, usesBluetoothInput: true),
+                .restoreStandby(forVoiceNote: true))
+            XCTAssertEqual(WarmEngineAction.afterDictation(
+                immediate: immediate, voiceNotesRunning: false, foreground: false, usesBluetoothInput: true), .release)
             XCTAssertEqual(WarmEngineAction.afterDictation(
                 immediate: immediate, voiceNotesRunning: true, foreground: false, usesBluetoothInput: false), .keep)
             XCTAssertEqual(WarmEngineAction.afterDictation(
                 immediate: immediate, voiceNotesRunning: true, foreground: false,
                 usesBluetoothInput: true, preparingMicrophone: true), .keep)
         }
+    }
+
+    @MainActor
+    func testVoiceNoteRouteChangeCannotRearmIdleReleaseUntilStandbyReturns() {
+        let engine = UnifiedAudioEngine()
+        defer { engine.cancelIdleRelease() }
+        engine.usesBluetoothInput = true
+        engine.scheduleIdleRelease(context: "afterDictation")
+        var requested: AVAudioSession.Port?
+        engine.keepEngineForVoiceNotes(inputs: [.bluetoothHFP, .builtInMic]) { requested = $0 }
+        XCTAssertEqual(requested, .builtInMic)
+        XCTAssertNil(engine.lastIdleStartTime)
+        engine.scheduleIdleRelease(context: "warmUp")
+        XCTAssertNil(engine.lastIdleStartTime)
+        engine.usesBluetoothInput = false
+        engine.scheduleIdleRelease(context: "standby")
+        XCTAssertNotNil(engine.lastIdleStartTime)
     }
 
     func testImmediateRestartsTheReplacementForAVoiceNoteUntilTheQueueDrains() {
@@ -154,12 +174,14 @@ final class AudioInputPortNameTests: XCTestCase {
     func testIPhoneNeverFallsBackToAnAccessoryAfterTimeoutOrRejectedPreference() async throws {
         for accessory in [AVAudioSession.Port.carAudio, .headsetMic] {
             for result in [MicrophoneWait.timedOut, .ready] {
+                var releases = 0
                 do {
                     _ = try await result.prepareForRecording(
                         microphone: .iPhone, inputs: { [accessory] }, resetInput: {},
-                        ownsSession: { true }, deactivate: { XCTFail() })
+                        ownsSession: { true }, deactivate: { releases += 1 })
                     XCTFail("The accessory cannot satisfy iPhone mode")
                 } catch is AudioEngineError {}
+                XCTAssertEqual(releases, 1)
             }
             let fallback = try await MicrophoneWait.timedOut.prepareForRecording(
                 microphone: .bluetooth, inputs: { [accessory] }, resetInput: {},
@@ -170,6 +192,26 @@ final class AudioInputPortNameTests: XCTestCase {
             microphone: .iPhone, inputs: { [.builtInMic] }, resetInput: { XCTFail() },
             ownsSession: { true }, deactivate: { XCTFail() })
         XCTAssertTrue(ready)
+    }
+
+    @MainActor
+    func testCancellingAfterStandbyOnlyDeactivatesTheOwningStart() async throws {
+        for superseded in [false, true] {
+            var owner = 1
+            var reset = false
+            var releases = 0
+            let start = Task { @MainActor in
+                try await MicrophoneWait.timedOut.prepareForRecording(
+                    microphone: .bluetooth, inputs: { [] }, resetInput: { reset = true },
+                    ownsSession: { owner == 1 }, deactivate: { releases += 1 })
+            }
+            while !reset { await Task.yield() }
+            if superseded { owner = 2 }
+            start.cancel()
+            let ready = try await start.value
+            XCTAssertFalse(ready)
+            XCTAssertEqual(releases, superseded ? 0 : 1)
+        }
     }
 
     func testVoiceNoteCompletionDuringMicrophonePreparationKeepsSession() {

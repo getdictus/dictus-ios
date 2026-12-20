@@ -245,10 +245,11 @@ class UnifiedAudioEngine: ObservableObject {
     /// The snapshot now reads the real value.
     private(set) var sessionConfigured = false
 
-    /// The session is set up for a Bluetooth microphone (#1287): music is in call quality and
-    /// headset buttons act on a call for as long as this lasts (#85), so it only covers one
-    /// dictation. `leaveBluetoothInput` ends it. Internal for `+Microphone`.
-    var usesBluetoothInput = false
+    /// Tracks the category options, even after a voice note moves off the HFP route.
+    var usesBluetoothInput = false {
+        didSet { if !usesBluetoothInput { keepingVoiceNoteEngine = false } }
+    }
+    var keepingVoiceNoteEngine = false
 
     /// Whether the audio server is down: `mediaServicesWereLost` has been posted and neither
     /// its `mediaServicesWereReset` nor a successful `setActive(true)` has followed (#775).
@@ -431,7 +432,14 @@ class UnifiedAudioEngine: ObservableObject {
             MainActor.assumeIsolated { self?.handleMediaServicesReset() }
         }
 
-        notificationObservers = [interruptionToken, routeChangeToken, mediaLostToken, mediaResetToken]
+        let formatToken = center.addObserver(forName: .AVAudioEngineConfigurationChange, object: nil, queue: nil) { [weak self] note in
+            guard let changed = note.object as? AVAudioEngine else { return }
+            Task { @MainActor in
+                guard let self, changed === self.engine, !self.isInterrupted else { return }
+                self.resumeVoiceNoteEngineIfNeeded()
+            }
+        }
+        notificationObservers = [interruptionToken, routeChangeToken, mediaLostToken, mediaResetToken, formatToken]
     }
 
     /// AVAudioSession interruption handler.

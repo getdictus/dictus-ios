@@ -16,10 +16,10 @@ enum WarmEngineAction: Equatable {
         usesBluetoothInput: Bool = false, preparingMicrophone: Bool = false
     ) -> Self {
         guard !preparingMicrophone else { return .keep }
-        // Voice notes have their own background task. Keeping HFP would tie up media
-        // controls until the entire queue drains. Ordinary standby stays available.
+        if voiceNotesRunning {
+            return foreground || usesBluetoothInput ? .restoreStandby(forVoiceNote: true) : .keep
+        }
         if usesBluetoothInput && !foreground { return .release }
-        if voiceNotesRunning { return foreground ? .restoreStandby(forVoiceNote: true) : .keep }
         return immediate ? .release : .restoreStandby(forVoiceNote: false)
     }
 }

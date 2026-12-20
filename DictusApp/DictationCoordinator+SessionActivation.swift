@@ -88,8 +88,14 @@ extension DictationCoordinator {
     ) async throws -> Bool {
         // Whatever happens below, the recovery is over when this returns (#853). Cleared
         // before the caller's catch reports a failure, and on an abandoned start too.
+        var prepared = false
         defer {
-            if preparingMicrophoneFor == session { isRecoveringAudioSession = false }
+            if preparingMicrophoneFor == session {
+                isRecoveringAudioSession = false
+                if !prepared && engine.sessionConfigured && !engine.isEngineRunning && !engine.isRecording {
+                    engine.deactivateSession()
+                }
+            }
         }
 
         // The cold start's own abandonment check, moved in here so the coordinator's class
@@ -147,16 +153,16 @@ extension DictationCoordinator {
             throw ColdStartOutsideForegroundError(appState: appState.rawValue)
         }
         func ownsSession() -> Bool {
-            !Task.isCancelled && preparingMicrophoneFor == session && dictationGeneration == session
+            preparingMicrophoneFor == session
         }
         guard try await engine.prepareInputAfterWait(input, microphone: microphone, ownsSession: ownsSession),
-              ownsSession() else { return false }
+              ownsSession(), !Task.isCancelled, dictationGeneration == session else { return false }
         // The user can swipe back while the standby route settles.
         let finalState = UIApplication.shared.applicationState.sceneMarker
         guard ForegroundAudioRecoveryPolicy.mayStartEngine(afterRecovery: needsRecovery, appState: finalState) else {
-            engine.deactivateSession()
             throw ColdStartOutsideForegroundError(appState: finalState.rawValue)
         }
+        prepared = true
         return true
     }
 

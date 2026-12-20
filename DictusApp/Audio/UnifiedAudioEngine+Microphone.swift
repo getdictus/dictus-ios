@@ -42,33 +42,31 @@ enum MicrophoneWait {
         ownsSession: () -> Bool,
         deactivate: () -> Void
     ) async throws -> Bool {
-        guard ownsSession(), self != .cancelled else { return false }
-        if microphone == .iPhone {
-            if self == .timedOut { try resetInput() }
-            try Self.requireSelectedInput(microphone, inputs: inputs())
-            return true
+        var prepared = false
+        defer {
+            // Cancellation ends the request, but only a replacement start takes ownership.
+            if !prepared && ownsSession() { deactivate() }
         }
-        guard self == .timedOut else { return true }
-        do {
-            try resetInput()
+        guard ownsSession(), !Task.isCancelled, self != .cancelled else { return false }
+        if self == .timedOut { try resetInput() }
+        if microphone == .iPhone {
+            try Self.requireSelectedInput(microphone, inputs: inputs())
+        } else if self == .timedOut {
             // setCategory can return before the old HFP port disappears.
             let started = ProcessInfo.processInfo.systemUptime
             let budget = Double(ForegroundAudioRecoveryPolicy.standbyRouteWaitMilliseconds) / 1000
-            while ownsSession() {
+            while true {
+                guard ownsSession(), !Task.isCancelled else { return false }
                 let ports = inputs()
-                if !ports.isEmpty && !ports.contains(.bluetoothHFP) { return true }
+                if !ports.isEmpty && !ports.contains(.bluetoothHFP) { break }
                 guard ProcessInfo.processInfo.systemUptime - started < budget else {
                     throw AudioEngineError.audioHardwareUnavailable(reason: "unstable input after microphone timeout")
                 }
-                try await Task.sleep(nanoseconds: 20_000_000)
+                try? await Task.sleep(nanoseconds: 20_000_000)
             }
-            return false
-        } catch {
-            guard ownsSession() else { return false }
-            // Standby has already cleared usesBluetoothInput. No engine or idle timer exists yet.
-            deactivate()
-            throw error
         }
+        prepared = true
+        return true
     }
 }
 
@@ -108,7 +106,7 @@ extension UnifiedAudioEngine {
     /// goes back to the standby options, so music is not degraded for nothing.
     func requestInput(for microphone: AudioInputPreference) throws -> String? {
         let session = AVAudioSession.sharedInstance()
-        guard !isRecording else { return session.preferredInput?.portType.rawValue }
+        guard !isRecording, !keepingVoiceNoteEngine else { return session.preferredInput?.portType.rawValue }
 
         var wanted: AVAudioSessionPortDescription?
         // Outside a Bluetooth session a Bluetooth choice asks for nothing, like Automatic.
@@ -138,6 +136,8 @@ extension UnifiedAudioEngine {
     /// the session: the keyboard gets no answer, opens Dictus, and the URL start finds the
     /// engine dead, which is what sends the user back to their app (#567).
     func stopIfAnotherMicrophoneIsChosen(_ microphone: AudioInputPreference) {
+        let wasKeepingVoiceNoteEngine = keepingVoiceNoteEngine
+        keepingVoiceNoteEngine = false
         guard isEngineRunning && !isRecording else { return }
         let session = AVAudioSession.sharedInstance()
         // Automatic with nothing to undo: today's start, not one more question to iOS.
@@ -148,7 +148,7 @@ extension UnifiedAudioEngine {
             availableInputs: (session.availableInputs ?? []).map(\.portType.rawValue),
             preferredInput: session.preferredInput?.portType.rawValue
         )
-        guard microphone.needsSessionChange(route: route, usesBluetoothInput: usesBluetoothInput) else { return }
+        guard wasKeepingVoiceNoteEngine || microphone.needsSessionChange(route: route, usesBluetoothInput: usesBluetoothInput) else { return }
 
         logMicrophone("engineStoppedForMicrophone", "microphone=\(microphone.rawValue) "
             + "outputs=\(route.outputs.joined(separator: ",")) \(routeStateDescription())")
@@ -218,21 +218,39 @@ extension UnifiedAudioEngine {
         if isRecording { _ = collectSamples() }
     }
 
-    /// The dictation is over: give the Bluetooth microphone back, and music its quality.
-    ///
-    /// In front, the engine restarts on the standby session and stays warm. Behind another app
-    /// iOS refuses to start an input (`kAUStartIO`, #430), so the engine cannot survive the
-    /// change of route: the warm state is released instead. That costs nothing the next
-    /// keyboard dictation would have kept, since it has to come to the foreground anyway.
-    ///
-    /// Called once the dictation and hand-off are over (`releaseWarmStateIfImmediate`), not when the
-    /// recording stops: until the text is delivered, the running engine is what keeps Dictus
-    /// alive in the background.
+    /// Background category changes can fail (#925). Switch off the HFP route in place
+    /// and keep the category until the queue drains or the app returns to the foreground.
+    func keepEngineForVoiceNotes(inputs: [AVAudioSession.Port], request: (AVAudioSession.Port?) throws -> Void) {
+        cancelIdleRelease()
+        keepingVoiceNoteEngine = true
+        let standby = inputs.contains(.builtInMic) ? .builtInMic : inputs.first { $0 != .bluetoothHFP }
+        do {
+            try request(standby)
+        } catch {
+            logMicrophone("voiceNoteRouteFailed", DictationFailureMessage.diagnostic(for: error))
+        }
+    }
+
+    /// A hardware format change can stop the engine even though the session stayed active.
+    func resumeVoiceNoteEngineIfNeeded() {
+        guard keepingVoiceNoteEngine, sessionConfigured, !isEngineRunning, !isRecording else { return }
+        do {
+            try warmUp(forVoiceNote: true)
+        } catch {
+            logMicrophone("voiceNoteResumeFailed", DictationFailureMessage.diagnostic(for: error))
+        }
+    }
+
     func leaveBluetoothInput(after event: String, forVoiceNote: Bool) {
         guard usesBluetoothInput else { return }
 
         guard UIApplication.shared.applicationState == .active else {
-            releaseBluetoothSession(after: event)
+            guard forVoiceNote else { return releaseBluetoothSession(after: event) }
+            let session = AVAudioSession.sharedInstance()
+            let inputs = session.availableInputs ?? []
+            keepEngineForVoiceNotes(inputs: inputs.map(\.portType)) { port in
+                try session.setPreferredInput(inputs.first { $0.portType == port })
+            }
             return
         }
         do {

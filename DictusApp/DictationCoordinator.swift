@@ -379,9 +379,7 @@ class DictationCoordinator: ObservableObject {
 
     /// Keep the warm audio engine, and with it the process, alive while a voice note
     /// transcribes in the background (#620). See `UnifiedAudioEngine.extendWarmWindow`.
-    func extendWarmWindowForVoiceNote() {
-        audioEngine.extendWarmWindow()
-    }
+    func extendWarmWindowForVoiceNote() { audioEngine.extendWarmWindow() }
 
     private init() {
         // Forward UnifiedAudioEngine's energy levels and seconds to coordinator.
@@ -586,6 +584,7 @@ class DictationCoordinator: ObservableObject {
                     return
                 }
 
+                if self.audioEngine.keepingVoiceNoteEngine { self.releaseWarmStateIfImmediate(after: "foreground") }
                 await self.warmUpEngineOnForeground()
             }
         }
