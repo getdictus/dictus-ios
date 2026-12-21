@@ -343,6 +343,11 @@ class UnifiedAudioEngine: ObservableObject {
     /// after the user changed the setting. Nil is Unlimited: nothing is ever due.
     var armedIdleReleaseInterval: TimeInterval?
 
+    /// The Bluetooth hold the armed release belongs to, nil for the user's timeout (#1327).
+    /// The release work checks it is still this one, and a voice note reads it so it never
+    /// stretches the hold to the user's timeout.
+    var armedBluetoothHold: BluetoothHold?
+
     /// Sample gating flag read from the audio thread.
     /// WHY nonisolated(unsafe): Read from audio callback thread (single reader pattern).
     /// Written from main thread via startRecording()/collectSamples()/deactivateSession().
@@ -1191,6 +1196,7 @@ class UnifiedAudioEngine: ObservableObject {
         // the next dictation builds, after `startRecording` could no longer reach it.
         idleReleaseWorkItem?.cancel()
         idleReleaseWorkItem = nil
+        armedBluetoothHold = nil
 
         PersistentLog.log(.warmStateReleased(idleSeconds: idleSeconds, reason: reason))
 
