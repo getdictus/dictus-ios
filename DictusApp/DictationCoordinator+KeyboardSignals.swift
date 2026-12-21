@@ -70,18 +70,20 @@ extension DictationCoordinator {
             origin == .keyboard ? KeyboardDictationRequest.latestRequestID(in: defaults) : nil)
     }
 
-    /// After a cancel that ended an earlier request's dictation, give the shared status back to
-    /// the newer tap that is still waiting (#899): `cancelDictation` wrote `idle` over it.
-    func restoreNewerKeyboardRequestAfterCancel() {
-        guard let restored = KeyboardSignalPolicy.sharedStatusAfterHonouredCancel(
+    /// The App Group status an honoured keyboard cancel publishes, or `nil` for `idle` (#899).
+    /// `requested` when the cancel ended an earlier request a newer tap is still waiting behind:
+    /// `cancelDictation` publishes it in place of `idle`, in one write, so the keyboard never
+    /// sees the newer tap ended and its 500 ms URL fallback still fires.
+    func sharedStatusAfterKeyboardCancel() -> DictationStatus? {
+        let status = KeyboardSignalPolicy.sharedStatusAfterHonouredCancel(
             cancelledRequestID: KeyboardDictationRequest.cancelledRequestID(in: defaults),
-            latestRequestID: KeyboardDictationRequest.latestRequestID(in: defaults)) else { return }
-        defaults.set(restored.rawValue, forKey: SharedKeys.dictationStatus)
-        defaults.synchronize()
-        PersistentLog.log(.diagnosticProbe(
-            component: "KeyboardSignal", instanceID: "cancel", action: "newerRequestKept",
-            details: "status=\(restored.rawValue)"))
-        DarwinNotificationCenter.post(DarwinNotificationName.statusChanged)
+            latestRequestID: KeyboardDictationRequest.latestRequestID(in: defaults))
+        if let status {
+            PersistentLog.log(.diagnosticProbe(
+                component: "KeyboardSignal", instanceID: "cancel", action: "newerRequestKept",
+                details: "status=\(status.rawValue)"))
+        }
+        return status
     }
 
     /// The keyboard request DictusApp's live dictation serves, or `nil` when nothing is live:

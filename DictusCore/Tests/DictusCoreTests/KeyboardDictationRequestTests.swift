@@ -49,16 +49,19 @@ final class KeyboardDictationRequestTests: XCTestCase {
             liveRequestID: live)
     }
 
-    /// What `cancelDictation` writes when the cancel is honoured, then what
-    /// `restoreNewerKeyboardRequestAfterCancel` writes back for a newer tap still waiting.
+    /// Every status DictusApp publishes to the App Group, in order. The keyboard reads the
+    /// shared status whenever `statusChanged` arrives, so each entry is a value it may adopt.
+    private var publishedStatuses: [String] = []
+
+    /// What an honoured cancel publishes: `cancelDictation(sharedStatus:)` writes one status,
+    /// `requested` for a newer tap still waiting, otherwise `idle`, and posts `statusChanged`.
     private func applyHonouredCancel() {
         defaults.set(false, forKey: SharedKeys.cancelRequested)
-        defaults.set(DictationStatus.idle.rawValue, forKey: SharedKeys.dictationStatus)
-        if let restored = KeyboardSignalPolicy.sharedStatusAfterHonouredCancel(
+        let published = KeyboardSignalPolicy.sharedStatusAfterHonouredCancel(
             cancelledRequestID: KeyboardDictationRequest.cancelledRequestID(in: defaults),
-            latestRequestID: KeyboardDictationRequest.latestRequestID(in: defaults)) {
-            defaults.set(restored.rawValue, forKey: SharedKeys.dictationStatus)
-        }
+            latestRequestID: KeyboardDictationRequest.latestRequestID(in: defaults)) ?? .idle
+        defaults.set(published.rawValue, forKey: SharedKeys.dictationStatus)
+        publishedStatuses.append(published.rawValue)
     }
 
     /// The `didBecomeActive` retry of the parked cold start (`coldStartRetry keyboardStatus=…`).
@@ -121,6 +124,10 @@ final class KeyboardDictationRequestTests: XCTestCase {
         XCTAssertTrue(ColdStartResolutionPolicy.canStartNewDictation(from: .idle))
         XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus), DictationStatus.requested.rawValue)
         XCTAssertEqual(parkedStartResolution(), .retry)
+        // The keyboard can read the shared status at any `statusChanged`: A1's cancel never
+        // shows it `idle`, which would clear A2's session and skip A2's URL fallback
+        // (CodeRabbit, third pass).
+        XCTAssertEqual(publishedStatuses, [DictationStatus.requested.rawValue])
     }
 
     func testACancelOnTheLatestRequestStillLeavesIdle() {
@@ -130,6 +137,7 @@ final class KeyboardDictationRequestTests: XCTestCase {
             cancelledRequestID: "A1", latestRequestID: "A1"))
         applyHonouredCancel()
         XCTAssertEqual(parkedStartResolution(), .dropped, "a cancelled dictation does not come back")
+        XCTAssertEqual(publishedStatuses, [DictationStatus.idle.rawValue])
     }
 
     func testUnknownIDsLeaveIdleAfterAnHonouredCancel() {
