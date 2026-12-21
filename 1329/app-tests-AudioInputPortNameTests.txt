@@ -1,0 +1,25 @@
+Test Case '-[DictusAppTests.AudioInputPortNameTests testBackgroundVoiceNoteKeepsItsEngineUntilTheQueueDrains]' passed (0.015 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testCancellingAfterStandbyOnlyDeactivatesTheOwningStart]' passed (0.003 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testDeniedColdBluetoothStartClearsHoldBeforeFailureIsPublished]' passed (0.015 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testDroppedParkedStartCannotClearNewMicrophoneOwner]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testDroppedParkedStartReleasesOnceAcrossBothLifecycleExits]' passed (0.000 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testFailedStandbyDeactivatesEvenAfterClearingHFPWithDefaultTimeout]' passed (0.633 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testHFPArrivingAfterDeadlineWaitsForStandbyToSettle]' passed (0.044 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testImmediateRestartsTheReplacementForAVoiceNoteUntilTheQueueDrains]' passed (0.000 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testIPhoneNeverFallsBackToAnAccessoryAfterTimeoutOrRejectedPreference]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testOldVoiceNoteCheckCannotReleaseANewerBluetoothSession]' passed (0.009 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testPortNamesMatchAVAudioSession]' passed (0.000 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testRejectedVoiceNoteInputReleasesBluetoothImmediately]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testSilentBluetoothFailureAllowsImmediateRelease]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testStandbyOptionsNeverAllowHFP]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testStandbyResetErrorDeactivatesButSupersededWaitLeavesNewSessionAlone]' passed (0.025 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testVoiceNoteCompletionDuringMicrophonePreparationKeepsSession]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testVoiceNoteKeepsEngineWhenStandbyArrivesWithinDeadline]' passed (0.044 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testVoiceNoteReleasesBluetoothWhenRouteStaysOnHFP]' passed (0.320 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testVoiceNoteRouteChangeCannotRearmIdleReleaseUntilStandbyReturns]' passed (0.003 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testVoiceNotesKeepEngineButReturnForegroundBluetoothAfterHandoff]' passed (0.000 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testWarmBluetoothSelectionProbesEvenWithOnlyThePhoneSpeaker]' passed (0.000 seconds).
+	 Executed 21 tests, with 0 failures (0 unexpected) in 1.118 (1.125) seconds
+	 Executed 21 tests, with 0 failures (0 unexpected) in 1.118 (1.130) seconds
+	 Executed 21 tests, with 0 failures (0 unexpected) in 1.118 (1.134) seconds
+** TEST SUCCEEDED **

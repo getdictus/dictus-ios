@@ -1,0 +1,28 @@
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_columnOnTheLeft_whenTheLeftInsetIsTheWideOne]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_deviceBox_compactAndWide]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_duo_drawsTheSystemColumnOnTheRight]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_duoClosed_drawsTheReportedHole]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_duoOpen_drawsNoCamera]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_emptyWindowScalesToZero]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_homeButtonWindow_putsTheCameraAboveTheScreen]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_homeIndicatorIsCentredOnTheWindow_notTheSafeArea]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_iPadInLandscape_putsTheCameraOnTheTopBezel]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_iPadInPortrait_putsTheCameraOnTheLeftBezel]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_iPhone_drawsTheIslandCentredOnTheWindow]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_noHomeIndicatorWithoutBottomInset_butTheTrackStays]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_outlineIsConcentric_oneBezelOut]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_pageMargin_keepsTheTextOffTheDuoColumn]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_reportedCornersAreKeptPerCorner]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_scaleFitsScreenAndOutlineInTheBox]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_swipeTrackRunsAlongTheIndicator]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_withoutReportedCorners_estimatesFromTheShortSide]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_zeroCornersOnAHomeIndicatorScreen_areEstimated_notDrawnSquare]' passed (0.000 seconds).
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Test Case '-[DictusCoreTests.WarmEngineActionTests testBluetoothBurstStartsWarmInsideTheHoldAndColdAfterIt]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.WarmEngineActionTests testForegroundAndNonBluetoothEndingsAreUnchanged]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.WarmEngineActionTests testHoldIsShortSoTheMusicComesBack]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.WarmEngineActionTests testImmediatelyStillReleasesAtTheHandOff]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.WarmEngineActionTests testVoiceNotesAndMicrophonePreparationKeepTheirRules]' passed (0.000 seconds).
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 24 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+	 Executed 24 tests, with 0 failures (0 unexpected) in 0.005 (0.007) seconds

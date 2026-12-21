@@ -1,0 +1,12 @@
+[19:44:33] step 1 device
+[19:45:20] step 2 build
+[19:45:48] step 3 install and launch
+[19:45:54] step 4 liveness
+[19:45:56] step 5 navigation
+[19:46:08] step 6 full access
+[19:46:38] step 7 select the Dictus keyboard
+[19:47:08] step 8 tap the mic
+[19:47:12] step 9 assert the no-model failure
+[19:47:18] step 10 evidence
+[19:47:21] step 11 cleanup
+SMOKE PASS commit=92a144e4 device=26ED79BE-99EA-4919-9090-2EF2E8A8A510 runtime=iOS-26-5 iPhone-17
