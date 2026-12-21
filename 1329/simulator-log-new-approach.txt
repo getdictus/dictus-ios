@@ -1,0 +1,85 @@
+# A. Simulator, Bluetooth chosen, no headset: one cold start (Dictus opens), then two starts from the background
+[2026-12-21T22:56:21Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-21T22:56:21Z] WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=525 status=requested
+[2026-12-21T22:56:22Z] DEBUG   [keyboard] <APP> action=sessionTiming details=purpose=standby bluetooth=false categoryMs=42 activeMs=71 inputMs=0
+[2026-12-21T22:56:22Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-21T22:56:22Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
+[2026-12-21T22:56:22Z] DEBUG   [keyboard] <APP> action=sessionTiming details=purpose=dictation bluetooth=false categoryMs=0 activeMs=0 inputMs=0
+[2026-12-21T22:56:22Z] INFO    [lifecycle] <APP> coldStartRetry keyboardStatus=requested
+[2026-12-21T22:56:22Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-21T22:56:22Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=0 engineRunning=false
+[2026-12-21T22:56:23Z] DEBUG   [keyboard] <APP> action=sessionTiming details=purpose=dictation bluetooth=false categoryMs=609 activeMs=0 inputMs=0
+[2026-12-21T22:56:23Z] INFO    [audio] <APP> audioEngineStarted
+[2026-12-21T22:56:23Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2026-12-21T22:56:23Z] INFO    [audio] <APP> audioEngineStarted
+[2026-12-21T22:56:30Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-21T22:56:32Z] INFO    [dictation] <APP> statusChanged from=transcribing to=failed source=coordinator
+[2026-12-21T22:56:38Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-21T22:56:38Z] INFO    [dictation] <APP> statusChanged from=failed to=clearing-for-new source=startDictation-reset
+[2026-12-21T22:56:38Z] INFO    [dictation] <APP> dictationStarted fromURL=false appState=2 engineRunning=true
+[2026-12-21T22:56:38Z] DEBUG   [keyboard] <APP> action=sessionTiming details=purpose=backgroundSwitch bluetooth=false categoryMs=2 activeMs=0 inputMs=0
+[2026-12-21T22:56:38Z] INFO    [audio] <APP> audioEngineStarted
+[2026-12-21T22:56:38Z] DEBUG   [keyboard] <APP> action=backgroundSwitched details=sessionMs=5 routeMs=0 engineMs=8 totalMs=13 route=MicrophoneBuiltIn available=MicrophoneBuiltIn preferred=none
+[2026-12-21T22:56:38Z] INFO    [dictation] <APP> statusChanged from=failed to=recording source=coordinator
+[2026-12-21T22:56:38Z] INFO    [audio] <APP> audioEngineStarted
+[2026-12-21T22:56:41Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-21T22:56:44Z] INFO    [dictation] <APP> statusChanged from=transcribing to=failed source=coordinator
+[2026-12-21T22:56:49Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-21T22:56:49Z] INFO    [dictation] <APP> statusChanged from=failed to=clearing-for-new source=startDictation-reset
+[2026-12-21T22:56:49Z] INFO    [dictation] <APP> dictationStarted fromURL=false appState=2 engineRunning=true
+[2026-12-21T22:56:49Z] DEBUG   [keyboard] <APP> action=sessionTiming details=purpose=backgroundSwitch bluetooth=false categoryMs=1 activeMs=0 inputMs=0
+[2026-12-21T22:56:49Z] INFO    [audio] <APP> audioEngineStarted
+[2026-12-21T22:56:49Z] DEBUG   [keyboard] <APP> action=backgroundSwitched details=sessionMs=4 routeMs=0 engineMs=7 totalMs=12 route=MicrophoneBuiltIn available=MicrophoneBuiltIn preferred=none
+[2026-12-21T22:56:49Z] INFO    [dictation] <APP> statusChanged from=failed to=recording source=coordinator
+[2026-12-21T22:56:49Z] INFO    [audio] <APP> audioEngineStarted
+[2026-12-21T22:56:53Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-21T22:56:56Z] INFO    [dictation] <APP> statusChanged from=transcribing to=failed source=coordinator
+
+# B. Simulator with a fake headset (throwaway library, 1.5 s link, not in the PR): two starts from the background, built-in microphone in between, then a simulated iOS refusal ('!int') that falls back to opening Dictus
+[2026-12-21T22:55:11Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-21T22:55:11Z] INFO    [dictation] <APP> statusChanged from=failed to=clearing-for-new source=startDictation-reset
+[2026-12-21T22:55:11Z] INFO    [dictation] <APP> dictationStarted fromURL=false appState=2 engineRunning=true
+[2026-12-21T22:55:11Z] DEBUG   [keyboard] <APP> action=sessionTiming details=purpose=backgroundSwitch bluetooth=true categoryMs=1 activeMs=0 inputMs=0
+[2026-12-21T22:55:12Z] DEBUG   [keyboard] <APP> action=requestedInputWait details=waitedMs=1513 ready=true route=BluetoothHFP available=MicrophoneBuiltIn,BluetoothHFP preferred=BluetoothHFP
+[2026-12-21T22:55:12Z] INFO    [audio] <APP> audioEngineStarted
+[2026-12-21T22:55:12Z] DEBUG   [keyboard] <APP> action=backgroundSwitched details=sessionMs=5 routeMs=1513 engineMs=12 totalMs=1531 route=BluetoothHFP available=MicrophoneBuiltIn,BluetoothHFP preferred=BluetoothHFP
+[2026-12-21T22:55:12Z] INFO    [dictation] <APP> statusChanged from=failed to=recording source=coordinator
+[2026-12-21T22:55:12Z] INFO    [audio] <APP> audioEngineStarted
+[2026-12-21T22:55:12Z] DEBUG   [keyboard] <APP> action=microphoneLive details=engineMs=12 firstSamplesMs=145 samples=1601
+[2026-12-21T22:55:16Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-21T22:55:19Z] INFO    [dictation] <APP> statusChanged from=transcribing to=failed source=coordinator
+[2026-12-21T22:55:21Z] DEBUG   [keyboard] <APP> action=sessionTiming details=purpose=afterDictation bluetooth=false categoryMs=6 activeMs=626 inputMs=0
+[2026-12-21T22:55:21Z] DEBUG   [keyboard] <APP> action=builtInRewarmed details=after=status-failed deactivateMs=616 sessionMs=637 engineMs=21 totalMs=1275 running=true route=MicrophoneBuiltIn available=MicrophoneBuiltIn preferred=none
+[2026-12-21T22:55:25Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-21T22:55:25Z] INFO    [dictation] <APP> statusChanged from=failed to=clearing-for-new source=startDictation-reset
+[2026-12-21T22:55:25Z] INFO    [dictation] <APP> dictationStarted fromURL=false appState=2 engineRunning=true
+[2026-12-21T22:55:25Z] DEBUG   [keyboard] <APP> action=sessionTiming details=purpose=backgroundSwitch bluetooth=true categoryMs=1 activeMs=0 inputMs=0
+[2026-12-21T22:55:27Z] DEBUG   [keyboard] <APP> action=requestedInputWait details=waitedMs=1509 ready=true route=BluetoothHFP available=MicrophoneBuiltIn,BluetoothHFP preferred=BluetoothHFP
+[2026-12-21T22:55:27Z] INFO    [audio] <APP> audioEngineStarted
+[2026-12-21T22:55:27Z] DEBUG   [keyboard] <APP> action=backgroundSwitched details=sessionMs=5 routeMs=1509 engineMs=14 totalMs=1529 route=BluetoothHFP available=MicrophoneBuiltIn,BluetoothHFP preferred=BluetoothHFP
+[2026-12-21T22:55:27Z] INFO    [dictation] <APP> statusChanged from=failed to=recording source=coordinator
+[2026-12-21T22:55:27Z] INFO    [audio] <APP> audioEngineStarted
+[2026-12-21T22:55:27Z] DEBUG   [keyboard] <APP> action=microphoneLive details=engineMs=14 firstSamplesMs=148 samples=1601
+[2026-12-21T22:55:31Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-21T22:55:34Z] INFO    [dictation] <APP> statusChanged from=transcribing to=failed source=coordinator
+[2026-12-21T22:55:35Z] DEBUG   [keyboard] <APP> action=sessionTiming details=purpose=afterDictation bluetooth=false categoryMs=7 activeMs=640 inputMs=0
+[2026-12-21T22:55:35Z] DEBUG   [keyboard] <APP> action=builtInRewarmed details=after=status-failed deactivateMs=619 sessionMs=651 engineMs=20 totalMs=1291 running=true route=MicrophoneBuiltIn available=MicrophoneBuiltIn preferred=none
+[2026-12-21T22:55:40Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-21T22:55:40Z] INFO    [dictation] <APP> statusChanged from=failed to=clearing-for-new source=startDictation-reset
+[2026-12-21T22:55:40Z] INFO    [dictation] <APP> dictationStarted fromURL=false appState=2 engineRunning=true
+[2026-12-21T22:55:40Z] DEBUG   [keyboard] <APP> action=backgroundSwitchFailed details=totalMs=4 error=audio session setCategory failed — OSStatus 560557684 '!int' route=MicrophoneBuiltIn available=MicrophoneBuiltIn preferred=none
+[2026-12-21T22:55:40Z] INFO    [audio] <APP> warmStateReleased idleSeconds=0 reason=bluetoothInput-switchFailed
+[2026-12-21T22:55:40Z] WARNING [dictation] <APP> dictationDeferred reason=background microphone switch refused, keyboard opens Dictus
+[2026-12-21T22:55:40Z] WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=786 status=requested
+[2026-12-21T22:55:40Z] INFO    [dictation] <APP> statusChanged from=failed to=clearing-for-new source=startDictation-reset
+[2026-12-21T22:55:40Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
+[2026-12-21T22:55:41Z] DEBUG   [keyboard] <APP> action=sessionTiming details=purpose=dictation bluetooth=false categoryMs=0 activeMs=614 inputMs=0
+[2026-12-21T22:55:41Z] INFO    [lifecycle] <APP> coldStartRetry keyboardStatus=requested
+[2026-12-21T22:55:41Z] INFO    [dictation] <APP> statusChanged from=failed to=clearing-for-new source=startDictation-reset
+[2026-12-21T22:55:41Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=0 engineRunning=false
+[2026-12-21T22:55:41Z] DEBUG   [keyboard] <APP> action=sessionTiming details=purpose=dictation bluetooth=true categoryMs=1 activeMs=0 inputMs=0
+[2026-12-21T22:55:43Z] DEBUG   [keyboard] <APP> action=requestedInputWait details=waitedMs=1501 ready=true route=BluetoothHFP available=MicrophoneBuiltIn,BluetoothHFP preferred=BluetoothHFP
+[2026-12-21T22:55:43Z] INFO    [audio] <APP> audioEngineStarted
+[2026-12-21T22:55:43Z] INFO    [dictation] <APP> statusChanged from=failed to=recording source=coordinator
+[2026-12-21T22:55:43Z] INFO    [audio] <APP> audioEngineStarted
+[2026-12-21T22:55:43Z] DEBUG   [keyboard] <APP> action=microphoneLive details=engineMs=12 firstSamplesMs=141 samples=1601

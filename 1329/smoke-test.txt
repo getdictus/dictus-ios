@@ -1,12 +1,26 @@
-[19:44:33] step 1 device
-[19:45:20] step 2 build
-[19:45:48] step 3 install and launch
-[19:45:54] step 4 liveness
-[19:45:56] step 5 navigation
-[19:46:08] step 6 full access
-[19:46:38] step 7 select the Dictus keyboard
-[19:47:08] step 8 tap the mic
-[19:47:12] step 9 assert the no-model failure
-[19:47:18] step 10 evidence
-[19:47:21] step 11 cleanup
-SMOKE PASS commit=92a144e4 device=26ED79BE-99EA-4919-9090-2EF2E8A8A510 runtime=iOS-26-5 iPhone-17
+Dictus simulator smoke test
+commit: 253342e8 (fix/1327-bluetooth-music-warm)
+xcode: Xcode 27.3 Build version 27C47 
+
+[23:56:59] step 1 device
+device: Dictus Smoke 1327 520B2A11-117B-4BF9-92BC-9EBFFD8AD508 (iOS-26-5 iPhone-17)
+[23:57:28] step 2 build
+[23:57:46] step 3 install and launch
+launched com.pivi.dictus pid 29165
+[23:57:52] step 4 liveness
+pid 29165 alive, appLaunched logged
+[23:57:54] step 5 navigation
+intro -> language -> intro
+[23:58:05] step 6 full access
+[23:58:34] step 7 select the Dictus keyboard
+DictusApp terminated: the mic tap will cold-start it
+[23:58:59] step 8 tap the mic
+[23:59:03] step 9 assert the no-model failure
+chain at log lines: tap 80, app launch 94, cold start 111, app failure 119, keyboard failure 116
+[23:59:07] step 10 evidence
+screenshots: /private/var/folders/_b/q29bwvcj7n15586gwdbqwnmc0000gn/T/dictus-smoke/20261221-235659-253342e8/keyboard.png /private/var/folders/_b/q29bwvcj7n15586gwdbqwnmc0000gn/T/dictus-smoke/20261221-235659-253342e8/final.png
+evidence: /private/var/folders/_b/q29bwvcj7n15586gwdbqwnmc0000gn/T/dictus-smoke/20261221-235659-253342e8/evidence.log
+[23:59:10] step 11 cleanup
+
+artifacts: /private/var/folders/_b/q29bwvcj7n15586gwdbqwnmc0000gn/T/dictus-smoke/20261221-235659-253342e8
+SMOKE PASS commit=253342e8 device=520B2A11-117B-4BF9-92BC-9EBFFD8AD508 runtime=iOS-26-5 iPhone-17

@@ -1,1 +1,15 @@
-	 Executed 5328 tests, with 9 tests skipped and 0 failures (0 unexpected) in 72.483 (72.792) seconds
+Test Case '-[DictusCoreTests.MicrophoneSwitchClaimTests testClaimedRequestWaitsUntilTheCeiling]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.MicrophoneSwitchClaimTests testClaimLeftByAnEarlierTapDoesNotHoldANewOne]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.MicrophoneSwitchClaimTests testRefusedSwitchOpensTheAppAtTheNextCheck]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.MicrophoneSwitchClaimTests testTapDuringTheReturnToTheBuiltInMicrophoneWaits]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.MicrophoneSwitchClaimTests testUnclaimedRequestOpensTheAppAsBefore]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.WarmEngineActionTests testBluetoothBurstSwitchesWarmEveryTime]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.WarmEngineActionTests testBluetoothDictationGoesBackToTheBuiltInMicrophoneAndStaysWarm]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.WarmEngineActionTests testForegroundAndNonBluetoothEndingsAreUnchanged]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.WarmEngineActionTests testImmediatelyStillReleasesAtTheHandOff]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.WarmEngineActionTests testOnlyAWarmBackgroundEngineInBluetoothModeSwitches]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.WarmEngineActionTests testOnlyBluetoothModeMixesInsteadOfDucking]' started.
+Test Case '-[DictusCoreTests.WarmEngineActionTests testOnlyBluetoothModeMixesInsteadOfDucking]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.WarmEngineActionTests testVoiceNotesAndMicrophonePreparationKeepTheirRules]' passed (0.000 seconds).
+	 Executed 5347 tests, with 9 tests skipped and 0 failures (0 unexpected) in 75.880 (76.281) seconds
+	 Executed 5347 tests, with 9 tests skipped and 0 failures (0 unexpected) in 75.880 (76.282) seconds

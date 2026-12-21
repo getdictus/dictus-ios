@@ -1,7 +1,0 @@
-DictusCoreTests/WarmEngineActionTests.swift:43: error: -[DictusCoreTests.WarmEngineActionTests testBluetoothBurstStartsWarmInsideTheHoldAndColdAfterIt] : XCTAssertEqual failed: ("release") is not equal to ("holdBluetooth")
-DictusCoreTests/WarmEngineActionTests.swift:44: error: -[DictusCoreTests.WarmEngineActionTests testBluetoothBurstStartsWarmInsideTheHoldAndColdAfterIt] : XCTAssertTrue failed - a tap inside the hold must not cold start
-DictusCoreTests/WarmEngineActionTests.swift:47: error: -[DictusCoreTests.WarmEngineActionTests testBluetoothBurstStartsWarmInsideTheHoldAndColdAfterIt] : XCTAssertEqual failed: ("restoreStandby(forVoiceNote: false)") is not equal to ("holdBluetooth")
-DictusCoreTests/WarmEngineActionTests.swift:48: error: -[DictusCoreTests.WarmEngineActionTests testBluetoothBurstStartsWarmInsideTheHoldAndColdAfterIt] : XCTAssertTrue failed
-	 Executed 5 tests, with 4 failures (0 unexpected) in 0.707 (0.708) seconds
-	 Executed 5 tests, with 4 failures (0 unexpected) in 0.707 (0.708) seconds
-	 Executed 5 tests, with 4 failures (0 unexpected) in 0.707 (0.709) seconds
