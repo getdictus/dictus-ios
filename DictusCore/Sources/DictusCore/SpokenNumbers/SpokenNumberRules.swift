@@ -183,7 +183,9 @@ struct SpokenNumberRules {
     private func isIdiom(_ piece: SpokenNumberPiece) -> Bool {
         lexicon.idioms.contains { idiom in
             let start = piece.range.lowerBound - idiom.numberAt
-            guard start >= 0, start + idiom.words.count <= words.count else { return false }
+            // The idiom covers the whole piece: "son trente et un mille euros" is 31 000.
+            guard start >= 0, start + idiom.words.count >= piece.range.upperBound,
+                  start + idiom.words.count <= words.count else { return false }
             return idiom.words.indices.allSatisfy { words[start + $0].key == idiom.words[$0] }
         }
     }
@@ -281,9 +283,29 @@ struct SpokenNumberRules {
         }
         let fraction = pieces(from: mark + 1)
         guard let last = fraction.last else { return nil }
+        let end = last.range.upperBound
+        // "two point five million": the scale closes the number, it is not a fractional
+        // digit (#1328 review: the pass wrote "2.5000000"). It stays a word, as in `rendered`.
+        let closing = words[end - 1]
+        if let scale = lexicon.scales[closing.key] {
+            let innerWords = (mark + 1)..<(end - 1)
+            let isPlainFraction = last.range.count >= 2 && last.value % scale == 0
+                && !innerWords.contains { lexicon.scales[words[$0].key] != nil || lexicon.hundreds.contains(words[$0].key) }
+            var percentEnd: Int?
+            if case let .percent(phraseEnd) = trigger(at: end) { percentEnd = phraseEnd }
+            guard isPlainFraction, percentEnd == nil else {
+                // "two point five hundred thousand", "deux virgule cinq millions pour cent":
+                // no digits say it better than the words, which stay as spoken, percent
+                // phrase included.
+                let keptEnd = percentEnd ?? end
+                return Rewrite(end: keptEnd, text: sentence.original(whole.range.lowerBound..<keptEnd))
+            }
+            let digits = (fraction.dropLast().map(\.value) + [last.value / scale]).map(String.init).joined()
+            return Rewrite(end: end, text: "\(whole.value)" + lexicon.decimalSeparator + digits + " " + closing.text)
+        }
         let digits = fraction.map { String($0.value) }.joined()
         let number = "\(whole.value)" + lexicon.decimalSeparator + digits
-        switch trigger(at: last.range.upperBound) {
+        switch trigger(at: end) {
         case let .percent(end):
             return Rewrite(end: end, text: number + lexicon.percentSign)
         case .kept:

@@ -161,6 +161,25 @@ final class SpokenNumbersTests: XCTestCase {
         assertFrench("j'en ai deux virgule trois aussi", "j'en ai deux virgule trois aussi")
     }
 
+    /// A scale word closes a decimal amount, it is never a fractional digit (#1328 review:
+    /// "two point five million dollars" was written "2.5000000 dollars").
+    func testDecimalsBeforeAScaleKeepTheScaleWord() {
+        assertEnglish("It costs two point five million dollars.", "It costs 2.5 million dollars.")
+        assertEnglish("two point five million people", "2.5 million people")
+        assertEnglish("one point two five billion", "1.25 billion")
+        assertEnglish("It costs two point five dollars.", "It costs 2.5 dollars.")
+        assertFrench("Ça coûte deux virgule cinq millions d'euros.", "Ça coûte 2,5 millions d'euros.")
+        assertFrench("deux virgule cinq milliards", "2,5 milliards")
+        assertFrench("deux virgule cinq kilos", "2,5 kilos")
+    }
+
+    /// No digits say a fraction holding hundreds or a second scale better than the words.
+    func testAnUnclearScaledDecimalStaysInWords() {
+        assertEnglish("two point five hundred thousand dollars", "two point five hundred thousand dollars")
+        assertEnglish("two point million dollars", "two point million dollars")
+        assertFrench("deux virgule cinq millions pour cent", "deux virgule cinq millions pour cent")
+    }
+
     func testFrenchPhoneNumbers() {
         assertFrench("zéro six douze trente-quatre cinquante-six soixante-dix-huit", "06 12 34 56 78")
         assertFrench("zéro un quarante-deux zéro cinq dix", "01 42 05 10")
@@ -380,6 +399,9 @@ final class SpokenNumbersTests: XCTestCase {
     func testThirtyOneOutsideTheIdiomIsConverted() {
         assertFrench("Il a trente et un ans.", "Il a 31 ans.")
         assertFrench("J'ai compté trente et un sons différents.", "J'ai compté 31 sons différents.")
+        // The idiom covers its own words only: a larger number starting there converts.
+        assertFrench("Il a gagné son trente et un mille euros.", "Il a gagné son 31 000 euros.")
+        assertFrench("Ils ont touché leur trente et un millions.", "Ils ont touché leur 31 millions.")
     }
 
     // MARK: - Which language the pass reads
