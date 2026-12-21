@@ -79,7 +79,7 @@ class DictationCoordinator: ObservableObject {
     /// Set by `startDictation` and read by `stopDictation`, which is the whole
     /// reason it exists: the two are seconds apart, `stopDictation` is reached
     /// identically from both origins, and the answer decides which process polishes.
-    private var dictationOrigin: DictationOrigin = .app
+    var dictationOrigin: DictationOrigin = .app
 
     /// The session whose polish DictusApp is waiting for the keyboard to finish
     /// (#361 decision 6), or nil when it is waiting for none.
@@ -583,7 +583,7 @@ class DictationCoordinator: ObservableObject {
                     return
                 }
 
-                self.releaseHeldEngineOnForeground()
+                if self.audioEngine.keepingVoiceNoteEngine { self.releaseWarmStateIfImmediate(after: "foreground") }
                 await self.warmUpEngineOnForeground()
             }
         }
@@ -693,7 +693,7 @@ class DictationCoordinator: ObservableObject {
         // to start will fail. The keyboard's fallback opens the URL scheme after 500ms.
         let appState = UIApplication.shared.applicationState
         let microphone = AudioInputPreference.current()
-        audioEngine.stopIfAnotherMicrophoneIsChosen(microphone)
+        let switching = prepareWarmEngine(audioEngine, for: microphone, fromURL: fromURL)
         if !fromURL && appState != .active && !audioEngine.isEngineRunning {
             PersistentLog.log(.dictationDeferred(reason: "no engine running, appState=\(appState.rawValue)"))
             return
@@ -760,7 +760,7 @@ class DictationCoordinator: ObservableObject {
         // host return reads it at its 250 ms ceiling, which in the capture lands before
         // `didBecomeActive` retries, so this call's own `'msrv'` is the only signal by then.
         preparingMicrophoneFor = dictationGeneration
-        let firstActivation = activateSessionAtStart(engine: audioEngine, microphone: microphone)
+        let firstActivation = activateSessionAtStart(engine: audioEngine, microphone: microphone, switching: switching)
 
         // The session these start paths belong to. `ensureMicrophonePermission` is
         // an await even when permission is already granted, so a cancel queued on
@@ -784,7 +784,8 @@ class DictationCoordinator: ObservableObject {
                     // engine of #60, arrived at from the other end.
                     guard mayReport(session, "warm start") else { return }
                     if microphone == .iPhone { try firstActivation.get() }
-                    try audioEngine.startRecording(microphone: microphone)
+                    guard try await startRecordingOnWarmEngine(
+                        audioEngine, microphone: microphone, switching: switching, session: session) else { return }
                     updateStatus(.recording)
                     LiveActivityManager.shared.transitionToRecording()
                     PersistentLog.log(.audioEngineStarted)
@@ -2065,16 +2066,7 @@ extension DictationCoordinator {
         audioEngine.leaveBluetoothInput(after: event, forVoiceNote: forVoiceNote)
     }
 
-    func holdBluetoothInput(after event: String) {
-        audioEngine.holdBluetoothInput(seconds: WarmEngineAction.bluetoothHoldSeconds, after: event)
-    }
-
-    /// A voice-note engine, or a held Bluetooth route (#1327) that should go back to A2DP
-    /// once the app is in front, is released here when the timeout is Immediately.
-    func releaseHeldEngineOnForeground() {
-        guard audioEngine.keepingVoiceNoteEngine || audioEngine.usesBluetoothInput else { return }
-        releaseWarmStateIfImmediate(after: "foreground")
-    }
+    func rewarmOnBuiltInMicrophone(after event: String) { audioEngine.rewarmOnBuiltInMicrophone(after: event) }
 
     /// The tail of `updateStatus`: tell the keyboard, then, when the dictation is over
     /// (failed, cancelled, dismissed), release the engine if the timeout is Immediately.

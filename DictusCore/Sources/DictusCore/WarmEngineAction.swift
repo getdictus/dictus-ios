@@ -12,24 +12,11 @@ public enum WarmEngineAction: Equatable, Sendable {
     case keep
     /// Go back to the standby session (A2DP, no HFP) and stay warm.
     case restoreStandby(forVoiceNote: Bool)
-    /// Keep the engine running on the Bluetooth microphone for `bluetoothHoldSeconds`,
-    /// then release it (#1327).
-    case holdBluetooth
+    /// Release the Bluetooth microphone and restart the engine, muted, on the built-in one
+    /// (#1327): the music goes back to A2DP and the next keyboard tap finds a warm engine.
+    case rewarmOnBuiltInMicrophone
     /// Stop the engine and deactivate the session.
     case release
-
-    /// How long a background Bluetooth dictation keeps the HFP route after it ends (#1327).
-    ///
-    /// WHY a hold at all: from the background iOS refuses a category change (#925) and the
-    /// restart of a stopped input (#430), and moving the input off HFP changes its format and
-    /// stops the engine. So the only warm Bluetooth start from the keyboard is one where the
-    /// engine is still running on HFP at the tap. Releasing right away (what #1317 shipped)
-    /// gives the music back but makes every dictation a cold start through DictusApp.
-    ///
-    /// WHY this short: while HFP is held the music stays in call quality. Twenty seconds
-    /// covers the gaps of a burst (1 to 10 s between the text landing and the next tap in
-    /// the 2026-12-21 device log) and gives the music back soon after the last take.
-    public static let bluetoothHoldSeconds: TimeInterval = 20
 
     /// - Parameters:
     ///   - immediate: the inactivity timeout is Immediately.
@@ -45,9 +32,8 @@ public enum WarmEngineAction: Equatable, Sendable {
         if voiceNotesRunning {
             return foreground || usesBluetoothInput ? .restoreStandby(forVoiceNote: true) : .keep
         }
-        // In the background HFP cannot be left in place (#925): hold it briefly, or release
-        // at once when the user asked for no warm engine at all.
-        if usesBluetoothInput && !foreground { return immediate ? .release : .holdBluetooth }
+        // HFP is never kept between dictations: it holds the music in call quality.
+        if usesBluetoothInput && !foreground { return immediate ? .release : .rewarmOnBuiltInMicrophone }
         return immediate ? .release : .restoreStandby(forVoiceNote: false)
     }
 }

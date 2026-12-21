@@ -30,37 +30,26 @@ extension UnifiedAudioEngine {
     ///   resume, which re-arms the window the interruption cut short (#353): the release
     ///   then fires at that window's deadline, and the anchor the wall-clock backstop and
     ///   `warmStateReleased idleSeconds` read stays the original one.
-    /// - Parameter hold: a window that replaces the user's timeout, and the release reason to
-    ///   log when it runs out. Only the Bluetooth hold uses it (#1327).
-    func scheduleIdleRelease(
-        context: String, idleSince: Date = Date(), hold: (seconds: TimeInterval, reason: String)? = nil
-    ) {
+    func scheduleIdleRelease(context: String, idleSince: Date = Date()) {
         cancelIdleRelease()
         guard !keepingVoiceNoteEngine else { return }
         lastIdleStartTime = idleSince
         let option = WarmEngineTimeout.option()
-        let bluetoothHold = hold.map { BluetoothHold(armedAt: idleSince, seconds: $0.seconds) }
-        armedBluetoothHold = bluetoothHold
-        let window = hold.map(\.seconds) ?? option.idleTimerInterval
-        armedIdleReleaseInterval = window
+        armedIdleReleaseInterval = option.idleTimerInterval
         PersistentLog.log(.idleReleaseArmed(
-            option: hold == nil ? option.rawValue : "bluetoothHold",
-            timerSeconds: window.map { Int($0) },
+            option: option.rawValue,
+            timerSeconds: option.idleTimerInterval.map { Int($0) },
             context: context
         ))
-        guard let interval = window else { return }
+        guard let interval = option.idleTimerInterval else { return }
 
-        let reason = hold?.reason ?? "idleTimeout"
         let work = DispatchWorkItem { [weak self] in
             MainActor.assumeIsolated {
-                // A hold the next dictation replaced has no say at its old deadline (#1327).
-                guard let self, self.armedBluetoothHold == bluetoothHold else { return }
-                self.releaseWarmState(reason: reason)
+                self?.releaseWarmState(reason: "idleTimeout")
             }
         }
         idleReleaseWorkItem = work
-        let remaining = bluetoothHold?.remaining(at: Date())
-            ?? max(0, interval - Date().timeIntervalSince(idleSince))
+        let remaining = max(0, interval - Date().timeIntervalSince(idleSince))
         DispatchQueue.main.asyncAfter(deadline: .now() + remaining, execute: work)
     }
 
@@ -76,18 +65,9 @@ extension UnifiedAudioEngine {
     ///
     /// Under Unlimited no timer is armed, so there is nothing to push back and the
     /// engine stays warm anyway.
-    ///
-    /// A Bluetooth hold is not pushed back (#1327): the user's timeout would keep the music
-    /// in call quality for minutes. The queue takes the engine onto the standby input
-    /// instead, as when a dictation ends while voice notes run.
     func extendWarmWindow() {
-        switch BluetoothHold.voiceNoteJoins(releaseArmed: idleReleaseWorkItem != nil, hold: armedBluetoothHold) {
-        case .nothing: return
-        case .extendTimeout: scheduleIdleRelease(context: "voiceNote")
-        case .leaveBluetoothForVoiceNote:
-            cancelIdleRelease()
-            leaveBluetoothInput(after: "voiceNoteJoinedHold", forVoiceNote: true)
-        }
+        guard idleReleaseWorkItem != nil else { return }
+        scheduleIdleRelease(context: "voiceNote")
     }
 
     /// Apply a changed inactivity timeout to the warm-idle engine (#380): re-arm the
@@ -120,6 +100,5 @@ extension UnifiedAudioEngine {
         idleReleaseWorkItem?.cancel()
         idleReleaseWorkItem = nil
         lastIdleStartTime = nil
-        armedBluetoothHold = nil
     }
 }

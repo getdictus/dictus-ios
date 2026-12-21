@@ -47,7 +47,16 @@ extension DictationCoordinator {
     /// 250 ms ceiling lands in between (measured: `via=ceiling` before the retry's own
     /// activation line), so this first refusal is all it has to go on. A warm engine never
     /// recovers: its running engine means the session is up.
-    func activateSessionAtStart(engine: UnifiedAudioEngine, microphone: AudioInputPreference) -> Result<Void, Error> {
+    ///
+    /// A start `switching` microphones in the background configures its session during the
+    /// switch, so it only claims the request here (#1327).
+    func activateSessionAtStart(
+        engine: UnifiedAudioEngine, microphone: AudioInputPreference, switching: Bool
+    ) -> Result<Void, Error> {
+        guard !switching else {
+            claimMicrophoneSwitch()
+            return .success(())
+        }
         let activation = Result { try engine.configureAudioSession(for: .dictation, microphone: microphone) }
         // A Bluetooth microphone takes longer to come up than the host return's ceiling, so
         // that start holds the foreground like a recovering one (#1287). The setting and not
@@ -58,6 +67,55 @@ extension DictationCoordinator {
                     after: activation, mediaServicesLost: engine.mediaServicesLost,
                     preferredInputPending: engine.preferredInputPending))
         return activation
+    }
+
+    /// Get the warm engine ready for `microphone`: stopped if it would record from another
+    /// one, unless this start moves it to the Bluetooth microphone from the background
+    /// (#1327). A URL start is on its way to the front and never does.
+    ///
+    /// - Returns: whether the start switches microphones in the background.
+    func prepareWarmEngine(
+        _ engine: UnifiedAudioEngine, for microphone: AudioInputPreference, fromURL: Bool
+    ) -> Bool {
+        let switching = microphone.switchesWarmEngineInBackground(
+            engineRunning: engine.isEngineRunning,
+            inBackground: !fromURL && UIApplication.shared.applicationState == .background,
+            isRecording: engine.isRecording,
+            onBluetoothInput: engine.usesBluetoothInput && !engine.keepingVoiceNoteEngine)
+        if !switching { engine.stopIfAnotherMicrophoneIsChosen(microphone) }
+        return switching
+    }
+
+    /// Claim the keyboard's request before the switch: it outlasts the 500 ms after which the
+    /// keyboard would open DictusApp.
+    private func claimMicrophoneSwitch() {
+        if dictationOrigin == .keyboard { MicrophoneSwitchClaim.claim(in: defaults) }
+    }
+
+    /// Start recording on the warm engine, moving it to the Bluetooth microphone first when
+    /// `switching`. A refused switch gives a keyboard request back to the keyboard, which then
+    /// opens DictusApp, the start this replaces; any other origin gets the error.
+    ///
+    /// - Returns: `true` once recording, `false` to drop the start silently.
+    func startRecordingOnWarmEngine(
+        _ engine: UnifiedAudioEngine, microphone: AudioInputPreference, switching: Bool, session: Int
+    ) async throws -> Bool {
+        guard switching else {
+            try engine.startRecording(microphone: microphone)
+            return true
+        }
+        // Between the two microphones the engine is stopped, and only it keeps the process awake.
+        beginColdStartAssertion()
+        defer { if dictationGeneration == session { endColdStartAssertion(reason: "microphone-switch-over") } }
+        do {
+            return try await engine.startRecordingOnBluetoothInBackground(
+                ownsSession: { self.preparingMicrophoneFor == session && self.dictationGeneration == session })
+        } catch {
+            guard dictationOrigin == .keyboard, dictationGeneration == session else { throw error }
+            PersistentLog.log(.dictationDeferred(reason: "background microphone switch refused, keyboard opens Dictus"))
+            MicrophoneSwitchClaim.end(in: defaults)
+            return false
+        }
     }
 
     /// Make sure the audio session is active before a cold start reaches the engine.

@@ -1497,37 +1497,7 @@ class KeyboardState: ObservableObject {
         // Fallback: if app didn't respond (not running), open URL to launch it.
         // We check after 500ms whether status progressed past .requested.
         // If the app handled the notification, status will be .recording by now.
-        let darwinPostTime = Date()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-            guard let self = self else { return }
-            let elapsedMs = Int(Date().timeIntervalSince(darwinPostTime) * 1000)
-            if self.dictationStatus == .requested {
-                if let deferral = self.preparationDeferral() {
-                    self.forceResetToIdle()
-                    self.deferRecordingForModelPreparation(
-                        reason: "model became unready before fallback URL (\(deferral))"
-                    )
-                    return
-                }
-                PersistentLog.log(.coldStartDarwinFallback(
-                    elapsedMs: elapsedMs,
-                    status: self.dictationStatus.rawValue
-                ))
-                self.logProbe("fallbackOpenURL", details: self.sessionDetails())
-                // App didn't respond — not running. Open URL to launch it.
-                //
-                // The host resolved at the tap rides along as `&hostId=` (#23), and is
-                // consumed here so it cannot be reused by a later hand-off. A nil host
-                // simply omits the parameter and the app shows the swipe-back overlay,
-                // which is what it does today.
-                let hostId = self.pendingHostId
-                self.pendingHostId = nil
-                guard let url = KeyboardDictationURL.dictationURL(intent: .record, hostId: hostId) else {
-                    return
-                }
-                self.openDictusURL(url)
-            }
-        }
+        openDictusUnlessAnswered(request: activeSessionID, tappedAt: Date(), after: 0.5)
     }
 
     /// Open Dictus without creating a recording request. The user explicitly
@@ -1583,6 +1553,56 @@ class KeyboardState: ObservableObject {
             middle,
             last
         )
+    }
+}
+
+// MARK: - Opening Dictus when nobody answers the tap
+
+private extension KeyboardState {
+
+    /// The fallback of a mic tap: `delay` seconds from now, open DictusApp if the request is
+    /// still unanswered. While DictusApp says it is moving to the Bluetooth microphone
+    /// (#1327), ask again instead; a switch iOS refuses ends that wait at once.
+    func openDictusUnlessAnswered(request: String?, tappedAt: Date, after delay: TimeInterval) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+            guard let self, self.dictationStatus == .requested else { return }
+            // A newer tap has its own countdown.
+            if let current = self.activeSessionID, current != request { return }
+            let elapsed = Date().timeIntervalSince(tappedAt)
+            if let deferral = self.preparationDeferral() {
+                self.forceResetToIdle()
+                self.deferRecordingForModelPreparation(
+                    reason: "model became unready before fallback URL (\(deferral))"
+                )
+                return
+            }
+            self.defaults.synchronize()
+            if MicrophoneSwitchClaim.keyboardStep(in: self.defaults, elapsed: elapsed) == .wait {
+                self.openDictusUnlessAnswered(
+                    request: request, tappedAt: tappedAt, after: MicrophoneSwitchClaim.pollSeconds)
+                return
+            }
+            PersistentLog.log(.coldStartDarwinFallback(
+                elapsedMs: Int(elapsed * 1000),
+                status: self.dictationStatus.rawValue
+            ))
+            self.logProbe("fallbackOpenURL", details: self.sessionDetails())
+            // The watchdog has been counting since the tap: a start that waited gets the
+            // full delay again for the app to open.
+            self.startWatchdog()
+            // App didn't respond — not running. Open URL to launch it.
+            //
+            // The host resolved at the tap rides along as `&hostId=` (#23), and is
+            // consumed here so it cannot be reused by a later hand-off. A nil host
+            // simply omits the parameter and the app shows the swipe-back overlay,
+            // which is what it does today.
+            let hostId = self.pendingHostId
+            self.pendingHostId = nil
+            guard let url = KeyboardDictationURL.dictationURL(intent: .record, hostId: hostId) else {
+                return
+            }
+            self.openDictusURL(url)
+        }
     }
 }
 

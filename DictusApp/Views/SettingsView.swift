@@ -765,12 +765,7 @@ struct SettingsView: View {
         case .iPhone:
             return "Always uses the built-in microphone, even in CarPlay."
         case .bluetooth:
-            return """
-                Uses your AirPods, headset or Bluetooth car. Music drops in quality while you dictate and for 20 \
-                seconds after, and a keyboard dictation within those 20 seconds starts without opening Dictus. \
-                With the Immediately inactivity timeout, music comes back at once and each keyboard dictation \
-                opens Dictus for a moment.
-                """
+            return "Uses your AirPods, headset or Bluetooth car. Dictation takes longer to start, and music drops in quality while you dictate."
         }
     }
 

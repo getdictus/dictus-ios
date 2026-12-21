@@ -71,6 +71,27 @@ public enum AudioInputPreference: String, CaseIterable, Sendable {
     }
 }
 
+extension AudioInputPreference {
+    /// Whether a start moves the warm engine to the Bluetooth microphone from the background,
+    /// instead of releasing it and letting the keyboard open DictusApp (#1327).
+    ///
+    /// Only the background needs it: in front the ordinary start reconfigures the session.
+    /// An engine still on the Bluetooth microphone (a tap before the hand-off ended) starts
+    /// as it is.
+    public func switchesWarmEngineInBackground(
+        engineRunning: Bool, inBackground: Bool, isRecording: Bool, onBluetoothInput: Bool
+    ) -> Bool {
+        self == .bluetooth && engineRunning && inBackground && !isRecording && !onBluetoothInput
+    }
+
+    /// Whether the session mixes with other audio rather than ducking it (#1327).
+    ///
+    /// WHY Bluetooth only: ducking interrupts other apps, which iOS refuses to an app in the
+    /// background (`'!int'`, #925), and this choice is the one whose session has to change
+    /// there. The idea comes from Hex, which moves its warm session the same way.
+    public var mixesWithOtherAudio: Bool { self == .bluetooth }
+}
+
 /// The audio session's route, as port type raw values.
 public struct AudioRouteSnapshot: Equatable, Sendable {
     public let inputs: [String]

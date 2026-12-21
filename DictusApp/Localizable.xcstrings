@@ -8267,25 +8267,25 @@
         }
       }
     },
-    "Uses your AirPods, headset or Bluetooth car. Music drops in quality while you dictate and for 20 seconds after, and a keyboard dictation within those 20 seconds starts without opening Dictus. With the Immediately inactivity timeout, music comes back at once and each keyboard dictation opens Dictus for a moment." : {
+    "Uses your AirPods, headset or Bluetooth car. Dictation takes longer to start, and music drops in quality while you dictate." : {
       "comment" : "Caption under the microphone picker when Bluetooth is selected (#1287).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nutzt deine AirPods, dein Headset oder dein Auto über Bluetooth. Musik klingt beim Diktieren und 20 Sekunden danach schlechter, und ein Diktat über die Tastatur innerhalb dieser 20 Sekunden startet, ohne Dictus zu öffnen. Mit der Inaktivitätszeit „Sofort“ ist die Musik gleich wieder da, und jedes Diktat über die Tastatur öffnet Dictus kurz."
+            "value" : "Nutzt deine AirPods, dein Headset oder dein Auto über Bluetooth. Das Diktat startet langsamer, und Musik klingt beim Diktieren schlechter."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usa tus AirPods, tus auriculares o tu coche por Bluetooth. La música pierde calidad mientras dictas y durante 20 segundos después, y un dictado desde el teclado dentro de esos 20 segundos empieza sin abrir Dictus. Con el tiempo de inactividad «Inmediatamente», la música vuelve al instante y cada dictado desde el teclado abre Dictus un momento."
+            "value" : "Usa tus AirPods, tus auriculares o tu coche por Bluetooth. El dictado tarda más en empezar y la música pierde calidad mientras dictas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utilise vos AirPods, votre casque ou votre voiture en Bluetooth. La musique perd en qualité pendant la dictée et 20 secondes après, et une dictée au clavier dans ces 20 secondes démarre sans ouvrir Dictus. Avec le délai d’inactivité « Immédiatement », la musique revient tout de suite et chaque dictée au clavier ouvre Dictus un instant."
+            "value" : "Utilise vos AirPods, votre casque ou votre voiture en Bluetooth. La dictée met plus de temps à démarrer, et la musique perd en qualité pendant que vous dictez."
           }
         }
       }

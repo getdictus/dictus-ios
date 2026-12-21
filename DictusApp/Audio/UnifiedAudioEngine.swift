@@ -343,15 +343,6 @@ class UnifiedAudioEngine: ObservableObject {
     /// after the user changed the setting. Nil is Unlimited: nothing is ever due.
     var armedIdleReleaseInterval: TimeInterval?
 
-    /// The Bluetooth hold the armed release belongs to, nil for the user's timeout (#1327).
-    /// The release work checks it is still this one, and a voice note reads it so it never
-    /// stretches the hold to the user's timeout.
-    var armedBluetoothHold: BluetoothHold?
-
-    /// The hold an interruption cut short, kept for its resume: `cancelIdleRelease` clears
-    /// `armedBluetoothHold`, and the resume must re-arm the kind of release it found.
-    private var interruptedBluetoothHold: BluetoothHold?
-
     /// Sample gating flag read from the audio thread.
     /// WHY nonisolated(unsafe): Read from audio callback thread (single reader pattern).
     /// Written from main thread via startRecording()/collectSamples()/deactivateSession().
@@ -735,16 +726,25 @@ class UnifiedAudioEngine: ObservableObject {
         for purpose: AudioSessionPurpose = .standby, microphone: AudioInputPreference = .current()
     ) throws {
         let session = AVAudioSession.sharedInstance()
+        let started = ProcessInfo.processInfo.systemUptime
         let bluetooth = wantsBluetoothInput(for: purpose, microphone: microphone)
-        if !sessionConfigured || session.category != .playAndRecord || bluetooth != usesBluetoothInput {
+        let mixing = bluetooth || microphone.mixesWithOtherAudio
+        // The choice also decides whether music is ducked or mixed (#1327). Applied only to a
+        // stopped engine in front: changing the options under a running one can stop it.
+        let otherMix = !engine.isRunning && UIApplication.shared.applicationState == .active
+            && session.categoryOptions.contains(.duckOthers) == mixing
+        if !sessionConfigured || session.category != .playAndRecord || bluetooth != usesBluetoothInput || otherMix {
             // The node keeps the format of the route it was built on, and HFP has another one.
             if bluetooth != usesBluetoothInput { replaceEngine() }
             try activationStep(.setCategory) {
-                try session.setCategory(.playAndRecord, options: Self.categoryOptions(bluetoothInput: bluetooth))
+                try session.setCategory(
+                    .playAndRecord, options: Self.categoryOptions(bluetoothInput: bluetooth, mixing: mixing))
             }
             usesBluetoothInput = bluetooth
         }
+        let categorySet = ProcessInfo.processInfo.systemUptime
         try activationStep(.setActive) { try session.setActive(true) }
+        let activated = ProcessInfo.processInfo.systemUptime
         sessionConfigured = true
         // An activation that worked means the audio server is up. Without this, a loss that
         // iOS never followed with a reset would keep the flag raised for the life of the
@@ -752,6 +752,9 @@ class UnifiedAudioEngine: ObservableObject {
         mediaServicesLost = false
 
         let requested = try requestInput(for: microphone)
+        if microphone == .bluetooth || bluetooth {
+            logSessionTiming(purpose: purpose, started: started, category: categorySet, active: activated)
+        }
         PersistentLog.log(.audioSessionConfigured(
             category: "playAndRecord", purpose: purpose.rawValue, microphone: microphone.rawValue,
             requestedInput: requested ?? "none", route: portList(session.currentRoute.inputs)
@@ -828,6 +831,8 @@ class UnifiedAudioEngine: ObservableObject {
     /// WHY mute instead of stopping the engine: the warm engine is what lets a keyboard
     /// press start a dictation from the background (#106), and a stopped input cannot be
     /// started again from there: E1 measured `kAUStartIO 'what'` for every mode that tried.
+    /// The Bluetooth choice tries again on a mixing session (#1327), and falls back to the
+    /// foreground if iOS refuses.
     /// A running, muted input kept the engine warm with no orange indicator on device
     /// (E1, 10/10 starts, 47-113 ms from press to first sample). Apple does not document
     /// the indicator side of this, so the device test is what proves it.
@@ -985,6 +990,7 @@ class UnifiedAudioEngine: ObservableObject {
         // WHY it is the very first statement: `cancelIdleRelease()` below drops the timer
         // that bounds a warm engine (#256). Throwing after it would leave the engine warm
         // with nothing armed to release it.
+        let started = ProcessInfo.processInfo.systemUptime
         try refuseIfACallHoldsTheMicrophone()
 
         // Unmute before anything can record (#430). A warm engine is muted while idle,
@@ -1021,6 +1027,7 @@ class UnifiedAudioEngine: ObservableObject {
         // one that matters most, because it is the moment iOS starts treating us
         // as actively recording (issue #293).
         applyHapticsAllowance(context: "startRecording")
+        logBluetoothStart(from: started)
     }
 
     /// Collect recorded samples WITHOUT stopping the engine.
@@ -1200,7 +1207,6 @@ class UnifiedAudioEngine: ObservableObject {
         // the next dictation builds, after `startRecording` could no longer reach it.
         idleReleaseWorkItem?.cancel()
         idleReleaseWorkItem = nil
-        armedBluetoothHold = nil
 
         PersistentLog.log(.warmStateReleased(idleSeconds: idleSeconds, reason: reason))
 
@@ -1993,9 +1999,7 @@ extension UnifiedAudioEngine: InterruptionResumeTarget {
         isInterrupted = true
         isRecording = false
         isRecordingFlag = false
-        let hold = armedBluetoothHold
         cancelIdleRelease()
-        interruptedBluetoothHold = hold
 
         // Stop the engine so the next start() reinstalls the tap with a fresh
         // hardware format. Don't deactivate the session — iOS will do that for us
@@ -2039,22 +2043,9 @@ extension UnifiedAudioEngine: InterruptionResumeTarget {
     }
 
     /// Re-arms from the window's original start; the window itself is the inactivity
-    /// setting (#380), the same one `engineStateForInterruption` reported, except for a
-    /// Bluetooth hold the interruption cut short, which keeps its short window so the music
-    /// still comes back (#1327), or hands off to a voice note that started meanwhile.
+    /// setting (#380), the same one `engineStateForInterruption` reported.
     func armIdleRelease(idleSince: Date, interval: TimeInterval) {
-        let interrupted = interruptedBluetoothHold
-        interruptedBluetoothHold = nil
-        switch BluetoothHold.onResume(
-            interruptedHold: interrupted, voiceNotesRunning: VoiceNoteProcessor.shared.isRunning
-        ) {
-        case .timeout:
-            scheduleIdleRelease(context: "interruptionResume", idleSince: idleSince)
-        case .hold:
-            scheduleIdleRelease(context: "interruptionResume", idleSince: idleSince, hold: (interval, "bluetoothHoldEnded"))
-        case .leaveBluetoothForVoiceNote:
-            leaveBluetoothInput(after: "interruptionResume", forVoiceNote: true)
-        }
+        scheduleIdleRelease(context: "interruptionResume", idleSince: idleSince)
     }
 
     /// Stands for Unlimited's missing deadline in an interruption's standby window.
