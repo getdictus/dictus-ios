@@ -104,6 +104,20 @@ final class DeviceOutlineGeometryTests: XCTestCase {
         XCTAssertEqual(DeviceOutline(window: homeButton).cornerRadii, .init(all: 0))
     }
 
+    /// #1327: the swipe-back screen drew a square rectangle on a cold start from the
+    /// keyboard. Zero radii on a home-indicator screen are a reading taken too early.
+    func test_zeroCornersOnAHomeIndicatorScreen_areEstimated_notDrawnSquare() {
+        let early = WindowShape(
+            size: CGSize(width: 430, height: 932), safeArea: .init(top: 59, bottom: 34),
+            cornerRadii: .init(all: 0))
+        XCTAssertEqual(DeviceOutline(window: early).cornerRadii.topLeft, 430 * 0.154, accuracy: 0.001)
+
+        // A Home-button screen is square, and says so.
+        let homeButton = WindowShape(
+            size: CGSize(width: 375, height: 667), safeArea: .init(top: 20), cornerRadii: .init(all: 0))
+        XCTAssertEqual(DeviceOutline(window: homeButton).cornerRadii, .init(all: 0))
+    }
+
     func test_outlineIsConcentric_oneBezelOut() {
         let outline = DeviceOutline(window: duoClosed)
         let scale: CGFloat = 0.5
