@@ -1,28 +1,28 @@
 Dictus simulator smoke test
-commit: 26d56619 (fix/899-msrv-retry-after-reset)
+commit: d00bab92 (fix/899-msrv-retry-after-reset)
 xcode: Xcode 27.3 Build version 27C47 
 frontmost app at start: OpenBot
-[16:25:33] step 1 device
-device: Dictus Smoke 899 E286AE23-0362-4366-A3F2-87EEEE275583 (iOS-26-5 iPhone-17)
-[16:25:57] step 2 build
-[16:26:20] step 3 install and launch
-launched com.pivi.dictus pid 21966
-[16:26:24] step 4 liveness
-pid 21966 alive, appLaunched logged
-[16:26:26] step 5 navigation
+[16:37:49] step 1 device
+device: Dictus Smoke 899 E8642A8A-B5FC-4DAD-A174-9915B89FDAC5 (iOS-26-5 iPhone-17)
+[16:38:13] step 2 build
+[16:38:32] step 3 install and launch
+launched com.pivi.dictus pid 36912
+[16:38:37] step 4 liveness
+pid 36912 alive, appLaunched logged
+[16:38:39] step 5 navigation
 intro -> language -> intro
-[16:26:35] step 6 full access
-[16:27:04] step 7 select the Dictus keyboard
+[16:38:48] step 6 full access
+[16:39:16] step 7 select the Dictus keyboard
 DictusApp terminated: the mic tap will cold-start it
-repro: DictusApp pid 24760 frozen, cancel for request OLD1 raised and posted
-[16:27:29] step 8 tap the mic
+repro: DictusApp pid 39666 frozen, cancel for request OLD1 raised and posted
+[16:39:41] step 8 tap the mic
 repro: DictusApp thawed
-[16:27:33] step 9 assert the no-model failure
-chain at log lines: tap 107, cancelIgnored 121, app failure 137, keyboard failure 138
-[16:27:36] step 10 evidence
-screenshots: /private/tmp/claude-501/-Users-pierreviviere--t3-worktrees-dictus-fix-899-msrv-retry-afte-2eaa745f2c97fc6a/baf2ca2f-38f1-4b71-9385-5bab051bb3a9/scratchpad/repro4/20261221-162533-26d56619/keyboard.png /private/tmp/claude-501/-Users-pierreviviere--t3-worktrees-dictus-fix-899-msrv-retry-afte-2eaa745f2c97fc6a/baf2ca2f-38f1-4b71-9385-5bab051bb3a9/scratchpad/repro4/20261221-162533-26d56619/final.png
-evidence: /private/tmp/claude-501/-Users-pierreviviere--t3-worktrees-dictus-fix-899-msrv-retry-afte-2eaa745f2c97fc6a/baf2ca2f-38f1-4b71-9385-5bab051bb3a9/scratchpad/repro4/20261221-162533-26d56619/evidence.log
-[16:27:38] step 11 cleanup
+[16:39:45] step 9 assert the no-model failure
+chain at log lines: tap 107, cancelIgnored 121, app failure 138, keyboard failure 137
+[16:39:48] step 10 evidence
+screenshots: /private/tmp/claude-501/-Users-pierreviviere--t3-worktrees-dictus-fix-899-msrv-retry-afte-2eaa745f2c97fc6a/baf2ca2f-38f1-4b71-9385-5bab051bb3a9/scratchpad/repro5/20261221-163749-d00bab92/keyboard.png /private/tmp/claude-501/-Users-pierreviviere--t3-worktrees-dictus-fix-899-msrv-retry-afte-2eaa745f2c97fc6a/baf2ca2f-38f1-4b71-9385-5bab051bb3a9/scratchpad/repro5/20261221-163749-d00bab92/final.png
+evidence: /private/tmp/claude-501/-Users-pierreviviere--t3-worktrees-dictus-fix-899-msrv-retry-afte-2eaa745f2c97fc6a/baf2ca2f-38f1-4b71-9385-5bab051bb3a9/scratchpad/repro5/20261221-163749-d00bab92/evidence.log
+[16:39:50] step 11 cleanup
 frontmost app at end: OpenBot
-artifacts: /private/tmp/claude-501/-Users-pierreviviere--t3-worktrees-dictus-fix-899-msrv-retry-afte-2eaa745f2c97fc6a/baf2ca2f-38f1-4b71-9385-5bab051bb3a9/scratchpad/repro4/20261221-162533-26d56619
-SMOKE PASS commit=26d56619 device=E286AE23-0362-4366-A3F2-87EEEE275583 runtime=iOS-26-5 iPhone-17
+artifacts: /private/tmp/claude-501/-Users-pierreviviere--t3-worktrees-dictus-fix-899-msrv-retry-afte-2eaa745f2c97fc6a/baf2ca2f-38f1-4b71-9385-5bab051bb3a9/scratchpad/repro5/20261221-163749-d00bab92
+SMOKE PASS commit=d00bab92 device=E8642A8A-B5FC-4DAD-A174-9915B89FDAC5 runtime=iOS-26-5 iPhone-17

@@ -1,0 +1,8 @@
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testACancelOnTheLatestRequestPublishesIdle]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testACancelOnTheLatestRequestPublishesIdle]' passed (0.119 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testALateCancelEndsA1AndPublishesOnlyRequestedForA2]' started.
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testALateCancelEndsA1AndPublishesOnlyRequestedForA2]' passed (0.035 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.154 (0.155) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.154 (0.155) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.154 (0.156) seconds
+** TEST SUCCEEDED **

@@ -1,58 +1,58 @@
-[2026-12-21T15:27:28Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=C9A589E5 action=viewDidAppear_settled details=inputBounds=402x461 viewBounds=402x461 keyboardFrame=402x216 hostingFrame=402x52 hostingConst=52.0 heightConst=268.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=30
-[2026-12-21T15:27:28Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=C9A589E5 action=inputContext_settled details=fullAccess=true kbAppear=2 live=1
-[2026-12-21T15:27:28Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=C9A589E5 action=layoutSnapshot_500ms details=inputBounds=402x268 viewBounds=402x268 keyboardFrame=402x216 hostingFrame=402x52 hostingConst=52.0 heightConst=268.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=32
-[2026-12-21T15:27:29Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=C9A589E5 action=layoutSnapshot_1000ms details=inputBounds=402x268 viewBounds=402x268 keyboardFrame=402x216 hostingFrame=402x52 hostingConst=52.0 heightConst=268.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=32
-[2026-12-21T15:27:30Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=C9A589E5 action=layoutSnapshot_2000ms details=inputBounds=402x268 viewBounds=402x268 keyboardFrame=402x216 hostingFrame=402x52 hostingConst=52.0 heightConst=268.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=32
-[2026-12-21T15:27:32Z] NOTICE  [keyboard] <KBD> hostReturn hostId=com.apple.mobilesafari outcome=tap-resolved hostPid=24804 arbiterSays=com.apple.mobilesafari@pid24804
-[2026-12-21T15:27:32Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=A7D4CF94 action=startRecording details=sessionID=A21F8330 status=idle energyCount=0
-[2026-12-21T15:27:32Z] INFO    [keyboard] <KBD> keyboardMicTapped
-[2026-12-21T15:27:32Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=A7D4CF94 action=markRequested details=sessionID=A21F8330 status=idle energyCount=0
-[2026-12-21T15:27:32Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=C9A589E5 action=dictStatusChange_enter details=status=requested mode=recording hasAppeared=true oldHosting=52.0 activeID=C9A589E5
-[2026-12-21T15:27:32Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=C9A589E5 action=hostingSet_recording details=old=52.0 new=268.0 status=requested mode=recording
-[2026-12-21T15:27:32Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
-[2026-12-21T15:27:32Z] INFO    [keyboard] <KBD> overlayShown status=requested
-[2026-12-21T15:27:32Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardRootView instanceID=F71DCC98 action=showsOverlayChanged details=isShowing=true mode=recording status=requested visible=true owner=C9A589E5 controllerID=C9A589E5
-[2026-12-21T15:27:32Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=B7F7DBAB action=onAppear details=status=idle energyCount=0 controllerID=C9A589E5
-[2026-12-21T15:27:32Z] INFO    [keyboard] <KBD> overlayBodyEvaluated status=idle showsOverlay=true energyCount=0
-[2026-12-21T15:27:32Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=B7F7DBAB action=statusChanged details=newStatus=requested energyCount=0
-[2026-12-21T15:27:33Z] WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=518 status=requested
-[2026-12-21T15:27:33Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=A7D4CF94 action=fallbackOpenURL details=sessionID=A21F8330 status=requested energyCount=0
-[2026-12-21T15:27:33Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=A7D4CF94 action=extensionURLFallback details=extensionContext.open returned false
-[2026-12-21T15:27:33Z] DEBUG   [keyboard] <APP> diagnosticProbe component=KeyboardSignal instanceID=cancel action=cancelIgnored details=reason=superseded cancelled=OLD1 latest=A21F8330
-[2026-12-21T15:27:33Z] DEBUG   [audio] <APP> engineDarwinStartReceived appState=2 engineRunning=false
-[2026-12-21T15:27:33Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
-[2026-12-21T15:27:33Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=A7D4CF94 action=receivedDarwinStatusChanged details=
-[2026-12-21T15:27:33Z] WARNING [dictation] <APP> dictationDeferred reason=no engine running, appState=2
-[2026-12-21T15:27:33Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=A7D4CF94 action=refreshFromDefaults details=storedStatus=failed visible=true sessionID=A21F8330 status=requested energyCount=0
-[2026-12-21T15:27:33Z] DEBUG   [keyboard] <APP> diagnosticProbe component=sourceApp instanceID=0 action=urlComponents details=host=dictate query=source=keyboard,hostId=com.apple.mobilesafari
-[2026-12-21T15:27:33Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=C9A589E5 action=dictStatusChange_enter details=status=failed mode=keys hasAppeared=true oldHosting=268.0 activeID=C9A589E5
-[2026-12-21T15:27:33Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=true isEngineDead=false hasBeenActive=false
-[2026-12-21T15:27:33Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=C9A589E5 action=hostingSet_idle details=old=268.0 new=52.0 status=failed mode=keys
-[2026-12-21T15:27:33Z] INFO    [lifecycle] <APP> coldStartFlagSet active=true context=first launch
-[2026-12-21T15:27:33Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardRootView instanceID=F71DCC98 action=showsOverlayChanged details=isShowing=false mode=keys status=failed visible=true owner=C9A589E5 controllerID=C9A589E5
-[2026-12-21T15:27:33Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
-[2026-12-21T15:27:33Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=ToolbarView instanceID=C9A589E5 action=fullAccessBanner details=hasFullAccess=true banner=false controllerID=C9A589E5
-[2026-12-21T15:27:33Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
-[2026-12-21T15:27:33Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=B7F7DBAB action=onDisappear details=status=requested
-[2026-12-21T15:27:33Z] ERROR   [dictation] <APP> dictationFailed error=No model downloaded
-[2026-12-21T15:27:33Z] INFO    [dictation] <KBD> statusChanged from=requested to=failed source=keyboardState
-[2026-12-21T15:27:33Z] INFO    [dictation] <APP> statusChanged from=idle to=failed source=coordinator
-[2026-12-21T15:27:33Z] INFO    [keyboard] <KBD> overlayHidden status=failed
-[2026-12-21T15:27:33Z] NOTICE  [keyboard] <APP> hostReturn hostId=com.apple.mobilesafari outcome=no-scheme-known
-[2026-12-21T15:27:33Z] INFO    [keyboard] <KBD> dictationMessageSet reason=appError owner=C9A589E5 visible=true
-[2026-12-21T15:27:33Z] INFO    [keyboard] <KBD> dictationMessageDisplayed rootView=F71DCC98 controller=C9A589E5 owner=C9A589E5 visible=true
-[2026-12-21T15:27:33Z] DEBUG   [lifecycle] <APP> appWillResignActive
-[2026-12-21T15:27:34Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ModelRecovery instanceID=app action=none details=trigger=foreground
-[2026-12-21T15:27:34Z] DEBUG   [audio] <APP> engineStateSnapshot engineRunning=false isRecording=false hasWhisperKit=false sessionConfigured=true allowsHaptics=true context=didBecomeActive
-[2026-12-21T15:27:34Z] INFO    [lifecycle] <APP> liveActivityTransition from=idle to=recovery-standby
-[2026-12-21T15:27:34Z] INFO    [lifecycle] <APP> liveActivityStandbySkipped reason=systemActivitiesDisabled isEnabled=true areActivitiesEnabled=false activityState=none
-[2026-12-21T15:27:34Z] WARNING [audio] <APP> engineWarmUpFailed context=didBecomeActive error=modelReady=false
-[2026-12-21T15:27:34Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
-[2026-12-21T15:27:34Z] DEBUG   [keyboard] <APP> diagnosticProbe component=storeKit instanceID=0 action=entitlementScan details=active=false source=none entitlements=none
-[2026-12-21T15:27:34Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=C9A589E5 action=viewDidDisappear details=animated=false memMB=34 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=true kbAppear=2 appPhase=active appPhaseAgeMs=279 coldStart=false
-[2026-12-21T15:27:34Z] DEBUG   [keyboard] <KBD> keyboardDidDisappear
-[2026-12-21T15:27:34Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=A7D4CF94 action=registerControllerDisappearance details=controllerID=C9A589E5 owner=C9A589E5 ownsVisibility=true wasVisible=true sessionID=none status=failed energyCount=0
-[2026-12-21T15:27:34Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=C9A589E5 action=registeredDisappearance details=
-[2026-12-21T15:27:34Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardRootView instanceID=F71DCC98 action=onDisappear details=status=failed controllerID=C9A589E5
-[2026-12-21T15:27:34Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=A7D4CF94 action=statusMessageHidden details=rootView=F71DCC98 controllerID=C9A589E5 owner=none visible=false
-[2026-12-21T15:27:35Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=C9A589E5 action=deinit details=memMB=33 live=0
+[2026-12-21T15:39:40Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=1DAC5295 action=viewDidAppear_settled details=inputBounds=402x461 viewBounds=402x461 keyboardFrame=402x216 hostingFrame=402x52 hostingConst=52.0 heightConst=268.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=30
+[2026-12-21T15:39:40Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=1DAC5295 action=inputContext_settled details=fullAccess=true kbAppear=2 live=1
+[2026-12-21T15:39:40Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=1DAC5295 action=layoutSnapshot_500ms details=inputBounds=402x268 viewBounds=402x268 keyboardFrame=402x216 hostingFrame=402x52 hostingConst=52.0 heightConst=268.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=32
+[2026-12-21T15:39:41Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=1DAC5295 action=layoutSnapshot_1000ms details=inputBounds=402x268 viewBounds=402x268 keyboardFrame=402x216 hostingFrame=402x52 hostingConst=52.0 heightConst=268.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=32
+[2026-12-21T15:39:42Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=1DAC5295 action=layoutSnapshot_2000ms details=inputBounds=402x268 viewBounds=402x268 keyboardFrame=402x216 hostingFrame=402x52 hostingConst=52.0 heightConst=268.0 status=idle mode=keys onScreen=true hasWindow=true hasInputWindow=true memMB=32
+[2026-12-21T15:39:44Z] NOTICE  [keyboard] <KBD> hostReturn hostId=com.apple.mobilesafari outcome=tap-resolved hostPid=39691 arbiterSays=com.apple.mobilesafari@pid39691
+[2026-12-21T15:39:44Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=9FDC7C96 action=startRecording details=sessionID=6AB35D2B status=idle energyCount=0
+[2026-12-21T15:39:44Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-21T15:39:44Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=9FDC7C96 action=markRequested details=sessionID=6AB35D2B status=idle energyCount=0
+[2026-12-21T15:39:44Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=1DAC5295 action=dictStatusChange_enter details=status=requested mode=recording hasAppeared=true oldHosting=52.0 activeID=1DAC5295
+[2026-12-21T15:39:44Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=1DAC5295 action=hostingSet_recording details=old=52.0 new=268.0 status=requested mode=recording
+[2026-12-21T15:39:44Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+[2026-12-21T15:39:44Z] INFO    [keyboard] <KBD> overlayShown status=requested
+[2026-12-21T15:39:44Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardRootView instanceID=B2B5EC09 action=showsOverlayChanged details=isShowing=true mode=recording status=requested visible=true owner=1DAC5295 controllerID=1DAC5295
+[2026-12-21T15:39:44Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=317D0241 action=onAppear details=status=idle energyCount=0 controllerID=1DAC5295
+[2026-12-21T15:39:44Z] INFO    [keyboard] <KBD> overlayBodyEvaluated status=idle showsOverlay=true energyCount=0
+[2026-12-21T15:39:44Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=317D0241 action=statusChanged details=newStatus=requested energyCount=0
+[2026-12-21T15:39:45Z] WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=516 status=requested
+[2026-12-21T15:39:45Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=9FDC7C96 action=fallbackOpenURL details=sessionID=6AB35D2B status=requested energyCount=0
+[2026-12-21T15:39:45Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=9FDC7C96 action=extensionURLFallback details=extensionContext.open returned false
+[2026-12-21T15:39:45Z] DEBUG   [keyboard] <APP> diagnosticProbe component=KeyboardSignal instanceID=cancel action=cancelIgnored details=reason=superseded cancelled=OLD1 latest=6AB35D2B
+[2026-12-21T15:39:45Z] DEBUG   [audio] <APP> engineDarwinStartReceived appState=2 engineRunning=false
+[2026-12-21T15:39:45Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=9FDC7C96 action=receivedDarwinStatusChanged details=
+[2026-12-21T15:39:45Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-21T15:39:45Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=9FDC7C96 action=refreshFromDefaults details=storedStatus=failed visible=true sessionID=6AB35D2B status=requested energyCount=0
+[2026-12-21T15:39:45Z] WARNING [dictation] <APP> dictationDeferred reason=no engine running, appState=2
+[2026-12-21T15:39:45Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=1DAC5295 action=dictStatusChange_enter details=status=failed mode=keys hasAppeared=true oldHosting=268.0 activeID=1DAC5295
+[2026-12-21T15:39:45Z] DEBUG   [keyboard] <APP> diagnosticProbe component=sourceApp instanceID=0 action=urlComponents details=host=dictate query=source=keyboard,hostId=com.apple.mobilesafari
+[2026-12-21T15:39:45Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=1DAC5295 action=hostingSet_idle details=old=268.0 new=52.0 status=failed mode=keys
+[2026-12-21T15:39:45Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=true isEngineDead=false hasBeenActive=false
+[2026-12-21T15:39:45Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardRootView instanceID=B2B5EC09 action=showsOverlayChanged details=isShowing=false mode=keys status=failed visible=true owner=1DAC5295 controllerID=1DAC5295
+[2026-12-21T15:39:45Z] INFO    [lifecycle] <APP> coldStartFlagSet active=true context=first launch
+[2026-12-21T15:39:45Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=ToolbarView instanceID=1DAC5295 action=fullAccessBanner details=hasFullAccess=true banner=false controllerID=1DAC5295
+[2026-12-21T15:39:45Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-21T15:39:45Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=317D0241 action=onDisappear details=status=requested
+[2026-12-21T15:39:45Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
+[2026-12-21T15:39:45Z] INFO    [dictation] <KBD> statusChanged from=requested to=failed source=keyboardState
+[2026-12-21T15:39:45Z] ERROR   [dictation] <APP> dictationFailed error=No model downloaded
+[2026-12-21T15:39:45Z] INFO    [keyboard] <KBD> overlayHidden status=failed
+[2026-12-21T15:39:45Z] INFO    [dictation] <APP> statusChanged from=idle to=failed source=coordinator
+[2026-12-21T15:39:45Z] INFO    [keyboard] <KBD> dictationMessageSet reason=appError owner=1DAC5295 visible=true
+[2026-12-21T15:39:45Z] NOTICE  [keyboard] <APP> hostReturn hostId=com.apple.mobilesafari outcome=no-scheme-known
+[2026-12-21T15:39:45Z] INFO    [keyboard] <KBD> dictationMessageDisplayed rootView=B2B5EC09 controller=1DAC5295 owner=1DAC5295 visible=true
+[2026-12-21T15:39:45Z] DEBUG   [lifecycle] <APP> appWillResignActive
+[2026-12-21T15:39:46Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ModelRecovery instanceID=app action=none details=trigger=foreground
+[2026-12-21T15:39:46Z] DEBUG   [audio] <APP> engineStateSnapshot engineRunning=false isRecording=false hasWhisperKit=false sessionConfigured=true allowsHaptics=true context=didBecomeActive
+[2026-12-21T15:39:46Z] INFO    [lifecycle] <APP> liveActivityTransition from=idle to=recovery-standby
+[2026-12-21T15:39:46Z] INFO    [lifecycle] <APP> liveActivityStandbySkipped reason=systemActivitiesDisabled isEnabled=true areActivitiesEnabled=false activityState=none
+[2026-12-21T15:39:46Z] WARNING [audio] <APP> engineWarmUpFailed context=didBecomeActive error=modelReady=false
+[2026-12-21T15:39:46Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+[2026-12-21T15:39:46Z] DEBUG   [keyboard] <APP> diagnosticProbe component=storeKit instanceID=0 action=entitlementScan details=active=false source=none entitlements=none
+[2026-12-21T15:39:46Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=1DAC5295 action=viewDidDisappear details=animated=false memMB=34 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=true kbAppear=2 appPhase=active appPhaseAgeMs=247 coldStart=false
+[2026-12-21T15:39:46Z] DEBUG   [keyboard] <KBD> keyboardDidDisappear
+[2026-12-21T15:39:46Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=9FDC7C96 action=registerControllerDisappearance details=controllerID=1DAC5295 owner=1DAC5295 ownsVisibility=true wasVisible=true sessionID=none status=failed energyCount=0
+[2026-12-21T15:39:46Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=1DAC5295 action=registeredDisappearance details=
+[2026-12-21T15:39:46Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardRootView instanceID=B2B5EC09 action=onDisappear details=status=failed controllerID=1DAC5295
+[2026-12-21T15:39:46Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=9FDC7C96 action=statusMessageHidden details=rootView=B2B5EC09 controllerID=1DAC5295 owner=none visible=false
+[2026-12-21T15:39:47Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=1DAC5295 action=deinit details=memMB=33 live=0

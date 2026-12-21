@@ -1,0 +1,5 @@
+/Users/pierreviviere/.t3/worktrees/dictus/fix-899-msrv-retry-afte-2eaa745f2c97fc6a/DictusAppTests/LateKeyboardCancelTests.swift:52: error: -[DictusAppTests.LateKeyboardCancelTests testALateCancelEndsA1AndPublishesOnlyRequestedForA2] : XCTAssertEqual failed: ("[DictusCore.DictationStatus.idle]") is not equal to ("[DictusCore.DictationStatus.requested]") - one publish, never idle: the keyboard could read idle and drop A2
+	 Executed 2 tests, with 1 failure (0 unexpected) in 0.200 (0.201) seconds
+	 Executed 2 tests, with 1 failure (0 unexpected) in 0.200 (0.201) seconds
+	 Executed 2 tests, with 1 failure (0 unexpected) in 0.200 (0.202) seconds
+** TEST FAILED **
