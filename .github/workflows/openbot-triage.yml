@@ -1,11 +1,12 @@
 name: OpenBot triage
 
-# Tells OpenBot that an issue or a pull request was opened, so it can triage it.
-# Same file in the four Dictus repositories.
+# Tells OpenBot that an issue was opened, so it can triage it. Only opened
+# issues are reported.
+# Same file as in dictus-desktop and dictus-android.
 #
 # Security:
-#   - pull_request_target runs in the base repository's context with access to
-#     secrets, so this job never checks out and never runs code from the PR.
+#   - Pull requests are not covered: GitHub blocks pull_request_target on public
+#     repositories since 2026-12-03.
 #   - The GITHUB_TOKEN gets no permission at all; it is not used.
 #   - Every event value reaches the script through env, never through an
 #     expression inside run, so a crafted login or URL cannot inject shell.
@@ -19,8 +20,6 @@ name: OpenBot triage
 on:
   issues:
     types: [opened]
-  pull_request_target:
-    types: [opened]
 
 permissions: {}
 
@@ -33,9 +32,9 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           REPOSITORY: ${{ github.repository }}
-          NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
-          AUTHOR: ${{ github.event.issue.user.login || github.event.pull_request.user.login }}
-          HTML_URL: ${{ github.event.issue.html_url || github.event.pull_request.html_url }}
+          NUMBER: ${{ github.event.issue.number }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+          HTML_URL: ${{ github.event.issue.html_url }}
           RUN_ID: ${{ github.run_id }}
           RUN_ATTEMPT: ${{ github.run_attempt }}
           WEBHOOK_SECRET: ${{ secrets.OPENBOT_TRIAGE_WEBHOOK_SECRET }}
@@ -50,12 +49,11 @@ jobs:
 
           case "${EVENT_NAME}" in
             issues) kind="issue" ;;
-            pull_request_target) kind="pull_request" ;;
             *) echo "Unexpected event: ${EVENT_NAME}"; exit 1 ;;
           esac
 
           if ! [[ "${NUMBER}" =~ ^[0-9]+$ ]]; then
-            echo "Unexpected issue or PR number."
+            echo "Unexpected issue number."
             exit 1
           fi
 
