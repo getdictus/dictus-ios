@@ -103,10 +103,6 @@ public enum SharedKeys {
     /// from the word pairs, and `wont` written `won't` (#1104). See
     /// `KeyboardFeatureSettings.isEnglishContractionsEffective`.
     public static let keyboardEnglishContractions = "dictus.keyboard.englishContractions"
-    /// Bool, default false: numbers dictated in words are written in digits (#1068), see
-    /// `SpokenNumbers`. On the Experiments page although it is a dictation feature, read by
-    /// DictusApp only: the app is where the transcript is made.
-    public static let dictationSpokenNumbersToDigits = "dictus.dictation.spokenNumbersToDigits"
     /// Bool, default false: in French, everyday slang the list lacks (`kiffe`, `chelou`) is
     /// kept, and an unknown word of five letters or more is not replaced by a far-fetched
     /// correction, `kiffe` → `livre` (#1078). See `KeyboardFeatureSettings.isFrenchEverydayWordsEffective`.
@@ -597,6 +593,11 @@ public enum SharedKeys {
     /// and app icon (`AppIconColor.storeKey`) act without it; both choices are kept.
     static let retiredAccentProPaletteSwitch = "dictus.accent.proPaletteEnabled"
 
+    /// « Numbers in digits » (#1068), retired by Pierre on 2026-12-21: dictated numbers are
+    /// written in digits for everyone, on every build (`DictationTranscript.withSpokenNumbers`).
+    /// Nothing reads it; a tester who had left it off gets digits like everyone else.
+    static let retiredDictationSpokenNumbersToDigits = "dictus.dictation.spokenNumbersToDigits"
+
     /// Every key no live code reads, cleared once per app launch.
     static let retiredKeys = [
         retiredAppleFMExtensionProbeArmed,
@@ -609,7 +610,8 @@ public enum SharedKeys {
         retiredKeyboardTrackpadOwnFinger,
         retiredKeyboardSimultaneousTaps,
         retiredExperimentDictationStats,
-        retiredAccentProPaletteSwitch
+        retiredAccentProPaletteSwitch,
+        retiredDictationSpokenNumbersToDigits
     ]
 
     /// Remove the retired keys above. Called from DictusApp's launch, which is the

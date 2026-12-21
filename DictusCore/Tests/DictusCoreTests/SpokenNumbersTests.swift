@@ -356,7 +356,7 @@ final class SpokenNumbersTests: XCTestCase {
         assertFrench("", "")
     }
 
-    // MARK: - The transcript and the switch
+    // MARK: - The transcript
 
     func testTranscriptKeepsTheEngineWords() {
         let transcript = DictationTranscript(engine: "vingt-trois euros", corrected: "vingt-trois euros")
@@ -373,16 +373,12 @@ final class SpokenNumbersTests: XCTestCase {
         XCTAssertNil(unchanged.engineRaw)
     }
 
-    func testTheSwitchIsOffByDefault() throws {
-        let suite = "SpokenNumbersTests.\(UUID().uuidString)"
-        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { store.removePersistentDomain(forName: suite) }
-        let testFlight = KeyboardFeatureSettings(store: store, channel: .testBuild, configuration: .release)
-        XCTAssertFalse(testFlight.isSpokenNumbersToDigitsEffective)
-        testFlight.spokenNumbersToDigits = true
-        XCTAssertTrue(testFlight.isSpokenNumbersToDigitsEffective)
-        // The App Store build reads the default whatever is stored (#1203).
-        let appStore = KeyboardFeatureSettings(store: store, channel: .appStore, configuration: .release)
-        XCTAssertFalse(appStore.isSpokenNumbersToDigitsEffective)
+    /// The issue's own example (#1068), through the call DictusApp makes on every dictation
+    /// since the switch was removed (Pierre, 2026-12-21): no setting is read on the way.
+    func testTheIssueExampleIsWrittenInDigitsWithNoSwitch() {
+        let transcript = DictationTranscript(engine: "mille soixante-cinq", corrected: "mille soixante-cinq")
+            .withSpokenNumbers(languageCode: "fr")
+        XCTAssertEqual(transcript.text, "1065")
+        XCTAssertEqual(transcript.engineRaw, "mille soixante-cinq")
     }
 }

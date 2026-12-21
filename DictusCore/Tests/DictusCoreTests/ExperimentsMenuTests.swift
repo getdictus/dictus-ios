@@ -71,24 +71,6 @@ final class ExperimentsMenuTests: XCTestCase {
         }
     }
 
-    /// A switch read the way the keyboard reads one: the distribution the app recorded
-    /// (#948), through `KeyboardFeatureSettings.forKeyboard`. Switched on by the user:
-    /// on in Debug and TestFlight, at its default (off) in the App Store. Numbers in digits
-    /// stands in for any switch here since the keyboard's own left the menu (2026-12-18).
-    func testASwitchReadThroughTheKeyboardActsInTestBuildsOnly() {
-        for (distribution, expected) in [(debug, true), (testFlight, true), (appStore, false)] {
-            AppDistribution.record(distribution, in: defaults)
-            let keyboard = KeyboardFeatureSettings.forKeyboard(store: defaults, configuration: .release)
-            XCTAssertEqual(keyboard.isSpokenNumbersToDigitsEffective, false, "untouched, \(distribution)")
-            keyboard.spokenNumbersToDigits = true
-            XCTAssertEqual(keyboard.isSpokenNumbersToDigitsEffective, expected, "\(distribution)")
-            // The app reads its own build the same way.
-            let app = KeyboardFeatureSettings(store: defaults, channel: distribution.channel, configuration: .release)
-            XCTAssertEqual(app.isSpokenNumbersToDigitsEffective, expected, "app, \(distribution)")
-            keyboard.spokenNumbersToDigits = false
-        }
-    }
-
     /// Adaptive touch left the menu on for everyone (Pierre, 2026-12-18): it acts on every
     /// distribution, the App Store included, with nothing stored.
     func testAdaptiveTouchActsOnEveryDistribution() {
@@ -98,33 +80,16 @@ final class ExperimentsMenuTests: XCTestCase {
         }
     }
 
-    /// The app key still on the menu, numbers in digits, turned on. The Pro accent colours
-    /// left the menu on 2026-12-18 and no longer read the build (`AccentSettingsTests`).
-    func testAppSwitchesTurnedOnActInTestBuildsOnly() {
-        KeyboardFeatureSettings(store: defaults, channel: .testBuild).spokenNumbersToDigits = true
-        for (distribution, expected) in [(debug, true), (testFlight, true), (appStore, false)] {
-            let channel = distribution.channel
-            XCTAssertEqual(KeyboardFeatureSettings(store: defaults, channel: channel).isSpokenNumbersToDigitsEffective,
-                           expected, "numbers, \(distribution)")
-        }
-    }
-
-    /// The App Store read is a forced read, never a write: the stored choice is still there,
-    /// and the same store read as a TestFlight build finds it again.
-    func testTheAppStoreReadLeavesTheStoredChoiceInPlace() {
-        let stored = KeyboardFeatureSettings(store: defaults, channel: .testBuild)
-        stored.spokenNumbersToDigits = true
-
-        XCTAssertFalse(KeyboardFeatureSettings(store: defaults, channel: .appStore).isSpokenNumbersToDigitsEffective)
-
-        XCTAssertEqual(defaults.object(forKey: SharedKeys.dictationSpokenNumbersToDigits) as? Bool, true)
-        XCTAssertTrue(KeyboardFeatureSettings(store: defaults, channel: .testBuild).isSpokenNumbersToDigitsEffective)
-    }
-
-    /// A keyboard whose app never recorded where it came from reads the App Store: defaults.
-    func testAKeyboardWithNothingRecordedReadsTheDefaults() {
-        KeyboardFeatureSettings(store: defaults, channel: .testBuild).spokenNumbersToDigits = true
-        XCTAssertNil(AppDistribution.recorded(in: defaults))
-        XCTAssertFalse(KeyboardFeatureSettings.forKeyboard(store: defaults, configuration: .release).isSpokenNumbersToDigitsEffective)
+    /// The App Store read is a forced read, never a write: `stored` is not even evaluated
+    /// there, so nothing is read or written, and a test build gets the stored choice back.
+    /// « iPad layout » (#1174) is the last switch on the menu since numbers in digits left it
+    /// (Pierre, 2026-12-21); its rule is this one.
+    func testTheAppStoreReadDoesNotTouchTheStoredChoice() {
+        var evaluated = false
+        let stored: () -> Bool = { evaluated = true; return true }
+        XCTAssertFalse(ExperimentsMenu.value(stored(), default: false, on: appStore.channel))
+        XCTAssertFalse(evaluated)
+        XCTAssertTrue(ExperimentsMenu.value(stored(), default: false, on: testFlight.channel))
+        XCTAssertTrue(evaluated)
     }
 }

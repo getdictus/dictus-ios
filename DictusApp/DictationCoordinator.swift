@@ -1104,27 +1104,28 @@ class DictationCoordinator: ObservableObject {
                     try await transcriptionService.transcribe(audioSamples: samples, languagePolicy: languagePolicy)
                 )
                 run.stage = .afterTranscription
-                // Numbers dictated in words, written in digits (#1068), behind its
-                // Experiments switch, off by default. Here for the vocabulary's reason: one
-                // call serves both origins, before the hand-off and before the polish. The
-                // language is the dictation's, or the keyboard's when the engine detects
-                // (Parakeet ignores the code; auto-detect passes none).
-                if KeyboardFeatureSettings().isSpokenNumbersToDigitsEffective {
-                    let before = transcript.text
-                    transcript = transcript.withSpokenNumbers(
-                        languageCode: languagePolicy.sttLanguageCode ?? languagePolicy.keyboardLanguage.rawValue
-                    )
-                    // Whether it changed the text, never the text: the log is exported.
-                    PersistentLog.log(.diagnosticProbe(
-                        component: "SpokenNumbers", instanceID: "dictation",
-                        action: transcript.text == before ? "unchanged" : "converted",
-                        details: "chars=\(before.count)->\(transcript.text.count)"
-                    ))
-                    #if DEBUG
-                    // Both texts in a Debug build's unified log, for the simulator proof.
-                    DictusLogger.app.info("SpokenNumbers raw=\(before, privacy: .public) final=\(transcript.text, privacy: .public)")
-                    #endif
-                }
+                // Numbers dictated in words, written in digits (#1068), for every dictation
+                // on every build: its Experiments switch was removed (Pierre, 2026-12-21).
+                // Here for the vocabulary's reason: one call serves both origins, before the
+                // hand-off and before the polish. The language is the dictation's, or the
+                // keyboard's when the engine detects (Parakeet ignores the code; auto-detect
+                // passes none).
+                let beforeSpokenNumbers = transcript.text
+                transcript = transcript.withSpokenNumbers(
+                    languageCode: languagePolicy.sttLanguageCode ?? languagePolicy.keyboardLanguage.rawValue
+                )
+                // Whether it changed the text, never the text: the log is exported.
+                PersistentLog.log(.diagnosticProbe(
+                    component: "SpokenNumbers", instanceID: "dictation",
+                    action: transcript.text == beforeSpokenNumbers ? "unchanged" : "converted",
+                    details: "chars=\(beforeSpokenNumbers.count)->\(transcript.text.count)"
+                ))
+                #if DEBUG
+                // Both texts in a Debug build's unified log, for the simulator proof.
+                DictusLogger.app.info(
+                    "SpokenNumbers raw=\(beforeSpokenNumbers, privacy: .public) final=\(transcript.text, privacy: .public)"
+                )
+                #endif
                 // Counted here, for every user and both origins (#726): the keyboard's
                 // dictations transcribe in this process too, and this is the one line
                 // both tails below share. Counted once the transcript exists, so a

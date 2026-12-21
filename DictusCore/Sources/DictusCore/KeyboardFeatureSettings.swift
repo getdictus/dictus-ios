@@ -34,6 +34,10 @@ import Foundation
 /// predictive key targets (#949), the trackpad's one-finger rule (#950) and simultaneous
 /// fingers (#1089). Their keys are retired (`SharedKeys.retiredKeys`).
 ///
+/// Numbers in digits (#1068), a dictation feature that sat on the Experiments page, has no
+/// switch either since 2026-12-21 (Pierre): DictusApp writes every dictated number in digits
+/// (`DictationTranscript.withSpokenNumbers`), on every build. Its key is retired too.
+///
 /// WHY "absent means default" is also what keeps a user's choice when a default changes
 /// (2.1 turned nine of them on): a switch the user flipped is stored, true or false, and a
 /// stored value always wins; only a key that was never written follows the new default.
@@ -74,9 +78,6 @@ public struct KeyboardFeatureSettings {
         public static let englishContractions = true
         /// 2.1 (#1078, Pierre, 2026-11-30).
         public static let frenchEverydayWords = true
-        /// Still an experiment (#1068, Titus, 2026-12-08): off, and on the Experiments page
-        /// only. A dictation feature, read by DictusApp.
-        public static let spokenNumbersToDigits = false
         /// Off, and a Debug-only switch (#1157, Pierre, 2026-12-07): the iPhone Duo's own key
         /// plane, still to be checked on a device.
         public static let duoKeyPlane = false
@@ -181,12 +182,6 @@ public struct KeyboardFeatureSettings {
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardFrenchEverydayWords) }
     }
 
-    /// The user's choice only. Whether it acts is `isSpokenNumbersToDigitsEffective`.
-    public var spokenNumbersToDigits: Bool {
-        get { bool(SharedKeys.dictationSpokenNumbersToDigits, default: Defaults.spokenNumbersToDigits) }
-        nonmutating set { store.set(newValue, forKey: SharedKeys.dictationSpokenNumbersToDigits) }
-    }
-
     /// The user's choice only. Whether it acts is `isDuoKeyPlaneEffective`.
     public var duoKeyPlane: Bool {
         get { bool(SharedKeys.keyboardDuoKeyPlane, default: Defaults.duoKeyPlane) }
@@ -216,13 +211,6 @@ public struct KeyboardFeatureSettings {
     /// spatial autocorrect turned off idles it. The keyboard reads it at each appearance
     /// (`AdaptiveTouchRuntime.refresh`).
     public var isAdaptiveTouchEffective: Bool { isSpatialAutocorrectEffective }
-
-    /// Whether dictated numbers are written in digits (`SpokenNumbers`, #1068): its
-    /// Experiments switch, off by default. DictusApp reads it once per dictation, right after
-    /// the transcript exists (`DictationTranscript.withSpokenNumbers`).
-    public var isSpokenNumbersToDigitsEffective: Bool {
-        Self.experiment(spokenNumbersToDigits, default: Defaults.spokenNumbersToDigits, on: channel)
-    }
 
     /// Spatial autocorrect as it acts in this build, from a stored value the caller already
     /// holds (the Experiments page's `@AppStorage`): the same rule as
@@ -415,13 +403,6 @@ public struct KeyboardFeatureSettings {
     /// whatever their `is…Effective` says, in Debug as in Release.
     public func autocorrectRuns(hostAllowsAutocorrect: Bool) -> Bool {
         autocorrect && hostAllowsAutocorrect
-    }
-
-    /// An Experiments switch as it acts: `stored` in a test build, `fallback` (its default)
-    /// in the App Store build, whatever is stored (`ExperimentsMenu.value`, #1203). For a
-    /// feature still on the Experiments page; none of the 2.1 features goes through it any more.
-    public static func experiment(_ stored: Bool, default fallback: Bool, on channel: BuildChannel) -> Bool {
-        ExperimentsMenu.value(stored, default: fallback, on: channel)
     }
 
     // MARK: - Partner language

@@ -37,8 +37,8 @@ import Foundation
 /// ### Where it runs
 ///
 /// In DictusApp, on the transcript, right after the custom vocabulary and before the hand-off
-/// and the polish (`DictationTranscript.withSpokenNumbers`), only while the Experiments switch
-/// is on (`KeyboardFeatureSettings.isSpokenNumbersToDigitsEffective`).
+/// and the polish (`DictationTranscript.withSpokenNumbers`), for every dictation on every build:
+/// its Experiments switch was removed on 2026-12-21 (Pierre).
 public enum SpokenNumbers {
 
     /// The languages the pass knows. Any other leaves the text unchanged.
