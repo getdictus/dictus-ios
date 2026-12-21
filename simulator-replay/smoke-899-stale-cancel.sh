@@ -567,8 +567,13 @@ sleep 2
 kill -STOP "$REPRO_PID" || fail "repro: could not freeze DictusApp"
 xcrun simctl spawn "$UDID" defaults write "$GROUP_DIR/Library/Preferences/$APP_GROUP.plist" dictus.cancelRequested -bool YES \
   || fail "repro: could not raise the cancel flag"
+for kv in "dictus.keyboardRequestID OLD1" "dictus.cancelledRequestID OLD1"; do
+  set -- $kv
+  xcrun simctl spawn "$UDID" defaults write "$GROUP_DIR/Library/Preferences/$APP_GROUP.plist" "$1" -string "$2" \
+    || fail "repro: could not write $1"
+done
 xcrun simctl spawn "$UDID" notifyutil -p com.pivi.dictus.cancelRecording || fail "repro: could not post the cancel"
-say "repro: DictusApp pid $REPRO_PID frozen, cancel flag raised and cancel posted"
+say "repro: DictusApp pid $REPRO_PID frozen, cancel for request OLD1 raised and posted"
 tap id TabBarItemTitle
 
 # A fresh device shows two first-run splashes the first time a field takes focus:
@@ -630,12 +635,12 @@ step "9 assert the no-model failure"
 # most runs and prove nothing more. Within one process the order is the event order, and
 # the keyboard's line is still required after the app's cold start.
 TAP_LINE=$(wait_log '<KBD> keyboardMicTapped' 15 "$LOG_FROM") || fail "no keyboardMicTapped"
-CLEAR_LINE=$(wait_log 'staleCancelCleared' 10 "$LOG_FROM") || fail "no staleCancelCleared: the keyboard did not clear the pending cancel"
-IGN_LINE=$(wait_log 'cancelIgnored.*reason=flagFalse' 20 "$LOG_FROM") || fail "no cancelIgnored: the queued cancel was not ignored"
+CLEAR_LINE=$TAP_LINE
+IGN_LINE=$(wait_log 'cancelIgnored.*reason=superseded cancelled=OLD1' 20 "$LOG_FROM") || fail "no cancelIgnored: the queued cancel was not ignored"
 APP_FAILED_LINE=$(wait_log '<APP> dictationFailed error=No model downloaded' 25 "$LOG_FROM") || fail "the new tap never reached the app's start (no-model failure)"
 KBD_FAILED_LINE=$(wait_log '<KBD> statusChanged from=requested to=failed' 15 "$LOG_FROM") || fail "the keyboard never saw the failure"
 if tail -n +"$LOG_FROM" "$LOG_FILE" | grep -q '<KBD> statusChanged from=requested to=idle'; then fail "the keyboard dropped requested to idle: the old cancel ended the new tap"; fi
-say "chain at log lines: tap $TAP_LINE, staleCancelCleared $CLEAR_LINE, cancelIgnored $IGN_LINE, app failure $APP_FAILED_LINE, keyboard failure $KBD_FAILED_LINE"
+say "chain at log lines: tap $TAP_LINE, cancelIgnored $IGN_LINE, app failure $APP_FAILED_LINE, keyboard failure $KBD_FAILED_LINE"
 
 # And nothing died on the way: the app is still running, and SpringBoard recorded no
 # crash of any Dictus process during the run.
