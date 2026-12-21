@@ -1,0 +1,107 @@
+Building for debugging...
+[1 / 5]
+[1 / 2] DictusCoreTests-product
+Build complete! (0,56 s)
+Test Suite 'Selected tests' started at 2026-12-21 15:46:03.916.
+Test Suite 'DictusCoreTests.xctest' started at 2026-12-21 15:46:03.918.
+Test Suite 'AudioSessionActivationPolicyTests' started at 2026-12-21 15:46:03.918.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testAFailedActivationNeverStartsRecording]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testAFailedActivationNeverStartsRecording]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testAFailureAfterTheResetFails]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testAFailureAfterTheResetFails]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testAFirstFailedActivationRetriesInsteadOfStarting]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testAFirstFailedActivationRetriesInsteadOfStarting]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testAKeyboardStillWaitingAwaitsALateReset]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testAKeyboardStillWaitingAwaitsALateReset]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testALossAfterASuccessfulActivationStillWaitsForTheReset]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testALossAfterASuccessfulActivationStillWaitsForTheReset]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testALossSeenAfterTheRetryStillWaitsOnce]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testALossSeenAfterTheRetryStillWaitsOnce]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testALostAudioServerWaitsForTheReset]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testALostAudioServerWaitsForTheReset]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testAnActivatedSessionStartsRecording]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testAnActivatedSessionStartsRecording]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testAnActivationAfterAResetThatNeverCameStartsRecording]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testAnActivationAfterAResetThatNeverCameStartsRecording]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testAnActivationAfterTheResetStartsRecording]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testAnActivationAfterTheResetStartsRecording]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testANegativeStatusIsJustItsNumber]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testANegativeStatusIsJustItsNumber]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testANonPrintableStatusIsJustItsNumber]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testANonPrintableStatusIsJustItsNumber]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testAPrintableStatusCarriesItsFourCharacterCode]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testAPrintableStatusCarriesItsFourCharacterCode]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testARefusalAfterAResetStillFails]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testARefusalAfterAResetStillFails]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testAResetThatNeverCameFails]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testAResetThatNeverCameFails]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testARetryThatActivatedStartsRecording]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testARetryThatActivatedStartsRecording]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testASecondFailedActivationWaitsForAReset]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testASecondFailedActivationWaitsForAReset]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testAWaitingKeyboardDoesNotChangeTheStepsBeforeTheWait]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testAWaitingKeyboardDoesNotChangeTheStepsBeforeTheWait]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testNobodyWaitingFailsAsBefore]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testNobodyWaitingFailsAsBefore]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testTheActivationAfterALateResetStartsRecording]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testTheActivationAfterALateResetStartsRecording]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testTheLateWaitIsSpentOnlyOnce]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testTheLateWaitIsSpentOnlyOnce]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testTheMediaServicesFailedStatusSpellsMsrv]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testTheMediaServicesFailedStatusSpellsMsrv]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testTheWorstCaseWaitFitsTheKeyboardGrace]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testTheWorstCaseWaitFitsTheKeyboardGrace]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testTheWorstCaseWithTheLateWaitFitsTheKeyboardGrace]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testTheWorstCaseWithTheLateWaitFitsTheKeyboardGrace]' passed (0.000 seconds).
+Test Suite 'AudioSessionActivationPolicyTests' passed at 2026-12-21 15:46:03.922.
+	 Executed 24 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'AudioSessionActivationRunTests' started at 2026-12-21 15:46:03.922.
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testACannotInterruptOthersRefusalWithNoResetFailsWithinTheBound]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testACannotInterruptOthersRefusalWithNoResetFailsWithinTheBound]' passed (0.004 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testALateResetIsNotWaitedForWhenNobodyWaits]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testALateResetIsNotWaitedForWhenNobodyWaits]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testALateResetStartsTheDictationTheKeyboardStillWaitsFor]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testALateResetStartsTheDictationTheKeyboardStillWaitsFor]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testALostServerIsWaitedForBeforeTheNextActivation]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testALostServerIsWaitedForBeforeTheNextActivation]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testAnAcceptedActivationLogsNothing]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testAnAcceptedActivationLogsNothing]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testARefusalAfterTheLateResetFailsWithoutASecondWait]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testARefusalAfterTheLateResetFailsWithoutASecondWait]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testARefusedActivationLogsItsDomainCodeAndDescription]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testARefusedActivationLogsItsDomainCodeAndDescription]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testARefusedFirstActivationRecoversOnTheRetry]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testARefusedFirstActivationRecoversOnTheRetry]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testAResetAfterTheRetryLetsTheFirstDictationRecord]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testAResetAfterTheRetryLetsTheFirstDictationRecord]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testAStartNobodyWaitsForIsDroppedAfterTheWait]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testAStartNobodyWaitsForIsDroppedAfterTheWait]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testNoLateResetFailsWithinBothWaits]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testNoLateResetFailsWithinBothWaits]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testNoResetFailsWithTheActivationError]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testNoResetFailsWithTheActivationError]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testTheLateWaitStopsWhenDictusAppLeavesTheForeground]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testTheLateWaitStopsWhenDictusAppLeavesTheForeground]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testTheLateWaitStopsWhenTheKeyboardGivesUp]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testTheLateWaitStopsWhenTheKeyboardGivesUp]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testTheRefusedActivationLineReachesTheLogFile]' started.
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testTheRefusedActivationLineReachesTheLogFile]' passed (0.007 seconds).
+Test Suite 'AudioSessionActivationRunTests' passed at 2026-12-21 15:46:03.935.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.013 (0.014) seconds
+Test Suite 'KeyboardDictationRequestTests' started at 2026-12-21 15:46:03.935.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testACancelTappedOnTheNewDictationIsStillHonoured]' started.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testACancelTappedOnTheNewDictationIsStillHonoured]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testAnOrdinaryTapWritesRequestedAndReportsNothing]' started.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testAnOrdinaryTapWritesRequestedAndReportsNothing]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testAPendingStopIsLeftAlone]' started.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testAPendingStopIsLeftAlone]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testTheCaptureTimelineNowKeepsTheNewTapAndRetriesTheParkedStart]' started.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testTheCaptureTimelineNowKeepsTheNewTapAndRetriesTheParkedStart]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testWithoutClearingTheFlagTheOldCancelEndsTheNewTap]' started.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testWithoutClearingTheFlagTheOldCancelEndsTheNewTap]' passed (0.002 seconds).
+Test Suite 'KeyboardDictationRequestTests' passed at 2026-12-21 15:46:03.946.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.010 (0.011) seconds
+Test Suite 'DictusCoreTests.xctest' passed at 2026-12-21 15:46:03.946.
+	 Executed 44 tests, with 0 failures (0 unexpected) in 0.026 (0.028) seconds
+Test Suite 'Selected tests' passed at 2026-12-21 15:46:03.946.
+	 Executed 44 tests, with 0 failures (0 unexpected) in 0.026 (0.030) seconds
