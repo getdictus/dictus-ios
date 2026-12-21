@@ -668,8 +668,8 @@ class KeyboardState: ObservableObject {
     /// while the Darwin notification tells the app to clean up its side.
     func requestCancel() {
         logProbe("requestCancel", details: sessionDetails())
-        defaults.set(true, forKey: SharedKeys.cancelRequested)
-        defaults.synchronize()
+        // Carries the request it was tapped on (#899): see `KeyboardDictationRequest`.
+        KeyboardDictationRequest.markCancelled(in: defaults)
         DarwinNotificationCenter.post(DarwinNotificationName.cancelRecording)
 
         // Reset local state immediately for responsive UI
@@ -1554,8 +1554,10 @@ class KeyboardState: ObservableObject {
     /// Write "requested" status to App Group before triggering URL.
     func markRequested() {
         logProbe("markRequested", details: sessionDetails())
-        defaults.set(DictationStatus.requested.rawValue, forKey: SharedKeys.dictationStatus)
-        defaults.synchronize()
+        // A new request id, so a cancel tapped on an earlier request cannot end this one when
+        // this tap's URL resumes a suspended DictusApp (#899, attempt 2).
+        KeyboardDictationRequest.markRequested(
+            in: defaults, requestID: activeSessionID ?? String(UUID().uuidString.prefix(8)))
         dictationStatus = .requested
         startWatchdog()
         HapticFeedback.recordingStarted()
@@ -1686,8 +1688,8 @@ private extension KeyboardState {
         ))
 
         if staleStatus == .recording {
-            defaults.set(true, forKey: SharedKeys.cancelRequested)
-            defaults.synchronize()
+            // Aimed at whatever the app still records, not at one request (#899).
+            KeyboardDictationRequest.markCancelled(in: defaults, requestKnown: false)
             DarwinNotificationCenter.post(DarwinNotificationName.cancelRecording)
         }
 
