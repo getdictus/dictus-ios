@@ -57,6 +57,12 @@ extension DictationCoordinator {
 
 extension DictationCoordinator {
 
+    /// Called with each status `updateStatus` publishes to the App Group, right after the write
+    /// and before `statusChanged`. `nil` in the app; a hosted test sets it to see every value the
+    /// keyboard could read (#899), since `UserDefaults.didChangeNotification` is not posted for
+    /// the App Group suite there.
+    static var sharedStatusPublished: ((DictationStatus) -> Void)?
+
     /// The keyboard request each session serves. Static because an extension cannot add a
     /// stored property and the coordinator is the process-wide `shared`, the same reason as
     /// `recoveringAudioSession`.
@@ -68,6 +74,14 @@ extension DictationCoordinator {
         Self.keyboardRequestOfSession = (
             dictationGeneration,
             origin == .keyboard ? KeyboardDictationRequest.latestRequestID(in: defaults) : nil)
+    }
+
+    /// The keyboard's cancel notification, as the Darwin observer runs it. Internal so a hosted
+    /// test drives the same path (#899).
+    func handleKeyboardCancel() {
+        guard mayActOnKeyboardSignal(.cancel, flagKey: SharedKeys.cancelRequested) else { return }
+        // One write, so the keyboard never reads an `idle` meant for the earlier request.
+        cancelDictation(sharedStatus: sharedStatusAfterKeyboardCancel())
     }
 
     /// The App Group status an honoured keyboard cancel publishes, or `nil` for `idle` (#899).

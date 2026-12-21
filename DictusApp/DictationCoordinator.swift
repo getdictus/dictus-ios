@@ -1293,9 +1293,7 @@ class DictationCoordinator: ObservableObject {
         DarwinNotificationCenter.addObserver(for: DarwinNotificationName.cancelRecording) { [weak self] in
             DispatchQueue.main.async {
                 guard let self = self else { return }
-                guard self.mayActOnKeyboardSignal(.cancel, flagKey: SharedKeys.cancelRequested) else { return }
-                // One write, so the keyboard never reads an `idle` meant for the earlier request.
-                self.cancelDictation(sharedStatus: self.sharedStatusAfterKeyboardCancel())
+                self.handleKeyboardCancel()
             }
         }
 
@@ -1496,6 +1494,7 @@ class DictationCoordinator: ObservableObject {
         status = newStatus
         defaults.set((sharedStatus ?? newStatus).rawValue, forKey: SharedKeys.dictationStatus)
         defaults.synchronize()
+        Self.sharedStatusPublished?(sharedStatus ?? newStatus)
 
         // Re-arm on every stage the watchdog covers, disarm on everything else.
         // The `.transcribing -> .processing` hand-over is the case that makes the
