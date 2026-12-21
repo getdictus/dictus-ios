@@ -226,7 +226,9 @@ struct SpokenNumberRules {
             if matches { return .percent(end: end) }
         }
         let word = words[index]
-        if lexicon.unitWords.contains(word.key) { return .kept }
+        // The text and not the key: a unit the vocabulary wrote ("cinq Go") is not rewritten
+        // here, it only says that the number before it counts something.
+        if lexicon.unitWords.contains(word.text.lowercased()) { return .kept }
         if isFrench, lexicon.months.contains(word.key) { return .kept }
         if isAcronym(at: index) { return .kept }
         return nil

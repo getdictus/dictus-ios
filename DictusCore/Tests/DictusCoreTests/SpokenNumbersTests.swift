@@ -173,6 +173,18 @@ final class SpokenNumbersTests: XCTestCase {
         assertFrench("deux virgule cinq kilos", "2,5 kilos")
     }
 
+    /// « virgule » before digits and a scale word is a decimal, whatever follows. The second
+    /// sentence can be meant as « Ils étaient deux, cinq millions de personnes… », and loses
+    /// its spoken comma. Accepted on purpose (PR #1328, 2026-12-21): « deux virgule cinq
+    /// millions » means 2,5 millions in the vast majority of dictations, the sentence is a
+    /// run-on that needs a full stop anyway, and « de personnes » follows a real amount just as
+    /// well, so nothing here tells the two apart.
+    func testAScaledVirguleIsAlwaysADecimal() {
+        assertFrench("deux virgule cinq millions d'euros", "2,5 millions d'euros")
+        assertFrench("Ils étaient deux virgule cinq millions de personnes les regardaient.",
+                     "Ils étaient 2,5 millions de personnes les regardaient.")
+    }
+
     /// No digits say a fraction holding hundreds or a second scale better than the words.
     func testAnUnclearScaledDecimalStaysInWords() {
         assertEnglish("two point five hundred thousand dollars", "two point five hundred thousand dollars")
@@ -402,6 +414,49 @@ final class SpokenNumbersTests: XCTestCase {
         // The idiom covers its own words only: a larger number starting there converts.
         assertFrench("Il a gagné son trente et un mille euros.", "Il a gagné son 31 000 euros.")
         assertFrench("Ils ont touché leur trente et un millions.", "Ils ont touché leur 31 millions.")
+    }
+
+    // MARK: - What the vocabulary wrote
+
+    private func afterVocabulary(_ engine: String, _ entries: [VocabularyEntry?]) -> DictationTranscript {
+        XCTAssertFalse(entries.contains { $0 == nil }, "an entry of this test is not valid")
+        return DictationTranscript(engine: engine, vocabulary: VocabularyReplacer.outcome(engine, entries: entries.compactMap { $0 }))
+            .withSpokenNumbers(languageCode: "fr")
+    }
+
+    /// The review's case on PR #1328: the spelling the user saved stays, the amount beside it
+    /// converts.
+    func testAVocabularySpellingIsNotConverted() {
+        let studio = VocabularyEntry(term: "Studio Vingt-Trois", variants: ["studio vin trois", "studio vingt-trois"])
+        let transcript = afterVocabulary("Le studio vin trois coûte vingt-trois euros.", [studio])
+        XCTAssertEqual(transcript.text, "Le Studio Vingt-Trois coûte 23 euros.")
+        XCTAssertEqual(transcript.engineRaw, "Le studio vin trois coûte vingt-trois euros.")
+        // Accents before the term: offsets are bytes, on both sides.
+        XCTAssertEqual(afterVocabulary("Été à trente-deux degrés au studio vin trois, à côté.", [studio]).text,
+                       "Été à 32 degrés au Studio Vingt-Trois, à côté.")
+        // The engine already wrote it as saved: nothing changes, and it still stays.
+        XCTAssertEqual(afterVocabulary("Studio Vingt-Trois, vingt-trois euros.", [studio]).text,
+                       "Studio Vingt-Trois, 23 euros.")
+        // A number touching the spelling is its own number.
+        XCTAssertEqual(afterVocabulary("studio vin trois cinq cents euros", [studio]).text,
+                       "Studio Vingt-Trois 500 euros")
+        // Without the entry, the same words are a number.
+        XCTAssertEqual(afterVocabulary("Studio vingt-trois.", []).text, "Studio 23.")
+    }
+
+    /// A spelling written by one scan is carried through the later scans chained rules need.
+    func testAVocabularySpellingSurvivesALaterScan() {
+        let entries = [VocabularyEntry(term: "Vingt-Trois", variants: ["vin trois"]),
+                       VocabularyEntry(term: "Foo", variants: ["fuu"]),
+                       VocabularyEntry(term: "Baz", variants: ["foo bar"])]
+        XCTAssertEqual(afterVocabulary("fuu bar au vin trois pour vingt-trois euros", entries).text,
+                       "Baz au Vingt-Trois pour 23 euros")
+    }
+
+    /// A unit the vocabulary wrote still tells the pass that the number before it counts.
+    func testAVocabularyUnitStillTriggersTheNumberBeforeIt() {
+        let kilos = VocabularyEntry(term: "Kilos", variants: ["kilo s"])
+        XCTAssertEqual(afterVocabulary("cinq kilo s", [kilos]).text, "5 Kilos")
     }
 
     // MARK: - Which language the pass reads

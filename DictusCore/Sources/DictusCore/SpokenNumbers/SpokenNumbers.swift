@@ -59,13 +59,16 @@ public enum SpokenNumbers {
 
     /// `text` with its spoken numbers written in digits, or `text` itself when the language
     /// is not French or English or nothing converts.
-    public static func converted(_ text: String, languageCode: String?) -> String {
+    ///
+    /// - Parameter protecting: UTF-8 ranges of `text` to copy as written, in ascending order:
+    ///   what the custom vocabulary wrote (`VocabularyReplacer.Outcome.writtenRanges`).
+    public static func converted(_ text: String, languageCode: String?, protecting: [Range<Int>] = []) -> String {
         guard let language = Language(code: languageCode) else { return text }
-        return converted(text, language: language)
+        return converted(text, language: language, protecting: protecting)
     }
 
-    public static func converted(_ text: String, language: Language) -> String {
-        let sentence = SpokenNumberSentence(text)
+    public static func converted(_ text: String, language: Language, protecting: [Range<Int>] = []) -> String {
+        let sentence = SpokenNumberSentence(text, protecting: protecting)
         guard !sentence.words.isEmpty else { return text }
         let rules = SpokenNumberRules(sentence: sentence, lexicon: .lexicon(for: language), isFrench: language == .french)
         let output = rules.rewritten()
@@ -80,7 +83,9 @@ struct SpokenNumberSentence {
     struct Word {
         /// As written.
         let text: String
-        /// Lowercased, for the lexicon.
+        /// Lowercased, for the lexicon. Empty for a protected word: no lexicon holds the
+        /// empty string, so no rule can read the word as a number, take it into a span or
+        /// rewrite it.
         let key: String
         /// The characters between the previous word (or the start) and this one.
         let gapBefore: String
@@ -92,15 +97,24 @@ struct SpokenNumberSentence {
 
     /// A word is a run of letters, or a run of digits, or one of the symbols a unit can be
     /// written with (€, $, %, °). Everything else is separator.
-    init(_ text: String) {
+    ///
+    /// - Parameter protecting: UTF-8 ranges of `text`, ascending; a word touching one is
+    ///   protected.
+    init(_ text: String, protecting: [Range<Int>] = []) {
         var words: [Word] = []
         var gap = ""
         var current = ""
         var currentKind: Kind?
+        var remaining = protecting[...]
+        /// The UTF-8 offset of the end of `current`.
+        var offset = 0
 
         func flush() {
             guard !current.isEmpty else { return }
-            words.append(Word(text: current, key: current.lowercased(), gapBefore: gap))
+            let start = offset - current.utf8.count
+            while let first = remaining.first, first.upperBound <= start { remaining.removeFirst() }
+            let isProtected = remaining.first.map { $0.lowerBound < offset } ?? false
+            words.append(Word(text: current, key: isProtected ? "" : current.lowercased(), gapBefore: gap))
             gap = ""
             current = ""
             currentKind = nil
@@ -118,6 +132,7 @@ struct SpokenNumberSentence {
                 flush()
                 gap.append(character)
             }
+            offset += character.utf8.count
         }
         flush()
         self.words = words

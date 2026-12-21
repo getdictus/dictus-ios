@@ -47,9 +47,15 @@ public enum VocabularyReplacer {
     public struct Outcome: Equatable, Sendable {
         public let text: String
         public let replacements: Int
+        /// The parts of `text` a rule wrote, as UTF-8 offsets in ascending order: the user's
+        /// own spellings, which no later pass may rewrite (`SpokenNumbers`, #1068).
+        ///
+        /// WHY UTF-8 offsets and not `Character` ones: joining two strings can merge the
+        /// characters at the seam, which would shift every offset after it. Bytes never merge.
+        public let writtenRanges: [Range<Int>]
 
         static func unchanged(_ text: String) -> Outcome {
-            Outcome(text: text, replacements: 0)
+            Outcome(text: text, replacements: 0, writtenRanges: [])
         }
     }
 
@@ -105,11 +111,15 @@ public enum VocabularyReplacer {
         guard !rules.isEmpty else { return .unchanged(text) }
 
         var current = text
+        var written: [Range<Int>] = []
         var replacements = 0
         for _ in 0..<maximumPasses {
-            let pass = apply(current, rules: rules)
+            let pass = apply(current, rules: rules, written: written)
+            // The last scan's ranges, although it changed nothing: a term the engine already
+            // spelled as saved matches its own variant and is the user's spelling too.
+            written = pass.writtenRanges
             guard pass.text != current else {
-                return Outcome(text: current, replacements: replacements)
+                return Outcome(text: current, replacements: replacements, writtenRanges: written)
             }
             current = pass.text
             replacements += pass.replacements
@@ -233,7 +243,10 @@ public enum VocabularyReplacer {
     /// One left-to-right pass. On a hit the canonical term is emitted and the cursor
     /// advances **past the variant**, so text this pass wrote is never re-examined
     /// by it.
-    private static func apply(_ text: String, rules: [Rule]) -> Outcome {
+    ///
+    /// - Parameter written: the ranges of `text` an earlier scan wrote, carried over to the
+    ///   output wherever this scan copies them.
+    private static func apply(_ text: String, rules: [Rule], written: [Range<Int>]) -> Outcome {
         let characters = Array(text)
         let lowered = characters.map { $0.lowercased() }
 
@@ -249,11 +262,25 @@ public enum VocabularyReplacer {
         output.reserveCapacity(text.count)
         var replacements = 0
         var index = 0
+        var inputOffset = 0
+        var remaining = written[...]
+        var ranges: [Range<Int>] = []
+        func append(_ piece: String, isWritten: Bool) {
+            let start = output.utf8.count
+            output.append(piece)
+            guard isWritten else { return }
+            if let last = ranges.last, last.upperBound == start {
+                ranges[ranges.count - 1] = last.lowerBound..<output.utf8.count
+            } else {
+                ranges.append(start..<output.utf8.count)
+            }
+        }
         while index < characters.count {
             var matched = false
             if let bucket = buckets[lowered[index]] {
                 for rule in bucket where matches(rule, in: characters, lowered: lowered, at: index) {
-                    output.append(rule.replacement)
+                    append(rule.replacement, isWritten: true)
+                    inputOffset += characters[index..<(index + rule.needle.count)].reduce(0) { $0 + $1.utf8.count }
                     index += rule.needle.count
                     replacements += 1
                     matched = true
@@ -261,11 +288,15 @@ public enum VocabularyReplacer {
                 }
             }
             if !matched {
-                output.append(characters[index])
+                let piece = String(characters[index])
+                while let first = remaining.first, first.upperBound <= inputOffset { remaining.removeFirst() }
+                let end = inputOffset + piece.utf8.count
+                append(piece, isWritten: remaining.first.map { $0.lowerBound < end } ?? false)
+                inputOffset = end
                 index += 1
             }
         }
-        return Outcome(text: output, replacements: replacements)
+        return Outcome(text: output, replacements: replacements, writtenRanges: ranges)
     }
 
     /// Whether `rule` matches at `index`, boundaries included.

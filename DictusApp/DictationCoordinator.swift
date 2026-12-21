@@ -1127,14 +1127,16 @@ class DictationCoordinator: ObservableObject {
                 // Counted here, for every user and both origins (#726): the keyboard's
                 // dictations transcribe in this process too, and this is the one line
                 // both tails below share. Counted once the transcript exists, so a
-                // dictation cancelled during polish still counts what was said.
+                // dictation cancelled during polish still counts what was said. The text
+                // before the number pass: « mille soixante cinq » is three words dictated,
+                // however the transcript writes them.
                 //
                 // Not counted when the user cancelled during the transcription: the
                 // engine does not stop promptly and can still hand back a transcript,
                 // whose words never reach the document. Both checks, because a cancel
                 // abandons the session and does not always cancel this task in time.
                 if !Task.isCancelled, sessionGeneration.mayReport(from: session) {
-                    DictationTally.record(transcript.text, audioDuration: audioDuration)
+                    DictationTally.record(beforeSpokenNumbers, audioDuration: audioDuration)
                 }
                 // Polish and the hand-off below do not touch the speech engine.
                 releaseEngine()

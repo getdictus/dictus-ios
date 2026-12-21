@@ -83,7 +83,7 @@ public enum ProTrialUsage {
     }
 
     /// The vocabulary rewrote `count` words in one dictation. Called from
-    /// `CustomVocabulary.corrected(_:)`.
+    /// `CustomVocabulary.outcome(_:)`.
     public static func recordVocabularyFixes(_ count: Int) {
         increment(SharedKeys.proTrialVocabularyFixes, by: count, in: AppGroup.defaults, now: Date(),
                   trialsEnabled: PremiumFlags.paywallVisible)
