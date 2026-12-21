@@ -1,0 +1,24 @@
+# PR #1328 (refs #1068), head a24be073 (build info DictusBuildInfo.plist: GitCommitSHA a24be073), Debug, iPhone 17 / iOS 27.2 simulator, Xcode 27
+# Parakeet v3 copied from the Mac's FluidAudio cache, keyboard language fr, audio replaced with macOS 'say' clips (-DictusDebugInjectAudio).
+# App Group: no dictus.dictation.spokenNumbersToDigits key at any point (plutil -p | grep -c spokenNumbers -> 0).
+# Final texts (dictus.lastTranscription), in order:
+#  1. voice Eddy: "I compte mil six on a cinq persons." (Parakeet drifted to English on the synthetic voice)
+#  2. voice Thomas: "Bonjour. Dans la salle, j'ai compté 1065 personnes, et le billet coûte 23 euros."
+#  3. voice Thomas: "Le rendez-vous est le 7 décembre 2026, à 15h30. Nous serons 1065."
+# Parakeet already wrote digits, so the pass reports 'unchanged'; what this shows is that it runs on every dictation with no switch.
+
+[2026-12-21T18:18:04Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-21T18:18:05Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=176110 injectedSamples=54297
+[2026-12-21T18:18:05Z] DEBUG   [keyboard] <APP> diagnosticProbe component=TranscriptionService instanceID=languageResolution action=resolved details=mode=followKeyboard keyboard=fr engine=PK stt=fr sttEffective=no
+[2026-12-21T18:18:16Z] INFO    [transcription] <APP> transcriptionCompleted duration=11543ms words=8 confidence=0.626 retrySpans=1 retryWins=0 retryMs=10240
+[2026-12-21T18:18:16Z] DEBUG   [keyboard] <APP> diagnosticProbe component=SpokenNumbers instanceID=dictation action=unchanged details=chars=35->35
+[2026-12-21T18:19:04Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-21T18:19:04Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=142489 injectedSamples=112134
+[2026-12-21T18:19:04Z] DEBUG   [keyboard] <APP> diagnosticProbe component=TranscriptionService instanceID=languageResolution action=resolved details=mode=followKeyboard keyboard=fr engine=PK stt=fr sttEffective=no
+[2026-12-21T18:19:05Z] INFO    [transcription] <APP> transcriptionCompleted duration=1267ms words=14 confidence=0.990 retrySpans=0 retryWins=0 retryMs=14
+[2026-12-21T18:19:05Z] DEBUG   [keyboard] <APP> diagnosticProbe component=SpokenNumbers instanceID=dictation action=unchanged details=chars=80->80
+[2026-12-21T18:20:00Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-21T18:20:00Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=193721 injectedSamples=113989
+[2026-12-21T18:20:00Z] DEBUG   [keyboard] <APP> diagnosticProbe component=TranscriptionService instanceID=languageResolution action=resolved details=mode=followKeyboard keyboard=fr engine=PK stt=fr sttEffective=no
+[2026-12-21T18:20:08Z] INFO    [transcription] <APP> transcriptionCompleted duration=7843ms words=12 confidence=0.972 retrySpans=0 retryWins=0 retryMs=24
+[2026-12-21T18:20:08Z] DEBUG   [keyboard] <APP> diagnosticProbe component=SpokenNumbers instanceID=dictation action=unchanged details=chars=65->65
