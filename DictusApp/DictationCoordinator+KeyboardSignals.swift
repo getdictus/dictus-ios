@@ -18,7 +18,11 @@ extension DictationCoordinator {
     /// Group read was stale, which is the evidence a launch before first unlock leaves.
     func mayActOnKeyboardSignal(_ signal: KeyboardSignal, flagKey: String) -> Bool {
         let requested = defaults.bool(forKey: flagKey)
-        let decision = KeyboardSignalPolicy.decide(signal, flagRequested: requested, status: status)
+        let decision = KeyboardSignalPolicy.decide(
+            signal, flagRequested: requested, status: status,
+            cancelledRequestID: KeyboardDictationRequest.cancelledRequestID(in: defaults),
+            latestRequestID: KeyboardDictationRequest.latestRequestID(in: defaults),
+            liveRequestID: liveKeyboardRequestID)
         switch decision {
         case .honor:
             // Always, even when it read false: in a stale view the keyboard's `true` is on
@@ -35,6 +39,9 @@ extension DictationCoordinator {
             }
             return true
         case .ignore(let reason):
+            // A superseded cancel leaves its flag raised on purpose (#899): clearing it here
+            // could erase a ✕ the keyboard writes on the new request in the meantime, and a
+            // raised flag decides nothing before the ids are compared.
             PersistentLog.log(.diagnosticProbe(
                 component: "KeyboardSignal",
                 instanceID: signal.rawValue,
@@ -43,6 +50,34 @@ extension DictationCoordinator {
             ))
             return false
         }
+    }
+}
+
+// MARK: - Which keyboard request a cancel belongs to (#899)
+
+extension DictationCoordinator {
+
+    /// The keyboard request each session serves. Static because an extension cannot add a
+    /// stored property and the coordinator is the process-wide `shared`, the same reason as
+    /// `recoveringAudioSession`.
+    private static var keyboardRequestOfSession: (session: Int, requestID: String?)?
+
+    /// Remember the keyboard's latest request id for the session `startDictation` just began.
+    /// Read when the session begins, which is after the tap that asked for it wrote the id.
+    func recordKeyboardRequest(for origin: DictationOrigin) {
+        Self.keyboardRequestOfSession = (
+            dictationGeneration,
+            origin == .keyboard ? KeyboardDictationRequest.latestRequestID(in: defaults) : nil)
+    }
+
+    /// The keyboard request DictusApp's live dictation serves, or `nil` when nothing is live:
+    /// no recording, transcription or processing, and no start parked or preparing its
+    /// microphone. A cancel aimed at that request is honoured even after a newer tap (#899).
+    var liveKeyboardRequestID: String? {
+        guard let record = Self.keyboardRequestOfSession, record.session == dictationGeneration else { return nil }
+        let live = status == .recording || status == .transcribing || status == .processing
+            || preparingMicrophoneFor == dictationGeneration || pendingColdStartDictation == dictationGeneration
+        return live ? record.requestID : nil
     }
 }
 

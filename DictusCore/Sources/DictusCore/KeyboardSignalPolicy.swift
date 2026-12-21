@@ -30,11 +30,27 @@ public enum KeyboardSignalPolicy {
     ///   - signal: which notification arrived.
     ///   - flagRequested: `SharedKeys.stopRequested` / `cancelRequested` as the app reads it.
     ///   - status: the coordinator's status when the notification is handled.
+    ///   - cancelledRequestID: for a cancel, the keyboard request it was tapped on (#899).
+    ///   - latestRequestID: the keyboard's latest request.
+    ///   - liveRequestID: the request DictusApp's live dictation belongs to, `nil` when it has
+    ///     none (nothing recording, transcribing, processing or preparing its microphone).
+    ///   The three default to `nil`, which keeps the rule as it was before #899.
     public static func decide(
         _ signal: KeyboardSignal,
         flagRequested: Bool,
-        status: DictationStatus
+        status: DictationStatus,
+        cancelledRequestID: String? = nil,
+        latestRequestID: String? = nil,
+        liveRequestID: String? = nil
     ) -> KeyboardSignalDecision {
+        // Checked before the flag (#899): the flag of a cancel DictusApp was suspended through
+        // is still raised when the next tap resumes it, and honouring it would end that tap's
+        // dictation. Only when both ids are known, so a stale App Group read (#868) keeps the
+        // old rule.
+        if signal == .cancel, let cancelled = cancelledRequestID, let latest = latestRequestID,
+           cancelled != latest, cancelled != liveRequestID {
+            return .ignore(reason: "superseded cancelled=\(cancelled) latest=\(latest)")
+        }
         if flagRequested { return .honor }
         switch signal {
         case .stop:

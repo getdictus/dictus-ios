@@ -682,6 +682,8 @@ class DictationCoordinator: ObservableObject {
         // Assigned after the duplicate guard above, so a rejected tap cannot
         // repoint a dictation that is already running at the other origin.
         dictationOrigin = origin
+        // Which keyboard request this session serves, for a cancel that arrives late (#899).
+        recordKeyboardRequest(for: origin)
         // Whatever the previous dictation was waiting for, it is over (#361).
         endPolishHandoff(abandonedAs: "new-dictation")
 

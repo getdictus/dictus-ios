@@ -2,12 +2,14 @@ import XCTest
 @testable import DictusCore
 
 /// #899, attempt 2 of the 2026-11-04 capture: a cancel tapped while DictusApp was suspended
-/// ended the next tap's dictation when that tap's URL resumed the app.
+/// ended the next tap's dictation when that tap's URL resumed the app. And the two sequences
+/// CodeRabbit raised on PR #1325, where a late cancel still has an earlier dictation to end.
 ///
 /// The App Group is a private `UserDefaults` suite (never the real App Group container, which
-/// hung `swift test` in #560), and each step runs the same DictusCore rule the two processes
-/// run: the keyboard's `KeyboardDictationRequest`, the app's `KeyboardSignalPolicy` and
-/// `ColdStartResolutionPolicy`.
+/// hung `swift test` in #560). Each step runs the DictusCore rule the two processes run: the
+/// keyboard's `KeyboardDictationRequest`, the app's `KeyboardSignalPolicy` and
+/// `ColdStartResolutionPolicy`. What DictusApp's live dictation serves
+/// (`DictationCoordinator.liveKeyboardRequestID`) is passed in as `live`.
 final class KeyboardDictationRequestTests: XCTestCase {
 
     private var suiteName = ""
@@ -24,26 +26,33 @@ final class KeyboardDictationRequestTests: XCTestCase {
         super.tearDown()
     }
 
-    /// The keyboard's ✕ (`KeyboardState.requestCancel`) with DictusApp suspended: the flag is
-    /// written and nothing consumes it.
-    private func tapCancelWhileTheAppIsSuspended() {
-        defaults.set(true, forKey: SharedKeys.cancelRequested)
+    /// A mic tap (`KeyboardState.markRequested`).
+    private func tapMic(_ requestID: String) {
+        KeyboardDictationRequest.markRequested(in: defaults, requestID: requestID)
     }
 
-    /// DictusApp resumes and handles the cancel notification queued while it was suspended,
-    /// with its coordinator `idle` (the `statusChanged from=idle to=idle` line of the capture).
-    /// Returns what the app did, and applies it the way `cancelDictation` would.
-    @discardableResult
-    private func appHandlesTheQueuedCancel() -> KeyboardSignalDecision {
-        let decision = KeyboardSignalPolicy.decide(
+    /// The keyboard's ✕ (`KeyboardState.requestCancel`). With DictusApp suspended, nothing
+    /// consumes it until the process resumes.
+    private func tapCancel() {
+        KeyboardDictationRequest.markCancelled(in: defaults)
+    }
+
+    /// DictusApp handles the cancel notification (`mayActOnKeyboardSignal`) with its
+    /// coordinator in `status`, its live dictation serving `live`.
+    private func appHandlesCancel(status: DictationStatus, live: String?) -> KeyboardSignalDecision {
+        KeyboardSignalPolicy.decide(
             .cancel,
             flagRequested: defaults.bool(forKey: SharedKeys.cancelRequested),
-            status: .idle)
-        if decision == .honor {
-            defaults.set(false, forKey: SharedKeys.cancelRequested)
-            defaults.set(DictationStatus.idle.rawValue, forKey: SharedKeys.dictationStatus)
-        }
-        return decision
+            status: status,
+            cancelledRequestID: KeyboardDictationRequest.cancelledRequestID(in: defaults),
+            latestRequestID: KeyboardDictationRequest.latestRequestID(in: defaults),
+            liveRequestID: live)
+    }
+
+    /// What `cancelDictation` writes when the cancel is honoured.
+    private func applyHonouredCancel() {
+        defaults.set(false, forKey: SharedKeys.cancelRequested)
+        defaults.set(DictationStatus.idle.rawValue, forKey: SharedKeys.dictationStatus)
     }
 
     /// The `didBecomeActive` retry of the parked cold start (`coldStartRetry keyboardStatus=…`).
@@ -52,55 +61,102 @@ final class KeyboardDictationRequestTests: XCTestCase {
         return ColdStartResolutionPolicy.resolution(isPending: true, storedStatus: stored, coordinatorStatus: .idle)
     }
 
-    func testTheCaptureTimelineNowKeepsTheNewTapAndRetriesTheParkedStart() {
-        // Attempt 1 is cancelled while DictusApp is suspended.
-        tapCancelWhileTheAppIsSuspended()
+    // MARK: - #899 attempt 2
 
-        // Attempt 2: the new tap.
-        let cleared = KeyboardDictationRequest.markRequested(in: defaults)
-        XCTAssertTrue(cleared, "the pending cancel is reported for the keyboard's log")
-        XCTAssertFalse(defaults.bool(forKey: SharedKeys.cancelRequested))
+    func testTheCaptureTimelineKeepsTheNewTap() {
+        // Attempt 1 is cancelled while DictusApp is suspended, then attempt 2 is tapped.
+        tapMic("A1")
+        tapCancel()
+        tapMic("A2")
+        XCTAssertTrue(defaults.bool(forKey: SharedKeys.cancelRequested), "the flag is not the keyboard's to clear")
+
+        // The URL resumes DictusApp: it parks attempt 2's start (live = A2), then handles
+        // attempt 1's cancel, coordinator idle as in the capture.
+        let decision = appHandlesCancel(status: .idle, live: "A2")
+        XCTAssertEqual(decision, .ignore(reason: "superseded cancelled=A1 latest=A2"))
         XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus), DictationStatus.requested.rawValue)
+        XCTAssertEqual(parkedStartResolution(), .retry, "the parked start is retried, not dropped on idle")
+    }
 
-        // The URL resumes DictusApp, which handles attempt 1's cancel only now.
-        XCTAssertEqual(appHandlesTheQueuedCancel(), .ignore(reason: "flagFalse status=idle"))
-        XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus), DictationStatus.requested.rawValue,
-                       "the keyboard keeps showing this tap as requested")
-
-        // So the parked start runs instead of being dropped with `keyboardStatus=idle`.
+    func testAnOldCancelHandledBeforeTheURLIsIgnoredToo() {
+        tapMic("A1")
+        tapCancel()
+        tapMic("A2")
+        // Nothing live yet: attempt 1 is over and attempt 2's URL not handled.
+        XCTAssertEqual(appHandlesCancel(status: .idle, live: nil), .ignore(reason: "superseded cancelled=A1 latest=A2"))
         XCTAssertEqual(parkedStartResolution(), .retry)
     }
 
-    func testWithoutClearingTheFlagTheOldCancelEndsTheNewTap() {
-        // The capture's path, kept as a guard on the reasoning: write `requested` alone, as
-        // `markRequested` did before, and the old cancel wins.
-        tapCancelWhileTheAppIsSuspended()
+    func testWithoutRequestIDsTheOldCancelEndsTheNewTap() {
+        // The capture's outcome, kept as a guard on the reasoning: before #899 the cancel
+        // carried no request, and the raised flag won.
+        defaults.set(true, forKey: SharedKeys.cancelRequested)
         defaults.set(DictationStatus.requested.rawValue, forKey: SharedKeys.dictationStatus)
 
-        XCTAssertEqual(appHandlesTheQueuedCancel(), .honor)
-        XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus), DictationStatus.idle.rawValue)
+        XCTAssertEqual(KeyboardSignalPolicy.decide(.cancel, flagRequested: true, status: .idle), .honor)
+        applyHonouredCancel()
         XCTAssertEqual(parkedStartResolution(), .dropped)
     }
 
-    func testAnOrdinaryTapWritesRequestedAndReportsNothing() {
-        XCTAssertFalse(KeyboardDictationRequest.markRequested(in: defaults))
+    // MARK: - A late cancel that still has work to end (CodeRabbit on PR #1325)
+
+    func testStopThenCancelThenMicStillCancelsTheTranscription() {
+        // ✓, ✕, mic, all queued while DictusApp could not act on them.
+        tapMic("A1")
+        tapCancel()
+        tapMic("A2")
+        // The stop is handled first: dictation A1 is transcribing, so it is live.
+        let decision = appHandlesCancel(status: .transcribing, live: "A1")
+        XCTAssertEqual(decision, .honor, "A1's text must not be inserted after its ✕")
+        applyHonouredCancel()
+        // Back to idle, so A2's start is accepted rather than refused as a duplicate.
+        XCTAssertTrue(ColdStartResolutionPolicy.canStartNewDictation(from: .idle))
+    }
+
+    func testACancelOnAStartStillPreparingItsMicrophoneIsHonoured() {
+        // ✕ while A1 prepares its microphone, then a retap that may never reach the app
+        // (diverted to model preparation): A1 must still be abandoned.
+        tapMic("A1")
+        tapCancel()
+        tapMic("A2")
+        XCTAssertEqual(appHandlesCancel(status: .idle, live: "A1"), .honor)
+    }
+
+    // MARK: - Unchanged cases
+
+    func testACancelOnTheLatestRequestIsHonoured() {
+        tapMic("A1")
+        tapCancel()
+        XCTAssertEqual(appHandlesCancel(status: .idle, live: nil), .honor)
+        XCTAssertEqual(appHandlesCancel(status: .idle, live: "A1"), .honor)
+    }
+
+    func testACancelWithNoKnownRequestKeepsTheOldRule() {
+        // `reconcileAbandonedDictation` aims at whatever is still recording.
+        tapMic("A1")
+        KeyboardDictationRequest.markCancelled(in: defaults, requestKnown: false)
+        tapMic("A2")
+        XCTAssertNil(KeyboardDictationRequest.cancelledRequestID(in: defaults))
+        XCTAssertEqual(appHandlesCancel(status: .idle, live: nil), .honor)
+    }
+
+    func testAStaleReadOfEitherIDKeepsTheOldRule() {
+        // A process launched before first unlock can read the App Group stale (#868).
+        XCTAssertEqual(KeyboardSignalPolicy.decide(.cancel, flagRequested: true, status: .idle,
+                                                   cancelledRequestID: "A1", latestRequestID: nil), .honor)
+        XCTAssertEqual(KeyboardSignalPolicy.decide(.cancel, flagRequested: true, status: .idle,
+                                                   cancelledRequestID: nil, latestRequestID: "A2"), .honor)
+    }
+
+    func testAStopIsNeverJudgedByRequestIDs() {
+        XCTAssertEqual(KeyboardSignalPolicy.decide(.stop, flagRequested: true, status: .recording,
+                                                   cancelledRequestID: "A1", latestRequestID: "A2"), .honor)
+    }
+
+    func testATapWritesItsIDAndRequested() {
+        tapMic("A1")
+        XCTAssertEqual(KeyboardDictationRequest.latestRequestID(in: defaults), "A1")
         XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus), DictationStatus.requested.rawValue)
         XCTAssertFalse(defaults.bool(forKey: SharedKeys.cancelRequested))
-    }
-
-    func testAPendingStopIsLeftAlone() {
-        defaults.set(true, forKey: SharedKeys.stopRequested)
-        KeyboardDictationRequest.markRequested(in: defaults)
-        XCTAssertTrue(defaults.bool(forKey: SharedKeys.stopRequested))
-    }
-
-    func testACancelTappedOnTheNewDictationIsStillHonoured() {
-        // The fix only clears a cancel that predates the tap. A ✕ on this tap's own
-        // dictation, after `markRequested`, reaches the app as before.
-        KeyboardDictationRequest.markRequested(in: defaults)
-        tapCancelWhileTheAppIsSuspended()
-
-        XCTAssertEqual(appHandlesTheQueuedCancel(), .honor)
-        XCTAssertEqual(parkedStartResolution(), .dropped)
     }
 }
