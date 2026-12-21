@@ -70,6 +70,20 @@ extension DictationCoordinator {
             origin == .keyboard ? KeyboardDictationRequest.latestRequestID(in: defaults) : nil)
     }
 
+    /// After a cancel that ended an earlier request's dictation, give the shared status back to
+    /// the newer tap that is still waiting (#899): `cancelDictation` wrote `idle` over it.
+    func restoreNewerKeyboardRequestAfterCancel() {
+        guard let restored = KeyboardSignalPolicy.sharedStatusAfterHonouredCancel(
+            cancelledRequestID: KeyboardDictationRequest.cancelledRequestID(in: defaults),
+            latestRequestID: KeyboardDictationRequest.latestRequestID(in: defaults)) else { return }
+        defaults.set(restored.rawValue, forKey: SharedKeys.dictationStatus)
+        defaults.synchronize()
+        PersistentLog.log(.diagnosticProbe(
+            component: "KeyboardSignal", instanceID: "cancel", action: "newerRequestKept",
+            details: "status=\(restored.rawValue)"))
+        DarwinNotificationCenter.post(DarwinNotificationName.statusChanged)
+    }
+
     /// The keyboard request DictusApp's live dictation serves, or `nil` when nothing is live:
     /// no recording, transcription or processing, and no start parked or preparing its
     /// microphone. A cancel aimed at that request is honoured even after a newer tap (#899).

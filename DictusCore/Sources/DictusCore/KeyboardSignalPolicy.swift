@@ -67,4 +67,21 @@ public enum KeyboardSignalPolicy {
         }
         return .ignore(reason: "flagFalse status=\(status.rawValue)")
     }
+
+    /// The shared status an honoured cancel leaves behind (#899), or `nil` for the usual `idle`.
+    ///
+    /// A cancel honoured for an earlier request a newer tap has replaced (its dictation was
+    /// still live) must not end the newer one too. `cancelDictation` writes `idle`, which is
+    /// right for the dictation it ends, but the App Group status belongs to the newer tap: left
+    /// at `idle`, that tap's parked cold start is dropped (`coldStartRetry keyboardStatus=idle`).
+    /// So it goes back to `requested`. Only when both ids are known, as in `decide`.
+    public static func sharedStatusAfterHonouredCancel(
+        cancelledRequestID: String?,
+        latestRequestID: String?
+    ) -> DictationStatus? {
+        guard let cancelled = cancelledRequestID, let latest = latestRequestID, cancelled != latest else {
+            return nil
+        }
+        return .requested
+    }
 }

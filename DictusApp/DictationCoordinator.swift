@@ -1293,6 +1293,7 @@ class DictationCoordinator: ObservableObject {
                 guard let self = self else { return }
                 guard self.mayActOnKeyboardSignal(.cancel, flagKey: SharedKeys.cancelRequested) else { return }
                 self.cancelDictation()
+                self.restoreNewerKeyboardRequestAfterCancel()
             }
         }
 

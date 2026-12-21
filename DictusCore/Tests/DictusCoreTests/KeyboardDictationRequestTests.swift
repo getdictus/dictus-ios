@@ -49,10 +49,16 @@ final class KeyboardDictationRequestTests: XCTestCase {
             liveRequestID: live)
     }
 
-    /// What `cancelDictation` writes when the cancel is honoured.
+    /// What `cancelDictation` writes when the cancel is honoured, then what
+    /// `restoreNewerKeyboardRequestAfterCancel` writes back for a newer tap still waiting.
     private func applyHonouredCancel() {
         defaults.set(false, forKey: SharedKeys.cancelRequested)
         defaults.set(DictationStatus.idle.rawValue, forKey: SharedKeys.dictationStatus)
+        if let restored = KeyboardSignalPolicy.sharedStatusAfterHonouredCancel(
+            cancelledRequestID: KeyboardDictationRequest.cancelledRequestID(in: defaults),
+            latestRequestID: KeyboardDictationRequest.latestRequestID(in: defaults)) {
+            defaults.set(restored.rawValue, forKey: SharedKeys.dictationStatus)
+        }
     }
 
     /// The `didBecomeActive` retry of the parked cold start (`coldStartRetry keyboardStatus=…`).
@@ -109,8 +115,26 @@ final class KeyboardDictationRequestTests: XCTestCase {
         let decision = appHandlesCancel(status: .transcribing, live: "A1")
         XCTAssertEqual(decision, .honor, "A1's text must not be inserted after its ✕")
         applyHonouredCancel()
-        // Back to idle, so A2's start is accepted rather than refused as a duplicate.
+        // The coordinator is back to idle, so A2's start is accepted rather than refused as a
+        // duplicate, and the App Group still says A2 is requested, so its parked cold start is
+        // retried rather than dropped on `idle` (CodeRabbit, second pass).
         XCTAssertTrue(ColdStartResolutionPolicy.canStartNewDictation(from: .idle))
+        XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus), DictationStatus.requested.rawValue)
+        XCTAssertEqual(parkedStartResolution(), .retry)
+    }
+
+    func testACancelOnTheLatestRequestStillLeavesIdle() {
+        tapMic("A1")
+        tapCancel()
+        XCTAssertNil(KeyboardSignalPolicy.sharedStatusAfterHonouredCancel(
+            cancelledRequestID: "A1", latestRequestID: "A1"))
+        applyHonouredCancel()
+        XCTAssertEqual(parkedStartResolution(), .dropped, "a cancelled dictation does not come back")
+    }
+
+    func testUnknownIDsLeaveIdleAfterAnHonouredCancel() {
+        XCTAssertNil(KeyboardSignalPolicy.sharedStatusAfterHonouredCancel(cancelledRequestID: nil, latestRequestID: "A2"))
+        XCTAssertNil(KeyboardSignalPolicy.sharedStatusAfterHonouredCancel(cancelledRequestID: "A1", latestRequestID: nil))
     }
 
     func testACancelOnAStartStillPreparingItsMicrophoneIsHonoured() {
