@@ -30,22 +30,28 @@ extension UnifiedAudioEngine {
     ///   resume, which re-arms the window the interruption cut short (#353): the release
     ///   then fires at that window's deadline, and the anchor the wall-clock backstop and
     ///   `warmStateReleased idleSeconds` read stays the original one.
-    func scheduleIdleRelease(context: String, idleSince: Date = Date()) {
+    /// - Parameter hold: a window that replaces the user's timeout, and the release reason to
+    ///   log when it runs out. Only the Bluetooth hold uses it (#1327).
+    func scheduleIdleRelease(
+        context: String, idleSince: Date = Date(), hold: (seconds: TimeInterval, reason: String)? = nil
+    ) {
         cancelIdleRelease()
         guard !keepingVoiceNoteEngine else { return }
         lastIdleStartTime = idleSince
         let option = WarmEngineTimeout.option()
-        armedIdleReleaseInterval = option.idleTimerInterval
+        let window = hold.map(\.seconds) ?? option.idleTimerInterval
+        armedIdleReleaseInterval = window
         PersistentLog.log(.idleReleaseArmed(
-            option: option.rawValue,
-            timerSeconds: option.idleTimerInterval.map { Int($0) },
+            option: hold == nil ? option.rawValue : "bluetoothHold",
+            timerSeconds: window.map { Int($0) },
             context: context
         ))
-        guard let interval = option.idleTimerInterval else { return }
+        guard let interval = window else { return }
 
+        let reason = hold?.reason ?? "idleTimeout"
         let work = DispatchWorkItem { [weak self] in
             MainActor.assumeIsolated {
-                self?.releaseWarmState(reason: "idleTimeout")
+                self?.releaseWarmState(reason: reason)
             }
         }
         idleReleaseWorkItem = work

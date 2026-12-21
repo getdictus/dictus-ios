@@ -135,7 +135,8 @@ final class AudioInputPortNameTests: XCTestCase {
                 immediate: immediate, voiceNotesRunning: true, foreground: false, usesBluetoothInput: true),
                 .restoreStandby(forVoiceNote: true))
             XCTAssertEqual(WarmEngineAction.afterDictation(
-                immediate: immediate, voiceNotesRunning: false, foreground: false, usesBluetoothInput: true), .release)
+                immediate: immediate, voiceNotesRunning: false, foreground: false, usesBluetoothInput: true),
+                immediate ? .release : .holdBluetooth)
             XCTAssertEqual(WarmEngineAction.afterDictation(
                 immediate: immediate, voiceNotesRunning: true, foreground: false, usesBluetoothInput: false), .keep)
             XCTAssertEqual(WarmEngineAction.afterDictation(

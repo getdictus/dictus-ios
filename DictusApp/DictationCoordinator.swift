@@ -583,7 +583,10 @@ class DictationCoordinator: ObservableObject {
                     return
                 }
 
-                if self.audioEngine.keepingVoiceNoteEngine { self.releaseWarmStateIfImmediate(after: "foreground") }
+                // A held Bluetooth route (#1327) goes back to A2DP once the app is in front.
+                if self.audioEngine.keepingVoiceNoteEngine || self.audioEngine.usesBluetoothInput {
+                    self.releaseWarmStateIfImmediate(after: "foreground")
+                }
                 await self.warmUpEngineOnForeground()
             }
         }
@@ -2057,6 +2060,10 @@ extension DictationCoordinator {
 
     func leaveBluetoothInput(after event: String, forVoiceNote: Bool) {
         audioEngine.leaveBluetoothInput(after: event, forVoiceNote: forVoiceNote)
+    }
+
+    func holdBluetoothInput(after event: String) {
+        audioEngine.holdBluetoothInput(seconds: WarmEngineAction.bluetoothHoldSeconds, after: event)
     }
 
     /// The tail of `updateStatus`: tell the keyboard, then, when the dictation is over

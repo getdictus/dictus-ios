@@ -2027,9 +2027,11 @@ extension UnifiedAudioEngine: InterruptionResumeTarget {
     }
 
     /// Re-arms from the window's original start; the window itself is the inactivity
-    /// setting (#380), the same one `engineStateForInterruption` reported.
+    /// setting (#380), the same one `engineStateForInterruption` reported, except on a held
+    /// Bluetooth route, which keeps its short hold so the music still comes back (#1327).
     func armIdleRelease(idleSince: Date, interval: TimeInterval) {
-        scheduleIdleRelease(context: "interruptionResume", idleSince: idleSince)
+        let hold = usesBluetoothInput ? (interval, "bluetoothHoldEnded") : nil
+        scheduleIdleRelease(context: "interruptionResume", idleSince: idleSince, hold: hold)
     }
 
     /// Stands for Unlimited's missing deadline in an interruption's standby window.

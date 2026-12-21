@@ -8,22 +8,6 @@
 import UIKit
 import DictusCore
 
-enum WarmEngineAction: Equatable {
-    case keep, restoreStandby(forVoiceNote: Bool), release
-
-    static func afterDictation(
-        immediate: Bool, voiceNotesRunning: Bool, foreground: Bool,
-        usesBluetoothInput: Bool = false, preparingMicrophone: Bool = false
-    ) -> Self {
-        guard !preparingMicrophone else { return .keep }
-        if voiceNotesRunning {
-            return foreground || usesBluetoothInput ? .restoreStandby(forVoiceNote: true) : .keep
-        }
-        if usesBluetoothInput && !foreground { return .release }
-        return immediate ? .release : .restoreStandby(forVoiceNote: false)
-    }
-}
-
 extension DictationCoordinator {
 
     /// A dropped start may exit without publishing a status. Never clear a newer start.
@@ -50,7 +34,8 @@ extension DictationCoordinator {
     /// that, and from the keyboard the warm engine is what keeps Dictus running in
     /// the background while they do (`WarmEngineTimeoutOption.idleTimerInterval`).
     ///
-    /// Restore standby in front or release HFP in the background once the hand-off ends.
+    /// Restore standby in front, or hold HFP briefly in the background once the hand-off
+    /// ends so the next keyboard dictation of a burst starts warm (#1327).
     func releaseWarmStateIfImmediate(after event: String) {
         guard !DictationSessionLivenessPolicy.isActive(status), polishHandoffSession == nil else { return }
         switch WarmEngineAction.afterDictation(
@@ -62,6 +47,7 @@ extension DictationCoordinator {
         ) {
         case .keep: return
         case .restoreStandby(let forVoiceNote): leaveBluetoothInput(after: event, forVoiceNote: forVoiceNote)
+        case .holdBluetooth: holdBluetoothInput(after: event)
         case .release:
             let reason = usesBluetoothInput ? "bluetoothInput" : "immediately"
             releaseWarmEngine(reason: "\(reason)-\(event)")
