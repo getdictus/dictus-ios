@@ -70,6 +70,9 @@ final class SpokenNumbersTests: XCTestCase {
         assertFrench("En deux temps trois mouvements.", "En deux temps trois mouvements.")
         assertFrench("Il fait les cent pas.", "Il fait les cent pas.")
         assertFrench("Un quatre-quarts.", "Un quatre-quarts.")
+        assertFrench("Il était sur son trente et un.", "Il était sur son trente et un.")
+        assertFrench("Elle s'est mise sur son trente-et-un.", "Elle s'est mise sur son trente-et-un.")
+        assertFrench("Ils sont sur leur trente et un ce soir.", "Ils sont sur leur trente et un ce soir.")
         assertFrench("Il y a plus de monde.", "Il y a plus de monde.")
         assertFrench("C'est le point important.", "C'est le point important.")
         assertFrench("Un deuxième essai, une quatrième fois.", "Un deuxième essai, une quatrième fois.")
@@ -371,6 +374,75 @@ final class SpokenNumbersTests: XCTestCase {
 
         let unchanged = DictationTranscript(engine: "Bonjour", corrected: "Bonjour").withSpokenNumbers(languageCode: "fr")
         XCTAssertNil(unchanged.engineRaw)
+    }
+
+    /// Outside the idiom, « trente et un » is a number like any other.
+    func testThirtyOneOutsideTheIdiomIsConverted() {
+        assertFrench("Il a trente et un ans.", "Il a 31 ans.")
+        assertFrench("J'ai compté trente et un sons différents.", "J'ai compté 31 sons différents.")
+    }
+
+    // MARK: - Which language the pass reads
+
+    private func policy(_ mode: TranscriptionLanguageMode, keyboard: SupportedLanguage,
+                        engine: SpeechEngine) -> TranscriptionLanguagePolicy {
+        TranscriptionLanguagePolicy(mode: mode, keyboardLanguage: keyboard, engine: engine, modelIdentifier: "")
+    }
+
+    /// The review's case on PR #1328: Parakeet chooses the language from the audio, so an
+    /// English keyboard says nothing about French speech. Before the fix the pass read
+    /// `sttLanguageCode`, the keyboard's "en", and left the issue's example in words.
+    func testParakeetFrenchSpeechOnAnEnglishKeyboardIsReadInFrench() {
+        let text = "J'ai compté mille soixante-cinq personnes dans la salle ce matin."
+        let parakeet = policy(.followKeyboard, keyboard: .english, engine: .parakeet)
+        XCTAssertEqual(parakeet.sttLanguageCode, "en", "the code the old call read")
+        XCTAssertEqual(DictationTranscript(engine: text, corrected: text)
+            .withSpokenNumbers(languageCode: parakeet.sttLanguageCode).text, text, "the old result")
+
+        let language = parakeet.spokenNumbersLanguageCode(languageMix: PolishLanguageMix.measure(text))
+        XCTAssertEqual(language, "fr")
+        XCTAssertEqual(DictationTranscript(engine: text, corrected: text).withSpokenNumbers(languageCode: language).text,
+                       "J'ai compté 1065 personnes dans la salle ce matin.")
+    }
+
+    /// Whisper (or Nemotron) in Auto-detect is given no code: the transcript decides too.
+    func testAutoDetectReadsTheTranscriptLanguage() {
+        let text = "Nous avons reçu vingt-trois commandes depuis lundi dernier."
+        let whisper = policy(.autoDetect, keyboard: .english, engine: .whisperKit)
+        XCTAssertEqual(whisper.spokenNumbersLanguageCode(languageMix: PolishLanguageMix.measure(text)), "fr")
+        let nemotron = policy(.autoDetect, keyboard: .english, engine: .nemotron)
+        XCTAssertEqual(nemotron.spokenNumbersLanguageCode(languageMix: PolishLanguageMix.measure(text)), "fr")
+    }
+
+    /// A detected language other than French or English is passed on, so the pass leaves
+    /// the text alone instead of reading it with the keyboard's lexicon.
+    func testAnotherDetectedLanguageLeavesTheTextUnchanged() {
+        let text = "Hemos contado mil sesenta y cinco personas en la sala esta mañana."
+        let parakeet = policy(.followKeyboard, keyboard: .english, engine: .parakeet)
+        let language = parakeet.spokenNumbersLanguageCode(languageMix: PolishLanguageMix.measure(text))
+        XCTAssertEqual(language, "es")
+        XCTAssertEqual(SpokenNumbers.converted(text, languageCode: language), text)
+    }
+
+    /// An engine forced to a language wrote in it: the code is used and the transcript is
+    /// not even measured.
+    func testAForcedCodeWinsWithoutMeasuring() {
+        var measured = false
+        let mix: () -> PolishLanguageMix = { measured = true; return .undetermined }
+        XCTAssertEqual(policy(.followKeyboard, keyboard: .french, engine: .whisperKit)
+            .spokenNumbersLanguageCode(languageMix: mix()), "fr")
+        XCTAssertEqual(policy(.explicit(.english), keyboard: .french, engine: .nemotron)
+            .spokenNumbersLanguageCode(languageMix: mix()), "en")
+        XCTAssertFalse(measured)
+    }
+
+    /// Nothing readable, or no language holding enough of it: the keyboard is the guess.
+    func testAnUnreadableTranscriptFallsBackToTheKeyboard() {
+        let parakeet = policy(.followKeyboard, keyboard: .french, engine: .parakeet)
+        XCTAssertEqual(parakeet.spokenNumbersLanguageCode(languageMix: .undetermined), "fr")
+        let split = PolishLanguageMix(shares: ["fr": 0.5, "en": 0.5], dominantCode: "en",
+                                      dominantShare: 0.5, countedCharacters: 40)
+        XCTAssertEqual(parakeet.spokenNumbersLanguageCode(languageMix: split), "fr")
     }
 
     /// The issue's own example (#1068), through the call DictusApp makes on every dictation

@@ -12,10 +12,18 @@ struct SpokenNumberRules {
     let lexicon: SpokenNumberLexicon
     let isFrench: Bool
 
-    private var words: [SpokenNumberSentence.Word] { sentence.words }
-    private var parser: SpokenNumberParser {
-        SpokenNumberParser(lexicon: lexicon, isFrench: isFrench, words: sentence.words.map(\.key))
+    /// Built once per sentence: every span the pass parses reads the same word keys, and
+    /// rebuilding them per span made a number-heavy transcript quadratic.
+    private let parser: SpokenNumberParser
+
+    init(sentence: SpokenNumberSentence, lexicon: SpokenNumberLexicon, isFrench: Bool) {
+        self.sentence = sentence
+        self.lexicon = lexicon
+        self.isFrench = isFrench
+        self.parser = SpokenNumberParser(lexicon: lexicon, isFrench: isFrench, words: sentence.words.map(\.key))
     }
+
+    private var words: [SpokenNumberSentence.Word] { sentence.words }
 
     /// A rewrite of the words from an index up to `end` (excluded).
     private struct Rewrite {
