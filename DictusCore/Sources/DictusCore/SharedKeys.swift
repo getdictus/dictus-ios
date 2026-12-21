@@ -137,6 +137,12 @@ public enum SharedKeys {
     public static let stopTapSessionID = "dictus.stopTapSessionID"
     /// Bool flag set by keyboard to request recording cancellation
     public static let cancelRequested = "dictus.cancelRequested"
+    /// String: the id of the keyboard's latest dictation request, written at the mic tap (#899).
+    /// Read and written only through `KeyboardDictationRequest`.
+    public static let keyboardRequestID = "dictus.keyboardRequestID"
+    /// String: the request id the keyboard's last cancel was tapped on (#899). Absent when
+    /// unknown. Read and written only through `KeyboardDictationRequest`.
+    public static let cancelledRequestID = "dictus.cancelledRequestID"
     /// Double: elapsed recording seconds, updated at ~5Hz during recording
     public static let recordingElapsedSeconds = "dictus.recordingElapsedSeconds"
 

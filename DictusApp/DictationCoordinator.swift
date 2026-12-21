@@ -682,6 +682,8 @@ class DictationCoordinator: ObservableObject {
         // Assigned after the duplicate guard above, so a rejected tap cannot
         // repoint a dictation that is already running at the other origin.
         dictationOrigin = origin
+        // Which keyboard request this session serves, for a cancel that arrives late (#899).
+        recordKeyboardRequest(for: origin)
         // Whatever the previous dictation was waiting for, it is over (#361).
         endPolishHandoff(abandonedAs: "new-dictation")
 
@@ -1201,7 +1203,9 @@ class DictationCoordinator: ObservableObject {
 
     /// Cancel the current dictation without transcribing.
     /// Called when the keyboard sends a cancel signal via Darwin notification.
-    func cancelDictation() {
+    /// - Parameter sharedStatus: what the App Group status reads afterwards, when it must not be
+    ///   `idle` (#899: a newer keyboard tap still waiting). The coordinator itself goes `idle`.
+    func cancelDictation(sharedStatus: DictationStatus? = nil) {
         // FIRST, before anything is cancelled: from here on, the transcription task
         // is working for a session that no longer exists and may not report (#267).
         // `Task.cancel()` below is only a request -- neither WhisperKit nor Apple FM
@@ -1236,7 +1240,7 @@ class DictationCoordinator: ObservableObject {
         LiveActivityManager.shared.recoverFromAbandonedStage()
         // Arm watchdog: safety net if returnToStandby's guard rejects.
         LiveActivityManager.shared.startRecordingWatchdog()
-        updateStatus(.idle)
+        updateStatus(.idle, sharedStatus: sharedStatus)
 
         if #available(iOS 14.0, *) {
             DictusLogger.app.info("Dictation cancelled by keyboard")
@@ -1286,8 +1290,7 @@ class DictationCoordinator: ObservableObject {
         DarwinNotificationCenter.addObserver(for: DarwinNotificationName.cancelRecording) { [weak self] in
             DispatchQueue.main.async {
                 guard let self = self else { return }
-                guard self.mayActOnKeyboardSignal(.cancel, flagKey: SharedKeys.cancelRequested) else { return }
-                self.cancelDictation()
+                self.handleKeyboardCancel()
             }
         }
 
@@ -1460,7 +1463,9 @@ class DictationCoordinator: ObservableObject {
     /// **Still the single funnel every status write goes through**, and the reason it
     /// is no longer `private` is narrow: `DictationHandoff.swift` needs it, and Swift
     /// scopes `private` to the file. Nothing outside this type may call it.
-    func updateStatus(_ newStatus: DictationStatus) {
+    /// - Parameter sharedStatus: what the App Group reads instead of `newStatus`, published by
+    ///   the same write and `statusChanged` (#899). `nil` publishes `newStatus`.
+    func updateStatus(_ newStatus: DictationStatus, sharedStatus: DictationStatus? = nil) {
         if newStatus == .recording || newStatus == .failed { endMicrophonePreparation() }
         if newStatus == .failed { audioEngine.stopFailedCapture() }
         // Invariant (issue #60): entering .idle while the engine is still capturing
@@ -1484,8 +1489,9 @@ class DictationCoordinator: ObservableObject {
         let oldStatus = status
         PersistentLog.log(.statusChanged(from: oldStatus.rawValue, to: newStatus.rawValue, source: "coordinator"))
         status = newStatus
-        defaults.set(newStatus.rawValue, forKey: SharedKeys.dictationStatus)
+        defaults.set((sharedStatus ?? newStatus).rawValue, forKey: SharedKeys.dictationStatus)
         defaults.synchronize()
+        Self.sharedStatusPublished?(sharedStatus ?? newStatus)
 
         // Re-arm on every stage the watchdog covers, disarm on everything else.
         // The `.transcribing -> .processing` hand-over is the case that makes the
