@@ -1,1 +1,1 @@
-	 Executed 5334 tests, with 9 tests skipped and 0 failures (0 unexpected) in 58.879 (59.113) seconds
+	 Executed 5334 tests, with 9 tests skipped and 0 failures (0 unexpected) in 59.227 (59.459) seconds

@@ -1,10 +1,10 @@
 Building for debugging...
 [1 / 5]
 [1 / 5] DictusCoreTests-product
-Build complete! (0,50 s)
-Test Suite 'Selected tests' started at 2026-12-21 16:19:33.404.
-Test Suite 'DictusCoreTests.xctest' started at 2026-12-21 16:19:33.406.
-Test Suite 'AudioSessionActivationPolicyTests' started at 2026-12-21 16:19:33.406.
+Build complete! (0,49 s)
+Test Suite 'Selected tests' started at 2026-12-21 16:29:39.796.
+Test Suite 'DictusCoreTests.xctest' started at 2026-12-21 16:29:39.798.
+Test Suite 'AudioSessionActivationPolicyTests' started at 2026-12-21 16:29:39.798.
 Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testAFailedActivationNeverStartsRecording]' started.
 Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testAFailedActivationNeverStartsRecording]' passed (0.001 seconds).
 Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testAFailureAfterTheResetFails]' started.
@@ -53,11 +53,11 @@ Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testTheWorstCaseW
 Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testTheWorstCaseWaitFitsTheKeyboardGrace]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testTheWorstCaseWithTheLateWaitFitsTheKeyboardGrace]' started.
 Test Case '-[DictusCoreTests.AudioSessionActivationPolicyTests testTheWorstCaseWithTheLateWaitFitsTheKeyboardGrace]' passed (0.000 seconds).
-Test Suite 'AudioSessionActivationPolicyTests' passed at 2026-12-21 16:19:33.409.
+Test Suite 'AudioSessionActivationPolicyTests' passed at 2026-12-21 16:29:39.801.
 	 Executed 24 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
-Test Suite 'AudioSessionActivationRunTests' started at 2026-12-21 16:19:33.409.
+Test Suite 'AudioSessionActivationRunTests' started at 2026-12-21 16:29:39.801.
 Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testACannotInterruptOthersRefusalWithNoResetFailsWithinTheBound]' started.
-Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testACannotInterruptOthersRefusalWithNoResetFailsWithinTheBound]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testACannotInterruptOthersRefusalWithNoResetFailsWithinTheBound]' passed (0.002 seconds).
 Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testALateResetIsNotWaitedForWhenNobodyWaits]' started.
 Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testALateResetIsNotWaitedForWhenNobodyWaits]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testALateResetStartsTheDictationTheKeyboardStillWaitsFor]' started.
@@ -86,15 +86,15 @@ Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testTheLateWaitStops
 Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testTheLateWaitStopsWhenTheKeyboardGivesUp]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testTheRefusedActivationLineReachesTheLogFile]' started.
 Test Case '-[DictusCoreTests.AudioSessionActivationRunTests testTheRefusedActivationLineReachesTheLogFile]' passed (0.006 seconds).
-Test Suite 'AudioSessionActivationRunTests' passed at 2026-12-21 16:19:33.419.
-	 Executed 15 tests, with 0 failures (0 unexpected) in 0.009 (0.010) seconds
-Test Suite 'KeyboardDictationRequestTests' started at 2026-12-21 16:19:33.419.
+Test Suite 'AudioSessionActivationRunTests' passed at 2026-12-21 16:29:39.811.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.010 (0.010) seconds
+Test Suite 'KeyboardDictationRequestTests' started at 2026-12-21 16:29:39.811.
 Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testACancelOnAStartStillPreparingItsMicrophoneIsHonoured]' started.
 Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testACancelOnAStartStillPreparingItsMicrophoneIsHonoured]' passed (0.003 seconds).
 Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testACancelOnTheLatestRequestIsHonoured]' started.
 Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testACancelOnTheLatestRequestIsHonoured]' passed (0.002 seconds).
 Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testACancelOnTheLatestRequestStillLeavesIdle]' started.
-Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testACancelOnTheLatestRequestStillLeavesIdle]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testACancelOnTheLatestRequestStillLeavesIdle]' passed (0.002 seconds).
 Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testACancelWithNoKnownRequestKeepsTheOldRule]' started.
 Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testACancelWithNoKnownRequestKeepsTheOldRule]' passed (0.002 seconds).
 Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testAnOldCancelHandledBeforeTheURLIsIgnoredToo]' started.
@@ -104,7 +104,7 @@ Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testAStaleReadOfEithe
 Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testAStopIsNeverJudgedByRequestIDs]' started.
 Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testAStopIsNeverJudgedByRequestIDs]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testATapWritesItsIDAndRequested]' started.
-Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testATapWritesItsIDAndRequested]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testATapWritesItsIDAndRequested]' passed (0.001 seconds).
 Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testStopThenCancelThenMicStillCancelsTheTranscription]' started.
 Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testStopThenCancelThenMicStillCancelsTheTranscription]' passed (0.002 seconds).
 Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testTheCaptureTimelineKeepsTheNewTap]' started.
@@ -112,10 +112,10 @@ Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testTheCaptureTimelin
 Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testUnknownIDsLeaveIdleAfterAnHonouredCancel]' started.
 Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testUnknownIDsLeaveIdleAfterAnHonouredCancel]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testWithoutRequestIDsTheOldCancelEndsTheNewTap]' started.
-Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testWithoutRequestIDsTheOldCancelEndsTheNewTap]' passed (0.002 seconds).
-Test Suite 'KeyboardDictationRequestTests' passed at 2026-12-21 16:19:33.437.
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testWithoutRequestIDsTheOldCancelEndsTheNewTap]' passed (0.001 seconds).
+Test Suite 'KeyboardDictationRequestTests' passed at 2026-12-21 16:29:39.830.
 	 Executed 12 tests, with 0 failures (0 unexpected) in 0.018 (0.019) seconds
-Test Suite 'DictusCoreTests.xctest' passed at 2026-12-21 16:19:33.437.
-	 Executed 51 tests, with 0 failures (0 unexpected) in 0.029 (0.032) seconds
-Test Suite 'Selected tests' passed at 2026-12-21 16:19:33.437.
-	 Executed 51 tests, with 0 failures (0 unexpected) in 0.029 (0.033) seconds
+Test Suite 'DictusCoreTests.xctest' passed at 2026-12-21 16:29:39.830.
+	 Executed 51 tests, with 0 failures (0 unexpected) in 0.030 (0.032) seconds
+Test Suite 'Selected tests' passed at 2026-12-21 16:29:39.830.
+	 Executed 51 tests, with 0 failures (0 unexpected) in 0.030 (0.034) seconds
