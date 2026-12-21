@@ -1554,8 +1554,11 @@ class KeyboardState: ObservableObject {
     /// Write "requested" status to App Group before triggering URL.
     func markRequested() {
         logProbe("markRequested", details: sessionDetails())
-        defaults.set(DictationStatus.requested.rawValue, forKey: SharedKeys.dictationStatus)
-        defaults.synchronize()
+        // A cancel DictusApp never consumed would otherwise end this tap's dictation when the
+        // URL resumes the app (#899, attempt 2). See `KeyboardDictationRequest`.
+        if KeyboardDictationRequest.markRequested(in: defaults) {
+            logProbe("staleCancelCleared", details: sessionDetails())
+        }
         dictationStatus = .requested
         startWatchdog()
         HapticFeedback.recordingStarted()
