@@ -105,8 +105,10 @@ extension DictationCoordinator {
             return true
         }
         // Between the two microphones the engine is stopped, and only it keeps the process awake.
-        beginColdStartAssertion()
-        defer { if dictationGeneration == session { endColdStartAssertion(reason: "microphone-switch-over") } }
+        // Its own assertion, not the cold start's: every exit ends it, a cancel included, and
+        // it can never end the one a newer start holds.
+        let assertion = UIApplication.shared.beginBackgroundTask(withName: "dictus.microphoneSwitch")
+        defer { UIApplication.shared.endBackgroundTask(assertion) }
         do {
             return try await engine.startRecordingOnBluetoothInBackground(
                 ownsSession: { self.preparingMicrophoneFor == session && self.dictationGeneration == session })

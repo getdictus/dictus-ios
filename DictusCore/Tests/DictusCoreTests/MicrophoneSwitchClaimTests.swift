@@ -49,10 +49,14 @@ final class MicrophoneSwitchClaimTests: XCTestCase {
     /// 18:05:13 in the 2026-12-21 log: a tap in the second of the hand-off.
     func testTapDuringTheReturnToTheBuiltInMicrophoneWaits() {
         let start = Date()
-        MicrophoneSwitchClaim.whileReleasing(in: defaults, now: start) {
+        var clock = start
+        MicrophoneSwitchClaim.whileReleasing(in: defaults, now: { clock }) {
             XCTAssertEqual(step(0.5, now: start.addingTimeInterval(0.5)), .wait)
             XCTAssertEqual(step(0.5, now: start.addingTimeInterval(10)), .openApp, "a killed release must expire")
+            clock = start.addingTimeInterval(1.3)
         }
-        XCTAssertEqual(step(0.5, now: start.addingTimeInterval(0.5)), .openApp)
+        // The tap queued behind the release has not claimed yet: still no app opening.
+        XCTAssertEqual(step(0.75, now: start.addingTimeInterval(1.35)), .wait)
+        XCTAssertEqual(step(1.5, now: start.addingTimeInterval(1.9)), .openApp, "nobody claimed it")
     }
 }

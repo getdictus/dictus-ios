@@ -300,6 +300,23 @@ extension UnifiedAudioEngine {
         }
     }
 
+    /// Restart the warm engine if the chosen microphone shares the sound with other apps in
+    /// another way than the running session does: mixing for Bluetooth, ducking otherwise.
+    func applyMicrophoneChoice() {
+        let ducks = AVAudioSession.sharedInstance().categoryOptions.contains(.duckOthers)
+        guard isEngineRunning, !isRecording, !keepingVoiceNoteEngine,
+              UIApplication.shared.applicationState == .active,
+              ducks == AudioInputPreference.current().mixesWithOtherAudio else { return }
+        replaceEngine()
+        do {
+            try configureAudioSession()
+            try warmUp()
+        } catch {
+            logMicrophone("microphoneChoiceFailed", "error=\(DictationFailureMessage.diagnostic(for: error))")
+            deactivateSession()
+        }
+    }
+
     /// After a background Bluetooth dictation: give HFP back, so the music returns in A2DP,
     /// and restart the engine muted on the built-in microphone, so the next keyboard tap finds
     /// it warm (#1327). If iOS refuses any step, everything is released, and the next tap

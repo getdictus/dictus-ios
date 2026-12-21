@@ -491,8 +491,9 @@ class DictationCoordinator: ObservableObject {
                 // and ensureActivityAlive() is a no-op on next dictation (#50).
                 LiveActivityManager.shared.stopStandbyActivity()
 
-                // Stop any active recording first
-                if self.status == .recording {
+                // Stop any active recording first, and a start still waiting for its
+                // microphone: it would record after the user turned Dictus off (#1327).
+                if self.status == .recording || self.preparingMicrophoneFor == self.dictationGeneration {
                     self.cancelDictation()
                 }
                 // Kill the audio engine — removes the orange mic indicator
@@ -2057,6 +2058,8 @@ private extension DictationCoordinator {
 // `configureAudioSessionForWarmUp` gives.
 extension DictationCoordinator {
     func applyIdleTimeoutChangeToEngine() { audioEngine.applyIdleTimeoutChange() }
+
+    func applyMicrophoneChoiceToEngine() { audioEngine.applyMicrophoneChoice() }
 
     var usesBluetoothInput: Bool { audioEngine.usesBluetoothInput }
 

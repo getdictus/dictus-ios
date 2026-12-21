@@ -285,6 +285,9 @@ struct SettingsView: View {
                     }
                 }
                 .accessibilityIdentifier("settings.microphone")
+                .onChange(of: microphone) { _, _ in
+                    DictationCoordinator.shared.microphoneChoiceDidChange()
+                }
                 Text(microphoneCaption)
                     .font(.caption)
                     .foregroundStyle(.secondary)

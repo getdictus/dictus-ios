@@ -11,10 +11,13 @@ import DictusCore
 extension DictationCoordinator {
 
     /// A dropped start may exit without publishing a status. Never clear a newer start.
+    ///
+    /// A newer request can also take over and stop there, because it found the engine stopped
+    /// mid-switch. Nobody else then owns the Bluetooth session, so it is given back too (#1327).
     func finishMicrophonePreparation(_ session: Int) {
         guard preparingMicrophoneFor == session else { return }
         preparingMicrophoneFor = nil
-        if session == dictationGeneration { releaseWarmStateIfImmediate(after: "startDropped") }
+        if session == dictationGeneration || usesBluetoothInput { releaseWarmStateIfImmediate(after: "startDropped") }
     }
 
     /// The user changed the inactivity timeout in Settings: the warm engine takes the
@@ -22,6 +25,15 @@ extension DictationCoordinator {
     func warmEngineTimeoutDidChange() {
         applyIdleTimeoutChangeToEngine()
         releaseWarmStateIfImmediate(after: "settingChanged")
+    }
+
+    /// The user picked another microphone in Settings: a warm engine takes that choice's way of
+    /// sharing the sound with music now. Its next start may come from the background, where iOS
+    /// refuses the change (#1327).
+    func microphoneChoiceDidChange() {
+        guard !DictationSessionLivenessPolicy.isActive(status), polishHandoffSession == nil,
+              preparingMicrophoneFor != dictationGeneration, !VoiceNoteProcessor.shared.isRunning else { return }
+        applyMicrophoneChoiceToEngine()
     }
 
     /// Release the warm engine as soon as nothing needs it, when the timeout is

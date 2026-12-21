@@ -18,6 +18,10 @@ public enum MicrophoneSwitchClaim {
     /// watchdog drops a request nobody answered.
     public static let maximumWaitSeconds: TimeInterval = 4
 
+    /// How long the release mark outlives the release: the queued tap still has to reach its
+    /// own claim, and the keyboard must not look in between.
+    public static let releaseSettleSeconds: TimeInterval = 0.5
+
     public enum KeyboardStep: Equatable, Sendable {
         /// DictusApp is switching: ask again in `pollSeconds`.
         case wait
@@ -42,12 +46,12 @@ public enum MicrophoneSwitchClaim {
     /// claimed yet. In the 2026-12-21 log a tap came within a second of the hand-off.
     /// The mark expires by itself, in case the process is killed in between.
     public static func whileReleasing<Result>(
-        in defaults: UserDefaults, now: Date = Date(), _ release: () throws -> Result
+        in defaults: UserDefaults, now: () -> Date = Date.init, _ release: () throws -> Result
     ) rethrows -> Result {
-        defaults.set(now.timeIntervalSince1970 + maximumWaitSeconds, forKey: SharedKeys.microphoneReleaseUntil)
+        defaults.set(now().timeIntervalSince1970 + maximumWaitSeconds, forKey: SharedKeys.microphoneReleaseUntil)
         defaults.synchronize()
         defer {
-            defaults.removeObject(forKey: SharedKeys.microphoneReleaseUntil)
+            defaults.set(now().timeIntervalSince1970 + releaseSettleSeconds, forKey: SharedKeys.microphoneReleaseUntil)
             defaults.synchronize()
         }
         return try release()
