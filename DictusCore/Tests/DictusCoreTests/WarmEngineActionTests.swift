@@ -126,6 +126,26 @@ final class WarmEngineActionTests: XCTestCase {
         XCTAssertEqual(BluetoothHold.voiceNoteJoins(releaseArmed: true, hold: hold), .leaveBluetoothForVoiceNote)
     }
 
+    /// An input iOS refused to mute must not stay open for the hold: release instead.
+    func testHoldRequiresARunningMutedEngineNotKeptForVoiceNotes() {
+        XCTAssertTrue(BluetoothHold.canHold(engineRunning: true, keepingVoiceNoteEngine: false, inputMuted: true))
+        XCTAssertFalse(BluetoothHold.canHold(engineRunning: true, keepingVoiceNoteEngine: false, inputMuted: false))
+        XCTAssertFalse(BluetoothHold.canHold(engineRunning: false, keepingVoiceNoteEngine: false, inputMuted: true))
+        XCTAssertFalse(BluetoothHold.canHold(engineRunning: true, keepingVoiceNoteEngine: true, inputMuted: true))
+    }
+
+    /// The resume re-arms the release the interruption cut short, not one derived from the
+    /// Bluetooth category, and never a hold under a voice note that started meanwhile.
+    func testInterruptionResumeRearmsTheKindOfReleaseItFound() {
+        let hold = BluetoothHold(armedAt: Date())
+        for voiceNotes in [false, true] {
+            XCTAssertEqual(BluetoothHold.onResume(interruptedHold: nil, voiceNotesRunning: voiceNotes), .timeout)
+        }
+        XCTAssertEqual(BluetoothHold.onResume(interruptedHold: hold, voiceNotesRunning: false), .hold)
+        XCTAssertEqual(
+            BluetoothHold.onResume(interruptedHold: hold, voiceNotesRunning: true), .leaveBluetoothForVoiceNote)
+    }
+
     func testHoldDeadlineIsMeasuredFromWhenItWasArmed() {
         let start = Date(timeIntervalSinceReferenceDate: 100)
         let hold = BluetoothHold(armedAt: start, seconds: 20)

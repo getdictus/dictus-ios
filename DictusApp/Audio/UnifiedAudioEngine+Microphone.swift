@@ -292,10 +292,14 @@ extension UnifiedAudioEngine {
     /// After a background Bluetooth dictation: keep the engine running, muted, on the HFP
     /// route for `seconds`, then release it so the music comes back (#1327). A keyboard tap
     /// inside the window finds the engine running and starts warm, with no trip through
-    /// DictusApp. An engine that is no longer running has nothing to hold.
+    /// DictusApp. An engine that is no longer running has nothing to hold, and an input iOS
+    /// did not mute is not kept open for the window.
     func holdBluetoothInput(seconds: TimeInterval, after event: String) {
         guard usesBluetoothInput, !isRecording else { return }
-        guard isEngineRunning, !keepingVoiceNoteEngine else { return releaseBluetoothSession(after: event) }
+        guard BluetoothHold.canHold(
+            engineRunning: isEngineRunning, keepingVoiceNoteEngine: keepingVoiceNoteEngine,
+            inputMuted: AVAudioApplication.shared.isInputMuted
+        ) else { return releaseBluetoothSession(after: event) }
         scheduleIdleRelease(context: "bluetoothInput-\(event)", hold: (seconds, "bluetoothHoldEnded"))
     }
 

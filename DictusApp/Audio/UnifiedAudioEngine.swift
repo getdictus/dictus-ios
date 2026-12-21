@@ -348,6 +348,10 @@ class UnifiedAudioEngine: ObservableObject {
     /// stretches the hold to the user's timeout.
     var armedBluetoothHold: BluetoothHold?
 
+    /// The hold an interruption cut short, kept for its resume: `cancelIdleRelease` clears
+    /// `armedBluetoothHold`, and the resume must re-arm the kind of release it found.
+    private var interruptedBluetoothHold: BluetoothHold?
+
     /// Sample gating flag read from the audio thread.
     /// WHY nonisolated(unsafe): Read from audio callback thread (single reader pattern).
     /// Written from main thread via startRecording()/collectSamples()/deactivateSession().
@@ -1989,7 +1993,9 @@ extension UnifiedAudioEngine: InterruptionResumeTarget {
         isInterrupted = true
         isRecording = false
         isRecordingFlag = false
+        let hold = armedBluetoothHold
         cancelIdleRelease()
+        interruptedBluetoothHold = hold
 
         // Stop the engine so the next start() reinstalls the tap with a fresh
         // hardware format. Don't deactivate the session — iOS will do that for us
@@ -2033,11 +2039,22 @@ extension UnifiedAudioEngine: InterruptionResumeTarget {
     }
 
     /// Re-arms from the window's original start; the window itself is the inactivity
-    /// setting (#380), the same one `engineStateForInterruption` reported, except on a held
-    /// Bluetooth route, which keeps its short hold so the music still comes back (#1327).
+    /// setting (#380), the same one `engineStateForInterruption` reported, except for a
+    /// Bluetooth hold the interruption cut short, which keeps its short window so the music
+    /// still comes back (#1327), or hands off to a voice note that started meanwhile.
     func armIdleRelease(idleSince: Date, interval: TimeInterval) {
-        let hold = usesBluetoothInput ? (interval, "bluetoothHoldEnded") : nil
-        scheduleIdleRelease(context: "interruptionResume", idleSince: idleSince, hold: hold)
+        let interrupted = interruptedBluetoothHold
+        interruptedBluetoothHold = nil
+        switch BluetoothHold.onResume(
+            interruptedHold: interrupted, voiceNotesRunning: VoiceNoteProcessor.shared.isRunning
+        ) {
+        case .timeout:
+            scheduleIdleRelease(context: "interruptionResume", idleSince: idleSince)
+        case .hold:
+            scheduleIdleRelease(context: "interruptionResume", idleSince: idleSince, hold: (interval, "bluetoothHoldEnded"))
+        case .leaveBluetoothForVoiceNote:
+            leaveBluetoothInput(after: "interruptionResume", forVoiceNote: true)
+        }
     }
 
     /// Stands for Unlimited's missing deadline in an interruption's standby window.

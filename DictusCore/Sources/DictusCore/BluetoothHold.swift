@@ -44,4 +44,28 @@ public struct BluetoothHold: Equatable, Sendable {
         guard releaseArmed else { return .nothing }
         return hold == nil ? .extendTimeout : .leaveBluetoothForVoiceNote
     }
+
+    /// Whether a finished background dictation may keep the HFP route. The hold leaves
+    /// the microphone input open to iOS unless it is muted (#430), so an input iOS refused
+    /// to mute releases the session instead, as a failed interruption resume does.
+    public static func canHold(engineRunning: Bool, keepingVoiceNoteEngine: Bool, inputMuted: Bool) -> Bool {
+        engineRunning && !keepingVoiceNoteEngine && inputMuted
+    }
+
+    /// What an interruption resume (#353) re-arms, from the release the interruption cut
+    /// short rather than from the session's category: an ordinary timeout on a Bluetooth
+    /// session stays a timeout.
+    public enum ResumeArm: Equatable, Sendable {
+        case timeout
+        case hold
+        /// A voice note started while the interruption had cleared the hold, so its join
+        /// found nothing to hand off. The resume hands off instead of arming a hold that
+        /// would release the engine under the note.
+        case leaveBluetoothForVoiceNote
+    }
+
+    public static func onResume(interruptedHold: BluetoothHold?, voiceNotesRunning: Bool) -> ResumeArm {
+        guard interruptedHold != nil else { return .timeout }
+        return voiceNotesRunning ? .leaveBluetoothForVoiceNote : .hold
+    }
 }
