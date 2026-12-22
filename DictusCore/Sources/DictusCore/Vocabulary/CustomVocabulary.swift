@@ -54,7 +54,10 @@ public enum CustomVocabulary {
     /// when the feature is off, and including when nothing matched. The line carries
     /// counters and no text; see `LogEvent.vocabularyApplied` for why it is
     /// unconditional and why it can never carry a term.
-    public static func corrected(_ text: String) -> String {
+    ///
+    /// The whole outcome and not its text alone: `DictationTranscript` needs to know which
+    /// words are the user's own spelling.
+    public static func outcome(_ text: String) -> VocabularyReplacer.Outcome {
         let isEntitled = VocabularyAvailability.isEntitled
         let entries = isEntitled ? VocabularyStore.loadEntries().filter(\.isEnabled) : []
         let outcome = VocabularyReplacer.outcome(text, entries: entries)
@@ -67,7 +70,7 @@ public enum CustomVocabulary {
         // The other line of the end-of-trial recap (#593). Here and not in the
         // replacer, which the tests and the harness call and which must stay pure.
         ProTrialUsage.recordVocabularyFixes(outcome.replacements)
-        return outcome.text
+        return outcome
     }
 
     /// The same pass with the vocabulary supplied, and **no logging**.

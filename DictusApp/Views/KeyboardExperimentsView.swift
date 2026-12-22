@@ -12,8 +12,8 @@ import DictusCore
 /// them, and every switch keeps its App Group key and stored value. Each switch takes its key from `SharedKeys` and its default from
 /// `KeyboardFeatureSettings.Defaults`.
 ///
-/// Numbers in digits (#1068) is a dictation feature, here because this is the page for
-/// features under test; DictusApp reads it, not the keyboard.
+/// « Numbers in digits » (#1068), a dictation feature, was here until 2026-12-21: Pierre
+/// removed its switch, and DictusApp writes dictated numbers in digits on every build.
 ///
 /// Two app switches left on 2026-12-18, retired by Pierre and on for everyone on every
 /// build, the App Store one included: « Dictation stats on Home » (#728) and « Pro accent
@@ -31,9 +31,6 @@ import DictusCore
 /// (#1174) is the app's, not the keyboard's: it lives here because this is the one
 /// Experiments page. « Local language model » (#996) is Debug only.
 struct KeyboardExperimentsView: View {
-
-    @AppStorage(SharedKeys.dictationSpokenNumbersToDigits, store: UserDefaults(suiteName: AppGroup.identifier))
-    private var spokenNumbersToDigits = KeyboardFeatureSettings.Defaults.spokenNumbersToDigits
 
     /// The « iPad layout » switch (#1174): read by `MainTabView`, acting only on an iPad in
     /// a wide window (`SidebarNavigationView.isUsed`).
@@ -55,7 +52,6 @@ struct KeyboardExperimentsView: View {
             #if DEBUG
             languageModelSection
             #endif
-            spokenNumbersSection
         }
         .scrollContentBackground(.hidden)
         .background(Color.dictusBackground.ignoresSafeArea())
@@ -103,15 +99,4 @@ struct KeyboardExperimentsView: View {
         }
     }
     #endif
-
-    /// Dictated numbers written in digits (`SpokenNumbers`, #1068). Read by the app at each
-    /// dictation, so a flip acts from the next one.
-    private var spokenNumbersSection: some View {
-        Section {
-            Toggle("Numbers in digits", isOn: $spokenNumbersToDigits)
-                .accessibilityIdentifier("settings.keyboard.experiments.spokenNumbers")
-        } footer: {
-            Text("Dictated numbers, dates and times are written in digits: “twenty-three euros” becomes “23 euros”. French and English only.")
-        }
-    }
 }

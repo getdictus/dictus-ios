@@ -35,6 +35,10 @@ public struct DictationTranscript: Equatable, Sendable {
     /// it, else nil.
     public let engineRaw: String?
 
+    /// The parts of `text` the vocabulary pass wrote (`VocabularyReplacer.Outcome.writtenRanges`):
+    /// the user's own spellings, which `withSpokenNumbers` leaves alone.
+    private let vocabularyRanges: [Range<Int>]
+
     /// Build the pair from the engine's output, running the custom-vocabulary pass
     /// on it (#80 decision 5).
     ///
@@ -43,17 +47,21 @@ public struct DictationTranscript: Equatable, Sendable {
     /// from more than one branch depending on the active engine, so a pass added to
     /// one would be silently skipped by the other.
     public static func corrected(_ engineText: String) -> DictationTranscript {
-        DictationTranscript(engine: engineText, corrected: CustomVocabulary.corrected(engineText))
+        DictationTranscript(engine: engineText, vocabulary: CustomVocabulary.outcome(engineText))
     }
 
     /// The same dictation with its spoken numbers written in digits (`SpokenNumbers`,
     /// #1068), run on the corrected text. `engineRaw` stays what the engine returned, so
     /// the record keeps the words the model wrote.
     ///
+    /// What the vocabulary wrote is never converted: « Studio Vingt-Trois » is the spelling
+    /// the user saved, not a number they dictated (#1328 review). Called once per dictation;
+    /// the result no longer says which words those were.
+    ///
     /// - Parameter languageCode: the dictation's language; any language other than French
     ///   or English leaves the transcript as it is.
     public func withSpokenNumbers(languageCode: String?) -> DictationTranscript {
-        let converted = SpokenNumbers.converted(text, languageCode: languageCode)
+        let converted = SpokenNumbers.converted(text, languageCode: languageCode, protecting: vocabularyRanges)
         guard converted != text else { return self }
         return DictationTranscript(engine: engineRaw ?? text, corrected: converted)
     }
@@ -62,7 +70,19 @@ public struct DictationTranscript: Equatable, Sendable {
     ///   - engine: what the speech engine returned.
     ///   - corrected: what the vocabulary pass made of it.
     public init(engine: String, corrected: String) {
+        self.init(engine: engine, corrected: corrected, vocabularyRanges: [])
+    }
+
+    /// - Parameters:
+    ///   - engine: what the speech engine returned.
+    ///   - vocabulary: what the vocabulary pass did to it.
+    init(engine: String, vocabulary: VocabularyReplacer.Outcome) {
+        self.init(engine: engine, corrected: vocabulary.text, vocabularyRanges: vocabulary.writtenRanges)
+    }
+
+    private init(engine: String, corrected: String, vocabularyRanges: [Range<Int>]) {
         self.text = corrected
         self.engineRaw = corrected == engine ? nil : engine
+        self.vocabularyRanges = vocabularyRanges
     }
 }
