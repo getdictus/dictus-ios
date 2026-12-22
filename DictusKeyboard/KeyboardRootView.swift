@@ -342,9 +342,9 @@ struct KeyboardRootView: View {
             if presentedMode == .recording {
                 // Recording overlay fills the full area (toolbar + keyboard space).
                 // The UIKit keyboard is hidden by KeyboardViewController when recording.
-                // Measure width (not height) so docked iPad keyboards centre the panel
+                // Measure width so docked iPad keyboards centre the panel
                 // into an iPad-proportioned column while floating iPads and iPhones stay
-                // full-width (#1320, K6b).
+                // full-width (#1320, K6b). The height only caps the docked iPad waveform.
                 GeometryReader { geo in
                     let resolved = RecordingOverlayMetrics.resolveLayout(
                         device: Self.device, screen: UIScreen.main.bounds.size, keyboardWidth: geo.size.width
@@ -364,7 +364,8 @@ struct KeyboardRootView: View {
                         armedSmartMode: smartModes.effectiveMode,
                         controllerID: controllerID,
                         metrics: resolved.metrics,
-                        layout: resolved.layout
+                        layout: resolved.layout,
+                        panelHeight: geo.size.height
                     )
                     .frame(width: geo.size.width, height: geo.size.height)
                 }

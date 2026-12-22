@@ -506,6 +506,31 @@ public struct RecordingOverlayMetrics: Equatable, Sendable {
         )
     }
 
+    /// Height the overlay gives the waveform in a `panelHeight` pt tall panel, from the
+    /// rendered line heights of the two footer rows.
+    ///
+    /// On a docked iPad it is `waveformMaxHeight`, capped by what the top bar and the footer
+    /// leave: an 11" iPad turned in an iPhone-only app gives the panel only 254 pt. Every
+    /// state passes the same rows, so the waveform keeps its size and place between them.
+    ///
+    /// Compact layouts always get `waveformMaxHeight`. So does a panel no taller than the
+    /// top bar: that is the first frame, before the hosting view grows from the toolbar's
+    /// height, and capping there would draw the waveform squashed for one frame.
+    public func waveformHeight(
+        panelHeight: CGFloat, timerLineHeight: CGFloat, captionLineHeight: CGFloat
+    ) -> CGFloat {
+        guard columnMaxWidth != nil, panelHeight > topBarHeight else { return waveformMaxHeight }
+        let footer = timerLineHeight + Self.timerBottomPadding + captionLineHeight + Self.captionBottomPadding
+        return min(waveformMaxHeight, max(0, panelHeight - topBarHeight - footer - 2 * Self.waveformVerticalSpacing))
+    }
+
+    /// Smallest gap above and below the waveform.
+    public static let waveformVerticalSpacing: CGFloat = 8
+    /// Padding under the timer row of the footer.
+    public static let timerBottomPadding: CGFloat = 4
+    /// Padding under the caption row of the footer.
+    public static let captionBottomPadding: CGFloat = 8
+
     /// Effective column width inside a keyboard `keyboardWidth` pt wide.
     public func contentWidth(for keyboardWidth: CGFloat) -> CGFloat {
         columnMaxWidth.map { min($0, keyboardWidth) } ?? keyboardWidth
@@ -525,8 +550,8 @@ public struct RecordingOverlayMetrics: Equatable, Sendable {
 /// Concrete layout resolved for a specific keyboard width, shared between the renderer
 /// (`RecordingOverlay` / `KeyboardWaveformView`) and unit tests (#1320).
 ///
-/// `RecordingOverlay` applies `columnMaxWidth` directly and passes `waveformBarCount` and
-/// `waveformBarSpacing` to `KeyboardWaveformView`, so unit tests asserting on this value
+/// `RecordingOverlay` applies `columnMaxWidth` directly and passes `waveformBarCount`,
+/// `waveformBarSpacing` and, when docked, `waveformBarWidth` to `KeyboardWaveformView`, so unit tests asserting on this value
 /// exercise the exact cap and waveform geometry drawn on screen.
 public struct RecordingOverlayLayout: Equatable, Sendable {
     /// Number of vertical bars rendered by `KeyboardWaveformView` and driven by
@@ -540,6 +565,8 @@ public struct RecordingOverlayLayout: Equatable, Sendable {
     public let sideMargin: CGFloat
     public let pillSpacing: CGFloat
     public let waveformWidth: CGFloat
+    /// Width of each bar. The docked renderer applies it; compact layouts let the stack share
+    /// the width, as they always have.
     public let waveformBarWidth: CGFloat
     public let waveformBarCount: Int
     public let waveformBarSpacing: CGFloat

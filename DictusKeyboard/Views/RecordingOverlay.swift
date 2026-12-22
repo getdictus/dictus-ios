@@ -57,6 +57,9 @@ struct RecordingOverlay: View {
     /// Concrete column and waveform layout resolved for the current keyboard width (#1320).
     let layout: RecordingOverlayLayout
 
+    /// Height of the area the overlay fills, which caps the docked iPad waveform (#1320).
+    let panelHeight: CGFloat
+
     @State private var instanceID = String(UUID().uuidString.prefix(8))
 
     /// Adaptive foreground color -- dark on light keyboard, light on dark keyboard.
@@ -80,7 +83,8 @@ struct RecordingOverlay: View {
         armedSmartMode: SmartMode? = nil,
         controllerID: String = "unknown",
         metrics: RecordingOverlayMetrics = .phone,
-        layout: RecordingOverlayLayout? = nil
+        layout: RecordingOverlayLayout? = nil,
+        panelHeight: CGFloat = 0
     ) {
         self.dictationStatus = dictationStatus
         self.waveformEnergy = waveformEnergy
@@ -92,7 +96,18 @@ struct RecordingOverlay: View {
         self.controllerID = controllerID
         self.metrics = metrics
         self.layout = layout ?? metrics.layout(for: metrics.columnMaxWidth ?? 0)
+        self.panelHeight = panelHeight
         self._timerFontSize = ScaledMetric(wrappedValue: metrics.timerFontSize)
+    }
+
+    /// The waveform's height, from the real line heights of the footer's two rows at the
+    /// user's text size (the timer's font and `.dictusCaption`, which is `.caption`).
+    private var waveformHeight: CGFloat {
+        metrics.waveformHeight(
+            panelHeight: panelHeight,
+            timerLineHeight: UIFont.monospacedSystemFont(ofSize: timerFontSize, weight: .medium).lineHeight.rounded(.up),
+            captionLineHeight: UIFont.preferredFont(forTextStyle: .caption1).lineHeight.rounded(.up)
+        )
     }
 
     private var foregroundColor: Color {
@@ -120,14 +135,17 @@ struct RecordingOverlay: View {
             // at toolbar height (52pt) before expanding to full keyboard height.
             // Reading height would render the waveform compressed at the top for ~1 frame.
             // Using a fixed maxHeight + Spacers ensures the waveform is centered from the first frame.
-            VStack(spacing: 8) {
+            // A docked iPad caps it by the panel's height, and ignores that first short frame
+            // (`RecordingOverlayMetrics.waveformHeight`).
+            VStack(spacing: RecordingOverlayMetrics.waveformVerticalSpacing) {
                 Spacer(minLength: 0)
 
                 KeyboardWaveformView(
-                    maxHeight: metrics.waveformMaxHeight,
+                    maxHeight: waveformHeight,
                     driver: waveformDriver,
                     barCount: layout.waveformBarCount,
-                    barSpacing: layout.waveformBarSpacing
+                    barSpacing: layout.waveformBarSpacing,
+                    barWidth: layout.columnMaxWidth == nil ? nil : layout.waveformBarWidth
                 )
                 .padding(.horizontal, metrics.waveformHorizontalPadding)
 
@@ -279,7 +297,7 @@ struct RecordingOverlay: View {
         Text(value)
             .font(.system(size: timerFontSize, weight: .medium, design: .monospaced))
             .foregroundColor(foregroundColor)
-            .padding(.bottom, 4)
+            .padding(.bottom, RecordingOverlayMetrics.timerBottomPadding)
     }
 
     /// Placeholder reserving the timer row's height in inactive states so the centred
@@ -298,7 +316,7 @@ struct RecordingOverlay: View {
         } else {
             Color.clear
                 .frame(height: timerFontSize)
-                .padding(.bottom, 4)
+                .padding(.bottom, RecordingOverlayMetrics.timerBottomPadding)
         }
     }
 
@@ -315,7 +333,7 @@ struct RecordingOverlay: View {
             Text("Starting...")
                 .font(.dictusCaption)
                 .foregroundColor(secondaryForeground)
-                .padding(.bottom, 8)
+                .padding(.bottom, RecordingOverlayMetrics.captionBottomPadding)
 
         case .transcribing:
             inactiveTimerPlaceholder
@@ -323,7 +341,7 @@ struct RecordingOverlay: View {
             Text("Transcribing...")
                 .font(.dictusCaption)
                 .foregroundColor(secondaryForeground)
-                .padding(.bottom, 8)
+                .padding(.bottom, RecordingOverlayMetrics.captionBottomPadding)
 
         case .processing:
             // Same two lines, same heights, same paddings as every other state --
@@ -338,7 +356,7 @@ struct RecordingOverlay: View {
             Text("Processing...")
                 .font(.dictusCaption)
                 .foregroundColor(secondaryForeground)
-                .padding(.bottom, 8)
+                .padding(.bottom, RecordingOverlayMetrics.captionBottomPadding)
 
         default:
             timerText(formattedTime)
@@ -346,7 +364,7 @@ struct RecordingOverlay: View {
             Text("Listening...")
                 .font(.dictusCaption)
                 .foregroundColor(secondaryForeground)
-                .padding(.bottom, 8)
+                .padding(.bottom, RecordingOverlayMetrics.captionBottomPadding)
         }
     }
 
