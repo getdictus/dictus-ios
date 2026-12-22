@@ -12,10 +12,18 @@ struct SpokenNumberRules {
     let lexicon: SpokenNumberLexicon
     let isFrench: Bool
 
-    private var words: [SpokenNumberSentence.Word] { sentence.words }
-    private var parser: SpokenNumberParser {
-        SpokenNumberParser(lexicon: lexicon, isFrench: isFrench, words: sentence.words.map(\.key))
+    /// Built once per sentence: every span the pass parses reads the same word keys, and
+    /// rebuilding them per span made a number-heavy transcript quadratic.
+    private let parser: SpokenNumberParser
+
+    init(sentence: SpokenNumberSentence, lexicon: SpokenNumberLexicon, isFrench: Bool) {
+        self.sentence = sentence
+        self.lexicon = lexicon
+        self.isFrench = isFrench
+        self.parser = SpokenNumberParser(lexicon: lexicon, isFrench: isFrench, words: sentence.words.map(\.key))
     }
+
+    private var words: [SpokenNumberSentence.Word] { sentence.words }
 
     /// A rewrite of the words from an index up to `end` (excluded).
     private struct Rewrite {
@@ -175,8 +183,13 @@ struct SpokenNumberRules {
     private func isIdiom(_ piece: SpokenNumberPiece) -> Bool {
         lexicon.idioms.contains { idiom in
             let start = piece.range.lowerBound - idiom.numberAt
-            guard start >= 0, start + idiom.words.count <= words.count else { return false }
-            return idiom.words.indices.allSatisfy { words[start + $0].key == idiom.words[$0] }
+            // The idiom covers the whole piece: "son trente et un mille euros" is 31 000.
+            guard start >= 0, start + idiom.words.count >= piece.range.upperBound,
+                  start + idiom.words.count <= words.count else { return false }
+            // One phrase, with no punctuation inside: "sur son. Trente et un euros" is not it.
+            return idiom.words.indices.allSatisfy {
+                words[start + $0].key == idiom.words[$0] && ($0 == 0 || sentence.joinsNumber(start + $0))
+            }
         }
     }
 
@@ -216,7 +229,9 @@ struct SpokenNumberRules {
             if matches { return .percent(end: end) }
         }
         let word = words[index]
-        if lexicon.unitWords.contains(word.key) { return .kept }
+        // The text and not the key: a unit the vocabulary wrote ("cinq Go") is not rewritten
+        // here, it only says that the number before it counts something.
+        if lexicon.unitWords.contains(word.text.lowercased()) { return .kept }
         if isFrench, lexicon.months.contains(word.key) { return .kept }
         if isAcronym(at: index) { return .kept }
         return nil
@@ -273,9 +288,31 @@ struct SpokenNumberRules {
         }
         let fraction = pieces(from: mark + 1)
         guard let last = fraction.last else { return nil }
+        let end = last.range.upperBound
+        // "two point five million": the scale closes the number, it is not a fractional digit,
+        // and stays a word, as in `rendered`. A scale anywhere else, or a hundred in the
+        // decimal part ("two point five million five hundred"), makes the amount unclear: the
+        // whole expression stays as spoken, percent phrase included. Words are better than a
+        // wrong amount (#1328 review).
+        let closing = words[end - 1]
+        let scale = lexicon.scales[closing.key]
+        let digitWords = (mark + 1)..<(scale == nil ? end : end - 1)
+        var isUnclear = digitWords.contains { isScale($0) || lexicon.hundreds.contains(words[$0].key) }
+        var keptEnd = end
+        if case let .percent(percentEnd) = trigger(at: end) { keptEnd = percentEnd }
+        if scale != nil {
+            isUnclear = isUnclear || last.range.count < 2 || keptEnd > end || whole.range.contains(where: isScale)
+        }
+        if isUnclear {
+            return Rewrite(end: keptEnd, text: sentence.original(whole.range.lowerBound..<keptEnd))
+        }
+        if let scale {
+            let digits = (fraction.dropLast().map(\.value) + [last.value / scale]).map(String.init).joined()
+            return Rewrite(end: end, text: "\(whole.value)" + lexicon.decimalSeparator + digits + " " + closing.text)
+        }
         let digits = fraction.map { String($0.value) }.joined()
         let number = "\(whole.value)" + lexicon.decimalSeparator + digits
-        switch trigger(at: last.range.upperBound) {
+        switch trigger(at: end) {
         case let .percent(end):
             return Rewrite(end: end, text: number + lexicon.percentSign)
         case .kept:
@@ -283,6 +320,10 @@ struct SpokenNumberRules {
         case nil:
             return nil
         }
+    }
+
+    private func isScale(_ index: Int) -> Bool {
+        lexicon.scales[words[index].key] != nil
     }
 
     // MARK: - Phone numbers

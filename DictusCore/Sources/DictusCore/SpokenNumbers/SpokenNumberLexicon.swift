@@ -117,7 +117,14 @@ struct SpokenNumberLexicon {
             (["deux", "temps", "trois", "mouvements"], 0),
             (["trois", "mousquetaires"], 0),
             (["sept", "nains"], 0),
-            (["quatre", "quarts"], 0)
+            (["quatre", "quarts"], 0),
+            // « se mettre sur son trente et un », with every possessive.
+            (["sur", "son", "trente", "et", "un"], 2),
+            (["sur", "mon", "trente", "et", "un"], 2),
+            (["sur", "ton", "trente", "et", "un"], 2),
+            (["sur", "leur", "trente", "et", "un"], 2),
+            (["sur", "notre", "trente", "et", "un"], 2),
+            (["sur", "votre", "trente", "et", "un"], 2)
         ],
         firstOfMonth: "premier",
         dayOrdinals: [:],

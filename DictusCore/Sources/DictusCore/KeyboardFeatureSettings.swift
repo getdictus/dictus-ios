@@ -34,6 +34,10 @@ import Foundation
 /// predictive key targets (#949), the trackpad's one-finger rule (#950) and simultaneous
 /// fingers (#1089). Their keys are retired (`SharedKeys.retiredKeys`).
 ///
+/// Numbers in digits (#1068), a dictation feature that sat on the Experiments page, has no
+/// switch either since 2026-12-21 (Pierre): DictusApp writes every dictated number in digits
+/// (`DictationTranscript.withSpokenNumbers`), on every build. Its key is retired too.
+///
 /// WHY "absent means default" is also what keeps a user's choice when a default changes
 /// (2.1 turned nine of them on): a switch the user flipped is stored, true or false, and a
 /// stored value always wins; only a key that was never written follows the new default.
@@ -77,9 +81,6 @@ public struct KeyboardFeatureSettings {
         /// An experiment (#1279, Pierre, 2026-12-16): off, on the Experiments menu only (test
         /// builds), until a device test says fast drags and slants feel like Apple's.
         public static let trackpadApplePace = false
-        /// Still an experiment (#1068, Titus, 2026-12-08): off, and on the Experiments page
-        /// only. A dictation feature, read by DictusApp.
-        public static let spokenNumbersToDigits = false
         /// Off, and a Debug-only switch (#1157, Pierre, 2026-12-07): the iPhone Duo's own key
         /// plane, still to be checked on a device.
         public static let duoKeyPlane = false
@@ -190,12 +191,6 @@ public struct KeyboardFeatureSettings {
         nonmutating set { store.set(newValue, forKey: SharedKeys.keyboardTrackpadApplePace) }
     }
 
-    /// The user's choice only. Whether it acts is `isSpokenNumbersToDigitsEffective`.
-    public var spokenNumbersToDigits: Bool {
-        get { bool(SharedKeys.dictationSpokenNumbersToDigits, default: Defaults.spokenNumbersToDigits) }
-        nonmutating set { store.set(newValue, forKey: SharedKeys.dictationSpokenNumbersToDigits) }
-    }
-
     /// The user's choice only. Whether it acts is `isDuoKeyPlaneEffective`.
     public var duoKeyPlane: Bool {
         get { bool(SharedKeys.keyboardDuoKeyPlane, default: Defaults.duoKeyPlane) }
@@ -226,13 +221,6 @@ public struct KeyboardFeatureSettings {
     /// (`AdaptiveTouchRuntime.refresh`).
     public var isAdaptiveTouchEffective: Bool { isSpatialAutocorrectEffective }
 
-    /// Whether dictated numbers are written in digits (`SpokenNumbers`, #1068): its
-    /// Experiments switch, off by default. DictusApp reads it once per dictation, right after
-    /// the transcript exists (`DictationTranscript.withSpokenNumbers`).
-    public var isSpokenNumbersToDigitsEffective: Bool {
-        Self.experiment(spokenNumbersToDigits, default: Defaults.spokenNumbersToDigits, on: channel)
-    }
-
     /// Spatial autocorrect as it acts in this build, from a stored value the caller already
     /// holds (the Experiments page's `@AppStorage`): the same rule as
     /// `isSpatialAutocorrectEffective`.
@@ -245,13 +233,13 @@ public struct KeyboardFeatureSettings {
     /// Whether the space-bar trackpad goes at Apple's pace (#1279, `TrackpadCursor.Pace.apple`):
     /// its Experiments switch, off by default, the user's choice in Debug and TestFlight builds
     /// and its default in the App Store build, as every Experiments switch
-    /// (`experiment(_:default:on:)`). Off, the trackpad moves as develop did before the switch
+    /// (`ExperimentsMenu.value`). Off, the trackpad moves as develop did before the switch
     /// existed (`TrackpadCursor.Pace.hex`).
     ///
     /// WHY the Experiments menu and not `offInRelease`: the feel of a fast drag is judged on a
     /// device, on a TestFlight build, where an `offInRelease` switch would do nothing.
     public var isTrackpadApplePaceEffective: Bool {
-        Self.experiment(trackpadApplePace, default: Defaults.trackpadApplePace, on: channel)
+        ExperimentsMenu.value(trackpadApplePace, default: Defaults.trackpadApplePace, on: channel)
     }
 
     /// Whether the app shows its Experiments page: on every build since 2.1, the App Store
@@ -436,13 +424,6 @@ public struct KeyboardFeatureSettings {
     /// whatever their `is…Effective` says, in Debug as in Release.
     public func autocorrectRuns(hostAllowsAutocorrect: Bool) -> Bool {
         autocorrect && hostAllowsAutocorrect
-    }
-
-    /// An Experiments switch as it acts: `stored` in a test build, `fallback` (its default)
-    /// in the App Store build, whatever is stored (`ExperimentsMenu.value`, #1203). For a
-    /// feature still on the Experiments page; none of the 2.1 features goes through it any more.
-    public static func experiment(_ stored: Bool, default fallback: Bool, on channel: BuildChannel) -> Bool {
-        ExperimentsMenu.value(stored, default: fallback, on: channel)
     }
 
     // MARK: - Partner language
