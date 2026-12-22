@@ -170,9 +170,9 @@ final class AppDistributionTests: XCTestCase {
     /// Since #1203 the stored switch acts in test builds only; the App Store build reads
     /// the default, whatever is stored.
     func testTheExperimentRule() {
-        XCTAssertTrue(KeyboardFeatureSettings.experiment(true, default: false, on: .testBuild))
-        XCTAssertFalse(KeyboardFeatureSettings.experiment(false, default: true, on: .testBuild))
-        XCTAssertFalse(KeyboardFeatureSettings.experiment(true, default: false, on: .appStore))
-        XCTAssertTrue(KeyboardFeatureSettings.experiment(false, default: true, on: .appStore))
+        XCTAssertTrue(ExperimentsMenu.value(true, default: false, on: .testBuild))
+        XCTAssertFalse(ExperimentsMenu.value(false, default: true, on: .testBuild))
+        XCTAssertFalse(ExperimentsMenu.value(true, default: false, on: .appStore))
+        XCTAssertTrue(ExperimentsMenu.value(false, default: true, on: .appStore))
     }
 }
