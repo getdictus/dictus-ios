@@ -1,0 +1,64 @@
+### portrait letters: screen 810x1080 pt, keyboard frame 810x320
+labels: a  z  e  r  t  y  u  i  o  p  supprimer
+labels: q  s  d  f  g  h  j  k  l  m  retour
+labels: majuscule  w  x  c  v  b  n  ´  ,  .  majuscule
+labels: nombres  Next keyboard  Dicter  space  nombres  Hide keyboard
+row 1: y 823.0-878.5 h 55.5 | 11 keys, first x 6.0, last end 804.0
+   widths: 59.0 59.0 59.0 59.0 59.5 59.0 59.0 59.0 59.0 59.0 87.5
+   gaps:   12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0
+row 2: y 887.5-943.0 h 55.5 | 11 keys, first x 20.0, last end 804.0
+   widths: 59.5 59.0 59.0 59.0 59.0 59.0 59.0 59.0 59.0 59.0 73.5
+   gaps:   12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0
+row 3: y 952.0-1007.5 h 55.5 | 11 keys, first x 6.0, last end 804.0
+   widths: 62.5 59.0 59.0 59.5 59.0 59.0 59.0 59.0 59.0 59.0 84.0
+   gaps:   12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0 12.0
+row 4: y 1016.5-1072.0 h 55.5 | 6 keys, first x 6.0, last end 804.0
+   widths: 57.0 57.0 57.0 384.0 91.5 91.5
+   gaps:   12.0 12.0 12.0 12.0 12.0
+### portrait shift: screen 810x1080 pt, keyboard frame 810x320
+labels: A  Z  E  R  T  Y  U  I  O  P  supprimer
+labels: Q  S  D  F  G  H  J  K  L  M  retour
+labels: majuscule  W  X  C  V  B  N  ’  ?  '  majuscule
+labels: nombres  Next keyboard  Dicter  space  nombres  Hide keyboard
+### portrait 123: screen 810x1080 pt, keyboard frame 810x320
+labels: 1  2  3  4  5  6  7  8  9  0  supprimer
+labels: @  #  perluète  "  €  (  !  )  -  *  retour
+labels: symboles  %  _  +  =  /  ;  :  ,  .  symboles
+labels: lettres  Next keyboard  Dicter  space  Undo  lettres  Hide keyboard
+### portrait symbols: screen 810x1080 pt, keyboard frame 810x320
+labels: 1  2  3  4  5  6  7  8  9  0  supprimer
+labels: ~  °  [  ]  {  }  ^  $  £  ¥  retour
+labels: nombres  §  <  >  |  \  …  •  ?  '  nombres
+labels: lettres  Next keyboard  Dicter  space  Undo  Redo  lettres  Hide keyboard
+### landscape letters: screen 1080x810 pt, keyboard frame 1080x408
+labels: a  z  e  r  t  y  u  i  o  p  supprimer
+labels: q  s  d  f  g  h  j  k  l  m  retour
+labels: majuscule  w  x  c  v  b  n  ’  ,  .  majuscule
+labels: nombres  Next keyboard  Dicter  space  nombres  Hide keyboard
+row 1: y 468.0-543.0 h 75.0 | 11 keys, first x 7.0, last end 1073.0
+   widths: 80.5 81.0 80.5 81.0 80.5 81.0 80.5 81.0 80.5 81.0 118.5
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 2: y 554.0-628.5 h 74.5 | 11 keys, first x 26.0, last end 1073.0
+   widths: 80.5 81.0 80.5 81.0 80.5 81.0 80.5 81.0 80.5 81.0 99.5
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 3: y 639.5-714.5 h 75.0 | 11 keys, first x 7.0, last end 1073.0
+   widths: 85.5 80.5 81.0 80.5 81.0 80.5 81.0 80.5 81.0 80.5 114.0
+   gaps:   14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0 14.0
+row 4: y 725.5-800.0 h 74.5 | 6 keys, first x 7.0, last end 1073.0
+   widths: 89.0 89.0 88.5 449.0 140.0 140.5
+   gaps:   14.0 14.0 14.0 14.0 14.0
+### landscape shift: screen 1080x810 pt, keyboard frame 1080x408
+labels: A  Z  E  R  T  Y  U  I  O  P  supprimer
+labels: Q  S  D  F  G  H  J  K  L  M  retour
+labels: majuscule  W  X  C  V  B  N  ’  ?  '  majuscule
+labels: nombres  Next keyboard  Dicter  space  nombres  Hide keyboard
+### landscape 123: screen 1080x810 pt, keyboard frame 1080x408
+labels: 1  2  3  4  5  6  7  8  9  0  supprimer
+labels: @  #  perluète  "  €  (  !  )  -  *  retour
+labels: symboles  %  _  +  =  /  ;  :  ,  .  symboles
+labels: lettres  Next keyboard  Dicter  space  Undo  lettres  Hide keyboard
+### landscape symbols: screen 1080x810 pt, keyboard frame 1080x408
+labels: 1  2  3  4  5  6  7  8  9  0  supprimer
+labels: ~  °  [  ]  {  }  ^  $  £  ¥  retour
+labels: nombres  §  <  >  |  \  …  •  ?  '  nombres
+labels: lettres  Next keyboard  Dicter  space  Undo  Redo  lettres  Hide keyboard

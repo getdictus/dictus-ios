@@ -1,0 +1,788 @@
+{
+"screen": [
+1194,
+834
+],
+"keys": [
+{
+"label": "STATE",
+"text": "why=kb:DidShow sceneOrient=4 sceneScreen=1194x834 mainScreen=1194x834 screens=1194x834 window=1194x834 idiom=1 h=2 v=2 first=true kb=0,406,1194x428 mode=fr_FR@sw=AZERTY-French;hw=Automatic;ml=1"
+},
+{
+"label": "KbProbe",
+"x": 0,
+"y": 0,
+"w": 1194,
+"h": 834,
+"type": "Application"
+},
+{
+"label": "",
+"x": 0,
+"y": 0,
+"w": 1194,
+"h": 834,
+"type": "Group"
+},
+{
+"label": "",
+"x": 0,
+"y": 0,
+"w": 1194,
+"h": 834,
+"type": "Group"
+},
+{
+"label": "",
+"x": 0,
+"y": 0,
+"w": 1194,
+"h": 834,
+"type": "Group"
+},
+{
+"label": "",
+"x": 0,
+"y": 0,
+"w": 1194,
+"h": 834,
+"type": "Group"
+},
+{
+"label": "",
+"x": 8,
+"y": 40,
+"w": 1178,
+"h": 90,
+"type": "TextArea"
+},
+{
+"label": "",
+"x": 8,
+"y": 40,
+"w": 0,
+"h": 0,
+"type": "Group"
+},
+{
+"label": "",
+"x": 8,
+"y": 40,
+"w": 0,
+"h": 0,
+"type": "Group"
+},
+{
+"label": "",
+"x": 0.75,
+"y": 26.5,
+"w": 16.5,
+"h": 16.5,
+"type": "Group"
+},
+{
+"label": "",
+"x": 8,
+"y": 40,
+"w": 2,
+"h": 0,
+"type": "Group"
+},
+{
+"label": "",
+"x": 8,
+"y": 40,
+"w": 0,
+"h": 0,
+"type": "Group"
+},
+{
+"label": "",
+"x": 0.75,
+"y": 26.5,
+"w": 16.5,
+"h": 16.5,
+"type": "Group"
+},
+{
+"label": "",
+"x": 8,
+"y": 40,
+"w": 2,
+"h": 0,
+"type": "Group"
+},
+{
+"label": "Vertical scroll bar, 1 page",
+"x": 1153,
+"y": 40,
+"w": 30,
+"h": 90,
+"type": "Slider"
+},
+{
+"label": "",
+"x": 1180,
+"y": 1,
+"w": 3,
+"h": 36,
+"type": "Group"
+},
+{
+"label": "Horizontal scroll bar, 1 page",
+"x": 8,
+"y": 97,
+"w": 1178,
+"h": 30,
+"type": "Slider"
+},
+{
+"label": "",
+"x": -34,
+"y": 124,
+"w": 36,
+"h": 3,
+"type": "Group"
+},
+{
+"label": "",
+"x": 0,
+"y": 0,
+"w": 1194,
+"h": 834,
+"type": "Group"
+},
+{
+"label": "",
+"x": 0,
+"y": 0,
+"w": 1194,
+"h": 834,
+"type": "Group"
+},
+{
+"label": "",
+"x": 0,
+"y": 0,
+"w": 1194,
+"h": 834,
+"type": "Group"
+},
+{
+"label": "",
+"x": 0,
+"y": 406,
+"w": 1194,
+"h": 428,
+"type": "Group"
+},
+{
+"label": "",
+"x": 0,
+"y": 406,
+"w": 1194,
+"h": 428,
+"type": "Group"
+},
+{
+"label": "",
+"x": 0,
+"y": 0,
+"w": 1194,
+"h": 834,
+"type": "Group"
+},
+{
+"label": "",
+"x": 0,
+"y": 0,
+"w": 1194,
+"h": 834,
+"type": "Group"
+},
+{
+"label": "",
+"x": 0,
+"y": 406,
+"w": 1194,
+"h": 428,
+"type": "Group"
+},
+{
+"label": "",
+"x": 0,
+"y": 406,
+"w": 1194,
+"h": 55,
+"type": "Group"
+},
+{
+"label": "",
+"x": 0,
+"y": 406,
+"w": 1194,
+"h": 55,
+"type": "Group"
+},
+{
+"label": "",
+"x": 0,
+"y": 406,
+"w": 222,
+"h": 49,
+"type": "Group"
+},
+{
+"label": "",
+"x": 28,
+"y": 406,
+"w": 194,
+"h": 49,
+"type": "Group"
+},
+{
+"label": "",
+"x": 28,
+"y": 407,
+"w": 114,
+"h": 49,
+"type": "Group"
+},
+{
+"label": "",
+"x": 28,
+"y": 407,
+"w": 22,
+"h": 49,
+"type": "Group"
+},
+{
+"label": "undo",
+"x": 28,
+"y": 407,
+"w": 22,
+"h": 49,
+"type": "Button"
+},
+{
+"label": "",
+"x": 74,
+"y": 407,
+"w": 22,
+"h": 49,
+"type": "Group"
+},
+{
+"label": "Redo",
+"x": 74,
+"y": 407,
+"w": 22,
+"h": 49,
+"type": "Button"
+},
+{
+"label": "",
+"x": 120,
+"y": 407,
+"w": 22,
+"h": 49,
+"type": "Group"
+},
+{
+"label": "Paste",
+"x": 120,
+"y": 407,
+"w": 22,
+"h": 49,
+"type": "Button"
+},
+{
+"label": "",
+"x": 222,
+"y": 412,
+"w": 750,
+"h": 49,
+"type": "Group"
+},
+{
+"label": "",
+"x": 222,
+"y": -188,
+"w": 750,
+"h": 1249,
+"type": "Group"
+},
+{
+"label": "",
+"x": 222,
+"y": 412,
+"w": 750,
+"h": 49,
+"type": "ScrollArea"
+},
+{
+"label": "",
+"x": 222,
+"y": 412,
+"w": 750,
+"h": 49,
+"type": "Group"
+},
+{
+"label": "",
+"x": 222,
+"y": 412,
+"w": 750,
+"h": 49,
+"type": "Group"
+},
+{
+"label": "Typing Predictions",
+"x": 222,
+"y": 412,
+"w": 750,
+"h": 49,
+"type": "Group"
+},
+{
+"label": "",
+"x": 222,
+"y": 412,
+"w": 750,
+"h": 49,
+"type": "Group"
+},
+{
+"label": "",
+"x": 222,
+"y": 412,
+"w": 750,
+"h": 49,
+"type": "Group"
+},
+{
+"label": "“mon”",
+"x": 222,
+"y": 412,
+"w": 250,
+"h": 49,
+"type": "Button"
+},
+{
+"label": "money",
+"x": 472,
+"y": 412,
+"w": 250,
+"h": 49,
+"type": "Button"
+},
+{
+"label": "months",
+"x": 722,
+"y": 412,
+"w": 250,
+"h": 49,
+"type": "Button"
+},
+{
+"label": "",
+"x": 972,
+"y": 406,
+"w": 222,
+"h": 49,
+"type": "Group"
+},
+{
+"label": "",
+"x": 972,
+"y": 406,
+"w": 194,
+"h": 49,
+"type": "Group"
+},
+{
+"label": "",
+"x": 0,
+"y": 406,
+"w": 1194,
+"h": 429,
+"type": "Group"
+},
+{
+"label": "",
+"x": 0,
+"y": 406,
+"w": 1194,
+"h": 429,
+"type": "Group"
+},
+{
+"label": "",
+"x": 0,
+"y": 406,
+"w": 1194,
+"h": 429,
+"type": "Group"
+},
+{
+"label": "",
+"x": 0,
+"y": 461,
+"w": 1194,
+"h": 370,
+"type": "Group"
+},
+{
+"label": "",
+"x": 0,
+"y": 461,
+"w": 1194,
+"h": 370,
+"type": "Group"
+},
+{
+"label": "",
+"x": 0,
+"y": 461,
+"w": 1194,
+"h": 370,
+"type": "Group"
+},
+{
+"label": "",
+"x": 0,
+"y": 461,
+"w": 1194,
+"h": 370,
+"type": "Group"
+},
+{
+"label": "Tab",
+"x": 12,
+"y": 471,
+"w": 94,
+"h": 86,
+"type": "Button"
+},
+{
+"label": "a",
+"x": 106,
+"y": 471,
+"w": 94.5,
+"h": 86,
+"type": "Button"
+},
+{
+"label": "z",
+"x": 200.5,
+"y": 471,
+"w": 94,
+"h": 86,
+"type": "Button"
+},
+{
+"label": "e",
+"x": 294.5,
+"y": 471,
+"w": 94.5,
+"h": 86,
+"type": "Button"
+},
+{
+"label": "r",
+"x": 389,
+"y": 471,
+"w": 94,
+"h": 86,
+"type": "Button"
+},
+{
+"label": "t",
+"x": 483,
+"y": 471,
+"w": 94.5,
+"h": 86,
+"type": "Button"
+},
+{
+"label": "y",
+"x": 577.5,
+"y": 471,
+"w": 94,
+"h": 86,
+"type": "Button"
+},
+{
+"label": "u",
+"x": 671.5,
+"y": 471,
+"w": 94.5,
+"h": 86,
+"type": "Button"
+},
+{
+"label": "i",
+"x": 766,
+"y": 471,
+"w": 94,
+"h": 86,
+"type": "Button"
+},
+{
+"label": "o",
+"x": 860,
+"y": 471,
+"w": 94.5,
+"h": 86,
+"type": "Button"
+},
+{
+"label": "p",
+"x": 954.5,
+"y": 471,
+"w": 94,
+"h": 86,
+"type": "Button"
+},
+{
+"label": "supprimer",
+"x": 1048.5,
+"y": 471,
+"w": 141.5,
+"h": 86,
+"type": "Button"
+},
+{
+"label": "Caps Lock",
+"x": 12,
+"y": 557,
+"w": 122.5,
+"h": 85.5,
+"type": "Button"
+},
+{
+"label": "q",
+"x": 134.5,
+"y": 557,
+"w": 94.5,
+"h": 85.5,
+"type": "Button"
+},
+{
+"label": "s",
+"x": 229,
+"y": 557,
+"w": 94,
+"h": 85.5,
+"type": "Button"
+},
+{
+"label": "d",
+"x": 323,
+"y": 557,
+"w": 94,
+"h": 85.5,
+"type": "Button"
+},
+{
+"label": "f",
+"x": 417,
+"y": 557,
+"w": 94.5,
+"h": 85.5,
+"type": "Button"
+},
+{
+"label": "g",
+"x": 511.5,
+"y": 557,
+"w": 94,
+"h": 85.5,
+"type": "Button"
+},
+{
+"label": "h",
+"x": 605.5,
+"y": 557,
+"w": 94.5,
+"h": 85.5,
+"type": "Button"
+},
+{
+"label": "j",
+"x": 700,
+"y": 557,
+"w": 94,
+"h": 85.5,
+"type": "Button"
+},
+{
+"label": "k",
+"x": 794,
+"y": 557,
+"w": 94.5,
+"h": 85.5,
+"type": "Button"
+},
+{
+"label": "l",
+"x": 888.5,
+"y": 557,
+"w": 94,
+"h": 85.5,
+"type": "Button"
+},
+{
+"label": "m",
+"x": 982.5,
+"y": 557,
+"w": 94.5,
+"h": 85.5,
+"type": "Button"
+},
+{
+"label": "retour",
+"x": 1077,
+"y": 557,
+"w": 113,
+"h": 85.5,
+"type": "Button"
+},
+{
+"label": "majuscule",
+"x": 12,
+"y": 642.5,
+"w": 188.5,
+"h": 86,
+"type": "Button"
+},
+{
+"label": "w",
+"x": 200.5,
+"y": 642.5,
+"w": 94,
+"h": 86,
+"type": "Button"
+},
+{
+"label": "x",
+"x": 294.5,
+"y": 642.5,
+"w": 94.5,
+"h": 86,
+"type": "Button"
+},
+{
+"label": "c",
+"x": 389,
+"y": 642.5,
+"w": 94,
+"h": 86,
+"type": "Button"
+},
+{
+"label": "v",
+"x": 483,
+"y": 642.5,
+"w": 94.5,
+"h": 86,
+"type": "Button"
+},
+{
+"label": "b",
+"x": 577.5,
+"y": 642.5,
+"w": 94,
+"h": 86,
+"type": "Button"
+},
+{
+"label": "n",
+"x": 671.5,
+"y": 642.5,
+"w": 94.5,
+"h": 86,
+"type": "Button"
+},
+{
+"label": "’",
+"x": 766,
+"y": 642.5,
+"w": 94,
+"h": 86,
+"type": "Button"
+},
+{
+"label": ",",
+"x": 860,
+"y": 642.5,
+"w": 94.5,
+"h": 86,
+"type": "Button"
+},
+{
+"label": ".",
+"x": 954.5,
+"y": 642.5,
+"w": 94,
+"h": 86,
+"type": "Button"
+},
+{
+"label": "majuscule",
+"x": 1048.5,
+"y": 642.5,
+"w": 141.5,
+"h": 86,
+"type": "Button"
+},
+{
+"label": "Emoji",
+"x": 12,
+"y": 728.5,
+"w": 95.5,
+"h": 85.5,
+"type": "Button"
+},
+{
+"label": "nombres",
+"x": 107.5,
+"y": 728.5,
+"w": 95.5,
+"h": 85.5,
+"type": "Button"
+},
+{
+"label": "Dicter",
+"x": 203,
+"y": 728.5,
+"w": 96,
+"h": 85.5,
+"type": "Button"
+},
+{
+"label": "space",
+"x": 299,
+"y": 728.5,
+"w": 619.5,
+"h": 85.5,
+"type": "Button"
+},
+{
+"label": "nombres",
+"x": 918.5,
+"y": 728.5,
+"w": 135.5,
+"h": 85.5,
+"type": "Button"
+},
+{
+"label": "Hide keyboard",
+"x": 1054,
+"y": 728.5,
+"w": 136,
+"h": 85.5,
+"type": "Button"
+}
+]
+}
