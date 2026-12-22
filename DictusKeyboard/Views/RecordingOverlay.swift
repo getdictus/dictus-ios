@@ -102,8 +102,12 @@ struct RecordingOverlay: View {
 
     /// The waveform's height, from the real line heights of the footer's two rows at the
     /// user's text size (the timer's font and `.dictusCaption`, which is `.caption`).
+    ///
+    /// Compact layouts leave first: their height is fixed, and this runs on every animation
+    /// tick, so they must not pay for two font lookups they do not use.
     private var waveformHeight: CGFloat {
-        metrics.waveformHeight(
+        guard metrics.columnMaxWidth != nil else { return metrics.waveformMaxHeight }
+        return metrics.waveformHeight(
             panelHeight: panelHeight,
             timerLineHeight: UIFont.monospacedSystemFont(ofSize: timerFontSize, weight: .medium).lineHeight.rounded(.up),
             captionLineHeight: UIFont.preferredFont(forTextStyle: .caption1).lineHeight.rounded(.up)
