@@ -24,10 +24,14 @@
 ```bash
 .claude/skills/verify-dictus-ios/scripts/launch.sh --skip-onboarding
 .claude/skills/verify-dictus-ios/scripts/drive.sh tab Réglages
-axe swipe --start-x 201 --start-y 700 --end-x 201 --end-y 450 --duration 0.4 --udid <udid>
-.claude/skills/verify-dictus-ios/scripts/drive.sh tap-label "Réinitialiser les mots appris"   # asks for confirmation (« Oublier N mots appris »)
+axe swipe --start-x 201 --start-y 700 --end-x 201 --end-y 300 --duration 0.8 --udid <udid>
+.claude/skills/verify-dictus-ios/scripts/drive.sh tap-id settings.keyboard
+axe swipe --start-x 201 --start-y 700 --end-x 201 --end-y 200 --duration 0.8 --udid <udid>
 .claude/skills/verify-dictus-ios/scripts/drive.sh tap-id settings.keyboard.learnedWords        # the list (#820)
-.claude/skills/verify-dictus-ios/scripts/drive.sh tap-label Modifier                           # then the red circle of a row, then « Supprimer »
+axe swipe --start-x 340 --start-y 190 --end-x 230 --end-y 190 --duration 0.5 --udid <udid>       # the first row; or tap-label Modifier, then its red circle
+.claude/skills/verify-dictus-ios/scripts/drive.sh tap-label Supprimer
+.claude/skills/verify-dictus-ios/scripts/drive.sh tap-id BackButton
+.claude/skills/verify-dictus-ios/scripts/drive.sh tap-label "Réinitialiser les mots appris"   # last: its confirmation (« Oublier N mots appris ») covers the page
 ```
 
 Rows are `learnedWords.row.<word>` (the stored lowercase key), the doubtful section `learnedWords.doubtful`, the empty state `learnedWords.empty`. To fill the list without typing, write the store with the device shut down (`plistlib` on the App Group plist, see `docs/agents/simulator.md`): `dictus.userDictionary` is `{word: uses}`, `dictus.userDictionary.casing` `{word: written form}`.

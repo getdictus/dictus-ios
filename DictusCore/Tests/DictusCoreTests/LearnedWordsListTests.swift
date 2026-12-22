@@ -61,6 +61,28 @@ final class LearnedWordsListTests: XCTestCase {
         XCTAssertEqual(list.entries?.map(\.word), ["grokbot"])
     }
 
+    /// The delete alone must invalidate a refresh still sorting: no later refresh runs here,
+    /// so only the delete's own step past the generation can stop the early one.
+    func testADeleteAloneInvalidatesARefreshStillSorting() async {
+        UserDictionary.shared.learn("maeche")
+        UserDictionary.shared.learn("grokbot")
+        let list = LearnedWordsList()
+        await list.refresh(sortedBy: Self.plainSort)
+        let gate = SortGate()
+        let early = Task {
+            await list.refresh { learned, casings in
+                await gate.hold()
+                return await Self.plainSort(learned, casings)
+            }
+        }
+        await gate.untilHeld()
+        list.delete(["maeche"])
+        await gate.release()
+        await early.value
+
+        XCTAssertEqual(list.entries?.map(\.word), ["grokbot"])
+    }
+
     func testAnEarlierRefreshEndingAfterALaterOneDoesNotPublish() async {
         UserDictionary.shared.learn("grokbot")
         let list = LearnedWordsList()
