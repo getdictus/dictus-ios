@@ -219,4 +219,68 @@ final class RecordingOverlayMetricsTests: XCTestCase {
         XCTAssertEqual(floating.layout.sideMargin, 0, accuracy: accuracy)
         XCTAssertEqual(floating.layout.waveformWidth, 316, accuracy: accuracy)
     }
+
+    // MARK: - Height: the shortest docked panel
+
+    /// Line heights in pt of the footer's two rows.
+    private struct FooterRows {
+        let timer: CGFloat
+        let caption: CGFloat
+        static let defaultSize = FooterRows(timer: 29, caption: 15)
+        /// About the largest accessibility text size.
+        static let largest = FooterRows(timer: 90, caption: 52)
+    }
+
+    private func usedHeight(_ metrics: RecordingOverlayMetrics, panel: CGFloat, rows: FooterRows) -> CGFloat {
+        metrics.topBarHeight
+            + metrics.waveformHeight(panelHeight: panel, timerLineHeight: rows.timer, captionLineHeight: rows.caption)
+            + 2 * RecordingOverlayMetrics.waveformVerticalSpacing
+            + rows.timer + RecordingOverlayMetrics.timerBottomPadding
+            + rows.caption + RecordingOverlayMetrics.captionBottomPadding
+    }
+
+    func testDockedOverlayFitsTheShortestPanel() {
+        // iPad Air 11" turned, in an iPhone-only app: a 202 pt grid plus the 52 pt bar.
+        let metrics = RecordingOverlayMetrics.resolve(
+            device: device("iPad16,9"), screen: CGSize(width: 1180, height: 820), keyboardWidth: 1180
+        )
+        XCTAssertEqual(metrics, .pad)
+        for rows in [FooterRows.defaultSize, .largest] {
+            XCTAssertLessThanOrEqual(usedHeight(metrics, panel: 254, rows: rows), 254)
+        }
+        // The full 144 pt would not fit beside both rows, and the capped one is still a waveform.
+        XCTAssertEqual(metrics.waveformHeight(panelHeight: 254, timerLineHeight: 29, captionLineHeight: 15), 130, accuracy: accuracy)
+        XCTAssertGreaterThan(metrics.waveformHeight(panelHeight: 254, timerLineHeight: 90, captionLineHeight: 52), 0)
+    }
+
+    func testDockedWaveformKeepsItsFullHeightWhenThePanelAllowsIt() {
+        // 268 is the first height with room for it; 310 and up are heights the iPads really give.
+        for panel: CGFloat in [268, 310, 324, 366, 450, 528] {
+            XCTAssertEqual(
+                RecordingOverlayMetrics.pad.waveformHeight(panelHeight: panel, timerLineHeight: 29, captionLineHeight: 15), 144
+            )
+        }
+    }
+
+    func testFirstFrameAtToolbarHeightDoesNotSquashTheWaveform() {
+        for panel: CGFloat in [0, KeyboardToolbarMetrics.barHeight] {
+            XCTAssertEqual(
+                RecordingOverlayMetrics.pad.waveformHeight(panelHeight: panel, timerLineHeight: 29, captionLineHeight: 15), 144
+            )
+        }
+    }
+
+    func testCompactWaveformHeightIgnoresThePanel() {
+        for panel: CGFloat in [0, 52, 222, 254, 268, 450] {
+            XCTAssertEqual(
+                RecordingOverlayMetrics.phone.waveformHeight(panelHeight: panel, timerLineHeight: 24, captionLineHeight: 15), 120
+            )
+        }
+    }
+
+    func testDockedBarsFillTheWaveformWidthExactly() {
+        let layout = RecordingOverlayMetrics.pad.layout(for: 1180)
+        let bars = CGFloat(layout.waveformBarCount)
+        XCTAssertEqual(bars * layout.waveformBarWidth + (bars - 1) * layout.waveformBarSpacing, layout.waveformWidth, accuracy: accuracy)
+    }
 }

@@ -370,6 +370,8 @@ struct KeyboardWaveformView: View {
     @ObservedObject var driver: KeyboardWaveformDriver
     var barCount: Int = RecordingOverlayLayout.waveformBarCount
     var barSpacing: CGFloat = RecordingOverlayLayout.waveformBarSpacing
+    /// Width of each bar, or nil to share the available width equally.
+    var barWidth: CGFloat?
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -380,7 +382,7 @@ struct KeyboardWaveformView: View {
 
                 Capsule()
                     .fill(resolvedBarColor(at: index))
-                    .frame(height: height)
+                    .frame(width: barWidth, height: height)
             }
         }
         .frame(height: maxHeight)
