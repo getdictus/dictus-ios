@@ -57,7 +57,7 @@ struct RecordingOverlay: View {
     /// Concrete column and waveform layout resolved for the current keyboard width (#1320).
     let layout: RecordingOverlayLayout
 
-    /// Height of the area the overlay fills, which caps the docked iPad waveform (#1320).
+    /// Height of the area the overlay fills, which caps the waveform (#1320, #1337).
     let panelHeight: CGFloat
 
     @State private var instanceID = String(UUID().uuidString.prefix(8))
@@ -135,7 +135,7 @@ struct RecordingOverlay: View {
             // at toolbar height (52pt) before expanding to full keyboard height.
             // Reading height would render the waveform compressed at the top for ~1 frame.
             // Using a fixed maxHeight + Spacers ensures the waveform is centered from the first frame.
-            // A docked iPad caps it by the panel's height, and ignores that first short frame
+            // The panel's height only caps it, and that first short frame is ignored
             // (`RecordingOverlayMetrics.waveformHeight`).
             VStack(spacing: RecordingOverlayMetrics.waveformVerticalSpacing) {
                 Spacer(minLength: 0)

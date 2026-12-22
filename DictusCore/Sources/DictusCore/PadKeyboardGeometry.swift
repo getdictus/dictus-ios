@@ -509,17 +509,20 @@ public struct RecordingOverlayMetrics: Equatable, Sendable {
     /// Height the overlay gives the waveform in a `panelHeight` pt tall panel, from the
     /// rendered line heights of the two footer rows.
     ///
-    /// On a docked iPad it is `waveformMaxHeight`, capped by what the top bar and the footer
-    /// leave: an 11" iPad turned in an iPhone-only app gives the panel only 254 pt. Every
-    /// state passes the same rows, so the waveform keeps its size and place between them.
+    /// It is `waveformMaxHeight`, capped by what the top bar and the footer leave: an 11" iPad
+    /// turned in an iPhone-only app gives the panel only 254 pt, and a turned iPhone less
+    /// still. Without the cap the panel overflows, and SwiftUI centres the overflow: ✕ and ✓
+    /// jumped 6 pt up on a turned iPhone when a recording started (#1337). An upright iPhone
+    /// has room for the full height. Every state passes the same rows, so the waveform keeps
+    /// its size between them.
     ///
-    /// Compact layouts always get `waveformMaxHeight`. So does a panel no taller than the
-    /// top bar: that is the first frame, before the hosting view grows from the toolbar's
-    /// height, and capping there would draw the waveform squashed for one frame.
+    /// A panel no taller than the top bar gets `waveformMaxHeight`: that is the first frame,
+    /// before the hosting view grows from the toolbar's height, and capping there would draw
+    /// the waveform squashed for one frame.
     public func waveformHeight(
         panelHeight: CGFloat, timerLineHeight: CGFloat, captionLineHeight: CGFloat
     ) -> CGFloat {
-        guard columnMaxWidth != nil, panelHeight > topBarHeight else { return waveformMaxHeight }
+        guard panelHeight > topBarHeight else { return waveformMaxHeight }
         let footer = timerLineHeight + Self.timerBottomPadding + captionLineHeight + Self.captionBottomPadding
         return min(waveformMaxHeight, max(0, panelHeight - topBarHeight - footer - 2 * Self.waveformVerticalSpacing))
     }

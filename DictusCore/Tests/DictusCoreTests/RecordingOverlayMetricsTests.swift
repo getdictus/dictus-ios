@@ -299,10 +299,22 @@ final class RecordingOverlayMetricsTests: XCTestCase {
         }
     }
 
-    func testCompactWaveformHeightIgnoresThePanel() {
-        for panel: CGFloat in [0, 52, 222, 254, 268, 450] {
+    /// Upright, the iPhone's waveform keeps the 120 pt it has always had.
+    func testCompactWaveformKeepsItsFullHeightUpright() {
+        for panel: CGFloat in [0, 52, 254, 268, 450] {
             XCTAssertEqual(
                 RecordingOverlayMetrics.phone.waveformHeight(panelHeight: panel, timerLineHeight: 24, captionLineHeight: 15), 120
+            )
+        }
+    }
+
+    /// Turned, the panel is too short for 120 pt: overflowing it pushed ✕ and ✓ up (#1337).
+    func testCompactOverlayFitsATurnedIPhone() {
+        let rows = FooterRows(timer: 24, caption: 16)
+        for panel: CGFloat in [200, 214, 222, 230] {
+            XCTAssertLessThanOrEqual(usedHeight(.phone, panel: panel, rows: rows), panel)
+            XCTAssertGreaterThan(
+                RecordingOverlayMetrics.phone.waveformHeight(panelHeight: panel, timerLineHeight: 24, captionLineHeight: 16), 0
             )
         }
     }
