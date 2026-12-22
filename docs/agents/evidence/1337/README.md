@@ -18,3 +18,8 @@ Sizes in pt, read on the pixels (`measures.txt`). Corner radius is half the heig
 Not covered: a physical device, the floating iPad keyboard (unit test only), other sizes (unit test only).
 
 `*-portrait-*.png`, `*-landscape.png`: the bar, before then after. `full-*.png`: whole screens.
+
+## Checked again on the merged head `62850909`
+
+#1321 moved to `4525bc97` afterwards, so it was merged in with `develop` `df947322`. The same steps were run again on that build ("after" only, same simulator models and iOS): same sizes and same places, see `measures-62850909.txt`. The images above are from `a2d3ba9c`.
+Cost of the two font lookups the iPhone now makes on each waveform tick: 1 to 2.4 µs (simulator on an M1, 20,000 rounds, not a physical iPhone).
