@@ -1,0 +1,32 @@
+== Portrait, light (measure.py)
+iphone before menu 168x108 px = 56 x 36 pt, origin 12,541
+iphone before mic  168x108 px = 56 x 36 pt, origin 329,541 | outline 204x144 px = 68 x 48 pt
+iphone before x    168x108 px = 56 x 36 pt, origin 12,541
+iphone before ok   168x108 px = 56 x 36 pt, origin 329,541
+iphone after  menu 168x108 px = 56 x 36 pt, origin 12,541
+iphone after  mic  168x108 px = 56 x 36 pt, origin 329,541 | outline 204x144 px = 68 x 48 pt
+iphone after  x    168x108 px = 56 x 36 pt, origin 12,541
+iphone after  ok   168x108 px = 56 x 36 pt, origin 329,541 | outline 204x144 px = 68 x 48 pt
+ipad   before menu 144x92 px = 72 x 46 pt, origin 3.5,923
+ipad   before mic  144x92 px = 72 x 46 pt, origin 956.5,923
+ipad   before x    112x72 px = 56 x 36 pt, origin 12,930
+ipad   before ok   112x72 px = 56 x 36 pt, origin 959,930
+ipad   after  menu 144x92 px = 72 x 46 pt, origin 3.5,923
+ipad   after  mic  144x92 px = 72 x 46 pt, origin 956.5,923
+ipad   after  x    144x92 px = 72 x 46 pt, origin 268,923
+ipad   after  ok   144x92 px = 72 x 46 pt, origin 692,923
+
+== iPhone landscape, edges (prof.py)
+The left pill is ☰ or ✕, the right one ✓. Heights are read 30 px beside the centre, on the curve, so they are 2 px short of 108.
+before rest left 168x106 px, top 164.3 pt
+before recording left 168x106 px, top 158.7 pt
+before recording right 168x106 px, top 158.7 pt
+after  rest left 168x106 px, top 164.3 pt
+after  recording left 168x106 px, top 164.3 pt
+after  recording right: pill 168x108 px, ring 204x144 px, top 164.0 pt, as the mic (168x108, ring 204x144, top 164.0)
+
+== iPad landscape, light
+before menu, mic  144x92 px = 72 x 46 pt, top 487
+before x, ok      112x72 px = 56 x 36 pt, top 494
+after  menu, mic  144x92 px = 72 x 46 pt, top 487
+after  x, ok      144x92 px = 72 x 46 pt, top 487
