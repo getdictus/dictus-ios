@@ -23,9 +23,9 @@ import Foundation
 /// documented. Every doubt (no receipt URL, a name StoreKit does not use, nothing recorded)
 /// reads as the App Store: the menu is hidden and the switches are at their default.
 ///
-/// WHO GOES THROUGH IT: `KeyboardFeatureSettings.experiment` (numbers in digits) and the
-/// app's « iPad layout » (`MainTabView`). The dictation stats (#728) and the Pro accent
-/// colours (#1186) went through it until their switches were removed (Pierre, 2026-12-18).
+/// WHO GOES THROUGH IT: the app's « iPad layout » (`MainTabView`, `ModelsScreenLayout`). The
+/// dictation stats (#728) and the Pro accent colours (#1186) went through it until their
+/// switches were removed (Pierre, 2026-12-18), and numbers in digits (#1068) until 2026-12-21.
 ///
 /// LIMIT: the receipt cannot tell an internal TestFlight tester from an external one (the
 /// Public Beta group); both read `sandboxReceipt`, so both get the menu and their choices.
