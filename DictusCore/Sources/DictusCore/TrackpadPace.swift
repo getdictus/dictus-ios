@@ -156,17 +156,24 @@ extension TrackpadCursor {
         /// Where the finger was when the run began, up and down.
         let startY: CGFloat
         /// Whether the finger went along a line until then, and the run is still drift off it.
-        var isDrift: Bool
-        var moves = 0
+        private(set) var isDrift: Bool
+        /// Whether the run is a move up or down of its own. Once it is, it stays one: coming back
+        /// down through where it began is part of the same move, whatever the path still holds
+        /// of the drag along the line before it (the seventh review).
+        private(set) var isMoveOfItsOwn = false
+        private var moves = 0
 
-        /// One more steep move, to `y`. Past the drift, the run never counts as drift again:
-        /// coming back down through where it began is part of the same move.
-        /// Returns whether the run is a move up or down of its own.
-        mutating func move(to y: CGFloat) -> Bool {
+        init(startY: CGFloat, isDrift: Bool) {
+            self.startY = startY
+            self.isDrift = isDrift
+        }
+
+        /// One more steep move, to `y`.
+        mutating func move(to y: CGFloat) {
             moves += 1
-            guard moves >= Self.minimumMoves, abs(y - startY) > Self.travel else { return false }
+            guard moves >= Self.minimumMoves, abs(y - startY) > Self.travel else { return }
             isDrift = false
-            return true
+            isMoveOfItsOwn = true
         }
     }
 

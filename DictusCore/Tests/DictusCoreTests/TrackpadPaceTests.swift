@@ -382,6 +382,20 @@ final class TrackpadPaceTests: XCTestCase {
         }
     }
 
+    /// A short way back from a move up is no drift, even while the drag along the line before it
+    /// is still among the last eight samples (PR #1282's seventh review): at 120 Hz, 50 pt right,
+    /// 12 pt up in two moves, then back down to 8, 4 and 0 pt. Back under 10 pt, the path read
+    /// along the line again, and the way down went at half.
+    func testAShortWayBackFromAMoveUpIsNotDamped() {
+        var gesture = Rows.gesture()
+        let heights: [CGFloat] = [6, 12, 8, 8, 4, 0]
+        let points = [CGPoint(x: 25, y: 0), CGPoint(x: 50, y: 0)] + heights.map { CGPoint(x: 50, y: -$0) }
+        for (i, point) in points.enumerated() {
+            Rows.move(&gesture, to: point, at: 0.7 + Double(i) / 120)
+            if i >= 3 { XCTAssertGreaterThanOrEqual(gesture.lastVerticalGain, 1, "move \(i)") }
+        }
+    }
+
     /// A drag that goes and comes back along its line stays on it (PR #1282's review): at
     /// 120 Hz from the middle of a 20 pt row (`Rows`), (0, 0) to (20, 0), (40, 0), (20, 0),
     /// then (0, -5). The path's two ends cancel out, so they read straight up and took the

@@ -568,11 +568,11 @@ public enum TrackpadCursor {
                 steepRun = nil
             } else if dx != 0 || dy != 0 {
                 var run = steepRun ?? SteepRun(startY: last.y, isDrift: isAlong)
-                let isMoveOfItsOwn = run.move(to: last.y + dy)
+                run.move(to: last.y + dy)
                 steepRun = run
-                if isMoveOfItsOwn { return false }
             }
-            return steepRun?.isDrift == true || TrackpadCursor.isMostlyAlong(path, dx: dx, dy: dy)
+            if let run = steepRun, run.isDrift || run.isMoveOfItsOwn { return run.isDrift }
+            return TrackpadCursor.isMostlyAlong(path, dx: dx, dy: dy)
         }
 
         /// The field may have changed (the host following the moves): it may show more of the
