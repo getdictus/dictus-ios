@@ -1106,38 +1106,37 @@ class DictationCoordinator: ObservableObject {
                     try await transcriptionService.transcribe(audioSamples: samples, languagePolicy: languagePolicy)
                 )
                 run.stage = .afterTranscription
-                // Numbers dictated in words, written in digits (#1068), behind its
-                // Experiments switch, off by default. Here for the vocabulary's reason: one
-                // call serves both origins, before the hand-off and before the polish. The
-                // language is the dictation's, or the keyboard's when the engine detects
-                // (Parakeet ignores the code; auto-detect passes none).
-                if KeyboardFeatureSettings().isSpokenNumbersToDigitsEffective {
-                    let before = transcript.text
-                    transcript = transcript.withSpokenNumbers(
-                        languageCode: languagePolicy.sttLanguageCode ?? languagePolicy.keyboardLanguage.rawValue
-                    )
-                    // Whether it changed the text, never the text: the log is exported.
-                    PersistentLog.log(.diagnosticProbe(
-                        component: "SpokenNumbers", instanceID: "dictation",
-                        action: transcript.text == before ? "unchanged" : "converted",
-                        details: "chars=\(before.count)->\(transcript.text.count)"
-                    ))
-                    #if DEBUG
-                    // Both texts in a Debug build's unified log, for the simulator proof.
-                    DictusLogger.app.info("SpokenNumbers raw=\(before, privacy: .public) final=\(transcript.text, privacy: .public)")
-                    #endif
-                }
+                // Numbers dictated in words, written in digits (#1068), for every dictation
+                // on every build: its Experiments switch was removed (Pierre, 2026-12-21).
+                // Here for the vocabulary's reason: one call serves both origins, before the
+                // hand-off and before the polish. The language is the one the engine was
+                // forced to, or the transcript's own when the engine chose it from the audio
+                // (`spokenNumbersLanguageCode`).
+                let beforeSpokenNumbers = transcript.text
+                let spokenNumbersLanguage = languagePolicy.spokenNumbersLanguageCode(
+                    languageMix: PolishLanguageMix.measure(transcript.text)
+                )
+                transcript = transcript.withSpokenNumbers(languageCode: spokenNumbersLanguage)
+                // Whether it changed the text and in which language, never the text: the
+                // log is exported, and no build writes the dictation to the unified log.
+                PersistentLog.log(.diagnosticProbe(
+                    component: "SpokenNumbers", instanceID: "dictation",
+                    action: transcript.text == beforeSpokenNumbers ? "unchanged" : "converted",
+                    details: "lang=\(spokenNumbersLanguage) chars=\(beforeSpokenNumbers.count)->\(transcript.text.count)"
+                ))
                 // Counted here, for every user and both origins (#726): the keyboard's
                 // dictations transcribe in this process too, and this is the one line
                 // both tails below share. Counted once the transcript exists, so a
-                // dictation cancelled during polish still counts what was said.
+                // dictation cancelled during polish still counts what was said. The text
+                // before the number pass: « mille soixante cinq » is three words dictated,
+                // however the transcript writes them.
                 //
                 // Not counted when the user cancelled during the transcription: the
                 // engine does not stop promptly and can still hand back a transcript,
                 // whose words never reach the document. Both checks, because a cancel
                 // abandons the session and does not always cancel this task in time.
                 if !Task.isCancelled, sessionGeneration.mayReport(from: session) {
-                    DictationTally.record(transcript.text, audioDuration: audioDuration)
+                    DictationTally.record(beforeSpokenNumbers, audioDuration: audioDuration)
                 }
                 // Polish and the hand-off below do not touch the speech engine.
                 releaseEngine()
