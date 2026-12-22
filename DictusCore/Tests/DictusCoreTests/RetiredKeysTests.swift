@@ -22,6 +22,8 @@ final class RetiredKeysTests: XCTestCase {
         "dictus.experiments.dictationStats",
         "dictus.accent.proPaletteEnabled"
     ]
+    /// « Numbers in digits » (#1068), retired on 2026-12-21: digits for everyone.
+    private let spokenNumbersSwitch = "dictus.dictation.spokenNumbersToDigits"
 
     /// A throwaway suite, never the App Group: on a developer Mac the App Group holds live
     /// state (the tally, the accent, the icon) that a cleanup here would erase.
@@ -118,6 +120,20 @@ final class RetiredKeysTests: XCTestCase {
         XCTAssertNotNil(defaults?.object(forKey: SharedKeys.dictationTally))
         XCTAssertEqual(defaults?.string(forKey: AccentSettings.Keys.palette), "lavender")
         XCTAssertEqual(defaults?.string(forKey: AppIconColor.storeKey), "lagoon")
+    }
+
+    /// Pierre, 2026-12-21: « Numbers in digits » is gone, the conversion runs on every
+    /// dictation. A stored value, on or off, is cleared at launch.
+    func testClearRemovesTheNumbersInDigitsSwitch() {
+        XCTAssertEqual(SharedKeys.retiredDictationSpokenNumbersToDigits, spokenNumbersSwitch)
+        XCTAssertTrue(SharedKeys.retiredKeys.contains(spokenNumbersSwitch))
+        for value in [false, true] {
+            defaults?.set(value, forKey: spokenNumbersSwitch)
+
+            SharedKeys.clearRetiredKeys(in: defaults)
+
+            XCTAssertNil(defaults?.object(forKey: spokenNumbersSwitch), "\(value)")
+        }
     }
 
     func testClearKeepsLiveKeys() {

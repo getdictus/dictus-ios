@@ -102,6 +102,9 @@ struct RecordingOverlay: View {
 
     /// The waveform's height, from the real line heights of the footer's two rows at the
     /// user's text size (the timer's font and `.dictusCaption`, which is `.caption`).
+    ///
+    /// Compact layouts need the line heights too: on a turned iPhone the panel is too short
+    /// for the full waveform, and overflowing it pushes ✕ and ✓ up (#1337).
     private var waveformHeight: CGFloat {
         metrics.waveformHeight(
             panelHeight: panelHeight,

@@ -43,6 +43,13 @@ struct ProTrialAnnouncementView: View {
     /// `SystemLanguageModel`, and hardware, OS and SDK do not change under a sheet.
     private let runsSmartModes = ProFeature.smartMode.isSupportedByThisDevice
 
+    /// Whether Start is pinned under the scrolling content (#1332).
+    ///
+    /// WHY iPad only: a sheet there is a form a little shorter than this content, so a
+    /// button at the end of the scroll left a 2 pt line of itself at the sheet's edge. On
+    /// an iPhone the sheet is the screen's height and the button stays where it was.
+    private let pinsStartButton = UIDevice.current.userInterfaceIdiom == .pad
+
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
@@ -56,24 +63,43 @@ struct ProTrialAnnouncementView: View {
 
                 disclosure
 
-                Button {
-                    trialCoordinator.announcementAccepted()
-                    dismiss()
-                } label: {
-                    Text("Start my free trial")
-                        .font(.dictusSubheading)
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(Color.dictusAccentSurface)
-                        .foregroundColor(.dictusOnAccent)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                if !pinsStartButton {
+                    startButton
                 }
-                .buttonStyle(GlassPressStyle())
             }
             .padding(.horizontal, 20)
-            .padding(.vertical, 28)
+            .padding(.top, 28)
+            // The pinned button brings its own margin above it.
+            .padding(.bottom, pinsStartButton ? 8 : 28)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if pinsStartButton {
+                startButton
+                    .padding(.horizontal, 20)
+                    .padding(.top, 12)
+                    .padding(.bottom, 20)
+                    // Opaque: the terms scroll under it.
+                    .background(Color.dictusBackground)
+            }
         }
         .background(Color.dictusBackground.ignoresSafeArea())
+        .modifier(TrialSheetFittedHeight(isEnabled: pinsStartButton))
+    }
+
+    private var startButton: some View {
+        Button {
+            trialCoordinator.announcementAccepted()
+            dismiss()
+        } label: {
+            Text("Start my free trial")
+                .font(.dictusSubheading)
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(Color.dictusAccentSurface)
+                .foregroundColor(.dictusOnAccent)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(GlassPressStyle())
     }
 
     // MARK: - Header
@@ -238,6 +264,24 @@ struct ProTrialAnnouncementView: View {
                 .font(.dictusCaption)
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// On an iPad, a form sheet as tall as its content (#1332).
+///
+/// WHY on top of the pinned button: at the form's own height that button covers the last
+/// terms (what happens at the end, what keeping Pro takes), and those are to be read
+/// before the trial starts. Before iOS 18 a form's height cannot be set, and a very large
+/// text outgrows any sheet: there the content scrolls above the button.
+private struct TrialSheetFittedHeight: ViewModifier {
+    let isEnabled: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *), isEnabled {
+            content.presentationSizing(.form.fitted(horizontal: false, vertical: true))
+        } else {
+            content
         }
     }
 }
