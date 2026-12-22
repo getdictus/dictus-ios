@@ -185,8 +185,33 @@ final class SpokenNumbersTests: XCTestCase {
                      "Ils étaient 2,5 millions de personnes les regardaient.")
     }
 
-    /// No digits say a fraction holding hundreds or a second scale better than the words.
+    /// A scale anywhere but at the very end, or a hundred in the decimal part: the whole
+    /// expression stays in words. "two point five million five hundred dollars" was written
+    /// "2.5000500 dollars" (#1328 review).
     func testAnUnclearScaledDecimalStaysInWords() {
+        for text in [
+            "It costs two point five million five hundred dollars.",
+            "two point five million five hundred percent",
+            "two point five million two thousand",
+            "two thousand point five million dollars",
+            "two point five hundred dollars"
+        ] {
+            assertEnglish(text, text)
+        }
+        for text in [
+            "Ça coûte deux virgule cinq millions cinq cents euros.",
+            "deux virgule cinq millions deux cent mille euros",
+            "deux virgule cinq millions cinq cents pour cent",
+            "deux mille virgule cinq millions d'euros",
+            "deux virgule cinq cents euros"
+        ] {
+            assertFrench(text, text)
+        }
+        // "and" opens a second number, as it does after a whole one: both are as spoken.
+        assertEnglish("two point five million and five hundred dollars", "2.5 million and 500 dollars")
+        // The whole part may hold hundreds, and thousands when no scale closes the number.
+        assertEnglish("two hundred point five million dollars", "200.5 million dollars")
+        assertFrench("deux mille virgule cinq kilos", "2000,5 kilos")
         assertEnglish("two point five hundred thousand dollars", "two point five hundred thousand dollars")
         assertEnglish("two point million dollars", "two point million dollars")
         assertFrench("deux virgule cinq millions pour cent", "deux virgule cinq millions pour cent")
@@ -411,7 +436,12 @@ final class SpokenNumbersTests: XCTestCase {
     func testThirtyOneOutsideTheIdiomIsConverted() {
         assertFrench("Il a trente et un ans.", "Il a 31 ans.")
         assertFrench("J'ai compté trente et un sons différents.", "J'ai compté 31 sons différents.")
+        // The idiom is one phrase, opened by « sur » (#1328 review).
+        assertFrench("Ils montent le son. Trente et un euros suffiront.", "Ils montent le son. 31 euros suffiront.")
+        assertFrench("Il compte sur son. Trente et un euros.", "Il compte sur son. 31 euros.")
+        assertFrench("Ils ont eu leur trente et un euros.", "Ils ont eu leur 31 euros.")
         // The idiom covers its own words only: a larger number starting there converts.
+        assertFrench("Il compte sur son trente et un mille euros.", "Il compte sur son 31 000 euros.")
         assertFrench("Il a gagné son trente et un mille euros.", "Il a gagné son 31 000 euros.")
         assertFrench("Ils ont touché leur trente et un millions.", "Ils ont touché leur 31 millions.")
     }
@@ -442,6 +472,14 @@ final class SpokenNumbersTests: XCTestCase {
                        "Studio Vingt-Trois 500 euros")
         // Without the entry, the same words are a number.
         XCTAssertEqual(afterVocabulary("Studio vingt-trois.", []).text, "Studio 23.")
+    }
+
+    /// The engine's é and the saved e + accent are equal strings of different lengths: the
+    /// protected ranges must measure the text they come with (#1328 review).
+    func testAVocabularySpellingWithDecomposedAccentsProtectsOnlyItself() {
+        let cafe = VocabularyEntry(term: "Cafe\u{301} Re\u{301}tro", variants: ["caf\u{E9} r\u{E9}tro"])
+        XCTAssertEqual(afterVocabulary("Caf\u{E9} R\u{E9}tro quinze euros", [cafe]).text, "Caf\u{E9} R\u{E9}tro 15 euros")
+        XCTAssertEqual(afterVocabulary("caf\u{E9} r\u{E9}tro quinze euros", [cafe]).text, "Caf\u{E9} R\u{E9}tro 15 euros")
     }
 
     /// A spelling written by one scan is carried through the later scans chained rules need.

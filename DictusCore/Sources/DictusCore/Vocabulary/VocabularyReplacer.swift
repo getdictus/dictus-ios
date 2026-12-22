@@ -119,7 +119,9 @@ public enum VocabularyReplacer {
             // spelled as saved matches its own variant and is the user's spelling too.
             written = pass.writtenRanges
             guard pass.text != current else {
-                return Outcome(text: current, replacements: replacements, writtenRanges: written)
+                // `pass.text`, not `current`: equal strings can differ in bytes (é, or e and a
+                // combining accent), and the ranges measure this one.
+                return Outcome(text: pass.text, replacements: replacements, writtenRanges: written)
             }
             current = pass.text
             replacements += pass.replacements

@@ -186,7 +186,10 @@ struct SpokenNumberRules {
             // The idiom covers the whole piece: "son trente et un mille euros" is 31 000.
             guard start >= 0, start + idiom.words.count >= piece.range.upperBound,
                   start + idiom.words.count <= words.count else { return false }
-            return idiom.words.indices.allSatisfy { words[start + $0].key == idiom.words[$0] }
+            // One phrase, with no punctuation inside: "sur son. Trente et un euros" is not it.
+            return idiom.words.indices.allSatisfy {
+                words[start + $0].key == idiom.words[$0] && ($0 == 0 || sentence.joinsNumber(start + $0))
+            }
         }
     }
 
@@ -286,22 +289,24 @@ struct SpokenNumberRules {
         let fraction = pieces(from: mark + 1)
         guard let last = fraction.last else { return nil }
         let end = last.range.upperBound
-        // "two point five million": the scale closes the number, it is not a fractional
-        // digit (#1328 review: the pass wrote "2.5000000"). It stays a word, as in `rendered`.
+        // "two point five million": the scale closes the number, it is not a fractional digit,
+        // and stays a word, as in `rendered`. A scale anywhere else, or a hundred in the
+        // decimal part ("two point five million five hundred"), makes the amount unclear: the
+        // whole expression stays as spoken, percent phrase included. Words are better than a
+        // wrong amount (#1328 review).
         let closing = words[end - 1]
-        if let scale = lexicon.scales[closing.key] {
-            let innerWords = (mark + 1)..<(end - 1)
-            let isPlainFraction = last.range.count >= 2 && last.value % scale == 0
-                && !innerWords.contains { lexicon.scales[words[$0].key] != nil || lexicon.hundreds.contains(words[$0].key) }
-            var percentEnd: Int?
-            if case let .percent(phraseEnd) = trigger(at: end) { percentEnd = phraseEnd }
-            guard isPlainFraction, percentEnd == nil else {
-                // "two point five hundred thousand", "deux virgule cinq millions pour cent":
-                // no digits say it better than the words, which stay as spoken, percent
-                // phrase included.
-                let keptEnd = percentEnd ?? end
-                return Rewrite(end: keptEnd, text: sentence.original(whole.range.lowerBound..<keptEnd))
-            }
+        let scale = lexicon.scales[closing.key]
+        let digitWords = (mark + 1)..<(scale == nil ? end : end - 1)
+        var isUnclear = digitWords.contains { isScale($0) || lexicon.hundreds.contains(words[$0].key) }
+        var keptEnd = end
+        if case let .percent(percentEnd) = trigger(at: end) { keptEnd = percentEnd }
+        if scale != nil {
+            isUnclear = isUnclear || last.range.count < 2 || keptEnd > end || whole.range.contains(where: isScale)
+        }
+        if isUnclear {
+            return Rewrite(end: keptEnd, text: sentence.original(whole.range.lowerBound..<keptEnd))
+        }
+        if let scale {
             let digits = (fraction.dropLast().map(\.value) + [last.value / scale]).map(String.init).joined()
             return Rewrite(end: end, text: "\(whole.value)" + lexicon.decimalSeparator + digits + " " + closing.text)
         }
@@ -315,6 +320,10 @@ struct SpokenNumberRules {
         case nil:
             return nil
         }
+    }
+
+    private func isScale(_ index: Int) -> Bool {
+        lexicon.scales[words[index].key] != nil
     }
 
     // MARK: - Phone numbers
