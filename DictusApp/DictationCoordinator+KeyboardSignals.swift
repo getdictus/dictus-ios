@@ -100,6 +100,23 @@ extension DictationCoordinator {
         return status
     }
 
+    /// The App Group status the end of a hand-off publishes, or `nil` for `idle` (#1327).
+    /// `requested` when a tap landed while the Bluetooth microphone was being given back.
+    /// Read after that release, right before the write.
+    func sharedStatusAfterHandoffEnded() -> DictationStatus? {
+        defaults.synchronize()
+        let status = KeyboardSignalPolicy.sharedStatusAfterHandoffEnded(
+            storedStatus: defaults.string(forKey: SharedKeys.dictationStatus).flatMap(DictationStatus.init(rawValue:)),
+            servedRequestID: Self.keyboardRequestOfSession?.requestID,
+            latestRequestID: KeyboardDictationRequest.latestRequestID(in: defaults))
+        if let status {
+            PersistentLog.log(.diagnosticProbe(
+                component: "KeyboardSignal", instanceID: "handoff", action: "newerRequestKept",
+                details: "status=\(status.rawValue)"))
+        }
+        return status
+    }
+
     /// The keyboard request DictusApp's live dictation serves, or `nil` when nothing is live:
     /// no recording, transcription or processing, and no start parked or preparing its
     /// microphone. A cancel aimed at that request is honoured even after a newer tap (#899).

@@ -41,6 +41,11 @@ public enum HostForegroundDebt: Equatable, Sendable, CaseIterable {
     /// through the URL fallback and take the foreground, exactly as a cold start does.
     case engineDead
 
+    /// The engine is running, but the keyboard opened DictusApp anyway: it had stopped waiting
+    /// for a Bluetooth microphone that came up just afterwards (#1327). The recording goes on
+    /// and the user is still owed their app.
+    case switchOvertaken
+
     /// Nothing is owed. Either the URL is not a keyboard hand-off at all — the widget's
     /// `dictus://dictate` carries no `source=keyboard` and its dictation belongs in the
     /// app — or the app was genuinely warm, engine running, and never took the foreground
@@ -61,6 +66,7 @@ public enum HostForegroundDebt: Equatable, Sendable, CaseIterable {
         switch self {
         case .coldStart: return "first launch"
         case .engineDead: return "engine dead"
+        case .switchOvertaken: return "microphone switch overtaken"
         case .nothingOwed: return "warm"
         }
     }
@@ -73,6 +79,8 @@ public enum HostForegroundDebt: Equatable, Sendable, CaseIterable {
     ///   - hasBeenActive: this process has already been foreground at least once. False
     ///     means the URL is what launched it.
     ///   - isEngineRunning: the audio engine is live right now.
+    ///   - switchOvertaken: the keyboard gave up on a microphone switch for this request
+    ///     (`MicrophoneSwitchClaim.isOvertaken`).
     ///
     /// WHY `hasBeenActive` is read before `isEngineRunning`: a cold start has no engine
     /// to ask about, and the two cases must stay mutually exclusive — which is now the
@@ -80,10 +88,12 @@ public enum HostForegroundDebt: Equatable, Sendable, CaseIterable {
     public static func resolve(
         isFromKeyboard: Bool,
         hasBeenActive: Bool,
-        isEngineRunning: Bool
+        isEngineRunning: Bool,
+        switchOvertaken: Bool = false
     ) -> HostForegroundDebt {
         guard isFromKeyboard else { return .nothingOwed }
         guard hasBeenActive else { return .coldStart }
-        return isEngineRunning ? .nothingOwed : .engineDead
+        guard isEngineRunning else { return .engineDead }
+        return switchOvertaken ? .switchOvertaken : .nothingOwed
     }
 }

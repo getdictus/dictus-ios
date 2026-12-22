@@ -146,6 +146,9 @@ public enum SharedKeys {
     /// String: the keyboard request DictusApp is moving its warm engine to the Bluetooth
     /// microphone for (#1327). Read and written only through `MicrophoneSwitchClaim`.
     public static let microphoneSwitchRequestID = "dictus.microphoneSwitchRequestID"
+    /// String: the keyboard request the keyboard stopped waiting for and opened DictusApp for
+    /// (#1327). Read and written only through `MicrophoneSwitchClaim`.
+    public static let microphoneSwitchOvertakenRequestID = "dictus.microphoneSwitchOvertakenRequestID"
     /// Double (epoch): until when DictusApp may be too busy releasing the Bluetooth microphone
     /// to answer a tap (#1327). Read and written only through `MicrophoneSwitchClaim`.
     public static let microphoneReleaseUntil = "dictus.microphoneReleaseUntil"

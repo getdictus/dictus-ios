@@ -140,6 +140,18 @@ final class KeyboardDictationRequestTests: XCTestCase {
         XCTAssertEqual(publishedStatuses, [DictationStatus.idle.rawValue])
     }
 
+    func testAHandoffKeepsOnlyANewerTapStillWaiting() {
+        func shared(_ stored: DictationStatus?, _ served: String?, _ latest: String?) -> DictationStatus? {
+            KeyboardSignalPolicy.sharedStatusAfterHandoffEnded(
+                storedStatus: stored, servedRequestID: served, latestRequestID: latest)
+        }
+        XCTAssertEqual(shared(.requested, "A1", "A2"), .requested, "tapped while the microphone was given back")
+        XCTAssertNil(shared(.ready, "A1", "A1"), "no new tap")
+        XCTAssertNil(shared(.idle, "A1", "A2"), "the newer tap was called off")
+        XCTAssertNil(shared(.requested, nil, "A2"))
+        XCTAssertNil(shared(.requested, "A1", nil))
+    }
+
     func testUnknownIDsLeaveIdleAfterAnHonouredCancel() {
         XCTAssertNil(KeyboardSignalPolicy.sharedStatusAfterHonouredCancel(cancelledRequestID: nil, latestRequestID: "A2"))
         XCTAssertNil(KeyboardSignalPolicy.sharedStatusAfterHonouredCancel(cancelledRequestID: "A1", latestRequestID: nil))

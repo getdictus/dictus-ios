@@ -1582,6 +1582,10 @@ private extension KeyboardState {
                     request: request, tappedAt: tappedAt, after: MicrophoneSwitchClaim.pollSeconds)
                 return
             }
+            // Only the Bluetooth microphone is slow enough to come up at this very moment. Already
+            // recording: its `statusChanged` is on the way, and there is nothing to open.
+            if AudioInputPreference.current(in: self.defaults) == .bluetooth,
+               !MicrophoneSwitchClaim.overtake(in: self.defaults) { return }
             PersistentLog.log(.coldStartDarwinFallback(
                 elapsedMs: Int(elapsed * 1000),
                 status: self.dictationStatus.rawValue

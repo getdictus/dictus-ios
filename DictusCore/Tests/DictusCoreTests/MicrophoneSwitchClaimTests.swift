@@ -59,4 +59,30 @@ final class MicrophoneSwitchClaimTests: XCTestCase {
         XCTAssertEqual(step(0.75, now: start.addingTimeInterval(1.35)), .wait)
         XCTAssertEqual(step(1.5, now: start.addingTimeInterval(1.9)), .openApp, "nobody claimed it")
     }
+
+    // MARK: - The ceiling against a microphone that comes up just after it
+
+    func testASwitchReadyJustAfterTheCeilingGivesWayToTheOpeningApp() {
+        MicrophoneSwitchClaim.claim(in: defaults)
+        XCTAssertFalse(MicrophoneSwitchClaim.isOvertaken(in: defaults), "still waiting: the switch may record")
+
+        XCTAssertEqual(step(MicrophoneSwitchClaim.maximumWaitSeconds), .openApp)
+        XCTAssertTrue(MicrophoneSwitchClaim.overtake(in: defaults), "nothing records yet: open DictusApp")
+
+        // The microphone is up a moment later: DictusApp asks before it records.
+        XCTAssertTrue(MicrophoneSwitchClaim.isOvertaken(in: defaults))
+    }
+
+    func testTheKeyboardDoesNotOpenTheAppOverADictationAlreadyRecording() {
+        MicrophoneSwitchClaim.claim(in: defaults)
+        defaults.set(DictationStatus.recording.rawValue, forKey: SharedKeys.dictationStatus)
+        XCTAssertFalse(MicrophoneSwitchClaim.overtake(in: defaults))
+        XCTAssertFalse(MicrophoneSwitchClaim.isOvertaken(in: defaults))
+    }
+
+    func testAnOvertakenRequestDoesNotStopTheNextTap() {
+        XCTAssertTrue(MicrophoneSwitchClaim.overtake(in: defaults))
+        KeyboardDictationRequest.markRequested(in: defaults, requestID: "tap2")
+        XCTAssertFalse(MicrophoneSwitchClaim.isOvertaken(in: defaults))
+    }
 }

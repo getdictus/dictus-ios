@@ -904,7 +904,8 @@ struct DictusApp: App {
             let foregroundDebt = HostForegroundDebt.resolve(
                 isFromKeyboard: isFromKeyboard,
                 hasBeenActive: Self.hasBeenActive,
-                isEngineRunning: DictationCoordinator.shared.isEngineRunning
+                isEngineRunning: DictationCoordinator.shared.isEngineRunning,
+                switchOvertaken: MicrophoneSwitchClaim.isOvertaken(in: AppGroup.defaults)
             )
 
             PersistentLog.log(.coldStartURLReceived(

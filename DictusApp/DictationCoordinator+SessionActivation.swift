@@ -111,10 +111,19 @@ extension DictationCoordinator {
         defer { UIApplication.shared.endBackgroundTask(assertion) }
         do {
             return try await engine.startRecordingOnBluetoothInBackground(
-                ownsSession: { self.preparingMicrophoneFor == session && self.dictationGeneration == session })
+                ownsSession: { self.preparingMicrophoneFor == session && self.dictationGeneration == session },
+                mayRecord: {
+                    // The engine is released, so the URL start finds it dead and sends the
+                    // user back to their app (#567).
+                    if self.dictationOrigin == .keyboard, MicrophoneSwitchClaim.isOvertaken(in: self.defaults) {
+                        throw MicrophoneSwitchOvertakenError()
+                    }
+                })
         } catch {
             guard dictationOrigin == .keyboard, dictationGeneration == session else { throw error }
-            PersistentLog.log(.dictationDeferred(reason: "background microphone switch refused, keyboard opens Dictus"))
+            PersistentLog.log(.dictationDeferred(reason: error is MicrophoneSwitchOvertakenError
+                ? "background microphone switch overtaken, keyboard is opening Dictus"
+                : "background microphone switch refused, keyboard opens Dictus"))
             MicrophoneSwitchClaim.end(in: defaults)
             return false
         }
@@ -321,3 +330,7 @@ enum SimulatedAudioServerReset {
     }
 }
 #endif
+
+/// The keyboard opened DictusApp before the switch to the Bluetooth microphone finished (#1327).
+/// Never shown: the start the URL brings replaces the one that throws it.
+private struct MicrophoneSwitchOvertakenError: Error {}

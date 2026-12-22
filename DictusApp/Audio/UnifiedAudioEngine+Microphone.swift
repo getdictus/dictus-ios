@@ -350,9 +350,13 @@ extension UnifiedAudioEngine {
     /// A keyboard tap in Bluetooth mode with the engine warm on the built-in microphone: move
     /// it to the Bluetooth one and record, without leaving the background (#1327).
     ///
+    /// - Parameter mayRecord: asked once the microphone is up, right before recording. It
+    ///   throws when the keyboard has stopped waiting and opened DictusApp.
     /// - Returns: `false` when a newer start took over.
-    /// - Throws: whatever iOS refused; the session is released by then.
-    func startRecordingOnBluetoothInBackground(ownsSession: () -> Bool) async throws -> Bool {
+    /// - Throws: whatever iOS or `mayRecord` refused; the session is released by then.
+    func startRecordingOnBluetoothInBackground(
+        ownsSession: () -> Bool, mayRecord: () throws -> Void
+    ) async throws -> Bool {
         let started = ProcessInfo.processInfo.systemUptime
         cancelIdleRelease()
         keepingVoiceNoteEngine = false
@@ -372,6 +376,7 @@ extension UnifiedAudioEngine {
                 deactivate: { self.releaseBluetoothSession(after: "switchFailed") }
             ), ownsSession(), !Task.isCancelled else { return false }
             let routed = ProcessInfo.processInfo.systemUptime
+            try mayRecord()
             try startRecording(microphone: .bluetooth)
             logMicrophone("backgroundSwitched", "sessionMs=\(Self.ms(started, configured)) "
                 + "routeMs=\(Self.ms(configured, routed)) engineMs=\(Self.ms(routed)) "

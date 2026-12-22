@@ -29,12 +29,26 @@ extension DictationCoordinator {
 
     /// The user picked another microphone in Settings: a warm engine takes that choice's way of
     /// sharing the sound with music now. Its next start may come from the background, where iOS
-    /// refuses the change (#1327).
+    /// refuses the change (#1327). While a dictation or a voice note still needs the engine, the
+    /// choice waits for it to be free.
     func microphoneChoiceDidChange() {
-        guard !DictationSessionLivenessPolicy.isActive(status), polishHandoffSession == nil,
-              preparingMicrophoneFor != dictationGeneration, !VoiceNoteProcessor.shared.isRunning else { return }
+        Self.pendingMicrophoneChange.choiceChanged()
+        applyPendingMicrophoneChoice()
+    }
+
+    /// Asked again whenever a piece of work that held the engine ends, and at each return to
+    /// the foreground, the only place iOS allows the change.
+    func applyPendingMicrophoneChoice() {
+        let engineIsFree = !DictationSessionLivenessPolicy.isActive(status) && polishHandoffSession == nil
+            && preparingMicrophoneFor != dictationGeneration && !VoiceNoteProcessor.shared.isRunning
+        guard Self.pendingMicrophoneChange.takeIfDue(
+            engineIsFree: engineIsFree, foreground: UIApplication.shared.applicationState == .active) else { return }
         applyMicrophoneChoiceToEngine()
     }
+
+    /// Static because an extension cannot add a stored property and the coordinator is the
+    /// process-wide `shared`, the same reason as `keyboardRequestOfSession`.
+    private(set) static var pendingMicrophoneChange = PendingMicrophoneChange()
 
     /// Release the warm engine as soon as nothing needs it, when the timeout is
     /// Immediately (#380 decision 2).
@@ -57,12 +71,13 @@ extension DictationCoordinator {
             usesBluetoothInput: usesBluetoothInput,
             preparingMicrophone: preparingMicrophoneFor == dictationGeneration
         ) {
-        case .keep: return
+        case .keep: break
         case .restoreStandby(let forVoiceNote): leaveBluetoothInput(after: event, forVoiceNote: forVoiceNote)
         case .rewarmOnBuiltInMicrophone: rewarmOnBuiltInMicrophone(after: event)
         case .release:
             let reason = usesBluetoothInput ? "bluetoothInput" : "immediately"
             releaseWarmEngine(reason: "\(reason)-\(event)")
         }
+        applyPendingMicrophoneChoice()
     }
 }

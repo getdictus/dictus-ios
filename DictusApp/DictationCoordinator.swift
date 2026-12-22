@@ -584,7 +584,7 @@ class DictationCoordinator: ObservableObject {
                     return
                 }
 
-                if self.audioEngine.keepingVoiceNoteEngine { self.releaseWarmStateIfImmediate(after: "foreground") }
+                self.settleWarmEngineOnForeground()
                 await self.warmUpEngineOnForeground()
             }
         }
@@ -1209,7 +1209,9 @@ class DictationCoordinator: ObservableObject {
     /// Called when the keyboard sends a cancel signal via Darwin notification.
     /// - Parameter sharedStatus: what the App Group status reads afterwards, when it must not be
     ///   `idle` (#899: a newer keyboard tap still waiting). The coordinator itself goes `idle`.
-    func cancelDictation(sharedStatus: DictationStatus? = nil) {
+    ///   Read at the write, not at the call: giving the Bluetooth microphone back in between
+    ///   takes about a second, long enough for that tap (#1327).
+    func cancelDictation(sharedStatus: @autoclosure () -> DictationStatus? = nil) {
         // FIRST, before anything is cancelled: from here on, the transcription task
         // is working for a session that no longer exists and may not report (#267).
         // `Task.cancel()` below is only a request -- neither WhisperKit nor Apple FM
@@ -1244,7 +1246,7 @@ class DictationCoordinator: ObservableObject {
         LiveActivityManager.shared.recoverFromAbandonedStage()
         // Arm watchdog: safety net if returnToStandby's guard rejects.
         LiveActivityManager.shared.startRecordingWatchdog()
-        updateStatus(.idle, sharedStatus: sharedStatus)
+        updateStatus(.idle, sharedStatus: sharedStatus())
 
         if #available(iOS 14.0, *) {
             DictusLogger.app.info("Dictation cancelled by keyboard")
@@ -2059,6 +2061,13 @@ extension DictationCoordinator {
     func applyIdleTimeoutChangeToEngine() { audioEngine.applyIdleTimeoutChange() }
 
     func applyMicrophoneChoiceToEngine() { audioEngine.applyMicrophoneChoice() }
+
+    /// Back in the foreground, before the engine is reused: undo what a voice note kept, then
+    /// take a microphone picked meanwhile.
+    func settleWarmEngineOnForeground() {
+        if audioEngine.keepingVoiceNoteEngine { releaseWarmStateIfImmediate(after: "foreground") }
+        applyPendingMicrophoneChoice()
+    }
 
     var usesBluetoothInput: Bool { audioEngine.usesBluetoothInput }
 

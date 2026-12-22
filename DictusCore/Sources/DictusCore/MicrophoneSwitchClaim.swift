@@ -39,6 +39,35 @@ public enum MicrophoneSwitchClaim {
         defaults.synchronize()
     }
 
+    /// The keyboard stops waiting for its latest request and is about to open DictusApp.
+    ///
+    /// WHY written down: the switch may finish just after the ceiling. Recording from it then
+    /// would leave the user in DictusApp with a warm engine, which owes no return. So the
+    /// switch gives way to the start the URL brings (`isOvertaken`), and if it recorded first
+    /// after all, the URL still owes the way back (`HostForegroundDebt.switchOvertaken`).
+    ///
+    /// - Returns: `false` when the dictation is already recording: nothing to open.
+    public static func overtake(in defaults: UserDefaults) -> Bool {
+        defaults.set(
+            KeyboardDictationRequest.latestRequestID(in: defaults),
+            forKey: SharedKeys.microphoneSwitchOvertakenRequestID)
+        defaults.synchronize()
+        // Read after the write: DictusApp publishes and reads in the opposite order.
+        guard defaults.string(forKey: SharedKeys.dictationStatus) == DictationStatus.recording.rawValue else {
+            return true
+        }
+        defaults.removeObject(forKey: SharedKeys.microphoneSwitchOvertakenRequestID)
+        defaults.synchronize()
+        return false
+    }
+
+    /// Whether the keyboard opened DictusApp for the latest request instead of waiting for it.
+    public static func isOvertaken(in defaults: UserDefaults) -> Bool {
+        defaults.synchronize()
+        guard let overtaken = defaults.string(forKey: SharedKeys.microphoneSwitchOvertakenRequestID) else { return false }
+        return overtaken == KeyboardDictationRequest.latestRequestID(in: defaults)
+    }
+
     /// Run `release`, the return to the built-in microphone after a dictation, while telling
     /// the keyboard that a tap landing during it will be answered.
     ///
