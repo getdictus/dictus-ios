@@ -308,11 +308,7 @@ struct PaywallView: View {
         Button {
             close()
         } label: {
-            Image(systemName: "xmark")
-                .font(.body.weight(.semibold))
-                .foregroundColor(.dictusAccent)
-                .frame(width: 44, height: 44)
-                .dictusGlass(in: Circle())
+            GlassCloseLabel()
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Close")

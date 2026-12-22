@@ -95,13 +95,12 @@ struct RecordingView: View {
                                     coordinator.resetStatus()
                                 }
                             } label: {
-                                Image(systemName: "xmark")
-                                    .font(.system(size: 17, weight: .medium))
-                                    .foregroundColor(.secondary)
-                                    .frame(width: 40, height: 40)
-                                    .dictusGlass(in: Circle())
+                                GlassCloseLabel(
+                                    font: .system(size: 17, weight: .medium),
+                                    color: .secondary,
+                                    diameter: 40
+                                )
                             }
-                            .frame(width: 44, height: 44)
                             .buttonStyle(GlassPressStyle(pressedScale: 1.35))
                             .padding(.leading, 20)
                             .padding(.top, 8)
