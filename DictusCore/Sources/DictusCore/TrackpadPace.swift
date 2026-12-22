@@ -126,50 +126,48 @@ extension TrackpadCursor {
 
     /// Whether the finger went mostly along a line over its current leg (`legStart(of:)`: its
     /// last moves since it turned back along the line, the path starting afresh after a rest),
-    /// or by this move alone at the gesture's first. A sustained move up or down at the
-    /// path's end (`steepRunStart(of:)`) is a leg of its own.
+    /// or by this move alone at the gesture's first.
     static func isMostlyAlong(_ path: [Sample], dx: CGFloat, dy: CGFloat) -> Bool {
         guard path.count > 1, let last = path.last else { return isMostlyAlong(dx: dx, dy: dy) }
-        let first = path[steepRunStart(of: path) ?? legStart(of: path)]
+        let first = path[legStart(of: path)]
         return isMostlyAlong(dx: last.point.x - first.point.x, dy: last.point.y - first.point.y)
     }
 
-    /// How many steep moves in a row, and how far up or down in points they must go past,
-    /// make a move up or down of its own rather than drift: 10 pt, the drift a drag along a
-    /// line keeps on its row (`testAFastDragAlongALineStaysOnIt`).
-    static let steepRun = (moves: 2, travel: CGFloat(10))
+    /// The finger's steep moves in a row (each steeper than `isMostlyAlong(dx:dy:)`'s 34°),
+    /// which tell drift off a line from a move up or down of its own. Up to `travel` points up
+    /// or down, however the moves split them, a run that began along a line is drift and stays
+    /// damped; past it, in `minimumMoves` or more, it is a move of its own.
+    ///
+    /// WHY a move of its own (PR #1282's fourth review): the finger can go straight up from a
+    /// drag along a line with no rest and no turn sideways. 60 pt right, then 16 pt up at
+    /// 120 Hz read as one leg, along a line: the 16 pt went up at half, 8 pt, short of the line
+    /// 10 pt above.
+    ///
+    /// WHY past 10 pt (the fifth review): it is the drift a drag along a line keeps on its row
+    /// (`testAFastDragAlongALineStaysOnIt`). At 8 pt, two moves of 4 pt went onto the row above.
+    ///
+    /// WHY kept apart from the path (the sixth review): the path holds eight samples, for the
+    /// speed. Eight small moves up pushed the drag along the line out of it, and the rest of
+    /// the drift read as steep.
+    struct SteepRun: Equatable {
+        static let minimumMoves = 2
+        static let travel: CGFloat = 10
 
-    /// Where the path's last run of steep moves starts (each one steeper than
-    /// `isMostlyAlong(dx:dy:)`'s 34°), when it holds `steepRun` moves or more and goes
-    /// more than `steepRun.travel` up or down; otherwise nil.
-    ///
-    /// WHY (PR #1282's fourth review): the finger can go straight up from a drag along a line
-    /// with no rest and no turn sideways. 60 pt right, then 16 pt up at 120 Hz read as one leg,
-    /// 30 pt across for 16 up, along a line: the 16 pt went up at half, 8 pt, short of the
-    /// line 10 pt above. Drift stays damped: the reviews' drift came in one steep move
-    /// (1 pt back and 5 up, 1 pt and 8 up), not two.
-    ///
-    /// WHY past 10 pt (PR #1282's fifth review): the same drift split across samples, 25 pt
-    /// right twice then 4 pt up twice, made a run of two steep moves and 8 pt. Its second
-    /// 4 pt took about 2.2 times, 10.8 pt in all, onto the row above, where the 8 pt in one
-    /// sample stayed damped. Drift up to 10 pt stays damped however it is split; the 16 pt
-    /// move up still changes row.
-    static func steepRunStart(of path: [Sample]) -> Int? {
-        var start = path.count - 1
+        /// Where the finger was when the run began, up and down.
+        let startY: CGFloat
+        /// Whether the finger went along a line until then, and the run is still drift off it.
+        var isDrift: Bool
         var moves = 0
-        while start > 0 {
-            let dx = path[start].point.x - path[start - 1].point.x
-            let dy = path[start].point.y - path[start - 1].point.y
-            // A still sample is no move: it neither ends the run nor counts in it.
-            if dx != 0 || dy != 0 {
-                guard !isMostlyAlong(dx: dx, dy: dy) else { break }
-                moves += 1
-            }
-            start -= 1
+
+        /// One more steep move, to `y`. Past the drift, the run never counts as drift again:
+        /// coming back down through where it began is part of the same move.
+        /// Returns whether the run is a move up or down of its own.
+        mutating func move(to y: CGFloat) -> Bool {
+            moves += 1
+            guard moves >= Self.minimumMoves, abs(y - startY) > Self.travel else { return false }
+            isDrift = false
+            return true
         }
-        guard let last = path.last, moves >= steepRun.moves,
-              abs(last.point.y - path[start].point.y) > steepRun.travel else { return nil }
-        return start
     }
 
     /// How far the finger must come back along the line from its leg's farthest point, in

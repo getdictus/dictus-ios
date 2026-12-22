@@ -492,6 +492,10 @@ public enum TrackpadCursor {
         public private(set) var lastSpeed: CGFloat = 0
         public private(set) var lastGain: CGFloat = 1
         public private(set) var lastVerticalGain: CGFloat = 1
+        /// Apple's pace only: whether the last move read as along a line, and the steep moves
+        /// in a row since one did.
+        private var isAlong = false
+        private var steepRun: SteepRun?
 
         /// The trackpad starts with the finger at `point`: travel before the hold doesn't count.
         public init(state: State, at point: CGPoint, time: TimeInterval, pace: Pace = .hex) {
@@ -530,6 +534,8 @@ public enum TrackpadCursor {
                 // rest (#1279).
                 if time - last.time > TrackpadCursor.restGap {
                     path = [last, sample]
+                    isAlong = false
+                    steepRun = nil
                 } else if time > last.time {
                     path = path.suffix(7) + [sample]
                 } else if path.count > 1 {
@@ -538,8 +544,8 @@ public enum TrackpadCursor {
                     path = [sample]
                 }
                 lastSpeed = TrackpadCursor.pacedSpeed(along: path)
-                let along = TrackpadCursor.isMostlyAlong(path, dx: dx, dy: dy)
-                let gains = TrackpadCursor.paceGains(speed: lastSpeed, along: along)
+                isAlong = readsAlong(from: last.point, dx: dx, dy: dy)
+                let gains = TrackpadCursor.paceGains(speed: lastSpeed, along: isAlong)
                 (lastGain, lastVerticalGain) = gains
                 travel = TrackpadCursor.travel(dx: dx, dy: dy, gains: gains)
             }
@@ -552,6 +558,21 @@ public enum TrackpadCursor {
                 }
             }
             return offset
+        }
+
+        /// Whether the finger, moved by `dx`, `dy` from `last`, goes along a line: drift off one
+        /// still does (`SteepRun`), a move up or down of its own does not, and otherwise the
+        /// path tells. A sample where the finger did not move leaves the run as it is.
+        private mutating func readsAlong(from last: CGPoint, dx: CGFloat, dy: CGFloat) -> Bool {
+            if TrackpadCursor.isMostlyAlong(dx: dx, dy: dy) {
+                steepRun = nil
+            } else if dx != 0 || dy != 0 {
+                var run = steepRun ?? SteepRun(startY: last.y, isDrift: isAlong)
+                let isMoveOfItsOwn = run.move(to: last.y + dy)
+                steepRun = run
+                if isMoveOfItsOwn { return false }
+            }
+            return steepRun?.isDrift == true || TrackpadCursor.isMostlyAlong(path, dx: dx, dy: dy)
         }
 
         /// The field may have changed (the host following the moves): it may show more of the

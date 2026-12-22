@@ -354,6 +354,34 @@ final class TrackpadPaceTests: XCTestCase {
         }
     }
 
+    /// Drift stays drift when the drag before it has left the path's eight samples (PR #1282's
+    /// sixth review): at 120 Hz from the middle of a 20 pt row (`Rows`), 50 pt right in two
+    /// moves, eight moves of 0.125 pt up, then 9 pt more. The path by then held the way up
+    /// alone, so the 9 pt read as steep and went at full gain, though the drift is 10 pt in all.
+    func testSlowDriftStaysDampedOnceTheDragHasLeftThePath() {
+        var gesture = Rows.gesture()
+        let points = [CGPoint(x: 25, y: 0), CGPoint(x: 50, y: 0)]
+            + (1...8).map { CGPoint(x: 50, y: -CGFloat($0) * 0.125) } + [CGPoint(x: 50, y: -10)]
+        for (i, point) in points.enumerated() {
+            Rows.move(&gesture, to: point, at: 0.7 + Double(i) / 120)
+            XCTAssertEqual(gesture.lastVerticalGain, TrackpadCursor.slantDamping, "move \(i): the drift is damped")
+        }
+        _ = gesture.lift(at: 0.7 + 0.2)
+        XCTAssertEqual(gesture.state.layout.row(of: gesture.state.cursor), 4, "still on its row")
+    }
+
+    /// Once a move up has gone past the drift, coming back down is no drift either: 50 pt
+    /// right, 40 pt up in ten moves, 40 pt down in ten, all undamped after the first 10 pt up.
+    func testComingBackFromAMoveUpIsNotDamped() {
+        var gesture = Rows.gesture()
+        let ups = (1...10).map { CGPoint(x: 50, y: -CGFloat($0) * 4) }
+        let points = [CGPoint(x: 25, y: 0), CGPoint(x: 50, y: 0)] + ups + ups.dropLast().reversed() + [CGPoint(x: 50, y: 0)]
+        for (i, point) in points.enumerated() {
+            Rows.move(&gesture, to: point, at: 0.7 + Double(i) / 120)
+            if i >= 4 { XCTAssertGreaterThanOrEqual(gesture.lastVerticalGain, 1, "move \(i)") }
+        }
+    }
+
     /// A drag that goes and comes back along its line stays on it (PR #1282's review): at
     /// 120 Hz from the middle of a 20 pt row (`Rows`), (0, 0) to (20, 0), (40, 0), (20, 0),
     /// then (0, -5). The path's two ends cancel out, so they read straight up and took the
