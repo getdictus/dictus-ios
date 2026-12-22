@@ -6,6 +6,8 @@ Study only: no product code changed. Measured 2026-12-08 on `develop` at `d526f3
 
 **Follow-up #1181 (same day, `develop` at `32c6fcfe`):** Dictus's toolbar measured against Apple's bar on the same three iPads, sizes proposed, K6 split into K6a (toolbar) and K6b (recording panel). See [The toolbar against Apple's bar](#the-toolbar-against-apples-bar-1181).
 
+**Follow-up #1338 (22 December 2026):** every remaining gap key by key, older iPads included, and the fixes in lots. See [Apple's iPad keyboard against Dictus, key by key](1338-apple-audit.md).
+
 ## In ten lines
 
 1. **The flip changes nothing in the keyboard outside DictusApp.** In every pose and on every iPad, build (b) (`TARGETED_DEVICE_FAMILY = "1,2"`) gave the keyboard exactly what build (a) gave it: same idiom, same branch, same heights, same keys.
