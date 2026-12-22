@@ -36,6 +36,7 @@
 		AA512079 /* VocabularyPairReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA512179 /* VocabularyPairReviewView.swift */; };
 		AA512072 /* VocabularySuggestionDictionary.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA512172 /* VocabularySuggestionDictionary.swift */; };
 		SS000009 /* PaywallPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = SS100009 /* PaywallPresentation.swift */; };
+		SS001335 /* GlassCloseLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = SS101335 /* GlassCloseLabel.swift */; };
 		AA700070 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA700170 /* HistoryView.swift */; };
 		AA700071 /* TranscriptionDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA700171 /* TranscriptionDetailView.swift */; };
 		AA723071 /* TranscriptTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA723171 /* TranscriptTextView.swift */; };
@@ -297,6 +298,7 @@
 		TF9000000899 /* LateKeyboardCancelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000899 /* LateKeyboardCancelTests.swift */; };
 		TF9000001287 /* AudioInputPortNameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001287 /* AudioInputPortNameTests.swift */; };
 		TF9000001039 /* WhatsNewViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001039 /* WhatsNewViewTests.swift */; };
+		TF9000001335 /* GlassCloseLabelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001335 /* GlassCloseLabelTests.swift */; };
 		TF9000001247 /* DictationFailureLogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001247 /* DictationFailureLogTests.swift */; };
 		TF9000000391 /* SmartModeFailureCleanupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000391 /* SmartModeFailureCleanupTests.swift */; };
 		TF9000000532 /* RefusedInsertionLiveActivityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000532 /* RefusedInsertionLiveActivityTests.swift */; };
@@ -564,6 +566,7 @@
 		AA512179 /* VocabularyPairReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyPairReviewView.swift; sourceTree = "<group>"; };
 		AA512172 /* VocabularySuggestionDictionary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularySuggestionDictionary.swift; sourceTree = "<group>"; };
 		SS100009 /* PaywallPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallPresentation.swift; sourceTree = "<group>"; };
+		SS101335 /* GlassCloseLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassCloseLabel.swift; sourceTree = "<group>"; };
 		AA700170 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
 		AA700171 /* TranscriptionDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptionDetailView.swift; sourceTree = "<group>"; };
 		AA723171 /* TranscriptTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptTextView.swift; sourceTree = "<group>"; };
@@ -664,6 +667,7 @@
 		TF9100000899 /* LateKeyboardCancelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LateKeyboardCancelTests.swift; sourceTree = "<group>"; };
 		TF9100001287 /* AudioInputPortNameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioInputPortNameTests.swift; sourceTree = "<group>"; };
 		TF9100001039 /* WhatsNewViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNewViewTests.swift; sourceTree = "<group>"; };
+		TF9100001335 /* GlassCloseLabelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassCloseLabelTests.swift; sourceTree = "<group>"; };
 		TF9100001247 /* DictationFailureLogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationFailureLogTests.swift; sourceTree = "<group>"; };
 		TF9100000391 /* SmartModeFailureCleanupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartModeFailureCleanupTests.swift; sourceTree = "<group>"; };
 		TF9100000532 /* RefusedInsertionLiveActivityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RefusedInsertionLiveActivityTests.swift; sourceTree = "<group>"; };
@@ -976,6 +980,7 @@
 				AA512179 /* VocabularyPairReviewView.swift */,
 				AA512172 /* VocabularySuggestionDictionary.swift */,
 				SS100009 /* PaywallPresentation.swift */,
+				SS101335 /* GlassCloseLabel.swift */,
 				AA700170 /* HistoryView.swift */,
 				AA700171 /* TranscriptionDetailView.swift */,
 				AA723171 /* TranscriptTextView.swift */,
@@ -1283,6 +1288,7 @@
 				TF9100000899 /* LateKeyboardCancelTests.swift */,
 				TF9100001287 /* AudioInputPortNameTests.swift */,
 				TF9100001039 /* WhatsNewViewTests.swift */,
+				TF9100001335 /* GlassCloseLabelTests.swift */,
 				TF9100001247 /* DictationFailureLogTests.swift */,
 				TF9100000391 /* SmartModeFailureCleanupTests.swift */,
 				TF9100000532 /* RefusedInsertionLiveActivityTests.swift */,
@@ -1765,6 +1771,7 @@
 				AA512079 /* VocabularyPairReviewView.swift in Sources */,
 				AA512072 /* VocabularySuggestionDictionary.swift in Sources */,
 				SS000009 /* PaywallPresentation.swift in Sources */,
+				SS001335 /* GlassCloseLabel.swift in Sources */,
 				AA700070 /* HistoryView.swift in Sources */,
 				AA700071 /* TranscriptionDetailView.swift in Sources */,
 				AA723071 /* TranscriptTextView.swift in Sources */,
@@ -1893,6 +1900,7 @@
 				TF9000000899 /* LateKeyboardCancelTests.swift in Sources */,
 				TF9000001287 /* AudioInputPortNameTests.swift in Sources */,
 				TF9000001039 /* WhatsNewViewTests.swift in Sources */,
+				TF9000001335 /* GlassCloseLabelTests.swift in Sources */,
 				TF9000001247 /* DictationFailureLogTests.swift in Sources */,
 				TF9000000391 /* SmartModeFailureCleanupTests.swift in Sources */,
 				TF9000000532 /* RefusedInsertionLiveActivityTests.swift in Sources */,
