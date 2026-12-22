@@ -1,0 +1,2 @@
+dictus.userDictionary = {'grokbot': 5, 'kubernetes': 2, 'rayan': 3, 'troce': 2, 'vraimant': 1, 'wisprflow': 3, 'xcode': 2}
+dictus.userDictionary.casing = {'grokbot': 'grokbot', 'rayan': 'rayan', 'wisprflow': 'WisprFlow', 'xcode': 'XCode'}
