@@ -77,8 +77,9 @@ struct RecordingView: View {
             // coordinates Home's mic was reported in.
             GeometryReader { geo in
                 VStack(spacing: 0) {
-                    // Close button (top-left) — standalone only
+                    // Close button (`GlassCloseLabel.corner`) — standalone only
                     HStack {
+                        if GlassCloseLabel.corner == .topTrailing { Spacer() }
                         if mode == .standalone {
                             Button {
                                 HapticFeedback.recordingStopped()
@@ -102,10 +103,10 @@ struct RecordingView: View {
                                 )
                             }
                             .buttonStyle(GlassPressStyle(pressedScale: 1.35))
-                            .padding(.leading, 20)
+                            .padding(GlassCloseLabel.corner == .topLeading ? .leading : .trailing, 20)
                             .padding(.top, 8)
                         }
-                        Spacer()
+                        if GlassCloseLabel.corner == .topLeading { Spacer() }
                     }
 
                     // MARK: - Upper zone: result text (centered between top and waveform)
