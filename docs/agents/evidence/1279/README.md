@@ -113,6 +113,23 @@ trackpad move pace=apple t=750.0 dt=0.0 dx=0.0 dy=0.0 path=4 speed=600 gain=2.18
 
 `experiments-header-on-trackpad.png` (2026-12-18, PR head after the merge of #1302 and the review fixes): the switch is the page's first, under its header « Désactivées par défaut. Ces fonctions peuvent changer ou disparaître. »
 
+## The final code (2026-12-22, fb93b6b5: develop 26fba91f merged, all review fixes)
+
+iPhone 17 simulator, iOS 26.5, Dictus keyboard, switch on, same `ProbeHost` text field. Each
+gesture holds the space bar 0.7 s, then drags (`axe drag`). `runs/on-final/`: `video.mp4`,
+`trackpad-mid-drag.png` (the keys go blank while the space bar is a trackpad), `trace.log` (every
+move reads `pace=apple`), `gestures.sh`.
+
+| Gesture | Caret | Result |
+| --- | --- | --- |
+| 80 pt left with 8 pt of upward drift, in 0.08 s | 140 to 118 | stays on its line (vertical gain 0.50) |
+| 45 pt straight up | 118 to 76 | changes line |
+| 80 pt right, in 0.08 s | 25 to 46 | stays on its line |
+| 60 pt left and 30 pt down, slow | 46 to 73 | goes down one line |
+
+The reviews' exact 120 Hz sequences are replayed in `TrackpadPaceTests`, not here: `axe` does not
+control the sampling.
+
 ## Harness
 
 `harness/`: the #950 study's XCUITest runner (`probe/`, from `proofs/1169`) and the scripts
