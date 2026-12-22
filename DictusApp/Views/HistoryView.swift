@@ -266,6 +266,8 @@ struct HistoryView: View {
                                     .strokeBorder(Color.dictusAccent, lineWidth: 2)
                             }
                         }
+                        // The whole card answers: glass draws a surface but takes no taps (#1331).
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(GlassPressStyle(pressedScale: 0.98))
                 .modifier(HistoryCardInput(record: record, isAvailable: isAvailable))
