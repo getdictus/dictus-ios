@@ -1,0 +1,19 @@
+Test Case '-[DictusAppTests.AudioInputPortNameTests testDroppedParkedStartCannotClearNewMicrophoneOwner]' started.
+Test Case '-[DictusAppTests.AudioInputPortNameTests testDroppedParkedStartCannotClearNewMicrophoneOwner]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testDroppedParkedStartReleasesOnceAcrossBothLifecycleExits]' started.
+Test Case '-[DictusAppTests.AudioInputPortNameTests testDroppedParkedStartReleasesOnceAcrossBothLifecycleExits]' passed (0.001 seconds).
+	 Executed 21 tests, with 0 failures (0 unexpected) in 1.300 (1.308) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.068 (0.069) seconds
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testACancelledParkedStartIsStillDropped]' started.
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testACancelledParkedStartIsStillDropped]' passed (0.767 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testANotificationWithNoStartWaitingStillBeginsASession]' started.
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testANotificationWithNoStartWaitingStillBeginsASession]' passed (0.028 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testAParkedStartTheKeyboardStoppedWaitingForIsStillDropped]' started.
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testAParkedStartTheKeyboardStoppedWaitingForIsStillDropped]' passed (0.273 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testTheFirstTapAfterTheIdleReleaseRecords]' started.
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testTheFirstTapAfterTheIdleReleaseRecords]' passed (0.179 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testTheLateNotificationDoesNotAbandonAStartWaitingForItsMicrophone]' started.
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testTheLateNotificationDoesNotAbandonAStartWaitingForItsMicrophone]' passed (0.271 seconds).
+	 Executed 5 tests, with 0 failures (0 unexpected) in 1.518 (1.520) seconds
+	 Executed 28 tests, with 0 failures (0 unexpected) in 2.886 (2.900) seconds
+	 Executed 28 tests, with 0 failures (0 unexpected) in 2.886 (2.902) seconds

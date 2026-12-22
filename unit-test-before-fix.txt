@@ -1,0 +1,16 @@
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testACancelledParkedStartIsStillDropped]' started.
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testACancelledParkedStartIsStillDropped]' passed (2.978 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testANotificationWithNoStartWaitingStillBeginsASession]' started.
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testANotificationWithNoStartWaitingStillBeginsASession]' passed (0.036 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testAParkedStartTheKeyboardStoppedWaitingForIsStillDropped]' started.
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testAParkedStartTheKeyboardStoppedWaitingForIsStillDropped]' passed (1.311 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testTheFirstTapAfterTheIdleReleaseRecords]' started.
+DictusAppTests/ParkedStartAfterIdleReleaseTests.swift:66: error: -[DictusAppTests.ParkedStartAfterIdleReleaseTests testTheFirstTapAfterTheIdleReleaseRecords] : XCTAssertEqual failed: ("0") is not equal to ("1") - the parked start runs on the first tap
+DictusAppTests/ParkedStartAfterIdleReleaseTests.swift:67: error: -[DictusAppTests.ParkedStartAfterIdleReleaseTests testTheFirstTapAfterTheIdleReleaseRecords] : XCTAssertEqual failed: ("1") is not equal to ("0") - the audio session it configured is not released
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testTheFirstTapAfterTheIdleReleaseRecords]' failed (1.339 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testTheLateNotificationDoesNotAbandonAStartWaitingForItsMicrophone]' started.
+DictusAppTests/ParkedStartAfterIdleReleaseTests.swift:80: error: -[DictusAppTests.ParkedStartAfterIdleReleaseTests testTheLateNotificationDoesNotAbandonAStartWaitingForItsMicrophone] : XCTAssertEqual failed: ("10") is not equal to ("9")
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testTheLateNotificationDoesNotAbandonAStartWaitingForItsMicrophone]' failed (1.321 seconds).
+	 Executed 5 tests, with 3 failures (0 unexpected) in 6.985 (6.989) seconds
+	 Executed 5 tests, with 3 failures (0 unexpected) in 6.985 (6.993) seconds
+	 Executed 5 tests, with 3 failures (0 unexpected) in 6.985 (6.995) seconds

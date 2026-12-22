@@ -1,0 +1,11 @@
+[17:43:17] step 7 select the Dictus keyboard
+DictusApp terminated: the mic tap will cold-start it
+[17:43:43] step 8 tap the mic
+[17:43:46] step 9 assert the no-model failure
+chain at log lines: tap 81, app launch 95, cold start 112, app failure 120, keyboard failure 115
+[17:43:51] step 10 evidence
+[17:43:53] step 11 cleanup
+frontmost app at end: OpenBot
+SMOKE PASS commit=026590e3 device=77209082-B901-4381-88BB-DCB7BE0A9B34 runtime=iOS-26-5 iPhone-17
+
+[exited with code 0]
