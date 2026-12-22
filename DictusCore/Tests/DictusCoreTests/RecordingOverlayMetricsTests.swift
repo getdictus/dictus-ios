@@ -90,6 +90,35 @@ final class RecordingOverlayMetricsTests: XCTestCase {
         XCTAssertEqual(RecordingOverlayMetrics.forPose(nil), .phone)
     }
 
+    // MARK: - Same pills as the bar at rest (#1337)
+
+    /// ✕ and ✓ take the places of ☰ and the mic: same width, same height (so the same capsule
+    /// radius), same distance from the top of the 52 pt bar, whatever the device and the pose.
+    func testCancelAndValidateMatchTheRestingBarPillsInEveryPose() {
+        let iphone = device("iPhone16,2")
+        let pad = device("iPad17,4")
+        assertSamePills(iphone, CGSize(width: 430, height: 932), keyboardWidth: 430, "iPhone upright")
+        assertSamePills(iphone, CGSize(width: 932, height: 430), keyboardWidth: 932, "iPhone turned")
+        for (name, screen) in padScreens {
+            let turned = CGSize(width: screen.height, height: screen.width)
+            assertSamePills(pad, screen, keyboardWidth: screen.width, "\(name) upright")
+            assertSamePills(pad, turned, keyboardWidth: turned.width, "\(name) turned")
+            assertSamePills(pad, screen, keyboardWidth: 320, "\(name) floating")
+        }
+    }
+
+    private func assertSamePills(
+        _ device: DeviceCapabilities, _ screen: CGSize, keyboardWidth: CGFloat, _ name: String
+    ) {
+        let bar = KeyboardToolbarMetrics.resolve(device: device, screen: screen, keyboardWidth: keyboardWidth)
+        let overlay = RecordingOverlayMetrics.resolve(device: device, screen: screen, keyboardWidth: keyboardWidth)
+        XCTAssertEqual(overlay.pill, bar.pill, name)
+        XCTAssertEqual(overlay.pill.height, bar.controlHeight, name)
+        XCTAssertEqual(
+            overlay.topBarTopPadding, bar.topPadding + bar.controlClearance, accuracy: accuracy, name
+        )
+    }
+
     // MARK: - Docked iPad: centred column with K6a pill proportions
 
     func testPadOverlayReusesK6aPillAndKeepsFiftyTwoPointBar() {
