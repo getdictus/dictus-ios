@@ -44,4 +44,45 @@ final class IPadCommandsTests: XCTestCase {
             XCTAssertFalse(navigation.searchRequested)
         }
     }
+
+    func testWideningOverTheHistorySheetShowsTheTab() {
+        var navigation = TabNavigation(historySheet: true)
+        navigation.windowWidthChanged(isWide: true, history: .open)
+        XCTAssertEqual(navigation.tab, TabNavigation.historyTab)
+        XCTAssertFalse(navigation.historySheet)
+    }
+
+    func testWideningKeepsAPendingSearch() {
+        var navigation = TabNavigation(historySheet: true, searchRequested: true)
+        navigation.windowWidthChanged(isWide: true, history: .open)
+        XCTAssertTrue(navigation.searchRequested)
+    }
+
+    func testWideningLeavesTheSheetWhenHistoryIsNoLongerOffered() {
+        for entry in [HistoryEntryPoint.locked, .hidden] {
+            var navigation = TabNavigation(historySheet: true)
+            navigation.windowWidthChanged(isWide: true, history: entry)
+            XCTAssertEqual(navigation.tab, 0)
+            XCTAssertTrue(navigation.historySheet)
+        }
+    }
+
+    func testNarrowingOnHistoryLandsOnHomeAndLeavesOtherTabs() {
+        for tab in [0, 1, 2, TabNavigation.historyTab] {
+            var navigation = TabNavigation(tab: tab)
+            navigation.windowWidthChanged(isWide: false, history: .open)
+            XCTAssertEqual(navigation.tab, tab == TabNavigation.historyTab ? 0 : tab)
+            XCTAssertFalse(navigation.historySheet)
+        }
+    }
+
+    func testSettingsPathIsTheSameInTheStackAndTheColumns() {
+        // Nothing opened: the columns show Keyboard, a stack keeps showing the list.
+        XCTAssertEqual(SettingsPage.shownBesideList([]), .keyboard)
+        XCTAssertEqual(SettingsPage.path(page: .keyboard, pushed: [], from: []), [])
+        // Sounds pushed over that Keyboard, then popped.
+        let sounds = SettingsPage.path(page: .keyboard, pushed: [.sounds], from: [])
+        XCTAssertEqual(sounds, [.keyboard, .sounds])
+        XCTAssertEqual(SettingsPage.path(page: .keyboard, pushed: [], from: sounds), [.keyboard])
+    }
 }

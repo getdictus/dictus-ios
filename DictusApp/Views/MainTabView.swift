@@ -310,10 +310,10 @@ struct MainTabView: View {
             // Tab 2: Settings
             Group {
                 if isWide {
-                    SettingsColumnsView()
+                    SettingsColumnsView(path: $navigation.settingsPath)
                 } else {
-                    NavigationStack {
-                        SettingsView()
+                    NavigationStack(path: $navigation.settingsPath) {
+                        SettingsView(path: $navigation.settingsPath)
                     }
                 }
             }
@@ -439,11 +439,12 @@ struct MainTabView: View {
             }
         }
         // Only a wide window has the History tab (#1346). One that narrows on it (Split View,
-        // Stage Manager) lands on Home, where History is the sheet again. On the ZStack, which
+        // Stage Manager) lands on Home, where History is the sheet again, and one that widens
+        // over the sheet shows the tab. On the ZStack, which
         // never leaves the tree, so a narrowing that happens behind the preparation screen or
         // the cold-start overlay is caught too.
         .onChange(of: isWide) { _, wide in
-            if !wide && navigation.tab == TabNavigation.historyTab { navigation.tab = 0 }
+            navigation.windowWidthChanged(isWide: wide, history: HistoryAvailability.entryPoint)
         }
         // The Pro accent colour (#1186) is drawn only while Pro is active: a trial that ends
         // or a purchase that lands repaints the app without a relaunch. On the ZStack for the

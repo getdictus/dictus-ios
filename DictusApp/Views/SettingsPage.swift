@@ -8,6 +8,10 @@ import DictusCore
 /// One list for both layouts: the iPhone layout pushes the page from a `NavigationLink`,
 /// the two columns show it beside the list. Naming the pages once is what keeps a row
 /// from leading to one screen in one layout and another screen in the other.
+///
+/// The pages opened from another page (Sounds, a sound, the app icon) are here too: where the
+/// user is in Settings is then one array of `SettingsPage`, which a window that changes width
+/// hands from the stack to the columns and back (`TabNavigation.settingsPath`).
 enum SettingsPage: Hashable {
     case keyboard
     /// The Pro accent colour (#1186), listed on every build.
@@ -22,6 +26,23 @@ enum SettingsPage: Hashable {
     case debugLogs
     /// The hidden polish debug page, five taps on Version (#141).
     case polishDebug
+    /// Opened from Keyboard.
+    case sounds
+    /// The sound of one event, opened from Sounds.
+    case soundPicker(SoundSettingsView.SoundEvent)
+    /// Opened from Appearance.
+    case appIcon
+}
+
+extension SettingsPage {
+    /// The page the columns show beside the list for a path: Keyboard until the user opens one.
+    static func shownBesideList(_ path: [SettingsPage]) -> SettingsPage { path.first ?? .keyboard }
+
+    /// The path once the pages over `page` become `pushed`. Keyboard shown only because nothing
+    /// was opened stays out of it, so a window that narrows then shows the list.
+    static func path(page: SettingsPage, pushed: [SettingsPage], from path: [SettingsPage]) -> [SettingsPage] {
+        path.isEmpty && pushed.isEmpty ? [] : [page] + pushed
+    }
 }
 
 /// The screen a `SettingsPage` opens: the same view in both layouts.
@@ -52,6 +73,12 @@ struct SettingsPageView: View {
             DebugLogView()
         case .polishDebug:
             PolishDebugView()
+        case .sounds:
+            SoundSettingsView()
+        case .soundPicker(let event):
+            SoundEventPickerView(event: event)
+        case .appIcon:
+            AppIconSettingsView()
         }
     }
 }

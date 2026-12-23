@@ -173,18 +173,6 @@ struct KeyboardSettingsView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { readLearnedStatus() }
         }
-        .navigationDestination(for: Page.self) { page in
-            switch page {
-            case .sounds: SoundSettingsView()
-            }
-        }
-    }
-
-    /// The pages this one opens (#1176). Pushed as values rather than views so that the
-    /// stack holding them can be emptied: the iPad's Settings column does, when another
-    /// page is chosen beside the list (`SettingsColumnsView`).
-    enum Page: Hashable {
-        case sounds
     }
 
     // MARK: - Sections
@@ -383,7 +371,7 @@ struct KeyboardSettingsView: View {
         Section {
             Toggle("Haptic feedback", isOn: $hapticsEnabled)
 
-            NavigationLink("Sounds", value: Page.sounds)
+            NavigationLink("Sounds", value: SettingsPage.sounds)
         } header: {
             Text("Feedback")
         }

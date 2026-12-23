@@ -96,7 +96,8 @@ One `TabView` in the `sidebarAdaptable` style: Accueil, Historique (while Histor
 2. Open Réglages: the list in a column, the chosen page beside it, « Clavier » first. The trial badge sits under « Dictus Pro » on one line.
 3. Open a page inside a page (Clavier, then Sons), rotate, change tab and come back: the page stays.
 4. On an iPad mini in portrait on iPadOS 26.5, « Réglages » is past the end of the tab bar: tap the chevron at its right, or the sidebar button. On iOS 27.2 the four tabs fit.
-5. On Historique, narrow the window below regular width: the app lands on Accueil with the bottom tab bar.
+5. On Historique, narrow the window below regular width: the app lands on Accueil with the bottom tab bar. Open the History sheet there and widen the window: the sheet closes and the Historique tab is selected.
+6. In Réglages, open Clavier, then Sons, and narrow the window: Sons is still open, and going back leads to Clavier, then to the list. Open another page there and widen: the same page is beside the list.
 
 ### iPad input (#1245)
 

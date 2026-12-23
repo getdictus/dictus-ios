@@ -10,22 +10,31 @@ import DictusCore
 ///
 /// It stays alive while the user is on another tab, so the page shown is still there on return.
 struct SettingsColumnsView: View {
-    @State private var page: SettingsPage = .keyboard
+    /// Where the user is in Settings, owned by `MainTabView`: the page beside the list, then
+    /// what is pushed over it (Sounds, a sound picker). Empty, Keyboard is shown.
+    @Binding var path: [SettingsPage]
 
-    /// What is pushed over the page (Sounds, a sound picker), emptied when another page is
-    /// chosen.
-    @State private var pagePath = NavigationPath()
+    /// What is pushed over the page. The pages are values for this: an `.id` on the stack does
+    /// not pop a page the split view's detail column already shows, and Sounds stayed on top
+    /// of Licenses (simulator).
+    private var pushedPages: Binding<[SettingsPage]> {
+        Binding(
+            get: { Array(path.dropFirst()) },
+            set: { path = SettingsPage.path(page: SettingsPage.shownBesideList(path), pushed: $0, from: path) }
+        )
+    }
 
     var body: some View {
         // Both columns always show: the way to hide something is the tab bar's own sidebar
         // button, and a second one here would do something else under the same icon.
         NavigationSplitView(columnVisibility: .constant(.all)) {
-            SettingsView(columnSelection: $page)
+            SettingsView(path: $path, isInColumns: true)
                 .navigationSplitViewColumnWidth(min: 280, ideal: 320, max: 375)
                 .toolbar(removing: .sidebarToggle)
         } detail: {
-            NavigationStack(path: $pagePath) {
-                SettingsPageView(page: page)
+            NavigationStack(path: pushedPages) {
+                SettingsPageView(page: SettingsPage.shownBesideList(path))
+                    .navigationDestination(for: SettingsPage.self) { SettingsPageView(page: $0) }
             }
         }
         // Side by side, never one column sliding over the other: the automatic style shows
@@ -34,12 +43,5 @@ struct SettingsColumnsView: View {
         // The window behind the floating list column and the status bar is the split view's,
         // plain white or black without this.
         .background(Color.dictusBackground.ignoresSafeArea())
-        // A new page starts at its root, with nothing pushed over it. The pages it pushes are
-        // values (`KeyboardSettingsView.Page`, `SoundSettingsView.SoundEvent`) for this: an
-        // `.id` on the stack does not pop a page the split view's detail column already
-        // shows, and Sounds stayed on top of Licenses (simulator).
-        .onChange(of: page) { _, _ in
-            pagePath = NavigationPath()
-        }
     }
 }

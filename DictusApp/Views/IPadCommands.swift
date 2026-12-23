@@ -17,6 +17,26 @@ struct TabNavigation {
     }
     var searchRequested = false
 
+    /// The pages open in Settings, outermost first. Here and not in the Settings views, which
+    /// a window that changes width replaces (a stack, or two columns), so it finds the user
+    /// where they were (#1346).
+    var settingsPath: [SettingsPage] = []
+
+    /// Moves History when the window changes width (Split View, Stage Manager, a rotation of
+    /// a tiled window): a tab in a wide one, Home's sheet elsewhere. A narrowing window lands
+    /// on Home with the sheet closed; one that widens over the open sheet shows the tab, as
+    /// long as History is still offered.
+    mutating func windowWidthChanged(isWide: Bool, history: HistoryEntryPoint) {
+        if !isWide, tab == Self.historyTab {
+            tab = 0
+        } else if isWide, historySheet, history == .open {
+            let searching = searchRequested
+            historySheet = false
+            tab = Self.historyTab
+            searchRequested = searching
+        }
+    }
+
     enum Shortcut {
         case home, models, settings, find
     }
