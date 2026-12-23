@@ -119,7 +119,7 @@ struct PaywallView: View {
             ScrollView {
                 if showsSales {
                     salesContent
-                        .cappedContentWidth(AdaptiveLayout.paywallContentWidth)
+                        .modifier(PaywallColumn())
                         // At least the visible height, so the spacers inside share out
                         // what a tall iPhone has left instead of leaving it under the
                         // plans (#913, device test on an iPhone 15 Pro Max).
@@ -443,7 +443,7 @@ struct PaywallView: View {
         .padding(.top, space(12, compact: 8))
         .padding(.bottom, 4)
         // The same column as the plans above; the background still spans the window.
-        .cappedContentWidth(AdaptiveLayout.paywallContentWidth)
+        .modifier(PaywallColumn())
         .background(Color.dictusBackground.ignoresSafeArea())
     }
 

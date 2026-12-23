@@ -3,6 +3,21 @@
 import SwiftUI
 import DictusCore
 
+/// The paywall's one column in a wide iPad window (#1351), for its content and its
+/// pinned footer alike.
+///
+/// WHY wider at the accessibility text sizes: the narrow column cut a plan's name to
+/// « Ann… » beside its price.
+struct PaywallColumn: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    func body(content: Content) -> some View {
+        content.cappedContentWidth(
+            dynamicTypeSize.isAccessibilitySize ? AdaptiveLayout.readableContentWidth : AdaptiveLayout.paywallContentWidth
+        )
+    }
+}
+
 /// The four Pro features, one line each with a blue checkmark (#913). Informational
 /// only: the feature screens belong to the Pro hub, which the paywall is not.
 struct PaywallFeatureList: View {
