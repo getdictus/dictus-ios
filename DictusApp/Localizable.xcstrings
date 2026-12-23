@@ -1748,6 +1748,52 @@
         }
       }
     },
+    "Delete this recording?" : {
+      "comment" : "Confirmation title (#933), before deleting the audio of a dictation that failed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Aufnahme löschen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar esta grabación?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer cet enregistrement ?"
+          }
+        }
+      }
+    },
+    "Dictation not transcribed" : {
+      "comment" : "Home card title (#933): recordings of dictations that failed, kept so the user can try again.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diktat nicht transkribiert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictado sin transcribir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictée non transcrite"
+          }
+        }
+      }
+    },
     "Dictus blue" : {
       "comment" : "Settings › App icon: the default icon, the brand blue (#1235).",
       "localizations" : {
@@ -1813,6 +1859,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Miel"
+          }
+        }
+      }
+    },
+    "Kept on this %@ for 7 days, then deleted. If it fails again, try another model." : {
+      "comment" : "Home card caption (#933), under the recordings of failed dictations. The argument is the device, iPhone or iPad.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleibt 7 Tage auf diesem %@ und wird dann gelöscht. Wenn es erneut fehlschlägt, probiere ein anderes Modell."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guarda en este %@ durante 7 días y luego se elimina. Si vuelve a fallar, prueba otro modelo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gardée sur cet %@ pendant 7 jours, puis supprimée. Si elle échoue encore, essayez un autre modèle."
           }
         }
       }
@@ -2331,6 +2400,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’app, le clavier, le logo et la Live Activity prennent cette couleur."
+          }
+        }
+      }
+    },
+    "The dictation failed. Your audio is saved in the Dictus app." : {
+      "comment" : "Shown on the keyboard and in the app when a dictation fails and its recording was kept, so the user can try again from Dictus (issue #933). Keep it short: the keyboard has two lines.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Diktat ist fehlgeschlagen. Dein Audio ist in der Dictus-App gespeichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dictado ha fallado. Tu audio está guardado en la app Dictus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dictée a échoué. Votre audio est gardé dans l’app Dictus."
           }
         }
       }

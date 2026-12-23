@@ -65,8 +65,8 @@ class DictationCoordinator: ObservableObject {
     private var whisperKit: WhisperKit?
     /// Readable from `DictationCoordinator+EnginePolicy.swift`; written only here.
     private(set) var currentModelName: String?
-    /// The latest stopped dictation's model and stage, for its failure's log line (#1247).
-    private(set) var dictationRun: DictationRun?
+    /// The latest stopped dictation, for its failure's log line (#1247) and its retry (#933).
+    var dictationRun: DictationRun?
     private var dictationTask: Task<Void, Never>?
 
     /// Fires ~1.5s into a recording to prewarm the Apple FM polish model (#141).
@@ -678,6 +678,7 @@ class DictationCoordinator: ObservableObject {
         // New session supersedes any pending delayed reset (issue #60) and any
         // outstanding work from the previous one (#267).
         logAbandonedDictation(reason: "superseded")
+        dictationRun = nil
         sessionGeneration.beginSession()
         // Assigned after the duplicate guard above, so a rejected tap cannot
         // repoint a dictation that is already running at the other origin.
@@ -887,7 +888,7 @@ class DictationCoordinator: ObservableObject {
                     let state = self.modelLoadStateAfterFailedDictation(published: self.currentModelName)
                     self.setModelLoadState(state, reason: "cold-start-failed")
                     guard self.mayReport(session, "cold start failure") else { return }
-                    self.handleError(message)
+                    self.handleError(self.coldStartFailureMessage(for: error, otherwise: message))
                     // The keyboard has been told. Released here so the assertion ends on
                     // a reported failure exactly as it does on a started engine.
                     self.endColdStartAssertion(reason: "failure-reported")
@@ -932,14 +933,16 @@ class DictationCoordinator: ObservableObject {
     /// Below 0.5s, it tends to hallucinate (invent words not spoken).
     /// Previous value was 1.0s (Parakeet requirement), but Parakeet is no longer used
     /// in the dictation pipeline — only WhisperKit via keyboard.
-    private let minimumRecordingDuration: TimeInterval = 0.5
+    let minimumRecordingDuration: TimeInterval = 0.5
 
     /// - Parameters:
     ///   - playsStopSound: false when an audio interruption ended the recording
     ///     (#851): the stop sound would play over the call that cut it.
     ///   - stopTrace: the keyboard's stop tap, when a tap is what stopped it. Each step
     ///     up to the start of transcription logs its delay from that tap (#862).
-    func stopDictation(playsStopSound: Bool = true, stopTrace: StopTimingTrace? = nil) {
+    ///   - retried: a kept recording to transcribe instead of the engine's (#933).
+    func stopDictation(playsStopSound: Bool = true, stopTrace: StopTimingTrace? = nil,
+                       retrying retried: (id: FailedRecording.ID, samples: [Float])? = nil) {
         // Issue #144 re-entry guard: refuse if a transcription is already in flight.
         // Without this, tapping stop multiple times during a long model swap (e.g.
         // turbo load) spawned 3+ concurrent transcribe() calls that cancelled each
@@ -950,7 +953,7 @@ class DictationCoordinator: ObservableObject {
             return
         }
         isTranscribingInFlight = true
-        let run = DictationRun()
+        let run = DictationRun(retrying: retried?.id)
         dictationRun = run
 
         dictationTask?.cancel()
@@ -970,7 +973,8 @@ class DictationCoordinator: ObservableObject {
         // Dynamic Island leave the recording screen on this status, so the tap is answered
         // at once and the 300 ms the microphone stays open read as transcription. The
         // estimate only sizes the stage watchdog, which is within a buffer of the truth.
-        enterTranscription(audioSeconds: Double(audioEngine.currentSampleCount) / 16000.0 + StopPostRoll.margin)
+        let sampleCount = retried?.samples.count ?? audioEngine.currentSampleCount
+        enterTranscription(audioSeconds: Double(sampleCount) / 16000.0 + StopPostRoll.margin)
         stopTrace?.log("statusTranscribing")
         LiveActivityManager.shared.transitionToTranscribing()
         // Arm watchdog: if DI fails to leave .recording, force recovery after 10s.
@@ -981,21 +985,16 @@ class DictationCoordinator: ObservableObject {
             defer {
                 self.isTranscribingInFlight = false
                 run.isOver = true
+                run.samples = []
             }
             do {
                 // Also where the engine goes quiet: it stays warm, and `collectSamples`
                 // mutes its input (#430), so there is no separate engine-stop step.
                 // Nil is a cancel (or another teardown) that took the recording during the
                 // post-roll: that path owns the status and the cleanup.
-                guard let recordedSamples = await audioEngine.collectSamples(
-                    after: postRoll, sessionID: stopTrace?.sessionID ?? "app"
+                guard let samples = await samplesToTranscribe(
+                    retried?.samples, after: postRoll, sessionID: stopTrace?.sessionID ?? "app"
                 ) else { return }
-                #if DEBUG
-                // `-DictusDebugInjectAudio <wav>`: a simulator proof on known speech (#1068).
-                let samples = Self.injectedAudio(replacing: recordedSamples)
-                #else
-                let samples = recordedSamples
-                #endif
                 stopTrace?.log("samplesCollected")
 
                 guard !samples.isEmpty else {
@@ -1021,6 +1020,8 @@ class DictationCoordinator: ObservableObject {
                     handleError(DictationFailureMessage.noWordsDetected)
                     return
                 }
+
+                run.samples = samples
 
                 if #available(iOS 14.0, *) {
                     DictusLogger.app.info("Recording stopped. Samples: \(samples.count, privacy: .public), Duration: \(String(format: "%.1f", audioDuration), privacy: .public)s")
@@ -1184,6 +1185,9 @@ class DictationCoordinator: ObservableObject {
                     )
                 }
 
+                // Its text is in the app now. Not after a Smart Mode that produced nothing.
+                if status == .ready, sessionGeneration.mayReport(from: session) { forgetRetriedRecording(of: run) }
+
                 cleanupRecordingKeys()
             } catch {
                 if #available(iOS 14.0, *) {
@@ -1201,7 +1205,7 @@ class DictationCoordinator: ObservableObject {
                 // belongs to a dictation that is over: writing `.failed` re-presents
                 // the recording screen the user just dismissed (#267).
                 guard mayReport(session, "transcription failure") else { return }
-                handleError(DictationFailureMessage.userFacing(for: error))
+                handleError(failureMessage(for: error, of: run))
             }
         }
     }
@@ -2076,6 +2080,67 @@ extension DictationCoordinator {
         if !DictationSessionLivenessPolicy.isActive(newStatus) {
             releaseWarmStateIfImmediate(after: "status-\(newStatus.rawValue)")
         }
+    }
+}
+
+// MARK: - Failed recordings (#933)
+
+/// In this file for the private engine and session; `DictationCoordinator+FailedRecording.swift`
+/// holds the rest.
+extension DictationCoordinator {
+
+    /// The sentence for a cold start that failed. The model loads while the user speaks: what
+    /// they said so far goes to disk rather than away with `stopFailedCapture`.
+    /// - Parameter message: what is said when there is nothing to keep.
+    private func coldStartFailureMessage(for error: Error, otherwise message: String) -> String {
+        guard audioEngine.isRecording else { return message }
+        let run = DictationRun()
+        run.samples = audioEngine.collectSamples()
+        run.isOver = true
+        dictationRun = run
+        let kept = failureMessage(for: error, of: run)
+        return run.failedRecordingID == nil ? message : kept
+    }
+
+    /// What `stopDictation` transcribes: the kept recording of a retry, or what the engine
+    /// just captured. Nil when a teardown took the capture during the post-roll.
+    private func samplesToTranscribe(_ kept: [Float]?, after postRoll: StopPostRoll, sessionID: String) async -> [Float]? {
+        if let kept { return kept }
+        guard let recorded = await audioEngine.collectSamples(after: postRoll, sessionID: sessionID) else { return nil }
+        #if DEBUG
+        // `-DictusDebugInjectAudio <wav>`: a simulator proof on known speech (#1068).
+        return Self.injectedAudio(replacing: recorded)
+        #else
+        return recorded
+        #endif
+    }
+
+    /// Transcribe a kept recording again, with the model selected now (#933).
+    ///
+    /// The tail of an in-app dictation, whichever surface it was first dictated on: the
+    /// field it was meant for is gone, so its text ends on the recording screen, on Home's
+    /// last transcription card and in the history.
+    func retryFailedRecording(_ recording: FailedRecording) {
+        guard ColdStartResolutionPolicy.canStartNewDictation(from: status), !isTranscribingInFlight else { return }
+        lastResult = nil
+        DictationErrorChannel.clear()
+        PolishCoordinator.shared.cancelInflight()
+        logAbandonedDictation(reason: "superseded")
+        sessionGeneration.beginSession()
+        dictationOrigin = .app
+        recordKeyboardRequest(for: .app)
+        endPolishHandoff(abandonedAs: "retry")
+        guard let samples = FailedRecordingStore.shared.samples(of: recording.id) else {
+            // Nothing left to retry: an entry that can only fail would stay for days.
+            FailedRecordingStore.shared.delete(recording.id)
+            PersistentLog.log(.dictationFailed(error: "kept recording unreadable"))
+            handleError(DictationFailureMessage.unexplainedFailure)
+            return
+        }
+        PersistentLog.log(.diagnosticProbe(
+            component: "FailedRecording", instanceID: "store", action: "retry",
+            details: "seconds=\(Int(recording.durationSeconds))"))
+        stopDictation(playsStopSound: false, retrying: (recording.id, samples))
     }
 }
 
