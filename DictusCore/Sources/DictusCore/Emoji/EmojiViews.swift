@@ -188,7 +188,7 @@ final class EmojiRowView: UIView, UICollectionViewDataSource, UICollectionViewDe
     /// The cell width that fits whole emoji across the row, about 42 pt.
     var cellWidth: CGFloat {
         let count = max(1, (bounds.width / 42).rounded(.down))
-        return bounds.width / count
+        return max(1, bounds.width / count)
     }
 
     override func layoutSubviews() {
@@ -467,7 +467,7 @@ final class EmojiSearchField: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         let height = min(36, bounds.height - 8)
-        let frame = CGRect(x: 6, y: (bounds.height - height) / 2, width: bounds.width - 12, height: height)
+        let frame = CGRect(x: 6, y: (bounds.height - height) / 2, width: max(0, bounds.width - 12), height: height)
         well.frame = frame
         well.layer.cornerRadius = height / 2
         icon.frame = CGRect(x: frame.minX + 6, y: frame.minY, width: 24, height: height)
