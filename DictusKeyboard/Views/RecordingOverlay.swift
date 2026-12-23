@@ -51,10 +51,10 @@ struct RecordingOverlay: View {
     var controllerID: String = "unknown"
 
     /// Layout metrics for the overlay: `.phone` (full width) on iPhone and floating iPad
-    /// keyboards, `.pad` (centred column with K6a pill sizes) on docked iPad keyboards (#1320).
+    /// keyboards, `.pad` (K6a pill sizes and the toolbar's margins) on docked iPad keyboards (#1320).
     let metrics: RecordingOverlayMetrics
 
-    /// Concrete column and waveform layout resolved for the current keyboard width (#1320).
+    /// Waveform layout resolved for the current keyboard width (#1320).
     let layout: RecordingOverlayLayout
 
     /// Height of the area the overlay fills, which caps the docked iPad waveform (#1320).
@@ -95,7 +95,7 @@ struct RecordingOverlay: View {
         self.armedSmartMode = armedSmartMode
         self.controllerID = controllerID
         self.metrics = metrics
-        self.layout = layout ?? metrics.layout(for: metrics.columnMaxWidth ?? 0)
+        self.layout = layout ?? metrics.layout(for: 0)
         self.panelHeight = panelHeight
         self._timerFontSize = ScaledMetric(wrappedValue: metrics.timerFontSize)
     }
@@ -106,7 +106,7 @@ struct RecordingOverlay: View {
     /// Compact layouts leave first: their height is fixed, and this runs on every animation
     /// tick, so they must not pay for two font lookups they do not use.
     private var waveformHeight: CGFloat {
-        guard metrics.columnMaxWidth != nil else { return metrics.waveformMaxHeight }
+        guard metrics.isDockedPad else { return metrics.waveformMaxHeight }
         return metrics.waveformHeight(
             panelHeight: panelHeight,
             timerLineHeight: UIFont.monospacedSystemFont(ofSize: timerFontSize, weight: .medium).lineHeight.rounded(.up),
@@ -149,7 +149,7 @@ struct RecordingOverlay: View {
                     driver: waveformDriver,
                     barCount: layout.waveformBarCount,
                     barSpacing: layout.waveformBarSpacing,
-                    barWidth: layout.columnMaxWidth == nil ? nil : layout.waveformBarWidth
+                    barWidth: metrics.isDockedPad ? layout.waveformBarWidth : nil
                 )
                 .padding(.horizontal, metrics.waveformHorizontalPadding)
 
@@ -160,11 +160,6 @@ struct RecordingOverlay: View {
             // Footer: varies by state
             footer
         }
-        // On a docked iPad keyboard, cap and centre the recording panel into an
-        // iPad-proportioned column (#1320, K6b). When `columnMaxWidth` is nil (iPhone
-        // and floating iPad), this is a no-op and view identity stays stable across
-        // docking / floating transitions.
-        .frame(maxWidth: layout.columnMaxWidth)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.clear)
         .onAppear {
