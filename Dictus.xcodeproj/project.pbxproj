@@ -299,6 +299,7 @@
 		TF9000001287 /* AudioInputPortNameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001287 /* AudioInputPortNameTests.swift */; };
 		TF9000001039 /* WhatsNewViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001039 /* WhatsNewViewTests.swift */; };
 		TF9000001335 /* GlassCloseLabelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001335 /* GlassCloseLabelTests.swift */; };
+		TF9000001351 /* PaywallPlanRowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001351 /* PaywallPlanRowTests.swift */; };
 		TF9000001247 /* DictationFailureLogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001247 /* DictationFailureLogTests.swift */; };
 		TF9000000391 /* SmartModeFailureCleanupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000391 /* SmartModeFailureCleanupTests.swift */; };
 		TF9000000532 /* RefusedInsertionLiveActivityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000532 /* RefusedInsertionLiveActivityTests.swift */; };
@@ -668,6 +669,7 @@
 		TF9100001287 /* AudioInputPortNameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioInputPortNameTests.swift; sourceTree = "<group>"; };
 		TF9100001039 /* WhatsNewViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNewViewTests.swift; sourceTree = "<group>"; };
 		TF9100001335 /* GlassCloseLabelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassCloseLabelTests.swift; sourceTree = "<group>"; };
+		TF9100001351 /* PaywallPlanRowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallPlanRowTests.swift; sourceTree = "<group>"; };
 		TF9100001247 /* DictationFailureLogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationFailureLogTests.swift; sourceTree = "<group>"; };
 		TF9100000391 /* SmartModeFailureCleanupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartModeFailureCleanupTests.swift; sourceTree = "<group>"; };
 		TF9100000532 /* RefusedInsertionLiveActivityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RefusedInsertionLiveActivityTests.swift; sourceTree = "<group>"; };
@@ -1289,6 +1291,7 @@
 				TF9100001287 /* AudioInputPortNameTests.swift */,
 				TF9100001039 /* WhatsNewViewTests.swift */,
 				TF9100001335 /* GlassCloseLabelTests.swift */,
+				TF9100001351 /* PaywallPlanRowTests.swift */,
 				TF9100001247 /* DictationFailureLogTests.swift */,
 				TF9100000391 /* SmartModeFailureCleanupTests.swift */,
 				TF9100000532 /* RefusedInsertionLiveActivityTests.swift */,
@@ -1901,6 +1904,7 @@
 				TF9000001287 /* AudioInputPortNameTests.swift in Sources */,
 				TF9000001039 /* WhatsNewViewTests.swift in Sources */,
 				TF9000001335 /* GlassCloseLabelTests.swift in Sources */,
+				TF9000001351 /* PaywallPlanRowTests.swift in Sources */,
 				TF9000001247 /* DictationFailureLogTests.swift in Sources */,
 				TF9000000391 /* SmartModeFailureCleanupTests.swift in Sources */,
 				TF9000000532 /* RefusedInsertionLiveActivityTests.swift in Sources */,

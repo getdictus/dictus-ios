@@ -112,41 +112,25 @@ struct PaywallPlanRow: View {
     let isSelected: Bool
     let select: () -> Void
 
+    /// Whether the row may stack its texts when they do not fit on one line. On an iPad
+    /// at the accessibility text sizes (`body`): a window can be resized to any width.
+    var stacksWhenNarrow = UIDevice.current.userInterfaceIdiom == .pad
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         Button(action: select) {
-            HStack(spacing: 12) {
-                radio
-
-                HStack(spacing: 8) {
-                    Text(title)
-                        .font(.dmSans(.semiBold, size: 17, relativeTo: .body))
-                    if let badge {
-                        Text(verbatim: badge)
-                            .font(.dmSans(.bold, size: 12, relativeTo: .caption))
-                            .foregroundColor(.dictusOnAccent)
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 2)
-                            .background(Color.dictusAccentSurface, in: Capsule())
+            Group {
+                if stacksWhenNarrow && dynamicTypeSize.isAccessibilitySize {
+                    // Measured on the real texts, so a longer language or currency
+                    // stacks as soon as it needs to.
+                    ViewThatFits(in: .horizontal) {
+                        oneLine
+                        stacked
                     }
+                } else {
+                    oneLine
                 }
-                .lineLimit(1)
-
-                Spacer(minLength: 8)
-
-                VStack(alignment: .trailing, spacing: 1) {
-                    Text(verbatim: price)
-                        .font(.dmSans(.bold, size: 19, relativeTo: .title3))
-                        .lineLimit(1)
-                    if let detail {
-                        detail
-                            .font(.dmSans(.regular, size: 13, relativeTo: .footnote))
-                            .foregroundColor(.secondary)
-                            .lineLimit(1)
-                    }
-                }
-                // The price is what the row exists to compare: it never shrinks
-                // away behind a long plan name.
-                .layoutPriority(1)
             }
             .foregroundColor(.primary)
             .padding(.horizontal, 14)
@@ -161,6 +145,80 @@ struct PaywallPlanRow: View {
         .buttonStyle(GlassPressStyle(pressedScale: 0.97))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : [.isButton])
+    }
+
+    private var oneLine: some View {
+        HStack(spacing: 12) {
+            radio
+
+            HStack(spacing: 8) {
+                titleText
+                badgeLabel
+            }
+            .lineLimit(1)
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 1) {
+                priceText
+                    .lineLimit(1)
+                detailText
+                    .lineLimit(1)
+            }
+            // The price is what the row exists to compare: it never shrinks
+            // away behind a long plan name.
+            .layoutPriority(1)
+        }
+    }
+
+    /// Name, badge, price and detail one under the other, each free to wrap.
+    private var stacked: some View {
+        HStack(spacing: 12) {
+            radio
+
+            VStack(alignment: .leading, spacing: 4) {
+                titleText
+                badgeLabel
+                priceText
+                detailText
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 12)
+    }
+
+    private var titleText: some View {
+        Text(title)
+            .font(.dmSans(.semiBold, size: 17, relativeTo: .body))
+    }
+
+    @ViewBuilder
+    private var badgeLabel: some View {
+        if let badge {
+            Text(verbatim: badge)
+                .font(.dmSans(.bold, size: 12, relativeTo: .caption))
+                .foregroundColor(.dictusOnAccent)
+                .padding(.horizontal, 7)
+                .padding(.vertical, 2)
+                .background(Color.dictusAccentSurface, in: Capsule())
+        }
+    }
+
+    private var priceText: some View {
+        Text(verbatim: price)
+            .font(.dmSans(.bold, size: 19, relativeTo: .title3))
+    }
+
+    @ViewBuilder
+    private var detailText: some View {
+        if let detail {
+            detail
+                .font(.dmSans(.regular, size: 13, relativeTo: .footnote))
+                .foregroundColor(.secondary)
+        }
     }
 
     private var shape: RoundedRectangle {
