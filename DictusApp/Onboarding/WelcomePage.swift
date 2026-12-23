@@ -218,12 +218,28 @@ private struct IntroScenePage: View {
     let showsCaption: Bool
 
     var body: some View {
+        // The caption alone, scrolling, when the text leaves no room for the art: in a short
+        // window at a large text size it pushed Get started off the card (#1352).
+        ViewThatFits(in: .vertical) {
+            artAndCaption
+            ScrollView {
+                IntroCaption(scene: scene)
+                    .padding(.vertical, 16)
+                    .padding(.horizontal, OnboardingMetrics.horizontalPadding)
+            }
+        }
+        // One element for VoiceOver: the headline and the subtitle, read together.
+        .accessibilityElement(children: .combine)
+    }
+
+    private var artAndCaption: some View {
         VStack(spacing: 0) {
             // The art takes the height the text leaves, and shrinks on a small screen
             // rather than pushing the text off it. 330 pt wide at most: the art area the
             // scenes were framed for (#667).
             IntroVideoView(scene: scene, isCurrent: isCurrent)
-                .frame(maxWidth: 330, maxHeight: .infinity)
+                // No height of its own: only the text decides whether the page fits.
+                .frame(maxWidth: 330, idealHeight: 0, maxHeight: .infinity)
                 .padding(.top, showsCaption ? 8 : 24)
                 .padding(.bottom, showsCaption ? 0 : 24)
 
@@ -233,8 +249,6 @@ private struct IntroScenePage: View {
                     .padding(.horizontal, OnboardingMetrics.horizontalPadding)
             }
         }
-        // One element for VoiceOver: the headline and the subtitle, read together.
-        .accessibilityElement(children: .combine)
     }
 }
 
