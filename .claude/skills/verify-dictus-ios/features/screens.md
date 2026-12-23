@@ -88,6 +88,10 @@ Captures are in [`docs/agents/screens/`](../../../../docs/agents/screens/), one 
 
 Use the universal build with default settings. Check Welcome, Home, Models, Settings, Appearance and the paywall or Pro hub in portrait and landscape. Change Welcome pages before rotating and check that the same page stays centred. Close the paywall at the upper right. Tile Dictus beside another app, resize it, rotate and relaunch. Check that the entire window, navigation and window controls remain reachable. The separate sidebar experiment is optional.
 
+### iPad onboarding card (#1352)
+
+Every `app.onboarding.*` screen has an iPad form with the same ID: a card upright, a card in two halves turned. The captures linked in the table are the iPhone's. The iPad captures, before and after, are on the `proofs/` branch named in the PR of #1352. See [the checks](onboarding.md#ipad-card-and-return-1352).
+
 ### iPad input (#1245)
 
 Use a hardware keyboard and trackpad with the default tabs, then repeat with the optional sidebar. No input switch is required. See [the iPad recordings, menu and test results](https://github.com/getdictus/dictus-ios/tree/proofs/1324/docs/agents/evidence/1245).
