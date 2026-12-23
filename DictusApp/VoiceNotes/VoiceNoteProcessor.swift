@@ -474,9 +474,8 @@ final class VoiceNoteProcessor: ObservableObject {
     }
 
     /// Settings' "Clear history": the same, for every record, the polish journal and the
-    /// recordings of failed dictations (#933), which go whatever happens to the rest.
+    /// recordings of failed dictations (#933).
     func clearHistory() -> HistoryDeletionFailure? {
-        let recordingsCleared = FailedRecordingStore.shared.deleteAll()
         var journalCleared = true
         let cleared = deleting(reason: "historyCleared") {
             let outcome = try ClearHistory.run(ledger: .shared)
@@ -484,6 +483,7 @@ final class VoiceNoteProcessor: ObservableObject {
             return outcome.withdrawnFromKeyboard
         }
         guard cleared else { return .nothingDeleted }
+        let recordingsCleared = FailedRecordingStore.shared.deleteAll()
         guard journalCleared else {
             log("deleteFailed", "reason=historyCleared error=journalNotCleared")
             return .journalLeft

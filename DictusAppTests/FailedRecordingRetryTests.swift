@@ -112,4 +112,26 @@ final class FailedRecordingRetryTests: XCTestCase {
         XCTAssertEqual(DictationErrorChannel.current, DictationFailureMessage.unexplainedFailure)
         XCTAssertTrue(store.recordings.isEmpty)
     }
+
+    /// A keyboard on screen types whatever `lastTranscription` holds, into the field open now.
+    func testTheTextOfARetryStaysInTheApp() {
+        AppGroup.defaults.removeObject(forKey: SharedKeys.lastTranscription)
+        for (run, inAppGroup) in [(DictationRun(retrying: "a.wav"), nil), (DictationRun(), "Bonjour.")] {
+            coordinator.dictationRun = run
+            coordinator.finishInApp(
+                outcome: PolishOutcome(text: "Bonjour."),
+                transcript: DictationTranscript(engine: "Bonjour.", corrected: "Bonjour."),
+                languagePolicy: TranscriptionLanguagePolicy(
+                    mode: .explicit(.french), keyboardLanguage: .french,
+                    engine: .parakeet, modelIdentifier: "parakeet-tdt-0.6b-v3"
+                ),
+                audioDuration: 3,
+                session: coordinator.dictationGeneration
+            )
+            XCTAssertEqual(coordinator.lastResult?.trimmingCharacters(in: .whitespaces), "Bonjour.")
+            XCTAssertEqual(AppGroup.defaults.string(forKey: SharedKeys.lastTranscription)?
+                .trimmingCharacters(in: .whitespaces), inAppGroup)
+        }
+        AppGroup.defaults.removeObject(forKey: SharedKeys.lastTranscription)
+    }
 }

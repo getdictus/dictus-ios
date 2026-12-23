@@ -35,7 +35,8 @@ extension DictationCoordinator {
                 component: "FailedRecording", instanceID: "store",
                 action: run.failedRecordingID == nil ? "notKept" : "kept", details: "seconds=\(Int(seconds))"))
         }
-        guard run.failedRecordingID != nil else { return sentence }
+        // Asked of the store: a retried recording can expire while it is being retried.
+        guard FailedRecordingStore.shared.recordings.contains(where: { $0.id == run.failedRecordingID }) else { return sentence }
         // A model that is missing or will not load names what to do about it, which the user
         // needs before any retry. The recording is on Home either way.
         if let speechError = error as? SpeechModelError, !speechError.isLoadAbandoned { return sentence }

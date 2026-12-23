@@ -48,15 +48,17 @@ public final class FailedRecordingStore: ObservableObject {
     public func keep(_ samples: [Float], now: Date = Date()) -> FailedRecording? {
         guard let directory, !samples.isEmpty else { return nil }
         let name = "\(UUID().uuidString).wav"
-        var url = directory.appendingPathComponent(name)
+        var folder = directory
+        let url = directory.appendingPathComponent(name)
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            // Audio has no place in a backup. On the folder, before any file is in it.
+            var excluded = URLResourceValues()
+            excluded.isExcludedFromBackup = true
+            try folder.setResourceValues(excluded)
             try PCM16Wave.encode(samples).write(to: url, options: .atomic)
-            // The date is the file's own, and audio has no place in an iCloud backup.
-            var values = URLResourceValues()
-            values.isExcludedFromBackup = true
-            values.contentModificationDate = now
-            try url.setResourceValues(values)
+            // The recording's date is its file's.
+            try FileManager.default.setAttributes([.modificationDate: now], ofItemAtPath: url.path)
         } catch {
             try? FileManager.default.removeItem(at: url)
             PersistentLog.log(.diagnosticProbe(
@@ -67,7 +69,8 @@ public final class FailedRecordingStore: ObservableObject {
         reload()
         while recordings.count > Self.maxCount,
               let shortest = recordings.min(by: { $0.durationSeconds < $1.durationSeconds }) {
-            delete(shortest.id)
+            // A file that will not go would be picked again, forever.
+            guard delete(shortest.id) else { break }
         }
         return recordings.first { $0.id == name }
     }
@@ -79,17 +82,32 @@ public final class FailedRecordingStore: ObservableObject {
         return PCM16Wave.decode(data)
     }
 
-    public func delete(_ id: FailedRecording.ID) {
-        guard let directory else { return }
-        try? FileManager.default.removeItem(at: directory.appendingPathComponent(id))
-        reload()
+    /// Returns whether the file is gone.
+    @discardableResult
+    public func delete(_ id: FailedRecording.ID) -> Bool {
+        guard let directory else { return false }
+        defer { reload() }
+        return remove(directory.appendingPathComponent(id))
     }
 
     /// Delete every recording. Returns whether none is left.
+    ///
+    /// The folder and not the files listed: a folder that cannot be read lists none, and
+    /// "nothing left" must not be said of it.
     @discardableResult
     public func deleteAll() -> Bool {
-        recordings.forEach { delete($0.id) }
-        return recordings.isEmpty
+        guard let directory else { return true }
+        defer { reload() }
+        return remove(directory)
+    }
+
+    private func remove(_ url: URL) -> Bool {
+        do {
+            try FileManager.default.removeItem(at: url)
+            return true
+        } catch {
+            return (error as? CocoaError)?.code == .fileNoSuchFile
+        }
     }
 
     /// Delete what outlived `lifetime`. Called at launch and on every return to the app.

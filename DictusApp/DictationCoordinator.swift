@@ -427,6 +427,8 @@ class DictationCoordinator: ObservableObject {
         }
         if let pending = PendingDictationChannel.current, pending.isExpired() {
             PendingDictationChannel.clear()
+            // As the keyboard does with one it finds expired itself (#933).
+            RecoveredTranscriptionChannel.note(.refused(pending.raw))
             PersistentLog.log(.polishHandoff(step: "swept", outcome: "expired", chars: pending.raw.count))
         }
         // The text the keyboard could not type (#881), on the "Last transcription" card
@@ -2099,6 +2101,7 @@ extension DictationCoordinator {
         run.isOver = true
         dictationRun = run
         let kept = failureMessage(for: error, of: run)
+        run.samples = []
         return run.failedRecordingID == nil ? message : kept
     }
 

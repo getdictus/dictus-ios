@@ -88,9 +88,8 @@ final class FailedRecordingStoreTests: XCTestCase {
     func testAudioIsKeptOutOfBackups() throws {
         let store = FailedRecordingStore(directory: directory)
         store.keep(seconds(1))
-        let file = directory.appendingPathComponent(try XCTUnwrap(store.recordings.first?.id))
 
-        XCTAssertEqual(try file.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
+        XCTAssertEqual(try XCTUnwrap(directory).resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
     }
 
     func testAnEmptyRecordingOrAnUnreachableDirectoryKeepsNothing() {
@@ -104,5 +103,22 @@ final class FailedRecordingStoreTests: XCTestCase {
         store.keep(seconds(1))
         XCTAssertTrue(store.deleteAll())
         XCTAssertTrue(FailedRecordingStore(directory: directory).recordings.isEmpty)
+        XCTAssertTrue(store.deleteAll(), "nothing to delete is not a failure")
+    }
+
+    /// A folder that refuses deletion: the eviction must end, and a clear must not claim success.
+    func testAFileThatCannotBeDeletedNeitherHangsNorCountsAsDeleted() throws {
+        let store = FailedRecordingStore(directory: directory)
+        for _ in 0..<FailedRecordingStore.maxCount { store.keep(seconds(1)) }
+        // Immutable, the shortest: the eviction picks it first.
+        let stuck = directory.appendingPathComponent(try XCTUnwrap(store.keep(seconds(2))?.id))
+        for recording in store.recordings where recording.id != stuck.lastPathComponent { store.delete(recording.id) }
+        try FileManager.default.setAttributes([.immutable: true], ofItemAtPath: stuck.path)
+        defer { try? FileManager.default.setAttributes([.immutable: false], ofItemAtPath: stuck.path) }
+
+        for _ in 0..<FailedRecordingStore.maxCount { store.keep(seconds(3)) }
+
+        XCTAssertEqual(store.recordings.count, FailedRecordingStore.maxCount + 1)
+        XCTAssertFalse(store.deleteAll())
     }
 }

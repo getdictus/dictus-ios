@@ -158,8 +158,14 @@ struct RecordingView: View {
                                     // The audio is kept (#933): the same dictation again,
                                     // without having to say it again.
                                     Button("Try again") {
-                                        showError = false
                                         coordinator.retryFailedRecording(recording)
+                                        // Still `.failed` when the file could not be read: no
+                                        // status change will bring the new sentence.
+                                        if coordinator.status == .failed {
+                                            handleStatusChange(.failed)
+                                        } else {
+                                            showError = false
+                                        }
                                     }
                                     .font(.dictusBody)
                                     .foregroundColor(.dictusAccent)

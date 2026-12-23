@@ -176,15 +176,22 @@ extension DictationCoordinator {
             TranscriptionHistoryStore.shared.recordMeasuredLanguage(id: saved.id, rawText: transcript.text)
         }
         status = .ready
-        defaults.set(finalText, forKey: SharedKeys.lastTranscription)
-        defaults.set(Date().timeIntervalSince1970, forKey: SharedKeys.lastTranscriptionTimestamp)
+        // A retry's text stays in the app (#933): a keyboard on screen types whatever it finds
+        // here, and the field open now is not the one these words were said for.
+        let isRetry = dictationRun?.isRetry == true
+        if isRetry {
+            defaults.removeObject(forKey: SharedKeys.lastTranscription)
+        } else {
+            defaults.set(finalText, forKey: SharedKeys.lastTranscription)
+            defaults.set(Date().timeIntervalSince1970, forKey: SharedKeys.lastTranscriptionTimestamp)
+        }
         defaults.set(DictationStatus.ready.rawValue, forKey: SharedKeys.dictationStatus)
         // Not a hand-off, and the absence of the policy blob is what says so.
         clearHandOffKeys()
         defaults.synchronize()
 
         DarwinNotificationCenter.post(DarwinNotificationName.statusChanged)
-        DarwinNotificationCenter.post(DarwinNotificationName.transcriptionReady)
+        if !isRetry { DarwinNotificationCenter.post(DarwinNotificationName.transcriptionReady) }
         LiveActivityManager.shared.endWithResult(preview: finalText)
         // An in-app dictation is over once its text is written (#380).
         releaseWarmStateIfImmediate(after: "inAppResult")
