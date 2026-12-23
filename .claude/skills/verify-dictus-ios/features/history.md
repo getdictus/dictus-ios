@@ -33,6 +33,26 @@
 .claude/skills/verify-dictus-ios/scripts/drive.sh tap-label Fermer
 ```
 
+### A row opens from its blank part (#1331)
+
+Tap to the right of the text, never on it: the text answered even while the rest of the row did not. Run it on an iPhone and on an iPad. No recording needed: seed one record while the app is stopped.
+
+```bash
+# iPad: DICTUS_VERIFY_DEVICE_TYPE=com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB before launch.sh
+D=.claude/skills/verify-dictus-ios/scripts/drive.sh
+.claude/skills/verify-dictus-ios/scripts/launch.sh --skip-onboarding   # then export DICTUS_VERIFY_RUN from its READY line
+source <(grep -E '^(UDID|GROUP_DIR)=' "$DICTUS_VERIFY_RUN/run.env")
+xcrun simctl terminate "$UDID" com.pivi.dictus
+echo '[{"id":"6F1B2C3D-0000-4000-8000-000000001331","text":"Rappeler le garage demain matin.","language":"fr","durationSeconds":4,"createdAt":"2026-12-21T09:10:00Z","sttProvider":"PK"}]' > "$GROUP_DIR/transcription_history.json"
+$D set-default dictus.debugProEntitlementForced -bool YES              # relaunches the app
+$D tap-label "Commencer mon essai gratuit"                             # only if the trial announcement is up
+$D tap-label Historique
+axe tap -x 330 -y 185 --udid "$UDID"                                   # iPhone 17; iPad Pro 13-inch in portrait: -x 650 -y 530
+$D wait-label Copier                                                   # the detail is open
+```
+
+The points are for the first row of the default sheet. Elsewhere, read the row's frame with `axe describe-ui`. Swiping left from the same point must still show « Supprimer », and a long press there « Copier » / « Supprimer ». Before and after captures: [`proofs/1331`](https://github.com/getdictus/dictus-ios/tree/proofs/1331/proofs/1331).
+
 ### Clear history empties the polish journal (#906)
 
 No recording needed: seed the two App Group files while the app is terminated, then clear from Réglages. A run of this recipe, before and after the fix, is in `docs/agents/evidence/906/`.
