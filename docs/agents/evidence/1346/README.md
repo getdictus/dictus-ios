@@ -9,3 +9,10 @@ Simulators, French. Before: develop `a9860871`, default settings. After: app cod
 - `pro13-after-prohub-from-sidebar`: the Pro row at the foot of the sidebar, tapped.
 
 The history is made-up data. No model was downloaded: the « Small » model is only marked as present.
+
+## Window width changes (review of `90d82451`)
+
+iPad mini, iOS 26.5. `resize-before-*`: app code of `90d82451`. `resize-after-*`: the fix.
+
+1. Settings, Clavier, Sons in the full window. 2. The window narrowed: before, back to the list; after, Sons is still open. 3. Widened again: before, Clavier; after, Sons.
+4. The History sheet in the narrow window. 5. Widened: before, the sheet stays over the tabs; after, the Historique tab.
