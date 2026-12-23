@@ -1,7 +1,7 @@
 import XCTest
 @testable import DictusApp
 
-/// Which frame the onboarding takes in a window, and how large its card is (#1352).
+/// Which frame the onboarding takes in a window, and how large its card is, and what Return does there (#1352).
 final class OnboardingLayoutTests: XCTestCase {
     private let miniUpright = CGSize(width: 744, height: 1133)
     private let miniTurned = CGSize(width: 1133, height: 744)
@@ -29,5 +29,16 @@ final class OnboardingLayoutTests: XCTestCase {
             OnboardingLayout.split.size(in: CGSize(width: 1133, height: 340)),
             CGSize(width: 880, height: 308)
         )
+    }
+
+    /// A held Return repeats on each page it opens; only its first press may continue.
+    func testAHeldReturnCountsOnce() {
+        let key = OnboardingReturnKey()
+        XCTAssertTrue(key.isNewPress(at: 10))
+        XCTAssertFalse(key.isNewPress(at: 10.5))
+        for repeatIndex in 1...40 {
+            XCTAssertFalse(key.isNewPress(at: 10.5 + Double(repeatIndex) * 0.1))
+        }
+        XCTAssertTrue(key.isNewPress(at: 15.5))
     }
 }

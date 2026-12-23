@@ -105,6 +105,9 @@ struct OnboardingView: View {
     /// change what `ModelOfferPage.isShown` reads, and the page must stay up through both.
     @State private var showsModelOffer = ModelOfferPage.isShown
 
+    /// Return on a hardware keyboard, shared by every page's primary button (#1352).
+    @State private var returnKey = OnboardingReturnKey()
+
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     /// Reset when the first dictation is left, so Home does not open on its transcription.
@@ -147,7 +150,7 @@ struct OnboardingView: View {
             .background { OnboardingBackdrop(layout: layout).ignoresSafeArea() }
         }
         // Return on a hardware keyboard presses the step's primary button (#1352).
-        .environment(\.onboardingReturnContinues, true)
+        .environment(\.onboardingReturnKey, returnKey)
         .alert(keepOpenWarningTitle, isPresented: keepOpenWarning) {
             Button("Got it") {}
         } message: {

@@ -65,8 +65,8 @@ private struct OnboardingLayoutKey: EnvironmentKey {
     static let defaultValue = OnboardingLayout.page
 }
 
-private struct OnboardingReturnContinuesKey: EnvironmentKey {
-    static let defaultValue = false
+private struct OnboardingReturnKeyKey: EnvironmentKey {
+    static let defaultValue: OnboardingReturnKey? = nil
 }
 
 extension EnvironmentValues {
@@ -77,11 +77,32 @@ extension EnvironmentValues {
         set { self[OnboardingLayoutKey.self] = newValue }
     }
 
-    /// Whether Return on a hardware keyboard presses the primary button (#1352). Off
-    /// outside the onboarding, where `OnboardingPrimaryButton` is also used.
-    var onboardingReturnContinues: Bool {
-        get { self[OnboardingReturnContinuesKey.self] }
-        set { self[OnboardingReturnContinuesKey.self] = newValue }
+    /// Return on a hardware keyboard presses the primary button (#1352). nil outside the
+    /// onboarding, where `OnboardingPrimaryButton` is also used.
+    var onboardingReturnKey: OnboardingReturnKey? {
+        get { self[OnboardingReturnKeyKey.self] }
+        set { self[OnboardingReturnKeyKey.self] = newValue }
+    }
+}
+
+// MARK: - Return key
+
+/// Tells a press of Return from the repeats of a held one (#1352).
+///
+/// WHY: a held key sends its shortcut again and again, and each new page has a Continue
+/// for it to press. Held for 0.6 s, Return ran past two screens. Owned by `OnboardingView`,
+/// because the press and its repeats land on different pages.
+final class OnboardingReturnKey {
+    /// Longer than the pause iOS makes before a held key starts repeating.
+    private static let quietTime: TimeInterval = 0.6
+    private var lastSeen: TimeInterval?
+
+    /// True for a press, false for a repeat. Every repeat restarts the wait, so a key held
+    /// for ten seconds still counts once.
+    func isNewPress(at now: TimeInterval = ProcessInfo.processInfo.systemUptime) -> Bool {
+        defer { lastSeen = now }
+        guard let lastSeen else { return true }
+        return now - lastSeen > Self.quietTime
     }
 }
 
