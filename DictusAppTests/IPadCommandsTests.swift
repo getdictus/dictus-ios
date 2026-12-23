@@ -5,12 +5,12 @@ import DictusCore
 
 @MainActor
 final class IPadCommandsTests: XCTestCase {
-    func testFindFromSettingsOpensHomeSheetOrSidebarColumn() {
-        for sidebar in [false, true] {
+    func testFindFromSettingsOpensHomeSheetOrHistoryTab() {
+        for hasHistoryTab in [false, true] {
             var navigation = TabNavigation(tab: 2)
-            navigation.perform(.find, sidebar: sidebar, history: .open)
-            XCTAssertEqual(navigation.tab, sidebar ? SidebarNavigationView.historyTab : 0)
-            XCTAssertEqual(navigation.historySheet, !sidebar)
+            navigation.perform(.find, hasHistoryTab: hasHistoryTab, history: .open)
+            XCTAssertEqual(navigation.tab, hasHistoryTab ? TabNavigation.historyTab : 0)
+            XCTAssertEqual(navigation.historySheet, !hasHistoryTab)
             XCTAssertTrue(navigation.searchRequested)
         }
     }
@@ -18,7 +18,7 @@ final class IPadCommandsTests: XCTestCase {
     func testFindCannotRevealLockedOrHiddenHistory() {
         for entry in [HistoryEntryPoint.locked, .hidden] {
             var navigation = TabNavigation(tab: 1)
-            navigation.perform(.find, sidebar: true, history: entry)
+            navigation.perform(.find, hasHistoryTab: true, history: entry)
             XCTAssertEqual(navigation.tab, 1)
             XCTAssertFalse(navigation.historySheet)
             XCTAssertFalse(navigation.searchRequested)
@@ -27,7 +27,7 @@ final class IPadCommandsTests: XCTestCase {
 
     func testDismissingHistoryCancelsFindBeforeManualReopen() {
         var navigation = TabNavigation(historySheet: true)
-        navigation.perform(.find, sidebar: false, history: .open)
+        navigation.perform(.find, hasHistoryTab: false, history: .open)
         XCTAssertTrue(navigation.searchRequested)
         navigation.historySheet = false
         navigation.historySheet = true
@@ -38,7 +38,7 @@ final class IPadCommandsTests: XCTestCase {
         let tabs: [TabNavigation.Shortcut] = [.home, .models, .settings]
         for (index, shortcut) in tabs.enumerated() {
             var navigation = TabNavigation(historySheet: true, searchRequested: true)
-            navigation.perform(shortcut, sidebar: false, history: .open)
+            navigation.perform(shortcut, hasHistoryTab: false, history: .open)
             XCTAssertEqual(navigation.tab, index)
             XCTAssertFalse(navigation.historySheet)
             XCTAssertFalse(navigation.searchRequested)

@@ -134,7 +134,7 @@ struct SettingsView: View {
 
     /// The page beside this list in the iPad's two columns (#1176), or nil in the single
     /// column every iPhone draws. Set, a row that opens a page selects it instead of
-    /// pushing it (`SidebarNavigationView`).
+    /// pushing it (`SettingsColumnsView`).
     private let columnSelection: Binding<SettingsPage>?
 
     init(columnSelection: Binding<SettingsPage>? = nil) {
@@ -364,8 +364,9 @@ struct SettingsView: View {
 
             // The switches of features under test (#1203): Debug and TestFlight builds only,
             // never the App Store one (`ExperimentsMenu`, which hides it on any doubt). Its own
-            // section, out of Keyboard: several of its switches are not the keyboard's.
-            if ExperimentsMenu.isVisibleInThisApp {
+            // section, out of Keyboard: several of its switches are not the keyboard's. No row
+            // either while the page would open empty.
+            if ExperimentsMenu.isVisibleInThisApp && KeyboardExperimentsView.hasSwitches {
                 Section {
                     pageRow("Experiments", opens: .experiments)
                         .accessibilityIdentifier("settings.experiments")

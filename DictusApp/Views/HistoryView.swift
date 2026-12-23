@@ -34,12 +34,11 @@ struct HistoryView: View {
     /// navigation bars, and the back button already is the way out.
     var isPushed = false
 
-    /// The record shown beside the list, when this screen is a column of the iPad sidebar
-    /// layout (#1179) rather than a sheet or a push. Nil everywhere else.
+    /// The record shown beside the list, when this screen is a column of the iPad's
+    /// History tab (#1179) rather than a sheet or a push. Nil everywhere else.
     ///
-    /// WHY a binding the sidebar owns: the record is drawn in the next column, which is the
-    /// sidebar's, and the choice has to outlive this view when the user goes to another
-    /// screen and comes back, as Settings' page does (#1176). A row writes the choice; the
+    /// WHY a binding `HistoryColumnsView` owns: the record is drawn in the next column, which
+    /// is that view's. A row writes the choice; the
     /// binding reads back the record actually shown (`HistoryColumnSelection`), which is the
     /// one highlighted.
     var columnSelection: Binding<UUID?>?
@@ -75,7 +74,7 @@ struct HistoryView: View {
     @ViewBuilder
     private var historyScreen: some View {
         // A column has no stack of its own either: the split view gives it its bar, and the
-        // sidebar, not a close chevron, is the way back to Home.
+        // tabs, not a close chevron, are the way back to Home.
         if isPushed || columnSelection != nil {
             content
         } else {
@@ -390,11 +389,11 @@ struct HistoryRecordDetail: View {
 
 // MARK: - Opening the column
 
-/// Opens History as a column of the iPad sidebar layout (#1179), in place of Home's sheet.
+/// Opens the History tab of a wide iPad window (#1346), in place of Home's sheet.
 ///
-/// WHY AN ENVIRONMENT VALUE: Home's hint and swipe are what open History, and only the
-/// sidebar can show it as a column. The sidebar installs this around Home; everywhere else
-/// (every iPhone, a compact window, the switch off) it is nil and Home opens today's sheet.
+/// WHY AN ENVIRONMENT VALUE: Home's hint and swipe are what open History, and only
+/// `MainTabView` can change tab. It installs this around Home in a wide window; everywhere
+/// else (every iPhone, a compact window) it is nil and Home opens the sheet.
 struct OpenHistoryColumnAction {
     let open: () -> Void
 

@@ -88,7 +88,7 @@ struct SoundSettingsView: View {
 
     /// The event a picker chooses the sound of (#1176). Pushed as a value rather than a
     /// view so that the stack holding it can be emptied: the iPad's Settings column does,
-    /// when another page is chosen beside the list (`SidebarNavigationView`).
+    /// when another page is chosen beside the list (`SettingsColumnsView`).
     enum SoundEvent: Hashable {
         case start
         case end

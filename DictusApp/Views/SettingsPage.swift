@@ -13,7 +13,8 @@ enum SettingsPage: Hashable {
     /// The Pro accent colour (#1186), listed on every build.
     case appearance
     /// The switches of features under test (#1203), listed in Debug and TestFlight builds only
-    /// (`ExperimentsMenu`).
+    /// (`ExperimentsMenu`), and only while the page has a switch
+    /// (`KeyboardExperimentsView.hasSwitches`).
     case experiments
     case whatsNew
     case licenses

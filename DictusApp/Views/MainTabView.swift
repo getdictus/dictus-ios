@@ -1,16 +1,22 @@
 // DictusApp/Views/MainTabView.swift
-// Root navigation container with 3 tabs and full-screen recording overlay.
+// Root navigation container: the tabs (a sidebar on a wide iPad) and the recording overlay.
 import SwiftUI
 import StoreKit
 import DictusCore
 
-/// Root view presenting the 3-tab navigation structure.
+/// Root view presenting the tab navigation: Home, Models and Settings, plus History in a wide
+/// iPad window.
 ///
 /// WHY TabView instead of NavigationStack:
 /// The app has 3 distinct sections (Home, Models, Settings) that the user should be able
 /// to switch between freely. A TabView provides standard iOS navigation for this pattern.
 /// Each tab wraps its content in its own NavigationStack so push navigation works
 /// independently per tab.
+///
+/// WHY `.sidebarAdaptable` (#1346, iPad plan #783): one `TabView` for every window. iPadOS draws
+/// it as a sidebar in landscape and as a tab bar at the top in portrait; a compact window and
+/// every iPhone get the tab bar at the bottom. The tabs stay the same views when
+/// the sidebar comes and goes, so a rotation never sends the user back to a tab's root.
 ///
 /// WHY ZStack overlay for RecordingView:
 /// When dictation is active, the recording UI must cover the entire screen INCLUDING
@@ -34,7 +40,7 @@ struct MainTabView: View {
     private func navigate(_ shortcut: TabNavigation.Shortcut) {
         // Leave onboarding, paywalls and unrelated sheets in charge of their own input.
         guard navigation.historySheet || !ReviewPromptTrigger.somethingIsPresented else { return }
-        navigation.perform(shortcut, sidebar: usesSidebar, history: HistoryAvailability.entryPoint)
+        navigation.perform(shortcut, hasHistoryTab: isWide, history: HistoryAvailability.entryPoint)
     }
 
     /// In-memory flag: true after the first URL has been handled in this process.
@@ -101,20 +107,18 @@ struct MainTabView: View {
 
     @Environment(\.scenePhase) private var scenePhase
 
-    /// The « iPad layout » experiment (#1174), off by default. The stored value only: it acts
-    /// through `usesSidebar`, which reads it at its default in the App Store build (#1203).
-    @AppStorage(SidebarNavigationView.experimentKey, store: UserDefaults(suiteName: AppGroup.identifier))
-    private var iPadLayoutExperiment = false
-
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
-    /// Whether the root navigation is the sidebar rather than the tab bar: never on an
-    /// iPhone or in a compact iPad window (`AdaptiveLayout.isWide`).
-    private var usesSidebar: Bool {
-        SidebarNavigationView.isUsed(
-            experimentOn: ExperimentsMenu.value(iPadLayoutExperiment, default: false, on: .current),
-            horizontalSizeClass: horizontalSizeClass
-        )
+    /// Whether the window takes the iPad layout: a History tab, and Settings in columns.
+    /// Never on an iPhone or in a compact iPad window (`AdaptiveLayout.isWide`).
+    private var isWide: Bool { AdaptiveLayout.isWide(horizontalSizeClass) }
+
+    /// The History tab: wherever Home offers the history open (`HistoryEntryPoint.open`), and
+    /// for as long as History is on screen, so a subscription that lapses there does not take
+    /// the tab from under the user. Locked, Home's hint opens the paywall as on an iPhone;
+    /// hidden, nothing in the app names History (#236).
+    private var showsHistoryTab: Bool {
+        isWide && (historyIsOpen || navigation.tab == TabNavigation.historyTab)
     }
 
     /// Seeds the presentation state from the URL this process was launched with (issue #264).
@@ -253,27 +257,76 @@ struct MainTabView: View {
             && voiceNotes.presentation == nil
     }
 
-    /// The voice note sheet's presentation in the tab bar layout: the processor's request,
-    /// held back while the preparation screen or the cold-start overlay replaces the tabs, so
+    /// The voice note sheet's presentation: the processor's request, held back while the preparation screen or the cold-start overlay replaces the tabs, so
     /// the sheet is never shown over either. Behind the preparation screen the request waits,
     /// and the note opens when the screen closes (#1295). The cold-start overlay ends only
     /// when the app goes to the background; the processor holds a request never shown across
     /// that, and the note opens on the next return (`VoiceNoteProcessor.appWentToBackground`,
     /// #1298).
-    private var tabBarVoiceNotePresentation: Binding<VoiceNoteStackRequest?> {
+    private var voiceNotePresentation: Binding<VoiceNoteStackRequest?> {
         Binding(
-            get: { preparation == nil && !isColdStartMode && !usesSidebar ? voiceNotes.presentation : nil },
+            get: { preparation == nil && !isColdStartMode ? voiceNotes.presentation : nil },
             set: { voiceNotes.presentation = $0 }
         )
     }
 
-    /// The voice note sheet's presentation, read from and written back to the
-    /// processor, which is what the Live Activity link and the cold path set.
-    private var voiceNotePresentation: Binding<VoiceNoteStackRequest?> {
-        Binding(
-            get: { voiceNotes.presentation },
-            set: { voiceNotes.presentation = $0 }
-        )
+    /// The tabs. The screens keep the accent's text tone; only the tab bar takes
+    /// `dictusTabSelected` (#1248).
+    private var tabs: some View {
+        TabView(selection: $navigation.tab) {
+            // Tab 0: Home dashboard
+            NavigationStack {
+                HomeView(modelManager: modelManager, showHistory: $navigation.historySheet)
+            }
+            // Home's hint and swipe open the History tab where there is one, not the sheet.
+            .environment(\.openHistoryColumn, isWide ? OpenHistoryColumnAction {
+                navigation.tab = TabNavigation.historyTab
+            } : nil)
+            .tint(.dictusAccent)
+            .tabItem {
+                Label("Home", systemImage: "house.fill")
+            }
+            .tag(0)
+
+            if showsHistoryTab {
+                HistoryColumnsView()
+                    .tint(.dictusAccent)
+                    .tabItem {
+                        Label("History", systemImage: ProFeature.history.icon)
+                    }
+                    .tag(TabNavigation.historyTab)
+            }
+
+            // Tab 1: Model management
+            NavigationStack {
+                ModelManagerView(modelManager: modelManager)
+            }
+            .tint(.dictusAccent)
+            .tabItem {
+                Label("Models", systemImage: "cpu")
+            }
+            .tag(1)
+
+            // Tab 2: Settings
+            Group {
+                if isWide {
+                    SettingsColumnsView()
+                } else {
+                    NavigationStack {
+                        SettingsView()
+                    }
+                }
+            }
+            .tint(.dictusAccent)
+            .tabItem {
+                Label("Settings", systemImage: "gearshape.fill")
+            }
+            .tag(2)
+        }
+        .modifier(AdaptiveSidebar(showsPaywall: $showsPaywall))
+        // The selected tab: the Pro colour, or the label colour with one line
+        // (`Color.dictusTabSelectedFollowsAccent`, #1248).
+        .tint(.dictusTabSelected)
     }
 
     var body: some View {
@@ -300,56 +353,8 @@ struct MainTabView: View {
                         if let request { voiceNotes.swipeBackOverlayBlocked(request) }
                     }
             } else {
-                // Main navigation (normal launch path): the tab bar, or on an iPad in a wide
-                // window with the « iPad layout » experiment on, a sidebar (#1174). The tab bar
-                // is untouched; every presentation below hangs off whichever is drawn.
-                Group {
-                    if usesSidebar {
-                        SidebarNavigationView(
-                            modelManager: modelManager,
-                            selectedTab: $navigation.tab,
-                            showsPaywall: $showsPaywall,
-                            voiceNotePresentation: voiceNotePresentation
-                        )
-                    } else {
-                        TabView(selection: $navigation.tab) {
-                            // Tab 0: Home dashboard
-                            NavigationStack {
-                                HomeView(modelManager: modelManager, showHistory: $navigation.historySheet)
-                            }
-                            // The screens keep the accent's text tone; only the tab bar takes
-                            // `dictusTabSelected` (#1248).
-                            .tint(.dictusAccent)
-                            .tabItem {
-                                Label("Home", systemImage: "house.fill")
-                            }
-                            .tag(0)
-
-                            // Tab 1: Model management
-                            NavigationStack {
-                                ModelManagerView(modelManager: modelManager)
-                            }
-                            .tint(.dictusAccent)
-                            .tabItem {
-                                Label("Models", systemImage: "cpu")
-                            }
-                            .tag(1)
-
-                            // Tab 2: Settings
-                            NavigationStack {
-                                SettingsView()
-                            }
-                            .tint(.dictusAccent)
-                            .tabItem {
-                                Label("Settings", systemImage: "gearshape.fill")
-                            }
-                            .tag(2)
-                        }
-                        // The selected tab: the Pro colour, or the label colour with one
-                        // line (`Color.dictusTabSelectedFollowsAccent`, #1248).
-                        .tint(.dictusTabSelected)
-                    }
-                }
+                // Main navigation (normal launch path). Every presentation below hangs off it.
+                tabs
                 .tint(.dictusAccent)
                 .environment(\.historySearchRequested, $navigation.searchRequested)
                 .focusedSceneValue(\.navigateDictus, coordinator.status == .idle ? navigate : nil)
@@ -420,26 +425,25 @@ struct MainTabView: View {
         // state is a no-op. It remains the only path for every URL that arrives while the
         // process is already alive.
         .paywallCover(isPresented: $showsPaywall)
-        // The voice note sheet of the tab bar layout (#620). On a background of the ZStack,
-        // which never leaves the tree: hung on the Home stack, it presented in the same
+        // The voice note sheet (#620). On a background of the ZStack, which never leaves the tree: hung on the Home stack, it presented in the same
         // update that rebuilt the tabs after the preparation screen, before the tab bar was
         // in the window, and UIKit refused it for good (#1295; 11 of 45 runs of
         // `VoiceNoteLinkBehindOverlayTests` on a simulator). A background view because the
         // ZStack already carries the paywall's cover: one presentation per view is what
         // SwiftUI honours.
         .background {
-            Color.clear.sheet(item: tabBarVoiceNotePresentation) { request in
+            Color.clear.sheet(item: voiceNotePresentation) { request in
                 VoiceNoteStackView(request: request)
                     // A new request is a new screen, never the previous one kept.
                     .id(request.id)
             }
         }
-        // History is a sidebar screen only (#1179); the tab bar has no tab for it. A window
-        // that narrows on it (Split View, Stage Manager) lands on Home, where History is the
-        // sheet again. On the ZStack, which never leaves the tree, so a narrowing that
-        // happens behind the preparation screen or the cold-start overlay is caught too.
-        .onChange(of: usesSidebar) { _, sidebar in
-            if !sidebar && navigation.tab == SidebarNavigationView.historyTab { navigation.tab = 0 }
+        // Only a wide window has the History tab (#1346). One that narrows on it (Split View,
+        // Stage Manager) lands on Home, where History is the sheet again. On the ZStack, which
+        // never leaves the tree, so a narrowing that happens behind the preparation screen or
+        // the cold-start overlay is caught too.
+        .onChange(of: isWide) { _, wide in
+            if !wide && navigation.tab == TabNavigation.historyTab { navigation.tab = 0 }
         }
         // The Pro accent colour (#1186) is drawn only while Pro is active: a trial that ends
         // or a purchase that lands repaints the app without a relaunch. On the ZStack for the
@@ -612,6 +616,37 @@ struct MainTabView: View {
                 // from replaying the cold-start overlay (issue #264).
                 ColdStartLaunch.clear()
             }
+        }
+    }
+}
+
+/// The tab bar that becomes a sidebar in a wide window, with Dictus Pro as its bottom row
+/// (#1346).
+///
+/// iOS 17 has no such style: an iPad still on it keeps the plain tab bar, with the same tabs.
+private struct AdaptiveSidebar: ViewModifier {
+    /// `MainTabView`'s paywall cover, the one the keyboard's Pro entry opens too.
+    @Binding var showsPaywall: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content
+                .tabViewStyle(.sidebarAdaptable)
+                .tabViewSidebarBottomBar {
+                    // The same gate as Settings' Dictus Pro row.
+                    if ProEntry.isVisible {
+                        Button {
+                            showsPaywall = true
+                        } label: {
+                            Label("Dictus Pro", systemImage: "crown.fill")
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .contentShape(Rectangle())
+                        }
+                        .accessibilityIdentifier("sidebar.dictusPro")
+                    }
+                }
+        } else {
+            content
         }
     }
 }

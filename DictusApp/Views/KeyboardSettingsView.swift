@@ -182,7 +182,7 @@ struct KeyboardSettingsView: View {
 
     /// The pages this one opens (#1176). Pushed as values rather than views so that the
     /// stack holding them can be emptied: the iPad's Settings column does, when another
-    /// page is chosen beside the list (`SidebarNavigationView`).
+    /// page is chosen beside the list (`SettingsColumnsView`).
     enum Page: Hashable {
         case sounds
     }

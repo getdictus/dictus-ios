@@ -2,9 +2,13 @@
 import SwiftUI
 import DictusCore
 
-/// Both navigation layouts share the same tab tags. A search request survives the
+/// The wide and the compact tab bars share the same tab tags. A search request survives the
 /// switch to Home until the sheet's list appears and can focus its search field.
 struct TabNavigation {
+    /// History's tag. Only a wide iPad window has that tab (#1346); elsewhere History is
+    /// Home's sheet.
+    static let historyTab = 3
+
     var tab = 0
     var historySheet = false {
         didSet {
@@ -18,15 +22,15 @@ struct TabNavigation {
     }
 
     @MainActor
-    mutating func perform(_ shortcut: Shortcut, sidebar: Bool, history: HistoryEntryPoint) {
+    mutating func perform(_ shortcut: Shortcut, hasHistoryTab: Bool, history: HistoryEntryPoint) {
         switch shortcut {
         case .home: tab = 0
         case .models: tab = 1
         case .settings: tab = 2
         case .find:
             guard history == .open else { return }
-            tab = sidebar ? SidebarNavigationView.historyTab : 0
-            historySheet = !sidebar
+            tab = hasHistoryTab ? Self.historyTab : 0
+            historySheet = !hasHistoryTab
             searchRequested = true
             return
         }
