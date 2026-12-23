@@ -85,6 +85,9 @@ struct ModelDownloadPage: View {
                             set: { if !$0 { closePreparation() } }
                         )
                     )
+                    // Its slots have fixed heights, 520 pt in all: at full size the ring
+                    // almost touches the split card's edge.
+                    .scaleEffect(layout == .split ? 0.9 : 1)
                     if layout == .split {
                         OnboardingSplitSide {
                             OnboardingHeader(
