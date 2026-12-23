@@ -130,7 +130,9 @@ struct OnboardingReturnContinues: ViewModifier {
                 .keyboardShortcut(.defaultAction)
                 .opacity(0)
                 .allowsHitTesting(false)
-                .accessibilityHidden(true)
+                // Out of the accessibility tree altogether: `accessibilityHidden` leaves a
+                // nameless button that UI tests still find.
+                .accessibilityRepresentation { EmptyView() }
             }
         }
     }
