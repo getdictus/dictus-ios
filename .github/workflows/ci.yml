@@ -21,10 +21,10 @@ on:
 # On develop and main a push run in progress is never cancelled — each push there is a
 # state that has to be checked (a merge, a release) — so a newer run waits for it
 # instead. GitHub keeps one waiting run per group, so of several quick pushes the newest
-# is tested. Pushes have a group of their own (`push-`), so that a dispatch on develop,
+# is tested. Pushes have groups of their own (`push-`, not `branch-`), so that a dispatch on develop,
 # or a pull request from develop, can never cancel or replace one.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'push' && 'push-' || '' }}${{ github.head_ref || github.ref_name }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && 'push' || 'branch' }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
