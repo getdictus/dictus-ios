@@ -1101,6 +1101,9 @@ class DictationCoordinator: ObservableObject {
                 // the back door #414 and #466 closed. With an empty vocabulary the
                 // transcript is handed straight back, which is why this wraps the
                 // call instead of adding a step of its own.
+                #if DEBUG
+                try Self.throwInjectedTranscriptionFailure()
+                #endif
                 run.stage = .transcription
                 var transcript = DictationTranscript.corrected(
                     try await transcriptionService.transcribe(audioSamples: samples, languagePolicy: languagePolicy)
