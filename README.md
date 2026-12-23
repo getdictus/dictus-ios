@@ -89,6 +89,74 @@ The script's last check then ends both runs in `SMOKE FAIL`: it counts the widge
 [2026-12-22T16:35:52Z] INFO    [dictation] <KBD> statusChanged from=requested to=recording source=keyboardState
 ```
 
+## Bluetooth microphone, simulated headset
+
+Same replay with the microphone set to Bluetooth, on `0ad69263` (the PR with develop merged in). "Before" is that commit with the guard turned off.
+
+What differs from the conditions above:
+
+1. `dictus.audioInputPreference` is `bluetooth`.
+2. DictusApp is launched with a throwaway library that makes the simulator report a Bluetooth headset, with a link that takes 1.5 s to come up: [`fake-headset-library.m`](https://github.com/getdictus/dictus-ios/blob/proofs/1329/1329/fake-headset-library.m), written for #1329. It is not in the PR.
+
+Before:
+
+```
+attempt 1: order=iphone result=DROPPED isColdStart=false isEngineDead=true hasBeenActive=true
+```
+
+After:
+
+```
+attempt 1: order=iphone result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true
+attempt 2: order=iphone result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true
+```
+
+Log, before:
+
+```
+[2026-12-23T08:38:01Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-23T08:38:01Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+[2026-12-23T08:38:01Z] WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=523 status=requested
+[2026-12-23T08:38:01Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=false isEngineDead=true hasBeenActive=true
+[2026-12-23T08:38:01Z] INFO    [lifecycle] <APP> coldStartFlagSet active=true context=engine dead
+[2026-12-23T08:38:01Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
+[2026-12-23T08:38:02Z] INFO    [audio] <APP> audioSessionConfigured category=playAndRecord purpose=dictation microphone=bluetooth requestedInput=none route=MicrophoneBuiltIn
+[2026-12-23T08:38:02Z] WARNING [dictation] <APP> dictationDeferred reason=cold start deferred to didBecomeActive, appState=1
+[2026-12-23T08:38:02Z] DEBUG   [audio] <APP> engineDarwinStartReceived appState=1 engineRunning=false
+[2026-12-23T08:38:02Z] WARNING [dictation] <APP> dictationDeferred reason=no engine running, appState=1
+[2026-12-23T08:38:02Z] DEBUG   [audio] <APP> engineDarwinStartReceived appState=1 engineRunning=false
+[2026-12-23T08:38:02Z] WARNING [dictation] <APP> dictationDeferred reason=no engine running, appState=1
+[2026-12-23T08:38:02Z] INFO    [lifecycle] <APP> coldStartRetry keyboardStatus=requested
+[2026-12-23T08:38:02Z] INFO    [audio] <APP> warmStateReleased idleSeconds=0 reason=parkedStartDropped
+[2026-12-23T08:38:02Z] INFO    [audio] <APP> audioHapticsAllowance context=releaseWarmState-parkedStartDropped allowed=true
+[2026-12-23T08:38:06Z] WARNING [dictation] <KBD> watchdogReset source=keyboard staleState=requested
+[2026-12-23T08:38:06Z] INFO    [dictation] <KBD> statusChanged from=requested to=idle source=keyboardState
+```
+
+Log, after (attempt 1). The engine starts once the route is the headset:
+
+```
+[2026-12-23T08:38:01Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-23T08:38:01Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+[2026-12-23T08:38:02Z] WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=524 status=requested
+[2026-12-23T08:38:02Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=false isEngineDead=true hasBeenActive=true
+[2026-12-23T08:38:02Z] INFO    [lifecycle] <APP> coldStartFlagSet active=true context=engine dead
+[2026-12-23T08:38:02Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
+[2026-12-23T08:38:02Z] INFO    [audio] <APP> audioSessionConfigured category=playAndRecord purpose=dictation microphone=bluetooth requestedInput=none route=MicrophoneBuiltIn
+[2026-12-23T08:38:02Z] WARNING [dictation] <APP> dictationDeferred reason=cold start deferred to didBecomeActive, appState=1
+[2026-12-23T08:38:02Z] DEBUG   [audio] <APP> engineDarwinStartReceived appState=1 engineRunning=false
+[2026-12-23T08:38:02Z] WARNING [dictation] <APP> dictationDeferred reason=no engine running, appState=1, start already waiting
+[2026-12-23T08:38:02Z] DEBUG   [audio] <APP> engineDarwinStartReceived appState=1 engineRunning=false
+[2026-12-23T08:38:02Z] WARNING [dictation] <APP> dictationDeferred reason=no engine running, appState=1, start already waiting
+[2026-12-23T08:38:02Z] INFO    [lifecycle] <APP> coldStartRetry keyboardStatus=requested
+[2026-12-23T08:38:02Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=0 engineRunning=false
+[2026-12-23T08:38:02Z] INFO    [audio] <APP> audioSessionConfigured category=playAndRecord purpose=dictation microphone=bluetooth requestedInput=BluetoothHFP route=MicrophoneBuiltIn
+[2026-12-23T08:38:04Z] DEBUG   [keyboard] <APP> diagnosticProbe component=UnifiedAudioEngine instanceID=microphone action=requestedInputWait details=waitedMs=1498 ready=true route=BluetoothHFP available=MicrophoneBuiltIn,BluetoothHFP preferred=BluetoothHFP
+[2026-12-23T08:38:04Z] INFO    [audio] <APP> audioEngineStarted
+[2026-12-23T08:38:04Z] INFO    [dictation] <KBD> statusChanged from=requested to=recording source=keyboardState
+[2026-12-23T08:38:04Z] INFO    [audio] <APP> audioEngineStarted
+```
+
 ## Tests
 
 - `unit-test-before-fix.txt`: the new tests without the guard, 2 of 5 fail (the first tap does not record, the late notification abandons the waiting start).
@@ -97,4 +165,4 @@ The script's last check then ends both runs in `SMOKE FAIL`: it counts the widge
 
 ## Not covered
 
-A real iOS suspension, and the delivery order on an iPhone.
+A real iOS suspension, the delivery order on an iPhone, and a real Bluetooth headset.
