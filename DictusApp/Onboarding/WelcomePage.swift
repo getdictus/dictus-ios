@@ -116,13 +116,18 @@ struct WelcomePage: View {
     private var controls: some View {
         VStack(spacing: 0) {
             if isSplit {
-                IntroCaptionText(scene: page, alignment: .leading)
-                    .id(page)
-                    .transition(.opacity)
-                    .padding(.horizontal, OnboardingMetrics.horizontalPadding)
-                    .padding(.top, layout.headerTop + OnboardingMetrics.titleTopPadding)
-                    .animation(.easeInOut(duration: 0.25), value: page)
-                Spacer(minLength: 0)
+                // Scrolls when the text is taller than the card, as on the other split pages
+                // (`OnboardingSplitSide`): the dots and the button under it stay in view.
+                ScrollView {
+                    IntroCaptionText(scene: page, alignment: .leading)
+                        .id(page)
+                        .transition(.opacity)
+                        .padding(.horizontal, OnboardingMetrics.horizontalPadding)
+                        .padding(.top, OnboardingMetrics.titleTopPadding)
+                        .animation(.easeInOut(duration: 0.25), value: page)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .padding(.top, layout.headerTop)
             }
 
             IntroPageDots(current: page)
