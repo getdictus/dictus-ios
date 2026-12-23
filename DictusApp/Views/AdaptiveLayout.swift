@@ -18,6 +18,9 @@ enum AdaptiveLayout {
     /// reads apart from its plan.
     static let paywallContentWidth: CGFloat = 540
 
+    /// The same column at the accessibility text sizes (`PaywallColumn`).
+    static let paywallLargeTextContentWidth: CGFloat = 760
+
     /// The Pro hub's page: two feature cards side by side, each about as wide as the
     /// single one is on an iPhone (#1351).
     static let proHubContentWidth: CGFloat = 760

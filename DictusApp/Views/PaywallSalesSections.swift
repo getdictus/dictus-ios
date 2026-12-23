@@ -6,15 +6,14 @@ import DictusCore
 /// The paywall's one column in a wide iPad window (#1351), for its content and its
 /// pinned footer alike.
 ///
-/// WHY no cap at the accessibility text sizes: a plan's name, badge and price share one
-/// line, which needs about 700 pt at the largest size (770 in German). Any cap below that
-/// cut the name to « Ann… ».
+/// WHY wider at the accessibility text sizes: a plan's name, badge and price share one
+/// line, and at the largest size a 672 pt column still cut the German « Jährlich ».
 struct PaywallColumn: ViewModifier {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     func body(content: Content) -> some View {
         content.cappedContentWidth(
-            dynamicTypeSize.isAccessibilitySize ? .infinity : AdaptiveLayout.paywallContentWidth
+            dynamicTypeSize.isAccessibilitySize ? AdaptiveLayout.paywallLargeTextContentWidth : AdaptiveLayout.paywallContentWidth
         )
     }
 }
