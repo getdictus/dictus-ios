@@ -104,6 +104,11 @@ final class OnboardingReturnKey {
         guard let lastSeen else { return true }
         return now - lastSeen > Self.quietTime
     }
+
+    /// A press the popup took, so that its repeats do not continue on the page under it.
+    func notePress(at now: TimeInterval = ProcessInfo.processInfo.systemUptime) {
+        lastSeen = now
+    }
 }
 
 // MARK: - Window background

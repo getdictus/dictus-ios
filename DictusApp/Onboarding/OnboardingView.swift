@@ -149,10 +149,12 @@ struct OnboardingView: View {
             .environment(\.onboardingLayout, layout)
             .background { OnboardingBackdrop(layout: layout).ignoresSafeArea() }
         }
-        // Return on a hardware keyboard presses the step's primary button (#1352).
-        .environment(\.onboardingReturnKey, returnKey)
+        // Return on a hardware keyboard presses the step's primary button (#1352), or the
+        // popup's while it is up: an alert does not keep the key from the page under it.
+        .environment(\.onboardingReturnKey, keepOpenWarningModel == nil ? returnKey : nil)
         .alert(keepOpenWarningTitle, isPresented: keepOpenWarning) {
-            Button("Got it") {}
+            Button("Got it") { returnKey.notePress() }
+                .keyboardShortcut(.defaultAction)
         } message: {
             keepOpenWarningMessage
         }

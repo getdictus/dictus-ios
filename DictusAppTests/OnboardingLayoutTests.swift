@@ -41,4 +41,12 @@ final class OnboardingLayoutTests: XCTestCase {
         }
         XCTAssertTrue(key.isNewPress(at: 15.5))
     }
+
+    /// Return closing the popup must not also continue on the page under it.
+    func testThePressThatClosesThePopupDoesNotContinue() {
+        let key = OnboardingReturnKey()
+        key.notePress(at: 10)
+        XCTAssertFalse(key.isNewPress(at: 10.4))
+        XCTAssertTrue(key.isNewPress(at: 11.5))
+    }
 }
