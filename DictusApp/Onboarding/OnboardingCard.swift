@@ -92,9 +92,13 @@ extension EnvironmentValues {
 /// WHY: a held key sends its shortcut again and again, and each new page has a Continue
 /// for it to press. Held for 0.6 s, Return ran past two screens.
 ///
-/// WHY THE KEY'S RELEASE AND NOT A DELAY: a shortcut does not say whether it is a repeat,
-/// and a delay long enough to cover a hold also swallows a quick second press. The first
-/// shortcut after the key went down counts; the next one counts once the key came up.
+/// WHY THE KEY ITSELF AND NOT A DELAY: a shortcut does not say whether it is a repeat, and
+/// a delay long enough to cover a hold also swallows a quick second press. Each time the
+/// key goes down, one shortcut counts; the repeats have no key-down of their own.
+///
+/// WHY IN EITHER ORDER: the key and the shortcut come from two frameworks that do not wait
+/// for each other. On the simulator the key was up to 65 ms early or 8 ms late, and a short
+/// tap was let go before its own shortcut came.
 ///
 /// WHY `GCKeyboard`: it reports the key itself, whatever page, sheet or popup is up and
 /// with nothing focused. The shortcut still decides where Return goes, so a menu or the
@@ -105,22 +109,52 @@ final class OnboardingReturnKey {
     /// sheet and then on the page under it.
     static let shared = OnboardingReturnKey()
 
-    /// Return is down and has already been used.
-    private var isSpent = false
+    /// How long one of the two waits for the other. Far more than the gap between them: it
+    /// only forgets a press that went elsewhere, to the practice field or a dimmed button.
+    private static let patience: TimeInterval = 1
+
+    /// When the key went down, until a shortcut uses it.
+    private var unusedPress: TimeInterval?
+    /// A shortcut that came with no unused press: a repeat, or a press not reported yet.
+    private var waiting: (action: () -> Void, since: TimeInterval)?
     private var observers: [NSObjectProtocol] = []
 
-    /// True for a press, false for a repeat.
+    /// Runs `action` if this shortcut is a press, now or as soon as the key is reported.
     ///
-    /// - Parameter canSeeRelease: whether the key's release will be reported. Without it a
-    ///   spent key would stay spent, so every shortcut counts.
-    func isNewPress(canSeeRelease: Bool = GCKeyboard.coalesced != nil) -> Bool {
-        guard canSeeRelease else { return true }
-        defer { isSpent = true }
-        return !isSpent
+    /// - Parameter canSeeKey: whether the key is reported at all. Without it every
+    ///   shortcut counts, or Return would do nothing.
+    func shortcut(
+        canSeeKey: Bool = GCKeyboard.coalesced != nil,
+        at now: TimeInterval = ProcessInfo.processInfo.systemUptime,
+        perform action: @escaping () -> Void
+    ) {
+        let isPress = unusedPress.map { now - $0 < Self.patience } ?? false
+        unusedPress = nil
+        if isPress || !canSeeKey {
+            waiting = nil
+            action()
+        } else {
+            waiting = (action, now)
+        }
     }
 
+    func pressed(at now: TimeInterval = ProcessInfo.processInfo.systemUptime) {
+        if let waiting, now - waiting.since < Self.patience {
+            self.waiting = nil
+            waiting.action()
+        } else {
+            unusedPress = now
+        }
+    }
+
+    /// Ends a hold: its last repeat must not wait for the next press.
     func released() {
-        isSpent = false
+        waiting = nil
+    }
+
+    private func forget() {
+        unusedPress = nil
+        waiting = nil
     }
 
     /// Follows the key for as long as the onboarding is up.
@@ -131,15 +165,14 @@ final class OnboardingReturnKey {
         observers = [
             center.addObserver(forName: .GCKeyboardDidConnect, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated {
-                    self?.released()
                     self?.follow(GCKeyboard.coalesced)
                 }
             },
-            // A key let go while another app was in front is never reported here.
+            // What happened to the key in another app says nothing here.
             center.addObserver(
                 forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
             ) { [weak self] _ in
-                MainActor.assumeIsolated { self?.released() }
+                MainActor.assumeIsolated { self?.forget() }
             }
         ]
     }
@@ -148,15 +181,14 @@ final class OnboardingReturnKey {
         observers.forEach(NotificationCenter.default.removeObserver)
         observers = []
         for button in Self.buttons(of: GCKeyboard.coalesced) { button.pressedChangedHandler = nil }
-        released()
+        forget()
     }
 
     private func follow(_ keyboard: GCKeyboard?) {
         // Called on the main queue, `GCDevice.handlerQueue`'s default.
         for button in Self.buttons(of: keyboard) {
             button.pressedChangedHandler = { [weak self] _, _, isPressed in
-                guard !isPressed else { return }
-                MainActor.assumeIsolated { self?.released() }
+                MainActor.assumeIsolated { isPressed ? self?.pressed() : self?.released() }
             }
         }
     }
@@ -210,7 +242,7 @@ struct OnboardingReturnContinues: ViewModifier {
 
     private func shortcut(_ action: @escaping () -> Void) -> some View {
         Button("") {
-            if OnboardingReturnKey.shared.isNewPress() { action() }
+            OnboardingReturnKey.shared.shortcut(perform: action)
         }
         .keyboardShortcut(.defaultAction)
         .opacity(0)
