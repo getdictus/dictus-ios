@@ -123,18 +123,26 @@ struct OnboardingReturnContinues: ViewModifier {
 
     func body(content: Content) -> some View {
         content.backgroundPreferenceValue(OnboardingReturnAction.self) { pageAction in
-            if let action = popupAction ?? pageAction {
-                Button("") {
-                    if OnboardingReturnKey.shared.isNewPress() { action() }
-                }
-                .keyboardShortcut(.defaultAction)
-                .opacity(0)
-                .allowsHitTesting(false)
-                // Out of the accessibility tree altogether: `accessibilityHidden` leaves a
-                // nameless button that UI tests still find.
-                .accessibilityRepresentation { EmptyView() }
+            // Two branches, so two buttons: with one, Return kept the page's action after
+            // the popup came up, and moved the page on under it.
+            if let popupAction {
+                shortcut(popupAction)
+            } else if let pageAction {
+                shortcut(pageAction)
             }
         }
+    }
+
+    private func shortcut(_ action: @escaping () -> Void) -> some View {
+        Button("") {
+            if OnboardingReturnKey.shared.isNewPress() { action() }
+        }
+        .keyboardShortcut(.defaultAction)
+        .opacity(0)
+        .allowsHitTesting(false)
+        // Out of the accessibility tree altogether: `accessibilityHidden` leaves a
+        // nameless button that UI tests still find.
+        .accessibilityRepresentation { EmptyView() }
     }
 }
 
