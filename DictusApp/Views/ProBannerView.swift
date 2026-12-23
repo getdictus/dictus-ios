@@ -98,6 +98,8 @@ struct ProBannerView: View {
             }
             .padding(16)
             .dictusGlass()
+            // The whole card answers: glass draws a surface but takes no taps (#1331).
+            .contentShape(Rectangle())
         }
         .buttonStyle(GlassPressStyle(pressedScale: 0.97))
         .accessibilityElement(children: .combine)
@@ -145,6 +147,8 @@ struct ProBannerView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 16))
             )
             .dictusGlass()
+            // The whole card answers: glass draws a surface but takes no taps (#1331).
+            .contentShape(Rectangle())
         }
         .buttonStyle(GlassPressStyle(pressedScale: 0.97))
         .transition(.opacity.combined(with: .scale))
