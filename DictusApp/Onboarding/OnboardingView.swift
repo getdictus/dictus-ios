@@ -124,6 +124,7 @@ struct OnboardingView: View {
                     // Under the top row; a split page (#1352) runs the card's full height and
                     // leaves the row's room in its right half only.
                     .padding(.top, layout == .split ? 0 : layout.headerTop)
+                    .padding(.bottom, layout == .split ? 0 : layout.bottomInset)
                     .transition(pageTransition(in: layout))
                     .id(step) // Force SwiftUI to treat each page as a unique view for transitions
 

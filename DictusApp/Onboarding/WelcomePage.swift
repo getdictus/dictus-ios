@@ -140,6 +140,7 @@ struct WelcomePage: View {
                 .padding(.top, OnboardingMetrics.skipRowSpacing)
                 .padding(.bottom, OnboardingMetrics.buttonBottomPadding)
         }
+        .padding(.bottom, isSplit ? layout.bottomInset : 0)
         .frame(maxWidth: .infinity)
     }
 

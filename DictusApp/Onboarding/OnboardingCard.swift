@@ -54,6 +54,9 @@ enum OnboardingLayout {
     /// Extra room above the top row, clear of the card's rounded corners.
     var topInset: CGFloat { self == .page ? 0 : 12 }
 
+    /// Extra room under the Skip row, for the same reason.
+    var bottomInset: CGFloat { self == .page ? 0 : 12 }
+
     /// Everything above a page's title: the top row and what is above it.
     var headerTop: CGFloat { topInset + OnboardingMetrics.topRowHeight }
 }
@@ -132,7 +135,7 @@ struct OnboardingCardSurface: ViewModifier {
             .clipShape(CardClip(cornerRadius: isCard ? Self.cornerRadius : nil))
             .overlay {
                 shape
-                    .strokeBorder(Color.primary.opacity(isCard ? 0.1 : 0), lineWidth: 1)
+                    .strokeBorder(Color.primary.opacity(isCard ? 0.14 : 0), lineWidth: 1)
                     .allowsHitTesting(false)
             }
             .background {
@@ -222,6 +225,7 @@ struct OnboardingSplitSide<Header: View, Bottom: View>: View {
             .padding(.bottom, OnboardingMetrics.buttonBottomPadding)
         }
         .padding(.top, OnboardingLayout.split.headerTop)
+        .padding(.bottom, OnboardingLayout.split.bottomInset)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
