@@ -214,6 +214,10 @@ final class KeyboardPolishCoordinator {
             guard pending.isExpired() else { return }
             PendingDictationChannel.clear()
             PersistentLog.log(.polishHandoff(step: "recovered", outcome: "expired", chars: pending.raw.count))
+            // Said, not dropped in silence (#933): the text is in DictusApp, as in `run(_:)`
+            // for a record that is gone.
+            RecoveredTranscriptionChannel.note(.refused(pending.raw))
+            KeyboardState.shared.refreshRecoveredTranscription()
             return
         }
         PendingDictationChannel.clear()
