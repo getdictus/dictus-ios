@@ -104,10 +104,24 @@ final class OnboardingReturnKey {
         guard let lastSeen else { return true }
         return now - lastSeen > Self.quietTime
     }
+}
 
-    /// A press the popup took, so that its repeats do not continue on the page under it.
-    func notePress(at now: TimeInterval = ProcessInfo.processInfo.systemUptime) {
-        lastSeen = now
+/// Runs `action` when Return is pressed. Nothing to see or touch.
+///
+/// WHY NOT A SHORTCUT ON THE BLUE BUTTON ITSELF: it would run the button's action, which
+/// cannot tell the key from a tap. Only the key has repeats to ignore.
+struct OnboardingReturnShortcut: View {
+    let returnKey: OnboardingReturnKey
+    let action: () -> Void
+
+    var body: some View {
+        Button("") {
+            if returnKey.isNewPress() { action() }
+        }
+        .keyboardShortcut(.defaultAction)
+        .opacity(0)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 

@@ -149,12 +149,19 @@ struct OnboardingView: View {
             .environment(\.onboardingLayout, layout)
             .background { OnboardingBackdrop(layout: layout).ignoresSafeArea() }
         }
-        // Return on a hardware keyboard presses the step's primary button (#1352), or the
-        // popup's while it is up: an alert does not keep the key from the page under it.
+        // Return on a hardware keyboard presses the step's primary button (#1352), or
+        // closes the popup while it is up.
+        //
+        // WHY FROM HERE AND NOT ON THE POPUP'S BUTTON: Return goes to the page even under
+        // an alert, and a shortcut on "Got it" never fires.
         .environment(\.onboardingReturnKey, keepOpenWarningModel == nil ? returnKey : nil)
+        .background {
+            if keepOpenWarningModel != nil {
+                OnboardingReturnShortcut(returnKey: returnKey) { keepOpenWarning.wrappedValue = false }
+            }
+        }
         .alert(keepOpenWarningTitle, isPresented: keepOpenWarning) {
-            Button("Got it") { returnKey.notePress() }
-                .keyboardShortcut(.defaultAction)
+            Button("Got it") {}
         } message: {
             keepOpenWarningMessage
         }

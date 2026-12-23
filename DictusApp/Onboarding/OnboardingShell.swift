@@ -525,26 +525,11 @@ struct OnboardingPrimaryButton: View {
                 .contentShape(Capsule())
         }
         .buttonStyle(GlassPressStyle(pressedScale: 0.97))
-        .background { returnShortcut }
+        .background {
+            if let returnKey { OnboardingReturnShortcut(returnKey: returnKey, action: action) }
+        }
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.5)
-    }
-
-    /// Return on a hardware keyboard, in the onboarding (#1352).
-    ///
-    /// WHY A SECOND, INVISIBLE BUTTON: a shortcut runs its button's action, which cannot
-    /// tell the key from a tap. Only the key has repeats to ignore.
-    @ViewBuilder
-    private var returnShortcut: some View {
-        if let returnKey {
-            Button("") {
-                if returnKey.isNewPress() { action() }
-            }
-            .keyboardShortcut(.defaultAction)
-            .opacity(0)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-        }
     }
 }
 
