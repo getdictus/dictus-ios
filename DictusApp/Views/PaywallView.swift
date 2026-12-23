@@ -119,13 +119,14 @@ struct PaywallView: View {
             ScrollView {
                 if showsSales {
                     salesContent
+                        .cappedContentWidth(AdaptiveLayout.paywallContentWidth)
                         // At least the visible height, so the spacers inside share out
                         // what a tall iPhone has left instead of leaving it under the
                         // plans (#913, device test on an iPhone 15 Pro Max).
                         .frame(minHeight: proxy.size.height)
                 } else {
                     hubContent
-                        .readableContentWidth()
+                        .cappedContentWidth(AdaptiveLayout.proHubContentWidth)
                 }
             }
             // Scrolls only when the content outgrows the screen: large Dynamic Type,
@@ -441,6 +442,8 @@ struct PaywallView: View {
         .padding(.horizontal, 20)
         .padding(.top, space(12, compact: 8))
         .padding(.bottom, 4)
+        // The same column as the plans above; the background still spans the window.
+        .cappedContentWidth(AdaptiveLayout.paywallContentWidth)
         .background(Color.dictusBackground.ignoresSafeArea())
     }
 
@@ -471,17 +474,15 @@ struct PaywallView: View {
             // the trial hub moves neither the logo nor « Dictus Pro ».
             ProHubHero(compact: isCompact)
 
-            VStack(spacing: 10) {
-                ForEach(ProFeature.allCases, id: \.self) { feature in
-                    if cardsAreActive {
-                        ProHubFeatureCard(
-                            feature: feature,
-                            isAvailable: isAvailable(feature),
-                            open: { openedFeature = feature }
-                        )
-                    } else {
-                        featureCard(feature)
-                    }
+            ProHubFeatureGrid { feature in
+                if cardsAreActive {
+                    ProHubFeatureCard(
+                        feature: feature,
+                        isAvailable: isAvailable(feature),
+                        open: { openedFeature = feature }
+                    )
+                } else {
+                    featureCard(feature)
                 }
             }
 
@@ -516,6 +517,7 @@ struct PaywallView: View {
         }
         .buttonStyle(GlassPressStyle())
         .accessibilityIdentifier("proHub.continueToOffers")
+        .cappedContentWidth(AdaptiveLayout.primaryButtonWidth)
     }
 
     private var membershipCard: some View {
@@ -561,6 +563,7 @@ struct PaywallView: View {
             Spacer()
         }
         .padding(12)
+        .frame(maxHeight: .infinity)
         .dictusGlass()
         // Dimmed, not hidden, and not disabled: the card is still a truthful part of
         // what Pro contains, and the sentence under it is the point.

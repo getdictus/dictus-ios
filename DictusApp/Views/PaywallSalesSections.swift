@@ -286,6 +286,7 @@ struct PurchaseSuccessView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 12))
             }
             .buttonStyle(GlassPressStyle())
+            .cappedContentWidth(AdaptiveLayout.primaryButtonWidth)
             .padding(.horizontal, 16)
             .padding(.bottom, 32)
             .opacity(successEntrance ? 1 : 0)
