@@ -18,10 +18,10 @@ enum OnboardingLayout {
     case card
     case split
 
-    /// WHY 800 AND NOT THE STUDY'S 680: the study drew the intro alone. The language step's
-    /// keyboard preview would run under Continue at 680. One height for every step, so the
-    /// card does not change size from one to the next.
-    private static let cardSize = CGSize(width: 540, height: 800)
+    /// WHY 860 AND NOT THE STUDY'S 680: the study drew the intro alone. At 680 the language
+    /// step's keyboard preview runs under Continue, and at 800 the keyboard step's last link
+    /// still does. One height for every step, so the card does not change size.
+    private static let cardSize = CGSize(width: 540, height: 860)
     private static let splitSize = CGSize(width: 880, height: 540)
     /// The least room left around the card, and around it above an open keyboard.
     private static let margin: CGFloat = 16
@@ -124,11 +124,14 @@ struct OnboardingCardSurface: ViewModifier {
         let isCard = layout != .page
         let shape = RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
         content
-            .background {
+            .overlay {
                 // The line between the two halves. Not a tint on one of them: the intro's
-                // videos are drawn on the page colour and would show their edges.
+                // videos are drawn on the page colour and would show their edges. Over the
+                // page, because the Settings steps cover their Picture in Picture source
+                // with the page colour.
                 Color.primary.opacity(layout == .split ? 0.08 : 0)
                     .frame(width: 1)
+                    .allowsHitTesting(false)
             }
             .background(isCard ? Color.dictusBackground : .clear)
             // The pages slide inside the card, not over the window.
