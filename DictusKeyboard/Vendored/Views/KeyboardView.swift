@@ -234,6 +234,8 @@ final internal class GiellaKeyboardView: UIView,
         collectionView.register(KeyCell.self, forCellWithReuseIdentifier: reuseIdentifier)
         collectionView.isUserInteractionEnabled = false
         collectionView.isScrollEnabled = false
+        // The grid never scrolls, and iOS 27 blurs its top edge into a paler band under the toolbar (#1336, #991).
+        collectionView.hideEdgeEffects()
 
         addSubview(collectionView)
         collectionView.topAnchor.constraint(equalTo: topAnchor).enable()
