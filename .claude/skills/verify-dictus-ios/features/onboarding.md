@@ -46,9 +46,9 @@ At medium height, verify only the highlights appear. Drag the grabber to full he
 
 ### iPad card and Return (#1352)
 
-On an iPad mini and a 13-inch iPad, open each step with `set-default dictus.onboardingStep` and turn the device. Nothing may sit under the blue button at the default text size: on an iPad mini turned to landscape, the language step (`app.onboarding.language`) must show all four rows of the keyboard preview. On `firstDictation` with Dictus selected, type one character and turn the iPad: the character and the focus stay, and Skip stays reachable. Drag the window's corner to a phone's width: the card gives way to the full page.
+On an iPad mini and a 13-inch iPad, open each step with `set-default dictus.onboardingStep` and turn the device. Nothing may sit under the blue button at the default text size: on an iPad mini turned to landscape, the language step (`app.onboarding.language`) must show all four rows of the keyboard preview. On `firstDictation` with Dictus selected, type one character and turn the iPad: the character and the focus stay, and Skip stays reachable. Drag the window's corner to a phone's width: the card gives way to the full page. At the largest accessibility text size (`xcrun simctl ui <udid> content_size accessibility-extra-extra-extra-large`), the intro's caption scrolls and « Commencer » stays in view on all three pages, in landscape and in a short window.
 
-Send Return with `axe key 40 --udid <udid>`, and a held key with `--duration 3`: one step each time. The first Return makes iPadOS hide the on-screen keyboard for good, as with a real keyboard; to get it back, write `AutomaticMinimizationEnabled` to `NO` in `com.apple.keyboard.preferences` and `com.apple.Preferences`, then relaunch.
+Send Return with `axe key 40 --udid <udid>`, a held key with `--duration 3`, and quick presses with `axe key-sequence --keycodes 40,40,40 --delay 0.45`: one step per press. Run each case at least five times: the key and its shortcut arrive in either order, so a wrong pairing shows only on some runs. The first Return makes iPadOS hide the on-screen keyboard for good, as with a real keyboard; to get it back, write `AutomaticMinimizationEnabled` to `NO` in `com.apple.keyboard.preferences` and `com.apple.Preferences`, then relaunch.
 
 ## Gotchas
 
