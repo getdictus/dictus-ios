@@ -90,6 +90,8 @@ Use the universal build with default settings. Check Welcome, Home, Models, Sett
 
 For docked iPad keyboard height (#1310, K3, active on every iPad build without a switch): check portrait, landscape and hot rotation with the keyboard open (`axe rotate left` / `right`), expecting declared heights (grid + 52 pt toolbar) of 338 / 425.5 pt on mini (756 × 1158, including `iPad19,2` unknown to DeviceKit), 336 / 420.2 pt on 11" (820 × 1180) and 336 / 412 pt on 13" (1032 × 1376) — 4 rows until K4b, with iPadOS adding 75 pt of chrome. Check that compatibility hosts (`.phone` trait idiom on iPad) declare the same docked height as native hosts (`.pad`), that floating keyboards (< 500 pt, 320 pt) preserve the pre-K3 height until K5, and on a physical iPad cycle keyboards via the globe key (`#166`) and test Split View. Captures and logs (Pro 13" M5, Air 11" M4, mini A20 Pro): `proofs/1315`, `proofs/1315/{pro13,air11,mini}/`.
 
+For the floating launch (#1367): with Apple's keyboard up on an iPad (iPadOS 26.5), pinch it in (`axe gesture pinch -x 410 -y 1000 --radius 300 --scale 0.15 --duration 1` on an 11" in portrait), long-press the globe and choose Dictus. Expect Dictus floating at 320 pt with every key drawn, a tap typing the key under it, and no `DictusKeyboard` SIGABRT in `log show`. A crash shows as an Apple QWERTY keyboard in its place. Captures: the `proofs/` branch of the #1367 PR. Pinching a docked Dictus does not float it: pinch Apple's keyboard first.
+
 ### iPad input (#1245)
 
 Use a hardware keyboard and trackpad with the default tabs, then repeat with the optional sidebar. No input switch is required. See [the iPad recordings, menu and test results](https://github.com/getdictus/dictus-ios/tree/proofs/1324/docs/agents/evidence/1245).
