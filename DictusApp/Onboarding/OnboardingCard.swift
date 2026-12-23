@@ -1,5 +1,6 @@
 // DictusApp/Onboarding/OnboardingCard.swift
 // The onboarding's iPad frame: a card on the brand background, split in landscape (#1352).
+import GameController
 import SwiftUI
 import DictusCore
 
@@ -65,12 +66,22 @@ private struct OnboardingLayoutKey: EnvironmentKey {
     static let defaultValue = OnboardingLayout.page
 }
 
+private struct OnboardingPageStepKey: EnvironmentKey {
+    static let defaultValue: OnboardingStep? = nil
+}
+
 extension EnvironmentValues {
     /// Set by `OnboardingView`. A sheet and the app's own screens that borrow the shell's
     /// views stay on `.page`.
     var onboardingLayout: OnboardingLayout {
         get { self[OnboardingLayoutKey.self] }
         set { self[OnboardingLayoutKey.self] = newValue }
+    }
+
+    /// The step a page was drawn for, which a page sliding out keeps. nil in a sheet.
+    var onboardingPageStep: OnboardingStep? {
+        get { self[OnboardingPageStepKey.self] }
+        set { self[OnboardingPageStepKey.self] = newValue }
     }
 }
 
@@ -80,35 +91,95 @@ extension EnvironmentValues {
 ///
 /// WHY: a held key sends its shortcut again and again, and each new page has a Continue
 /// for it to press. Held for 0.6 s, Return ran past two screens.
+///
+/// WHY THE KEY'S RELEASE AND NOT A DELAY: a shortcut does not say whether it is a repeat,
+/// and a delay long enough to cover a hold also swallows a quick second press. The first
+/// shortcut after the key went down counts; the next one counts once the key came up.
+///
+/// WHY `GCKeyboard`: it reports the key itself, whatever page, sheet or popup is up and
+/// with nothing focused. The shortcut still decides where Return goes, so a menu or the
+/// practice field keeps it.
 @MainActor
 final class OnboardingReturnKey {
     /// One for the whole flow: a press and its repeats land on different pages, or on the
     /// sheet and then on the page under it.
     static let shared = OnboardingReturnKey()
 
-    /// Longer than the pause iOS makes before a held key starts repeating.
-    private static let quietTime: TimeInterval = 0.6
-    private var lastSeen: TimeInterval?
+    /// Return is down and has already been used.
+    private var isSpent = false
+    private var observers: [NSObjectProtocol] = []
 
-    /// True for a press, false for a repeat. Every repeat restarts the wait, so a key held
-    /// for ten seconds still counts once.
-    func isNewPress(at now: TimeInterval = ProcessInfo.processInfo.systemUptime) -> Bool {
-        defer { lastSeen = now }
-        guard let lastSeen else { return true }
-        return now - lastSeen > Self.quietTime
+    /// True for a press, false for a repeat.
+    ///
+    /// - Parameter canSeeRelease: whether the key's release will be reported. Without it a
+    ///   spent key would stay spent, so every shortcut counts.
+    func isNewPress(canSeeRelease: Bool = GCKeyboard.coalesced != nil) -> Bool {
+        guard canSeeRelease else { return true }
+        defer { isSpent = true }
+        return !isSpent
+    }
+
+    func released() {
+        isSpent = false
+    }
+
+    /// Follows the key for as long as the onboarding is up.
+    func startListening() {
+        guard observers.isEmpty else { return }
+        follow(GCKeyboard.coalesced)
+        let center = NotificationCenter.default
+        observers = [
+            center.addObserver(forName: .GCKeyboardDidConnect, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.released()
+                    self?.follow(GCKeyboard.coalesced)
+                }
+            },
+            // A key let go while another app was in front is never reported here.
+            center.addObserver(
+                forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated { self?.released() }
+            }
+        ]
+    }
+
+    func stopListening() {
+        observers.forEach(NotificationCenter.default.removeObserver)
+        observers = []
+        for button in Self.buttons(of: GCKeyboard.coalesced) { button.pressedChangedHandler = nil }
+        released()
+    }
+
+    private func follow(_ keyboard: GCKeyboard?) {
+        // Called on the main queue, `GCDevice.handlerQueue`'s default.
+        for button in Self.buttons(of: keyboard) {
+            button.pressedChangedHandler = { [weak self] _, _, isPressed in
+                guard !isPressed else { return }
+                MainActor.assumeIsolated { self?.released() }
+            }
+        }
+    }
+
+    /// Return, and Enter on a numeric keypad.
+    private static func buttons(of keyboard: GCKeyboard?) -> [GCControllerButtonInput] {
+        [.returnOrEnter, .keypadEnter].compactMap { keyboard?.keyboardInput?.button(forKeyCode: $0) }
     }
 }
 
-/// What Return does on the page: its primary button's action, nil while it is dimmed.
+/// What Return does on each page: its primary button's action, absent while it is dimmed.
+///
+/// WHY BY STEP: during a transition the page sliding out is still there. A second quick
+/// press must act on the new page, never run the old page's action again.
 ///
 /// WHY A PREFERENCE, READ BY THE PAGE'S CONTAINER, AND NOT A SHORTCUT ON THE BLUE BUTTON:
 /// that would run the button's action, which cannot tell the key from a tap, and only the
 /// key has repeats to ignore. A second, invisible button beside the blue one took its
 /// accessibility identifier, and assistive technologies saw two buttons.
 struct OnboardingReturnAction: PreferenceKey {
-    static let defaultValue: (() -> Void)? = nil
-    static func reduce(value: inout (() -> Void)?, nextValue: () -> (() -> Void)?) {
-        value = nextValue() ?? value
+    static let defaultValue: [OnboardingStep?: () -> Void] = [:]
+    static func reduce(value: inout [OnboardingStep?: () -> Void], nextValue: () -> [OnboardingStep?: () -> Void]) {
+        value.merge(nextValue()) { _, new in new }
     }
 }
 
@@ -117,18 +188,22 @@ struct OnboardingReturnAction: PreferenceKey {
 /// Set on the onboarding and on its sheet, whose own Return then closes it. Elsewhere
 /// `OnboardingPrimaryButton` keeps answering taps only.
 struct OnboardingReturnContinues: ViewModifier {
+    /// The step on screen, nil in the sheet.
+    var step: OnboardingStep?
     /// Runs instead of the page's button, while a popup is up: Return goes to the page
     /// even under an alert, and a shortcut on the alert's button never fires.
     var popupAction: (() -> Void)?
 
     func body(content: Content) -> some View {
-        content.backgroundPreferenceValue(OnboardingReturnAction.self) { pageAction in
+        content.backgroundPreferenceValue(OnboardingReturnAction.self) { actions in
             // Two branches, so two buttons: with one, Return kept the page's action after
             // the popup came up, and moved the page on under it.
             if let popupAction {
                 shortcut(popupAction)
-            } else if let pageAction {
+            } else if let pageAction = actions[step] {
                 shortcut(pageAction)
+                    // One button per step, for the same reason.
+                    .id(step)
             }
         }
     }

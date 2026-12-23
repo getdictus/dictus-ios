@@ -121,6 +121,7 @@ struct OnboardingView: View {
                     // The Skip under the primary button (#700), drawn by the page's shell
                     // (`OnboardingSkipRow`) on the steps that offer it.
                     .environment(\.onboardingSkip, step.isSkippable ? OnboardingSkipAction(perform: skip) : nil)
+                    .environment(\.onboardingPageStep, step)
                     // Under the top row; a split page (#1352) runs the card's full height and
                     // leaves the row's room in its right half only.
                     .padding(.top, layout == .split ? 0 : layout.headerTop)
@@ -149,6 +150,7 @@ struct OnboardingView: View {
         // Return on a hardware keyboard presses the step's primary button (#1352), or
         // closes the popup while it is up.
         .modifier(OnboardingReturnContinues(
+            step: step,
             popupAction: keepOpenWarningModel == nil ? nil : { keepOpenWarning.wrappedValue = false }
         ))
         .alert(keepOpenWarningTitle, isPresented: keepOpenWarning) {
@@ -158,6 +160,8 @@ struct OnboardingView: View {
         }
         // A run iOS killed mid-onboarding (Full Access) picks the Apple route back up.
         .onAppear(perform: resumeAppleRouteIfNeeded)
+        .onAppear(perform: OnboardingReturnKey.shared.startListening)
+        .onDisappear(perform: OnboardingReturnKey.shared.stopListening)
         // Prevent interactive dismiss (swipe down) on the fullScreenCover
         .interactiveDismissDisabled()
         .animation(.easeInOut(duration: 0.3), value: step)

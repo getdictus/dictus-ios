@@ -504,6 +504,8 @@ struct OnboardingPrimaryButton: View {
     var isEnabled = true
     let action: () -> Void
 
+    @Environment(\.onboardingPageStep) private var pageStep
+
     init(_ title: Text, isEnabled: Bool = true, action: @escaping () -> Void) {
         self.title = title
         self.isEnabled = isEnabled
@@ -525,7 +527,7 @@ struct OnboardingPrimaryButton: View {
         .buttonStyle(GlassPressStyle(pressedScale: 0.97))
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.5)
-        .preference(key: OnboardingReturnAction.self, value: isEnabled ? action : nil)
+        .preference(key: OnboardingReturnAction.self, value: isEnabled ? [pageStep: action] : [:])
     }
 }
 

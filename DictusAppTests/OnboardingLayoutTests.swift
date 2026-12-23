@@ -1,3 +1,4 @@
+import DictusCore
 import XCTest
 @testable import DictusApp
 
@@ -31,15 +32,44 @@ final class OnboardingLayoutTests: XCTestCase {
         )
     }
 
-    /// A held Return repeats on each page it opens; only its first press may continue.
+    /// Two presses in quick succession, each let go: both continue, however close.
     @MainActor
-    func testAHeldReturnCountsOnce() {
+    func testTwoQuickPressesOfReturnCountTwice() {
         let key = OnboardingReturnKey()
-        XCTAssertTrue(key.isNewPress(at: 10))
-        XCTAssertFalse(key.isNewPress(at: 10.5))
-        for repeatIndex in 1...40 {
-            XCTAssertFalse(key.isNewPress(at: 10.5 + Double(repeatIndex) * 0.1))
+        XCTAssertTrue(key.isNewPress(canSeeRelease: true))
+        key.released()
+        XCTAssertTrue(key.isNewPress(canSeeRelease: true))
+        key.released()
+    }
+
+    /// A held Return repeats on each page, sheet or popup it opens; only its first press
+    /// may continue, and the key works again once let go.
+    @MainActor
+    func testAReturnHeldAcrossATransitionCountsOnce() {
+        let key = OnboardingReturnKey()
+        XCTAssertTrue(key.isNewPress(canSeeRelease: true))
+        for _ in 1...40 {
+            XCTAssertFalse(key.isNewPress(canSeeRelease: true))
         }
-        XCTAssertTrue(key.isNewPress(at: 15.5))
+        key.released()
+        XCTAssertTrue(key.isNewPress(canSeeRelease: true))
+    }
+
+    /// Nothing reports the release: Return must not stop working after its first press.
+    @MainActor
+    func testReturnKeepsWorkingWhenItsReleaseCannotBeSeen() {
+        let key = OnboardingReturnKey()
+        XCTAssertTrue(key.isNewPress(canSeeRelease: false))
+        XCTAssertTrue(key.isNewPress(canSeeRelease: false))
+    }
+
+    /// During a transition both pages are there, and each keeps its own action.
+    func testThePageSlidingOutDoesNotReplaceTheNewPagesAction() {
+        var ran: [String] = []
+        var actions: [OnboardingStep?: () -> Void] = [.voiceNotesScene: { ran.append("new") }]
+        OnboardingReturnAction.reduce(value: &actions) { [.smartModePick: { ran.append("old") }] }
+        actions[.voiceNotesScene]?()
+        XCTAssertEqual(ran, ["new"])
+        XCTAssertNil(actions[.vocabularyScene])
     }
 }
