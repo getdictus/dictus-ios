@@ -38,6 +38,17 @@ final class DictationTallyCallSiteTests: XCTestCase {
         }
     }
 
+    /// The words said, not the words written (#1328 review): the number pass turns « mille
+    /// soixante cinq » into one word, and the tally must not shrink with it.
+    func testTheCoordinatorCountsTheTextBeforeTheNumberPass() throws {
+        let lines = try codeLines(at: Self.coordinatorPath)
+        let call = try XCTUnwrap(lines.firstIndex { $0.contains(Self.recordCall) })
+        XCTAssertTrue(lines[call].contains("DictationTally.record(beforeSpokenNumbers,"), lines[call])
+        let captured = try XCTUnwrap(lines.firstIndex { $0.contains("let beforeSpokenNumbers = transcript.text") })
+        let converted = try XCTUnwrap(lines.firstIndex { $0.contains("transcript.withSpokenNumbers(") })
+        XCTAssertLessThan(captured, converted)
+    }
+
     /// Counted before the tails split, so both origins count, and before the keyboard
     /// tail's own `mayReport`, which logs the drop.
     func testTheCoordinatorRecordsBeforeTheOriginsSplit() throws {

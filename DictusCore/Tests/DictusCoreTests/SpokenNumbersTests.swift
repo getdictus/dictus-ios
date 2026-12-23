@@ -70,6 +70,9 @@ final class SpokenNumbersTests: XCTestCase {
         assertFrench("En deux temps trois mouvements.", "En deux temps trois mouvements.")
         assertFrench("Il fait les cent pas.", "Il fait les cent pas.")
         assertFrench("Un quatre-quarts.", "Un quatre-quarts.")
+        assertFrench("Il était sur son trente et un.", "Il était sur son trente et un.")
+        assertFrench("Elle s'est mise sur son trente-et-un.", "Elle s'est mise sur son trente-et-un.")
+        assertFrench("Ils sont sur leur trente et un ce soir.", "Ils sont sur leur trente et un ce soir.")
         assertFrench("Il y a plus de monde.", "Il y a plus de monde.")
         assertFrench("C'est le point important.", "C'est le point important.")
         assertFrench("Un deuxième essai, une quatrième fois.", "Un deuxième essai, une quatrième fois.")
@@ -156,6 +159,62 @@ final class SpokenNumbersTests: XCTestCase {
         assertFrench("zéro virgule zéro cinq pour cent", "0,05 %")
         // A lone "virgule" is the user's spoken comma, left for the polish.
         assertFrench("j'en ai deux virgule trois aussi", "j'en ai deux virgule trois aussi")
+    }
+
+    /// A scale word closes a decimal amount, it is never a fractional digit (#1328 review:
+    /// "two point five million dollars" was written "2.5000000 dollars").
+    func testDecimalsBeforeAScaleKeepTheScaleWord() {
+        assertEnglish("It costs two point five million dollars.", "It costs 2.5 million dollars.")
+        assertEnglish("two point five million people", "2.5 million people")
+        assertEnglish("one point two five billion", "1.25 billion")
+        assertEnglish("It costs two point five dollars.", "It costs 2.5 dollars.")
+        assertFrench("Ça coûte deux virgule cinq millions d'euros.", "Ça coûte 2,5 millions d'euros.")
+        assertFrench("deux virgule cinq milliards", "2,5 milliards")
+        assertFrench("deux virgule cinq kilos", "2,5 kilos")
+    }
+
+    /// « virgule » before digits and a scale word is a decimal, whatever follows. The second
+    /// sentence can be meant as « Ils étaient deux, cinq millions de personnes… », and loses
+    /// its spoken comma. Accepted on purpose (PR #1328, 2026-12-21): « deux virgule cinq
+    /// millions » means 2,5 millions in the vast majority of dictations, the sentence is a
+    /// run-on that needs a full stop anyway, and « de personnes » follows a real amount just as
+    /// well, so nothing here tells the two apart.
+    func testAScaledVirguleIsAlwaysADecimal() {
+        assertFrench("deux virgule cinq millions d'euros", "2,5 millions d'euros")
+        assertFrench("Ils étaient deux virgule cinq millions de personnes les regardaient.",
+                     "Ils étaient 2,5 millions de personnes les regardaient.")
+    }
+
+    /// A scale anywhere but at the very end, or a hundred in the decimal part: the whole
+    /// expression stays in words. "two point five million five hundred dollars" was written
+    /// "2.5000500 dollars" (#1328 review).
+    func testAnUnclearScaledDecimalStaysInWords() {
+        for text in [
+            "It costs two point five million five hundred dollars.",
+            "two point five million five hundred percent",
+            "two point five million two thousand",
+            "two thousand point five million dollars",
+            "two point five hundred dollars"
+        ] {
+            assertEnglish(text, text)
+        }
+        for text in [
+            "Ça coûte deux virgule cinq millions cinq cents euros.",
+            "deux virgule cinq millions deux cent mille euros",
+            "deux virgule cinq millions cinq cents pour cent",
+            "deux mille virgule cinq millions d'euros",
+            "deux virgule cinq cents euros"
+        ] {
+            assertFrench(text, text)
+        }
+        // "and" opens a second number, as it does after a whole one: both are as spoken.
+        assertEnglish("two point five million and five hundred dollars", "2.5 million and 500 dollars")
+        // The whole part may hold hundreds, and thousands when no scale closes the number.
+        assertEnglish("two hundred point five million dollars", "200.5 million dollars")
+        assertFrench("deux mille virgule cinq kilos", "2000,5 kilos")
+        assertEnglish("two point five hundred thousand dollars", "two point five hundred thousand dollars")
+        assertEnglish("two point million dollars", "two point million dollars")
+        assertFrench("deux virgule cinq millions pour cent", "deux virgule cinq millions pour cent")
     }
 
     func testFrenchPhoneNumbers() {
@@ -356,7 +415,7 @@ final class SpokenNumbersTests: XCTestCase {
         assertFrench("", "")
     }
 
-    // MARK: - The transcript and the switch
+    // MARK: - The transcript
 
     func testTranscriptKeepsTheEngineWords() {
         let transcript = DictationTranscript(engine: "vingt-trois euros", corrected: "vingt-trois euros")
@@ -373,16 +432,140 @@ final class SpokenNumbersTests: XCTestCase {
         XCTAssertNil(unchanged.engineRaw)
     }
 
-    func testTheSwitchIsOffByDefault() throws {
-        let suite = "SpokenNumbersTests.\(UUID().uuidString)"
-        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { store.removePersistentDomain(forName: suite) }
-        let testFlight = KeyboardFeatureSettings(store: store, channel: .testBuild, configuration: .release)
-        XCTAssertFalse(testFlight.isSpokenNumbersToDigitsEffective)
-        testFlight.spokenNumbersToDigits = true
-        XCTAssertTrue(testFlight.isSpokenNumbersToDigitsEffective)
-        // The App Store build reads the default whatever is stored (#1203).
-        let appStore = KeyboardFeatureSettings(store: store, channel: .appStore, configuration: .release)
-        XCTAssertFalse(appStore.isSpokenNumbersToDigitsEffective)
+    /// Outside the idiom, « trente et un » is a number like any other.
+    func testThirtyOneOutsideTheIdiomIsConverted() {
+        assertFrench("Il a trente et un ans.", "Il a 31 ans.")
+        assertFrench("J'ai compté trente et un sons différents.", "J'ai compté 31 sons différents.")
+        // The idiom is one phrase, opened by « sur » (#1328 review).
+        assertFrench("Ils montent le son. Trente et un euros suffiront.", "Ils montent le son. 31 euros suffiront.")
+        assertFrench("Il compte sur son. Trente et un euros.", "Il compte sur son. 31 euros.")
+        assertFrench("Ils ont eu leur trente et un euros.", "Ils ont eu leur 31 euros.")
+        // The idiom covers its own words only: a larger number starting there converts.
+        assertFrench("Il compte sur son trente et un mille euros.", "Il compte sur son 31 000 euros.")
+        assertFrench("Il a gagné son trente et un mille euros.", "Il a gagné son 31 000 euros.")
+        assertFrench("Ils ont touché leur trente et un millions.", "Ils ont touché leur 31 millions.")
+    }
+
+    // MARK: - What the vocabulary wrote
+
+    private func afterVocabulary(_ engine: String, _ entries: [VocabularyEntry?]) -> DictationTranscript {
+        XCTAssertFalse(entries.contains { $0 == nil }, "an entry of this test is not valid")
+        return DictationTranscript(engine: engine, vocabulary: VocabularyReplacer.outcome(engine, entries: entries.compactMap { $0 }))
+            .withSpokenNumbers(languageCode: "fr")
+    }
+
+    /// The review's case on PR #1328: the spelling the user saved stays, the amount beside it
+    /// converts.
+    func testAVocabularySpellingIsNotConverted() {
+        let studio = VocabularyEntry(term: "Studio Vingt-Trois", variants: ["studio vin trois", "studio vingt-trois"])
+        let transcript = afterVocabulary("Le studio vin trois coûte vingt-trois euros.", [studio])
+        XCTAssertEqual(transcript.text, "Le Studio Vingt-Trois coûte 23 euros.")
+        XCTAssertEqual(transcript.engineRaw, "Le studio vin trois coûte vingt-trois euros.")
+        // Accents before the term: offsets are bytes, on both sides.
+        XCTAssertEqual(afterVocabulary("Été à trente-deux degrés au studio vin trois, à côté.", [studio]).text,
+                       "Été à 32 degrés au Studio Vingt-Trois, à côté.")
+        // The engine already wrote it as saved: nothing changes, and it still stays.
+        XCTAssertEqual(afterVocabulary("Studio Vingt-Trois, vingt-trois euros.", [studio]).text,
+                       "Studio Vingt-Trois, 23 euros.")
+        // A number touching the spelling is its own number.
+        XCTAssertEqual(afterVocabulary("studio vin trois cinq cents euros", [studio]).text,
+                       "Studio Vingt-Trois 500 euros")
+        // Without the entry, the same words are a number.
+        XCTAssertEqual(afterVocabulary("Studio vingt-trois.", []).text, "Studio 23.")
+    }
+
+    /// The engine's é and the saved e + accent are equal strings of different lengths: the
+    /// protected ranges must measure the text they come with (#1328 review).
+    func testAVocabularySpellingWithDecomposedAccentsProtectsOnlyItself() {
+        let cafe = VocabularyEntry(term: "Cafe\u{301} Re\u{301}tro", variants: ["caf\u{E9} r\u{E9}tro"])
+        XCTAssertEqual(afterVocabulary("Caf\u{E9} R\u{E9}tro quinze euros", [cafe]).text, "Caf\u{E9} R\u{E9}tro 15 euros")
+        XCTAssertEqual(afterVocabulary("caf\u{E9} r\u{E9}tro quinze euros", [cafe]).text, "Caf\u{E9} R\u{E9}tro 15 euros")
+    }
+
+    /// A spelling written by one scan is carried through the later scans chained rules need.
+    func testAVocabularySpellingSurvivesALaterScan() {
+        let entries = [VocabularyEntry(term: "Vingt-Trois", variants: ["vin trois"]),
+                       VocabularyEntry(term: "Foo", variants: ["fuu"]),
+                       VocabularyEntry(term: "Baz", variants: ["foo bar"])]
+        XCTAssertEqual(afterVocabulary("fuu bar au vin trois pour vingt-trois euros", entries).text,
+                       "Baz au Vingt-Trois pour 23 euros")
+    }
+
+    /// A unit the vocabulary wrote still tells the pass that the number before it counts.
+    func testAVocabularyUnitStillTriggersTheNumberBeforeIt() {
+        let kilos = VocabularyEntry(term: "Kilos", variants: ["kilo s"])
+        XCTAssertEqual(afterVocabulary("cinq kilo s", [kilos]).text, "5 Kilos")
+    }
+
+    // MARK: - Which language the pass reads
+
+    private func policy(_ mode: TranscriptionLanguageMode, keyboard: SupportedLanguage,
+                        engine: SpeechEngine) -> TranscriptionLanguagePolicy {
+        TranscriptionLanguagePolicy(mode: mode, keyboardLanguage: keyboard, engine: engine, modelIdentifier: "")
+    }
+
+    /// The review's case on PR #1328: Parakeet chooses the language from the audio, so an
+    /// English keyboard says nothing about French speech. Before the fix the pass read
+    /// `sttLanguageCode`, the keyboard's "en", and left the issue's example in words.
+    func testParakeetFrenchSpeechOnAnEnglishKeyboardIsReadInFrench() {
+        let text = "J'ai compté mille soixante-cinq personnes dans la salle ce matin."
+        let parakeet = policy(.followKeyboard, keyboard: .english, engine: .parakeet)
+        XCTAssertEqual(parakeet.sttLanguageCode, "en", "the code the old call read")
+        XCTAssertEqual(DictationTranscript(engine: text, corrected: text)
+            .withSpokenNumbers(languageCode: parakeet.sttLanguageCode).text, text, "the old result")
+
+        let language = parakeet.spokenNumbersLanguageCode(languageMix: PolishLanguageMix.measure(text))
+        XCTAssertEqual(language, "fr")
+        XCTAssertEqual(DictationTranscript(engine: text, corrected: text).withSpokenNumbers(languageCode: language).text,
+                       "J'ai compté 1065 personnes dans la salle ce matin.")
+    }
+
+    /// Whisper (or Nemotron) in Auto-detect is given no code: the transcript decides too.
+    func testAutoDetectReadsTheTranscriptLanguage() {
+        let text = "Nous avons reçu vingt-trois commandes depuis lundi dernier."
+        let whisper = policy(.autoDetect, keyboard: .english, engine: .whisperKit)
+        XCTAssertEqual(whisper.spokenNumbersLanguageCode(languageMix: PolishLanguageMix.measure(text)), "fr")
+        let nemotron = policy(.autoDetect, keyboard: .english, engine: .nemotron)
+        XCTAssertEqual(nemotron.spokenNumbersLanguageCode(languageMix: PolishLanguageMix.measure(text)), "fr")
+    }
+
+    /// A detected language other than French or English is passed on, so the pass leaves
+    /// the text alone instead of reading it with the keyboard's lexicon.
+    func testAnotherDetectedLanguageLeavesTheTextUnchanged() {
+        let text = "Hemos contado mil sesenta y cinco personas en la sala esta mañana."
+        let parakeet = policy(.followKeyboard, keyboard: .english, engine: .parakeet)
+        let language = parakeet.spokenNumbersLanguageCode(languageMix: PolishLanguageMix.measure(text))
+        XCTAssertEqual(language, "es")
+        XCTAssertEqual(SpokenNumbers.converted(text, languageCode: language), text)
+    }
+
+    /// An engine forced to a language wrote in it: the code is used and the transcript is
+    /// not even measured.
+    func testAForcedCodeWinsWithoutMeasuring() {
+        var measured = false
+        let mix: () -> PolishLanguageMix = { measured = true; return .undetermined }
+        XCTAssertEqual(policy(.followKeyboard, keyboard: .french, engine: .whisperKit)
+            .spokenNumbersLanguageCode(languageMix: mix()), "fr")
+        XCTAssertEqual(policy(.explicit(.english), keyboard: .french, engine: .nemotron)
+            .spokenNumbersLanguageCode(languageMix: mix()), "en")
+        XCTAssertFalse(measured)
+    }
+
+    /// Nothing readable, or no language holding enough of it: the keyboard is the guess.
+    func testAnUnreadableTranscriptFallsBackToTheKeyboard() {
+        let parakeet = policy(.followKeyboard, keyboard: .french, engine: .parakeet)
+        XCTAssertEqual(parakeet.spokenNumbersLanguageCode(languageMix: .undetermined), "fr")
+        let split = PolishLanguageMix(shares: ["fr": 0.5, "en": 0.5], dominantCode: "en",
+                                      dominantShare: 0.5, countedCharacters: 40)
+        XCTAssertEqual(parakeet.spokenNumbersLanguageCode(languageMix: split), "fr")
+    }
+
+    /// The issue's own example (#1068), through the call DictusApp makes on every dictation
+    /// since the switch was removed (Pierre, 2026-12-21): no setting is read on the way.
+    func testTheIssueExampleIsWrittenInDigitsWithNoSwitch() {
+        let transcript = DictationTranscript(engine: "mille soixante-cinq", corrected: "mille soixante-cinq")
+            .withSpokenNumbers(languageCode: "fr")
+        XCTAssertEqual(transcript.text, "1065")
+        XCTAssertEqual(transcript.engineRaw, "mille soixante-cinq")
     }
 }
