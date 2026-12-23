@@ -13,7 +13,7 @@ Width of the button, accessibility frame, points:
 | iPad Pro 13-inch, portrait | hub / paywall | 640 / 992 | 380 / 500 |
 | iPad Pro 13-inch, landscape | hub / paywall | 640 / 1336 | 380 / 500 |
 
-- `subscriber` and `success` need a purchase, which a simulator cannot make: both come from a throwaway build of the same code (`before`: `a9860871`, `after`: `1886a46c`) with the state forced. That patch was never committed. The commit after `1886a46c` only changes the paywall's column at accessibility text sizes.
+- `subscriber` and `success` need a purchase, which a simulator cannot make: both come from a throwaway build of the same code (`before`: `a9860871`, `after`: `1886a46c`) with the state forced. That patch was never committed. The commits after `1886a46c` only change the paywall's column at accessibility text sizes.
 - `trial-ended` has no before: the page opens once.
-- `ax3` = accessibility-extra-large text.
+- `ax3` = accessibility-extra-large text, `ax5` = the largest size (`fr`, `de`, `es`), captured with the final 760 pt column.
 - `iphone17`: the paywall is pixel-identical in light mode. On the hub every element of the screen has the same frame; the pixels differ by at most 20/255, no more than between two launches of the unchanged app (glass rendering).
