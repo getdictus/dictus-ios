@@ -3,8 +3,11 @@ name: CI
 # SwiftLint runs on every event below. The iOS job needs a Mac for about 20 minutes, so
 # on a pull request it runs only when asked for, on the head to be merged:
 #   gh pr ready --undo N && gh pr ready N       (`ready_for_review`)
-#   gh workflow run ci.yml --ref <branch>       (`workflow_dispatch`)
 # Any other pull request event turns the iOS check red (see the job's first step).
+#
+# `gh workflow run ci.yml --ref <branch>` (`workflow_dispatch`) runs the same jobs on the
+# branch head, but GitHub does not count a dispatched run as a pull request check: it
+# gives a result to read and leaves the required check red.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -70,9 +73,8 @@ jobs:
         if: runner.os != 'macOS'
         env:
           PR: ${{ github.event.pull_request.number }}
-          BRANCH: ${{ github.head_ref }}
         run: |
-          echo "::error title=iOS job not run on this push::iOS job not run on this push. Run it on the final head: gh pr ready --undo $PR && gh pr ready $PR, or gh workflow run ci.yml --ref $BRANCH."
+          echo "::error title=iOS job not run on this push::iOS job not run on this push. Run it on the final head: gh pr ready --undo $PR && gh pr ready $PR"
           exit 1
 
       # ---------------------------------------------------------------- Build ----
