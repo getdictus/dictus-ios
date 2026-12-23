@@ -3,7 +3,7 @@
 - **ID:** `dictation.in-app`
 - **Tier:** Gratuit (Free)
 - **Targets:** DictusApp
-- **Screens:** `app.home`, `app.recording` (not captured) — see [screens.md](screens.md)
+- **Screens:** `app.home`, `app.recording` (not captured), `app.recording.failed`, `app.home.failed-recording` — see [screens.md](screens.md)
 
 ## Sub-features
 
@@ -13,6 +13,7 @@
 - `dictation.start-in-app`: The round mic at the bottom of Home (VoiceOver « Nouvelle dictée », #788) opens a full-screen recording.
 - `dictation.copy-last`: The last transcription card copies its text on tap.
 - `dictation.download-prompt`: Without a model, Home asks to download one instead of offering a dictation.
+- `dictation.retry-failed` (#933): a dictation of 0.5 s or more whose transcription fails (engine error, model that does not load, stage watchdog), from the keyboard or in the app, keeps its audio in DictusApp's own container (`Library/Application Support/FailedRecordings/*.wav`, 7 days, 5 at most, never in the App Group nor a backup). « Réessayer » transcribes it again with the model selected now, from the failure screen (`recording.retry`) or from Home's « Dictée non transcrite » card (`home.failedRecording.retry`, trash `home.failedRecording.delete`). The text ends in the app (recording screen, « Dernière transcription », History), never in the field it was meant for. The file goes on success, on delete, with « Effacer l'historique » and after 7 days. « Aucun mot détecté » and a cancel keep nothing.
 - `dictation.from-widget`: A dictation started from the widget opens the same in-app recording.
 - `dictation.microphone`: Réglages → Transcription → « Micro » (`settings.microphone`, #1287) picks the microphone of every dictation, in the app and from the keyboard: « Automatique » (default, the route iOS picks), the device's own name (« iPhone », the built-in microphone even in CarPlay) or « Bluetooth » (AirPods, headset or car in HFP, for one dictation only). A caption under the picker describes the chosen mode. App Group key `dictus.audioInputPreference`.
 
@@ -33,6 +34,14 @@ argent run describe --udid <udid>      # without a model: « Télécharger un mo
 With a model installed (see `models.transcription`), `.claude/skills/verify-dictus-ios/scripts/drive.sh tap-id home.newDictation` (or `tap-label "Nouvelle dictée"`) opens the recording screen and `.claude/skills/verify-dictus-ios/scripts/drive.sh tap-label "Arrêter l'enregistrement"` stops it — only when the task accepts recording the Mac's microphone.
 
 The microphone setting: `drive.sh tab Réglages`, `drive.sh tap-id settings.microphone` opens the menu (its rows are not reachable by label; on an iPhone 17 they sit at y 407, 450, 491). To set a mode without the menu: `drive.sh set-default dictus.audioInputPreference -string <automatic|iPhone|bluetooth>`. Every dictation logs `audioSessionConfigured … purpose=dictation microphone=<mode> requestedInput=<port|none> route=<input>`; Bluetooth adds `diagnosticProbe … instanceID=microphone action=requestedInputWait … route=BluetoothHFP` once the link is up.
+
+**A failed dictation and its retry** (#933). Two Debug launch arguments replace the recording by a known file (16 kHz mono s16le WAV, 44-byte header, readable by the app) and make the first N transcriptions of the launch throw Core ML's error. Launch after `full-access`, which kills the app and with it the arguments:
+
+```bash
+xcrun simctl launch <udid> com.pivi.dictus -DictusDebugInjectAudio /tmp/clip.wav -DictusDebugFailTranscriptions 1
+```
+
+Dictate from the keyboard or from Home, stop, and read `<APP> … component=FailedRecording … action=kept details=seconds=N` after `dictationFailed`. The retry logs `action=retry`, then `transcriptionCompleted`, then `action=deleted details=reason=transcribed`. With a larger count the retry fails too: the same file stays, once.
 
 ## Gotchas
 

@@ -26,6 +26,8 @@ Captures are in [`docs/agents/screens/`](../../../../docs/agents/screens/), one 
 | `app.stats` | « Vos statistiques » sheet (#728, Pro): last days in bars, streaks, pace, lifetime, languages, share `stats.share`, close chevron (`stats.screen`) | seeded tally + Pro, Accueil → tap-id home.stats.card (recipe in dictation.stats) | dictation.stats | non (see dictation.stats' Gotchas; the card on the App Store channel: `proofs/1305`, `docs/agents/evidence/1305/01-home-stats.png`) |
 | `app.home.smart-mode-ring` | Home's Smart Mode ring open around the mic, Traduction → EN lit, « Relâchez pour dicter : Traduction → EN » over « Revenez sur Normal pour annuler », dashboard blurred (#489) | Pro + `dictus.debugAppleIntelligenceForced`, Accueil (with a model) → hold `home.newDictation`, slide; screenshot during the drag (recipe in smart-modes.md) | smart-modes | [oui](../../../../docs/agents/screens/app.home.smart-mode-ring.png) |
 | `app.recording` | Full-screen in-app recording | Accueil → round mic `home.newDictation` (needs a model; records the Mac's mic) | dictation.in-app | non |
+| `app.recording.failed` | Failure screen of a dictation: the sentence, and « Réessayer » when its audio was kept (#933) | `-DictusDebugFailTranscriptions 1`, dictate, stop (recipe in dictation.in-app) | dictation.in-app | non (`proofs/<PR>` of #933) |
+| `app.home.failed-recording` | Home's « Dictée non transcrite » card: date, length, « Réessayer », trash, how long it is kept (#933) | Same, then ✕ on the failure screen | dictation.in-app | non (`proofs/<PR>` of #933) |
 | `app.history` | History sheet (empty state); with records, a whole row answers, its blank part included, on iPhone and iPad (#1331, [captures](https://github.com/getdictus/dictus-ios/tree/proofs/1331/proofs/1331); check in [history](history.md#a-row-opens-from-its-blank-part-1331)) | Pro on, Accueil → tap-label Historique | history | [oui](../../../../docs/agents/screens/app.history.png) |
 | `app.history.ipad-column` | iPad, « Disposition iPad » on, regular width: History as a sidebar column, the list beside the chosen record, newest by default, shown row outlined (#1233) | iPad, sidebar « Historique » or Home's hint | history, voice-notes | non (iPad only, see history's Gotchas; `proofs/1233`, `docs/agents/evidence/1233-ipad-history-column/ipad/01-on-portrait-history.png`) |
 | `app.history.detail` | Transcription detail | History → a row (needs a transcription), tapped right of its text (#1331) | history, vocabulary | non |
@@ -120,7 +122,7 @@ The glass shadow does not reach outside the ☰ or the mic (#1336, #991): no sha
 | **Recording** | Overlay: ✕ left, green ✓ right, live waveform, timer, « En écoute... ». | Recording has started. | ✓ → **Transcribing**. ✕ → **Idle**, nothing inserted. | `kbd.recording` |
 | **Transcribing** | Overlay: no buttons, waveform breathing, « Transcription... » (« Traitement... » while a Smart Mode or polish runs). Cannot be cancelled. | ✓ on **Recording**. | Text inserted at the cursor → **Dictation undo**. A failure (no words, no model…) → **Error**. | `kbd.transcribing` |
 | **Dictation undo** | Keys back, the dictated text in the field, « ↶ Annuler » in place of ☰ (left), mic right. | A dictation was just inserted. | Tap « Annuler » → the inserted text is removed → **Idle**. Eight seconds pass, or the user types or moves the cursor → **Idle** (or **Suggestions**). | `kbd.dictation-undo` |
-| **Error** | A grey, two-line explanation centred (never red), mic right, no ☰. | A dictation failed. | About three seconds → **Idle**. Tap mic → **Starting**. | `kbd.dictation-error` |
+| **Error** | A grey, two-line explanation centred (never red), mic right, no ☰. | A dictation failed. When its audio was kept (#933): « La dictée a échoué. Votre audio est gardé dans l’app Dictus. » | Stays until a keystroke or a tap on it → **Idle** (#1054). Tap mic → **Starting**. | `kbd.dictation-error` |
 | **Recovered text** | A blue, two-line banner « Dictée interrompue. Votre texte est dans l'app Dictus. » with an open-app arrow, in place of ☰ and centre; mic right. No timer: it comes back each time the keyboard is shown, in any app. | A dictation's text was produced but not inserted (the user had left the field, typically during a call) (#860). | Tap the banner → DictusApp opens on Accueil, the text in « Dernière transcription » → **Idle**. Tap mic → **Starting** (the banner is dropped). | `kbd.recovered-transcription` |
 
 ```mermaid
@@ -146,7 +148,7 @@ stateDiagram-v2
     Transcribing --> Error: transcription fails
     DictationUndo --> Idle: tap Annuler (text removed), 8 s, a caret move, or a keystroke with nothing to suggest
     DictationUndo --> Suggestions: a keystroke, when there is something to suggest
-    Error --> Idle: about 3 s
+    Error --> Idle: keystroke or tap on the message
     Transcribing --> RecoveredText: text produced, not inserted
     RecoveredText --> Idle: tap the banner (opens Dictus)
     RecoveredText --> Starting: tap mic
