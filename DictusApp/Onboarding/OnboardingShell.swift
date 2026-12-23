@@ -504,8 +504,6 @@ struct OnboardingPrimaryButton: View {
     var isEnabled = true
     let action: () -> Void
 
-    @Environment(\.onboardingReturnKey) private var returnKey
-
     init(_ title: Text, isEnabled: Bool = true, action: @escaping () -> Void) {
         self.title = title
         self.isEnabled = isEnabled
@@ -525,11 +523,9 @@ struct OnboardingPrimaryButton: View {
                 .contentShape(Capsule())
         }
         .buttonStyle(GlassPressStyle(pressedScale: 0.97))
-        .background {
-            if let returnKey { OnboardingReturnShortcut(returnKey: returnKey, action: action) }
-        }
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.5)
+        .preference(key: OnboardingReturnAction.self, value: isEnabled ? action : nil)
     }
 }
 

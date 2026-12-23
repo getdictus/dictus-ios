@@ -32,6 +32,7 @@ final class OnboardingLayoutTests: XCTestCase {
     }
 
     /// A held Return repeats on each page it opens; only its first press may continue.
+    @MainActor
     func testAHeldReturnCountsOnce() {
         let key = OnboardingReturnKey()
         XCTAssertTrue(key.isNewPress(at: 10))

@@ -65,23 +65,12 @@ private struct OnboardingLayoutKey: EnvironmentKey {
     static let defaultValue = OnboardingLayout.page
 }
 
-private struct OnboardingReturnKeyKey: EnvironmentKey {
-    static let defaultValue: OnboardingReturnKey? = nil
-}
-
 extension EnvironmentValues {
     /// Set by `OnboardingView`. A sheet and the app's own screens that borrow the shell's
     /// views stay on `.page`.
     var onboardingLayout: OnboardingLayout {
         get { self[OnboardingLayoutKey.self] }
         set { self[OnboardingLayoutKey.self] = newValue }
-    }
-
-    /// Return on a hardware keyboard presses the primary button (#1352). nil outside the
-    /// onboarding, where `OnboardingPrimaryButton` is also used.
-    var onboardingReturnKey: OnboardingReturnKey? {
-        get { self[OnboardingReturnKeyKey.self] }
-        set { self[OnboardingReturnKeyKey.self] = newValue }
     }
 }
 
@@ -90,9 +79,13 @@ extension EnvironmentValues {
 /// Tells a press of Return from the repeats of a held one (#1352).
 ///
 /// WHY: a held key sends its shortcut again and again, and each new page has a Continue
-/// for it to press. Held for 0.6 s, Return ran past two screens. Owned by `OnboardingView`,
-/// because the press and its repeats land on different pages.
+/// for it to press. Held for 0.6 s, Return ran past two screens.
+@MainActor
 final class OnboardingReturnKey {
+    /// One for the whole flow: a press and its repeats land on different pages, or on the
+    /// sheet and then on the page under it.
+    static let shared = OnboardingReturnKey()
+
     /// Longer than the pause iOS makes before a held key starts repeating.
     private static let quietTime: TimeInterval = 0.6
     private var lastSeen: TimeInterval?
@@ -106,22 +99,40 @@ final class OnboardingReturnKey {
     }
 }
 
-/// Runs `action` when Return is pressed. Nothing to see or touch.
+/// What Return does on the page: its primary button's action, nil while it is dimmed.
 ///
-/// WHY NOT A SHORTCUT ON THE BLUE BUTTON ITSELF: it would run the button's action, which
-/// cannot tell the key from a tap. Only the key has repeats to ignore.
-struct OnboardingReturnShortcut: View {
-    let returnKey: OnboardingReturnKey
-    let action: () -> Void
+/// WHY A PREFERENCE, READ BY THE PAGE'S CONTAINER, AND NOT A SHORTCUT ON THE BLUE BUTTON:
+/// that would run the button's action, which cannot tell the key from a tap, and only the
+/// key has repeats to ignore. A second, invisible button beside the blue one took its
+/// accessibility identifier, and assistive technologies saw two buttons.
+struct OnboardingReturnAction: PreferenceKey {
+    static let defaultValue: (() -> Void)? = nil
+    static func reduce(value: inout (() -> Void)?, nextValue: () -> (() -> Void)?) {
+        value = nextValue() ?? value
+    }
+}
 
-    var body: some View {
-        Button("") {
-            if returnKey.isNewPress() { action() }
+/// Runs the primary button of the page inside when Return is pressed.
+///
+/// Set on the onboarding and on its sheet, whose own Return then closes it. Elsewhere
+/// `OnboardingPrimaryButton` keeps answering taps only.
+struct OnboardingReturnContinues: ViewModifier {
+    /// Runs instead of the page's button, while a popup is up: Return goes to the page
+    /// even under an alert, and a shortcut on the alert's button never fires.
+    var popupAction: (() -> Void)?
+
+    func body(content: Content) -> some View {
+        content.backgroundPreferenceValue(OnboardingReturnAction.self) { pageAction in
+            if let action = popupAction ?? pageAction {
+                Button("") {
+                    if OnboardingReturnKey.shared.isNewPress() { action() }
+                }
+                .keyboardShortcut(.defaultAction)
+                .opacity(0)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
         }
-        .keyboardShortcut(.defaultAction)
-        .opacity(0)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 }
 

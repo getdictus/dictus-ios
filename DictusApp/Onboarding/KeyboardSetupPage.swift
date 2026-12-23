@@ -113,6 +113,7 @@ struct KeyboardSetupPage: View {
             FullAccessExplainerPage { showsFullAccessExplainer = false }
                 // A form sheet on iPad, too narrow for the card's split (#1352).
                 .environment(\.onboardingLayout, .page)
+                .modifier(OnboardingReturnContinues())
                 .presentationDragIndicator(.visible)
         }
         .onAppear {

@@ -105,9 +105,6 @@ struct OnboardingView: View {
     /// change what `ModelOfferPage.isShown` reads, and the page must stay up through both.
     @State private var showsModelOffer = ModelOfferPage.isShown
 
-    /// Return on a hardware keyboard, shared by every page's primary button (#1352).
-    @State private var returnKey = OnboardingReturnKey()
-
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     /// Reset when the first dictation is left, so Home does not open on its transcription.
@@ -151,15 +148,9 @@ struct OnboardingView: View {
         }
         // Return on a hardware keyboard presses the step's primary button (#1352), or
         // closes the popup while it is up.
-        //
-        // WHY FROM HERE AND NOT ON THE POPUP'S BUTTON: Return goes to the page even under
-        // an alert, and a shortcut on "Got it" never fires.
-        .environment(\.onboardingReturnKey, keepOpenWarningModel == nil ? returnKey : nil)
-        .background {
-            if keepOpenWarningModel != nil {
-                OnboardingReturnShortcut(returnKey: returnKey) { keepOpenWarning.wrappedValue = false }
-            }
-        }
+        .modifier(OnboardingReturnContinues(
+            popupAction: keepOpenWarningModel == nil ? nil : { keepOpenWarning.wrappedValue = false }
+        ))
         .alert(keepOpenWarningTitle, isPresented: keepOpenWarning) {
             Button("Got it") {}
         } message: {
