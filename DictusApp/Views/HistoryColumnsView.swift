@@ -60,5 +60,6 @@ struct HistoryColumnsView: View {
             .id(shownRecord?.id)
         }
         .navigationSplitViewStyle(.balanced)
+        .background(Color.dictusBackground.ignoresSafeArea())
     }
 }

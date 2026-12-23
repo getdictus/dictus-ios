@@ -31,6 +31,9 @@ struct SettingsColumnsView: View {
         // Side by side, never one column sliding over the other: the automatic style shows
         // only the page on an iPad mini in portrait (simulator).
         .navigationSplitViewStyle(.balanced)
+        // The window behind the floating list column and the status bar is the split view's,
+        // plain white or black without this.
+        .background(Color.dictusBackground.ignoresSafeArea())
         // A new page starts at its root, with nothing pushed over it. The pages it pushes are
         // values (`KeyboardSettingsView.Page`, `SoundSettingsView.SoundEvent`) for this: an
         // `.id` on the stack does not pop a page the split view's detail column already

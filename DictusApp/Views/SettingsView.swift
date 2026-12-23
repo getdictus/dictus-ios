@@ -215,6 +215,11 @@ struct SettingsView: View {
     }
     #endif
 
+    private var proRowTitle: some View {
+        Text("Dictus Pro")
+            .foregroundColor(.primary)
+    }
+
     // MARK: - Body
 
     var body: some View {
@@ -233,15 +238,29 @@ struct SettingsView: View {
                         HStack {
                             Image(systemName: "crown.fill")
                                 .foregroundColor(.dictusAccent)
-                            Text("Dictus Pro")
-                                .foregroundColor(.primary)
-                            Spacer()
                             // The trial's badge before the checkmark (#593): a checkmark
                             // alone reads as a subscription, and the user on trial is
                             // owed the date it stops.
                             if let daysLeft = proStatus.trialBadgeDaysLeft {
-                                ProTrialBadge(daysLeft: daysLeft)
-                            } else if proStatus.isProActive {
+                                // Under the name where the two do not fit on one line: the
+                                // iPad's list column, large text (#1346).
+                                ViewThatFits(in: .horizontal) {
+                                    HStack {
+                                        proRowTitle
+                                        Spacer()
+                                        ProTrialBadge(daysLeft: daysLeft)
+                                    }
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        proRowTitle
+                                        ProTrialBadge(daysLeft: daysLeft)
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                }
+                            } else {
+                                proRowTitle
+                                Spacer()
+                            }
+                            if proStatus.trialBadgeDaysLeft == nil && proStatus.isProActive {
                                 Image(systemName: "checkmark.circle.fill")
                                     .foregroundColor(.dictusSuccess)
                                     .accessibilityLabel("Pro active")

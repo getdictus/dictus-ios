@@ -60,7 +60,9 @@ struct HistoryView: View {
     var body: some View {
         // Keep Find on the stack while a pushed detail hides the list.
         historyScreen
-            .focusedSceneValue(\.findInHistory, searchRequested)
+            // Not from the iPad's History tab: it stays loaded behind the other tabs, and would
+            // take ⌘F there without coming to the front. `MainTabView` opens it instead.
+            .focusedSceneValue(\.findInHistory, columnSelection == nil ? searchRequested : nil)
             .onChange(of: searchRequested.wrappedValue, initial: true) { _, requested in
                 guard requested else { return }
                 guard searchIsEnabled else {

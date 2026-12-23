@@ -624,6 +624,11 @@ struct MainTabView: View {
 /// (#1346).
 ///
 /// iOS 17 has no such style: an iPad still on it keeps the plain tab bar, with the same tabs.
+///
+/// WHY Settings is not `.tabPlacement(.pinned)`, although iOS 26 gives the top bar about half
+/// of the window, so on an iPad mini in portrait it is behind the bar's chevron: with a pinned
+/// tab, a tap on any tab while History's search field is active opens the pinned one instead
+/// (iOS 26.5 simulator, reproduced in a bare app).
 private struct AdaptiveSidebar: ViewModifier {
     /// `MainTabView`'s paywall cover, the one the keyboard's Pro entry opens too.
     @Binding var showsPaywall: Bool
@@ -639,9 +644,14 @@ private struct AdaptiveSidebar: ViewModifier {
                             showsPaywall = true
                         } label: {
                             Label("Dictus Pro", systemImage: "crown.fill")
-                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .foregroundStyle(Color.primary)
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                                // The crown lines up with the icons of the tabs above.
+                                .padding(.horizontal, 28)
                                 .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
+                        .padding(.bottom, 8)
                         .accessibilityIdentifier("sidebar.dictusPro")
                     }
                 }
