@@ -60,7 +60,7 @@ The smallest model that downloads and transcribes is **Small (quantifié)**, `op
 
 ## Gotchas
 
-- **`models.ipad-grid` requires a regular-width iPad window.** Run the universal build on an iPad simulator; no switch is needed since #1346. Not captured in `docs/agents/screens/` (iPhone 17 captures); the iPad captures (portrait, landscape, a Split View half, a compact window, the switch off, every card action in the grid) are on `proofs/1227`, `docs/agents/evidence/1179-1227/` (taken before #1346); the current root is on `proofs/1346`, `docs/agents/evidence/1346/`.
+- **`models.ipad-grid` requires a regular-width iPad window.** Run the universal build on an iPad simulator; no switch is needed since #1346. Not captured in `docs/agents/screens/` (iPhone 17 captures); the iPad captures (portrait, landscape, a Split View half, a compact window, the switch off, every card action in the grid) are on `proofs/1227`, `docs/agents/evidence/1179-1227/` (taken before #1346); the current root is on the `proofs/` branch named in the PR of #1346, `docs/agents/evidence/1346/`.
 
 - A download is real network traffic (217 MB to 1.5 GB). Do it only when the task needs a model.
 - **Not drivable in the simulator:** the `>= 6 GB` Turbo gate and `insufficientMemory` (the simulator reports the Mac's RAM), compile times and Neural Engine behaviour (Mac silicon), the Core ML cache surviving an install.
