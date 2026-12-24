@@ -247,8 +247,9 @@ final class KeyGridWidthTests: XCTestCase {
     /// The finger flicked « , » down: a reload before it lifts redraws the key, and the lift
     /// still types « ? ».
     func testAFlickOutlivesAReload() throws {
-        let (keyboard, keys, typed, window) = try keyboardWithATwoSymbolKey()
-        defer { window.isHidden = true }
+        let typed = TypedKeys()
+        let keyboard = try keyboardWithATwoSymbolKey(delegate: typed)
+        let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
         let touch = try flick(on: keyboard, keys: keys)
         keyboard.updateTheme(theme: Theme.current(for: .current))
         keys.layoutIfNeeded()
@@ -258,8 +259,9 @@ final class KeyGridWidthTests: XCTestCase {
 
     /// The page changes under the flicked key: there is nothing left to type.
     func testAPageChangeCancelsAFlick() throws {
-        let (keyboard, keys, typed, window) = try keyboardWithATwoSymbolKey()
-        defer { window.isHidden = true }
+        let typed = TypedKeys()
+        let keyboard = try keyboardWithATwoSymbolKey(delegate: typed)
+        let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
         let touch = try flick(on: keyboard, keys: keys)
         keyboard.page = .symbols1
         keys.layoutIfNeeded()
@@ -267,23 +269,23 @@ final class KeyGridWidthTests: XCTestCase {
         XCTAssertEqual(typed.letters, [])
     }
 
-    private func keyboardWithATwoSymbolKey() throws -> (GiellaKeyboardView, UICollectionView, TypedKeys, UIWindow) {
+    private func keyboardWithATwoSymbolKey(delegate: TypedKeys) throws -> GiellaKeyboardView {
         try useIPad()
-        let typed = TypedKeys()
         let letters = [[KeyDefinition(type: .input(key: "a", alternate: nil)), KeyDefinition(type: .input(key: ",", alternate: "?"))]]
-        let keyboard = makeKeyboard(delegate: typed, padLayout: KeyboardDefinition.Layout(
+        let keyboard = makeKeyboard(delegate: delegate, padLayout: KeyboardDefinition.Layout(
             normal: letters, shifted: letters, symbols1: page(["12"]), symbols2: page(["34"])))
         let window = try show(keyboard, size: docked)
+        addTeardownBlock { @MainActor in window.isHidden = true }
         keyboard.update()
-        let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
         nextMainQueueTurn()
-        keys.layoutIfNeeded()
-        return (keyboard, keys, typed, window)
+        keyboard.layoutIfNeeded()
+        return keyboard
     }
 
     /// Lands on « , » and goes 40 pt down, without lifting.
     private func flick(on keyboard: GiellaKeyboardView, keys: UICollectionView) throws -> FixedTouch {
         let frame = try XCTUnwrap(keys.layoutAttributesForItem(at: IndexPath(item: 1, section: 0))?.frame)
+        XCTAssertGreaterThan(frame.width, 0)
         let touch = FixedTouch(at: CGPoint(x: frame.midX, y: frame.midY))
         keyboard.touchesBegan([touch], with: nil)
         touch.point.y += 40
@@ -313,7 +315,8 @@ final class KeyGridWidthTests: XCTestCase {
             var edge: CGFloat = 0
             for (item, letter) in row.enumerated() {
                 let frame = try XCTUnwrap(keys.layoutAttributesForItem(at: IndexPath(item: item, section: section))?.frame)
-                XCTAssertEqual(frame.minX, edge, accuracy: 1, "row \(section), key \(item): left edge", line: line)
+                // Sizes are rounded to the pixel, and the row's rest can all go between two keys.
+                XCTAssertEqual(frame.minX, edge, accuracy: 2, "row \(section), key \(item): left edge", line: line)
                 edge = frame.maxX
                 let touch = FixedTouch(at: CGPoint(x: frame.midX, y: frame.midY))
                 typed.letters = []
