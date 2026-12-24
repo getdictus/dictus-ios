@@ -1,0 +1,14 @@
+cold 17:52:18.466
+p123 17:52:23.369
+psym 17:52:25.228
+pabc 17:52:26.986
+close 17:52:28.748
+reopen 17:52:30.584
+end 17:52:34.847
+head-trace
+  cold    reloadData=5 deferredReloads=0 deferredChecks=1 sizePasses=3 missed=0 views=1 pids=['37866']
+  p123    reloadData=1 deferredReloads=0 deferredChecks=0 sizePasses=1 missed=0 views=0 pids=['37866']
+  psym    reloadData=1 deferredReloads=0 deferredChecks=0 sizePasses=1 missed=0 views=0 pids=['37866']
+  pabc    reloadData=1 deferredReloads=0 deferredChecks=0 sizePasses=1 missed=0 views=0 pids=['37866']
+  close   reloadData=1 deferredReloads=0 deferredChecks=0 sizePasses=1 missed=0 views=0 pids=['37866']
+  reopen  reloadData=5 deferredReloads=0 deferredChecks=1 sizePasses=3 missed=0 views=1 pids=['37866']

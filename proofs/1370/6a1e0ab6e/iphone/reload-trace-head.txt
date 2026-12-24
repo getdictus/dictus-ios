@@ -1,0 +1,103 @@
+17:52:02.132 37595 frame.set (0.0, 0.0, 0.0, 0.0) -> (0.0, 0.0, 0.0, 0.0)
+17:52:02.139 37595 calculateRows page=normal bounds=(0.0, 0.0) slots=nil
+17:52:02.154 37595 reloadData #1 self=(0.0, 0.0) window=0 from=calculateRows
+17:52:02.199 37595 calculateRows page=normal bounds=(0.0, 0.0) slots=nil
+17:52:02.204 37595 reloadData #2 self=(0.0, 0.0) window=1 from=calculateRows
+17:52:02.209 37595 window=1 view=ObjectIdentifier(0x0000000107b44000)
+17:52:02.391 37595 bounds.didSet (0.0, 0.0) -> (402.0, 216.0)
+17:52:02.392 37595 calculateRows page=normal bounds=(402.0, 216.0) slots=4 rows, right edge 402.0
+17:52:02.399 37595 reloadData #3 self=(0.0, 0.0) window=1 from=calculateRows
+17:52:02.400 37595 layoutSubviews bounds=(402.0, 216.0) sizedGrid=(0.0, 0.0) seen
+17:52:02.401 37595 sizeForItem bounds=(402.0, 216.0) grid=(402.0, 216.0) slotsRight=402.0
+17:52:02.446 37595 deferred check bounds=(402.0, 216.0) sizedGrid=(402.0, 216.0)
+17:52:02.463 37595 calculateRows page=normal bounds=(402.0, 216.0) slots=4 rows, right edge 402.0
+17:52:02.468 37595 reloadData #4 self=(402.0, 216.0) window=1 from=calculateRows
+17:52:02.471 37595 sizeForItem bounds=(402.0, 216.0) grid=(402.0, 216.0) slotsRight=402.0
+17:52:02.508 37595 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:02.510 37595 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:02.511 37595 calculateRows page=normal bounds=(402.0, 216.0) slots=4 rows, right edge 402.0
+17:52:02.516 37595 reloadData #5 self=(402.0, 216.0) window=1 from=calculateRows
+17:52:02.613 37595 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:02.614 37595 sizeForItem bounds=(402.0, 216.0) grid=(402.0, 216.0) slotsRight=402.0
+17:52:02.634 37595 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:02.649 37595 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:02.654 37595 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:02.655 37595 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:12.144 37595 calculateRows page=shifted bounds=(402.0, 216.0) slots=4 rows, right edge 402.0
+17:52:12.147 37595 reloadData #6 self=(402.0, 216.0) window=1 from=calculateRows
+17:52:12.157 37595 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:12.158 37595 sizeForItem bounds=(402.0, 216.0) grid=(402.0, 216.0) slotsRight=402.0
+17:52:12.179 37595 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:12.715 37595 window=0 view=ObjectIdentifier(0x0000000107b44000)
+17:52:19.873 37866 frame.set (0.0, 0.0, 0.0, 0.0) -> (0.0, 0.0, 0.0, 0.0)
+17:52:19.881 37866 calculateRows page=normal bounds=(0.0, 0.0) slots=nil
+17:52:19.888 37866 reloadData #1 self=(0.0, 0.0) window=0 from=calculateRows
+17:52:19.926 37866 calculateRows page=normal bounds=(0.0, 0.0) slots=nil
+17:52:19.932 37866 reloadData #2 self=(0.0, 0.0) window=1 from=calculateRows
+17:52:19.938 37866 window=1 view=ObjectIdentifier(0x0000000109744000)
+17:52:20.140 37866 bounds.didSet (0.0, 0.0) -> (402.0, 216.0)
+17:52:20.140 37866 calculateRows page=normal bounds=(402.0, 216.0) slots=4 rows, right edge 402.0
+17:52:20.148 37866 reloadData #3 self=(0.0, 0.0) window=1 from=calculateRows
+17:52:20.150 37866 layoutSubviews bounds=(402.0, 216.0) sizedGrid=(0.0, 0.0) seen
+17:52:20.151 37866 sizeForItem bounds=(402.0, 216.0) grid=(402.0, 216.0) slotsRight=402.0
+17:52:20.202 37866 deferred check bounds=(402.0, 216.0) sizedGrid=(402.0, 216.0)
+17:52:20.215 37866 calculateRows page=normal bounds=(402.0, 216.0) slots=4 rows, right edge 402.0
+17:52:20.218 37866 reloadData #4 self=(402.0, 216.0) window=1 from=calculateRows
+17:52:20.225 37866 sizeForItem bounds=(402.0, 216.0) grid=(402.0, 216.0) slotsRight=402.0
+17:52:20.282 37866 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:20.286 37866 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:20.287 37866 calculateRows page=normal bounds=(402.0, 216.0) slots=4 rows, right edge 402.0
+17:52:20.292 37866 reloadData #5 self=(402.0, 216.0) window=1 from=calculateRows
+17:52:20.404 37866 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:20.404 37866 sizeForItem bounds=(402.0, 216.0) grid=(402.0, 216.0) slotsRight=402.0
+17:52:20.423 37866 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:20.443 37866 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:20.452 37866 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:20.455 37866 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:23.587 37866 calculateRows page=symbols1 bounds=(402.0, 216.0) slots=4 rows, right edge 402.0
+17:52:23.594 37866 reloadData #6 self=(402.0, 216.0) window=1 from=calculateRows
+17:52:23.598 37866 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:23.599 37866 sizeForItem bounds=(402.0, 216.0) grid=(402.0, 216.0) slotsRight=402.0
+17:52:23.615 37866 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:25.373 37866 calculateRows page=symbols2 bounds=(402.0, 216.0) slots=4 rows, right edge 402.0
+17:52:25.380 37866 reloadData #7 self=(402.0, 216.0) window=1 from=calculateRows
+17:52:25.382 37866 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:25.382 37866 sizeForItem bounds=(402.0, 216.0) grid=(402.0, 216.0) slotsRight=402.0
+17:52:25.397 37866 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:27.131 37866 calculateRows page=normal bounds=(402.0, 216.0) slots=4 rows, right edge 402.0
+17:52:27.137 37866 reloadData #8 self=(402.0, 216.0) window=1 from=calculateRows
+17:52:27.138 37866 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:27.139 37866 sizeForItem bounds=(402.0, 216.0) grid=(402.0, 216.0) slotsRight=402.0
+17:52:27.154 37866 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:28.921 37866 calculateRows page=shifted bounds=(402.0, 216.0) slots=4 rows, right edge 402.0
+17:52:28.925 37866 reloadData #9 self=(402.0, 216.0) window=1 from=calculateRows
+17:52:28.933 37866 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:28.933 37866 sizeForItem bounds=(402.0, 216.0) grid=(402.0, 216.0) slotsRight=402.0
+17:52:28.957 37866 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:29.502 37866 window=0 view=ObjectIdentifier(0x0000000109744000)
+17:52:30.873 37866 frame.set (0.0, 0.0, 0.0, 0.0) -> (0.0, 0.0, 0.0, 0.0)
+17:52:30.874 37866 calculateRows page=normal bounds=(0.0, 0.0) slots=nil
+17:52:30.879 37866 reloadData #10 self=(0.0, 0.0) window=0 from=calculateRows
+17:52:30.889 37866 calculateRows page=normal bounds=(0.0, 0.0) slots=nil
+17:52:30.895 37866 reloadData #11 self=(0.0, 0.0) window=1 from=calculateRows
+17:52:30.898 37866 window=1 view=ObjectIdentifier(0x0000000109744000)
+17:52:30.919 37866 bounds.didSet (0.0, 0.0) -> (402.0, 216.0)
+17:52:30.920 37866 calculateRows page=normal bounds=(402.0, 216.0) slots=4 rows, right edge 402.0
+17:52:30.927 37866 reloadData #12 self=(0.0, 0.0) window=1 from=calculateRows
+17:52:30.928 37866 layoutSubviews bounds=(402.0, 216.0) sizedGrid=(0.0, 0.0) seen
+17:52:30.929 37866 sizeForItem bounds=(402.0, 216.0) grid=(402.0, 216.0) slotsRight=402.0
+17:52:30.966 37866 deferred check bounds=(402.0, 216.0) sizedGrid=(402.0, 216.0)
+17:52:30.976 37866 calculateRows page=normal bounds=(402.0, 216.0) slots=4 rows, right edge 402.0
+17:52:30.981 37866 reloadData #13 self=(402.0, 216.0) window=1 from=calculateRows
+17:52:31.011 37866 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:31.012 37866 sizeForItem bounds=(402.0, 216.0) grid=(402.0, 216.0) slotsRight=402.0
+17:52:31.034 37866 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:31.038 37866 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:31.038 37866 calculateRows page=normal bounds=(402.0, 216.0) slots=4 rows, right edge 402.0
+17:52:31.043 37866 reloadData #14 self=(402.0, 216.0) window=1 from=calculateRows
+17:52:31.049 37866 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:31.050 37866 sizeForItem bounds=(402.0, 216.0) grid=(402.0, 216.0) slotsRight=402.0
+17:52:31.074 37866 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:31.095 37866 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:31.100 37866 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
+17:52:31.102 37866 bounds.didSet (402.0, 216.0) -> (402.0, 216.0)
