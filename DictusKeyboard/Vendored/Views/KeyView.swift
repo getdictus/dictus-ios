@@ -13,13 +13,16 @@ final class KeyView: UIView {
 
     public var contentView: UIView!
 
-    var isSwipeKey: Bool {
-        if case let .input(_, alt) = key.type, alt != nil {
+    var isSwipeKey: Bool { Self.isSwipeKey(key.type) }
+
+    /// Whether a flick down on a key of this type types its upper symbol.
+    static func isSwipeKey(_ type: KeyType) -> Bool {
+        if case let .input(_, alt) = type, alt != nil {
             // The "accent" alternate is a sentinel for the adaptive accent key,
             // not a real swipe alternate. Exclude it from swipe behavior.
             return alt != "accent"
         }
-        switch key.type {
+        switch type {
         case .comma, .fullStop:
             return true
         default:
@@ -67,17 +70,13 @@ final class KeyView: UIView {
 
     var percentageAlternative: CGFloat = 0.0 {
         didSet {
-            let minValue = theme.altLabelTopAnchorConstant
-            let maxValue = frame.height / 6.5
-
-            swipeLayoutConstraint?.constant = minValue + (maxValue * percentageAlternative)
+            // The flick brings the upper symbol down to the keycap's centre (#1354).
+            swipeLayoutConstraint?.constant = contentView.bounds.height * Self.twoSymbolOffset * percentageAlternative
 
             if isSwipeKey {
                 let fontSizeDelta = fontSize - theme.modifierKeyFontSize
 
                 if let alternateLabel = alternateLabel {
-                    alternateLabel.textColor = UIColor.interpolate(from: theme.altKeyTextColor,
-                                                                   to: theme.textColor, with: percentageAlternative)
                     alternateLabel.font = alternateLabel.font.withSize(altFontSize + fontSizeDelta * percentageAlternative)
                 }
 
@@ -149,8 +148,24 @@ final class KeyView: UIView {
         fontSize = label.font.pointSize
     }
 
+    /// Both symbols of a two-symbol key (#1354): smaller than a letter, so the two fit one above
+    /// the other. About Apple's: a 14 pt tall « ? » on the iPad mini upright.
+    private var twoSymbolFontSize: CGFloat { (theme.capitalKeyFont.pointSize * 0.9).rounded() }
+
+    /// How far each symbol of a two-symbol key sits from the keycap's centre, in keycap heights:
+    /// measured on Apple's iPad mini, both ways up (#1354).
+    private static let twoSymbolOffset: CGFloat = 0.135
+
+    /// Centres `symbol` above (negative) or below the centre of `container`.
+    private func centre(_ symbol: UILabel, in container: UIView, offset: CGFloat) -> NSLayoutConstraint {
+        // A multiplier of the container's centre, which is half its height: 1 is the centre.
+        NSLayoutConstraint(item: symbol, attribute: .centerY, relatedBy: .equal,
+                           toItem: container, attribute: .centerY, multiplier: 1 + 2 * offset, constant: 0)
+    }
+
     private func configureAltKeyLabel(_ alternateLabel: UILabel, page: KeyboardPage) {
-        alternateLabel.textColor = theme.inactiveTextColor
+        // Dictus (#1354): a two-symbol key draws both symbols alike, as Apple's does.
+        alternateLabel.textColor = theme.textColor
         alternateLabel.adjustsFontSizeToFitWidth = false
         alternateLabel.numberOfLines = 0
         alternateLabel.textAlignment = .center
@@ -160,17 +175,7 @@ final class KeyView: UIView {
         alternateLabel.setContentHuggingPriority(.defaultLow, for: .horizontal)
         alternateLabel.setContentHuggingPriority(.defaultLow, for: .vertical)
 
-        if shouldUseiPadLayout && device.isLargeIPad {
-            switch page {
-            case .shifted, .capslock, .symbols1, .symbols2:
-                alternateLabel.font = theme.capitalKeyFont
-            default:
-                alternateLabel.font = theme.lowerKeyFont
-            }
-        } else {
-            alternateLabel.font = theme.altKeyFont
-        }
-
+        alternateLabel.font = theme.capitalKeyFont.withSize(twoSymbolFontSize)
         altFontSize = alternateLabel.font.pointSize
     }
 
@@ -183,6 +188,8 @@ final class KeyView: UIView {
         configureKeyLabel(label, page: page, text: string)
 
         if let alternateString = alt {
+            label.font = theme.capitalKeyFont.withSize(twoSymbolFontSize)
+            fontSize = twoSymbolFontSize
             self.alternateLabel = UILabel(frame: .zero)
             configureAltKeyLabel(self.alternateLabel!, page: page)
             alternateLabel!.text = alternateString
@@ -199,12 +206,8 @@ final class KeyView: UIView {
         let yConstant = labelYOffset(on: page)
 
         if let alternateLabel = self.alternateLabel {
-            swipeLayoutConstraint = alternateLabel.topAnchor
-                .constraint(equalTo: labelContainer.topAnchor, constant: theme.altLabelTopAnchorConstant)
-                .enable()
-
-            label.bottomAnchor.constraint(equalTo: labelContainer.bottomAnchor,
-                                          constant: theme.altLabelBottomAnchorConstant).enable()
+            swipeLayoutConstraint = centre(alternateLabel, in: labelContainer, offset: -Self.twoSymbolOffset).enable()
+            centre(label, in: labelContainer, offset: Self.twoSymbolOffset).enable()
 
             alternateLabel.centerXAnchor.constraint(equalTo: labelContainer.centerXAnchor).enable()
             alternateLabel.widthAnchor.constraint(equalTo: labelContainer.widthAnchor, multiplier: 1.0, constant: -4.0).enable()
