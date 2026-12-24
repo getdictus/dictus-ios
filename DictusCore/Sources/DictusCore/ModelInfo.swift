@@ -849,8 +849,8 @@ public struct ModelInfo: Identifiable {
         // build keeps it, usable and selectable from the ungated Downloaded section, until
         // they change model themselves. Nothing moves them off it (Pierre, 2026-11-06).
         //
-        // The iPad Pro M4 was refused here too (#937), until its failure was tied to the mel
-        // spectrogram and fixed there (#931, see `DeviceCapabilities.melComputePolicy`).
+        // The iPad Pro M4 was refused here too (#937), until its mel spectrogram was moved off
+        // the GPU, the likely cause (#931, see `DeviceCapabilities.melComputePolicy`).
         if identifier == CohereNanoModelRepository.catalogueIdentifier {
             return Self.cohereNanoIncompatibilityReason(on: capabilities)
         }
