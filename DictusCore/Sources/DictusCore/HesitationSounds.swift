@@ -15,21 +15,26 @@ import Foundation
 /// (`DictationTranscript.withoutHesitations`).
 public enum HesitationSounds {
 
-    /// Each sound with its lengthened forms ("euhhh", "hmmm"), lowercased.
-    private static let sounds = ["eu+h+", "heu+", "hm+", "mm+h+", "uh+", "um+", "uhm+", "erm+"]
+    /// Each sound with its lengthened forms ("ummm", "hmmm"), lowercased. The English list is
+    /// the Mac app's. "hum" is not in it: in English it is a word ("the hum of the fridge").
+    private static let englishSounds = ["uh+", "um+", "uhm+", "erm+", "hm+", "mm+"]
 
-    /// "hum" is a sound in French and a word in English ("the hum of the fridge").
-    private static let frenchSounds = sounds + ["hum+"]
+    /// The French sounds, and the English ones an engine writes in French speech. Not "mm",
+    /// which in French is only the millimetre.
+    private static let frenchSounds = ["eu+h+", "heu+", "hum+", "hm+", "mm+h+", "uh+", "um+", "uhm+", "erm+"]
 
     /// In capitals these are names, not sounds: "HM Treasury", "UM Montpellier".
-    private static let acronyms: Set<String> = ["HM", "UH", "UM"]
+    private static let acronyms: Set<String> = ["HM", "MM", "UH", "UM"]
+
+    /// Right after a number these are units: "a 5 mm screw".
+    private static let units: Set<String> = ["hm", "mm"]
 
     /// `text` without its hesitation sounds. Empty when it held nothing else.
     ///
     /// - Parameter keeping: words to leave as written: the user's own vocabulary.
     public static func removed(from text: String, languageCode: String?, keeping: Set<String> = []) -> String {
         guard let language = SpokenNumbers.Language(code: languageCode) else { return text }
-        let pattern = "^(?:" + (language == .french ? frenchSounds : sounds).joined(separator: "|") + ")$"
+        let pattern = "^(?:" + (language == .french ? frenchSounds : englishSounds).joined(separator: "|") + ")$"
         let sentence = SpokenNumberSentence(text)
         let words = sentence.words
         // gaps[i] comes before word i, gaps[i + 1] after it.
@@ -42,6 +47,8 @@ public enum HesitationSounds {
                 && (index == 0 || !gluesWords(gaps[index]))
                 && (index == words.count - 1 || !gluesWords(gaps[index + 1]))
                 && !isQuoted(before: gaps[index], after: gaps[index + 1])
+                && !(units.contains(word) && index > 0 && words[index - 1].text.allSatisfy(\.isNumber)
+                     && gaps[index].allSatisfy(\.isWhitespace))
         }
         guard isSound.contains(true) else { return text }
 

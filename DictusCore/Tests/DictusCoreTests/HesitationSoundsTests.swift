@@ -22,14 +22,21 @@ final class HesitationSoundsTests: XCTestCase {
     }
 
     func testEachEnglishSoundAndItsLengthenedForms() {
-        for sound in ["uh", "uhhh", "um", "ummm", "erm", "ermmm", "uhm", "uhmm", "hmm", "Um"] {
+        for sound in ["uh", "uhhh", "um", "ummm", "erm", "ermmm", "uhm", "uhmm", "hm", "hmm", "hmmm", "mm", "mmm", "Mmm", "Um"] {
             assertEnglish("I would like \(sound) a coffee.", "I would like a coffee.")
         }
     }
 
-    func testTheOtherLanguagesSoundsGoToo() {
-        assertFrench("Je voudrais um un café.", "Je voudrais un café.")
-        assertEnglish("I would like euh a coffee.", "I would like a coffee.")
+    func testEnglishSoundsGoInFrenchToo() {
+        for sound in ["uh", "um", "uhm", "erm"] { assertFrench("Je voudrais \(sound) un café.", "Je voudrais un café.") }
+    }
+
+    func testHmmAndMmmInEnglish() {
+        assertEnglish("Hmm, we can go.", "We can go.")
+        assertEnglish("It was, mmm, fine.", "It was, fine.")
+        assertEnglish("I am done, hmmm.", "I am done.")
+        assertEnglish("We can go. Mmm, maybe not.", "We can go. Maybe not.")
+        assertEnglish("I have 5, mm, maybe 6.", "I have 5, maybe 6.")
     }
 
     // MARK: - Punctuation
@@ -88,7 +95,7 @@ final class HesitationSoundsTests: XCTestCase {
 
     func testOnlySoundsBecomeEmpty() {
         for text in ["Euh.", "euh", "Euh, hum...", " Hmm. ", "Euh ?"] { assertFrench(text, "") }
-        for text in ["Um.", "Uh, um...", "Hmm."] { assertEnglish(text, "") }
+        for text in ["Um.", "Uh, um...", "Hmm.", "hmm, mmm", "Mm."] { assertEnglish(text, "") }
         assertFrench("", "")
     }
 
@@ -100,7 +107,7 @@ final class HesitationSoundsTests: XCTestCase {
             assertFrench(text, text)
             assertFrench("Euh, \(word), on y va.", "\(word.prefix(1).uppercased())\(word.dropFirst()), on y va.")
         }
-        for word in ["like", "you know", "well", "oh", "ah"] {
+        for word in ["like", "you know", "well", "oh", "ah", "eh", "ha", "hum"] {
             let text = "So, \(word), we go."
             assertEnglish(text, text)
         }
@@ -108,9 +115,14 @@ final class HesitationSoundsTests: XCTestCase {
 
     func testOnlyWholeWordsAreSounds() {
         for text in ["Il est heureux, humain et humble.", "Le humus est humide."] { assertFrench(text, text) }
-        for text in ["Uh-huh, the umbrella.", "Uh-oh, an error.", "The fridge makes a hum.", "HM Treasury and UM."] {
+        for text in ["Uh-huh, the umbrella.", "Uh-oh, an error.", "The fridge makes a hum.", "HM Treasury, UM and MM."] {
             assertEnglish(text, text)
         }
+    }
+
+    func testAUnitStays() {
+        for text in ["A 5 mm screw.", "A 35mm film.", "It is 5 mm."] { assertEnglish(text, text) }
+        for text in ["Une vis de 5 mm.", "Environ 3 hm.", "La largeur en mm."] { assertFrench(text, text) }
     }
 
     func testAQuotedSoundStays() {
