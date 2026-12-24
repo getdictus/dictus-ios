@@ -63,10 +63,10 @@ Default text size: the timer and the button are at the same place, the caption i
 
 ## Tests
 
-All on the final commit, 8a44ac18.
+All on the final commit, cd7954e6.
 
 - `swift-test.txt`: `DictusCore`, 5,373 tests, 9 skipped, 0 failures (microphone, first-sample, audio flow, call-site and outline tests listed).
-- `app-tests.txt`: `DictusAppTests`, 129 tests, 0 failures (iOS 27.2).
+- `app-tests.txt`: `DictusAppTests`, 131 tests, 0 failures (iOS 27.2). `app-tests-without-fix.txt`: the two new microphone-name tests failing without the last commit's fix.
 - `smoke-test.txt`: `scripts/simulator-smoke-test.sh`, pass.
 
 ## Device only

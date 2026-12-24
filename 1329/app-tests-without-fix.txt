@@ -1,0 +1,9 @@
+AudioInputPortNameTests.swift:47: error: -[DictusAppTests.AudioInputPortNameTests testTheCaptionFollowsARouteChangeWithoutSamples] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("AirPods Pro")")
+AudioInputPortNameTests.swift:53: error: -[DictusAppTests.AudioInputPortNameTests testTheCaptionFollowsARouteChangeWithoutSamples] : XCTAssertEqual failed: ("0") is not equal to ("1")
+Test Case '-[DictusAppTests.AudioInputPortNameTests testTheCaptionFollowsARouteChangeWithoutSamples]' failed (0.287 seconds).
+AudioInputPortNameTests.swift:69: error: -[DictusAppTests.AudioInputPortNameTests testTheMicrophoneNameLeavesTheAppGroupWithTheRecording] : XCTAssertNil failed: "AirPods Pro"
+AudioInputPortNameTests.swift:69: error: -[DictusAppTests.AudioInputPortNameTests testTheMicrophoneNameLeavesTheAppGroupWithTheRecording] : XCTAssertNil failed: "AirPods Pro"
+Test Case '-[DictusAppTests.AudioInputPortNameTests testTheMicrophoneNameLeavesTheAppGroupWithTheRecording]' failed (0.007 seconds).
+	 Executed 24 tests, with 4 failures (0 unexpected) in 1.516 (1.568) seconds
+	 Executed 24 tests, with 4 failures (0 unexpected) in 1.516 (1.570) seconds
+	 Executed 24 tests, with 4 failures (0 unexpected) in 1.516 (1.572) seconds
