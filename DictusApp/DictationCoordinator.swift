@@ -1366,7 +1366,13 @@ class DictationCoordinator: ObservableObject {
     /// WHY it does NOT go through `updateStatus`: this process is not failing
     /// anything. It is auditing state a dead one left behind, and `status` is
     /// correctly `.idle` here.
-    private func reconcileOrphanedDictationState() {
+    ///
+    /// Not `private` so that DictusAppTests can run the audit without a new process.
+    func reconcileOrphanedDictationState() {
+        // Before the guard, whatever the stored status: the keyboard may have written `idle`
+        // already, and no recording exists yet in this process to have a microphone (#1327).
+        MicrophoneInUse.publish(nil, in: defaults)
+
         // WHY the cases are spelled out here and not asked of `isActive` (#267):
         // this list is deliberately narrower. `.requested` is active but is written
         // by the keyboard moments before it launches this app, so reconciling it at

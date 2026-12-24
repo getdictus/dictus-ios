@@ -304,7 +304,8 @@ struct RecordingOverlay: View {
         }
     }
 
-    /// Read at each redraw, several times a second while recording.
+    /// Read at each frame while recording, with or without a `waveformUpdate` from DictusApp:
+    /// this view observes `waveformDriver`, whose display link publishes at every tick.
     private var microphoneName: String? { MicrophoneInUse.current(in: AppGroup.defaults) }
 
     // MARK: - Helpers

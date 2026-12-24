@@ -71,6 +71,25 @@ final class AudioInputPortNameTests: XCTestCase {
         }
     }
 
+    /// #1327: iOS can kill the app while it records, and the keyboard may have written `idle`
+    /// since. The next launch must still remove the name the dead process left.
+    @MainActor
+    func testLaunchRemovesTheMicrophoneNameOfAKilledRecording() {
+        let defaults = AppGroup.defaults
+        let coordinator = DictationCoordinator.shared
+        let storedStatus = defaults.string(forKey: SharedKeys.dictationStatus)
+        defer {
+            defaults.set(storedStatus, forKey: SharedKeys.dictationStatus)
+            MicrophoneInUse.publish(nil, in: defaults)
+        }
+        for status: DictationStatus in [.idle, .recording] {
+            defaults.set(status.rawValue, forKey: SharedKeys.dictationStatus)
+            MicrophoneInUse.publish("AirPods Pro", in: defaults)
+            coordinator.reconcileOrphanedDictationState()
+            XCTAssertNil(MicrophoneInUse.current(in: defaults), "stored status: \(status.rawValue)")
+        }
+    }
+
     func testWarmBluetoothSelectionProbesEvenWithOnlyThePhoneSpeaker() {
         let route = AudioRouteSnapshot(
             inputs: [AVAudioSession.Port.builtInMic.rawValue],

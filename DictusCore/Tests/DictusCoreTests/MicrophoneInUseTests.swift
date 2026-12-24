@@ -23,4 +23,24 @@ final class MicrophoneInUseTests: XCTestCase {
         MicrophoneInUse.publish(nil, in: defaults)
         XCTAssertNil(MicrophoneInUse.current(in: defaults))
     }
+
+    /// The keyboard gives up on a dictation whose app iOS killed: the name goes with the
+    /// heartbeat. Read from the source, because DictusKeyboard has no test bundle.
+    func testTheKeyboardResetRemovesTheName() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()  // DictusCoreTests
+            .deletingLastPathComponent()  // Tests
+            .deletingLastPathComponent()  // DictusCore
+            .deletingLastPathComponent()  // repo root
+        let source = try String(
+            contentsOf: root.appendingPathComponent("DictusKeyboard/KeyboardState.swift"), encoding: .utf8)
+        let start = try XCTUnwrap(source.range(of: "\n    func forceResetToIdle() {\n"))
+        let end = try XCTUnwrap(source.range(of: "\n    }\n", range: start.upperBound..<source.endIndex))
+        let statements = source[start.upperBound..<end.lowerBound]
+            .split(separator: "\n")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+        let clear = try XCTUnwrap(statements.firstIndex(of: "MicrophoneInUse.publish(nil, in: defaults)"))
+        let sync = try XCTUnwrap(statements.firstIndex(of: "defaults.synchronize()"))
+        XCTAssertLessThan(clear, sync)
+    }
 }
