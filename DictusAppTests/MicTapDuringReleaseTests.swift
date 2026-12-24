@@ -22,7 +22,16 @@ final class MicTapDuringReleaseTests: XCTestCase {
 
     private static let touchedKeys = [
         SharedKeys.warmEngineTimeout, SharedKeys.dictationStatus, SharedKeys.keyboardRequestID,
-        SharedKeys.cancelledRequestID, SharedKeys.cancelRequested, SharedKeys.lastPolishedHandoffToken
+        SharedKeys.cancelledRequestID, SharedKeys.cancelRequested,
+        // What `handOffToKeyboard` writes. No keyboard claims the text here, so nothing else
+        // would remove it, and a later test or keyboard would read a made-up dictation.
+        SharedKeys.lastTranscription, SharedKeys.lastTranscriptionTimestamp, SharedKeys.handoffToken,
+        SharedKeys.lastTranscriptionPolicy, SharedKeys.lastTranscriptionEngineRaw,
+        SharedKeys.lastTranscriptionDuration, SharedKeys.lastTranscriptionSmartMode,
+        SharedKeys.lastTranscriptionSmartModeSkipped,
+        // The keyboard's answer, recorded by `handOffA1` and cleared in `tearDown`.
+        SharedKeys.lastPolishedTranscription, SharedKeys.lastPolishedWasInserted,
+        SharedKeys.lastPolishedHandoffToken
     ]
 
     override func setUp() async throws {
