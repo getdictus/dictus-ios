@@ -4,8 +4,7 @@ import Foundation
 
 /// The record the detail column of the iPad History layout shows (#1179).
 ///
-/// On an iPad in a wide window with the « iPad layout » experiment on, History is a column of
-/// the sidebar layout: the list, and one record beside it. The column always shows a record
+/// On an iPad in a wide window, History is a tab of its own: the list, and one record beside it. The column always shows a record
 /// when there is one to read, as Apple's Notes does, so it never opens on an empty pane.
 ///
 /// WHY the choice and the record shown are two things: the user's choice can go away under
