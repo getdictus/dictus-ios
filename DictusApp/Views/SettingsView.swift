@@ -629,7 +629,7 @@ struct SettingsView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Every transcription saved on this device will be deleted. This cannot be undone.")
+            Text("Every transcription saved on this device and the recordings of failed dictations will be deleted. This cannot be undone.")
         }
         .historyDeletionAlert($clearHistoryFailure)
     }

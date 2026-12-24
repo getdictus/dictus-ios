@@ -33,6 +33,8 @@ final class SettingsFrenchCopyTests: XCTestCase {
         "Reset learned words?",
         "Forget %lld learned words",
         "Words the keyboard learned from your typing will be forgotten and autocorrect will apply to them again.",
+        // #933: « Effacer l'historique » deletes audio too, and its confirmation says so.
+        "Every transcription saved on this device and the recordings of failed dictations will be deleted. This cannot be undone.",
         "Live Activity",
         "Dynamic Island and Lock Screen notification are disabled."
     ]

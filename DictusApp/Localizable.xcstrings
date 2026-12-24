@@ -10414,25 +10414,25 @@
         }
       }
     },
-    "Every transcription saved on this device will be deleted. This cannot be undone." : {
+    "Every transcription saved on this device and the recordings of failed dictations will be deleted. This cannot be undone." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle auf diesem Gerät gespeicherten Transkriptionen werden gelöscht. Dies kann nicht widerrufen werden."
+            "value" : "Alle auf diesem Gerät gespeicherten Transkriptionen und die Aufnahmen fehlgeschlagener Diktate werden gelöscht. Dies kann nicht widerrufen werden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se eliminarán todas las transcripciones guardadas en este dispositivo. Esta acción no se puede deshacer."
+            "value" : "Se eliminarán todas las transcripciones guardadas en este dispositivo y las grabaciones de los dictados fallidos. Esta acción no se puede deshacer."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toutes les transcriptions enregistrées sur cet appareil seront supprimées. Cette action est irréversible."
+            "value" : "Toutes les transcriptions enregistrées sur cet appareil et les enregistrements des dictées échouées seront supprimés. Cette action est irréversible."
           }
         }
       }
