@@ -1,0 +1,492 @@
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.013 (0.013) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.008 (0.009) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.013 (0.014) seconds
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.017 (0.020) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.088 (0.089) seconds
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Test Case '-[DictusCoreTests.ActiveCallPolicyTests testAConnectedCallHoldsTheMicrophone]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.ActiveCallPolicyTests testALiveCallBesideAnEndedOneStillHoldsTheMicrophone]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.ActiveCallPolicyTests testARingingOrDiallingCallHoldsTheMicrophoneToo]' passed (0.015 seconds).
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.019 (0.020) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.019 (0.020) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.489 (0.491) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 5.619 (5.621) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.139 (0.140) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.031 (0.032) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.012 (0.013) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.053 (0.056) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 34.818 (34.819) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.009 (0.010) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 34 tests, with 0 failures (0 unexpected) in 0.013 (0.014) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Case '-[DictusCoreTests.AudioInputFormatPolicyTests testAtMostOneRebuildIsEverAsked]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioInputFormatPolicyTests testDeadSampleRateAfterTheRebuildFails]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioInputFormatPolicyTests testFullyEmptyFormatAfterTheRebuildNamesTheChannels]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioInputFormatPolicyTests testFullyEmptyFormatAsksForARebuild]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioInputFormatPolicyTests testHealthyFormatProceeds]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioInputFormatPolicyTests testHealthyFormatProceedsAfterARebuild]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioInputFormatPolicyTests testMeasuredDeadFormatAsksForARebuild]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioInputFormatPolicyTests testNaNSampleRateAfterTheRebuildFails]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioInputFormatPolicyTests testNaNSampleRateIsTreatedAsDead]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioInputFormatPolicyTests testZeroChannelsAfterTheRebuildFails]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioInputFormatPolicyTests testZeroChannelsAsksForARebuild]' passed (0.000 seconds).
+Test Suite 'AudioInputFormatPolicyTests' passed at 2026-12-24 10:17:39.114.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Case '-[DictusCoreTests.AudioInputPreferenceTests testAStoredBluetoothChoiceStaysWithoutAsking]' passed (0.004 seconds).
+Test Case '-[DictusCoreTests.AudioInputPreferenceTests testAutomaticAsksForNothingWhateverIsConnected]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioInputPreferenceTests testAutomaticLeavesCarPlayToIOS]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioInputPreferenceTests testAutomaticNeverRestartsAnEngineOnItsOwnRoute]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioInputPreferenceTests testAutomaticUndoesAPreviousChoiceOnlyWhenItMatters]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioInputPreferenceTests testBluetoothAsksForTheBluetoothMicrophoneOrNothing]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioInputPreferenceTests testBluetoothDoesNotInferAMicrophoneFromTheOutput]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioInputPreferenceTests testIPhoneAsksForTheBuiltInMicrophoneEvenInCarPlay]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioInputPreferenceTests testIPhoneRestartsOnlyOffTheBuiltInMicrophone]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioInputPreferenceTests testRawValuesAreFrozen]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.AudioInputPreferenceTests testStoredChoiceRoundTripsAndFallsBackToAutomatic]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.AudioInputPreferenceTests testWarmKeyboardProbesCallsOnlyCarEvenWhenStandbyShowsOnlyThePhone]' passed (0.000 seconds).
+Test Suite 'AudioInputPreferenceTests' passed at 2026-12-24 10:17:39.121.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+	 Executed 24 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.022 (0.023) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 40 tests, with 0 failures (0 unexpected) in 0.050 (0.052) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.011 (0.012) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.041 (0.041) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.022 (0.023) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.598 (0.599) seconds
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.011 (0.012) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.089 (0.089) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.011 (0.011) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 24 tests, with 0 failures (0 unexpected) in 0.932 (0.933) seconds
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 24 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 9.678 (9.679) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.007 (0.010) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_columnOnTheLeft_whenTheLeftInsetIsTheWideOne]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_deviceBox_compactAndWide]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_duo_drawsTheSystemColumnOnTheRight]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_duoClosed_drawsTheReportedHole]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_duoOpen_drawsNoCamera]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_emptyWindowScalesToZero]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_homeButtonWindow_putsTheCameraAboveTheScreen]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_homeIndicatorIsCentredOnTheWindow_notTheSafeArea]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_iPadInLandscape_putsTheCameraOnTheTopBezel]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_iPadInPortrait_putsTheCameraOnTheLeftBezel]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_iPhone_drawsTheIslandCentredOnTheWindow]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_noHomeIndicatorWithoutBottomInset_butTheTrackStays]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_outlineIsConcentric_oneBezelOut]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_pageMargin_keepsTheTextOffTheDuoColumn]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_reportedCornersAreKeptPerCorner]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_scaleFitsScreenAndOutlineInTheBox]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_swipeTrackRunsAlongTheIndicator]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_withoutReportedCorners_estimatesFromTheShortSide]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_zeroCornersOnAHomeIndicatorScreen_areEstimated_notDrawnSquare]' passed (0.000 seconds).
+Test Suite 'DeviceOutlineGeometryTests' passed at 2026-12-24 10:17:50.686.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.008 (0.008) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.108 (0.108) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.084 (0.085) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 24 tests, with 0 failures (0 unexpected) in 0.005 (0.007) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.018 (0.019) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.009 (0.011) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.307 (0.308) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.057 (0.058) seconds
+	 Executed 27 tests, with 0 failures (0 unexpected) in 0.006 (0.008) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.004 (0.006) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.774 (0.776) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 1.238 (1.240) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.008 (0.009) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.012 (0.014) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.182 (0.183) seconds
+	 Executed 21 tests, with 0 failures (0 unexpected) in 0.643 (0.645) seconds
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.016 (0.018) seconds
+	 Executed 31 tests, with 0 failures (0 unexpected) in 0.048 (0.052) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.005 (0.007) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.011 (0.011) seconds
+	 Executed 32 tests, with 0 failures (0 unexpected) in 0.046 (0.050) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.027 (0.028) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.382 (0.383) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.004 (0.006) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.006 (0.008) seconds
+	 Executed 24 tests, with 0 failures (0 unexpected) in 0.009 (0.011) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.835 (0.836) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 1.645 (1.645) seconds
+	 Executed 29 tests, with 0 failures (0 unexpected) in 0.076 (0.079) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 23 tests, with 0 failures (0 unexpected) in 0.004 (0.006) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.006 (0.008) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.010 (0.011) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.035 (0.036) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.161 (0.161) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.030 (0.031) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.031 (0.032) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 21 tests, with 0 failures (0 unexpected) in 0.225 (0.228) seconds
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.020 (0.021) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testACancelOnAStartStillPreparingItsMicrophoneIsHonoured]' passed (0.006 seconds).
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.051 (0.053) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 26 tests, with 0 failures (0 unexpected) in 0.013 (0.015) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.003 (0.005) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.010 (0.010) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 21 tests, with 0 failures (0 unexpected) in 0.037 (0.039) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.009 (0.011) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.020 (0.021) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.088 (0.089) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.223 (0.226) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.004 (0.006) seconds
+	 Executed 21 tests, with 0 failures (0 unexpected) in 0.018 (0.019) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.011 (0.013) seconds
+	 Executed 31 tests, with 0 failures (0 unexpected) in 0.007 (0.010) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.038 (0.039) seconds
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 37 tests, with 0 failures (0 unexpected) in 0.003 (0.005) seconds
+	 Executed 5 tests, with 5 tests skipped and 0 failures (0 unexpected) in 0.006 (0.007) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 84 tests, with 0 failures (0 unexpected) in 0.010 (0.014) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 27 tests, with 0 failures (0 unexpected) in 0.009 (0.010) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.028 (0.028) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.029 (0.030) seconds
+Test Case '-[DictusCoreTests.MicrophoneInUseTests testNames]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.MicrophoneInUseTests testNoInputRemovesThePreviousName]' passed (0.004 seconds).
+Test Suite 'MicrophoneInUseTests' passed at 2026-12-24 10:17:58.674.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Case '-[DictusCoreTests.MicrophonePickTests testAUserAlreadyOnBluetoothIsNotAsked]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.MicrophonePickTests testContinueKeepsBluetooth]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.MicrophonePickTests testOtherChoicesAreStoredAtOnce]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.MicrophonePickTests testPickingBluetoothStoresNothingBeforeTheAnswer]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.MicrophonePickTests testStayOnAutomaticSetsAutomaticEvenFromIPhone]' passed (0.000 seconds).
+Test Suite 'MicrophonePickTests' passed at 2026-12-24 10:17:58.675.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.003 (0.005) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.064 (0.066) seconds
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.026 (0.027) seconds
+	 Executed 27 tests, with 0 failures (0 unexpected) in 0.003 (0.005) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.026 (0.028) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.017 (0.018) seconds
+	 Executed 74 tests, with 0 failures (0 unexpected) in 0.017 (0.021) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.008 (0.009) seconds
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.004 (0.006) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.008 (0.009) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.032 (0.032) seconds
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.057 (0.059) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.008 (0.009) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Test Case '-[DictusCoreTests.OnboardingStepTests testAGrantedMicrophoneSkipsItsStep]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.OnboardingStepTests testOnlyAppleIntelligenceTheWaitTheMicrophoneAndTheStopStepCanBeSkipped]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.OnboardingStepTests testOrderPutsTheMicrophoneRightBeforeTheFirstDictation]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.OnboardingStepTests testTheNewMicrophoneStepIsNotMistakenForTheOldOne]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.OnboardingStepTests testTheOldMicrophoneStepResumesAtTheKeyboard]' passed (0.002 seconds).
+	 Executed 50 tests, with 0 failures (0 unexpected) in 0.024 (0.028) seconds
+	 Executed 28 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.023 (0.025) seconds
+	 Executed 27 tests, with 0 failures (0 unexpected) in 0.113 (0.116) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.018 (0.018) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.012 (0.013) seconds
+	 Executed 23 tests, with 0 failures (0 unexpected) in 0.004 (0.006) seconds
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.004 (0.006) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+	 Executed 28 tests, with 0 failures (0 unexpected) in 1.350 (1.353) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.435 (0.436) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 1.156 (1.159) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.338 (0.340) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.009 (0.011) seconds
+	 Executed 25 tests, with 0 failures (0 unexpected) in 0.365 (0.367) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 27 tests, with 0 failures (0 unexpected) in 0.061 (0.064) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 3.021 (3.022) seconds
+	 Executed 38 tests, with 0 failures (0 unexpected) in 0.061 (0.063) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.030 (0.030) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.133 (0.134) seconds
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.111 (0.111) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.034 (0.036) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 35 tests, with 0 failures (0 unexpected) in 0.050 (0.052) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.021 (0.022) seconds
+	 Executed 43 tests, with 0 failures (0 unexpected) in 0.798 (0.801) seconds
+	 Executed 26 tests, with 0 failures (0 unexpected) in 0.004 (0.006) seconds
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.019 (0.020) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.010 (0.010) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.025 (0.025) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.014 (0.015) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.044 (0.044) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.019 (0.020) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.026 (0.027) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 35 tests, with 0 failures (0 unexpected) in 0.167 (0.170) seconds
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.065 (0.065) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.019 (0.020) seconds
+	 Executed 23 tests, with 0 failures (0 unexpected) in 0.005 (0.007) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.008 (0.008) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.010 (0.010) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 1.063 (1.073) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.002 (0.005) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.007 (0.010) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 61 tests, with 0 failures (0 unexpected) in 0.053 (0.060) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.014 (0.015) seconds
+	 Executed 32 tests, with 0 failures (0 unexpected) in 0.009 (0.016) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.015 (0.020) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.031 (0.032) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.254 (0.258) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.028 (0.028) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.014 (0.017) seconds
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.017 (0.020) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.021 (0.021) seconds
+	 Executed 25 tests, with 0 failures (0 unexpected) in 0.053 (0.056) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.028 (0.030) seconds
+	 Executed 23 tests, with 0 failures (0 unexpected) in 0.021 (0.023) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.669 (0.670) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.324 (0.328) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 26 tests, with 0 failures (0 unexpected) in 0.008 (0.011) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.048 (0.049) seconds
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.110 (0.112) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.481 (0.486) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.012 (0.015) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.056 (0.058) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.026 (0.029) seconds
+	 Executed 41 tests, with 0 failures (0 unexpected) in 0.105 (0.114) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 1.184 (1.186) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.006 (0.008) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.009 (0.011) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.020 (0.021) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.009 (0.009) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.008 (0.010) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.019 (0.020) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 1.209 (1.211) seconds
+	 Executed 18 tests, with 0 failures (0 unexpected) in 6.011 (6.013) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 1.137 (1.139) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.062 (0.063) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.008 (0.009) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+	 Executed 27 tests, with 0 failures (0 unexpected) in 0.007 (0.009) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.183 (0.183) seconds
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 1.668 (1.669) seconds
+	 Executed 25 tests, with 0 failures (0 unexpected) in 1.428 (1.432) seconds
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.014 (0.017) seconds
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.009 (0.011) seconds
+	 Executed 18 tests, with 0 failures (0 unexpected) in 2.047 (2.051) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.181 (0.182) seconds
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.004 (0.004) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 3.069 (3.071) seconds
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.033 (0.034) seconds
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.017 (0.019) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.154 (0.155) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 29 tests, with 0 failures (0 unexpected) in 0.035 (0.039) seconds
+	 Executed 21 tests, with 0 failures (0 unexpected) in 0.009 (0.011) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.054 (0.056) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.366 (0.367) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.316 (0.317) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+	 Executed 28 tests, with 0 failures (0 unexpected) in 0.728 (0.734) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 7.736 (7.736) seconds
+	 Executed 42 tests, with 0 failures (0 unexpected) in 0.030 (0.034) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.040 (0.041) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.013 (0.016) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.013 (0.014) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 28 tests, with 0 failures (0 unexpected) in 0.120 (0.126) seconds
+	 Executed 27 tests, with 0 failures (0 unexpected) in 0.177 (0.180) seconds
+	 Executed 27 tests, with 0 failures (0 unexpected) in 0.026 (0.031) seconds
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.820 (0.824) seconds
+	 Executed 25 tests, with 0 failures (0 unexpected) in 0.057 (0.060) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.022 (0.024) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 6 tests, with 1 test skipped and 0 failures (0 unexpected) in 0.710 (0.711) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+	 Executed 38 tests, with 0 failures (0 unexpected) in 0.262 (0.267) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 1.068 (1.070) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.061 (0.062) seconds
+	 Executed 24 tests, with 0 failures (0 unexpected) in 1.690 (1.714) seconds
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.057 (0.059) seconds
+	 Executed 12 tests, with 1 test skipped and 0 failures (0 unexpected) in 0.041 (0.042) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 2.665 (2.669) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.072 (0.075) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.028 (0.029) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.023 (0.024) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.010 (0.011) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 26 tests, with 0 failures (0 unexpected) in 0.126 (0.130) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.103 (0.106) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.004 (0.006) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+	 Executed 5367 tests, with 9 tests skipped and 0 failures (0 unexpected) in 109.362 (109.926) seconds
+	 Executed 5367 tests, with 9 tests skipped and 0 failures (0 unexpected) in 109.362 (109.928) seconds

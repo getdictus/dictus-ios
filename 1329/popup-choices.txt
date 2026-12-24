@@ -1,0 +1,12 @@
+pop-up up, fresh install: no stored value
+tapped label Continuer
+after Continuer: bluetooth
+after picking iPhone (no pop-up): iPhone
+pop-up up, from iPhone: iPhone
+tapped label Rester sur Automatique
+after Rester sur Automatique: automatic
+
+English run, fresh install
+fresh: no stored value
+during pop-up: no stored value
+after Stay on Automatic: automatic
