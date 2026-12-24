@@ -1,0 +1,22 @@
+Test Case '-[DictusCoreTests.HesitationSoundsTests testAnotherLanguageIsUnchanged]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.HesitationSoundsTests testAQuotedSoundStays]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.HesitationSoundsTests testAroundCommas]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.HesitationSoundsTests testAroundOtherMarks]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.HesitationSoundsTests testATextWithoutSoundsIsUnchanged]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.HesitationSoundsTests testAtTheEnd]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.HesitationSoundsTests testAVocabularyWordGetsNoCapital]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.HesitationSoundsTests testAVocabularyWordIsKept]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.HesitationSoundsTests testEachEnglishSoundAndItsLengthenedForms]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.HesitationSoundsTests testEachFrenchSoundAndItsLengthenedForms]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.HesitationSoundsTests testNoCapitalIsInvented]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.HesitationSoundsTests testOnlySoundsBecomeEmpty]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.HesitationSoundsTests testOnlyWholeWordsAreSounds]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.HesitationSoundsTests testSeveralSoundsInARow]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.HesitationSoundsTests testTheCapitalPassesToTheNextWord]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.HesitationSoundsTests testTheCoordinatorRunsItOnceBetweenTheNumbersAndTheSplit]' passed (0.004 seconds).
+Test Case '-[DictusCoreTests.HesitationSoundsTests testTheOtherLanguagesSoundsGoToo]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.HesitationSoundsTests testTheTranscriptKeepsTheEngineText]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.HesitationSoundsTests testWordsThatCarryMeaningStay]' passed (0.000 seconds).
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.010 (0.011) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.010 (0.011) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.010 (0.012) seconds
