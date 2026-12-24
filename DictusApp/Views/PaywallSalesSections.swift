@@ -230,25 +230,28 @@ struct PaywallPlanRow: View {
         .padding(.vertical, 12)
     }
 
-    /// The name and its radio, the price, then the detail and the badge. The name and the
-    /// price never wrap: they set the width under which the plans are rows again.
+    /// The name and its radio, the price, then the detail and the badge. The name, the
+    /// price and the badge never wrap: they set the width under which the plans are rows
+    /// again. The detail does: it can carry the founder offer's deadline.
     private var column: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
                 titleText
+                    .lineLimit(1)
                 Spacer(minLength: 0)
                 radio
             }
             priceText
+                .lineLimit(1)
             detailText
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 // Free to wrap, so it asks for no width.
                 .frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
             badgeLabel
+                .lineLimit(1)
             Spacer(minLength: 0)
         }
-        .lineLimit(1)
         .padding(.vertical, 12)
     }
 
