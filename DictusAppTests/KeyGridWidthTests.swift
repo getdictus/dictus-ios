@@ -392,6 +392,36 @@ final class KeyGridWidthTests: XCTestCase {
         return touch
     }
 
+    // MARK: - Shift tapped twice (#1355)
+
+    /// Two quick taps on shift lock the capitals. With a key typed between them they do not.
+    func testAKeyBetweenTwoTapsOnShiftIsNotADoubleTap() throws {
+        for key in ["a", ",", "⏎"] {
+            let typed = TypedKeys()
+            let keyboard = makeKeyboard(delegate: typed, rows: ["⇧a", ",⏎"])
+            let window = try show(keyboard)
+            defer { window.isHidden = true }
+            keyboard.update()
+            nextMainQueueTurn()
+            let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
+            keys.layoutIfNeeded()
+            try tap("⇧", on: keyboard, keys: keys)
+            try tap(key, on: keyboard, keys: keys)
+            try tap("⇧", on: keyboard, keys: keys)
+            XCTAssertEqual(typed.letters, ["⇧", key, "⇧"], "shift, \(key), shift")
+            try tap("⇧", on: keyboard, keys: keys)
+            XCTAssertEqual(typed.letters, ["⇧", key, "⇧", "⇧⇧"], "a real double tap")
+        }
+    }
+
+    private func tap(_ key: String, on keyboard: GiellaKeyboardView, keys: UICollectionView) throws {
+        let (section, item) = try XCTUnwrap(["⇧": (0, 0), "a": (0, 1), ",": (1, 0), "⏎": (1, 1)][key])
+        let frame = try XCTUnwrap(keys.layoutAttributesForItem(at: IndexPath(item: item, section: section))?.frame)
+        let touch = FixedTouch(at: CGPoint(x: frame.midX, y: frame.midY))
+        keyboard.touchesBegan([touch], with: nil)
+        keyboard.touchesEnded([touch], with: nil)
+    }
+
     /// The rows follow the device, and CI runs these tests on an iPhone.
     private func useIPad() throws { try useDevice("iPad16,3") }
 
@@ -470,6 +500,7 @@ final class KeyGridWidthTests: XCTestCase {
                 switch key {
                 case "⇥": return KeyDefinition(type: .tab)
                 case "⇪": return KeyDefinition(type: .caps)
+                case "⇧": return KeyDefinition(type: .shift)
                 case "⏎": return KeyDefinition(type: .returnkey(name: ""))
                 default: return KeyDefinition(type: .input(key: String(key), alternate: nil))
                 }
@@ -544,7 +575,7 @@ private final class FixedHold: UILongPressGestureRecognizer {
     override func location(in view: UIView?) -> CGPoint { point }
 }
 
-/// Records the letters the keyboard types, and its tab, caps lock and return keys.
+/// Records the letters the keyboard types, and its tab, shift, caps lock and return keys.
 private final class TypedKeys: NSObject, GiellaKeyboardViewDelegate, GiellaKeyboardViewKeyboardKeyDelegate {
     var letters: [String] = []
 
@@ -553,6 +584,7 @@ private final class TypedKeys: NSObject, GiellaKeyboardViewDelegate, GiellaKeybo
         case .input(let letter, _): letters.append(letter)
         case .tab: letters.append("⇥")
         case .caps: letters.append("⇪")
+        case .shift: letters.append("⇧")
         case .returnkey: letters.append("⏎")
         default: break
         }
@@ -562,7 +594,10 @@ private final class TypedKeys: NSObject, GiellaKeyboardViewDelegate, GiellaKeybo
         if case .input(_, let upper?) = key.type { letters.append(upper) }
     }
 
-    func didTriggerDoubleTap(forKey key: KeyDefinition) {}
+    func didTriggerDoubleTap(forKey key: KeyDefinition) {
+        if key.type == .shift { letters.append("⇧⇧") }
+    }
+
     func didTriggerHoldKey(_ key: KeyDefinition) {}
     func didTriggerRepeat(_ key: KeyDefinition, wordMode: Bool) -> KeyRepeatOutcome { .unavailable }
     func didMoveCursor(_ movement: Int) {}

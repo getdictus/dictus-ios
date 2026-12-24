@@ -106,9 +106,8 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
 
     // MARK: - Shift state tracking
 
-    /// Timestamp of the last shift tap, used to detect double-tap for caps lock.
-    /// If two shift taps occur within 300ms, we activate caps lock.
-    var lastShiftTapTime: TimeInterval = 0
+    /// Detects the double tap on shift that locks the capitals.
+    var shiftDoubleTap = ShiftDoubleTap()
 
     /// Tracks whether shift was activated by the user tapping shift (true)
     /// or by autocapitalization (false). This distinction matters because:
@@ -226,6 +225,7 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         // Read by this key's handler, then gone: only the very next edit acts on the word a
         // swipe typed (#948).
         defer { if Self.editsDocument(key) { swipedWord = nil } }
+        endShiftDoubleTap(with: key)
         // An off return key does nothing, as Apple's does (#1023): the host asked for it to
         // be off while the field is empty. Read again here rather than trusting the drawn
         // state, which can be one event behind the document.
@@ -339,7 +339,7 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             // Double-tap shift activates caps lock.
             // Haptic and click already fired in touchesBegan.
             keyboardView?.page = .capslock
-            lastShiftTapTime = 0 // Reset to prevent triple-tap confusion
+            shiftDoubleTap.reset() // The next tap is not a third one
             isManualShift = false // Caps lock is its own mode, not "manual shift"
 
         default:

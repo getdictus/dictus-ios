@@ -1323,6 +1323,9 @@ final internal class GiellaKeyboardView: UIView,
                         }
                     }
                     keyTriggerTiming = KeyTriggerTiming(time: timeInterval, key: key)
+                } else {
+                    // A key between two taps on shift makes them two single taps (#1355).
+                    keyTriggerTiming = nil
                 }
 
                 if !key.type.isInputKey {
