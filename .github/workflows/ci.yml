@@ -53,8 +53,12 @@ jobs:
   # The groups stay independent, as the three jobs were: a failure ends its own group
   # only. Inside a group each step runs if the step before it succeeded
   # (`steps.<previous>.outcome == 'success'`); the first step of the next group runs
-  # on `!cancelled()`, so a broken build still reports the DictusCore and App Tests
-  # verdicts. The job is red if any group is.
+  # on `!cancelled()`, so a broken build still reports the DictusCore verdict. The job
+  # is red if any group is.
+  #
+  # One link between groups: App Tests runs the products the Build group compiled, so a
+  # failed build leaves it nothing to run. It then ends red with a message that says so
+  # (see "App Tests: Choose build products").
   #
   # Timeout: the sum of the three old jobs' (25 + 20 + 30 minutes).
   #
@@ -93,8 +97,11 @@ jobs:
       - name: "Build: Select Xcode 26.4.1"
         run: sudo xcode-select -s /Applications/Xcode_26.4.1.app
 
+      # BUILD_XCODE: App Tests reuses the products only if it runs under this same Xcode.
       - name: "Build: Show Xcode version"
-        run: xcodebuild -version
+        run: |
+          xcodebuild -version
+          echo "BUILD_XCODE=$(xcode-select -p)" >> "$GITHUB_ENV"
 
       - name: "Build: Install xcbeautify (if missing)"
         run: |
@@ -125,10 +132,15 @@ jobs:
             -project Dictus.xcodeproj \
             -scheme DictusApp
 
+      # `build-for-testing` compiles what `build` did (the app and everything it embeds)
+      # plus DictusAppTests, so the App Tests group does not build again. An error in the
+      # test sources therefore fails here. The destination stays generic: the packages are
+      # still compiled for arm64 and x86_64.
       - name: "Build: Build DictusApp (and embedded Keyboard, Widgets, Core)"
+        id: build
         run: |
           set -o pipefail
-          xcodebuild build \
+          xcodebuild build-for-testing \
             -project Dictus.xcodeproj \
             -scheme DictusApp \
             -configuration Debug \
@@ -288,7 +300,7 @@ jobs:
       # outside the app. Their own group, like DictusCore's, so a red test reads as a test
       # failure. They cannot run with `swift test`: under it on macOS SKTestSession refuses
       # the purchase with `notEntitled`, so they need an app host on a simulator. They use
-      # the root checkout and the SwiftPM cache the Build group restored.
+      # the root checkout, the SwiftPM cache and the products of the Build group.
 
       # Same toolchain as the Build group, for the same reasons (see its comment).
       - name: "App Tests: Select Xcode 26.4.1"
@@ -364,16 +376,38 @@ jobs:
           echo "Simulator: $NAME, iOS $RUNTIME, $UDID"
           echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
 
+      # - Same Xcode as the Build group and its build passed: run its products.
+      # - Same Xcode and its build failed: nothing to run, red here.
+      # - Another Xcode (option B), or a Build group that stopped before compiling: build
+      #   and test here. Products of one Xcode are not run by another.
+      - name: "App Tests: Choose build products"
+        id: app-products
+        if: ${{ !cancelled() && steps.app-pick.outcome == 'success' }}
+        env:
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+        run: |
+          TEST_ACTION="test"
+          if [ "$(xcode-select -p)" = "$BUILD_XCODE" ]; then
+            case "$BUILD_OUTCOME" in
+              success) TEST_ACTION=test-without-building ;;
+              failure)
+                echo "::error title=App Tests not run::App Tests not run: the Build group failed, so there is no app to test. Read the \"Build: Build DictusApp\" step."
+                exit 1 ;;
+            esac
+          fi
+          echo "Build step: $BUILD_OUTCOME. Running: xcodebuild $TEST_ACTION"
+          echo "TEST_ACTION=$TEST_ACTION" >> "$GITHUB_ENV"
+
       # Raw xcodebuild output in a file, filtered on screen, for the failure artifact.
       # The verdict is read from the result bundle, not from this log: the host app's
       # stderr can land inside a "Test Case ... passed" line (run 45421212981, attempt 1:
       # the test passed and a grep on the log still missed it).
       - name: "App Tests: Run DictusAppTests (xcodebuild test)"
         id: app-test
-        if: ${{ !cancelled() && steps.app-pick.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.app-products.outcome == 'success' }}
         run: |
           set -o pipefail
-          xcodebuild test \
+          xcodebuild "$TEST_ACTION" \
             -project Dictus.xcodeproj \
             -scheme DictusApp \
             -configuration Debug \
