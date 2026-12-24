@@ -1,0 +1,5 @@
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+	 Executed 5357 tests, with 9 tests skipped and 0 failures (0 unexpected) in 115.692 (116.300) seconds

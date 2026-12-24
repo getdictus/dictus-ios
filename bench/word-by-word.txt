@@ -1,0 +1,103 @@
+## f75
+  bil   ALL            kept=1371->1381 fixed=206->208 broken=18->8 missed=32->28 miscorr=5->7
+  bil   en             kept=136->136 fixed=17->16 broken=0->0 missed=1->1 miscorr=0->1
+  bil   en-1110-typos  kept=27->27 fixed=3->3 broken=0->0 missed=0->0 miscorr=0->0
+  bil   en-held-typos  kept=73->73 fixed=3->3 broken=0->0 missed=0->0 miscorr=0->0
+  bil   en-its         kept=28->28 fixed=5->5 broken=0->0 missed=0->0 miscorr=0->0
+  bil   en-r1          kept=338->343 fixed=64->66 broken=6->1 missed=8->6 miscorr=1->1
+  bil   en-r2          kept=614->619 fixed=65->66 broken=9->4 missed=15->13 miscorr=3->4
+  bil   en-retro-typos kept=63->63 fixed=13->13 broken=3->3 missed=8->8 miscorr=0->0
+  bil   en-typos       kept=92->92 fixed=36->36 broken=0->0 missed=0->0 miscorr=1->1
+  fr    ALL            kept=253->253 fixed=67->67 broken=0->0 missed=1->1 miscorr=4->4
+  fr    fr             kept=121->121 fixed=31->31 broken=0->0 missed=0->0 miscorr=0->0
+  fr    fr-1110-typos  kept=37->37 fixed=6->6 broken=0->0 missed=0->0 miscorr=0->0
+  fr    fr-1265        kept=35->35 fixed=30->30 broken=0->0 missed=1->1 miscorr=4->4
+  fr    fr-slang       kept=60->60 fixed=0->0 broken=0->0 missed=0->0 miscorr=0->0
+  mono  ALL            kept=1426->1427 fixed=213->212 broken=6->5 missed=33->31 miscorr=5->8
+  mono  en             kept=136->136 fixed=17->16 broken=0->0 missed=1->1 miscorr=0->1
+  mono  en-1110-typos  kept=27->27 fixed=3->3 broken=0->0 missed=0->0 miscorr=0->0
+  mono  en-held-typos  kept=73->73 fixed=3->3 broken=0->0 missed=0->0 miscorr=0->0
+  mono  en-its         kept=28->28 fixed=5->5 broken=0->0 missed=0->0 miscorr=0->0
+  mono  en-learned     kept=43->43 fixed=5->5 broken=0->0 missed=2->2 miscorr=1->1
+  mono  en-r1          kept=344->344 fixed=66->66 broken=0->0 missed=7->6 miscorr=0->1
+  mono  en-r2          kept=620->621 fixed=65->65 broken=3->2 missed=15->14 miscorr=3->4
+  mono  en-retro-typos kept=63->63 fixed=13->13 broken=3->3 missed=8->8 miscorr=0->0
+  mono  en-typos       kept=92->92 fixed=36->36 broken=0->0 missed=0->0 miscorr=1->1
+  pair  ALL            kept=748->747 fixed=110->109 broken=4->5 missed=11->11 miscorr=6->7
+  pair  en@azerty      kept=136->136 fixed=17->16 broken=0->0 missed=1->1 miscorr=0->1
+  pair  en@qwerty      kept=135->135 fixed=17->17 broken=0->0 missed=0->0 miscorr=2->2
+  pair  fr@azerty      kept=121->121 fixed=31->31 broken=0->0 missed=0->0 miscorr=0->0
+  pair  mixed-heldout-2@azerty kept=117->116 fixed=19->19 broken=2->3 missed=2->2 miscorr=4->4
+  pair  mixed-heldout@azerty kept=128->128 fixed=14->15 broken=2->2 missed=5->4 miscorr=0->0
+  pair  mixed@azerty   kept=111->111 fixed=12->11 broken=0->0 missed=3->4 miscorr=0->0
+  tato  ALL            kept=4110->4114 fixed=465->475 broken=74->70 missed=82->77 miscorr=44->39
+  tato  tatoeba        kept=4110->4114 fixed=465->475 broken=74->70 missed=82->77 miscorr=44->39
+   {('WORSE', 'mono'): 1, ('same', 'mono'): 2, ('BETTER', 'mono'): 1, ('same', 'tato'): 20, ('WORSE', 'tato'): 3, ('BETTER', 'tato'): 17, ('WORSE', 'bil'): 2, ('BETTER', 'bil'): 14, ('same', 'bil'): 2, ('same', 'pair'): 2, ('WORSE', 'pair'): 3, ('BETTER', 'pair'): 1}
+   BETTER|bil|en-r1|bil19|i'll|ill|il|i'll
+   BETTER|bil|en-r1|bil33|idk|idk|ici|idk
+   BETTER|bil|en-r1|bil39|ngl|ngl|nul|ngl
+   BETTER|bil|en-r1|bil4|i'm|im|im|i'm
+   BETTER|bil|en-r1|bil4|my|my|m'y|my
+   BETTER|bil|en-r1|bil53|texted|texted|textes|texted
+   BETTER|bil|en-r1|bil9|tbh|tbh|tu|tbh
+   BETTER|bil|en-r2|bil114|texted|texted|textes|texted
+   BETTER|bil|en-r2|bil82|airfryer|airfryer|hairdryer|airfryer
+   BETTER|bil|en-r2|bil85|don't|dont|dont|don't
+   BETTER|bil|en-r2|bil85|tbh|tbh|tu|tbh
+   BETTER|bil|en-r2|bil86|ngl|ngl|nul|ngl
+   BETTER|bil|en-r2|bil89|idk|idk|ici|idk
+   BETTER|bil|en-r2|bil92|brb|brb|ben|brb
+   BETTER|mono|en-r2|mono82|airfryer|airfryer|hairdryer|airfryer
+   BETTER|pair|mixed-heldout@azerty|12|does|dors|dors|does
+   BETTER|tato|tatoeba|tato1120|skura|skura|sakura|skura
+   BETTER|tato|tatoeba|tato1141|look|ook|ook|look
+   BETTER|tato|tatoeba|tato2110|scorcher|scircher|switcher|scorcher
+   BETTER|tato|tatoeba|tato221|parodied|paeodied|parodies|parodied
+   BETTER|tato|tatoeba|tato244|of the|ogthe|ofthe|of the
+   BETTER|tato|tatoeba|tato279|berber|beeber|bee er|berber
+   BETTER|tato|tatoeba|tato289|dmitri|dmktri|dmktri|dmitri
+   BETTER|tato|tatoeba|tato3118|ends in|endskn|ends|ends in
+   BETTER|tato|tatoeba|tato312|skura|skura|sakura|skura
+   BETTER|tato|tatoeba|tato3143|didn't|didnnt|didnt|didn't
+   BETTER|tato|tatoeba|tato376|skura|skura|sakura|skura
+   BETTER|tato|tatoeba|tato378|preyed|preyes|press|preyed
+   BETTER|tato|tatoeba|tato4115|from|frm|frm|from
+   BETTER|tato|tatoeba|tato423|skura|skura|sakura|skura
+   BETTER|tato|tatoeba|tato443|soundly|soundlt|sou dlt|soundly
+   BETTER|tato|tatoeba|tato47|financial|fi'ancial|fi'social|financial
+   BETTER|tato|tatoeba|tato480|skura|skura|sakura|skura
+   WORSE|bil|en|bil14|need|eef|need|set
+   WORSE|bil|en-r2|bil76|lakers|lakers|lakers|lasers
+   WORSE|mono|en|mono14|need|eef|need|set
+   WORSE|pair|en@azerty|14|need|eef|need|set
+   WORSE|pair|mixed-heldout-2@azerty|1|roadmap|roadmap|roadmap|road map
+   WORSE|pair|mixed@azerty|7|je|he|je|he
+   WORSE|tato|tatoeba|tato127|kalman|kalman|kalman|kaplan
+   WORSE|tato|tatoeba|tato161|class|clss|class|boss
+   WORSE|tato|tatoeba|tato3111|oleg|okeg|oleg|okay
+   same|bil|en-r1|bil57|doing|doidn|doidn|found
+   same|bil|en-r2|bil26|store|stor|stor|story
+   same|mono|en-r1|mono57|doing|doidn|doidn|found
+   same|mono|en-r2|mono26|store|stor|stor|story
+   same|pair|en@qwerty|4|morning|irning|ironing|irving
+   same|pair|mixed-heldout-2@azerty|0|standup|standup|sta dup|stand up
+   same|tato|tatoeba|tato10|rima|rima|roma|roman
+   same|tato|tatoeba|tato1140|sinfulness|sibfulness|si fullness|si fulness
+   same|tato|tatoeba|tato1147|korean|lorran|loran|morgan
+   same|tato|tatoeba|tato160|tarantula|tarantulq|tara rule|tara tula
+   same|tato|tatoeba|tato177|don't|donnt|count|doubt
+   same|tato|tatoeba|tato182|yue|yie|the|his
+   same|tato|tatoeba|tato20|rima|rima|roma|roman
+   same|tato|tatoeba|tato2136|rima|rima|roma|rim
+   same|tato|tatoeba|tato257|rima|rima|roma|roman
+   same|tato|tatoeba|tato295|mennad|mennad|me nad|me and
+   same|tato|tatoeba|tato338|rima|rima|roma|roman
+   same|tato|tatoeba|tato340|mennad|mennad|me nad|me and
+   same|tato|tatoeba|tato347|mennad|mennad|me nad|me and
+   same|tato|tatoeba|tato348|rima|rima|roma|roman
+   same|tato|tatoeba|tato359|rima|rima|roma|roman
+   same|tato|tatoeba|tato388|not born|notbprn|not prn|not pen
+   same|tato|tatoeba|tato396|raccoon raccoon|rac pon|rac pon|arc pin
+   same|tato|tatoeba|tato424|ziri|zifi|sir|wifi
+   same|tato|tatoeba|tato448|have|hve|the|he
+   same|tato|tatoeba|tato495|mennad|mennad|me nad|me and
