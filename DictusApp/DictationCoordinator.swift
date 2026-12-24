@@ -1508,37 +1508,27 @@ class DictationCoordinator: ObservableObject {
     /// Detects "zombie engine" state where engine.isRunning but tap receives no buffers.
     /// If 0 samples after 2s, force-restarts the engine and retries once.
     private func verifyAudioFlow(microphone: AudioInputPreference) async {
-        do {
-            try await Task.sleep(nanoseconds: 2_000_000_000)
-        } catch { return } // Task cancelled (user stopped recording)
-
-        guard status == .recording else { return }
-
-        let sampleCount = audioEngine.currentSampleCount
-        if sampleCount > 0 { return } // Healthy — samples flowing
-
-        PersistentLog.log(.dictationFailed(error: "Zombie engine: 0 samples after 2s, force-restarting"))
-
-        // Force restart: stop engine, reconfigure, restart
-        audioEngine.forceRestart()
-        do {
-            try audioEngine.startRecording(microphone: microphone)
-        } catch {
+        let outcome = await AudioFlowCheck.run(
+            samples: { audioEngine.currentSampleCount },
+            isRecording: { status == .recording },
+            onSilence: { silence, attempt in
+                audioEngine.logBluetoothSilence(silence, attempt: attempt)
+                guard silence == .restarting else { return }
+                PersistentLog.log(.dictationFailed(error: "Zombie engine: 0 samples after 2s, force-restarting"))
+            },
+            restart: {
+                // Force restart: stop engine, reconfigure, restart
+                audioEngine.forceRestart()
+                try audioEngine.startRecording(microphone: microphone, attempt: 2)
+            }
+        )
+        switch outcome {
+        case .failed:
             handleError(DictationFailureMessage.microphoneStoppedResponding)
-            return
-        }
-
-        // Check again after restart
-        do {
-            try await Task.sleep(nanoseconds: 2_000_000_000)
-        } catch { return }
-
-        guard status == .recording else { return }
-
-        if audioEngine.currentSampleCount == 0 {
-            handleError(DictationFailureMessage.microphoneStoppedResponding)
-        } else {
+        case .flowing(attempt: 2):
             PersistentLog.log(.engineWarmUpSuccess(context: "zombie-recovery"))
+        case .flowing, .abandoned:
+            break
         }
     }
 

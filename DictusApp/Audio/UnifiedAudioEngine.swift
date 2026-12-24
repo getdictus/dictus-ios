@@ -199,6 +199,10 @@ class UnifiedAudioEngine: ObservableObject {
     /// its recording was collected or replaced while it waited (#1085).
     private(set) var recordingEpoch = 0
 
+    /// When the Bluetooth dictation in progress first asked for the engine. An engine restart
+    /// keeps it, so its log lines share one clock (#1327). Nil on any other microphone.
+    var bluetoothDictationStarted: TimeInterval?
+
     /// Converter from the hardware format (typically 48kHz mono) to 16kHz mono.
     ///
     /// WHY nonisolated(unsafe): `startEngine()` pre-builds one from the format the input
@@ -728,7 +732,8 @@ class UnifiedAudioEngine: ObservableObject {
     ) throws {
         let session = AVAudioSession.sharedInstance()
         let started = ProcessInfo.processInfo.systemUptime
-        let bluetooth = wantsBluetoothInput(for: purpose, microphone: microphone)
+        let bluetooth = wantsBluetoothInput(
+            for: purpose, microphone: microphone, appIsActive: UIApplication.shared.applicationState == .active)
         if !sessionConfigured || session.category != .playAndRecord || bluetooth != usesBluetoothInput {
             // The node keeps the format of the route it was built on, and HFP has another one.
             if bluetooth != usesBluetoothInput { replaceEngine() }
@@ -964,7 +969,8 @@ class UnifiedAudioEngine: ObservableObject {
 
     /// Begin recording: purge idle audio and start accumulating samples.
     /// If the engine isn't running yet, starts it first (<100ms).
-    func startRecording(microphone: AudioInputPreference) throws {
+    /// - Parameter attempt: 2 when `AudioFlowCheck` restarts the engine of a silent dictation.
+    func startRecording(microphone: AudioInputPreference, attempt: Int = 1) throws {
         // WHY the call guard runs here as well as in `startEngine` (#483, CodeRabbit on
         // PR #513): a warm engine skips `startEngine()` entirely — the line thirty below
         // says so in its own words, written for #293 — and `startEngine` is the only other
@@ -1019,7 +1025,7 @@ class UnifiedAudioEngine: ObservableObject {
         // as actively recording (issue #293).
         applyHapticsAllowance(context: "startRecording")
         publishMicrophoneInUse()
-        logBluetoothStart(from: started)
+        logBluetoothStart(from: started, attempt: attempt)
     }
 
     /// Collect recorded samples WITHOUT stopping the engine.

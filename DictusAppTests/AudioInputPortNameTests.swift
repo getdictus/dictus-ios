@@ -21,13 +21,19 @@ final class AudioInputPortNameTests: XCTestCase {
 
     /// #1327: only the explicit Bluetooth choice may open HFP, whatever is connected.
     @MainActor
-    func testAutomaticAndIPhoneNeverOpenABluetoothMicrophone() {
+    func testOnlyTheBluetoothChoiceOpensABluetoothMicrophone() {
         let engine = UnifiedAudioEngine()
-        for purpose in [AudioSessionPurpose.standby, .dictation, .afterDictation] {
-            for microphone in [AudioInputPreference.automatic, .iPhone] {
-                XCTAssertFalse(engine.wantsBluetoothInput(for: purpose, microphone: microphone))
-            }
+        func opens(_ microphone: AudioInputPreference, appIsActive: Bool) -> Bool {
+            engine.wantsBluetoothInput(for: .dictation, microphone: microphone, appIsActive: appIsActive)
         }
+        XCTAssertFalse(opens(.automatic, appIsActive: true))
+        XCTAssertFalse(opens(.iPhone, appIsActive: true))
+        XCTAssertTrue(opens(.bluetooth, appIsActive: true))
+        // From the background the session stays as it is, whatever the choice.
+        XCTAssertFalse(opens(.bluetooth, appIsActive: false))
+        engine.usesBluetoothInput = true
+        XCTAssertTrue(opens(.automatic, appIsActive: false))
+        XCTAssertFalse(opens(.automatic, appIsActive: true))
     }
 
     func testWarmBluetoothSelectionProbesEvenWithOnlyThePhoneSpeaker() {
