@@ -26,10 +26,10 @@ final class PaywallPlanRowTests: XCTestCase {
         XCTAssertEqual(height(at: 320, size: .xxxLarge), height(at: unlimited, size: .xxxLarge), accuracy: 0.5)
     }
 
-    /// The iPad's form sheet, 540 pt less its margins: three plans side by side, in every
+    /// The iPad's form sheet, 580 pt wide on iPadOS 27.2, less its margins: three plans side by side, in every
     /// currency length sold, and rows again rather than a cut price at a larger text.
     func testThreePlansStandSideBySideInTheFormSheetAndFallBackToRows() {
-        let form: CGFloat = 500
+        let form: CGFloat = 540
         XCTAssertLessThanOrEqual(columnsWidth(size: .large), form)
         XCTAssertLessThanOrEqual(columnsWidth(price: "149,99 € / Jahr", size: .large), form)
         XCTAssertGreaterThan(columnsWidth(size: .accessibility1), form)

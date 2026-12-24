@@ -157,6 +157,9 @@ struct PaywallView: View {
                 floatingCloseButton
             }
         }
+        // A form sheet has no status bar and no home indicator to keep the logo, the cross
+        // and the legal links off its edges.
+        .safeAreaPadding(.vertical, isInPaywallForm ? 16 : 0)
         .background(Color.dictusBackground.ignoresSafeArea())
         // Empty bar title: the hero's gradient title is the screen title.
         .navigationTitle("")
