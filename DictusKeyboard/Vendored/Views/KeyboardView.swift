@@ -88,7 +88,22 @@ final internal class GiellaKeyboardView: UIView,
     /// (#1190, `splitPage`).
     private var currentPage: [[KeyDefinition]] {
         if let splitPage, splitPage.page == page { return splitPage.rows }
-        return keyDefinitionsForPage(page)
+        return keyDefinitionsForPage(drawnPage)
+    }
+
+    /// Whether the shifted page is up because the user tapped shift, and not because a sentence
+    /// starts. Set before `page`, whose change redraws the keys.
+    var isManualShift = false {
+        didSet {
+            if isManualShift != oldValue, page == .shifted, drawsPadRows { update() }
+        }
+    }
+
+    /// The page whose keys are drawn. On the docked iPad a capital the keyboard puts there itself
+    /// is for the letters only, as on Apple's: « , » and « . » keep their lower symbol, where a
+    /// tapped shift gives « ? » and « ' » (#1354).
+    private var drawnPage: KeyboardPage {
+        page == .shifted && !isManualShift && drawsPadRows ? .capslock : page
     }
 
     private func keyDefinitionsForPage(_ page: KeyboardPage) -> [[KeyDefinition]] {
@@ -109,12 +124,14 @@ final internal class GiellaKeyboardView: UIView,
         }
     }
 
-    /// Whether the docked iPad's own rows are drawn (#1354, `PadKeyRows`). Read from the width
-    /// at each use, so floating the keyboard, or docking it, swaps the rows with the
-    /// `bounds` change that redraws the grid.
-    private var drawsPadRows: Bool {
-        PadKeyRows.areUsed(device: Self.deviceCapabilities, keyboardWidth: bounds.width)
-    }
+    /// Whether the docked iPad's own rows are drawn (#1354, `PadKeyRows`). Settled when the grid
+    /// is built (`calculateRows`), so floating the keyboard, or docking it, swaps the rows with
+    /// the `bounds` change that redraws them.
+    ///
+    /// WHY stored: iPadOS takes the width to 0 and back while it floats or docks the keyboard,
+    /// and the grid is then left as it was (#1367). The rows have to stay the ones it was built
+    /// from: the floating keyboard and the docked one do not have as many keys, nor rows.
+    private var drawsPadRows = PadKeyRows.areUsed(device: deviceCapabilities, keyboardWidth: 0)
 
     /// The row a long-press popup sizes its keys against: the first of the current page's
     /// letter rows.
@@ -409,7 +426,8 @@ final internal class GiellaKeyboardView: UIView,
         guard bounds.width > 0, sizedGrid != bounds.size else { return }
         DispatchQueue.main.async { [weak self] in
             guard let self, self.bounds.width > 0, self.sizedGrid != self.bounds.size else { return }
-            self.collectionView.reloadData()
+            // The rows with the sizes: they follow the width too on an iPad (#1354).
+            self.calculateRows()
         }
     }
 
@@ -842,7 +860,7 @@ final internal class GiellaKeyboardView: UIView,
         let size = collectionView.bounds.size
         // The rows are part of the key: the number row (#331) moves every letter down. So is the
         // page: in a URL field the iPad's shifted page has a shorter space bar (#1354).
-        if let cache = spatialKeysCache, cache.size == size, cache.rows == currentPage.count, cache.page == page,
+        if let cache = spatialKeysCache, cache.size == size, cache.rows == currentPage.count, cache.page == drawnPage,
            cache.plane == planeGeometry { return cache.keys }
         let keys: SpatialDecoder.Keys?
         if let splitPlane {
@@ -866,7 +884,7 @@ final internal class GiellaKeyboardView: UIView,
             }
         }
         guard let keys else { return nil }
-        spatialKeysCache = SpatialKeysCache(size: size, rows: currentPage.count, page: page, plane: planeGeometry, keys: keys)
+        spatialKeysCache = SpatialKeysCache(size: size, rows: currentPage.count, page: drawnPage, plane: planeGeometry, keys: keys)
         return keys
     }
 
@@ -953,7 +971,7 @@ final internal class GiellaKeyboardView: UIView,
     private func keyTargets() -> KeyTargetPicker.Targets? {
         guard page == .normal || page == .shifted || page == .capslock else { return nil }
         let signature = KeyTargetCache<KeyboardPage, KeyTargetPicker.Targets>.Signature(
-            size: collectionView.bounds.size, page: page, rows: currentPage.count,
+            size: collectionView.bounds.size, page: drawnPage, rows: currentPage.count,
             keycaps: planeSlots.map { rows in rows.map { row in row.map(\.cap) } }
         )
         return keyTargetsCache.value(for: signature, build: buildKeyTargets)
@@ -1712,8 +1730,9 @@ final internal class GiellaKeyboardView: UIView,
 
     private var rowNumberOfUnits: [CGFloat]!
 
-    /// Cached once per process: the hardware model never changes at runtime.
-    private static let deviceCapabilities = DeviceCapabilities.current()
+    /// Cached once per process: the hardware model never changes at runtime. A `var` for
+    /// `KeyGridWidthTests` only, which draws an iPad's rows on the iPhone CI runs it on.
+    static var deviceCapabilities = DeviceCapabilities.current()
 
     /// Apple's key plane for the current page and bounds (`KeyPlaneGeometry`), or nil where
     /// the table does not apply and the even grid below stays: a floating iPad keyboard (K5),
@@ -1853,6 +1872,9 @@ final internal class GiellaKeyboardView: UIView,
     }
 
     private func calculateRows() {
+        if bounds.width > 0 {
+            drawsPadRows = PadKeyRows.areUsed(device: Self.deviceCapabilities, keyboardWidth: bounds.width)
+        }
         updateSplit()
         var mutableWidths = [CGFloat]()
 

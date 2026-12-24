@@ -52,7 +52,10 @@ public struct PadKey: Equatable, Sendable {
 public enum PadKeyRows {
     public enum Page: CaseIterable, Sendable {
         case letters
+        /// Shift tapped: a two-symbol key is its upper symbol alone.
         case shifted
+        /// Caps lock, and the capital a new sentence starts with: letters are capitals, and a
+        /// two-symbol key still types its lower symbol, so « , » needs no shift.
         case capslock
         case numbers
         case symbols
