@@ -8244,13 +8244,13 @@
         }
       }
     },
-    "Voice dictation that stays on your iPhone" : {
-      "comment" : "Dictation stats share image (#728): the tagline at the bottom.",
+    "Voice dictation that stays on your %@" : {
+      "comment" : "Dictation stats share image (#728): the tagline at the bottom. The argument is « iPhone » or « iPad ».",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La dictée vocale qui reste sur votre iPhone"
+            "value" : "La dictée vocale qui reste sur votre %@"
           }
         }
       }

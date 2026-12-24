@@ -47,14 +47,24 @@ struct WelcomePage: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.onboardingLayout) private var layout
+
+    /// The iPad's landscape card (#1352): the carousel turns the art alone, on the left,
+    /// and the current page's caption is on the right with the button.
+    private var isSplit: Bool { layout == .split }
 
     var body: some View {
-        VStack(spacing: 0) {
+        // `AnyLayout` so the carousel stays the same view, on the same page, when the
+        // iPad turns.
+        let arrangement = isSplit
+            ? AnyLayout(HStackLayout(spacing: 0))
+            : AnyLayout(VStackLayout(spacing: 0))
+        arrangement {
             ScrollViewReader { proxy in
                 ScrollView(.horizontal) {
                     HStack(spacing: 0) {
                         ForEach(OnboardingIntroScene.allCases, id: \.self) { scene in
-                            IntroScenePage(scene: scene, isCurrent: page == scene)
+                            IntroScenePage(scene: scene, isCurrent: page == scene, showsCaption: !isSplit)
                                 .containerRelativeFrame(.horizontal)
                                 .id(scene)
                         }
@@ -79,20 +89,7 @@ struct WelcomePage: View {
             }
             .opacity(pagesOpacity)
 
-            IntroPageDots(current: page)
-                .padding(.top, 20)
-                .padding(.bottom, 24)
-
-            OnboardingPrimaryButton(Text("Get started"), action: onNext)
-                .accessibilityIdentifier("onboarding.primary")
-                .padding(.horizontal, OnboardingMetrics.horizontalPadding)
-
-            // The shell's Skip row, empty here (#700): the intro does not use the shell's
-            // page, so it reserves the row by hand, and its button sits at the same
-            // height as every other step's.
-            OnboardingSkipRow()
-                .padding(.top, OnboardingMetrics.skipRowSpacing)
-                .padding(.bottom, OnboardingMetrics.buttonBottomPadding)
+            controls
         }
         .onAppear(perform: startDwellOnCurrentPage)
         // A swipe and an automatic turn both land here: the page landed on gets its full time.
@@ -113,6 +110,43 @@ struct WelcomePage: View {
             guard !Task.isCancelled else { return }
             turnPage()
         }
+    }
+
+    /// The dots and the button, under the caption in the split layout.
+    private var controls: some View {
+        VStack(spacing: 0) {
+            if isSplit {
+                // Scrolls when the text is taller than the card, as on the other split pages
+                // (`OnboardingSplitSide`): the dots and the button under it stay in view.
+                ScrollView {
+                    IntroCaptionText(scene: page, alignment: .leading)
+                        .id(page)
+                        .transition(.opacity)
+                        .padding(.horizontal, OnboardingMetrics.horizontalPadding)
+                        .padding(.top, OnboardingMetrics.titleTopPadding)
+                        .animation(.easeInOut(duration: 0.25), value: page)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .padding(.top, layout.headerTop)
+            }
+
+            IntroPageDots(current: page)
+                .padding(.top, 20)
+                .padding(.bottom, 24)
+
+            OnboardingPrimaryButton(Text("Get started"), action: onNext)
+                .accessibilityIdentifier("onboarding.primary")
+                .padding(.horizontal, OnboardingMetrics.horizontalPadding)
+
+            // The shell's Skip row, empty here (#700): the intro does not use the shell's
+            // page, so it reserves the row by hand, and its button sits at the same
+            // height as every other step's.
+            OnboardingSkipRow()
+                .padding(.top, OnboardingMetrics.skipRowSpacing)
+                .padding(.bottom, OnboardingMetrics.buttonBottomPadding)
+        }
+        .padding(.bottom, isSplit ? layout.bottomInset : 0)
+        .frame(maxWidth: .infinity)
     }
 
     /// The scroll view's page, bridged to `page`. The scroll view reports nil while no
@@ -180,22 +214,41 @@ struct WelcomePage: View {
 private struct IntroScenePage: View {
     let scene: OnboardingIntroScene
     let isCurrent: Bool
+    /// False in the split layout, where the caption is beside the carousel.
+    let showsCaption: Bool
 
     var body: some View {
+        // The caption alone, scrolling, when the text leaves no room for the art: in a short
+        // window at a large text size it pushed Get started off the card (#1352).
+        ViewThatFits(in: .vertical) {
+            artAndCaption
+            ScrollView {
+                IntroCaption(scene: scene)
+                    .padding(.vertical, 16)
+                    .padding(.horizontal, OnboardingMetrics.horizontalPadding)
+            }
+        }
+        // One element for VoiceOver: the headline and the subtitle, read together.
+        .accessibilityElement(children: .combine)
+    }
+
+    private var artAndCaption: some View {
         VStack(spacing: 0) {
             // The art takes the height the text leaves, and shrinks on a small screen
             // rather than pushing the text off it. 330 pt wide at most: the art area the
             // scenes were framed for (#667).
             IntroVideoView(scene: scene, isCurrent: isCurrent)
-                .frame(maxWidth: 330, maxHeight: .infinity)
-                .padding(.top, 8)
+                // No height of its own: only the text decides whether the page fits.
+                .frame(maxWidth: 330, idealHeight: 0, maxHeight: .infinity)
+                .padding(.top, showsCaption ? 8 : 24)
+                .padding(.bottom, showsCaption ? 0 : 24)
 
-            IntroCaption(scene: scene)
-                .padding(.top, 24)
-                .padding(.horizontal, OnboardingMetrics.horizontalPadding)
+            if showsCaption {
+                IntroCaption(scene: scene)
+                    .padding(.top, 24)
+                    .padding(.horizontal, OnboardingMetrics.horizontalPadding)
+            }
         }
-        // One element for VoiceOver: the headline and the subtitle, read together.
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -227,13 +280,15 @@ private struct IntroCaption: View {
     }
 }
 
-/// The text of one caption: the large centred headline and its subtitle, set as the
-/// shell's centred pages set theirs (`OnboardingCenteredPage`).
+/// The text of one caption: the large headline and its subtitle, set as the shell's
+/// centred pages set theirs (`OnboardingCenteredPage`).
 private struct IntroCaptionText: View {
     let scene: OnboardingIntroScene
+    /// Leading in the split layout, like every other step's title there (#1352).
+    var alignment: HorizontalAlignment = .center
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(alignment: alignment, spacing: 10) {
             scene.headline
                 .font(.largeTitle.weight(.bold))
                 .foregroundStyle(.primary)
@@ -242,9 +297,9 @@ private struct IntroCaptionText: View {
                 .font(.title3)
                 .foregroundStyle(.secondary)
         }
-        .multilineTextAlignment(.center)
+        .multilineTextAlignment(alignment == .leading ? .leading : .center)
         .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .center))
     }
 }
 

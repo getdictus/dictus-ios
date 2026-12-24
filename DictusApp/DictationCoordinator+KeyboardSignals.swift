@@ -132,6 +132,10 @@ extension DictationCoordinator {
 
 extension DictationCoordinator {
 
+    /// The app state `startDictation` decides on. A hosted test replaces it, because its app is
+    /// always active and a start is only parked while it is not.
+    static var applicationState: () -> UIApplication.State = { UIApplication.shared.applicationState }
+
     /// Start the dictation the keyboard asked for over the Darwin notification, unless
     /// onboarding is not done and the app is not in the foreground.
     ///
@@ -146,6 +150,17 @@ extension DictationCoordinator {
             appIsActive: appState == .active
         ) else {
             PersistentLog.log(.dictationDeferred(reason: "keyboard start before onboarding with app not active"))
+            return
+        }
+        // This tap's URL can get here before its Darwin notification, which iOS holds while
+        // DictusApp is suspended. The notification then has nothing to start, and must not
+        // begin a session: that would abandon the start already waiting for DictusApp to become
+        // active or for its microphone, and the first tap would never record (#1342).
+        // With no such start, `startDictation` still begins one: that is what stops the
+        // previous dictation's delayed reset from landing on this request (#60).
+        if appState != .active && !isEngineRunning && preparingMicrophoneFor == dictationGeneration {
+            PersistentLog.log(.dictationDeferred(
+                reason: "no engine running, appState=\(appState.rawValue), start already waiting"))
             return
         }
         startDictation(origin: .keyboard)
