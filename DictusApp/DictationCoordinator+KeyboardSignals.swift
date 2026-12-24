@@ -100,6 +100,29 @@ extension DictationCoordinator {
         return status
     }
 
+    /// Whether a concluded hand-off leaves the App Group status alone instead of writing `idle`:
+    /// a newer mic tap is waiting on the `requested` it wrote there (#1381).
+    ///
+    /// The release that ends a hand-off holds the main thread, and the keyboard can be tapped
+    /// meanwhile: `idle` over that `requested` ends the new dictation. Read at the end of the
+    /// release. Two taps do not count as waiting: one the keyboard gave up on, which has put the
+    /// status back to `idle` itself, and one cancelled with ✕, which leaves `requested` behind
+    /// until this app handles the cancel. The keyboard's write is kept rather than written again,
+    /// so an `idle` it writes after this read stands.
+    func newerRequestOutlivesHandoff() -> Bool {
+        defaults.synchronize()
+        guard let record = Self.keyboardRequestOfSession, record.session == dictationGeneration,
+              let served = record.requestID,
+              let latest = KeyboardDictationRequest.latestRequestID(in: defaults), latest != served,
+              latest != KeyboardDictationRequest.cancelledRequestID(in: defaults),
+              defaults.string(forKey: SharedKeys.dictationStatus) == DictationStatus.requested.rawValue
+        else { return false }
+        PersistentLog.log(.diagnosticProbe(
+            component: "KeyboardSignal", instanceID: "handoff", action: "newerRequestKept",
+            details: "served=\(served) latest=\(latest)"))
+        return true
+    }
+
     /// The keyboard request DictusApp's live dictation serves, or `nil` when nothing is live:
     /// no recording, transcription or processing, and no start parked or preparing its
     /// microphone. A cancel aimed at that request is honoured even after a newer tap (#899).
