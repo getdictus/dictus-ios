@@ -90,6 +90,8 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     weak var keyboardView: GiellaKeyboardView? {
         didSet {
             refreshReturnKey()
+            // A turn puts the shifted page back on the new view; whose shift it was goes with it.
+            keyboardView?.isManualShift = isManualShift
             // A new view starts without swipe typing; it gets it back here when it acts (#948).
             refreshExperiments(trigger: "newView")
         }
@@ -106,17 +108,16 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
 
     /// Timestamp of the last shift tap, used to detect double-tap for caps lock.
     /// If two shift taps occur within 300ms, we activate caps lock.
-    private var lastShiftTapTime: TimeInterval = 0
-
-    /// Threshold for double-tap detection (300ms matches iOS native behavior).
-    private static let doubleTapThreshold: TimeInterval = 0.3
+    var lastShiftTapTime: TimeInterval = 0
 
     /// Tracks whether shift was activated by the user tapping shift (true)
     /// or by autocapitalization (false). This distinction matters because:
     /// - Manual shift: returns to .normal after ONE character typed (one-shot shift)
     /// - Autocap shift: also returns to .normal after one character, but updateCapitalization
     ///   may re-apply shift if conditions still hold (e.g., still at start of sentence)
-    var isManualShift = false
+    var isManualShift = false {
+        didSet { keyboardView?.isManualShift = isManualShift }
+    }
 
     /// Whether a character was typed since the symbols pages opened (#504). The space
     /// bar returns to letters only after one, as Apple's keyboard does: `123` then
@@ -345,9 +346,10 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     }
 
     func didSwipeKey(_ key: KeyDefinition) {
-        // Swipe key inserts the alternate character (e.g., swipe down on "e" for accent)
-        // For now, treat same as regular trigger -- Phase 19 will add accent handling
-        didTriggerKey(key)
+        // A flick down on an iPad two-symbol key types its upper symbol, as on Apple's (#1354).
+        // The accent key is not one (`KeyView.isSwipeKey`).
+        guard case .input(_, let alternate?) = key.type else { return didTriggerKey(key) }
+        didTriggerKey(KeyDefinition(type: .input(key: alternate, alternate: nil), size: key.size))
     }
 
     func didTriggerHoldKey(_ key: KeyDefinition) {
@@ -947,46 +949,6 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         keyboardView?.updateAccentKeyLabel(label)
     }
 
-    /// Handle single shift tap: cycle through normal -> shifted -> normal.
-    /// Double-tap within 300ms activates caps lock.
-    ///
-    /// WHY we handle double-tap here AND in didTriggerDoubleTap:
-    /// The GiellaKeyboardView fires didTriggerDoubleTap for keys with supportsDoubleTap,
-    /// but we also detect it here as a fallback because the timing can differ between
-    /// the gesture recognizer and our manual tracking. Both paths lead to .capslock.
-    private func handleShift() {
-        guard let kbView = keyboardView else { return }
-
-        let now = Date.timeIntervalSinceReferenceDate
-
-        // Check if this is a double-tap (within 300ms of last shift tap)
-        if (now - lastShiftTapTime) < Self.doubleTapThreshold {
-            // Double-tap -> caps lock
-            kbView.page = .capslock
-            lastShiftTapTime = 0
-            isManualShift = false
-            return
-        }
-
-        lastShiftTapTime = now
-
-        // Single tap: toggle between normal and shifted
-        switch kbView.page {
-        case .normal:
-            kbView.page = .shifted
-            isManualShift = true
-        case .shifted:
-            kbView.page = .normal
-            isManualShift = false
-        case .capslock:
-            kbView.page = .normal
-            isManualShift = false
-        default:
-            // On symbols pages, shift doesn't do anything
-            break
-        }
-    }
-
     /// Handle 123/ABC layer switch.
     /// Toggles between letter pages (normal/shifted/capslock) and symbols1.
     private func handleSymbolsToggle() {
@@ -1412,8 +1374,8 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             let beforeInput = proxy.documentContextBeforeInput ?? ""
             if beforeInput.isEmpty {
                 // Beginning of text field -- capitalize first letter
-                kbView.page = .shifted
                 isManualShift = false
+                kbView.page = .shifted
             } else {
                 let trimmed = beforeInput.trimmingCharacters(in: .whitespaces)
                 let lastChar = trimmed.last
@@ -1426,12 +1388,12 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
 
                 if endsWithSentencePunctuation && (lastInputChar == " " || lastInputChar == "\n") {
                     // After sentence-ending punctuation + space/newline -> capitalize
-                    kbView.page = .shifted
                     isManualShift = false
+                    kbView.page = .shifted
                 } else if lastInputChar == "\n" {
                     // After a newline (return key) -> capitalize for new paragraph
-                    kbView.page = .shifted
                     isManualShift = false
+                    kbView.page = .shifted
                 } else if kbView.page == .shifted && !isManualShift {
                     // Was shifted from autocap, now typing regular text -> return to normal
                     kbView.page = .normal
@@ -1441,8 +1403,8 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         case .words:
             let beforeInput = proxy.documentContextBeforeInput ?? ""
             if beforeInput.isEmpty || beforeInput.last == " " || beforeInput.last == "\n" {
-                kbView.page = .shifted
                 isManualShift = false
+                kbView.page = .shifted
             } else if kbView.page == .shifted && !isManualShift {
                 kbView.page = .normal
             }

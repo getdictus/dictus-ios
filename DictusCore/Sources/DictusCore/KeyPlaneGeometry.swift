@@ -239,10 +239,16 @@ public extension KeyPlaneGeometry {
     ///   between two rows of keycaps; the first row reaches up to the grid's top and the last
     ///   down to its bottom, and the first and last key of a row reach the grid's sides, so a
     ///   tap anywhere in the grid types a key (Apple's outer keys reach the edges the same way).
-    func layout(rows: [[CGFloat]], width: CGFloat, height: CGFloat) -> [[KeyPlaneSlot]]? {
+    /// - `indentsShortRows` (the iPad's rows, `PadKeyRows`): every row is drawn at the widest
+    ///   row's scale, and a row with fewer units starts further in, as Apple's row 2 does. Off,
+    ///   which is every iPhone, each row fills the width.
+    func layout(
+        rows: [[CGFloat]], width: CGFloat, height: CGFloat, indentsShortRows: Bool = false
+    ) -> [[KeyPlaneSlot]]? {
         guard rows.count == Self.rowCount, height >= requiredHeight, width > 2 * sideInset else { return nil }
         let rowGap = rowPitch - keyHeight
         let last = rows.count - 1
+        let widest = rows.map { $0.reduce(0, +) }.max() ?? 0
         var result: [[KeyPlaneSlot]] = []
         for (r, units) in rows.enumerated() {
             let capBottom = height - bottomInset - CGFloat(last - r) * rowPitch
@@ -250,13 +256,14 @@ public extension KeyPlaneGeometry {
             let hitTop = r == 0 ? 0 : capTop - rowGap / 2
             let hitBottom = r == last ? height : capBottom + rowGap / 2
 
-            let totalUnits = units.reduce(0, +)
-            guard totalUnits > 0 else { return nil }
+            let rowUnits = units.reduce(0, +)
+            guard rowUnits > 0 else { return nil }
+            let totalUnits = indentsShortRows ? widest : rowUnits
             // The slots span from half a gap outside the first keycap to half a gap outside
             // the last, so every keycap is its slot less half a gap on each side.
             let slotsStart = sideInset - keyGap / 2
             let unitWidth = (width - 2 * slotsStart) / totalUnits
-            var x = slotsStart
+            var x = slotsStart + (totalUnits - rowUnits) * unitWidth
             var row: [KeyPlaneSlot] = []
             for (i, unit) in units.enumerated() {
                 let slotWidth = unit * unitWidth

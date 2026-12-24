@@ -31,19 +31,23 @@ struct SpokenNumberRules {
         let text: String
     }
 
-    func rewritten() -> String {
+    /// The rewritten sentence, and how far the text after each rewrite moved: `end` is where the
+    /// rewritten words ended in the original, in UTF-8, and `shift` the total move from there.
+    func rewritten() -> (text: String, shifts: [(end: Int, shift: Int)]) {
         var output = ""
+        var shifts: [(end: Int, shift: Int)] = []
+        var offset = 0
         var index = 0
         while index < words.count {
-            if let rewrite = firstOfMonth(at: index) ?? englishDate(at: index) ?? span(at: index) {
-                output += words[index].gapBefore + rewrite.text
-                index = rewrite.end
-            } else {
-                output += words[index].gapBefore + words[index].text
-                index += 1
-            }
+            let rewrite = firstOfMonth(at: index) ?? englishDate(at: index) ?? span(at: index)
+            let end = rewrite?.end ?? index + 1
+            let original = sentence.original(index..<end)
+            output += words[index].gapBefore + (rewrite?.text ?? original)
+            offset += words[index].gapBefore.utf8.count + original.utf8.count
+            if let rewrite, rewrite.text != original { shifts.append((offset, output.utf8.count - offset)) }
+            index = end
         }
-        return output + sentence.trailing
+        return (output + sentence.trailing, shifts)
     }
 
     // MARK: - Spans
