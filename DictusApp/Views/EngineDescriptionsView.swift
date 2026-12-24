@@ -3,8 +3,13 @@
 import SwiftUI
 
 /// The engine paragraphs, shown at the foot of the Models list and, on the iPad grid, in the
-/// comparison sheet (`ModelComparisonView`, #1348). The font and colour come from the caller.
+/// comparison sheet (`ModelComparisonView`, #1348).
 struct EngineDescriptionsView: View {
+    var font: Font = .dictusCaption
+    /// Set on each icon and text, not around them: around them, the list drew the same style
+    /// in a slightly different grey (up to 9 levels out of 255, measured on an iPhone 17).
+    var style: HierarchicalShapeStyle = .tertiary
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             engineParagraph(
@@ -37,7 +42,12 @@ struct EngineDescriptionsView: View {
     private func engineParagraph(icon: String, text: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: icon)
+                .font(font)
+                .foregroundStyle(style)
+
             Text(text)
+                .font(font)
+                .foregroundStyle(style)
         }
         .padding(.top, 4)
     }

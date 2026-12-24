@@ -30,9 +30,7 @@ struct ModelComparisonView: View {
                 }
 
                 Section {
-                    EngineDescriptionsView()
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    EngineDescriptionsView(font: .subheadline, style: .secondary)
                 } header: {
                     Text("Engines", comment: "Compare models sheet (iPad): header above one paragraph per transcription engine (#1348).")
                 }
@@ -80,6 +78,8 @@ struct ModelComparisonView: View {
                 .foregroundStyle(.secondary)
         }
         .padding(.vertical, 4)
+        // A `List` starts the separator at the last label's text, past its icon.
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
     }
 }
 

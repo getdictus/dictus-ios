@@ -364,8 +364,6 @@ struct ModelManagerView: View {
             // and avoids duplicating descriptions across Downloaded/Available sections.
             Section {
                 EngineDescriptionsView()
-                .font(.dictusCaption)
-                .foregroundStyle(.tertiary)
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
                 .listRowInsets(EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16))
