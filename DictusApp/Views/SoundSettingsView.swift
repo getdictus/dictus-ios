@@ -81,33 +81,28 @@ struct SoundSettingsView: View {
         .scrollContentBackground(.hidden)
         .background(Color.dictusBackground.ignoresSafeArea())
         .navigationTitle("Sounds")
-        .navigationDestination(for: SoundEvent.self) { event in
-            SoundPickerListView(title: label(for: event), selection: selection(for: event))
-        }
     }
 
-    /// The event a picker chooses the sound of (#1176). Pushed as a value rather than a
-    /// view so that the stack holding it can be emptied: the iPad's Settings column does,
-    /// when another page is chosen beside the list (`SidebarNavigationView`).
+    /// The event a picker chooses the sound of (#1176), carried by `SettingsPage.soundPicker`.
     enum SoundEvent: Hashable {
         case start
         case end
         case cancel
-    }
 
-    private func label(for event: SoundEvent) -> LocalizedStringKey {
-        switch event {
-        case .start: return "Start"
-        case .end: return "End"
-        case .cancel: return "Cancel"
+        var label: LocalizedStringKey {
+            switch self {
+            case .start: return "Start"
+            case .end: return "End"
+            case .cancel: return "Cancel"
+            }
         }
     }
 
-    private func selection(for event: SoundEvent) -> Binding<String> {
+    private func soundName(for event: SoundEvent) -> String {
         switch event {
-        case .start: return $recordStartSoundName
-        case .end: return $recordStopSoundName
-        case .cancel: return $recordCancelSoundName
+        case .start: return recordStartSoundName
+        case .end: return recordStopSoundName
+        case .cancel: return recordCancelSoundName
         }
     }
 
@@ -124,14 +119,41 @@ struct SoundSettingsView: View {
     /// "Start" and "End" stayed English on a French iPhone despite their translations.
     @ViewBuilder
     private func soundNavigationRow(_ event: SoundEvent) -> some View {
-        NavigationLink(value: event) {
+        NavigationLink(value: SettingsPage.soundPicker(event)) {
             HStack {
-                Text(label(for: event))
+                Text(event.label)
                 Spacer()
-                Text(SoundFeedbackService.displayName(for: selection(for: event).wrappedValue))
+                Text(SoundFeedbackService.displayName(for: soundName(for: event)))
                     .foregroundStyle(.secondary)
             }
         }
+    }
+}
+
+/// The picker of one event's sound: it reads the stored sound itself, so that Settings can open
+/// it from its value alone (`SettingsPage.soundPicker`).
+struct SoundEventPickerView: View {
+    let event: SoundSettingsView.SoundEvent
+
+    @AppStorage(SharedKeys.recordStartSoundName, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var recordStartSoundName = "electronic_01f"
+
+    @AppStorage(SharedKeys.recordStopSoundName, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var recordStopSoundName = "electronic_02b"
+
+    @AppStorage(SharedKeys.recordCancelSoundName, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var recordCancelSoundName = "electronic_03c"
+
+    private var selection: Binding<String> {
+        switch event {
+        case .start: return $recordStartSoundName
+        case .end: return $recordStopSoundName
+        case .cancel: return $recordCancelSoundName
+        }
+    }
+
+    var body: some View {
+        SoundPickerListView(title: event.label, selection: selection)
     }
 }
 

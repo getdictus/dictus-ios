@@ -12,18 +12,40 @@ import SwiftUI
 public struct GlassModifier<S: Shape>: ViewModifier {
     public let shape: S
 
+    @Environment(\.dictusGlassDropsShadow) private var dropsShadow
+
     public init(shape: S) {
         self.shape = shape
     }
 
     public func body(content: Content) -> some View {
         if #available(iOS 26, *) {
-            content
-                .glassEffect(.regular, in: shape)
+            if dropsShadow {
+                content
+                    .glassEffect(.regular, in: shape)
+                    .clipShape(shape)
+            } else {
+                content
+                    .glassEffect(.regular, in: shape)
+            }
         } else {
             content
                 .background(shape.fill(.regularMaterial))
         }
+    }
+}
+
+private struct DictusGlassDropsShadowKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+public extension EnvironmentValues {
+    /// Makes every `dictusGlass()` below draw nothing outside its shape, as `dictusFlatGlass`
+    /// does. For a stack of cards: iOS 26's glass shadow reaches about 35 pt, so in the gaps
+    /// the shadows of two cards add up to a visible band (#1375).
+    var dictusGlassDropsShadow: Bool {
+        get { self[DictusGlassDropsShadowKey.self] }
+        set { self[DictusGlassDropsShadowKey.self] = newValue }
     }
 }
 
