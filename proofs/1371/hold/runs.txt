@@ -1,0 +1,31 @@
+== azerty host True
+azerty tap -: '-', want '-' ok
+azerty hold -: '·', want '·' ok
+azerty down 24 on -: '-', want '-' ok
+azerty hold - then lift 1.6 keys below: '-', want '-' ok
+azerty tap .: '.', want '.' ok
+azerty flick .: "'", want "'" ok
+azerty hold .: '.', want '.' ok
+info, letters page, hold e: 'e'
+== qwerty host True
+qwerty tap -: '-', want '-' ok
+qwerty hold -: '·', want '·' ok
+qwerty down 24 on -: '-', want '-' ok
+qwerty hold - then lift 1.6 keys below: '-', want '-' ok
+== qwertz host True
+qwertz tap -: '-', want '-' ok
+qwertz hold -: '·', want '·' ok
+qwertz down 24 on -: '-', want '-' ok
+qwertz hold - then lift 1.6 keys below: '-', want '-' ok
+BAD 0
+apple hold typed 'Bonjour tout le mon–'
+== iphone before (ebd894ab3)
+RESULT tap - '-'
+RESULT hold - '-'
+RESULT tap · '·'
+RESULT hold · '·'
+== iphone after
+RESULT tap - '-'
+RESULT hold - '-'
+RESULT tap · '·'
+RESULT hold · '·'

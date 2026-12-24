@@ -1,0 +1,7 @@
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:140: error: -[DictusCoreTests.PadKeyRowsTests testSymbolPagesLoseNoSymbol] : XCTAssertEqual failed: ("["·"]") is not equal to ("[]") - azerty
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:140: error: -[DictusCoreTests.PadKeyRowsTests testSymbolPagesLoseNoSymbol] : XCTAssertEqual failed: ("["·"]") is not equal to ("[]") - qwerty
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:140: error: -[DictusCoreTests.PadKeyRowsTests testSymbolPagesLoseNoSymbol] : XCTAssertEqual failed: ("["·"]") is not equal to ("[]") - qwertz
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:147: error: -[DictusCoreTests.PadKeyRowsTests testTheMiddleDotIsHeldOnTheHyphen] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(["·"])")
+	 Executed 18 tests, with 4 failures (0 unexpected) in 5.034 (5.036) seconds
+	 Executed 18 tests, with 4 failures (0 unexpected) in 5.034 (5.036) seconds
+	 Executed 18 tests, with 4 failures (0 unexpected) in 5.034 (5.038) seconds

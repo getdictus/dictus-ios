@@ -83,3 +83,22 @@ An ordinary text field has no such key, and neither has the letters page, whose 
 - `slide/ipad-before.txt`, `ipad-after.txt`: the runs. `*-gestures.png`: the keyboard they were made on.
 - `slide/tests-old-rule.txt`: the new tests with the old rule put back in `TwoSymbolFlick`, red on those slides on all six iPad formats. `tests-fix.txt`: green, in the full suite (5,372 tests, 0 failures). They replay the view's steps in DictusCore; the runs above are the view itself.
 - `slide/iphone17.txt`, `slide/iphone17/`: iPhone 17, iOS 26.5, before and after. The same eight taps and slides type the same text, and the keyboard differs by 0 pixels on the eight page captures. `phonegest.py` names the gesture, not a verdict: its « , to . » slide ends inside the 12 pt border cushion, so it types « , » on both builds.
+
+## « · » held on « - », `6fb97a19f`
+
+2026-12-24, iPad mini (A17 Pro), iPadOS 26.5 (23F77), docked, upright, `.?123` page. `tools/hold.py`; `hold/runs.txt`.
+
+![](hold-menu.png)
+
+| On « - » | AZERTY (568,948) | QWERTY (166,1013) | QWERTZ (625,1013) |
+| --- | --- | --- | --- |
+| tap | `-` | `-` | `-` |
+| hold 2.5 s and lift | `·` | `·` | `·` |
+| 24 pt down | `-` | `-` | `-` |
+| hold, then lift 1.6 keys below | `-` | `-` | `-` |
+
+- On AZERTY, « . » still types `.` tapped or held, and `'` flicked down.
+- **Apple** (bottom right of the picture): « - » held on its French iPad keyboard offers « • », « – » and « — », with no « · ». Lifting in place typed « – ».
+- `hold/runs-first-try.txt`: a first version opened the menu but typed « - » on lift, because the iPad's popup opens above the finger's reach. « · » is now chosen as it opens. Accent menus are unchanged: a held « e » lifted in place types « e » (`hold/azerty-e-hold.png`).
+- **iPhone 17**, iOS 26.5, `ebd894ab3` against this code (`tools/phonehold.py`): « - » tapped or held types `-`, « · » tapped or held on its own key types `·`, before and after. The keyboard differs by 0 pixels on 123, `#+=` and both held keys. On the letters page, taken 3 s after launch, the toolbar differs by at most 2 levels of 255 and the keys not at all.
+- `hold/tests-before.txt`: the symbol check without its exception, red on the three layouts before the hold was added. `tests-after.txt`: green; full suite 5,373 tests, 0 failures.

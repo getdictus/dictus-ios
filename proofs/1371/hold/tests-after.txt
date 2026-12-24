@@ -1,0 +1,39 @@
+Test Suite 'PadKeyRowsTests' started at 2026-12-24 18:45:11.552.
+Test Case '-[DictusCoreTests.PadKeyRowsTests testDecoderReadsTheLettersWhereTheyAreDrawn]' started.
+Test Case '-[DictusCoreTests.PadKeyRowsTests testDecoderReadsTheLettersWhereTheyAreDrawn]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.PadKeyRowsTests testDecodersReadTheShorterSpaceBar]' started.
+Test Case '-[DictusCoreTests.PadKeyRowsTests testDecodersReadTheShorterSpaceBar]' passed (0.828 seconds).
+Test Case '-[DictusCoreTests.PadKeyRowsTests testEveryPageHasApplesStructure]' started.
+Test Case '-[DictusCoreTests.PadKeyRowsTests testEveryPageHasApplesStructure]' passed (0.005 seconds).
+Test Case '-[DictusCoreTests.PadKeyRowsTests testEveryPageTypesAPeriodInAddressFields]' started.
+Test Case '-[DictusCoreTests.PadKeyRowsTests testEveryPageTypesAPeriodInAddressFields]' passed (0.042 seconds).
+Test Case '-[DictusCoreTests.PadKeyRowsTests testFrenchTypingOnTheNewGrid]' started.
+Test Case '-[DictusCoreTests.PadKeyRowsTests testFrenchTypingOnTheNewGrid]' passed (0.031 seconds).
+Test Case '-[DictusCoreTests.PadKeyRowsTests testLetterRowsAndTwoSymbolKeys]' started.
+Test Case '-[DictusCoreTests.PadKeyRowsTests testLetterRowsAndTwoSymbolKeys]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.PadKeyRowsTests testMiniMatchesApplesEnglishAndGerman]' started.
+Test Case '-[DictusCoreTests.PadKeyRowsTests testMiniMatchesApplesEnglishAndGerman]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.PadKeyRowsTests testMiniMatchesApplesScan]' started.
+Test Case '-[DictusCoreTests.PadKeyRowsTests testMiniMatchesApplesScan]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey]' started.
+Test Case '-[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.PadKeyRowsTests testRowsFillTheWidthWithoutTheFlag]' started.
+Test Case '-[DictusCoreTests.PadKeyRowsTests testRowsFillTheWidthWithoutTheFlag]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.PadKeyRowsTests testSpaceBarIsApplesWidth]' started.
+Test Case '-[DictusCoreTests.PadKeyRowsTests testSpaceBarIsApplesWidth]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.PadKeyRowsTests testSwipesReadOnTheNewGrid]' started.
+Test Case '-[DictusCoreTests.PadKeyRowsTests testSwipesReadOnTheNewGrid]' passed (3.500 seconds).
+Test Case '-[DictusCoreTests.PadKeyRowsTests testSymbolPagesLoseNoSymbol]' started.
+Test Case '-[DictusCoreTests.PadKeyRowsTests testSymbolPagesLoseNoSymbol]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.PadKeyRowsTests testTheFlickReadsDownOnly]' started.
+Test Case '-[DictusCoreTests.PadKeyRowsTests testTheFlickReadsDownOnly]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.PadKeyRowsTests testTheMiddleDotIsHeldOnTheHyphen]' started.
+Test Case '-[DictusCoreTests.PadKeyRowsTests testTheMiddleDotIsHeldOnTheHyphen]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.PadKeyRowsTests testThePeriodComesOutOfTheSpaceBar]' started.
+Test Case '-[DictusCoreTests.PadKeyRowsTests testThePeriodComesOutOfTheSpaceBar]' passed (0.009 seconds).
+Test Case '-[DictusCoreTests.PadKeyRowsTests testTouchTargetsTileTheGrid]' started.
+Test Case '-[DictusCoreTests.PadKeyRowsTests testTouchTargetsTileTheGrid]' passed (0.009 seconds).
+Test Case '-[DictusCoreTests.PadKeyRowsTests testWhichKeyboardDrawsTheRows]' started.
+Test Case '-[DictusCoreTests.PadKeyRowsTests testWhichKeyboardDrawsTheRows]' passed (0.000 seconds).
+Test Suite 'PadKeyRowsTests' passed at 2026-12-24 18:45:15.984.
+	 Executed 5373 tests, with 9 tests skipped and 0 failures (0 unexpected) in 97.061 (97.696) seconds

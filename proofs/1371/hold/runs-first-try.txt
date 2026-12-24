@@ -1,0 +1,15 @@
+== azerty host True
+azerty tap -: '-', want '-' ok
+azerty hold -: '-', want '·' DIFFERENT
+azerty down 24 on -: '-', want '-' ok
+azerty tap .: '.', want '.' ok
+azerty flick .: "'", want "'" ok
+azerty hold .: '.', want '.' ok
+== qwerty host True
+qwerty tap -: '-', want '-' ok
+qwerty hold -: '-', want '·' DIFFERENT
+qwerty down 24 on -: '-', want '-' ok
+== qwertz host True
+qwertz tap -: '-', want '-' ok
+qwertz hold -: '-', want '·' DIFFERENT
+qwertz down 24 on -: '-', want '-' ok
