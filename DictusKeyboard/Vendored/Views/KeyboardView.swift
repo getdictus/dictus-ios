@@ -645,7 +645,9 @@ final internal class GiellaKeyboardView: UIView,
         longpressController = nil
         currentlyLongpressedKey = nil
         collectionView.alpha = 1.0
-        if shouldUseiPadLayout, let activeKey = activeKey {
+        // Dictus (#1354): an iPhone-only app on a docked iPad draws the iPad's rows too, so a symbol
+        // hold falls back on its key there as well. An accent hold still types nothing there.
+        if let activeKey = activeKey, shouldUseiPadLayout || isPadSymbolHold(activeKey.key) {
             switch activeKey.key.type {
             case .spacebar(name: _):
                 break
@@ -1466,6 +1468,9 @@ final internal class GiellaKeyboardView: UIView,
             // Dictus (#1354): only a flick down keeps the key. giellakbd kept it on any move, so
             // a slide sideways never reached the next key; that one goes on below, as on any
             // other key. A finger that slid here from another key is correcting, not flicking.
+            // Without a width every point is clamped to the left edge, so the finger's place says
+            // nothing: the flick stays as it was.
+            guard collectionView.bounds.width > 0 else { return }
             let flick = active.slid ? nil : TwoSymbolFlick.progress(
                 from: active.point, to: clampedPoint(touch.location(in: collectionView)))
             if active.flick != flick ?? 0 { activeKey?.flick = flick ?? 0 }
@@ -1692,6 +1697,11 @@ final internal class GiellaKeyboardView: UIView,
     /// Dictus (#1354): the docked iPad's rows hold a symbol the iPhone's have a key for.
     private func padSymbolHolds(for key: String) -> [String]? {
         drawsPadRows ? PadKeyRows.symbolHolds[key] : nil
+    }
+
+    private func isPadSymbolHold(_ key: KeyDefinition) -> Bool {
+        guard case let .input(symbol, _) = key.type else { return false }
+        return padSymbolHolds(for: symbol) != nil
     }
 
     private func longpressKeys(for key: String) -> [KeyDefinition]? {

@@ -269,6 +269,79 @@ final class KeyGridWidthTests: XCTestCase {
         XCTAssertEqual(typed.letters, [])
     }
 
+    /// The finger moves a little while the grid has no width: the flick it holds stays.
+    func testAMoveWithoutAWidthKeepsTheFlick() throws {
+        let typed = TypedKeys()
+        let keyboard = try keyboardWithATwoSymbolKey(delegate: typed)
+        let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
+        let touch = try flick(on: keyboard, keys: keys)
+        keyboard.frame.size.width = 0
+        keyboard.layoutIfNeeded()
+        XCTAssertEqual(keys.bounds.width, 0)
+        touch.point.y += 1
+        keyboard.touchesMoved([touch], with: nil)
+        keyboard.frame.size.width = docked.width
+        keyboard.layoutIfNeeded()
+        nextMainQueueTurn()
+        keyboard.touchesEnded([touch], with: nil)
+        XCTAssertEqual(typed.letters, ["?"])
+    }
+
+    // MARK: - A hold let go away from its popup (#1354)
+
+    /// The docked iPad's « - » holds « · »: let go away from the popup, it types « - », in an
+    /// iPhone-only app as in any other.
+    func testASymbolHoldLetGoAwayTypesItsKeyInAnIPhoneApp() throws {
+        try useIPad()
+        let typed = TypedKeys()
+        let rows = ["1-", "34", "56", "78"]
+        let keyboard = makeKeyboard(delegate: typed, rows: rows, padLayout: layout(rows))
+        try showInAnIPhoneApp(keyboard)
+        try hold(on: keyboard, lettingGoAway: false)
+        XCTAssertEqual(typed.letters, ["\u{00B7}"], "the popup is up")
+        typed.letters = []
+        try hold(on: keyboard, lettingGoAway: true)
+        XCTAssertEqual(typed.letters, ["-"])
+    }
+
+    /// An accent popup let go away from it types nothing there, nor on the iPhone.
+    func testAnAccentHoldLetGoAwayTypesNothingInAnIPhoneApp() throws {
+        for model in ["iPhone18,3", "iPad16,3"] {
+            try useDevice(model)
+            let typed = TypedKeys()
+            let rows = ["ae", "qs", "wx", "cv"]
+            let keyboard = makeKeyboard(delegate: typed, rows: rows, padLayout: layout(rows), longPress: ["e": ["é", "è"]])
+            try showInAnIPhoneApp(keyboard)
+            try hold(on: keyboard, lettingGoAway: false)
+            XCTAssertEqual(typed.letters, ["e"], "\(model): the popup is up")
+            typed.letters = []
+            try hold(on: keyboard, lettingGoAway: true)
+            XCTAssertEqual(typed.letters, [], model)
+        }
+    }
+
+    private func showInAnIPhoneApp(_ keyboard: GiellaKeyboardView) throws {
+        keyboard.traitOverrides.userInterfaceIdiom = .phone
+        let window = try show(keyboard, size: docked)
+        addTeardownBlock { @MainActor in window.isHidden = true }
+        keyboard.update()
+        nextMainQueueTurn()
+        keyboard.layoutIfNeeded()
+        XCTAssertFalse(keyboard.shouldUseiPadLayout)
+    }
+
+    /// Holds the second key of the first row, then lifts on it or on the bottom row.
+    private func hold(on keyboard: GiellaKeyboardView, lettingGoAway: Bool) throws {
+        let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
+        let frame = try XCTUnwrap(keys.layoutAttributesForItem(at: IndexPath(item: 1, section: 0))?.frame)
+        let touch = FixedTouch(at: CGPoint(x: frame.midX, y: frame.midY))
+        keyboard.touchesBegan([touch], with: nil)
+        keyboard.touchesFoundLongpress(FixedHold(at: touch.point))
+        if lettingGoAway { touch.point.y = keys.bounds.height - 5 }
+        keyboard.touchesMoved([touch], with: nil)
+        keyboard.touchesEnded([touch], with: nil)
+    }
+
     private func keyboardWithATwoSymbolKey(delegate: TypedKeys) throws -> GiellaKeyboardView {
         try useIPad()
         let letters = [[KeyDefinition(type: .input(key: "a", alternate: nil)), KeyDefinition(type: .input(key: ",", alternate: "?"))]]
@@ -294,10 +367,12 @@ final class KeyGridWidthTests: XCTestCase {
     }
 
     /// The rows follow the device, and CI runs these tests on an iPhone.
-    private func useIPad() throws {
+    private func useIPad() throws { try useDevice("iPad16,3") }
+
+    private func useDevice(_ model: String) throws {
         let real = GiellaKeyboardView.deviceCapabilities
         GiellaKeyboardView.deviceCapabilities = DeviceCapabilities(
-            physicalMemoryGB: 8, availableMemoryMB: 0, deviceModelIdentifier: "iPad16,3", thermalState: .nominal)
+            physicalMemoryGB: 8, availableMemoryMB: 0, deviceModelIdentifier: model, thermalState: .nominal)
         addTeardownBlock { @MainActor in GiellaKeyboardView.deviceCapabilities = real }
     }
 
@@ -374,10 +449,10 @@ final class KeyGridWidthTests: XCTestCase {
 
     private func makeKeyboard(
         delegate: TypedKeys, rows: [String]? = nil, padLayout: KeyboardDefinition.Layout? = nil,
-        padFieldLayout: KeyboardDefinition.Layout? = nil
+        padFieldLayout: KeyboardDefinition.Layout? = nil, longPress: [String: [String]] = [:]
     ) -> GiellaKeyboardView {
         let definition = KeyboardDefinition(
-            name: "Test", locale: "fr", spaceName: "", returnName: "",
+            name: "Test", locale: "fr", spaceName: "", returnName: "", longPress: longPress,
             layout: layout(rows ?? self.rows), padLayout: padLayout, padFieldLayout: padFieldLayout
         )
         let keyboard = GiellaKeyboardView(definition: definition, theme: Theme.current(for: .current))
@@ -412,6 +487,23 @@ private final class FixedTouch: UITouch {
     init(at point: CGPoint) {
         self.point = point
         super.init()
+    }
+
+    override func location(in view: UIView?) -> CGPoint { point }
+}
+
+/// A hold UIKit has just recognized.
+private final class FixedHold: UILongPressGestureRecognizer {
+    private let point: CGPoint
+
+    init(at point: CGPoint) {
+        self.point = point
+        super.init(target: nil, action: nil)
+    }
+
+    override var state: UIGestureRecognizer.State {
+        get { .began }
+        set {}
     }
 
     override func location(in view: UIView?) -> CGPoint { point }
