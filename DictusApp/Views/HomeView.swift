@@ -73,6 +73,7 @@ struct HomeView: View {
     @State private var dashboardWidth: CGFloat = 0
 
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Observed so a Smart Mode switch flipped in the Pro hub moves the badge and the
@@ -100,6 +101,10 @@ struct HomeView: View {
 
     /// The fade at the bottom of the cards when they scroll.
     private static let scrollFadeHeight: CGFloat = 32
+
+    /// Whether the cards may close up before they scroll: a wide iPad window only (#1375).
+    /// An 11-inch iPad in landscape is 834 pt tall, some 30 pt short of the usual spacing.
+    private var canTighten: Bool { AdaptiveLayout.isWide(horizontalSizeClass) }
 
     /// Whether the Home Pro card is the trial reminder, « Votre essai Pro se termine dans
     /// N jours » (#593). Only that state can fold into the header badge.
@@ -157,17 +162,24 @@ struct HomeView: View {
             // hub (`foldsTrialReminder`). That is what lets the stats card (#728) sit on
             // an iPhone 15 Pro Max with no scrolling. Only then do the cards scroll, still
             // folded, so the time-sensitive line stays at the top rather than under the fold.
+            //
+            // In a wide iPad window the cards close up before any of that (`canTighten`,
+            // #1375): nothing folds or scrolls while tighter gaps are enough.
             ViewThatFits(in: .vertical) {
                 // Centred in the space above the mic. A frame and not a `Spacer` on
                 // each side: two collapsed spacers in a 24 pt stack still cost 64 pt,
                 // which is what tipped an iPhone SE height into scrolling.
                 dashboardCards(foldsTrialReminder: false)
                     .frame(maxHeight: .infinity)
+                if canTighten {
+                    dashboardCards(foldsTrialReminder: false, isTight: true)
+                        .frame(maxHeight: .infinity)
+                }
                 if showsStatsCard {
-                    dashboardCards(foldsTrialReminder: true)
+                    dashboardCards(foldsTrialReminder: true, isTight: canTighten)
                         .frame(maxHeight: .infinity)
                     ScrollView {
-                        dashboardCards(foldsTrialReminder: true)
+                        dashboardCards(foldsTrialReminder: true, isTight: canTighten)
                     }
                     // A card crossing the bottom edge fades out instead of being sliced,
                     // and the indicator flashes once: both say « there is more below ».
@@ -184,7 +196,7 @@ struct HomeView: View {
                     .scrollIndicatorsFlash(onAppear: true)
                 } else {
                     ScrollView {
-                        dashboardCards(foldsTrialReminder: false)
+                        dashboardCards(foldsTrialReminder: false, isTight: canTighten)
                     }
                 }
             }
@@ -353,11 +365,13 @@ struct HomeView: View {
     ///
     /// - Parameter foldsTrialReminder: the trial reminder card is left out and the
     ///   header's badge opens the hub in its place. Nothing changes in any other state.
-    private func dashboardCards(foldsTrialReminder: Bool) -> some View {
+    /// - Parameter isTight: smaller gaps and a smaller logo, for a wide iPad window too short
+    ///   for the usual ones (`canTighten`).
+    private func dashboardCards(foldsTrialReminder: Bool, isTight: Bool = false) -> some View {
         let folded = foldsTrialReminder && showsTrialReminder
-        return VStack(spacing: 24) {
+        return VStack(spacing: isTight ? 12 : 24) {
             // Logo mark
-            logoSection(opensTrialOffer: folded)
+            logoSection(opensTrialOffer: folded, isTight: isTight)
 
             // Model status card
             modelStatusCard
@@ -419,6 +433,9 @@ struct HomeView: View {
                     .iPadCardHover()
             }
         }
+        // On an iPad the shadows of the stacked cards added up to a grey band in the gaps,
+        // cut flat at the column's edges once the cards scrolled (#1375). An iPhone keeps them.
+        .environment(\.dictusGlassDropsShadow, UIDevice.current.userInterfaceIdiom == .pad)
     }
 
     /// Reads the dictation figures again (#728). On every build since the Experiments switch
@@ -435,10 +452,11 @@ struct HomeView: View {
     ///
     /// - Parameter opensTrialOffer: the trial reminder card is folded into the badge
     ///   (`dashboardCards(foldsTrialReminder:)`), so the badge takes its tap and a chevron.
-    private func logoSection(opensTrialOffer: Bool) -> some View {
+    /// - Parameter isTight: see `dashboardCards(foldsTrialReminder:isTight:)`.
+    private func logoSection(opensTrialOffer: Bool, isTight: Bool) -> some View {
         VStack(spacing: 8) {
-            DictusLogo(height: 60)
-                .padding(.top, 8)
+            DictusLogo(height: isTight ? 44 : 60)
+                .padding(.top, isTight ? 0 : 8)
             if proStatus.isProActive {
                 Text("Dictus Pro")
                     .font(.dictusHeading)
