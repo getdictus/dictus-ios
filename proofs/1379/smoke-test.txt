@@ -1,0 +1,16 @@
+commit: 64524e38 (feature/1376-remove-hesitation-sounds)
+xcode: Xcode 27.3 Build version 27C47 
+[12:12:11] step 1 device
+device: Dictus Smoke 130552F2-674C-44D8-B0B0-64539642780B (iOS-26-5 iPhone-17)
+[12:13:13] step 2 build
+[12:13:40] step 3 install and launch
+[12:14:59] step 4 liveness
+[12:15:03] step 5 navigation
+[12:15:16] step 6 full access
+[12:16:09] step 7 select the Dictus keyboard
+[12:16:49] step 8 tap the mic
+[12:16:54] step 9 assert the no-model failure
+chain at log lines: tap 81, app launch 95, cold start 110, app failure 118, keyboard failure 117
+[12:16:59] step 10 evidence
+[12:17:01] step 11 cleanup
+SMOKE PASS commit=64524e38 device=130552F2-674C-44D8-B0B0-64539642780B runtime=iOS-26-5 iPhone-17

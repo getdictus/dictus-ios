@@ -1,10 +1,9 @@
-[2026-12-24T08:04:25Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=84853 injectedSamples=112346
-[2026-12-24T08:04:25Z] INFO    [transcription] <APP> transcriptionStarted model=cohere-transcribe-2-nano-q8
-[2026-12-24T08:04:32Z] INFO    [transcription] <APP> transcriptionCompleted duration=7214ms words=15 language=fr
-[2026-12-24T08:04:32Z] DEBUG   [keyboard] <APP> diagnosticProbe component=SpokenNumbers instanceID=dictation action=unchanged details=lang=fr chars=89->89
-[2026-12-24T08:05:02Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
-[2026-12-24T08:05:22Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=99262 injectedSamples=112346
-[2026-12-24T08:05:22Z] INFO    [transcription] <APP> transcriptionStarted model=cohere-transcribe-2-nano-q8
-[2026-12-24T08:05:30Z] INFO    [transcription] <APP> transcriptionCompleted duration=8048ms words=15 language=fr
-[2026-12-24T08:05:30Z] DEBUG   [keyboard] <APP> diagnosticProbe component=SpokenNumbers instanceID=dictation action=unchanged details=lang=fr chars=89->89
-[2026-12-24T08:05:38Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-24T11:11:52Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=83252 injectedSamples=112346
+[2026-12-24T11:11:52Z] INFO    [transcription] <APP> transcriptionStarted model=cohere-transcribe-2-nano-q8
+[2026-12-24T11:12:00Z] INFO    [transcription] <APP> transcriptionCompleted duration=8277ms words=15 language=fr
+[2026-12-24T11:12:00Z] DEBUG   [keyboard] <APP> diagnosticProbe component=SpokenNumbers instanceID=dictation action=unchanged details=lang=fr chars=89->89
+[2026-12-24T11:17:14Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-24T11:19:20Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=84853 injectedSamples=112346
+[2026-12-24T11:19:20Z] INFO    [transcription] <APP> transcriptionStarted model=cohere-transcribe-2-nano-q8
+[2026-12-24T11:19:28Z] INFO    [transcription] <APP> transcriptionCompleted duration=7049ms words=15 language=fr
+[2026-12-24T11:19:28Z] DEBUG   [keyboard] <APP> diagnosticProbe component=SpokenNumbers instanceID=dictation action=unchanged details=lang=fr chars=89->89
