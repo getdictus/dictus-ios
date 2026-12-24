@@ -223,7 +223,8 @@ final class RecordingOverlayMetricsTests: XCTestCase {
     }
 
     func testDockedOverlayFitsTheShortestPanel() {
-        // iPad Air 11" turned, in an iPhone-only app: a 202 pt grid plus the 52 pt bar.
+        // Below every docked height since K3 (336 pt and up): 254 pt was an iPad Air 11" turned
+        // in an iPhone-only app before it, and stays as the margin the panel must survive.
         let metrics = RecordingOverlayMetrics.resolve(
             device: device("iPad16,9"), screen: CGSize(width: 1180, height: 820), keyboardWidth: 1180
         )

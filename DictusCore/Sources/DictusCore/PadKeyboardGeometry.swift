@@ -480,7 +480,7 @@ public struct RecordingOverlayMetrics: Equatable, Sendable {
     /// rendered line heights of the two footer rows.
     ///
     /// On a docked iPad it is `waveformMaxHeight`, capped by what the top bar and the footer
-    /// leave: an 11" iPad turned in an iPhone-only app gives the panel only 254 pt. Every
+    /// leave: K3's docked panels (336 pt and up) only run short at large text sizes. Every
     /// state passes the same rows, so the waveform keeps its size and place between them.
     ///
     /// Compact layouts always get `waveformMaxHeight`. So does a panel no taller than the
