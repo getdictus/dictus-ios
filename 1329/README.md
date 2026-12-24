@@ -29,11 +29,33 @@ After: rounded, with the Dynamic Island, from the first visible frame.
 
 ![After](cold-start-first-frames-after.png)
 
+## A long headset name
+
+iPhone SE (3rd generation), iOS 26.5, 375 pt wide: the narrowest iPhone the simulator offers here. A simulator has no headset, so a local patch, not in the PR, supplied the name « AirPods Pro de Jean-Christophe-Alexandre, salon ».
+
+App, largest standard text size (xxxLarge). Before, the line is 457 pt wide and runs off both edges. After, it is cut on one line inside 24 pt margins.
+
+![App, largest text, before and after](long-name-app-largest-text-before-after.png)
+
+App, default text size, before and after: this name just fits, so nothing changes.
+
+![App, default text, before and after](long-name-app-default-text-before-after.png)
+
+Keyboard, before and after: the same. Its line was already limited to one line inside 12 pt margins, with a fixed font and height, so its code is unchanged.
+
+![Keyboard, before and after](long-name-keyboard-before-after.png)
+
+With a still longer name (« ..., salon et bureau du premier étage »), after, default text size: both are cut with an ellipsis.
+
+![App and keyboard, longer name](longer-name-app-and-keyboard-after.png)
+
 ## Tests
 
-- `swift-test.txt`: `DictusCore`, 5,367 tests, 9 skipped, 0 failures (microphone and outline tests listed).
-- `app-tests.txt`: `DictusAppTests`, 121 tests, 0 failures (iOS 27.2). Run before the menu's last layout change and the first-frame fix, both app views these tests do not cover; CI runs them on the head.
-- `smoke-test.txt`: `scripts/simulator-smoke-test.sh` on the final code.
+All on the final commit, d0c44036.
+
+- `swift-test.txt`: `DictusCore`, 5,370 tests, 9 skipped, 0 failures (microphone, first-sample and outline tests listed). A first run on a very busy Mac stopped partway, with no failed assertion and no crash report, in a log-file test this PR does not touch; cause not found. The next three full runs passed, and that test class passed 15 times out of 15.
+- `app-tests.txt`: `DictusAppTests`, 124 tests, 0 failures (iOS 27.2).
+- `smoke-test.txt`: `scripts/simulator-smoke-test.sh`, pass.
 
 ## Device only
 
