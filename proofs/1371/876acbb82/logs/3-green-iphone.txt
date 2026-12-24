@@ -1,0 +1,12 @@
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFlickOutlivesAReload]' passed (0.074 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnEarlySizeRequestDoesNotKeepTheOldRows]' passed (0.222 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAPageChangeCancelsAFlick]' passed (0.026 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASentenceCapitalKeepsTheLowerSymbols]' passed (0.173 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthSetThroughTheFrameWaitForIt]' passed (0.084 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthWaitForIt]' passed (0.082 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway]' passed (0.133 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway]' passed (0.125 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowAWidthSetThroughTheFrame]' passed (0.232 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowTheWidthThroughZero]' passed (0.238 seconds).
+	 Executed 10 tests, with 0 failures (0 unexpected) in 1.390 (1.395) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 1.390 (1.396) seconds

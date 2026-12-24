@@ -1,0 +1,23 @@
+udid D9A93E02-D478-4413-9B65-E7B58CA94D16
+start {'height': 394, 'width': 820, 'y': 786, 'x': 0} system globe None apple False
+to Apple True
+globe {'height': 46.43269639978871, 'width': 46.13388873684801, 'x': 263.2137756977417, 'y': 947.1758075372192}
+1b-dictus-floating dictus {'height': 430, 'y': 553.5, 'width': 820, 'x': 0} | field 'Rechercher ou saisir un site'
+  tapped 'salut' field 'Rechercher ou saisir un site' -> 'salut' dictus False
+  floating shift, a: 'salut' -> 'salutA'
+1d-docked-again dictus {'width': 820, 'x': 0, 'y': 789, 'height': 391} | field 'salutA'
+  rows [(932.5, 12), (996.5, 11), (1060.5, 11), (1124.5, 6)]
+  a, e and « , » -> 'salutA' -> 'salutAae,'
+  flick down « , »: 'salutAae,' -> 'salutAae,?'
+  shift, a: 'salutAae,?' -> 'salutAae,?A'
+globe {'x': 263.2137756977417, 'height': 46.43269639978871, 'y': 947.1758075372192, 'width': 46.13388873684801}
+2b-dictus-floating dictus {'width': 820, 'y': 553.5, 'x': 0, 'height': 430} | field 'salutAae,?A'
+  tapped 'salut' field 'salutAae,?A' -> 'salutAae,?Asalut' dictus False
+  floating shift, a: 'salutAae,?Asalut' -> 'salutAae,?AsalutA'
+  shift left on while docking
+2d-docked-again dictus {'x': 0, 'height': 391, 'width': 820, 'y': 789} | field 'salutAae,?AsalutA'
+  rows [(932.5, 12), (996.5, 11), (1060.5, 11), (1124.5, 6)]
+  a, e and « , » -> 'salutAae,?AsalutA' -> 'salutAae,?AsalutAae,'
+  flick down « , »: 'salutAae,?AsalutAae,' -> 'salutAae,?AsalutAae,?'
+  shift, a: 'salutAae,?AsalutAae,?' -> 'salutAae,?AsalutAae,?A'
+crash reports [] log lines 1 ['2026-12-24 22:22:56.380 Df log[44703:0] [com.apple.log:] log run noninteractively, parent: 43151 (launchd_sim), args: \'log\' \'show\' \'--style\' \'compact\' \'--start\' \'2026-12-24 22:20:37\' \'--predicate\' \'(eventMessage CONTAINS "DictusKeyboard" OR process == "DictusKeyboard") AND (eventMessage CONTAINS "SIGABRT" OR ev']

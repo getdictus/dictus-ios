@@ -1,0 +1,25 @@
+DictusAppTests/KeyGridWidthTests.swift:256: error: -[DictusAppTests.KeyGridWidthTests testAFlickOutlivesAReload] : XCTAssertEqual failed: ("[","]") is not equal to ("["?"]")
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFlickOutlivesAReload]' failed (0.496 seconds).
+DictusAppTests/KeyGridWidthTests.swift:242: error: -[DictusAppTests.KeyGridWidthTests testAnEarlySizeRequestDoesNotKeepTheOldRows] : XCTAssertEqual failed: ("4") is not equal to ("5") - rows on screen
+DictusAppTests/KeyGridWidthTests.swift:242: error: -[DictusAppTests.KeyGridWidthTests testAnEarlySizeRequestDoesNotKeepTheOldRows] : XCTAssertEqual failed: ("11") is not equal to ("10") - row 0: keys
+DictusAppTests/KeyGridWidthTests.swift:242: error: -[DictusAppTests.KeyGridWidthTests testAnEarlySizeRequestDoesNotKeepTheOldRows] : XCTAssertEqual failed: ("11") is not equal to ("10") - row 1: keys
+DictusAppTests/KeyGridWidthTests.swift:242: error: -[DictusAppTests.KeyGridWidthTests testAnEarlySizeRequestDoesNotKeepTheOldRows] : XCTAssertEqual failed: ("11") is not equal to ("10") - row 2: keys
+DictusAppTests/KeyGridWidthTests.swift:242: error: -[DictusAppTests.KeyGridWidthTests testAnEarlySizeRequestDoesNotKeepTheOldRows] : XCTAssertEqual failed: ("6") is not equal to ("7") - row 3: keys
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnEarlySizeRequestDoesNotKeepTheOldRows]' failed (0.178 seconds).
+DictusAppTests/KeyGridWidthTests.swift:267: error: -[DictusAppTests.KeyGridWidthTests testAPageChangeCancelsAFlick] : XCTAssertEqual failed: ("[","]") is not equal to ("[]")
+Test Case '-[DictusAppTests.KeyGridWidthTests testAPageChangeCancelsAFlick]' failed (0.035 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASentenceCapitalKeepsTheLowerSymbols]' passed (0.136 seconds).
+DictusAppTests/KeyGridWidthTests.swift:210: error: -[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthSetThroughTheFrameWaitForIt] : XCTAssertEqual failed: ("2") is not equal to ("4") - row 1: keys, no width
+DictusAppTests/KeyGridWidthTests.swift:213: error: -[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthSetThroughTheFrameWaitForIt] : XCTAssertEqual failed: ("3") is not equal to ("2") - row 1: keys, no width
+DictusAppTests/KeyGridWidthTests.swift:216: error: -[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthSetThroughTheFrameWaitForIt] : XCTAssertEqual failed: ("2") is not equal to ("3") - row 1: keys, no width
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthSetThroughTheFrameWaitForIt]' failed (0.096 seconds).
+DictusAppTests/KeyGridWidthTests.swift:210: error: -[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthWaitForIt] : XCTAssertEqual failed: ("2") is not equal to ("4") - row 1: keys, no width
+DictusAppTests/KeyGridWidthTests.swift:213: error: -[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthWaitForIt] : XCTAssertEqual failed: ("3") is not equal to ("2") - row 1: keys, no width
+DictusAppTests/KeyGridWidthTests.swift:216: error: -[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthWaitForIt] : XCTAssertEqual failed: ("2") is not equal to ("3") - row 1: keys, no width
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthWaitForIt]' failed (0.115 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway]' passed (0.161 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway]' passed (0.104 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowAWidthSetThroughTheFrame]' passed (0.186 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowTheWidthThroughZero]' passed (0.190 seconds).
+	 Executed 10 tests, with 13 failures (0 unexpected) in 1.696 (1.700) seconds
+	 Executed 10 tests, with 13 failures (0 unexpected) in 1.696 (1.701) seconds

@@ -1,0 +1,5 @@
+develop 5cfb7f025 against 61e722a59, keyboard area, iPhone 17 upright
+letters: 0 px differ of 1353132
+123: 0 px differ of 1353132
+symbols: 0 px differ of 1353132
+shift: 0 px differ of 1353132

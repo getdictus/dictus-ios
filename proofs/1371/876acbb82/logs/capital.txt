@@ -1,0 +1,48 @@
+udid D9A93E02-D478-4413-9B65-E7B58CA94D16
+install 0 
+== azerty com.pivi.dictus.keyboard
+comma (615.0, 1060.5) period (686.9298245614035, 1060.5) shift (32.8, 1060.5)
+azerty empty field, tap comma key: ',', want ',' ok
+azerty empty field, tap period key: '.', want '.' ok
+azerty empty field, flick down comma key: '?', want '?' ok
+azerty empty field, shift off, tap comma: ',', want ',' ok
+azerty empty field, shift off then on, tap comma: '?', want '?' ok
+azerty after « . », tap comma key: ',', want ',' ok
+azerty after « . », tap period key: '.', want '.' ok
+azerty after « . », flick down comma key: '?', want '?' ok
+azerty after « . », shift off, tap comma: ',', want ',' ok
+azerty after « . », shift off then on, tap comma: '?', want '?' ok
+azerty mid-word, tap comma: ',', want ',' ok
+azerty mid-word, shift, tap comma: '?', want '?' ok
+azerty mid-word, shift, tap period: "'", want "'" ok
+== qwerty com.pivi.dictus.keyboard
+comma (622.3214285714287, 1060.5) period (695.5357142857143, 1060.5) shift (32.8, 1060.5)
+qwerty empty field, tap comma key: ',', want ',' ok
+qwerty empty field, tap period key: '.', want '.' ok
+qwerty empty field, flick down comma key: '!', want '!' ok
+qwerty empty field, shift off, tap comma: ',', want ',' ok
+qwerty empty field, shift off then on, tap comma: '!', want '!' ok
+qwerty after « . », tap comma key: ',', want ',' ok
+qwerty after « . », tap period key: '.', want '.' ok
+qwerty after « . », flick down comma key: '!', want '!' ok
+qwerty after « . », shift off, tap comma: ',', want ',' ok
+qwerty after « . », shift off then on, tap comma: '!', want '!' ok
+qwerty mid-word, tap comma: ',', want ',' ok
+qwerty mid-word, shift, tap comma: '!', want '!' ok
+qwerty mid-word, shift, tap period: '?', want '?' ok
+== qwertz com.pivi.dictus.keyboard
+comma (557.5999999999999, 1060.5) period (623.1999999999999, 1060.5) shift (32.8, 1060.5)
+qwertz empty field, tap comma key: ',', want ',' ok
+qwertz empty field, tap period key: '.', want '.' ok
+qwertz empty field, flick down comma key: '!', want '!' ok
+qwertz empty field, shift off, tap comma: ',', want ',' ok
+qwertz empty field, shift off then on, tap comma: '!', want '!' ok
+qwertz after « . », tap comma key: ',', want ',' ok
+qwertz after « . », tap period key: '.', want '.' ok
+qwertz after « . », flick down comma key: '!', want '!' ok
+qwertz after « . », shift off, tap comma: ',', want ',' ok
+qwertz after « . », shift off then on, tap comma: '!', want '!' ok
+qwertz mid-word, tap comma: ',', want ',' ok
+qwertz mid-word, shift, tap comma: '!', want '!' ok
+qwertz mid-word, shift, tap period: '?', want '?' ok
+BAD 0
