@@ -146,6 +146,7 @@
 		AA0676A5 /* intro-c-light.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = AA1676A5 /* intro-c-light.mp4 */; };
 		AA0676A6 /* intro-c-dark.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = AA1676A6 /* intro-c-dark.mp4 */; };
 		AA000675 /* OnboardingShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100675 /* OnboardingShell.swift */; };
+		AA001352 /* OnboardingCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA101352 /* OnboardingCard.swift */; };
 		AA000683 /* AppleIntelligencePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100683 /* AppleIntelligencePage.swift */; };
 		AA0000A2 /* MicPermissionPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000A2 /* MicPermissionPage.swift */; };
 		6770A1B2C3D4E5F600000001 /* SmartModePickPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6770A1B2C3D4E5F600000002 /* SmartModePickPage.swift */; };
@@ -299,7 +300,9 @@
 		TF9000000899 /* LateKeyboardCancelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000899 /* LateKeyboardCancelTests.swift */; };
 		TF9000001287 /* AudioInputPortNameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001287 /* AudioInputPortNameTests.swift */; };
 		TF9000001039 /* WhatsNewViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001039 /* WhatsNewViewTests.swift */; };
+		TF1352000001 /* OnboardingLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF1352000002 /* OnboardingLayoutTests.swift */; };
 		TF9000001335 /* GlassCloseLabelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001335 /* GlassCloseLabelTests.swift */; };
+		TF9000001351 /* PaywallPlanRowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001351 /* PaywallPlanRowTests.swift */; };
 		TF9000001342 /* ParkedStartAfterIdleReleaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001342 /* ParkedStartAfterIdleReleaseTests.swift */; };
 		TF9000001247 /* DictationFailureLogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001247 /* DictationFailureLogTests.swift */; };
 		TF9000000391 /* SmartModeFailureCleanupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000391 /* SmartModeFailureCleanupTests.swift */; };
@@ -480,6 +483,7 @@
 		AA2676A6 /* en */ = {isa = PBXFileReference; lastKnownFileType = file; name = en; path = "assets/onboarding/intro/en.lproj/intro-c-dark.mp4"; sourceTree = SOURCE_ROOT; };
 		AA3676A6 /* fr */ = {isa = PBXFileReference; lastKnownFileType = file; name = fr; path = "assets/onboarding/intro/fr.lproj/intro-c-dark.mp4"; sourceTree = SOURCE_ROOT; };
 		AA100675 /* OnboardingShell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingShell.swift; sourceTree = "<group>"; };
+		AA101352 /* OnboardingCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingCard.swift; sourceTree = "<group>"; };
 		AA100683 /* AppleIntelligencePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleIntelligencePage.swift; sourceTree = "<group>"; };
 		AA1000A2 /* MicPermissionPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicPermissionPage.swift; sourceTree = "<group>"; };
 		6770A1B2C3D4E5F600000002 /* SmartModePickPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartModePickPage.swift; sourceTree = "<group>"; };
@@ -670,7 +674,9 @@
 		TF9100000899 /* LateKeyboardCancelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LateKeyboardCancelTests.swift; sourceTree = "<group>"; };
 		TF9100001287 /* AudioInputPortNameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioInputPortNameTests.swift; sourceTree = "<group>"; };
 		TF9100001039 /* WhatsNewViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNewViewTests.swift; sourceTree = "<group>"; };
+		TF1352000002 /* OnboardingLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingLayoutTests.swift; sourceTree = "<group>"; };
 		TF9100001335 /* GlassCloseLabelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassCloseLabelTests.swift; sourceTree = "<group>"; };
+		TF9100001351 /* PaywallPlanRowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallPlanRowTests.swift; sourceTree = "<group>"; };
 		TF9100001342 /* ParkedStartAfterIdleReleaseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParkedStartAfterIdleReleaseTests.swift; sourceTree = "<group>"; };
 		TF9100001247 /* DictationFailureLogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationFailureLogTests.swift; sourceTree = "<group>"; };
 		TF9100000391 /* SmartModeFailureCleanupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartModeFailureCleanupTests.swift; sourceTree = "<group>"; };
@@ -1032,6 +1038,7 @@
 			children = (
 				AA1000A0 /* OnboardingView.swift */,
 				AA100675 /* OnboardingShell.swift */,
+				AA101352 /* OnboardingCard.swift */,
 				AA1000A1 /* WelcomePage.swift */,
 				AA100676 /* IntroVideoView.swift */,
 				AA100679 /* AnimatedScenePlayer.swift */,
@@ -1293,7 +1300,9 @@
 				TF9100000899 /* LateKeyboardCancelTests.swift */,
 				TF9100001287 /* AudioInputPortNameTests.swift */,
 				TF9100001039 /* WhatsNewViewTests.swift */,
+				TF1352000002 /* OnboardingLayoutTests.swift */,
 				TF9100001335 /* GlassCloseLabelTests.swift */,
+				TF9100001351 /* PaywallPlanRowTests.swift */,
 				TF9100001342 /* ParkedStartAfterIdleReleaseTests.swift */,
 				TF9100001247 /* DictationFailureLogTests.swift */,
 				TF9100000391 /* SmartModeFailureCleanupTests.swift */,
@@ -1695,6 +1704,7 @@
 				AA000092 /* DiagnosticDetailView.swift in Sources */,
 				AA0000A0 /* OnboardingView.swift in Sources */,
 				AA000675 /* OnboardingShell.swift in Sources */,
+				AA001352 /* OnboardingCard.swift in Sources */,
 				AA0000A1 /* WelcomePage.swift in Sources */,
 				AA000676 /* IntroVideoView.swift in Sources */,
 				AA000679 /* AnimatedScenePlayer.swift in Sources */,
@@ -1907,7 +1917,9 @@
 				TF9000000899 /* LateKeyboardCancelTests.swift in Sources */,
 				TF9000001287 /* AudioInputPortNameTests.swift in Sources */,
 				TF9000001039 /* WhatsNewViewTests.swift in Sources */,
+				TF1352000001 /* OnboardingLayoutTests.swift in Sources */,
 				TF9000001335 /* GlassCloseLabelTests.swift in Sources */,
+				TF9000001351 /* PaywallPlanRowTests.swift in Sources */,
 				TF9000001342 /* ParkedStartAfterIdleReleaseTests.swift in Sources */,
 				TF9000001247 /* DictationFailureLogTests.swift in Sources */,
 				TF9000000391 /* SmartModeFailureCleanupTests.swift in Sources */,
