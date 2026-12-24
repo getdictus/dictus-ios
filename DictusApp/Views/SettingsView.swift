@@ -115,9 +115,6 @@ struct SettingsView: View {
     @State private var isExporting = false
     @State private var exportURL: URL?
 
-    /// Hidden polish debug screen (#141). Reached via long-press 3s on the Version row.
-    @State private var showPolishDebug = false
-
     /// Confirmation dialog for emptying the transcription history (#70).
     @State private var showClearHistoryConfirmation = false
 
@@ -132,14 +129,12 @@ struct SettingsView: View {
 
     @Environment(\.scenePhase) private var scenePhase
 
-    /// The page beside this list in the iPad's two columns (#1176), or nil in the single
-    /// column every iPhone draws. Set, a row that opens a page selects it instead of
-    /// pushing it (`SidebarNavigationView`).
-    private let columnSelection: Binding<SettingsPage>?
+    /// The pages open in Settings, owned by `MainTabView`.
+    @Binding var path: [SettingsPage]
 
-    init(columnSelection: Binding<SettingsPage>? = nil) {
-        self.columnSelection = columnSelection
-    }
+    /// Whether this list is the first of the iPad's two columns (#1176): a row that opens a
+    /// page then selects it instead of pushing it (`SettingsColumnsView`).
+    var isInColumns = false
 
     /// The feedback sheet (#565). Its content lives in `FeedbackComposer` so a
     /// closed sheet keeps what the user typed.
@@ -215,6 +210,11 @@ struct SettingsView: View {
     }
     #endif
 
+    private var proRowTitle: some View {
+        Text("Dictus Pro")
+            .foregroundColor(.primary)
+    }
+
     // MARK: - Body
 
     var body: some View {
@@ -233,15 +233,29 @@ struct SettingsView: View {
                         HStack {
                             Image(systemName: "crown.fill")
                                 .foregroundColor(.dictusAccent)
-                            Text("Dictus Pro")
-                                .foregroundColor(.primary)
-                            Spacer()
                             // The trial's badge before the checkmark (#593): a checkmark
                             // alone reads as a subscription, and the user on trial is
                             // owed the date it stops.
                             if let daysLeft = proStatus.trialBadgeDaysLeft {
-                                ProTrialBadge(daysLeft: daysLeft)
-                            } else if proStatus.isProActive {
+                                // Under the name where the two do not fit on one line: the
+                                // iPad's list column, large text (#1346).
+                                ViewThatFits(in: .horizontal) {
+                                    HStack {
+                                        proRowTitle
+                                        Spacer()
+                                        ProTrialBadge(daysLeft: daysLeft)
+                                    }
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        proRowTitle
+                                        ProTrialBadge(daysLeft: daysLeft)
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                }
+                            } else {
+                                proRowTitle
+                                Spacer()
+                            }
+                            if proStatus.trialBadgeDaysLeft == nil && proStatus.isProActive {
                                 Image(systemName: "checkmark.circle.fill")
                                     .foregroundColor(.dictusSuccess)
                                     .accessibilityLabel("Pro active")
@@ -364,8 +378,9 @@ struct SettingsView: View {
 
             // The switches of features under test (#1203): Debug and TestFlight builds only,
             // never the App Store one (`ExperimentsMenu`, which hides it on any doubt). Its own
-            // section, out of Keyboard: several of its switches are not the keyboard's.
-            if ExperimentsMenu.isVisibleInThisApp {
+            // section, out of Keyboard: several of its switches are not the keyboard's. No row
+            // either while the page would open empty.
+            if ExperimentsMenu.isVisibleInThisApp && KeyboardExperimentsView.hasSwitches {
                 Section {
                     pageRow("Experiments", opens: .experiments)
                         .accessibilityIdentifier("settings.experiments")
@@ -461,11 +476,7 @@ struct SettingsView: View {
                     // perform on the device than holding still on a List row,
                     // and the secret-gesture posture stays the same.
                     .onTapGesture(count: 5) {
-                        if let columnSelection {
-                            columnSelection.wrappedValue = .polishDebug
-                        } else {
-                            showPolishDebug = true
-                        }
+                        path = [.polishDebug]
                     }
 
                 // Every change of the running version, the list App Store Connect gets;
@@ -541,9 +552,6 @@ struct SettingsView: View {
         // The pages the rows push in the single column, as values (`SettingsPage`).
         .navigationDestination(for: SettingsPage.self) { page in
             SettingsPageView(page: page)
-        }
-        .navigationDestination(isPresented: $showPolishDebug) {
-            SettingsPageView(page: .polishDebug)
         }
         .paywallCover(isPresented: $showPaywall)
         .sheet(isPresented: $showFeedback) {
@@ -629,9 +637,10 @@ struct SettingsView: View {
     /// iPad's two columns, where the row stays highlighted while its page is up (#1176).
     @ViewBuilder
     private func pageRow(_ title: LocalizedStringKey, opens page: SettingsPage) -> some View {
-        if let columnSelection {
+        if isInColumns {
+            let isShown = SettingsPage.shownBesideList(path) == page
             Button {
-                columnSelection.wrappedValue = page
+                path = [page]
             } label: {
                 HStack {
                     Text(title)
@@ -640,8 +649,8 @@ struct SettingsView: View {
                     listDisclosureIndicator
                 }
             }
-            .listRowBackground(columnSelection.wrappedValue == page ? Color.dictusAccent.opacity(0.2) : nil)
-            .accessibilityAddTraits(columnSelection.wrappedValue == page ? .isSelected : [])
+            .listRowBackground(isShown ? Color.dictusAccent.opacity(0.2) : nil)
+            .accessibilityAddTraits(isShown ? .isSelected : [])
         } else {
             NavigationLink(title, value: page)
         }

@@ -35,8 +35,8 @@ struct HomeView: View {
     /// Drives the history sheet (#70).
     @Binding var showHistory: Bool
 
-    /// Set by the iPad sidebar layout, which shows History as a column instead of this
-    /// screen's sheet (#1179). Nil everywhere else.
+    /// Set in a wide iPad window, where History is a tab instead of this screen's sheet
+    /// (#1346). Nil everywhere else.
     @Environment(\.openHistoryColumn) private var openHistoryColumn
 
     /// Drives the Dictus Pro hub: from the Pro banner, or when a non-subscriber
@@ -129,8 +129,7 @@ struct HomeView: View {
     /// while reaching for one of them must not open another screen.
     private let swipeUpThreshold: CGFloat = 60
 
-    /// The history: a column beside the sidebar on an iPad in the « iPad layout » (#1179),
-    /// the sheet everywhere else.
+    /// The history: its own tab in a wide iPad window (#1346), the sheet everywhere else.
     private func openHistory() {
         if let openHistoryColumn {
             openHistoryColumn()
