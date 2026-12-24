@@ -90,6 +90,87 @@ final class HesitationSoundsTests: XCTestCase {
         assertEnglish("\"We go. Um\" she said.", "\"We go.\" she said.")
     }
 
+    /// The sound's full stop wins over the comma before it, and the closing quote stays (#1379 review).
+    func testATerminatorAfterAClosingQuoteStays() {
+        for mark in [".", "?", "!", "..."] {
+            assertEnglish("Use “red”, um\(mark) Then stop.", "Use “red”\(mark) Then stop.")
+            assertEnglish("Use “red” um\(mark) Then stop.", "Use “red”\(mark) Then stop.")
+            assertEnglish("Use \"red\", um\(mark) Then stop.", "Use \"red\"\(mark) Then stop.")
+            assertEnglish("Use “red,” um\(mark) Then stop.", "Use “red”\(mark) Then stop.")
+            assertEnglish("Use (red), um\(mark) Then stop.", "Use (red)\(mark) Then stop.")
+            assertEnglish("Use “red”, um\(mark)", "Use “red”\(mark)")
+        }
+        assertFrench("Dis « rouge », euh. Puis arrête.", "Dis « rouge ». Puis arrête.")
+        assertFrench("Tu dis « rouge », euh ? Puis arrête.", "Tu dis « rouge » ? Puis arrête.")
+        assertFrench("Dis « rouge », euh ! Puis arrête.", "Dis « rouge » ! Puis arrête.")
+        assertEnglish("Use (“red”, um.) Then stop.", "Use (“red”.) Then stop.")
+        // The quoted sentence already has its end.
+        assertEnglish("She said “stop!”, um. Then she left.", "She said “stop!” Then she left.")
+        assertEnglish("“Stop.” Um. Then she left.", "“Stop.” Then she left.")
+    }
+
+    func testAClosingQuoteBeforeASoundStays() {
+        assertEnglish("Use “red”, um, then stop.", "Use “red”, then stop.")
+        assertEnglish("Use “red” um, then stop.", "Use “red” then stop.")
+        assertEnglish("Use “red”, um", "Use “red”")
+        assertEnglish("Use “red”, um, “blue”.", "Use “red”, “blue”.")
+        assertEnglish("Use “red”, Um, then stop.", "Use “red”, then stop.")
+        assertEnglish("(“red”, um) or blue.", "(“red”) or blue.")
+    }
+
+    func testTheStrongerSeparatorStays() {
+        assertEnglish("We go; um. Then we stop.", "We go. Then we stop.")
+        assertEnglish("We go, um; then we stop.", "We go; then we stop.")
+        assertFrench("Un café euh — un thé.", "Un café — un thé.")
+    }
+
+    /// Every mark around one or two sounds, at the start, in the middle and at the end: no word,
+    /// quote or bracket is lost, a sentence keeps its end, and no separator is doubled.
+    func testEveryCombinationOfMarksAroundASound() {
+        let pairs = [("“", "”"), ("« ", " »"), ("(", ")"), ("\"", "\"")]
+        let marks = ["", ",", ".", " ?", "!", "...", "…", ";", " :", " —"]
+        var count = 0
+        func check(_ text: String, _ sound: String, endsSentence: Bool) {
+            count += 1
+            let output = HesitationSounds.removed(from: text, languageCode: "en")
+            let kept = text.replacingOccurrences(of: sound, with: "")
+            func quotes(_ text: String) -> String { text.filter { "“”«»()\"".contains($0) } }
+            func words(_ text: String) -> [Substring] { text.lowercased().split { !$0.isLetter } }
+            XCTAssertEqual(quotes(output), quotes(text), "\(text) → \(output)")
+            XCTAssertEqual(words(output), words(kept), "\(text) → \(output)")
+            if endsSentence { XCTAssertTrue(output.contains { ".?!…".contains($0) }, "\(text) → \(output)") }
+            let broken = #"  |[,;:—]\s*[,;:.?!…—]|[?!…;:]\s*[,;:.?!…—]|\.\s*[,;:?!…—]|^[\s,;:.?!…—]|[\s,—]$|,\s*[”»)]\s*[,;:.?!…—]"#
+            XCTAssertNil(output.range(of: broken, options: .regularExpression), "\(text) → \(output)")
+            // “red, um” leaves no comma before the closing mark; “red,” um keeps the user's own.
+            if text.range(of: #"red,\s*[”»)"]"#, options: .regularExpression) == nil {
+                XCTAssertNil(output.range(of: #",\s*[”»)]"#, options: .regularExpression), "\(text) → \(output)")
+            }
+        }
+        for (open, close) in pairs {
+            for before in marks {
+                for after in marks {
+                    for sound in ["um", "um, uh"] {
+                        let ends = [before, after].contains { $0.contains { ".?!…".contains($0) } }
+                        check("Use red\(before) \(sound)\(after) then stop", sound, endsSentence: ends)
+                        check("Use \(open)red\(close)\(before) \(sound)\(after) then stop", sound, endsSentence: ends)
+                        check("Use \(open)red\(before)\(close) \(sound)\(after) then stop", sound, endsSentence: ends)
+                        check("Use \(open)red\(before) \(sound)\(after)\(close) then stop", sound, endsSentence: ends)
+                        check("Use red\(before) \(sound)\(after) \(open)then\(close) stop", sound, endsSentence: ends)
+                        check("Use red\(before) \(open)\(sound)\(after) then\(close) stop", sound, endsSentence: false)
+                        check("Use \(open)red\(close)\(before) \(sound)\(after)", sound, endsSentence: ends)
+                        check("Use \(open)red\(before) \(sound)\(after)\(close)", sound, endsSentence: ends)
+                    }
+                }
+                for sound in ["Um", "Um, uh"] {
+                    check("\(sound)\(before) \(open)then\(close) stop", sound, endsSentence: false)
+                    check("\(open)\(sound)\(before) then\(close) stop", sound, endsSentence: false)
+                    check("\(sound)\(before) then stop", sound, endsSentence: false)
+                }
+            }
+        }
+        XCTAssertEqual(count, 6_640)
+    }
+
     func testSeveralSoundsInARow() {
         assertFrench("Je veux, euh, hum, euh, partir.", "Je veux, partir.")
         assertFrench("Euh, hum. Je pars.", "Je pars.")
@@ -152,6 +233,29 @@ final class HesitationSoundsTests: XCTestCase {
     func testAUnitStays() {
         for text in ["A 5 mm screw.", "A 35mm film.", "It is 5 mm."] { assertEnglish(text, text) }
         for text in ["Une vis de 5 mm.", "Environ 3 hm.", "La largeur en mm."] { assertFrench(text, text) }
+    }
+
+    /// The number pass leaves "five mm" in words, so the unit is read after words too (#1379 review).
+    func testAUnitAfterANumberInWordsStays() {
+        for (engine, expected) in [
+            ("Use a five mm screw.", "Use a five mm screw."),
+            ("Five mm is enough, um, for me.", "Five mm is enough, for me."),
+            ("Use a twenty five mm screw.", "Use a 25 mm screw."),
+            ("Use a hundred mm screw.", "Use a hundred mm screw."),
+            ("Use a two point five mm screw.", "Use a two point five mm screw."),
+            ("It is five hm long.", "It is five hm long."),
+            ("Use a five um mm screw.", "Use a five mm screw."),
+            ("I want five, mm, maybe six.", "I want five, maybe six.")
+        ] {
+            XCTAssertEqual(bothPasses(engine, "en"), expected)
+        }
+        XCTAssertEqual(bothPasses("Euh, trois hm de route.", "fr"), "Trois hm de route.")
+        XCTAssertEqual(bothPasses("Deux virgule cinq mm, euh, de jeu.", "fr"), "2,5 mm, de jeu.")
+    }
+
+    private func bothPasses(_ engine: String, _ language: String) -> String {
+        DictationTranscript(engine: engine, corrected: engine)
+            .withSpokenNumbers(languageCode: language).withoutHesitations(languageCode: language).text
     }
 
     func testAQuotedSoundStays() {

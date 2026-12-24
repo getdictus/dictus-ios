@@ -25,7 +25,7 @@ public enum HesitationSounds {
     /// In capitals these are names, not sounds: "HM Treasury", "UM Montpellier".
     private static let acronyms: Set<String> = ["HM", "MM", "UH", "UM"]
 
-    /// Right after a number these are units: "a 5 mm screw".
+    /// Right after a number, in digits or in words, these are units: "a 5 mm screw", "five mm".
     private static let units: Set<String> = ["hm", "mm"]
 
     /// `text` without its hesitation sounds. Empty when it held nothing else.
@@ -40,15 +40,21 @@ public enum HesitationSounds {
         // gaps[i] comes before word i, gaps[i + 1] after it.
         let gaps = words.map(\.gapBefore) + [sentence.trailing]
 
-        let isSound = words.indices.map { index in
+        let lexicon = SpokenNumberLexicon.lexicon(for: language)
+        var isSound: [Bool] = []
+        for index in words.indices {
             let word = words[index].text
-            return word.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil
-                && !acronyms.contains(word) && !words[index].isProtected
-                && (index == 0 || !gluesWords(gaps[index]))
-                && (index == words.count - 1 || !gluesWords(gaps[index + 1]))
-                && !isQuoted(before: gaps[index], after: gaps[index + 1])
-                && !(units.contains(word) && index > 0 && words[index - 1].text.allSatisfy(\.isNumber)
-                     && gaps[index].allSatisfy(\.isWhitespace))
+            // The word this one will follow once the sounds between them are gone.
+            let previous = isSound.lastIndex(of: false).map { words[$0].text } ?? ""
+            let followsNumber = previous.first?.isNumber == true || lexicon.isNumberWord(previous.lowercased())
+            isSound.append(
+                word.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil
+                    && !acronyms.contains(word) && !words[index].isProtected
+                    && (index == 0 || !gluesWords(gaps[index]))
+                    && (index == words.count - 1 || !gluesWords(gaps[index + 1]))
+                    && !isQuoted(before: gaps[index], after: gaps[index + 1])
+                    && !(units.contains(word) && followsNumber && gaps[index].allSatisfy(\.isWhitespace))
+            )
         }
         guard isSound.contains(true) else { return text }
 
@@ -59,7 +65,7 @@ public enum HesitationSounds {
             let word = words[index].text
             if isSound[index] {
                 // A capital that opened a sentence passes to the word that now opens it.
-                let opensSentence = output.isEmpty || hasMark(gap)
+                let opensSentence = output.isEmpty || strength(of: gap) >= .mark || !split(gap).opening.isEmpty
                 if opensSentence, word.first?.isUppercase == true { capitalizesNext = true }
                 // Not past a closing quote: "We go. Um" she said.
                 if !output.isEmpty, gaps[index + 1].range(of: closingMark, options: .regularExpression) != nil {
@@ -75,32 +81,63 @@ public enum HesitationSounds {
         }
         guard !output.isEmpty else { return "" }
         guard isSound.last == true else { return output + gap }
-        // A sound that ended the text leaves its full stop, never a comma or a space.
-        return hasMark(gap) ? (output + gap).trimmingCharacters(in: .whitespacesAndNewlines) : output
+        // A sound that ended the text leaves its full stop or its quote, never a comma or a space.
+        return (output + gap).replacingOccurrences(of: #"[\s,\-–—]+$"#, with: "", options: .regularExpression)
     }
 
-    /// The one gap that replaces the two around a removed sound. A full stop, a question mark
-    /// or any other mark wins over a comma, and the sound's own comma goes with it:
-    /// "un petit euh, peut-être" → "un petit peut-être". A quote or a bracket that opens or
-    /// closes beside the sound belongs to the words around it and always stays.
+    /// How much a gap separates its two sides, quotes and brackets aside.
+    private enum Strength: Int, Comparable {
+        case comma, dash, mark, terminator
+
+        static func < (left: Strength, right: Strength) -> Bool { left.rawValue < right.rawValue }
+    }
+
+    private static func strength(of gap: String) -> Strength {
+        if gap.contains(where: { ".!?…".contains($0) }) { return .terminator }
+        if gap.contains(where: { !" \u{A0}\u{202F},-\u{2010}\u{2011}–—«»“”‘’()[]\"".contains($0) }) { return .mark }
+        return gap.contains { "-\u{2010}\u{2011}–—".contains($0) } ? .dash : .comma
+    }
+
+    /// The one gap that replaces the two around a removed sound. The stronger separator stays,
+    /// the first one when they are equal, so the sound's own comma goes with it:
+    /// "un petit euh, peut-être" → "un petit peut-être". Every quote and bracket belongs to the
+    /// words around the sound and stays: “red”, um. → “red”.
     private static func merged(_ before: String, _ after: String, opensText: Bool) -> String {
-        guard hasMark(before) || opensText else { return hasMark(after) ? after : before }
-        if hasMark(before), let closing = after.range(of: closingMark, options: .regularExpression) {
-            return before.replacingOccurrences(of: "\\s+$", with: "", options: .regularExpression) + after[closing.lowerBound...]
+        let (left, opened) = split(before)
+        let (right, opening) = split(after)
+        let closing = right.range(of: closingMark, options: .regularExpression)?.lowerBound
+        // Nothing comes before the sound in its sentence or its quote: its own marks go.
+        if opensText || !opened.isEmpty {
+            return before + (closing.map { String(right[$0...]) } ?? "") + opening
         }
-        guard let opening = after.range(of: openingMarks, options: .regularExpression) else { return before }
-        return before + after[opening]
+        // `closed` ends with the last quote or bracket the previous words close.
+        let closedEnd = left.range(of: "^.*(?:\(closingMark))", options: .regularExpression)?.upperBound ?? left.startIndex
+        let closed = String(left[..<closedEnd])
+        let separator = String(left[closedEnd...])
+        guard let closing else {
+            guard strength(of: right) > strength(of: separator) else { return before + opening }
+            // “Stop!” um. → “Stop!”: the sentence already has its end.
+            let isEnded = strength(of: closed) == .terminator && strength(of: right) == .terminator
+            // “Red,” um. → “Red”.
+            let quoted = closed.replacingOccurrences(of: "^,(?=\(closingMark))", with: "", options: .regularExpression)
+            return quoted + (isEnded ? " " : right) + opening
+        }
+        // Only the end of a sentence stays before a closing mark: (now! Um) → (now!).
+        let end = [separator, String(right[..<closing])].first { strength(of: $0) == .terminator } ?? ""
+        return closed + end.replacingOccurrences(of: "\\s+$", with: "", options: .regularExpression)
+            + right[closing...] + opening
+    }
+
+    /// A gap, and the quotes and brackets at its end that open what follows.
+    private static func split(_ gap: String) -> (separator: String, opening: String) {
+        guard let start = gap.range(of: openingMarks, options: .regularExpression)?.lowerBound else { return (gap, "") }
+        return (String(gap[..<start]), String(gap[start...]))
     }
 
     /// The quotes and brackets that end a gap and open what follows, inner spacing included.
     /// A straight quote opens after a space and closes otherwise.
     private static let openingMarks = #"(?:[«“‘(\[]|(?<=\s)")[«“‘(\["\s]*$"#
     private static let closingMark = #"\s*[»”’)\]]|(?<!\s)""#
-
-    /// Whether `gap` holds more than spaces, commas and dashes.
-    private static func hasMark(_ gap: String) -> Bool {
-        gap.contains { !" \u{A0}\u{202F},-\u{2010}\u{2011}–—".contains($0) }
-    }
 
     /// Whether `gap` makes one word of its two sides: "uh-huh" (with any hyphen), "d'euh", "5um".
     private static func gluesWords(_ gap: String) -> Bool {
