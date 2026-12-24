@@ -4583,6 +4583,35 @@
         }
       }
     },
+    "Compare models" : {
+      "comment" : "iPad Models screen: toolbar button, and title of the sheet it opens (#1348).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelle vergleichen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare models"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparar modelos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparer les modèles"
+          }
+        }
+      }
+    },
     "Compact and fast" : {
       "localizations" : {
         "de" : {
@@ -10105,6 +10134,35 @@
         }
       }
     },
+    "Engines" : {
+      "comment" : "Compare models sheet (iPad): header above one paragraph per transcription engine (#1348).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engines"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engines"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motores"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moteurs"
+          }
+        }
+      }
+    },
     "English (US)" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -12637,6 +12695,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activé"
+          }
+        }
+      }
+    },
+    "On this %@" : {
+      "comment" : "iPad Models screen: header above the downloaded models and Apple's engine. The placeholder is iPad or iPhone (#1348).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On this %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En este %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur cet %@"
           }
         }
       }
