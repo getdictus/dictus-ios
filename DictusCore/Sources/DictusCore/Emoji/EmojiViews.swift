@@ -17,20 +17,6 @@ extension UIColor {
     static let keyboardTouchFill = UIColor(white: 0, alpha: 0.001)
 }
 
-extension UIScrollView {
-    /// iOS 26 softens and blurs a scroll view's edges where it meets the keyboard's glass.
-    /// On a real keyboard the top and bottom effects blurred every emoji in the 44 pt rows,
-    /// and on the grid the section names and the columns at either side (TestFlight build
-    /// 32); the app's snapshot scenes, outside a keyboard, never showed it. Nothing sits over
-    /// these scroll views, so they need no edge effect.
-    func hideEdgeEffects() {
-        guard #available(iOS 26.0, *) else { return }
-        for edge in [topEdgeEffect, bottomEdgeEffect, leftEdgeEffect, rightEdgeEffect] {
-            edge.isHidden = true
-        }
-    }
-}
-
 /// One emoji in the grid or a row, its bitmap from the panel's `EmojiGlyphRenderer`, with a
 /// pressed fill.
 @MainActor

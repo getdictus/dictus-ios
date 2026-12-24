@@ -28,20 +28,22 @@ import DictusCore
 /// (#1014, still acting only on top of spatial autocorrect; its learning line, its reset and
 /// the line saying so when spatial autocorrect is off are on the Keyboard page), « Fix the
 /// previous word » (#980), « Predictive key targets » (#949), « Trackpad: one finger only »
-/// (#950) and « Simultaneous fingers » (#1089). The « iPad layout » switch
-/// (#1174) is the app's, not the keyboard's: it lives here because this is the one
-/// Experiments page. « Local language model » (#996) is Debug only.
+/// (#950) and « Simultaneous fingers » (#1089).
+///
+/// The app's « iPad layout » (#1174) left on 2026-12-23: every iPad has it (#1346). « Local
+/// language model » (#996) is Debug only, so the trackpad's switch is the only one a TestFlight
+/// build lists, and what keeps the row that opens this page there (`hasSwitches`).
 struct KeyboardExperimentsView: View {
+
+    /// Whether this build has a switch to list. It does while an experiment sits outside
+    /// `#if DEBUG` in `body`, « Trackpad: Apple's speed » today (#1279). When the last one goes,
+    /// this is true in Debug only, or a TestFlight build would open an empty page.
+    static let hasSwitches = true
 
     /// #1279: the space-bar trackpad goes as far as Apple's for a fast drag, and a drag along a
     /// line stays on it. Off by default.
     @AppStorage(SharedKeys.keyboardTrackpadApplePace, store: UserDefaults(suiteName: AppGroup.identifier))
     private var trackpadApplePace = KeyboardFeatureSettings.Defaults.trackpadApplePace
-
-    /// The « iPad layout » switch (#1174): read by `MainTabView`, acting only on an iPad in
-    /// a wide window (`SidebarNavigationView.isUsed`).
-    @AppStorage(SidebarNavigationView.experimentKey, store: UserDefaults(suiteName: AppGroup.identifier))
-    private var iPadLayout = false
 
     #if DEBUG
     /// The « Local language model » switch (#996): the model file the keyboard loads, empty
@@ -55,7 +57,6 @@ struct KeyboardExperimentsView: View {
     var body: some View {
         List {
             trackpadApplePaceSection
-            iPadLayoutSection
             #if DEBUG
             languageModelSection
             #endif
@@ -79,17 +80,6 @@ struct KeyboardExperimentsView: View {
                 .textCase(nil)
         } footer: {
             Text("Hold the space bar and drag: a quick drag moves the cursor as far as Apple's keyboard does, and a drag along a line no longer slips onto the line above or below.")
-        }
-    }
-
-    /// The app's sidebar on an iPad (#1174). Shown on every device: on an iPhone it changes
-    /// nothing, which its footer says.
-    private var iPadLayoutSection: some View {
-        Section {
-            Toggle("iPad layout", isOn: $iPadLayout)
-                .accessibilityIdentifier("settings.keyboard.experiments.iPadLayout")
-        } footer: {
-            Text("On an iPad, in a wide window, the app shows a sidebar instead of the tab bar.")
         }
     }
 
