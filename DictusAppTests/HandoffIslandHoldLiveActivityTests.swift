@@ -179,6 +179,26 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         XCTAssertNil(liveActivity?.content.state.paused, "the return to standby is plain")
     }
 
+    /// The pause of a parked pill waits its turn in the update queue, so it cannot land
+    /// over the refusal queued behind it and erase the notice, as when it was sent on
+    /// its own (the likely cause of the CI timeout in run 51528856539). The queue is held
+    /// here to make the order visible: a pause that skips it shows while it is held.
+    func testAPauseWhileParkedDoesNotSkipTheUpdateQueue() async throws {
+        try await driveToProcessing()
+        manager.delayVoiceNoteQueueForTests(2)
+        manager.parkAwaitingOutcome()
+        manager.handleInterruptionBegan()
+        try await assertHolds("the pause skipped the queue", for: 1) {
+            self.liveActivity?.content.state.phase == .processing
+        }
+
+        manager.endWithResult(preview: preview, ending: .keptInDictus, afterParking: true)
+        try await waitForRefusal(timeout: 2 + slack)
+        try await assertHolds("the pause landed over the notice", for: 1) {
+            self.liveActivity?.content.state.isNotInserted == true
+        }
+    }
+
     /// Same, but the engine comes back cold: the activity ends after the notice.
     func testAColdInterruptionEndWaitsForTheRefusalsDwell() async throws {
         try await driveToProcessing()
