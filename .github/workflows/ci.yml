@@ -1,19 +1,31 @@
 name: CI
 
+# SwiftLint runs on every event below. The iOS job needs a Mac for about 20 minutes, so
+# on a pull request it runs only when asked for, on the head to be merged:
+#   gh pr ready --undo N && gh pr ready N       (`ready_for_review`)
+# Any other pull request event turns the iOS check red (see the job's first step).
+#
+# `gh workflow run ci.yml --ref <branch>` (`workflow_dispatch`) runs the same jobs on the
+# branch head, but GitHub does not count a dispatched run as a pull request check: it
+# gives a result to read and leaves the required check red.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [develop, main]
   push:
     branches: [develop, main]
+  workflow_dispatch:
 
-# One group per workflow and ref. On a pull request, a new push cancels that PR's
-# runs still going: they test a commit nobody will merge. On develop and main a run
-# in progress is never cancelled — each push there is a state that has to be checked
-# (a merge, a release) — so a newer run waits for it instead. GitHub keeps one
-# waiting run per group, so of several quick pushes the newest is tested.
+# One group per branch, shared by its pull request events and its dispatches: a new one
+# cancels the runs still going, which test a commit nobody will merge or repeat a check.
+# On develop and main a push run in progress is never cancelled — each push there is a
+# state that has to be checked (a merge, a release) — so a newer run waits for it
+# instead. GitHub keeps one waiting run per group, so of several quick pushes the newest
+# is tested. Pushes have groups of their own (`push-`, not `branch-`), so that a dispatch on develop,
+# or a pull request from develop, can never cancel or replace one.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && 'push' || 'branch' }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
   lint:
@@ -45,11 +57,26 @@ jobs:
   # verdicts. The job is red if any group is.
   #
   # Timeout: the sum of the three old jobs' (25 + 20 + 30 minutes).
+  #
+  # On a pull request event other than `ready_for_review`, the job goes to ubuntu, where
+  # its first step fails it. Never replace this with an `if:` on the job: GitHub counts a
+  # skipped job as passed, so the required check would be green with nothing tested.
   ios:
     name: iOS (build + DictusCore + App Tests)
-    runs-on: macos-26
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.action == 'ready_for_review') && 'macos-26' || 'ubuntu-latest' }}
     timeout-minutes: 75
     steps:
+      # Tied to the machine, not to the event: off a Mac this job can only be red. The
+      # `!cancelled()` steps below still start after it and fail or do nothing within
+      # seconds; this step's message is the one to read.
+      - name: "Guard: iOS job not run on this push"
+        if: runner.os != 'macOS'
+        env:
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          echo "::error title=iOS job not run on this push::iOS job not run on this push. Run it on the final head: gh pr ready --undo $PR && gh pr ready $PR"
+          exit 1
+
       # ---------------------------------------------------------------- Build ----
 
       - name: "Build: Checkout"
@@ -143,7 +170,7 @@ jobs:
       #
       # Its own checkout, in a subdirectory: the Build and App Tests groups keep the
       # default ref, as their jobs did, and share `build/DerivedData` in the root one.
-      # On a push the two refs are the same commit.
+      # On a push or a dispatch the two refs are the same commit.
       - name: "DictusCore: Checkout the head commit"
         id: core-checkout
         if: ${{ !cancelled() }}
