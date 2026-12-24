@@ -18,13 +18,7 @@ struct FailedRecordingsCard: View {
 
     var body: some View {
         if !store.recordings.isEmpty { recordingsCard }
-        if !Self.shown(store.texts).isEmpty { textsCard }
-    }
-
-    /// Every text there is to read, also one Home's last transcription card shows: that card
-    /// has no trash, and two dictations can hold the same words.
-    static func shown(_ texts: [RecoveredText]) -> [RecoveredText] {
-        texts.filter { !$0.text.isEmpty }
+        if !store.texts.isEmpty { textsCard }
     }
 
     private var recordingsCard: some View {
@@ -52,7 +46,9 @@ struct FailedRecordingsCard: View {
             Text("Recovered dictation",
                  comment: "Home card title (#933): the text of a dictation that failed and that a second try transcribed.")
                 .font(.dictusSubheading)
-            ForEach(Self.shown(store.texts)) { text in
+            // All of them. One Home's last transcription card also shows has its only trash
+            // here, and one that cannot be read right now still takes a place.
+            ForEach(store.texts) { text in
                 row(text)
                 undeletedNotice(text.id)
             }
@@ -92,18 +88,25 @@ struct FailedRecordingsCard: View {
             HStack(spacing: 12) {
                 date(text.savedAt).font(.dictusCaption)
                 Spacer()
-                Button(copiedTextID == text.id ? "Copied!" : "Copy") {
-                    UIPasteboard.general.string = text.text
-                    copiedTextID = text.id
+                if text.isReadable {
+                    Button(copiedTextID == text.id ? "Copied!" : "Copy") {
+                        UIPasteboard.general.string = text.text
+                        copiedTextID = text.id
+                    }
+                    .font(.dictusCaption.weight(.semibold))
+                    .foregroundColor(.dictusAccent)
+                    .accessibilityIdentifier("home.recoveredText.copy")
                 }
-                .font(.dictusCaption.weight(.semibold))
-                .foregroundColor(.dictusAccent)
-                .accessibilityIdentifier("home.recoveredText.copy")
                 trash("home.recoveredText.delete") { textToDelete = text }
             }
-            Text(text.text)
-                .font(.dictusBody)
-                .lineLimit(3)
+            if text.isReadable {
+                Text(text.text)
+                    .font(.dictusBody)
+                    .lineLimit(3)
+            } else {
+                caption(Text("This text cannot be read right now.",
+                             comment: "Home card (#933), in place of a recovered text whose file could not be read this time. Its date and trash stay."))
+            }
         }
         .buttonStyle(.borderless)
     }

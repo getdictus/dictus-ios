@@ -120,6 +120,117 @@ final class PendingDictationTests: XCTestCase {
         XCTAssertTrue(record.isExpired(now: 1_000 + PendingDictation.recoveryWindow + 1))
     }
 
+    // MARK: - One ending (#933)
+
+    /// At thirty seconds the keyboard is still at work on a long text.
+    func testALongTextDoesNotExpireBeforeItsWatchdogs() {
+        let record = PendingDictation(raw: String(repeating: "a", count: 1_000), policy: policy,
+                                      recordingDuration: 60, documentIdentifier: fieldA, claimedAt: 1_000)
+        XCTAssertFalse(record.isExpired(now: 1_000 + PolishTimeBudget.generationCeiling(forCharacters: 1_000)))
+        XCTAssertFalse(record.isExpired(now: 1_000 + PolishTimeBudget.handoffCeiling(forCharacters: 1_000)))
+        XCTAssertTrue(record.isExpired(now: 1_000 + PolishTimeBudget.handoffCeiling(forCharacters: 1_000) + 1))
+    }
+
+    /// An App Group of the test's own: a defaults suite and a folder.
+    private func withAppGroup(_ body: (UserDefaults, URL) throws -> Void) throws {
+        let suite = "dictus.tests.pendingDictation"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        let container = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer {
+            defaults.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: container)
+        }
+        try body(defaults, container)
+    }
+
+    /// What `KeyboardPolishCoordinator` does when a result comes back, then when its watchdog
+    /// fires. That target has no test bundle, so its two calls are repeated here.
+    private func lateResult(_ record: PendingDictation, _ defaults: UserDefaults, _ container: URL) {
+        guard PendingDictationChannel.conclude(record, in: defaults, container: container) else { return }
+        RecoveredTranscriptionChannel.note(.refused(record.raw), in: defaults)
+    }
+
+    private func lateWatchdog(_ record: PendingDictation, _ defaults: UserDefaults, _ container: URL) {
+        guard PendingDictationChannel.conclude(record, in: defaults, container: container) else { return }
+        RecoveredTranscriptionChannel.note(unfinished: record, in: defaults)
+    }
+
+    func testAfterTheSweepALateResultOrWatchdogOffersNothingAgain() throws {
+        for late in [lateResult, lateWatchdog] {
+            try withAppGroup { defaults, container in
+                let record = pending(documentIdentifier: fieldA)
+                PendingDictationChannel.store(record, in: defaults)
+                XCTAssertTrue(PendingDictationChannel.conclude(record, in: defaults, container: container))
+                RecoveredTranscriptionChannel.note(unfinished: record, in: defaults)
+                XCTAssertNotNil(RecoveredTranscriptionChannel.take(in: defaults), "the user pastes it")
+
+                late(record, defaults, container)
+
+                XCTAssertNil(RecoveredTranscriptionChannel.current(in: defaults))
+            }
+        }
+    }
+
+    func testAfterTheSweepALateResultOrWatchdogLeavesTheUnappliedModeInPlace() throws {
+        let mode = try XCTUnwrap(SmartModeCatalogue.builtIns.first)
+        for late in [lateResult, lateWatchdog] {
+            try withAppGroup { defaults, container in
+                let record = PendingDictation(raw: "bonjour", policy: policy, smartMode: mode, recordingDuration: 4,
+                                              documentIdentifier: fieldA, claimedAt: 1_000)
+                PendingDictationChannel.store(record, in: defaults)
+                XCTAssertTrue(PendingDictationChannel.conclude(record, in: defaults, container: container))
+                RecoveredTranscriptionChannel.note(unfinished: record, in: defaults)
+
+                late(record, defaults, container)
+
+                XCTAssertEqual(RecoveredTranscriptionChannel.unappliedMode(in: defaults)?.identifier, mode.id)
+                XCTAssertNil(RecoveredTranscriptionChannel.pasteable(in: defaults))
+            }
+        }
+    }
+
+    /// Everyone reads the record before anyone has removed it: still one ending.
+    func testCallersAtTheSameMomentGetOneEnding() throws {
+        try withAppGroup { defaults, container in
+            for round in 0..<100 {
+                let record = pending(documentIdentifier: fieldA, claimedAt: 1_000 + Double(round))
+                PendingDictationChannel.store(record, in: defaults)
+                let lock = NSLock()
+                var endings = 0
+                DispatchQueue.concurrentPerform(iterations: 8) { _ in
+                    guard PendingDictationChannel.conclude(record, in: defaults, container: container) else { return }
+                    lock.withLock { endings += 1 }
+                }
+                XCTAssertEqual(endings, 1)
+            }
+        }
+    }
+
+    /// The marker is what decides, even against a record read before its removal showed.
+    func testARecordStillReadableAfterItsEndingEndsNothing() throws {
+        try withAppGroup { defaults, container in
+            let record = pending(documentIdentifier: fieldA)
+            PendingDictationChannel.store(record, in: defaults)
+            XCTAssertTrue(PendingDictationChannel.conclude(record, in: defaults, container: container))
+            PendingDictationChannel.store(record, in: defaults)
+            XCTAssertFalse(PendingDictationChannel.conclude(record, in: defaults, container: container))
+        }
+    }
+
+    /// No container, or no room for a marker: the record decides alone, and no text is lost.
+    func testWithoutAMarkerTheRecordStillDecides() throws {
+        try withAppGroup { defaults, container in
+            try Data().write(to: container)
+            for (index, place) in [nil, container].enumerated() {
+                let record = pending(documentIdentifier: fieldA, claimedAt: Double(index))
+                PendingDictationChannel.store(record, in: defaults)
+                XCTAssertTrue(PendingDictationChannel.conclude(record, in: defaults, container: place))
+                XCTAssertFalse(PendingDictationChannel.conclude(record, in: defaults, container: place))
+            }
+        }
+    }
+
     // MARK: - Crossing the App Group
 
     func testRecordSurvivesEncodingIntact() throws {

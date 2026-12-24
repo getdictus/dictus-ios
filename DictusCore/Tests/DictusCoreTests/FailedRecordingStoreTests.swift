@@ -359,6 +359,22 @@ final class FailedRecordingStoreTests: XCTestCase {
         XCTAssertEqual(FailedRecordingStore(directory: directory).texts.map(\.text), ["new", "4", "3", "2", "1"])
     }
 
+    /// It takes one of the five places, so its row and its trash must stay.
+    func testATextThatCannotBeReadStaysListedAndCanBeDeleted() throws {
+        let store = FailedRecordingStore(directory: directory)
+        XCTAssertTrue(store.keepText("Bonjour.", of: "a.wav"))
+        XCTAssertEqual(store.texts.map(\.isReadable), [true])
+        try FileManager.default.setAttributes(
+            [.posixPermissions: 0], ofItemAtPath: directory.appendingPathComponent("a.txt").path)
+
+        store.deleteExpired()
+
+        XCTAssertEqual(store.texts.map(\.id), ["a.txt"])
+        XCTAssertEqual(store.texts.map(\.isReadable), [false])
+        XCTAssertTrue(store.delete("a.txt"))
+        XCTAssertTrue(store.texts.isEmpty)
+    }
+
     func testTwoTextsWithTheSameWordsAreDeletedOneByOne() {
         let store = FailedRecordingStore(directory: directory)
         XCTAssertTrue(store.keepText("Bonjour.", of: "a.wav"))

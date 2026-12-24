@@ -1840,6 +1840,29 @@
         }
       }
     },
+    "This text cannot be read right now." : {
+      "comment" : "Home card (#933), in place of a recovered text whose file could not be read this time. Its date and trash stay.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Text kann gerade nicht gelesen werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este texto no se puede leer en este momento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce texte ne peut pas être lu pour le moment."
+          }
+        }
+      }
+    },
     "Recovered dictation" : {
       "comment" : "Home card title (#933): the text of a dictation that failed and that a second try transcribed.",
       "localizations" : {

@@ -261,16 +261,62 @@ final class FailedRecordingRetryTests: XCTestCase {
         XCTAssertEqual(store.undeleted, [recording.id])
     }
 
-    /// Home's last transcription card has no trash: the row that does must stay reachable.
-    func testARecoveryWithTheWordsOfTheLastTranscriptionStaysDeletable() {
-        XCTAssertTrue(store.keepText("Bonjour.", of: "a.wav"))
-        XCTAssertTrue(store.keepText("Bonjour.", of: "b.wav"))
-        coordinator.lastResult = "Bonjour."
-        XCTAssertEqual(Set(FailedRecordingsCard.shown(store.texts).map(\.id)), ["a.txt", "b.txt"])
+    // MARK: - One ending for a dictation the keyboard is polishing
 
-        store.delete("a.txt")
-        XCTAssertEqual(FailedRecordingsCard.shown(store.texts).map(\.id), ["b.txt"])
-        store.delete("b.txt")
-        XCTAssertTrue(FailedRecordingsCard.shown(store.texts).isEmpty)
+    /// 1,000 characters give the keyboard's watchdog 40 s, and the app's 45.
+    private func pendingLongText(age: TimeInterval) -> PendingDictation {
+        PendingDictation(
+            raw: String(repeating: "mot ", count: 250), policy: policy, recordingDuration: 60,
+            documentIdentifier: nil, claimedAt: Date().timeIntervalSince1970 - age)
+    }
+
+    func testALaunchDuringALongGenerationLeavesItToTheKeyboard() {
+        let pending = pendingLongText(age: 35)
+        PendingDictationChannel.store(pending)
+
+        coordinator.sweepExpiredPendingDictation()
+
+        XCTAssertNil(RecoveredTranscriptionChannel.current())
+        XCTAssertEqual(PendingDictationChannel.current, pending)
+    }
+
+    /// The keyboard was suspended, not dead: it comes back after the user pasted the text.
+    func testASweptDictationIsOverForTheKeyboard() {
+        let pending = pendingLongText(age: 50)
+        PendingDictationChannel.store(pending)
+
+        coordinator.sweepExpiredPendingDictation()
+
+        XCTAssertEqual(RecoveredTranscriptionChannel.take()?.hasPrefix(pending.raw), true)
+        XCTAssertFalse(PendingDictationChannel.conclude(pending))
+    }
+
+    /// Launched a moment before the keyboard's time is up, and the keyboard is dead.
+    func testADictationThatExpiresAfterTheLaunchIsStillRecovered() async throws {
+        PendingDictationChannel.store(pendingLongText(age: 44.5))
+        coordinator.sweepExpiredPendingDictation()
+        XCTAssertNil(RecoveredTranscriptionChannel.current())
+
+        for _ in 0..<500 where RecoveredTranscriptionChannel.current() == nil {
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+
+        XCTAssertNotNil(RecoveredTranscriptionChannel.pasteable())
+        XCTAssertNil(PendingDictationChannel.current)
+    }
+
+    /// The keyboard no longer offers a text the app withdrew, so the app has to.
+    func testAWithdrawnDictationIsOfferedByTheApp() throws {
+        let mode = try XCTUnwrap(SmartModeCatalogue.builtIns.first)
+        let pending = PendingDictation(
+            raw: "Bonjour à tous.", policy: policy, smartMode: mode, recordingDuration: 3, documentIdentifier: nil)
+        PendingDictationChannel.store(pending)
+        coordinator.beginPolishHandoff(session: coordinator.dictationGeneration, preview: pending.raw)
+
+        coordinator.polishHandoffTimedOut(armedFor: coordinator.dictationGeneration)
+
+        XCTAssertEqual(RecoveredTranscriptionChannel.current(), "Bonjour à tous.")
+        XCTAssertEqual(RecoveredTranscriptionChannel.unappliedMode()?.identifier, mode.id)
+        XCTAssertFalse(PendingDictationChannel.conclude(pending))
     }
 }

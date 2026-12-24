@@ -18,6 +18,7 @@ public struct RecoveredText: Identifiable, Equatable, Sendable {
     public let savedAt: Date
     /// Empty when the file could not be read this time.
     public let text: String
+    public var isReadable: Bool { !text.isEmpty }
 }
 
 /// What reading a kept recording gave.

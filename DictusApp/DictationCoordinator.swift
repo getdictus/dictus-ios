@@ -414,9 +414,8 @@ class DictationCoordinator: ObservableObject {
         // Since #361 the sweep covers the whole hand-off, not just the text: the
         // policy snapshot and the duration are meaningless without it, and a
         // `PendingDictation` still sitting here means a keyboard process died between
-        // claiming a raw and either typing it or refusing to. The keyboard's own
-        // expiry window is thirty seconds, so anything this sweep still finds is long
-        // past every path that could have acted on it.
+        // claiming a raw and either typing it or refusing to, or is still at work:
+        // `expiresAt` tells the two apart (#933).
         if let ts = defaults.object(forKey: SharedKeys.lastTranscriptionTimestamp) as? Double,
            Date().timeIntervalSince1970 - ts > 300 {
             defaults.removeObject(forKey: SharedKeys.lastTranscription)

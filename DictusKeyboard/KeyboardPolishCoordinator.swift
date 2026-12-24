@@ -161,7 +161,8 @@ final class KeyboardPolishCoordinator {
         guard let abandoned = activePolish else { return }
         activePolish = nil
         stopStageWatchdog()
-        PendingDictationChannel.clear()
+        // Ended here or already, by DictusApp: nothing to say either way.
+        _ = PendingDictationChannel.conclude(abandoned)
         KeyboardState.shared.endLocalProcessingStage()
         PersistentLog.log(.polishHandoff(
             step: "abandoned",
@@ -212,15 +213,15 @@ final class KeyboardPolishCoordinator {
             into: current, keyboardIsAttached: KeyboardState.shared.keyboardIsAttached
         ) else {
             guard pending.isExpired() else { return }
-            // Said, not dropped in silence (#933): the text is in DictusApp, as in `run(_:)`
-            // for a record that is gone. Before the record goes, so no kill falls between.
-            RecoveredTranscriptionChannel.note(unfinished: pending)
-            PendingDictationChannel.clear()
-            PersistentLog.log(.polishHandoff(step: "recovered", outcome: "expired", chars: pending.raw.count))
+            // Said, not dropped in silence (#933): the text is in DictusApp.
+            if PendingDictationChannel.conclude(pending) {
+                RecoveredTranscriptionChannel.note(unfinished: pending)
+                PersistentLog.log(.polishHandoff(step: "recovered", outcome: "expired", chars: pending.raw.count))
+            }
             KeyboardState.shared.refreshRecoveredTranscription()
             return
         }
-        PendingDictationChannel.clear()
+        guard PendingDictationChannel.conclude(pending) else { return }
 
         // The third insertion site, and the one that used to skip the rule the other
         // two enforce (#391). A pending record carrying an armed mode is a dictation
@@ -298,20 +299,7 @@ final class KeyboardPolishCoordinator {
         activePolish = nil
         stopStageWatchdog()
 
-        // Or the record went while nothing replaced it: the recovery path typed the
-        // raw, or DictusApp's launch sweep found it expired. Either way the dictation
-        // has already been concluded by whoever cleared it, including the Darwin post.
-        guard PendingDictationChannel.current == pending else {
-            PersistentLog.log(.polishInsertionRefused(reason: "record-gone", ageMs: pending.ageMs))
-            KeyboardState.shared.endLocalProcessingStage()
-            // Withdrawn by DictusApp's hand-off timer or its launch sweep, the raw
-            // is in its history and on its card, and nothing here said so (#933,
-            // #942's third hypothesis). Point at it with the #860 banner.
-            RecoveredTranscriptionChannel.note(unfinished: pending)
-            KeyboardState.shared.refreshRecoveredTranscription()
-            return
-        }
-        PendingDictationChannel.clear()
+        guard mayConclude(pending) else { return }
 
         let current = KeyboardState.shared.currentDocumentIdentifier
         let attached = KeyboardState.shared.keyboardIsAttached
@@ -381,6 +369,20 @@ final class KeyboardPolishCoordinator {
             // leave whichever arrived second, and the user with half the story.
             announceSkip(skipped)
         }
+    }
+
+    /// Whether this process ends the dictation, asked by a result and by the watchdog.
+    ///
+    /// False when it is already over: the recovery path typed the raw, or DictusApp's
+    /// hand-off timer or launch sweep withdrew it. Whoever ended it also said where the text
+    /// is, and the user may have pasted it since, so nothing is typed or offered again
+    /// (#933): the banner is only read again.
+    private func mayConclude(_ pending: PendingDictation) -> Bool {
+        if PendingDictationChannel.conclude(pending) { return true }
+        PersistentLog.log(.polishInsertionRefused(reason: "record-gone", ageMs: pending.ageMs))
+        KeyboardState.shared.endLocalProcessingStage()
+        KeyboardState.shared.refreshRecoveredTranscription()
+        return false
     }
 
     /// Tell the user their armed mode did not run (#79).
@@ -684,7 +686,7 @@ final class KeyboardPolishCoordinator {
         service.cancelInflight()
         activePolish = nil
         stageWatchdog = nil
-        PendingDictationChannel.clear()
+        guard mayConclude(pending) else { return }
         // The generation was cancelled a line above, but the raw is still here, and
         // ending on nothing threw the user's words away in silence (#933, #942's
         // second hypothesis). A Normal dictation types its raw, exactly as the
@@ -698,7 +700,7 @@ final class KeyboardPolishCoordinator {
             let tailed = DictationTail.apply(pending.raw, policy: pending.policy)
             finish(reporting: tailed, inserting: tailed)
         } else {
-            finish(reporting: pending.raw, inserting: nil)
+            finish(reporting: pending.raw, inserting: nil, unfinished: pending)
         }
     }
 
@@ -789,7 +791,10 @@ final class KeyboardPolishCoordinator {
     ///     Nil when the generation produced nothing, which leaves the app on the raw it
     ///     already holds.
     ///   - inserted: what to type into the host document, or nil to type nothing.
-    private func finish(reporting reported: String?, inserting inserted: String?) {
+    ///   - unfinished: the dictation, when no generation ran to its end: the raw of a Smart
+    ///     Mode is then kept under the mode's name and not offered for pasting (#933).
+    private func finish(reporting reported: String?, inserting inserted: String?,
+                        unfinished: PendingDictation? = nil) {
         // Before `postDidFinish`, never after, for the reason `postDidFinish` gives
         // about the token: a bare Darwin notification says only "some polish finished",
         // and the app decides on what it reads next.
@@ -803,7 +808,11 @@ final class KeyboardPolishCoordinator {
         // A refusal leaves the text waiting in DictusApp, and the banner says so (#860):
         // the user is usually still in the app they were typing in, and nothing else
         // tells them where the dictation went.
-        RecoveredTranscriptionChannel.note(ending)
+        if let unfinished {
+            RecoveredTranscriptionChannel.note(unfinished: unfinished)
+        } else {
+            RecoveredTranscriptionChannel.note(ending)
+        }
         KeyboardState.shared.refreshRecoveredTranscription()
         postDidFinish()
 

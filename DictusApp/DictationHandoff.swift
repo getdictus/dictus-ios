@@ -630,13 +630,11 @@ extension DictationCoordinator {
         // arrived. Left here, the next keyboard to appear, in any app, would type it.
         // With the paste pill on it goes to the pill instead, and stays on the card.
         // Before the idle post: the keyboard re-reads the pill on that post.
-        let offeredUnclaimed = PendingDictationChannel.current == nil
+        let pending = PendingDictationChannel.current
+        let offeredUnclaimed = pending == nil
             && KeyboardFeatureSettings().isPasteTranscriptionEffective
             ? UnclaimedHandoff.withdraw(in: defaults)
             : nil
-        if PolishHandoffConclusion.returnsToIdle(from: status) {
-            updateStatus(.idle)
-        }
         // And it withdraws the dictation, which is the half that was missing. Telling
         // the user it is over and then typing into their field a few seconds later is
         // a resurrection, and decision 7's principle covers it: a result nobody is
@@ -646,9 +644,14 @@ extension DictationCoordinator {
         //
         // This is the second app-side writer of a record the keyboard otherwise owns;
         // the other is the launch sweep. Both are the app concluding something the
-        // keyboard did not.
-        if let pending = PendingDictationChannel.current {
-            PendingDictationChannel.clear()
+        // keyboard did not, so both offer the text: the keyboard will not (#933). Also
+        // before the idle post, for the same reason.
+        let withdrawn = pending.map { PendingDictationChannel.conclude($0) } ?? false
+        if withdrawn, let pending { RecoveredTranscriptionChannel.note(unfinished: pending) }
+        if PolishHandoffConclusion.returnsToIdle(from: status) {
+            updateStatus(.idle)
+        }
+        if withdrawn, let pending {
             PersistentLog.log(.polishHandoff(
                 step: "watchdog", outcome: "withdrawn", chars: pending.raw.count
             ))

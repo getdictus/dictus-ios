@@ -78,12 +78,20 @@ extension DictationCoordinator {
 
     /// The launch sweep of a keyboard dictation nobody finished.
     func sweepExpiredPendingDictation() {
-        if let pending = PendingDictationChannel.current, pending.isExpired() {
-            // As the keyboard does with one it finds expired itself (#933).
-            RecoveredTranscriptionChannel.note(unfinished: pending)
-            PendingDictationChannel.clear()
-            PersistentLog.log(.polishHandoff(step: "swept", outcome: "expired", chars: pending.raw.count))
+        guard let pending = PendingDictationChannel.current else { return }
+        guard pending.isExpired() else {
+            // The keyboard may still type it. Look again once it no longer can.
+            let wait = pending.expiresAt - Date().timeIntervalSince1970 + 1
+            DispatchQueue.main.asyncAfter(deadline: .now() + wait) { [weak self] in
+                self?.sweepExpiredPendingDictation()
+                if self?.status == .idle { self?.showWaitingTranscriptionAtLaunch() }
+            }
+            return
         }
+        // As the keyboard does with one it finds expired itself (#933).
+        guard PendingDictationChannel.conclude(pending) else { return }
+        RecoveredTranscriptionChannel.note(unfinished: pending)
+        PersistentLog.log(.polishHandoff(step: "swept", outcome: "expired", chars: pending.raw.count))
     }
 
     /// The text the keyboard could not type (#881), on the "Last transcription" card of a
