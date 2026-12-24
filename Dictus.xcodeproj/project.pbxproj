@@ -13,6 +13,7 @@
 		AA913B04 /* DMSans-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AA913F04 /* DMSans-SemiBold.ttf */; };
 		AA913B05 /* DMSans-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AA913F05 /* DMSans-Bold.ttf */; };
 		AA913B06 /* OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = AA913F06 /* OFL.txt */; };
+		AA1147B1 /* SCOWL-Copyright.txt in Resources */ = {isa = PBXBuildFile; fileRef = AA1147F1 /* SCOWL-Copyright.txt */; };
 		AA913B11 /* Font+DMSans.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA913F11 /* Font+DMSans.swift */; };
 		AA913B12 /* PaywallSalesSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA913F12 /* PaywallSalesSections.swift */; };
 		AA0000L0 /* ModelInfo+Localized.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000L0 /* ModelInfo+Localized.swift */; };
@@ -366,6 +367,7 @@
 		AA913F04 /* DMSans-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = DMSans-SemiBold.ttf; sourceTree = "<group>"; };
 		AA913F05 /* DMSans-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = DMSans-Bold.ttf; sourceTree = "<group>"; };
 		AA913F06 /* OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = OFL.txt; sourceTree = "<group>"; };
+		AA1147F1 /* SCOWL-Copyright.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "SCOWL-Copyright.txt"; sourceTree = "<group>"; };
 		AA913F11 /* Font+DMSans.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Font+DMSans.swift"; sourceTree = "<group>"; };
 		AA913F12 /* PaywallSalesSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallSalesSections.swift; sourceTree = "<group>"; };
 		AA1000L0 /* ModelInfo+Localized.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ModelInfo+Localized.swift"; sourceTree = "<group>"; };
@@ -744,6 +746,14 @@
 			path = Fonts;
 			sourceTree = "<group>";
 		};
+		AA1147G1 /* Licenses */ = {
+			isa = PBXGroup;
+			children = (
+				AA1147F1 /* SCOWL-Copyright.txt */,
+			);
+			path = Licenses;
+			sourceTree = "<group>";
+		};
 		AA400000 = {
 			isa = PBXGroup;
 			children = (
@@ -787,6 +797,7 @@
 				AA40000F /* Services */,
 				AA40000L /* Extensions */,
 				AA913G01 /* Fonts */,
+				AA1147G1 /* Licenses */,
 				AA1000L1 /* Localizable.xcstrings */,
 				AA1000L3 /* InfoPlist.xcstrings */,
 				AA1000C0 /* Assets.xcassets */,
@@ -1503,6 +1514,7 @@
 				AA913B04 /* DMSans-SemiBold.ttf in Resources */,
 				AA913B05 /* DMSans-Bold.ttf in Resources */,
 				AA913B06 /* OFL.txt in Resources */,
+				AA1147B1 /* SCOWL-Copyright.txt in Resources */,
 				AA0000L3 /* InfoPlist.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

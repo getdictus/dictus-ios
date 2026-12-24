@@ -8,10 +8,14 @@ Sources and licences (each one allows commercial use and redistribution):
   and "English Fiction" corpora. "This compilation is licensed under a Creative Commons
   Attribution 3.0 Unported License."
   https://storage.googleapis.com/books/ngrams/books/datasetsv3.html
-- Which tokens are words: SCOWL 2020.12.07 by Kevin Atkinson. "Permission to use, copy,
-  modify, distribute and sell these word lists, the associated scripts, the output created
-  from the scripts, and its documentation for any purpose is hereby granted without fee",
-  its notice kept (LicensesView.swift). http://wordlist.aspell.net/scowl_v1-readme/
+- Which tokens are words: SCOWL 2020.12.07 by Kevin Atkinson, sizes up to 70. "Permission
+  to use, copy, modify, distribute and sell these word lists, the associated scripts, the
+  output created from the scripts, and its documentation for any purpose is hereby granted
+  without fee", its notice kept. Those sizes also hold WordNet, VarCon and Ispell material:
+  the release's whole Copyright file ships with the app (DictusApp/Licenses/
+  SCOWL-Copyright.txt). Sizes 80 and 95 are never read: they add UKACD, whose own document
+  must be included verbatim, and ENABLE, whose words may not be restricted.
+  http://wordlist.aspell.net/scowl_v1-readme/
 - Chat and tech words the books lack: scripts/en_extra_words.tsv, written by the developers
   of Hex (github.com/anomalyco/hex, ios/scripts/en-extra-words.tsv), MIT, Copyright (c)
   2026 Christopher Langton.
@@ -30,8 +34,7 @@ The approach, books' counts filtered by SCOWL plus Hex's extra words, is Hex's
 - Every one- and two-letter token. To the keyboard a two-letter slip ("jn" for "in") is a
   known word that the spatial decoder corrects on its larger margin. Unknown, it would go
   to Apple's dictionary, which knows most of them as an abbreviation and keeps them.
-- SCOWL's rare sizes (above 70) and three-letter names only when the books use them often
-  (COMMON_RANK): "zurich" and "garde" are in, "hus" and "lamd" are not.
+- Three-letter names and acronyms only when the books use them often (COMMON_RANK).
 - Flattened counts (FLATTEN). Books are steeper than typed text: rare words are rarer
   under "the" than on the web, and the autocorrect and bilingual thresholds, in nats
   below the top word, were tuned on web counts. 0.75 is the value that did best on
@@ -41,7 +44,9 @@ The approach, books' counts filtered by SCOWL plus Hex's extra words, is Hex's
 
 Nothing is stored but the counts: about 13 GB of shards are streamed, hashed against
 scripts/en_dictionary_inputs.sha256 and dropped. Deterministic for the same inputs. The
-per-shard counts are cached in <workdir>, outside the repository, so a rerun resumes.
+per-shard counts are cached in <workdir>, outside the repository, so a rerun resumes. A
+cached count is named after its shard's expected hash and COUNT_FORMAT, and written only
+once the download is verified.
 
     python3 scripts/curate_en_dictionary.py <workdir>
     python3 tools/dict_builder.py DictusKeyboard/Resources/en_frequency.json \\
@@ -61,6 +66,7 @@ import re
 import subprocess
 import sys
 import tarfile
+import unicodedata
 import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -78,7 +84,8 @@ FIRST_YEAR = b"2000"      # to 2019, the corpus's last year
 TOP_COUNT = 2**32 - 1
 FLATTEN = 0.75            # count ** FLATTEN
 COMMON_RANK = 30_000
-SURE_SIZE = 70            # SCOWL's sizes up to 70: "large", without its rarest words
+MAX_SIZE = 70             # SCOWL's "large"; above it, lists whose notices we can't carry
+COUNT_FORMAT = 1          # raise when FIRST_YEAR, WORD, CLITICS or the counting changes
 TIER_COST = {"1": 10.0, "2": 12.0, "3": 13.5}  # Hex's: -ln P of an extra word
 
 WORD = re.compile(rb"[a-z]+")
@@ -94,41 +101,50 @@ def expected_sha256():
         return {name: digest for digest, name in (line.split() for line in f)}
 
 
+class InputError(Exception):
+    """A download that failed or is not the expected file. A plain exception, not SystemExit:
+    a pool worker that exits never reports back, and the parent waits forever."""
+
+
 def check(name, digest):
     expected = expected_sha256()[name]
     if digest != expected:
-        raise SystemExit(f"{name}: SHA-256 {digest}, expected {expected}")
+        raise InputError(f"{name}: SHA-256 {digest}, expected {expected}")
 
 
 def count_shard(job):
     """Streams one shard and caches its words' counts since FIRST_YEAR."""
     work, corpus, name = job
-    out = os.path.join(work, f"{corpus}-{name}.tsv")
+    shard = f"{corpus}/{name}"
+    out = os.path.join(work, f"{corpus}-{name}.v{COUNT_FORMAT}-{expected_sha256()[shard][:16]}.tsv")
     if os.path.exists(out):
         return out
-    curl = subprocess.Popen(["curl", "-sSfL", f"{BOOKS}/{corpus}/{name}"], stdout=subprocess.PIPE)
     digest, gzip, counts, tail = hashlib.sha256(), zlib.decompressobj(31), collections.Counter(), b""
-    while chunk := curl.stdout.read(1 << 20):
-        digest.update(chunk)
-        lines = (tail + gzip.decompress(chunk)).split(b"\n")
-        tail = lines.pop()
-        for line in lines:
-            token, _, years = line.partition(b"\t")
-            token = token.lower()
-            word = CLITICS.get(token) or (token if WORD.fullmatch(token) else None)
-            if word is None:
-                continue
-            # Each field is "year,uses,books".
-            counts[word] += sum(int(f.split(b",")[1]) for f in years.split(b"\t") if f[:4] >= FIRST_YEAR)
-    if curl.wait() != 0 or not gzip.eof:
-        raise SystemExit(f"{corpus}/{name}: incomplete download, run again")
-    check(f"{corpus}/{name}", digest.hexdigest())
+    try:
+        with subprocess.Popen(["curl", "-sSfL", f"{BOOKS}/{shard}"], stdout=subprocess.PIPE) as curl:
+            while chunk := curl.stdout.read(1 << 20):
+                digest.update(chunk)
+                lines = (tail + gzip.decompress(chunk)).split(b"\n")
+                tail = lines.pop()
+                for line in lines:
+                    token, _, years = line.partition(b"\t")
+                    token = token.lower()
+                    word = CLITICS.get(token) or (token if WORD.fullmatch(token) else None)
+                    if word is None:
+                        continue
+                    # Each field is "year,uses,books".
+                    counts[word] += sum(int(f.split(b",")[1]) for f in years.split(b"\t") if f[:4] >= FIRST_YEAR)
+    except (zlib.error, ValueError, IndexError) as error:
+        raise InputError(f"{shard}: unreadable data ({error})") from None
+    if curl.returncode != 0 or not gzip.eof:
+        raise InputError(f"{shard}: incomplete download (curl exit {curl.returncode})")
+    check(shard, digest.hexdigest())
     with open(out + ".part", "wb") as f:
         for word, count in counts.items():
             if count:
                 f.write(b"%s\t%d\n" % (word, count))
     os.replace(out + ".part", out)
-    print(f"[INFO] {corpus}/{name}: {len(counts)} words", flush=True)
+    print(f"[INFO] {shard}: {len(counts)} words", flush=True)
     return out
 
 
@@ -152,24 +168,34 @@ def book_shares(work):
     return shares
 
 
+def plain(word):
+    """Lowercase, without accents: "Café" is typed "cafe" on an English keyboard."""
+    return "".join(c for c in unicodedata.normalize("NFD", word.lower()) if not unicodedata.combining(c))
+
+
 def scowl(work):
-    """SCOWL's words, lowercase: the ones sure to be words, and all of them."""
-    path = os.path.join(work, "scowl-2020.12.07.tar.gz")
+    """SCOWL's words up to MAX_SIZE, lowercase, no accents: the ones sure to be words, and all of them."""
+    name = os.path.basename(SCOWL)
+    path = os.path.join(work, name)
     if not os.path.exists(path):
-        subprocess.run(["curl", "-sSfL", "-o", path, SCOWL], check=True)
+        if subprocess.run(["curl", "-sSfL", "-o", path, SCOWL]).returncode != 0:
+            raise InputError(f"{name}: download failed")
     with open(path, "rb") as f:
-        check(os.path.basename(path), hashlib.sha256(f.read()).hexdigest())
+        digest = hashlib.sha256(f.read()).hexdigest()
+    if digest != expected_sha256()[name]:
+        os.remove(path)  # so that a rerun downloads it again
+    check(name, digest)
     sure, known = set(), set()
     with tarfile.open(path) as archive:
         for member in archive.getmembers():
             size = member.name.rpartition(".")[2]
-            if "/final/" not in member.name or not size.isdigit():
+            if "/final/" not in member.name or not size.isdigit() or int(size) > MAX_SIZE:
                 continue
             for word in archive.extractfile(member).read().decode("latin-1").split():
-                known.add(word.lower())
+                known.add(plain(word))
                 # A name or an acronym of three letters is too close to ordinary words.
-                if int(size) <= SURE_SIZE and (word == word.lower() or len(word) >= 4):
-                    sure.add(word.lower())
+                if word == word.lower() or len(word) >= 4:
+                    sure.add(plain(word))
     return sure, known
 
 
@@ -206,4 +232,7 @@ def main(work):
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
-    main(sys.argv[1])
+    try:
+        main(sys.argv[1])
+    except InputError as error:
+        raise SystemExit(f"[ERROR] {error}. Run again: the verified shards are kept.")

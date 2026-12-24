@@ -180,7 +180,7 @@ struct LicensesView: View {
                     name: "SCOWL",
                     author: "Kevin Atkinson",
                     url: "http://wordlist.aspell.net",
-                    license: Self.scowlNotice
+                    license: scowlNotice
                 )
 
                 licenseBlock(
@@ -237,9 +237,10 @@ struct LicensesView: View {
         The English keyboard's word list (en_frequency.json) and its spelling dictionary \
         (en_spellcheck.dict) are derived from the same data, its English and English \
         Fiction corpora. Changes: word counts summed over 2000-2019, lowercased, the two \
-        corpora averaged, kept only for words in SCOWL or of one or two letters, chat and \
-        tech words from Hex added, known misspellings removed, the 40,000 most frequent \
-        words kept, their counts flattened and rescaled, and compiled into a trie.
+        corpora averaged, kept only for words in SCOWL (sizes up to 70) or of one or two \
+        letters, chat and tech words from Hex added, known misspellings removed, the 40,000 \
+        most frequent words kept, their counts flattened and rescaled, and compiled into a \
+        trie.
         """
 
     private static let orgtreNgramNotice = """
@@ -352,27 +353,26 @@ struct LicensesView: View {
         The model file es.hextm, derived from them, is offered under the same licence.
         """
 
-    private static let scowlNotice = """
-        The English spatial autocorrect model (en.hextm) keeps only the words of SCOWL \
-        (Spell Checker Oriented Word Lists) and VarCon, sizes up to 70. The English \
-        keyboard's word list (en_frequency.json, en_spellcheck.dict) keeps only SCOWL's \
-        words, of every size, besides one- and two-letter ones and Hex's extra words.
-
-        Copyright 2000-2018 by Kevin Atkinson
-
-        Permission to use, copy, modify, distribute and sell these word lists, the \
-        associated scripts, the output created from the scripts, and its documentation \
-        for any purpose is hereby granted without fee, provided that the above copyright \
-        notice appears in all copies and that both that copyright notice and this \
-        permission notice appear in supporting documentation. Kevin Atkinson makes no \
-        representations about the suitability of this array for any purpose. It is \
-        provided "as is" without express or implied warranty.
-
-        SCOWL's inflections come from WordNet 1.6, Copyright 1997 by Princeton \
-        University. All rights reserved. THIS SOFTWARE AND DATABASE IS PROVIDED "AS IS" \
-        AND PRINCETON UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR \
-        IMPLIED.
-        """
+    /// SCOWL's notice: what Dictus takes from it, then the whole Copyright file of the pinned
+    /// release, read from the bundle so the text shown is the one distributed.
+    ///
+    /// WHY the whole file: the sizes used hold other people's material, each with a notice to
+    /// carry (WordNet, VarCon, and Ispell's word lists inside VarCon).
+    private var scowlNotice: String {
+        let use = """
+            The English spatial autocorrect model (en.hextm) and the English keyboard's word \
+            list (en_frequency.json, en_spellcheck.dict) keep only words of SCOWL (Spell \
+            Checker Oriented Word Lists, version 2020.12.07) and VarCon, sizes up to 70, \
+            besides one- and two-letter words and Hex's extra words. They are modified \
+            versions: lowercased, filtered, and given frequencies from Google Books. The word \
+            list takes nothing from sizes 80 and 95, which the notice below also describes.
+            """
+        guard let url = Bundle.main.url(forResource: "SCOWL-Copyright", withExtension: "txt"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else {
+            return use + "\n\nCopyright 2000-2018 by Kevin Atkinson. http://wordlist.aspell.net"
+        }
+        return use + "\n\n" + text
+    }
 
     /// The SIL Open Font License shipped with the DM Sans files (#913), read from the
     /// bundle so the text shown is the one distributed. OFL 1.1 asks for the license
