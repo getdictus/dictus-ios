@@ -32,7 +32,8 @@ slot, which ran without `--slot`); whatever read that file must now read
 
 The status is one of:
 
-- `built`: uploaded, processed, tagged `build/NN`, What to Test set.
+- `built`: uploaded, processed, tagged `build/NN`. What to Test is normally set; when a
+  locale could not be written, the summary's `What to Test` line names it.
 - `uploaded`: uploaded and tagged, but App Store Connect was still processing it when the
   run stopped waiting (see "Upload and processing" below). Team PIVI gets it when Apple
   finishes. Nothing to redo.
@@ -101,6 +102,10 @@ Build du matin de develop (aaa7c06d)
 Sans test (interne) :
 • CI: run build and tests in a single macOS job (#1045)
 ```
+
+App Store Connect refuses emoji, pictographic symbols and `<` in this text, so the script
+drops them first (`☰` becomes "menu"). French and English are written independently, and a
+locale that still fails does not fail the run.
 
 The English header is "Morning develop build (sha)". The build is internal, so the notes
 keep the PR numbers. The public beta has its own text (last

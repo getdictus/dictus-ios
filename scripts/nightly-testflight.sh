@@ -135,6 +135,7 @@ PR_TABLE=""
 FR_NOTES=""
 EN_NOTES=""
 UPLOAD_STATE=""
+NOTES_STATE=""
 PROCESSED=0
 CI_STATE="not read"
 ASC_STATE="not read"
@@ -269,6 +270,7 @@ write_summary() {
     echo "- CI: $CI_STATE"
     echo "- App Store Connect: $ASC_STATE"
     if [ -n "$UPLOAD_STATE" ]; then echo "- Upload: $UPLOAD_STATE"; fi
+    if [ -n "$NOTES_STATE" ]; then echo "- What to Test: $NOTES_STATE"; fi
     echo "- DictusBuildInfo: $BUILD_INFO_STATE"
     [ -n "$IPA_KEPT" ] && echo "- IPA kept: $IPA_KEPT"
     echo "- Log: $LOG"
@@ -594,6 +596,23 @@ $FR_NOTEST"
 No test (internal):
 $EN_NOTEST"
 fi
+# --- What to Test sanitizer
+# sanitize_notes: stdin to stdout. App Store Connect refuses some characters in What to
+# Test, and asc then sends nothing. The ranges are asc 6.4.1's own list
+# (rejectedTestNotesRunes in internal/cli/shared/test_notes.go), plus "<", ">" and the
+# joiner U+200D that a dropped emoji sequence leaves behind. "☰" becomes "menu", the
+# name of that button. NFC first, as asc does before its check. Accents, « », • and →
+# are not in the list, so they stay.
+sanitize_notes() {
+  perl -CSD -MUnicode::Normalize=NFC -0777 -pe '
+    $_ = NFC($_);
+    s/\x{2630}\x{FE0F}?/menu/g;
+    s/[<>\x{200D}\x{20D0}-\x{20FF}\x{2400}-\x{245F}\x{2500}-\x{259F}\x{2600}-\x{27EF}\x{2800}-\x{28FF}\x{2980}-\x{2BFF}\x{E000}-\x{F8FF}\x{FE00}-\x{FE0F}\x{FFFD}\x{10000}-\x{10FFFF}]//g;
+    s/ {2,}/ /g;'
+}
+# --- end What to Test sanitizer
+FR_NOTES=$(printf '%s' "$FR_NOTES" | sanitize_notes)
+EN_NOTES=$(printf '%s' "$EN_NOTES" | sanitize_notes)
 # TestFlight caps What to Test at 4000 characters: cut the whole text, by character.
 FR_NOTES=$(printf '%s' "$FR_NOTES" | perl -CSD -0777 -pe 'substr($_, 4000) = "" if length > 4000')
 EN_NOTES=$(printf '%s' "$EN_NOTES" | perl -CSD -0777 -pe 'substr($_, 4000) = "" if length > 4000')
@@ -775,13 +794,11 @@ TAG_PUSHED=1
 log "10. pushed tag build/$NN"
 
 # --- 11. What to Test ---------------------------------------------------------
-# Build processed: any failure here is a failure. Still processing: a build App Store
-# Connect does not show yet leaves the notes unset (the text is in the summary).
+# The build is uploaded and tagged: nothing here fails the run. Each locale is written on
+# its own; one that is not set is named in the summary, which also holds its text.
 INFO=$(run_timeout "$T_READ" "asc builds info" asc builds info --app "$ASC_APP_ID" \
-  --build-number "$NN" --platform IOS --output json 2>>"$LOG") \
-  || { [ "$PROCESSED" -eq 0 ] || fail "could not read build $NN back from App Store Connect"; INFO=""; }
+  --build-number "$NN" --platform IOS --output json 2>>"$LOG") || INFO=""
 BUILD_ID=$(printf '%s' "$INFO" | jq -r '.data.id // empty' 2>/dev/null || true)
-[ -n "$BUILD_ID" ] || [ "$PROCESSED" -eq 0 ] || fail "build $NN not found in App Store Connect after upload"
 # create, or update when App Store Connect already made that locale for the build.
 set_notes() {
   run_timeout "$T_NOTES" "test notes $1 create" asc builds test-notes create --build-id "$BUILD_ID" \
@@ -789,15 +806,22 @@ set_notes() {
   || run_timeout "$T_NOTES" "test notes $1 update" asc builds test-notes update --build-id "$BUILD_ID" \
     --locale "$1" --whats-new "$2" --output json >/dev/null
 }
-NOTES_STATE="What to Test not set: build $NN not visible in App Store Connect yet (the text is below)"
+NOTES_SET=""
+NOTES_MISSING=""
 if [ -n "$BUILD_ID" ]; then
-  set_notes fr-FR "$FR_NOTES" || fail "What to Test fr-FR failed for build $NN"
-  set_notes en-GB "$EN_NOTES" || fail "What to Test en-GB failed for build $NN"
-  NOTES_STATE="What to Test fr-FR + en-GB"
-  log "11. What to Test set in fr-FR and en-GB"
+  if set_notes fr-FR "$FR_NOTES"; then NOTES_SET="fr-FR"; else NOTES_MISSING="fr-FR"; fi
+  if set_notes en-GB "$EN_NOTES"; then NOTES_SET="${NOTES_SET:+$NOTES_SET + }en-GB"
+  else NOTES_MISSING="${NOTES_MISSING:+$NOTES_MISSING + }en-GB"; fi
+  NOTES_WHY="the write failed, see the log"
 else
-  log "11. $NOTES_STATE"
+  NOTES_MISSING="fr-FR + en-GB"
+  NOTES_WHY="build $NN could not be read from App Store Connect"
 fi
+NOTES_STATE="set in ${NOTES_SET:-no locale}"
+if [ -n "$NOTES_MISSING" ]; then
+  NOTES_STATE="**MISSING in $NOTES_MISSING** ($NOTES_WHY; the text is below), $NOTES_STATE"
+fi
+log "11. What to Test: $NOTES_STATE"
 
 # --- ASC state for the summary ------------------------------------------------
 STATE=$(printf '%s' "$INFO" | jq -r '.data.attributes.processingState // "unknown"' 2>/dev/null || echo unknown)
@@ -806,7 +830,7 @@ if [ -n "$BUILD_ID" ]; then
   BUILD_GROUPS=$(run_timeout "$T_READ" "asc builds groups list" asc builds groups list --build-id "$BUILD_ID" \
     --output json 2>>"$LOG" | jq -r '[.groups[]? | "\(.name) (\(.type))"] | join(", ")' || echo "unread")
 fi
-ASC_STATE="build $NN ${STATE:-unknown}, groups: ${BUILD_GROUPS:-none}, $NOTES_STATE"
+ASC_STATE="build $NN ${STATE:-unknown}, groups: ${BUILD_GROUPS:-none}"
 case "$BUILD_GROUPS" in *"(external)"*) ASC_STATE="$ASC_STATE. WARNING: an external group has it; this script added none" ;; esac
 
 if [ "$PROCESSED" -eq 1 ]; then
