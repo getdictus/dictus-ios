@@ -1,0 +1,71 @@
+Run 1 (seconds from the first write)
+   0.000  APP  writes AirPods Pro
+   0.057  APP  recording, no audio, no waveformUpdate
+   0.057  KBD  statusChanged
+   0.068  KBD  draws AirPods Pro
+   0.082  KBD  overlay shown
+   2.176  APP  writes iPhone
+   2.245  KBD  draws iPhone
+   3.234  APP  writes AirPods Pro
+   3.245  KBD  draws AirPods Pro
+   4.328  APP  writes none
+   4.345  KBD  draws none
+   5.316  APP  writes AirPods Pro
+   5.380  KBD  draws AirPods Pro
+   6.991  APP  writes iPhone
+   6.992  APP  writes AirPods Pro
+   8.440  APP  writes none
+   8.513  KBD  draws none
+  12.694  APP  writes AirPods Pro
+  12.695  APP  writes iPhone
+  12.696  KBD  draws AirPods Pro
+  12.696  APP  writes AirPods Pro
+  12.697  APP  writes none
+  12.697  KBD  draws none
+  14.594  APP  writes AirPods Pro
+  14.612  KBD  draws AirPods Pro
+  15.684  APP  heartbeat stopped
+  15.686  APP  writes iPhone
+  15.812  KBD  draws iPhone
+  19.097  KBD  overlay gone
+  19.104  KBD  statusChanged
+  19.993  KBD  statusChanged
+  22.121  APP  end
+
+Run 2 (seconds from the first write)
+   0.000  APP  writes AirPods Pro
+   0.017  KBD  statusChanged
+   0.017  APP  recording, no audio, no waveformUpdate
+   0.021  KBD  draws AirPods Pro
+   0.024  KBD  overlay shown
+   2.150  APP  writes iPhone
+   2.298  KBD  draws iPhone
+   3.093  APP  writes AirPods Pro
+   3.096  KBD  draws AirPods Pro
+   4.342  APP  writes none
+   4.698  KBD  draws none
+   5.498  APP  writes AirPods Pro
+   5.513  KBD  draws AirPods Pro
+   6.388  APP  writes iPhone
+   6.430  KBD  draws iPhone
+   7.067  APP  writes AirPods Pro
+   7.096  KBD  draws AirPods Pro
+   8.095  APP  writes none
+   8.097  KBD  draws none
+   9.997  APP  writes AirPods Pro
+  10.013  KBD  draws AirPods Pro
+  10.639  APP  writes iPhone
+  10.647  KBD  draws iPhone
+  11.998  APP  writes AirPods Pro
+  12.047  KBD  draws AirPods Pro
+  12.634  APP  writes none
+  12.647  KBD  draws none
+  13.937  APP  writes AirPods Pro
+  13.947  KBD  draws AirPods Pro
+  15.289  APP  heartbeat stopped
+  15.290  APP  writes iPhone
+  15.298  KBD  draws iPhone
+  20.039  KBD  overlay gone
+  20.046  KBD  statusChanged
+  20.049  KBD  statusChanged
+  22.168  APP  end

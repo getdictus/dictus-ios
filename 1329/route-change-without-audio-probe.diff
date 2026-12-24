@@ -1,0 +1,112 @@
+diff --git a/DictusApp/DictationCoordinator+StageWatchdog.swift b/DictusApp/DictationCoordinator+StageWatchdog.swift
+index 353d0222..8ff81df8 100644
+--- a/DictusApp/DictationCoordinator+StageWatchdog.swift
++++ b/DictusApp/DictationCoordinator+StageWatchdog.swift
+@@ -220,6 +220,8 @@ extension DictationCoordinator {
+         case "stuckTranscription":
+             enterTranscription(audioSeconds: 19)
+             endStuckStage()
++        case "micProbe":
++            playMicProbe()
+         case "slowTranscription":
+             playSlowTranscriptionAfterInterruption()
+         default:
+@@ -236,6 +238,30 @@ extension DictationCoordinator {
+     /// keyboard back to the front; then a last engine heartbeat and `.transcribing` for 15 s; then the keyboard
+     /// hand-off of a fixed sentence. A background task keeps the simulator from
+     /// suspending the app meanwhile.
++    private func playMicProbe() {
++        let task = UIApplication.shared.beginBackgroundTask(withName: "MicProbe")
++        let start = 8.0
++        func at(_ delay: Double, _ run: @escaping () -> Void) {
++            DispatchQueue.main.asyncAfter(deadline: .now() + start + delay, execute: run)
++        }
++        func change(_ name: String?) {
++            MicProbe.log("APP writes \(name ?? "none")")
++            audioEngine.microphoneInUse = name
++        }
++        at(0) { [self] in
++            StageHeartbeat.writeToAppGroup()
++            change("AirPods Pro")
++            updateStatus(.recording)
++            MicProbe.log("APP recording, no audio, no waveformUpdate")
++        }
++        for beat in 1...15 { at(Double(beat)) { StageHeartbeat.writeToAppGroup() } }
++        let names: [String?] = ["iPhone", "AirPods Pro", nil, "AirPods Pro"]
++        for step in 0..<12 { at(2.03 + Double(step) * 1.07) { change(names[step % 4]) } }
++        // The audio stops: the last heartbeat was at 15 s.
++        at(15.5) { MicProbe.log("APP heartbeat stopped"); change("iPhone") }
++        at(21.5) { MicProbe.log("APP end"); UIApplication.shared.endBackgroundTask(task) }
++    }
++
+     private func playSlowTranscriptionAfterInterruption() {
+         let task = UIApplication.shared.beginBackgroundTask(withName: "DictusDebugSlowTranscription")
+         DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [self] in
+diff --git a/DictusCore/Sources/DictusCore/MicrophoneInUse.swift b/DictusCore/Sources/DictusCore/MicrophoneInUse.swift
+index bb9d9c16..c1b6f48a 100644
+--- a/DictusCore/Sources/DictusCore/MicrophoneInUse.swift
++++ b/DictusCore/Sources/DictusCore/MicrophoneInUse.swift
+@@ -32,3 +32,20 @@ public enum MicrophoneInUse {
+         defaults.string(forKey: SharedKeys.microphoneInUse)
+     }
+ }
++
++/// LOCAL PROBE, never committed.
++public enum MicProbe {
++    public static var last: String? = "unset"
++    public static func log(_ line: String) {
++        guard let url = AppGroup.containerURL?.appendingPathComponent("mic-probe.log") else { return }
++        let text = String(format: "%.4f %@\n", Date().timeIntervalSince1970, line)
++        let fd = open(url.path, O_WRONLY | O_APPEND | O_CREAT, 0o644)
++        guard fd >= 0 else { return }
++        _ = text.withCString { write(fd, $0, strlen($0)) }
++        close(fd)
++    }
++    public static func read(_ name: String?) -> String? {
++        if name != last { last = name; log("KBD draws \(name ?? "none")") }
++        return name
++    }
++}
+diff --git a/DictusKeyboard/KeyboardState.swift b/DictusKeyboard/KeyboardState.swift
+index a876e460..d54e35be 100644
+--- a/DictusKeyboard/KeyboardState.swift
++++ b/DictusKeyboard/KeyboardState.swift
+@@ -418,6 +418,7 @@ class KeyboardState: ObservableObject {
+             for: DarwinNotificationName.statusChanged
+         ) { [weak self] in
+             DispatchQueue.main.async {
++                MicProbe.log("KBD statusChanged")
+                 self?.logProbe("receivedDarwinStatusChanged")
+                 self?.refreshFromDefaults()
+             }
+@@ -440,6 +441,7 @@ class KeyboardState: ObservableObject {
+             for: DarwinNotificationName.waveformUpdate
+         ) { [weak self] in
+             DispatchQueue.main.async {
++                MicProbe.log("KBD waveformUpdate")
+                 self?.readWaveformData()
+             }
+         }
+diff --git a/DictusKeyboard/Views/RecordingOverlay.swift b/DictusKeyboard/Views/RecordingOverlay.swift
+index 5295dce9..a1260540 100644
+--- a/DictusKeyboard/Views/RecordingOverlay.swift
++++ b/DictusKeyboard/Views/RecordingOverlay.swift
+@@ -106,7 +106,9 @@ struct RecordingOverlay: View {
+             footer
+         }
+         .background(Color.clear)
++        .onDisappear { MicProbe.log("KBD overlay gone") }
+         .onAppear {
++            MicProbe.log("KBD overlay shown")
+             PersistentLog.log(.diagnosticProbe(
+                 component: "RecordingOverlay",
+                 instanceID: instanceID,
+@@ -306,7 +308,7 @@ struct RecordingOverlay: View {
+ 
+     /// Read at each frame while recording, with or without a `waveformUpdate` from DictusApp:
+     /// this view observes `waveformDriver`, whose display link publishes at every tick.
+-    private var microphoneName: String? { MicrophoneInUse.current(in: AppGroup.defaults) }
++    private var microphoneName: String? { MicProbe.read(MicrophoneInUse.current(in: AppGroup.defaults)) }
+ 
+     // MARK: - Helpers
+ 

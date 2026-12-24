@@ -1,0 +1,6 @@
+Test Case '-[DictusCoreTests.MicrophoneInUseTests testTheKeyboardResetRemovesTheName]' started.
+Test Case '-[DictusCoreTests.MicrophoneInUseTests testTheKeyboardResetRemovesTheName]' passed (0.001 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.003) seconds
+Test Case '-[DictusAppTests.AudioInputPortNameTests testLaunchRemovesTheMicrophoneNameOfAKilledRecording]' started.
+Test Case '-[DictusAppTests.AudioInputPortNameTests testLaunchRemovesTheMicrophoneNameOfAKilledRecording]' passed (0.022 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.022 (0.031) seconds
