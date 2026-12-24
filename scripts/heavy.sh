@@ -1,0 +1,200 @@
+#!/bin/bash
+# heavy.sh — run one heavy command at a time on this Mac, whatever the checkout.
+#
+#   scripts/heavy.sh -- xcodebuild build ...
+#
+# Waits for the machine-wide lock, runs the command, returns its exit code. The wait is a
+# flock(2) taken with macOS's own /usr/bin/lockf: the kernel wakes the next caller when the
+# holder ends, even by kill -9. Only this script keeps the lock open, so a build server or
+# a simulator that the command leaves behind does not hold it.
+#
+#   HEAVY_LOCK_FILE        the lock file                      /tmp/dictus-heavy.lock
+#   HEAVY_WAIT_SECS        longest total wait                 1800
+#   HEAVY_LEGACY_LOCK_DIR  the older mkdir lock, see below    /tmp/swipe-xcode.lock
+#
+# Exit codes: the command's own; 75 when the wait ran out (command not started); 64 for a
+# usage error; 73 when the lock cannot be created; 126 or 127 when the command cannot start.
+#
+# Nested calls run at once: the command gets HEAVY_LOCK_HELD, which counts only while the
+# lock is really held under that same value. A stale one takes the lock like any caller.
+#
+# Transition: older sessions still take /tmp/swipe-xcode.lock with mkdir. This script takes
+# it too, after its own lock, and removes it at the end. It never removes one that it did
+# not make. mkdir has no wake-up, so that wait alone is a one-second poll. A session that
+# made the directory by hand sets HEAVY_LEGACY_LOCK_DIR= (empty) or it waits for itself.
+# Once nobody uses the directory, delete the parts marked "legacy".
+#
+# It does not look at memory or simulators, nor see a build started without a lock.
+set -uo pipefail
+
+say() { echo "heavy.sh: $*" >&2; }
+
+[ "${1:-}" != "--" ] || shift
+if [ $# -eq 0 ]; then
+  say "usage: scripts/heavy.sh -- <command> [args...]"
+  exit 64
+fi
+
+lock_file="${HEAVY_LOCK_FILE:-/tmp/dictus-heavy.lock}"
+legacy_dir="${HEAVY_LEGACY_LOCK_DIR-/tmp/swipe-xcode.lock}"
+wait_secs="${HEAVY_WAIT_SECS:-1800}"
+if ! [[ "$wait_secs" =~ ^[0-9]{1,8}$ ]]; then
+  say "HEAVY_WAIT_SECS=$wait_secs is not a whole number of seconds"
+  exit 64
+fi
+wait_secs=$((10#$wait_secs))
+deadline=$((SECONDS + wait_secs))
+
+started_at() { LC_ALL=C ps -o lstart= -p "$1" 2>/dev/null; }
+
+# The lock file holds one line about its holder. Name and directory only: a full command
+# line can carry a secret.
+token="" cmd_pid="" cmd_started="" since="" name="" dir=""
+read_record() {
+  token="" cmd_pid="" cmd_started="" since="" name="" dir=""
+  IFS='|' read -r token cmd_pid cmd_started since name dir <"$lock_file" || true
+}
+holder() {
+  read_record
+  if [[ "$since" =~ ^[0-9]+$ ]]; then
+    echo "$name in $dir, since $(date -r "$since" +%T) ($(($(date +%s) - since))s ago)"
+  else
+    echo "a process that has not said its name yet"
+  fi
+}
+
+remaining() { echo $((deadline > SECONDS ? deadline - SECONDS : 0)); }
+give_up() {
+  say "gave up after ${wait_secs}s (HEAVY_WAIT_SECS), command not started. Held by $1"
+  exit 75
+}
+
+# In the background plus `wait`, so that a signal ends the wait at once.
+helper=""
+run_helper() {
+  "$@" &
+  helper=$!
+  wait "$helper"
+  local rc=$?
+  helper=""
+  return "$rc"
+}
+stop_waiting() {
+  [ -z "$helper" ] || kill "$helper" 2>/dev/null
+  exit "$1"
+}
+trap 'stop_waiting 129' HUP
+trap 'stop_waiting 130' INT
+trap 'stop_waiting 143' TERM
+
+# 1. The lock.
+if ! { exec 9>>"$lock_file"; } 2>/dev/null; then
+  say "cannot open the lock file $lock_file"
+  exit 73
+fi
+if ! lockf -s -t 0 9; then
+  read_record
+  if [ -n "$token" ] && [ "$token" = "${HEAVY_LOCK_HELD:-}" ]; then
+    exec 9>&-
+    trap - HUP INT TERM
+    exec "$@"
+  fi
+  left=$(remaining)
+  [ "$left" -gt 0 ] || give_up "$(holder)"
+  say "waiting up to ${left}s for $(holder)"
+  run_helper lockf -s -t "$left" 9 || give_up "$(holder)"
+fi
+
+# 2. A record still there means that the last holder was killed before it could clean up.
+# Its command may have survived it: wait for that too, unless it is what called us.
+read_record
+if [ -n "$cmd_pid" ] && [ "$token" != "${HEAVY_LOCK_HELD:-}" ]; then
+  told=""
+  while [ -n "$cmd_started" ] && [ "$(started_at "$cmd_pid")" = "$cmd_started" ]; do
+    [ "$(remaining)" -gt 0 ] || give_up "$(holder): its heavy.sh was killed, pid $cmd_pid still runs"
+    [ -n "$told" ] || say "waiting for pid $cmd_pid, left running by a killed heavy.sh: $(holder)"
+    told=1
+    run_helper sleep 1 9>&-
+  done
+fi
+
+HEAVY_LOCK_HELD="$$.$(date +%s).$RANDOM"
+export HEAVY_LOCK_HELD
+since=$(date +%s)
+write_record() { # command pid, its start time
+  printf '%s|%s|%s|%s|%s|%s\n' \
+    "$HEAVY_LOCK_HELD" "$1" "$2" "$since" "$label" "$PWD" >"$lock_file"
+}
+label=$(basename -- "$1")
+write_record "" ""
+
+# 3. legacy: the mkdir lock.
+legacy_mine=""
+release() {
+  if [ -n "$legacy_mine" ]; then
+    rm -f "$legacy_dir/heavy.sh"
+    rmdir "$legacy_dir" 2>/dev/null
+  fi
+  : >"$lock_file"
+}
+trap release EXIT
+legacy_holder() {
+  local made
+  made=$(stat -f %m "$legacy_dir" 2>/dev/null) || made=$(date +%s)
+  echo "$legacy_dir, made at $(date -r "$made" +%T) ($(($(date +%s) - made))s ago):" \
+    "$(cat "$legacy_dir"/* 2>/dev/null | head -1 | tr -cd '[:print:]' | cut -c1-80)"
+}
+if [ -n "$legacy_dir" ]; then
+  told=""
+  until mkdir "$legacy_dir" 2>/dev/null; do
+    # Ours, from a heavy.sh killed under the lock that we now hold: nobody owns it.
+    if [ "$(head -1 "$legacy_dir/heavy.sh" 2>/dev/null)" = "$lock_file" ]; then
+      rm -f "$legacy_dir/heavy.sh"
+      rmdir "$legacy_dir" 2>/dev/null && continue
+    fi
+    if [ ! -d "$legacy_dir" ] && [ ! -w "$(dirname "$legacy_dir")" ]; then
+      say "cannot create $legacy_dir"
+      exit 73
+    fi
+    [ "$(remaining)" -gt 0 ] || give_up "$(legacy_holder)"
+    [ -n "$told" ] || say "waiting up to $(remaining)s for $(legacy_holder)." \
+      "If you made it yourself: HEAVY_LEGACY_LOCK_DIR= scripts/heavy.sh ..."
+    told=1
+    run_helper sleep 1 9>&-
+  done
+  legacy_mine=1
+  printf '%s\n%s in %s, pid %s\n' "$lock_file" "$label" "$PWD" "$$" >"$legacy_dir/heavy.sh"
+fi
+
+# 4. The command. A terminal already sends Ctrl-C to it: passing it on would deliver it twice.
+child="" pending="" interrupted=""
+from_terminal() {
+  local pgid tpgid
+  read -r pgid tpgid < <(ps -o pgid=,tpgid= -p $$)
+  [ "$pgid" = "$tpgid" ]
+}
+pass_on() {
+  interrupted=1
+  if [ -z "$child" ]; then
+    pending=$1
+  elif [ "$1" != INT ] || ! from_terminal; then
+    kill -s "$1" "$child" 2>/dev/null
+  fi
+}
+for signal in HUP INT TERM; do trap "pass_on $signal" "$signal"; done
+
+# bash makes a background command ignore Ctrl-C and cannot undo it; perl can.
+# shellcheck disable=SC2016
+perl -e '$SIG{INT} = $SIG{QUIT} = "DEFAULT"; exec { $ARGV[0] } @ARGV;
+  print STDERR "heavy.sh: $ARGV[0]: $!\n"; exit($!{ENOENT} ? 127 : 126)' -- "$@" <&0 9>&- &
+child=$!
+write_record "$child" "$(started_at "$child")"
+[ -z "$pending" ] || kill -s "$pending" "$child" 2>/dev/null
+
+while :; do
+  interrupted=""
+  wait "$child" 2>/dev/null
+  rc=$?
+  [ -n "$interrupted" ] || break
+done
+exit "$rc"
