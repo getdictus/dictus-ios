@@ -15,6 +15,7 @@
 - `dictation.download-prompt`: Without a model, Home asks to download one instead of offering a dictation.
 - `dictation.from-widget`: A dictation started from the widget opens the same in-app recording.
 - `dictation.microphone`: Réglages → Transcription → « Micro » (`settings.microphone`, #1287) picks the microphone of every dictation, in the app and from the keyboard: « Automatique » (default, the route iOS picks), the device's own name (« iPhone », the built-in microphone even in CarPlay) or « Bluetooth » (AirPods, headset or car in HFP, for one dictation only). A caption under the picker describes the chosen mode. App Group key `dictus.audioInputPreference`.
+- `dictation.hesitations` (#1376): Hesitation sounds (« euh », « heu », « hum », « hm », « mmh », "uh", "um", "erm", lengthened or not) never reach the text of a French or English dictation, in the app and from the keyboard, with every model, polish on or off, no switch. The comma, space and capital around them are repaired. « ben », « bah », « hein », « bon », « voilà », "like" stay. A dictation made only of these sounds is refused like silence. Order in `DictationCoordinator`: engine → non-speech markers → custom vocabulary → numbers in digits → hesitations → polish or hand-off.
 
 ## How to get to it (user POV)
 
@@ -33,6 +34,8 @@ argent run describe --udid <udid>      # without a model: « Télécharger un mo
 With a model installed (see `models.transcription`), `.claude/skills/verify-dictus-ios/scripts/drive.sh tap-id home.newDictation` (or `tap-label "Nouvelle dictée"`) opens the recording screen and `.claude/skills/verify-dictus-ios/scripts/drive.sh tap-label "Arrêter l'enregistrement"` stops it — only when the task accepts recording the Mac's microphone.
 
 The microphone setting: `drive.sh tab Réglages`, `drive.sh tap-id settings.microphone` opens the menu (its rows are not reachable by label; on an iPhone 17 they sit at y 407, 450, 491). To set a mode without the menu: `drive.sh set-default dictus.audioInputPreference -string <automatic|iPhone|bluetooth>`. Every dictation logs `audioSessionConfigured … purpose=dictation microphone=<mode> requestedInput=<port|none> route=<input>`; Bluetooth adds `diagnosticProbe … instanceID=microphone action=requestedInputWait … route=BluetoothHFP` once the link is up.
+
+**Hesitations without the room** (`dictation.hesitations`, run on 2026-12-24 with Cohere Nano, which keeps every « euh »; Parakeet drops most of them itself, so it proves little). A Debug build replaces the recording with a clip (44-byte header, 16 kHz mono s16le) given on the launch line: `-DictusDebugInjectAudio <wav>`. Make one with `say -v Thomas "Euh, je voudrais, euh, un petit café, euh, peut-être demain. Bon, voilà, euh, c'est tout."`, start and stop a dictation from Home, and read « Dernière transcription »: « Je voudrais, un petit café, peut-être demain. Bon, voilà, c'est tout. » The log shows `component=InjectedAudio … action=replaced`; it never prints the text.
 
 ## Gotchas
 
