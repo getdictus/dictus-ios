@@ -1166,22 +1166,29 @@ final internal class GiellaKeyboardView: UIView,
         }
 
         if let active = activeKey {
-            typeOnLanding(active)
+            typePending(active)
             activeKey = nil
         }
 
         handleTouches(touches)
     }
 
-    /// Types `active`, the key pending when another finger lands, if it is typed on lift.
-    private func typeOnLanding(_ active: ActiveKey) {
-        let key = active.key
-        if key.type.triggersOnTouchUp {
-            if let delegate = delegate {
-                lastTriggerPoint = active.point
-                lastTriggerSlid = active.slid
-                delegate.didTriggerKey(key)
-            }
+    /// Types `active`, the pending key, if it is typed on lift: its finger lifted, or another
+    /// finger landed. Both ways read the flick, so a two-symbol key flicked down types its upper
+    /// symbol when the next finger lands first too (#1354).
+    private func typePending(_ active: ActiveKey) {
+        guard active.key.type.triggersOnTouchUp else { return }
+        if let cell = collectionView.cellForItem(at: active.indexPath) as? KeyCell,
+            let swipeKeyView = cell.keyView,
+            swipeKeyView.isSwipeKey,
+            swipeKeyView.percentageAlternative > 0.5 {
+            // A swiped key is not read from where it was touched (#1011).
+            lastTriggerPoint = nil
+            delegate?.didSwipeKey(active.key)
+        } else {
+            lastTriggerPoint = active.point
+            lastTriggerSlid = active.slid
+            delegate?.didTriggerKey(active.key)
         }
     }
 
@@ -1199,7 +1206,7 @@ final internal class GiellaKeyboardView: UIView,
             // is read: typing a letter can turn the shifted page back to lower case.
             if let earlier = activeKey,
                earlier.pending.isTyped(byLandingOf: touch) {
-                typeOnLanding(earlier)
+                typePending(earlier)
                 if earlier.key.type.triggersOnTouchUp {
                     typedOnLanding.record(earlier.key.type, typedFor: earlier.touch)
                 }
@@ -1471,20 +1478,7 @@ final internal class GiellaKeyboardView: UIView,
         // the first thumb after the second landed and typed its key, leaves it pending (#1089).
         guard let active = activeKey, active.pending.isTyped(byLifting: touches) else { return }
 
-        if active.key.type.triggersOnTouchUp {
-            if let cell = collectionView.cellForItem(at: active.indexPath) as? KeyCell,
-                let swipeKeyView = cell.keyView,
-                swipeKeyView.isSwipeKey,
-                swipeKeyView.percentageAlternative > 0.5 {
-                // A swiped key is not read from where it was touched (#1011).
-                lastTriggerPoint = nil
-                delegate?.didSwipeKey(active.key)
-            } else {
-                lastTriggerPoint = active.point
-                lastTriggerSlid = active.slid
-                delegate?.didTriggerKey(active.key)
-            }
-        }
+        typePending(active)
         activeKey = nil
     }
 
