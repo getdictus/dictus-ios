@@ -257,21 +257,26 @@ struct HistoryView: View {
             if columnSelection != nil {
                 // The iPad's column groups by day (#1347); its cards then give the time.
                 ForEach(HistoryDay.days(of: visibleRecords)) { day in
-                    Section {
-                        rows(day.records)
-                    } header: {
-                        Text(day.title(now: today))
-                            .font(.dictusBody.weight(.semibold))
-                            .foregroundColor(.secondary)
-                            .textCase(nil)
-                    }
-                    .listSectionSeparator(.hidden)
+                    dayHeading(day)
+                    rows(day.records)
                 }
             } else {
                 rows(visibleRecords)
             }
         }
         .proFeatureContent(isAvailable: isAvailable)
+    }
+
+    /// WHY a row and not a `Section` header: a plain list pins its headers, and a pinned one is
+    /// drawn over the card scrolling under it, since this list has no background to hide it.
+    private func dayHeading(_ day: HistoryDay) -> some View {
+        Text(day.title(now: today))
+            .font(.dictusBody.weight(.semibold))
+            .foregroundColor(.secondary)
+            .accessibilityAddTraits(.isHeader)
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: 18, leading: 16, bottom: 4, trailing: 16))
     }
 
     private func rows(_ records: [TranscriptionRecord]) -> some View {
