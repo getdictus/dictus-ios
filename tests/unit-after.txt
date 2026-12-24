@@ -1,0 +1,27 @@
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.569 (0.571) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.138 (0.139) seconds
+	 Executed 20 tests, with 0 failures (0 unexpected) in 2.557 (2.563) seconds
+	 Executed 20 tests, with 0 failures (0 unexpected) in 2.557 (2.564) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.851 (0.851) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.999 (1.001) seconds
+** TEST SUCCEEDED **
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testACancelOnTheLatestRequestPublishesIdle]' passed (0.111 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testALateCancelEndsA1AndPublishesOnlyRequestedForA2]' passed (0.027 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testAMicTapDuringTheReleaseIsNotOverwrittenByIdle]' passed (0.320 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testATapTheKeyboardGaveUpOnStillEndsOnIdle]' passed (0.271 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testWithoutATapTheReleaseStillEndsOnIdle]' passed (0.260 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testACancelledParkedStartIsStillDropped]' passed (0.253 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testANotificationWithNoStartWaitingStillBeginsASession]' passed (0.025 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testAParkedStartTheKeyboardStoppedWaitingForIsStillDropped]' passed (0.242 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testTheFirstTapAfterTheIdleReleaseRecords]' passed (0.226 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testTheLateNotificationDoesNotAbandonAStartWaitingForItsMicrophone]' passed (0.253 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testACancelAfterAnEarlySignalReleasesTheDeferredAlert]' passed (0.056 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testACancelWithoutAnEarlySignalReleasesNothing]' passed (0.050 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testANewerDictationDropsTheFinalPost]' passed (0.050 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalParksThePillWithoutAnEnding]' passed (0.050 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalThenARefusalAlertsAndPutsThePolishedTextOnTheCard]' passed (0.073 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalThenTheDocumentComesBackShowsTheOrdinaryDone]' passed (0.060 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalWithAnotherTokenIsIgnored]' passed (0.051 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testTheWatchdogAfterAnEarlySignalReleasesTheDeferredAlert]' passed (0.049 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testWithoutAnEarlySignalARefusalAlertsAsBefore]' passed (0.070 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testWithoutAnEarlySignalAnInsertionShowsTheOrdinaryDone]' passed (0.060 seconds).

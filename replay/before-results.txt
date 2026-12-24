@@ -1,0 +1,12 @@
+slow-1: LOST keyboardDroppedToIdle=yes tapDelay=0.8s ownMs=85 addedMs=2000 shared=requested
+natural-1: RECORDED keyboardDroppedToIdle=no tapDelay=0s ownMs=74 addedMs=0 shared=ready
+natural-2: RECORDED keyboardDroppedToIdle=no tapDelay=0s ownMs=179 addedMs=0 shared=ready
+slow-2: RECORDED keyboardDroppedToIdle=no tapDelay=1.6s ownMs=81 addedMs=2000 shared=ready
+slow-3: RECORDED keyboardDroppedToIdle=yes tapDelay=0.4s ownMs=42 addedMs=2000 shared=requested
+slow-4: LOST keyboardDroppedToIdle=yes tapDelay=0.8s ownMs=83 addedMs=2000 shared=requested
+slow-5: LOST keyboardDroppedToIdle=yes tapDelay=1.1s ownMs=77 addedMs=2000 shared=requested
+mid-1: LOST keyboardDroppedToIdle=yes tapDelay=0s ownMs=83 addedMs=700 shared=requested
+mid-2: LOST keyboardDroppedToIdle=yes tapDelay=0s ownMs=80 addedMs=700 shared=requested
+mid-3: LOST keyboardDroppedToIdle=yes tapDelay=0s ownMs=85 addedMs=700 shared=requested
+natural-3: RECORDED keyboardDroppedToIdle=no tapDelay=0s ownMs=181 addedMs=0 shared=ready
+natural-4: RECORDED keyboardDroppedToIdle=no tapDelay=0s ownMs=77 addedMs=0 shared=ready

@@ -1,0 +1,27 @@
+Dictus simulator smoke test
+commit: cd9060e4 (fix/1381-mic-tap-during-release)
+xcode: Xcode 27.3 Build version 27C47 
+frontmost app at start: loginwindow
+[21:58:10] step 1 device
+created device Dictus Smoke 1381 89E9A293-EF5C-4224-B43C-B140EEDD04CB
+device: Dictus Smoke 1381 89E9A293-EF5C-4224-B43C-B140EEDD04CB (iOS-26-5 iPhone-17)
+[21:58:36] step 2 build
+[21:59:13] step 3 install and launch
+launched com.pivi.dictus pid 2421
+[21:59:18] step 4 liveness
+pid 2421 alive, appLaunched logged
+[21:59:20] step 5 navigation
+intro -> language -> intro
+[21:59:30] step 6 full access
+[22:00:00] step 7 select the Dictus keyboard
+DictusApp terminated: the mic tap will cold-start it
+[22:00:24] step 8 tap the mic
+[22:00:28] step 9 assert the no-model failure
+chain at log lines: tap 81, app launch 95, cold start 112, app failure 120, keyboard failure 115
+[22:00:32] step 10 evidence
+screenshots: <scratch>/out-smoke/20261224-215809-cd9060e4/keyboard.png <scratch>/out-smoke/20261224-215809-cd9060e4/final.png
+evidence: <scratch>/out-smoke/20261224-215809-cd9060e4/evidence.log
+[22:00:34] step 11 cleanup
+frontmost app at end: loginwindow
+artifacts: <scratch>/out-smoke/20261224-215809-cd9060e4
+SMOKE PASS commit=cd9060e4 device=89E9A293-EF5C-4224-B43C-B140EEDD04CB runtime=iOS-26-5 iPhone-17

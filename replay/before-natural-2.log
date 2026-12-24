@@ -1,0 +1,52 @@
+# audio session, ms clock
+21:43:13.722 [74341] engine start faked, microphone not opened
+21:43:24.634 [74341] release begins
+21:43:24.634 tap sent
+21:43:24.813 [74341] release ends ownMs=179 addedMs=0 shared=ready
+21:43:26.172 [74341] engine start faked, microphone not opened
+# App Group log
+[2026-12-24T20:43:12Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-24T20:43:12Z] DEBUG   [audio] <APP> engineDarwinStartReceived appState=2 engineRunning=false
+[2026-12-24T20:43:12Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-24T20:43:12Z] WARNING [dictation] <APP> dictationDeferred reason=no engine running, appState=2
+[2026-12-24T20:43:12Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+[2026-12-24T20:43:13Z] WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=523 status=requested
+[2026-12-24T20:43:13Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=false isEngineDead=true hasBeenActive=true
+[2026-12-24T20:43:13Z] INFO    [lifecycle] <APP> coldStartFlagSet active=true context=engine dead
+[2026-12-24T20:43:13Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-24T20:43:13Z] WARNING [dictation] <APP> dictationDeferred reason=cold start deferred to didBecomeActive, appState=1
+[2026-12-24T20:43:13Z] INFO    [lifecycle] <APP> coldStartRetry keyboardStatus=requested
+[2026-12-24T20:43:13Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-24T20:43:13Z] INFO    [audio] <APP> audioEngineStarted
+[2026-12-24T20:43:13Z] INFO    [dictation] <KBD> statusChanged from=requested to=recording source=keyboardState
+[2026-12-24T20:43:13Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2026-12-24T20:43:13Z] INFO    [audio] <APP> audioEngineStarted
+[2026-12-24T20:43:14Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=42E9E26A action=viewDidDisappear details=animated=false memMB=42 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=true kbAppear=2 appPhase=active appPhaseAgeMs=348 coldStart=true
+[2026-12-24T20:43:14Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=8E19EF09 action=viewWillAppear_entry details=animated=false status=recording storedStatus=recording coldStart=true inputBounds=402x874 hostingConst=268.0 heightConst=268.0 memMB=42
+[2026-12-24T20:43:22Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-24T20:43:22Z] INFO    [dictation] <KBD> statusChanged from=recording to=transcribing source=keyboardState
+[2026-12-24T20:43:24Z] INFO    [transcription] <APP> polishHandoff step=handedOff outcome=raw chars=61
+[2026-12-24T20:43:24Z] INFO    [transcription] <KBD> polishHandoff step=claimed outcome=pending chars=61
+[2026-12-24T20:43:24Z] DEBUG   [keyboard] <KBD> keyboardTextInserted
+[2026-12-24T20:43:24Z] INFO    [dictation] <KBD> statusChanged from=transcribing to=idle source=keyboardState
+[2026-12-24T20:43:24Z] INFO    [audio] <APP> warmStateReleased idleSeconds=2 reason=immediately-handoff
+[2026-12-24T20:43:24Z] INFO    [transcription] <APP> polishHandoff step=finished outcome=inserted chars=62
+[2026-12-24T20:43:24Z] INFO    [dictation] <APP> statusChanged from=ready to=idle source=coordinator
+[2026-12-24T20:43:24Z] INFO    [lifecycle] <APP> liveActivityEnded reason=warmStateReleased
+[2026-12-24T20:43:25Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-24T20:43:25Z] DEBUG   [audio] <APP> engineDarwinStartReceived appState=2 engineRunning=false
+[2026-12-24T20:43:25Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-24T20:43:25Z] WARNING [dictation] <APP> dictationDeferred reason=no engine running, appState=2
+[2026-12-24T20:43:25Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+[2026-12-24T20:43:25Z] WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=523 status=requested
+[2026-12-24T20:43:25Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=false isEngineDead=true hasBeenActive=true
+[2026-12-24T20:43:25Z] INFO    [lifecycle] <APP> coldStartFlagSet active=true context=engine dead
+[2026-12-24T20:43:25Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-24T20:43:25Z] WARNING [dictation] <APP> dictationDeferred reason=cold start deferred to didBecomeActive, appState=1
+[2026-12-24T20:43:26Z] INFO    [lifecycle] <APP> coldStartRetry keyboardStatus=requested
+[2026-12-24T20:43:26Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-24T20:43:26Z] INFO    [audio] <APP> audioEngineStarted
+[2026-12-24T20:43:26Z] INFO    [dictation] <KBD> statusChanged from=requested to=recording source=keyboardState
+[2026-12-24T20:43:26Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2026-12-24T20:43:26Z] INFO    [audio] <APP> audioEngineStarted
+[2026-12-24T20:43:26Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=8E19EF09 action=viewDidDisappear details=animated=false memMB=42 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=true kbAppear=2 appPhase=active appPhaseAgeMs=361 coldStart=true

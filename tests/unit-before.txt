@@ -1,0 +1,7 @@
+	 Executed 3 tests, with 2 failures (0 unexpected) in 1.090 (1.092) seconds
+** TEST FAILED **
+DictusAppTests/MicTapDuringReleaseTests.swift:75: error: -[DictusAppTests.MicTapDuringReleaseTests testAMicTapDuringTheReleaseIsNotOverwrittenByIdle] : XCTAssertEqual failed: ("[DictusCore.DictationStatus.idle]") is not equal to ("[DictusCore.DictationStatus.requested]") - never idle: the keyboard would drop A2
+DictusAppTests/MicTapDuringReleaseTests.swift:76: error: -[DictusAppTests.MicTapDuringReleaseTests testAMicTapDuringTheReleaseIsNotOverwrittenByIdle] : XCTAssertEqual failed: ("Optional("idle")") is not equal to ("Optional("requested")")
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testAMicTapDuringTheReleaseIsNotOverwrittenByIdle]' failed (0.465 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testATapTheKeyboardGaveUpOnStillEndsOnIdle]' passed (0.278 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testWithoutATapTheReleaseStillEndsOnIdle]' passed (0.347 seconds).
