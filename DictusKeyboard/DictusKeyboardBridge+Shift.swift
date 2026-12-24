@@ -34,8 +34,8 @@ extension DictusKeyboardBridge {
         // Single tap: toggle between normal and shifted
         switch kbView.page {
         case .normal:
-            kbView.page = .shifted
             isManualShift = true
+            kbView.page = .shifted
         case .shifted:
             kbView.page = .normal
             isManualShift = false

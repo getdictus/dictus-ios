@@ -88,7 +88,30 @@ final internal class GiellaKeyboardView: UIView,
     /// (#1190, `splitPage`).
     private var currentPage: [[KeyDefinition]] {
         if let splitPage, splitPage.page == page { return splitPage.rows }
-        return keyDefinitionsForPage(page)
+        return keyDefinitionsForPage(drawnPage)
+    }
+
+    /// Whether the shifted page is up because the user tapped shift, and not because a sentence
+    /// starts. Set before `page`, whose change redraws the keys.
+    var isManualShift = false {
+        didSet {
+            if isManualShift != oldValue, page == .shifted, drawsPadRows { update() }
+        }
+    }
+
+    /// The page whose keys are drawn. On the docked iPad a capital the keyboard puts there itself
+    /// is for the letters only, as on Apple's (#1355): « à » on the 13"'s number row and « , »
+    /// on every iPad keep their lower symbol, where a tapped shift gives « 0 » and « ? ».
+    private var drawnPage: KeyboardPage {
+        page == .shifted && !isManualShift && drawsPadRows ? .capslock : page
+    }
+
+    /// The page a key draws its state from. Where a caps lock key shows caps lock, shift stays off,
+    /// as on Apple's 11" and 13" (#1355); without one, shift shows both.
+    private func statePage(for key: KeyDefinition) -> KeyboardPage {
+        guard key.type == .shift, page == .capslock,
+              currentPage.contains(where: { $0.contains { $0.type == .caps } }) else { return page }
+        return .normal
     }
 
     private func keyDefinitionsForPage(_ page: KeyboardPage) -> [[KeyDefinition]] {
@@ -323,7 +346,7 @@ final internal class GiellaKeyboardView: UIView,
                     let indexPath = IndexPath(row: row, section: section)
                     if let cell = collectionView.cellForItem(at: indexPath) as? KeyCell {
                         let key = KeyDefinition(type: .input(key: accentKeyLabel, alternate: nil))
-                        cell.configure(page: page, key: key, theme: theme, traits: self.traitCollection,
+                        cell.configure(page: statePage(for: key), key: key, theme: theme, traits: self.traitCollection,
                                        capInsets: capInsets(at: indexPath))
                     }
                     return
@@ -357,7 +380,7 @@ final internal class GiellaKeyboardView: UIView,
                 let indexPath = IndexPath(row: row, section: section)
                 guard let cell = collectionView.cellForItem(at: indexPath) as? KeyCell else { continue }
                 let isPressed = isPressed(indexPath)
-                cell.configure(page: page, key: key, theme: theme, traits: traitCollection,
+                cell.configure(page: statePage(for: key), key: key, theme: theme, traits: traitCollection,
                                returnKey: appearance, capInsets: capInsets(at: indexPath),
                                tallReturn: tallReturn(at: indexPath))
                 cell.keyView?.active = isPressed
@@ -818,7 +841,7 @@ final internal class GiellaKeyboardView: UIView,
         let size = collectionView.bounds.size
         // The rows are part of the key: the number row (#331) moves every letter down. So is the
         // page: in a URL field the iPad's shifted page has a shorter space bar (#1354).
-        if let cache = spatialKeysCache, cache.size == size, cache.rows == currentPage.count, cache.page == page,
+        if let cache = spatialKeysCache, cache.size == size, cache.rows == currentPage.count, cache.page == drawnPage,
            cache.plane == planeGeometry { return cache.keys }
         let keys: SpatialDecoder.Keys?
         if let splitPlane {
@@ -842,7 +865,7 @@ final internal class GiellaKeyboardView: UIView,
             }
         }
         guard let keys else { return nil }
-        spatialKeysCache = SpatialKeysCache(size: size, rows: currentPage.count, page: page, plane: planeGeometry, keys: keys)
+        spatialKeysCache = SpatialKeysCache(size: size, rows: currentPage.count, page: drawnPage, plane: planeGeometry, keys: keys)
         return keys
     }
 
@@ -930,7 +953,7 @@ final internal class GiellaKeyboardView: UIView,
     private func keyTargets() -> KeyTargetPicker.Targets? {
         guard page == .normal || page == .shifted || page == .capslock else { return nil }
         let signature = KeyTargetCache<KeyboardPage, KeyTargetPicker.Targets>.Signature(
-            size: collectionView.bounds.size, page: page, rows: currentPage.count,
+            size: collectionView.bounds.size, page: drawnPage, rows: currentPage.count,
             keycaps: planeSlots.map { rows in rows.map { row in row.map(\.cap) } }
         )
         return keyTargetsCache.value(for: signature, build: buildKeyTargets)
@@ -1932,7 +1955,7 @@ final internal class GiellaKeyboardView: UIView,
             key = KeyDefinition(type: .input(key: accentKeyLabel, alternate: nil))
         }
 
-        cell.configure(page: page, key: key, theme: theme, traits: self.traitCollection,
+        cell.configure(page: statePage(for: key), key: key, theme: theme, traits: self.traitCollection,
                        returnKey: returnKeyAppearance, capInsets: capInsets(at: indexPath),
                        tallReturn: tallReturn(at: indexPath))
 

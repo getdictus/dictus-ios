@@ -57,7 +57,10 @@ public struct PadKey: Equatable, Sendable {
 public enum PadKeyRows {
     public enum Page: CaseIterable, Sendable {
         case letters
+        /// Shift tapped: a two-symbol key is its upper symbol alone.
         case shifted
+        /// Caps lock, and the capital a new sentence starts with: letters are capitals, and a
+        /// two-symbol key still types its lower symbol, so « À » or « , » needs no shift.
         case capslock
         case numbers
         case symbols
@@ -92,9 +95,8 @@ public enum PadKeyRows {
         case (.qwerty, .mini): return Widths(tab: nil, delete: 1.2, rowTwoStart: 0.4, leftShift: 1)
         case (.qwertz, .mini): return Widths(tab: nil, delete: 1.5, rowTwoStart: 0.3, leftShift: 1)
         case (.azerty, _): return Widths(tab: 1, delete: 1.5, rowTwoStart: 1.3, leftShift: 2)
-        // TODO(#1355): not measured yet. Apple's 11" has to be captured in English and German.
-        case (.qwerty, _): return Widths(tab: 1, delete: 1.5, rowTwoStart: 1.5, leftShift: 2)
-        case (.qwertz, _): return Widths(tab: 1, delete: 1.5, rowTwoStart: 1.3, leftShift: 2)
+        case (.qwerty, _): return Widths(tab: 1.25, delete: 1.25, rowTwoStart: 1.55, leftShift: 2)
+        case (.qwertz, _): return Widths(tab: 1, delete: 1.75, rowTwoStart: 1.3, leftShift: 1.75)
         }
     }
 
@@ -328,8 +330,15 @@ public enum PadKeyRows {
 
     private static func fullCharacters(_ page: Page, layout: LayoutType) -> FullCharacters {
         if page == .numbers || page == .symbols {
-            return FullCharacters(numbers: keys("`1234567890<>"), top: keys("[]{}#%^*+=\\|"),
-                                  middle: keys("-/:;()€&@£¥~"), bottom: keys("….,?!'\"_$"))
+            // The keyboard's own currency has row 3, the other of « € » and « $ » closes row 4.
+            // QWERTY's « ~ » ends its longer row 2.
+            let isQwerty = layout == .qwerty
+            return FullCharacters(
+                numbers: keys("`1234567890<>"),
+                top: keys("[]{}#%^*+=\\|" + (isQwerty ? "~" : "")),
+                middle: keys(isQwerty ? "-/:;()$&@£¥" : "-/:;()€&@£¥~"),
+                bottom: keys("….,?!'\"_" + (isQwerty ? "€" : "$"))
+            )
         }
         /// Two-symbol keys, each written lower then upper: « é2 » types é, and 2 with shift.
         /// Caps lock capitalizes a letter and leaves a symbol, as it does on the other keys.
@@ -351,7 +360,6 @@ public enum PadKeyRows {
                 middle: letters("qsdfghjklm") + pairs("ù%", "`£"),
                 bottom: pairs("<>") + letters("wxcvbn") + pairs(",?", ";.", ":/", "=+")
             )
-        // TODO(#1355): not checked yet. Apple's 13" has to be captured in English and German.
         case .qwerty:
             return FullCharacters(
                 numbers: pairs("`~", "1!", "2@", "3#", "4$", "5%", "6^", "7&", "8*", "9(", "0)", "-_", "=+"),
@@ -362,7 +370,7 @@ public enum PadKeyRows {
         case .qwertz:
             let sharpS = page == .shifted ? PadKey(.character("?")) : pair(page == .capslock ? "\u{1E9E}" : "\u{00DF}", "?")
             return FullCharacters(
-                numbers: pairs("^°", "1!", "2\"", "3§", "4$", "5%", "6&", "7/", "8(", "9)", "0=") + [sharpS] + pairs("´`"),
+                numbers: pairs("^°", "1!", "2\"", "3§", "4€", "5%", "6&", "7/", "8(", "9)", "0=") + [sharpS] + pairs("´`"),
                 top: letters("qwertzuiopü") + pairs("+*"),
                 middle: letters("asdfghjklöä") + pairs("#'"),
                 bottom: pairs("<>") + letters("yxcvbnm") + pairs(",;", ".:", "-_")

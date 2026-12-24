@@ -195,6 +195,29 @@ final class PadKeyRowsTests: XCTestCase {
         ])
     }
 
+    /// The 13" QWERTY and QWERTZ rows, against Apple's English and German keyboards (iPadOS 27.2).
+    func testThirteenInchQwertyAndQwertzRows() {
+        let pose = poses[4]
+        XCTAssertEqual(rows(.letters, .qwerty, pose).map(text), [
+            "[`~][1!][2@][3#][4$][5%][6^][7&][8*][9(][0)][-_][=+]", "qwertyuiop[[{][]}][\\|]", "asdfghjkl[;:]['\"]",
+            "zxcvbnm[,<][.>][/?]", ""
+        ])
+        XCTAssertEqual(rows(.shifted, .qwerty, pose).map(text), [
+            "~!@#$%^&*()_+", "QWERTYUIOP{}|", "ASDFGHJKL:\"", "ZXCVBNM<>?", ""
+        ])
+        XCTAssertEqual(rows(.numbers, .qwerty, pose).map(text), [
+            "`1234567890<>", "[]{}#%^*+=\\|~", "-/:;()$&@£¥", "….,?!'\"_€", ""
+        ])
+        XCTAssertEqual(rows(.letters, .qwertz, pose).map(text), [
+            "[^°][1!][2\"][3§][4€][5%][6&][7/][8(][9)][0=][ß?][´`]", "qwertzuiopü[+*]", "asdfghjklöä[#']",
+            "[<>]yxcvbnm[,;][.:][-_]", ""
+        ])
+        XCTAssertEqual(rows(.shifted, .qwertz, pose).map(text), [
+            "°!\"§€%&/()=?`", "QWERTZUIOPÜ*", "ASDFGHJKLÖÄ'", ">YXCVBNM;:_", ""
+        ])
+        XCTAssertEqual(rows(.numbers, .qwertz, pose).map(text), rows(.numbers, .azerty, pose).map(text))
+    }
+
     /// Return is one tall key on AZERTY: it ends rows 2 and 3, flush right, wider on row 2.
     func testThirteenInchTallReturn() throws {
         for pose in poses where pose.size == .thirteenInch {
@@ -418,19 +441,26 @@ final class PadKeyRowsTests: XCTestCase {
         }
     }
 
-    /// The 11" and 13" upright against Apple's cells in AZERTY (`proofs/1341`, `measure.txt`):
-    /// the first and last keycap of each row above the bottom one, and a letter.
+    /// The 11" and 13" upright against Apple's cells (AZERTY: `proofs/1341`, `measure.txt`; the
+    /// others read on iPadOS 27.2): the first and last keycap of each row above the bottom one,
+    /// against a letter's.
     func testElevenAndThirteenInchMatchApplesUnits() throws {
-        let apple: [(pose: Pose, rows: [(first: CGFloat, last: CGFloat)])] = [
-            (poses[2], [(1, 1.5), (1.3, 1.2), (2, 1.5)]),
-            (poses[4], [(1, 1.54), (1.54, 1), (1.77, 0.77), (1.27, 2.27)])
+        typealias Ends = (first: CGFloat, last: CGFloat)
+        let apple: [(pose: Pose, layout: LayoutType, rows: [Ends])] = [
+            (poses[2], .azerty, [(1, 1.5), (1.3, 1.2), (2, 1.5)]),
+            (poses[2], .qwerty, [(1.25, 1.25), (1.55, 1.95), (2, 1.5)]),
+            (poses[2], .qwertz, [(1, 1.75), (1.3, 1.45), (1.75, 2)]),
+            (poses[4], .azerty, [(1, 1.54), (1.54, 1), (1.77, 0.77), (1.27, 2.27)]),
+            (poses[4], .qwerty, [(1, 1.54), (1.54, 1), (1.77, 1.77), (2.27, 2.27)]),
+            (poses[4], .qwertz, [(1, 1.54), (1.54, 1), (1.77, 0.77), (1.27, 2.27)])
         ]
-        for (pose, expected) in apple {
-            let slots = try slots(rows(.letters, .azerty, pose), pose)
+        for (pose, layout, expected) in apple {
+            let slots = try slots(rows(.letters, layout, pose), pose)
             let letter = slots[pose.firstLetterRow][1].cap.width + pose.pad.keyGap
             for (row, ends) in zip(slots, expected) {
-                XCTAssertEqual((row[0].cap.width + pose.pad.keyGap) / letter, ends.first, accuracy: 0.001, pose.name)
-                XCTAssertEqual((row[row.count - 1].cap.width + pose.pad.keyGap) / letter, ends.last, accuracy: 0.001, pose.name)
+                let name = "\(pose.name) \(layout)"
+                XCTAssertEqual((row[0].cap.width + pose.pad.keyGap) / letter, ends.first, accuracy: 0.001, name)
+                XCTAssertEqual((row[row.count - 1].cap.width + pose.pad.keyGap) / letter, ends.last, accuracy: 0.001, name)
             }
         }
     }

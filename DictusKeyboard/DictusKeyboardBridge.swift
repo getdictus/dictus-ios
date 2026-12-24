@@ -90,6 +90,8 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     weak var keyboardView: GiellaKeyboardView? {
         didSet {
             refreshReturnKey()
+            // A turn puts the shifted page back on the new view; whose shift it was goes with it.
+            keyboardView?.isManualShift = isManualShift
             // A new view starts without swipe typing; it gets it back here when it acts (#948).
             refreshExperiments(trigger: "newView")
         }
@@ -113,7 +115,9 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     /// - Manual shift: returns to .normal after ONE character typed (one-shot shift)
     /// - Autocap shift: also returns to .normal after one character, but updateCapitalization
     ///   may re-apply shift if conditions still hold (e.g., still at start of sentence)
-    var isManualShift = false
+    var isManualShift = false {
+        didSet { keyboardView?.isManualShift = isManualShift }
+    }
 
     /// Whether a character was typed since the symbols pages opened (#504). The space
     /// bar returns to letters only after one, as Apple's keyboard does: `123` then
@@ -1373,8 +1377,8 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             let beforeInput = proxy.documentContextBeforeInput ?? ""
             if beforeInput.isEmpty {
                 // Beginning of text field -- capitalize first letter
-                kbView.page = .shifted
                 isManualShift = false
+                kbView.page = .shifted
             } else {
                 let trimmed = beforeInput.trimmingCharacters(in: .whitespaces)
                 let lastChar = trimmed.last
@@ -1387,12 +1391,12 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
 
                 if endsWithSentencePunctuation && (lastInputChar == " " || lastInputChar == "\n") {
                     // After sentence-ending punctuation + space/newline -> capitalize
-                    kbView.page = .shifted
                     isManualShift = false
+                    kbView.page = .shifted
                 } else if lastInputChar == "\n" {
                     // After a newline (return key) -> capitalize for new paragraph
-                    kbView.page = .shifted
                     isManualShift = false
+                    kbView.page = .shifted
                 } else if kbView.page == .shifted && !isManualShift {
                     // Was shifted from autocap, now typing regular text -> return to normal
                     kbView.page = .normal
@@ -1402,8 +1406,8 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         case .words:
             let beforeInput = proxy.documentContextBeforeInput ?? ""
             if beforeInput.isEmpty || beforeInput.last == " " || beforeInput.last == "\n" {
-                kbView.page = .shifted
                 isManualShift = false
+                kbView.page = .shifted
             } else if kbView.page == .shifted && !isManualShift {
                 kbView.page = .normal
             }
