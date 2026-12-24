@@ -92,6 +92,12 @@ struct ModelManagerView: View {
     /// up when the window narrows under it.
     @State private var showsComparison = false
 
+    /// True from the tap on « Compare models » until the sheet has finished closing.
+    ///
+    /// WHY NOT `showsComparison`: it turns false when the sheet STARTS to close, and iOS can
+    /// drop a preparation screen or an alert asked for before it has gone. Both wait on this.
+    @State private var comparisonIsOnScreen = false
+
     // MARK: - Computed model lists
 
     /// Downloaded models — includes deprecated (Tiny/Base) if user has them on device,
@@ -184,7 +190,7 @@ struct ModelManagerView: View {
                     }
                 }
             }
-            .sheet(isPresented: $showsComparison) {
+            .sheet(isPresented: $showsComparison, onDismiss: comparisonDidClose) {
                 ModelComparisonView(entries: comparedModels)
             }
             // Sync state from onboarding's separate ModelManager instance (Bug #25 fix).
@@ -207,8 +213,7 @@ struct ModelManagerView: View {
                     do {
                         try modelManager.deleteModel(model.identifier)
                     } catch {
-                        downloadError = error.localizedDescription
-                        showErrorAlert = true
+                        presentError(error.localizedDescription)
                     }
                 }
             } message: { model in
@@ -227,7 +232,10 @@ struct ModelManagerView: View {
                 Text("Delete the partially downloaded files for \(model.localizedDisplayName)? The next download will start from the beginning.")
             }
             // Error alert
-            .alert("Error", isPresented: $showErrorAlert) {
+            .alert("Error", isPresented: Binding(
+                get: { showErrorAlert && !comparisonIsOnScreen },
+                set: { showErrorAlert = $0 }
+            )) {
                 Button("OK", role: .cancel) { }
             } message: {
                 if let error = downloadError {
@@ -425,10 +433,7 @@ struct ModelManagerView: View {
         ModelCardView(
             model: model,
             modelManager: modelManager,
-            onDownloadError: { error in
-                downloadError = error
-                showErrorAlert = true
-            },
+            onDownloadError: presentError,
             // #963: on a pre-A14 device an installed Tiny or Base is greyed
             // unless it is the active model; nil everywhere else.
             incompatibilityReason: downloadedReason(model),
@@ -458,10 +463,7 @@ struct ModelManagerView: View {
         ModelCardView(
             model: model,
             modelManager: modelManager,
-            onDownloadError: { error in
-                downloadError = error
-                showErrorAlert = true
-            },
+            onDownloadError: presentError,
             // Issue #369: nil for a model this device can run, which
             // leaves the card fully interactive as before.
             incompatibilityReason: model.incompatibilityReason(on: deviceCapabilities),
@@ -473,6 +475,7 @@ struct ModelManagerView: View {
 
     private var compareButton: some View {
         Button {
+            comparisonIsOnScreen = true
             showsComparison = true
         } label: {
             Label {
@@ -482,6 +485,21 @@ struct ModelManagerView: View {
             }
         }
         .accessibilityIdentifier("models.compare")
+    }
+
+    /// The sheet has gone: show what it was closed for. A waiting error shows by itself (its
+    /// alert reads `comparisonIsOnScreen`). A preparation is asked for again rather than
+    /// remembered, so one that ended meanwhile, or that a dictation now holds off, stays away.
+    private func comparisonDidClose() {
+        comparisonIsOnScreen = false
+        raisePreparationIfAllowed(liveActivePrepModel)
+    }
+
+    /// Show `message` in the error alert, closing the comparison first when it is up.
+    private func presentError(_ message: String) {
+        downloadError = message
+        showErrorAlert = true
+        showsComparison = false
     }
 
     /// The models on screen, in the grid's order, with the reason their card gives when greyed.
@@ -532,6 +550,11 @@ struct ModelManagerView: View {
             dictationStatus: DictationCoordinator.shared.status,
             isPresenting: preparingModelID != nil
         ) {
+            // One presentation at a time (#1348): `comparisonDidClose` asks again.
+            guard !comparisonIsOnScreen else {
+                showsComparison = false
+                return
+            }
             preparingModelID = id
         }
     }
