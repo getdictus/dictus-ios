@@ -301,9 +301,9 @@ public final class EmojiPanelView: UIView, UICollectionViewDataSource, UICollect
         searchButton.frame = CGRect(x: row.minX + side, y: row.midY - buttonSide / 2, width: buttonSide + 8, height: buttonSide)
         searchButton.layer.cornerRadius = 10
         let rowStart = searchButton.frame.maxX + 4
-        suggestionRow.frame = CGRect(x: rowStart, y: row.minY, width: row.maxX - side - rowStart, height: row.height)
+        suggestionRow.frame = CGRect(x: rowStart, y: row.minY, width: max(0, row.maxX - side - rowStart), height: row.height)
         let hairline = 1 / max(1, traitCollection.displayScale)
-        rowSeparator.frame = CGRect(x: row.minX + side, y: row.maxY - hairline, width: row.width - 2 * side, height: hairline)
+        rowSeparator.frame = CGRect(x: row.minX + side, y: row.maxY - hairline, width: max(0, row.width - 2 * side), height: hairline)
         suggestionRow.fontSize = rowFontSize
 
         let barY = barY

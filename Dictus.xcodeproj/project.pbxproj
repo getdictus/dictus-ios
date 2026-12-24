@@ -313,6 +313,25 @@
 		TF9000000935 /* MediaServicesResetEndingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000935 /* MediaServicesResetEndingTests.swift */; };
 		TF9000000003 /* UnitTestHostGuardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000003 /* UnitTestHostGuardTests.swift */; };
 		TF9000000002 /* StoreKitConfig.storekit in Resources */ = {isa = PBXBuildFile; fileRef = SS100004 /* StoreKitConfig.storekit */; };
+		TF1367000101 /* KeyboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100009 /* KeyboardView.swift */; };
+		TF1367000102 /* LongPressController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC10000C /* LongPressController.swift */; };
+		TF1367000103 /* KeyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC10000A /* KeyView.swift */; };
+		TF1367000104 /* SwipeTypingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = SW0948B2 /* SwipeTypingController.swift */; };
+		TF1367000105 /* KeyboardDefinition.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100003 /* KeyboardDefinition.swift */; };
+		TF1367000106 /* DeviceContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100005 /* DeviceContext.swift */; };
+		TF1367000107 /* KeyTargetPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = KT0949B2 /* KeyTargetPicker.swift */; };
+		TF1367000108 /* KeyDefinition.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100002 /* KeyDefinition.swift */; };
+		TF1367000109 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100004 /* Theme.swift */; };
+		TF1367000110 /* KeyOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC10000B /* KeyOverlayView.swift */; };
+		TF1367000111 /* KeyboardMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100030 /* KeyboardMetrics.swift */; };
+		TF1367000112 /* GiellaUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100001 /* GiellaUtils.swift */; };
+		TF1367000113 /* SwipeTrailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = SW0948B3 /* SwipeTrailView.swift */; };
+		TF1367000114 /* KeyTapSignposter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000G0 /* KeyTapSignposter.swift */; };
+		TF1367000115 /* KeySoundPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100050 /* KeySoundPolicy.swift */; };
+		TF1367000001 /* KeyGridWidthTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF1367000002 /* KeyGridWidthTests.swift */; };
+		TF1367000003 /* DeviceKit in Frameworks */ = {isa = PBXBuildFile; productRef = TF1367000004 /* DeviceKit */; };
+		TF1367000116 /* SystemKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100008 /* SystemKeys.swift */; };
+		TF1367000117 /* KeyboardLayouts.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100010 /* KeyboardLayouts.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -688,6 +707,7 @@
 		TF9100000935 /* MediaServicesResetEndingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaServicesResetEndingTests.swift; sourceTree = "<group>"; };
 		TF9100000003 /* UnitTestHostGuardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnitTestHostGuardTests.swift; sourceTree = "<group>"; };
 		TF9200000001 /* DictusAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DictusAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		TF1367000002 /* KeyGridWidthTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyGridWidthTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -731,6 +751,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				TF1367000003 /* DeviceKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1313,6 +1334,7 @@
 				TF9100000533 /* PolishHandoffDisplayConcludedTests.swift */,
 				TF9100000534 /* HandoffIslandHoldLiveActivityTests.swift */,
 				TF9100000935 /* MediaServicesResetEndingTests.swift */,
+				TF1367000002 /* KeyGridWidthTests.swift */,
 				TF9100000003 /* UnitTestHostGuardTests.swift */,
 			);
 			path = DictusAppTests;
@@ -1426,6 +1448,9 @@
 				TF9500000002 /* PBXTargetDependency */,
 			);
 			name = DictusAppTests;
+			packageProductDependencies = (
+				TF1367000004 /* DeviceKit */,
+			);
 			productName = DictusAppTests;
 			productReference = TF9200000001 /* DictusAppTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -1911,6 +1936,24 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				TF1367000001 /* KeyGridWidthTests.swift in Sources */,
+				TF1367000101 /* KeyboardView.swift in Sources */,
+				TF1367000102 /* LongPressController.swift in Sources */,
+				TF1367000103 /* KeyView.swift in Sources */,
+				TF1367000104 /* SwipeTypingController.swift in Sources */,
+				TF1367000105 /* KeyboardDefinition.swift in Sources */,
+				TF1367000106 /* DeviceContext.swift in Sources */,
+				TF1367000107 /* KeyTargetPicker.swift in Sources */,
+				TF1367000108 /* KeyDefinition.swift in Sources */,
+				TF1367000109 /* Theme.swift in Sources */,
+				TF1367000110 /* KeyOverlayView.swift in Sources */,
+				TF1367000111 /* KeyboardMetrics.swift in Sources */,
+				TF1367000112 /* GiellaUtils.swift in Sources */,
+				TF1367000113 /* SwipeTrailView.swift in Sources */,
+				TF1367000114 /* KeyTapSignposter.swift in Sources */,
+				TF1367000115 /* KeySoundPolicy.swift in Sources */,
+				TF1367000116 /* SystemKeys.swift in Sources */,
+				TF1367000117 /* KeyboardLayouts.swift in Sources */,
 				TF9000000001 /* SubscriptionForegroundRefreshTests.swift in Sources */,
 				TF9000001224 /* SubscriptionRefundRevocationTests.swift in Sources */,
 				TF9000001290 /* AccentFollowsProTests.swift in Sources */,
@@ -2488,6 +2531,11 @@
 			productName = DictusCore;
 		};
 		CC900001 /* DeviceKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CC800001 /* XCRemoteSwiftPackageReference "DeviceKit" */;
+			productName = DeviceKit;
+		};
+		TF1367000004 /* DeviceKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = CC800001 /* XCRemoteSwiftPackageReference "DeviceKit" */;
 			productName = DeviceKit;
