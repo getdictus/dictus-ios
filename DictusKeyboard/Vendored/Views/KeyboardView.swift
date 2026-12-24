@@ -1110,7 +1110,8 @@ final internal class GiellaKeyboardView: UIView,
         // top row, edge to edge. The iPad's top row holds delete too, so its width comes from
         // the key plane (#1354).
         var step = collectionView.bounds.width / 10
-        if isPadKeyPlane, let geometry = planeGeometry, let letter = planeSlots?.first?.first?.cap {
+        if isPadKeyPlane, let geometry = planeGeometry, let letter = planeSlots?.first?.dropFirst().first?.cap {
+            // The second key is a letter or a digit on every page: the first is tab on the 11" (#1355).
             step = letter.width + geometry.keyGap
         }
         delegate?.deleteSwipeBegan(atX: x, step: step)
