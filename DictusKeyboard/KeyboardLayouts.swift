@@ -15,6 +15,7 @@ import DictusCore
 /// In URL, e-mail and web search fields, a « . » key follows the space bar (#1148,
 /// `withFieldPeriodKey`).
 /// Globe key is provided by iOS below third-party keyboards -- not part of our layout.
+/// A docked iPad keyboard draws rows of its own (`padLayout`, #1354).
 ///
 /// Letter pages are four rows, or five when the number row is on (#331) -- see
 /// `drawsDigitRow`. The symbols pages are always four.
@@ -115,7 +116,8 @@ enum KeyboardLayouts {
                 shifted: azertyShifted(lang: lang, needsGlobe: needsGlobe),
                 symbols1: numbersPage(lang: lang, needsGlobe: needsGlobe),
                 symbols2: symbolsPage(lang: lang, needsGlobe: needsGlobe)
-            )
+            ),
+            padLayout: padLayout(.azerty, lang: lang, needsGlobe: needsGlobe)
         )
     }
 
@@ -132,7 +134,8 @@ enum KeyboardLayouts {
                 shifted: qwertyShifted(lang: lang, needsGlobe: needsGlobe),
                 symbols1: numbersPage(lang: lang, needsGlobe: needsGlobe),
                 symbols2: symbolsPage(lang: lang, needsGlobe: needsGlobe)
-            )
+            ),
+            padLayout: padLayout(.qwerty, lang: lang, needsGlobe: needsGlobe)
         )
     }
 
@@ -155,7 +158,8 @@ enum KeyboardLayouts {
                 shifted: qwertzShifted(lang: lang, needsGlobe: needsGlobe),
                 symbols1: numbersPage(lang: lang, needsGlobe: needsGlobe),
                 symbols2: symbolsPage(lang: lang, needsGlobe: needsGlobe)
-            )
+            ),
+            padLayout: padLayout(.qwertz, lang: lang, needsGlobe: needsGlobe)
         )
     }
 
@@ -409,6 +413,9 @@ enum KeyboardLayouts {
     /// setting changed since the view was built — the number row (#331) above all, which adds
     /// a row — and a row added outside the rebuild is the 20% key shrink #331 measured. This
     /// touches the bottom row only, and nothing else of the page.
+    ///
+    /// The iPad's own rows (`padLayout`) are left alone: their « . » key is on row 3 in every
+    /// field, as on Apple's.
     static func withFieldPeriodKey(_ shown: Bool, in definition: KeyboardDefinition) -> KeyboardDefinition {
         guard let layout = definition.currentDeviceLayout else { return definition }
         func apply(_ page: [[KeyDefinition]]) -> [[KeyDefinition]] {
@@ -451,6 +458,47 @@ enum KeyboardLayouts {
             size: CGSize(width: spaceWidth, height: row[spaceIndex].size.height)
         )
         return row
+    }
+
+    // MARK: - iPad Rows (#1354)
+
+    /// The rows of a docked iPad keyboard (`PadKeyRows`), nil on an iPhone. Built beside the
+    /// iPhone's rows, which the floating iPad keyboard keeps: the view picks one by its width.
+    ///
+    /// The bottom row's widths follow the orientation, so a turn has to build the definition
+    /// again, which it does (`KeyboardViewController.reloadIfOrientationChanged`).
+    private static func padLayout(_ layout: LayoutType, lang: SupportedLanguage, needsGlobe: Bool) -> KeyboardDefinition.Layout? {
+        let device = DeviceContext.current
+        guard device.isHardwareIPad, let screen = device.padScreenSize else { return nil }
+        func page(_ page: PadKeyRows.Page) -> [[KeyDefinition]] {
+            PadKeyRows.rows(
+                page, layout: layout, size: .forScreen(screen),
+                orientation: device.isLandscape ? .landscape : .portrait, needsGlobe: needsGlobe
+            ).map { row in
+                row.map { KeyDefinition(type: keyType($0.kind, lang: lang), size: CGSize(width: $0.units, height: 1)) }
+            }
+        }
+        return KeyboardDefinition.Layout(
+            normal: page(.letters), shifted: page(.shifted), symbols1: page(.numbers), symbols2: page(.symbols),
+            capslock: page(.capslock)
+        )
+    }
+
+    private static func keyType(_ kind: PadKey.Kind, lang: SupportedLanguage) -> KeyType {
+        switch kind {
+        case .character(let character): return .input(key: character, alternate: nil)
+        case .pair(let lower, let upper): return .input(key: lower, alternate: upper)
+        case .accent: return .input(key: "'", alternate: "accent")
+        case .shift: return .shift
+        case .delete: return .backspace
+        case .returnKey: return .returnkey(name: lang.returnName)
+        case .pageSwitch: return .symbols
+        case .symbolsSwitch: return .shiftSymbols
+        case .globe: return .keyboard
+        case .emoji: return .input(key: emojiKeyGlyph, alternate: nil)
+        case .space: return .spacebar(name: lang.spaceName)
+        case .hideKeyboard: return .keyboardMode
+        }
     }
 
     // MARK: - Helper Functions

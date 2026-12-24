@@ -92,7 +92,7 @@ final internal class GiellaKeyboardView: UIView,
     }
 
     private func keyDefinitionsForPage(_ page: KeyboardPage) -> [[KeyDefinition]] {
-        guard let layout = definition.currentDeviceLayout else {
+        guard let layout = (drawsPadRows ? definition.padLayout : nil) ?? definition.currentDeviceLayout else {
             return []
         }
         switch page {
@@ -100,11 +100,20 @@ final internal class GiellaKeyboardView: UIView,
             return layout.symbols1
         case .symbols2:
             return layout.symbols2
-        case .shifted, .capslock:
+        case .capslock:
+            return layout.capslock ?? layout.shifted
+        case .shifted:
             return layout.shifted
         default:
             return layout.normal
         }
+    }
+
+    /// Whether the docked iPad's own rows are drawn (#1354, `PadKeyRows`). Read from the width
+    /// at each use, so floating the keyboard, or docking it, swaps the rows with the
+    /// `bounds` change that redraws the grid.
+    private var drawsPadRows: Bool {
+        PadKeyRows.areUsed(device: Self.deviceCapabilities, keyboardWidth: bounds.width)
     }
 
     /// The row a long-press popup sizes its keys against: the first of the current page's
@@ -1093,9 +1102,14 @@ final internal class GiellaKeyboardView: UIView,
         // onto a letter retargets the active key and types that letter on lift, which
         // Apple's keyboard never does (#1066, seen in the simulator).
         deleteSwipeTouch = touch
-        // One word per letter key's width, as in Hex: every layout has ten letters on its
-        // top row, edge to edge.
-        delegate?.deleteSwipeBegan(atX: x, step: collectionView.bounds.width / 10)
+        // One word per letter key's width, as in Hex: every iPhone layout has ten letters on its
+        // top row, edge to edge. The iPad's top row holds delete too, so its width comes from
+        // the key plane (#1354).
+        var step = collectionView.bounds.width / 10
+        if isPadKeyPlane, let geometry = planeGeometry, let letter = planeSlots?.first?.first?.cap {
+            step = letter.width + geometry.keyGap
+        }
+        delegate?.deleteSwipeBegan(atX: x, step: step)
     }
 
     /// Feeds the backspace finger's move to the slide. True when the touch is the slide's.
@@ -1381,9 +1395,12 @@ final internal class GiellaKeyboardView: UIView,
             let swipeKeyView = cell.keyView,
             swipeKeyView.isSwipeKey,
             let touchLocation = ownTouch?.location(in: cell.superview) {
-            let deadZone: CGFloat = 20.0
-            let delta: CGFloat = 60.0
-            let yOffset = touchLocation.y - cell.center.y
+            // Dictus (#1354): counted from where the finger landed, over less than half a key: past
+            // 18 pt down, the lift types the upper symbol. giellakbd's 50 pt below the key's
+            // centre ended on the space bar, and a tap low on the key began the flick.
+            let deadZone: CGFloat = 6.0
+            let delta: CGFloat = 24.0
+            let yOffset = touchLocation.y - activeKey.point.y
 
             var percentage: CGFloat = 0.0
             if yOffset > deadZone {
@@ -1713,7 +1730,8 @@ final internal class GiellaKeyboardView: UIView,
         let slots = geometry.layout(
             rows: currentPage.map { row in row.map { $0.size.width } },
             width: bounds.width,
-            height: bounds.height
+            height: bounds.height,
+            indentsShortRows: isPadPlane
         )
         planeGeometry = slots != nil ? geometry : nil
         isPadKeyPlane = slots != nil && isPadPlane

@@ -345,9 +345,10 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     }
 
     func didSwipeKey(_ key: KeyDefinition) {
-        // Swipe key inserts the alternate character (e.g., swipe down on "e" for accent)
-        // For now, treat same as regular trigger -- Phase 19 will add accent handling
-        didTriggerKey(key)
+        // A flick down on an iPad two-symbol key types its upper symbol, as on Apple's (#1354).
+        // The accent key is not one (`KeyView.isSwipeKey`).
+        guard case .input(_, let alternate?) = key.type else { return didTriggerKey(key) }
+        didTriggerKey(KeyDefinition(type: .input(key: alternate, alternate: nil), size: key.size))
     }
 
     func didTriggerHoldKey(_ key: KeyDefinition) {

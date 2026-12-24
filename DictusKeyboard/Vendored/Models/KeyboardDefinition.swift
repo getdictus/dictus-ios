@@ -200,9 +200,16 @@ public struct KeyboardDefinition: Codable {
         var shifted: [[KeyDefinition]] = []
         var symbols1: [[KeyDefinition]] = []
         var symbols2: [[KeyDefinition]] = []
+        /// Dictus (#1354): the caps lock page, when it is not the shifted one (iPad rows).
+        var capslock: [[KeyDefinition]]?
     }
 
     private(set) var currentDeviceLayout: Layout?
+
+    /// Dictus (#1354): the rows of a docked iPad keyboard, nil on an iPhone. The view picks
+    /// between the two from its own width, because the floating iPad keyboard keeps
+    /// `currentDeviceLayout` and the user floats and docks it without a new definition.
+    private(set) var padLayout: Layout?
 
     public var supportsCurrentDevice: Bool {
         return currentDeviceLayout != nil
@@ -284,7 +291,8 @@ public struct KeyboardDefinition: Codable {
         deadKeys: [String: [String]] = [:],
         longPress: [String: [String]] = [:],
         transforms: [String: TransformTree] = [:],
-        layout: Layout
+        layout: Layout,
+        padLayout: Layout? = nil
     ) {
         self.name = name
         self.locale = locale
@@ -294,6 +302,7 @@ public struct KeyboardDefinition: Codable {
         self.longPress = longPress
         self.transforms = transforms
         self.currentDeviceLayout = layout
+        self.padLayout = padLayout
     }
 
     private func keyDefinitionsFromRaw(_ rawKeyDefinitions: [[RawKeyDefinition]]) -> [[KeyDefinition]] {
@@ -334,6 +343,7 @@ public struct KeyboardDefinition: Codable {
         self.deadKeys = other.deadKeys
         self.transforms = other.transforms
         self.longPress = other.longPress
+        self.padLayout = other.padLayout
 
         self.currentDeviceLayout = Layout(
             normal: normal,
