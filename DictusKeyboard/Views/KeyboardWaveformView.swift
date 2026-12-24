@@ -7,12 +7,12 @@ final class KeyboardWaveformDriver: ObservableObject {
     static let shared = KeyboardWaveformDriver()
     private let instanceID = String(UUID().uuidString.prefix(8))
 
-    @Published private(set) var displayLevels: [Float] = Array(repeating: 0, count: 30)
+    @Published private(set) var displayLevels: [Float] = Array(repeating: 0, count: RecordingOverlayLayout.waveformLevelCount)
     @Published private(set) var animation: WaveformAnimation = .still
     @Published private(set) var processingPhase: Double = 0
     @Published private(set) var renderTick: Int = 0
 
-    private let barCount = 30
+    private let barCount = RecordingOverlayLayout.waveformLevelCount
     private let smoothingFactor: Float = 0.3
     private let decayFactor: Float = 0.85
 
@@ -368,11 +368,14 @@ private final class DisplayLinkProxy: NSObject {
 struct KeyboardWaveformView: View {
     let maxHeight: CGFloat
     @ObservedObject var driver: KeyboardWaveformDriver
+    /// Bars drawn. More than the driver's levels on a docked iPad, which blends them
+    /// (`RecordingOverlayLayout.level(ofBar:barCount:levels:)`).
+    var barCount: Int = RecordingOverlayLayout.waveformLevelCount
+    var barSpacing: CGFloat = RecordingOverlayLayout.waveformBarSpacing
+    /// Width of each bar, or nil to share the available width equally.
+    var barWidth: CGFloat?
 
     @Environment(\.colorScheme) private var colorScheme
-
-    private let barCount = 30
-    private let barSpacing: CGFloat = 2
 
     var body: some View {
         HStack(spacing: barSpacing) {
@@ -381,7 +384,7 @@ struct KeyboardWaveformView: View {
 
                 Capsule()
                     .fill(resolvedBarColor(at: index))
-                    .frame(height: height)
+                    .frame(width: barWidth, height: height)
             }
         }
         .frame(height: maxHeight)
@@ -398,25 +401,29 @@ struct KeyboardWaveformView: View {
     /// travelling peak needs it more than the sine does -- its baseline is 0.05,
     /// so most of its bars sit on that floor at any instant (#267).
     private func barHeight(at index: Int) -> CGFloat {
-        let energy: Float
         let minHeight: CGFloat
+        switch driver.animation {
+        case .sweep, .travellingPeak: minHeight = 4
+        case .micLevels, .still: minHeight = 2
+        }
+        let energy = RecordingOverlayLayout.level(ofBar: index, barCount: barCount, levels: level)
 
+        return max(minHeight + CGFloat(energy) * (maxHeight - minHeight), minHeight)
+    }
+
+    /// One of the driver's levels under whichever animation is running.
+    private func level(at index: Int) -> Float {
         switch driver.animation {
         case .sweep:
-            energy = driver.processingEnergy(at: index, phase: driver.processingPhase)
-            minHeight = 4
+            return driver.processingEnergy(at: index, phase: driver.processingPhase)
         case .travellingPeak:
-            energy = ProcessingWaveform.level(
+            return ProcessingWaveform.level(
                 at: index,
                 peakPosition: ProcessingWaveform.peakPosition(phase: driver.processingPhase)
             )
-            minHeight = 4
         case .micLevels, .still:
-            energy = index < driver.displayLevels.count ? driver.displayLevels[index] : 0
-            minHeight = 2
+            return index < driver.displayLevels.count ? driver.displayLevels[index] : 0
         }
-
-        return max(minHeight + CGFloat(energy) * (maxHeight - minHeight), minHeight)
     }
 
     private func resolvedBarColor(at index: Int) -> Color {

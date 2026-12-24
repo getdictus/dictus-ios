@@ -31,12 +31,12 @@ public struct DictationTranscript: Equatable, Sendable {
     /// The text every stage after transcription works on.
     public let text: String
 
-    /// The engine's own output when the vocabulary pass or the spoken-number pass rewrote
+    /// The engine's own output when the vocabulary, spoken-number or hesitation pass rewrote
     /// it, else nil.
     public let engineRaw: String?
 
     /// The parts of `text` the vocabulary pass wrote (`VocabularyReplacer.Outcome.writtenRanges`):
-    /// the user's own spellings, which `withSpokenNumbers` leaves alone.
+    /// the user's own spellings, which `withSpokenNumbers` and `withoutHesitations` leave alone.
     private let vocabularyRanges: [Range<Int>]
 
     /// Build the pair from the engine's output, running the custom-vocabulary pass
@@ -55,15 +55,29 @@ public struct DictationTranscript: Equatable, Sendable {
     /// the record keeps the words the model wrote.
     ///
     /// What the vocabulary wrote is never converted: « Studio Vingt-Trois » is the spelling
-    /// the user saved, not a number they dictated (#1328 review). Called once per dictation;
-    /// the result no longer says which words those were.
+    /// the user saved, not a number they dictated (#1328 review). The result still says where
+    /// those words are, for `withoutHesitations`.
     ///
     /// - Parameter languageCode: the dictation's language; any language other than French
     ///   or English leaves the transcript as it is.
     public func withSpokenNumbers(languageCode: String?) -> DictationTranscript {
-        let converted = SpokenNumbers.converted(text, languageCode: languageCode, protecting: vocabularyRanges)
-        guard converted != text else { return self }
-        return DictationTranscript(engine: engineRaw ?? text, corrected: converted)
+        let converted = SpokenNumbers.outcome(text, languageCode: languageCode, protecting: vocabularyRanges)
+        guard converted.text != text else { return self }
+        return DictationTranscript(engine: engineRaw ?? text, corrected: converted.text,
+                                   vocabularyRanges: converted.protected)
+    }
+
+    /// The same dictation without its hesitation sounds (`HesitationSounds`, #1376), run after
+    /// `withSpokenNumbers`. `engineRaw` stays what the engine returned, and a word the
+    /// vocabulary wrote stays too. `text` is empty when nothing but sounds was dictated.
+    /// Called last: the result no longer says where the vocabulary's words are.
+    ///
+    /// - Parameter languageCode: the dictation's language; any language other than French
+    ///   or English leaves the transcript as it is.
+    public func withoutHesitations(languageCode: String?) -> DictationTranscript {
+        let cleaned = HesitationSounds.removed(from: text, languageCode: languageCode, protecting: vocabularyRanges)
+        guard cleaned != text else { return self }
+        return DictationTranscript(engine: engineRaw ?? text, corrected: cleaned)
     }
 
     /// - Parameters:

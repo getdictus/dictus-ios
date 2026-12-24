@@ -364,6 +364,9 @@ class LongPressOverlayController: NSObject,
     private let key: KeyDefinition
     private let theme: Theme
     let longpressValues: [KeyDefinition]
+    /// Dictus (#1354): the option a finger that stays on the held key types, when it is not the
+    /// key's own letter (« · » held on the iPad's « - »). Nil for every other popup.
+    private let restingOption: KeyDefinition?
 
     private var baselinePoint: CGPoint?
     private var collectionView: UICollectionView?
@@ -381,8 +384,9 @@ class LongPressOverlayController: NSObject,
     weak var delegate: LongPressOverlayDelegate?
     private let labelFont: UIFont
 
-    init(key: KeyDefinition, page: KeyboardPage, theme: Theme, longpressValues: [KeyDefinition]) {
+    init(key: KeyDefinition, page: KeyboardPage, theme: Theme, longpressValues: [KeyDefinition], restingOption: KeyDefinition? = nil) {
         self.key = key
+        self.restingOption = restingOption
         self.theme = theme
         self.longpressValues = longpressValues
         switch page {
@@ -485,6 +489,7 @@ class LongPressOverlayController: NSObject,
     /// adds in front of its accents (`KeyboardView.longpressKeys`). Nil on iPad, whose popup
     /// lists only the accents, and for the keyboard-mode popup.
     private lazy var heldLetterOption: KeyDefinition? = {
+        if let restingOption { return restingOption }
         guard case let .input(held, _) = key.type else { return nil }
         return longpressValues.first { option in
             if case let .input(letter, _) = option.type { return letter == held }
