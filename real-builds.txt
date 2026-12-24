@@ -1,0 +1,11 @@
+23:55  up 34 days,  8:56, 3 users, load averages: 27.11 115.66 98.30
+xcodebuild start 1798152922.968
+heavy.sh: waiting up to 1800s for bash in …/DictusCore, since 23:55:22 (1s ago)
+xcodebuild end 1798152945.898 rc=0
+first exit 0
+swift-test start 1798152945.929
+6040 /Applications/Xcode.app/Contents/SharedFrameworks/Swift
+	 Executed 5399 tests, with 9 tests skipped and 0 failures (0 unexpected) in 87.517 (87.857) seconds
+	 Executed 5399 tests, with 9 tests skipped and 0 failures (0 unexpected) in 87.517 (87.859) seconds
+swift-test end 1798153093.521 rc=0
+second exit 0
