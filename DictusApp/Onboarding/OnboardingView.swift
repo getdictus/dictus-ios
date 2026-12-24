@@ -105,15 +105,30 @@ struct OnboardingView: View {
     /// change what `ModelOfferPage.isShown` reads, and the page must stay up through both.
     @State private var showsModelOffer = ModelOfferPage.isShown
 
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
     /// Reset when the first dictation is left, so Home does not open on its transcription.
     @EnvironmentObject private var coordinator: DictationCoordinator
 
     var body: some View {
-        ZStack {
-            Color.dictusBackground
-                .ignoresSafeArea()
+        GeometryReader { geometry in
+            let layout = layout(in: geometry)
+            let card = layout.size(in: geometry.size)
+            ZStack(alignment: .topTrailing) {
+                // Current page content — only one page visible at a time
+                currentPage
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    // The Skip under the primary button (#700), drawn by the page's shell
+                    // (`OnboardingSkipRow`) on the steps that offer it.
+                    .environment(\.onboardingSkip, step.isSkippable ? OnboardingSkipAction(perform: skip) : nil)
+                    .environment(\.onboardingPageStep, step)
+                    // Under the top row; a split page (#1352) runs the card's full height and
+                    // leaves the row's room in its right half only.
+                    .padding(.top, layout == .split ? 0 : layout.headerTop)
+                    .padding(.bottom, layout == .split ? 0 : layout.bottomInset)
+                    .transition(pageTransition(in: layout))
+                    .id(step) // Force SwiftUI to treat each page as a unique view for transitions
 
-            VStack(spacing: 0) {
                 // The shell's top row (#675, #700, #725): back chevron and progress bar. Outside
                 // the sliding page so it stays put while the pages change under it, and
                 // only its segments animate.
@@ -122,102 +137,22 @@ struct OnboardingView: View {
                     deviceCanRunSmartModes: deviceCanRunSmartModes,
                     onBack: step.stepBack != nil ? goBack : nil
                 )
-                    .padding(.top, OnboardingMetrics.topBarTopPadding)
-
-                // Current page content — only one page visible at a time
-                // WHY Group instead of ZStack: Group avoids stacking every page
-                // on top of each other (unnecessary view hierarchy). Only the
-                // matched case is instantiated.
-                Group {
-                    switch step {
-                    case .welcome:
-                        WelcomePage(onNext: advance)
-                    case .language:
-                        LanguageSetupPage(draft: $languageDraft, onConfirm: confirmLanguage)
-                    case .keyboardSetup:
-                        KeyboardSetupPage(onNext: advance)
-                    case .appleIntelligence:
-                        AppleIntelligencePage(
-                            modelManager: modelManager,
-                            modelIdentifier: onboardingModel,
-                            onNext: advance
-                        )
-                    case .smartModesScene:
-                        SmartModesScenePage(
-                            modelManager: modelManager,
-                            modelIdentifier: onboardingModel,
-                            onNext: advance
-                        )
-                    case .smartModePick:
-                        SmartModePickPage(
-                            modelManager: modelManager,
-                            modelIdentifier: onboardingModel,
-                            draft: $smartModePickDraft,
-                            onContinue: advance
-                        )
-                    case .voiceNotesScene:
-                        VoiceNotesScenePage(
-                            modelManager: modelManager,
-                            modelIdentifier: onboardingModel,
-                            onNext: advance
-                        )
-                    case .vocabularyScene:
-                        VocabularyScenePage(
-                            modelManager: modelManager,
-                            modelIdentifier: onboardingModel,
-                            onNext: advance
-                        )
-                    case .historyScene:
-                        HistoryScenePage(
-                            modelManager: modelManager,
-                            modelIdentifier: onboardingModel,
-                            onNext: advance
-                        )
-                    case .modelPreparation:
-                        // Apple's route waits for Apple's model; an install that failed
-                        // has already turned the route into today's, so the Dictus
-                        // download page takes this place with its progress and retry.
-                        if appleSetup.isAppleRoute {
-                            AppleModelPreparationPage(setup: appleSetup, onNext: advance)
-                        } else {
-                            ModelDownloadPage(
-                                modelManager: modelManager,
-                                modelIdentifier: onboardingModel,
-                                onNext: advance
-                            )
-                        }
-                    case .microphone:
-                        MicPermissionPage(onNext: advance)
-                    case .firstDictation:
-                        GlobeKeyTutorialPage(onComplete: leaveFirstDictation)
-                    case .stopStandby:
-                        StopStandbyPage(onNext: advance)
-                    case .completion:
-                        // Apple's route with a model downloading behind it (#1057): the last
-                        // step first asks whether to use it, then ends on the usual screen.
-                        if showsModelOffer {
-                            ModelOfferPage(modelManager: modelManager, onFinish: finish)
-                        } else {
-                            OnboardingSuccessView(onComplete: finish)
-                        }
-                    }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                // The Skip under the primary button (#700), drawn by the page's shell
-                // (`OnboardingSkipRow`) on the steps that offer it.
-                .environment(\.onboardingSkip, step.isSkippable ? OnboardingSkipAction(perform: skip) : nil)
-                // Slide transition: new page slides in from trailing edge,
-                // old page slides out to leading edge — standard forward navigation feel.
-                // Going back (#700) runs it the other way round.
-                .transition(.asymmetric(
-                    insertion: .move(edge: isGoingBack ? .leading : .trailing),
-                    removal: .move(edge: isGoingBack ? .trailing : .leading)
-                ))
-                .id(step) // Force SwiftUI to treat each page as a unique view for transitions
+                .padding(.top, OnboardingMetrics.topBarTopPadding + layout.topInset)
+                .frame(width: layout == .split ? card.map { $0.width / 2 } : nil)
             }
-            // The top bar and the page together, over the full-window background above.
-            .readableContentWidth()
+            .frame(width: card?.width, height: card?.height)
+            .modifier(OnboardingCardSurface(layout: layout))
+            // Centred in the window, or in what an open keyboard leaves of it.
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .environment(\.onboardingLayout, layout)
+            .background { OnboardingBackdrop(layout: layout).ignoresSafeArea() }
         }
+        // Return on a hardware keyboard presses the step's primary button (#1352), or
+        // closes the popup while it is up.
+        .modifier(OnboardingReturnContinues(
+            step: step,
+            popupAction: keepOpenWarningModel == nil ? nil : { keepOpenWarning.wrappedValue = false }
+        ))
         .alert(keepOpenWarningTitle, isPresented: keepOpenWarning) {
             Button("Got it") {}
         } message: {
@@ -225,9 +160,115 @@ struct OnboardingView: View {
         }
         // A run iOS killed mid-onboarding (Full Access) picks the Apple route back up.
         .onAppear(perform: resumeAppleRouteIfNeeded)
+        .onAppear(perform: OnboardingReturnKey.shared.startListening)
+        .onDisappear(perform: OnboardingReturnKey.shared.stopListening)
         // Prevent interactive dismiss (swipe down) on the fullScreenCover
         .interactiveDismissDisabled()
         .animation(.easeInOut(duration: 0.3), value: step)
+    }
+
+    // MARK: - Layout
+
+    /// A full page, or a card on an iPad (#1352). Read from the whole window: the geometry
+    /// is what the safe areas leave, and an open keyboard is one of them.
+    private func layout(in geometry: GeometryProxy) -> OnboardingLayout {
+        let insets = geometry.safeAreaInsets
+        let window = CGSize(
+            width: geometry.size.width + insets.leading + insets.trailing,
+            height: geometry.size.height + insets.top + insets.bottom
+        )
+        return .resolve(window: window, isWide: AdaptiveLayout.isWide(horizontalSizeClass))
+    }
+
+    /// Slide transition: new page slides in from trailing edge,
+    /// old page slides out to leading edge — standard forward navigation feel.
+    /// Going back (#700) runs it the other way round.
+    ///
+    /// WHY A FADE WHEN SPLIT: the top row is over the right half only, and the left half
+    /// would slide across it.
+    private func pageTransition(in layout: OnboardingLayout) -> AnyTransition {
+        guard layout != .split else { return .opacity }
+        return .asymmetric(
+            insertion: .move(edge: isGoingBack ? .leading : .trailing),
+            removal: .move(edge: isGoingBack ? .trailing : .leading)
+        )
+    }
+
+    /// The page of the step on screen.
+    @ViewBuilder
+    private var currentPage: some View {
+        switch step {
+        case .welcome:
+            WelcomePage(onNext: advance)
+        case .language:
+            LanguageSetupPage(draft: $languageDraft, onConfirm: confirmLanguage)
+        case .keyboardSetup:
+            KeyboardSetupPage(onNext: advance)
+        case .appleIntelligence:
+            AppleIntelligencePage(
+                modelManager: modelManager,
+                modelIdentifier: onboardingModel,
+                onNext: advance
+            )
+        case .smartModesScene:
+            SmartModesScenePage(
+                modelManager: modelManager,
+                modelIdentifier: onboardingModel,
+                onNext: advance
+            )
+        case .smartModePick:
+            SmartModePickPage(
+                modelManager: modelManager,
+                modelIdentifier: onboardingModel,
+                draft: $smartModePickDraft,
+                onContinue: advance
+            )
+        case .voiceNotesScene:
+            VoiceNotesScenePage(
+                modelManager: modelManager,
+                modelIdentifier: onboardingModel,
+                onNext: advance
+            )
+        case .vocabularyScene:
+            VocabularyScenePage(
+                modelManager: modelManager,
+                modelIdentifier: onboardingModel,
+                onNext: advance
+            )
+        case .historyScene:
+            HistoryScenePage(
+                modelManager: modelManager,
+                modelIdentifier: onboardingModel,
+                onNext: advance
+            )
+        case .modelPreparation:
+            // Apple's route waits for Apple's model; an install that failed
+            // has already turned the route into today's, so the Dictus
+            // download page takes this place with its progress and retry.
+            if appleSetup.isAppleRoute {
+                AppleModelPreparationPage(setup: appleSetup, onNext: advance)
+            } else {
+                ModelDownloadPage(
+                    modelManager: modelManager,
+                    modelIdentifier: onboardingModel,
+                    onNext: advance
+                )
+            }
+        case .microphone:
+            MicPermissionPage(onNext: advance)
+        case .firstDictation:
+            GlobeKeyTutorialPage(onComplete: leaveFirstDictation)
+        case .stopStandby:
+            StopStandbyPage(onNext: advance)
+        case .completion:
+            // Apple's route with a model downloading behind it (#1057): the last
+            // step first asks whether to use it, then ends on the usual screen.
+            if showsModelOffer {
+                ModelOfferPage(modelManager: modelManager, onFinish: finish)
+            } else {
+                OnboardingSuccessView(onComplete: finish)
+            }
+        }
     }
 
     // MARK: - Skip

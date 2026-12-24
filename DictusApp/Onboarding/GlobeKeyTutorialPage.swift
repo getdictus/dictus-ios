@@ -93,25 +93,36 @@ struct GlobeKeyTutorialPage: View {
     /// Read once: the hardware does not change while the page is up.
     private static let isIPad = DeviceCapabilities.current().isIPad
 
+    @Environment(\.onboardingLayout) private var layout
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        // `AnyLayout` over the same four children: the field keeps its keyboard and its
+        // text when the iPad turns (#1352).
+        let arrangement = layout == .split
+            ? AnyLayout(FirstDictationSplitLayout(headerTop: layout.headerTop))
+            : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+        arrangement {
             // The native keyboard safe area replaces the compatibility offset from #983.
             // Only the header changes with the space available. The focused text view
             // stays in the same position in the view hierarchy throughout a resize.
-            if Self.isIPad && stage == .dictusKeyboard {
-                ViewThatFits(in: .vertical) {
+            Group {
+                if Self.isIPad && stage == .dictusKeyboard {
+                    ViewThatFits(in: .vertical) {
+                        practiceHeader
+                        // The mic banner below the field already gives the instruction.
+                        Color.clear.frame(height: 0)
+                    }
+                } else {
                     practiceHeader
-                    // The mic banner below the field already gives the instruction.
-                    Color.clear.frame(height: 0)
                 }
-            } else {
-                practiceHeader
             }
+            .layoutValue(key: FirstDictationSplitLayout.PartKey.self, value: .header)
 
             field
                 .padding(.horizontal, OnboardingMetrics.horizontalPadding)
                 // The field yields to the hint down to one editable line (#700).
                 .layoutPriority(-1)
+                .layoutValue(key: FirstDictationSplitLayout.PartKey.self, value: .field)
 
             switch stage {
             case .opening, .beforeTap:
@@ -122,6 +133,7 @@ struct GlobeKeyTutorialPage: View {
                     .padding(.horizontal, OnboardingMetrics.horizontalPadding)
                     .padding(.top, 12)
                     .transition(.opacity)
+                    .layoutValue(key: FirstDictationSplitLayout.PartKey.self, value: .hint)
             case .dictusKeyboard:
                 // Dictus is up: the banner, right above the keyboard.
                 FirstDictationBanner(content: bannerContent)
@@ -130,6 +142,7 @@ struct GlobeKeyTutorialPage: View {
                     .padding(.top, 14)
                     .layoutPriority(Self.isIPad ? 1 : 0)
                     .transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .bottom)))
+                    .layoutValue(key: FirstDictationSplitLayout.PartKey.self, value: .hint)
             }
 
             // Skip, the step's only way out without a dictation (#700). The page has no
@@ -149,6 +162,7 @@ struct GlobeKeyTutorialPage: View {
                 .padding(.top, Self.isIPad ? OnboardingMetrics.skipRowSpacing : 0)
                 .padding(.bottom, Self.isIPad ? 16 : OnboardingMetrics.buttonBottomPadding)
                 .layoutPriority(Self.isIPad ? 1 : 0)
+                .layoutValue(key: FirstDictationSplitLayout.PartKey.self, value: .skip)
         }
         .animation(.easeInOut(duration: 0.3), value: stage)
         .animation(.easeInOut(duration: 0.3), value: showsContinue)
@@ -349,6 +363,61 @@ struct GlobeKeyTutorialPage: View {
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
             onComplete()
+        }
+    }
+}
+
+// MARK: - Split layout
+
+/// The page in the iPad's landscape card (#1352): the field with the hint under it on the
+/// left, the title and Skip on the right. Above an open keyboard the card is short, and the
+/// two halves use the height that the stacked page had to share.
+private struct FirstDictationSplitLayout: Layout {
+    enum Part {
+        case header, field, hint, skip
+    }
+
+    struct PartKey: LayoutValueKey {
+        static let defaultValue: Part? = nil
+    }
+
+    /// Room for the shell's top row, over the right half.
+    let headerTop: CGFloat
+
+    private static let fieldPadding: CGFloat = 24
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions()
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let half = bounds.width / 2
+
+        var skipHeight: CGFloat = 0
+        for skip in subviews where skip[PartKey.self] == .skip {
+            skipHeight = skip.sizeThatFits(ProposedViewSize(width: half, height: nil)).height
+            skip.place(at: CGPoint(x: bounds.midX, y: bounds.maxY - skipHeight),
+                       proposal: ProposedViewSize(width: half, height: skipHeight))
+        }
+        for header in subviews where header[PartKey.self] == .header {
+            header.place(at: CGPoint(x: bounds.midX, y: bounds.minY + headerTop),
+                         proposal: ProposedViewSize(width: half, height: max(0, bounds.height - headerTop - skipHeight)))
+        }
+
+        // The hint takes the height it wants, down to what the field's shortest leaves.
+        let room = max(0, bounds.height - Self.fieldPadding * 2)
+        let bottom = bounds.maxY - Self.fieldPadding
+        let fields = subviews.filter { $0[PartKey.self] == .field }
+        let shortestField = fields.first?.sizeThatFits(ProposedViewSize(width: half, height: 0)).height ?? 0
+        var hintHeight: CGFloat = 0
+        for hint in subviews where hint[PartKey.self] == .hint {
+            let proposal = ProposedViewSize(width: half, height: max(0, room - shortestField))
+            hintHeight = hint.sizeThatFits(proposal).height
+            hint.place(at: CGPoint(x: bounds.minX, y: bottom - hintHeight), proposal: proposal)
+        }
+        for field in fields {
+            field.place(at: CGPoint(x: bounds.minX, y: bounds.minY + Self.fieldPadding),
+                        proposal: ProposedViewSize(width: half, height: room - hintHeight))
         }
     }
 }
