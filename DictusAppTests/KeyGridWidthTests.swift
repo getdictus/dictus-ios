@@ -36,7 +36,7 @@ final class KeyGridWidthTests: XCTestCase {
     /// The width goes through `frame`, which does not call `bounds.didSet`.
     func testKeysAreSizedAgainAfterAFrameTookTheWidthAway() throws {
         try checkKeysAreSizedAgain { keyboard in
-            {
+            return {
                 keyboard.frame.size.width = $0
                 keyboard.layoutIfNeeded()
             }
@@ -80,7 +80,7 @@ final class KeyGridWidthTests: XCTestCase {
 
     private func assertKeysSpanTheGrid(_ keys: UICollectionView, line: UInt = #line) {
         for section in rows.indices {
-            let frames = rows[section].indices.enumerated().compactMap { item, _ in
+            let frames = (0..<rows[section].count).compactMap { item in
                 keys.cellForItem(at: IndexPath(item: item, section: section))?.frame
             }
             XCTAssertEqual(frames.count, rows[section].count, "row \(section): keys on screen", line: line)
