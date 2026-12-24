@@ -11,6 +11,27 @@ import UIKit
 struct DeviceContext {
     let device: Device
     let isLandscape: Bool
+    /// Hardware iPad guard (`DeviceCapabilities.isIPad`), cached once per extension process
+    /// (#1310, K3). Used solely by K3's declared-height decision; vendored theme size
+    /// categories below stay on DeviceKit's diagonal until K2 owns the iPad key plane.
+    let isHardwareIPad: Bool
+    /// Screen size used solely for K3's screen-based iPad height lookup (#1310).
+    /// Nil on iPhone so the iPhone path never touches `KeyboardSceneOrientation.screenSize`.
+    let padScreenSize: CGSize?
+
+    static let isHardwareIPadDevice = DeviceCapabilities.current().isIPad
+
+    init(
+        device: Device,
+        isLandscape: Bool,
+        isHardwareIPad: Bool = Self.isHardwareIPadDevice,
+        padScreenSize: CGSize? = nil
+    ) {
+        self.device = device
+        self.isLandscape = isLandscape
+        self.isHardwareIPad = isHardwareIPad
+        self.padScreenSize = padScreenSize
+    }
 
     // MARK: - Device Property Accessors
 
@@ -66,9 +87,12 @@ struct DeviceContext {
     /// Orientation comes from the keyboard's own window scene since #982, through
     /// `KeyboardSceneOrientation`; it used to be `UIScreen.main.isDeviceLandscape`.
     static var current: DeviceContext {
-        DeviceContext(
+        let isHardwareIPad = Self.isHardwareIPadDevice
+        return DeviceContext(
             device: Device.current,
-            isLandscape: KeyboardSceneOrientation.current.isLandscape
+            isLandscape: KeyboardSceneOrientation.current.isLandscape,
+            isHardwareIPad: isHardwareIPad,
+            padScreenSize: isHardwareIPad ? KeyboardSceneOrientation.screenSize : nil
         )
     }
 }
@@ -118,14 +142,12 @@ enum KeyboardSceneOrientation {
         )
     }
 
-    /// The screen the keyboard is on, for the iPhone Duo's grid heights (#1158): the window
-    /// scene's, else the last one a scene gave, else `UIScreen.main` (before any scene was
-    /// seen, the first `viewDidLoad` of the process). The order is `KeyboardScreenMemory`'s,
-    /// tested in DictusCore.
+    /// The screen the keyboard is on, for the iPhone Duo's grid heights (#1158) and iPad's
+    /// screen-based size class (#1310): the window scene's, else the last one a scene gave,
+    /// else `UIScreen.main` (before any scene was seen, the first `viewDidLoad` of the
+    /// process). The order is `KeyboardScreenMemory`'s, tested in DictusCore.
     ///
-    /// Read by the height path only on a foldable iPhone with « Hauteurs iPhone Duo » on
-    /// (`KeyboardHeightProvider.duoPosture(for:)`), and by the key plane only with
-    /// « Disposition iPhone Duo » on (`screenSize(seen:)`), so neither switch off reads it.
+    /// On an ordinary iPhone this is never read unless a Duo switch is enabled.
     static var screenSize: CGSize { screenSize(seen: nil) }
 
     /// The same memory, given the screen of the window a caller is in when it has one: the

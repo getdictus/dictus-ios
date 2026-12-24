@@ -63,6 +63,17 @@ public extension View {
         modifier(GlassModifier(shape: shape))
     }
 
+    /// Glass that draws nothing outside `shape`, for the controls of the keyboard's toolbar.
+    ///
+    /// WHY (#1336): iOS 26 gives glass a soft shadow that reaches about 35 pt around it. The
+    /// toolbar is 52 pt tall and clips its content, so the shadow of a 36 to 46 pt pill was cut
+    /// flat above and below: a blurred rectangle around the ☰ and the mic, with a hard edge
+    /// across the keyboard just above the keys. Clipping to the shape keeps the glass and
+    /// drops the shadow, whatever colour the accent is.
+    func dictusFlatGlass<S: Shape>(in shape: S) -> some View {
+        modifier(GlassModifier(shape: shape)).clipShape(shape)
+    }
+
     /// Apply glass effect optimized for toolbar/navigation bar surfaces.
     /// Uses Capsule shape for a pill-shaped glass background.
     func dictusGlassBar() -> some View {
