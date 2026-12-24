@@ -29,8 +29,10 @@ final class PadKeyRowsTests: XCTestCase {
         Pose(size: .thirteenInch, orientation: .landscape, width: 1376)
     ]
 
-    private func rows(_ page: PadKeyRows.Page, _ layout: LayoutType, _ pose: Pose, needsGlobe: Bool = true) -> [[PadKey]] {
-        PadKeyRows.rows(page, layout: layout, size: pose.size, orientation: pose.orientation, needsGlobe: needsGlobe)
+    private func rows(_ page: PadKeyRows.Page, _ layout: LayoutType, _ pose: Pose, needsGlobe: Bool = true,
+                      fieldPeriod: Bool = false) -> [[PadKey]] {
+        PadKeyRows.rows(page, layout: layout, size: pose.size, orientation: pose.orientation, needsGlobe: needsGlobe,
+                        fieldPeriod: fieldPeriod)
     }
 
     private func slots(_ rows: [[PadKey]], _ pose: Pose) throws -> [[KeyPlaneSlot]] {
@@ -40,14 +42,16 @@ final class PadKeyRowsTests: XCTestCase {
     }
 
     /// The decoder's keys, built as `GiellaKeyboardView.spatialKeys()` builds them.
-    private func spatialKeys(_ layout: LayoutType, _ pose: Pose) throws -> SpatialDecoder.Keys {
-        let page = rows(.letters, layout, pose)
+    private func spatialKeys(
+        _ layout: LayoutType, _ pose: Pose, page: PadKeyRows.Page = .letters, fieldPeriod: Bool = false
+    ) throws -> SpatialDecoder.Keys {
+        let page = rows(page, layout, pose, fieldPeriod: fieldPeriod)
         let items = page.map { row in
             row.map { key -> KeyPlaneGeometry.SpatialKeyItem in
                 switch key.kind {
                 case .space: return .init(kind: .space, units: key.units)
                 case .character(let character) where character.first?.isLetter == true:
-                    return .init(kind: .letter(Character(character)), units: key.units)
+                    return .init(kind: .letter(Character(character.lowercased())), units: key.units)
                 default: return .init(kind: .other, units: key.units)
                 }
             }
@@ -233,6 +237,113 @@ final class PadKeyRowsTests: XCTestCase {
                 }
             }
             XCTAssertEqual(phone.subtracting(typed), [], "\(pose.name) \(layout)")
+        }
+    }
+
+    // MARK: - « . » in the fields that type addresses (#1148)
+
+    /// How many keys of `rows` type « . » with one tap.
+    private func periods(_ rows: [[PadKey]]) -> Int {
+        rows.joined().filter { key in
+            switch key.kind {
+            case .character(let character): return character == "."
+            case .pair(let lower, _): return lower == "."
+            default: return false
+            }
+        }.count
+    }
+
+    /// Whether the ordinary rows have a « . » to tap. The 13" has one symbol page, with « . »,
+    /// and its AZERTY's « ; . » key types it with shift, not without (#1355).
+    private func hasPeriod(_ page: PadKeyRows.Page, _ layout: LayoutType, _ size: PadKeyboardSize) -> Bool {
+        guard size == .thirteenInch else { return page != .shifted && page != .symbols }
+        switch page {
+        case .numbers, .symbols: return true
+        case .shifted: return layout == .azerty
+        case .letters, .capslock: return layout != .azerty
+        }
+    }
+
+    /// Every kind of field, every page: one « . » to tap, and only one, in URL, e-mail and web
+    /// search fields; the ordinary rows everywhere else.
+    func testEveryPageTypesAPeriodInAddressFields() {
+        let kinds: [HostFieldPolicy.KeyboardKind] = [
+            .standard, .asciiCapable, .url, .email, .webSearch, .twitter, .numeric, .phone, .namePhone
+        ]
+        for kind in kinds {
+            let shown = FieldPeriodKey.isShown(in: kind)
+            for pose in poses {
+                for layout in LayoutType.allCases {
+                    for page in PadKeyRows.Page.allCases {
+                        let name = "\(kind) \(pose.name) \(layout) \(page)"
+                        let plain = rows(page, layout, pose)
+                        let field = rows(page, layout, pose, fieldPeriod: shown)
+                        let has = hasPeriod(page, layout, pose.size)
+                        let gains = shown && !has
+                        XCTAssertEqual(periods(plain), has ? 1 : 0, name)
+                        XCTAssertEqual(periods(field), shown || periods(plain) == 1 ? 1 : 0, name)
+                        XCTAssertEqual(field == plain, !gains, name)
+                    }
+                }
+            }
+        }
+    }
+
+    /// The key sits right of the space bar and comes out of its width: no other key moves.
+    func testThePeriodComesOutOfTheSpaceBar() throws {
+        for pose in poses {
+            for layout in LayoutType.allCases {
+                for page in PadKeyRows.Page.allCases where !hasPeriod(page, layout, pose.size) {
+                    for needsGlobe in [true, false] {
+                        let name = "\(pose.name) \(layout) \(page) globe \(needsGlobe)"
+                        let plain = try slots(rows(page, layout, pose, needsGlobe: needsGlobe), pose)
+                        let fieldRows = rows(page, layout, pose, needsGlobe: needsGlobe, fieldPeriod: true)
+                        var field = try slots(fieldRows, pose)
+                        let last = fieldRows.count - 1
+                        let bar = try XCTUnwrap(fieldRows[last].firstIndex { $0.kind == .space }, name)
+                        XCTAssertEqual(fieldRows[last][bar + 1].kind, .character("."), name)
+                        let period = field[last].remove(at: bar + 1)
+                        XCTAssertEqual(period.cap.width, field[pose.firstLetterRow][1].cap.width, accuracy: 0.001, "a letter wide, \(name)")
+                        XCTAssertEqual(period.cap.maxX, plain[last][bar].cap.maxX, accuracy: 0.001, name)
+                        XCTAssertEqual(field[last][bar].cap.minX, plain[last][bar].cap.minX, accuracy: 0.001, name)
+                        XCTAssertGreaterThan(field[last][bar].cap.width, 2 * period.cap.width, name)
+                        field[last].remove(at: bar)
+                        var others = plain
+                        others[last].remove(at: bar)
+                        for (a, b) in zip(field.joined(), others.joined()) {
+                            XCTAssertEqual(a.cap.minX, b.cap.minX, accuracy: 0.001, name)
+                            XCTAssertEqual(a.cap.maxX, b.cap.maxX, accuracy: 0.001, name)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// The decoders read the shorter bar, and every letter where it was.
+    func testDecodersReadTheShorterSpaceBar() throws {
+        let decoder = SpatialDecoder(model: try model("fr"))
+        let swipes = SwipeDecoder(model: try model("fr"))
+        for pose in poses {
+            // The page that gains the key: the letters on the 13", shifted elsewhere.
+            let page: PadKeyRows.Page = pose.size == .thirteenInch ? .letters : .shifted
+            let plain = try spatialKeys(.azerty, pose, page: page)
+            let field = try spatialKeys(.azerty, pose, page: page, fieldPeriod: true)
+            let before = try XCTUnwrap(plain.space), bar = try XCTUnwrap(field.space)
+            XCTAssertEqual(field.centres, plain.centres, pose.name)
+            XCTAssertEqual(field.pitch, plain.pitch, pose.name)
+            XCTAssertEqual(bar.minX, before.minX, accuracy: 0.001, pose.name)
+            XCTAssertEqual(bar.maxX, before.maxX - plain.pitch.width, accuracy: 0.001, pose.name)
+
+            // « dansble »: the space bar missed upward onto « b ». Still a space on the shorter bar.
+            var missed = try "dansble".map { try XCTUnwrap(field.centres[$0]) }
+            missed[4].y = (field.bottomRowY + bar.midY) / 2
+            XCTAssertEqual(decoder.decide(taps: missed, typed: "dansble", previous: nil, literalIsValid: false, keys: field)?.replacement,
+                           "dans le", pose.name)
+
+            for word in ["bonjour", "maison", "demain"] {
+                XCTAssertEqual(swipes.decode(SwipePath.through(word, keys: field), keys: field).first?.text.lowercased(), word, pose.name)
+            }
         }
     }
 

@@ -800,7 +800,15 @@ final internal class GiellaKeyboardView: UIView,
 
     /// Keyed by the key plane too: the Duo switch (#1157) can change the plane at the same
     /// size, and the cells' frames with it.
-    private var spatialKeysCache: (size: CGSize, rows: Int, plane: KeyPlaneGeometry?, keys: SpatialDecoder.Keys)?
+    private var spatialKeysCache: SpatialKeysCache?
+
+    private struct SpatialKeysCache {
+        let size: CGSize
+        let rows: Int
+        let page: KeyboardPage
+        let plane: KeyPlaneGeometry?
+        let keys: SpatialDecoder.Keys
+    }
 
     /// The letter keys of the letter page, where the collection view draws them: what the
     /// spatial decoder scores each tap against. Nil off the letter pages. The normal and
@@ -808,8 +816,9 @@ final internal class GiellaKeyboardView: UIView,
     func spatialKeys() -> SpatialDecoder.Keys? {
         guard page == .normal || page == .shifted || page == .capslock else { return nil }
         let size = collectionView.bounds.size
-        // The rows are part of the key: the number row (#331) moves every letter down.
-        if let cache = spatialKeysCache, cache.size == size, cache.rows == currentPage.count,
+        // The rows are part of the key: the number row (#331) moves every letter down. So is the
+        // page: in a URL field the iPad's shifted page has a shorter space bar (#1354).
+        if let cache = spatialKeysCache, cache.size == size, cache.rows == currentPage.count, cache.page == page,
            cache.plane == planeGeometry { return cache.keys }
         let keys: SpatialDecoder.Keys?
         if let splitPlane {
@@ -833,7 +842,7 @@ final internal class GiellaKeyboardView: UIView,
             }
         }
         guard let keys else { return nil }
-        spatialKeysCache = (size, currentPage.count, planeGeometry, keys)
+        spatialKeysCache = SpatialKeysCache(size: size, rows: currentPage.count, page: page, plane: planeGeometry, keys: keys)
         return keys
     }
 

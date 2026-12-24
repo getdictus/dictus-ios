@@ -90,6 +90,10 @@ Captures are in [`docs/agents/screens/`](../../../../docs/agents/screens/), one 
 
 Use the universal build with default settings. Check Welcome, Home, Models, Settings, Appearance and the paywall or Pro hub in portrait and landscape. Change Welcome pages before rotating and check that the same page stays centred. Close the paywall at the upper right. Tile Dictus beside another app, resize it, rotate and relaunch. Check that the entire window, navigation and window controls remain reachable. The separate sidebar experiment is optional.
 
+### iPad onboarding card (#1352)
+
+Every `app.onboarding.*` screen has an iPad form with the same ID: a card upright, a card in two halves turned. The captures linked in the table are the iPhone's. The iPad captures, before and after, are on the `proofs/` branch named in the PR of #1352. See [the checks](onboarding.md#ipad-card-and-return-1352).
+
 For docked iPad keyboard height (#1310, K3, active on every iPad build without a switch): check portrait, landscape and hot rotation with the keyboard open (`axe rotate left` / `right`), expecting declared heights (grid + 52 pt toolbar) of 338 / 425.5 pt on mini (756 × 1158, including `iPad19,2` unknown to DeviceKit), 336 / 420.2 pt on 11" (820 × 1180) and 401 / 496 pt on 13" (1032 × 1376, five rows since #1355), with iPadOS adding 75 pt of chrome. Check that compatibility hosts (`.phone` trait idiom on iPad) declare the same docked height as native hosts (`.pad`), that floating keyboards (< 500 pt, 320 pt) preserve the pre-K3 height until K5, and on a physical iPad cycle keyboards via the globe key (`#166`) and test Split View. Captures and logs (Pro 13" M5, Air 11" M4, mini A20 Pro): `proofs/1315`, `proofs/1315/{pro13,air11,mini}/`.
 
 ### iPad input (#1245)

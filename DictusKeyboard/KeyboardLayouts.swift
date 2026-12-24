@@ -117,7 +117,8 @@ enum KeyboardLayouts {
                 symbols1: numbersPage(lang: lang, needsGlobe: needsGlobe),
                 symbols2: symbolsPage(lang: lang, needsGlobe: needsGlobe)
             ),
-            padLayout: padLayout(.azerty, lang: lang, needsGlobe: needsGlobe)
+            padLayout: padLayout(.azerty, lang: lang, needsGlobe: needsGlobe),
+            padFieldLayout: padLayout(.azerty, lang: lang, needsGlobe: needsGlobe, fieldPeriod: true)
         )
     }
 
@@ -135,7 +136,8 @@ enum KeyboardLayouts {
                 symbols1: numbersPage(lang: lang, needsGlobe: needsGlobe),
                 symbols2: symbolsPage(lang: lang, needsGlobe: needsGlobe)
             ),
-            padLayout: padLayout(.qwerty, lang: lang, needsGlobe: needsGlobe)
+            padLayout: padLayout(.qwerty, lang: lang, needsGlobe: needsGlobe),
+            padFieldLayout: padLayout(.qwerty, lang: lang, needsGlobe: needsGlobe, fieldPeriod: true)
         )
     }
 
@@ -159,7 +161,8 @@ enum KeyboardLayouts {
                 symbols1: numbersPage(lang: lang, needsGlobe: needsGlobe),
                 symbols2: symbolsPage(lang: lang, needsGlobe: needsGlobe)
             ),
-            padLayout: padLayout(.qwertz, lang: lang, needsGlobe: needsGlobe)
+            padLayout: padLayout(.qwertz, lang: lang, needsGlobe: needsGlobe),
+            padFieldLayout: padLayout(.qwertz, lang: lang, needsGlobe: needsGlobe, fieldPeriod: true)
         )
     }
 
@@ -414,8 +417,8 @@ enum KeyboardLayouts {
     /// a row — and a row added outside the rebuild is the 20% key shrink #331 measured. This
     /// touches the bottom row only, and nothing else of the page.
     ///
-    /// The iPad's own rows (`padLayout`) are left alone: their « . » key is on row 3 in every
-    /// field, as on Apple's.
+    /// The iPad's own rows (`padLayout`) have « . » on row 3, except on the shifted and `#+=`
+    /// pages: only those two gain the key (`PadKeyRows.rows(fieldPeriod:)`, #1354).
     static func withFieldPeriodKey(_ shown: Bool, in definition: KeyboardDefinition) -> KeyboardDefinition {
         guard let layout = definition.currentDeviceLayout else { return definition }
         func apply(_ page: [[KeyDefinition]]) -> [[KeyDefinition]] {
@@ -426,7 +429,8 @@ enum KeyboardLayouts {
             normal: apply(layout.normal),
             shifted: apply(layout.shifted),
             symbols1: apply(layout.symbols1),
-            symbols2: apply(layout.symbols2)
+            symbols2: apply(layout.symbols2),
+            showsFieldPeriod: shown
         )
     }
 
@@ -467,13 +471,16 @@ enum KeyboardLayouts {
     ///
     /// The bottom row's widths follow the orientation, so a turn has to build the definition
     /// again, which it does (`KeyboardViewController.reloadIfOrientationChanged`).
-    private static func padLayout(_ layout: LayoutType, lang: SupportedLanguage, needsGlobe: Bool) -> KeyboardDefinition.Layout? {
+    private static func padLayout(
+        _ layout: LayoutType, lang: SupportedLanguage, needsGlobe: Bool, fieldPeriod: Bool = false
+    ) -> KeyboardDefinition.Layout? {
         let device = DeviceContext.current
         guard device.isHardwareIPad, let screen = device.padScreenSize else { return nil }
         func page(_ page: PadKeyRows.Page) -> [[KeyDefinition]] {
             PadKeyRows.rows(
                 page, layout: layout, size: .forScreen(screen),
-                orientation: device.isLandscape ? .landscape : .portrait, needsGlobe: needsGlobe
+                orientation: device.isLandscape ? .landscape : .portrait, needsGlobe: needsGlobe,
+                fieldPeriod: fieldPeriod
             ).map { row in
                 row.map { KeyDefinition(type: keyType($0.kind, lang: lang), size: CGSize(width: $0.units, height: 1)) }
             }
