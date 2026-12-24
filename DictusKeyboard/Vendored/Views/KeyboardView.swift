@@ -377,7 +377,30 @@ final internal class GiellaKeyboardView: UIView,
             // reloadData cycles, 75k cells, 1.8 GB before the kill). Guarding on a real
             // change breaks the cycle at its root.
             guard bounds != oldValue else { return }
+            // Over Apple's floating iPad keyboard the view goes 820 → 0 → 320 pt wide, then
+            // 0 → 320 again (#1367). There is nothing to lay out in a grid with no width: the
+            // keys keep their last sizes until it has one.
+            guard bounds.width > 0 else { return }
             update()
+        }
+    }
+
+    /// The grid size the flow layout last asked a key's size for.
+    private var sizedGrid: CGSize?
+
+    /// Sizes the keys again when they were sized for another grid than the one shown (#1367).
+    ///
+    /// WHY: when the width comes back from 0, UIKit can keep the sizes it asked for while there
+    /// was none, and it ignores a reload or an invalidation made in the same pass. So the check
+    /// waits for the pass to end. It compares sizes rather than watch `bounds`, because setting
+    /// `frame` does not go through `bounds.didSet`. On an ordinary pass the collection view has
+    /// asked for this grid's sizes by then and nothing is reloaded, so it cannot loop (#202).
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard bounds.width > 0, sizedGrid != bounds.size else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.bounds.width > 0, self.sizedGrid != self.bounds.size else { return }
+            self.collectionView.reloadData()
         }
     }
 
@@ -663,8 +686,10 @@ final internal class GiellaKeyboardView: UIView,
         } else {
             height = max(24.0, ((bounds.size.height / CGFloat(currentPage.count)) - theme.popupCornerRadius * 2) * 0.6)
         }
+        // The floor covers both popups, the single row and the wrapped one: neither may give its
+        // flow layout a zero or negative width while the keyboard has none (#1367).
         return CGSize(
-            width: width,
+            width: max(EvenKeyGrid.minimumSide, width),
             height: height
         )
     }
@@ -1884,6 +1909,7 @@ final internal class GiellaKeyboardView: UIView,
     }
 
     func collectionView(_: UICollectionView, layout _: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
+        sizedGrid = bounds.size
         if let slots = planeSlots, indexPath.section < slots.count, indexPath.row < slots[indexPath.section].count {
             let row = slots[indexPath.section]
             let hit = row[indexPath.row].hit
@@ -1895,9 +1921,11 @@ final internal class GiellaKeyboardView: UIView,
 
         let key = currentPage[indexPath.section][indexPath.row]
 
-        let width = key.size.width * ((bounds.size.width - 1) / rowNumberOfUnits[indexPath.section])
-        let height = bounds.size.height / CGFloat(currentPage.count)
-        return CGSize(width: width, height: height)
+        // Never negative, whatever width the grid has when it is asked (#1367).
+        return EvenKeyGrid.cellSize(
+            units: key.size.width, rowUnits: rowNumberOfUnits[indexPath.section],
+            rowCount: currentPage.count, in: bounds.size
+        )
     }
 
     func collectionView(_: UICollectionView, layout _: UICollectionViewLayout,
