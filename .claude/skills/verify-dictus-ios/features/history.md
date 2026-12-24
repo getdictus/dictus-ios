@@ -35,7 +35,7 @@
 
 ### A row opens from its blank part (#1331)
 
-Tap to the right of the text, never on it: the text answered even while the rest of the row did not. Run it on an iPhone and on an iPad. No recording needed: seed one record while the app is stopped.
+Tap to the right of the text, never on it: the text answered even while the rest of the row did not. Run it on an iPhone and on an iPad. No recording needed: seed two records while the app is stopped. In a regular-width iPad window the newest record is open beside the list before any tap, so tap the other one and check that the detail changes to it.
 
 ```bash
 # iPad: DICTUS_VERIFY_DEVICE_TYPE=com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB before launch.sh
@@ -43,15 +43,31 @@ D=.claude/skills/verify-dictus-ios/scripts/drive.sh
 .claude/skills/verify-dictus-ios/scripts/launch.sh --skip-onboarding   # then export DICTUS_VERIFY_RUN from its READY line
 source <(grep -E '^(UDID|GROUP_DIR)=' "$DICTUS_VERIFY_RUN/run.env")
 xcrun simctl terminate "$UDID" com.pivi.dictus
-echo '[{"id":"6F1B2C3D-0000-4000-8000-000000001331","text":"Rappeler le garage demain matin.","language":"fr","durationSeconds":4,"createdAt":"2026-12-21T09:10:00Z","sttProvider":"PK"}]' > "$GROUP_DIR/transcription_history.json"
+cat > "$GROUP_DIR/transcription_history.json" <<'JSON'
+[{"id":"6F1B2C3D-0000-4000-8000-000000001332","text":"Rappeler le garage demain matin.","language":"fr","durationSeconds":4,"createdAt":"2026-12-21T09:20:00Z","sttProvider":"PK"},
+ {"id":"6F1B2C3D-0000-4000-8000-000000001331","text":"Acheter du pain.","language":"fr","durationSeconds":4,"createdAt":"2026-12-21T09:10:00Z","sttProvider":"PK"}]
+JSON
 $D set-default dictus.debugProEntitlementForced -bool YES              # relaunches the app
+$D wait-label Accueil 60
 $D tap-label "Commencer mon essai gratuit"                             # only if the trial announcement is up
+
+# iPhone 17: the sheet, first row
 $D tap-label Historique
-axe tap -x 330 -y 185 --udid "$UDID"                                   # iPhone 17; iPad Pro 13-inch in portrait: -x 650 -y 530
+$D wait-label "Acheter du pain."                                       # the sheet is up
+axe tap -x 330 -y 185 --udid "$UDID"
 $D wait-label Copier                                                   # the detail is open
+
+# iPad Pro 13-inch, portrait: the History tab, second row (the first is already shown)
+shown() { axe describe-ui --udid "$UDID" | grep -c '"AXLabel" *: *"Acheter du pain\."'; }
+$D tab Historique
+$D wait-label Copier                                                   # the newest record's detail
+shown                                                                  # 1: in the list only
+axe tap -x 300 -y 395 --udid "$UDID"
+sleep 1
+shown                                                                  # 2: in the list and in the detail
 ```
 
-The points are for the first row of the default sheet. Elsewhere, read the row's frame with `axe describe-ui`. Swiping left from the same point must still show « Supprimer », and a long press there « Copier » / « Supprimer ». Before and after captures: [`proofs/1331`](https://github.com/getdictus/dictus-ios/tree/proofs/1331/proofs/1331).
+The points are for these two layouts. Elsewhere, read the row's frame with `axe describe-ui`. Swiping left from the same point must still show « Supprimer », and a long press there « Copier » / « Supprimer ». Before and after captures: [`proofs/1331`](https://github.com/getdictus/dictus-ios/tree/proofs/1331/proofs/1331).
 
 ### Clear history empties the polish journal (#906)
 
@@ -77,7 +93,7 @@ Seed lines are easiest to produce with `PolishEventStore.encoder` and `Transcrip
 
 ### Find from a record detail
 
-On the iPad simulator, use the default tabs and seed three records as above, exactly one containing “Lyon”. Open a different record in the History sheet. Leave Dictus in front. The standalone XCUITest sends ⌘F and types “Lyon” without a tap or delay. It checks the search value, result count and matching text. Run from the repository root with the simulator UDID in `UDID`.
+On the iPad simulator, use the default tabs and seed three records as above, exactly one containing “Lyon”. In a regular-width window History is a tab, not a sheet: open it (`$D tab Historique`) and tap a record without “Lyon” that is not the one shown. In a compact window, open such a record from the History sheet. Leave Dictus in front. The standalone XCUITest sends ⌘F and types “Lyon” without a tap or delay. It checks the search value, result count and matching text. Run from the repository root with the simulator UDID in `UDID`.
 
 ```bash
 run=$(mktemp -d)
@@ -87,7 +103,7 @@ cp -R .claude/skills/verify-dictus-ios/scripts/ipad-input/. "$run/"
   -destination "platform=iOS Simulator,id=$UDID")
 ```
 
-With empty History, press ⌘F while the sheet is already open and dismiss it. Save a dictation and reopen History manually. Search should stay inactive.
+With empty History already open (the tab, or the sheet in a compact window), press ⌘F, then leave the tab or dismiss the sheet. Save a dictation and reopen History manually. Search should stay inactive.
 
 ## Gotchas
 
