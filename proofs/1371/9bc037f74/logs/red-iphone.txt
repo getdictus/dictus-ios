@@ -1,0 +1,17 @@
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFlickOutlivesAReload]' passed (0.043 seconds).
+DictusAppTests/KeyGridWidthTests.swift:287: error: -[DictusAppTests.KeyGridWidthTests testAMoveWithoutAWidthKeepsTheFlick] : XCTAssertEqual failed: ("[]") is not equal to ("["?"]")
+Test Case '-[DictusAppTests.KeyGridWidthTests testAMoveWithoutAWidthKeepsTheFlick]' failed (0.397 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldLetGoAwayTypesNothingInAnIPhoneApp]' passed (0.093 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnEarlySizeRequestDoesNotKeepTheOldRows]' passed (0.207 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAPageChangeCancelsAFlick]' passed (0.021 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASentenceCapitalKeepsTheLowerSymbols]' passed (0.244 seconds).
+DictusAppTests/KeyGridWidthTests.swift:304: error: -[DictusAppTests.KeyGridWidthTests testASymbolHoldLetGoAwayTypesItsKeyInAnIPhoneApp] : XCTAssertEqual failed: ("[]") is not equal to ("["-"]")
+Test Case '-[DictusAppTests.KeyGridWidthTests testASymbolHoldLetGoAwayTypesItsKeyInAnIPhoneApp]' failed (0.048 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthSetThroughTheFrameWaitForIt]' passed (0.096 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthWaitForIt]' passed (0.087 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway]' passed (0.155 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway]' passed (0.158 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowAWidthSetThroughTheFrame]' passed (0.259 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowTheWidthThroughZero]' passed (0.299 seconds).
+	 Executed 13 tests, with 2 failures (0 unexpected) in 2.105 (2.110) seconds
+	 Executed 13 tests, with 2 failures (0 unexpected) in 2.105 (2.111) seconds
