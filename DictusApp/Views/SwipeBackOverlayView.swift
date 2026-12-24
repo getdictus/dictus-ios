@@ -40,8 +40,16 @@ struct SwipeBackOverlayView: View {
     @State private var swipeTimer: Timer?
 
     var body: some View {
+        // Read here, above `.ignoresSafeArea()`: a proxy inside it reports no insets, and
+        // the first frame was then a square with no Dynamic Island (#1380).
+        GeometryReader { safeProxy in
+            page(safeArea: safeProxy.safeAreaInsets)
+        }
+    }
+
+    private func page(safeArea: EdgeInsets) -> some View {
         GeometryReader { proxy in
-            let window = measuredWindow ?? Self.estimatedWindow(proxy)
+            let window = measuredWindow ?? Self.estimatedWindow(size: proxy.size, safeArea: safeArea)
             let outline = DeviceOutline(window: window)
 
             VStack(spacing: 0) {
@@ -182,11 +190,11 @@ struct SwipeBackOverlayView: View {
         return ((outline.swipeTrackStart.x - centre) * scale)...((outline.swipeTrackEnd.x - centre) * scale)
     }
 
-    /// SwiftUI's own measure of the window, for the frames before the reader reports.
-    private static func estimatedWindow(_ proxy: GeometryProxy) -> WindowShape {
-        let insets = proxy.safeAreaInsets
-        return WindowShape(
-            size: proxy.size,
+    /// SwiftUI's own measure of the window, for the frames before the reader reports. They
+    /// can stay on screen while a slow start, such as a Bluetooth one, holds the main thread.
+    private static func estimatedWindow(size: CGSize, safeArea insets: EdgeInsets) -> WindowShape {
+        WindowShape(
+            size: size,
             safeArea: .init(top: insets.top, left: insets.leading, bottom: insets.bottom, right: insets.trailing)
         )
     }

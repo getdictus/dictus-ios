@@ -1464,6 +1464,29 @@
         }
       }
     },
+    "AirPods and other headsets" : {
+      "comment" : "Subtitle of \"Bluetooth headphones\" in the microphone picker's menu (#1327).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirPods und andere Headsets"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirPods y otros auriculares"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirPods et autres casques"
+          }
+        }
+      }
+    },
     "Always uses the built-in microphone, even in CarPlay." : {
       "comment" : "Caption under the microphone picker when the iPhone is selected (#1287).",
       "localizations" : {
@@ -1646,6 +1669,29 @@
         }
       }
     },
+    "Bluetooth headphones" : {
+      "comment" : "Option of the microphone picker in Settings (#1327). Its subtitle is \"AirPods and other headsets\".",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth-Kopfhörer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auriculares Bluetooth"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écouteurs Bluetooth"
+          }
+        }
+      }
+    },
     "Cohere: transcription engine developed by Cohere that transcribes in the language chosen in Settings. Cohere Transcribe 2 Nano model, 14 languages." : {
       "comment" : "Models screen: engine paragraph about Cohere Nano (#1164).",
       "localizations" : {
@@ -1794,6 +1840,29 @@
         }
       }
     },
+    "Dictus will record with your headphones' microphone. iOS then requires opening Dictus for every dictation, and starting takes a few seconds longer." : {
+      "comment" : "Body of the alert shown when Bluetooth headphones are picked as the microphone (#1327).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictus nimmt dann mit dem Mikrofon deiner Kopfhörer auf. iOS verlangt dafür, dass sich Dictus bei jedem Diktat öffnet, und der Start dauert ein paar Sekunden länger."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictus grabará con el micrófono de tus auriculares. A cambio, iOS obliga a abrir Dictus en cada dictado, y el inicio tarda unos segundos más."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictus enregistrera avec le micro de vos écouteurs. Mais iOS oblige alors à ouvrir Dictus à chaque dictée, et le démarrage prend quelques secondes de plus."
+          }
+        }
+      }
+    },
     "Honey" : {
       "comment" : "A pastel yellow (#1235): an accent color in Settings › Appearance, and an icon in Settings › App icon.",
       "localizations" : {
@@ -1938,6 +2007,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plus longue série"
+          }
+        }
+      }
+    },
+    "Microphone: %@" : {
+      "comment" : "Shown while dictating: the microphone in use, by the name iOS gives it, \"iPhone\" or \"CarPlay\" (#1327).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrofon: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Micrófono: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Micro : %@"
           }
         }
       }
@@ -2251,6 +2343,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Débit de parole"
+          }
+        }
+      }
+    },
+    "Stay on Automatic" : {
+      "comment" : "Button of the Bluetooth microphone alert: sets the microphone to Automatic (#1327).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei Automatisch bleiben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir en Automático"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rester sur Automatique"
           }
         }
       }
@@ -8172,6 +8287,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Type"
+          }
+        }
+      }
+    },
+    "Use your headphones' microphone?" : {
+      "comment" : "Title of the alert shown when Bluetooth headphones are picked as the microphone (#1327).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrofon deiner Kopfhörer verwenden?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Usar el micrófono de tus auriculares?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser le micro des écouteurs ?"
           }
         }
       }

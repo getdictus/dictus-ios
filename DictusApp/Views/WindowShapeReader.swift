@@ -42,6 +42,16 @@ final class WindowShapeProbeView: UIView {
             // of the glass itself, per corner (the closed Duo's hinge side is 8, not 59).
             cornerConfiguration = .corners(radius: .containerConcentric())
         }
+        // A cold start from the keyboard lays this view out while the scene is still
+        // inactive, and nothing lays it out again once it is in front (#1327). Measure again
+        // then, so a reading taken during the switch does not stay on screen.
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(sceneDidActivate), name: UIScene.didActivateNotification, object: nil)
+    }
+
+    @objc private func sceneDidActivate(_ note: Notification) {
+        guard let scene = note.object as? UIScene, scene === window?.windowScene else { return }
+        report()
     }
 
     @available(*, unavailable)
@@ -75,8 +85,24 @@ final class WindowShapeProbeView: UIView {
         )
         guard shape != lastReported else { return }
         lastReported = shape
+        logReading(shape)
         // Not during layout: the callback writes SwiftUI state.
         DispatchQueue.main.async { [onChange] in onChange?(shape) }
+    }
+
+    /// One line per new reading, with the scene's state: what the device log needs to tell
+    /// a reading taken during the switch from the glass itself (#1327).
+    private func logReading(_ shape: WindowShape) {
+        let radii = shape.cornerRadii.map {
+            "\(Int($0.topLeft)),\(Int($0.topRight)),\(Int($0.bottomLeft)),\(Int($0.bottomRight))"
+        } ?? "nil"
+        let insets = shape.safeArea
+        PersistentLog.log(.diagnosticProbe(
+            component: "WindowShapeReader", instanceID: "swipeBack", action: "windowShapeReported",
+            details: "size=\(Int(shape.size.width))x\(Int(shape.size.height)) radii=\(radii) "
+                + "insets=\(Int(insets.top)),\(Int(insets.left)),\(Int(insets.bottom)),\(Int(insets.right)) "
+                + "scene=\(window?.windowScene?.activationState.rawValue ?? -1)"
+        ))
     }
 
     /// The window's radius per corner, or nil when the system cannot say (before iOS 26,

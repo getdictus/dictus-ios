@@ -35,13 +35,17 @@ class DictationCoordinator: ObservableObject {
     /// Forwarded from UnifiedAudioEngine for elapsed time display in RecordingView.
     @Published var bufferSeconds: Double = 0
 
+    /// Forwarded from UnifiedAudioEngine for the caption under the timer (#1327).
+    @Published private(set) var microphoneInUse: String?
+
     // MARK: - Private
 
     /// Not `private` only because `DictationHandoff.swift` writes the hand-off keys
     /// through it and Swift scopes `private` to the file. Read-only reference, one
     /// owner.
     let defaults = AppGroup.defaults
-    private let audioEngine = UnifiedAudioEngine()
+    /// Not `private` only because the tests change its microphone.
+    let audioEngine = UnifiedAudioEngine()
     private let transcriptionService = TranscriptionService()
 
     /// Whether the audio engine is currently running.
@@ -399,6 +403,7 @@ class DictationCoordinator: ObservableObject {
             .sink { [weak self] seconds in
                 self?.bufferSeconds = seconds
             }
+        audioEngine.$microphoneInUse.assign(to: &$microphoneInUse)
 
         // Observe keyboard-initiated stop/cancel signals via Darwin notifications.
         observeKeyboardSignals()
@@ -1361,7 +1366,13 @@ class DictationCoordinator: ObservableObject {
     /// WHY it does NOT go through `updateStatus`: this process is not failing
     /// anything. It is auditing state a dead one left behind, and `status` is
     /// correctly `.idle` here.
-    private func reconcileOrphanedDictationState() {
+    ///
+    /// Not `private` so that DictusAppTests can run the audit without a new process.
+    func reconcileOrphanedDictationState() {
+        // Before the guard, whatever the stored status: the keyboard may have written `idle`
+        // already, and no recording exists yet in this process to have a microphone (#1327).
+        MicrophoneInUse.publish(nil, in: defaults)
+
         // WHY the cases are spelled out here and not asked of `isActive` (#267):
         // this list is deliberately narrower. `.requested` is active but is written
         // by the keyboard moments before it launches this app, so reconciling it at
@@ -1508,37 +1519,27 @@ class DictationCoordinator: ObservableObject {
     /// Detects "zombie engine" state where engine.isRunning but tap receives no buffers.
     /// If 0 samples after 2s, force-restarts the engine and retries once.
     private func verifyAudioFlow(microphone: AudioInputPreference) async {
-        do {
-            try await Task.sleep(nanoseconds: 2_000_000_000)
-        } catch { return } // Task cancelled (user stopped recording)
-
-        guard status == .recording else { return }
-
-        let sampleCount = audioEngine.currentSampleCount
-        if sampleCount > 0 { return } // Healthy — samples flowing
-
-        PersistentLog.log(.dictationFailed(error: "Zombie engine: 0 samples after 2s, force-restarting"))
-
-        // Force restart: stop engine, reconfigure, restart
-        audioEngine.forceRestart()
-        do {
-            try audioEngine.startRecording(microphone: microphone)
-        } catch {
+        let outcome = await AudioFlowCheck.run(
+            samples: { audioEngine.currentSampleCount },
+            isRecording: { status == .recording },
+            onSilence: { silence, attempt in
+                audioEngine.logBluetoothSilence(silence, attempt: attempt)
+                guard silence == .restarting else { return }
+                PersistentLog.log(.dictationFailed(error: "Zombie engine: 0 samples after 2s, force-restarting"))
+            },
+            restart: {
+                // Force restart: stop engine, reconfigure, restart
+                audioEngine.forceRestart()
+                try audioEngine.startRecording(microphone: microphone, attempt: 2)
+            }
+        )
+        switch outcome {
+        case .failed:
             handleError(DictationFailureMessage.microphoneStoppedResponding)
-            return
-        }
-
-        // Check again after restart
-        do {
-            try await Task.sleep(nanoseconds: 2_000_000_000)
-        } catch { return }
-
-        guard status == .recording else { return }
-
-        if audioEngine.currentSampleCount == 0 {
-            handleError(DictationFailureMessage.microphoneStoppedResponding)
-        } else {
+        case .flowing(attempt: 2):
             PersistentLog.log(.engineWarmUpSuccess(context: "zombie-recovery"))
+        case .flowing, .abandoned:
+            break
         }
     }
 

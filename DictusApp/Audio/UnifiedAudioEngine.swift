@@ -145,7 +145,16 @@ class UnifiedAudioEngine: ObservableObject {
     // MARK: - Published State
 
     /// Whether the user is actively recording (samples being accumulated).
-    @Published var isRecording = false
+    @Published var isRecording = false {
+        // Here and not in each of the places that end a recording: the name must not outlive it.
+        didSet { if !isRecording && microphoneInUse != nil { microphoneInUse = nil } }
+    }
+
+    /// The microphone of the recording in progress, nil outside one (#1327). The keyboard reads
+    /// it from the App Group. The app observes it: a route change can come with no samples.
+    @Published var microphoneInUse: String? {
+        didSet { MicrophoneInUse.publish(microphoneInUse, in: AppGroup.defaults) }
+    }
 
     /// Energy levels (0.0-1.0) for waveform visualization.
     @Published var bufferEnergy: [Float] = []
@@ -198,6 +207,10 @@ class UnifiedAudioEngine: ObservableObject {
     /// Bumped by every `startRecording` and every collection, so a post-roll can tell that
     /// its recording was collected or replaced while it waited (#1085).
     private(set) var recordingEpoch = 0
+
+    /// When the Bluetooth dictation in progress first asked for the engine. An engine restart
+    /// keeps it, so its log lines share one clock (#1327). Nil on any other microphone.
+    var bluetoothDictationStarted: TimeInterval?
 
     /// Converter from the hardware format (typically 48kHz mono) to 16kHz mono.
     ///
@@ -593,6 +606,7 @@ class UnifiedAudioEngine: ObservableObject {
             reason: Self.routeChangeReasonName(raw),
             details: "previous=\(previous) \(routeStateDescription())"
         ))
+        if isRecording { publishMicrophoneInUse() }
     }
 
     /// The name of a route-change reason, with its raw value kept alongside.
@@ -726,7 +740,9 @@ class UnifiedAudioEngine: ObservableObject {
         for purpose: AudioSessionPurpose = .standby, microphone: AudioInputPreference = .current()
     ) throws {
         let session = AVAudioSession.sharedInstance()
-        let bluetooth = wantsBluetoothInput(for: purpose, microphone: microphone)
+        let started = ProcessInfo.processInfo.systemUptime
+        let bluetooth = wantsBluetoothInput(
+            for: purpose, microphone: microphone, appIsActive: UIApplication.shared.applicationState == .active)
         if !sessionConfigured || session.category != .playAndRecord || bluetooth != usesBluetoothInput {
             // The node keeps the format of the route it was built on, and HFP has another one.
             if bluetooth != usesBluetoothInput { replaceEngine() }
@@ -735,7 +751,9 @@ class UnifiedAudioEngine: ObservableObject {
             }
             usesBluetoothInput = bluetooth
         }
+        let categorySet = ProcessInfo.processInfo.systemUptime
         try activationStep(.setActive) { try session.setActive(true) }
+        let activated = ProcessInfo.processInfo.systemUptime
         sessionConfigured = true
         // An activation that worked means the audio server is up. Without this, a loss that
         // iOS never followed with a reset would keep the flag raised for the life of the
@@ -743,6 +761,7 @@ class UnifiedAudioEngine: ObservableObject {
         mediaServicesLost = false
 
         let requested = try requestInput(for: microphone)
+        if bluetooth { logSessionTiming(purpose: purpose, started: started, category: categorySet, active: activated) }
         PersistentLog.log(.audioSessionConfigured(
             category: "playAndRecord", purpose: purpose.rawValue, microphone: microphone.rawValue,
             requestedInput: requested ?? "none", route: portList(session.currentRoute.inputs)
@@ -959,7 +978,8 @@ class UnifiedAudioEngine: ObservableObject {
 
     /// Begin recording: purge idle audio and start accumulating samples.
     /// If the engine isn't running yet, starts it first (<100ms).
-    func startRecording(microphone: AudioInputPreference) throws {
+    /// - Parameter attempt: 2 when `AudioFlowCheck` restarts the engine of a silent dictation.
+    func startRecording(microphone: AudioInputPreference, attempt: Int = 1) throws {
         // WHY the call guard runs here as well as in `startEngine` (#483, CodeRabbit on
         // PR #513): a warm engine skips `startEngine()` entirely — the line thirty below
         // says so in its own words, written for #293 — and `startEngine` is the only other
@@ -976,6 +996,7 @@ class UnifiedAudioEngine: ObservableObject {
         // WHY it is the very first statement: `cancelIdleRelease()` below drops the timer
         // that bounds a warm engine (#256). Throwing after it would leave the engine warm
         // with nothing armed to release it.
+        let started = ProcessInfo.processInfo.systemUptime
         try refuseIfACallHoldsTheMicrophone()
 
         // Unmute before anything can record (#430). A warm engine is muted while idle,
@@ -1012,6 +1033,8 @@ class UnifiedAudioEngine: ObservableObject {
         // one that matters most, because it is the moment iOS starts treating us
         // as actively recording (issue #293).
         applyHapticsAllowance(context: "startRecording")
+        publishMicrophoneInUse()
+        logBluetoothStart(from: started, attempt: attempt)
     }
 
     /// Collect recorded samples WITHOUT stopping the engine.
