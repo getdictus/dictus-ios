@@ -19,6 +19,9 @@ struct HistoryColumnsView: View {
     /// (`shownRecord`), so a deleted or locked record never stays on screen.
     @State private var choice: UUID?
 
+    /// A deletion from the detail's toolbar that could not be written to disk (#1278).
+    @State private var deletionFailure: HistoryDeletionFailure?
+
     /// Whether History may be read: Pro and the feature switched on. Touches the observed
     /// objects so the column relocks or unlocks as they move (as `HistoryView` does).
     private var isAvailable: Bool {
@@ -27,8 +30,14 @@ struct HistoryColumnsView: View {
         return HistoryAvailability.isEntitled
     }
 
+    /// The records are passed in the list's order, by day (#1347), so the one shown by
+    /// default is the list's first row.
     private var shownRecord: TranscriptionRecord? {
-        HistoryColumnSelection.shown(chosen: choice, records: history.records, isAvailable: isAvailable)
+        HistoryColumnSelection.shown(
+            chosen: choice,
+            records: HistoryDay.days(of: history.records).flatMap(\.records),
+            isAvailable: isAvailable
+        )
     }
 
     /// What the list highlights and writes: it reads the record shown, and a tap records the
@@ -49,7 +58,9 @@ struct HistoryColumnsView: View {
         } detail: {
             NavigationStack {
                 if let record = shownRecord {
-                    HistoryRecordDetail(record: record)
+                    HistoryColumnDetailView(record: record) {
+                        deletionFailure = HistoryDeletionFailure.deleting(record.id)
+                    }
                 } else {
                     // Empty or locked: the list says why, in its own column.
                     Color.dictusBackground.ignoresSafeArea()
@@ -60,6 +71,7 @@ struct HistoryColumnsView: View {
             .id(shownRecord?.id)
         }
         .navigationSplitViewStyle(.balanced)
+        .historyDeletionAlert($deletionFailure)
         .background(Color.dictusBackground.ignoresSafeArea())
     }
 }
