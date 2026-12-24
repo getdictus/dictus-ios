@@ -13,13 +13,16 @@ final class KeyView: UIView {
 
     public var contentView: UIView!
 
-    var isSwipeKey: Bool {
-        if case let .input(_, alt) = key.type, alt != nil {
+    var isSwipeKey: Bool { Self.isSwipeKey(key.type) }
+
+    /// Whether a flick down on a key of this type types its upper symbol.
+    static func isSwipeKey(_ type: KeyType) -> Bool {
+        if case let .input(_, alt) = type, alt != nil {
             // The "accent" alternate is a sentinel for the adaptive accent key,
             // not a real swipe alternate. Exclude it from swipe behavior.
             return alt != "accent"
         }
-        switch key.type {
+        switch type {
         case .comma, .fullStop:
             return true
         default:
