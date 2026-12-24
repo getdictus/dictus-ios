@@ -3,7 +3,7 @@
 - **ID:** `models.transcription`
 - **Tier:** Gratuit (Free)
 - **Targets:** DictusApp + DictusCore
-- **Screens:** `app.models`, `app.models.languages`, `app.models.loading`, `app.models.ipad-grid` (not captured) — see [screens.md](screens.md)
+- **Screens:** `app.models`, `app.models.languages`, `app.models.loading`, `app.models.ipad-grid` and `app.models.compare` (iPad, not captured) — see [screens.md](screens.md)
 
 ## Sub-features
 
@@ -15,7 +15,8 @@
 - `models.retry`: Retry a failed download, or delete a partial one.
 - `models.languages`: ⓘ shows the languages a model supports.
 - `models.preparation`: A full-screen overlay while a model is prepared for on-device acceleration.
-- `models.ipad-grid` (#1179, #1227, #1346): on an iPad in a regular-width window the model cards sit in an adaptive grid (`GridItem(.adaptive(minimum: 320))`, two or three columns depending on the window) with the same sections; there is no swipe to delete there, the card's « … » menu carries the same delete and confirmation. `AdaptiveLayout.isWide` alone decides. Everywhere else (every iPhone, the iPad compatibility window, a compact window) it is today's list, swipe to delete included.
+- `models.ipad-grid` (#1179, #1227, #1346, #1348): on an iPad in a regular-width window the model cards sit in an adaptive grid (`ModelGridLayout`: cards of 300 pt or more, content capped at 1100 pt, two or three columns depending on the window, one at the accessibility text sizes). Two sections: « Sur cet iPad » (downloaded models, then Apple), then « Disponibles ». Badges that do not fit beside a model's name go under it. There is no swipe to delete there, the card's « … » menu carries the same delete and confirmation. `AdaptiveLayout.isWide` alone decides. Everywhere else (every iPhone, the iPad compatibility window, a compact window) it is today's list, swipe to delete included.
+- `models.compare` (#1348): on the iPad grid only, the toolbar button « Comparer les modèles » (`models.compare`) opens a sheet with every listed model's description, precision, speed and size one under the other, then the five engine paragraphs. Read only. The list (iPhone, compact window) has no button and keeps the paragraphs at its foot.
 - `models.device-gating`: Models too heavy for the device are refused (memory, chip). On a pre-A14 iPhone or iPad Parakeet v3 is the only selectable model and the recommended one; every other row, Tiny and Base included, reads « Non compatible avec cet iPhone/iPad » (#963).
 
 On iPad, use ⌘2 and check `app.card-hover` on model cards in the list (compact window) and the grid. Hovering must leave selection and downloads unchanged. Click ⓘ and check the languages sheet still opens.
@@ -57,6 +58,15 @@ The smallest model that downloads and transcribes is **Small (quantifié)**, `op
 ```
 
 `app.models.loading` (« On prépare votre modèle ») covers the screen until the model is ready. Measured on 2026-10-20: `modelDownloadStarted size=217MB` → `modelDownloadCompleted` 14 s, `modelCompilationCompleted duration=7658ms`, ready 24 s after the tap.
+
+On an iPad in a regular-width window, the comparison sheet:
+
+```bash
+.claude/skills/verify-dictus-ios/scripts/drive.sh tab Modèles
+.claude/skills/verify-dictus-ios/scripts/drive.sh tap-id models.compare
+.claude/skills/verify-dictus-ios/scripts/evidence.sh models-compare   # « Comparer les modèles »; scroll to « Moteurs » for the five paragraphs
+.claude/skills/verify-dictus-ios/scripts/drive.sh tap-label OK
+```
 
 ## Gotchas
 
