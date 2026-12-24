@@ -1408,7 +1408,8 @@ extension LiveActivityManager {
         if holdsBehindAlert() { return }
         // Serialized with the refusal that may follow at once (refs #532): sent from its
         // own task, this standby write could land over the notice and erase it.
-        enqueueVoiceNoteUpdate(activity, standbyState, alert: nil, context: paused ? "paused" : "resumed")
+        enqueueVoiceNoteUpdate(activity, standbyState, alert: nil, context: paused ? "paused" : "resumed",
+                               dictation: dictationGeneration)
     }
 }
 

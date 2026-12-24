@@ -199,6 +199,21 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         }
     }
 
+    /// A pause still queued when a new dictation starts is dropped: the dictation proved
+    /// the audio is back, so its cancel must not bring "paused" back.
+    func testAQueuedPauseIsDroppedByANewDictation() async throws {
+        manager.delayVoiceNoteQueueForTests(2)
+        manager.handleInterruptionBegan()
+        manager.transitionToRecording()
+        try await waitForPhase(.recording)
+        await manager.returnToStandby()
+        try await waitForPhase(.standby)
+
+        try await assertHolds("the old pause came back after the cancel", for: 3) {
+            self.liveActivity?.content.state.phase == .standby && self.liveActivity?.content.state.paused == nil
+        }
+    }
+
     /// Same, but the engine comes back cold: the activity ends after the notice.
     func testAColdInterruptionEndWaitsForTheRefusalsDwell() async throws {
         try await driveToProcessing()
