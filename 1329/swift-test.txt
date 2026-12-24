@@ -1,6 +1,6 @@
-Test Case '-[DictusCoreTests.AccentFillCallSiteTests testFilledGraphicsReadTheFillFamily]' passed (0.011 seconds).
+Test Case '-[DictusCoreTests.AccentFillCallSiteTests testFilledGraphicsReadTheFillFamily]' passed (0.007 seconds).
 Test Case '-[DictusCoreTests.AccentFillCallSiteTests testTheWaveformColourIsTheChosenColourInBothModes]' passed (0.000 seconds).
-Test Suite 'AccentFillCallSiteTests' passed at 2026-12-24 13:59:27.443.
+Test Suite 'AccentFillCallSiteTests' passed at 2026-12-24 15:31:22.928.
 Test Case '-[DictusCoreTests.ActiveCallPolicyTests testAConnectedCallHoldsTheMicrophone]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.ActiveCallPolicyTests testALiveCallBesideAnEndedOneStillHoldsTheMicrophone]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.ActiveCallPolicyTests testARingingOrDiallingCallHoldsTheMicrophoneToo]' passed (0.000 seconds).
@@ -9,7 +9,7 @@ Test Case '-[DictusCoreTests.AudioFlowCheckTests testAnEndedRecordingReportsNoth
 Test Case '-[DictusCoreTests.AudioFlowCheckTests testARefusedRestartIsReportedAsTheFailure]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.AudioFlowCheckTests testSamplesAfterTheRestartEndTheCheck]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.AudioFlowCheckTests testSilenceIsReportedAtTheRestartAndAtTheFailure]' passed (0.000 seconds).
-Test Suite 'AudioFlowCheckTests' passed at 2026-12-24 13:59:48.730.
+Test Suite 'AudioFlowCheckTests' passed at 2026-12-24 15:31:44.441.
 Test Case '-[DictusCoreTests.AudioInputFormatPolicyTests testAtMostOneRebuildIsEverAsked]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.AudioInputFormatPolicyTests testDeadSampleRateAfterTheRebuildFails]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.AudioInputFormatPolicyTests testFullyEmptyFormatAfterTheRebuildNamesTheChannels]' passed (0.000 seconds).
@@ -21,7 +21,7 @@ Test Case '-[DictusCoreTests.AudioInputFormatPolicyTests testNaNSampleRateAfterT
 Test Case '-[DictusCoreTests.AudioInputFormatPolicyTests testNaNSampleRateIsTreatedAsDead]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.AudioInputFormatPolicyTests testZeroChannelsAfterTheRebuildFails]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.AudioInputFormatPolicyTests testZeroChannelsAsksForARebuild]' passed (0.000 seconds).
-Test Suite 'AudioInputFormatPolicyTests' passed at 2026-12-24 13:59:48.731.
+Test Suite 'AudioInputFormatPolicyTests' passed at 2026-12-24 15:31:44.442.
 Test Case '-[DictusCoreTests.AudioInputPreferenceTests testAStoredBluetoothChoiceStaysWithoutAsking]' passed (0.002 seconds).
 Test Case '-[DictusCoreTests.AudioInputPreferenceTests testAutomaticAsksForNothingWhateverIsConnected]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.AudioInputPreferenceTests testAutomaticLeavesCarPlayToIOS]' passed (0.000 seconds).
@@ -34,11 +34,11 @@ Test Case '-[DictusCoreTests.AudioInputPreferenceTests testIPhoneRestartsOnlyOff
 Test Case '-[DictusCoreTests.AudioInputPreferenceTests testRawValuesAreFrozen]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.AudioInputPreferenceTests testStoredChoiceRoundTripsAndFallsBackToAutomatic]' passed (0.001 seconds).
 Test Case '-[DictusCoreTests.AudioInputPreferenceTests testWarmKeyboardProbesCallsOnlyCarEvenWhenStandbyShowsOnlyThePhone]' passed (0.000 seconds).
-Test Suite 'AudioInputPreferenceTests' passed at 2026-12-24 13:59:48.735.
+Test Suite 'AudioInputPreferenceTests' passed at 2026-12-24 15:31:44.447.
 Test Case '-[DictusCoreTests.CallGuardCallSiteTests testStartEngineStillAsksTheCallGuard]' passed (0.002 seconds).
 Test Case '-[DictusCoreTests.CallGuardCallSiteTests testStartRecordingAsksTheCallGuard]' passed (0.001 seconds).
 Test Case '-[DictusCoreTests.CallGuardCallSiteTests testTheGuardRunsBeforeAnythingItCouldStrand]' passed (0.001 seconds).
-Test Suite 'CallGuardCallSiteTests' passed at 2026-12-24 13:59:48.794.
+Test Suite 'CallGuardCallSiteTests' passed at 2026-12-24 15:31:44.489.
 Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_columnOnTheLeft_whenTheLeftInsetIsTheWideOne]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_deviceBox_compactAndWide]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_duo_drawsTheSystemColumnOnTheRight]' passed (0.000 seconds).
@@ -58,55 +58,56 @@ Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_scaleFitsScreenAndO
 Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_swipeTrackRunsAlongTheIndicator]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_withoutReportedCorners_estimatesFromTheShortSide]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.DeviceOutlineGeometryTests test_zeroCornersOnAHomeIndicatorScreen_areEstimated_notDrawnSquare]' passed (0.000 seconds).
-Test Suite 'DeviceOutlineGeometryTests' passed at 2026-12-24 14:00:00.174.
-Test Case '-[DictusCoreTests.DictationErrorCopyTests testNoCallSiteForwardsAThrownErrorToTheUser]' passed (0.032 seconds).
-Test Case '-[DictusCoreTests.DictationStatsCallSiteTests testHomeIsLaidOutAsBeforeWithoutTheStatsCard]' passed (0.002 seconds).
+Test Suite 'DeviceOutlineGeometryTests' passed at 2026-12-24 15:31:55.727.
+Test Case '-[DictusCoreTests.DictationErrorCopyTests testNoCallSiteForwardsAThrownErrorToTheUser]' passed (0.028 seconds).
+Test Case '-[DictusCoreTests.DictationStatsCallSiteTests testHomeClosesUpOnlyInAWideIPadWindow]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.DictationStatsCallSiteTests testHomeIsLaidOutAsBeforeWithoutTheStatsCard]' passed (0.001 seconds).
 Test Case '-[DictusCoreTests.DictationStatsCallSiteTests testHomeRefreshesTheStatsAtEveryEndOfADictation]' passed (0.001 seconds).
 Test Case '-[DictusCoreTests.DictationStatsCallSiteTests testHomeRefreshesTheStatsWhenTheDayChanges]' passed (0.001 seconds).
-Test Case '-[DictusCoreTests.DictationStatsCallSiteTests testHomeShowsTheStatsOnEveryBuild]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.DictationStatsCallSiteTests testHomeShowsTheStatsOnEveryBuild]' passed (0.001 seconds).
 Test Case '-[DictusCoreTests.DictationStatsCallSiteTests testTheDebugSeedRunsOncePerProcess]' passed (0.003 seconds).
-Test Suite 'DictationStatsCallSiteTests' passed at 2026-12-24 14:00:00.299.
+Test Suite 'DictationStatsCallSiteTests' passed at 2026-12-24 15:31:55.807.
 Test Case '-[DictusCoreTests.DictationTallyCallSiteTests testTheCoordinatorCountsTheTextBeforeTheNumberPass]' passed (0.004 seconds).
-Test Case '-[DictusCoreTests.DictationTallyCallSiteTests testTheCoordinatorIsTheOnlyWriter]' passed (0.178 seconds).
+Test Case '-[DictusCoreTests.DictationTallyCallSiteTests testTheCoordinatorIsTheOnlyWriter]' passed (0.155 seconds).
 Test Case '-[DictusCoreTests.DictationTallyCallSiteTests testTheCoordinatorRecordsBeforeTheOriginsSplit]' passed (0.003 seconds).
 Test Case '-[DictusCoreTests.DictationTallyCallSiteTests testTheCoordinatorRecordsOnceAndOnlyForTheLiveSession]' passed (0.004 seconds).
-Test Case '-[DictusCoreTests.DictationTallyCallSiteTests testTheTallyEntryReadsNoGate]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.DictationTallyCallSiteTests testTheTallyEntryReadsNoGate]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.DictationTallyCallSiteTests testTheVoiceNoteChunkEntryDoesNotRecord]' passed (0.003 seconds).
 Test Case '-[DictusCoreTests.DictationTallyCallSiteTests testTheVoiceNoteQueueDoesNotRecord]' passed (0.001 seconds).
-Test Suite 'DictationTallyCallSiteTests' passed at 2026-12-24 14:00:00.499.
+Test Suite 'DictationTallyCallSiteTests' passed at 2026-12-24 15:31:55.983.
 Test Case '-[DictusCoreTests.DictusLogoGeometryTests testCallSiteSizesMatchTheIssueTable]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.FirstSampleProbeTests testAnotherRecordingsSamplesAreNotReported]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.FirstSampleProbeTests testNoSamplesAtTheDeadlineIsATimeoutNotLive]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.FirstSampleProbeTests testReportsTheFirstSamplesOfItsRecording]' passed (0.000 seconds).
-Test Suite 'FirstSampleProbeTests' passed at 2026-12-24 14:00:02.731.
+Test Suite 'FirstSampleProbeTests' passed at 2026-12-24 15:31:58.100.
 Test Case '-[DictusCoreTests.IdleInputMuteCallSiteTests testCollectSamplesMutesTheIdleInput]' passed (0.001 seconds).
 Test Case '-[DictusCoreTests.IdleInputMuteCallSiteTests testMuteIsGatedOnIdle]' passed (0.001 seconds).
 Test Case '-[DictusCoreTests.IdleInputMuteCallSiteTests testStartRecordingUnmutesBeforeItRecords]' passed (0.001 seconds).
 Test Case '-[DictusCoreTests.IdleInputMuteCallSiteTests testTeardownsUnmute]' passed (0.002 seconds).
 Test Case '-[DictusCoreTests.IdleInputMuteCallSiteTests testWarmUpMutesBothWaysOut]' passed (0.001 seconds).
-Test Suite 'IdleInputMuteCallSiteTests' passed at 2026-12-24 14:00:04.369.
-Test Case '-[DictusCoreTests.KeyClickCallSiteTests testNoKeyboardSourcePlaysASystemSound]' passed (0.058 seconds).
-Test Case '-[DictusCoreTests.KeyClickCallSiteTests testOnlyTheKeySoundEntryCallsPlayInputClick]' passed (0.042 seconds).
+Test Suite 'IdleInputMuteCallSiteTests' passed at 2026-12-24 15:31:59.677.
+Test Case '-[DictusCoreTests.KeyClickCallSiteTests testNoKeyboardSourcePlaysASystemSound]' passed (0.055 seconds).
+Test Case '-[DictusCoreTests.KeyClickCallSiteTests testOnlyTheKeySoundEntryCallsPlayInputClick]' passed (0.043 seconds).
 Test Case '-[DictusCoreTests.KeyClickCallSiteTests testTheControllerInstallsTheInputView]' passed (0.003 seconds).
 Test Case '-[DictusCoreTests.KeyClickCallSiteTests testTheInputViewEnablesInputClicks]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.KeyClickCallSiteTests testTheKeySoundEntryPlaysTheInputClick]' passed (0.000 seconds).
-Test Suite 'KeyClickCallSiteTests' passed at 2026-12-24 14:00:04.506.
+Test Suite 'KeyClickCallSiteTests' passed at 2026-12-24 15:31:59.803.
 Test Case '-[DictusCoreTests.KeyboardDictationRequestTests testACancelOnAStartStillPreparingItsMicrophoneIsHonoured]' passed (0.003 seconds).
 Test Case '-[DictusCoreTests.MicrophoneInUseTests testNames]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.MicrophoneInUseTests testNoInputRemovesThePreviousName]' passed (0.001 seconds).
-Test Suite 'MicrophoneInUseTests' passed at 2026-12-24 14:00:05.176.
+Test Suite 'MicrophoneInUseTests' passed at 2026-12-24 15:32:00.460.
 Test Case '-[DictusCoreTests.MicrophonePickTests testAUserAlreadyOnBluetoothIsNotAsked]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.MicrophonePickTests testContinueKeepsBluetooth]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.MicrophonePickTests testOtherChoicesAreStoredAtOnce]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.MicrophonePickTests testPickingBluetoothStoresNothingBeforeTheAnswer]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.MicrophonePickTests testStayOnAutomaticSetsAutomaticEvenFromIPhone]' passed (0.000 seconds).
-Test Suite 'MicrophonePickTests' passed at 2026-12-24 14:00:05.177.
+Test Suite 'MicrophonePickTests' passed at 2026-12-24 15:32:00.461.
 Test Case '-[DictusCoreTests.OnboardingStepTests testAGrantedMicrophoneSkipsItsStep]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.OnboardingStepTests testOnlyAppleIntelligenceTheWaitTheMicrophoneAndTheStopStepCanBeSkipped]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.OnboardingStepTests testOrderPutsTheMicrophoneRightBeforeTheFirstDictation]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.OnboardingStepTests testTheNewMicrophoneStepIsNotMistakenForTheOldOne]' passed (0.000 seconds).
 Test Case '-[DictusCoreTests.OnboardingStepTests testTheOldMicrophoneStepResumesAtTheKeyboard]' passed (0.000 seconds).
-	 Executed 50 tests, with 0 failures (0 unexpected) in 0.011 (0.013) seconds
-Test Case '-[DictusCoreTests.SmartModeProCopyTests testEveryCallSiteAnswersTheGateFromThePolicy]' passed (0.008 seconds).
-	 Executed 5372 tests, with 9 tests skipped and 0 failures (0 unexpected) in 63.711 (63.976) seconds
-	 Executed 5372 tests, with 9 tests skipped and 0 failures (0 unexpected) in 63.711 (63.978) seconds
+	 Executed 50 tests, with 0 failures (0 unexpected) in 0.009 (0.011) seconds
+Test Case '-[DictusCoreTests.SmartModeProCopyTests testEveryCallSiteAnswersTheGateFromThePolicy]' passed (0.007 seconds).
+	 Executed 5373 tests, with 9 tests skipped and 0 failures (0 unexpected) in 60.747 (60.970) seconds
+	 Executed 5373 tests, with 9 tests skipped and 0 failures (0 unexpected) in 60.747 (60.971) seconds
