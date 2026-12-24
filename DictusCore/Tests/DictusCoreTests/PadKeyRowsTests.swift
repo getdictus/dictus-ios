@@ -125,20 +125,29 @@ final class PadKeyRowsTests: XCTestCase {
         XCTAssertEqual(rows(.capslock, .azerty, pose).map(text), ["AZERTYUIOP", "QSDFGHJKLM", "WXCVBN´[,?][.']", ""])
     }
 
-    /// No symbol the iPhone's pages type is out of reach on the iPad (« · » aside, which Apple's
-    /// iPad pages do not have).
+    /// No symbol the iPhone's pages type is out of reach on the iPad: tapped, flicked or held.
     func testSymbolPagesLoseNoSymbol() {
-        let phone = Set("-/:;()€&@\".,?!'[]{}#%^*+=_\\|~<>$£¥".map(String.init))
+        let phone = Set("-/:;()€&@\".,?!'[]{}#%^*+=_\\|~<>$£¥·".map(String.init))
         for layout in LayoutType.allCases {
             var typed: Set<String> = []
             for key in [PadKeyRows.Page.numbers, .symbols].flatMap({ rows($0, layout, poses[0]).joined() }) {
                 switch key.kind {
-                case .character(let character): typed.insert(character)
-                case .pair(let lower, let upper): typed.formUnion([lower, upper])
+                case .character(let character): typed.formUnion([character] + PadKeyRows.symbolHolds[character, default: []])
+                case .pair(let lower, let upper): typed.formUnion([lower, upper] + PadKeyRows.symbolHolds[lower, default: []])
                 default: continue
                 }
             }
             XCTAssertEqual(phone.subtracting(typed), [], "\(layout)")
+        }
+    }
+
+    /// « · » is held on a key of the first symbols page that types one symbol, on every layout,
+    /// so the hold is found in the same place and competes with no flick.
+    func testTheMiddleDotIsHeldOnTheHyphen() {
+        XCTAssertEqual(PadKeyRows.symbolHolds["-"], ["\u{00B7}"])
+        for layout in LayoutType.allCases {
+            let numbers = rows(.numbers, layout, poses[0]).joined().map(\.kind)
+            XCTAssertEqual(numbers.filter { $0 == .character("-") }.count, 1, "\(layout)")
         }
     }
 

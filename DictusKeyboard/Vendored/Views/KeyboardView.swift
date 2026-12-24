@@ -1529,7 +1529,10 @@ final internal class GiellaKeyboardView: UIView,
                     key: key,
                     page: page,
                     theme: theme,
-                    longpressValues: longpressValues)
+                    longpressValues: longpressValues,
+                    // Dictus (#1354): the iPad's popup opens above the finger's reach, so without
+                    // this a hold and lift on « - » typed « - » again.
+                    restingOption: padSymbolHolds(for: string)?.first.map { KeyDefinition(type: .input(key: $0, alternate: nil)) })
                 longpressController.delegate = self
 
                 self.longpressController = longpressController
@@ -1633,11 +1636,15 @@ final internal class GiellaKeyboardView: UIView,
         }
     }
 
+    /// Dictus (#1354): the docked iPad's rows hold a symbol the iPhone's have a key for.
+    private func padSymbolHolds(for key: String) -> [String]? {
+        drawsPadRows ? PadKeyRows.symbolHolds[key] : nil
+    }
+
     private func longpressKeys(for key: String) -> [KeyDefinition]? {
         // Case-insensitive lookup: AccentedCharacters.mappings(for:layout:) uses lowercase keys,
         // but on shifted/capslock pages the key string is uppercase ("E" not "e").
-        let longpressKeys = self.definition
-        .longPress[key.lowercased()]?
+        let longpressKeys = (self.definition.longPress[key.lowercased()] ?? padSymbolHolds(for: key))?
         .compactMap({
             KeyDefinition(type: .input(key: $0, alternate: nil))
         })
