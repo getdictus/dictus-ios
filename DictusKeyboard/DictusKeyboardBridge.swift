@@ -106,10 +106,7 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
 
     /// Timestamp of the last shift tap, used to detect double-tap for caps lock.
     /// If two shift taps occur within 300ms, we activate caps lock.
-    private var lastShiftTapTime: TimeInterval = 0
-
-    /// Threshold for double-tap detection (300ms matches iOS native behavior).
-    private static let doubleTapThreshold: TimeInterval = 0.3
+    var lastShiftTapTime: TimeInterval = 0
 
     /// Tracks whether shift was activated by the user tapping shift (true)
     /// or by autocapitalization (false). This distinction matters because:
@@ -302,8 +299,11 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             // The click still plays on touchDown, from KeySound.category(for:).
             break
 
-        case .spacer, .caps:
-            // Spacer is a layout element, caps is handled by double-tap shift
+        case .caps:
+            handleCapsLock()
+
+        case .spacer:
+            // A layout element, not a key.
             break
         }
     }
@@ -946,46 +946,6 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             precedingChar: secondToLastInsertedCharacter
         )
         keyboardView?.updateAccentKeyLabel(label)
-    }
-
-    /// Handle single shift tap: cycle through normal -> shifted -> normal.
-    /// Double-tap within 300ms activates caps lock.
-    ///
-    /// WHY we handle double-tap here AND in didTriggerDoubleTap:
-    /// The GiellaKeyboardView fires didTriggerDoubleTap for keys with supportsDoubleTap,
-    /// but we also detect it here as a fallback because the timing can differ between
-    /// the gesture recognizer and our manual tracking. Both paths lead to .capslock.
-    private func handleShift() {
-        guard let kbView = keyboardView else { return }
-
-        let now = Date.timeIntervalSinceReferenceDate
-
-        // Check if this is a double-tap (within 300ms of last shift tap)
-        if (now - lastShiftTapTime) < Self.doubleTapThreshold {
-            // Double-tap -> caps lock
-            kbView.page = .capslock
-            lastShiftTapTime = 0
-            isManualShift = false
-            return
-        }
-
-        lastShiftTapTime = now
-
-        // Single tap: toggle between normal and shifted
-        switch kbView.page {
-        case .normal:
-            kbView.page = .shifted
-            isManualShift = true
-        case .shifted:
-            kbView.page = .normal
-            isManualShift = false
-        case .capslock:
-            kbView.page = .normal
-            isManualShift = false
-        default:
-            // On symbols pages, shift doesn't do anything
-            break
-        }
     }
 
     /// Handle 123/ABC layer switch.

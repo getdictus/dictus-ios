@@ -1,6 +1,6 @@
 // DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift
-// Apple's iPad rows (#1354, K4a): which keys, where they land on each iPad, and that spatial
-// autocorrect and swipe typing read the letters at their new places.
+// Apple's iPad rows (#1354, K4a; #1355, K4b): which keys on each size, where they land, and that
+// spatial autocorrect and swipe typing read the letters at their places.
 import CoreGraphics
 import XCTest
 @testable import DictusCore
@@ -15,7 +15,9 @@ final class PadKeyRowsTests: XCTestCase {
         let width: CGFloat
         var name: String { "\(size) \(orientation)" }
         var pad: PadKeyboardGeometry { .apple(size, orientation) }
-        var grid: CGSize { CGSize(width: width, height: pad.gridHeight(rows: 4)) }
+        var grid: CGSize { CGSize(width: width, height: pad.gridHeight(rows: PadKeyRows.rowCount(size))) }
+        /// The first row of letters: the 13" has its number row above it.
+        var firstLetterRow: Int { size == .thirteenInch ? 1 : 0 }
     }
 
     private let poses = [
@@ -76,10 +78,68 @@ final class PadKeyRowsTests: XCTestCase {
         }
     }
 
-    /// Delete ends row 1, return row 2, a shift opens and closes row 3, `.?123` is on both sides
-    /// of the space bar and hide ends the last row, on every page of every layout.
-    func testEveryPageHasApplesStructure() {
+    func testRowsPerSize() {
+        XCTAssertEqual(PadKeyboardSize.allCases.map { PadKeyRows.rowCount($0) }, [4, 4, 5])
         for pose in poses {
+            for layout in LayoutType.allCases {
+                for page in PadKeyRows.Page.allCases {
+                    let rows = rows(page, layout, pose)
+                    XCTAssertEqual(rows.count, PadKeyRows.rowCount(pose.size), "\(pose.name) \(layout) \(page)")
+                }
+            }
+        }
+    }
+
+    /// Tab on every page of the 11" and 13", caps lock on their letters; neither on the mini.
+    func testTabAndCapsLockAreOnTheElevenAndThirteenInchOnly() {
+        for pose in poses {
+            for layout in LayoutType.allCases {
+                for page in PadKeyRows.Page.allCases {
+                    let name = "\(pose.name) \(layout) \(page)"
+                    let rows = rows(page, layout, pose)
+                    let isSymbols = page == .numbers || page == .symbols
+                    let first = pose.firstLetterRow
+                    let kinds = rows.joined().map(\.kind)
+                    XCTAssertEqual(kinds.filter { $0 == .tab }.count, pose.size == .mini ? 0 : 1, name)
+                    XCTAssertEqual(kinds.filter { $0 == .capsLock }.count, pose.size == .mini || isSymbols ? 0 : 1, name)
+                    guard pose.size != .mini else {
+                        XCTAssertFalse(kinds.contains(.empty), name)
+                        continue
+                    }
+                    XCTAssertEqual(rows[first].first?.kind, .tab, name)
+                    XCTAssertEqual(rows[first + 1].first?.kind, isSymbols ? .empty : .capsLock, name)
+                }
+            }
+        }
+    }
+
+    /// Every row of a page is as wide as the others: the mini's second alone starts further in.
+    func testRowsEndTogether() {
+        for pose in poses where pose.size != .mini {
+            for layout in LayoutType.allCases {
+                for page in PadKeyRows.Page.allCases {
+                    let widths = rows(page, layout, pose).map { $0.reduce(0) { $0 + $1.units } }
+                    for width in widths {
+                        XCTAssertEqual(width, widths[0], accuracy: 0.001, "\(pose.name) \(layout) \(page)")
+                    }
+                }
+            }
+        }
+    }
+
+    /// The 13" iPad's symbols are all on one page: none of its keys asks for a second.
+    func testThirteenInchHasOneSymbolPage() {
+        for layout in LayoutType.allCases {
+            let numbers = rows(.numbers, layout, poses[4])
+            XCTAssertFalse(numbers.joined().contains { $0.kind == .symbolsSwitch }, "\(layout)")
+            XCTAssertEqual(numbers, rows(.symbols, layout, poses[4]), "\(layout)")
+        }
+    }
+
+    /// Delete ends row 1, return row 2, a shift opens and closes row 3, `.?123` is on both sides
+    /// of the space bar and hide ends the last row, on every four-row page of every layout.
+    func testEveryFourRowPageHasApplesStructure() {
+        for pose in poses where pose.size != .thirteenInch {
             for layout in LayoutType.allCases {
                 for page in PadKeyRows.Page.allCases {
                     let name = "\(pose.name) \(layout) \(page)"
@@ -99,18 +159,52 @@ final class PadKeyRowsTests: XCTestCase {
         }
     }
 
+    /// A row's characters: a two-symbol key in brackets, the accent key as « ´ ».
+    private func text(_ row: [PadKey]) -> String {
+        row.map { key in
+            switch key.kind {
+            case .character(let character): return character
+            case .pair(let lower, let upper): return "[\(lower)\(upper)]"
+            case .accent: return "´"
+            default: return ""
+            }
+        }.joined()
+    }
+
+    /// The 13" AZERTY rows, against Apple's (`proofs/1341`; the accent key is Dictus's own).
+    func testThirteenInchAzertyRows() {
+        let pose = poses[4]
+        XCTAssertEqual(rows(.letters, .azerty, pose).map(text), [
+            "[@#][&1][é2][\"3]['4][(5][§6][è7][!8][ç9][à0][)°][-_]", "azertyuiop´[€*]", "qsdfghjklm[ù%][`£]",
+            "[<>]wxcvbn[,?][;.][:/][=+]", ""
+        ])
+        XCTAssertEqual(rows(.shifted, .azerty, pose).map(text), [
+            "#1234567890°_", "AZERTYUIOP´*", "QSDFGHJKLM%£", ">WXCVBN?./+", ""
+        ])
+        // Caps lock capitalizes « é è ç à ù » and leaves the symbols: a tap still types « & ».
+        XCTAssertEqual(rows(.capslock, .azerty, pose).map(text), [
+            "[@#][&1][É2][\"3]['4][(5][§6][È7][!8][Ç9][À0][)°][-_]", "AZERTYUIOP´[€*]", "QSDFGHJKLM[Ù%][`£]",
+            "[<>]WXCVBN[,?][;.][:/][=+]", ""
+        ])
+        XCTAssertEqual(rows(.numbers, .azerty, pose).map(text), [
+            "`1234567890<>", "[]{}#%^*+=\\|", "-/:;()€&@£¥~", "….,?!'\"_$", ""
+        ])
+    }
+
+    /// Return is one tall key on AZERTY: it ends rows 2 and 3, flush right, wider on row 2.
+    func testThirteenInchTallReturn() throws {
+        for pose in poses where pose.size == .thirteenInch {
+            let page = rows(.letters, .azerty, pose)
+            let slots = try slots(page, pose)
+            XCTAssertEqual(page.map { $0.filter { $0.kind == .returnKey }.count }, [0, 1, 1, 0, 0])
+            let upper = try XCTUnwrap(slots[1].last).cap, lower = try XCTUnwrap(slots[2].last).cap
+            XCTAssertEqual(upper.maxX, lower.maxX, accuracy: 0.001)
+            XCTAssertLessThan(upper.minX, lower.minX)
+        }
+    }
+
     func testLetterRowsAndTwoSymbolKeys() {
         let pose = poses[0]
-        func text(_ row: [PadKey]) -> String {
-            row.map { key in
-                switch key.kind {
-                case .character(let character): return character
-                case .pair(let lower, let upper): return "[\(lower)\(upper)]"
-                case .accent: return "´"
-                default: return ""
-                }
-            }.joined()
-        }
         XCTAssertEqual(rows(.letters, .azerty, pose).map(text), ["azertyuiop", "qsdfghjklm", "wxcvbn´[,?][.']", ""])
         XCTAssertEqual(rows(.shifted, .azerty, pose).map(text), ["AZERTYUIOP", "QSDFGHJKLM", "WXCVBN´?'", ""])
         XCTAssertEqual(rows(.letters, .qwerty, pose).map(text), ["qwertyuiop", "asdfghjkl", "zxcvbnm[,!][.?]", ""])
@@ -124,17 +218,21 @@ final class PadKeyRowsTests: XCTestCase {
     /// No symbol the iPhone's pages type is out of reach on the iPad (« · » aside, which Apple's
     /// iPad pages do not have).
     func testSymbolPagesLoseNoSymbol() {
+        for pose in poses { assertSymbolPagesLoseNoSymbol(pose) }
+    }
+
+    private func assertSymbolPagesLoseNoSymbol(_ pose: Pose) {
         let phone = Set("-/:;()€&@\".,?!'[]{}#%^*+=_\\|~<>$£¥".map(String.init))
         for layout in LayoutType.allCases {
             var typed: Set<String> = []
-            for key in [PadKeyRows.Page.numbers, .symbols].flatMap({ rows($0, layout, poses[0]).joined() }) {
+            for key in [PadKeyRows.Page.numbers, .symbols].flatMap({ rows($0, layout, pose).joined() }) {
                 switch key.kind {
                 case .character(let character): typed.insert(character)
                 case .pair(let lower, let upper): typed.formUnion([lower, upper])
                 default: continue
                 }
             }
-            XCTAssertEqual(phone.subtracting(typed), [], "\(layout)")
+            XCTAssertEqual(phone.subtracting(typed), [], "\(pose.name) \(layout)")
         }
     }
 
@@ -194,7 +292,24 @@ final class PadKeyRowsTests: XCTestCase {
         let apple: [CGFloat] = [330, 527, 400, 601, 447.5, 598.5]
         for (pose, width) in zip(poses, apple) {
             let slots = try slots(rows(.letters, .azerty, pose), pose)
-            XCTAssertEqual(slots[3][3].cap.width, width, accuracy: 1.5, pose.name)
+            XCTAssertEqual(slots[slots.count - 1][3].cap.width, width, accuracy: 1.5, pose.name)
+        }
+    }
+
+    /// The 11" and 13" upright against Apple's cells in AZERTY (`proofs/1341`, `measure.txt`):
+    /// the first and last keycap of each row above the bottom one, and a letter.
+    func testElevenAndThirteenInchMatchApplesUnits() throws {
+        let apple: [(pose: Pose, rows: [(first: CGFloat, last: CGFloat)])] = [
+            (poses[2], [(1, 1.5), (1.3, 1.2), (2, 1.5)]),
+            (poses[4], [(1, 1.54), (1.54, 1), (1.77, 0.77), (1.27, 2.27)])
+        ]
+        for (pose, expected) in apple {
+            let slots = try slots(rows(.letters, .azerty, pose), pose)
+            let letter = slots[pose.firstLetterRow][1].cap.width + pose.pad.keyGap
+            for (row, ends) in zip(slots, expected) {
+                XCTAssertEqual((row[0].cap.width + pose.pad.keyGap) / letter, ends.first, accuracy: 0.001, pose.name)
+                XCTAssertEqual((row[row.count - 1].cap.width + pose.pad.keyGap) / letter, ends.last, accuracy: 0.001, pose.name)
+            }
         }
     }
 
@@ -219,7 +334,9 @@ final class PadKeyRowsTests: XCTestCase {
                             XCTAssertTrue(slot.hit.insetBy(dx: -0.001, dy: -0.001).contains(slot.cap), name)
                         }
                     }
-                    XCTAssertGreaterThan(slots[1][0].cap.minX, slots[0][0].cap.minX, name)
+                    if pose.size == .mini {
+                        XCTAssertGreaterThan(slots[1][0].cap.minX, slots[0][0].cap.minX, name)
+                    }
                 }
             }
         }
@@ -242,7 +359,9 @@ final class PadKeyRowsTests: XCTestCase {
                 let keys = try spatialKeys(layout, pose)
                 let page = rows(.letters, layout, pose)
                 let slots = try slots(page, pose)
-                XCTAssertEqual(keys.centres.count, letters, "\(pose.name) \(layout)")
+                // The 13" has ß in its number row, as a two-symbol key: not one of the plane's letters.
+                let paired = pose.size == .thirteenInch && layout == .qwertz ? 1 : 0
+                XCTAssertEqual(keys.centres.count, letters - paired, "\(pose.name) \(layout)")
                 for (row, rowSlots) in zip(page, slots) {
                     for (key, slot) in zip(row, rowSlots) {
                         guard case .character(let character) = key.kind, let centre = keys.centres[Character(character)] else { continue }
@@ -250,10 +369,39 @@ final class PadKeyRowsTests: XCTestCase {
                         XCTAssertEqual(centre.y, slot.cap.midY, accuracy: 0.001)
                     }
                 }
-                XCTAssertEqual(keys.pitch.width, slots[0][1].cap.minX - slots[0][0].cap.minX, accuracy: 0.001)
-                XCTAssertEqual(keys.space, slots[3][3].cap)
+                // Past tab, the row's first letters.
+                let row = slots[pose.firstLetterRow]
+                XCTAssertEqual(keys.pitch.width, row[2].cap.minX - row[1].cap.minX, accuracy: 0.001)
+                XCTAssertEqual(keys.space, slots[slots.count - 1][3].cap)
             }
         }
+    }
+
+    /// The number row's « é è ç à » and row 3's « ù » are not letters of the plane: a tap there
+    /// is read on the base letter's key, and « été » typed on them is left alone.
+    func testAccentedNumberRowTapsReadOnTheirBaseLetter() throws {
+        let decoder = SpatialDecoder(model: try model("fr"))
+        for pose in poses where pose.size == .thirteenInch {
+            let keys = try spatialKeys(.azerty, pose)
+            let slots = try slots(rows(.letters, .azerty, pose), pose)
+            let eAcute = CGPoint(x: slots[0][2].cap.midX, y: slots[0][2].cap.midY)
+            XCTAssertNil(keys.centres["é"])
+            XCTAssertEqual(keys.tap("é", at: eAcute), keys.centres["e"])
+            XCTAssertEqual(keys.tap("À", at: eAcute), keys.centres["a"])
+            XCTAssertEqual(keys.tap("e", at: eAcute), eAcute, "a letter with a key stays where it landed")
+            XCTAssertEqual(keys.tap("2", at: eAcute), eAcute)
+            XCTAssertNil(keys.tap("é", at: nil))
+
+            let t = try XCTUnwrap(keys.centres["t"])
+            let taps = [("é", eAcute), ("t", t), ("é", eAcute)].compactMap { keys.tap($0.0, at: $0.1) }
+            let decision = try XCTUnwrap(decoder.decide(taps: taps, typed: "été", previous: nil, literalIsValid: true, keys: keys))
+            XCTAssertNil(decision.replacement, pose.name)
+        }
+        // German ü has a key of its own; the number row's ß is read on « s ».
+        let german = try spatialKeys(.qwertz, poses[4])
+        let point = CGPoint(x: 1, y: 1)
+        XCTAssertEqual(german.tap("ü", at: point), point)
+        XCTAssertEqual(german.tap("ß", at: point), german.centres["s"])
     }
 
     /// The typing that worked before the move (`KeyPlanePadTests`), on the new grid: a low tap

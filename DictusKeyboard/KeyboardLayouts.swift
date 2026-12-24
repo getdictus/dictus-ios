@@ -460,7 +460,7 @@ enum KeyboardLayouts {
         return row
     }
 
-    // MARK: - iPad Rows (#1354)
+    // MARK: - iPad Rows (#1354, #1355)
 
     /// The rows of a docked iPad keyboard (`PadKeyRows`), nil on an iPhone. Built beside the
     /// iPhone's rows, which the floating iPad keyboard keeps: the view picks one by its width.
@@ -498,6 +498,9 @@ enum KeyboardLayouts {
         case .emoji: return .input(key: emojiKeyGlyph, alternate: nil)
         case .space: return .spacebar(name: lang.spaceName)
         case .hideKeyboard: return .keyboardMode
+        case .tab: return .tab
+        case .capsLock: return .caps
+        case .empty: return .spacer
         }
     }
 

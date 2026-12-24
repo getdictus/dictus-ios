@@ -264,6 +264,7 @@
 		CC000008 /* SystemKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100008 /* SystemKeys.swift */; };
 		CC000009 /* KeyboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100009 /* KeyboardView.swift */; };
 		CC00000A /* KeyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC10000A /* KeyView.swift */; };
+		CC0000F5 /* TallReturnKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC1000F5 /* TallReturnKey.swift */; };
 		CC00000B /* KeyOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC10000B /* KeyOverlayView.swift */; };
 		CC00000C /* LongPressController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC10000C /* LongPressController.swift */; };
 		CC00000D /* DeadKeyHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC10000D /* DeadKeyHandler.swift */; };
@@ -271,6 +272,7 @@
 		CC000020 /* DictusKeyboardBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100020 /* DictusKeyboardBridge.swift */; };
 		SW0948A1 /* DictusKeyboardBridge+SwipeTyping.swift in Sources */ = {isa = PBXBuildFile; fileRef = SW0948B1 /* DictusKeyboardBridge+SwipeTyping.swift */; };
 		PK1148A1 /* DictusKeyboardBridge+FieldPeriodKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = PK1148B1 /* DictusKeyboardBridge+FieldPeriodKey.swift */; };
+		CC0000F6 /* DictusKeyboardBridge+Shift.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC1000F6 /* DictusKeyboardBridge+Shift.swift */; };
 		SW0948A2 /* SwipeTypingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = SW0948B2 /* SwipeTypingController.swift */; };
 		KT0949A1 /* DictusKeyboardBridge+KeyTargets.swift in Sources */ = {isa = PBXBuildFile; fileRef = KT0949B1 /* DictusKeyboardBridge+KeyTargets.swift */; };
 		KT0949A2 /* KeyTargetPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = KT0949B2 /* KeyTargetPicker.swift */; };
@@ -590,6 +592,7 @@
 		CC100020 /* DictusKeyboardBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictusKeyboardBridge.swift; sourceTree = "<group>"; };
 		SW0948B1 /* DictusKeyboardBridge+SwipeTyping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictusKeyboardBridge+SwipeTyping.swift"; sourceTree = "<group>"; };
 		PK1148B1 /* DictusKeyboardBridge+FieldPeriodKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictusKeyboardBridge+FieldPeriodKey.swift"; sourceTree = "<group>"; };
+		CC1000F6 /* DictusKeyboardBridge+Shift.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictusKeyboardBridge+Shift.swift"; sourceTree = "<group>"; };
 		SW0948B2 /* SwipeTypingController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeTypingController.swift; sourceTree = "<group>"; };
 		KT0949B1 /* DictusKeyboardBridge+KeyTargets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictusKeyboardBridge+KeyTargets.swift"; sourceTree = "<group>"; };
 		KT0949B2 /* KeyTargetPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyTargetPicker.swift; sourceTree = "<group>"; };
@@ -605,6 +608,7 @@
 		CC100008 /* SystemKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemKeys.swift; sourceTree = "<group>"; };
 		CC100009 /* KeyboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardView.swift; sourceTree = "<group>"; };
 		CC10000A /* KeyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyView.swift; sourceTree = "<group>"; };
+		CC1000F5 /* TallReturnKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TallReturnKey.swift; sourceTree = "<group>"; };
 		CC10000B /* KeyOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyOverlayView.swift; sourceTree = "<group>"; };
 		CC10000C /* LongPressController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LongPressController.swift; sourceTree = "<group>"; };
 		CC10000D /* DeadKeyHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeadKeyHandler.swift; sourceTree = "<group>"; };
@@ -824,6 +828,7 @@
 				CC100020 /* DictusKeyboardBridge.swift */,
 				SW0948B1 /* DictusKeyboardBridge+SwipeTyping.swift */,
 				PK1148B1 /* DictusKeyboardBridge+FieldPeriodKey.swift */,
+				CC1000F6 /* DictusKeyboardBridge+Shift.swift */,
 				AT1014B2 /* DictusKeyboardBridge+SpatialTouch.swift */,
 				KT0949B1 /* DictusKeyboardBridge+KeyTargets.swift */,
 				CC100040 /* HostInputTraits.swift */,
@@ -1212,6 +1217,7 @@
 			children = (
 				CC100009 /* KeyboardView.swift */,
 				CC10000A /* KeyView.swift */,
+				CC1000F5 /* TallReturnKey.swift */,
 				CC10000B /* KeyOverlayView.swift */,
 			);
 			path = Views;
@@ -1840,6 +1846,7 @@
 				CC000020 /* DictusKeyboardBridge.swift in Sources */,
 				SW0948A1 /* DictusKeyboardBridge+SwipeTyping.swift in Sources */,
 				PK1148A1 /* DictusKeyboardBridge+FieldPeriodKey.swift in Sources */,
+				CC0000F6 /* DictusKeyboardBridge+Shift.swift in Sources */,
 				AT1014A2 /* DictusKeyboardBridge+SpatialTouch.swift in Sources */,
 				SW0948A2 /* SwipeTypingController.swift in Sources */,
 				KT0949A1 /* DictusKeyboardBridge+KeyTargets.swift in Sources */,
@@ -1856,6 +1863,7 @@
 				CC000008 /* SystemKeys.swift in Sources */,
 				CC000009 /* KeyboardView.swift in Sources */,
 				CC00000A /* KeyView.swift in Sources */,
+				CC0000F5 /* TallReturnKey.swift in Sources */,
 				CC00000B /* KeyOverlayView.swift in Sources */,
 				CC00000C /* LongPressController.swift in Sources */,
 				CC00000D /* DeadKeyHandler.swift in Sources */,

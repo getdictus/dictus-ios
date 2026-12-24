@@ -150,8 +150,6 @@ public struct PadKeyboardGeometry: Equatable, Sendable {
     /// "4 × pitch + insets"). The grid is the view under Dictus's 52 pt toolbar; the toolbar
     /// and the 75 pt iPadOS adds come on top of it.
     ///
-    /// WHY it takes the row count: Dictus's pages have four rows until K4b brings the 13"
-    /// number row, so the 13" needs both its four-row and its five-row height.
     public func gridHeight(rows: Int) -> CGFloat {
         CGFloat(rows) * rowPitch + bottomInset
     }
@@ -178,16 +176,16 @@ public struct PadKeyboardGeometry: Equatable, Sendable {
     /// This iPad geometry as a `KeyPlaneGeometry` inside Dictus's key grid, ready for
     /// `KeyPlaneGeometry.layout(rows:width:height:)` (#1309, K2).
     ///
-    /// With the rows of `PadKeyRows` (#1354) and `indentsShortRows`, the letter keycaps are
-    /// Apple's width on the mini. The 11" and 13" ones stay wider than Apple's, whose rows hold
-    /// more keys there (tab, caps lock: K4b).
+    /// With the rows of `PadKeyRows` (#1354, #1355) and `indentsShortRows`, the letter keycaps
+    /// are Apple's width on every iPad.
     public var keyPlane: KeyPlaneGeometry {
         KeyPlaneGeometry(
             keyHeight: keyHeight,
             rowPitch: rowPitch,
             bottomInset: gridBottomInset,
             sideInset: sideInset,
-            keyGap: keyGap
+            keyGap: keyGap,
+            rowCount: rowCount
         )
     }
 }

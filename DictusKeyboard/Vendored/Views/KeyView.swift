@@ -52,7 +52,7 @@ final class KeyView: UIView {
                         : theme.specialKeyColor
                 }
 
-                contentView.backgroundColor = active
+                contentView.backgroundColor = active && tallReturn != .lower
                     ? activeColor
                     : regularColor
             }
@@ -258,8 +258,14 @@ final class KeyView: UIView {
 
             container.addSubview(imageView)
 
-            imageView.centerXAnchor.constraint(equalTo: container.centerXAnchor).isActive = true
-            imageView.centerYAnchor.constraint(equalTo: container.centerYAnchor).isActive = true
+            if case .upper(let shape) = tallReturn {
+                // Apple's glyph is on the lower, narrower part.
+                imageView.centerXAnchor.constraint(equalTo: container.centerXAnchor, constant: shape.step / 2).isActive = true
+                imageView.centerYAnchor.constraint(equalTo: container.bottomAnchor, constant: -shape.lowerHeight / 2).isActive = true
+            } else {
+                imageView.centerXAnchor.constraint(equalTo: container.centerXAnchor).isActive = true
+                imageView.centerYAnchor.constraint(equalTo: container.centerYAnchor).isActive = true
+            }
 
             addSubview(container)
 
@@ -271,11 +277,16 @@ final class KeyView: UIView {
         sfSymbol(named: symbolName, traits: traits, tintColor: theme.textColor)
     }
 
+    /// How this return key takes part in the 13" iPad's tall one, which spans two rows (#1355).
+    private let tallReturn: TallReturnPart?
+
     /// `capInsets` places the keycap inside the key's cell where `KeyPlaneGeometry` lays the
     /// page out (Apple's key plane); nil keeps the theme's even margins.
     init(page: KeyboardPage, key: KeyDefinition, theme: Theme, traits: UITraitCollection,
-         returnKey: ReturnKeyAppearance = .standard, capInsets: UIEdgeInsets? = nil) {
+         returnKey: ReturnKeyAppearance = .standard, capInsets: UIEdgeInsets? = nil,
+         tallReturn: TallReturnPart? = nil) {
         self.key = key
+        self.tallReturn = tallReturn
         self.theme = theme
         self.returnKey = returnKey
 
@@ -314,7 +325,11 @@ final class KeyView: UIView {
         case let .spacebar(string):
             text(string, page: page)
         case let .returnkey(string):
-            setupReturnKey(page, traits, string)
+            if case .lower = tallReturn {
+                text("", page: page)
+            } else {
+                setupReturnKey(page, traits, string)
+            }
         case .symbols:
             setupSymbols(page, traits)
         case .keyboardMode:
@@ -339,7 +354,8 @@ final class KeyView: UIView {
         case .fullStop:
             setupFullStop(traits, page)
         case .caps:
-            sfSymbol(named: "capslock", traits: traits)
+            // Filled while it is on, as shift is.
+            sfSymbol(named: page == .capslock ? "capslock.fill" : "capslock", traits: traits)
         case .tab:
             sfSymbol(named: "arrow.right.to.line", traits: traits)
         }
@@ -411,6 +427,7 @@ final class KeyView: UIView {
 
     /// The colour the key returns to when no finger is on it.
     private var restingColor: UIColor {
+        if case .lower = tallReturn { return .clear }
         if case .returnkey = key.type, returnKey.style.isAction, returnKey.isEnabled {
             return Self.returnActionColor
         }
@@ -492,7 +509,12 @@ final class KeyView: UIView {
         let percentageAlternative = self.percentageAlternative
         self.percentageAlternative = percentageAlternative
 
-        if let subview = contentView {
+        if case .upper(let shape) = tallReturn, let subview = contentView {
+            // One keycap over the two rows: the mask gives it the key's outline.
+            let mask = subview.layer.mask as? CAShapeLayer ?? CAShapeLayer()
+            mask.path = shape.path(in: subview.bounds, cornerRadius: theme.keyCornerRadius)
+            subview.layer.mask = mask
+        } else if let subview = contentView {
             subview.layer.borderWidth = 1.0
             subview.layer.borderColor = (key.type.isSpecialKeyStyle ? theme.specialKeyBorderColor : theme.borderColor).cgColor
             subview.layer.cornerRadius = theme.keyCornerRadius
