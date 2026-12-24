@@ -25,6 +25,8 @@ struct RecordingStage: View {
     let energyLevels: [Float]
     /// `DictationCoordinator.bufferSeconds`, shown as the timer while recording.
     let elapsedSeconds: Double
+    /// The microphone in use, drawn under the timer while recording (#1327).
+    var microphoneName: String?
     var showsCopiedFeedback = false
     var showsResult = false
     var onStart: () -> Void = {}
@@ -107,6 +109,17 @@ struct RecordingStage: View {
             Text(formattedTime)
                 .font(.system(size: 20, weight: .light, design: .monospaced))
                 .foregroundStyle(.secondary)
+                // An overlay, in the gap above the button: the slots keep their heights.
+                .overlay(alignment: .bottom) {
+                    if let microphoneName {
+                        Text("Microphone: \(microphoneName)")
+                            .font(.dictusCaption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .fixedSize()
+                            .offset(y: 18)
+                    }
+                }
         } else if status == .transcribing {
             Text("Transcribing...")
                 .font(.dictusCaption)

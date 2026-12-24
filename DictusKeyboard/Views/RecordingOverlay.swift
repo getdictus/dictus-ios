@@ -284,14 +284,28 @@ struct RecordingOverlay: View {
             Text(formattedTime)
                 .font(.system(size: timerFontSize, weight: .medium, design: .monospaced))
                 .foregroundColor(foregroundColor)
-                .padding(.bottom, 4)
+                .padding(.bottom, microphoneName == nil ? 4 : 0)
 
             Text("Listening...")
                 .font(.dictusCaption)
                 .foregroundColor(secondaryForeground)
-                .padding(.bottom, 8)
+                .padding(.bottom, microphoneName == nil ? 8 : 0)
+
+            // The microphone in use (#1327), in the 4 + 8 pt the two paddings above give up:
+            // the footer keeps the height it has in every other state.
+            if let microphoneName {
+                Text("Microphone: \(microphoneName)")
+                    .font(.system(size: 10))
+                    .foregroundColor(secondaryForeground)
+                    .lineLimit(1)
+                    .padding(.horizontal, 12)
+                    .frame(height: 12)
+            }
         }
     }
+
+    /// Read at each redraw, several times a second while recording.
+    private var microphoneName: String? { MicrophoneInUse.current(in: AppGroup.defaults) }
 
     // MARK: - Helpers
 

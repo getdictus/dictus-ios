@@ -14,7 +14,8 @@
 - `dictation.copy-last`: The last transcription card copies its text on tap.
 - `dictation.download-prompt`: Without a model, Home asks to download one instead of offering a dictation.
 - `dictation.from-widget`: A dictation started from the widget opens the same in-app recording.
-- `dictation.microphone`: Réglages → Transcription → « Micro » (`settings.microphone`, #1287) picks the microphone of every dictation, in the app and from the keyboard: « Automatique » (default, the route iOS picks), the device's own name (« iPhone », the built-in microphone even in CarPlay) or « Bluetooth » (AirPods, headset or car in HFP, for one dictation only). A caption under the picker describes the chosen mode. App Group key `dictus.audioInputPreference`.
+- `dictation.microphone`: Réglages → Transcription → « Micro » (`settings.microphone`, #1287) picks the microphone of every dictation, in the app and from the keyboard: « Automatique » (default, the route iOS picks: CarPlay, a wired or USB microphone, otherwise the built-in one, never HFP), the device's own name (« iPhone », the built-in microphone even in CarPlay) or « Écouteurs Bluetooth », subtitle « AirPods et autres casques » in the menu (AirPods, headset or car in HFP, for one dictation only). Picking the last one asks first, « Utiliser le micro des écouteurs ? » (#1327): « Continuer » stores it, « Rester sur Automatique » stores Automatique, and nothing is stored before the answer. A caption under the picker describes the chosen mode. App Group key `dictus.audioInputPreference`.
+- `dictation.microphone-in-use`: While recording, « Micro : iPhone », « Micro : CarPlay » or the name iOS gives the port, under the timer in the app and under « En écoute... » in the keyboard. It is the real route, not the setting, and follows a route change (#1327). App Group key `dictus.microphoneInUse`.
 
 ## How to get to it (user POV)
 
@@ -32,7 +33,7 @@ argent run describe --udid <udid>      # without a model: « Télécharger un mo
 
 With a model installed (see `models.transcription`), `.claude/skills/verify-dictus-ios/scripts/drive.sh tap-id home.newDictation` (or `tap-label "Nouvelle dictée"`) opens the recording screen and `.claude/skills/verify-dictus-ios/scripts/drive.sh tap-label "Arrêter l'enregistrement"` stops it — only when the task accepts recording the Mac's microphone.
 
-The microphone setting: `drive.sh tab Réglages`, `drive.sh tap-id settings.microphone` opens the menu (its rows are not reachable by label; on an iPhone 17 they sit at y 407, 450, 491). To set a mode without the menu: `drive.sh set-default dictus.audioInputPreference -string <automatic|iPhone|bluetooth>`. Every dictation logs `audioSessionConfigured … purpose=dictation microphone=<mode> requestedInput=<port|none> route=<input>`; Bluetooth adds `diagnosticProbe … instanceID=microphone action=requestedInputWait … route=BluetoothHFP` once the link is up.
+The microphone setting: `drive.sh tab Réglages`, `drive.sh tap-id settings.microphone` opens the menu (its rows are not reachable by label; on an iPhone 17 they sit at x 235 and about y 417, 460, 503: Automatic, iPhone, Bluetooth headphones, which asks first in a pop-up). To set a mode without the menu: `drive.sh set-default dictus.audioInputPreference -string <automatic|iPhone|bluetooth>`. Every dictation logs `audioSessionConfigured … purpose=dictation microphone=<mode> requestedInput=<port|none> route=<input>`; Bluetooth adds `diagnosticProbe … instanceID=microphone action=requestedInputWait … route=BluetoothHFP` once the link is up.
 
 ## Gotchas
 

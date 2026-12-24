@@ -289,6 +289,40 @@ extension UnifiedAudioEngine {
         }
     }
 
+    /// Tell both recording screens which microphone records (#1327). Again at each route change:
+    /// a headset can leave, or its link come up, while dictating.
+    func publishMicrophoneInUse() {
+        let input = AVAudioSession.sharedInstance().currentRoute.inputs.first
+        MicrophoneInUse.publish(input.map {
+            MicrophoneInUse.name(
+                portType: $0.portType.rawValue, portName: $0.portName, deviceModel: UIDevice.current.model)
+        }, in: AppGroup.defaults)
+    }
+
+    /// Log how long the engine took to start and to deliver its first samples: with the
+    /// session's own `sessionTiming`, that splits a slow Bluetooth start into its phases (#1327).
+    func logBluetoothStart(from started: TimeInterval) {
+        guard usesBluetoothInput else { return }
+        let engineMs = Self.ms(started)
+        Task { [weak self] in
+            while let self, self.isRecording, self.currentSampleCount == 0, Self.ms(started) < 5000 {
+                try? await Task.sleep(nanoseconds: 20_000_000)
+            }
+            guard let self, self.isRecording else { return }
+            self.logMicrophone("microphoneLive", "engineMs=\(engineMs) firstSamplesMs=\(Self.ms(started)) "
+                + "samples=\(self.currentSampleCount)")
+        }
+    }
+
+    func logSessionTiming(purpose: AudioSessionPurpose, started: TimeInterval, category: TimeInterval, active: TimeInterval) {
+        logMicrophone("sessionTiming", "purpose=\(purpose.rawValue) "
+            + "categoryMs=\(Self.ms(started, category)) activeMs=\(Self.ms(category, active)) inputMs=\(Self.ms(active))")
+    }
+
+    private static func ms(_ from: TimeInterval, _ to: TimeInterval = ProcessInfo.processInfo.systemUptime) -> Int {
+        Int((to - from) * 1000)
+    }
+
     private func releaseBluetoothSession(after event: String) {
         releaseWarmState(reason: "bluetoothInput-\(event)")
         // `releaseWarmState` does nothing when the session never came up. The next

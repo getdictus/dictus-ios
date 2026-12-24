@@ -593,6 +593,7 @@ class UnifiedAudioEngine: ObservableObject {
             reason: Self.routeChangeReasonName(raw),
             details: "previous=\(previous) \(routeStateDescription())"
         ))
+        if isRecording { publishMicrophoneInUse() }
     }
 
     /// The name of a route-change reason, with its raw value kept alongside.
@@ -726,6 +727,7 @@ class UnifiedAudioEngine: ObservableObject {
         for purpose: AudioSessionPurpose = .standby, microphone: AudioInputPreference = .current()
     ) throws {
         let session = AVAudioSession.sharedInstance()
+        let started = ProcessInfo.processInfo.systemUptime
         let bluetooth = wantsBluetoothInput(for: purpose, microphone: microphone)
         if !sessionConfigured || session.category != .playAndRecord || bluetooth != usesBluetoothInput {
             // The node keeps the format of the route it was built on, and HFP has another one.
@@ -735,7 +737,9 @@ class UnifiedAudioEngine: ObservableObject {
             }
             usesBluetoothInput = bluetooth
         }
+        let categorySet = ProcessInfo.processInfo.systemUptime
         try activationStep(.setActive) { try session.setActive(true) }
+        let activated = ProcessInfo.processInfo.systemUptime
         sessionConfigured = true
         // An activation that worked means the audio server is up. Without this, a loss that
         // iOS never followed with a reset would keep the flag raised for the life of the
@@ -743,6 +747,7 @@ class UnifiedAudioEngine: ObservableObject {
         mediaServicesLost = false
 
         let requested = try requestInput(for: microphone)
+        if bluetooth { logSessionTiming(purpose: purpose, started: started, category: categorySet, active: activated) }
         PersistentLog.log(.audioSessionConfigured(
             category: "playAndRecord", purpose: purpose.rawValue, microphone: microphone.rawValue,
             requestedInput: requested ?? "none", route: portList(session.currentRoute.inputs)
@@ -976,6 +981,7 @@ class UnifiedAudioEngine: ObservableObject {
         // WHY it is the very first statement: `cancelIdleRelease()` below drops the timer
         // that bounds a warm engine (#256). Throwing after it would leave the engine warm
         // with nothing armed to release it.
+        let started = ProcessInfo.processInfo.systemUptime
         try refuseIfACallHoldsTheMicrophone()
 
         // Unmute before anything can record (#430). A warm engine is muted while idle,
@@ -1012,6 +1018,8 @@ class UnifiedAudioEngine: ObservableObject {
         // one that matters most, because it is the moment iOS starts treating us
         // as actively recording (issue #293).
         applyHapticsAllowance(context: "startRecording")
+        publishMicrophoneInUse()
+        logBluetoothStart(from: started)
     }
 
     /// Collect recorded samples WITHOUT stopping the engine.

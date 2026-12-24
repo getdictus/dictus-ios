@@ -143,6 +143,9 @@ public enum SharedKeys {
     /// String: the request id the keyboard's last cancel was tapped on (#899). Absent when
     /// unknown. Read and written only through `KeyboardDictationRequest`.
     public static let cancelledRequestID = "dictus.cancelledRequestID"
+    /// String: the name of the microphone the current dictation records from, absent when iOS
+    /// reports none (#1327). Written by DictusApp, shown by both recording screens.
+    public static let microphoneInUse = "dictus.microphoneInUse"
     /// Double: elapsed recording seconds, updated at ~5Hz during recording
     public static let recordingElapsedSeconds = "dictus.recordingElapsedSeconds"
 

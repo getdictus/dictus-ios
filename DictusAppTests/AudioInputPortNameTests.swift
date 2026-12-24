@@ -16,6 +16,18 @@ final class AudioInputPortNameTests: XCTestCase {
             AudioInputPreference.bluetoothMicrophone,
             AVAudioSession.Port.bluetoothHFP.rawValue
         )
+        XCTAssertEqual(MicrophoneInUse.carPlay, AVAudioSession.Port.carAudio.rawValue)
+    }
+
+    /// #1327: only the explicit Bluetooth choice may open HFP, whatever is connected.
+    @MainActor
+    func testAutomaticAndIPhoneNeverOpenABluetoothMicrophone() {
+        let engine = UnifiedAudioEngine()
+        for purpose in [AudioSessionPurpose.standby, .dictation, .afterDictation] {
+            for microphone in [AudioInputPreference.automatic, .iPhone] {
+                XCTAssertFalse(engine.wantsBluetoothInput(for: purpose, microphone: microphone))
+            }
+        }
     }
 
     func testWarmBluetoothSelectionProbesEvenWithOnlyThePhoneSpeaker() {
