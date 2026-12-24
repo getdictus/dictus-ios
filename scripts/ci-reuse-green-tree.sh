@@ -6,9 +6,10 @@
 # "mac". It only reads (git, GitHub API), so it can be run locally on any commit, after
 # `git fetch origin`:
 #
-#   scripts/ci-reuse-green-tree.sh <commit> [ref] [before]
+#   scripts/ci-reuse-green-tree.sh <commit> [ref] [before] [now]
 #     ref      the pushed ref, default refs/heads/develop
 #     before   develop's commit before the push, default the commit's first parent
+#     now      the time of the decision, like 2026-12-24T19:30:00Z, default the clock
 #
 # The last line is "reuse: ..." or "mac: ...". In ci.yml, "reuse" also writes the job
 # outputs. The exit code is always 0: any error, or any doubt, is "mac".
@@ -23,6 +24,7 @@ REPO="${GITHUB_REPOSITORY:-getdictus/dictus-ios}"
 IOS_JOB="iOS (build + DictusCore + App Tests)"
 MAC_LABEL="macos-26"
 DEVELOP="refs/heads/develop"
+MAX_AGE_HOURS=24
 
 VERDICT="mac: unexpected error, see the message above"
 finish() {
@@ -36,6 +38,7 @@ mac() { VERDICT="mac: $*"; exit 0; }
 COMMIT=$(git rev-parse --verify "${1:?commit}^{commit}")
 REF="${2:-$DEVELOP}"
 BEFORE="${3:-$COMMIT^1}"
+NOW="${4:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
 echo "commit $COMMIT, pushed to $REF"
 
 [ "$REF" = "$DEVELOP" ] || mac "only a push to develop can reuse a run"
@@ -91,6 +94,34 @@ for id in $RUNS; do
 done
 [ -n "$RUN" ] || mac "the iOS job never ran on a Mac for $HEAD_SHA"
 [ "$JOB" = "completed/success" ] || mac "the iOS job of run $RUN is $JOB"
+
+# --- develop itself must have been green on a Mac less than 24 hours ago, so that a problem
+# the tree does not show (runner image, package versions) is seen within a day. Going back
+# from the run of this commit, the first iOS job with the Mac label decides. A reused job
+# is on ubuntu: it is passed over, or reuse would keep extending its own 24 hours. A run
+# with neither is not understood, so it is the Mac.
+EARLIER=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=develop&event=push&per_page=100" \
+  | jq -r --arg c "$COMMIT" '
+    ([.workflow_runs[] | select(.head_sha == $c) | .id] | max) as $own
+    | if $own == null then error("the run of this commit is not in the list") else . end
+    | [.workflow_runs[] | select(.id < $own) | .id] | sort | reverse | .[]')
+LAST=""
+for id in $EARLIER; do
+  JOB=$(gh api "repos/$REPO/actions/runs/$id/jobs?filter=latest&per_page=100" \
+    | jq -r --arg job "$IOS_JOB" --arg label "$MAC_LABEL" --arg now "$NOW" --argjson hours "$MAX_AGE_HOURS" '
+      .jobs[] | select(.name == $job)
+      | if (.labels | index("ubuntu-latest")) and .conclusion == "success" then "reused"
+        elif (.labels | index($label)) | not then "unknown machine"
+        elif .status != "completed" or .conclusion != "success" then "\(.status)/\(.conclusion)"
+        elif ($now | fromdate) - (.completed_at | fromdate) < $hours * 3600 then "green, ended \(.completed_at)"
+        else "too old, ended \(.completed_at)" end')
+  echo "develop run $id, iOS job: ${JOB:-none}"
+  if [ "$JOB" != "reused" ]; then LAST=$JOB; break; fi
+done
+case "$LAST" in
+  "green, "*) ;;
+  *) mac "develop's last iOS job on a Mac is not a green one of the last $MAX_AGE_HOURS hours (${LAST:-none found})" ;;
+esac
 
 # --- Pull requests can only read their own SwiftPM cache and develop's, and only a run on
 # develop writes the latter. The name is the one of "Build: Cache SwiftPM" in ci.yml:

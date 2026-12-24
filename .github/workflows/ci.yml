@@ -45,9 +45,10 @@ jobs:
         run: swiftlint lint --strict --reporter github-actions-logging
 
   # On a push to develop only: did a Mac already test exactly these files, on the pull
-  # request that was just merged? scripts/ci-reuse-green-tree.sh decides and explains; it
-  # sets `reuse` only when it has proved it. No output, for whatever reason (a doubt, an
-  # API error, this job failed, cancelled or timed out), means the Mac.
+  # request that was just merged, and was develop green on a Mac in the last 24 hours?
+  # scripts/ci-reuse-green-tree.sh decides and explains; it sets `reuse` only when it has
+  # proved both. No output, for whatever reason (a doubt, an API error, this job failed,
+  # cancelled or timed out), means the Mac.
   #
   # Its permissions are its own: a `permissions` block at the top of the file would also
   # change the other jobs'.

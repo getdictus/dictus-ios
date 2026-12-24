@@ -57,7 +57,7 @@ Every pull request runs through GitHub Actions. Two checks run, each reported se
   - **DictusCore** -- runs the command above, `cd DictusCore && swift test`, on the pull request's head commit, with the same Xcode as the build, no simulator.
   - **App Tests** -- runs `DictusAppTests` with `xcodebuild test` on an iOS Simulator.
 
-On a push to `develop`, the iOS job does not use a Mac when the merged pull request's own run already tested exactly the same files: it goes green on Linux and its summary links the run it relies on. `scripts/ci-reuse-green-tree.sh <commit>` shows the decision for any commit; at the first doubt it is the Mac.
+On a push to `develop`, the iOS job does not use a Mac when the merged pull request's own run already tested exactly the same files and `develop` itself was green on a Mac less than 24 hours ago: it goes green on Linux and its summary links the run it relies on. `scripts/ci-reuse-green-tree.sh <commit>` shows the decision for any commit; at the first doubt it is the Mac.
 
 To check locally before pushing:
 
