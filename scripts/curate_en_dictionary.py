@@ -59,6 +59,7 @@ The misspellings of tools/misspellings/removed-en.tsv (#995) are left out here. 
 tools/misspellings/prune_misspellings.py on the output to look for new ones.
 """
 import collections
+import contextlib
 import csv
 import hashlib
 import json
@@ -69,6 +70,8 @@ import re
 import subprocess
 import sys
 import tarfile
+import tempfile
+import threading
 import unicodedata
 import zlib
 
@@ -116,17 +119,46 @@ def check(name, digest):
         raise InputError(f"{name}: SHA-256 {digest}, expected {expected}")
 
 
+@contextlib.contextmanager
+def published(path):
+    """A file to write that becomes `path` once complete. Its name is unique, so two runs
+    sharing the work directory never write to the same file; an error removes it."""
+    folder, name = os.path.split(path)
+    handle, part = tempfile.mkstemp(prefix=name + ".", suffix=".part", dir=folder)
+    try:
+        with os.fdopen(handle, "wb") as f:
+            yield f
+        os.replace(part, path)
+    except BaseException:
+        os.remove(part)
+        raise
+
+
+stopped = threading.Event()  # in a pool worker, the event book_shares shares with all of them
+
+
+def share_stopped(event):
+    global stopped
+    stopped = event
+
+
 def count_shard(job):
-    """Streams one shard and caches its words' counts since FIRST_YEAR."""
+    """Streams one shard and caches its words' counts since FIRST_YEAR: (corpus, cache file)."""
     work, corpus, name = job
     shard = f"{corpus}/{name}"
     out = os.path.join(work, f"{corpus}-{name}.v{COUNT_FORMAT}-{expected_sha256()[shard][:16]}.tsv")
     if os.path.exists(out):
-        return out
+        return corpus, out
+    if stopped.is_set():
+        raise InputError(f"{shard}: stopped")
     digest, gzip, counts, tail = hashlib.sha256(), zlib.decompressobj(31), collections.Counter(), b""
     try:
         with subprocess.Popen(["curl", "-sSfL", f"{BOOKS}/{shard}"], stdout=subprocess.PIPE) as curl:
-            while chunk := curl.stdout.read(1 << 20):
+            # read1: whatever has arrived, so that a slow download notices `stopped` too.
+            while chunk := curl.stdout.read1(1 << 20):
+                if stopped.is_set():
+                    curl.kill()
+                    raise InputError(f"{shard}: stopped")
                 digest.update(chunk)
                 lines = (tail + gzip.decompress(chunk)).split(b"\n")
                 tail = lines.pop()
@@ -143,22 +175,30 @@ def count_shard(job):
     if curl.returncode != 0 or not gzip.eof:
         raise InputError(f"{shard}: incomplete download (curl exit {curl.returncode})")
     check(shard, digest.hexdigest())
-    with open(out + ".part", "wb") as f:
+    with published(out) as f:
         for word, count in counts.items():
             if count:
                 f.write(b"%s\t%d\n" % (word, count))
-    os.replace(out + ".part", out)
     print(f"[INFO] {shard}: {len(counts)} words", flush=True)
-    return out
+    return corpus, out
 
 
 def book_shares(work):
     """Each token's share of the text, both corpora weighing the same."""
     jobs = [(work, corpus, name) for corpus, name in shards()]
-    with multiprocessing.Pool(int(os.environ.get("WORKERS", "5"))) as pool:
-        paths = pool.map(count_shard, jobs, chunksize=1)
+    stop = multiprocessing.Event()
+    with multiprocessing.Pool(int(os.environ.get("WORKERS", "5")), share_stopped, (stop,)) as pool:
+        try:
+            # As they finish, so the first failure is raised at once.
+            caches = list(pool.imap_unordered(count_shard, jobs))
+        except Exception:
+            # Not terminate(): a worker killed while it writes leaves its temporary file.
+            stop.set()
+            pool.close()
+            pool.join()
+            raise
     counts = {corpus: collections.Counter() for corpus in CORPORA}
-    for (_, corpus, _), path in zip(jobs, paths):
+    for corpus, path in caches:
         with open(path, encoding="ascii") as f:
             for line in f:
                 word, count = line.split("\t")
@@ -182,12 +222,14 @@ def scowl(work):
     name = os.path.basename(SCOWL)
     path = os.path.join(work, name)
     if not os.path.exists(path):
-        if subprocess.run(["curl", "-sSfL", "-o", path, SCOWL]).returncode != 0:
-            raise InputError(f"{name}: download failed")
+        with published(path) as f:
+            if subprocess.run(["curl", "-sSfL", SCOWL], stdout=f).returncode != 0:
+                raise InputError(f"{name}: download failed")
     with open(path, "rb") as f:
         digest = hashlib.sha256(f.read()).hexdigest()
     if digest != expected_sha256()[name]:
-        os.remove(path)  # so that a rerun downloads it again
+        with contextlib.suppress(FileNotFoundError):  # another run may have removed it
+            os.remove(path)  # so that a rerun downloads it again
     check(name, digest)
     sure, known = set(), set()
     with tarfile.open(path) as archive:
