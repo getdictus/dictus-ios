@@ -31,19 +31,27 @@ struct SpokenNumberRules {
         let text: String
     }
 
-    func rewritten() -> String {
+    /// The rewritten sentence, and the UTF-8 ranges of its protected words.
+    func rewritten() -> (text: String, protected: [Range<Int>]) {
         var output = ""
+        var protected: [Range<Int>] = []
         var index = 0
         while index < words.count {
-            if let rewrite = firstOfMonth(at: index) ?? englishDate(at: index) ?? span(at: index) {
+            let rewrite = firstOfMonth(at: index) ?? englishDate(at: index) ?? span(at: index)
+            let end = rewrite?.end ?? index + 1
+            if let rewrite, rewrite.text != sentence.original(index..<end) {
                 output += words[index].gapBefore + rewrite.text
-                index = rewrite.end
             } else {
-                output += words[index].gapBefore + words[index].text
-                index += 1
+                for word in words[index..<end] {
+                    output += word.gapBefore
+                    let start = output.utf8.count
+                    output += word.text
+                    if word.isProtected { protected.append(start..<output.utf8.count) }
+                }
             }
+            index = end
         }
-        return output + sentence.trailing
+        return (output + sentence.trailing, protected)
     }
 
     // MARK: - Spans

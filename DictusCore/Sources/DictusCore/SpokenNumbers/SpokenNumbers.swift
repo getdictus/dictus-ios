@@ -63,16 +63,27 @@ public enum SpokenNumbers {
     /// - Parameter protecting: UTF-8 ranges of `text` to copy as written, in ascending order:
     ///   what the custom vocabulary wrote (`VocabularyReplacer.Outcome.writtenRanges`).
     public static func converted(_ text: String, languageCode: String?, protecting: [Range<Int>] = []) -> String {
-        guard let language = Language(code: languageCode) else { return text }
-        return converted(text, language: language, protecting: protecting)
+        outcome(text, languageCode: languageCode, protecting: protecting).text
     }
 
     public static func converted(_ text: String, language: Language, protecting: [Range<Int>] = []) -> String {
+        outcome(text, language: language, protecting: protecting).text
+    }
+
+    /// The converted text, and where the words of `protecting` are in it: digits are shorter
+    /// than words, so every offset after a number moves (#1376).
+    static func outcome(_ text: String, languageCode: String?,
+                        protecting: [Range<Int>]) -> (text: String, protected: [Range<Int>]) {
+        guard let language = Language(code: languageCode) else { return (text, protecting) }
+        return outcome(text, language: language, protecting: protecting)
+    }
+
+    private static func outcome(_ text: String, language: Language,
+                                protecting: [Range<Int>]) -> (text: String, protected: [Range<Int>]) {
         let sentence = SpokenNumberSentence(text, protecting: protecting)
-        guard !sentence.words.isEmpty else { return text }
-        let rules = SpokenNumberRules(sentence: sentence, lexicon: .lexicon(for: language), isFrench: language == .french)
-        let output = rules.rewritten()
-        return output
+        guard !sentence.words.isEmpty else { return (text, protecting) }
+        return SpokenNumberRules(sentence: sentence, lexicon: .lexicon(for: language), isFrench: language == .french)
+            .rewritten()
     }
 }
 
@@ -89,6 +100,8 @@ struct SpokenNumberSentence {
         let key: String
         /// The characters between the previous word (or the start) and this one.
         let gapBefore: String
+
+        var isProtected: Bool { key.isEmpty }
     }
 
     let words: [Word]

@@ -27,8 +27,12 @@ final class HesitationSoundsTests: XCTestCase {
         }
     }
 
-    func testEnglishSoundsGoInFrenchToo() {
-        for sound in ["uh", "um", "uhm", "erm"] { assertFrench("Je voudrais \(sound) un café.", "Je voudrais un café.") }
+    /// The French list is the five sounds Pierre approved, and only them (#1379 review).
+    func testEnglishSoundsStayInFrench() {
+        for sound in ["uh", "um", "uhm", "erm", "mm"] {
+            let text = "Je voudrais \(sound) un café."
+            assertFrench(text, text)
+        }
     }
 
     func testHmmAndMmmInEnglish() {
@@ -67,6 +71,23 @@ final class HesitationSoundsTests: XCTestCase {
         assertFrench("Il a dit, euh, « oui ».", "Il a dit, « oui ».")
         assertFrench("Un café — euh — un thé.", "Un café — un thé.")
         assertFrench("Bonjour,\neuh, je pars.", "Bonjour,\nje pars.")
+    }
+
+    /// A quote or a bracket that opens after the first sound stays (#1379 review).
+    func testAnOpeningMarkAfterALeadingSoundStays() {
+        assertFrench("Euh, « bonjour ».", "« Bonjour ».")
+        assertFrench("Euh, «\u{A0}bonjour\u{A0}».", "«\u{A0}Bonjour\u{A0}».")
+        assertFrench("Euh, hum, « bonjour ».", "« Bonjour ».")
+        assertEnglish("Um, “hello”, she said.", "“Hello”, she said.")
+        assertEnglish("Um, \"hello\", she said.", "\"Hello\", she said.")
+        assertEnglish("Um (maybe) we go.", "(Maybe) we go.")
+    }
+
+    func testAClosingMarkAfterASoundStays() {
+        assertFrench("« Oui, euh », dit-il.", "« Oui », dit-il.")
+        assertFrench("« Oui. Euh. » Il part.", "« Oui. » Il part.")
+        assertEnglish("We go (now! Um) or later.", "We go (now!) or later.")
+        assertEnglish("\"We go. Um\" she said.", "\"We go.\" she said.")
     }
 
     func testSeveralSoundsInARow() {
@@ -120,14 +141,30 @@ final class HesitationSoundsTests: XCTestCase {
         }
     }
 
+    func testACompoundWithAUnicodeHyphenStays() {
+        assertEnglish("Uh\u{2010}huh, I agree.", "Uh\u{2010}huh, I agree.")
+    }
+
+    func testACompoundWithANonBreakingHyphenStays() {
+        assertEnglish("Uh\u{2011}huh, I agree.", "Uh\u{2011}huh, I agree.")
+    }
+
     func testAUnitStays() {
         for text in ["A 5 mm screw.", "A 35mm film.", "It is 5 mm."] { assertEnglish(text, text) }
         for text in ["Une vis de 5 mm.", "Environ 3 hm.", "La largeur en mm."] { assertFrench(text, text) }
     }
 
     func testAQuotedSoundStays() {
-        let text = "Il a dit « euh » deux fois."
-        assertFrench(text, text)
+        for text in ["Il a dit « euh » deux fois.", "Il a dit (euh) deux fois."] { assertFrench(text, text) }
+        for text in ["She said “um” twice.", "She said \"um\" twice.", "“Um,” she said."] { assertEnglish(text, text) }
+    }
+
+    /// Only its own pair of marks protects a sound (#1379 review).
+    func testASoundBeforeAQuoteIsNotQuoted() {
+        assertEnglish("She said: um, “hello.”", "She said: “hello.”")
+        assertEnglish("She said: um, \"hello.\"", "She said: \"hello.\"")
+        assertFrench("Il a dit : euh, « oui ».", "Il a dit : « oui ».")
+        assertEnglish("He said “hello” um “bye”.", "He said “hello” “bye”.")
     }
 
     /// Nothing to remove: every character comes back, doubled spaces included.
@@ -173,9 +210,27 @@ final class HesitationSoundsTests: XCTestCase {
         }
     }
 
+    /// The protection covers the words the vocabulary wrote, not every word spelled the same,
+    /// also when a number before them moved the text (#1379 review).
+    func testOnlyTheMatchedVocabularyOccurrenceIsKept() throws {
+        let labs = try XCTUnwrap(VocabularyEntry(term: "um Labs", variants: ["you em labs"]))
+        for (engine, expected) in [
+            ("I called you em labs, um, yesterday.", "I called um Labs, yesterday."),
+            ("Um, twenty three people called you em labs, um, yesterday.", "23 people called um Labs, yesterday.")
+        ] {
+            let vocabulary = VocabularyReplacer.outcome(engine, entries: [labs])
+            let transcript = DictationTranscript(engine: engine, vocabulary: vocabulary)
+                .withSpokenNumbers(languageCode: "en").withoutHesitations(languageCode: "en")
+            XCTAssertEqual(transcript.text, expected)
+        }
+    }
+
     /// A lowercase spelling the user saved gets no capital.
-    func testAVocabularyWordGetsNoCapital() {
-        XCTAssertEqual(HesitationSounds.removed(from: "Euh, dictus marche.", languageCode: "fr", keeping: ["dictus"]),
+    func testAVocabularyWordGetsNoCapital() throws {
+        let dictus = try XCTUnwrap(VocabularyEntry(term: "dictus", variants: ["dictusse"]))
+        let engine = "Euh, dictusse marche."
+        let vocabulary = VocabularyReplacer.outcome(engine, entries: [dictus])
+        XCTAssertEqual(DictationTranscript(engine: engine, vocabulary: vocabulary).withoutHesitations(languageCode: "fr").text,
                        "dictus marche.")
     }
 

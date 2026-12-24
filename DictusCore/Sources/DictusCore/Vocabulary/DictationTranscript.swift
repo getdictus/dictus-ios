@@ -36,12 +36,8 @@ public struct DictationTranscript: Equatable, Sendable {
     public let engineRaw: String?
 
     /// The parts of `text` the vocabulary pass wrote (`VocabularyReplacer.Outcome.writtenRanges`):
-    /// the user's own spellings, which `withSpokenNumbers` leaves alone.
+    /// the user's own spellings, which `withSpokenNumbers` and `withoutHesitations` leave alone.
     private let vocabularyRanges: [Range<Int>]
-
-    /// The words in `vocabularyRanges`, which `withoutHesitations` keeps. As words and not as
-    /// offsets, because the number pass that runs first moves the offsets.
-    private let vocabularyWords: Set<String>
 
     /// Build the pair from the engine's output, running the custom-vocabulary pass
     /// on it (#80 decision 5).
@@ -59,55 +55,48 @@ public struct DictationTranscript: Equatable, Sendable {
     /// the record keeps the words the model wrote.
     ///
     /// What the vocabulary wrote is never converted: « Studio Vingt-Trois » is the spelling
-    /// the user saved, not a number they dictated (#1328 review). Called once per dictation;
-    /// the result no longer says where those words are, only which (`vocabularyWords`).
+    /// the user saved, not a number they dictated (#1328 review). The result still says where
+    /// those words are, for `withoutHesitations`.
     ///
     /// - Parameter languageCode: the dictation's language; any language other than French
     ///   or English leaves the transcript as it is.
     public func withSpokenNumbers(languageCode: String?) -> DictationTranscript {
-        let converted = SpokenNumbers.converted(text, languageCode: languageCode, protecting: vocabularyRanges)
-        guard converted != text else { return self }
-        return DictationTranscript(engine: engineRaw ?? text, corrected: converted,
-                                   vocabularyRanges: [], vocabularyWords: vocabularyWords)
+        let converted = SpokenNumbers.outcome(text, languageCode: languageCode, protecting: vocabularyRanges)
+        guard converted.text != text else { return self }
+        return DictationTranscript(engine: engineRaw ?? text, corrected: converted.text,
+                                   vocabularyRanges: converted.protected)
     }
 
     /// The same dictation without its hesitation sounds (`HesitationSounds`, #1376), run after
     /// `withSpokenNumbers`. `engineRaw` stays what the engine returned, and a word the
     /// vocabulary wrote stays too. `text` is empty when nothing but sounds was dictated.
+    /// Called last: the result no longer says where the vocabulary's words are.
     ///
     /// - Parameter languageCode: the dictation's language; any language other than French
     ///   or English leaves the transcript as it is.
     public func withoutHesitations(languageCode: String?) -> DictationTranscript {
-        let cleaned = HesitationSounds.removed(from: text, languageCode: languageCode, keeping: vocabularyWords)
+        let cleaned = HesitationSounds.removed(from: text, languageCode: languageCode, protecting: vocabularyRanges)
         guard cleaned != text else { return self }
-        return DictationTranscript(engine: engineRaw ?? text, corrected: cleaned,
-                                   vocabularyRanges: [], vocabularyWords: vocabularyWords)
+        return DictationTranscript(engine: engineRaw ?? text, corrected: cleaned)
     }
 
     /// - Parameters:
     ///   - engine: what the speech engine returned.
     ///   - corrected: what the vocabulary pass made of it.
     public init(engine: String, corrected: String) {
-        self.init(engine: engine, corrected: corrected, vocabularyRanges: [], vocabularyWords: [])
+        self.init(engine: engine, corrected: corrected, vocabularyRanges: [])
     }
 
     /// - Parameters:
     ///   - engine: what the speech engine returned.
     ///   - vocabulary: what the vocabulary pass did to it.
     init(engine: String, vocabulary: VocabularyReplacer.Outcome) {
-        let start = vocabulary.text.startIndex
-        let words = vocabulary.writtenRanges.flatMap { range -> [String] in
-            let bounds = [range.lowerBound, range.upperBound].map { vocabulary.text.utf8.index(start, offsetBy: $0) }
-            return SpokenNumberSentence(String(vocabulary.text[bounds[0]..<bounds[1]])).words.map(\.text)
-        }
-        self.init(engine: engine, corrected: vocabulary.text,
-                  vocabularyRanges: vocabulary.writtenRanges, vocabularyWords: Set(words))
+        self.init(engine: engine, corrected: vocabulary.text, vocabularyRanges: vocabulary.writtenRanges)
     }
 
-    private init(engine: String, corrected: String, vocabularyRanges: [Range<Int>], vocabularyWords: Set<String>) {
+    private init(engine: String, corrected: String, vocabularyRanges: [Range<Int>]) {
         self.text = corrected
         self.engineRaw = corrected == engine ? nil : engine
         self.vocabularyRanges = vocabularyRanges
-        self.vocabularyWords = vocabularyWords
     }
 }
