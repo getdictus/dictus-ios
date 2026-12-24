@@ -39,6 +39,12 @@ struct PaywallView: View {
     /// the paywall, where the same state would otherwise show the hub.
     var offersOnly = false
 
+    /// Set for the sidebar's Dictus Pro page (#1351): a tab, so nothing to close.
+    var isPage = false
+
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.isInPaywallForm) private var isInPaywallForm
+
     /// Why this paywall is up. `.trialEnded` only for the end-of-trial framing; a
     /// reinstall over an ended trial gets the ordinary one (#837).
     private var framing: PaywallFraming {
@@ -147,7 +153,7 @@ struct PaywallView: View {
         // cross floats over the content. Absent while the thank-you screen is up, so
         // the only way forward from it is Continue.
         .overlay(alignment: GlassCloseLabel.corner) {
-            if !showPurchaseSuccess {
+            if !showPurchaseSuccess && !isPage {
                 floatingCloseButton
             }
         }
@@ -200,7 +206,7 @@ struct PaywallView: View {
         }
         .overlay {
             if showPurchaseSuccess {
-                PurchaseSuccessView(continueAction: { dismiss() })
+                PurchaseSuccessView(continueAction: leaveThankYou)
                     .transition(.opacity)
             }
         }
@@ -223,12 +229,25 @@ struct PaywallView: View {
         }, content: {
             monthlyOfferSheet
         })
-        // The paywall the trial hub opens (#913): a cover of its own, so the hub stays
+        // A form sheet closes on a swipe or a tap beside it, which a cover never did: not
+        // under a payment in flight, nor past the monthly offer that closing the
+        // end-of-trial paywall makes (`close`).
+        .interactiveDismissDisabled(trialEnd != nil || subscriptionManager.purchaseState == .purchasing)
+        // The paywall the trial hub opens (#913): a container of its own, so the hub stays
         // underneath and closing the offers returns to it.
-        .fullScreenCover(isPresented: $showsOffers) {
+        .paywallContainer(isPresented: $showsOffers) {
             NavigationStack {
                 PaywallView(offersOnly: true)
             }
+        }
+    }
+
+    /// Continue on the thank-you screen: closes the paywall, or uncovers the page's hub.
+    private func leaveThankYou() {
+        if isPage {
+            showPurchaseSuccess = false
+        } else {
+            dismiss()
         }
     }
 
@@ -482,7 +501,7 @@ struct PaywallView: View {
                         open: { openedFeature = feature }
                     )
                 } else {
-                    featureCard(feature)
+                    ProHubFeatureSummary(feature: feature)
                 }
             }
 
@@ -535,98 +554,6 @@ struct PaywallView: View {
         )
     }
 
-    // MARK: - Feature Card
-
-    /// Feature card with SF Symbol icon, title, and description.
-    /// Non-interactive (informational only per UI-SPEC). Compact metrics so
-    /// the plan cards stay above the fold on a 6.1-inch screen.
-    private func featureCard(_ feature: ProFeature) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: feature.icon)
-                .font(.title3)
-                .foregroundColor(iconColor(for: feature))
-                .frame(width: 28)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(LocalizedStringKey(feature.displayName))
-                    .font(.dictusBody.weight(.semibold))
-                Text(LocalizedStringKey(feature.paywallDescription))
-                    .font(.dictusCaption)
-                    .foregroundColor(.secondary)
-                    .lineLimit(2)
-
-                if !feature.isSupportedByThisDevice {
-                    unsupportedNotice
-                }
-            }
-
-            Spacer()
-        }
-        .padding(12)
-        .frame(maxHeight: .infinity)
-        .dictusGlass()
-        // Dimmed, not hidden, and not disabled: the card is still a truthful part of
-        // what Pro contains, and the sentence under it is the point.
-        .opacity(feature.isSupportedByThisDevice ? 1 : 0.7)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(accessibilityLabel(for: feature))
-    }
-
-    /// The line that makes a paywall honest on a device that cannot run the feature
-    /// (#79).
-    ///
-    /// **This is a review risk before it is a UX one.** Apple Foundation Models needs
-    /// an iPhone 15 Pro or later on iOS 26; Dictus supports iOS 17 up, so most of the
-    /// installed base is in this state permanently, and #268 closed the only
-    /// alternative backend `wontfix`. A reviewer on a device without Apple
-    /// Intelligence, facing a paywall that advertises a feature their hardware cannot
-    /// deliver, is a rejection for misleading metadata — and the App Review device on
-    /// #207 was an iPad Air.
-    ///
-    /// WHY the card is marked rather than removed, which #79 left open: a paywall
-    /// that silently contains different things on different phones is one nobody can
-    /// screenshot for review or reason about in a support thread, and a user who
-    /// upgrades their iPhone would never learn the feature had been there all along.
-    /// Marking says the same true thing to everyone. Pro still sells on History and
-    /// Vocabulary, which is exactly what #79 decided.
-    ///
-    /// #922 kept the mark when it gave these devices the trial, and shortened it to the
-    /// one fact that matters to the buyer: Smart Modes need an iPhone with Apple
-    /// Intelligence. A model list ("iPhone 15 Pro or later") goes stale with every
-    /// release and was already wrong for the iPhone 16e.
-    private var unsupportedNotice: some View {
-        HStack(spacing: 4) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 10))
-
-            Text("\(DeviceNoun.current) with Apple Intelligence")
-                .font(.dictusCaption)
-                .lineLimit(2)
-        }
-        .foregroundColor(.secondary)
-        .padding(.top, 2)
-    }
-
-    /// Each part goes through the catalog first (#279): `ProFeature`'s strings are
-    /// English keys, and `accessibilityLabel(_:)` reads a `String` verbatim, so the
-    /// combined label was the one English line on a French paywall.
-    private func accessibilityLabel(for feature: ProFeature) -> String {
-        let name = String(localized: String.LocalizationValue(feature.displayName))
-        let description = String(localized: String.LocalizationValue(feature.paywallDescription))
-        guard let notice = feature.unsupportedNotice else {
-            return "\(name): \(description)"
-        }
-        return "\(name): \(description). \(String(localized: String.LocalizationValue(notice)))"
-    }
-
-    /// Icon color per feature (Smart Mode = accent, others = accent highlight; #789).
-    private func iconColor(for feature: ProFeature) -> Color {
-        switch feature {
-        case .smartMode: return .dictusAccent
-        case .history, .vocabulary, .voiceNotes: return .dictusAccentHighlight
-        }
-    }
-
     // MARK: - Plan Selector
 
     /// Yearly row first, matching its preselection. Each row renders only
@@ -636,27 +563,20 @@ struct PaywallView: View {
     /// The monthly is behind "See all plans" (#724 decision 1): two plans in view,
     /// on every entry point. Which rows draw is `ProPaywallPlans`' answer, which
     /// keeps a selected monthly visible whatever the link says.
+    ///
+    /// Side by side in a wide iPad window (#1351), as long as every name and price holds on
+    /// its line; one under the other everywhere else.
     private var planSelector: some View {
         VStack(spacing: space(10, compact: 8)) {
-            if let yearly = subscriptionManager.yearlyProduct {
-                planRow(
-                    product: yearly,
-                    title: "Yearly",
-                    detail: perMonthEquivalent(for: yearly),
-                    badge: discountBadgeText
-                )
-            }
-            if let monthly = subscriptionManager.monthlyProduct,
-               ProPaywallPlans.isVisible(monthly.id, showsAllPlans: showsAllPlans, selectedID: selectedProductID) {
-                planRow(product: monthly, title: "Monthly", detail: nil, badge: nil)
+            if isInPaywallForm || AdaptiveLayout.isWide(horizontalSizeClass) {
+                ViewThatFits(in: .horizontal) {
+                    EqualColumns(spacing: 10) { planRows(asColumns: true) }
+                    VStack(spacing: space(10, compact: 8)) { planRows() }
+                }
+            } else {
+                planRows()
             }
             if let lifetime = subscriptionManager.lifetimeProduct {
-                planRow(
-                    product: lifetime,
-                    title: "Lifetime",
-                    detail: founderOfferLabel ?? Text("one-time payment"),
-                    badge: nil
-                )
                 // Always laid out, shown by opacity only (#913): inserting it moved
                 // the whole spread column each time the lifetime was (de)selected.
                 let showsScope = selectedProductID == lifetime.id
@@ -676,7 +596,36 @@ struct PaywallView: View {
         }
     }
 
-    private func planRow(product: Product, title: LocalizedStringKey, detail: Text?, badge: String?) -> some View {
+    /// The loaded plans in order, the lifetime last.
+    @ViewBuilder
+    private func planRows(asColumns: Bool = false) -> some View {
+        if let yearly = subscriptionManager.yearlyProduct {
+            planRow(
+                product: yearly,
+                title: "Yearly",
+                detail: perMonthEquivalent(for: yearly),
+                badge: discountBadgeText,
+                isColumn: asColumns
+            )
+        }
+        if let monthly = subscriptionManager.monthlyProduct,
+           ProPaywallPlans.isVisible(monthly.id, showsAllPlans: showsAllPlans, selectedID: selectedProductID) {
+            planRow(product: monthly, title: "Monthly", detail: nil, badge: nil, isColumn: asColumns)
+        }
+        if let lifetime = subscriptionManager.lifetimeProduct {
+            planRow(
+                product: lifetime,
+                title: "Lifetime",
+                detail: founderOfferLabel ?? Text("one-time payment"),
+                badge: nil,
+                isColumn: asColumns
+            )
+        }
+    }
+
+    private func planRow(
+        product: Product, title: LocalizedStringKey, detail: Text?, badge: String?, isColumn: Bool
+    ) -> some View {
         PaywallPlanRow(
             title: title,
             price: priceString(for: product),
@@ -684,7 +633,8 @@ struct PaywallView: View {
             badge: badge,
             minHeight: space(58, compact: 52),
             isSelected: product.id == selectedProductID,
-            select: { selectedProductID = product.id }
+            select: { selectedProductID = product.id },
+            isColumn: isColumn
         )
     }
 

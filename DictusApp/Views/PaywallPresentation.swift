@@ -4,7 +4,8 @@ import SwiftUI
 import DictusCore
 
 extension View {
-    /// Presents the paywall over the whole screen.
+    /// Presents the paywall, or the Pro hub for someone who has Pro: over the whole screen
+    /// on an iPhone and in a narrow iPad window, as a form sheet in a wide one (#1351).
     ///
     /// WHY modal rather than a push inside the tab's NavigationStack:
     /// the iOS 26 tab bar floats above scroll content instead of insetting it,
@@ -23,15 +24,129 @@ extension View {
     /// stack, so the paywall would otherwise have no navigation bar to hang its
     /// close button on.
     ///
+    /// Where the sidebar has a Dictus Pro page (`openProPage`), an entry point the user taps
+    /// opens that page instead.
+    ///
     /// `trialEnd` is set for the one presentation the app makes on its own, at the end
     /// of the reverse trial (#593, #837); every entry point the user taps keeps nil.
     func paywallCover(isPresented: Binding<Bool>, trialEnd: ProTrialEndPaywall? = nil) -> some View {
-        fullScreenCover(isPresented: isPresented) {
-            NavigationStack {
-                PaywallView(trialEnd: trialEnd)
+        modifier(ProEntryPresentation(isPresented: isPresented, trialEnd: trialEnd))
+    }
+
+    /// The paywall's container: a full-screen cover on an iPhone, a form sheet on an iPad.
+    ///
+    /// WHY on an iPad one sheet that adapts, and not a sheet or a cover chosen by width: a
+    /// window resized with the paywall open would close one to open the other, and drop the
+    /// chosen plan or a purchase under way.
+    @ViewBuilder
+    func paywallContainer<Paywall: View>(
+        isPresented: Binding<Bool>, @ViewBuilder content: @escaping () -> Paywall
+    ) -> some View {
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            // On a background view: the callers carry sheets of their own, and one sheet per
+            // view is what SwiftUI honours.
+            background {
+                Color.clear.modifier(PaywallFormSheet(isPresented: isPresented, paywall: content))
             }
+        } else {
+            fullScreenCover(isPresented: isPresented, content: content)
         }
     }
+}
+
+/// `paywallCover`: the Dictus Pro page where there is one, the paywall's container elsewhere.
+private struct ProEntryPresentation: ViewModifier {
+    @Binding var isPresented: Bool
+    let trialEnd: ProTrialEndPaywall?
+
+    /// Whether the container is up. Decided once, when the entry is tapped: a purchase or a
+    /// wider window makes the page available under an open paywall, which must stay.
+    @State private var showsContainer = false
+
+    @Environment(\.openProPage) private var openProPage
+
+    func body(content: Content) -> some View {
+        content
+            .paywallContainer(isPresented: Binding(
+                get: { showsContainer },
+                set: {
+                    showsContainer = $0
+                    isPresented = $0
+                }
+            )) {
+                NavigationStack {
+                    PaywallView(trialEnd: trialEnd)
+                }
+            }
+            .onChange(of: isPresented, initial: true) { _, isAsked in
+                if isAsked, trialEnd == nil, let openProPage {
+                    isPresented = false
+                    openProPage()
+                } else {
+                    showsContainer = isAsked
+                }
+            }
+    }
+}
+
+/// The iPad's sheet: a form in a wide window, the whole window in a narrow one.
+private struct PaywallFormSheet<Paywall: View>: ViewModifier {
+    @Binding var isPresented: Bool
+    @ViewBuilder let paywall: () -> Paywall
+
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.isInPaywallForm) private var isInPaywallForm
+
+    func body(content: Content) -> some View {
+        content.sheet(isPresented: $isPresented) {
+            paywall()
+                .environment(\.isInPaywallForm, isInPaywallForm || AdaptiveLayout.isWide(horizontalSizeClass))
+                .modifier(PaywallFormSizing())
+                .presentationCompactAdaptation(.fullScreenCover)
+        }
+    }
+}
+
+/// A form at the usual text sizes, a page at the accessibility ones, where the plans are
+/// rows again and need the width and the height. Before iOS 18 the system's own size.
+private struct PaywallFormSizing: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content.presentationSizing(PaywallSizing(isPage: dynamicTypeSize.isAccessibilitySize))
+        } else {
+            content
+        }
+    }
+}
+
+/// One type for both sizes, so a text size changed with the paywall open keeps its state.
+@available(iOS 18, *)
+private struct PaywallSizing: PresentationSizing {
+    let isPage: Bool
+
+    func proposedSize(for root: PresentationSizingRoot, context: PresentationSizingContext) -> ProposedViewSize {
+        let base: any PresentationSizing = isPage ? .page : .form
+        return base.proposedSize(for: root, context: context)
+    }
+}
+
+/// Selects the sidebar's Dictus Pro page (#1351).
+struct OpenProPageAction {
+    let open: () -> Void
+
+    func callAsFunction() { open() }
+}
+
+extension EnvironmentValues {
+    /// Set by `MainTabView` where the sidebar has a Dictus Pro page: a wide iPad window, for
+    /// a user who has Pro. Nil everywhere else, where an entry point presents the paywall.
+    @Entry var openProPage: OpenProPageAction?
+
+    /// Whether the paywall is in its iPad form sheet. The size class cannot say it: a sheet's
+    /// own is compact, as a narrow window's is.
+    @Entry var isInPaywallForm = false
 }
 
 /// Whether the app shows an entry to Dictus Pro at all: Settings' Dictus Pro row and the

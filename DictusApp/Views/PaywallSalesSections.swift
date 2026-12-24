@@ -64,7 +64,7 @@ struct PaywallFeatureList: View {
 
                 // The review-risk line, kept from the cards it replaces (#79): a
                 // device without Apple Intelligence is told before it pays. Labelled
-                // rather than hidden (#922), for the reason `PaywallView`'s
+                // rather than hidden (#922), for the reason `ProHubFeatureSummary`'s
                 // `unsupportedNotice` gives.
                 if !isSupported {
                     Label {
@@ -99,8 +99,42 @@ struct PaywallFeatureList: View {
     }
 }
 
+/// Columns of one width, as tall as the tallest: the plans side by side (#1351).
+///
+/// WHY not an `HStack`: its ideal width is the sum of its columns', which can fit where the
+/// widest one does not fit its equal share. This one asks for the widest, so `ViewThatFits`
+/// goes back to rows before a price is cut.
+struct EqualColumns: Layout {
+    let spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let gaps = spacing * CGFloat(max(subviews.count - 1, 0))
+        let ideal = subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+        let width = proposal.width ?? ideal * CGFloat(subviews.count) + gaps
+        let column = columnWidth(in: width, count: subviews.count)
+        let height = subviews.map { $0.sizeThatFits(ProposedViewSize(width: column, height: nil)).height }.max() ?? 0
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let column = columnWidth(in: bounds.width, count: subviews.count)
+        for (index, subview) in subviews.enumerated() {
+            subview.place(
+                at: CGPoint(x: bounds.minX + CGFloat(index) * (column + spacing), y: bounds.minY),
+                proposal: ProposedViewSize(width: column, height: bounds.height)
+            )
+        }
+    }
+
+    private func columnWidth(in width: CGFloat, count: Int) -> CGFloat {
+        guard count > 0 else { return 0 }
+        return max(0, (width - spacing * CGFloat(count - 1)) / CGFloat(count))
+    }
+}
+
 /// One plan as a row with a radio (#913): the name and an optional badge on the left,
-/// the price (largest) over its detail on the right.
+/// the price (largest) over its detail on the right. As a column (#1351), the same one
+/// under the other.
 struct PaywallPlanRow: View {
     let title: LocalizedStringKey
     /// The amount as StoreKit formats it, with its period where it has one.
@@ -116,12 +150,17 @@ struct PaywallPlanRow: View {
     /// at the accessibility text sizes (`body`): a window can be resized to any width.
     var stacksWhenNarrow = UIDevice.current.userInterfaceIdiom == .pad
 
+    /// Whether the plan stands beside the others (`EqualColumns`).
+    var isColumn = false
+
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         Button(action: select) {
             Group {
-                if stacksWhenNarrow && dynamicTypeSize.isAccessibilitySize {
+                if isColumn {
+                    column
+                } else if stacksWhenNarrow && dynamicTypeSize.isAccessibilitySize {
                     // Measured on the real texts, so a longer language or currency
                     // stacks as soon as it needs to.
                     ViewThatFits(in: .horizontal) {
@@ -135,6 +174,7 @@ struct PaywallPlanRow: View {
             .foregroundColor(.primary)
             .padding(.horizontal, 14)
             .frame(minHeight: minHeight)
+            .frame(maxHeight: isColumn ? .infinity : nil)
             .background(Color.dictusSurface, in: shape)
             .overlay(shape.strokeBorder(isSelected ? Color.dictusAccent : Color.secondary.opacity(0.25),
                                         lineWidth: isSelected ? 2 : 1)
@@ -187,6 +227,28 @@ struct PaywallPlanRow: View {
 
             Spacer(minLength: 0)
         }
+        .padding(.vertical, 12)
+    }
+
+    /// The name and its radio, the price, then the detail and the badge. The name and the
+    /// price never wrap: they set the width under which the plans are rows again.
+    private var column: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                titleText
+                Spacer(minLength: 0)
+                radio
+            }
+            priceText
+            detailText
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                // Free to wrap, so it asks for no width.
+                .frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+            badgeLabel
+            Spacer(minLength: 0)
+        }
+        .lineLimit(1)
         .padding(.vertical, 12)
     }
 

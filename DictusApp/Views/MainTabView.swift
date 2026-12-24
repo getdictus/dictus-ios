@@ -4,8 +4,8 @@ import SwiftUI
 import StoreKit
 import DictusCore
 
-/// Root view presenting the tab navigation: Home, Models and Settings, plus History in a wide
-/// iPad window.
+/// Root view presenting the tab navigation: Home, Models and Settings, plus History and
+/// Dictus Pro in a wide iPad window.
 ///
 /// WHY TabView instead of NavigationStack:
 /// The app has 3 distinct sections (Home, Models, Settings) that the user should be able
@@ -119,6 +119,21 @@ struct MainTabView: View {
     /// hidden, nothing in the app names History (#236).
     private var showsHistoryTab: Bool {
         isWide && (historyIsOpen || navigation.tab == TabNavigation.historyTab)
+    }
+
+    /// Whether the sidebar has a Dictus Pro page (#1351): the hub, for a user who has Pro.
+    /// Without Pro the same name sits at the foot of the sidebar and opens the paywall. Not on
+    /// iPadOS 17, which has no sidebar.
+    private var offersProPage: Bool {
+        guard #available(iOS 18, *) else { return false }
+        return isWide && ProEntry.isVisible && proStatus.isProActive
+    }
+
+    /// The page's tab, kept for as long as it is on screen. A window that narrows on it, or a
+    /// trial that ends there, would otherwise take away a feature's screen being used, or the
+    /// offers sheet with a purchase under way.
+    private var showsProTab: Bool {
+        offersProPage || navigation.tab == TabNavigation.proTab
     }
 
     /// Seeds the presentation state from the URL this process was launched with (issue #264).
@@ -322,8 +337,20 @@ struct MainTabView: View {
                 Label("Settings", systemImage: "gearshape.fill")
             }
             .tag(2)
+
+            // Last, so in the top bar of a small iPad it is the first one past the end.
+            if showsProTab {
+                NavigationStack {
+                    PaywallView(isPage: true)
+                }
+                .tint(.dictusAccent)
+                .tabItem {
+                    Label("Dictus Pro", systemImage: "crown.fill")
+                }
+                .tag(TabNavigation.proTab)
+            }
         }
-        .modifier(AdaptiveSidebar(showsPaywall: $showsPaywall))
+        .modifier(AdaptiveSidebar(showsPaywallRow: ProEntry.isVisible && !showsProTab, showsPaywall: $showsPaywall))
         // The selected tab: the Pro colour, or the label colour with one line
         // (`Color.dictusTabSelectedFollowsAccent`, #1248).
         .tint(.dictusTabSelected)
@@ -599,6 +626,10 @@ struct MainTabView: View {
                 context: .appRecordTap
             )
         })
+        // Outside the paywall's own presentation, which reads it too.
+        .environment(\.openProPage, offersProPage ? OpenProPageAction {
+            navigation.tab = TabNavigation.proTab
+        } : nil)
         .onChange(of: scenePhase) { _, newPhase in
             // Every return to the foreground can be "the next launch" #593 speaks of:
             // the trial may have ended while the app sat suspended.
@@ -621,8 +652,8 @@ struct MainTabView: View {
     }
 }
 
-/// The tab bar that becomes a sidebar in a wide window, with Dictus Pro as its bottom row
-/// (#1346).
+/// The tab bar that becomes a sidebar in a wide window. Without Pro, its bottom row opens the
+/// paywall (#1346); with Pro, Dictus Pro is a tab (#1351).
 ///
 /// iOS 17 has no such style: an iPad still on it keeps the plain tab bar, with the same tabs.
 ///
@@ -631,7 +662,9 @@ struct MainTabView: View {
 /// tab, a tap on any tab while History's search field is active opens the pinned one instead
 /// (iOS 26.5 simulator, reproduced in a bare app).
 private struct AdaptiveSidebar: ViewModifier {
-    /// `MainTabView`'s paywall cover, the one the keyboard's Pro entry opens too.
+    let showsPaywallRow: Bool
+
+    /// `MainTabView`'s paywall, the one the keyboard's Pro entry opens too.
     @Binding var showsPaywall: Bool
 
     func body(content: Content) -> some View {
@@ -639,8 +672,7 @@ private struct AdaptiveSidebar: ViewModifier {
             content
                 .tabViewStyle(.sidebarAdaptable)
                 .tabViewSidebarBottomBar {
-                    // The same gate as Settings' Dictus Pro row.
-                    if ProEntry.isVisible {
+                    if showsPaywallRow {
                         Button {
                             showsPaywall = true
                         } label: {

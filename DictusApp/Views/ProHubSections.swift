@@ -171,6 +171,101 @@ struct ProHubFeatureCard: View {
     }
 }
 
+/// Feature card with SF Symbol icon, title, and description, for someone who does not have
+/// the feature. Non-interactive (informational only per UI-SPEC). Compact metrics so the plan
+/// cards stay above the fold on a 6.1-inch screen. Moved out of `PaywallView` unchanged
+/// (#1351), so that type stays under its length limit.
+struct ProHubFeatureSummary: View {
+    let feature: ProFeature
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: feature.icon)
+                .font(.title3)
+                .foregroundColor(iconColor)
+                .frame(width: 28)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(LocalizedStringKey(feature.displayName))
+                    .font(.dictusBody.weight(.semibold))
+                Text(LocalizedStringKey(feature.paywallDescription))
+                    .font(.dictusCaption)
+                    .foregroundColor(.secondary)
+                    .lineLimit(2)
+
+                if !feature.isSupportedByThisDevice {
+                    unsupportedNotice
+                }
+            }
+
+            Spacer()
+        }
+        .padding(12)
+        .frame(maxHeight: .infinity)
+        .dictusGlass()
+        // Dimmed, not hidden, and not disabled: the card is still a truthful part of
+        // what Pro contains, and the sentence under it is the point.
+        .opacity(feature.isSupportedByThisDevice ? 1 : 0.7)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(spokenLabel)
+    }
+
+    /// The line that makes a paywall honest on a device that cannot run the feature
+    /// (#79).
+    ///
+    /// **This is a review risk before it is a UX one.** Apple Foundation Models needs
+    /// an iPhone 15 Pro or later on iOS 26; Dictus supports iOS 17 up, so most of the
+    /// installed base is in this state permanently, and #268 closed the only
+    /// alternative backend `wontfix`. A reviewer on a device without Apple
+    /// Intelligence, facing a paywall that advertises a feature their hardware cannot
+    /// deliver, is a rejection for misleading metadata — and the App Review device on
+    /// #207 was an iPad Air.
+    ///
+    /// WHY the card is marked rather than removed, which #79 left open: a paywall
+    /// that silently contains different things on different phones is one nobody can
+    /// screenshot for review or reason about in a support thread, and a user who
+    /// upgrades their iPhone would never learn the feature had been there all along.
+    /// Marking says the same true thing to everyone. Pro still sells on History and
+    /// Vocabulary, which is exactly what #79 decided.
+    ///
+    /// #922 kept the mark when it gave these devices the trial, and shortened it to the
+    /// one fact that matters to the buyer: Smart Modes need an iPhone with Apple
+    /// Intelligence. A model list ("iPhone 15 Pro or later") goes stale with every
+    /// release and was already wrong for the iPhone 16e.
+    private var unsupportedNotice: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: 10))
+
+            Text("\(DeviceNoun.current) with Apple Intelligence")
+                .font(.dictusCaption)
+                .lineLimit(2)
+        }
+        .foregroundColor(.secondary)
+        .padding(.top, 2)
+    }
+
+    /// Each part goes through the catalog first (#279): `ProFeature`'s strings are
+    /// English keys, and `accessibilityLabel(_:)` reads a `String` verbatim, so the
+    /// combined label was the one English line on a French paywall.
+    private var spokenLabel: String {
+        let name = String(localized: String.LocalizationValue(feature.displayName))
+        let description = String(localized: String.LocalizationValue(feature.paywallDescription))
+        guard let notice = feature.unsupportedNotice else {
+            return "\(name): \(description)"
+        }
+        return "\(name): \(description). \(String(localized: String.LocalizationValue(notice)))"
+    }
+
+    /// Icon color per feature (Smart Mode = accent, others = accent highlight; #789).
+    private var iconColor: Color {
+        switch feature {
+        case .smartMode: return .dictusAccent
+        case .history, .vocabulary, .voiceNotes: return .dictusAccentHighlight
+        }
+    }
+}
+
 /// The feature's switch, as the first section of the screen a hub card opens (#216
 /// decision 4, amended). Bound to `feature.settingsKey` in the App Group, so the
 /// keyboard reads the same answer (#401).
