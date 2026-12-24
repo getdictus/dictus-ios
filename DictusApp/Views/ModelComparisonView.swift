@@ -83,6 +83,33 @@ struct ModelComparisonView: View {
     }
 }
 
+/// Whether the comparison sheet is asked for, and whether it is really on screen.
+///
+/// iOS can drop a preparation screen or an alert asked for while the sheet is up or closing,
+/// so both wait for `isOnScreen` to turn false.
+///
+/// WHY `isOnScreen` starts at the sheet's `onAppear` and not at the tap: SwiftUI never presents
+/// a sheet cancelled in the same turn as the tap, and never calls its `onDismiss`. Set at the
+/// tap, it stayed true and held back every later preparation and error (#1392).
+struct ModelComparisonPresentation: Equatable {
+    /// Drives the sheet. It turns false when the sheet STARTS to close.
+    var isRequested = false
+    /// From the sheet's `onAppear` to its `onDismiss`.
+    private(set) var isOnScreen = false
+
+    mutating func didAppear() { isOnScreen = true }
+
+    mutating func didClose() { isOnScreen = false }
+
+    /// Closes the sheet, or cancels it if it has not appeared yet.
+    /// - Returns: true when another screen can show now, false when it must wait for `didClose`.
+    @discardableResult
+    mutating func makeWay() -> Bool {
+        isRequested = false
+        return !isOnScreen
+    }
+}
+
 #Preview {
     ModelComparisonView(entries: ModelInfo.all.map {
         .init(model: $0, isRecommended: $0.engine == .parakeet, incompatibilityReason: nil)

@@ -90,13 +90,7 @@ struct ModelManagerView: View {
 
     /// The grid's comparison sheet (#1348). Attached outside the list and the grid, so it stays
     /// up when the window narrows under it.
-    @State private var showsComparison = false
-
-    /// True from the tap on « Compare models » until the sheet has finished closing.
-    ///
-    /// WHY NOT `showsComparison`: it turns false when the sheet STARTS to close, and iOS can
-    /// drop a preparation screen or an alert asked for before it has gone. Both wait on this.
-    @State private var comparisonIsOnScreen = false
+    @State private var comparison = ModelComparisonPresentation()
 
     // MARK: - Computed model lists
 
@@ -190,8 +184,9 @@ struct ModelManagerView: View {
                     }
                 }
             }
-            .sheet(isPresented: $showsComparison, onDismiss: comparisonDidClose) {
+            .sheet(isPresented: $comparison.isRequested, onDismiss: comparisonDidClose) {
                 ModelComparisonView(entries: comparedModels)
+                    .onAppear { comparison.didAppear() }
             }
             // Sync state from onboarding's separate ModelManager instance (Bug #25 fix).
             // WHY onAppear loadState:
@@ -233,7 +228,7 @@ struct ModelManagerView: View {
             }
             // Error alert
             .alert("Error", isPresented: Binding(
-                get: { showErrorAlert && !comparisonIsOnScreen },
+                get: { showErrorAlert && !comparison.isOnScreen },
                 set: { showErrorAlert = $0 }
             )) {
                 Button("OK", role: .cancel) { }
@@ -475,8 +470,7 @@ struct ModelManagerView: View {
 
     private var compareButton: some View {
         Button {
-            comparisonIsOnScreen = true
-            showsComparison = true
+            comparison.isRequested = true
         } label: {
             Label {
                 Text("Compare models", comment: "iPad Models screen: toolbar button, and title of the sheet it opens (#1348).")
@@ -488,10 +482,10 @@ struct ModelManagerView: View {
     }
 
     /// The sheet has gone: show what it was closed for. A waiting error shows by itself (its
-    /// alert reads `comparisonIsOnScreen`). A preparation is asked for again rather than
+    /// alert reads `comparison.isOnScreen`). A preparation is asked for again rather than
     /// remembered, so one that ended meanwhile, or that a dictation now holds off, stays away.
     private func comparisonDidClose() {
-        comparisonIsOnScreen = false
+        comparison.didClose()
         raisePreparationIfAllowed(liveActivePrepModel)
     }
 
@@ -499,7 +493,7 @@ struct ModelManagerView: View {
     private func presentError(_ message: String) {
         downloadError = message
         showErrorAlert = true
-        showsComparison = false
+        comparison.makeWay()
     }
 
     /// The models on screen, in the grid's order, with the reason their card gives when greyed.
@@ -551,10 +545,7 @@ struct ModelManagerView: View {
             isPresenting: preparingModelID != nil
         ) {
             // One presentation at a time (#1348): `comparisonDidClose` asks again.
-            guard !comparisonIsOnScreen else {
-                showsComparison = false
-                return
-            }
+            guard comparison.makeWay() else { return }
             preparingModelID = id
         }
     }
