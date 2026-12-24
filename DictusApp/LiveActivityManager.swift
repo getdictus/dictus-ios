@@ -1406,8 +1406,9 @@ extension LiveActivityManager {
         ))
         // During an alert's window the pause or resume content waits for it (#532 review).
         if holdsBehindAlert() { return }
-        let content = ActivityContent(state: standbyState, staleDate: Date().addingTimeInterval(staleInterval))
-        Task { await activity.update(content) }
+        // Serialized with the refusal that may follow at once (refs #532): sent from its
+        // own task, this standby write could land over the notice and erase it.
+        enqueueVoiceNoteUpdate(activity, standbyState, alert: nil, context: paused ? "paused" : "resumed")
     }
 }
 
