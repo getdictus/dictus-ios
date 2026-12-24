@@ -10,3 +10,7 @@
 - `failure-checks.txt`, `count-log.txt` (the counting run), `swift-test-tail.txt`, `build-tail.txt`, `local-commit-script.diff`.
 
 The `en-tato*` sentences come from Tatoeba (https://tatoeba.org), CC BY 2.0, by its contributors.
+
+Added for head 8fe5a851f (develop merged, script fixed):
+- `script-races/`: `scripts/races.py` on small fake shards with a fake curl, against the script before and after the fix, and the word list's SHA-256 (unchanged).
+- `sentences/merged-head.*`: the app built from that head, one English and one French sentence typed on the Dictus keyboard. `swift-test-tail.txt`, `build-tail.txt` and `failure-checks.txt` are from that head too.

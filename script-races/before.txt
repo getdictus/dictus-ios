@@ -1,0 +1,12 @@
+early failure: exit 1 in 11.5 s, 25 of 25 downloads started, 0 still running; [ERROR] eng/1-00001-of-00024.gz: incomplete download (curl exit 22). Run again: the verified shards are kept.
+FAIL stops at the first failure
+PASS leaves no temporary file
+rerun: kept 24 finished shard(s), downloaded 1; ok 2
+PASS keeps the finished shards
+two runs, 8 rounds: 16 of 16 runs failed, 133 damaged reads, 0 damaged files at the end, 0 temporary files left; FileNotFoundError: [Errno 2] No such file or directory: '/pair7/work/eng-1-00002-of-00024.gz.v1-96fc0ce884ef34f5.tsv.part' -> '/pair7/work/eng-1-00002-of-00024.gz.v1-96fc
+FAIL two runs never damage the shard cache
+two runs, SCOWL archive, 4 rounds: 12 problems FileNotFoundError: [Errno 2] No such file or directory: '/scowl3/work/scowl-2020.12.07.tar.gz'
+FAIL two runs never damage the SCOWL archive
+publishing refused: refused, left behind: ['eng-1-00000-of-00024.gz.v1-110d8ce4f9f5642c.tsv.part']
+FAIL a failed publication leaves nothing
+RED: stops at the first failure, two runs never damage the shard cache, two runs never damage the SCOWL archive, a failed publication leaves nothing

@@ -1,11 +1,11 @@
 == wrong-hash: exit 1 in 0.2 s, cached 3 of 4
-   [ERROR] eng/1-00002-of-00004.gz: SHA-256 584662342a3fc77a1ddabc9898b4b286ecaf69be300eaadf910df7bcf79f49e9, expected 0000000000000000000000000000000000000000000000000000000000000000. Run again: the verified shards are kept.
+   [ERROR] eng/1-00002-of-00004.gz: SHA-256 63ea93bf0ccf99817065d154cdaefb82d2c80411f439b867c553bcd4d5ec2ee9, expected 0000000000000000000000000000000000000000000000000000000000000000. Run again: the verified shards are kept.
 == truncated: exit 1 in 0.2 s, cached 3 of 4
    [ERROR] eng/1-00002-of-00004.gz: incomplete download (curl exit 0). Run again: the verified shards are kept.
 == garbage: exit 1 in 0.2 s, cached 3 of 4
    [ERROR] eng/1-00002-of-00004.gz: unreadable data (Error -3 while decompressing data: incorrect header check). Run again: the verified shards are kept.
 == missing: exit 1 in 0.2 s, cached 3 of 4
-   /tmp/claude-501/-Users-pierre--t3-worktrees-dictus-fix-1147-licensed-engli-4a3525cd34a66a24/3b2fa20e-5290-421d-b7c0-2ad356db56df/scratchpad/failrun/fail/missing/books/eng/1-00002-of-00004.gz
+   failrun3/fail/missing/books/eng/1-00002-of-00004.gz
 [ERROR] eng/1-00002-of-00004.gz: incomplete download (curl exit 37). Run again: the verified shards are kept.
 == ok: exit 0 in 0.2 s, cached 4 of 4
    g/1-00003-of-00004.gz: 1 words

@@ -1,0 +1,12 @@
+early failure: exit 1 in 0.8 s, 6 of 25 downloads started, 0 still running; [ERROR] eng/1-00001-of-00024.gz: incomplete download (curl exit 22). Run again: the verified shards are kept.
+PASS stops at the first failure
+PASS leaves no temporary file
+rerun: kept 1 finished shard(s), downloaded 24; ok 2
+PASS keeps the finished shards
+two runs, 8 rounds: 0 of 16 runs failed, 0 damaged reads, 0 damaged files at the end, 0 temporary files left
+PASS two runs never damage the shard cache
+two runs, SCOWL archive, 4 rounds: 0 problems 
+PASS two runs never damage the SCOWL archive
+publishing refused: refused, left behind: []
+PASS a failed publication leaves nothing
+GREEN

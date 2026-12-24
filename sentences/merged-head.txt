@@ -1,0 +1,6 @@
+embedded en_frequency.json identical
+embedded en_spellcheck.dict identical
+  "GitCommitSHA" => "8fe5a851f"
+fullAccess=true
+qwerty	i need to go to clss	['I need to go to class ']
+azerty	je vais achter du pain	['Je vais acheter du pain ']
