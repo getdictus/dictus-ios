@@ -41,3 +41,26 @@ iPad Pro 13", before and after:
 | swipes | `bonjour maison demain` |
 
 Not proved here: docking a floating keyboard back without closing it (the simulated drag did not dock it).
+
+## URL, e-mail and web search fields, on `12b8e7651`
+
+Taken 2026-12-24 on iOS 26.5 (23F77), iPad mini (A17 Pro) and iPad Pro 13" (M5). The app was built from the content of `12b8e7651` just before that commit was made, so its build stamp reads `402ac4da6`.
+
+One tap on the « . » right of the space bar, then one on the space bar. Same result on both iPads, both ways up:
+
+| Field | At first | « . » on the shifted page | « . » on `#+=` | Space |
+| --- | --- | --- | --- | --- |
+| URL | `dictus` | `dictus.` | `dictus..` | `dictus.. ` |
+| E-mail | `nom@exemple` | `nom@exemple.` | `nom@exemple..` | `nom@exemple.. ` |
+| Web search | `dictus` | `dictus.` | `dictus..` | `dictus.. ` |
+
+An ordinary text field has no such key, and neither has the letters page, whose `' .` key already types it.
+
+![](fields-mini-portrait.png)
+![](fields-mini-landscape.png)
+![](fields-pro13-portrait.png)
+![](fields-pro13-landscape.png)
+
+`fields/mini/` and `fields/pro13/` hold every full capture (`tools/field.py`).
+
+**iPhone 17** (`fields/iphone17/`, `tools/phone.py`): develop `63e2b59a4` against this build. The keyboard differs by 0 pixels on all eight pairs (letters, shift, 123, symbols, both ways up). In the full screenshots only the host's blinking caret differs. `phone.py` prints `False` for the host on iOS 26.5: it takes a « Dictate » label for Apple's keyboard, but every capture shows Dictus.

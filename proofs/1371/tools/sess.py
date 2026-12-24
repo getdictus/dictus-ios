@@ -27,3 +27,9 @@ def turn(s, d): print(s.axe("rotate", d).stderr[-200:]); time.sleep(3)
 def grid2(s, png, iv):
     o = sh(f"{S}/work/bin/keyscan", png, "3", str(iv["y"] + 60), str(iv["y"] + iv["height"] - 2), str(iv["x"] + 2)).stdout; print(o[:900])
     return [((float(a) + float(b))/2, float(x)) for a, b, x in re.findall(r"y ([\d.]+)-([\d.]+) h .*first x ([\d.]+)", o)]
+def warm(s, tries=10):
+    """The first launches after a boot are slow: until the keyboard is up."""
+    for i in range(tries):
+        if s.host() and (s.find("inputView", 3) or {}).get("height", 0) > 200: print("warm after", i + 1, flush=True); return True
+        s.shot(f"{S}/caps2/{s.name}-cold.png"); time.sleep(8)
+    print("never warm", flush=True); return False

@@ -1,6 +1,6 @@
 import sys; from sess import *
-s = attach("k4a-iphone"); C = f"{S}/caps/{s.name}"
-for tag, app in (("before", None), ("after", f"{S}/app-after/DictusApp.app")):
+s = attach("k4a-iphone"); C = f"{S}/caps2/{s.name}"
+for tag, app in (("before", None), ("after", f"{S}/app-new/DictusApp.app")):
     if app: s.install(app)
     for o in ("portrait", "landscape"):
         if o == "landscape": turn(s, "left")
