@@ -35,6 +35,16 @@ xcrun simctl list devices available
     iPhone 13 (D80C795A-6FB6-421B-98F7-18E878A14E7D) (Shutdown)
 ```
 
+**Before booting, check that the Mac has room for one more simulator:**
+
+```bash
+scripts/mac-load-guard.sh
+```
+
+It takes about a second, changes nothing, and ends with `GUARD OK` (exit 0) or `GUARD REFUSED` (exit 1, or 3 when it could not measure). It refuses when more than 3 simulators are already booted or when macOS reports memory pressure; the reasons for those limits are at the top of the script. On a refusal, shut down the simulators you booted yourself or wait, then run it again. Never shut down another agent's device. If the start cannot wait, `--force` lets it through; say so in your report.
+
+The check is a snapshot: two agents that run it at the same moment can both pass. Reusing a booted device needs no check.
+
 ```bash
 xcrun simctl boot <udid>
 xcrun simctl bootstatus <udid>
@@ -96,6 +106,8 @@ That snapshot is a simulated iPhone 11 — 4 GB in the real world — reporting 
 **So split any device-tier question in two before you answer it.** Anything keyed on the identifier (`isA12OrA13iPhone`, the incompatibility branches, per-model gating) renders here and an agent can settle it. Anything keyed on memory — the `>= 6 GB` Turbo gate, the `insufficientMemory` reason — never fires, and no amount of driving the UI will make it. Section 8 has the rest of that list.
 
 ## 2. Build for that simulator
+
+**Run `scripts/mac-load-guard.sh` right before the build** (section 1), even when the simulator is already booted: the load may have changed since. It does not see another build, only the memory it uses, so a pass does not mean that no other agent is building.
 
 A fresh worktree resolves its packages from zero, so both steps are needed the first time:
 
