@@ -1,25 +1,24 @@
 Dictus simulator smoke test
-commit: d0c44036 (fix/1327-bluetooth-music-warm)
+commit: 6b7a871b (fix/1327-bluetooth-music-warm)
 xcode: Xcode 27.3 Build version 27C47 
-[12:12:40] step 1 device
-created device Dictus Smoke 1329 843083E0-9AC0-4383-B8C9-DA25350D5B86
-device: Dictus Smoke 1329 843083E0-9AC0-4383-B8C9-DA25350D5B86 (iOS-26-5 iPhone-17)
-[12:13:50] step 2 build
-[12:14:22] step 3 install and launch
-launched com.pivi.dictus pid 92822
-[12:14:30] step 4 liveness
-pid 92822 alive, appLaunched logged
-[12:14:34] step 5 navigation
+[14:06:05] step 1 device
+device: Dictus Smoke 1329 61EDA612-CEE3-495F-B99F-CF605DCF06E4 (iOS-26-5 iPhone-17)
+[14:06:47] step 2 build
+[14:07:13] step 3 install and launch
+launched com.pivi.dictus pid 19682
+[14:07:22] step 4 liveness
+pid 19682 alive, appLaunched logged
+[14:07:25] step 5 navigation
 intro -> language -> intro
-[12:14:46] step 6 full access
-[12:15:31] step 7 select the Dictus keyboard
+[14:07:39] step 6 full access
+[14:08:16] step 7 select the Dictus keyboard
 DictusApp terminated: the mic tap will cold-start it
-[12:16:38] step 8 tap the mic
-[12:16:43] step 9 assert the no-model failure
-chain at log lines: tap 81, app launch 95, cold start 111, app failure 121, keyboard failure 117
-[12:16:49] step 10 evidence
-screenshots: /private/tmp/dictus1329-smoke/20261224-121240-d0c44036/keyboard.png /private/tmp/dictus1329-smoke/20261224-121240-d0c44036/final.png
-evidence: /private/tmp/dictus1329-smoke/20261224-121240-d0c44036/evidence.log
-[12:16:51] step 11 cleanup
-artifacts: /private/tmp/dictus1329-smoke/20261224-121240-d0c44036
-SMOKE PASS commit=d0c44036 device=843083E0-9AC0-4383-B8C9-DA25350D5B86 runtime=iOS-26-5 iPhone-17
+[14:08:52] step 8 tap the mic
+[14:08:57] step 9 assert the no-model failure
+chain at log lines: tap 81, app launch 95, cold start 108, app failure 116, keyboard failure 120
+[14:09:05] step 10 evidence
+screenshots: /private/tmp/dictus1329-smoke/20261224-140605-6b7a871b/keyboard.png /private/tmp/dictus1329-smoke/20261224-140605-6b7a871b/final.png
+evidence: /private/tmp/dictus1329-smoke/20261224-140605-6b7a871b/evidence.log
+[14:09:07] step 11 cleanup
+artifacts: /private/tmp/dictus1329-smoke/20261224-140605-6b7a871b
+SMOKE PASS commit=6b7a871b device=61EDA612-CEE3-495F-B99F-CF605DCF06E4 runtime=iOS-26-5 iPhone-17

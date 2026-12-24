@@ -49,12 +49,24 @@ With a still longer name (« ..., salon et bureau du premier étage »), after, 
 
 ![App and keyboard, longer name](longer-name-app-and-keyboard-after.png)
 
+## The caption on its own row
+
+iPhone SE (3rd generation), iOS 26.5, same local patch for the name. Before is d0c44036.
+
+Largest accessibility text size (AX5). Before, the caption (from 280.5 pt) covers the timer (down to 314 pt). After, the timer ends at 268.5 pt and the caption starts at 281.8 pt. The button does not move.
+
+![Largest accessibility text, before and after](caption-row-largest-accessibility-text-before-after.png)
+
+Default text size: the timer and the button are at the same place, the caption is one pixel (about 0.3 pt) lower.
+
+![Default text, before and after](caption-row-default-text-before-after.png)
+
 ## Tests
 
-All on the final commit, d0c44036.
+All on the final commit, 6b7a871b.
 
-- `swift-test.txt`: `DictusCore`, 5,370 tests, 9 skipped, 0 failures (microphone, first-sample and outline tests listed). A first run on a very busy Mac stopped partway, with no failed assertion and no crash report, in a log-file test this PR does not touch; cause not found. The next three full runs passed, and that test class passed 15 times out of 15.
-- `app-tests.txt`: `DictusAppTests`, 124 tests, 0 failures (iOS 27.2).
+- `swift-test.txt`: `DictusCore`, 5,372 tests, 9 skipped, 0 failures (microphone, first-sample, audio flow, call-site and outline tests listed).
+- `app-tests.txt`: `DictusAppTests`, 129 tests, 0 failures (iOS 27.2).
 - `smoke-test.txt`: `scripts/simulator-smoke-test.sh`, pass.
 
 ## Device only
