@@ -35,13 +35,17 @@ class DictationCoordinator: ObservableObject {
     /// Forwarded from UnifiedAudioEngine for elapsed time display in RecordingView.
     @Published var bufferSeconds: Double = 0
 
+    /// Forwarded from UnifiedAudioEngine for the caption under the timer (#1327).
+    @Published private(set) var microphoneInUse: String?
+
     // MARK: - Private
 
     /// Not `private` only because `DictationHandoff.swift` writes the hand-off keys
     /// through it and Swift scopes `private` to the file. Read-only reference, one
     /// owner.
     let defaults = AppGroup.defaults
-    private let audioEngine = UnifiedAudioEngine()
+    /// Not `private` only because the tests change its microphone.
+    let audioEngine = UnifiedAudioEngine()
     private let transcriptionService = TranscriptionService()
 
     /// Whether the audio engine is currently running.
@@ -399,6 +403,7 @@ class DictationCoordinator: ObservableObject {
             .sink { [weak self] seconds in
                 self?.bufferSeconds = seconds
             }
+        audioEngine.$microphoneInUse.assign(to: &$microphoneInUse)
 
         // Observe keyboard-initiated stop/cancel signals via Darwin notifications.
         observeKeyboardSignals()

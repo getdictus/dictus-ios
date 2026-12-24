@@ -36,6 +36,41 @@ final class AudioInputPortNameTests: XCTestCase {
         XCTAssertFalse(opens(.automatic, appIsActive: true))
     }
 
+    /// #1327: a headset can leave and the engine deliver nothing after it. The caption must
+    /// change on the route alone, without waiting for samples to redraw the screen.
+    @MainActor
+    func testTheCaptionFollowsARouteChangeWithoutSamples() {
+        let coordinator = DictationCoordinator.shared
+        let engine = coordinator.audioEngine
+        defer { engine.microphoneInUse = nil }
+        engine.microphoneInUse = "AirPods Pro"
+        XCTAssertEqual(coordinator.microphoneInUse, "AirPods Pro")
+        var redraws = 0
+        let observation = coordinator.objectWillChange.sink { redraws += 1 }
+        engine.microphoneInUse = nil
+        observation.cancel()
+        XCTAssertNil(coordinator.microphoneInUse)
+        XCTAssertEqual(redraws, 1)
+    }
+
+    /// #1327: a headset's name is often its owner's. It must not stay in the App Group.
+    /// Every teardown ends a recording by clearing `isRecording`, checked alone here: the
+    /// teardowns that stop a real engine can hang the simulator's audio.
+    @MainActor
+    func testTheMicrophoneNameLeavesTheAppGroupWithTheRecording() {
+        let endings: [(UnifiedAudioEngine) -> Void] = [{ _ = $0.collectSamples() }, { $0.isRecording = false }]
+        for end in endings {
+            let engine = UnifiedAudioEngine()
+            defer { engine.cancelIdleRelease() }
+            engine.isRecording = true
+            engine.microphoneInUse = "AirPods Pro"
+            XCTAssertEqual(MicrophoneInUse.current(in: AppGroup.defaults), "AirPods Pro")
+            end(engine)
+            XCTAssertNil(MicrophoneInUse.current(in: AppGroup.defaults))
+            MicrophoneInUse.publish(nil, in: AppGroup.defaults)
+        }
+    }
+
     func testWarmBluetoothSelectionProbesEvenWithOnlyThePhoneSpeaker() {
         let route = AudioRouteSnapshot(
             inputs: [AVAudioSession.Port.builtInMic.rawValue],

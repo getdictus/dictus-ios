@@ -295,10 +295,10 @@ extension UnifiedAudioEngine {
     /// a headset can leave, or its link come up, while dictating.
     func publishMicrophoneInUse() {
         let input = AVAudioSession.sharedInstance().currentRoute.inputs.first
-        MicrophoneInUse.publish(input.map {
+        microphoneInUse = input.map {
             MicrophoneInUse.name(
                 portType: $0.portType.rawValue, portName: $0.portName, deviceModel: UIDevice.current.model)
-        }, in: AppGroup.defaults)
+        }
     }
 
     /// Log how long the engine took to start and to deliver its first samples: with the

@@ -176,8 +176,7 @@ struct RecordingView: View {
                         status: displayedStatus,
                         energyLevels: coordinator.bufferEnergy,
                         elapsedSeconds: coordinator.bufferSeconds,
-                        // Read at each redraw, several times a second while recording.
-                        microphoneName: MicrophoneInUse.current(in: AppGroup.defaults),
+                        microphoneName: coordinator.microphoneInUse,
                         showsCopiedFeedback: showCopiedFeedback,
                         showsResult: showResult,
                         onStart: startRecording,

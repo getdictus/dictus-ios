@@ -145,7 +145,16 @@ class UnifiedAudioEngine: ObservableObject {
     // MARK: - Published State
 
     /// Whether the user is actively recording (samples being accumulated).
-    @Published var isRecording = false
+    @Published var isRecording = false {
+        // Here and not in each of the places that end a recording: the name must not outlive it.
+        didSet { if !isRecording && microphoneInUse != nil { microphoneInUse = nil } }
+    }
+
+    /// The microphone of the recording in progress, nil outside one (#1327). The keyboard reads
+    /// it from the App Group. The app observes it: a route change can come with no samples.
+    @Published var microphoneInUse: String? {
+        didSet { MicrophoneInUse.publish(microphoneInUse, in: AppGroup.defaults) }
+    }
 
     /// Energy levels (0.0-1.0) for waveform visualization.
     @Published var bufferEnergy: [Float] = []
