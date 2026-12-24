@@ -111,6 +111,11 @@ struct KeyboardSetupPage: View {
         .checklistPictureSource(checklist)
         .sheet(isPresented: $showsFullAccessExplainer) {
             FullAccessExplainerPage { showsFullAccessExplainer = false }
+                // A form sheet on iPad, too narrow for the card's split (#1352).
+                .environment(\.onboardingLayout, .page)
+                // The sheet's own step, so its button is the one Return finds.
+                .environment(\.onboardingPageStep, nil)
+                .modifier(OnboardingReturnContinues())
                 .presentationDragIndicator(.visible)
         }
         .onAppear {
