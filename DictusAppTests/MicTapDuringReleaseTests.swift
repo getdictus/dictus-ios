@@ -1,5 +1,6 @@
 // DictusAppTests/MicTapDuringReleaseTests.swift
 // A keyboard mic tap that lands while DictusApp releases the microphone is not lost (#1381).
+import Combine
 import XCTest
 import DictusCore
 @testable import DictusApp
@@ -17,6 +18,7 @@ final class MicTapDuringReleaseTests: XCTestCase {
     private var published: [DictationStatus] = []
     private var savedDefaults: [String: Any] = [:]
     private var releaseObserver: NSObjectProtocol?
+    private var statusObserver: AnyCancellable?
 
     private static let touchedKeys = [
         SharedKeys.warmEngineTimeout, SharedKeys.dictationStatus, SharedKeys.keyboardRequestID,
@@ -33,6 +35,7 @@ final class MicTapDuringReleaseTests: XCTestCase {
 
     override func tearDown() async throws {
         if let releaseObserver { NotificationCenter.default.removeObserver(releaseObserver) }
+        statusObserver = nil
         DictationCoordinator.sharedStatusPublished = nil
         coordinator.endPolishHandoff(abandonedAs: nil)
         coordinator.releaseWarmEngine(reason: "testEnded")
@@ -60,6 +63,13 @@ final class MicTapDuringReleaseTests: XCTestCase {
         published = []
     }
 
+    /// Runs `action` once DictusApp has decided what the hand-off leaves in the App Group and
+    /// before it writes it: `$status` fires as `updateStatus(.idle)` sets the status, which comes
+    /// after the decision and before the write.
+    private func afterTheDecision(_ action: @escaping () -> Void) {
+        statusObserver = coordinator.$status.dropFirst().first { $0 == .idle }.sink { _ in action() }
+    }
+
     func testAMicTapDuringTheReleaseIsNotOverwrittenByIdle() throws {
         let defaults = defaults
         var released = 0
@@ -72,7 +82,7 @@ final class MicTapDuringReleaseTests: XCTestCase {
 
         XCTAssertEqual(released, 1, "the tap landed inside the real release")
         XCTAssertEqual(coordinator.status, .idle, "A1 is over for DictusApp")
-        XCTAssertEqual(published, [.requested], "never idle: the keyboard would drop A2")
+        XCTAssertEqual(published, [], "A2's own `requested` is left as the keyboard wrote it")
         XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus), DictationStatus.requested.rawValue)
     }
 
@@ -86,6 +96,58 @@ final class MicTapDuringReleaseTests: XCTestCase {
         coordinator.polishHandoffFinished()
 
         XCTAssertEqual(published, [.idle])
+    }
+
+    /// Mic, then ✕ at once, both during the release: `markCancelled` leaves the shared status on
+    /// `requested`, so A2 still looks as if it were waiting.
+    func testATapCancelledDuringTheReleaseEndsOnIdle() throws {
+        let defaults = defaults
+        try handOffA1 {
+            KeyboardDictationRequest.markRequested(in: defaults, requestID: "A2")
+            KeyboardDictationRequest.markCancelled(in: defaults)
+        }
+
+        coordinator.polishHandoffFinished()
+
+        XCTAssertEqual(published, [.idle], "a cancelled dictation must not come back")
+        XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus), DictationStatus.idle.rawValue)
+    }
+
+    /// The ✕ lands too late for the hand-off to see it. The Darwin cancel it posted runs next on
+    /// the main queue, and that is what ends A2.
+    func testACancelJustAfterTheDecisionStillEndsOnIdle() throws {
+        let defaults = defaults
+        var cancelled = 0
+        try handOffA1 { KeyboardDictationRequest.markRequested(in: defaults, requestID: "A2") }
+        afterTheDecision {
+            cancelled += 1
+            KeyboardDictationRequest.markCancelled(in: defaults)
+        }
+
+        coordinator.polishHandoffFinished()
+        coordinator.handleKeyboardCancel()
+
+        XCTAssertEqual(cancelled, 1)
+        XCTAssertEqual(published, [.idle])
+        XCTAssertEqual(coordinator.status, .idle)
+        XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus), DictationStatus.idle.rawValue)
+        XCTAssertFalse(defaults.bool(forKey: SharedKeys.cancelRequested), "the cancel was handled")
+    }
+
+    /// The keyboard's watchdog gives up on A2 between DictusApp's read and its write.
+    func testAnIdleTheKeyboardWritesAfterTheDecisionStands() throws {
+        let defaults = defaults
+        var gaveUp = 0
+        try handOffA1 { KeyboardDictationRequest.markRequested(in: defaults, requestID: "A2") }
+        afterTheDecision {
+            gaveUp += 1
+            defaults.set(DictationStatus.idle.rawValue, forKey: SharedKeys.dictationStatus)
+        }
+
+        coordinator.polishHandoffFinished()
+
+        XCTAssertEqual(gaveUp, 1)
+        XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus), DictationStatus.idle.rawValue)
     }
 
     func testWithoutATapTheReleaseStillEndsOnIdle() throws {
