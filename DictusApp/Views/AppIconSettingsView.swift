@@ -89,9 +89,7 @@ struct AppIconSettingsRow: View {
     private var chosen: AppIconColor = .dictusBlue
 
     var body: some View {
-        NavigationLink {
-            AppIconSettingsView()
-        } label: {
+        NavigationLink(value: SettingsPage.appIcon) {
             HStack(spacing: 12) {
                 AppIconTile(icon: chosen, side: 36)
                 Text("App icon")

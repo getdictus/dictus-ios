@@ -219,24 +219,35 @@ final class PadKeyRowsTests: XCTestCase {
         XCTAssertEqual(rows(.capslock, .azerty, pose).map(text), ["AZERTYUIOP", "QSDFGHJKLM", "WXCVBN´[,?][.']", ""])
     }
 
-    /// No symbol the iPhone's pages type is out of reach on the iPad (« · » aside, which Apple's
-    /// iPad pages do not have).
+    /// No symbol the iPhone's pages type is out of reach on the iPad: tapped, flicked or held.
     func testSymbolPagesLoseNoSymbol() {
         for pose in poses { assertSymbolPagesLoseNoSymbol(pose) }
     }
 
     private func assertSymbolPagesLoseNoSymbol(_ pose: Pose) {
-        let phone = Set("-/:;()€&@\".,?!'[]{}#%^*+=_\\|~<>$£¥".map(String.init))
+        let phone = Set("-/:;()€&@\".,?!'[]{}#%^*+=_\\|~<>$£¥·".map(String.init))
         for layout in LayoutType.allCases {
             var typed: Set<String> = []
             for key in [PadKeyRows.Page.numbers, .symbols].flatMap({ rows($0, layout, pose).joined() }) {
                 switch key.kind {
-                case .character(let character): typed.insert(character)
-                case .pair(let lower, let upper): typed.formUnion([lower, upper])
+                case .character(let character): typed.formUnion([character] + PadKeyRows.symbolHolds[character, default: []])
+                case .pair(let lower, let upper): typed.formUnion([lower, upper] + PadKeyRows.symbolHolds[lower, default: []])
                 default: continue
                 }
             }
             XCTAssertEqual(phone.subtracting(typed), [], "\(pose.name) \(layout)")
+        }
+    }
+
+    /// « · » is held on a key of the first symbols page that types one symbol, on every layout,
+    /// so the hold is found in the same place and competes with no flick.
+    func testTheMiddleDotIsHeldOnTheHyphen() {
+        XCTAssertEqual(PadKeyRows.symbolHolds["-"], ["\u{00B7}"])
+        for pose in poses {
+            for layout in LayoutType.allCases {
+                let numbers = rows(.numbers, layout, pose).joined().map(\.kind)
+                XCTAssertEqual(numbers.filter { $0 == .character("-") }.count, 1, "\(pose.name) \(layout)")
+            }
         }
     }
 
@@ -556,5 +567,99 @@ final class PadKeyRowsTests: XCTestCase {
                 }
             }
         }
+    }
+
+    // MARK: - Slides and flicks
+
+    /// What a one-finger move types, stepped as `GiellaKeyboardView.touchesMoved` reads it: the
+    /// flick, then the border cushion, then the key under the finger.
+    private func typed(
+        from start: CGPoint, by move: CGVector, on rows: [[PadKey]], _ slots: [[KeyPlaneSlot]]
+    ) throws -> String {
+        func path(at point: CGPoint) -> IndexPath? {
+            for (section, row) in slots.enumerated() {
+                if let item = row.firstIndex(where: { $0.hit.contains(point) }) { return IndexPath(indexes: [section, item]) }
+            }
+            return nil
+        }
+        var key = try XCTUnwrap(path(at: start)), landing = start, slid = false, flick: CGFloat = 0
+        for step in 1...30 {
+            let point = CGPoint(x: start.x + move.dx * CGFloat(step) / 30, y: start.y + move.dy * CGFloat(step) / 30)
+            flick = 0
+            if case .pair = rows[key[0]][key[1]].kind, !slid,
+               let progress = TwoSymbolFlick.progress(from: landing, to: point) {
+                flick = progress
+                continue
+            }
+            if KeyBorderCushion.holds(slots[key[0]][key[1]].hit, at: point) { continue }
+            let under = try XCTUnwrap(path(at: point))
+            slid = slid || under != key
+            key = under
+            landing = point
+        }
+        switch rows[key[0]][key[1]].kind {
+        case .pair(let lower, let upper): return flick > 0.5 ? upper : lower
+        case .character(let character): return character
+        case .accent: return "accent"
+        default: return "other"
+        }
+    }
+
+    /// A slide sideways corrects a two-symbol key as it does any other key, a diagonal one
+    /// included, and a flick down still types the upper symbol of the key it started on.
+    func testOnlyAFlickDownKeepsATwoSymbolKey() throws {
+        for pose in poses {
+            let rows = rows(.letters, .azerty, pose), slots = try slots(rows, pose)
+            func centre(_ kind: PadKey.Kind) throws -> CGPoint {
+                for (section, row) in rows.enumerated() {
+                    if let item = row.firstIndex(where: { $0.kind == kind }) {
+                        let cap = slots[section][item].cap
+                        return CGPoint(x: cap.midX, y: cap.midY)
+                    }
+                }
+                throw XCTSkip("no \(kind)")
+            }
+            // The key after « , » is « . » on four rows and « ; » on the 13", and the one before
+            // it the accent key or « n ».
+            let isFull = pose.size == .thirteenInch
+            let next = isFull ? (lower: ";", upper: ".") : (lower: ".", upper: "'")
+            let before = isFull ? "n" : "accent"
+            let comma = try centre(.pair(lower: ",", upper: "?")), second = try centre(.pair(lower: next.lower, upper: next.upper))
+            let plain = try centre(isFull ? .character("n") : .accent), pitch = second.x - comma.x
+            func check(_ start: CGPoint, _ dx: CGFloat, _ dy: CGFloat, _ expected: String, line: UInt = #line) throws {
+                XCTAssertEqual(try typed(from: start, by: CGVector(dx: dx, dy: dy), on: rows, slots), expected, pose.name, line: line)
+            }
+            // Sideways, both ways, and with the finger dropping on the way.
+            try check(second, -pitch, 0, ",")
+            try check(comma, pitch, 0, next.lower)
+            try check(second, -pitch, 20, ",")
+            try check(comma, pitch, 20, next.lower)
+            // From and to an ordinary key.
+            try check(comma, -pitch, 0, before)
+            try check(plain, pitch, 0, ",")
+            try check(plain, pitch, 20, ",")
+            // Down, straight and a little askew, and a tap that drifts.
+            try check(second, 0, 24, next.upper)
+            try check(comma, 0, 24, "?")
+            try check(comma, 10, 24, "?")
+            try check(second, 0, 60, next.upper)
+            try check(second, 0, 0, next.lower)
+            try check(second, 3, 5, next.lower)
+            try check(second, 0, 15, next.lower)
+        }
+    }
+
+    func testTheFlickReadsDownOnly() {
+        func progress(_ dx: CGFloat, _ dy: CGFloat) -> CGFloat? {
+            TwoSymbolFlick.progress(from: CGPoint(x: 100, y: 100), to: CGPoint(x: 100 + dx, y: 100 + dy))
+        }
+        XCTAssertNil(progress(0, 0))
+        XCTAssertNil(progress(-60, 0))
+        XCTAssertNil(progress(0, -40))
+        XCTAssertNil(progress(-30, 25))
+        XCTAssertNil(progress(0, 6))
+        XCTAssertEqual(progress(0, 18), 0.5)
+        XCTAssertEqual(progress(12, 30), 1)
+        XCTAssertEqual(progress(0, 200), 1)
     }
 }

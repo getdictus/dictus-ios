@@ -243,6 +243,16 @@ public enum PadKeyRows {
         }
     }
 
+    // MARK: - Held symbols
+
+    /// What a held symbol key offers on these rows, by the symbol a tap types.
+    ///
+    /// The iPhone's `#+=` page has a « · » key (« étudiant·es », Catalan « l·l »); Apple's iPad
+    /// pages have none, so Dictus holds it on « - ». WHY « - »: it is on the `.?123` page of
+    /// all three layouts, one tap from the letters, and types a single symbol, so no flick is
+    /// on it. « • » is missing from QWERTY, and « § » is not on the same page everywhere.
+    public static let symbolHolds: [String: [String]] = ["-": ["\u{00B7}"]]
+
     // MARK: - Characters
 
     private struct Characters {
