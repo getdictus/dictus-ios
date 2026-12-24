@@ -64,3 +64,22 @@ An ordinary text field has no such key, and neither has the letters page, whose 
 `fields/mini/` and `fields/pro13/` hold every full capture (`tools/field.py`).
 
 **iPhone 17** (`fields/iphone17/`, `tools/phone.py`): develop `63e2b59a4` against this build. The keyboard differs by 0 pixels on all eight pairs (letters, shift, 123, symbols, both ways up). In the full screenshots only the host's blinking caret differs. `phone.py` prints `False` for the host on iOS 26.5: it takes a « Dictate » label for Apple's keyboard, but every capture shows Dictus.
+
+## A slide sideways on a two-symbol key, fixed in `ebd894ab3`
+
+2026-12-24, iPad mini (A17 Pro), iPadOS 26.5 (23F77), docked, French AZERTY. One finger, `axe drag`, 0.25 s, in a fresh field after « mon » (`tools/gestures.py`). Points in the orientation shown.
+
+| Gesture | Upright | Turned | `046631891` | `ebd894ab3` |
+| --- | --- | --- | --- | --- |
+| « . » to « , » | (623,1013) to (558,1013) | (949,591) to (850,591) | `.` wrong | `,` |
+| « , » to « . » | (558,1013) to (623,1013) | (850,591) to (949,591) | `,` wrong | `.` |
+| « . » to « , », 20 pt down | (623,1003) to (558,1023) | (949,581) to (850,601) | `'` wrong | `,` |
+| « , » to « . », 20 pt down | (558,1003) to (623,1023) | (850,581) to (949,601) | `?` wrong | `.` |
+| « . » flicked 24 pt down | (623,1005) to (623,1029) | (949,583) to (949,607) | `'` | `'` |
+| « , » flicked 24 pt down | (558,1005) to (558,1029) | (850,583) to (850,607) | `?` | `?` |
+| tap « . », tap « , » | (623,1013), (558,1013) | (949,591), (850,591) | `.` `,` | `.` `,` |
+| ordinary keys: « 5 » to « 4 », tap « 5 » | (294,884) to (228,884) | (447,419) to (348,419) | `4` `5` | `4` `5` |
+
+- `slide/ipad-before.txt`, `ipad-after.txt`: the runs. `*-gestures.png`: the keyboard they were made on.
+- `slide/tests-old-rule.txt`: the new tests with the old rule put back in `TwoSymbolFlick`, red on those slides on all six iPad formats. `tests-fix.txt`: green, in the full suite (5,372 tests, 0 failures). They replay the view's steps in DictusCore; the runs above are the view itself.
+- `slide/iphone17.txt`, `slide/iphone17/`: iPhone 17, iOS 26.5, before and after. The same eight taps and slides type the same text, and the keyboard differs by 0 pixels on the eight page captures. `phonegest.py` names the gesture, not a verdict: its « , to . » slide ends inside the 12 pt border cushion, so it types « , » on both builds.

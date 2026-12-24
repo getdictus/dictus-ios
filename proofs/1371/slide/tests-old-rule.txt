@@ -1,0 +1,38 @@
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:454: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: (".") is not equal to (",") - mini portrait
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:455: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: (",") is not equal to (".") - mini portrait
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:456: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: ("'") is not equal to (",") - mini portrait
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:457: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: ("?") is not equal to (".") - mini portrait
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:459: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: (",") is not equal to ("accent") - mini portrait
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:454: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: (".") is not equal to (",") - mini landscape
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:455: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: (",") is not equal to (".") - mini landscape
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:456: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: ("'") is not equal to (",") - mini landscape
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:457: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: ("?") is not equal to (".") - mini landscape
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:459: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: (",") is not equal to ("accent") - mini landscape
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:454: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: (".") is not equal to (",") - elevenInch portrait
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:455: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: (",") is not equal to (".") - elevenInch portrait
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:456: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: ("'") is not equal to (",") - elevenInch portrait
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:457: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: ("?") is not equal to (".") - elevenInch portrait
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:459: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: (",") is not equal to ("accent") - elevenInch portrait
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:454: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: (".") is not equal to (",") - elevenInch landscape
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:455: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: (",") is not equal to (".") - elevenInch landscape
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:456: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: ("'") is not equal to (",") - elevenInch landscape
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:457: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: ("?") is not equal to (".") - elevenInch landscape
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:459: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: (",") is not equal to ("accent") - elevenInch landscape
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:454: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: (".") is not equal to (",") - thirteenInch portrait
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:455: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: (",") is not equal to (".") - thirteenInch portrait
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:456: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: ("'") is not equal to (",") - thirteenInch portrait
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:457: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: ("?") is not equal to (".") - thirteenInch portrait
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:459: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: (",") is not equal to ("accent") - thirteenInch portrait
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:454: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: (".") is not equal to (",") - thirteenInch landscape
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:455: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: (",") is not equal to (".") - thirteenInch landscape
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:456: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: ("'") is not equal to (",") - thirteenInch landscape
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:457: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: ("?") is not equal to (".") - thirteenInch landscape
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:459: error: -[DictusCoreTests.PadKeyRowsTests testOnlyAFlickDownKeepsATwoSymbolKey] : XCTAssertEqual failed: (",") is not equal to ("accent") - thirteenInch landscape
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:477: error: -[DictusCoreTests.PadKeyRowsTests testTheFlickReadsDownOnly] : XCTAssertNil failed: "0.0"
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:478: error: -[DictusCoreTests.PadKeyRowsTests testTheFlickReadsDownOnly] : XCTAssertNil failed: "0.0"
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:479: error: -[DictusCoreTests.PadKeyRowsTests testTheFlickReadsDownOnly] : XCTAssertNil failed: "0.0"
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:480: error: -[DictusCoreTests.PadKeyRowsTests testTheFlickReadsDownOnly] : XCTAssertNil failed: "0.7916666666666666"
+DictusCore/Tests/DictusCoreTests/PadKeyRowsTests.swift:481: error: -[DictusCoreTests.PadKeyRowsTests testTheFlickReadsDownOnly] : XCTAssertNil failed: "0.0"
+	 Executed 17 tests, with 35 failures (0 unexpected) in 5.009 (5.011) seconds
+	 Executed 17 tests, with 35 failures (0 unexpected) in 5.009 (5.011) seconds
+	 Executed 17 tests, with 35 failures (0 unexpected) in 5.009 (5.013) seconds

@@ -1,0 +1,18 @@
+== phone before
+RESULT tap . '.'
+RESULT tap , ','
+RESULT sideways . to , ','
+RESULT sideways , to . ','
+RESULT diagonal . to , ','
+RESULT down 24 . '.'
+RESULT 5 to 4 '4'
+RESULT letter tap e 'e'
+== phone after
+RESULT tap . '.'
+RESULT tap , ','
+RESULT sideways . to , ','
+RESULT sideways , to . ','
+RESULT diagonal . to , ','
+RESULT down 24 . '.'
+RESULT 5 to 4 '4'
+RESULT letter tap e 'e'

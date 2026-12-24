@@ -1,0 +1,25 @@
+046631891, without the fix
+== before portrait
+host True
+tap .: (623,1013) -> (623,1013) .25 s: '.', want '.' ok
+tap ,: (558,1013) -> (558,1013) .25 s: ',', want ',' ok
+sideways . to ,: (623,1013) -> (558,1013) .25 s: '.', want ',' DIFFERENT
+sideways , to .: (558,1013) -> (623,1013) .25 s: ',', want '.' DIFFERENT
+diagonal . to ,: (623,1003) -> (558,1023) .25 s: "'", want ',' DIFFERENT
+diagonal , to .: (558,1003) -> (623,1023) .25 s: '?', want '.' DIFFERENT
+flick down .: (623,1005) -> (623,1029) .25 s: "'", want "'" ok
+flick down ,: (558,1005) -> (558,1029) .25 s: '?', want '?' ok
+witness, ordinary keys 5 to 4: (294,884) -> (228,884) .25 s: '4', want '4' ok
+witness, tap 5: (294,884) -> (294,884) .25 s: '5', want '5' ok
+== before landscape
+host True
+tap .: (949,591) -> (949,591) .25 s: '.', want '.' ok
+tap ,: (850,591) -> (850,591) .25 s: ',', want ',' ok
+sideways . to ,: (949,591) -> (850,591) .25 s: '.', want ',' DIFFERENT
+sideways , to .: (850,591) -> (949,591) .25 s: ',', want '.' DIFFERENT
+diagonal . to ,: (949,581) -> (850,601) .25 s: "'", want ',' DIFFERENT
+diagonal , to .: (850,581) -> (949,601) .25 s: '?', want '.' DIFFERENT
+flick down .: (949,583) -> (949,607) .25 s: "'", want "'" ok
+flick down ,: (850,583) -> (850,607) .25 s: '?', want '?' ok
+witness, ordinary keys 5 to 4: (447,419) -> (348,419) .25 s: '4', want '4' ok
+witness, tap 5: (447,419) -> (447,419) .25 s: '5', want '5' ok

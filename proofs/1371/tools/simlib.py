@@ -53,7 +53,10 @@ class Sim:
     def shot(s, path): os.makedirs(os.path.dirname(path), exist_ok=True); sim("io", s.u, "screenshot", path)
     def apple(s):
         return next((q[2] for q in s.ax() if q[1] in ("Next keyboard", "Clavier suivant") and q[2].get("width", 0) > 0), None)
-    def isapple(s): return any(q[1] in ("Dicter", "Dictate") for q in s.ax())
+    def isapple(s):
+        # KbProbe prints the active keyboard; iOS 26.5 shows a « Dictate » label beside Dictus on iPhone.
+        labels = [q[1] for q in s.ax()]
+        return not any(f"mode={KB}" in l for l in labels) and any(l in ("Dicter", "Dictate") for l in labels)
     def host(s, *args):
         for _ in range(3):
             sim("terminate", s.u, s.hostid); r = sim("launch", s.u, s.hostid, *args); time.sleep(4)
