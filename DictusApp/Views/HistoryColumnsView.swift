@@ -19,6 +19,10 @@ struct HistoryColumnsView: View {
     /// (`shownRecord`), so a deleted or locked record never stays on screen.
     @State private var choice: UUID?
 
+    /// The record the toolbar's trash asked to delete, while the dialog is open. The dialog
+    /// deletes this one, whatever the detail shows by then.
+    @State private var pendingDeletion: TranscriptionRecord?
+
     /// A deletion from the detail's toolbar that could not be written to disk (#1278).
     @State private var deletionFailure: HistoryDeletionFailure?
 
@@ -58,9 +62,7 @@ struct HistoryColumnsView: View {
         } detail: {
             NavigationStack {
                 if let record = shownRecord {
-                    HistoryColumnDetailView(record: record) {
-                        deletionFailure = HistoryDeletionFailure.deleting(record.id)
-                    }
+                    HistoryColumnDetailView(record: record) { pendingDeletion = record }
                 } else {
                     // Empty or locked: the list says why, in its own column.
                     Color.dictusBackground.ignoresSafeArea()
@@ -71,6 +73,19 @@ struct HistoryColumnsView: View {
             .id(shownRecord?.id)
         }
         .navigationSplitViewStyle(.balanced)
+        .alert(
+            "Delete this dictation?",
+            isPresented: Binding(get: { pendingDeletion != nil }, set: { if !$0 { pendingDeletion = nil } }),
+            presenting: pendingDeletion
+        ) { record in
+            // An alert, not a confirmation dialog: on an iPad that one is a popover without Cancel.
+            Button("Delete", role: .destructive) {
+                deletionFailure = HistoryDeletionFailure.deleting(record.id)
+            }
+            Button("Cancel", role: .cancel) {}
+        }
+        // The question was about the record on screen: another one takes it away.
+        .onChange(of: shownRecord?.id) { pendingDeletion = nil }
         .historyDeletionAlert($deletionFailure)
         .background(Color.dictusBackground.ignoresSafeArea())
     }

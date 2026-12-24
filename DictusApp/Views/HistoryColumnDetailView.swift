@@ -13,8 +13,8 @@ import DictusCore
 struct HistoryColumnDetailView: View {
     let record: TranscriptionRecord
 
-    /// Deletes the record. `HistoryColumnsView` owns it with its alert, because a deletion
-    /// takes this view away.
+    /// Asks to delete the record. `HistoryColumnsView` owns the question and the failure alert,
+    /// because a deletion takes this view away.
     let onDelete: () -> Void
 
     @State private var showCopiedFeedback = false
@@ -29,8 +29,8 @@ struct HistoryColumnDetailView: View {
                     let texts = HistoryDetailText.texts(of: record)
                     copyAction(texts)
                     shareAction(texts)
-                    // As in the list: no confirmation, and red spelled out, because the
-                    // accent `MainTabView` tints everything with wins over the role.
+                    // It asks first, unlike the list's swipe and menu. Red is spelled out, because
+                    // the accent `MainTabView` tints everything with wins over the role.
                     Button(role: .destructive, action: onDelete) {
                         Label("Delete", systemImage: "trash")
                     }

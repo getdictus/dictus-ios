@@ -10,9 +10,9 @@
 - `history.list`: The last 200 dictations, kept on the phone only.
 - `history.search` — « Rechercher dans les transcriptions ». On iPad with available records, ⌘F opens History and focuses search. Repeat after dismissing search to check focus returns.
 - `history.drag-text` (#1245) — Drag an unlocked iPad card to Notes. Compare the full text including accents and line breaks. The timestamp, badges, audio and voice note summary must stay in Dictus.
-- `history.delete`: Delete one entry (swipe or context menu).
+- `history.delete`: Delete one entry (swipe or context menu, at once; the wide iPad's toolbar asks first, see `history.ipad-detail`).
 - `history.detail`: An entry's detail: copy, share, add a word to the vocabulary.
-- `history.ipad-detail` (#1347): the wide iPad tab only. The list has a heading per day (« Aujourd’hui », « Hier », then the date), and its cards give the time. The detail shows the text at title size (`.title3`), selectable, 672 pt wide at most, under chips for the date, the language and the length. Copy, share and delete are in its toolbar, at the top right. Delete asks for no confirmation, as in the list, and the newest record takes its place. A voice note with a Smart Mode result has two texts, so Copy and Share open a menu naming each. No Smart Mode action: that is #454. On an iPhone and in a compact window, nothing of this: no heading, the buttons under the text.
+- `history.ipad-detail` (#1347): the wide iPad tab only. The list has a heading per day (« Aujourd’hui », « Hier », then the date), and its cards give the time. The detail shows the text at title size (`.title3`), selectable, 672 pt wide at most, under chips for the date, the language and the length. Copy, share and delete are in its toolbar, at the top right. Delete asks « Supprimer cette dictée ? » (« Supprimer » / « Annuler »), which the list's swipe and context menu do not; then the newest record takes its place. The question closes by itself when another record is shown or the window becomes narrow. A voice note with a Smart Mode result has two texts, so Copy and Share open a menu naming each. No Smart Mode action: that is #454. On an iPhone and in a compact window, nothing of this: no heading, the buttons under the text.
 - `history.clear`: « Effacer l'historique » in Réglages → Transcription. Since #906 it empties the history **and** the polish journal (`polish_events.jsonl` in the App Group, every dictation of the last 7 days, Pro or not). The row shows for a subscriber, and for anyone with saved transcriptions or a non-empty journal, so a free user who dictated this week sees it; it is enabled while either store holds something, and the count is drawn only when the history is not empty.
 - `history.toggle`: « Historique » on/off switch.
 - `history.home-entry`: « Historique » button on Home (swipe up).
@@ -99,7 +99,8 @@ $D wait-label "Aujourd’hui"                                            # then 
 $D tap-label "Rappeler le garage demain matin."
 $D tap-label Copier                                                    # the icon turns to a check for 1.5 s
 xcrun simctl pbpaste "$UDID"                                           # the record's text
-$D tap-label Supprimer                                                 # gone at once; the next newest is shown
+$D tap-label Supprimer                                                 # the trash: « Supprimer cette dictée ? »
+$D tap-label Annuler                                                   # nothing changes; the trash again, then « Supprimer » in the dialog: gone, the next newest is shown
 ```
 
 Then check by eye: the long text scrolls and stays 672 pt wide at most; a word of it selects, with « Ajouter au vocabulaire » in the menu; the voice note's Copy and Share each open a menu with « Résumé » and « Transcription »; at the largest accessibility text size the chips stack and the toolbar stays reachable. With `[]` in the file, the list says « Aucune transcription pour l’instant » and the detail is blank, without a toolbar.
