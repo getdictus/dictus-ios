@@ -1119,6 +1119,12 @@ class DictationCoordinator: ObservableObject {
                     action: transcript.text == beforeSpokenNumbers ? "unchanged" : "converted",
                     details: "lang=\(spokenNumbersLanguage) chars=\(beforeSpokenNumbers.count)->\(transcript.text.count)"
                 ))
+                // "euh", "hum", "um" out of every dictation (#1376), at the same single place.
+                // A dictation made only of them is no speech, like one of markers alone (#766).
+                transcript = transcript.withoutHesitations(languageCode: spokenNumbersLanguage)
+                guard !transcript.text.isEmpty else {
+                    throw TranscriptionError.noSpeechDetected(context: "hesitation sounds only")
+                }
                 // Counted here, for every user and both origins (#726): the keyboard's
                 // dictations transcribe in this process too, and this is the one line
                 // both tails below share. Counted once the transcript exists, so a

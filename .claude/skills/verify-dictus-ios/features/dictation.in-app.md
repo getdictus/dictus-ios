@@ -17,6 +17,7 @@
 - `dictation.recovered-text` (#933): with History off or not entitled, the text of a successful retry is written beside the recordings (`FailedRecordings/*.txt`, same 7 days, 5 at most, same « Effacer l'historique ») before the audio goes; if that write fails the audio stays (`action=keptTextNotSaved`). Home's « Dictée récupérée » card shows it (`home.recoveredText.copy`, trash `home.recoveredText.delete`), also while « Dernière transcription » shows the same words. A text whose file cannot be read keeps its row and trash, with « Ce texte ne peut pas être lu pour le moment. » and no « Copier ».
 - `dictation.from-widget`: A dictation started from the widget opens the same in-app recording.
 - `dictation.microphone`: Réglages → Transcription → « Micro » (`settings.microphone`, #1287) picks the microphone of every dictation, in the app and from the keyboard: « Automatique » (default, the route iOS picks), the device's own name (« iPhone », the built-in microphone even in CarPlay) or « Bluetooth » (AirPods, headset or car in HFP, for one dictation only). A caption under the picker describes the chosen mode. App Group key `dictus.audioInputPreference`.
+- `dictation.hesitations` (#1376): Hesitation sounds (French: « euh », « heu », « hum », « hm », « mmh »; English: "uh", "um", "erm", "uhm", "hmm", "mmm"; lengthened or not) never reach the text of a dictation in that language, in the app and from the keyboard, with every model, polish on or off, no switch. The comma, space and capital around them are repaired. Symbols, line breaks and custom vocabulary beside them stay; in doubt, the sound stays too. « ben », « bah », « hein », « bon », « voilà », "like", "ah", "eh", "ha" stay, and so do "mm" and "hm" unless a comma or a sentence sets them apart ("in mm." stays, "five, mm, maybe six" does not), a quoted sound (« il a dit "euh" ») and "uh-huh". Each language removes only its own list: "uh" or "um" in a French dictation stays. A dictation made only of these sounds is refused like silence. Order in `DictationCoordinator`: engine → non-speech markers → custom vocabulary → numbers in digits → hesitations → polish or hand-off.
 
 ## How to get to it (user POV)
 
@@ -43,6 +44,8 @@ xcrun simctl launch <udid> com.pivi.dictus -DictusDebugInjectAudio /tmp/clip.wav
 ```
 
 Dictate from the keyboard or from Home, stop, and read `<APP> … component=FailedRecording … action=kept details=seconds=N` after `dictationFailed`. The retry logs `action=retry`, then `transcriptionCompleted`, then `action=deleted details=reason=transcribed`. With a larger count the retry fails too: the same file stays, once.
+
+**Hesitations without the room** (`dictation.hesitations`, run on 2026-12-24 with Cohere Nano, which keeps every « euh »; Parakeet drops most of them itself, so it proves little). A Debug build replaces the recording with a clip (44-byte header, 16 kHz mono s16le) given on the launch line: `-DictusDebugInjectAudio <wav>`. Make one with `say -v Thomas "Euh, je voudrais, euh, un petit café, euh, peut-être demain. Bon, voilà, euh, c'est tout."`, start and stop a dictation from Home, and read « Dernière transcription »: « Je voudrais, un petit café, peut-être demain. Bon, voilà, c'est tout. » The log shows `component=InjectedAudio … action=replaced`; it never prints the text.
 
 ## Gotchas
 
