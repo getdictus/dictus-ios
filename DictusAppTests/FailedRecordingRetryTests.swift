@@ -1,7 +1,7 @@
 // DictusAppTests/FailedRecordingRetryTests.swift
 // A dictation that fails leaves its audio and a message, and a retry never loses either (#933).
 import XCTest
-import DictusCore
+@testable import DictusCore
 @testable import DictusApp
 
 /// WHY a hosted app test: what is kept, and when, is decided by `DictationCoordinator`. The
@@ -16,6 +16,9 @@ final class FailedRecordingRetryTests: XCTestCase {
     private let speech = [Float](repeating: 0.1, count: 16_000 * 3)
 
     override func setUp() async throws {
+        // Unsigned CI builds have no App Group container, so no log file to read back.
+        PersistentLog.fileURLOverrideForTesting = FileManager.default.temporaryDirectory
+            .appendingPathComponent("FailedRecordingRetryTests-\(UUID().uuidString).log")
         store.deleteAll()
         DictationErrorChannel.clear()
         RecoveredTranscriptionChannel.clear()
@@ -30,6 +33,9 @@ final class FailedRecordingRetryTests: XCTestCase {
         coordinator.dictationRun = nil
         DictationErrorChannel.clear()
         store.deleteAll()
+        PersistentLog.flush()
+        if let url = PersistentLog.fileURLOverrideForTesting { try? FileManager.default.removeItem(at: url) }
+        PersistentLog.fileURLOverrideForTesting = nil
     }
 
     private func startTranscribing(_ samples: [Float]) {
@@ -350,12 +356,16 @@ final class FailedRecordingRetryTests: XCTestCase {
     }
 
     /// The app died after its marker and before the text; this is the launch that follows.
-    func testALaunchFinishesTheEndingAnEarlierProcessDiedIn() {
+    func testALaunchFinishesTheEndingAnEarlierProcessDiedIn() throws {
+        // Without the container no marker is written, and this would pass proving nothing.
+        // `PendingDictationTests` covers the same rule with a folder of its own.
+        try XCTSkipIf(AppGroup.containerURL == nil, "an unsigned build has no App Group container")
         let pending = pendingLongText(age: 50)
         PendingDictationChannel.store(pending)
         coordinator.sweepExpiredPendingDictation()
         RecoveredTranscriptionChannel.clear()
         PendingDictationChannel.store(pending)
+        XCTAssertFalse(PendingDictationChannel.conclude(pending), "the marker is there")
 
         coordinator.sweepExpiredPendingDictation()
 
