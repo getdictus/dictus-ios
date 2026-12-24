@@ -1,0 +1,413 @@
+   0.000  ---- armed same
+   0.979  TAP Compare, mode same
+   0.979  load state -> loading
+   0.995  comparisonIsOnScreen=true
+   0.996  showsComparison=true
+   1.003  showsComparison=false
+   3.471  STATE lock=true showsComparison=false preparing=nil errorAsked=false presented=[]
+   5.435  load state -> ready
+   8.801  load state -> loading
+  11.170  STATE lock=true showsComparison=false preparing=nil errorAsked=false presented=[]
+  13.172  load state -> ready
+  16.555  error reported
+  18.431  STATE lock=true showsComparison=false preparing=nil errorAsked=true presented=[]
+   0.000  ---- armed same
+   0.989  TAP Compare, mode same
+   0.989  load state -> loading
+   1.005  comparisonIsOnScreen=true
+   1.005  showsComparison=true
+   1.012  showsComparison=false
+   3.463  STATE lock=true showsComparison=false preparing=nil errorAsked=false presented=[]
+   3.830  load state -> ready
+   7.202  load state -> loading
+   9.578  STATE lock=true showsComparison=false preparing=nil errorAsked=false presented=[]
+   9.966  load state -> ready
+  13.387  error reported
+  15.299  STATE lock=true showsComparison=false preparing=nil errorAsked=true presented=[]
+   0.000  ---- armed same
+   1.006  TAP Compare, mode same
+   1.006  load state -> loading
+   1.021  comparisonIsOnScreen=true
+   1.021  showsComparison=true
+   1.029  showsComparison=false
+   3.501  STATE lock=true showsComparison=false preparing=nil errorAsked=false presented=[]
+   3.872  load state -> ready
+   7.268  load state -> loading
+   9.666  STATE lock=true showsComparison=false preparing=nil errorAsked=false presented=[]
+  10.053  load state -> ready
+  13.453  error reported
+  15.358  STATE lock=true showsComparison=false preparing=nil errorAsked=true presented=[]
+  -0.000  ---- armed same
+   0.973  TAP Compare, mode same
+   0.973  load state -> loading
+   0.989  comparisonIsOnScreen=true
+   0.989  showsComparison=true
+   0.996  showsComparison=false
+   3.494  STATE lock=true showsComparison=false preparing=nil errorAsked=false presented=[]
+   3.888  load state -> ready
+   7.277  load state -> loading
+   9.640  STATE lock=true showsComparison=false preparing=nil errorAsked=false presented=[]
+  10.037  load state -> ready
+  13.429  error reported
+  15.326  STATE lock=true showsComparison=false preparing=nil errorAsked=true presented=[]
+  -0.000  ---- armed same
+   0.963  TAP Compare, mode same
+   0.964  load state -> loading
+   0.979  comparisonIsOnScreen=true
+   0.980  showsComparison=true
+   0.986  showsComparison=false
+   3.459  STATE lock=true showsComparison=false preparing=nil errorAsked=false presented=[]
+   3.824  load state -> ready
+   7.189  load state -> loading
+   9.600  STATE lock=true showsComparison=false preparing=nil errorAsked=false presented=[]
+   9.993  load state -> ready
+  13.394  error reported
+  15.288  STATE lock=true showsComparison=false preparing=nil errorAsked=true presented=[]
+   0.000  ---- armed next
+   0.977  TAP Compare, mode next
+   0.982  comparisonIsOnScreen=true
+   0.982  showsComparison=true
+   1.016  sheet onAppear
+   1.174  load state -> loading
+   1.203  showsComparison=false
+   2.375  onDismiss called
+   2.376  sheet onDisappear
+   2.384  preparation screen drawn
+   2.385  comparisonIsOnScreen=false
+   3.479  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   3.874  load state -> ready
+   3.882  preparation screen drawn
+   7.272  load state -> loading
+   7.290  preparation screen drawn
+   9.685  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+  10.077  load state -> ready
+  10.086  preparation screen drawn
+  13.493  error reported
+  15.399  STATE lock=false showsComparison=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   0.000  ---- armed next
+   0.979  TAP Compare, mode next
+   0.983  comparisonIsOnScreen=true
+   0.983  showsComparison=true
+   1.011  sheet onAppear
+   1.150  load state -> loading
+   1.177  showsComparison=false
+   2.361  onDismiss called
+   2.363  sheet onDisappear
+   2.370  preparation screen drawn
+   2.371  comparisonIsOnScreen=false
+   3.487  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   3.893  load state -> ready
+   3.910  preparation screen drawn
+   7.286  load state -> loading
+   7.304  preparation screen drawn
+   9.685  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+  10.047  load state -> ready
+  10.065  preparation screen drawn
+  13.441  error reported
+  15.312  STATE lock=false showsComparison=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   0.000  ---- armed next
+   0.998  TAP Compare, mode next
+   1.003  comparisonIsOnScreen=true
+   1.003  showsComparison=true
+   1.032  sheet onAppear
+   1.169  load state -> loading
+   1.198  showsComparison=false
+   2.378  onDismiss called
+   2.380  sheet onDisappear
+   2.387  preparation screen drawn
+   2.388  comparisonIsOnScreen=false
+   3.485  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   3.883  load state -> ready
+   3.904  preparation screen drawn
+   7.285  load state -> loading
+   7.302  preparation screen drawn
+   9.698  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+  10.093  load state -> ready
+  10.110  preparation screen drawn
+  13.484  error reported
+  15.358  STATE lock=false showsComparison=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   0.000  ---- armed next
+   0.987  TAP Compare, mode next
+   0.991  comparisonIsOnScreen=true
+   0.991  showsComparison=true
+   1.021  sheet onAppear
+   1.175  load state -> loading
+   1.209  showsComparison=false
+   2.377  onDismiss called
+   2.379  sheet onDisappear
+   2.385  preparation screen drawn
+   2.386  comparisonIsOnScreen=false
+   3.458  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   3.807  load state -> ready
+   3.818  preparation screen drawn
+   7.184  load state -> loading
+   7.208  preparation screen drawn
+   9.559  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   9.912  load state -> ready
+   9.922  preparation screen drawn
+  13.290  error reported
+  15.167  STATE lock=false showsComparison=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   0.000  ---- armed next
+   0.977  TAP Compare, mode next
+   0.981  comparisonIsOnScreen=true
+   0.981  showsComparison=true
+   1.010  sheet onAppear
+   1.158  load state -> loading
+   1.189  showsComparison=false
+   2.351  onDismiss called
+   2.352  sheet onDisappear
+   2.358  preparation screen drawn
+   2.359  comparisonIsOnScreen=false
+   3.443  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   3.788  load state -> ready
+   3.801  preparation screen drawn
+   7.160  load state -> loading
+   7.184  preparation screen drawn
+   9.536  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   9.902  load state -> ready
+   9.913  preparation screen drawn
+  13.271  error reported
+  15.148  STATE lock=false showsComparison=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   0.000  ---- armed anim
+   0.982  TAP Compare, mode anim
+   0.986  comparisonIsOnScreen=true
+   0.986  showsComparison=true
+   1.016  sheet onAppear
+   1.170  load state -> loading
+   1.193  showsComparison=false
+   2.357  onDismiss called
+   2.358  sheet onDisappear
+   2.365  preparation screen drawn
+   2.366  comparisonIsOnScreen=false
+   3.442  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   3.799  load state -> ready
+   3.813  preparation screen drawn
+   7.165  load state -> loading
+   7.184  preparation screen drawn
+   9.560  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   9.921  load state -> ready
+   9.931  preparation screen drawn
+  13.295  error reported
+  15.169  STATE lock=false showsComparison=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   0.000  ---- armed anim
+   1.001  TAP Compare, mode anim
+   1.004  comparisonIsOnScreen=true
+   1.004  showsComparison=true
+   1.034  sheet onAppear
+   1.187  load state -> loading
+   1.209  showsComparison=false
+   2.374  onDismiss called
+   2.376  sheet onDisappear
+   2.383  preparation screen drawn
+   2.384  comparisonIsOnScreen=false
+   3.505  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   3.871  load state -> ready
+   3.885  preparation screen drawn
+   7.251  load state -> loading
+   7.270  preparation screen drawn
+   9.623  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   9.987  load state -> ready
+   9.998  preparation screen drawn
+  13.354  error reported
+  15.264  STATE lock=false showsComparison=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+  -0.000  ---- armed anim
+   0.962  TAP Compare, mode anim
+   0.966  comparisonIsOnScreen=true
+   0.966  showsComparison=true
+   0.995  sheet onAppear
+   1.147  load state -> loading
+   1.170  showsComparison=false
+   2.319  onDismiss called
+   2.320  sheet onDisappear
+   2.327  preparation screen drawn
+   2.327  comparisonIsOnScreen=false
+   3.464  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   3.821  load state -> ready
+   3.844  preparation screen drawn
+   7.189  load state -> loading
+   7.209  preparation screen drawn
+   9.570  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   9.927  load state -> ready
+   9.947  preparation screen drawn
+  13.314  error reported
+  15.187  STATE lock=false showsComparison=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   0.000  ---- armed anim
+   0.984  TAP Compare, mode anim
+   0.988  comparisonIsOnScreen=true
+   0.989  showsComparison=true
+   1.018  sheet onAppear
+   1.171  load state -> loading
+   1.194  showsComparison=false
+   2.358  onDismiss called
+   2.359  sheet onDisappear
+   2.366  preparation screen drawn
+   2.366  comparisonIsOnScreen=false
+   3.464  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   3.825  load state -> ready
+   3.833  preparation screen drawn
+   7.209  load state -> loading
+   7.229  preparation screen drawn
+   9.585  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   9.934  load state -> ready
+   9.943  preparation screen drawn
+  13.304  error reported
+  15.190  STATE lock=false showsComparison=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   0.000  ---- armed anim
+   1.006  TAP Compare, mode anim
+   1.010  comparisonIsOnScreen=true
+   1.010  showsComparison=true
+   1.040  sheet onAppear
+   1.191  load state -> loading
+   1.214  showsComparison=false
+   2.380  onDismiss called
+   2.381  sheet onDisappear
+   2.388  preparation screen drawn
+   2.388  comparisonIsOnScreen=false
+   3.489  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   3.844  load state -> ready
+   3.853  preparation screen drawn
+   7.218  load state -> loading
+   7.236  preparation screen drawn
+   9.585  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   9.934  load state -> ready
+   9.944  preparation screen drawn
+  13.310  error reported
+  15.184  STATE lock=false showsComparison=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   0.000  ---- armed errsame
+   0.961  TAP Compare, mode errsame
+   0.961  error reported
+   0.964  comparisonIsOnScreen=true
+   3.439  STATE lock=true showsComparison=false preparing=nil errorAsked=true presented=[]
+   5.132  load state -> loading
+   7.512  STATE lock=true showsComparison=false preparing=nil errorAsked=true presented=[]
+   7.886  load state -> ready
+  11.274  error reported
+  13.151  STATE lock=true showsComparison=false preparing=nil errorAsked=true presented=[]
+   0.000  ---- armed errsame
+   0.977  TAP Compare, mode errsame
+   0.978  error reported
+   0.981  comparisonIsOnScreen=true
+   3.452  STATE lock=true showsComparison=false preparing=nil errorAsked=true presented=[]
+   5.135  load state -> loading
+   7.499  STATE lock=true showsComparison=false preparing=nil errorAsked=true presented=[]
+   7.859  load state -> ready
+  11.232  error reported
+  13.105  STATE lock=true showsComparison=false preparing=nil errorAsked=true presented=[]
+   0.000  ---- armed errsame
+   0.968  TAP Compare, mode errsame
+   0.968  error reported
+   0.972  comparisonIsOnScreen=true
+   3.443  STATE lock=true showsComparison=false preparing=nil errorAsked=true presented=[]
+   5.125  load state -> loading
+   7.499  STATE lock=true showsComparison=false preparing=nil errorAsked=true presented=[]
+   7.855  load state -> ready
+  11.221  error reported
+  13.096  STATE lock=true showsComparison=false preparing=nil errorAsked=true presented=[]
+   0.000  ---- armed errnext
+   0.965  TAP Compare, mode errnext
+   0.969  comparisonIsOnScreen=true
+   0.969  showsComparison=true
+   0.998  sheet onAppear
+   1.147  error reported
+   1.152  showsComparison=false
+   2.322  onDismiss called
+   2.324  sheet onDisappear
+   2.330  comparisonIsOnScreen=false
+   3.441  STATE lock=false showsComparison=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   5.485  load state -> loading
+   5.505  preparation screen drawn
+   7.870  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   8.232  load state -> ready
+   8.242  preparation screen drawn
+  11.616  error reported
+  13.501  STATE lock=false showsComparison=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   0.000  ---- armed errnext
+   0.964  TAP Compare, mode errnext
+   0.968  comparisonIsOnScreen=true
+   0.968  showsComparison=true
+   0.996  sheet onAppear
+   1.142  error reported
+   1.148  showsComparison=false
+   2.321  onDismiss called
+   2.323  sheet onDisappear
+   2.333  comparisonIsOnScreen=false
+   3.432  STATE lock=false showsComparison=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   5.491  load state -> loading
+   5.510  preparation screen drawn
+   7.885  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   8.246  load state -> ready
+   8.255  preparation screen drawn
+  11.614  error reported
+  13.501  STATE lock=false showsComparison=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+  -0.000  ---- armed errnext
+   0.957  TAP Compare, mode errnext
+   0.961  comparisonIsOnScreen=true
+   0.961  showsComparison=true
+   0.990  sheet onAppear
+   1.141  error reported
+   1.147  showsComparison=false
+   2.313  onDismiss called
+   2.315  sheet onDisappear
+   2.321  comparisonIsOnScreen=false
+   3.452  STATE lock=false showsComparison=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   5.512  load state -> loading
+   5.531  preparation screen drawn
+   7.894  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   8.244  load state -> ready
+   8.263  preparation screen drawn
+  11.617  error reported
+  13.490  STATE lock=false showsComparison=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   0.000  ---- armed erranim
+   0.973  TAP Compare, mode erranim
+   0.977  comparisonIsOnScreen=true
+   0.977  showsComparison=true
+   1.006  sheet onAppear
+   1.160  error reported
+   1.163  showsComparison=false
+   2.350  onDismiss called
+   2.351  sheet onDisappear
+   2.358  comparisonIsOnScreen=false
+   3.442  STATE lock=false showsComparison=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   5.481  load state -> loading
+   5.501  preparation screen drawn
+   7.842  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   8.205  load state -> ready
+   8.228  preparation screen drawn
+  11.578  error reported
+  13.458  STATE lock=false showsComparison=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+  -0.000  ---- armed erranim
+   0.961  TAP Compare, mode erranim
+   0.965  comparisonIsOnScreen=true
+   0.965  showsComparison=true
+   0.993  sheet onAppear
+   1.143  error reported
+   1.146  showsComparison=false
+   2.334  onDismiss called
+   2.335  sheet onDisappear
+   2.342  comparisonIsOnScreen=false
+   3.443  STATE lock=false showsComparison=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   5.487  load state -> loading
+   5.505  preparation screen drawn
+   7.875  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   8.234  load state -> ready
+   8.242  preparation screen drawn
+  11.610  error reported
+  13.487  STATE lock=false showsComparison=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   0.000  ---- armed erranim
+   0.966  TAP Compare, mode erranim
+   0.971  comparisonIsOnScreen=true
+   0.971  showsComparison=true
+   0.999  sheet onAppear
+   1.151  error reported
+   1.154  showsComparison=false
+   2.342  onDismiss called
+   2.343  sheet onDisappear
+   2.351  comparisonIsOnScreen=false
+   3.461  STATE lock=false showsComparison=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   5.486  load state -> loading
+   5.505  preparation screen drawn
+   7.856  STATE lock=false showsComparison=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   8.215  load state -> ready
+   8.234  preparation screen drawn
+  11.587  error reported
+  13.459  STATE lock=false showsComparison=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
