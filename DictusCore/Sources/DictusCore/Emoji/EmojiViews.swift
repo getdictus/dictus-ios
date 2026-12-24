@@ -473,7 +473,8 @@ final class EmojiSearchField: UIView {
         icon.frame = CGRect(x: frame.minX + 6, y: frame.minY, width: 24, height: height)
         closeButton.frame = CGRect(x: frame.maxX - 40, y: frame.minY, width: 40, height: height)
         let textX = icon.frame.maxX + 4
-        let maxWidth = closeButton.frame.minX - textX - 6
+        // The icon and the cross keep their width in a field that has none yet (#1367).
+        let maxWidth = max(0, closeButton.frame.minX - textX - 6)
         let size = label.sizeThatFits(CGSize(width: maxWidth, height: height))
         // The caret sits after the query, or at the start of the placeholder.
         let textWidth = min(maxWidth, size.width)
