@@ -304,13 +304,21 @@ extension UnifiedAudioEngine {
     func logBluetoothStart(from started: TimeInterval) {
         guard usesBluetoothInput else { return }
         let engineMs = Self.ms(started)
+        let epoch = recordingEpoch
         Task { [weak self] in
-            while let self, self.isRecording, self.currentSampleCount == 0, Self.ms(started) < 5000 {
-                try? await Task.sleep(nanoseconds: 20_000_000)
+            let outcome = await FirstSampleProbe.wait(
+                samples: { self?.currentSampleCount ?? 0 },
+                isStillThisRecording: { self?.isRecording == true && self?.recordingEpoch == epoch },
+                elapsedMs: { Self.ms(started) }
+            )
+            switch outcome {
+            case let .live(samples, elapsedMs):
+                self?.logMicrophone("microphoneLive", "engineMs=\(engineMs) firstSamplesMs=\(elapsedMs) samples=\(samples)")
+            case let .timedOut(elapsedMs):
+                self?.logMicrophone("microphoneSilent", "engineMs=\(engineMs) waitedMs=\(elapsedMs)")
+            case .abandoned:
+                break
             }
-            guard let self, self.isRecording else { return }
-            self.logMicrophone("microphoneLive", "engineMs=\(engineMs) firstSamplesMs=\(Self.ms(started)) "
-                + "samples=\(self.currentSampleCount)")
         }
     }
 

@@ -109,6 +109,8 @@ struct RecordingStage: View {
             Text(formattedTime)
                 .font(.system(size: 20, weight: .light, design: .monospaced))
                 .foregroundStyle(.secondary)
+                // As wide as the screen, so a long headset name is cut there (#1327).
+                .frame(maxWidth: .infinity)
                 // An overlay, in the gap above the button: the slots keep their heights.
                 .overlay(alignment: .bottom) {
                     if let microphoneName {
@@ -116,7 +118,7 @@ struct RecordingStage: View {
                             .font(.dictusCaption)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
-                            .fixedSize()
+                            .padding(.horizontal, 24)
                             .offset(y: 18)
                     }
                 }
