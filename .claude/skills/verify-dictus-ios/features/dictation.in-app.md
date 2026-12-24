@@ -3,7 +3,7 @@
 - **ID:** `dictation.in-app`
 - **Tier:** Gratuit (Free)
 - **Targets:** DictusApp
-- **Screens:** `app.home`, `app.recording` (not captured), `app.recording.failed`, `app.home.failed-recording` — see [screens.md](screens.md)
+- **Screens:** `app.home`, `app.recording` (not captured), `app.recording.failed`, `app.home.failed-recording`, `app.home.recovered-text` — see [screens.md](screens.md)
 
 ## Sub-features
 
@@ -13,7 +13,8 @@
 - `dictation.start-in-app`: The round mic at the bottom of Home (VoiceOver « Nouvelle dictée », #788) opens a full-screen recording.
 - `dictation.copy-last`: The last transcription card copies its text on tap.
 - `dictation.download-prompt`: Without a model, Home asks to download one instead of offering a dictation.
-- `dictation.retry-failed` (#933): a dictation of 0.5 s or more whose transcription fails (engine error, model that does not load, stage watchdog), from the keyboard or in the app, keeps its audio in DictusApp's own container (`Library/Application Support/FailedRecordings/*.wav`, 7 days, 5 at most, never in the App Group nor a backup). « Réessayer » transcribes it again with the model selected now, from the failure screen (`recording.retry`) or from Home's « Dictée non transcrite » card (`home.failedRecording.retry`, trash `home.failedRecording.delete`). The text ends in the app (recording screen, « Dernière transcription », History), never in the field it was meant for. The file goes on success, on delete, with « Effacer l'historique » and after 7 days. « Aucun mot détecté » and a cancel create no recording; a retry that ends on either leaves the one it retried.
+- `dictation.retry-failed` (#933): a dictation of 0.5 s or more whose transcription fails (engine error, model that does not load, stage watchdog), from the keyboard or in the app, keeps its audio in DictusApp's own container (`Library/Application Support/FailedRecordings/*.wav`, 7 days, 5 at most, never in the App Group nor a backup). « Réessayer » transcribes it again with the model selected now, from the failure screen (`recording.retry`) or from Home's « Dictée non transcrite » card (`home.failedRecording.retry`, trash `home.failedRecording.delete`). The text ends in the app (recording screen, « Dernière transcription », History), never in the field it was meant for. The file goes on success, once the text is on disk, on delete, with « Effacer l'historique » and after 7 days. A trash that fails says « Suppression impossible. Touchez la corbeille pour réessayer. » under its row. « Aucun mot détecté » and a cancel create no recording; a retry that ends on either leaves the one it retried.
+- `dictation.recovered-text` (#933): with History off or not entitled, the text of a successful retry is written beside the recordings (`FailedRecordings/*.txt`, same 7 days, 5 at most, same « Effacer l'historique ») before the audio goes; if that write fails the audio stays (`action=keptTextNotSaved`). Home's « Dictée récupérée » card shows it (`home.recoveredText.copy`, trash `home.recoveredText.delete`) as soon as « Dernière transcription » shows something else, so after a relaunch.
 - `dictation.from-widget`: A dictation started from the widget opens the same in-app recording.
 - `dictation.microphone`: Réglages → Transcription → « Micro » (`settings.microphone`, #1287) picks the microphone of every dictation, in the app and from the keyboard: « Automatique » (default, the route iOS picks), the device's own name (« iPhone », the built-in microphone even in CarPlay) or « Bluetooth » (AirPods, headset or car in HFP, for one dictation only). A caption under the picker describes the chosen mode. App Group key `dictus.audioInputPreference`.
 
