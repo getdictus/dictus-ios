@@ -103,10 +103,10 @@ public enum HesitationSounds {
     /// quoted, not hesitated. Its own punctuation may come before the closing mark: “Um,”.
     private static func isQuoted(before: String, after: String) -> Bool {
         let pairs: [Character: Character] = ["«": "»", "“": "”", "‘": "’", "(": ")", "[": "]"]
-        let inner = after.drop { ".,!?…".contains($0) }
-        if before.last == "\"" { return inner.first == "\"" }
+        let closing = after.first { !$0.isWhitespace && !".,!?…:;".contains($0) }
+        if before.last == "\"" { return closing == "\"" }
         guard let opener = before.last(where: { !$0.isWhitespace }), let closer = pairs[opener] else { return false }
-        return after.first { !$0.isWhitespace && !".,!?…".contains($0) } == closer
+        return closing == closer
     }
 
     /// Whether "mm" or "hm" is a pause and not a unit: it opens a sentence or follows a comma,
@@ -168,7 +168,10 @@ public enum HesitationSounds {
             let opensQuote = kept.last.map { "«“‘([".contains($0) } == true
                 || kept.range(of: #"(?:^|\s)"$"#, options: .regularExpression) != nil && !separator.contains(where: \.isWhitespace)
             opens = opensText || opensQuote
-            opensSentence = opens || Strength(separator) >= .mark || separator.contains(where: \.isNewline)
+            // A bracket inside a sentence opens none: "we go (Um, maybe)".
+            let opensBracket = kept.last.map { "([".contains($0) } == true && Strength(kept) != .terminator
+            opensSentence = opensText || (opensQuote && !opensBracket)
+                || Strength(separator) == .terminator || separator.contains(where: \.isNewline)
         }
     }
 
@@ -228,9 +231,11 @@ public enum HesitationSounds {
         return kept + right.separator + right.kept
     }
 
-    /// Whether a capital suits the word: not "@alice", "alice@example.com" or "km/h".
+    /// Whether a capital suits the word: not "@alice", ".gitignore", "--help",
+    /// "alice@example.com" or "km/h". An ellipsis before the word is not part of it.
     private static func isPlainWord(_ word: String, before: String, after: String, isLast: Bool) -> Bool {
-        let isAttached = before.last.map { !$0.isWhitespace && !quotes.contains($0) && !isSeparator($0) } ?? false
+        let isAttached = (before.last.map { !$0.isWhitespace && !quotes.contains($0) && !isSeparator($0) } ?? false)
+            || before.range(of: #"(?:^|[^.])\.$|[:;-]$"#, options: .regularExpression) != nil
         let isAddress = !isLast && !after.contains(where: \.isWhitespace) && after.first.map { "@./_\\:".contains($0) } == true
         return !isAttached && !isAddress && !otherUnits.contains(word) && !shortForms.contains(word)
     }

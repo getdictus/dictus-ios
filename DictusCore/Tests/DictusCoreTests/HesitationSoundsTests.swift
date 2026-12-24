@@ -279,6 +279,29 @@ final class HesitationSoundsTests: XCTestCase {
         assertFrench("Euh, 5 euros.", "5 euros.")
     }
 
+    /// A mark attached to the word is part of a name, a full stop or an ellipsis is not (#1379 review).
+    func testANameWithADotInFrontGetsNoCapital() {
+        assertEnglish("Um, .gitignore is missing.", ".gitignore is missing.")
+        assertEnglish("Um, “.gitignore” is missing.", "“.gitignore” is missing.")
+        assertEnglish("Um, --help is missing.", "--help is missing.")
+        assertEnglish("We stop. Um, we go.", "We stop. We go.")
+        assertEnglish("We stop... Um, we go.", "We stop... We go.")
+        assertEnglish("Um, ...we go.", "...We go.")
+    }
+
+    /// Only the end of a sentence, a new line or an opening passes the capital (#1379 review).
+    func testNoCapitalAfterASemicolonOrAColon() {
+        assertEnglish("We can go; Um, we should hurry.", "We can go; we should hurry.")
+        assertFrench("Il faut : Euh, du pain.", "Il faut : du pain.")
+        assertEnglish("We can go (Um, we should hurry).", "We can go (we should hurry).")
+        for mark in [".", "!", "?", "…"] {
+            assertEnglish("We can go\(mark) Um, we should hurry.", "We can go\(mark) We should hurry.")
+        }
+        assertEnglish("We can go\nUm, we should hurry.", "We can go\nWe should hurry.")
+        assertEnglish("She said “Um, we should hurry.”", "She said “We should hurry.”")
+        assertEnglish("We can go. (Um, we should hurry.)", "We can go. (We should hurry.)")
+    }
+
     // MARK: - Nothing but sounds
 
     func testOnlySoundsBecomeEmpty() {
@@ -357,6 +380,18 @@ final class HesitationSoundsTests: XCTestCase {
     func testAQuotedSoundStays() {
         for text in ["Il a dit « euh » deux fois.", "Il a dit (euh) deux fois."] { assertFrench(text, text) }
         for text in ["She said “um” twice.", "She said \"um\" twice.", "“Um,” she said."] { assertEnglish(text, text) }
+    }
+
+    /// A colon or a semicolon may close the quoted sound, with the French spaces (#1379 review).
+    func testAQuotedSoundWithAColonStays() {
+        for text in [
+            "Il a tapé « euh : » dans le champ.", "Il a tapé «\u{A0}euh\u{A0}:\u{A0}» dans le champ.",
+            "Il a tapé «\u{202F}euh\u{202F};\u{202F}» dans le champ.", "Il a tapé \"euh:\" dans le champ.",
+            "Il a tapé \"euh\u{A0}:\" dans le champ.", "Il a tapé \"euh\u{202F};\" dans le champ."
+        ] {
+            assertFrench(text, text)
+        }
+        assertEnglish("He typed “um:” in the field.", "He typed “um:” in the field.")
     }
 
     /// Only its own pair of marks protects a sound (#1379 review).
