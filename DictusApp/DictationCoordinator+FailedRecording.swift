@@ -19,6 +19,8 @@ extension DictationCoordinator {
         case .lost:
             // Nothing left to retry: an entry that can only fail would stay for days.
             FailedRecordingStore.shared.delete(recording.id)
+            // Nor may the failure on screen offer the recording of an earlier run.
+            dictationRun = nil
             PersistentLog.log(.dictationFailed(error: "kept recording lost"))
             handleError(DictationFailureMessage.unexplainedFailure)
         case .unreadable:

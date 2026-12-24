@@ -119,6 +119,23 @@ final class FailedRecordingRetryTests: XCTestCase {
         XCTAssertTrue(store.recordings.isEmpty)
     }
 
+    /// The dictation that failed last is still the current run: "Try again" must not retry it
+    /// in place of the one chosen on Home.
+    func testALostRecordingDoesNotOfferTheOneThatFailedBeforeIt() throws {
+        let chosen = try XCTUnwrap(store.keep(speech))
+        startTranscribing(speech)
+        coordinator.endStuckStage()
+        let failedLast = try XCTUnwrap(coordinator.retryableRecording)
+        XCTAssertNotEqual(failedLast, chosen)
+        try FileManager.default.removeItem(at: folder.appendingPathComponent(chosen.id))
+
+        coordinator.retryFailedRecording(chosen)
+
+        XCTAssertEqual(coordinator.status, .failed)
+        XCTAssertNil(coordinator.retryableRecording)
+        XCTAssertEqual(store.recordings, [failedLast])
+    }
+
     /// A keyboard on screen types whatever `lastTranscription` holds, into the field open now.
     func testTheTextOfARetryStaysInTheApp() {
         AppGroup.defaults.removeObject(forKey: SharedKeys.lastTranscription)

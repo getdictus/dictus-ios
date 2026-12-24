@@ -308,6 +308,24 @@ final class FailedRecordingStoreTests: XCTestCase {
         XCTAssertEqual(store.texts.map(\.text), ["new", "4", "3", "2", "1"])
     }
 
+    /// A second retry of the same recording, when its audio could not be deleted.
+    func testReplacingATextAtTheCapLosesNoOtherEntry() throws {
+        let store = storeAtTheCap()
+        let before = try fileNames()
+
+        withWritesFailing(past: 4_000_000) {
+            XCTAssertFalse(store.keepText(String(repeating: "a", count: 5_000_000), of: "2.wav"))
+        }
+        XCTAssertEqual(try fileNames(), before)
+        XCTAssertEqual(store.texts.map(\.text), ["4", "3", "2", "1", "0"])
+        XCTAssertEqual(store.recordings.count, FailedRecordingStore.maxCount)
+
+        XCTAssertTrue(store.keepText("2 again", of: "2.wav"))
+        XCTAssertEqual(try fileNames(), before)
+        XCTAssertEqual(store.texts.map(\.text), ["2 again", "4", "3", "1", "0"])
+        XCTAssertEqual(store.recordings.count, FailedRecordingStore.maxCount)
+    }
+
     /// The app killed while writing: never an entry, gone at the next launch or clear.
     func testALeftoverTemporaryFileIsNeverListedAndIsCleaned() throws {
         let store = FailedRecordingStore(directory: directory)
