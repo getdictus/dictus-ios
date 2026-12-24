@@ -3,7 +3,7 @@
 // Redesigned with Downloaded/Available sections, gauge-based model cards, and engine descriptions.
 // Swipe-to-delete on downloaded non-active model cards (like iOS Mail), plus an
 // explicit overflow menu on downloaded cards for discoverability (issue #193).
-// On an iPad in a wide window with the « iPad layout » experiment on, the same cards
+// On an iPad in a wide window, the same cards
 // in an adaptive grid instead of the list (issue #1179).
 import SwiftUI
 import DictusCore
@@ -78,22 +78,11 @@ struct ModelManagerView: View {
 
     // MARK: - Layout (#1179)
 
-    /// The « iPad layout » experiment (#1174), off by default. The stored value only: it acts
-    /// through `layout`, which reads it at its default in the App Store build (#1203).
-    @AppStorage(SidebarNavigationView.experimentKey, store: UserDefaults(suiteName: AppGroup.identifier))
-    private var iPadLayoutExperiment = false
-
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
-    /// A grid on an iPad in a wide window with the experiment on; today's list everywhere
-    /// else, including every iPhone and compact iPad window (`AdaptiveLayout.isWide`).
-    private var layout: ModelsScreenLayout {
-        ModelsScreenLayout.resolve(
-            isWide: AdaptiveLayout.isWide(horizontalSizeClass),
-            iPadLayoutSwitch: iPadLayoutExperiment,
-            channel: .current
-        )
-    }
+    /// A grid on an iPad in a wide window; the list everywhere else, including every iPhone
+    /// and compact iPad window (`AdaptiveLayout.isWide`).
+    private var showsGrid: Bool { AdaptiveLayout.isWide(horizontalSizeClass) }
 
     /// The grid's columns: as many as fit at 320 pt or more, so a card keeps the width it has
     /// on an iPhone (its badges on one row) and an iPad shows two or three side by side.
@@ -261,25 +250,24 @@ struct ModelManagerView: View {
 
     // MARK: - List or grid (#1179)
 
-    /// Today's list, or the iPad grid (`layout`). Both draw the same cards from the same
+    /// The list, or the iPad grid (`showsGrid`). Both draw the same cards from the same
     /// builders below, so every action (download, select, delete, delete a partial download,
     /// cancel a download, the languages sheet) is wired once for both.
     ///
     /// WHY a switch and not one view whose frames change (`AdaptiveLayout`): a list and a grid
     /// are two different views, and the state that matters here (alerts, the preparation
     /// screen) lives on this view, outside both. Only the scroll position is lost when the
-    /// window crosses from compact to regular, and that crossing swaps the whole root
-    /// navigation anyway (`SidebarNavigationView.isUsed`).
+    /// window crosses from compact to regular.
     @ViewBuilder
     private var modelCards: some View {
-        switch layout {
-        case .list: modelList
-        case .grid: modelGrid
+        if showsGrid {
+            modelGrid
+        } else {
+            modelList
         }
     }
 
-    /// The single-column list, unchanged: every iPhone, a compact tile,
-    /// the experiment off.
+    /// The single-column list, unchanged: every iPhone, a compact tile.
     private var modelList: some View {
         List {
             // MARK: - Downloaded section

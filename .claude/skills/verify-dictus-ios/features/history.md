@@ -15,7 +15,7 @@
 - `history.clear`: « Effacer l'historique » in Réglages → Transcription. Since #906 it empties the history, the recordings of failed dictations and the texts recovered from them (#933, `dictation.retry-failed`, `dictation.recovered-text`; one alone is enough to show the row) **and** the polish journal (`polish_events.jsonl` in the App Group, every dictation of the last 7 days, Pro or not). The row shows for a subscriber, and for anyone with saved transcriptions or a non-empty journal, so a free user who dictated this week sees it; it is enabled while either store holds something, and the count is drawn only when the history is not empty.
 - `history.toggle`: « Historique » on/off switch.
 - `history.home-entry`: « Historique » button on Home (swipe up).
-- `history.ipad-column` (#1179, #1233): on an iPad in a regular-width window with the Experiments switch « Disposition iPad » on, History is a column of the sidebar layout instead of a sheet: a « Historique » row under Accueil, the list in the middle column, the chosen record beside it (`TranscriptionDetailView`, or `VoiceNoteResultView` for a shared voice note), the newest one by default, the shown row outlined in the accent colour. A deleted choice falls back to the newest; empty or locked History shows nothing beside the list (`HistoryColumnSelection`, DictusCore). Home's hint and swipe open the column; the row is gone while History is switched off in the Pro hub. A window that narrows while History is shown (Split View, Stage Manager) lands on Accueil, where History is today's sheet again, even when the narrowing happens behind the preparation screen or the cold-start overlay. Everywhere else (every iPhone, the iPad compatibility window, a compact window, the switch off, the App Store build) it is today's sheet.
+- `history.ipad-column` (#1179, #1233, #1346): on an iPad in a regular-width window History is a tab of the root (sidebar row in landscape, tab at the top in portrait), under Accueil, instead of a sheet: the list in a column, the chosen record beside it (`TranscriptionDetailView`, or `VoiceNoteResultView` for a shared voice note), the newest one by default, the shown row outlined in the accent colour. A deleted choice falls back to the newest; empty or locked History shows nothing beside the list (`HistoryColumnSelection`, DictusCore). Home's hint and swipe and ⌘F from any tab open it; the tab is gone while History is switched off in the Pro hub. A window that narrows while History is shown (Split View, Stage Manager) lands on Accueil, where History is today's sheet again, and one that widens over that sheet closes it and selects the tab, even when the narrowing happens behind the preparation screen or the cold-start overlay. Everywhere else (every iPhone, the iPad compatibility window, a compact window) it is today's sheet.
 
 ## How to get to it (user POV)
 
@@ -35,7 +35,7 @@
 
 ### A row opens from its blank part (#1331)
 
-Tap to the right of the text, never on it: the text answered even while the rest of the row did not. Run it on an iPhone and on an iPad. No recording needed: seed one record while the app is stopped.
+Tap to the right of the text, never on it: the text answered even while the rest of the row did not. Run it on an iPhone and on an iPad. No recording needed: seed two records while the app is stopped. In a regular-width iPad window the newest record is open beside the list before any tap, so tap the other one and check that the detail changes to it.
 
 ```bash
 # iPad: DICTUS_VERIFY_DEVICE_TYPE=com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB before launch.sh
@@ -43,15 +43,31 @@ D=.claude/skills/verify-dictus-ios/scripts/drive.sh
 .claude/skills/verify-dictus-ios/scripts/launch.sh --skip-onboarding   # then export DICTUS_VERIFY_RUN from its READY line
 source <(grep -E '^(UDID|GROUP_DIR)=' "$DICTUS_VERIFY_RUN/run.env")
 xcrun simctl terminate "$UDID" com.pivi.dictus
-echo '[{"id":"6F1B2C3D-0000-4000-8000-000000001331","text":"Rappeler le garage demain matin.","language":"fr","durationSeconds":4,"createdAt":"2026-12-21T09:10:00Z","sttProvider":"PK"}]' > "$GROUP_DIR/transcription_history.json"
+cat > "$GROUP_DIR/transcription_history.json" <<'JSON'
+[{"id":"6F1B2C3D-0000-4000-8000-000000001332","text":"Rappeler le garage demain matin.","language":"fr","durationSeconds":4,"createdAt":"2026-12-21T09:20:00Z","sttProvider":"PK"},
+ {"id":"6F1B2C3D-0000-4000-8000-000000001331","text":"Acheter du pain.","language":"fr","durationSeconds":4,"createdAt":"2026-12-21T09:10:00Z","sttProvider":"PK"}]
+JSON
 $D set-default dictus.debugProEntitlementForced -bool YES              # relaunches the app
+$D wait-label Accueil 60
 $D tap-label "Commencer mon essai gratuit"                             # only if the trial announcement is up
+
+# iPhone 17: the sheet, first row
 $D tap-label Historique
-axe tap -x 330 -y 185 --udid "$UDID"                                   # iPhone 17; iPad Pro 13-inch in portrait: -x 650 -y 530
+$D wait-label "Acheter du pain."                                       # the sheet is up
+axe tap -x 330 -y 185 --udid "$UDID"
 $D wait-label Copier                                                   # the detail is open
+
+# iPad Pro 13-inch, portrait: the History tab, second row (the first is already shown)
+shown() { axe describe-ui --udid "$UDID" | grep -c '"AXLabel" *: *"Acheter du pain\."'; }
+$D tab Historique
+$D wait-label Copier                                                   # the newest record's detail
+shown                                                                  # 1: in the list only
+axe tap -x 300 -y 395 --udid "$UDID"
+sleep 1
+shown                                                                  # 2: in the list and in the detail
 ```
 
-The points are for the first row of the default sheet. Elsewhere, read the row's frame with `axe describe-ui`. Swiping left from the same point must still show « Supprimer », and a long press there « Copier » / « Supprimer ». Before and after captures: [`proofs/1331`](https://github.com/getdictus/dictus-ios/tree/proofs/1331/proofs/1331).
+The points are for these two layouts. Elsewhere, read the row's frame with `axe describe-ui`. Swiping left from the same point must still show « Supprimer », and a long press there « Copier » / « Supprimer ». Before and after captures: [`proofs/1331`](https://github.com/getdictus/dictus-ios/tree/proofs/1331/proofs/1331).
 
 ### Clear history empties the polish journal (#906)
 
@@ -77,7 +93,7 @@ Seed lines are easiest to produce with `PolishEventStore.encoder` and `Transcrip
 
 ### Find from a record detail
 
-On the iPad simulator, use the default tabs and seed three records as above, exactly one containing “Lyon”. Open a different record in the History sheet. Leave Dictus in front. The standalone XCUITest sends ⌘F and types “Lyon” without a tap or delay. It checks the search value, result count and matching text. Run from the repository root with the simulator UDID in `UDID`.
+On the iPad simulator, use the default tabs and seed three records as above, exactly one containing “Lyon”. In a regular-width window History is a tab, not a sheet: open it (`$D tab Historique`) and tap a record without “Lyon” that is not the one shown. In a compact window, open such a record from the History sheet. Leave Dictus in front. The standalone XCUITest sends ⌘F and types “Lyon” without a tap or delay. It checks the search value, result count and matching text. Run from the repository root with the simulator UDID in `UDID`.
 
 ```bash
 run=$(mktemp -d)
@@ -87,13 +103,13 @@ cp -R .claude/skills/verify-dictus-ios/scripts/ipad-input/. "$run/"
   -destination "platform=iOS Simulator,id=$UDID")
 ```
 
-With empty History, press ⌘F while the sheet is already open and dismiss it. Save a dictation and reopen History manually. Search should stay inactive.
+With empty History already open (the tab, or the sheet in a compact window), press ⌘F, then leave the tab or dismiss the sheet. Save a dictation and reopen History manually. Search should stay inactive.
 
 ## Gotchas
 
 - See [iPad input checks](screens.md#ipad-input-1245) for both presentations. Use the seed below to exercise search and drag. Static captures cannot establish pointer feedback or what another app accepts. With History disabled or locked, verify that ⌘F and drag never expose records.
 
-- **`history.ipad-column` requires a regular-width iPad window.** Run the universal build on an iPad simulator with `dictus.experiments.iPadLayout` true in the App Group. A non-empty list needs records: write a JSON array of `TranscriptionRecord` to `transcription_history.json` in the App Group while the app is stopped, then relaunch and check the list, search, delete and detail. Not captured in `docs/agents/screens/`, whose captures are iPhone 17; the iPad captures (portrait, landscape, a compact and a regular window, the switch off, deep links, the narrowing behind the cold-start overlay) are on `proofs/1233`, its README describing the seed, `docs/agents/evidence/1233-ipad-history-column/`. A narrowing behind the preparation screen cannot be followed to its end on a simulator: no model downloads there, and the screen never closes.
+- **`history.ipad-column` requires a regular-width iPad window.** Run the universal build on an iPad simulator; no switch is needed since #1346. A non-empty list needs records: write a JSON array of `TranscriptionRecord` to `transcription_history.json` in the App Group while the app is stopped, then relaunch and check the list, search, delete and detail. Not captured in `docs/agents/screens/`, whose captures are iPhone 17; the iPad captures (portrait, landscape, a compact and a regular window, the switch off, deep links, the narrowing behind the cold-start overlay) are on `proofs/1233`, its README describing the seed, `docs/agents/evidence/1233-ipad-history-column/` (taken before #1346, inside the former sidebar); the current root is on the `proofs/` branch named in the PR of #1346, `docs/agents/evidence/1346/`. A narrowing behind the preparation screen cannot be followed to its end on a simulator: no model downloads there, and the screen never closes.
 
 - A synthetic record exercises the UI only. Use a real dictation on device to check that recording saves the expected text.
 - `Historique` also labels the Pro hub row and the switch on its page: use the Home tab first so the right one is on top.

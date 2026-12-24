@@ -55,6 +55,8 @@ struct ModelDownloadPage: View {
     /// `advanceIfReady()` cannot advance twice.
     @State private var hasAdvanced = false
 
+    @Environment(\.onboardingLayout) private var layout
+
     var body: some View {
         Group {
             if let preparingModelID {
@@ -66,15 +68,37 @@ struct ModelDownloadPage: View {
                 // the shell's progress bar, which a cover would hide. It is the page's own
                 // content now; the same binding closes it, and `advanceIfReady` still waits
                 // for that before moving on.
-                ModelLoadingOverlay(
-                    modelManager: modelManager,
-                    modelIdentifier: preparingModelID,
-                    context: .onboarding,
-                    isPresented: Binding(
-                        get: { self.preparingModelID != nil },
-                        set: { if !$0 { closePreparation() } }
+                //
+                // WHY `AnyLayout` (#1352): the screen holds the wait's clock and what it has
+                // seen of the load. It must stay the same view when the iPad turns and the
+                // title comes in beside it.
+                let arrangement = layout == .split
+                    ? AnyLayout(HStackLayout(spacing: 0))
+                    : AnyLayout(VStackLayout(spacing: 0))
+                arrangement {
+                    ModelLoadingOverlay(
+                        modelManager: modelManager,
+                        modelIdentifier: preparingModelID,
+                        context: .onboarding,
+                        isPresented: Binding(
+                            get: { self.preparingModelID != nil },
+                            set: { if !$0 { closePreparation() } }
+                        )
                     )
-                )
+                    // Its slots have fixed heights, 520 pt in all: at full size the ring
+                    // almost touches the split card's edge.
+                    .scaleEffect(layout == .split ? 0.9 : 1)
+                    if layout == .split {
+                        OnboardingSplitSide {
+                            OnboardingHeader(
+                                title: Text("Voice model"),
+                                subtitle: Text("Your voice model is getting ready.")
+                            )
+                        } bottom: {
+                            EmptyView()
+                        }
+                    }
+                }
                 .transition(.opacity)
             } else {
                 waitingPage

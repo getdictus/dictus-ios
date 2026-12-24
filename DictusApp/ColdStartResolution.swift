@@ -39,6 +39,21 @@ extension DictationCoordinator {
         return resolution
     }
 
+    /// DictusApp became active: run the parked start, unless it was cancelled or the keyboard
+    /// stopped waiting for it (its watchdog reset the status to idle).
+    ///
+    /// - Parameters:
+    ///   - release: what a dropped start does with the audio session, for a hosted test.
+    ///   - start: what runs the dictation, for a hosted test: the real start asks for the
+    ///     microphone permission, and nobody answers that prompt on CI.
+    func runParkedStartOnActivation(release: (() -> Void)? = nil, start: (() -> Void)? = nil) {
+        let keyboardStatus = AppGroup.defaults.string(forKey: SharedKeys.dictationStatus) ?? "nil"
+        PersistentLog.log(.coldStartRetry(keyboardStatus: keyboardStatus))
+        guard takeParkedStart(
+            storedStatus: DictationStatus(rawValue: keyboardStatus), release: release) == .retry else { return }
+        if let start { start() } else { startDictation(fromURL: true, origin: .keyboard) }
+    }
+
     /// Give a parked cold start its last chance, at the moment the app leaves the
     /// foreground (issue #311).
     ///

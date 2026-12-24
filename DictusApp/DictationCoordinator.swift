@@ -571,12 +571,7 @@ class DictationCoordinator: ObservableObject {
                 // active app with a recovered audio session. The background path added
                 // in #311 is the fallback for when this event never arrives.
                 if self.pendingColdStartDictation != nil {
-                    // Only retry if keyboard is still waiting (watchdog hasn't reset to idle)
-                    let keyboardStatus = self.defaults.string(forKey: SharedKeys.dictationStatus) ?? "nil"
-                    PersistentLog.log(.coldStartRetry(keyboardStatus: keyboardStatus))
-                    if self.takeParkedStart(storedStatus: DictationStatus(rawValue: keyboardStatus)) == .retry {
-                        self.startDictation(fromURL: true, origin: .keyboard)
-                    }
+                    self.runParkedStartOnActivation()
                     return
                 }
 
@@ -689,7 +684,7 @@ class DictationCoordinator: ObservableObject {
         // iOS forbids starting an audio engine from background. If the engine isn't
         // running and we're in background (Darwin notification from keyboard), attempting
         // to start will fail. The keyboard's fallback opens the URL scheme after 500ms.
-        let appState = UIApplication.shared.applicationState
+        let appState = Self.applicationState()
         let microphone = AudioInputPreference.current()
         audioEngine.stopIfAnotherMicrophoneIsChosen(microphone)
         if !fromURL && appState != .active && !audioEngine.isEngineRunning {
