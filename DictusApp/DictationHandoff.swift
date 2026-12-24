@@ -504,7 +504,7 @@ extension DictationCoordinator {
         // point there — the document received nothing, so that card is the only place
         // the dictation still exists.
         if PolishHandoffConclusion.returnsToIdle(from: status) {
-            updateStatus(.idle)
+            updateStatus(.idle, keepsSharedStatus: newerRequestOutlivesHandoff())
         }
     }
 
@@ -538,7 +538,7 @@ extension DictationCoordinator {
         // Same write, same rule as the final post (#467): the keyboard has gone back to
         // a normal keyboard, and this process has nothing in flight to show.
         if PolishHandoffConclusion.returnsToIdle(from: status) {
-            updateStatus(.idle)
+            updateStatus(.idle, keepsSharedStatus: newerRequestOutlivesHandoff())
         }
     }
 
@@ -626,7 +626,7 @@ extension DictationCoordinator {
             ? UnclaimedHandoff.withdraw(in: defaults)
             : nil
         if PolishHandoffConclusion.returnsToIdle(from: status) {
-            updateStatus(.idle)
+            updateStatus(.idle, keepsSharedStatus: newerRequestOutlivesHandoff())
         }
         // And it withdraws the dictation, which is the half that was missing. Telling
         // the user it is over and then typing into their field a few seconds later is
