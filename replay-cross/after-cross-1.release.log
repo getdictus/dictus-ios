@@ -1,0 +1,6 @@
+22:55:18.261 [95602] library loaded voiceSamples=145875
+22:55:18.983 [95602] engine start faked, microphone not opened
+22:55:37.145 [95602] release begins
+22:55:37.147 tap sent
+22:55:37.528 cross sent
+22:55:39.239 [95602] release ends ownMs=81 addedMs=2000 shared=requested

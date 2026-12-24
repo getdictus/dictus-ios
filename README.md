@@ -54,7 +54,55 @@ natural-3: RECORDED keyboardDroppedToIdle=no tapDelay=0s ownMs=80 addedMs=0 shar
 
 The log of each attempt is in `replay/`. `replay-1381.sh` is adapted from `scripts/simulator-smoke-test.sh`, so its last line reads `SMOKE PASS`: that means the replay ran to its end, not that the dictation recorded.
 
+## Mic, then ✕ at once (review of `cd9060e4`)
+
+Folder `replay-cross/`. Same simulator, library and synthesized voice. Before is `cd9060e4`, after is `2d34b080`. The release is lengthened by 0.85 s or 2 s so that both taps fit inside it. The ✕ is sent 0.35 to 0.37 s after the mic (0.30 and 0.40 s for `p300` and `p400`).
+
+Before:
+
+```
+p300: added=700ms cross just after the release, keptByApp=YES keyboardBackToStarting=no openedDictus=no recorded=no keyboardEndsOn=idle
+p400: added=700ms cross just after the release, keptByApp=YES keyboardBackToStarting=no openedDictus=no recorded=no keyboardEndsOn=idle
+q1: added=900ms VOID: the simulated cross did not reach the keyboard
+q2: added=1000ms VOID: the simulated cross did not reach the keyboard
+q3: added=2000ms cross in the release, keptByApp=YES keyboardBackToStarting=YES openedDictus=no recorded=no keyboardEndsOn=idle
+q4: added=850ms cross in the release, keptByApp=YES keyboardBackToStarting=YES openedDictus=no recorded=no keyboardEndsOn=idle
+cross-1: added=2000ms cross in the release, keptByApp=YES keyboardBackToStarting=YES openedDictus=no recorded=no keyboardEndsOn=idle
+cross-2: added=2000ms VOID: the simulated cross did not reach the keyboard
+cross-3: added=850ms cross in the release, keptByApp=YES keyboardBackToStarting=YES openedDictus=no recorded=no keyboardEndsOn=idle
+cross-4: added=2000ms cross in the release, keptByApp=YES keyboardBackToStarting=YES openedDictus=no recorded=no keyboardEndsOn=idle
+cross-5: added=850ms VOID: the first dictation had failed, no hand-off
+```
+
+After:
+
+```
+cross-1: added=2000ms cross in the release, keptByApp=no keyboardBackToStarting=no openedDictus=no recorded=no keyboardEndsOn=idle
+cross-2: added=2000ms cross in the release, keptByApp=no keyboardBackToStarting=no openedDictus=no recorded=no keyboardEndsOn=idle
+cross-3: added=850ms cross in the release, keptByApp=no keyboardBackToStarting=no openedDictus=no recorded=no keyboardEndsOn=idle
+cross-4: added=2000ms VOID: the simulated cross did not reach the keyboard
+cross-5: added=850ms cross just after the release, keptByApp=YES keyboardBackToStarting=no openedDictus=no recorded=no keyboardEndsOn=idle
+mic-only-1: added=700ms mic only, recorded=yes
+mic-only-2: added=2000ms mic only, recorded=yes
+cross-6: added=2000ms cross in the release, keptByApp=no keyboardBackToStarting=no openedDictus=no recorded=no keyboardEndsOn=idle
+cross-7: added=2000ms VOID: the simulated cross did not reach the keyboard
+```
+
+- ✕ inside the release: before, the keyboard went back to « Démarrage… » for the cancelled dictation 5 times out of 5. After, 0 out of 4.
+- In both versions DictusApp's own handling of the cancel then ended on `idle`. No replay opened Dictus or recorded: the wrong `requested` only lasted until that handling.
+- ✕ just after the release, once DictusApp has decided to keep the request (`cross-5` after): it ends on `idle` too.
+- Original case, mic only (`mic-only-1`, `mic-only-2` after): still records, 2 of 2.
+- `VOID` attempts are not counted. In 5 of the 6, the simulated ✕ did not land in the roughly 500 ms the ✕ is on screen before the keyboard opens Dictus. In the other, the first dictation had failed.
+- 14 earlier attempts are left out: the ✕ never reached the keyboard while both taps were sent by a single `axe` command.
+
 ## Tests
+
+- `tests/cross-unit-before.txt`: on `cd9060e4`, the new tests fail, among them `testATapCancelledDuringTheReleaseEndsOnIdle` (`requested` instead of `idle`).
+- `tests/cross-unit-after.txt`: on `2d34b080`, all 6 pass.
+- `tests/app-tests-full-2d34b080.txt`: all of `DictusAppTests` on `2d34b080`, 136 tests, 0 failures.
+
+First version of the PR:
+
 
 - `tests/unit-before.txt`: without the fix, `testAMicTapDuringTheReleaseIsNotOverwrittenByIdle` fails.
 - `tests/unit-after.txt`: with it, 20 hand-off and cancel tests pass.

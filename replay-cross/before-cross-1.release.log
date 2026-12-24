@@ -1,0 +1,5 @@
+22:51:23.963 [79967] engine start faked, microphone not opened
+22:51:50.008 [79967] release begins
+22:51:50.010 tap sent
+22:51:50.390 cross sent
+22:51:52.090 [79967] release ends ownMs=76 addedMs=2000 shared=requested

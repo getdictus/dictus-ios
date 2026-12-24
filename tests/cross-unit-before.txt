@@ -1,0 +1,14 @@
+	 Executed 6 tests, with 5 failures (0 unexpected) in 2.286 (2.289) seconds
+	 Executed 6 tests, with 5 failures (0 unexpected) in 2.286 (2.290) seconds
+** TEST FAILED **
+DictusAppTests/MicTapDuringReleaseTests.swift:112: error: -[DictusAppTests.MicTapDuringReleaseTests testATapCancelledDuringTheReleaseEndsOnIdle] : XCTAssertEqual failed: ("[DictusCore.DictationStatus.requested]") is not equal to ("[DictusCore.DictationStatus.idle]") - a cancelled dictation must not come back
+DictusAppTests/MicTapDuringReleaseTests.swift:113: error: -[DictusAppTests.MicTapDuringReleaseTests testATapCancelledDuringTheReleaseEndsOnIdle] : XCTAssertEqual failed: ("Optional("requested")") is not equal to ("Optional("idle")")
+DictusAppTests/MicTapDuringReleaseTests.swift:131: error: -[DictusAppTests.MicTapDuringReleaseTests testACancelJustAfterTheDecisionStillEndsOnIdle] : XCTAssertEqual failed: ("[DictusCore.DictationStatus.requested, DictusCore.DictationStatus.idle]") is not equal to ("[DictusCore.DictationStatus.idle]")
+DictusAppTests/MicTapDuringReleaseTests.swift:150: error: -[DictusAppTests.MicTapDuringReleaseTests testAnIdleTheKeyboardWritesAfterTheDecisionStands] : XCTAssertEqual failed: ("Optional("requested")") is not equal to ("Optional("idle")")
+DictusAppTests/MicTapDuringReleaseTests.swift:85: error: -[DictusAppTests.MicTapDuringReleaseTests testAMicTapDuringTheReleaseIsNotOverwrittenByIdle] : XCTAssertEqual failed: ("[DictusCore.DictationStatus.requested]") is not equal to ("[]") - A2's own `requested` is left as the keyboard wrote it
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testACancelJustAfterTheDecisionStillEndsOnIdle]' failed (0.933 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testAMicTapDuringTheReleaseIsNotOverwrittenByIdle]' failed (0.254 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testATapCancelledDuringTheReleaseEndsOnIdle]' failed (0.250 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testATapTheKeyboardGaveUpOnStillEndsOnIdle]' passed (0.240 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testAnIdleTheKeyboardWritesAfterTheDecisionStands]' failed (0.364 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testWithoutATapTheReleaseStillEndsOnIdle]' passed (0.245 seconds).

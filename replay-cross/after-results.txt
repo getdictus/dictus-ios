@@ -1,0 +1,9 @@
+cross-1: added=2000ms cross in the release, keptByApp=no keyboardBackToStarting=no openedDictus=no recorded=no keyboardEndsOn=idle
+cross-2: added=2000ms cross in the release, keptByApp=no keyboardBackToStarting=no openedDictus=no recorded=no keyboardEndsOn=idle
+cross-3: added=850ms cross in the release, keptByApp=no keyboardBackToStarting=no openedDictus=no recorded=no keyboardEndsOn=idle
+cross-4: added=2000ms VOID: the simulated cross did not reach the keyboard
+cross-5: added=850ms cross just after the release, keptByApp=YES keyboardBackToStarting=no openedDictus=no recorded=no keyboardEndsOn=idle
+mic-only-1: added=700ms mic only, recorded=yes
+mic-only-2: added=2000ms mic only, recorded=yes
+cross-6: added=2000ms cross in the release, keptByApp=no keyboardBackToStarting=no openedDictus=no recorded=no keyboardEndsOn=idle
+cross-7: added=2000ms VOID: the simulated cross did not reach the keyboard
