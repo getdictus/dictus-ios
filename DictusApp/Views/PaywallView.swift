@@ -76,8 +76,8 @@ struct PaywallView: View {
     /// must never be offered "7 more days free".
     @State private var isEligibleForTrial = false
 
-    /// Shows the thank-you screen after a successful purchase or restore.
-    @State private var showPurchaseSuccess = false
+    /// The thank-you screen after a purchase or a restore made from this paywall.
+    @State private var thankYou = PurchaseThankYou()
 
     /// Presents Apple's offer code sheet (#787).
     @State private var showsOfferCodeRedemption = false
@@ -153,7 +153,7 @@ struct PaywallView: View {
         // cross floats over the content. Absent while the thank-you screen is up, so
         // the only way forward from it is Continue.
         .overlay(alignment: GlassCloseLabel.corner) {
-            if !showPurchaseSuccess && !isPage {
+            if !thankYou.isShown && !isPage {
                 floatingCloseButton
             }
         }
@@ -196,19 +196,17 @@ struct PaywallView: View {
         .onChange(of: subscriptionManager.purchaseState) { _, newState in
             // Celebrate instead of silently ejecting the user who just paid:
             // the thank-you screen takes over and Continue dismisses.
-            // While the offers cover is up it shows the thank-you screen itself, and
-            // a second one here would ask for a second Continue.
-            if newState == .success && !showsOffers {
-                withAnimation(.easeOut(duration: 0.25)) {
-                    showPurchaseSuccess = true
-                }
+            withAnimation(.easeOut(duration: 0.25)) {
+                thankYou.stateChanged(to: newState)
+            }
+            if thankYou.isShown {
                 // Bought from the monthly offer: it steps aside for the thank-you
                 // screen rather than closing the paywall with it.
                 showsMonthlyOffer = false
             }
         }
         .overlay {
-            if showPurchaseSuccess {
+            if thankYou.isShown {
                 PurchaseSuccessView(continueAction: leaveThankYou)
                     .transition(.opacity)
             }
@@ -225,17 +223,20 @@ struct PaywallView: View {
         }
         // Closing it any way but a purchase closes the paywall too (#724): the user
         // has now declined twice, and a third screen would be the nag the decision
-        // rules out. A purchase leaves `showPurchaseSuccess` set, and the thank-you
+        // rules out. A purchase leaves `thankYou` shown, and the thank-you
         // screen underneath takes over.
         .sheet(isPresented: $showsMonthlyOffer, onDismiss: {
-            if !showPurchaseSuccess { dismiss() }
+            if !thankYou.isShown { dismiss() }
         }, content: {
             monthlyOfferSheet
         })
         // A form sheet closes on a swipe or a tap beside it, which a cover never did: not
         // under a payment in flight, nor past the monthly offer that closing the
-        // end-of-trial paywall makes (`close`).
-        .interactiveDismissDisabled(trialEnd != nil || subscriptionManager.purchaseState == .purchasing)
+        // end-of-trial paywall makes (`close`), nor past the thank-you screen, which only
+        // Continue leaves.
+        .interactiveDismissDisabled(
+            trialEnd != nil || thankYou.isShown || subscriptionManager.purchaseState == .purchasing
+        )
         // The paywall the trial hub opens (#913): a container of its own, so the hub stays
         // underneath and closing the offers returns to it.
         .paywallContainer(isPresented: $showsOffers) {
@@ -248,10 +249,16 @@ struct PaywallView: View {
     /// Continue on the thank-you screen: closes the paywall, or uncovers the page's hub.
     private func leaveThankYou() {
         if isPage {
-            showPurchaseSuccess = false
+            thankYou.close()
         } else {
             dismiss()
         }
+    }
+
+    /// Every purchase of this screen, so its thank-you shows here and nowhere else.
+    private func purchase(_ product: Product) {
+        thankYou.operationStarted()
+        Task { await subscriptionManager.purchase(product) }
     }
 
     // MARK: - Hub state (#216)
@@ -266,7 +273,7 @@ struct PaywallView: View {
     private func buyLifetime() {
         guard ProLifetimeUpgrade.offer(for: hubBlock, paywallVisible: PremiumFlags.paywallVisible)?.isPurchasable == true,
               let lifetime = subscriptionManager.lifetimeProduct else { return }
-        Task { await subscriptionManager.purchase(lifetime) }
+        purchase(lifetime)
     }
 
     /// What sits under the cards. Read from the published caches, so a purchase, a
@@ -815,10 +822,8 @@ struct PaywallView: View {
 
     private var subscribeCTA: some View {
         Button {
-            Task {
-                if let product = selectedProduct {
-                    await subscriptionManager.purchase(product)
-                }
+            if let product = selectedProduct {
+                purchase(product)
             }
         } label: {
             Group {
@@ -952,7 +957,7 @@ struct PaywallView: View {
             MonthlyPlanOfferSheet(
                 ctaLabel: ctaLabel(for: monthly),
                 isPurchasing: subscriptionManager.purchaseState == .purchasing,
-                buy: { Task { await subscriptionManager.purchase(monthly) } },
+                buy: { purchase(monthly) },
                 decline: { showsMonthlyOffer = false }
             )
             // A swipe mid-purchase would close the paywall under a payment still in
@@ -1014,6 +1019,7 @@ struct PaywallView: View {
     private var restoreAndRedeemRow: some View {
         FooterLineFit.pairLayout(isAccessibilitySize: dynamicTypeSize.isAccessibilitySize).callAsFunction {
             Button("Restore purchases") {
+                thankYou.operationStarted()
                 Task { await subscriptionManager.restorePurchases() }
             }
             .accessibilityLabel("Restore previous purchases")

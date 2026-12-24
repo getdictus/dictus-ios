@@ -132,6 +132,34 @@ private struct PaywallSizing: PresentationSizing {
     }
 }
 
+/// The thank-you screen of one paywall (#1351).
+///
+/// WHY it knows who started the purchase: every paywall on screen observes the same
+/// `purchaseState`, and there can be two. The iPad's Dictus Pro page stays up under the
+/// end-of-trial sheet, and the trial hub under its offers.
+struct PurchaseThankYou {
+    private(set) var isShown = false
+
+    /// Whether the purchase or the restore under way was started from this paywall.
+    private var startedHere = false
+
+    mutating func operationStarted() {
+        startedHere = true
+    }
+
+    mutating func stateChanged(to state: PurchaseState) {
+        guard state != .purchasing else { return }
+        if state == .success, startedHere {
+            isShown = true
+        }
+        startedHere = false
+    }
+
+    mutating func close() {
+        isShown = false
+    }
+}
+
 /// Selects the sidebar's Dictus Pro page (#1351).
 struct OpenProPageAction {
     let open: () -> Void
