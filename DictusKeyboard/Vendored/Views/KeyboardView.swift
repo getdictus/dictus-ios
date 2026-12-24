@@ -1410,24 +1410,14 @@ final internal class GiellaKeyboardView: UIView,
             let cell = collectionView.cellForItem(at: activeKey.indexPath) as? KeyCell,
             let swipeKeyView = cell.keyView,
             swipeKeyView.isSwipeKey,
-            let touchLocation = ownTouch?.location(in: cell.superview) {
-            // Dictus (#1354): counted from where the finger landed, over less than half a key: past
-            // 18 pt down, the lift types the upper symbol. giellakbd's 50 pt below the key's
-            // centre ended on the space bar, and a tap low on the key began the flick.
-            let deadZone: CGFloat = 6.0
-            let delta: CGFloat = 24.0
-            let yOffset = touchLocation.y - activeKey.point.y
-
-            var percentage: CGFloat = 0.0
-            if yOffset > deadZone {
-                if yOffset - deadZone > delta {
-                    percentage = 1.0
-                } else {
-                    percentage = (yOffset - deadZone) / delta
-                }
-            }
-            swipeKeyView.percentageAlternative = percentage
-            return
+            let touch = ownTouch {
+            // Dictus (#1354): only a flick down keeps the key. giellakbd kept it on any move, so
+            // a slide sideways never reached the next key; that one goes on below, as on any
+            // other key. A finger that slid here from another key is correcting, not flicking.
+            let flick = activeKey.slid ? nil : TwoSymbolFlick.progress(
+                from: activeKey.point, to: clampedPoint(touch.location(in: collectionView)))
+            swipeKeyView.percentageAlternative = flick ?? 0
+            if flick != nil { return }
         }
 
         if let active = activeKey, let touch = ownTouch {
