@@ -3,8 +3,8 @@
 import DictusCore
 import SwiftUI
 
-/// Every model of the Models screen one under the other, so their gauges line up, then what
-/// each engine is. It replaces the paragraphs at the foot of the iPad grid; the iPhone list
+/// Every choice of the Models screen one under the other, in the grid's order, so their gauges
+/// line up, then what each engine is. It replaces the paragraphs at the foot of the iPad grid; the iPhone list
 /// keeps them. Read only: choosing and downloading stay on the cards.
 struct ModelComparisonView: View {
     /// A model, and why this device cannot run it (nil when it can).
@@ -16,7 +16,9 @@ struct ModelComparisonView: View {
         var id: String { model.identifier }
     }
 
-    let entries: [Entry]
+    let downloaded: [Entry]
+    let appleEngine: AppleEngineAvailability
+    let available: [Entry]
 
     @Environment(\.dismiss) private var dismiss
 
@@ -24,7 +26,11 @@ struct ModelComparisonView: View {
         NavigationStack {
             List {
                 Section {
-                    ForEach(entries) { entry in
+                    ForEach(downloaded) { entry in
+                        row(entry)
+                    }
+                    appleRow
+                    ForEach(available) { entry in
                         row(entry)
                     }
                 }
@@ -50,30 +56,69 @@ struct ModelComparisonView: View {
     }
 
     private func row(_ entry: Entry) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ModelCardTitle(
+        row(
+            title: ModelCardTitle(
                 name: entry.model.localizedDisplayName,
                 engine: entry.model.engine.rawValue,
                 isRecommended: entry.isRecommended,
                 stacksWhenNarrow: true
-            )
-
-            Text(entry.model.localizedDescription)
-                .font(.dictusCaption)
-                .foregroundStyle(.secondary)
-
-            if let reason = entry.incompatibilityReason {
-                Label(reason.localizedText, systemImage: "exclamationmark.triangle")
-                    .font(.dictusCaption)
-                    .foregroundStyle(.secondary)
-            }
-
+            ),
+            description: entry.model.localizedDescription,
+            unavailable: entry.incompatibilityReason?.localizedText,
+            size: Label(entry.model.sizeLabel, systemImage: "internaldrive")
+        ) {
             HStack(spacing: 16) {
                 GaugeBarView(value: entry.model.accuracyScore, label: "Accuracy", color: .dictusAccent)
                 GaugeBarView(value: entry.model.speedScore, label: "Speed", color: .dictusAccentHighlight)
             }
+        }
+    }
 
-            Label(entry.model.sizeLabel, systemImage: "internaldrive")
+    /// Apple's engine, with no gauge: Dictus has no score for it, and empty bars would read as
+    /// a bad one.
+    private var appleRow: some View {
+        var reason: String?
+        if case .unavailable(let why) = appleEngine {
+            reason = AppleEngineCardView.text(for: why)
+        }
+        return row(
+            title: ModelCardTitle(
+                name: AppleEngineCardView.name,
+                engine: SpeechEngine.apple.rawValue,
+                isRecommended: false,
+                stacksWhenNarrow: true
+            ),
+            description: AppleEngineCardView.summary,
+            unavailable: reason,
+            size: Label(AppleEngineCardView.noDownload, systemImage: "iphone")
+        ) {
+            EmptyView()
+        }
+    }
+
+    private func row(
+        title: ModelCardTitle,
+        description: String,
+        unavailable: String?,
+        size: Label<Text, Image>,
+        @ViewBuilder gauges: () -> some View
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            title
+
+            Text(description)
+                .font(.dictusCaption)
+                .foregroundStyle(.secondary)
+
+            if let unavailable {
+                Label(unavailable, systemImage: "exclamationmark.triangle")
+                    .font(.dictusCaption)
+                    .foregroundStyle(.secondary)
+            }
+
+            gauges()
+
+            size
                 .font(.dictusCaption)
                 .foregroundStyle(.secondary)
         }
@@ -111,7 +156,11 @@ struct ModelComparisonPresentation: Equatable {
 }
 
 #Preview {
-    ModelComparisonView(entries: ModelInfo.all.map {
-        .init(model: $0, isRecommended: $0.engine == .parakeet, incompatibilityReason: nil)
-    })
+    ModelComparisonView(
+        downloaded: [],
+        appleEngine: .ready(languageCode: "fr"),
+        available: ModelInfo.all.map {
+            .init(model: $0, isRecommended: $0.engine == .parakeet, incompatibilityReason: nil)
+        }
+    )
 }

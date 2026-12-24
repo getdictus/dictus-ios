@@ -185,8 +185,14 @@ struct ModelManagerView: View {
                 }
             }
             .sheet(isPresented: $comparison.isRequested, onDismiss: comparisonDidClose) {
-                ModelComparisonView(entries: comparedModels)
-                    .onAppear { comparison.didAppear() }
+                ModelComparisonView(
+                    downloaded: downloadedModels.map { comparedModel($0, reason: downloadedReason($0)) },
+                    appleEngine: appleEngine.displayed,
+                    available: availableModels.map {
+                        comparedModel($0, reason: $0.incompatibilityReason(on: deviceCapabilities))
+                    }
+                )
+                .onAppear { comparison.didAppear() }
             }
             // Sync state from onboarding's separate ModelManager instance (Bug #25 fix).
             // WHY onAppear loadState:
@@ -496,12 +502,7 @@ struct ModelManagerView: View {
         comparison.makeWay()
     }
 
-    /// The models on screen, in the grid's order, with the reason their card gives when greyed.
-    private var comparedModels: [ModelComparisonView.Entry] {
-        downloadedModels.map { comparedModel($0, reason: downloadedReason($0)) }
-            + availableModels.map { comparedModel($0, reason: $0.incompatibilityReason(on: deviceCapabilities)) }
-    }
-
+    /// A model of the sheet, with the reason its card gives when greyed.
     private func comparedModel(
         _ model: ModelInfo,
         reason: ModelInfo.IncompatibilityReason?
