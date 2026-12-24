@@ -84,21 +84,4 @@ public enum KeyboardSignalPolicy {
         }
         return .requested
     }
-
-    /// The shared status the end of a hand-off leaves behind (#1327), or `nil` for the usual
-    /// `idle`.
-    ///
-    /// Giving the Bluetooth microphone back holds DictusApp's main thread for about a second
-    /// at that very moment. A tap made meanwhile writes `requested`, which the hand-off's
-    /// `idle` must not erase: the keyboard would drop the tap, and could not open DictusApp
-    /// if iOS then refused the microphone switch. Only when both ids are known, as in `decide`.
-    public static func sharedStatusAfterHandoffEnded(
-        storedStatus: DictationStatus?,
-        servedRequestID: String?,
-        latestRequestID: String?
-    ) -> DictationStatus? {
-        guard storedStatus == .requested, let served = servedRequestID, let latest = latestRequestID,
-              served != latest else { return nil }
-        return .requested
-    }
 }

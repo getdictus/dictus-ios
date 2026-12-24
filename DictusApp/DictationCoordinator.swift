@@ -79,7 +79,7 @@ class DictationCoordinator: ObservableObject {
     /// Set by `startDictation` and read by `stopDictation`, which is the whole
     /// reason it exists: the two are seconds apart, `stopDictation` is reached
     /// identically from both origins, and the answer decides which process polishes.
-    var dictationOrigin: DictationOrigin = .app
+    private var dictationOrigin: DictationOrigin = .app
 
     /// The session whose polish DictusApp is waiting for the keyboard to finish
     /// (#361 decision 6), or nil when it is waiting for none.
@@ -491,9 +491,8 @@ class DictationCoordinator: ObservableObject {
                 // and ensureActivityAlive() is a no-op on next dictation (#50).
                 LiveActivityManager.shared.stopStandbyActivity()
 
-                // Stop any active recording first, and a start still waiting for its
-                // microphone: it would record after the user turned Dictus off (#1327).
-                if self.status == .recording || self.preparingMicrophoneFor == self.dictationGeneration {
+                // Stop any active recording first
+                if self.status == .recording {
                     self.cancelDictation()
                 }
                 // Kill the audio engine — removes the orange mic indicator
@@ -579,7 +578,7 @@ class DictationCoordinator: ObservableObject {
                     return
                 }
 
-                self.settleWarmEngineOnForeground()
+                if self.audioEngine.keepingVoiceNoteEngine { self.releaseWarmStateIfImmediate(after: "foreground") }
                 await self.warmUpEngineOnForeground()
             }
         }
@@ -689,7 +688,7 @@ class DictationCoordinator: ObservableObject {
         // to start will fail. The keyboard's fallback opens the URL scheme after 500ms.
         let appState = Self.applicationState()
         let microphone = AudioInputPreference.current()
-        let switching = prepareWarmEngine(audioEngine, for: microphone, fromURL: fromURL)
+        audioEngine.stopIfAnotherMicrophoneIsChosen(microphone)
         if !fromURL && appState != .active && !audioEngine.isEngineRunning {
             PersistentLog.log(.dictationDeferred(reason: "no engine running, appState=\(appState.rawValue)"))
             return
@@ -756,7 +755,7 @@ class DictationCoordinator: ObservableObject {
         // host return reads it at its 250 ms ceiling, which in the capture lands before
         // `didBecomeActive` retries, so this call's own `'msrv'` is the only signal by then.
         preparingMicrophoneFor = dictationGeneration
-        let firstActivation = activateSessionAtStart(engine: audioEngine, microphone: microphone, switching: switching)
+        let firstActivation = activateSessionAtStart(engine: audioEngine, microphone: microphone)
 
         // The session these start paths belong to. `ensureMicrophonePermission` is
         // an await even when permission is already granted, so a cancel queued on
@@ -780,8 +779,7 @@ class DictationCoordinator: ObservableObject {
                     // engine of #60, arrived at from the other end.
                     guard mayReport(session, "warm start") else { return }
                     if microphone == .iPhone { try firstActivation.get() }
-                    guard try await startRecordingOnWarmEngine(
-                        audioEngine, microphone: microphone, switching: switching, session: session) else { return }
+                    try audioEngine.startRecording(microphone: microphone)
                     updateStatus(.recording)
                     LiveActivityManager.shared.transitionToRecording()
                     PersistentLog.log(.audioEngineStarted)
@@ -1204,9 +1202,7 @@ class DictationCoordinator: ObservableObject {
     /// Called when the keyboard sends a cancel signal via Darwin notification.
     /// - Parameter sharedStatus: what the App Group status reads afterwards, when it must not be
     ///   `idle` (#899: a newer keyboard tap still waiting). The coordinator itself goes `idle`.
-    ///   Read at the write, not at the call: giving the Bluetooth microphone back in between
-    ///   takes about a second, long enough for that tap (#1327).
-    func cancelDictation(sharedStatus: @autoclosure () -> DictationStatus? = nil) {
+    func cancelDictation(sharedStatus: DictationStatus? = nil) {
         // FIRST, before anything is cancelled: from here on, the transcription task
         // is working for a session that no longer exists and may not report (#267).
         // `Task.cancel()` below is only a request -- neither WhisperKit nor Apple FM
@@ -1241,7 +1237,7 @@ class DictationCoordinator: ObservableObject {
         LiveActivityManager.shared.recoverFromAbandonedStage()
         // Arm watchdog: safety net if returnToStandby's guard rejects.
         LiveActivityManager.shared.startRecordingWatchdog()
-        updateStatus(.idle, sharedStatus: sharedStatus())
+        updateStatus(.idle, sharedStatus: sharedStatus)
 
         if #available(iOS 14.0, *) {
             DictusLogger.app.info("Dictation cancelled by keyboard")
@@ -2055,15 +2051,6 @@ private extension DictationCoordinator {
 extension DictationCoordinator {
     func applyIdleTimeoutChangeToEngine() { audioEngine.applyIdleTimeoutChange() }
 
-    func applyMicrophoneChoiceToEngine() { audioEngine.applyMicrophoneChoice() }
-
-    /// Back in the foreground, before the engine is reused: undo what a voice note kept, then
-    /// take a microphone picked meanwhile.
-    func settleWarmEngineOnForeground() {
-        if audioEngine.keepingVoiceNoteEngine { releaseWarmStateIfImmediate(after: "foreground") }
-        applyPendingMicrophoneChoice()
-    }
-
     var usesBluetoothInput: Bool { audioEngine.usesBluetoothInput }
 
     func releaseWarmEngine(reason: String) { audioEngine.releaseWarmState(reason: reason) }
@@ -2071,8 +2058,6 @@ extension DictationCoordinator {
     func leaveBluetoothInput(after event: String, forVoiceNote: Bool) {
         audioEngine.leaveBluetoothInput(after: event, forVoiceNote: forVoiceNote)
     }
-
-    func rewarmOnBuiltInMicrophone(after event: String) { audioEngine.rewarmOnBuiltInMicrophone(after: event) }
 
     /// The tail of `updateStatus`: tell the keyboard, then, when the dictation is over
     /// (failed, cancelled, dismissed), release the engine if the timeout is Immediately.

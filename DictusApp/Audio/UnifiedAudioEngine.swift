@@ -726,25 +726,16 @@ class UnifiedAudioEngine: ObservableObject {
         for purpose: AudioSessionPurpose = .standby, microphone: AudioInputPreference = .current()
     ) throws {
         let session = AVAudioSession.sharedInstance()
-        let started = ProcessInfo.processInfo.systemUptime
         let bluetooth = wantsBluetoothInput(for: purpose, microphone: microphone)
-        let mixing = bluetooth || microphone.mixesWithOtherAudio
-        // The choice also decides whether music is ducked or mixed (#1327). Applied only to a
-        // stopped engine in front: changing the options under a running one can stop it.
-        let otherMix = !engine.isRunning && UIApplication.shared.applicationState == .active
-            && session.categoryOptions.contains(.duckOthers) == mixing
-        if !sessionConfigured || session.category != .playAndRecord || bluetooth != usesBluetoothInput || otherMix {
+        if !sessionConfigured || session.category != .playAndRecord || bluetooth != usesBluetoothInput {
             // The node keeps the format of the route it was built on, and HFP has another one.
             if bluetooth != usesBluetoothInput { replaceEngine() }
             try activationStep(.setCategory) {
-                try session.setCategory(
-                    .playAndRecord, options: Self.categoryOptions(bluetoothInput: bluetooth, mixing: mixing))
+                try session.setCategory(.playAndRecord, options: Self.categoryOptions(bluetoothInput: bluetooth))
             }
             usesBluetoothInput = bluetooth
         }
-        let categorySet = ProcessInfo.processInfo.systemUptime
         try activationStep(.setActive) { try session.setActive(true) }
-        let activated = ProcessInfo.processInfo.systemUptime
         sessionConfigured = true
         // An activation that worked means the audio server is up. Without this, a loss that
         // iOS never followed with a reset would keep the flag raised for the life of the
@@ -752,9 +743,6 @@ class UnifiedAudioEngine: ObservableObject {
         mediaServicesLost = false
 
         let requested = try requestInput(for: microphone)
-        if microphone == .bluetooth || bluetooth {
-            logSessionTiming(purpose: purpose, started: started, category: categorySet, active: activated)
-        }
         PersistentLog.log(.audioSessionConfigured(
             category: "playAndRecord", purpose: purpose.rawValue, microphone: microphone.rawValue,
             requestedInput: requested ?? "none", route: portList(session.currentRoute.inputs)
@@ -831,8 +819,6 @@ class UnifiedAudioEngine: ObservableObject {
     /// WHY mute instead of stopping the engine: the warm engine is what lets a keyboard
     /// press start a dictation from the background (#106), and a stopped input cannot be
     /// started again from there: E1 measured `kAUStartIO 'what'` for every mode that tried.
-    /// The Bluetooth choice tries again on a mixing session (#1327), and falls back to the
-    /// foreground if iOS refuses.
     /// A running, muted input kept the engine warm with no orange indicator on device
     /// (E1, 10/10 starts, 47-113 ms from press to first sample). Apple does not document
     /// the indicator side of this, so the device test is what proves it.
@@ -990,7 +976,6 @@ class UnifiedAudioEngine: ObservableObject {
         // WHY it is the very first statement: `cancelIdleRelease()` below drops the timer
         // that bounds a warm engine (#256). Throwing after it would leave the engine warm
         // with nothing armed to release it.
-        let started = ProcessInfo.processInfo.systemUptime
         try refuseIfACallHoldsTheMicrophone()
 
         // Unmute before anything can record (#430). A warm engine is muted while idle,
@@ -1027,7 +1012,6 @@ class UnifiedAudioEngine: ObservableObject {
         // one that matters most, because it is the moment iOS starts treating us
         // as actively recording (issue #293).
         applyHapticsAllowance(context: "startRecording")
-        logBluetoothStart(from: started)
     }
 
     /// Collect recorded samples WITHOUT stopping the engine.

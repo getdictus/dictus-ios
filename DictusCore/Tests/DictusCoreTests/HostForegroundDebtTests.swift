@@ -59,21 +59,6 @@ final class HostForegroundDebtTests: XCTestCase {
         )
     }
 
-    func testARecordingTheKeyboardStoppedWaitingForStillOwesTheReturn() {
-        // #1327: the Bluetooth microphone came up just after the keyboard's ceiling, so the
-        // engine runs, yet the URL took the user out of their app.
-        func debt(isFromKeyboard: Bool = true, hasBeenActive: Bool = true, isEngineRunning: Bool = true) -> HostForegroundDebt {
-            HostForegroundDebt.resolve(
-                isFromKeyboard: isFromKeyboard, hasBeenActive: hasBeenActive,
-                isEngineRunning: isEngineRunning, switchOvertaken: true)
-        }
-        XCTAssertEqual(debt(), .switchOvertaken)
-        XCTAssertTrue(debt().owesReturnToHost)
-        XCTAssertEqual(debt(isEngineRunning: false), .engineDead)
-        XCTAssertEqual(debt(hasBeenActive: false), .coldStart)
-        XCTAssertEqual(debt(isFromKeyboard: false), .nothingOwed)
-    }
-
     func testANonKeyboardURLNeverOwesAnything() {
         // The widget's `dictus://dictate` carries no `source=keyboard`. Its dictation
         // completes in the app, and there is no host app to send anyone back to.
@@ -107,7 +92,7 @@ final class HostForegroundDebtTests: XCTestCase {
     func testEveryCaseIsClassifiedByOwesReturnToHost() {
         // Guards the test above against a case added later and named in neither list,
         // which would leave it unclassified while both still passed.
-        XCTAssertEqual(HostForegroundDebt.allCases.count, 4)
+        XCTAssertEqual(HostForegroundDebt.allCases.count, 3)
     }
 
     // MARK: - Log contract

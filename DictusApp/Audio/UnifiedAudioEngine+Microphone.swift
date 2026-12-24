@@ -14,9 +14,6 @@ enum AudioSessionPurpose: String {
     case standby
     /// A dictation is starting.
     case dictation
-    /// A keyboard dictation is moving the warm engine to the Bluetooth microphone from the
-    /// background (#1327).
-    case backgroundSwitch
     /// The dictation is over.
     case afterDictation
 }
@@ -85,9 +82,8 @@ enum MicrophoneWait {
 
 extension UnifiedAudioEngine {
 
-    static func categoryOptions(bluetoothInput: Bool, mixing: Bool) -> AVAudioSession.CategoryOptions {
-        var options: AVAudioSession.CategoryOptions = [.allowBluetoothA2DP, .defaultToSpeaker]
-        options.insert(mixing ? .mixWithOthers : .duckOthers)
+    static func categoryOptions(bluetoothInput: Bool) -> AVAudioSession.CategoryOptions {
+        var options: AVAudioSession.CategoryOptions = [.allowBluetoothA2DP, .defaultToSpeaker, .duckOthers]
         guard bluetoothInput else { return options }
         // The iOS 26 SDK's name for `.allowBluetooth`: same value, available on iOS 17 too.
         options.insert(.allowBluetoothHFP)
@@ -100,9 +96,8 @@ extension UnifiedAudioEngine {
 
     /// Whether the session being configured should offer Bluetooth microphones.
     ///
-    /// A dictation starting with the app in front turns them on, and so does a warm engine
-    /// switching from the background, whose session mixes: iOS refuses the change with `'!int'`
-    /// to one that ducks (#925). A recording keeps the session it started on.
+    /// Only a dictation starting with the app in front turns them on: from the background iOS
+    /// refuses `setCategory` with `'!int'` (#925). A recording keeps the session it started on.
     func wantsBluetoothInput(for purpose: AudioSessionPurpose, microphone: AudioInputPreference) -> Bool {
         switch purpose {
         case .standby:
@@ -110,8 +105,6 @@ extension UnifiedAudioEngine {
         case .dictation:
             guard !isRecording, UIApplication.shared.applicationState == .active else { return usesBluetoothInput }
             return microphone == .bluetooth
-        case .backgroundSwitch:
-            return true
         case .afterDictation:
             return false
         }
@@ -203,20 +196,16 @@ extension UnifiedAudioEngine {
 
     private func restoreStandbyCategory() throws {
         guard usesBluetoothInput else { return }
-        do {
-            try AVAudioSession.sharedInstance().setCategory(
-                .playAndRecord, options: Self.categoryOptions(bluetoothInput: false, mixing: true))
-        } catch {
-            let state = UIApplication.shared.applicationState
-            guard state != .active else { throw error }
+        let state = UIApplication.shared.applicationState
+        guard state == .active else {
             throw ColdStartOutsideForegroundError(appState: state.sceneMarker.rawValue)
         }
+        try AVAudioSession.sharedInstance().setCategory(.playAndRecord, options: Self.categoryOptions(bluetoothInput: false))
         usesBluetoothInput = false
     }
 
     func prepareInputAfterWait(
-        _ result: MicrophoneWait, microphone: AudioInputPreference, ownsSession: () -> Bool,
-        deactivate: (() -> Void)? = nil
+        _ result: MicrophoneWait, microphone: AudioInputPreference, ownsSession: () -> Bool
     ) async throws -> Bool {
         let session = AVAudioSession.sharedInstance()
         return try await result.prepareForRecording(
@@ -230,7 +219,7 @@ extension UnifiedAudioEngine {
                 if microphone == .bluetooth { try self.restoreStandbyCategory() }
             },
             ownsSession: ownsSession,
-            deactivate: deactivate ?? deactivateSession
+            deactivate: deactivateSession
         )
     }
 
@@ -298,120 +287,6 @@ extension UnifiedAudioEngine {
             logMicrophone("bluetoothReturnFailed", "error=\(DictationFailureMessage.diagnostic(for: error))")
             releaseBluetoothSession(after: event)
         }
-    }
-
-    /// Restart the warm engine if the chosen microphone shares the sound with other apps in
-    /// another way than the running session does: mixing for Bluetooth, ducking otherwise.
-    func applyMicrophoneChoice() {
-        let ducks = AVAudioSession.sharedInstance().categoryOptions.contains(.duckOthers)
-        guard isEngineRunning, !isRecording, !keepingVoiceNoteEngine,
-              UIApplication.shared.applicationState == .active,
-              ducks == AudioInputPreference.current().mixesWithOtherAudio else { return }
-        replaceEngine()
-        do {
-            try configureAudioSession()
-            try warmUp()
-        } catch {
-            logMicrophone("microphoneChoiceFailed", "error=\(DictationFailureMessage.diagnostic(for: error))")
-            deactivateSession()
-        }
-    }
-
-    /// After a background Bluetooth dictation: give HFP back, so the music returns in A2DP,
-    /// and restart the engine muted on the built-in microphone, so the next keyboard tap finds
-    /// it warm (#1327). If iOS refuses any step, everything is released, and the next tap
-    /// opens DictusApp as before.
-    ///
-    /// The session is deactivated first because leaving HFP is what ends the call-quality
-    /// route. The approach is Hex's (anomalyco/hex).
-    func rewarmOnBuiltInMicrophone(after event: String) {
-        guard usesBluetoothInput, !isRecording else { return }
-        let started = ProcessInfo.processInfo.systemUptime
-        cancelIdleRelease()
-        do {
-            try MicrophoneSwitchClaim.whileReleasing(in: AppGroup.defaults) {
-                replaceEngine()
-                try AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-                let deactivated = ProcessInfo.processInfo.systemUptime
-                try configureAudioSession(for: .afterDictation)
-                let configured = ProcessInfo.processInfo.systemUptime
-                try warmUp()
-                logMicrophone("builtInRewarmed", "after=\(event) deactivateMs=\(Self.ms(started, deactivated)) "
-                    + "sessionMs=\(Self.ms(deactivated, configured)) engineMs=\(Self.ms(configured)) "
-                    + "totalMs=\(Self.ms(started)) running=\(isEngineRunning) \(routeStateDescription())")
-            }
-        } catch {
-            logMicrophone("builtInRewarmFailed", "after=\(event) totalMs=\(Self.ms(started)) "
-                + "error=\(DictationFailureMessage.diagnostic(for: error))")
-        }
-        if !isEngineRunning { releaseBluetoothSession(after: event) }
-    }
-
-    /// A keyboard tap in Bluetooth mode with the engine warm on the built-in microphone: move
-    /// it to the Bluetooth one and record, without leaving the background (#1327).
-    ///
-    /// - Parameter mayRecord: asked once the microphone is up, right before recording. It
-    ///   throws when the keyboard has stopped waiting and opened DictusApp.
-    /// - Returns: `false` when a newer start took over.
-    /// - Throws: whatever iOS or `mayRecord` refused; the session is released by then.
-    func startRecordingOnBluetoothInBackground(
-        ownsSession: () -> Bool, mayRecord: () throws -> Void
-    ) async throws -> Bool {
-        let started = ProcessInfo.processInfo.systemUptime
-        cancelIdleRelease()
-        keepingVoiceNoteEngine = false
-        do {
-            replaceEngine()
-            let session = AVAudioSession.sharedInstance()
-            // A session warmed under another choice ducks, and iOS refuses to change one that
-            // does from the background.
-            if session.categoryOptions.contains(.duckOthers) {
-                try session.setActive(false, options: .notifyOthersOnDeactivation)
-            }
-            try configureAudioSession(for: .backgroundSwitch, microphone: .bluetooth)
-            let configured = ProcessInfo.processInfo.systemUptime
-            let input = await waitForRequestedInput()
-            guard try await prepareInputAfterWait(
-                input, microphone: .bluetooth, ownsSession: ownsSession,
-                deactivate: { self.releaseBluetoothSession(after: "switchFailed") }
-            ), ownsSession(), !Task.isCancelled else { return false }
-            let routed = ProcessInfo.processInfo.systemUptime
-            try mayRecord()
-            try startRecording(microphone: .bluetooth)
-            logMicrophone("backgroundSwitched", "sessionMs=\(Self.ms(started, configured)) "
-                + "routeMs=\(Self.ms(configured, routed)) engineMs=\(Self.ms(routed)) "
-                + "totalMs=\(Self.ms(started)) \(routeStateDescription())")
-            return true
-        } catch {
-            logMicrophone("backgroundSwitchFailed", "totalMs=\(Self.ms(started)) "
-                + "error=\(DictationFailureMessage.diagnostic(for: error)) \(routeStateDescription())")
-            if ownsSession() { releaseBluetoothSession(after: "switchFailed") }
-            throw error
-        }
-    }
-
-    /// Log how long the engine took to start and to deliver its first samples: with the
-    /// session's own `sessionTiming`, that splits a slow Bluetooth start into its phases (#1327).
-    func logBluetoothStart(from started: TimeInterval) {
-        guard usesBluetoothInput else { return }
-        let engineMs = Self.ms(started)
-        Task { [weak self] in
-            while let self, self.isRecording, self.currentSampleCount == 0, Self.ms(started) < 5000 {
-                try? await Task.sleep(nanoseconds: 20_000_000)
-            }
-            guard let self, self.isRecording else { return }
-            self.logMicrophone("microphoneLive", "engineMs=\(engineMs) firstSamplesMs=\(Self.ms(started)) "
-                + "samples=\(self.currentSampleCount)")
-        }
-    }
-
-    func logSessionTiming(purpose: AudioSessionPurpose, started: TimeInterval, category: TimeInterval, active: TimeInterval) {
-        logMicrophone("sessionTiming", "purpose=\(purpose.rawValue) bluetooth=\(usesBluetoothInput) "
-            + "categoryMs=\(Self.ms(started, category)) activeMs=\(Self.ms(category, active)) inputMs=\(Self.ms(active))")
-    }
-
-    private static func ms(_ from: TimeInterval, _ to: TimeInterval = ProcessInfo.processInfo.systemUptime) -> Int {
-        Int((to - from) * 1000)
     }
 
     private func releaseBluetoothSession(after event: String) {

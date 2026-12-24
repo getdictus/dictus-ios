@@ -285,9 +285,6 @@ struct SettingsView: View {
                     }
                 }
                 .accessibilityIdentifier("settings.microphone")
-                .onChange(of: microphone) { _, _ in
-                    DictationCoordinator.shared.microphoneChoiceDidChange()
-                }
                 Text(microphoneCaption)
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -768,7 +765,7 @@ struct SettingsView: View {
         case .iPhone:
             return "Always uses the built-in microphone, even in CarPlay."
         case .bluetooth:
-            return "Uses your AirPods, headset or Bluetooth car. Dictation takes longer to start, and music drops in quality while you dictate."
+            return "Uses your AirPods, headset or Bluetooth car. Music drops in quality while you dictate, and each keyboard dictation opens Dictus for a moment."
         }
     }
 

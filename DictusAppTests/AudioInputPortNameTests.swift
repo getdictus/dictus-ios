@@ -32,10 +32,10 @@ final class AudioInputPortNameTests: XCTestCase {
     @MainActor
     func testStandbyOptionsNeverAllowHFP() {
         XCTAssertEqual(
-            UnifiedAudioEngine.categoryOptions(bluetoothInput: false, mixing: false),
+            UnifiedAudioEngine.categoryOptions(bluetoothInput: false),
             [.allowBluetoothA2DP, .defaultToSpeaker, .duckOthers]
         )
-        XCTAssertTrue(UnifiedAudioEngine.categoryOptions(bluetoothInput: true, mixing: true).contains(.allowBluetoothHFP))
+        XCTAssertTrue(UnifiedAudioEngine.categoryOptions(bluetoothInput: true).contains(.allowBluetoothHFP))
     }
 
     @MainActor
@@ -135,8 +135,7 @@ final class AudioInputPortNameTests: XCTestCase {
                 immediate: immediate, voiceNotesRunning: true, foreground: false, usesBluetoothInput: true),
                 .restoreStandby(forVoiceNote: true))
             XCTAssertEqual(WarmEngineAction.afterDictation(
-                immediate: immediate, voiceNotesRunning: false, foreground: false, usesBluetoothInput: true),
-                immediate ? .release : .rewarmOnBuiltInMicrophone)
+                immediate: immediate, voiceNotesRunning: false, foreground: false, usesBluetoothInput: true), .release)
             XCTAssertEqual(WarmEngineAction.afterDictation(
                 immediate: immediate, voiceNotesRunning: true, foreground: false, usesBluetoothInput: false), .keep)
             XCTAssertEqual(WarmEngineAction.afterDictation(

@@ -8,16 +8,29 @@
 import UIKit
 import DictusCore
 
+enum WarmEngineAction: Equatable {
+    case keep, restoreStandby(forVoiceNote: Bool), release
+
+    static func afterDictation(
+        immediate: Bool, voiceNotesRunning: Bool, foreground: Bool,
+        usesBluetoothInput: Bool = false, preparingMicrophone: Bool = false
+    ) -> Self {
+        guard !preparingMicrophone else { return .keep }
+        if voiceNotesRunning {
+            return foreground || usesBluetoothInput ? .restoreStandby(forVoiceNote: true) : .keep
+        }
+        if usesBluetoothInput && !foreground { return .release }
+        return immediate ? .release : .restoreStandby(forVoiceNote: false)
+    }
+}
+
 extension DictationCoordinator {
 
     /// A dropped start may exit without publishing a status. Never clear a newer start.
-    ///
-    /// A newer request can also take over and stop there, because it found the engine stopped
-    /// mid-switch. Nobody else then owns the Bluetooth session, so it is given back too (#1327).
     func finishMicrophonePreparation(_ session: Int) {
         guard preparingMicrophoneFor == session else { return }
         preparingMicrophoneFor = nil
-        if session == dictationGeneration || usesBluetoothInput { releaseWarmStateIfImmediate(after: "startDropped") }
+        if session == dictationGeneration { releaseWarmStateIfImmediate(after: "startDropped") }
     }
 
     /// The user changed the inactivity timeout in Settings: the warm engine takes the
@@ -26,29 +39,6 @@ extension DictationCoordinator {
         applyIdleTimeoutChangeToEngine()
         releaseWarmStateIfImmediate(after: "settingChanged")
     }
-
-    /// The user picked another microphone in Settings: a warm engine takes that choice's way of
-    /// sharing the sound with music now. Its next start may come from the background, where iOS
-    /// refuses the change (#1327). While a dictation or a voice note still needs the engine, the
-    /// choice waits for it to be free.
-    func microphoneChoiceDidChange() {
-        Self.pendingMicrophoneChange.choiceChanged()
-        applyPendingMicrophoneChoice()
-    }
-
-    /// Asked again whenever a piece of work that held the engine ends, and at each return to
-    /// the foreground, the only place iOS allows the change.
-    func applyPendingMicrophoneChoice() {
-        let engineIsFree = !DictationSessionLivenessPolicy.isActive(status) && polishHandoffSession == nil
-            && preparingMicrophoneFor != dictationGeneration && !VoiceNoteProcessor.shared.isRunning
-        guard Self.pendingMicrophoneChange.takeIfDue(
-            engineIsFree: engineIsFree, foreground: UIApplication.shared.applicationState == .active) else { return }
-        applyMicrophoneChoiceToEngine()
-    }
-
-    /// Static because an extension cannot add a stored property and the coordinator is the
-    /// process-wide `shared`, the same reason as `keyboardRequestOfSession`.
-    private(set) static var pendingMicrophoneChange = PendingMicrophoneChange()
 
     /// Release the warm engine as soon as nothing needs it, when the timeout is
     /// Immediately (#380 decision 2).
@@ -60,8 +50,7 @@ extension DictationCoordinator {
     /// that, and from the keyboard the warm engine is what keeps Dictus running in
     /// the background while they do (`WarmEngineTimeoutOption.idleTimerInterval`).
     ///
-    /// After a Bluetooth dictation the engine goes back to the built-in microphone once the
-    /// hand-off ends, so the music returns and the next keyboard tap starts warm (#1327).
+    /// Restore standby in front or release HFP in the background once the hand-off ends.
     func releaseWarmStateIfImmediate(after event: String) {
         guard !DictationSessionLivenessPolicy.isActive(status), polishHandoffSession == nil else { return }
         switch WarmEngineAction.afterDictation(
@@ -71,13 +60,11 @@ extension DictationCoordinator {
             usesBluetoothInput: usesBluetoothInput,
             preparingMicrophone: preparingMicrophoneFor == dictationGeneration
         ) {
-        case .keep: break
+        case .keep: return
         case .restoreStandby(let forVoiceNote): leaveBluetoothInput(after: event, forVoiceNote: forVoiceNote)
-        case .rewarmOnBuiltInMicrophone: rewarmOnBuiltInMicrophone(after: event)
         case .release:
             let reason = usesBluetoothInput ? "bluetoothInput" : "immediately"
             releaseWarmEngine(reason: "\(reason)-\(event)")
         }
-        applyPendingMicrophoneChoice()
     }
 }
