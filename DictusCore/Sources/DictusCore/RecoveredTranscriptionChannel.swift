@@ -34,11 +34,8 @@ public enum RecoveredTranscriptionChannel {
     public static func note(_ ending: PolishedTextChannel.Ending,
                             in defaults: UserDefaults = AppGroup.defaults,
                             now: Date = Date()) {
-        guard case .refused(let text) = ending, !text.isEmpty else { return }
-        defaults.set(text, forKey: SharedKeys.recoveredTranscription)
-        defaults.set(now.timeIntervalSince1970, forKey: SharedKeys.recoveredTranscriptionStoredAt)
-        defaults.removeObject(forKey: SharedKeys.recoveredTranscriptionUnappliedMode)
-        defaults.synchronize()
+        guard case .refused(let text) = ending else { return }
+        store(text, unappliedMode: nil, in: defaults, now: now)
     }
 
     /// Record a claimed dictation that ended with nothing typed: expired, or withdrawn (#933).
@@ -51,35 +48,81 @@ public enum RecoveredTranscriptionChannel {
                             now: Date = Date()) {
         switch pending.recovery {
         case .insert(let text):
-            note(.refused(text), in: defaults, now: now)
+            store(text, unappliedMode: nil, in: defaults, now: now)
         case .refuse(let mode):
-            note(.refused(pending.raw), in: defaults, now: now)
-            defaults.set([mode.id, mode.displayName], forKey: SharedKeys.recoveredTranscriptionUnappliedMode)
-            defaults.synchronize()
+            store(pending.raw, unappliedMode: mode, in: defaults, now: now)
         }
+    }
+
+    /// Everything about the waiting text, from one read of the App Group.
+    public struct Waiting {
+        public let text: String
+        /// Nil for a text stored before the paste pill existed.
+        let storedAt: TimeInterval?
+        /// The Smart Mode the text was dictated for and did not go through.
+        public let unappliedMode: (identifier: String, displayName: String)?
+    }
+
+    private enum Field {
+        static let text = "text"
+        static let storedAt = "storedAt"
+        static let modeIdentifier = "modeIdentifier"
+        static let modeName = "modeName"
+    }
+
+    /// One key, so the other process reads all of it or none: with a key per value, a raw text
+    /// was readable, and pasteable, before the mode it had not gone through (#933).
+    private static func store(_ text: String, unappliedMode mode: SmartMode?, in defaults: UserDefaults, now: Date) {
+        guard !text.isEmpty else { return }
+        var record: [String: Any] = [Field.text: text, Field.storedAt: now.timeIntervalSince1970]
+        if let mode {
+            record[Field.modeIdentifier] = mode.id
+            record[Field.modeName] = mode.displayName
+        }
+        defaults.set(record, forKey: SharedKeys.recoveredTranscriptionRecord)
+        removeOldKeys(in: defaults)
+        defaults.synchronize()
+    }
+
+    /// The record, or what a version before it left in the two old keys.
+    public static func waiting(in defaults: UserDefaults = AppGroup.defaults) -> Waiting? {
+        guard let record = defaults.dictionary(forKey: SharedKeys.recoveredTranscriptionRecord),
+              let text = record[Field.text] as? String else {
+            return defaults.string(forKey: SharedKeys.recoveredTranscription).map {
+                Waiting(text: $0, storedAt: defaults.object(forKey: SharedKeys.recoveredTranscriptionStoredAt) as? Double,
+                        unappliedMode: nil)
+            }
+        }
+        var mode: (String, String)?
+        if let identifier = record[Field.modeIdentifier] as? String {
+            mode = (identifier, record[Field.modeName] as? String ?? identifier)
+        }
+        return Waiting(text: text, storedAt: record[Field.storedAt] as? Double, unappliedMode: mode)
+    }
+
+    private static func removeOldKeys(in defaults: UserDefaults) {
+        defaults.removeObject(forKey: SharedKeys.recoveredTranscription)
+        defaults.removeObject(forKey: SharedKeys.recoveredTranscriptionStoredAt)
     }
 
     /// The Smart Mode the waiting text was dictated for and did not go through, or nil.
     public static func unappliedMode(
         in defaults: UserDefaults = AppGroup.defaults
     ) -> (identifier: String, displayName: String)? {
-        guard current(in: defaults) != nil,
-              let mode = defaults.stringArray(forKey: SharedKeys.recoveredTranscriptionUnappliedMode),
-              mode.count == 2 else { return nil }
-        return (mode[0], mode[1])
+        waiting(in: defaults)?.unappliedMode
     }
 
     /// The text waiting for the user, or nil when there is none.
     public static func current(in defaults: UserDefaults = AppGroup.defaults) -> String? {
-        defaults.string(forKey: SharedKeys.recoveredTranscription)
+        waiting(in: defaults)?.text
     }
 
     /// Drop the pending text. Called when a dictation starts: the banner describes the
     /// previous one, and a new dictation is the user moving on.
     public static func clear(in defaults: UserDefaults = AppGroup.defaults) {
-        defaults.removeObject(forKey: SharedKeys.recoveredTranscription)
-        defaults.removeObject(forKey: SharedKeys.recoveredTranscriptionStoredAt)
-        defaults.removeObject(forKey: SharedKeys.recoveredTranscriptionUnappliedMode)
+        // The record last: while it is there it wins, so no older text shows in between.
+        removeOldKeys(in: defaults)
+        defaults.removeObject(forKey: SharedKeys.recoveredTranscriptionRecord)
         defaults.synchronize()
     }
 
@@ -103,19 +146,24 @@ public enum RecoveredTranscriptionChannel {
     /// `pasteWindow`. A text with no stored time predates the pill and is never offered, nor
     /// is one whose Smart Mode did not run.
     public static func pasteable(in defaults: UserDefaults = AppGroup.defaults, now: Date = Date()) -> String? {
-        guard unappliedMode(in: defaults) == nil,
-              let remaining = remainingPasteTime(in: defaults, now: now), remaining > 0 else { return nil }
-        return current(in: defaults)
+        waiting(in: defaults).flatMap { pasteable($0, now: now) }
+    }
+
+    private static func pasteable(_ waiting: Waiting, now: Date) -> String? {
+        guard waiting.unappliedMode == nil, let remaining = remainingPasteTime(waiting, now: now),
+              remaining > 0 else { return nil }
+        return waiting.text
     }
 
     /// Seconds until the pill expires, nil when no text with a stored time is waiting.
     /// Negative once it has expired.
     public static func remainingPasteTime(in defaults: UserDefaults = AppGroup.defaults,
                                           now: Date = Date()) -> TimeInterval? {
-        guard current(in: defaults) != nil,
-              let storedAt = defaults.object(forKey: SharedKeys.recoveredTranscriptionStoredAt) as? Double
-        else { return nil }
-        return storedAt + pasteWindow - now.timeIntervalSince1970
+        waiting(in: defaults).flatMap { remainingPasteTime($0, now: now) }
+    }
+
+    private static func remainingPasteTime(_ waiting: Waiting, now: Date) -> TimeInterval? {
+        waiting.storedAt.map { $0 + pasteWindow - now.timeIntervalSince1970 }
     }
 
     /// What the keyboard's centre slot offers for the waiting text.
@@ -126,10 +174,9 @@ public enum RecoveredTranscriptionChannel {
     public static func offer(in defaults: UserDefaults = AppGroup.defaults,
                              pastes: Bool,
                              now: Date = Date()) -> RecoveredTranscriptionOffer {
-        if pastes, unappliedMode(in: defaults) == nil {
-            return pasteable(in: defaults, now: now) == nil ? .none : .paste
-        }
-        return current(in: defaults) == nil ? .none : .openInApp
+        guard let waiting = waiting(in: defaults) else { return .none }
+        guard pastes, waiting.unappliedMode == nil else { return .openInApp }
+        return pasteable(waiting, now: now) == nil ? .none : .paste
     }
 }
 

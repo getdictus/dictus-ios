@@ -96,9 +96,9 @@ extension DictationCoordinator {
 
     /// Show the waiting text, with the Smart Mode it did not go through.
     func showWaitingTranscription() {
-        guard let text = RecoveredTranscriptionChannel.current() else { return }
-        lastResult = text
-        unappliedSmartMode = RecoveredTranscriptionChannel.unappliedMode().map {
+        guard let waiting = RecoveredTranscriptionChannel.waiting() else { return }
+        lastResult = waiting.text
+        unappliedSmartMode = waiting.unappliedMode.map {
             SmartMode.localizedDisplayName(identifier: $0.identifier, fallback: $0.displayName)
         }
     }

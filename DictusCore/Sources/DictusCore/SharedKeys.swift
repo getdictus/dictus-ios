@@ -344,17 +344,15 @@ public enum SharedKeys {
     public static let handoffToken = "dictus.handoffToken"
     /// String: the token the keyboard echoes beside `lastPolishedTranscription`.
     public static let lastPolishedHandoffToken = "dictus.lastPolishedHandoffToken"
-    /// String: the text of the last keyboard dictation the document refused, until the
-    /// user opens it in DictusApp or starts another dictation (#860). Read and written
-    /// only through `RecoveredTranscriptionChannel`; the keyboard's banner is drawn
-    /// from it.
+    /// Dictionary: the text of the last keyboard dictation the document refused, when it was
+    /// stored, and the Smart Mode it did not go through, until the user opens it in DictusApp
+    /// or starts another dictation (#860, #933). Read and written only through
+    /// `RecoveredTranscriptionChannel`; the keyboard's banner is drawn from it.
+    public static let recoveredTranscriptionRecord = "dictus.recoveredTranscriptionRecord"
+    /// String, and Double in seconds since 1970: the same text and its time as written before
+    /// `recoveredTranscriptionRecord`. Still read, never written.
     public static let recoveredTranscription = "dictus.recoveredTranscription"
-    /// Double, seconds since 1970: when `recoveredTranscription` was stored. The paste
-    /// pill's ten minutes run from it (#881).
     public static let recoveredTranscriptionStoredAt = "dictus.recoveredTranscriptionStoredAt"
-    /// [String], identifier then display name: the Smart Mode that was armed for
-    /// `recoveredTranscription` and never ran (#933). Absent for a plain dictation.
-    public static let recoveredTranscriptionUnappliedMode = "dictus.recoveredTranscriptionUnappliedMode"
 
     // MARK: - Smart Modes (issue #79)
     /// String: identifier of the armed Smart Mode, or absent for Normal. Sticky —

@@ -18,12 +18,13 @@ struct FailedRecordingsCard: View {
 
     var body: some View {
         if !store.recordings.isEmpty { recordingsCard }
-        if !shownTexts.isEmpty { textsCard }
+        if !Self.shown(store.texts).isEmpty { textsCard }
     }
 
-    /// Without the one Home's last transcription card already shows.
-    private var shownTexts: [RecoveredText] {
-        store.texts.filter { !$0.text.isEmpty && $0.text != coordinator.lastResult }
+    /// Every text there is to read, also one Home's last transcription card shows: that card
+    /// has no trash, and two dictations can hold the same words.
+    static func shown(_ texts: [RecoveredText]) -> [RecoveredText] {
+        texts.filter { !$0.text.isEmpty }
     }
 
     private var recordingsCard: some View {
@@ -51,7 +52,7 @@ struct FailedRecordingsCard: View {
             Text("Recovered dictation",
                  comment: "Home card title (#933): the text of a dictation that failed and that a second try transcribed.")
                 .font(.dictusSubheading)
-            ForEach(shownTexts) { text in
+            ForEach(Self.shown(store.texts)) { text in
                 row(text)
                 undeletedNotice(text.id)
             }

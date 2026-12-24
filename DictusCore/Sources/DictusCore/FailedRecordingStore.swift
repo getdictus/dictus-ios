@@ -1,5 +1,6 @@
 // DictusCore/Sources/DictusCore/FailedRecordingStore.swift
 // The audio of dictations whose transcription failed, kept so the user can retry (#933).
+import Darwin
 import Foundation
 
 /// One recording waiting for a retry.
@@ -59,52 +60,73 @@ public final class FailedRecordingStore: ObservableObject {
     public var isEmpty: Bool { recordings.isEmpty && texts.isEmpty }
 
     private let directory: URL?
+    /// Gives a finished file its final name. A parameter for the tests only.
+    private let move: (URL, URL) throws -> Void
 
-    public init(directory: URL?) {
+    /// What a file is called until it is complete: never listed, and deleted at launch.
+    private nonisolated static let unfinishedExtension = "tmp"
+
+    public convenience init(directory: URL?) {
+        self.init(directory: directory, move: Self.rename)
+    }
+
+    init(directory: URL?, move: @escaping (URL, URL) throws -> Void) {
         self.directory = directory
+        self.move = move
+        deleteUnfinished()
         reload()
-        // The app killed mid-write, or a file that would not go: back under the cap.
-        makeRoom(for: .infinity, upTo: Self.maxCount)
+        // The app killed between a new entry and its eviction, or a file that would not go:
+        // back under the cap.
+        evictRecordings(upTo: .infinity)
+        evictTexts()
     }
 
     /// Write a recording (16 kHz mono) to disk. Returns it, or nil when it is not there to retry.
     ///
-    /// At `maxCount` the shortest goes, not the oldest: after a long dictation fails, the
-    /// next failures are the user's short tests, and those must not push it out. It goes
-    /// before the write, so the cap holds even when a file cannot be removed.
+    /// Past `maxCount` the shortest goes, not the oldest: after a long dictation fails, the
+    /// next failures are the user's short tests, and those must not push it out. It goes once
+    /// the new one is safe, so a write that fails loses nothing; when none can go, the new one
+    /// does, and the cap holds.
     @discardableResult
     public func keep(_ samples: [Float], now: Date = Date()) -> FailedRecording? {
         let seconds = Double(samples.count) / Double(PCM16Wave.sampleRate)
-        guard !samples.isEmpty, reload(), makeRoom(for: seconds, upTo: Self.maxCount - 1) else { return nil }
         let name = "\(UUID().uuidString).wav"
-        guard write(PCM16Wave.encode(samples), to: name, now: now) else { return nil }
+        guard !samples.isEmpty, reload(), write(PCM16Wave.encode(samples), to: name, now: now) else { return nil }
+        evictRecordings(upTo: seconds, sparing: name)
+        if recordings.count > Self.maxCount { delete(name) }
         return recordings.first { $0.id == name }
     }
 
     /// Write the text a retry of `recording` gave. Returns whether it is on disk: only then
     /// may the recording go.
     public func keepText(_ text: String, of recording: FailedRecording.ID, now: Date = Date()) -> Bool {
-        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, reload() else { return false }
         let name = (recording as NSString).deletingPathExtension + ".txt"
-        for old in texts.reversed() where texts.count >= Self.maxCount && old.id != name { delete(old.id) }
-        guard texts.count < Self.maxCount || texts.contains(where: { $0.id == name }) else { return false }
-        return write(Data(text.utf8), to: name, now: now)
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, reload(),
+              write(Data(text.utf8), to: name, now: now) else { return false }
+        evictTexts(sparing: name)
+        if texts.count > Self.maxCount { delete(name) }
+        return texts.contains { $0.id == name }
     }
 
     /// Delete recordings no longer than `seconds`, shortest first and the oldest of equals,
-    /// until `count` are left. Returns false when it could not.
-    @discardableResult
-    private func makeRoom(for seconds: Double, upTo count: Int) -> Bool {
-        let candidates = recordings.filter { $0.durationSeconds <= seconds }.sorted {
+    /// until the cap is met. One that cannot be deleted leaves its turn to the next.
+    private func evictRecordings(upTo seconds: Double, sparing kept: FailedRecording.ID? = nil) {
+        let candidates = recordings.filter { $0.id != kept && $0.durationSeconds <= seconds }.sorted {
             ($0.durationSeconds, $0.recordedAt) < ($1.durationSeconds, $1.recordedAt)
         }
-        for candidate in candidates where recordings.count > count { delete(candidate.id) }
-        return recordings.count <= count
+        for candidate in candidates where recordings.count > Self.maxCount { delete(candidate.id) }
     }
 
+    /// The same for the texts, oldest first.
+    private func evictTexts(sparing kept: RecoveredText.ID? = nil) {
+        for old in texts.reversed() where texts.count > Self.maxCount && old.id != kept { delete(old.id) }
+    }
+
+    /// Write under a temporary name in the same folder, then rename: an entry is listed whole
+    /// or not at all. On a failure the temporary file goes and nothing else has changed.
     private func write(_ data: Data, to name: String, now: Date) -> Bool {
         guard var folder = directory else { return false }
-        let url = folder.appendingPathComponent(name)
+        let unfinished = folder.appendingPathComponent(name).appendingPathExtension(Self.unfinishedExtension)
         defer { reload() }
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -112,17 +134,34 @@ public final class FailedRecordingStore: ObservableObject {
             var excluded = URLResourceValues()
             excluded.isExcludedFromBackup = true
             try folder.setResourceValues(excluded)
-            try data.write(to: url, options: .atomic)
+            // Not `.atomic`, which would leave a temporary file of its own naming behind.
+            try data.write(to: unfinished)
             // The entry's date is its file's.
-            try FileManager.default.setAttributes([.modificationDate: now], ofItemAtPath: url.path)
+            try FileManager.default.setAttributes([.modificationDate: now], ofItemAtPath: unfinished.path)
+            try move(unfinished, folder.appendingPathComponent(name))
             return true
         } catch {
-            try? FileManager.default.removeItem(at: url)
             PersistentLog.log(.diagnosticProbe(
                 component: "FailedRecording", instanceID: "store", action: "keepFailed",
                 details: LoggedError.domainAndCode(error)))
+            _ = remove(unfinished)
             return false
         }
+    }
+
+    /// `rename(2)` and not `moveItem`, which refuses a name in use: a second retry of the same
+    /// recording replaces its text in one step.
+    private nonisolated static func rename(_ source: URL, _ destination: URL) throws {
+        guard Darwin.rename(source.path, destination.path) == 0 else {
+            throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno))
+        }
+    }
+
+    /// The temporary files of an app killed while writing.
+    private func deleteUnfinished() {
+        guard let directory, let files = try? FileManager.default.contentsOfDirectory(
+            at: directory, includingPropertiesForKeys: nil) else { return }
+        for file in files where file.pathExtension == Self.unfinishedExtension { _ = remove(file) }
     }
 
     /// The audio of a kept recording.

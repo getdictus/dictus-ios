@@ -122,4 +122,63 @@ final class RecoveredTranscriptionChannelTests: XCTestCase {
         XCTAssertEqual(pending.recovery, .insert(RecoveredTranscriptionChannel.pasteable(in: defaults) ?? ""))
         XCTAssertNil(RecoveredTranscriptionChannel.unappliedMode(in: defaults))
     }
+
+    /// What another process could read after each single write: never a pasteable raw.
+    func testNoStateBetweenTwoWritesOffersTheRawOfASmartMode() throws {
+        let mode = try XCTUnwrap(SmartModeCatalogue.builtIns.first)
+        let watched = try XCTUnwrap(WatchedDefaults(suiteName: suiteName))
+        RecoveredTranscriptionChannel.note(.refused("La précédente."), in: watched)
+        watched.offers = []
+
+        RecoveredTranscriptionChannel.note(unfinished: unfinished(mode), in: watched)
+
+        XCTAssertFalse(watched.offers.isEmpty)
+        XCTAssertFalse(watched.offers.contains("Bonjour à tous."), "\(watched.offers)")
+    }
+
+    /// A text left by the version before the single key.
+    func testTheOldKeysAreStillReadAndTheRecordWinsOverThem() {
+        let storedAt = Date(timeIntervalSince1970: 1_800_000_000)
+        func leaveOldKeys() {
+            defaults.set("L'ancienne.", forKey: SharedKeys.recoveredTranscription)
+            defaults.set(storedAt.timeIntervalSince1970, forKey: SharedKeys.recoveredTranscriptionStoredAt)
+        }
+        leaveOldKeys()
+        XCTAssertEqual(RecoveredTranscriptionChannel.current(in: defaults), "L'ancienne.")
+        XCTAssertEqual(RecoveredTranscriptionChannel.pasteable(in: defaults, now: storedAt), "L'ancienne.")
+        XCTAssertEqual(RecoveredTranscriptionChannel.offer(in: defaults, pastes: true, now: storedAt), .paste)
+
+        RecoveredTranscriptionChannel.note(.refused("La nouvelle."), in: defaults, now: storedAt)
+        leaveOldKeys()
+        XCTAssertEqual(RecoveredTranscriptionChannel.current(in: defaults), "La nouvelle.")
+
+        RecoveredTranscriptionChannel.clear(in: defaults)
+        XCTAssertNil(RecoveredTranscriptionChannel.current(in: defaults))
+        for key in [SharedKeys.recoveredTranscriptionRecord, SharedKeys.recoveredTranscription,
+                    SharedKeys.recoveredTranscriptionStoredAt] {
+            XCTAssertNil(defaults.object(forKey: key), key)
+        }
+    }
+}
+
+/// Asks what the keyboard would paste after every write.
+private final class WatchedDefaults: UserDefaults {
+    var offers: [String?] = []
+
+    private func look() { offers.append(RecoveredTranscriptionChannel.pasteable(in: self)) }
+
+    override func set(_ value: Any?, forKey defaultName: String) {
+        super.set(value, forKey: defaultName)
+        look()
+    }
+
+    override func set(_ value: Double, forKey defaultName: String) {
+        super.set(value, forKey: defaultName)
+        look()
+    }
+
+    override func removeObject(forKey defaultName: String) {
+        super.removeObject(forKey: defaultName)
+        look()
+    }
 }

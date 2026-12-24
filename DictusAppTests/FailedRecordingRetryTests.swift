@@ -243,4 +243,17 @@ final class FailedRecordingRetryTests: XCTestCase {
         XCTAssertEqual(store.recordings, [recording])
         XCTAssertEqual(store.undeleted, [recording.id])
     }
+
+    /// Home's last transcription card has no trash: the row that does must stay reachable.
+    func testARecoveryWithTheWordsOfTheLastTranscriptionStaysDeletable() {
+        XCTAssertTrue(store.keepText("Bonjour.", of: "a.wav"))
+        XCTAssertTrue(store.keepText("Bonjour.", of: "b.wav"))
+        coordinator.lastResult = "Bonjour."
+        XCTAssertEqual(Set(FailedRecordingsCard.shown(store.texts).map(\.id)), ["a.txt", "b.txt"])
+
+        store.delete("a.txt")
+        XCTAssertEqual(FailedRecordingsCard.shown(store.texts).map(\.id), ["b.txt"])
+        store.delete("b.txt")
+        XCTAssertTrue(FailedRecordingsCard.shown(store.texts).isEmpty)
+    }
 }

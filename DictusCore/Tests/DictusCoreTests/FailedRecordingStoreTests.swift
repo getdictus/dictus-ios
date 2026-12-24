@@ -1,5 +1,6 @@
 // DictusCore/Tests/DictusCoreTests/FailedRecordingStoreTests.swift
 // The audio of a failed dictation survives until it is retried, deleted or expired (#933).
+import Darwin
 import XCTest
 @testable import DictusCore
 
@@ -215,5 +216,139 @@ final class FailedRecordingStoreTests: XCTestCase {
         for text in store.texts { try makeUndeletable(text.id) }
         XCTAssertFalse(store.keepText("7", of: "7.wav"))
         XCTAssertEqual(store.texts.count, FailedRecordingStore.maxCount)
+    }
+
+    // MARK: - Nothing old goes before the new one is safe
+
+    /// Writes past `bytes` fail for the length of `body`, as they do on a full disk, while
+    /// deletions still work.
+    private func withWritesFailing(past bytes: rlim_t, _ body: () -> Void) {
+        var limit = rlimit()
+        getrlimit(RLIMIT_FSIZE, &limit)
+        let previous = limit
+        let handler = signal(SIGXFSZ, SIG_IGN)
+        limit.rlim_cur = bytes
+        setrlimit(RLIMIT_FSIZE, &limit)
+        body()
+        var restored = previous
+        setrlimit(RLIMIT_FSIZE, &restored)
+        signal(SIGXFSZ, handler)
+    }
+
+    private func fileNames() throws -> [String] {
+        try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted()
+    }
+
+    private func storeAtTheCap() -> FailedRecordingStore {
+        let store = FailedRecordingStore(directory: directory)
+        let start = Date().addingTimeInterval(-60)
+        for index in 0..<FailedRecordingStore.maxCount {
+            store.keep(seconds(1), now: start.addingTimeInterval(Double(index)))
+            XCTAssertTrue(store.keepText("\(index)", of: "\(index).wav", now: start.addingTimeInterval(Double(index))))
+        }
+        return store
+    }
+
+    func testAWriteThatFailsAtTheCapLosesNoOldEntry() throws {
+        let store = storeAtTheCap()
+        let before = try fileNames()
+
+        withWritesFailing(past: 4_000_000) {
+            XCTAssertNil(store.keep(seconds(150)))
+            XCTAssertFalse(store.keepText(String(repeating: "a", count: 5_000_000), of: "new.wav"))
+        }
+
+        XCTAssertEqual(try fileNames(), before)
+        XCTAssertEqual(store.recordings.count, FailedRecordingStore.maxCount)
+        XCTAssertEqual(store.texts.count, FailedRecordingStore.maxCount)
+    }
+
+    /// A folder already has the final name: the file cannot be moved there.
+    func testATextThatCannotTakeItsNameAtTheCapLosesNoOldText() throws {
+        let store = storeAtTheCap()
+        try FileManager.default.createDirectory(
+            at: directory.appendingPathComponent("new.txt/inside"), withIntermediateDirectories: true)
+        let before = try fileNames()
+
+        XCTAssertFalse(store.keepText("new", of: "new.wav"))
+
+        XCTAssertEqual(try fileNames(), before)
+        XCTAssertEqual(store.texts.map(\.text), ["4", "3", "2", "1", "0"])
+    }
+
+    func testARenameThatFailsAtTheCapLosesNoOldEntryAndLeavesNoFile() throws {
+        _ = storeAtTheCap()
+        let before = try fileNames()
+        let store = FailedRecordingStore(directory: directory) { _, _ in throw CocoaError(.fileWriteUnknown) }
+
+        XCTAssertNil(store.keep(seconds(3)))
+        XCTAssertFalse(store.keepText("new", of: "new.wav"))
+
+        XCTAssertEqual(try fileNames(), before)
+        XCTAssertEqual(store.recordings.count, FailedRecordingStore.maxCount)
+        XCTAssertEqual(store.texts.count, FailedRecordingStore.maxCount)
+    }
+
+    /// The old entries are all there when the new one takes its name.
+    func testTheEvictionComesAfterTheRename() throws {
+        _ = storeAtTheCap()
+        var filesAtTheRename: [Int] = []
+        let folder = try XCTUnwrap(directory)
+        let store = FailedRecordingStore(directory: folder) { source, destination in
+            let kept = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+            filesAtTheRename.append(kept.filter { $0.hasSuffix("." + destination.pathExtension) }.count)
+            try FileManager.default.moveItem(at: source, to: destination)
+        }
+
+        XCTAssertNotNil(store.keep(seconds(3)))
+        XCTAssertTrue(store.keepText("new", of: "new.wav"))
+
+        XCTAssertEqual(filesAtTheRename, [FailedRecordingStore.maxCount, FailedRecordingStore.maxCount])
+        XCTAssertEqual(store.recordings.count, FailedRecordingStore.maxCount)
+        XCTAssertEqual(store.texts.map(\.text), ["new", "4", "3", "2", "1"])
+    }
+
+    /// The app killed while writing: never an entry, gone at the next launch or clear.
+    func testALeftoverTemporaryFileIsNeverListedAndIsCleaned() throws {
+        let store = FailedRecordingStore(directory: directory)
+        store.keep(seconds(1))
+        let kept = try fileNames()
+        func leaveUnfinishedFiles() throws {
+            for name in ["a.wav.tmp", "b.txt.tmp"] {
+                try Data("half".utf8).write(to: directory.appendingPathComponent(name))
+            }
+        }
+
+        try leaveUnfinishedFiles()
+        store.deleteExpired()
+        XCTAssertEqual(store.recordings.count, 1)
+        XCTAssertTrue(store.texts.isEmpty)
+
+        let relaunched = FailedRecordingStore(directory: directory)
+        XCTAssertEqual(try fileNames(), kept)
+        XCTAssertEqual(relaunched.recordings.count, 1)
+
+        try leaveUnfinishedFiles()
+        XCTAssertTrue(relaunched.deleteAll())
+        XCTAssertFalse(FileManager.default.fileExists(atPath: directory.path))
+    }
+
+    /// The app killed between a new text and the eviction of the oldest.
+    func testTextsOverTheCapAreBroughtBackWhenTheStoreOpens() throws {
+        _ = storeAtTheCap()
+        try Data("new".utf8).write(to: directory.appendingPathComponent("new.txt"))
+
+        XCTAssertEqual(FailedRecordingStore(directory: directory).texts.map(\.text), ["new", "4", "3", "2", "1"])
+    }
+
+    func testTwoTextsWithTheSameWordsAreDeletedOneByOne() {
+        let store = FailedRecordingStore(directory: directory)
+        XCTAssertTrue(store.keepText("Bonjour.", of: "a.wav"))
+        XCTAssertTrue(store.keepText("Bonjour.", of: "b.wav"))
+
+        XCTAssertTrue(store.delete("a.txt"))
+        XCTAssertEqual(store.texts.map(\.id), ["b.txt"])
+        XCTAssertTrue(store.delete("b.txt"))
+        XCTAssertTrue(store.texts.isEmpty)
     }
 }
