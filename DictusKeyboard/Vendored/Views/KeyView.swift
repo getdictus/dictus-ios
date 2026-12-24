@@ -68,7 +68,7 @@ final class KeyView: UIView {
     var percentageAlternative: CGFloat = 0.0 {
         didSet {
             // The flick brings the upper symbol down to the keycap's centre (#1354).
-            swipeLayoutConstraint?.constant = contentView.bounds.height * Self.twoSymbolOffset * percentageAlternative
+            swipeLayoutConstraint?.constant = contentView.bounds.height * twoSymbolOffset * percentageAlternative
 
             if isSwipeKey {
                 let fontSizeDelta = fontSize - theme.modifierKeyFontSize
@@ -150,8 +150,12 @@ final class KeyView: UIView {
     private var twoSymbolFontSize: CGFloat { (theme.capitalKeyFont.pointSize * 0.9).rounded() }
 
     /// How far each symbol of a two-symbol key sits from the keycap's centre, in keycap heights:
-    /// measured on Apple's iPad mini, both ways up (#1354).
-    private static let twoSymbolOffset: CGFloat = 0.135
+    /// measured on Apple's iPad mini, both ways up (#1354), and on its 13" (#1355), whose
+    /// number row stacks « 2 » over « é »: any closer and the accent runs into the digit.
+    private var twoSymbolOffset: CGFloat {
+        guard let screen = device.padScreenSize else { return 0.135 }
+        return PadKeyboardSize.forScreen(screen) == .thirteenInch ? 0.22 : 0.135
+    }
 
     /// Centres `symbol` above (negative) or below the centre of `container`.
     private func centre(_ symbol: UILabel, in container: UIView, offset: CGFloat) -> NSLayoutConstraint {
@@ -203,8 +207,8 @@ final class KeyView: UIView {
         let yConstant = labelYOffset(on: page)
 
         if let alternateLabel = self.alternateLabel {
-            swipeLayoutConstraint = centre(alternateLabel, in: labelContainer, offset: -Self.twoSymbolOffset).enable()
-            centre(label, in: labelContainer, offset: Self.twoSymbolOffset).enable()
+            swipeLayoutConstraint = centre(alternateLabel, in: labelContainer, offset: -twoSymbolOffset).enable()
+            centre(label, in: labelContainer, offset: twoSymbolOffset).enable()
 
             alternateLabel.centerXAnchor.constraint(equalTo: labelContainer.centerXAnchor).enable()
             alternateLabel.widthAnchor.constraint(equalTo: labelContainer.widthAnchor, multiplier: 1.0, constant: -4.0).enable()
