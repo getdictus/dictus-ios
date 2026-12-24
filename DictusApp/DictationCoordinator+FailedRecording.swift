@@ -89,8 +89,7 @@ extension DictationCoordinator {
             return
         }
         // As the keyboard does with one it finds expired itself (#933).
-        guard PendingDictationChannel.conclude(pending) else { return }
-        RecoveredTranscriptionChannel.note(unfinished: pending)
+        guard PendingDictationChannel.offerUnfinished(pending) else { return }
         PersistentLog.log(.polishHandoff(step: "swept", outcome: "expired", chars: pending.raw.count))
     }
 

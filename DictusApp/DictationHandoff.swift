@@ -646,8 +646,7 @@ extension DictationCoordinator {
         // the other is the launch sweep. Both are the app concluding something the
         // keyboard did not, so both offer the text: the keyboard will not (#933). Also
         // before the idle post, for the same reason.
-        let withdrawn = pending.map { PendingDictationChannel.conclude($0) } ?? false
-        if withdrawn, let pending { RecoveredTranscriptionChannel.note(unfinished: pending) }
+        let withdrawn = pending.map { PendingDictationChannel.offerUnfinished($0) } ?? false
         if PolishHandoffConclusion.returnsToIdle(from: status) {
             updateStatus(.idle)
         }

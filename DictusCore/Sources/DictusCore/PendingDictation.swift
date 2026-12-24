@@ -283,8 +283,9 @@ public struct PendingDictation: Codable, Equatable, Sendable {
 /// must therefore also withdraw its right to be typed.
 ///
 /// **Whoever ends it says where the text went, and nobody else does (#933).** Every ending
-/// goes through `conclude(_:)`; the one it answers `true` types the text or offers it, and
-/// a generation that comes back to `false` touches nothing.
+/// goes through `conclude(_:)`, or `offerUnfinished(_:)` in DictusApp; the one it answers
+/// `true` types the text or offers it, and a generation that comes back to `false` touches
+/// nothing.
 public enum PendingDictationChannel {
 
     public static var current: PendingDictation? { current(in: AppGroup.defaults) }
@@ -322,7 +323,30 @@ public enum PendingDictationChannel {
         return true
     }
 
-    private static func createMarker(of pending: PendingDictation, in container: URL?) -> Bool {
+    /// DictusApp's ending: take the right to end this dictation and offer its text.
+    ///
+    /// The record goes last. DictusApp killed anywhere before that leaves it behind with
+    /// DictusApp's own marker, and its next launch comes here again and finishes. A keyboard's
+    /// marker stays final: the keyboard may have typed the text.
+    ///
+    /// Main thread only: a second call for the same record means the first process died.
+    public static func offerUnfinished(_ pending: PendingDictation,
+                                       in defaults: UserDefaults = AppGroup.defaults,
+                                       container: URL? = AppGroup.containerURL) -> Bool {
+        guard current(in: defaults) == pending,
+              createMarker(of: pending, in: container, permissions: appMarker) else { return false }
+        RecoveredTranscriptionChannel.note(unfinished: pending, in: defaults)
+        clear(in: defaults)
+        return true
+    }
+
+    /// Whose marker it is, said by its permissions: the kernel sets them as it creates the
+    /// file, where a name written inside could be cut off by the same kill.
+    private static let keyboardMarker: mode_t = 0o600
+    private static let appMarker: mode_t = 0o400
+
+    private static func createMarker(of pending: PendingDictation, in container: URL?,
+                                     permissions: mode_t = keyboardMarker) -> Bool {
         guard let folder = container?.appendingPathComponent("DictationEndings", isDirectory: true) else { return true }
         let files = FileManager.default
         try? files.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -333,9 +357,14 @@ public enum PendingDictationChannel {
             try? files.removeItem(at: old)
         }
         let marker = folder.appendingPathComponent(String(pending.claimedAt.bitPattern, radix: 16))
-        let descriptor = open(marker.path, O_CREAT | O_EXCL | O_WRONLY, 0o600)
-        // Any other error, a full disk say, must not cost the user the text.
-        guard descriptor >= 0 else { return errno != EEXIST }
+        let descriptor = open(marker.path, O_CREAT | O_EXCL | O_WRONLY, permissions)
+        guard descriptor >= 0 else {
+            // Any other error, a full disk say, must not cost the user the text.
+            guard errno == EEXIST else { return true }
+            var existing = stat()
+            return permissions == appMarker && stat(marker.path, &existing) == 0
+                && existing.st_mode & 0o777 == appMarker
+        }
         close(descriptor)
         return true
     }

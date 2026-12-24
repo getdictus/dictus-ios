@@ -166,6 +166,50 @@ final class FailedRecordingRetryTests: XCTestCase {
         )
     }
 
+    /// What the passes of `stopDictation` make of the engine's words (#80, #1068, #1376).
+    private var processed: DictationTranscript {
+        DictationTranscript.corrected("Euh, j'ai vingt-trois euros, euh, demain.")
+            .withSpokenNumbers(languageCode: "fr")
+            .withoutHesitations(languageCode: "fr")
+    }
+
+    /// A retry goes through `stopDictation`, and what it leaves on disk is that text, not the
+    /// engine's.
+    func testTheTextKeptForARetryIsTheOneAfterThePasses() throws {
+        ProFeatureSwitches.shared.set(.history, isOn: false)
+        coordinator.dictationRun = DictationRun(retrying: try XCTUnwrap(store.keep(speech)).id)
+        XCTAssertNotNil(processed.engineRaw)
+
+        coordinator.finishInApp(
+            outcome: PolishOutcome(text: processed.text), transcript: processed, languagePolicy: policy,
+            audioDuration: 3, session: coordinator.dictationGeneration)
+
+        let kept = try XCTUnwrap(store.texts.first?.text)
+        XCTAssertTrue(kept.contains("23"), kept)
+        XCTAssertFalse(kept.lowercased().contains("euh"), kept)
+    }
+
+    /// The same for a hand-off no keyboard finishes, claimed or not.
+    func testTheTextOfferedAfterAHandOffIsTheOneAfterThePasses() throws {
+        for isClaimed in [true, false] {
+            RecoveredTranscriptionChannel.clear()
+            coordinator.handOffToKeyboard(
+                transcript: processed, languagePolicy: policy, smartMode: SmartModeResolution(mode: nil),
+                audioDuration: 3, session: coordinator.dictationGeneration)
+            let handedOff = try XCTUnwrap(UnclaimedHandoff.waitingRaw())
+            if isClaimed {
+                PendingDictationChannel.store(PendingDictation(
+                    raw: handedOff, policy: policy, recordingDuration: 3, documentIdentifier: nil))
+            }
+
+            coordinator.polishHandoffTimedOut(armedFor: coordinator.dictationGeneration)
+
+            let offered = try XCTUnwrap(RecoveredTranscriptionChannel.current(), "claimed: \(isClaimed)")
+            XCTAssertEqual(offered.trimmingCharacters(in: .whitespaces), processed.text)
+        }
+        UnclaimedHandoff.withdraw()
+    }
+
     private var folder: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("FailedRecordings")
@@ -302,6 +346,20 @@ final class FailedRecordingRetryTests: XCTestCase {
         }
 
         XCTAssertNotNil(RecoveredTranscriptionChannel.pasteable())
+        XCTAssertNil(PendingDictationChannel.current)
+    }
+
+    /// The app died after its marker and before the text; this is the launch that follows.
+    func testALaunchFinishesTheEndingAnEarlierProcessDiedIn() {
+        let pending = pendingLongText(age: 50)
+        PendingDictationChannel.store(pending)
+        coordinator.sweepExpiredPendingDictation()
+        RecoveredTranscriptionChannel.clear()
+        PendingDictationChannel.store(pending)
+
+        coordinator.sweepExpiredPendingDictation()
+
+        XCTAssertEqual(RecoveredTranscriptionChannel.pasteable()?.hasPrefix(pending.raw), true)
         XCTAssertNil(PendingDictationChannel.current)
     }
 

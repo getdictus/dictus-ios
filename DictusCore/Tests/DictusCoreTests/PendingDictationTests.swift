@@ -218,6 +218,78 @@ final class PendingDictationTests: XCTestCase {
         }
     }
 
+    /// DictusApp killed after its marker and before the text: its next launch finishes.
+    func testTheAppFinishesAnEndingItsDeathCutShort() throws {
+        try withAppGroup { defaults, container in
+            let record = pending(documentIdentifier: fieldA)
+            PendingDictationChannel.store(record, in: defaults)
+            XCTAssertTrue(PendingDictationChannel.offerUnfinished(record, in: defaults, container: container))
+            // Only the marker survives, with the record its death left behind.
+            RecoveredTranscriptionChannel.clear(in: defaults)
+            PendingDictationChannel.store(record, in: defaults)
+
+            XCTAssertFalse(PendingDictationChannel.conclude(record, in: defaults, container: container), "the keyboard")
+            XCTAssertTrue(PendingDictationChannel.offerUnfinished(record, in: defaults, container: container))
+
+            XCTAssertNotNil(RecoveredTranscriptionChannel.pasteable(in: defaults))
+            XCTAssertNil(PendingDictationChannel.current(in: defaults))
+        }
+    }
+
+    /// At no moment is the text in neither place, so no death can lose it.
+    func testTheRecordGoesOnlyOnceTheTextIsOffered() throws {
+        try withAppGroup { defaults, container in
+            let record = pending(documentIdentifier: fieldA)
+            PendingDictationChannel.store(record, in: defaults)
+            var changes = 0
+            var inNeither = 0
+            let observer = NotificationCenter.default.addObserver(
+                forName: UserDefaults.didChangeNotification, object: defaults, queue: nil
+            ) { _ in
+                changes += 1
+                if PendingDictationChannel.current(in: defaults) == nil,
+                   RecoveredTranscriptionChannel.current(in: defaults) == nil { inNeither += 1 }
+            }
+            defer { NotificationCenter.default.removeObserver(observer) }
+
+            XCTAssertTrue(PendingDictationChannel.offerUnfinished(record, in: defaults, container: container))
+
+            XCTAssertGreaterThan(changes, 1)
+            XCTAssertEqual(inNeither, 0)
+        }
+    }
+
+    /// The keyboard may have typed the text.
+    func testTheAppNeverTakesOverAnEndingOfTheKeyboard() throws {
+        try withAppGroup { defaults, container in
+            let record = pending(documentIdentifier: fieldA)
+            PendingDictationChannel.store(record, in: defaults)
+            XCTAssertTrue(PendingDictationChannel.conclude(record, in: defaults, container: container))
+            PendingDictationChannel.store(record, in: defaults)
+
+            XCTAssertFalse(PendingDictationChannel.offerUnfinished(record, in: defaults, container: container))
+            XCTAssertNil(RecoveredTranscriptionChannel.current(in: defaults))
+        }
+    }
+
+    /// DictusApp killed after the text and before the record, and the user pastes meanwhile.
+    func testATextPastedBeforeTheNextLaunchIsNotOfferedAgain() throws {
+        try withAppGroup { defaults, container in
+            let record = pending(documentIdentifier: fieldA)
+            PendingDictationChannel.store(record, in: defaults)
+            RecoveredTranscriptionChannel.note(unfinished: record, in: defaults)
+            XCTAssertNotNil(RecoveredTranscriptionChannel.take(in: defaults))
+            XCTAssertNil(PendingDictationChannel.current(in: defaults))
+
+            // Another dictation's record is not this text's to drop.
+            RecoveredTranscriptionChannel.note(unfinished: record, in: defaults)
+            let next = pending(documentIdentifier: fieldA, claimedAt: record.claimedAt + 1)
+            PendingDictationChannel.store(next, in: defaults)
+            RecoveredTranscriptionChannel.clear(in: defaults)
+            XCTAssertEqual(PendingDictationChannel.current(in: defaults), next)
+        }
+    }
+
     /// No container, or no room for a marker: the record decides alone, and no text is lost.
     func testWithoutAMarkerTheRecordStillDecides() throws {
         try withAppGroup { defaults, container in

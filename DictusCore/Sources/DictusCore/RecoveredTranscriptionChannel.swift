@@ -48,9 +48,9 @@ public enum RecoveredTranscriptionChannel {
                             now: Date = Date()) {
         switch pending.recovery {
         case .insert(let text):
-            store(text, unappliedMode: nil, in: defaults, now: now)
+            store(text, unappliedMode: nil, claimedAt: pending.claimedAt, in: defaults, now: now)
         case .refuse(let mode):
-            store(pending.raw, unappliedMode: mode, in: defaults, now: now)
+            store(pending.raw, unappliedMode: mode, claimedAt: pending.claimedAt, in: defaults, now: now)
         }
     }
 
@@ -68,17 +68,21 @@ public enum RecoveredTranscriptionChannel {
         static let storedAt = "storedAt"
         static let modeIdentifier = "modeIdentifier"
         static let modeName = "modeName"
+        /// `PendingDictation.claimedAt` of the unfinished dictation the text comes from.
+        static let claimedAt = "claimedAt"
     }
 
     /// One key, so the other process reads all of it or none: with a key per value, a raw text
     /// was readable, and pasteable, before the mode it had not gone through (#933).
-    private static func store(_ text: String, unappliedMode mode: SmartMode?, in defaults: UserDefaults, now: Date) {
+    private static func store(_ text: String, unappliedMode mode: SmartMode?, claimedAt: TimeInterval? = nil,
+                              in defaults: UserDefaults, now: Date) {
         guard !text.isEmpty else { return }
         var record: [String: Any] = [Field.text: text, Field.storedAt: now.timeIntervalSince1970]
         if let mode {
             record[Field.modeIdentifier] = mode.id
             record[Field.modeName] = mode.displayName
         }
+        record[Field.claimedAt] = claimedAt
         defaults.set(record, forKey: SharedKeys.recoveredTranscriptionRecord)
         removeOldKeys(in: defaults)
         defaults.synchronize()
@@ -120,6 +124,12 @@ public enum RecoveredTranscriptionChannel {
     /// Drop the pending text. Called when a dictation starts: the banner describes the
     /// previous one, and a new dictation is the user moving on.
     public static func clear(in defaults: UserDefaults = AppGroup.defaults) {
+        // DictusApp died between offering this text and dropping the dictation's record: its
+        // next launch would offer again a text the user has had.
+        if let claimedAt = defaults.dictionary(forKey: SharedKeys.recoveredTranscriptionRecord)?[Field.claimedAt] as? Double,
+           PendingDictationChannel.current(in: defaults)?.claimedAt == claimedAt {
+            PendingDictationChannel.clear(in: defaults)
+        }
         // The record last: while it is there it wins, so no older text shows in between.
         removeOldKeys(in: defaults)
         defaults.removeObject(forKey: SharedKeys.recoveredTranscriptionRecord)
