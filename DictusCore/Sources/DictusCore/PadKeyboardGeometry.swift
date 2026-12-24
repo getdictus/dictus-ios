@@ -149,7 +149,6 @@ public struct PadKeyboardGeometry: Equatable, Sendable {
     /// row gap above the first keycaps, and Apple's inset under the last (study, K3, line 213:
     /// "4 × pitch + insets"). The grid is the view under Dictus's 52 pt toolbar; the toolbar
     /// and the 75 pt iPadOS adds come on top of it.
-    ///
     public func gridHeight(rows: Int) -> CGFloat {
         CGFloat(rows) * rowPitch + bottomInset
     }
