@@ -49,7 +49,32 @@
   tatoq en-tatoq2      kept=729->729 fixed=76->76 broken=9->9 missed=12->13 miscorr=13->12
   tatoq en-tatoq3      kept=801->802 fixed=93->94 broken=9->8 missed=13->12 miscorr=9->9
   tatoq en-tatoq4      kept=775->776 fixed=103->103 broken=6->5 missed=11->9 miscorr=15->17
-   {('same', 'mono'): 2, ('BETTER', 'mono'): 2, ('same', 'bil'): 3, ('BETTER', 'bil'): 21, ('WORSE', 'bil'): 1, ('WORSE', 'tatoq'): 3, ('same', 'tatoq'): 21, ('BETTER', 'tatoq'): 8, ('WORSE', 'monoaz'): 1, ('same', 'monoaz'): 1, ('BETTER', 'monoaz'): 1, ('same', 'tatoaz'): 26, ('WORSE', 'tatoaz'): 3, ('BETTER', 'tatoaz'): 11, ('same', 'pair'): 2, ('WORSE', 'pair'): 4, ('BETTER', 'pair'): 1}
+   {('OTHER-WRONG', 'mono'): 1, ('WORSE', 'mono'): 1, ('BETTER', 'mono'): 2, ('OTHER-WRONG', 'bil'): 1, ('BETTER', 'bil'): 21, ('WORSE', 'bil'): 3, ('WORSE', 'tatoq'): 8, ('BETTER', 'tatoq'): 11, ('OTHER-WRONG', 'tatoq'): 13, ('WORSE', 'monoaz'): 2, ('BETTER', 'monoaz'): 1, ('OTHER-WRONG', 'tatoaz'): 25, ('WORSE', 'tatoaz'): 4, ('BETTER', 'tatoaz'): 11, ('OTHER-WRONG', 'pair'): 2, ('WORSE', 'pair'): 4, ('BETTER', 'pair'): 1}
+   WORSE: 22 cases, 19 different typed words
+   BETTER: 47 cases, 35 different typed words
+   OTHER-WRONG: 42 cases, 22 different typed words
+   WORSE|bil|en-r1|bil57|doing|doidn|doidn|dois
+   WORSE|bil|en-r2|bil26|store|stor|stor|story
+   WORSE|bil|en-r2|bil76|lakers|lakers|lakers|lasers
+   WORSE|mono|en-r2|mono26|store|stor|stor|story
+   WORSE|monoaz|en|monoaz14|need|eef|need|set
+   WORSE|monoaz|en-r2|monoaz26|store|stor|stor|story
+   WORSE|pair|en@azerty|14|need|eef|need|set
+   WORSE|pair|mixed-heldout-2@azerty|1|roadmap|roadmap|roadmap|road map
+   WORSE|pair|mixed-heldout@azerty|19|garde|garde|garde|grade
+   WORSE|pair|mixed@azerty|7|je|he|je|he
+   WORSE|tatoaz|en-tato1|tatoaz61|class|clss|class|boss
+   WORSE|tatoaz|en-tato3|tatoaz111|oleg|okeg|oleg|okay
+   WORSE|tatoaz|en-tato3|tatoaz2|sami|sqmi|sami|semi
+   WORSE|tatoaz|en-tato3|tatoaz96|raccoon raccoon|rac pon|rac pon|arc pin
+   WORSE|tatoq|en-tatoq1|tatoq1107|sami|sai|sai|said
+   WORSE|tatoq|en-tatoq1|tatoq123|his|jia|his|jia
+   WORSE|tatoq|en-tatoq1|tatoq188|country|cou|cou|you
+   WORSE|tatoq|en-tatoq1|tatoq199|ziri|iri|iri|irl
+   WORSE|tatoq|en-tatoq4|tatoq419|hijab|jijab|hijab|jonah
+   WORSE|tatoq|en-tatoq4|tatoq45|selective|tive|tive|five
+   WORSE|tatoq|en-tatoq4|tatoq454|sell|sel|sel|del
+   WORSE|tatoq|en-tatoq4|tatoq478|gabor|gabod|gabor|table
    BETTER|bil|en-held-typos|bil3|wagged|wagged|danger|wagged
    BETTER|bil|en-its|bil0|wagged|wagged|danger|wagged
    BETTER|bil|en-r1|bil16|coworker|coworker|colorier|coworker
@@ -86,78 +111,56 @@
    BETTER|tatoaz|en-tato4|tatoaz115|from|frm|frm|from
    BETTER|tatoaz|en-tato4|tatoaz43|soundly|soundlt|sou dlt|soundly
    BETTER|tatoaz|en-tato4|tatoaz7|financial|fi'ancial|fi'social|financial
+   BETTER|tatoq|en-tatoq1|tatoq1117|familiar|fuliar|fuller|fuliar
+   BETTER|tatoq|en-tatoq1|tatoq125|in greece|ingreece|greece|ingreece
    BETTER|tatoq|en-tatoq1|tatoq134|finger|finfer|finder|finger
    BETTER|tatoq|en-tatoq1|tatoq154|brute|brufr|bruce|brute
    BETTER|tatoq|en-tatoq1|tatoq195|skura|skura|akira|skura
+   BETTER|tatoq|en-tatoq2|tatoq288|berber faster|bernerfaster|ber raster|bernerfaster
    BETTER|tatoq|en-tatoq3|tatoq337|saw|saa|saa|saw
    BETTER|tatoq|en-tatoq3|tatoq362|skura|skura|akira|skura
    BETTER|tatoq|en-tatoq4|tatoq420|berber|nerber|nerve|berber
    BETTER|tatoq|en-tatoq4|tatoq432|soundly|soundlg|sound|soundly
    BETTER|tatoq|en-tatoq4|tatoq459|skura|skura|akira|skura
-   WORSE|bil|en-r2|bil76|lakers|lakers|lakers|lasers
-   WORSE|monoaz|en|monoaz14|need|eef|need|set
-   WORSE|pair|en@azerty|14|need|eef|need|set
-   WORSE|pair|mixed-heldout-2@azerty|1|roadmap|roadmap|roadmap|road map
-   WORSE|pair|mixed-heldout@azerty|19|garde|garde|garde|grade
-   WORSE|pair|mixed@azerty|7|je|he|je|he
-   WORSE|tatoaz|en-tato1|tatoaz61|class|clss|class|boss
-   WORSE|tatoaz|en-tato3|tatoaz111|oleg|okeg|oleg|okay
-   WORSE|tatoaz|en-tato3|tatoaz2|sami|sqmi|sami|semi
-   WORSE|tatoq|en-tatoq1|tatoq123|his|jia|his|jia
-   WORSE|tatoq|en-tatoq4|tatoq419|hijab|jijab|hijab|jonah
-   WORSE|tatoq|en-tatoq4|tatoq478|gabor|gabod|gabor|table
-   same|bil|en|bil4|morning|irning|ironing|irving
-   same|bil|en-r1|bil57|doing|doidn|doidn|dois
-   same|bil|en-r2|bil26|store|stor|stor|story
-   same|mono|en|mono4|morning|irning|ironing|irving
-   same|mono|en-r2|mono26|store|stor|stor|story
-   same|monoaz|en-r2|monoaz26|store|stor|stor|story
-   same|pair|en@qwerty|4|morning|irning|ironing|irving
-   same|pair|mixed-heldout-2@azerty|0|standup|standup|sta dup|stand up
-   same|tatoaz|en-tato1|tatoaz0|rima|rima|roma|roman
-   same|tatoaz|en-tato1|tatoaz120|skura|skura|sakura|sura
-   same|tatoaz|en-tato1|tatoaz140|sinfulness|sibfulness|si fullness|si fulness
-   same|tatoaz|en-tato1|tatoaz147|korean|lorran|loran|morgan
-   same|tatoaz|en-tato1|tatoaz60|tarantula|tarantulq|tara rule|tara tula
-   same|tatoaz|en-tato1|tatoaz77|don't|donnt|count|doubt
-   same|tatoaz|en-tato1|tatoaz82|yue|yie|the|his
-   same|tatoaz|en-tato2|tatoaz0|rima|rima|roma|roman
-   same|tatoaz|en-tato2|tatoaz136|rima|rima|roma|rim
-   same|tatoaz|en-tato2|tatoaz57|rima|rima|roma|roman
-   same|tatoaz|en-tato2|tatoaz95|mennad|mennad|me nad|me and
-   same|tatoaz|en-tato3|tatoaz12|skura|skura|sakura|sura
-   same|tatoaz|en-tato3|tatoaz143|didn't|didnnt|didnt|riding
-   same|tatoaz|en-tato3|tatoaz38|rima|rima|roma|roman
-   same|tatoaz|en-tato3|tatoaz40|mennad|mennad|me nad|me and
-   same|tatoaz|en-tato3|tatoaz47|mennad|mennad|me nad|me and
-   same|tatoaz|en-tato3|tatoaz48|rima|rima|roma|roman
-   same|tatoaz|en-tato3|tatoaz59|rima|rima|roma|roman
-   same|tatoaz|en-tato3|tatoaz76|yanni and skura|yanniand skura|yan land sakura|yanniand sura
-   same|tatoaz|en-tato3|tatoaz88|not born|notbprn|not prn|not pen
-   same|tatoaz|en-tato3|tatoaz96|raccoon raccoon|rac pon|rac pon|arc pin
-   same|tatoaz|en-tato4|tatoaz23|skura|skura|sakura|sura
-   same|tatoaz|en-tato4|tatoaz24|ziri|zifi|sir|wifi
-   same|tatoaz|en-tato4|tatoaz48|have|hve|the|he
-   same|tatoaz|en-tato4|tatoaz80|skura|skura|sakura|sura
-   same|tatoaz|en-tato4|tatoaz95|mennad|mennad|me nad|me and
-   same|tatoq|en-tatoq1|tatoq1107|sami|sai|sai|said
-   same|tatoq|en-tatoq1|tatoq1117|familiar|fuliar|fuller|fuliar
-   same|tatoq|en-tatoq1|tatoq125|in greece|ingreece|greece|ingreece
-   same|tatoq|en-tatoq1|tatoq137|amazing|azing|aging|gazing
-   same|tatoq|en-tatoq1|tatoq167|xiaoming|xiaoming|xiao ing|claiming
-   same|tatoq|en-tatoq1|tatoq188|country|cou|cou|you
-   same|tatoq|en-tatoq1|tatoq199|rima|rima|time|roman
-   same|tatoq|en-tatoq1|tatoq199|ziri|iri|iri|irl
-   same|tatoq|en-tatoq2|tatoq240|rima|rima|time|rims
-   same|tatoq|en-tatoq2|tatoq267|mennad|mennsd|member|manned
-   same|tatoq|en-tatoq2|tatoq288|berber faster|bernerfaster|ber raster|bernerfaster
-   same|tatoq|en-tatoq3|tatoq30|ziri|ziro|sir|zero
-   same|tatoq|en-tatoq3|tatoq331|mennad|mennad|me nad|me and
-   same|tatoq|en-tatoq4|tatoq424|ziri|zuru|guru|sure
-   same|tatoq|en-tatoq4|tatoq427|nuja|nuja|numa|nina
-   same|tatoq|en-tatoq4|tatoq427|rima|rima|time|rims
-   same|tatoq|en-tatoq4|tatoq439|rima|rima|time|rims
-   same|tatoq|en-tatoq4|tatoq45|selective|tive|tive|five
-   same|tatoq|en-tatoq4|tatoq454|sell|sel|sel|del
-   same|tatoq|en-tatoq4|tatoq470|mennad|mennad|me nad|me and
-   same|tatoq|en-tatoq4|tatoq473|hijab|hija|hina|his
+   OTHER-WRONG|bil|en|bil4|morning|irning|ironing|irving
+   OTHER-WRONG|mono|en|mono4|morning|irning|ironing|irving
+   OTHER-WRONG|pair|en@qwerty|4|morning|irning|ironing|irving
+   OTHER-WRONG|pair|mixed-heldout-2@azerty|0|standup|standup|sta dup|stand up
+   OTHER-WRONG|tatoaz|en-tato1|tatoaz0|rima|rima|roma|roman
+   OTHER-WRONG|tatoaz|en-tato1|tatoaz120|skura|skura|sakura|sura
+   OTHER-WRONG|tatoaz|en-tato1|tatoaz140|sinfulness|sibfulness|si fullness|si fulness
+   OTHER-WRONG|tatoaz|en-tato1|tatoaz147|korean|lorran|loran|morgan
+   OTHER-WRONG|tatoaz|en-tato1|tatoaz60|tarantula|tarantulq|tara rule|tara tula
+   OTHER-WRONG|tatoaz|en-tato1|tatoaz77|don't|donnt|count|doubt
+   OTHER-WRONG|tatoaz|en-tato1|tatoaz82|yue|yie|the|his
+   OTHER-WRONG|tatoaz|en-tato2|tatoaz0|rima|rima|roma|roman
+   OTHER-WRONG|tatoaz|en-tato2|tatoaz136|rima|rima|roma|rim
+   OTHER-WRONG|tatoaz|en-tato2|tatoaz57|rima|rima|roma|roman
+   OTHER-WRONG|tatoaz|en-tato2|tatoaz95|mennad|mennad|me nad|me and
+   OTHER-WRONG|tatoaz|en-tato3|tatoaz12|skura|skura|sakura|sura
+   OTHER-WRONG|tatoaz|en-tato3|tatoaz143|didn't|didnnt|didnt|riding
+   OTHER-WRONG|tatoaz|en-tato3|tatoaz38|rima|rima|roma|roman
+   OTHER-WRONG|tatoaz|en-tato3|tatoaz40|mennad|mennad|me nad|me and
+   OTHER-WRONG|tatoaz|en-tato3|tatoaz47|mennad|mennad|me nad|me and
+   OTHER-WRONG|tatoaz|en-tato3|tatoaz48|rima|rima|roma|roman
+   OTHER-WRONG|tatoaz|en-tato3|tatoaz59|rima|rima|roma|roman
+   OTHER-WRONG|tatoaz|en-tato3|tatoaz76|yanni and skura|yanniand skura|yan land sakura|yanniand sura
+   OTHER-WRONG|tatoaz|en-tato3|tatoaz88|not born|notbprn|not prn|not pen
+   OTHER-WRONG|tatoaz|en-tato4|tatoaz23|skura|skura|sakura|sura
+   OTHER-WRONG|tatoaz|en-tato4|tatoaz24|ziri|zifi|sir|wifi
+   OTHER-WRONG|tatoaz|en-tato4|tatoaz48|have|hve|the|he
+   OTHER-WRONG|tatoaz|en-tato4|tatoaz80|skura|skura|sakura|sura
+   OTHER-WRONG|tatoaz|en-tato4|tatoaz95|mennad|mennad|me nad|me and
+   OTHER-WRONG|tatoq|en-tatoq1|tatoq137|amazing|azing|aging|gazing
+   OTHER-WRONG|tatoq|en-tatoq1|tatoq167|xiaoming|xiaoming|xiao ing|claiming
+   OTHER-WRONG|tatoq|en-tatoq1|tatoq199|rima|rima|time|roman
+   OTHER-WRONG|tatoq|en-tatoq2|tatoq240|rima|rima|time|rims
+   OTHER-WRONG|tatoq|en-tatoq2|tatoq267|mennad|mennsd|member|manned
+   OTHER-WRONG|tatoq|en-tatoq3|tatoq30|ziri|ziro|sir|zero
+   OTHER-WRONG|tatoq|en-tatoq3|tatoq331|mennad|mennad|me nad|me and
+   OTHER-WRONG|tatoq|en-tatoq4|tatoq424|ziri|zuru|guru|sure
+   OTHER-WRONG|tatoq|en-tatoq4|tatoq427|nuja|nuja|numa|nina
+   OTHER-WRONG|tatoq|en-tatoq4|tatoq427|rima|rima|time|rims
+   OTHER-WRONG|tatoq|en-tatoq4|tatoq439|rima|rima|time|rims
+   OTHER-WRONG|tatoq|en-tatoq4|tatoq470|mennad|mennad|me nad|me and
+   OTHER-WRONG|tatoq|en-tatoq4|tatoq473|hijab|hija|hina|his
