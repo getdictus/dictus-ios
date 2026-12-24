@@ -27,15 +27,22 @@ import DictusCore
 /// (#1014, still acting only on top of spatial autocorrect; its learning line, its reset and
 /// the line saying so when spatial autocorrect is off are on the Keyboard page), « Fix the
 /// previous word » (#980), « Predictive key targets » (#949), « Trackpad: one finger only »
-/// (#950) and « Simultaneous fingers » (#1089). The « iPad layout » switch
-/// (#1174) is the app's, not the keyboard's: it lives here because this is the one
-/// Experiments page. « Local language model » (#996) is Debug only.
+/// (#950) and « Simultaneous fingers » (#1089).
+///
+/// The app's « iPad layout » (#1174) left on 2026-12-23: every iPad has it (#1346). That
+/// leaves « Local language model » (#996), Debug only, so a TestFlight build has nothing to
+/// list and hides the row that opens this page (`hasSwitches`).
 struct KeyboardExperimentsView: View {
 
-    /// The « iPad layout » switch (#1174): read by `MainTabView`, acting only on an iPad in
-    /// a wide window (`SidebarNavigationView.isUsed`).
-    @AppStorage(SidebarNavigationView.experimentKey, store: UserDefaults(suiteName: AppGroup.identifier))
-    private var iPadLayout = false
+    /// Whether this build has a switch to list. A new experiment for TestFlight makes this
+    /// true everywhere, or its page is never offered there.
+    static var hasSwitches: Bool {
+        #if DEBUG
+        return true
+        #else
+        return false
+        #endif
+    }
 
     #if DEBUG
     /// The « Local language model » switch (#996): the model file the keyboard loads, empty
@@ -48,7 +55,6 @@ struct KeyboardExperimentsView: View {
 
     var body: some View {
         List {
-            iPadLayoutSection
             #if DEBUG
             languageModelSection
             #endif
@@ -60,21 +66,6 @@ struct KeyboardExperimentsView: View {
     }
 
     // MARK: - Sections
-
-    /// The app's sidebar on an iPad (#1174). Shown on every device: on an iPhone it changes
-    /// nothing, which its footer says. First on the page since the keyboard's switches left
-    /// it (2026-12-18), so it carries the page's header.
-    private var iPadLayoutSection: some View {
-        Section {
-            Toggle("iPad layout", isOn: $iPadLayout)
-                .accessibilityIdentifier("settings.keyboard.experiments.iPadLayout")
-        } header: {
-            Text("Off by default. These features can change or disappear.")
-                .textCase(nil)
-        } footer: {
-            Text("On an iPad, in a wide window, the app shows a sidebar instead of the tab bar.")
-        }
-    }
 
     #if DEBUG
     /// The keyboard's local language model (#996), compiled into Debug builds only: a
@@ -94,6 +85,9 @@ struct KeyboardExperimentsView: View {
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("settings.keyboard.experiments.languageModelMissing")
             }
+        } header: {
+            Text("Off by default. These features can change or disappear.")
+                .textCase(nil)
         } footer: {
             Text("A small model on the iPhone reorders the space bar's corrections and suggests the next word. The model file is not in the app: copy it to the keyboard-lm folder of the App Group. Debug builds only.")
         }

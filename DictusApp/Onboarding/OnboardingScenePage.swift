@@ -34,6 +34,7 @@ struct OnboardingScenePage<Card: View>: View {
     let card: Card
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.onboardingLayout) private var layout
 
     /// Whether the download pill is on screen: the model is still downloading.
     private var isDownloading: Bool {
@@ -68,15 +69,38 @@ struct OnboardingScenePage<Card: View>: View {
     }
 
     var body: some View {
+        Group {
+            if layout == .split {
+                OnboardingSplitPage(pictureFits: true) {
+                    OnboardingFitToHeight { card }
+                } header: {
+                    OnboardingSceneHeader(eyebrow: eyebrow, title: title, line: line)
+                } bottom: {
+                    nextButton
+                }
+            } else {
+                stacked
+            }
+        }
+        .animation(pillAnimation, value: isDownloading)
+    }
+
+    /// The download pill, when there is one, and Next.
+    @ViewBuilder
+    private var nextButton: some View {
+        OnboardingDownloadPill(modelManager: modelManager, modelIdentifier: modelIdentifier)
+        OnboardingPrimaryButton(Text("Next"), action: onNext)
+            .accessibilityIdentifier("onboarding.primary")
+    }
+
+    private var stacked: some View {
         VStack(spacing: 0) {
             OnboardingSceneLayout(eyebrow: eyebrow, title: title, line: line) {
                 card
             }
 
             VStack(spacing: 12) {
-                OnboardingDownloadPill(modelManager: modelManager, modelIdentifier: modelIdentifier)
-                OnboardingPrimaryButton(Text("Next"), action: onNext)
-                    .accessibilityIdentifier("onboarding.primary")
+                nextButton
                 // The shell's Skip row (#700): reserved on every step, so Next sits at the
                 // same height as every other step's button.
                 OnboardingSkipRow()
@@ -84,7 +108,24 @@ struct OnboardingScenePage<Card: View>: View {
             .padding(.horizontal, OnboardingMetrics.horizontalPadding)
             .padding(.bottom, OnboardingMetrics.buttonBottomPadding)
         }
-        .animation(pillAnimation, value: isDownloading)
+    }
+}
+
+/// The eyebrow, the title and the line of a scene page.
+private struct OnboardingSceneHeader: View {
+    var eyebrow: Text?
+    let title: Text
+    let line: Text
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let eyebrow {
+                eyebrow
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.dictusAccent)
+            }
+            OnboardingHeader(title: title, subtitle: line)
+        }
     }
 }
 
@@ -150,17 +191,10 @@ struct OnboardingSceneLayout<Card: View>: View {
 
     /// The eyebrow, the title and the line.
     private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if let eyebrow {
-                eyebrow
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.dictusAccent)
-            }
-            OnboardingHeader(title: title, subtitle: line)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.top, OnboardingMetrics.titleTopPadding)
-        .padding(.bottom, 24)
-        .padding(.horizontal, OnboardingMetrics.horizontalPadding)
+        OnboardingSceneHeader(eyebrow: eyebrow, title: title, line: line)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, OnboardingMetrics.titleTopPadding)
+            .padding(.bottom, 24)
+            .padding(.horizontal, OnboardingMetrics.horizontalPadding)
     }
 }
