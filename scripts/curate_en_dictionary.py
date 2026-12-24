@@ -1,69 +1,209 @@
 #!/usr/bin/env python3
 """
-Curate English frequency dictionary from Norvig's count_1w.txt.
+Builds the English word list, DictusKeyboard/Resources/en_frequency.json: 40,000 words
+as {word: count}, a higher count for a commoner word.
 
-Downloads count_1w.txt (Google Trillion Word Corpus), takes top 40K words,
-outputs JSON {word: count} where higher count = more common.
+Sources and licences (each one allows commercial use and redistribution):
+- Counts: Google Books Ngram Viewer, version 3 (2020-02-17), 1-grams of the "English"
+  and "English Fiction" corpora. "This compilation is licensed under a Creative Commons
+  Attribution 3.0 Unported License."
+  https://storage.googleapis.com/books/ngrams/books/datasetsv3.html
+- Which tokens are words: SCOWL 2020.12.07 by Kevin Atkinson. "Permission to use, copy,
+  modify, distribute and sell these word lists, the associated scripts, the output created
+  from the scripts, and its documentation for any purpose is hereby granted without fee",
+  its notice kept (LicensesView.swift). http://wordlist.aspell.net/scowl_v1-readme/
+- Chat and tech words the books lack: scripts/en_extra_words.tsv, written by the developers
+  of Hex (github.com/anomalyco/hex, ios/scripts/en-extra-words.tsv), MIT, Copyright (c)
+  2026 Christopher Langton.
 
-The corpus holds common misspellings (`teh`, `recieve`). Run
-tools/misspellings/prune_misspellings.py on the output before building the trie (#995).
+It replaces Peter Norvig's count_1w.txt, whose data comes from Google's Web 1T corpus
+(LDC2006T13): its agreement (1.2) forbids redistribution and commercial use (#1147).
+
+The approach, books' counts filtered by SCOWL plus Hex's extra words, is Hex's
+(ios/scripts/build-typing-model.py). What the keyboard's trie needs on top of it:
+- Both corpora weigh the same. Fiction holds the dialogue ("okay", "yeah", "mom") that
+  the general corpus, much of it academic, has little of.
+- The endings of contractions. The books split "they've" into "they" and "'ve"; the engine
+  looks up what follows an apostrophe as a word ("ve"), so each ending's count goes to its
+  letters (CLITICS). They count the "n't" of "don't" as "not", twice as common in fiction
+  as elsewhere, so "t" takes the count of "not".
+- Every one- and two-letter token. To the keyboard a two-letter slip ("jn" for "in") is a
+  known word that the spatial decoder corrects on its larger margin. Unknown, it would go
+  to Apple's dictionary, which knows most of them as an abbreviation and keeps them.
+- SCOWL's rare sizes (above 70) and three-letter names only when the books use them often
+  (COMMON_RANK): "zurich" and "garde" are in, "hus" and "lamd" are not.
+- Flattened counts (FLATTEN). Books are steeper than typed text: rare words are rarer
+  under "the" than on the web, and the autocorrect and bilingual thresholds, in nats
+  below the top word, were tuned on web counts. 0.75 is the value that did best on
+  tools/keyboard-bench among 0.70 to 0.82: more loses English fixes, less loses French ones.
+- The top word at 2^32 - 1, the most the trie's header holds, so the scale the trie stores
+  and the one the keyboard reads back are the same (EnglishPairRanking.nat).
+
+Nothing is stored but the counts: about 13 GB of shards are streamed, hashed against
+scripts/en_dictionary_inputs.sha256 and dropped. Deterministic for the same inputs. The
+per-shard counts are cached in <workdir>, outside the repository, so a rerun resumes.
+
+    python3 scripts/curate_en_dictionary.py <workdir>
+    python3 tools/dict_builder.py DictusKeyboard/Resources/en_frequency.json \\
+        DictusKeyboard/Resources/en_spellcheck.dict
+
+The misspellings of tools/misspellings/removed-en.tsv (#995) are left out here. Run
+tools/misspellings/prune_misspellings.py on the output to look for new ones.
 """
-
+import collections
+import csv
+import hashlib
 import json
+import math
+import multiprocessing
 import os
-import urllib.request
+import re
+import subprocess
+import sys
+import tarfile
+import zlib
 
-NORVIG_URL = "https://norvig.com/ngrams/count_1w.txt"
-TXT_FILE = "count_1w.txt"
-OUTPUT = os.path.join(os.path.dirname(__file__), "..", "DictusKeyboard", "Resources", "en_frequency.json")
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUTPUT = os.path.join(HERE, "..", "DictusKeyboard", "Resources", "en_frequency.json")
+REMOVED = os.path.join(HERE, "..", "tools", "misspellings", "removed-en.tsv")
+INPUTS = os.path.join(HERE, "en_dictionary_inputs.sha256")
+EXTRA_WORDS = os.path.join(HERE, "en_extra_words.tsv")
+
+BOOKS = "https://storage.googleapis.com/books/ngrams/books/20200217"
+SCOWL = "https://downloads.sourceforge.net/project/wordlist/SCOWL/2020.12.07/scowl-2020.12.07.tar.gz"
+CORPORA = {"eng": 24, "eng-fiction": 1}  # corpus: 1-gram shards
+
+WORDS = 40_000
+FIRST_YEAR = b"2000"      # to 2019, the corpus's last year
+TOP_COUNT = 2**32 - 1
+FLATTEN = 0.75            # count ** FLATTEN
+COMMON_RANK = 30_000
+SURE_SIZE = 70            # SCOWL's sizes up to 70: "large", without its rarest words
+TIER_COST = {"1": 10.0, "2": 12.0, "3": 13.5}  # Hex's: -ln P of an extra word
+
+WORD = re.compile(rb"[a-z]+")
+CLITICS = {b"'s": b"s", b"'re": b"re", b"'ve": b"ve", b"'ll": b"ll", b"'m": b"m", b"'d": b"d"}
 
 
-def download_norvig():
-    """Download Norvig's count_1w.txt if not already present."""
-    if os.path.exists(TXT_FILE):
-        print(f"[INFO] Using existing {TXT_FILE}")
-        return
-    print(f"[INFO] Downloading Norvig count_1w.txt from {NORVIG_URL}...")
-    urllib.request.urlretrieve(NORVIG_URL, TXT_FILE)
-    print(f"[INFO] Downloaded {os.path.getsize(TXT_FILE)} bytes")
+def shards():
+    return [(corpus, f"1-{i:05d}-of-{n:05d}.gz") for corpus, n in CORPORA.items() for i in range(n)]
 
 
-def main():
-    download_norvig()
-    print("[INFO] Parsing count_1w.txt...")
+def expected_sha256():
+    with open(INPUTS, encoding="utf-8") as f:
+        return {name: digest for digest, name in (line.split() for line in f)}
 
-    freq_dict = {}
-    with open(TXT_FILE, "r", encoding="utf-8") as f:
-        for line in f:
-            parts = line.strip().split("\t")
-            if len(parts) == 2:
-                word = parts[0].strip().lower()
-                try:
-                    count = int(parts[1])
-                except ValueError:
-                    continue
-                if word and count > 0:
-                    freq_dict[word] = count
 
-    print(f"[INFO] Parsed {len(freq_dict)} words from count_1w.txt")
+def check(name, digest):
+    expected = expected_sha256()[name]
+    if digest != expected:
+        raise SystemExit(f"{name}: SHA-256 {digest}, expected {expected}")
 
-    # Sort by count descending, take top 40,000
-    sorted_words = sorted(freq_dict.items(), key=lambda x: -x[1])[:40000]
-    result = {word: count for word, count in sorted_words}
 
-    # Output
-    output_path = os.path.abspath(OUTPUT)
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
-    with open(output_path, "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, separators=(",", ":"))
+def count_shard(job):
+    """Streams one shard and caches its words' counts since FIRST_YEAR."""
+    work, corpus, name = job
+    out = os.path.join(work, f"{corpus}-{name}.tsv")
+    if os.path.exists(out):
+        return out
+    curl = subprocess.Popen(["curl", "-sSfL", f"{BOOKS}/{corpus}/{name}"], stdout=subprocess.PIPE)
+    digest, gzip, counts, tail = hashlib.sha256(), zlib.decompressobj(31), collections.Counter(), b""
+    while chunk := curl.stdout.read(1 << 20):
+        digest.update(chunk)
+        lines = (tail + gzip.decompress(chunk)).split(b"\n")
+        tail = lines.pop()
+        for line in lines:
+            token, _, years = line.partition(b"\t")
+            token = token.lower()
+            word = CLITICS.get(token) or (token if WORD.fullmatch(token) else None)
+            if word is None:
+                continue
+            # Each field is "year,uses,books".
+            counts[word] += sum(int(f.split(b",")[1]) for f in years.split(b"\t") if f[:4] >= FIRST_YEAR)
+    if curl.wait() != 0 or not gzip.eof:
+        raise SystemExit(f"{corpus}/{name}: incomplete download, run again")
+    check(f"{corpus}/{name}", digest.hexdigest())
+    with open(out + ".part", "wb") as f:
+        for word, count in counts.items():
+            if count:
+                f.write(b"%s\t%d\n" % (word, count))
+    os.replace(out + ".part", out)
+    print(f"[INFO] {corpus}/{name}: {len(counts)} words", flush=True)
+    return out
 
-    print(f"[DONE] Wrote {len(result)} entries to {output_path}")
 
-    # Cleanup downloaded file
-    if os.path.exists(TXT_FILE):
-        os.remove(TXT_FILE)
-        print(f"[INFO] Cleaned up {TXT_FILE}")
+def book_shares(work):
+    """Each token's share of the text, both corpora weighing the same."""
+    jobs = [(work, corpus, name) for corpus, name in shards()]
+    with multiprocessing.Pool(int(os.environ.get("WORKERS", "5"))) as pool:
+        paths = pool.map(count_shard, jobs, chunksize=1)
+    counts = {corpus: collections.Counter() for corpus in CORPORA}
+    for (_, corpus, _), path in zip(jobs, paths):
+        with open(path, encoding="ascii") as f:
+            for line in f:
+                word, count = line.split("\t")
+                counts[corpus][word] += int(count)
+    shares = collections.Counter()
+    for corpus in CORPORA:
+        total = sum(counts[corpus].values())
+        for word, count in counts[corpus].items():
+            shares[word] += count / total / len(CORPORA)
+    shares["t"] = max(shares["t"], shares["not"])  # the books' "n't"
+    return shares
+
+
+def scowl(work):
+    """SCOWL's words, lowercase: the ones sure to be words, and all of them."""
+    path = os.path.join(work, "scowl-2020.12.07.tar.gz")
+    if not os.path.exists(path):
+        subprocess.run(["curl", "-sSfL", "-o", path, SCOWL], check=True)
+    with open(path, "rb") as f:
+        check(os.path.basename(path), hashlib.sha256(f.read()).hexdigest())
+    sure, known = set(), set()
+    with tarfile.open(path) as archive:
+        for member in archive.getmembers():
+            size = member.name.rpartition(".")[2]
+            if "/final/" not in member.name or not size.isdigit():
+                continue
+            for word in archive.extractfile(member).read().decode("latin-1").split():
+                known.add(word.lower())
+                # A name or an acronym of three letters is too close to ordinary words.
+                if int(size) <= SURE_SIZE and (word == word.lower() or len(word) >= 4):
+                    sure.add(word.lower())
+    return sure, known
+
+
+def extra_words():
+    with open(EXTRA_WORDS, encoding="utf-8") as f:
+        rows = [line.split() for line in f if line.strip() and not line.startswith("#")]
+    return {word: math.exp(-TIER_COST[tier]) for word, tier in rows if word.isalpha()}
+
+
+def word_list(shares, sure, known, extra, misspellings):
+    ranked = sorted((w for w in shares if w not in misspellings and (len(w) <= 2 or w in known)),
+                    key=lambda w: (-shares[w], w))
+    kept = {w: shares[w] for rank, w in enumerate(ranked) if len(w) <= 2 or w in sure or rank < COMMON_RANK}
+    for word, share in extra.items():
+        kept[word] = max(kept.get(word, 0), shares[word], share)
+    order = sorted(kept, key=lambda w: (-kept[w], w))
+    short = [w for w in order if len(w) <= 2]
+    chosen = set(short + [w for w in order if len(w) > 2][:WORDS - len(short)])
+    top = kept[order[0]]
+    return {w: max(1, round(TOP_COUNT * (kept[w] / top) ** FLATTEN)) for w in order if w in chosen}
+
+
+def main(work):
+    os.makedirs(work, exist_ok=True)
+    with open(REMOVED, encoding="utf-8", newline="") as f:
+        misspellings = {row["misspelling"] for row in csv.DictReader(f, delimiter="\t")}
+    sure, known = scowl(work)
+    words = word_list(book_shares(work), sure, known, extra_words(), misspellings)
+    with open(OUTPUT, "w", encoding="utf-8") as f:
+        json.dump(words, f, separators=(",", ":"))
+    print(f"[DONE] {len(words)} words in {os.path.abspath(OUTPUT)}")
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) != 2:
+        raise SystemExit(__doc__)
+    main(sys.argv[1])

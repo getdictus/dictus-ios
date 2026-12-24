@@ -33,7 +33,7 @@ public protocol LanguageEvidenceSource {
 /// WHY the stored value is not comparable across languages: `tools/dict_builder.py`
 /// stores `65535 · ln(1 + count) / ln(1 + topCount)`, normalised by each corpus's own top
 /// count. The French counts are subtitles (top word 2.9 million), the English counts
-/// Google Books (top word 23 billion), so an English word reads about 0.15 higher than a
+/// Google Books (top word 4.3 billion), so an English word reads about 0.15 higher than a
 /// French word of the same rank. Measured in #1007: compared raw, `projet` and `client`
 /// vote English. Nats below the top word put both languages on one scale.
 public struct TrieFrequencyScale: Sendable {
