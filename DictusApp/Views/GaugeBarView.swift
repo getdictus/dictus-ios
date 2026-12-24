@@ -36,6 +36,8 @@ struct GaugeBarView: View {
             Text(label)
                 .font(.dictusCaption)
                 .foregroundStyle(.secondary)
+                // Read once, as the label of the whole gauge below.
+                .accessibilityHidden(true)
 
             HStack(spacing: 2) {
                 ForEach(0..<segments, id: \.self) { index in
