@@ -31,6 +31,9 @@ The approach, books' counts filtered by SCOWL plus Hex's extra words, is Hex's
   looks up what follows an apostrophe as a word ("ve"), so each ending's count goes to its
   letters (CLITICS). They count the "n't" of "don't" as "not", twice as common in fiction
   as elsewhere, so "t" takes the count of "not".
+- The contractions the keyboard writes from their bare letters ("thats", "dont": the table
+  in English.swift), however rare in books. With French on too, a word only the English
+  list knows is kept at a sentence's start; unknown, "thats" there became "chats".
 - Every one- and two-letter token. To the keyboard a two-letter slip ("jn" for "in") is a
   known word that the spatial decoder corrects on its larger margin. Unknown, it would go
   to Apple's dictionary, which knows most of them as an abbreviation and keeps them.
@@ -72,6 +75,7 @@ import zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUTPUT = os.path.join(HERE, "..", "DictusKeyboard", "Resources", "en_frequency.json")
 REMOVED = os.path.join(HERE, "..", "tools", "misspellings", "removed-en.tsv")
+ENGLISH = os.path.join(HERE, "..", "DictusCore", "Sources", "DictusCore", "Languages", "English.swift")
 INPUTS = os.path.join(HERE, "en_dictionary_inputs.sha256")
 EXTRA_WORDS = os.path.join(HERE, "en_extra_words.tsv")
 
@@ -205,15 +209,26 @@ def extra_words():
     return {word: math.exp(-TIER_COST[tier]) for word, tier in rows if word.isalpha()}
 
 
-def word_list(shares, sure, known, extra, misspellings):
+def bare_contractions():
+    """The keys of the keyboard's contraction table: "thats" in `"thats": "that's"`."""
+    with open(ENGLISH, encoding="utf-8") as f:
+        words = re.findall(r"""^ +"([a-z]+)": "([a-z]+'[a-z]+)",?$""", f.read(), re.MULTILINE)
+    if not words:
+        raise InputError(f"no contraction found in {os.path.basename(ENGLISH)}")
+    return {bare for bare, contraction in words if contraction.replace("'", "") == bare}
+
+
+def word_list(shares, sure, known, extra, contractions, misspellings):
     ranked = sorted((w for w in shares if w not in misspellings and (len(w) <= 2 or w in known)),
                     key=lambda w: (-shares[w], w))
     kept = {w: shares[w] for rank, w in enumerate(ranked) if len(w) <= 2 or w in sure or rank < COMMON_RANK}
     for word, share in extra.items():
         kept[word] = max(kept.get(word, 0), shares[word], share)
+    for word in contractions:
+        kept.setdefault(word, shares[word])
     order = sorted(kept, key=lambda w: (-kept[w], w))
-    short = [w for w in order if len(w) <= 2]
-    chosen = set(short + [w for w in order if len(w) > 2][:WORDS - len(short)])
+    always = {w for w in order if len(w) <= 2} | contractions
+    chosen = always | set([w for w in order if w not in always][:WORDS - len(always)])
     top = kept[order[0]]
     return {w: max(1, round(TOP_COUNT * (kept[w] / top) ** FLATTEN)) for w in order if w in chosen}
 
@@ -223,7 +238,7 @@ def main(work):
     with open(REMOVED, encoding="utf-8", newline="") as f:
         misspellings = {row["misspelling"] for row in csv.DictReader(f, delimiter="\t")}
     sure, known = scowl(work)
-    words = word_list(book_shares(work), sure, known, extra_words(), misspellings)
+    words = word_list(book_shares(work), sure, known, extra_words(), bare_contractions(), misspellings)
     with open(OUTPUT, "w", encoding="utf-8") as f:
         json.dump(words, f, separators=(",", ":"))
     print(f"[DONE] {len(words)} words in {os.path.abspath(OUTPUT)}")
