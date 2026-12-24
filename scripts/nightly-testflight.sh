@@ -601,12 +601,13 @@ fi
 # Test, and asc then sends nothing. The ranges are asc 6.4.1's own list
 # (rejectedTestNotesRunes in internal/cli/shared/test_notes.go), plus "<", ">" and the
 # joiner U+200D that a dropped emoji sequence leaves behind. "☰" becomes "menu", the
-# name of that button. NFC first, as asc does before its check. Accents, « », • and →
-# are not in the list, so they stay.
+# name of that button, and " > " in a menu path becomes " → ". NFC first, as asc does
+# before its check. Accents, « », • and → are not in the list, so they stay.
 sanitize_notes() {
   perl -CSD -MUnicode::Normalize=NFC -0777 -pe '
     $_ = NFC($_);
     s/\x{2630}\x{FE0F}?/menu/g;
+    s/ > / \x{2192} /g;
     s/[<>\x{200D}\x{20D0}-\x{20FF}\x{2400}-\x{245F}\x{2500}-\x{259F}\x{2600}-\x{27EF}\x{2800}-\x{28FF}\x{2980}-\x{2BFF}\x{E000}-\x{F8FF}\x{FE00}-\x{FE0F}\x{FFFD}\x{10000}-\x{10FFFF}]//g;
     s/ {2,}/ /g;'
 }

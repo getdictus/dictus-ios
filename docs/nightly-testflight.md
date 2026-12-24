@@ -97,15 +97,15 @@ Build du matin de develop (aaa7c06d)
 
 À tester :
 • Glissez depuis la touche Supprimer pour effacer mot par mot. (#1047)
-• Saisie par glissement, en et fr. (#1052, réglage : Expériences > Saisie par glissement)
+• Saisie par glissement, en et fr. (#1052, réglage : Expériences → Saisie par glissement)
 
 Sans test (interne) :
 • CI: run build and tests in a single macOS job (#1045)
 ```
 
 App Store Connect refuses emoji, pictographic symbols and `<` in this text, so the script
-drops them first (`☰` becomes "menu"). French and English are written independently, and a
-locale that still fails does not fail the run.
+drops them first (`☰` becomes "menu", and the ` > ` of a menu path becomes ` → `). French
+and English are written independently, and a locale that still fails does not fail the run.
 
 The English header is "Morning develop build (sha)". The build is internal, so the notes
 keep the PR numbers. The public beta has its own text (last
