@@ -1,0 +1,98 @@
+Test Suite 'KeyGridWidthTests' started at 2026-12-24 16:20:27.320.
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway]' started.
+DictusAppTests/KeyGridWidthTests.swift:75: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqualWithAccuracy failed: ("10.0") is not equal to ("320.0") +/- ("2.0") - row 0: right edge
+DictusAppTests/KeyGridWidthTests.swift:75: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqualWithAccuracy failed: ("10.0") is not equal to ("320.0") +/- ("2.0") - row 1: right edge
+DictusAppTests/KeyGridWidthTests.swift:75: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqualWithAccuracy failed: ("10.0") is not equal to ("320.0") +/- ("2.0") - row 2: right edge
+DictusAppTests/KeyGridWidthTests.swift:75: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqualWithAccuracy failed: ("10.0") is not equal to ("320.0") +/- ("2.0") - row 3: right edge
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]") - row 0, key 0
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["z"]") - row 0, key 1
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["e"]") - row 0, key 2
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["r"]") - row 0, key 3
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["t"]") - row 0, key 4
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["y"]") - row 0, key 5
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["u"]") - row 0, key 6
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["i"]") - row 0, key 7
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["o"]") - row 0, key 8
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["p"]") - row 0, key 9
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["q"]") - row 1, key 0
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["s"]") - row 1, key 1
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["d"]") - row 1, key 2
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["f"]") - row 1, key 3
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["g"]") - row 1, key 4
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["h"]") - row 1, key 5
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["j"]") - row 1, key 6
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["k"]") - row 1, key 7
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["l"]") - row 1, key 8
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["m"]") - row 1, key 9
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["w"]") - row 2, key 0
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["x"]") - row 2, key 1
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["c"]") - row 2, key 2
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["v"]") - row 2, key 3
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["b"]") - row 2, key 4
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["n"]") - row 2, key 5
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["Q"]") - row 2, key 6
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["S"]") - row 2, key 7
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["D"]") - row 2, key 8
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["F"]") - row 2, key 9
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["G"]") - row 3, key 0
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["H"]") - row 3, key 1
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["J"]") - row 3, key 2
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["K"]") - row 3, key 3
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["L"]") - row 3, key 4
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["M"]") - row 3, key 5
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["W"]") - row 3, key 6
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["X"]") - row 3, key 7
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["C"]") - row 3, key 8
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["V"]") - row 3, key 9
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway]' failed (0.672 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway]' started.
+DictusAppTests/KeyGridWidthTests.swift:75: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqualWithAccuracy failed: ("10.0") is not equal to ("320.0") +/- ("2.0") - row 0: right edge
+DictusAppTests/KeyGridWidthTests.swift:75: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqualWithAccuracy failed: ("10.0") is not equal to ("320.0") +/- ("2.0") - row 1: right edge
+DictusAppTests/KeyGridWidthTests.swift:75: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqualWithAccuracy failed: ("10.0") is not equal to ("320.0") +/- ("2.0") - row 2: right edge
+DictusAppTests/KeyGridWidthTests.swift:75: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqualWithAccuracy failed: ("10.0") is not equal to ("320.0") +/- ("2.0") - row 3: right edge
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]") - row 0, key 0
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["z"]") - row 0, key 1
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["e"]") - row 0, key 2
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["r"]") - row 0, key 3
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["t"]") - row 0, key 4
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["y"]") - row 0, key 5
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["u"]") - row 0, key 6
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["i"]") - row 0, key 7
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["o"]") - row 0, key 8
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["p"]") - row 0, key 9
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["q"]") - row 1, key 0
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["s"]") - row 1, key 1
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["d"]") - row 1, key 2
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["f"]") - row 1, key 3
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["g"]") - row 1, key 4
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["h"]") - row 1, key 5
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["j"]") - row 1, key 6
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["k"]") - row 1, key 7
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["l"]") - row 1, key 8
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["m"]") - row 1, key 9
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["w"]") - row 2, key 0
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["x"]") - row 2, key 1
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["c"]") - row 2, key 2
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["v"]") - row 2, key 3
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["b"]") - row 2, key 4
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["n"]") - row 2, key 5
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["Q"]") - row 2, key 6
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["S"]") - row 2, key 7
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["D"]") - row 2, key 8
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["F"]") - row 2, key 9
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["G"]") - row 3, key 0
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["H"]") - row 3, key 1
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["J"]") - row 3, key 2
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["K"]") - row 3, key 3
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["L"]") - row 3, key 4
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["M"]") - row 3, key 5
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["W"]") - row 3, key 6
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["X"]") - row 3, key 7
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["C"]") - row 3, key 8
+DictusAppTests/KeyGridWidthTests.swift:76: error: -[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway] : XCTAssertEqual failed: ("[]") is not equal to ("["V"]") - row 3, key 9
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway]' failed (0.257 seconds).
+Test Suite 'KeyGridWidthTests' failed at 2026-12-24 16:20:28.250.
+	 Executed 2 tests, with 88 failures (0 unexpected) in 0.929 (0.930) seconds
+	 Executed 2 tests, with 88 failures (0 unexpected) in 0.929 (0.931) seconds
+	 Executed 2 tests, with 88 failures (0 unexpected) in 0.929 (0.931) seconds
+** TEST EXECUTE FAILED **

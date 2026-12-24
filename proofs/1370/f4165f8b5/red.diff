@@ -1,0 +1,13 @@
+diff --git a/DictusKeyboard/Vendored/Views/KeyboardView.swift b/DictusKeyboard/Vendored/Views/KeyboardView.swift
+index 4a2cf0380..008d7ba3e 100644
+--- a/DictusKeyboard/Vendored/Views/KeyboardView.swift
++++ b/DictusKeyboard/Vendored/Views/KeyboardView.swift
+@@ -400,7 +400,7 @@ final internal class GiellaKeyboardView: UIView,
+         guard bounds.width > 0, sizedGrid != bounds.size else { return }
+         DispatchQueue.main.async { [weak self] in
+             guard let self, self.bounds.width > 0, self.sizedGrid != self.bounds.size else { return }
+-            self.collectionView.reloadData()
++            _ = self // reload removed
+         }
+     }
+ 

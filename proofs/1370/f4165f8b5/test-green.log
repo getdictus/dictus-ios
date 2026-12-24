@@ -1,0 +1,10 @@
+Test Suite 'KeyGridWidthTests' started at 2026-12-24 16:21:11.194.
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway]' passed (0.385 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway]' passed (0.178 seconds).
+Test Suite 'KeyGridWidthTests' passed at 2026-12-24 16:21:11.759.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.564 (0.565) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.564 (0.566) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.564 (0.566) seconds
+** TEST EXECUTE SUCCEEDED **

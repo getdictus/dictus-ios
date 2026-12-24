@@ -13,3 +13,14 @@ Steps on the iPad:
 `6-iphone.png`: the keyboard area has 0 pixels of difference between before and after.
 
 `after/grid-trace.log`: the grid's successive sizes during the switch, from a build of the same fix with temporary log lines.
+
+## Second run, on f4165f8b5 (after the review)
+
+Folder `f4165f8b5/`. 2026-12-24, iPad Air 11" (M4) simulator, iPadOS 26.5 (23F77), same setup and same steps 1 to 4. Before: `develop` at 93ac68611, the commit merged into the branch. After: f4165f8b5.
+
+- `before/`: Dictus crashes on the switch (`crash.log`: negative size {-0.1, 71}, SIGABRT) and Apple's QWERTY keyboard comes up.
+- `after/`: Dictus floats with all its keys, no crash; `3b-typed.png` shows taps on v, o, b. Docked captures: same key layout as the first run, compared by eye.
+- `test-red.log`: `KeyGridWidthTests` with the deferred reload removed (`red.diff`). Both tests fail: every row ends at 10 pt instead of 320, and none of the 40 taps types its key.
+- `test-green.log`: the same tests on f4165f8b5 unchanged. Both pass.
+
+The iPhone was not captured again on this head.
