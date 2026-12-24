@@ -1,0 +1,43 @@
+== azerty com.pivi.dictus.keyboard
+azerty empty field, tap comma key: '?', want ',' DIFFERENT
+azerty empty field, tap period key: "'", want '.' DIFFERENT
+azerty empty field, flick down comma key: '?', want '?' ok
+azerty empty field, shift off, tap comma: ',', want ',' ok
+azerty empty field, shift off then on, tap comma: '?', want '?' ok
+azerty after « . », tap comma key: '?', want ',' DIFFERENT
+azerty after « . », tap period key: "'", want '.' DIFFERENT
+azerty after « . », flick down comma key: '?', want '?' ok
+azerty after « . », shift off, tap comma: ',', want ',' ok
+azerty after « . », shift off then on, tap comma: '?', want '?' ok
+azerty mid-word, tap comma: ',', want ',' ok
+azerty mid-word, shift, tap comma: '?', want '?' ok
+azerty mid-word, shift, tap period: "'", want "'" ok
+== qwerty com.pivi.dictus.keyboard
+qwerty empty field, tap comma key: '!', want ',' DIFFERENT
+qwerty empty field, tap period key: '?', want '.' DIFFERENT
+qwerty empty field, flick down comma key: '!', want '!' ok
+qwerty empty field, shift off, tap comma: ',', want ',' ok
+qwerty empty field, shift off then on, tap comma: '!', want '!' ok
+qwerty after « . », tap comma key: '!', want ',' DIFFERENT
+qwerty after « . », tap period key: '?', want '.' DIFFERENT
+qwerty after « . », flick down comma key: '!', want '!' ok
+qwerty after « . », shift off, tap comma: ',', want ',' ok
+qwerty after « . », shift off then on, tap comma: '!', want '!' ok
+qwerty mid-word, tap comma: ',', want ',' ok
+qwerty mid-word, shift, tap comma: '!', want '!' ok
+qwerty mid-word, shift, tap period: '?', want '?' ok
+== qwertz com.pivi.dictus.keyboard
+qwertz empty field, tap comma key: '!', want ',' DIFFERENT
+qwertz empty field, tap period key: '?', want '.' DIFFERENT
+qwertz empty field, flick down comma key: '!', want '!' ok
+qwertz empty field, shift off, tap comma: ',', want ',' ok
+qwertz empty field, shift off then on, tap comma: '!', want '!' ok
+qwertz after « . », tap comma key: '!', want ',' DIFFERENT
+qwertz after « . », tap period key: '?', want '.' DIFFERENT
+qwertz after « . », flick down comma key: '!', want '!' ok
+qwertz after « . », shift off, tap comma: ',', want ',' ok
+qwertz after « . », shift off then on, tap comma: '!', want '!' ok
+qwertz mid-word, tap comma: ',', want ',' ok
+qwertz mid-word, shift, tap comma: '!', want '!' ok
+qwertz mid-word, shift, tap period: '?', want '?' ok
+BAD 12

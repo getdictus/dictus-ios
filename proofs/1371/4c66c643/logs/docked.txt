@@ -1,0 +1,19 @@
+== portrait True
+{'y': 786, 'width': 820, 'x': 0, 'height': 394}
+rows [(932.5, 12), (996.5, 11), (1060.5, 11), (1124.5, 6)]
+tap ,: ',', want ',' ok
+flick down ,: '?', want '?' ok
+flick down .: "'", want "'" ok
+tap -: '-', want '-' ok
+hold -: '·'
+
+== landscape True
+{'x': 0, 'height': 478, 'width': 1180, 'y': 342}
+rows [(499.75, 11), (584.25, 11), (668.75, 12), (752.75, 6)]
+tap ,: ',', want ',' ok
+flick down ,: '?', want '?' ok
+flick down .: "'", want "'" ok
+tap -: '-', want '-' ok
+hold -: '·'
+
+BAD 0

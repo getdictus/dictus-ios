@@ -1,0 +1,13 @@
+DictusAppTests/KeyGridWidthTests.swift:153: error: -[DictusAppTests.KeyGridWidthTests testASentenceCapitalKeepsTheLowerSymbols] : XCTAssertEqual failed: ("["?"]") is not equal to ("[","]") - row 0, key 7
+Test Case '-[DictusAppTests.KeyGridWidthTests testASentenceCapitalKeepsTheLowerSymbols]' failed (1.039 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway]' passed (0.242 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway]' passed (0.311 seconds).
+Swift/ContiguousArrayBuffer.swift:692: Fatal error: Index out of range
+2026-12-24 21:25:00.636858+0100 DictusApp[22411:84111647] Swift/ContiguousArrayBuffer.swift:692: Fatal error: Index out of range
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+Swift/ContiguousArrayBuffer.swift:692: Fatal error: Index out of range
+2026-12-24 21:25:16.392060+0100 DictusApp[22534:84112784] Swift/ContiguousArrayBuffer.swift:692: Fatal error: Index out of range
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds

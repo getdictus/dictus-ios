@@ -1,0 +1,41 @@
+diff --git a/DictusKeyboard/Vendored/Views/KeyboardView.swift b/DictusKeyboard/Vendored/Views/KeyboardView.swift
+index b09c9a873..ca9a20873 100644
+--- a/DictusKeyboard/Vendored/Views/KeyboardView.swift
++++ b/DictusKeyboard/Vendored/Views/KeyboardView.swift
+@@ -103,7 +103,7 @@ final internal class GiellaKeyboardView: UIView,
+     /// is for the letters only, as on Apple's: « , » and « . » keep their lower symbol, where a
+     /// tapped shift gives « ? » and « ' » (#1354).
+     private var drawnPage: KeyboardPage {
+-        page == .shifted && !isManualShift && drawsPadRows ? .capslock : page
++        page
+     }
+ 
+     private func keyDefinitionsForPage(_ page: KeyboardPage) -> [[KeyDefinition]] {
+@@ -131,7 +131,7 @@ final internal class GiellaKeyboardView: UIView,
+     /// WHY stored: iPadOS takes the width to 0 and back while it floats or docks the keyboard,
+     /// and the grid is then left as it was (#1367). The rows have to stay the ones it was built
+     /// from: the floating keyboard and the docked one do not have as many keys, nor rows.
+-    private var drawsPadRows = PadKeyRows.areUsed(device: deviceCapabilities, keyboardWidth: 0)
++    private var drawsPadRows: Bool { PadKeyRows.areUsed(device: Self.deviceCapabilities, keyboardWidth: bounds.width) }
+ 
+     /// The row a long-press popup sizes its keys against: the first of the current page's
+     /// letter rows.
+@@ -427,7 +427,7 @@ final internal class GiellaKeyboardView: UIView,
+         DispatchQueue.main.async { [weak self] in
+             guard let self, self.bounds.width > 0, self.sizedGrid != self.bounds.size else { return }
+             // The rows with the sizes: they follow the width too on an iPad (#1354).
+-            self.calculateRows()
++            self.collectionView.reloadData()
+         }
+     }
+ 
+@@ -1872,9 +1872,6 @@ final internal class GiellaKeyboardView: UIView,
+     }
+ 
+     private func calculateRows() {
+-        if bounds.width > 0 {
+-            drawsPadRows = PadKeyRows.areUsed(device: Self.deviceCapabilities, keyboardWidth: bounds.width)
+-        }
+         updateSplit()
+         var mutableWidths = [CGFloat]()
+ 

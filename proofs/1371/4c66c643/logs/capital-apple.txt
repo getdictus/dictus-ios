@@ -1,0 +1,15 @@
+== azerty fr_FR@sw=AZERTY-French;hw=Automatic
+azerty empty field, tap comma key: ',', want ',' ok
+azerty empty field, tap period key: '.', want '.' ok
+azerty empty field, flick down comma key: ',', want '?' DIFFERENT
+azerty empty field, shift off, tap comma: ',', want ',' ok
+azerty empty field, shift off then on, tap comma: '?', want '?' ok
+azerty after « . », tap comma key: ',', want ',' ok
+azerty after « . », tap period key: '.', want '.' ok
+azerty after « . », flick down comma key: ',', want '?' DIFFERENT
+azerty after « . », shift off, tap comma: ',', want ',' ok
+azerty after « . », shift off then on, tap comma: '?', want '?' ok
+azerty mid-word, tap comma: ',', want ',' ok
+azerty mid-word, shift, tap comma: '?', want '?' ok
+azerty mid-word, shift, tap period: '’', want "'" DIFFERENT
+BAD 3

@@ -1,0 +1,8 @@
+Test Case '-[DictusAppTests.KeyGridWidthTests testASentenceCapitalKeepsTheLowerSymbols]' passed (0.245 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway]' passed (0.159 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway]' passed (0.113 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowAWidthSetThroughTheFrame]' passed (0.205 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowTheWidthThroughZero]' passed (0.202 seconds).
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.924 (0.926) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.924 (0.926) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.924 (0.927) seconds

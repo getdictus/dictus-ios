@@ -1,0 +1,4 @@
+letters: 0 px differ of 1353132, largest 0
+123: 0 px differ of 1353132, largest 0
+symbols: 0 px differ of 1353132, largest 0
+shift: 0 px differ of 1353132, largest 0
