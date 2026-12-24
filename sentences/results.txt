@@ -1,0 +1,21 @@
+# Learned words cleared before every sentence
+# English only, QWERTY
+qwerty	thats becuase they dont care	["That's because they don't care "]
+qwerty	i need to go to clss	['I need to go to class ']
+qwerty	the lakers won	['The lakers won ']
+# English QWERTY, a French layout chosen too
+qwerty	the lakers won	['The lasers won ']
+qwerty	did you watch the lakers game	['Did you watch the lasers game ']
+# English only, AZERTY
+azerty	we eef to buy tomatoes	['We set to buy tomatoes ']
+# French AZERTY (English as partner)
+azerty	thats becuase they dont care	["That's because they don't care "]
+azerty	the roadmap is ready	['The roadmap is ready ']
+# English QWERTY, a French layout chosen too (more)
+qwerty	thats becuase they dont care	["That's because they don't care "]
+qwerty	i need to go to clss	['I need to go to class ']
+# English AZERTY, a French layout chosen too
+azerty	thats becuase they dont care	["That's because they don't care "]
+azerty	i need to go to clss	['I need to go to class ']
+azerty	the lakers won	['The lasers won ']
+azerty	we eef to buy tomatoes	['We set to buy tomatoes ']

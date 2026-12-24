@@ -1,4 +1,4 @@
-# Bilingual replay, pair fr,en, commit 63e2b59a
+# Bilingual replay, pair fr,en, commit ba439a0b
 
 Wrong words in the final text, per committed word, case ignored. `mono-<lang>` is today's keyboard set to that language; `detect` is #1010's bilingual keyboard (window and keep rule); `check` is #1015's bilingual check (window, keep rule, Hex's partner fallback and lean, both engines on the same taps).
 
@@ -82,30 +82,30 @@ Engine time per keystroke, microseconds, simulator (not a device figure). A lett
 
 | run | policy | letter p50 | letter p95 | space p50 | space p95 |
 |---|---|---:|---:|---:|---:|
-| fr@azerty | `mono-fr` | 185 | 936 | 558 | 1485 |
-| fr@azerty | `mono-en` | 1680 | 2795 | 441 | 2654 |
-| fr@azerty | `detect` | 174 | 908 | 186 | 2045 |
-| fr@azerty | `check` | 177 | 902 | 574 | 2577 |
-| en@qwerty | `mono-fr` | 551 | 1088 | 975 | 2999 |
-| en@qwerty | `mono-en` | 1447 | 2713 | 394 | 1486 |
-| en@qwerty | `detect` | 1385 | 2387 | 560 | 2539 |
-| en@qwerty | `check` | 1406 | 2461 | 851 | 2860 |
-| en@azerty | `mono-fr` | 531 | 876 | 832 | 2448 |
-| en@azerty | `mono-en` | 1383 | 2404 | 372 | 1356 |
-| en@azerty | `detect` | 1454 | 2479 | 528 | 2473 |
-| en@azerty | `check` | 1402 | 2299 | 753 | 2644 |
-| mixed@azerty | `mono-fr` | 162 | 868 | 490 | 2135 |
-| mixed@azerty | `mono-en` | 1482 | 2521 | 374 | 1725 |
-| mixed@azerty | `detect` | 537 | 1967 | 154 | 2217 |
-| mixed@azerty | `check` | 549 | 1935 | 556 | 2552 |
-| mixed-heldout@azerty | `mono-fr` | 186 | 883 | 546 | 2299 |
-| mixed-heldout@azerty | `mono-en` | 1536 | 2627 | 372 | 2627 |
-| mixed-heldout@azerty | `detect` | 528 | 2018 | 176 | 2381 |
-| mixed-heldout@azerty | `check` | 533 | 1958 | 591 | 3065 |
-| mixed-heldout-2@azerty | `mono-fr` | 210 | 874 | 585 | 2433 |
-| mixed-heldout-2@azerty | `mono-en` | 1494 | 2441 | 398 | 1930 |
-| mixed-heldout-2@azerty | `detect` | 760 | 2139 | 189 | 2951 |
-| mixed-heldout-2@azerty | `check` | 800 | 2093 | 621 | 3180 |
+| fr@azerty | `mono-fr` | 174 | 896 | 508 | 1154 |
+| fr@azerty | `mono-en` | 1586 | 2561 | 391 | 2559 |
+| fr@azerty | `detect` | 168 | 880 | 172 | 2061 |
+| fr@azerty | `check` | 184 | 899 | 586 | 2816 |
+| en@qwerty | `mono-fr` | 558 | 991 | 992 | 2703 |
+| en@qwerty | `mono-en` | 1399 | 2630 | 383 | 1450 |
+| en@qwerty | `detect` | 1389 | 2393 | 556 | 2507 |
+| en@qwerty | `check` | 1576 | 2719 | 938 | 3229 |
+| en@azerty | `mono-fr` | 522 | 891 | 829 | 2449 |
+| en@azerty | `mono-en` | 1483 | 2546 | 395 | 1461 |
+| en@azerty | `detect` | 1392 | 2403 | 555 | 2432 |
+| en@azerty | `check` | 1440 | 2631 | 767 | 2907 |
+| mixed@azerty | `mono-fr` | 159 | 848 | 471 | 2079 |
+| mixed@azerty | `mono-en` | 1450 | 2397 | 352 | 1659 |
+| mixed@azerty | `detect` | 527 | 1945 | 146 | 2164 |
+| mixed@azerty | `check` | 544 | 2170 | 610 | 2782 |
+| mixed-heldout@azerty | `mono-fr` | 223 | 980 | 658 | 2426 |
+| mixed-heldout@azerty | `mono-en` | 1555 | 2955 | 384 | 2751 |
+| mixed-heldout@azerty | `detect` | 522 | 1929 | 169 | 2377 |
+| mixed-heldout@azerty | `check` | 538 | 1942 | 578 | 3039 |
+| mixed-heldout-2@azerty | `mono-fr` | 204 | 898 | 574 | 2280 |
+| mixed-heldout-2@azerty | `mono-en` | 1748 | 3104 | 547 | 2557 |
+| mixed-heldout-2@azerty | `detect` | 936 | 2852 | 325 | 3741 |
+| mixed-heldout-2@azerty | `check` | 944 | 2813 | 1037 | 4136 |
 
 <details><summary>Mixed runs, word by word, <code>detect</code>, <code>check</code>: sentence, gold, decided, typed -> final</summary>
 

@@ -1,15 +1,15 @@
 # Keyboard measurement: Dictus (replay, 402x216 pt grid, hit test: plain, spatial decoder, Apple's dictionary in English, English capital I, English contractions, letter before the apostrophe, everyday French words, field standard)
 
-commit: `63e2b59a465488d4d81038853f856031ca890cb4`
+commit: `ba439a0b3dcb4d635ac6445cb7a7074067fcbaba`
 
 ## Final text
 
 | lang | sentences | words | wrong words | word error rate | char error rate | char error rate, accents ignored | glued words |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| en | 20 | 157 | 3 | 1.9% | 0.7% | 0.7% | 0 |
+| en | 20 | 157 | 2 | 1.3% | 0.9% | 0.9% | 0 |
 | en-typos | 20 | 129 | 1 | 0.8% | 0.2% | 0.2% | 0 |
-| en-r1 | 58 | 417 | 7 | 1.7% | 0.5% | 0.5% | 0 |
-| en-r2 | 120 | 706 | 21 | 3.0% | 0.8% | 0.8% | 0 |
+| en-r1 | 58 | 417 | 5 | 1.2% | 0.4% | 0.4% | 0 |
+| en-r2 | 120 | 706 | 19 | 2.7% | 0.7% | 0.7% | 0 |
 | en-1110-typos | 7 | 30 | 0 | 0.0% | 0.0% | 0.0% | 0 |
 | en-its | 8 | 33 | 0 | 0.0% | 0.0% | 0.0% | 0 |
 | en-retro-typos | 26 | 87 | 11 | 12.6% | 3.6% | 3.6% | 0 |
@@ -33,7 +33,7 @@ Case-sensitive, unlike the sections above: Apple's keyboard writes `I` and `I'm`
 
 | lang | letter taps | wrong letter | of which a stray space | space taps | missed space | missed space landed on |
 |---|---:|---:|---:|---:|---:|---|
-| en | 629 | 19 (3.0%) | 1 | 157 | 3 (1.9%) | `none` 2, `v` 1 |
+| en | 629 | 20 (3.2%) | 1 | 157 | 3 (1.9%) | `none` 2, `v` 1 |
 | en-typos | 491 | 0 (0.0%) | 0 | 129 | 0 (0.0%) | - |
 | en-r1 | 1616 | 0 (0.0%) | 0 | 417 | 0 (0.0%) | - |
 | en-r2 | 2728 | 0 (0.0%) | 0 | 706 | 0 (0.0%) | - |
@@ -48,31 +48,31 @@ The suggestion work a letter triggers and the autocorrect a space triggers, run 
 
 | lang | key | taps | p50 | p95 | max |
 |---|---|---:|---:|---:|---:|
-| en | letter | 628 | 1.67 | 3.22 | 41.50 |
-| en | space | 155 | 0.52 | 1.69 | 2.55 |
-| en-typos | letter | 491 | 1.63 | 2.97 | 4.59 |
-| en-typos | space | 129 | 0.47 | 1.28 | 2.00 |
-| en-r1 | letter | 1616 | 1.63 | 2.90 | 5.99 |
-| en-r1 | space | 417 | 0.53 | 1.84 | 2.94 |
-| en-r2 | letter | 2728 | 1.59 | 2.95 | 21.30 |
-| en-r2 | space | 706 | 0.52 | 1.54 | 3.90 |
-| en-1110-typos | letter | 112 | 1.47 | 2.69 | 3.63 |
-| en-1110-typos | space | 30 | 0.44 | 1.75 | 1.84 |
-| en-its | letter | 128 | 1.41 | 2.74 | 3.43 |
-| en-its | space | 33 | 0.40 | 0.63 | 2.95 |
-| en-retro-typos | letter | 317 | 1.53 | 2.83 | 4.19 |
-| en-retro-typos | space | 87 | 0.40 | 0.62 | 0.89 |
-| en-held-typos | letter | 290 | 1.37 | 2.50 | 3.76 |
-| en-held-typos | space | 76 | 0.40 | 0.65 | 1.69 |
+| en | letter | 627 | 1.72 | 3.60 | 37.56 |
+| en | space | 155 | 0.58 | 1.78 | 4.09 |
+| en-typos | letter | 491 | 1.50 | 2.89 | 4.55 |
+| en-typos | space | 129 | 0.41 | 0.96 | 4.19 |
+| en-r1 | letter | 1616 | 1.68 | 4.67 | 600.22 |
+| en-r1 | space | 417 | 0.52 | 2.58 | 227.10 |
+| en-r2 | letter | 2728 | 2.36 | 7.82 | 319.05 |
+| en-r2 | space | 706 | 0.88 | 3.54 | 178.08 |
+| en-1110-typos | letter | 112 | 1.55 | 3.07 | 3.90 |
+| en-1110-typos | space | 30 | 0.49 | 1.90 | 1.96 |
+| en-its | letter | 128 | 1.40 | 2.83 | 3.27 |
+| en-its | space | 33 | 0.43 | 0.99 | 2.07 |
+| en-retro-typos | letter | 317 | 1.67 | 3.30 | 8.33 |
+| en-retro-typos | space | 87 | 0.49 | 0.93 | 1.72 |
+| en-held-typos | letter | 290 | 1.56 | 2.88 | 8.34 |
+| en-held-typos | space | 76 | 0.48 | 0.90 | 1.97 |
 
 ## Autocorrect, per word the space bar committed
 
 | lang | words | typed right, kept | typed wrong, fixed | **broken** (typed right, changed) | missed (typed wrong, kept) | of which accent only | **miscorrected** | glued | glued, split back |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| en | 151 | 136 | 14 | **0** | 1 | 0 | **0** | 3 | 3 |
+| en | 151 | 135 | 14 | **0** | 0 | 0 | **2** | 3 | 3 |
 | en-typos | 129 | 92 | 36 | **0** | 0 | 0 | **1** | 0 | 0 |
-| en-r1 | 417 | 344 | 66 | **0** | 7 | 0 | **0** | 0 | 0 |
-| en-r2 | 706 | 620 | 65 | **3** | 15 | 0 | **3** | 0 | 0 |
+| en-r1 | 417 | 344 | 68 | **0** | 5 | 0 | **0** | 0 | 0 |
+| en-r2 | 706 | 620 | 67 | **3** | 13 | 0 | **3** | 0 | 0 |
 | en-1110-typos | 30 | 27 | 3 | **0** | 0 | 0 | **0** | 0 | 0 |
 | en-its | 33 | 28 | 5 | **0** | 0 | 0 | **0** | 0 | 0 |
 | en-retro-typos | 87 | 63 | 13 | **3** | 8 | 0 | **0** | 0 | 0 |
@@ -84,19 +84,18 @@ Wrong autocorrections are the two bold columns. A stray space splits one intende
 
 | lang | outcome | intended | typed | final |
 |---|---|---|---|---|
-| en | missed | morning | thursdayirning | thursdayirning |
+| en | miscorrected | morning | irning | ironing |
+| en | miscorrected | my | finishy | finish |
 | en-r1 | missed | we're | were | were |
 | en-r1 | missed | start | strat | strat |
-| en-r1 | missed | mom | mon | mon |
-| en-r1 | missed | at | st | st |
 | en-r1 | missed | why | Hwy | Hwy |
 | en-r1 | missed | we're | Were | Were |
 | en-r1 | missed | doing | doidn | doidn |
 | en-r2 | broken | airfryer | airfryer | hairdryer |
 | en-r2 | broken | Its | Its | It's |
 | en-r2 | broken | Hell | Hell | He'll |
+| en-r2 | miscorrected | game | gme | the |
 | en-r2 | miscorrected | coffee | cofee | cover |
-| en-r2 | miscorrected | land | lamd | lame |
 | en-r2 | miscorrected | Hey | Hry | Try |
 | en-r2 | missed | We're | Were | Were |
 | en-r2 | missed | store | stor | stor |
@@ -104,7 +103,6 @@ Wrong autocorrections are the two bold columns. A stray space splits one intende
 | en-r2 | missed | gym | hym | hym |
 | en-r2 | missed | car | cat | cat |
 | en-r2 | missed | dog | dig | dig |
-| en-r2 | missed | at | st | st |
 | en-r2 | missed | if | of | of |
 | en-r2 | missed | our | out | out |
 | en-r2 | missed | to | t | t |
@@ -112,7 +110,6 @@ Wrong autocorrections are the two bold columns. A stray space splits one intende
 | en-r2 | missed | of | f | f |
 | en-r2 | missed | on | o | o |
 | en-r2 | missed | We're | Were | Were |
-| en-r2 | missed | is | ia | ia |
 | en-retro-typos | broken | dont | dont | don't |
 | en-retro-typos | broken | its | Its | It's |
 | en-retro-typos | broken | hell | Hell | He'll |

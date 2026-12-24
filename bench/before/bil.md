@@ -1,19 +1,19 @@
 # Keyboard measurement: Dictus (replay, 402x216 pt grid, hit test: plain, spatial decoder, bilingual check, Apple's dictionary in English, English capital I, English contractions, letter before the apostrophe, everyday French words, field standard)
 
-commit: `63e2b59a465488d4d81038853f856031ca890cb4`
+commit: `ba439a0b3dcb4d635ac6445cb7a7074067fcbaba`
 
 ## Final text
 
 | lang | sentences | words | wrong words | word error rate | char error rate | char error rate, accents ignored | glued words |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| en | 20 | 157 | 3 | 1.9% | 0.7% | 0.7% | 0 |
+| en | 20 | 157 | 2 | 1.3% | 0.9% | 0.9% | 0 |
 | en-typos | 20 | 129 | 1 | 0.8% | 0.2% | 0.2% | 0 |
-| en-r1 | 58 | 417 | 15 | 3.6% | 1.1% | 1.1% | 0 |
-| en-r2 | 120 | 706 | 27 | 3.8% | 1.1% | 1.1% | 0 |
+| en-r1 | 58 | 417 | 17 | 4.1% | 1.2% | 1.2% | 0 |
+| en-r2 | 120 | 706 | 27 | 3.8% | 1.2% | 1.2% | 0 |
 | en-1110-typos | 7 | 30 | 0 | 0.0% | 0.0% | 0.0% | 0 |
-| en-its | 8 | 33 | 0 | 0.0% | 0.0% | 0.0% | 0 |
+| en-its | 8 | 33 | 1 | 3.0% | 1.9% | 1.9% | 0 |
 | en-retro-typos | 26 | 87 | 11 | 12.6% | 3.6% | 3.6% | 0 |
-| en-held-typos | 15 | 76 | 0 | 0.0% | 0.0% | 0.0% | 0 |
+| en-held-typos | 15 | 76 | 1 | 1.3% | 0.8% | 0.8% | 0 |
 
 Word errors are a word-level edit distance against the intended sentence; a glued word is a final token that is two consecutive intended words without the space. Ignoring accents leaves the errors that are not a missing accent: with no autocorrect at work, they are the keyboard's wrong keys.
 
@@ -33,7 +33,7 @@ Case-sensitive, unlike the sections above: Apple's keyboard writes `I` and `I'm`
 
 | lang | letter taps | wrong letter | of which a stray space | space taps | missed space | missed space landed on |
 |---|---:|---:|---:|---:|---:|---|
-| en | 629 | 19 (3.0%) | 1 | 157 | 3 (1.9%) | `none` 2, `v` 1 |
+| en | 629 | 20 (3.2%) | 1 | 157 | 3 (1.9%) | `none` 2, `v` 1 |
 | en-typos | 491 | 0 (0.0%) | 0 | 129 | 0 (0.0%) | - |
 | en-r1 | 1616 | 0 (0.0%) | 0 | 417 | 0 (0.0%) | - |
 | en-r2 | 2728 | 0 (0.0%) | 0 | 706 | 0 (0.0%) | - |
@@ -48,35 +48,35 @@ The suggestion work a letter triggers and the autocorrect a space triggers, run 
 
 | lang | key | taps | p50 | p95 | max |
 |---|---|---:|---:|---:|---:|
-| en | letter | 628 | 1.66 | 3.84 | 70.47 |
-| en | space | 155 | 0.92 | 2.93 | 5.80 |
-| en-typos | letter | 491 | 2.42 | 10.15 | 500.92 |
-| en-typos | space | 129 | 1.19 | 5.17 | 37.96 |
-| en-r1 | letter | 1616 | 1.51 | 2.98 | 25.27 |
-| en-r1 | space | 417 | 0.94 | 3.58 | 11.18 |
-| en-r2 | letter | 2728 | 1.43 | 2.60 | 8.82 |
-| en-r2 | space | 706 | 0.86 | 2.53 | 6.33 |
-| en-1110-typos | letter | 112 | 1.50 | 2.74 | 6.90 |
-| en-1110-typos | space | 30 | 0.56 | 3.40 | 3.42 |
-| en-its | letter | 128 | 1.41 | 2.77 | 6.61 |
-| en-its | space | 33 | 0.94 | 1.64 | 4.49 |
-| en-retro-typos | letter | 317 | 1.51 | 2.76 | 7.86 |
-| en-retro-typos | space | 87 | 0.85 | 1.29 | 1.40 |
-| en-held-typos | letter | 290 | 1.43 | 2.84 | 9.16 |
-| en-held-typos | space | 76 | 0.95 | 1.50 | 4.10 |
+| en | letter | 627 | 1.52 | 2.79 | 96.76 |
+| en | space | 155 | 0.86 | 3.02 | 4.79 |
+| en-typos | letter | 491 | 1.43 | 2.89 | 13.01 |
+| en-typos | space | 129 | 0.71 | 1.96 | 5.58 |
+| en-r1 | letter | 1616 | 1.39 | 2.53 | 12.53 |
+| en-r1 | space | 417 | 0.93 | 3.30 | 6.46 |
+| en-r2 | letter | 2728 | 1.40 | 2.56 | 6.04 |
+| en-r2 | space | 706 | 0.91 | 2.65 | 6.48 |
+| en-1110-typos | letter | 112 | 1.66 | 3.50 | 6.74 |
+| en-1110-typos | space | 30 | 0.65 | 3.84 | 3.87 |
+| en-its | letter | 128 | 1.43 | 2.89 | 5.61 |
+| en-its | space | 33 | 0.99 | 2.36 | 3.70 |
+| en-retro-typos | letter | 317 | 1.69 | 3.10 | 7.74 |
+| en-retro-typos | space | 87 | 0.93 | 1.59 | 1.79 |
+| en-held-typos | letter | 290 | 1.52 | 2.86 | 8.38 |
+| en-held-typos | space | 76 | 1.01 | 1.65 | 3.16 |
 
 ## Autocorrect, per word the space bar committed
 
 | lang | words | typed right, kept | typed wrong, fixed | **broken** (typed right, changed) | missed (typed wrong, kept) | of which accent only | **miscorrected** | glued | glued, split back |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| en | 151 | 136 | 14 | **0** | 1 | 0 | **0** | 3 | 3 |
+| en | 151 | 135 | 14 | **0** | 0 | 0 | **2** | 3 | 3 |
 | en-typos | 129 | 92 | 36 | **0** | 0 | 0 | **1** | 0 | 0 |
-| en-r1 | 417 | 338 | 64 | **6** | 8 | 0 | **1** | 0 | 0 |
-| en-r2 | 706 | 614 | 65 | **9** | 15 | 0 | **3** | 0 | 0 |
+| en-r1 | 417 | 337 | 63 | **7** | 9 | 0 | **1** | 0 | 0 |
+| en-r2 | 706 | 612 | 67 | **11** | 13 | 0 | **3** | 0 | 0 |
 | en-1110-typos | 30 | 27 | 3 | **0** | 0 | 0 | **0** | 0 | 0 |
-| en-its | 33 | 28 | 5 | **0** | 0 | 0 | **0** | 0 | 0 |
+| en-its | 33 | 27 | 5 | **1** | 0 | 0 | **0** | 0 | 0 |
 | en-retro-typos | 87 | 63 | 13 | **3** | 8 | 0 | **0** | 0 | 0 |
-| en-held-typos | 76 | 73 | 3 | **0** | 0 | 0 | **0** | 0 | 0 |
+| en-held-typos | 76 | 72 | 3 | **1** | 0 | 0 | **0** | 0 | 0 |
 
 Wrong autocorrections are the two bold columns. A stray space splits one intended word over two commits; those halves count as typed wrong.
 
@@ -84,10 +84,14 @@ Wrong autocorrections are the two bold columns. A stray space splits one intende
 
 | lang | outcome | intended | typed | final |
 |---|---|---|---|---|
-| en | missed | morning | thursdayirning | thursdayirning |
+| en | miscorrected | morning | irning | ironing |
+| en | miscorrected | my | finishy | finish |
+| en-held-typos | broken | wagged | wagged | danger |
+| en-its | broken | wagged | wagged | danger |
 | en-r1 | broken | my | My | M'y |
 | en-r1 | broken | chipotle | chipotle | chiotte |
 | en-r1 | broken | tbh | Tbh | Tu |
+| en-r1 | broken | coworker | coworker | colorier |
 | en-r1 | broken | idk | Idk | Ici |
 | en-r1 | broken | ngl | Ngl | Nul |
 | en-r1 | broken | texted | texted | textes |
@@ -96,28 +100,30 @@ Wrong autocorrections are the two bold columns. A stray space splits one intende
 | en-r1 | missed | we're | were | were |
 | en-r1 | missed | start | strat | strat |
 | en-r1 | missed | mom | mon | mon |
-| en-r1 | missed | at | st | st |
 | en-r1 | missed | why | Hwy | Hwy |
 | en-r1 | missed | we're | Were | Were |
+| en-r1 | missed | i'm | Im | Im |
+| en-r1 | missed | you're | youre | youre |
 | en-r1 | missed | doing | doidn | doidn |
-| en-r2 | broken | boba | boba | bon |
+| en-r2 | broken | boba | boba | bons |
 | en-r2 | broken | airfryer | airfryer | hairdryer |
 | en-r2 | broken | tbh | Tbh | Tu |
 | en-r2 | broken | ngl | ngl | nul |
 | en-r2 | broken | idk | Idk | Ici |
 | en-r2 | broken | brb | Brb | Ben |
+| en-r2 | broken | wagged | wagged | danger |
 | en-r2 | broken | texted | texted | textes |
+| en-r2 | broken | coworker | coworker | colorier |
 | en-r2 | broken | Its | Its | It's |
 | en-r2 | broken | Hell | Hell | He'll |
+| en-r2 | miscorrected | game | gme | the |
 | en-r2 | miscorrected | coffee | cofee | cover |
-| en-r2 | miscorrected | land | lamd | lame |
 | en-r2 | miscorrected | Hey | Hry | Try |
 | en-r2 | missed | We're | Were | Were |
 | en-r2 | missed | store | stor | stor |
 | en-r2 | missed | milk | mil | mil |
 | en-r2 | missed | car | cat | cat |
 | en-r2 | missed | dog | dig | dig |
-| en-r2 | missed | at | st | st |
 | en-r2 | missed | if | of | of |
 | en-r2 | missed | our | out | out |
 | en-r2 | missed | to | t | t |
@@ -125,7 +131,6 @@ Wrong autocorrections are the two bold columns. A stray space splits one intende
 | en-r2 | missed | of | f | f |
 | en-r2 | missed | on | o | o |
 | en-r2 | missed | We're | Were | Were |
-| en-r2 | missed | is | ia | ia |
 | en-r2 | missed | don't | dont | dont |
 | en-retro-typos | broken | dont | dont | don't |
 | en-retro-typos | broken | its | Its | It's |
@@ -146,7 +151,7 @@ Wrong autocorrections are the two bold columns. A stray space splits one intende
 |---|---:|---:|---:|---:|
 | en | 134 | 16 (11.9%) | 27 (20.1%) | 0 (0.0%) |
 | en-typos | 109 | 20 (18.3%) | 30 (27.5%) | 0 (0.0%) |
-| en-r1 | 359 | 29 (8.1%) | 53 (14.8%) | 0 (0.0%) |
+| en-r1 | 359 | 29 (8.1%) | 52 (14.5%) | 0 (0.0%) |
 | en-r2 | 586 | 62 (10.6%) | 111 (18.9%) | 0 (0.0%) |
 | en-1110-typos | 23 | 1 (4.3%) | 5 (21.7%) | 0 (0.0%) |
 | en-its | 25 | 3 (12.0%) | 6 (24.0%) | 0 (0.0%) |

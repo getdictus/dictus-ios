@@ -1,6 +1,6 @@
 # Keyboard measurement: Dictus (replay, 402x216 pt grid, hit test: plain, spatial decoder, bilingual check, Apple's dictionary in English, English capital I, English contractions, letter before the apostrophe, everyday French words, field standard)
 
-commit: `63e2b59a465488d4d81038853f856031ca890cb4`
+commit: `ba439a0b3dcb4d635ac6445cb7a7074067fcbaba`
 
 ## Final text
 
@@ -28,14 +28,14 @@ The suggestion work a letter triggers and the autocorrect a space triggers, run 
 
 | lang | key | taps | p50 | p95 | max |
 |---|---|---:|---:|---:|---:|
-| fr | letter | 669 | 0.18 | 0.92 | 14.39 |
-| fr | space | 152 | 0.60 | 2.81 | 5.74 |
-| fr-1110-typos | letter | 168 | 0.17 | 1.04 | 2.22 |
-| fr-1110-typos | space | 43 | 0.55 | 3.10 | 4.03 |
-| fr-1265 | letter | 307 | 0.57 | 0.95 | 2.37 |
-| fr-1265 | space | 70 | 2.27 | 3.29 | 4.98 |
-| fr-slang | letter | 242 | 0.17 | 0.93 | 3.92 |
-| fr-slang | space | 60 | 0.76 | 2.54 | 5.14 |
+| fr | letter | 669 | 0.20 | 0.97 | 18.54 |
+| fr | space | 152 | 0.76 | 3.19 | 6.01 |
+| fr-1110-typos | letter | 168 | 0.16 | 0.91 | 1.68 |
+| fr-1110-typos | space | 43 | 0.60 | 3.09 | 4.84 |
+| fr-1265 | letter | 307 | 0.58 | 1.00 | 1.59 |
+| fr-1265 | space | 70 | 2.25 | 3.78 | 5.17 |
+| fr-slang | letter | 242 | 0.15 | 0.82 | 1.84 |
+| fr-slang | space | 60 | 0.54 | 2.23 | 2.53 |
 
 ## Autocorrect, per word the space bar committed
 

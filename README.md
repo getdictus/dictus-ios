@@ -1,9 +1,12 @@
-# Proofs for PR #1372 (English word list, #1147)
+# Proofs for PR #1372 (English word list, #1147), 2026-12-24
 
-- `bench/before`, `bench/after`: `tools/keyboard-bench` reports, same taps, same binary, only `en_frequency.json` and `en_spellcheck.dict` differ. iPhone 17 simulator, iOS 26.5. `mono` English, `bil` English with French on, `pair` French/English, `fr` French, `learned` learned words, `tato1-4` 600 Tatoeba sentences.
-- `bench/word-by-word.txt`: totals and every word whose result changed (columns: change, run, corpus, sentence, meant, typed, before, after). `bench/cmp.py` made it.
-- `votes-before.tsv`, `votes-after.tsv`: the language detector's vote on 138 words.
-- `count-log.txt`: the counting run. Every shard's SHA-256 is checked by the script.
-- `swift-test-tail.txt`, `licences.png`, `licences-entries.txt`.
+- `bench/before` (develop's list) and `bench/final` (the final list, in local commit b49b50824, not pushed yet): `tools/keyboard-bench` reports. iPhone 17 simulator, iOS 26.5 (23F77). Same binary, same taps; only `en_frequency.json` and `en_spellcheck.dict` differ (`lists.sha256`). A second run on develop's list gave identical results.
+- `bench/inputs-before-runs.sha256` and `inputs-after-runs.sha256` are identical: corpora, taps, bench binary, models and the other dictionaries did not move.
+- `mono` English QWERTY; `learned` learned words; `bil` English with French on; `monoaz` English AZERTY; `pair` French/English; `fr` French; `tatoq1-4` 458 Tatoeba sentences without apostrophe, QWERTY; `tatoaz` all 600, AZERTY.
+- `bench/word-by-word.txt`: totals, then every word whose result changed (change, run, corpus, sentence, meant, typed, before, now).
+- `scripts/`: commands used. `bench.sh <label>` then `bench2.sh <label>`, then `cmp.py before <label> -v`. The `tato1-4` QWERTY runs of `bench.sh` fail (that layout has no apostrophe key) and are replaced by `tatoq1-4`.
+- `licences/`: the SCOWL notice on iOS 26.5, 11 overlapping captures from its heading to its last line, and the text read from the screen.
+- `sentences/`: the test sentences typed on the real Dictus keyboard in the simulator, learned words cleared before each.
+- `failure-checks.txt`, `count-log.txt` (the counting run), `swift-test-tail.txt`, `build-tail.txt`, `local-commit-script.diff`.
 
-The `en-tato*.txt` sentences come from Tatoeba (https://tatoeba.org), CC BY 2.0, by its contributors.
+The `en-tato*` sentences come from Tatoeba (https://tatoeba.org), CC BY 2.0, by its contributors.
