@@ -16,13 +16,13 @@ final class HesitationSoundsTests: XCTestCase {
     // MARK: - The sounds
 
     func testEachFrenchSoundAndItsLengthenedForms() {
-        for sound in ["euh", "euhhh", "euuuh", "heu", "heuuu", "hum", "hummm", "hm", "hmmm", "mmh", "mmmhhh", "Euh", "EUH"] {
+        for sound in ["euh", "euhhh", "euuuh", "heu", "heuuu", "hum", "hummm", "hmm", "hmmm", "mmh", "mmmhhh", "Euh", "EUH"] {
             assertFrench("Je voudrais \(sound) un café.", "Je voudrais un café.")
         }
     }
 
     func testEachEnglishSoundAndItsLengthenedForms() {
-        for sound in ["uh", "uhhh", "um", "ummm", "erm", "ermmm", "uhm", "uhmm", "hm", "hmm", "hmmm", "mm", "mmm", "Mmm", "Um"] {
+        for sound in ["uh", "uhhh", "um", "ummm", "erm", "ermmm", "uhm", "uhmm", "hmm", "hmmm", "mmm", "Mmm", "Um"] {
             assertEnglish("I would like \(sound) a coffee.", "I would like a coffee.")
         }
     }
@@ -41,6 +41,91 @@ final class HesitationSoundsTests: XCTestCase {
         assertEnglish("I am done, hmmm.", "I am done.")
         assertEnglish("We can go. Mmm, maybe not.", "We can go. Maybe not.")
         assertEnglish("I have 5, mm, maybe 6.", "I have 5, maybe 6.")
+    }
+
+    // MARK: - What the gap cleanup may not touch (#1379 review)
+
+    func testASymbolBesideASoundStays() {
+        for (engine, expected) in [
+            ("Um, @alice will reply.", "@alice will reply."), ("Ask, um, @alice.", "Ask, @alice."),
+            ("Um, #swift is here.", "#swift is here."), ("Um, /tmp is full.", "/tmp is full."),
+            ("Um, $5 is enough.", "$5 is enough."), ("It is, um, -5 degrees.", "It is, -5 degrees."),
+            ("Um, -5 degrees.", "-5 degrees."), ("Um, .5 is enough.", ".5 is enough."), ("Um, ~5 people.", "~5 people."),
+            ("Um, (maybe) yes.", "(Maybe) yes."), ("Um, 😀 hello.", "😀 Hello."), ("Good 😀 um, bye.", "Good 😀 bye."),
+            ("Good, um 😀", "Good, 😀"), ("Um 😀", "😀"), ("Good, um :) bye.", "Good, :) bye."), ("Good. Um ;-)", "Good. ;-)"),
+            ("I write C# um, daily.", "I write C# daily."), ("One + um two.", "One + two."), ("One um * two.", "One * two."),
+            ("Um, alice@example.com is mine.", "alice@example.com is mine."), ("Um, km/h or mph.", "km/h or mph.")
+        ] {
+            XCTAssertEqual(bothPasses(engine, "en"), expected)
+        }
+    }
+
+    /// Attached to something, the word is not a hesitation.
+    func testASoundAttachedToASymbolStays() {
+        for text in ["Ask @um now.", "See um.com today.", "Tag it #um please.", "Open /um now.", "Write um/uh here.", "Say um-hum now."] {
+            XCTAssertEqual(bothPasses(text, "en"), text)
+        }
+        assertEnglish("I—um—think.", "I—think.")
+        assertEnglish("Well...um...yes.", "Well...yes.")
+    }
+
+    /// The symbols of the user's own spelling stay, also when a number before them moved the text.
+    func testTheSymbolsOfAVocabularyTermStay() throws {
+        for (term, engine, expected) in [
+            ("@alice", "Um, alice handle will reply.", "@alice will reply."),
+            ("@alice", "Um, twenty three times, um, alice handle, um, replied.", "23 times, @alice, replied."),
+            (", um -", "So alice handle um, yes.", "So , um - yes."),
+            ("alice...", "Um, twenty three alice handle, um. Yes.", "23 alice.... Yes.")
+        ] {
+            let entry = try XCTUnwrap(VocabularyEntry(term: term, variants: ["alice handle"]))
+            let transcript = DictationTranscript(engine: engine, vocabulary: VocabularyReplacer.outcome(engine, entries: [entry]))
+                .withSpokenNumbers(languageCode: "en").withoutHesitations(languageCode: "en")
+            XCTAssertEqual(transcript.text, expected)
+        }
+    }
+
+    func testLineBreaksOnEitherSideStay() {
+        for (engine, expected) in [
+            ("The first item is done. Um,\n\nThe next item is open.", "The first item is done.\n\nThe next item is open."),
+            ("The first item is done.\n\nUm, the next item is open.", "The first item is done.\n\nThe next item is open."),
+            ("Milk, um\nbread", "Milk\nbread"), ("Milk um.\nBread", "Milk.\nBread"), ("Milk\num, bread", "Milk\nbread"),
+            ("Milk\num\nbread", "Milk\n\nbread"), ("- um, milk\n- um, bread", "- milk\n- bread"),
+            ("Milk um\n- bread", "Milk\n- bread"), ("“Milk”, um.\n“Bread”", "“Milk”.\n“Bread”"),
+            ("(milk, um\n) bread", "(milk\n) bread"), ("Milk, um\n", "Milk\n")
+        ] {
+            XCTAssertEqual(bothPasses(engine, "en"), expected)
+        }
+    }
+
+    /// On 20,000 generated texts: apart from the sounds, the spaces, the commas and the marks
+    /// that merge, every character comes back in the same order, line breaks included.
+    func testNothingElseIsEverLost() {
+        var state: UInt64 = 1376
+        func pick(_ choices: [String]) -> String {
+            state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return choices[Int((state >> 33) % UInt64(choices.count))]
+        }
+        let gaps = [" ", " ", " ", ", ", ". ", "? ", "! ", "; ", ": ", " — ", " - ", "... ", "… ", "\n", ",\n\n", ".\n- ", "\u{A0}"]
+        let symbols = ["", "", "", "", "", "@", "#", "/", "$", "€", "%", "+", "*", "&", "=", "_", "~", "“", "”", "« ", " »", "(", ")", "\"",
+                       "[", "]", "😀", "👩‍👩‍👧", "•", "→", "°", "'", "’"]
+        var changed = 0
+        for (language, sounds) in [("en", ["um", "Um", "uh", "hmm", "mm", "hm"]), ("fr", ["euh", "Euh", "hum", "mmh", "hm"])] {
+            let words = sounds + sounds + ["yes", "Alice", "red", "cm", "km", "l'eau", "25"]
+            let sound = "(?i)\\b(?:\(sounds.joined(separator: "|")))\\b"
+            func kept(_ text: String) -> String {
+                text.replacingOccurrences(of: sound, with: "", options: .regularExpression)
+                    .filter { $0.isNewline || !($0.isWhitespace || ",.!?…;:-—".contains($0)) }.lowercased()
+            }
+            for _ in 0..<10_000 {
+                let text = (0..<6).map { _ in pick(symbols) + pick(words) + pick(symbols) + pick(gaps) }.joined()
+                let output = bothPasses(text, language)
+                changed += output == bothPasses(text, "xx") ? 0 : 1
+                // Silence: nothing but sounds, quotes and punctuation.
+                if output.isEmpty { XCTAssertFalse(kept(text).contains { !"«»“”‘’()[]\"".contains($0) }, text); continue }
+                XCTAssertEqual(kept(output), kept(text), "\(text) → \(output)")
+            }
+        }
+        XCTAssertGreaterThan(changed, 5_000)
     }
 
     // MARK: - Punctuation
@@ -140,6 +225,7 @@ final class HesitationSoundsTests: XCTestCase {
             XCTAssertEqual(words(output), words(kept), "\(text) → \(output)")
             if endsSentence { XCTAssertTrue(output.contains { ".?!…".contains($0) }, "\(text) → \(output)") }
             let broken = #"  |[,;:—]\s*[,;:.?!…—]|[?!…;:]\s*[,;:.?!…—]|\.\s*[,;:?!…—]|^[\s,;:.?!…—]|[\s,—]$|,\s*[”»)]\s*[,;:.?!…—]"#
+            if text.contains(":)") { return } // Read as a smiley, and kept whole.
             XCTAssertNil(output.range(of: broken, options: .regularExpression), "\(text) → \(output)")
             // “red, um” leaves no comma before the closing mark; “red,” um keeps the user's own.
             if text.range(of: #"red,\s*[”»)"]"#, options: .regularExpression) == nil {
@@ -230,27 +316,37 @@ final class HesitationSoundsTests: XCTestCase {
         assertEnglish("Uh\u{2011}huh, I agree.", "Uh\u{2011}huh, I agree.")
     }
 
+    /// "mm" and "hm" are units too: they go only where a comma or a sentence sets them apart
+    /// (#1379 review).
     func testAUnitStays() {
-        for text in ["A 5 mm screw.", "A 35mm film.", "It is 5 mm."] { assertEnglish(text, text) }
-        for text in ["Une vis de 5 mm.", "Environ 3 hm.", "La largeur en mm."] { assertFrench(text, text) }
+        for text in [
+            "A 5 mm screw.", "A 35mm film.", "It is 5 mm.", "Use a five mm screw.", "Five mm is enough.",
+            "Use a hundred mm screw.", "Use a two point five mm screw.", "Use a two and a half mm spacer.",
+            "A half mm spacer.", "The drawing is dimensioned in mm.", "Length (mm)", "Length (mm, cm)", "Units: mm.",
+            "It moves at 3 mm/s.", "Speed in mm/s.", "It is five hm long.", "In cm, mm, km.", "In cm, mm or km.",
+            "Use metric, mm preferably.", "Pick one. mm is the unit.", "mm is the unit.", "cm\nmm\nkm"
+        ] {
+            XCTAssertEqual(bothPasses(text, "en"), text)
+        }
+        for text in ["Une vis de 5 mm.", "Environ 3 hm.", "La largeur en mm.", "Trois hm de route.", "C'est à un hm.", "En hm."] {
+            XCTAssertEqual(bothPasses(text, "fr"), text)
+        }
+        XCTAssertEqual(bothPasses("Um, use a twenty five mm screw.", "en"), "Use a 25 mm screw.")
+        XCTAssertEqual(bothPasses("Um, mm is the unit.", "en"), "mm is the unit.")
+        XCTAssertEqual(bothPasses("Deux virgule cinq mm, euh, de jeu.", "fr"), "2,5 mm, de jeu.")
     }
 
-    /// The number pass leaves "five mm" in words, so the unit is read after words too (#1379 review).
-    func testAUnitAfterANumberInWordsStays() {
+    func testAShortSoundSetApartGoes() {
         for (engine, expected) in [
-            ("Use a five mm screw.", "Use a five mm screw."),
-            ("Five mm is enough, um, for me.", "Five mm is enough, for me."),
-            ("Use a twenty five mm screw.", "Use a 25 mm screw."),
-            ("Use a hundred mm screw.", "Use a hundred mm screw."),
-            ("Use a two point five mm screw.", "Use a two point five mm screw."),
-            ("It is five hm long.", "It is five hm long."),
-            ("Use a five um mm screw.", "Use a five mm screw."),
-            ("I want five, mm, maybe six.", "I want five, maybe six.")
+            ("I want five, mm, maybe six.", "I want five, maybe six."), ("Hm, we can go.", "We can go."),
+            ("We can go; hm, maybe not.", "We can go; maybe not."), ("We can go. Mm. Maybe not.", "We can go. Maybe not."),
+            ("I'm, hm, tired.", "I'm, tired."), ("We can go, hm.", "We can go."), ("“Hm, yes”, she said.", "“Yes”, she said.")
         ] {
             XCTAssertEqual(bothPasses(engine, "en"), expected)
         }
-        XCTAssertEqual(bothPasses("Euh, trois hm de route.", "fr"), "Trois hm de route.")
-        XCTAssertEqual(bothPasses("Deux virgule cinq mm, euh, de jeu.", "fr"), "2,5 mm, de jeu.")
+        XCTAssertEqual(bothPasses("Oui, hm, demain.", "fr"), "Oui, demain.")
+        // Left in on purpose: nothing tells it from the unit.
+        XCTAssertEqual(bothPasses("I would like mm a coffee.", "en"), "I would like mm a coffee.")
     }
 
     private func bothPasses(_ engine: String, _ language: String) -> String {

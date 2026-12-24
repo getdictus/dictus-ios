@@ -31,27 +31,23 @@ struct SpokenNumberRules {
         let text: String
     }
 
-    /// The rewritten sentence, and the UTF-8 ranges of its protected words.
-    func rewritten() -> (text: String, protected: [Range<Int>]) {
+    /// The rewritten sentence, and how far the text after each rewrite moved: `end` is where the
+    /// rewritten words ended in the original, in UTF-8, and `shift` the total move from there.
+    func rewritten() -> (text: String, shifts: [(end: Int, shift: Int)]) {
         var output = ""
-        var protected: [Range<Int>] = []
+        var shifts: [(end: Int, shift: Int)] = []
+        var offset = 0
         var index = 0
         while index < words.count {
             let rewrite = firstOfMonth(at: index) ?? englishDate(at: index) ?? span(at: index)
             let end = rewrite?.end ?? index + 1
-            if let rewrite, rewrite.text != sentence.original(index..<end) {
-                output += words[index].gapBefore + rewrite.text
-            } else {
-                for word in words[index..<end] {
-                    output += word.gapBefore
-                    let start = output.utf8.count
-                    output += word.text
-                    if word.isProtected { protected.append(start..<output.utf8.count) }
-                }
-            }
+            let original = sentence.original(index..<end)
+            output += words[index].gapBefore + (rewrite?.text ?? original)
+            offset += words[index].gapBefore.utf8.count + original.utf8.count
+            if let rewrite, rewrite.text != original { shifts.append((offset, output.utf8.count - offset)) }
             index = end
         }
-        return (output + sentence.trailing, protected)
+        return (output + sentence.trailing, shifts)
     }
 
     // MARK: - Spans

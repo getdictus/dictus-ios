@@ -70,8 +70,8 @@ public enum SpokenNumbers {
         outcome(text, language: language, protecting: protecting).text
     }
 
-    /// The converted text, and where the words of `protecting` are in it: digits are shorter
-    /// than words, so every offset after a number moves (#1376).
+    /// The converted text, and where the ranges of `protecting` are in it, symbols included:
+    /// digits are shorter than words, so every offset after a number moves (#1376).
     static func outcome(_ text: String, languageCode: String?,
                         protecting: [Range<Int>]) -> (text: String, protected: [Range<Int>]) {
         guard let language = Language(code: languageCode) else { return (text, protecting) }
@@ -82,8 +82,13 @@ public enum SpokenNumbers {
                                 protecting: [Range<Int>]) -> (text: String, protected: [Range<Int>]) {
         let sentence = SpokenNumberSentence(text, protecting: protecting)
         guard !sentence.words.isEmpty else { return (text, protecting) }
-        return SpokenNumberRules(sentence: sentence, lexicon: .lexicon(for: language), isFrench: language == .french)
+        let rewritten = SpokenNumberRules(sentence: sentence, lexicon: .lexicon(for: language), isFrench: language == .french)
             .rewritten()
+        let protected = protecting.map { range in
+            let shift = rewritten.shifts.last { $0.end <= range.lowerBound }?.shift ?? 0
+            return (range.lowerBound + shift)..<(range.upperBound + shift)
+        }
+        return (rewritten.text, protected)
     }
 }
 
@@ -111,9 +116,11 @@ struct SpokenNumberSentence {
     /// A word is a run of letters, or a run of digits, or one of the symbols a unit can be
     /// written with (€, $, %, °). Everything else is separator.
     ///
-    /// - Parameter protecting: UTF-8 ranges of `text`, ascending; a word touching one is
-    ///   protected.
-    init(_ text: String, protecting: [Range<Int>] = []) {
+    /// - Parameters:
+    ///   - protecting: UTF-8 ranges of `text`, ascending; a word touching one is protected.
+    ///   - keepsSpansWhole: makes each range one protected word, its symbols and spaces
+    ///     included ("@alice"), instead of protecting the words in it.
+    init(_ text: String, protecting: [Range<Int>] = [], keepsSpansWhole: Bool = false) {
         var words: [Word] = []
         var gap = ""
         var current = ""
@@ -133,8 +140,14 @@ struct SpokenNumberSentence {
             currentKind = nil
         }
 
+        var spans = keepsSpansWhole ? protecting[...] : []
         for character in text {
-            let kind = Kind(character)
+            while let span = spans.first, span.upperBound <= offset {
+                flush()
+                spans.removeFirst()
+            }
+            let isInSpan = spans.first.map { $0.contains(offset) } ?? false
+            let kind = isInSpan ? .span : Kind(character)
             if let kind, kind == currentKind, kind != .symbol {
                 current.append(character)
             } else if let kind {
@@ -156,6 +169,8 @@ struct SpokenNumberSentence {
         case letters
         case digits
         case symbol
+        /// A whole protected range.
+        case span
 
         init?(_ character: Character) {
             if character.isLetter {
