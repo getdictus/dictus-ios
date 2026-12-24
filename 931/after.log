@@ -1,0 +1,15 @@
+[2026-12-24T06:21:44Z] INFO    [lifecycle] <APP> deviceCapabilitySnapshot model=iPad16,6 ramGB=24 availableMB=0 thermal=nominal
+[2026-12-24T06:21:45Z] DEBUG   [keyboard] <APP> diagnosticProbe component=WhisperKitLoad instanceID=openai_whisper-large-v3-v20240930_turbo_632MB action=computePolicy details=audioEncoder=default mel=cpuOnly
+[2026-12-24T06:23:21Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-24T06:23:21Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2026-12-24T06:23:21Z] INFO    [lifecycle] <APP> liveActivityTransition from=idle to=recording-bootstrap
+[2026-12-24T06:23:21Z] INFO    [dictation] <KBD> statusChanged from=requested to=recording source=keyboardState
+[2026-12-24T06:23:24Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-24T06:23:24Z] INFO    [dictation] <KBD> statusChanged from=recording to=transcribing source=keyboardState
+[2026-12-24T06:23:25Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=62439 injectedSamples=70400
+[2026-12-24T06:23:25Z] INFO    [dictation] <APP> stopTiming step=transcriptionStarted sinceTapMs=402 sessionID=3F97B287
+[2026-12-24T06:23:25Z] INFO    [transcription] <APP> transcriptionStarted model=openai_whisper-large-v3-v20240930_turbo_632MB
+[2026-12-24T06:23:25Z] DEBUG   [keyboard] <APP> diagnosticProbe component=DebugBackgroundGPURefusal instanceID=openai_whisper-large-v3-v20240930_turbo_632MB action=checked details=background=true wantsGPU=false audioEncoder=default mel=cpuOnly
+[2026-12-24T06:23:43Z] INFO    [transcription] <APP> transcriptionCompleted duration=18235ms words=10
+[2026-12-24T06:23:43Z] DEBUG   [keyboard] <APP> diagnosticProbe component=TranscriptionService instanceID=WhisperKit action=resources details=outcome=completed appState=background elapsedMs=18235 footprintMB=74 peakFootprintMB=272
+[2026-12-24T06:23:43Z] DEBUG   [keyboard] <KBD> keyboardTextInserted
