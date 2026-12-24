@@ -38,6 +38,15 @@ public struct PadKey: Equatable, Sendable {
         self.kind = kind
         self.units = units
     }
+
+    /// Whether one tap types « . », with no shift and no flick.
+    var typesPeriodOnTap: Bool {
+        switch kind {
+        case .character(let character): return character == "."
+        case .pair(let lower, _): return lower == "."
+        default: return false
+        }
+    }
 }
 
 public enum PadKeyRows {
@@ -85,24 +94,41 @@ public enum PadKeyRows {
     /// Every row but the second is as wide as the first. Row 2 is narrower by its indent:
     /// `KeyPlaneGeometry.layout(indentsShortRows:)` sets it in and gives the indent's touches
     /// to the row's first key, so no key stands for the empty space.
+    ///
+    /// `fieldPeriod` is on in the fields that type addresses (`FieldPeriodKey`, #1148): a page
+    /// without a « . » key to tap then gets one right of the space bar, taken from its width.
     public static func rows(
         _ page: Page,
         layout: LayoutType,
         size: PadKeyboardSize,
         orientation: KeyPlaneOrientation,
-        needsGlobe: Bool
+        needsGlobe: Bool,
+        fieldPeriod: Bool = false
     ) -> [[PadKey]] {
         let keys = characters(page, layout: layout)
         let widths = widths(layout)
         let total = CGFloat(keys.top.count) + widths.delete
         let flank: PadKey.Kind = page == .numbers || page == .symbols ? .symbolsSwitch : .shift
+        var bottom = bottomRow(size, orientation, needsGlobe: needsGlobe, total: total)
+        if fieldPeriod, !keys.bottom.contains(where: \.typesPeriodOnTap) { bottom = withPeriod(bottom) }
         return [
             keys.top + [PadKey(.delete, units: widths.delete)],
             keys.middle + [PadKey(.returnKey, units: total - widths.indent - CGFloat(keys.middle.count))],
             [PadKey(flank, units: widths.leftShift)] + keys.bottom
                 + [PadKey(flank, units: total - widths.leftShift - CGFloat(keys.bottom.count))],
-            bottomRow(size, orientation, needsGlobe: needsGlobe, total: total)
+            bottom
         ]
+    }
+
+    /// The bottom row with a « . » key right of the space bar, as `KeyboardLayouts` puts one on
+    /// the iPhone's rows: the bar gives up its width and no other key moves.
+    private static func withPeriod(_ row: [PadKey]) -> [PadKey] {
+        guard let index = row.firstIndex(where: { $0.kind == .space }),
+              let space = FieldPeriodKey.spaceWidth(carving: Double(row[index].units)) else { return row }
+        var row = row
+        row[index] = PadKey(.space, units: CGFloat(space))
+        row.insert(PadKey(.character("."), units: CGFloat(FieldPeriodKey.unitWidth)), at: index + 1)
+        return row
     }
 
     /// Globe, `.?123`, emoji, space, `.?123`, hide, at the widths Apple gives this row on each
