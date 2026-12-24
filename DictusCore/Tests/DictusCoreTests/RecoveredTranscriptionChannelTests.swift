@@ -86,4 +86,40 @@ final class RecoveredTranscriptionChannelTests: XCTestCase {
         XCTAssertEqual(url.absoluteString, "dictus://open?source=keyboard&intent=transcription")
         XCTAssertEqual(KeyboardOpenURL.intent(from: url), .transcription)
     }
+
+    // MARK: - A claimed dictation nobody finished (#933)
+
+    private func unfinished(_ smartMode: SmartMode?) -> PendingDictation {
+        PendingDictation(
+            raw: "Bonjour à tous.",
+            policy: TranscriptionLanguagePolicy(
+                mode: .explicit(.french), keyboardLanguage: .french,
+                engine: .parakeet, modelIdentifier: "parakeet-tdt-0.6b-v3"
+            ),
+            smartMode: smartMode, recordingDuration: 3, documentIdentifier: nil
+        )
+    }
+
+    /// Its raw is not what the mode was asked for: never pasted, and named as such.
+    func testAnUnfinishedSmartModeIsKeptWithItsNameAndNeverPasted() throws {
+        let mode = try XCTUnwrap(SmartModeCatalogue.builtIns.first)
+        RecoveredTranscriptionChannel.note(unfinished: unfinished(mode), in: defaults)
+
+        XCTAssertEqual(RecoveredTranscriptionChannel.current(in: defaults), "Bonjour à tous.")
+        XCTAssertEqual(RecoveredTranscriptionChannel.unappliedMode(in: defaults)?.identifier, mode.id)
+        XCTAssertNil(RecoveredTranscriptionChannel.pasteable(in: defaults))
+        XCTAssertEqual(RecoveredTranscriptionChannel.offer(in: defaults, pastes: true), .openInApp)
+
+        RecoveredTranscriptionChannel.note(.refused("La suivante."), in: defaults)
+        XCTAssertNil(RecoveredTranscriptionChannel.unappliedMode(in: defaults))
+        XCTAssertEqual(RecoveredTranscriptionChannel.offer(in: defaults, pastes: true), .paste)
+    }
+
+    func testAnUnfinishedPlainDictationIsStillPasteable() {
+        let pending = unfinished(nil)
+        RecoveredTranscriptionChannel.note(unfinished: pending, in: defaults)
+
+        XCTAssertEqual(pending.recovery, .insert(RecoveredTranscriptionChannel.pasteable(in: defaults) ?? ""))
+        XCTAssertNil(RecoveredTranscriptionChannel.unappliedMode(in: defaults))
+    }
 }

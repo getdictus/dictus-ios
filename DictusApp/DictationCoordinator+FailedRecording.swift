@@ -11,12 +11,43 @@ extension DictationCoordinator {
         return FailedRecordingStore.shared.recordings.first { $0.id == id }
     }
 
-    /// A retry gave its text: the recording has done its job.
+    /// The samples of a recording to retry, or nil once its failure is on screen.
+    func samplesToRetry(_ recording: FailedRecording) -> [Float]? {
+        switch FailedRecordingStore.shared.audio(of: recording.id) {
+        case .samples(let samples):
+            return samples
+        case .lost:
+            // Nothing left to retry: an entry that can only fail would stay for days.
+            FailedRecordingStore.shared.delete(recording.id)
+            PersistentLog.log(.dictationFailed(error: "kept recording lost"))
+            handleError(DictationFailureMessage.unexplainedFailure)
+        case .unreadable:
+            // Still there, so the failure on screen offers the same retry.
+            let run = DictationRun(retrying: recording.id)
+            run.isOver = true
+            dictationRun = run
+            PersistentLog.log(.dictationFailed(error: "kept recording unreadable"))
+            handleError(DictationFailureMessage.recordingKept)
+        }
+        return nil
+    }
+
+    /// Put the text of a retry on disk, unless the history just did: without it, closing the
+    /// app would lose the text whose recording is about to go.
+    func keepTextOfRetry(_ text: String, savedAs historyID: UUID?) {
+        guard let run = dictationRun, run.isRetry, let id = run.failedRecordingID else { return }
+        run.isTextOnDisk = historyID.map(TranscriptionHistoryStore.shared.isOnDisk(id:)) == true
+            || FailedRecordingStore.shared.keepText(text, of: id)
+    }
+
+    /// A retry gave its text: the recording has done its job, once that text is on disk.
     func forgetRetriedRecording(of run: DictationRun) {
         guard run.isRetry, let id = run.failedRecordingID else { return }
-        FailedRecordingStore.shared.delete(id)
+        // A failed delete is logged by the store, and the row on Home says it.
+        let action = !run.isTextOnDisk ? "keptTextNotSaved" : FailedRecordingStore.shared.delete(id) ? "deleted" : nil
+        guard let action else { return }
         PersistentLog.log(.diagnosticProbe(
-            component: "FailedRecording", instanceID: "store", action: "deleted", details: "reason=transcribed"))
+            component: "FailedRecording", instanceID: "store", action: action, details: "reason=transcribed"))
     }
 
     /// Keep the audio of a failed run, and return the sentence for its failure.
@@ -41,5 +72,34 @@ extension DictationCoordinator {
         // needs before any retry. The recording is on Home either way.
         if let speechError = error as? SpeechModelError, !speechError.isLoadAbandoned { return sentence }
         return DictationFailureMessage.recordingKept
+    }
+
+    /// The launch sweep of a keyboard dictation nobody finished.
+    func sweepExpiredPendingDictation() {
+        if let pending = PendingDictationChannel.current, pending.isExpired() {
+            // As the keyboard does with one it finds expired itself (#933).
+            RecoveredTranscriptionChannel.note(unfinished: pending)
+            PendingDictationChannel.clear()
+            PersistentLog.log(.polishHandoff(step: "swept", outcome: "expired", chars: pending.raw.count))
+        }
+    }
+
+    /// The text the keyboard could not type (#881), on the "Last transcription" card of a
+    /// process launched since: the paste pill offers it for ten minutes, and past them this
+    /// card is where it stays readable. Also with the pill off when a Smart Mode never ran:
+    /// the card is what says so.
+    func showWaitingTranscriptionAtLaunch() {
+        guard lastResult == nil, KeyboardFeatureSettings().isPasteTranscriptionEffective
+                || RecoveredTranscriptionChannel.unappliedMode() != nil else { return }
+        showWaitingTranscription()
+    }
+
+    /// Show the waiting text, with the Smart Mode it did not go through.
+    func showWaitingTranscription() {
+        guard let text = RecoveredTranscriptionChannel.current() else { return }
+        lastResult = text
+        unappliedSmartMode = RecoveredTranscriptionChannel.unappliedMode().map {
+            SmartMode.localizedDisplayName(identifier: $0.identifier, fallback: $0.displayName)
+        }
     }
 }

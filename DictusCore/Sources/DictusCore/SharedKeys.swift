@@ -352,6 +352,9 @@ public enum SharedKeys {
     /// Double, seconds since 1970: when `recoveredTranscription` was stored. The paste
     /// pill's ten minutes run from it (#881).
     public static let recoveredTranscriptionStoredAt = "dictus.recoveredTranscriptionStoredAt"
+    /// [String], identifier then display name: the Smart Mode that was armed for
+    /// `recoveredTranscription` and never ran (#933). Absent for a plain dictation.
+    public static let recoveredTranscriptionUnappliedMode = "dictus.recoveredTranscriptionUnappliedMode"
 
     // MARK: - Smart Modes (issue #79)
     /// String: identifier of the armed Smart Mode, or absent for Normal. Sticky —

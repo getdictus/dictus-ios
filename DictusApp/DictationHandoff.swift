@@ -168,13 +168,15 @@ extension DictationCoordinator {
         // `append` rather than here — see `TranscriptionHistoryStore`. Without it
         // this call stores nothing and returns nil; there is no path on which a
         // non-subscriber's dictation reaches the file.
-        if let saved = TranscriptionHistoryStore.shared.append(TranscriptionRecord(
+        let saved = TranscriptionHistoryStore.shared.append(TranscriptionRecord(
             text: finalText, policy: languagePolicy, duration: audioDuration
-        )) {
+        ))
+        if let saved {
             // The language actually spoken, for the stats (#728): measured on the
             // engine's text, before any Smart Mode rewrote or translated it.
             TranscriptionHistoryStore.shared.recordMeasuredLanguage(id: saved.id, rawText: transcript.text)
         }
+        keepTextOfRetry(finalText, savedAs: saved?.id)
         status = .ready
         // A retry's text stays in the app (#933): a keyboard on screen types whatever it finds
         // here, and the field open now is not the one these words were said for.

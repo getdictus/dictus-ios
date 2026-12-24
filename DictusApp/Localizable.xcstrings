@@ -344,6 +344,29 @@
         }
       }
     },
+    "%@: not applied. This is the text as dictated." : {
+      "comment" : "Under Home's last transcription (#933): a keyboard dictation made with a Smart Mode ended before the mode ran. The placeholder is the mode's name, e.g. \"→ EN\".",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: nicht angewendet. Dies ist der Text, wie du ihn diktiert hast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: no aplicado. Este es el texto tal como lo dictaste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : non appliqué. Voici le texte tel que vous l’avez dicté."
+          }
+        }
+      }
+    },
     "%@: could not be applied. Try again." : {
       "comment" : "Shown when an armed Smart Mode fails and nothing is inserted. The placeholder is the mode's name.",
       "localizations" : {
@@ -1771,6 +1794,75 @@
         }
       }
     },
+    "Could not delete. Tap the trash to try again." : {
+      "comment" : "Home card (#933), under a recording or a recovered text whose deletion failed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löschen nicht möglich. Tippe auf den Papierkorb, um es erneut zu versuchen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo eliminar. Toca la papelera para volver a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suppression impossible. Touchez la corbeille pour réessayer."
+          }
+        }
+      }
+    },
+    "Delete this text?" : {
+      "comment" : "Confirmation before deleting a recovered text from Home (#933).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Text löschen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar este texto?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer ce texte ?"
+          }
+        }
+      }
+    },
+    "Recovered dictation" : {
+      "comment" : "Home card title (#933): the text of a dictation that failed and that a second try transcribed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederhergestelltes Diktat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictado recuperado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictée récupérée"
+          }
+        }
+      }
+    },
     "Dictation not transcribed" : {
       "comment" : "Home card title (#933): recordings of dictations that failed, kept so the user can try again.",
       "localizations" : {
@@ -1859,6 +1951,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Miel"
+          }
+        }
+      }
+    },
+    "Kept on this %@ for 7 days, then deleted." : {
+      "comment" : "Home card caption (#933), under the recovered texts. The argument is the device, iPhone or iPad.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleibt 7 Tage auf diesem %@ und wird dann gelöscht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guarda en este %@ durante 7 días y luego se elimina."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gardée sur cet %@ pendant 7 jours, puis supprimée."
           }
         }
       }

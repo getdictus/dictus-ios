@@ -27,6 +27,8 @@ final class DictationRun {
     var failedRecordingID: FailedRecording.ID?
     /// It transcribes a kept recording again; nothing was recorded.
     let isRetry: Bool
+    /// The text of a retry is on disk, in the history or in `FailedRecordingStore`.
+    var isTextOnDisk = false
 
     init(retrying recording: FailedRecording.ID? = nil) {
         failedRecordingID = recording

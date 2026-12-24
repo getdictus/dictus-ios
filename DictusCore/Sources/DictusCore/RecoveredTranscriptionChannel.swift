@@ -37,7 +37,36 @@ public enum RecoveredTranscriptionChannel {
         guard case .refused(let text) = ending, !text.isEmpty else { return }
         defaults.set(text, forKey: SharedKeys.recoveredTranscription)
         defaults.set(now.timeIntervalSince1970, forKey: SharedKeys.recoveredTranscriptionStoredAt)
+        defaults.removeObject(forKey: SharedKeys.recoveredTranscriptionUnappliedMode)
         defaults.synchronize()
+    }
+
+    /// Record a claimed dictation that ended with nothing typed: expired, or withdrawn (#933).
+    ///
+    /// `PendingDictation.recovery` decides here as it does for an insertion: the raw of an
+    /// armed Smart Mode is kept, with the mode's name, and is never offered for pasting as
+    /// if the mode had run.
+    public static func note(unfinished pending: PendingDictation,
+                            in defaults: UserDefaults = AppGroup.defaults,
+                            now: Date = Date()) {
+        switch pending.recovery {
+        case .insert(let text):
+            note(.refused(text), in: defaults, now: now)
+        case .refuse(let mode):
+            note(.refused(pending.raw), in: defaults, now: now)
+            defaults.set([mode.id, mode.displayName], forKey: SharedKeys.recoveredTranscriptionUnappliedMode)
+            defaults.synchronize()
+        }
+    }
+
+    /// The Smart Mode the waiting text was dictated for and did not go through, or nil.
+    public static func unappliedMode(
+        in defaults: UserDefaults = AppGroup.defaults
+    ) -> (identifier: String, displayName: String)? {
+        guard current(in: defaults) != nil,
+              let mode = defaults.stringArray(forKey: SharedKeys.recoveredTranscriptionUnappliedMode),
+              mode.count == 2 else { return nil }
+        return (mode[0], mode[1])
     }
 
     /// The text waiting for the user, or nil when there is none.
@@ -50,6 +79,7 @@ public enum RecoveredTranscriptionChannel {
     public static func clear(in defaults: UserDefaults = AppGroup.defaults) {
         defaults.removeObject(forKey: SharedKeys.recoveredTranscription)
         defaults.removeObject(forKey: SharedKeys.recoveredTranscriptionStoredAt)
+        defaults.removeObject(forKey: SharedKeys.recoveredTranscriptionUnappliedMode)
         defaults.synchronize()
     }
 
@@ -70,9 +100,11 @@ public enum RecoveredTranscriptionChannel {
     public static let pasteWindow: TimeInterval = 600
 
     /// The text the pill may paste, or nil when there is none or it is older than
-    /// `pasteWindow`. A text with no stored time predates the pill and is never offered.
+    /// `pasteWindow`. A text with no stored time predates the pill and is never offered, nor
+    /// is one whose Smart Mode did not run.
     public static func pasteable(in defaults: UserDefaults = AppGroup.defaults, now: Date = Date()) -> String? {
-        guard let remaining = remainingPasteTime(in: defaults, now: now), remaining > 0 else { return nil }
+        guard unappliedMode(in: defaults) == nil,
+              let remaining = remainingPasteTime(in: defaults, now: now), remaining > 0 else { return nil }
         return current(in: defaults)
     }
 
@@ -89,11 +121,12 @@ public enum RecoveredTranscriptionChannel {
     /// What the keyboard's centre slot offers for the waiting text.
     ///
     /// - Parameter pastes: `KeyboardFeatureSettings.isPasteTranscriptionEffective`. Off,
-    ///   the #860 banner as it always was: no time limit, a tap opens the app.
+    ///   the #860 banner as it always was: no time limit, a tap opens the app. That is
+    ///   also what a text whose Smart Mode did not run gets, on or off.
     public static func offer(in defaults: UserDefaults = AppGroup.defaults,
                              pastes: Bool,
                              now: Date = Date()) -> RecoveredTranscriptionOffer {
-        if pastes {
+        if pastes, unappliedMode(in: defaults) == nil {
             return pasteable(in: defaults, now: now) == nil ? .none : .paste
         }
         return current(in: defaults) == nil ? .none : .openInApp

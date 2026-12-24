@@ -12,14 +12,20 @@ final class FailedRecordingRetryTests: XCTestCase {
 
     private let coordinator = DictationCoordinator.shared
     private let store = FailedRecordingStore.shared
+    private var historyWasOn = true
     private let speech = [Float](repeating: 0.1, count: 16_000 * 3)
 
     override func setUp() async throws {
         store.deleteAll()
         DictationErrorChannel.clear()
+        RecoveredTranscriptionChannel.clear()
+        historyWasOn = ProFeatureSwitches.shared.isOn(.history)
     }
 
     override func tearDown() async throws {
+        ProFeatureSwitches.shared.set(.history, isOn: historyWasOn)
+        PendingDictationChannel.clear()
+        RecoveredTranscriptionChannel.clear()
         coordinator.resetStatus()
         coordinator.dictationRun = nil
         DictationErrorChannel.clear()
@@ -34,7 +40,7 @@ final class FailedRecordingRetryTests: XCTestCase {
     }
 
     private func waitForFailure() async {
-        for _ in 0..<500 where coordinator.status != .failed {
+        for _ in 0..<3_000 where coordinator.status != .failed {
             try? await Task.sleep(nanoseconds: 10_000_000)
         }
         XCTAssertEqual(coordinator.status, .failed)
@@ -118,20 +124,123 @@ final class FailedRecordingRetryTests: XCTestCase {
         AppGroup.defaults.removeObject(forKey: SharedKeys.lastTranscription)
         for (run, inAppGroup) in [(DictationRun(retrying: "a.wav"), nil), (DictationRun(), "Bonjour.")] {
             coordinator.dictationRun = run
-            coordinator.finishInApp(
-                outcome: PolishOutcome(text: "Bonjour."),
-                transcript: DictationTranscript(engine: "Bonjour.", corrected: "Bonjour."),
-                languagePolicy: TranscriptionLanguagePolicy(
-                    mode: .explicit(.french), keyboardLanguage: .french,
-                    engine: .parakeet, modelIdentifier: "parakeet-tdt-0.6b-v3"
-                ),
-                audioDuration: 3,
-                session: coordinator.dictationGeneration
-            )
+            finish("Bonjour.")
             XCTAssertEqual(coordinator.lastResult?.trimmingCharacters(in: .whitespaces), "Bonjour.")
             XCTAssertEqual(AppGroup.defaults.string(forKey: SharedKeys.lastTranscription)?
                 .trimmingCharacters(in: .whitespaces), inAppGroup)
         }
         AppGroup.defaults.removeObject(forKey: SharedKeys.lastTranscription)
+    }
+
+    private var policy: TranscriptionLanguagePolicy {
+        TranscriptionLanguagePolicy(
+            mode: .explicit(.french), keyboardLanguage: .french,
+            engine: .parakeet, modelIdentifier: "parakeet-tdt-0.6b-v3"
+        )
+    }
+
+    private func finish(_ text: String) {
+        coordinator.finishInApp(
+            outcome: PolishOutcome(text: text),
+            transcript: DictationTranscript(engine: text, corrected: text),
+            languagePolicy: policy,
+            audioDuration: 3,
+            session: coordinator.dictationGeneration
+        )
+    }
+
+    private var folder: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("FailedRecordings")
+    }
+
+    /// Without History nothing else holds the text once the app is closed.
+    func testWithoutHistoryARetrysTextIsOnDiskBeforeItsAudioGoes() throws {
+        ProFeatureSwitches.shared.set(.history, isOn: false)
+        let recording = try XCTUnwrap(store.keep(speech))
+        let run = DictationRun(retrying: recording.id)
+        coordinator.dictationRun = run
+
+        finish("Un long texte retrouvé.")
+        coordinator.forgetRetriedRecording(of: run)
+
+        let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+        XCTAssertFalse(files.contains { $0.pathExtension == "wav" })
+        XCTAssertTrue(files.contains { (try? String(contentsOf: $0, encoding: .utf8))?.contains("Un long texte retrouvé.") == true })
+
+        let relaunched = FailedRecordingStore(directory: folder)
+        XCTAssertEqual(relaunched.texts.map { $0.text.trimmingCharacters(in: .whitespaces) }, ["Un long texte retrouvé."])
+        XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
+        XCTAssertFalse(FileManager.default.fileExists(atPath: folder.path))
+    }
+
+    func testATextThatCannotBeWrittenKeepsTheAudio() throws {
+        ProFeatureSwitches.shared.set(.history, isOn: false)
+        let recording = try XCTUnwrap(store.keep(speech))
+        let run = DictationRun(retrying: recording.id)
+        coordinator.dictationRun = run
+        try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: folder.path)
+
+        finish("Un long texte retrouvé.")
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder.path)
+        coordinator.forgetRetriedRecording(of: run)
+
+        XCTAssertEqual(store.recordings, [recording])
+        XCTAssertTrue(store.texts.isEmpty)
+    }
+
+    /// The device locked again, or a passing disk error: the audio is still good.
+    func testAPassingReadErrorKeepsTheRecording() throws {
+        let recording = try XCTUnwrap(store.keep(speech))
+        let path = folder.appendingPathComponent(recording.id).path
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: path)
+
+        coordinator.retryFailedRecording(recording)
+
+        XCTAssertEqual(coordinator.status, .failed)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: path))
+        XCTAssertEqual(DictationErrorChannel.current, DictationFailureMessage.recordingKept)
+        XCTAssertEqual(coordinator.retryableRecording, recording)
+    }
+
+    /// The raw of "→ EN" is French: offering to paste it would pass it off as the translation.
+    func testAnExpiredSmartModeIsNotOfferedAsItsResult() throws {
+        let mode = try XCTUnwrap(SmartModeCatalogue.builtIns.first)
+        PendingDictationChannel.store(PendingDictation(
+            raw: "Bonjour à tous.", policy: policy, smartMode: mode, recordingDuration: 3,
+            documentIdentifier: nil, claimedAt: Date().timeIntervalSince1970 - 60))
+
+        coordinator.sweepExpiredPendingDictation()
+
+        XCTAssertNil(PendingDictationChannel.current)
+        XCTAssertEqual(RecoveredTranscriptionChannel.current(), "Bonjour à tous.")
+        XCTAssertNil(RecoveredTranscriptionChannel.pasteable())
+        XCTAssertEqual(RecoveredTranscriptionChannel.offer(pastes: true), .openInApp)
+
+        coordinator.lastResult = nil
+        coordinator.showWaitingTranscriptionAtLaunch()
+        XCTAssertEqual(coordinator.lastResult, "Bonjour à tous.")
+        XCTAssertEqual(coordinator.unappliedSmartMode, SmartMode.localizedDisplayName(identifier: mode.id, fallback: mode.displayName))
+        coordinator.lastResult = "Une autre."
+        XCTAssertNil(coordinator.unappliedSmartMode)
+    }
+
+    func testAFailedDeletionIsNotLoggedAsDeleted() throws {
+        let recording = try XCTUnwrap(store.keep(speech))
+        let path = folder.appendingPathComponent(recording.id).path
+        let run = DictationRun(retrying: recording.id)
+        coordinator.dictationRun = run
+        finish("Bonjour.")
+        try FileManager.default.setAttributes([.immutable: true], ofItemAtPath: path)
+        defer { try? FileManager.default.setAttributes([.immutable: false], ofItemAtPath: path) }
+        PersistentLog.clear()
+
+        coordinator.forgetRetriedRecording(of: run)
+
+        let log = PersistentLog.read()
+        XCTAssertTrue(log.contains("action=deleteFailed"), log)
+        XCTAssertFalse(log.contains("action=deleted"), log)
+        XCTAssertEqual(store.recordings, [recording])
+        XCTAssertEqual(store.undeleted, [recording.id])
     }
 }

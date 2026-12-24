@@ -507,8 +507,8 @@ struct MainTabView: View {
             // App Group, not from `lastResult`: that one lives in memory, and an app
             // relaunched since the dictation would land on an empty home screen.
             if KeyboardOpenURL.intent(from: url) == .transcription {
+                coordinator.showWaitingTranscription()
                 let recovered = RecoveredTranscriptionChannel.take()
-                if let recovered { coordinator.lastResult = recovered }
                 PersistentLog.log(.diagnosticProbe(
                     component: "recoveredTranscription", instanceID: "0", action: "opened",
                     details: "source=keyboard chars=\(recovered?.count ?? 0)"

@@ -10,11 +10,30 @@ public struct FailedRecording: Identifiable, Equatable, Sendable {
     public let durationSeconds: Double
 }
 
+/// The text a retry gave, kept where the history did not take it.
+public struct RecoveredText: Identifiable, Equatable, Sendable {
+    /// The file's name in the store's directory.
+    public let id: String
+    public let savedAt: Date
+    /// Empty when the file could not be read this time.
+    public let text: String
+}
+
+/// What reading a kept recording gave.
+public enum FailedRecordingAudio: Equatable, Sendable {
+    case samples([Float])
+    /// The file is gone, or is not a recording: nothing will ever come out of it.
+    case lost
+    /// It is there and could not be read now (a passing disk error, the device locked).
+    case unreadable
+}
+
 /// The recordings on disk, in DictusApp's own container: the keyboard never reads them.
 ///
 /// Dictus keeps no audio when a dictation works. This is the exception, and it is bounded:
 /// a recording leaves on a successful retry, on the user's delete, with "Clear history",
-/// or after `lifetime`.
+/// or after `lifetime`. The text of a retry the history did not store (it is a Pro feature
+/// with a switch) takes the recording's place, under the same bounds.
 ///
 /// The files are the only state: no index to fall out of step with them.
 @MainActor
@@ -27,70 +46,111 @@ public final class FailedRecordingStore: ObservableObject {
     /// The polish journal's seven days, so one figure covers everything Dictus keeps on its own.
     public nonisolated static let lifetime: TimeInterval = 7 * 24 * 3600
 
-    /// About 10 MB each for five minutes of speech.
+    /// Recordings, about 10 MB each for five minutes of speech, and as many texts.
     public nonisolated static let maxCount = 5
 
     /// Newest first.
     @Published public private(set) var recordings: [FailedRecording] = []
+    /// Newest first.
+    @Published public private(set) var texts: [RecoveredText] = []
+    /// The files a delete left behind, for the row to say so.
+    @Published public private(set) var undeleted: Set<String> = []
+
+    public var isEmpty: Bool { recordings.isEmpty && texts.isEmpty }
 
     private let directory: URL?
 
     public init(directory: URL?) {
         self.directory = directory
         reload()
+        // The app killed mid-write, or a file that would not go: back under the cap.
+        makeRoom(for: .infinity, upTo: Self.maxCount)
     }
 
     /// Write a recording (16 kHz mono) to disk. Returns it, or nil when it is not there to retry.
     ///
-    /// Past `maxCount` the shortest goes, not the oldest: after a long dictation fails, the
-    /// next failures are the user's short tests, and those must not push it out.
+    /// At `maxCount` the shortest goes, not the oldest: after a long dictation fails, the
+    /// next failures are the user's short tests, and those must not push it out. It goes
+    /// before the write, so the cap holds even when a file cannot be removed.
     @discardableResult
     public func keep(_ samples: [Float], now: Date = Date()) -> FailedRecording? {
-        guard let directory, !samples.isEmpty else { return nil }
+        let seconds = Double(samples.count) / Double(PCM16Wave.sampleRate)
+        guard !samples.isEmpty, reload(), makeRoom(for: seconds, upTo: Self.maxCount - 1) else { return nil }
         let name = "\(UUID().uuidString).wav"
-        var folder = directory
-        let url = directory.appendingPathComponent(name)
+        guard write(PCM16Wave.encode(samples), to: name, now: now) else { return nil }
+        return recordings.first { $0.id == name }
+    }
+
+    /// Write the text a retry of `recording` gave. Returns whether it is on disk: only then
+    /// may the recording go.
+    public func keepText(_ text: String, of recording: FailedRecording.ID, now: Date = Date()) -> Bool {
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, reload() else { return false }
+        let name = (recording as NSString).deletingPathExtension + ".txt"
+        for old in texts.reversed() where texts.count >= Self.maxCount && old.id != name { delete(old.id) }
+        guard texts.count < Self.maxCount || texts.contains(where: { $0.id == name }) else { return false }
+        return write(Data(text.utf8), to: name, now: now)
+    }
+
+    /// Delete recordings no longer than `seconds`, shortest first and the oldest of equals,
+    /// until `count` are left. Returns false when it could not.
+    @discardableResult
+    private func makeRoom(for seconds: Double, upTo count: Int) -> Bool {
+        let candidates = recordings.filter { $0.durationSeconds <= seconds }.sorted {
+            ($0.durationSeconds, $0.recordedAt) < ($1.durationSeconds, $1.recordedAt)
+        }
+        for candidate in candidates where recordings.count > count { delete(candidate.id) }
+        return recordings.count <= count
+    }
+
+    private func write(_ data: Data, to name: String, now: Date) -> Bool {
+        guard var folder = directory else { return false }
+        let url = folder.appendingPathComponent(name)
+        defer { reload() }
         do {
-            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            // Audio has no place in a backup. On the folder, before any file is in it.
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            // What was said has no place in a backup. On the folder, before any file is in it.
             var excluded = URLResourceValues()
             excluded.isExcludedFromBackup = true
             try folder.setResourceValues(excluded)
-            try PCM16Wave.encode(samples).write(to: url, options: .atomic)
-            // The recording's date is its file's.
+            try data.write(to: url, options: .atomic)
+            // The entry's date is its file's.
             try FileManager.default.setAttributes([.modificationDate: now], ofItemAtPath: url.path)
+            return true
         } catch {
             try? FileManager.default.removeItem(at: url)
             PersistentLog.log(.diagnosticProbe(
                 component: "FailedRecording", instanceID: "store", action: "keepFailed",
                 details: LoggedError.domainAndCode(error)))
-            return nil
+            return false
         }
-        reload()
-        while recordings.count > Self.maxCount,
-              let shortest = recordings.min(by: { $0.durationSeconds < $1.durationSeconds }) {
-            // A file that will not go would be picked again, forever.
-            guard delete(shortest.id) else { break }
-        }
-        return recordings.first { $0.id == name }
     }
 
-    /// The samples of a kept recording, or nil when its file cannot be read.
-    public func samples(of id: FailedRecording.ID) -> [Float]? {
-        guard let directory,
-              let data = try? Data(contentsOf: directory.appendingPathComponent(id)) else { return nil }
-        return PCM16Wave.decode(data)
+    /// The audio of a kept recording.
+    public func audio(of id: FailedRecording.ID) -> FailedRecordingAudio {
+        guard let directory else { return .unreadable }
+        do {
+            let data = try Data(contentsOf: directory.appendingPathComponent(id))
+            return PCM16Wave.decode(data).map(FailedRecordingAudio.samples) ?? .lost
+        } catch {
+            PersistentLog.log(.diagnosticProbe(
+                component: "FailedRecording", instanceID: "store", action: "readFailed",
+                details: LoggedError.domainAndCode(error)))
+            return Self.isMissing(error) ? .lost : .unreadable
+        }
     }
 
-    /// Returns whether the file is gone.
+    /// Delete a recording or a text. Returns whether the file is gone; `undeleted` says it
+    /// to the row when it is not.
     @discardableResult
-    public func delete(_ id: FailedRecording.ID) -> Bool {
+    public func delete(_ id: String) -> Bool {
         guard let directory else { return false }
-        defer { reload() }
-        return remove(directory.appendingPathComponent(id))
+        let deleted = remove(directory.appendingPathComponent(id))
+        if deleted { undeleted.remove(id) } else { undeleted.insert(id) }
+        reload()
+        return deleted
     }
 
-    /// Delete every recording. Returns whether none is left.
+    /// Delete every recording and every text. Returns whether none is left.
     ///
     /// The folder and not the files listed: a folder that cannot be read lists none, and
     /// "nothing left" must not be said of it.
@@ -106,30 +166,59 @@ public final class FailedRecordingStore: ObservableObject {
             try FileManager.default.removeItem(at: url)
             return true
         } catch {
-            return (error as? CocoaError)?.code == .fileNoSuchFile
+            if Self.isMissing(error) { return true }
+            PersistentLog.log(.diagnosticProbe(
+                component: "FailedRecording", instanceID: "store", action: "deleteFailed",
+                details: LoggedError.domainAndCode(error)))
+            return false
         }
+    }
+
+    private static func isMissing(_ error: Error) -> Bool {
+        [.fileNoSuchFile, .fileReadNoSuchFile].contains((error as? CocoaError)?.code)
     }
 
     /// Delete what outlived `lifetime`. Called at launch and on every return to the app.
     public func deleteExpired(now: Date = Date()) {
-        for recording in recordings where now.timeIntervalSince(recording.recordedAt) > Self.lifetime {
-            delete(recording.id)
-        }
+        reload()
+        let dates = recordings.map { ($0.id, $0.recordedAt) } + texts.map { ($0.id, $0.savedAt) }
+        for (id, date) in dates where now.timeIntervalSince(date) > Self.lifetime { delete(id) }
     }
 
-    private func reload() {
+    /// Returns false, and leaves the lists as they were, when the folder cannot be read. A
+    /// folder that does not exist is an empty one.
+    @discardableResult
+    private func reload() -> Bool {
+        guard let directory else { return false }
         let keys: Set<URLResourceKey> = [.contentModificationDateKey, .fileSizeKey]
-        let files = directory.flatMap {
-            try? FileManager.default.contentsOfDirectory(at: $0, includingPropertiesForKeys: Array(keys))
-        } ?? []
-        recordings = files.filter { $0.pathExtension == "wav" }.compactMap { file in
+        let files: [URL]
+        do {
+            files = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: Array(keys))
+        } catch {
+            guard Self.isMissing(error) else { return false }
+            files = []
+        }
+        var recordings: [FailedRecording] = []
+        var texts: [RecoveredText] = []
+        for file in files {
             // A fresh URL: a cached one can answer with the date from before `setResourceValues`.
             guard let values = try? URL(fileURLWithPath: file.path).resourceValues(forKeys: keys),
-                  let date = values.contentModificationDate, let size = values.fileSize else { return nil }
-            return FailedRecording(id: file.lastPathComponent, recordedAt: date,
-                                   durationSeconds: PCM16Wave.duration(fileSize: size))
+                  let date = values.contentModificationDate, let size = values.fileSize else { continue }
+            let id = file.lastPathComponent
+            switch file.pathExtension {
+            case "wav":
+                recordings.append(FailedRecording(id: id, recordedAt: date,
+                                                  durationSeconds: PCM16Wave.duration(fileSize: size)))
+            case "txt":
+                texts.append(RecoveredText(id: id, savedAt: date,
+                                           text: (try? String(contentsOf: file, encoding: .utf8)) ?? ""))
+            default: break
+            }
         }
-        .sorted { $0.recordedAt > $1.recordedAt }
+        self.recordings = recordings.sorted { $0.recordedAt > $1.recordedAt }
+        self.texts = texts.sorted { $0.savedAt > $1.savedAt }
+        undeleted.formIntersection(files.map(\.lastPathComponent))
+        return true
     }
 }
 

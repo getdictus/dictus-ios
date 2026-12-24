@@ -212,11 +212,11 @@ final class KeyboardPolishCoordinator {
             into: current, keyboardIsAttached: KeyboardState.shared.keyboardIsAttached
         ) else {
             guard pending.isExpired() else { return }
+            // Said, not dropped in silence (#933): the text is in DictusApp, as in `run(_:)`
+            // for a record that is gone. Before the record goes, so no kill falls between.
+            RecoveredTranscriptionChannel.note(unfinished: pending)
             PendingDictationChannel.clear()
             PersistentLog.log(.polishHandoff(step: "recovered", outcome: "expired", chars: pending.raw.count))
-            // Said, not dropped in silence (#933): the text is in DictusApp, as in `run(_:)`
-            // for a record that is gone.
-            RecoveredTranscriptionChannel.note(.refused(pending.raw))
             KeyboardState.shared.refreshRecoveredTranscription()
             return
         }
@@ -307,7 +307,7 @@ final class KeyboardPolishCoordinator {
             // Withdrawn by DictusApp's hand-off timer or its launch sweep, the raw
             // is in its history and on its card, and nothing here said so (#933,
             // #942's third hypothesis). Point at it with the #860 banner.
-            RecoveredTranscriptionChannel.note(.refused(pending.raw))
+            RecoveredTranscriptionChannel.note(unfinished: pending)
             KeyboardState.shared.refreshRecoveredTranscription()
             return
         }

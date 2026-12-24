@@ -27,7 +27,7 @@ final class FailedRecordingStoreTests: XCTestCase {
 
         let relaunched = FailedRecordingStore(directory: directory)
         let id = try XCTUnwrap(relaunched.recordings.first?.id)
-        let read = try XCTUnwrap(relaunched.samples(of: id))
+        guard case .samples(let read) = relaunched.audio(of: id) else { return XCTFail("not read back") }
 
         XCTAssertEqual(read.count, spoken.count)
         for (value, expected) in zip(read, [0, 0.5, -0.5, 1, -1, 1, -1] as [Float]) {
@@ -106,19 +106,114 @@ final class FailedRecordingStoreTests: XCTestCase {
         XCTAssertTrue(store.deleteAll(), "nothing to delete is not a failure")
     }
 
-    /// A folder that refuses deletion: the eviction must end, and a clear must not claim success.
-    func testAFileThatCannotBeDeletedNeitherHangsNorCountsAsDeleted() throws {
+    /// A file the system will not delete, until the test ends.
+    private func makeUndeletable(_ id: FailedRecording.ID) throws {
+        let path = directory.appendingPathComponent(id).path
+        try FileManager.default.setAttributes([.immutable: true], ofItemAtPath: path)
+        addTeardownBlock { try? FileManager.default.setAttributes([.immutable: false], ofItemAtPath: path) }
+    }
+
+    private func wavCount() throws -> Int {
+        try FileManager.default.contentsOfDirectory(atPath: directory.path).filter { $0.hasSuffix(".wav") }.count
+    }
+
+    /// The cap holds whatever happens: PRIVACY.md promises five.
+    func testRepeatedWritesNeverExceedTheCapWhenAFileCannotBeRemoved() throws {
+        let store = FailedRecordingStore(directory: directory)
+        try makeUndeletable(try XCTUnwrap(store.keep(seconds(1))?.id))
+        for length in 2...12 {
+            store.keep(seconds(Double(length)))
+            XCTAssertLessThanOrEqual(try wavCount(), FailedRecordingStore.maxCount)
+        }
+        XCTAssertLessThanOrEqual(FailedRecordingStore(directory: directory).recordings.count, FailedRecordingStore.maxCount)
+        XCTAssertTrue(store.recordings.contains { $0.durationSeconds == 12 }, "another file made room")
+    }
+
+    func testWithNoRoomToMakeTheNewRecordingIsReportedAsNotKept() throws {
         let store = FailedRecordingStore(directory: directory)
         for _ in 0..<FailedRecordingStore.maxCount { store.keep(seconds(1)) }
-        // Immutable, the shortest: the eviction picks it first.
-        let stuck = directory.appendingPathComponent(try XCTUnwrap(store.keep(seconds(2))?.id))
-        for recording in store.recordings where recording.id != stuck.lastPathComponent { store.delete(recording.id) }
-        try FileManager.default.setAttributes([.immutable: true], ofItemAtPath: stuck.path)
-        defer { try? FileManager.default.setAttributes([.immutable: false], ofItemAtPath: stuck.path) }
+        for recording in store.recordings { try makeUndeletable(recording.id) }
 
-        for _ in 0..<FailedRecordingStore.maxCount { store.keep(seconds(3)) }
+        XCTAssertNil(store.keep(seconds(3)))
+        XCTAssertEqual(try wavCount(), FailedRecordingStore.maxCount)
+    }
 
-        XCTAssertEqual(store.recordings.count, FailedRecordingStore.maxCount + 1)
+    /// The app killed between a write and its eviction, or a folder from an earlier version.
+    func testAnOverCapFolderIsBroughtBackWhenTheStoreOpens() throws {
+        let store = FailedRecordingStore(directory: directory)
+        store.keep(seconds(28))
+        let long = directory.appendingPathComponent(try XCTUnwrap(store.recordings.first?.id))
+        store.keep(seconds(1))
+        let short = directory.appendingPathComponent(try XCTUnwrap(store.recordings.first { $0.id != long.lastPathComponent }?.id))
+        for copy in 0..<7 { try FileManager.default.copyItem(at: short, to: directory.appendingPathComponent("copy\(copy).wav")) }
+
+        let reopened = FailedRecordingStore(directory: directory)
+
+        XCTAssertEqual(try wavCount(), FailedRecordingStore.maxCount)
+        XCTAssertTrue(reopened.recordings.contains { $0.id == long.lastPathComponent })
+    }
+
+    func testAClearThatLeavesAFileDoesNotClaimSuccess() throws {
+        let store = FailedRecordingStore(directory: directory)
+        try makeUndeletable(try XCTUnwrap(store.keep(seconds(1))?.id))
         XCTAssertFalse(store.deleteAll())
+    }
+
+    /// The recording may go only when nothing can ever be read from it.
+    func testOnlyAMissingOrCorruptFileIsLost() throws {
+        let store = FailedRecordingStore(directory: directory)
+        let id = try XCTUnwrap(store.keep(seconds(1))?.id)
+        let path = directory.appendingPathComponent(id).path
+
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: path)
+        XCTAssertEqual(store.audio(of: id), .unreadable)
+
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: path)
+        try Data("not a wav".utf8).write(to: URL(fileURLWithPath: path))
+        XCTAssertEqual(store.audio(of: id), .lost)
+        XCTAssertEqual(store.audio(of: "gone.wav"), .lost)
+    }
+
+    func testAFailedDeleteIsSaidUntilARetryWorks() throws {
+        let store = FailedRecordingStore(directory: directory)
+        let id = try XCTUnwrap(store.keep(seconds(1))?.id)
+        let path = directory.appendingPathComponent(id).path
+        try makeUndeletable(id)
+
+        XCTAssertFalse(store.delete(id))
+        XCTAssertEqual(store.undeleted, [id])
+
+        try FileManager.default.setAttributes([.immutable: false], ofItemAtPath: path)
+        XCTAssertTrue(store.delete(id))
+        XCTAssertEqual(store.undeleted, [])
+    }
+
+    func testARecoveredTextSurvivesARelaunchAndLeavesLikeTheAudio() {
+        let store = FailedRecordingStore(directory: directory)
+        let now = Date()
+        XCTAssertFalse(store.keepText("  ", of: "a.wav"))
+        XCTAssertTrue(store.keepText("Vieux", of: "a.wav", now: now.addingTimeInterval(-FailedRecordingStore.lifetime - 60)))
+        XCTAssertTrue(store.keepText("Récent", of: "b.wav", now: now))
+
+        let relaunched = FailedRecordingStore(directory: directory)
+        XCTAssertEqual(relaunched.texts.map(\.text), ["Récent", "Vieux"])
+        relaunched.deleteExpired(now: now)
+        XCTAssertEqual(relaunched.texts.map(\.text), ["Récent"])
+        XCTAssertFalse(relaunched.isEmpty)
+        XCTAssertTrue(relaunched.deleteAll())
+        XCTAssertTrue(relaunched.isEmpty)
+    }
+
+    func testAtMostFiveTextsTheOldestGoesFirst() throws {
+        let store = FailedRecordingStore(directory: directory)
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        for index in 0..<7 {
+            XCTAssertTrue(store.keepText("\(index)", of: "\(index).wav", now: start.addingTimeInterval(Double(index))))
+        }
+        XCTAssertEqual(store.texts.map(\.text), ["6", "5", "4", "3", "2"])
+
+        for text in store.texts { try makeUndeletable(text.id) }
+        XCTAssertFalse(store.keepText("7", of: "7.wav"))
+        XCTAssertEqual(store.texts.count, FailedRecordingStore.maxCount)
     }
 }

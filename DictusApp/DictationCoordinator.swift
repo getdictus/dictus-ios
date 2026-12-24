@@ -27,7 +27,12 @@ class DictationCoordinator: ObservableObject {
     /// `startDictation` resets it and nothing but a successful transcription assigns it —
     /// so it is not, and must not be read as, a failure channel (#320). What went wrong
     /// lives in `DictationErrorChannel`.
-    @Published var lastResult: String?
+    @Published var lastResult: String? {
+        didSet { unappliedSmartMode = nil }
+    }
+
+    /// The name of the Smart Mode `lastResult` was dictated for, when it never ran (#933).
+    @Published var unappliedSmartMode: String?
 
     /// Forwarded from UnifiedAudioEngine for waveform visualization in RecordingView.
     @Published var bufferEnergy: [Float] = []
@@ -425,18 +430,8 @@ class DictationCoordinator: ObservableObject {
             PolishedTextChannel.clear(in: defaults)
             defaults.synchronize()
         }
-        if let pending = PendingDictationChannel.current, pending.isExpired() {
-            PendingDictationChannel.clear()
-            // As the keyboard does with one it finds expired itself (#933).
-            RecoveredTranscriptionChannel.note(.refused(pending.raw))
-            PersistentLog.log(.polishHandoff(step: "swept", outcome: "expired", chars: pending.raw.count))
-        }
-        // The text the keyboard could not type (#881), on the "Last transcription" card
-        // of a process launched since: the paste pill offers it for ten minutes, and past
-        // them this card is where it stays readable.
-        if KeyboardFeatureSettings().isPasteTranscriptionEffective, lastResult == nil {
-            lastResult = RecoveredTranscriptionChannel.current(in: defaults)
-        }
+        sweepExpiredPendingDictation()
+        showWaitingTranscriptionAtLaunch()
 
         // Audit the shared dictation state before anything reads it (issue #261).
         reconcileOrphanedDictationState()
@@ -2133,13 +2128,7 @@ extension DictationCoordinator {
         dictationOrigin = .app
         recordKeyboardRequest(for: .app)
         endPolishHandoff(abandonedAs: "retry")
-        guard let samples = FailedRecordingStore.shared.samples(of: recording.id) else {
-            // Nothing left to retry: an entry that can only fail would stay for days.
-            FailedRecordingStore.shared.delete(recording.id)
-            PersistentLog.log(.dictationFailed(error: "kept recording unreadable"))
-            handleError(DictationFailureMessage.unexplainedFailure)
-            return
-        }
+        guard let samples = samplesToRetry(recording) else { return }
         PersistentLog.log(.diagnosticProbe(
             component: "FailedRecording", instanceID: "store", action: "retry",
             details: "seconds=\(Int(recording.durationSeconds))"))

@@ -213,6 +213,14 @@ struct KeyboardRootView: View {
         }
     }
 
+    /// Read with the banner only: this body also runs on every key.
+    private var unappliedSmartMode: String? {
+        guard state.recoveredTranscriptionOffer == .openInApp else { return nil }
+        return RecoveredTranscriptionChannel.unappliedMode().map {
+            SmartMode.localizedDisplayName(identifier: $0.identifier, fallback: $0.displayName)
+        }
+    }
+
     private func toolbarView(metrics: KeyboardToolbarMetrics) -> some View {
         ToolbarView(
             showsFullAccessBanner: fullAccess.showsBanner,
@@ -224,6 +232,7 @@ struct KeyboardRootView: View {
             messageProbeControllerID: controllerID,
             showsPolishUnavailable: state.polishUnavailable,
             recoveredTranscription: state.recoveredTranscriptionOffer,
+            unappliedSmartMode: unappliedSmartMode,
             onRecoveredTranscriptionTap: { state.openRecoveredTranscription() },
             onPasteTranscriptionTap: { state.pasteRecoveredTranscription() },
             suggestions: presentedMode == .keys ? suggestionState.suggestions : [],
