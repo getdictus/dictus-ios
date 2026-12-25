@@ -343,9 +343,15 @@ class DictationCoordinator: ObservableObject {
     /// before the model load, because that line is the ONLY marker a hang on that path
     /// leaves behind — and a hang there is the thing this whole branch is about (second
     /// review, finding 6).
-    func loadActiveModelIntoMemory(context: String, attemptLog: WarmUpAttemptPosition) async throws -> String {
+    ///
+    /// `onModelLoaded` runs once the model is loaded, before the audio warm-up, whose error
+    /// says nothing about the model (#486).
+    func loadActiveModelIntoMemory(
+        context: String, attemptLog: WarmUpAttemptPosition, onModelLoaded: () -> Void = {}
+    ) async throws -> String {
         if attemptLog == .beforeModelLoad { PersistentLog.log(.engineWarmUpAttempt(context: context)) }
         try await ensureEngineReady()
+        onModelLoaded()
         if attemptLog == .beforeAudioWarmUp { PersistentLog.log(.engineWarmUpAttempt(context: context)) }
         try audioEngine.warmUp()
         return currentModelName ?? "unknown"

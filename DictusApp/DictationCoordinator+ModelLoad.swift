@@ -238,24 +238,45 @@ extension DictationCoordinator {
         let activeModel = defaults.string(forKey: SharedKeys.activeModel)
         let modelWasAbandoned = abandonedModel != nil && abandonedModel == activeModel
 
-        let epoch = modelLoadEpoch
         do {
             try configureAudioSessionForWarmUp()
+        } catch {
+            // The audio session's error, not the model's: the load state stays as it is (#486).
+            PersistentLog.log(.engineWarmUpFailed(
+                context: "didBecomeActive",
+                error: DictationFailureMessage.diagnostic(for: error)
+            ))
+            return
+        }
 
-            if modelWasAbandoned {
-                PersistentLog.log(.diagnosticProbe(
-                    component: "ModelPreload",
-                    instanceID: abandonedModel ?? "unknown",
-                    action: "warmUpSkippedAfterAbandon",
-                    details: "context=didBecomeActive audioSessionConfigured=true"
-                ))
-                return
-            }
+        if modelWasAbandoned {
+            PersistentLog.log(.diagnosticProbe(
+                component: "ModelPreload",
+                instanceID: abandonedModel ?? "unknown",
+                action: "warmUpSkippedAfterAbandon",
+                details: "context=didBecomeActive audioSessionConfigured=true"
+            ))
+            return
+        }
 
-            setModelLoadState(.loading, reason: "didBecomeActive-warmup")
+        // A load already running belongs to whoever started it, and only they write how it
+        // ends (#1409). This return joins it, to warm the audio engine behind it.
+        let ownsLoad = modelLoadState != .loading
+        let epoch = modelLoadEpoch
+        var modelIsLoaded = false
+        if ownsLoad { setModelLoadState(.loading, reason: "didBecomeActive-warmup") }
+        do {
             _ = try await loadActiveModelIntoMemory(
                 context: "didBecomeActive",
-                attemptLog: .beforeModelLoad
+                attemptLog: .beforeModelLoad,
+                onModelLoaded: {
+                    modelIsLoaded = true
+                    // Claim before publishing, as the launch preload does: this warm-up can be
+                    // abandoned mid-flight too, and `.ready` would then announce an engine that
+                    // was discarded before it was installed (finding 5).
+                    guard ownsLoad, !loadWasAbandoned(since: epoch) else { return }
+                    setModelLoadState(.ready, reason: "didBecomeActive-success")
+                }
             )
             // The model is loaded either way, but the engine is cold when the warm-up
             // skipped for the record permission (#715), and that path has already logged
@@ -264,17 +285,12 @@ extension DictationCoordinator {
             if isAudioEngineRunning {
                 PersistentLog.log(.engineWarmUpSuccess(context: "didBecomeActive"))
             }
-            // Claim before publishing, as the launch preload does: this warm-up can be
-            // abandoned mid-flight too, and `.ready` would then announce an engine that
-            // was discarded before it was installed (finding 5).
-            guard !loadWasAbandoned(since: epoch) else { return }
-            setModelLoadState(.ready, reason: "didBecomeActive-success")
         } catch {
             PersistentLog.log(.engineWarmUpFailed(
                 context: "didBecomeActive",
                 error: DictationFailureMessage.diagnostic(for: error)
             ))
-            guard !loadWasAbandoned(since: epoch) else { return }
+            guard ownsLoad, !modelIsLoaded, !loadWasAbandoned(since: epoch) else { return }
             setModelLoadState(.idle, reason: "didBecomeActive-failed", failure: error)
         }
     }
