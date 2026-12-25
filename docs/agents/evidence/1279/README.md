@@ -170,6 +170,17 @@ one after the other at the end of the text:
 Not replayed here: PR #1282's seventh review (a short way back down after a move up), since
 `axe drag` goes in a straight line; `testAShortWayBackFromAMoveUpIsNotDamped` replays it.
 
+## Along, then up (2026-12-25, 6baa219f)
+
+iPhone 17 simulator, iOS 26.5, switch on, the same `ProbeHost` field (`runs/2026-12-25-bent/`:
+`bent.sh`, video, trace, end capture). One finger holds the space bar, goes 60 pt left, then 22 pt
+straight up with no rest: 140 to 93, along its line, then one line up. The trace shows the 10 pt of
+drift damped (`gainy=0.50`), the move that crosses them split (`0.62`), and the rest at its own
+gain (`1.21`, `1.16`).
+
+The way up came in four samples here. The single-sample case of the eighth review is replayed by
+`testAMoveUpChangesRowInOneSampleOrTwo` only (`unit-red.txt` before the fix, `unit-green.txt` after).
+
 ## Harness
 
 `harness/`: the #950 study's XCUITest runner (`probe/`, from `proofs/1169`) and the scripts

@@ -1,0 +1,2 @@
+start | R:t 140-140 len=140 «amp de test.|»
+60 pt left, then 22 pt up | R:t 93-93 len=140 «sième ligne.|⏎Quatriè»

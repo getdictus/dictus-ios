@@ -1,0 +1,4 @@
+	 Executed 21 tests, with 2 failures (0 unexpected) in 1.158 (1.160) seconds
+	 Executed 21 tests, with 2 failures (0 unexpected) in 1.158 (1.162) seconds
+DictusCore/Tests/DictusCoreTests/TrackpadPaceTests.swift:352: error: -[DictusCoreTests.TrackpadPaceTests testAMoveUpChangesRowInOneSampleOrTwo] : XCTAssertEqual failed: ("4") is not equal to ("3") - one sample: one row up
+DictusCore/Tests/DictusCoreTests/TrackpadPaceTests.swift:354: error: -[DictusCoreTests.TrackpadPaceTests testAMoveUpChangesRowInOneSampleOrTwo] : XCTAssertEqualWithAccuracy failed: ("82.0") is not equal to ("66.97041420118344") +/- ("0.001") - the same way up

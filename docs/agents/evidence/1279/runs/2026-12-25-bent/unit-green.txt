@@ -1,0 +1,4 @@
+TrackpadPaceTests, then the full suite, on 6baa219f:
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAMoveUpChangesRowInOneSampleOrTwo]' passed (0.001 seconds).
+	 Executed 21 tests, with 0 failures (0 unexpected) in 0.516 (0.517) seconds
+	 Executed 5453 tests, with 9 tests skipped and 0 failures (0 unexpected) in 90.046 (90.390) seconds
