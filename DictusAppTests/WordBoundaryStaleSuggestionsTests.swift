@@ -59,7 +59,6 @@ final class WordBoundaryStaleSuggestionsTests: XCTestCase {
     /// The control of the tests below: what they hold does reach the bar when no key ends the word.
     func testTheHeldResultReachesTheBarWhenNoKeyEndsTheWord() {
         for held in [Held.beforeItStarts, .beforeItIsPublished] {
-            resetBar()
             press(nil, afterTyping: "bon", holding: held)
             XCTAssertEqual(state.suggestions.first, Self.completion, "\(held)")
             XCTAssertEqual(state.mode, .completions, "\(held)")
@@ -89,7 +88,6 @@ final class WordBoundaryStaleSuggestionsTests: XCTestCase {
     func testSuggestionsComeBackWithTheNextWord() {
         for key in [KeyType.returnkey(name: ""), .tab] {
             for held in [Held.beforeItStarts, .beforeItIsPublished] {
-                controller.proxy.text = ""
                 press(key, afterTyping: "bon", holding: held)
                 type("b")
                 drain()
@@ -105,8 +103,6 @@ final class WordBoundaryStaleSuggestionsTests: XCTestCase {
 
     private func assertBarStaysEmpty(after key: KeyType, writing character: String, line: UInt = #line) {
         for held in [Held.beforeItStarts, .beforeItIsPublished] {
-            controller.proxy.text = ""
-            resetBar()
             press(key, afterTyping: "bon", holding: held)
             XCTAssertEqual(controller.proxy.text, "bon" + character, "the word is not kept", line: line)
             XCTAssertEqual(state.suggestions, [], "\(held)", line: line)
@@ -119,8 +115,6 @@ final class WordBoundaryStaleSuggestionsTests: XCTestCase {
     /// the app that hosts this test has none.
     private func assertUndoChip(after key: KeyType, writing character: String, line: UInt = #line) {
         for held in [Held.beforeItStarts, .beforeItIsPublished] {
-            controller.proxy.text = ""
-            resetBar()
             press(key, afterTyping: "ca", holding: held)
             XCTAssertEqual(controller.proxy.text, "ça" + character, line: line)
             XCTAssertEqual(state.pendingUndo?.originalWord, "ca", "\(held)", line: line)
@@ -129,8 +123,10 @@ final class WordBoundaryStaleSuggestionsTests: XCTestCase {
         }
     }
 
-    /// Types `word`, holds the computation it asked for, presses `key`, then lets go.
+    /// In an empty field, types `word`, holds the computation it asked for, presses `key`, then lets go.
     private func press(_ key: KeyType?, afterTyping word: String, holding held: Held) {
+        controller.proxy.text = ""
+        resetBar()
         let gate = DispatchSemaphore(value: 0)
         if held == .beforeItStarts { queue.async { gate.wait() } }
         type(word)
