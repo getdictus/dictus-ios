@@ -41,8 +41,19 @@ clock() { echo "${NOW:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"; }
 echo "commit $COMMIT, pushed to $REF"
 
 [ "$REF" = "$DEVELOP" ] || mac "only a push to develop can reuse a run"
+# ci.yml has the same rule, for when only the iOS job is started again.
 # The first attempt may have been red on a Mac, and the API then only shows the new one.
 [ "${GITHUB_RUN_ATTEMPT:-1}" -eq 1 ] || mac "this run was started again by hand"
+
+# list FIELD URL: every item of FIELD, all pages, as one JSON array. An error, so the Mac,
+# if a page fails or if the items are not as many as GitHub says. GitHub gives at most 1000
+# results for a filtered list, so a count that high is not trusted.
+list() {
+  gh api "$2" --paginate | jq -s --arg field "$1" '
+    (map(.[$field]) | add | unique_by(.id)) as $items
+    | if all(.[]; .total_count == ($items | length)) and ($items | length) < 1000 then $items
+      else error("incomplete list of \($field): \($items | length) of \(map(.total_count))") end'
+}
 
 # ios_job RUN: the iOS job of the run's latest attempt, as "<end> <status>/<conclusion>",
 # "reused" for a green one on ubuntu, "ubuntu" for the red guard, "unknown" for another
@@ -50,9 +61,9 @@ echo "commit $COMMIT, pushed to $REF"
 # Jobs are compared by their own end, never by their run's id or date: an old run started
 # again keeps both, and its new result is the most recent one.
 ios_job() {
-  gh api "repos/$REPO/actions/runs/$1/jobs?filter=latest&per_page=100" \
+  list jobs "repos/$REPO/actions/runs/$1/jobs?filter=latest&per_page=100" \
     | jq -r --arg job "$IOS_JOB" --arg label "$MAC_LABEL" '
-      .jobs[] | select(.name == $job)
+      .[] | select(.name == $job)
       | if .labels | index($label) then
           (if .status == "completed" then .completed_at | fromdate | todate else "9999" end) + " \(.status)/\(.conclusion)"
         elif .labels | index("ubuntu-latest") then (if .conclusion == "success" then "reused" else "ubuntu" end)
@@ -83,7 +94,7 @@ RESOLVED=$(git diff --no-renames --name-only "$BEFORE" "$COMMIT" -- '*Package.re
 
 # --- The merged pull request. GitHub may link it a few seconds after the push.
 for attempt in 1 2 3; do
-  PR=$(gh api "repos/$REPO/commits/$COMMIT/pulls" | jq -r --arg repo "$REPO" --arg c "$COMMIT" --arg h "$HEAD_SHA" '
+  PR=$(gh api "repos/$REPO/commits/$COMMIT/pulls?per_page=100" --paginate | jq -r --arg repo "$REPO" --arg c "$COMMIT" --arg h "$HEAD_SHA" '
     .[] | select(.merged_at != null and .merge_commit_sha == $c and .base.ref == "develop"
                  and .head.sha == $h and .head.repo.full_name == $repo) | .number')
   if [ -n "$PR" ] || [ "$attempt" -eq 3 ]; then break; fi
@@ -94,9 +105,9 @@ echo "pull request #$PR"
 
 # --- Its most recent iOS job on a Mac must be green. The red guard of a pull request push
 # has the same job name, on ubuntu: it tested nothing, so it is passed over.
-RUNS=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?event=pull_request&head_sha=$HEAD_SHA&per_page=100" \
+RUNS=$(list workflow_runs "repos/$REPO/actions/workflows/ci.yml/runs?event=pull_request&head_sha=$HEAD_SHA&per_page=100" \
   | jq -r --arg repo "$REPO" --arg h "$HEAD_SHA" '
-    .workflow_runs[] | select(.event == "pull_request" and .head_sha == $h
+    .[] | select(.event == "pull_request" and .head_sha == $h
       and .path == ".github/workflows/ci.yml" and .head_repository.full_name == $repo) | .id')
 RUN=""
 LAST=""
@@ -134,9 +145,9 @@ echo "SwiftPM cache $CACHE on develop: $CACHES"
 # is last updated: from the last updated run back, the search stops at the first run last
 # updated before the end already found.
 SINCE=$(jq -rn --arg now "$(clock)" '($now | fromdate) - 31 * 86400 | todate')
-EARLIER=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=develop&event=push&per_page=100&created=%3E%3D$SINCE" --paginate \
-  | jq -rs --arg c "$COMMIT" '
-    map(.workflow_runs[]) | (map(select(.head_sha == $c) | .id) | max) as $own
+EARLIER=$(list workflow_runs "repos/$REPO/actions/workflows/ci.yml/runs?branch=develop&event=push&per_page=100&created=%3E%3D$SINCE" \
+  | jq -r --arg c "$COMMIT" '
+    (map(select(.head_sha == $c) | .id) | max) as $own
     | if $own == null then error("the run of this commit is not in the list") else . end
     | map(select(.id < $own)) | sort_by(.updated_at) | reverse
     | .[] | "\(.updated_at)/\(.id)"')
