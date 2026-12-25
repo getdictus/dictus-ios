@@ -74,10 +74,10 @@ final class KeyboardPreparationLoadTests: XCTestCase {
         XCTAssertEqual(lines(containing: Self.loadFailed).count, 1)
     }
 
-    /// The real URL, which reaches both entries. `MainTabView`'s handler runs before
-    /// `DictusApp`'s, which logs the request and posts the notification: a load logged first
-    /// was started by the `.prepare` branch.
-    func testThePrepareURLStartsOneLoadFromItsOwnBranch() async throws {
+    /// The real URL, which reaches both entries: `MainTabView`'s `.prepare` branch, and
+    /// `DictusApp`'s handler, which posts the notification. SwiftUI runs them in either order,
+    /// so this asserts one load for the two, not which of them started it.
+    func testThePrepareURLReachesBothEntriesAndStartsOneLoad() async throws {
         let url = try XCTUnwrap(URL(string: "dictus://dictate?source=keyboard&intent=prepare"))
         XCTAssertEqual(KeyboardDictationURL.intent(from: url), .prepare)
 
@@ -87,9 +87,7 @@ final class KeyboardPreparationLoadTests: XCTestCase {
         try await waitUntil("the load ends") { self.coordinator.modelLoadState == .idle }
         try await Task.sleep(for: .milliseconds(500))
 
-        let order = lines { $0.contains(Self.loadStarted) || $0.contains(Self.keyboardRequest) }
-        XCTAssertEqual(order.count, 2, "\(order)")
-        XCTAssertTrue(order.first?.contains(Self.loadStarted) == true, "\(order)")
+        XCTAssertEqual(lines(containing: Self.loadStarted).count, 1)
         XCTAssertEqual(lines(containing: Self.loadFailed).count, 1)
     }
 
@@ -191,11 +189,9 @@ final class KeyboardPreparationLoadTests: XCTestCase {
         return found ?? view.subviews.lazy.compactMap { element(identifier, in: $0) }.first
     }
 
-    private func lines(containing text: String) -> [String] { lines { $0.contains(text) } }
-
-    private func lines(where matches: (String) -> Bool) -> [String] {
+    private func lines(containing text: String) -> [String] {
         PersistentLog.flush()
-        return PersistentLog.read().split(separator: "\n").map(String.init).filter(matches)
+        return PersistentLog.read().split(separator: "\n").map(String.init).filter { $0.contains(text) }
     }
 
     /// Looks every 50 ms, and ends the test if `condition` still fails after 200 looks:
