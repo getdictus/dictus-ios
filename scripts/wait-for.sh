@@ -16,7 +16,8 @@
 #   4    UNKNOWN  the state cannot be read (GitHub errors or rate limit, simctl error,
 #                 log file replaced)
 #   124  TIMEOUT  the time limit passed (default 600 s, 3600 s for ci)
-#   129, 130, 143  CANCELLED by HUP, INT or TERM; what it had started is stopped first
+#   129, 130, 143  CANCELLED by HUP, INT or TERM; what it had started is stopped first.
+#                 Cancel with TERM: a wait started with `&` by a shell script ignores INT
 #
 # log: REGEX is an extended regex (grep -E). `--from` is required, because no default is
 #   safe: reading from the top matches a line an earlier run left, reading from the end
@@ -29,8 +30,8 @@
 #   `--from 0` reads a file made for this run from its top.
 #   A process that writes the line and then dies is an EVENT. PID must be the process that
 #   writes the file: behind a pipe (`xcodebuild | tee`), that is the last command.
-#   A file emptied in place (`>`) is read from its top; one that is already longer than the
-#   mark again is not detected. A file replaced by another since the mark is UNKNOWN: it
+#   A file emptied in place (`>`) is read from its top; one that is already back to the size
+#   of the mark, or past it, is not detected. A file replaced by another since the mark is UNKNOWN: it
 #   may hold old lines.
 #
 # pid: a PID that changes owner during the wait is seen (the start time differs). Not
@@ -154,7 +155,7 @@ run() {
 # newline. INODE is empty until the file is seen, when it did not exist at the mark.
 added() { tail -c "+$((OFFSET + 1))" "$FILE" | head -c $((SIZE - OFFSET)); }
 scan() {
-  local id lines hit seen=$SIZE
+  local id lines hit found seen=$SIZE
   id=$(stat -L -f '%i %z' "$FILE" 2>/dev/null) || return 1
   SIZE=${id#* }
   id=${id% *}
@@ -168,13 +169,17 @@ scan() {
   [ "$SIZE" -gt "$OFFSET" ] || return 1
   if [ "${1:-}" = all ]; then
     hit=$(added | grep -aE -m1 -e "$REGEX")
+    found=$?
   else
     [ "$SIZE" -ne "$seen" ] || return 1
     lines=$(($(added | wc -l)))
     [ "$lines" -gt 0 ] || return 1
     hit=$(added | head -n "$lines" | grep -aE -m1 -e "$REGEX")
+    found=$?
   fi
-  [ -z "$hit" ] || finish 0 "EVENT: $hit"
+  # `added` opens the file by name: if it was replaced meanwhile, start this scan again.
+  if [ "$(stat -L -f %i "$FILE" 2>/dev/null)" != "$id" ]; then scan "$@"; return; fi
+  [ "$found" -ne 0 ] || finish 0 "EVENT: $hit"
   [ "${1:-}" = all ] || OFFSET=$((OFFSET + $(added | head -n "$lines" | wc -c)))
   return 1
 }
