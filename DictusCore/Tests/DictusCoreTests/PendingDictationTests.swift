@@ -297,6 +297,79 @@ final class PendingDictationTests: XCTestCase {
         }
     }
 
+    // MARK: - A keyboard killed between its marker and the record's removal
+
+    /// Leaves the keyboard's marker, `age` seconds old, and the record beside it.
+    private func leaveOrphan(_ record: PendingDictation, markerAge age: TimeInterval = 0,
+                             _ defaults: UserDefaults, _ container: URL) throws {
+        PendingDictationChannel.store(record, in: defaults)
+        XCTAssertTrue(PendingDictationChannel.conclude(record, in: defaults, container: container))
+        PendingDictationChannel.store(record, in: defaults)
+        let folder = container.appendingPathComponent("DictationEndings")
+        for name in try FileManager.default.contentsOfDirectory(atPath: folder.path) {
+            try FileManager.default.setAttributes(
+                [.creationDate: Date().addingTimeInterval(-age)], ofItemAtPath: folder.appendingPathComponent(name).path)
+        }
+    }
+
+    /// After a day too: clearing old markers must not take the one that says the keyboard may
+    /// have typed this text.
+    func testAnExpiredRecordTheKeyboardEndedGoesWithNoOffer() throws {
+        for markerAge in [0, 90_000] as [TimeInterval] {
+            for isApp in [true, false] {
+                try withAppGroup { defaults, container in
+                    let record = pending(documentIdentifier: fieldA, claimedAt: 1_000)
+                    try leaveOrphan(record, markerAge: markerAge, defaults, container)
+
+                    let isEnded = isApp
+                        ? PendingDictationChannel.offerUnfinished(record, in: defaults, container: container)
+                        : PendingDictationChannel.conclude(record, in: defaults, container: container)
+
+                    let label = "markerAge=\(markerAge) app=\(isApp)"
+                    XCTAssertFalse(isEnded, label)
+                    XCTAssertNil(PendingDictationChannel.current(in: defaults), label)
+                    XCTAssertNil(RecoveredTranscriptionChannel.current(in: defaults), label)
+                }
+            }
+        }
+    }
+
+    func testARecordTheKeyboardEndedStaysUntilItExpires() throws {
+        try withAppGroup { defaults, container in
+            let record = pending(documentIdentifier: fieldA, claimedAt: Date().timeIntervalSince1970)
+            try leaveOrphan(record, defaults, container)
+
+            XCTAssertFalse(PendingDictationChannel.offerUnfinished(record, in: defaults, container: container))
+            XCTAssertFalse(PendingDictationChannel.conclude(record, in: defaults, container: container))
+
+            XCTAssertEqual(PendingDictationChannel.current(in: defaults), record)
+            XCTAssertNil(RecoveredTranscriptionChannel.current(in: defaults))
+        }
+    }
+
+    /// DictusApp's own marker, also a day old: the keyboard leaves the record, the app finishes.
+    func testAnExpiredRecordTheAppEndedIsStillFinishedByTheApp() throws {
+        for markerAge in [0, 90_000] as [TimeInterval] {
+            try withAppGroup { defaults, container in
+                let record = pending(documentIdentifier: fieldA, claimedAt: 1_000)
+                PendingDictationChannel.store(record, in: defaults)
+                XCTAssertTrue(PendingDictationChannel.offerUnfinished(record, in: defaults, container: container))
+                RecoveredTranscriptionChannel.clear(in: defaults)
+                PendingDictationChannel.store(record, in: defaults)
+                let marker = container.appendingPathComponent("DictationEndings/\(String(record.claimedAt.bitPattern, radix: 16))")
+                try FileManager.default.setAttributes(
+                    [.creationDate: Date().addingTimeInterval(-markerAge)], ofItemAtPath: marker.path)
+
+                XCTAssertFalse(PendingDictationChannel.conclude(record, in: defaults, container: container))
+                XCTAssertEqual(PendingDictationChannel.current(in: defaults), record)
+                XCTAssertTrue(PendingDictationChannel.offerUnfinished(record, in: defaults, container: container))
+
+                XCTAssertNotNil(RecoveredTranscriptionChannel.current(in: defaults))
+                XCTAssertNil(PendingDictationChannel.current(in: defaults))
+            }
+        }
+    }
+
     /// DictusApp killed after the text and before the record, and the user pastes meanwhile.
     func testATextPastedBeforeTheNextLaunchIsNotOfferedAgain() throws {
         try withAppGroup { defaults, container in

@@ -318,7 +318,11 @@ public enum PendingDictationChannel {
     public static func conclude(_ pending: PendingDictation,
                                 in defaults: UserDefaults = AppGroup.defaults,
                                 container: URL? = AppGroup.containerURL) -> Bool {
-        guard current(in: defaults) == pending, createMarker(of: pending, in: container) else { return false }
+        guard current(in: defaults) == pending else { return false }
+        guard createMarker(of: pending, in: container) else {
+            dropIfOrphaned(pending, in: defaults, container: container)
+            return false
+        }
         remove(pending, in: defaults)
         return true
     }
@@ -333,8 +337,11 @@ public enum PendingDictationChannel {
     public static func offerUnfinished(_ pending: PendingDictation,
                                        in defaults: UserDefaults = AppGroup.defaults,
                                        container: URL? = AppGroup.containerURL) -> Bool {
-        guard current(in: defaults) == pending,
-              createMarker(of: pending, in: container, permissions: appMarker) else { return false }
+        guard current(in: defaults) == pending else { return false }
+        guard createMarker(of: pending, in: container, permissions: appMarker) else {
+            dropIfOrphaned(pending, in: defaults, container: container)
+            return false
+        }
         RecoveredTranscriptionChannel.note(unfinished: pending, in: defaults)
         remove(pending, in: defaults)
         return true
@@ -351,6 +358,21 @@ public enum PendingDictationChannel {
         clear(in: defaults)
     }
 
+    /// Drop an expired record the keyboard ended and was killed before removing. Nothing is
+    /// typed or offered: the text may be in the user's document. Left there, it would keep the
+    /// next unclaimed raw from being offered. One DictusApp ended is left for it to finish.
+    private static func dropIfOrphaned(_ pending: PendingDictation, in defaults: UserDefaults, container: URL?) {
+        var marker = stat()
+        guard pending.isExpired(), let path = markerURL(of: pending, in: container)?.path,
+              stat(path, &marker) == 0, marker.st_mode & 0o777 == keyboardMarker else { return }
+        remove(pending, in: defaults)
+    }
+
+    private static func markerURL(of pending: PendingDictation, in container: URL?) -> URL? {
+        container?.appendingPathComponent("DictationEndings", isDirectory: true)
+            .appendingPathComponent(String(pending.claimedAt.bitPattern, radix: 16))
+    }
+
     /// Whose marker it is, said by its permissions: the kernel sets them as it creates the
     /// file, where a name written inside could be cut off by the same kill.
     private static let keyboardMarker: mode_t = 0o600
@@ -358,16 +380,19 @@ public enum PendingDictationChannel {
 
     private static func createMarker(of pending: PendingDictation, in container: URL?,
                                      permissions: mode_t = keyboardMarker) -> Bool {
-        guard let folder = container?.appendingPathComponent("DictationEndings", isDirectory: true) else { return true }
+        guard let marker = markerURL(of: pending, in: container) else { return true }
+        let folder = marker.deletingLastPathComponent()
         let files = FileManager.default
         try? files.createDirectory(at: folder, withIntermediateDirectories: true)
         // A day is far past any generation, and by then the record is gone and says it alone.
+        // Not this dictation's own: its record is still here, and only the marker says that
+        // the keyboard may have typed it.
         for old in (try? files.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.creationDateKey])) ?? [] {
-            guard let made = try? old.resourceValues(forKeys: [.creationDateKey]).creationDate,
+            guard old.lastPathComponent != marker.lastPathComponent,
+                  let made = try? old.resourceValues(forKeys: [.creationDateKey]).creationDate,
                   made.timeIntervalSinceNow < -86_400 else { continue }
             try? files.removeItem(at: old)
         }
-        let marker = folder.appendingPathComponent(String(pending.claimedAt.bitPattern, radix: 16))
         let descriptor = open(marker.path, O_CREAT | O_EXCL | O_WRONLY, permissions)
         guard descriptor >= 0 else {
             // Any other error, a full disk say, must not cost the user the text.
