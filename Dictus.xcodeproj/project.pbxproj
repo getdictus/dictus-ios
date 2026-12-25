@@ -302,6 +302,7 @@
 		TF9000001224 /* SubscriptionRefundRevocationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001224 /* SubscriptionRefundRevocationTests.swift */; };
 		TF9000001290 /* AccentFollowsProTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001290 /* AccentFollowsProTests.swift */; };
 		TF9000001295 /* VoiceNoteLinkBehindOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001295 /* VoiceNoteLinkBehindOverlayTests.swift */; };
+		TF9000001409 /* KeyboardPreparationLoadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001409 /* KeyboardPreparationLoadTests.swift */; };
 		TF9000001245 /* IPadCommandsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001245 /* IPadCommandsTests.swift */; };
 		TF9000000933 /* StuckStageEndingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000933 /* StuckStageEndingTests.swift */; };
 		TF9000000899 /* LateKeyboardCancelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000899 /* LateKeyboardCancelTests.swift */; };
@@ -707,6 +708,7 @@
 		TF9100001224 /* SubscriptionRefundRevocationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionRefundRevocationTests.swift; sourceTree = "<group>"; };
 		TF9100001290 /* AccentFollowsProTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccentFollowsProTests.swift; sourceTree = "<group>"; };
 		TF9100001295 /* VoiceNoteLinkBehindOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceNoteLinkBehindOverlayTests.swift; sourceTree = "<group>"; };
+		TF9100001409 /* KeyboardPreparationLoadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardPreparationLoadTests.swift; sourceTree = "<group>"; };
 		TF9100001245 /* IPadCommandsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadCommandsTests.swift; sourceTree = "<group>"; };
 		TF9100000933 /* StuckStageEndingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StuckStageEndingTests.swift; sourceTree = "<group>"; };
 		TF9100000899 /* LateKeyboardCancelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LateKeyboardCancelTests.swift; sourceTree = "<group>"; };
@@ -1346,6 +1348,7 @@
 				TF9100001224 /* SubscriptionRefundRevocationTests.swift */,
 				TF9100001290 /* AccentFollowsProTests.swift */,
 				TF9100001295 /* VoiceNoteLinkBehindOverlayTests.swift */,
+				TF9100001409 /* KeyboardPreparationLoadTests.swift */,
 				TF9100001245 /* IPadCommandsTests.swift */,
 				TF9100000933 /* StuckStageEndingTests.swift */,
 				TF9100000899 /* LateKeyboardCancelTests.swift */,
@@ -1997,6 +2000,7 @@
 				TF9000001224 /* SubscriptionRefundRevocationTests.swift in Sources */,
 				TF9000001290 /* AccentFollowsProTests.swift in Sources */,
 				TF9000001295 /* VoiceNoteLinkBehindOverlayTests.swift in Sources */,
+				TF9000001409 /* KeyboardPreparationLoadTests.swift in Sources */,
 				TF9000001245 /* IPadCommandsTests.swift in Sources */,
 				TF9000000933 /* StuckStageEndingTests.swift in Sources */,
 				TF9000000899 /* LateKeyboardCancelTests.swift in Sources */,
