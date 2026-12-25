@@ -1,0 +1,16 @@
+OS 26.5
+tres -> Bonjour tout le mon très 
+prendrr -> jour tout le mon très prendre 
+bureai -> ut le mon très prendre bureau 
+cuisinr -> n très prendre bureau cuisine 
+bonjoir -> rendre bureau cuisine bonjour 
+OS 26.5
+  prendrr + space #1: 'Bonjour tout le mon prendrr' -> 'Bonjour tout le mon prendre '
+  prendrr + space #2: 'Bonjour tout le mon prendrr' -> 'Bonjour tout le mon prendre '
+  prendrr + space #3: 'Bonjour tout le mon prendrr' -> 'Bonjour tout le mon prendre '
+  prendrr + return #1: 'Bonjour tout le mon prendrr' -> 'Bonjour tout le mon prendre\n'
+  prendrr + return #2: 'Bonjour tout le mon prendrr' -> 'Bonjour tout le mon prendre\n'
+  prendrr + return #3: 'Bonjour tout le mon prendrr' -> 'Bonjour tout le mon prendre\n'
+  prendrr + tab #1: 'Bonjour tout le mon prendrr' -> 'Bonjour tout le mon prendre\t'
+  prendrr + tab #2: 'Bonjour tout le mon prendrr' -> 'Bonjour tout le mon prendre\t'
+  prendrr + tab #3: 'Bonjour tout le mon prendrr' -> 'Bonjour tout le mon prendre\t'

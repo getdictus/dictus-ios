@@ -1,0 +1,45 @@
+== tab-fr 13 portrait inputView {'width': 1032, 'x': 0, 'y': 900, 'height': 476} grid 349
+  bureai + space: 'ut le mon bureai' -> 't le mon bureau '
+  bureai + returnKey: 'n bureau. Bureai' -> ' bureau. Bureau\n'
+  bureai + tab: '. Bureau\n bureai' -> ' Bureau\n bureau\t'
+  bureai + tab: '\n bureau\t bureai' -> ' bureau\t bureau\t'
+  bureai + tab: '\t bureau\t bureai' -> ' bureau\t bureau\t'
+  prendrr + tab: ' bureau\t prendrr' -> 'bureau\t prendre\t'
+  bureau + tab: ' prendre\t bureau' -> 'prendre\t bureau\t'
+  maison + tab: '\t bureau\t maison' -> ' bureau\t maison\t'
+== de
+== holds-de 13 portrait inputView {'height': 476, 'width': 1032, 'y': 900, 'x': 0} grid 349
+  tap =: 'Bonjour tout le mon ='
+  hold =: 'Bonjour tout le mon =≠'
+  tap .: 'Bonjour tout le mon =≠.'
+  hold .: 'Bonjour tout le mon =≠.•'
+  tap ?: 'Bonjour tout le mon =≠.•?'
+  hold ?: 'Bonjour tout le mon =≠.•?¿'
+  tap !: 'Bonjour tout le mon =≠.•?¿!'
+  hold !: 'Bonjour tout le mon =≠.•?¿!¡'
+  tap &: 'Bonjour tout le mon =≠.•?¿!¡&'
+  hold &: 'Bonjour tout le mon =≠.•?¿!¡&§'
+  tap -: 'Bonjour tout le mon =≠.•?¿!¡&§-'
+  hold -: 'Bonjour tout le mon =≠.•?¿!¡&§-·'
+  popup =: 'Bonjour tout le mon =≠.•?¿!¡&§-·≠'
+  popup .: 'Bonjour tout le mon =≠.•?¿!¡&§-·≠•'
+  popup -: 'Bonjour tout le mon =≠.•?¿!¡&§-·≠•·'
+  hold -, slide up and 0 keys: 'Bonjour tout le mon =≠.•?¿!¡&§-·≠•·–'
+  hold -, slide up and 1 keys: 'Bonjour tout le mon =≠.•?¿!¡&§-·≠•·–—'
+  hold -, slide up and 2 keys: 'Bonjour tout le mon =≠.•?¿!¡&§-·≠•·–——'
+  hold -, slide up and -1 keys: 'Bonjour tout le mon =≠.•?¿!¡&§-·≠•·–——·'
+  hold =, slide up and 0 keys: 'Bonjour tout le mon =≠.•?¿!¡&§-·≠•·–——·≠'
+  letters: slow tap .: 'Bonjour tout le mon =≠.•?¿!¡&§-·≠•·–——·≠.'
+== en
+== holds-en 13 portrait inputView {'y': 900, 'x': 0, 'width': 1032, 'height': 476} grid 349
+  tap .: 'Bonjour tout le mon .'
+  hold .: 'Bonjour tout le mon .•'
+  tap &: 'Bonjour tout le mon .•&'
+  hold &: 'Bonjour tout le mon .•&§'
+== fr
+== holds-fr 13 portrait inputView {'y': 900, 'x': 0, 'height': 476, 'width': 1032} grid 349
+  tap .: 'Bonjour tout le mon .'
+  hold .: 'Bonjour tout le mon .•'
+  tap &: 'Bonjour tout le mon .•&'
+  hold &: 'Bonjour tout le mon .•&§'
+04:57:24
