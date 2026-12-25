@@ -35,7 +35,7 @@ final class HistoryDayTests: XCTestCase {
         XCTAssertTrue(HistoryDay.days(of: [], calendar: calendar).isEmpty)
     }
 
-    func testRecordsAreGroupedByDayInTheirOwnOrder() throws {
+    func testRecordsAreGroupedByDayNewestFirst() throws {
         let days = HistoryDay.days(of: [
             record("today 2", try date(2026, 12, 24, 11)),
             record("today 1", try date(2026, 12, 24, 9)),
@@ -62,6 +62,42 @@ final class HistoryDayTests: XCTestCase {
             record("today 1", try date(2026, 12, 24, 9))
         ], calendar: calendar)
         XCTAssertEqual(texts(days), [["today 2", "today 1"], ["note received yesterday"]])
+    }
+
+    /// Received at 9, transcribed after an 11 o'clock dictation, so saved above it.
+    func testAVoiceNoteTranscribedLateIsUnderTheDictationMadeAfterIt() throws {
+        let days = HistoryDay.days(of: [
+            record("note received at 9", try date(2026, 12, 24, 9)),
+            record("dictation at 11", try date(2026, 12, 24, 11)),
+            record("dictation at 8", try date(2026, 12, 24, 8))
+        ], calendar: calendar)
+        XCTAssertEqual(texts(days), [["dictation at 11", "note received at 9", "dictation at 8"]])
+    }
+
+    func testRecordsOfTheSameMomentKeepTheirOrder() throws {
+        let noon = try date(2026, 12, 24)
+        let names = (0..<50).map { "record \($0)" }
+        let days = HistoryDay.days(of: names.map { record($0, noon) }, calendar: calendar)
+        XCTAssertEqual(texts(days), [names])
+    }
+
+    /// What the iPad shows beside the list: its first row, before any choice and once the
+    /// chosen record is deleted.
+    func testTheRecordShownByDefaultIsTheFirstRow() throws {
+        let note = record("note received at 9", try date(2026, 12, 24, 9))
+        let dictation = record("dictation at 11", try date(2026, 12, 24, 11))
+        let older = record("dictation at 8", try date(2026, 12, 24, 8))
+        func shown(_ chosen: UUID?, _ saved: [TranscriptionRecord]) -> String? {
+            HistoryColumnSelection.shown(
+                chosen: chosen,
+                records: HistoryDay.days(of: saved, calendar: calendar).flatMap(\.records),
+                isAvailable: true
+            )?.text
+        }
+        XCTAssertEqual(shown(nil, [note, dictation, older]), "dictation at 11")
+        XCTAssertEqual(shown(older.id, [note, dictation, older]), "dictation at 8")
+        XCTAssertEqual(shown(older.id, [note, dictation]), "dictation at 11")
+        XCTAssertEqual(shown(dictation.id, [note, older]), "note received at 9")
     }
 
     // MARK: - Titles
