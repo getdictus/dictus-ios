@@ -159,6 +159,39 @@ final class KeyGridWidthTests: XCTestCase {
         }
     }
 
+    /// The 13" iPad's tall return is one key for VoiceOver too: one element, over both rows.
+    func testTheTallReturnIsOneElementOverItsTwoRows() throws {
+        let screen = UIScreen.main.bounds
+        try XCTSkipIf(min(screen.width, screen.height) < 1000, "only the 13-inch iPad draws it")
+        try useIPad()
+        let docked = ["@&é'(§è!çà)-B", "⇥azertyuiopC€⏎", "⇪qsdfghjklmù`⏎", "<wxcvbn,;:=", "DEF"]
+        let keyboard = makeKeyboard(delegate: TypedKeys(), padLayout: layout(docked))
+        let window = try show(keyboard, size: CGSize(width: 1032, height: 349))
+        defer { window.isHidden = true }
+        keyboard.update()
+        let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
+        keys.layoutIfNeeded()
+        func cell(_ section: Int) throws -> GiellaKeyboardView.KeyCell {
+            try XCTUnwrap(keys.cellForItem(at: IndexPath(item: 13, section: section)) as? GiellaKeyboardView.KeyCell)
+        }
+        let upper = try XCTUnwrap(cell(1).keyView), lower = try XCTUnwrap(cell(2).keyView)
+        try cell(1).layoutIfNeeded()
+        XCTAssertTrue(upper.isAccessibilityElement)
+        XCTAssertFalse(lower.isAccessibilityElement)
+        // Sizes only: without VoiceOver running, UIKit gives no place on the screen here.
+        let row = try cell(1).bounds.height
+        XCTAssertGreaterThan(upper.accessibilityFrame.height, row * 1.5)
+        XCTAssertLessThan(upper.accessibilityFrame.height, row * 2)
+        let a = try XCTUnwrap(keys.cellForItem(at: IndexPath(item: 1, section: 1)) as? GiellaKeyboardView.KeyCell)
+        a.layoutIfNeeded()
+        XCTAssertLessThanOrEqual(try XCTUnwrap(a.keyView).accessibilityFrame.height, row)
+        if #available(iOS 18.0, *) {
+            let half = keyboard.convert(try cell(2).bounds, from: try cell(2))
+            let found = keyboard.accessibilityHitTest(CGPoint(x: half.midX, y: half.midY), event: nil)
+            XCTAssertTrue(found as? KeyView === upper, "a touch on the lower half finds the whole key")
+        }
+    }
+
     /// The capital a sentence starts with is for the letters: « , » stays « , » as on Apple's
     /// iPad keyboard, and only a tapped shift makes it « ? ».
     func testASentenceCapitalKeepsTheLowerSymbols() throws {

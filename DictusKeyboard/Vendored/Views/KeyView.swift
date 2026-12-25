@@ -529,6 +529,16 @@ final class KeyView: UIView {
         }
     }
 
+    /// The tall return (#1355) is one element: its frame is the whole keycap, which goes on over
+    /// the row below its own. Any other key's is its view, as before.
+    override var accessibilityFrame: CGRect {
+        get {
+            guard case .upper = tallReturn, let contentView else { return super.accessibilityFrame }
+            return UIAccessibility.convertToScreenCoordinates(contentView.bounds, in: contentView)
+        }
+        set { super.accessibilityFrame = newValue }
+    }
+
     required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }

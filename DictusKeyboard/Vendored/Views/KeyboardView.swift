@@ -1950,6 +1950,19 @@ final internal class GiellaKeyboardView: UIView,
         (collectionView.cellForItem(at: paths.upper) as? KeyCell)?.keyView?.active = pressed
     }
 
+    /// VoiceOver's touch on the tall return's lower half finds the upper element, which stands for
+    /// the whole key: a frame that goes past its own cell is not enough, as the search stops at
+    /// the lower cell. Before iOS 18 only a swipe from key to key, or the upper half, reaches it.
+    @available(iOS 18.0, *)
+    override func accessibilityHitTest(_ point: CGPoint, event: UIEvent?) -> Any? {
+        if let paths = tallReturnPaths,
+           collectionView.indexPathForItem(at: convert(point, to: collectionView)) == paths.lower,
+           let key = (collectionView.cellForItem(at: paths.upper) as? KeyCell)?.keyView {
+            return key
+        }
+        return super.accessibilityHitTest(point, event: event)
+    }
+
     private func calculateRows() {
         // Without a width the grid stays as it is on screen (`currentPage`).
         guard bounds.width > 0 || builtGrid == nil else {
