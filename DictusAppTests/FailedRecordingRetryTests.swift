@@ -197,6 +197,11 @@ final class FailedRecordingRetryTests: XCTestCase {
 
     /// The same for a hand-off no keyboard finishes, claimed or not.
     func testTheTextOfferedAfterAHandOffIsTheOneAfterThePasses() throws {
+        // With the paste pill off, an unclaimed text is not offered at all (#881).
+        let key = SharedKeys.keyboardPasteTranscription
+        let pastes = AppGroup.defaults.object(forKey: key)
+        AppGroup.defaults.set(true, forKey: key)
+        defer { AppGroup.defaults.set(pastes, forKey: key) }
         for isClaimed in [true, false] {
             RecoveredTranscriptionChannel.clear()
             coordinator.handOffToKeyboard(
@@ -239,6 +244,35 @@ final class FailedRecordingRetryTests: XCTestCase {
         XCTAssertEqual(relaunched.texts.map { $0.text.trimmingCharacters(in: .whitespaces) }, ["Un long texte retrouvé."])
         XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
         XCTAssertFalse(FileManager.default.fileExists(atPath: folder.path))
+    }
+
+    /// Killed between the text and the audio, with History on then off. The next launch deletes
+    /// the audio, and a second retry of the same recording still saves its own text.
+    func testTheNextLaunchDeletesTheAudioOfARetryCutShort() throws {
+        let forced = PremiumFlags.debugProEntitlementForced
+        PremiumFlags.debugProEntitlementForced = true
+        defer {
+            _ = VoiceNoteProcessor.shared.clearHistory()
+            PremiumFlags.debugProEntitlementForced = forced
+        }
+        let history = TranscriptionHistoryStore.shared
+        for isOn in [true, false] {
+            ProFeatureSwitches.shared.set(.history, isOn: isOn)
+            let recording = try XCTUnwrap(store.keep(speech))
+            let id = try XCTUnwrap(FailedRecordingStore.uuid(of: recording.id))
+            coordinator.dictationRun = DictationRun(retrying: recording.id)
+
+            finish("Un long texte retrouvé.")
+            XCTAssertEqual(history.record(id: id) != nil, isOn)
+            let saved = history.records.count
+            finish("Un autre essai.")
+            XCTAssertEqual(history.records.count, isOn ? saved + 1 : saved)
+
+            let relaunched = FailedRecordingStore(directory: folder)
+            XCTAssertEqual(relaunched.recordings.map(\.id), [recording.id])
+            relaunched.deleteTranscribed(isInHistory: history.isOnDisk(id:))
+            XCTAssertTrue(relaunched.recordings.isEmpty, "history on: \(isOn)")
+        }
     }
 
     func testATextThatCannotBeWrittenKeepsTheAudio() throws {

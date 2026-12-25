@@ -169,7 +169,7 @@ extension DictationCoordinator {
         // this call stores nothing and returns nil; there is no path on which a
         // non-subscriber's dictation reaches the file.
         let saved = TranscriptionHistoryStore.shared.append(TranscriptionRecord(
-            text: finalText, policy: languagePolicy, duration: audioDuration
+            id: historyIDOfRun(), text: finalText, policy: languagePolicy, duration: audioDuration
         ))
         if let saved {
             // The language actually spoken, for the stats (#728): measured on the

@@ -205,6 +205,41 @@ final class FailedRecordingStoreTests: XCTestCase {
         XCTAssertTrue(relaunched.isEmpty)
     }
 
+    /// The app killed once the text of a retry was saved, before its audio went.
+    func testTheNextLaunchDeletesTheAudioOfASavedText() throws {
+        let store = FailedRecordingStore(directory: directory)
+        let inText = try XCTUnwrap(store.keep(seconds(2)))
+        let inHistory = try XCTUnwrap(store.keep(seconds(3)))
+        let neither = try XCTUnwrap(store.keep(seconds(4)))
+        XCTAssertTrue(store.keepText("Bonjour.", of: inText.id))
+
+        let relaunched = FailedRecordingStore(directory: directory)
+        relaunched.deleteTranscribed { $0 == FailedRecordingStore.uuid(of: inHistory.id) }
+
+        XCTAssertEqual(relaunched.recordings.map(\.id), [neither.id])
+        XCTAssertEqual(relaunched.texts.map(\.text), ["Bonjour."])
+        XCTAssertEqual(FailedRecordingStore(directory: directory).recordings.map(\.id), [neither.id])
+    }
+
+    /// The app killed while it wrote the text, or a text that cannot be read back.
+    func testTheAudioOfATextThatWasNotSavedStays() throws {
+        let store = FailedRecordingStore(directory: directory) { _, _ in throw CocoaError(.fileWriteUnknown) }
+        XCTAssertNil(store.keep(seconds(1)))
+        let working = FailedRecordingStore(directory: directory)
+        let unwritten = try XCTUnwrap(working.keep(seconds(2)))
+        let unreadable = try XCTUnwrap(working.keep(seconds(3)))
+        XCTAssertFalse(store.keepText("Bonjour.", of: unwritten.id))
+        XCTAssertTrue(working.keepText("Bonjour.", of: unreadable.id))
+        let text = (unreadable.id as NSString).deletingPathExtension + ".txt"
+        try FileManager.default.setAttributes(
+            [.posixPermissions: 0], ofItemAtPath: directory.appendingPathComponent(text).path)
+
+        let relaunched = FailedRecordingStore(directory: directory)
+        relaunched.deleteTranscribed { _ in false }
+
+        XCTAssertEqual(Set(relaunched.recordings.map(\.id)), [unwritten.id, unreadable.id])
+    }
+
     func testAtMostFiveTextsTheOldestGoesFirst() throws {
         let store = FailedRecordingStore(directory: directory)
         let start = Date(timeIntervalSince1970: 1_800_000_000)

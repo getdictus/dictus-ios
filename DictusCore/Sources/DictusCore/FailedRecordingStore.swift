@@ -101,12 +101,39 @@ public final class FailedRecordingStore: ObservableObject {
     /// Write the text a retry of `recording` gave. Returns whether it is on disk: only then
     /// may the recording go.
     public func keepText(_ text: String, of recording: FailedRecording.ID, now: Date = Date()) -> Bool {
-        let name = (recording as NSString).deletingPathExtension + ".txt"
+        let name = Self.textName(for: recording)
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, reload(),
               write(Data(text.utf8), to: name, now: now) else { return false }
         evictTexts(sparing: name)
         if texts.count > Self.maxCount { delete(name) }
         return texts.contains { $0.id == name }
+    }
+
+    /// Finish the retries the app died in: their text is saved, their audio was about to go.
+    /// Called at launch and on every return to the app.
+    ///
+    /// A saved text says which recording it came from, in the write that saves it: `keepText`
+    /// gives it the recording's name, and the history record of a retry takes the recording's
+    /// UUID (`uuid(of:)`). A recording with neither was never transcribed, and stays, as does
+    /// one whose text cannot be read this time.
+    public func deleteTranscribed(isInHistory: (UUID) -> Bool) {
+        reload()
+        for recording in recordings {
+            let text = Self.textName(for: recording.id)
+            guard texts.contains(where: { $0.id == text && $0.isReadable })
+                    || Self.uuid(of: recording.id).map(isInHistory) == true, delete(recording.id) else { continue }
+            PersistentLog.log(.diagnosticProbe(
+                component: "FailedRecording", instanceID: "store", action: "deleted", details: "reason=transcribedEarlier"))
+        }
+    }
+
+    /// The UUID a recording is named after.
+    public nonisolated static func uuid(of recording: FailedRecording.ID) -> UUID? {
+        UUID(uuidString: (recording as NSString).deletingPathExtension)
+    }
+
+    private nonisolated static func textName(for recording: FailedRecording.ID) -> String {
+        (recording as NSString).deletingPathExtension + ".txt"
     }
 
     /// Delete recordings no longer than `seconds`, shortest first and the oldest of equals,

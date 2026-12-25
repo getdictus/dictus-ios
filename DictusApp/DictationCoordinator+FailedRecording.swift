@@ -34,6 +34,15 @@ extension DictationCoordinator {
         return nil
     }
 
+    /// The id its history record gets: the recording's own for a retry, so an app killed before
+    /// the audio goes finds out at its next launch that it was transcribed (`deleteTranscribed`).
+    /// A new one when the history already holds that id: `append` would keep the older text.
+    func historyIDOfRun() -> UUID {
+        guard let run = dictationRun, run.isRetry, let id = run.failedRecordingID.flatMap(FailedRecordingStore.uuid(of:)),
+              TranscriptionHistoryStore.shared.record(id: id) == nil else { return UUID() }
+        return id
+    }
+
     /// Put the text of a retry on disk, unless the history just did: without it, closing the
     /// app would lose the text whose recording is about to go.
     func keepTextOfRetry(_ text: String, savedAs historyID: UUID?) {
