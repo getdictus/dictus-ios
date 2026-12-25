@@ -1,0 +1,4 @@
+	 Executed 22 tests, with 0 failures (0 unexpected) in 3.300 (3.306) seconds
+	 Executed 22 tests, with 0 failures (0 unexpected) in 3.300 (3.307) seconds
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testTheNextLaunchDeletesTheAudioOfARetryCutShort]' passed (0.094 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testTheTextOfferedAfterAHandOffIsTheOneAfterThePasses]' passed (0.067 seconds).

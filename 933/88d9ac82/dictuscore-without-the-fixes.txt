@@ -1,0 +1,10 @@
+	 Executed 28 tests, with 2 failures (0 unexpected) in 1.020 (1.022) seconds
+	 Executed 34 tests, with 2 failures (0 unexpected) in 0.096 (0.097) seconds
+	 Executed 62 tests, with 4 failures (0 unexpected) in 1.116 (1.119) seconds
+	 Executed 62 tests, with 4 failures (0 unexpected) in 1.116 (1.121) seconds
+DictusCore/Tests/DictusCoreTests/FailedRecordingStoreTests.swift:219: error: -[DictusCoreTests.FailedRecordingStoreTests testTheNextLaunchDeletesTheAudioOfASavedText] : XCTAssertEqual failed: ("["17652FFA-6401-45DE-AA3F-028ACF808D0E.wav", "A1916BC7-E2DD-4D9E-9E9C-A71D6A11E076.wav", "1073AF0A-2DC3-45
+DictusCore/Tests/DictusCoreTests/FailedRecordingStoreTests.swift:221: error: -[DictusCoreTests.FailedRecordingStoreTests testTheNextLaunchDeletesTheAudioOfASavedText] : XCTAssertEqual failed: ("["17652FFA-6401-45DE-AA3F-028ACF808D0E.wav", "A1916BC7-E2DD-4D9E-9E9C-A71D6A11E076.wav", "1073AF0A-2DC3-45
+DictusCore/Tests/DictusCoreTests/PendingDictationTests.swift:282: error: -[DictusCoreTests.PendingDictationTests testAnEndingLeavesANewerDictationInPlace] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(DictusCore.PendingDictation(raw: "bonjour tout le monde", engineRaw: nil, policy: Dic
+DictusCore/Tests/DictusCoreTests/PendingDictationTests.swift:283: error: -[DictusCoreTests.PendingDictationTests testAnEndingLeavesANewerDictationInPlace] : XCTAssertTrue failed - it can still be typed
+Test Case '-[DictusCoreTests.FailedRecordingStoreTests testTheNextLaunchDeletesTheAudioOfASavedText]' failed (0.471 seconds).
+Test Case '-[DictusCoreTests.PendingDictationTests testAnEndingLeavesANewerDictationInPlace]' failed (0.004 seconds).

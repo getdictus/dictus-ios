@@ -1,0 +1,9 @@
+	 Executed 22 tests, with 5 failures (0 unexpected) in 3.405 (3.411) seconds
+	 Executed 22 tests, with 5 failures (0 unexpected) in 3.405 (3.412) seconds
+DictusAppTests/FailedRecordingRetryTests.swift:217: error: -[DictusAppTests.FailedRecordingRetryTests testTheTextOfferedAfterAHandOffIsTheOneAfterThePasses] : XCTUnwrap failed: expected non-nil value of type "String" - claimed: false
+DictusAppTests/FailedRecordingRetryTests.swift:265: error: -[DictusAppTests.FailedRecordingRetryTests testTheNextLaunchDeletesTheAudioOfARetryCutShort] : XCTAssertEqual failed: ("false") is not equal to ("true")
+DictusAppTests/FailedRecordingRetryTests.swift:271: error: -[DictusAppTests.FailedRecordingRetryTests testTheNextLaunchDeletesTheAudioOfARetryCutShort] : XCTAssertEqual failed: ("["4ABB2D2C-4E01-4824-9149-9381C71DDF3D.wav", "B93D46F9-036C-4F2E-BBBF-9FD0AEA6CF80.wav"]") is not equal to ("["4ABB2D2C-4
+DictusAppTests/FailedRecordingRetryTests.swift:273: error: -[DictusAppTests.FailedRecordingRetryTests testTheNextLaunchDeletesTheAudioOfARetryCutShort] : XCTAssertTrue failed - history on: false
+DictusAppTests/FailedRecordingRetryTests.swift:273: error: -[DictusAppTests.FailedRecordingRetryTests testTheNextLaunchDeletesTheAudioOfARetryCutShort] : XCTAssertTrue failed - history on: true
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testTheNextLaunchDeletesTheAudioOfARetryCutShort]' failed (0.334 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testTheTextOfferedAfterAHandOffIsTheOneAfterThePasses]' failed (0.075 seconds).

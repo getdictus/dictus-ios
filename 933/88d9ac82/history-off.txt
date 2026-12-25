@@ -1,0 +1,21 @@
+### history off
+1 failure
+  tap button\] "Nouvelle dictée"
+  tap Arrêter l
+  files: 2AF8AC4F-F7A4-4803-AAC2-644B9D34D939.wav 
+2 plain relaunch, not retried
+  files: 2AF8AC4F-F7A4-4803-AAC2-644B9D34D939.wav 
+0
+3 retry
+  tap button\] "Réessayer"
+  tap button\] "Fermer"
+  files: 2AF8AC4F-F7A4-4803-AAC2-644B9D34D939.txt 
+[2026-12-25T14:50:38Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=retry details=seconds=8
+[2026-12-25T14:50:41Z] INFO    [transcription] <APP> transcriptionCompleted duration=2905ms words=22
+[2026-12-25T14:50:41Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=deleted details=reason=transcribed
+4 audio put back beside its saved text, plus one never retried; relaunch
+  retried 2AF8AC4F-F7A4-4803-AAC2-644B9D34D939.wav other 78994625-0FF5-4B85-8141-CB0CC1A904CF.wav
+  files: 2AF8AC4F-F7A4-4803-AAC2-644B9D34D939.txt 2AF8AC4F-F7A4-4803-AAC2-644B9D34D939.wav 78994625-0FF5-4B85-8141-CB0CC1A904CF.wav 
+  files: 2AF8AC4F-F7A4-4803-AAC2-644B9D34D939.txt 78994625-0FF5-4B85-8141-CB0CC1A904CF.wav 
+[2026-12-25T14:50:49Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=deleted details=reason=transcribedEarlier
+  history: no file

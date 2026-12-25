@@ -1,0 +1,21 @@
+### history on
+1 failure
+  tap button\] "Nouvelle dictée"
+  tap Arrêter l
+  files: 89CE77F4-A5B7-47C6-89FC-57302DBE3DCB.wav 
+2 plain relaunch, not retried
+  files: 89CE77F4-A5B7-47C6-89FC-57302DBE3DCB.wav 
+0
+3 retry
+  tap button\] "Réessayer"
+  tap button\] "Fermer"
+  files: 
+[2026-12-25T14:51:28Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=retry details=seconds=8
+[2026-12-25T14:51:31Z] INFO    [transcription] <APP> transcriptionCompleted duration=2906ms words=21
+[2026-12-25T14:51:31Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=deleted details=reason=transcribed
+4 audio put back beside its saved text, plus one never retried; relaunch
+  retried 89CE77F4-A5B7-47C6-89FC-57302DBE3DCB.wav other D249262C-E352-4DBF-BD28-A191CC6D687A.wav
+  files: 89CE77F4-A5B7-47C6-89FC-57302DBE3DCB.wav D249262C-E352-4DBF-BD28-A191CC6D687A.wav 
+  files: D249262C-E352-4DBF-BD28-A191CC6D687A.wav 
+[2026-12-25T14:51:40Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=deleted details=reason=transcribedEarlier
+  history: [('89CE77F4-A5B7-47C6-89FC-57302DBE3DCB', 'de demain et à 10h. Peux-tu apporter le ')]
