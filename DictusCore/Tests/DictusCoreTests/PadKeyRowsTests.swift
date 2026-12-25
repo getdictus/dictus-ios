@@ -250,23 +250,77 @@ final class PadKeyRowsTests: XCTestCase {
     private func assertSymbolPagesLoseNoSymbol(_ pose: Pose) {
         let phone = Set("-/:;()€&@\".,?!'[]{}#%^*+=_\\|~<>$£¥·".map(String.init))
         for layout in LayoutType.allCases {
-            var typed: Set<String> = []
-            for key in [PadKeyRows.Page.numbers, .symbols].flatMap({ rows($0, layout, pose).joined() }) {
+            let typed = reachable([.numbers, .symbols], layout, pose)
+            XCTAssertEqual(phone.subtracting(typed), [], "\(pose.name) \(layout)")
+        }
+    }
+
+    /// Every character `pages` type: tapped, shifted or flicked, or held on a symbol key.
+    private func reachable(_ pages: [PadKeyRows.Page], _ layout: LayoutType, _ pose: Pose) -> Set<String> {
+        var typed: Set<String> = []
+        for page in pages {
+            let isSymbols = page == .numbers || page == .symbols
+            for key in rows(page, layout, pose).joined() {
                 switch key.kind {
-                case .character(let character): typed.formUnion([character] + PadKeyRows.symbolHolds[character, default: []])
-                case .pair(let lower, let upper): typed.formUnion([lower, upper] + PadKeyRows.symbolHolds[lower, default: []])
+                case .character(let character):
+                    typed.insert(character)
+                    typed.formUnion(PadKeyRows.symbolHolds(character, size: pose.size, onSymbolPage: isSymbols) ?? [])
+                // The view holds nothing on a two-symbol key, which is flicked.
+                case .pair(let lower, let upper): typed.formUnion([lower, upper])
+                case .accent: typed.insert("'")
                 default: continue
                 }
             }
-            XCTAssertEqual(phone.subtracting(typed), [], "\(pose.name) \(layout)")
+        }
+        return typed
+    }
+
+    /// The 13"'s one symbol page takes no character away from what a docked 13" typed before it
+    /// had its own rows (#1355): every size then drew the mini's four rows and two symbol pages.
+    ///
+    /// WHERE THE LIST COMES FROM: develop at `904e79600`, `PadKeyRows.characters(_:layout:)` and
+    /// `punctuation(_:shifted:)`, all five pages, plus its `symbolHolds` (« · »). The capitals are
+    /// left out, as `letters` checks both cases. The accents held on letters come from
+    /// `AccentedCharacters.mappings(for:layout:)`, by base letter: they are kept as long as the
+    /// letters are, which the same check covers.
+    func testThirteenInchLosesNoCharacterOfTheFourRowKeyboard() {
+        let before: [LayoutType: (letters: String, symbols: String)] = [
+            .azerty: ("azertyuiopqsdfghjklmwxcvbn", "1234567890@#&\"€(!)-*%_+=/;:,?.'~°[]{}^$£¥§<>|\\…•·"),
+            .qwerty: ("qwertyuiopasdfghjklzxcvbnm", "1234567890@#$&*()'\"%-+=/;:,!.?€£¥_^[]{}§|~…\\<>·"),
+            .qwertz: ("qwertzuiopüasdfghjklöäyxcvbnmß",
+                      "1234567890+\"§€%&/()='#—`´…@;:,!.?-*$£¥¿–\\[]{}|¡<>≠•^~_·")
+        ]
+        for layout in LayoutType.allCases {
+            guard let (letters, symbols) = before[layout] else { XCTFail("no list for \(layout)"); continue }
+            let capitals = letters.map { KeyCaseTransform.uppercased(String($0)) }
+            let expected = Set(letters.map(String.init) + capitals + symbols.map(String.init))
+            for pose in poses {
+                // The mini still draws the rows the list was read from: it checks the list itself.
+                let typed = reachable(PadKeyRows.Page.allCases, layout, pose)
+                if pose.size == .mini { XCTAssertEqual(typed.symmetricDifference(expected), [], "the list, \(layout)") }
+                XCTAssertEqual(expected.subtracting(typed).sorted(), [], "missing, \(pose.name) \(layout)")
+            }
+        }
+    }
+
+    /// The hold a key had stays first, so a hold and lift still types it, and a slow tap on the
+    /// letters pages types its symbol as before.
+    func testThirteenInchHoldsAreOnItsSymbolPageOnly() {
+        XCTAssertEqual(PadKeyRows.symbolHolds("=", size: .thirteenInch, onSymbolPage: true), ["≠"])
+        XCTAssertEqual(PadKeyRows.symbolHolds(".", size: .thirteenInch, onSymbolPage: true), ["•"])
+        XCTAssertEqual(PadKeyRows.symbolHolds("-", size: .thirteenInch, onSymbolPage: true)?.first, "·")
+        for symbol in ["=", ".", "?", "!", "&"] {
+            XCTAssertNil(PadKeyRows.symbolHolds(symbol, size: .thirteenInch, onSymbolPage: false), symbol)
+            XCTAssertNil(PadKeyRows.symbolHolds(symbol, size: .mini, onSymbolPage: true), symbol)
+            XCTAssertNil(PadKeyRows.symbolHolds(symbol, size: .elevenInch, onSymbolPage: true), symbol)
         }
     }
 
     /// « · » is held on a key of the first symbols page that types one symbol, on every layout,
     /// so the hold is found in the same place and competes with no flick.
     func testTheMiddleDotIsHeldOnTheHyphen() {
-        XCTAssertEqual(PadKeyRows.symbolHolds["-"], ["\u{00B7}"])
         for pose in poses {
+            XCTAssertEqual(PadKeyRows.symbolHolds("-", size: pose.size, onSymbolPage: true)?.first, "\u{00B7}", pose.name)
             for layout in LayoutType.allCases {
                 let numbers = rows(.numbers, layout, pose).joined().map(\.kind)
                 XCTAssertEqual(numbers.filter { $0 == .character("-") }.count, 1, "\(pose.name) \(layout)")

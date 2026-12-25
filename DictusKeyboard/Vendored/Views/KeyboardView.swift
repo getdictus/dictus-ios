@@ -1715,7 +1715,9 @@ final internal class GiellaKeyboardView: UIView,
 
     /// Dictus (#1354): the docked iPad's rows hold a symbol the iPhone's have a key for.
     private func padSymbolHolds(for key: String) -> [String]? {
-        drawsPadRows ? PadKeyRows.symbolHolds[key] : nil
+        guard drawsPadRows else { return nil }
+        let size = DeviceContext.current.padScreenSize.map(PadKeyboardSize.forScreen) ?? .mini
+        return PadKeyRows.symbolHolds(key, size: size, onSymbolPage: shownPage == .symbols1 || shownPage == .symbols2)
     }
 
     private func isPadSymbolHold(_ key: KeyDefinition) -> Bool {

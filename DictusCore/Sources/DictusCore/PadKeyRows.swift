@@ -247,13 +247,33 @@ public enum PadKeyRows {
 
     // MARK: - Held symbols
 
-    /// What a held symbol key offers on these rows, by the symbol a tap types.
+    /// What a held symbol key offers on every iPad, by the symbol a tap types.
     ///
     /// The iPhone's `#+=` page has a « · » key (« étudiant·es », Catalan « l·l »); Apple's iPad
     /// pages have none, so Dictus holds it on « - ». WHY « - »: it is on the `.?123` page of
     /// all three layouts, one tap from the letters, and types a single symbol, so no flick is
     /// on it. « • » is missing from QWERTY, and « § » is not on the same page everywhere.
-    public static let symbolHolds: [String: [String]] = ["-": ["\u{00B7}"]]
+    private static let sharedHolds: [String: [String]] = ["-": ["\u{00B7}"]]
+
+    /// What the 13" iPad's one symbol page holds as well: the symbols the other sizes have on
+    /// their two pages and that Apple's 13" page has no key for. Each is on the key it looks or
+    /// reads closest to, where Apple's iPhone keyboard holds it too: « § » on « & ».
+    private static let fullPageHolds: [String: [String]] = [
+        "-": ["\u{00B7}", "\u{2013}", "\u{2014}"],  // · – —
+        "=": ["\u{2260}"],  // ≠
+        ".": ["\u{2022}"],  // •
+        "?": ["\u{00BF}"],  // ¿
+        "!": ["\u{00A1}"],  // ¡
+        "&": ["\u{00A7}"]  // §
+    ]
+
+    /// What the key that types `symbol` offers when held, nil when it holds nothing.
+    ///
+    /// The 13"'s own holds are on its symbol page only: on the letters, « ? » or « . » is a
+    /// key's shifted symbol, and a slow tap there has to keep typing it.
+    public static func symbolHolds(_ symbol: String, size: PadKeyboardSize, onSymbolPage: Bool) -> [String]? {
+        size == .thirteenInch && onSymbolPage ? fullPageHolds[symbol] : sharedHolds[symbol]
+    }
 
     // MARK: - Characters
 
