@@ -50,14 +50,10 @@ final class KeyboardPreparationLoadTests: XCTestCase {
 
     override func tearDown() async throws {
         // A failed model closes the screen at once, here and in the host app's window.
-        NotificationCenter.default.post(name: .dictusModelPreparationChanged, object: nil, userInfo: [
-            "sender": "KeyboardPreparationLoadTests", "id": Self.modelID, "state": "error"
-        ])
+        postModelState("error")
         // Let both screens see it before the state goes back to what it was.
         try await Task.sleep(for: .milliseconds(500))
-        NotificationCenter.default.post(name: .dictusModelPreparationChanged, object: nil, userInfo: [
-            "sender": "KeyboardPreparationLoadTests", "id": Self.modelID, "state": "notDownloaded"
-        ])
+        postModelState("notDownloaded")
         window?.isHidden = true
         window = nil
         for (key, value) in Self.keys.map({ ($0, stored[$0]) }) { AppGroup.defaults.set(value, forKey: key) }
@@ -101,15 +97,44 @@ final class KeyboardPreparationLoadTests: XCTestCase {
         let root = try await showMainTabView()
 
         requestPreparation()
+        try await assertTheScreenSays(Self.notInstalled, thenCloses: root)
+    }
+
+    /// A Parakeet, Nemotron or Cohere model with files missing is `.error` before any tap. The
+    /// state is posted rather than read from the disk: with a real incomplete Parakeet, the
+    /// app's own repair would download it.
+    func testAModelAlreadyInErrorSaysWhyAndCanBeClosed() async throws {
+        let root = try await showMainTabView()
+        postModelState("error", error: ModelManager.incompleteDownloadMessage)
+
+        requestPreparation()
+        try await assertTheScreenSays(Self.notInstalled, thenCloses: root)
+    }
+
+    func testADownloadThatFailsBehindTheScreenSaysWhyAndCanBeClosed() async throws {
+        let root = try await showMainTabView()
+        postModelState("downloading")
+        requestPreparation()
+        try await waitUntil("the screen is up") { Self.tabs(in: root) == nil }
+        try await waitUntil("the load ends") { self.coordinator.modelLoadState == .idle }
+
+        postModelState("error", error: "The connection was lost.")
+        try await assertTheScreenSays("The connection was lost.", thenCloses: root)
+    }
+
+    // MARK: - The app on screen
+
+    private static let notInstalled = DictationFailureMessage.userFacing(
+        for: SpeechModelError.modelNotInstalled(identifier: modelID)
+    )
+
+    private func assertTheScreenSays(_ reason: String, thenCloses root: UIViewController) async throws {
         try await waitUntil("the reason is on screen") {
             Self.element("modelPreparation.failure", in: root.view) != nil
         }
-        XCTAssertEqual(
-            Self.element("modelPreparation.failure", in: root.view)?.accessibilityLabel,
-            DictationFailureMessage.userFacing(for: SpeechModelError.modelNotInstalled(identifier: Self.modelID))
-        )
         // Longer than the ready state holds: the screen must not celebrate and leave.
         try await Task.sleep(for: .seconds(2))
+        XCTAssertEqual(Self.element("modelPreparation.failure", in: root.view)?.accessibilityLabel, reason)
         XCTAssertNil(Self.tabs(in: root), "the screen waits for the user")
 
         let close = try XCTUnwrap(Self.element("modelPreparation.close", in: root.view))
@@ -117,7 +142,12 @@ final class KeyboardPreparationLoadTests: XCTestCase {
         try await waitUntil("the tabs come back") { Self.tabs(in: root) != nil }
     }
 
-    // MARK: - The app on screen
+    /// What a `ModelManager` tells the others about the model.
+    private func postModelState(_ state: String, error: String? = nil) {
+        var info = ["sender": "KeyboardPreparationLoadTests", "id": Self.modelID, "state": state]
+        info["error"] = error
+        NotificationCenter.default.post(name: .dictusModelPreparationChanged, object: nil, userInfo: info)
+    }
 
     private func requestPreparation() {
         NotificationCenter.default.post(name: .dictusKeyboardPreparationRequested, object: nil)
@@ -168,14 +198,16 @@ final class KeyboardPreparationLoadTests: XCTestCase {
         return PersistentLog.read().split(separator: "\n").map(String.init).filter(matches)
     }
 
-    /// Looks every 50 ms, and ends the test if `condition` still fails after 10 s.
+    /// Looks every 50 ms, and ends the test if `condition` still fails after 200 looks:
+    /// a stalled main thread uses up a deadline, not looks (#1402).
     private func waitUntil(_ what: String, _ condition: () -> Bool) async throws {
-        let deadline = Date().addingTimeInterval(10)
+        var looksLeft = 200
         while !condition() {
-            guard Date() < deadline else {
+            guard looksLeft > 0 else {
                 XCTFail("timed out: \(what)")
                 throw TimedOut()
             }
+            looksLeft -= 1
             try await Task.sleep(for: .milliseconds(50))
         }
     }
