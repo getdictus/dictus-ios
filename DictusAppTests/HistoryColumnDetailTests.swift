@@ -40,37 +40,41 @@ final class HistoryColumnDetailTests: XCTestCase {
     func testTheFirstDictationAfterMidnightIsUnderToday() throws {
         let column = try column()
         XCTAssertEqual(try column.headings(), [])
-        column.clock.date = tomorrow
-        column.history.append(dictation(at: tomorrow))
-        XCTAssertEqual(try column.headings(), [today])
+        column.clock.date = try day(1)
+        column.history.append(dictation(at: try day(1)))
+        XCTAssertEqual(try column.headings(), [try heading(at: now)])
     }
 
     /// Suspended at midnight, the app was not there to hear the day change.
     func testComingBackTheNextDayMovesTodayToYesterday() throws {
         let column = try column()
-        column.history.append(dictation(at: Date()))
-        XCTAssertEqual(try column.headings(), [today])
-        column.clock.date = tomorrow
+        column.history.append(dictation(at: now))
+        XCTAssertEqual(try column.headings(), [try heading(at: now)])
+        column.clock.date = try day(1)
         column.show(.background)
         column.show(.active)
-        XCTAssertEqual(try column.headings(), [yesterday])
+        XCTAssertEqual(try column.headings(), [try heading(at: try day(-1))])
     }
 
     func testMidnightMovesTodayToYesterdayOnScreen() throws {
         let column = try column()
-        column.history.append(dictation(at: Date()))
-        XCTAssertEqual(try column.headings(), [today])
-        column.clock.date = tomorrow
+        column.history.append(dictation(at: now))
+        XCTAssertEqual(try column.headings(), [try heading(at: now)])
+        column.clock.date = try day(1)
         NotificationCenter.default.post(name: .NSCalendarDayChanged, object: nil)
-        XCTAssertEqual(try column.headings(), [yesterday])
+        XCTAssertEqual(try column.headings(), [try heading(at: try day(-1))])
     }
 
-    private var tomorrow: Date { Date().addingTimeInterval(24 * 3600) }
-    private var today: String { heading(at: Date()) }
-    private var yesterday: String { heading(at: Date().addingTimeInterval(-24 * 3600)) }
+    /// The one moment a test counts from, for its records and its clock alike.
+    private let now = Date()
 
-    private func heading(at date: Date) -> String {
-        HistoryDay.days(of: [dictation(at: date)])[0].title(now: Date())
+    /// By the calendar: a day is not 24 hours when the clocks change.
+    private func day(_ offset: Int) throws -> Date {
+        try XCTUnwrap(Calendar.current.date(byAdding: .day, value: offset, to: now))
+    }
+
+    private func heading(at date: Date) throws -> String {
+        try XCTUnwrap(HistoryDay.days(of: [dictation(at: date)]).first).title(now: now)
     }
 
     private func dictation(at date: Date) -> TranscriptionRecord {
@@ -83,7 +87,7 @@ final class HistoryColumnDetailTests: XCTestCase {
         PremiumFlags.debugProEntitlementForced = true
         addTeardownBlock { @MainActor in PremiumFlags.debugProEntitlementForced = forced }
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
-        let column = HostedColumn(scene: scene)
+        let column = HostedColumn(scene: scene, now: now)
         addTeardownBlock { @MainActor in column.close() }
         return column
     }
@@ -109,9 +113,12 @@ final class HistoryColumnDetailTests: XCTestCase {
 /// `HistoryView` as the iPad's column draws it, in a window.
 @MainActor
 private final class HostedColumn {
-    final class Clock { var date = Date() }
+    final class Clock {
+        var date: Date
+        init(_ date: Date) { self.date = date }
+    }
 
-    let clock = Clock()
+    let clock: Clock
     let history: TranscriptionHistoryStore
 
     private let file = FileManager.default.temporaryDirectory
@@ -120,7 +127,8 @@ private final class HostedColumn {
     private let host = UIHostingController(rootView: AnyView(EmptyView()))
     private let window: UIWindow
 
-    init(scene: UIWindowScene) {
+    init(scene: UIWindowScene, now: Date) {
+        clock = Clock(now)
         history = TranscriptionHistoryStore(fileURL: file, isEntitled: { true })
         window = UIWindow(windowScene: scene)
         window.rootViewController = host
