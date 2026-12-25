@@ -25,6 +25,9 @@ struct TranscriptTextView: UIViewRepresentable {
 
     let text: String
 
+    /// The size of the text. Title size in the iPad's History column (#1347).
+    var textStyle: UIFont.TextStyle = .body
+
     /// Called with the variant the selection stands for (`ObservedVariant`) when the
     /// user picks **Add to Vocabulary**.
     let onAddToVocabulary: (String) -> Void
@@ -47,7 +50,7 @@ struct TranscriptTextView: UIViewRepresentable {
         view.textContainer.lineFragmentPadding = 0
         // `.dictusBody` is `.system(.body)`; this is its UIKit spelling, and it follows
         // Dynamic Type the way the SwiftUI font did.
-        view.font = UIFont.preferredFont(forTextStyle: .body)
+        view.font = UIFont.preferredFont(forTextStyle: textStyle)
         view.adjustsFontForContentSizeCategory = true
         view.textColor = .label
         // A transcript is words the user spoke. A date or a number turned into a link
