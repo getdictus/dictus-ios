@@ -159,6 +159,24 @@ final class KeyGridWidthTests: XCTestCase {
         }
     }
 
+    /// VoiceOver says caps lock is selected while it is on, as its glyph is filled (#1355).
+    func testCapsLockIsSelectedWhileItIsOn() throws {
+        try useIPad()
+        let docked = ["@&é'(§è!çà)-B", "⇥azertyuiopC€⏎", "⇪qsdfghjklmù`⏎", "<wxcvbn,;:=", "DEF"]
+        let keyboard = makeKeyboard(delegate: TypedKeys(), padLayout: layout(docked))
+        let window = try show(keyboard, size: CGSize(width: 1032, height: 349))
+        defer { window.isHidden = true }
+        let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
+        for (page, isOn) in [(KeyboardPage.normal, false), (.capslock, true), (.shifted, false), (.capslock, true), (.normal, false)] {
+            keyboard.page = page
+            keys.layoutIfNeeded()
+            let cell = keys.cellForItem(at: IndexPath(item: 0, section: 2)) as? GiellaKeyboardView.KeyCell
+            let key = try XCTUnwrap(cell?.keyView)
+            XCTAssertTrue(key.isAccessibilityElement)
+            XCTAssertEqual(key.accessibilityTraits.contains(.selected), isOn, "\(page)")
+        }
+    }
+
     /// The 13" iPad's tall return is one key for VoiceOver too: one element, over both rows.
     func testTheTallReturnIsOneElementOverItsTwoRows() throws {
         let screen = UIScreen.main.bounds

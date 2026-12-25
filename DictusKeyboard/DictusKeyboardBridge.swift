@@ -283,7 +283,7 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             handleInputKey(".")
 
         case .tab:
-            handleInputKey("\t")
+            handleTab()
 
         case .keyboard:
             // Globe/next keyboard button -- advance to next input method
@@ -554,15 +554,7 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         )
         #endif
 
-        // Auto-unshift after one character (unless caps locked).
-        // This matches iOS native behavior: shift is "one-shot" unless locked.
-        if let page = keyboardView?.page, page == .shifted {
-            keyboardView?.page = .normal
-            isManualShift = false
-        }
-        if let page = keyboardView?.page, page == .symbols1 || page == .symbols2 {
-            typedOnSymbols = true
-        }
+        noteCharacterTypedOnPage()
 
         // Recheck autocapitalization after the character was inserted.
         // Example: typing "." won't trigger autocap yet (need space after),
@@ -813,27 +805,50 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         updateAccentKeyDisplay()
     }
 
+    /// What a typed character does to the page it was typed on.
+    private func noteCharacterTypedOnPage() {
+        // Auto-unshift after one character (unless caps locked).
+        // This matches iOS native behavior: shift is "one-shot" unless locked.
+        if let page = keyboardView?.page, page == .shifted {
+            keyboardView?.page = .normal
+            isManualShift = false
+        }
+        if let page = keyboardView?.page, page == .symbols1 || page == .symbols2 {
+            typedOnSymbols = true
+        }
+    }
+
     /// Handle return/newline key.
-    /// After inserting newline, recheck autocapitalization -- many apps use
-    /// .sentences autocap which should capitalize after a newline.
     private func handleReturn() {
+        endWord(with: .newline)
+    }
+
+    /// The iPad's tab key (#1355): it ends the word as return does, and acts on shift and on
+    /// the symbol pages as any typed character does.
+    private func handleTab() {
+        TypingSessionLog.counters.keyTyped()
+        noteCharacterTypedOnPage()
+        endWord(with: .tab)
+    }
+
+    /// Return and tab end the word before them, like a punctuation mark (#872): it is
+    /// corrected, the key's character follows, and the bar shows the undo chip.
+    /// Autocapitalization is rechecked last -- many apps use .sentences autocap, which
+    /// should capitalize after a newline.
+    private func endWord(with key: WordBoundaryKey) {
         learnWordMovedPast()
         suggestionState?.pendingUndo = nil
-        // Return ends the word before it, like a punctuation mark (#872).
-        autocorrectBeforeCursor(trailing: "", committedBy: "\n")
-        let mirrorBefore = mirrorLength()
-        controller?.textDocumentProxy.insertText("\n")
-        observeMirror(before: mirrorBefore, inserted: 1)
-        mirrorSync.noteBoundaryInserted(reason: "return", atLength: mirrorLength())
+        autocorrectBeforeCursor(trailing: "", committedBy: key.rawValue)
+        key.insert(into: documentEditor, mirror: mirrorSync)
         #if DEBUG
-        MirrorProbe.shared.record(.insert("\n"))
+        MirrorProbe.shared.record(.insert(key.rawValue))
         MirrorProbe.shared.probe(
-            event: "return",
+            event: key.reason,
             mirror: controller?.textDocumentProxy.documentContextBeforeInput
         )
         #endif
         secondToLastInsertedCharacter = lastInsertedCharacter
-        lastInsertedCharacter = "\n"
+        lastInsertedCharacter = key.rawValue
         suggestionState?.clear()
         if suggestionState?.pendingUndo != nil {
             // A correction was just made: the bar shows its undo chip.

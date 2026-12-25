@@ -2128,6 +2128,10 @@ final internal class GiellaKeyboardView: UIView,
                 if let accessibilityLabel = key.accessibilityLabel(for: page) {
                     keyView.isAccessibilityElement = true
                     keyView.accessibilityLabel = accessibilityLabel
+                    // Caps lock is on: the page that fills the glyph (`KeyView`) says so (#1355).
+                    if key.type == .caps, page == .capslock {
+                        keyView.accessibilityTraits.insert(.selected)
+                    }
                 } else if case .returnkey = key.type, tallReturn != .lower {
                     // The key's name for its type, since the glyph has no words (#1023).
                     keyView.isAccessibilityElement = true

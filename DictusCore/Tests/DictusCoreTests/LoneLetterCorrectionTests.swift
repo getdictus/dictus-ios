@@ -259,6 +259,7 @@ final class LoneLetterCorrectionTests: XCTestCase {
 
     /// The iPad's tab key (#1355) corrects a mistyped word as return does, and leaves a right one.
     func testTabCorrectsAMistypedWordAndKeepsARightOne() {
+        XCTAssertEqual(type("il t\t"), "il y\t")
         XCTAssertEqual(type("il t a\t"), "il y a\t")
         XCTAssertEqual(type("il t a\t"), type("il t a\n").replacingOccurrences(of: "\n", with: "\t"))
         XCTAssertEqual(type("il y a\t"), "il y a\t")
