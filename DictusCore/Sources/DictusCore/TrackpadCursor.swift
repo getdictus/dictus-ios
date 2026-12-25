@@ -544,10 +544,12 @@ public enum TrackpadCursor {
                     path = [sample]
                 }
                 lastSpeed = TrackpadCursor.pacedSpeed(along: path)
-                isAlong = readsAlong(from: last.point, dx: dx, dy: dy)
-                let gains = TrackpadCursor.paceGains(speed: lastSpeed, along: isAlong)
-                (lastGain, lastVerticalGain) = gains
-                travel = TrackpadCursor.travel(dx: dx, dy: dy, gains: gains)
+                let damped = dampedShare(from: last.point, dx: dx, dy: dy)
+                isAlong = damped == 1
+                let along = TrackpadCursor.paceGains(speed: lastSpeed, along: true)
+                let own = TrackpadCursor.paceGains(speed: lastSpeed, along: false)
+                (lastGain, lastVerticalGain) = (own.x, damped * along.y + (1 - damped) * own.y)
+                travel = TrackpadCursor.travel(dx: dx, dy: dy, gains: (lastGain, lastVerticalGain))
             }
             let vertical = path.count > 1 ? TrackpadCursor.isVertical(path) : abs(dy) > abs(dx)
             var offset = state.move(by: travel, at: time, vertical: vertical)
@@ -560,19 +562,21 @@ public enum TrackpadCursor {
             return offset
         }
 
-        /// Whether the finger, moved by `dx`, `dy` from `last`, goes along a line: drift off one
-        /// still does (`SteepRun`), a move up or down of its own does not, and otherwise the
-        /// path tells. A sample where the finger did not move leaves the run as it is.
-        private mutating func readsAlong(from last: CGPoint, dx: CGFloat, dy: CGFloat) -> Bool {
-            if TrackpadCursor.isMostlyAlong(dx: dx, dy: dy) {
-                steepRun = nil
-            } else if dx != 0 || dy != 0 {
-                var run = steepRun ?? SteepRun(startY: last.y, isDrift: isAlong)
-                run.move(to: last.y + dy)
+        /// The share of the finger's move by `dx`, `dy` from `last` that goes along a line, whose
+        /// up-and-down travel is damped: 1 or 0, except for the move that takes drift off a line
+        /// past `SteepRun.travel`, damped up to there. Drift still goes along the line, a move up
+        /// or down of its own does not, and otherwise the path tells. A sample where the finger
+        /// did not move leaves the run as it is.
+        private mutating func dampedShare(from last: CGPoint, dx: CGFloat, dy: CGFloat) -> CGFloat {
+            if TrackpadCursor.isMostlyAlong(dx: dx, dy: dy) { steepRun = nil }
+            var within: CGFloat = steepRun?.isMoveOfItsOwn == true ? 0 : 1
+            if dy != 0, !TrackpadCursor.isMostlyAlong(dx: dx, dy: dy) {
+                var run = steepRun ?? SteepRun(startY: last.y, beganAlong: isAlong)
+                within = run.move(from: last.y, to: last.y + dy)
                 steepRun = run
             }
-            if let run = steepRun, run.isDrift || run.isMoveOfItsOwn { return run.isDrift }
-            return TrackpadCursor.isMostlyAlong(path, dx: dx, dy: dy)
+            let goesAlong = steepRun?.beganAlong == true || TrackpadCursor.isMostlyAlong(path, dx: dx, dy: dy)
+            return goesAlong ? within : 0
         }
 
         /// The field may have changed (the host following the moves): it may show more of the

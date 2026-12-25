@@ -332,6 +332,28 @@ final class TrackpadPaceTests: XCTestCase {
         XCTAssertEqual(gesture.state.layout.row(of: gesture.state.cursor), 3, "one row up")
     }
 
+    /// A clear move up changes row the same way whether its middle sample arrived or not (PR
+    /// #1282's eighth review): from the middle of a 20 pt row (`Rows`), (25, 0), (50, 0), then
+    /// (50, -16) 1/60 s later, alone or after (50, -8) halfway. Alone, it was one steep move,
+    /// taken for drift: 8 pt up, short of the row 10 pt above. At full gain from its start it
+    /// would go 38 pt, two rows up. The 10 pt of drift are damped and the 6 pt past them are
+    /// not, in one sample or two: the same point, one row up.
+    func testAMoveUpChangesRowInOneSampleOrTwo() {
+        let start = [(CGPoint(x: 25, y: 0), 0.7), (CGPoint(x: 50, y: 0), 0.7 + 1.0 / 120)]
+        let end = (CGPoint(x: 50, y: -16), 0.7 + 3.0 / 120)
+        let ways = [("one sample", start + [end]), ("two samples", start + [(CGPoint(x: 50, y: -8), 0.7 + 2.0 / 120), end])]
+        var heights: [CGFloat] = []
+        for (name, samples) in ways {
+            var gesture = Rows.gesture()
+            XCTAssertEqual(gesture.state.layout.row(of: gesture.state.cursor), 4)
+            for (point, time) in samples { Rows.move(&gesture, to: point, at: time) }
+            heights.append(gesture.state.point.y)
+            _ = gesture.lift(at: 0.7 + 0.1)
+            XCTAssertEqual(gesture.state.layout.row(of: gesture.state.cursor), 3, "\(name): one row up")
+        }
+        XCTAssertEqual(heights[0], heights[1], accuracy: 0.001, "the same way up")
+    }
+
     /// Drift split across samples stays drift (PR #1282's fifth review): at 120 Hz from the
     /// middle of a 20 pt row (`Rows`), (25, 0), (50, 0), (50, -4), (50, -8). Two steep moves
     /// and 8 pt up made a move up of its own, so the second 4 pt took about 2.2 times, 10.8 pt
@@ -371,14 +393,15 @@ final class TrackpadPaceTests: XCTestCase {
     }
 
     /// Once a move up has gone past the drift, coming back down is no drift either: 50 pt
-    /// right, 40 pt up in ten moves, 40 pt down in ten, all undamped after the first 10 pt up.
+    /// right, 40 pt up in ten moves, 40 pt down in ten, all undamped after the first 10 pt up. Move
+    /// 4 crosses them, from 8 to 12 pt: half of it is still drift.
     func testComingBackFromAMoveUpIsNotDamped() {
         var gesture = Rows.gesture()
         let ups = (1...10).map { CGPoint(x: 50, y: -CGFloat($0) * 4) }
         let points = [CGPoint(x: 25, y: 0), CGPoint(x: 50, y: 0)] + ups + ups.dropLast().reversed() + [CGPoint(x: 50, y: 0)]
         for (i, point) in points.enumerated() {
             Rows.move(&gesture, to: point, at: 0.7 + Double(i) / 120)
-            if i >= 4 { XCTAssertGreaterThanOrEqual(gesture.lastVerticalGain, 1, "move \(i)") }
+            if i >= 5 { XCTAssertGreaterThanOrEqual(gesture.lastVerticalGain, 1, "move \(i)") }
         }
     }
 

@@ -136,7 +136,7 @@ extension TrackpadCursor {
     /// The finger's steep moves in a row (each steeper than `isMostlyAlong(dx:dy:)`'s 34°),
     /// which tell drift off a line from a move up or down of its own. Up to `travel` points up
     /// or down, however the moves split them, a run that began along a line is drift and stays
-    /// damped; past it, in `minimumMoves` or more, it is a move of its own.
+    /// damped; what goes past it is a move of its own.
     ///
     /// WHY a move of its own (PR #1282's fourth review): the finger can go straight up from a
     /// drag along a line with no rest and no turn sideways. 60 pt right, then 16 pt up at
@@ -149,31 +149,37 @@ extension TrackpadCursor {
     /// WHY kept apart from the path (the sixth review): the path holds eight samples, for the
     /// speed. Eight small moves up pushed the drag along the line out of it, and the rest of
     /// the drift read as steep.
+    ///
+    /// WHY the distance alone, and the move that crosses it split there (the eighth review):
+    /// UIKit can deliver a move up in one sample or in several. Two moves at least were asked
+    /// for, so 16 pt up in one sample stayed damped. That whole sample at its own gain went
+    /// 38 pt, two rows up, where the same move in two samples went one.
     struct SteepRun: Equatable {
-        static let minimumMoves = 2
         static let travel: CGFloat = 10
 
         /// Where the finger was when the run began, up and down.
         let startY: CGFloat
-        /// Whether the finger went along a line until then, and the run is still drift off it.
-        private(set) var isDrift: Bool
+        /// Whether the finger went along a line until then: up to `travel`, the run is drift.
+        let beganAlong: Bool
         /// Whether the run is a move up or down of its own. Once it is, it stays one: coming back
         /// down through where it began is part of the same move, whatever the path still holds
         /// of the drag along the line before it (the seventh review).
         private(set) var isMoveOfItsOwn = false
-        private var moves = 0
 
-        init(startY: CGFloat, isDrift: Bool) {
+        init(startY: CGFloat, beganAlong: Bool) {
             self.startY = startY
-            self.isDrift = isDrift
+            self.beganAlong = beganAlong
         }
 
-        /// One more steep move, to `y`.
-        mutating func move(to y: CGFloat) {
-            moves += 1
-            guard moves >= Self.minimumMoves, abs(y - startY) > Self.travel else { return }
-            isDrift = false
+        /// One more steep move, from `last` to `y`. Returns the share of it still within
+        /// `travel` of the run's start, 0 to 1: all of a move that stays within, none of one
+        /// that begins past it or comes back.
+        mutating func move(from last: CGFloat, to y: CGFloat) -> CGFloat {
+            if isMoveOfItsOwn { return 0 }
+            guard abs(y - startY) > Self.travel else { return 1 }
             isMoveOfItsOwn = true
+            let edge = startY + (y > startY ? Self.travel : -Self.travel)
+            return (edge - last) / (y - last)
         }
     }
 
