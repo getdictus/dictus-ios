@@ -145,9 +145,11 @@ write_record "" ""
 
 # 3. legacy: the mkdir lock. perl's symlink never writes into an existing directory; ln does.
 legacy_target="heavy.sh:$lock_file:"
-legacy_mine=""
+# Under the lock that we hold, a link that names this lock file is ours, or left by a killed
+# heavy.sh: nobody else owns it.
+drop_legacy() { [[ "$(readlink "$legacy_dir")" == "$legacy_target"* ]] && rm -f "$legacy_dir"; }
 release() {
-  [ -z "$legacy_mine" ] || rm -f "$legacy_dir"
+  drop_legacy
   : >"$lock_file"
 }
 trap release EXIT
@@ -160,10 +162,7 @@ legacy_holder() {
 if [ -n "$legacy_dir" ]; then
   told=""
   until perl -e 'exit !symlink $ARGV[0], $ARGV[1]' -- "$legacy_target $label in $PWD, pid $$" "$legacy_dir"; do
-    # Ours, from a heavy.sh killed under the lock that we now hold: nobody owns it.
-    if [[ "$(readlink "$legacy_dir")" == "$legacy_target"* ]]; then
-      rm -f "$legacy_dir" && continue
-    fi
+    ! drop_legacy || continue
     if [ ! -e "$legacy_dir" ] && [ ! -L "$legacy_dir" ] && [ ! -w "$(dirname "$legacy_dir")" ]; then
       say "cannot create $legacy_dir"
       exit 73
@@ -174,7 +173,6 @@ if [ -n "$legacy_dir" ]; then
     told=1
     run_helper sleep 1 9>&-
   done
-  legacy_mine=1
 fi
 
 # 4. The command. perl makes its process group and writes its record, then becomes it. Until
