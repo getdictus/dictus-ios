@@ -849,7 +849,9 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         #endif
         secondToLastInsertedCharacter = lastInsertedCharacter
         lastInsertedCharacter = key.rawValue
-        suggestionState?.clear()
+        // Drops what is still being computed for the word just ended (#1410): with no undo
+        // chip to show, no newer request comes to replace it.
+        suggestionState?.clearDroppingPending()
         if suggestionState?.pendingUndo != nil {
             // A correction was just made: the bar shows its undo chip.
             suggestionState?.updatePredictions(
