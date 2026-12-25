@@ -1,0 +1,5 @@
+14:39:01.541 [73625] library loaded voiceSamples=479214
+14:39:02.079 [73625] engine start faked, microphone not opened
+14:39:13.051 [73625] release begins
+14:39:16.249 [73625] release ends ownMs=187 addedMs=3000 shared=requested
+14:39:16.515 [73625] engine start faked, microphone not opened
