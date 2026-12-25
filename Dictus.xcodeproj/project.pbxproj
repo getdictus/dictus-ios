@@ -186,6 +186,10 @@
 		AA0000D4 /* SuggestionBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000D4 /* SuggestionBarView.swift */; };
 		AA0000EA /* LanguageSetupPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000EA /* LanguageSetupPage.swift */; };
 		AA0000E2 /* GaugeBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000E2 /* GaugeBarView.swift */; };
+		AA00134801 /* EngineDescriptionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10134801 /* EngineDescriptionsView.swift */; };
+		AA00134802 /* ModelComparisonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10134802 /* ModelComparisonView.swift */; };
+		AA00134803 /* ModelCardTitle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10134803 /* ModelCardTitle.swift */; };
+		AA00134804 /* ModelGridLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10134804 /* ModelGridLayout.swift */; };
 		AA0000E3 /* ModelCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000E3 /* ModelCardView.swift */; };
 		AA0000E4 /* SwipeBackOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000E4 /* SwipeBackOverlayView.swift */; };
 		AC1185A1 /* RecordingStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC1185A2 /* RecordingStage.swift */; };
@@ -304,6 +308,8 @@
 		TF9000001039 /* WhatsNewViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001039 /* WhatsNewViewTests.swift */; };
 		TF1352000001 /* OnboardingLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF1352000002 /* OnboardingLayoutTests.swift */; };
 		TF9000001335 /* GlassCloseLabelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001335 /* GlassCloseLabelTests.swift */; };
+		TF9000001348 /* ModelGridLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001348 /* ModelGridLayoutTests.swift */; };
+		TF9000001392 /* ModelComparisonPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001392 /* ModelComparisonPresentationTests.swift */; };
 		TF9000001351 /* PaywallPlanRowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001351 /* PaywallPlanRowTests.swift */; };
 		TF9000001342 /* ParkedStartAfterIdleReleaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001342 /* ParkedStartAfterIdleReleaseTests.swift */; };
 		TF9000001247 /* DictationFailureLogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001247 /* DictationFailureLogTests.swift */; };
@@ -544,6 +550,10 @@
 		AA1000D4 /* SuggestionBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionBarView.swift; sourceTree = "<group>"; };
 		AA1000EA /* LanguageSetupPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSetupPage.swift; sourceTree = "<group>"; };
 		AA1000E2 /* GaugeBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GaugeBarView.swift; sourceTree = "<group>"; };
+		AA10134801 /* EngineDescriptionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineDescriptionsView.swift; sourceTree = "<group>"; };
+		AA10134802 /* ModelComparisonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelComparisonView.swift; sourceTree = "<group>"; };
+		AA10134803 /* ModelCardTitle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelCardTitle.swift; sourceTree = "<group>"; };
+		AA10134804 /* ModelGridLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelGridLayout.swift; sourceTree = "<group>"; };
 		AA1000E3 /* ModelCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelCardView.swift; sourceTree = "<group>"; };
 		AA1000E4 /* SwipeBackOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeBackOverlayView.swift; sourceTree = "<group>"; };
 		AC1185A2 /* RecordingStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingStage.swift; sourceTree = "<group>"; };
@@ -699,6 +709,8 @@
 		TF9100001039 /* WhatsNewViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNewViewTests.swift; sourceTree = "<group>"; };
 		TF1352000002 /* OnboardingLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingLayoutTests.swift; sourceTree = "<group>"; };
 		TF9100001335 /* GlassCloseLabelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassCloseLabelTests.swift; sourceTree = "<group>"; };
+		TF9100001348 /* ModelGridLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelGridLayoutTests.swift; sourceTree = "<group>"; };
+		TF9100001392 /* ModelComparisonPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelComparisonPresentationTests.swift; sourceTree = "<group>"; };
 		TF9100001351 /* PaywallPlanRowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallPlanRowTests.swift; sourceTree = "<group>"; };
 		TF9100001342 /* ParkedStartAfterIdleReleaseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParkedStartAfterIdleReleaseTests.swift; sourceTree = "<group>"; };
 		TF9100001247 /* DictationFailureLogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationFailureLogTests.swift; sourceTree = "<group>"; };
@@ -988,6 +1000,10 @@
 				AA1000A8 /* DebugLogView.swift */,
 				B565F0A2 /* FeedbackView.swift */,
 				AA1000E2 /* GaugeBarView.swift */,
+				AA10134801 /* EngineDescriptionsView.swift */,
+				AA10134802 /* ModelComparisonView.swift */,
+				AA10134803 /* ModelCardTitle.swift */,
+				AA10134804 /* ModelGridLayout.swift */,
 				AA1000E3 /* ModelCardView.swift */,
 				AE0E0003 /* AppleEngineCardView.swift */,
 				AA100302 /* ModelLanguageDetailView.swift */,
@@ -1329,6 +1345,8 @@
 				TF9100001039 /* WhatsNewViewTests.swift */,
 				TF1352000002 /* OnboardingLayoutTests.swift */,
 				TF9100001335 /* GlassCloseLabelTests.swift */,
+				TF9100001348 /* ModelGridLayoutTests.swift */,
+				TF9100001392 /* ModelComparisonPresentationTests.swift */,
 				TF9100001351 /* PaywallPlanRowTests.swift */,
 				TF9100001342 /* ParkedStartAfterIdleReleaseTests.swift */,
 				TF9100001247 /* DictationFailureLogTests.swift */,
@@ -1778,6 +1796,10 @@
 				AE0E0004 /* AppleEngineCardView.swift in Sources */,
 				AA0000F1 /* ParakeetEngine.swift in Sources */,
 				AA0000E2 /* GaugeBarView.swift in Sources */,
+				AA00134801 /* EngineDescriptionsView.swift in Sources */,
+				AA00134802 /* ModelComparisonView.swift in Sources */,
+				AA00134803 /* ModelCardTitle.swift in Sources */,
+				AA00134804 /* ModelGridLayout.swift in Sources */,
 				AA0000E3 /* ModelCardView.swift in Sources */,
 				AA0000E4 /* SwipeBackOverlayView.swift in Sources */,
 				AC1185A1 /* RecordingStage.swift in Sources */,
@@ -1970,6 +1992,8 @@
 				TF9000001039 /* WhatsNewViewTests.swift in Sources */,
 				TF1352000001 /* OnboardingLayoutTests.swift in Sources */,
 				TF9000001335 /* GlassCloseLabelTests.swift in Sources */,
+				TF9000001348 /* ModelGridLayoutTests.swift in Sources */,
+				TF9000001392 /* ModelComparisonPresentationTests.swift in Sources */,
 				TF9000001351 /* PaywallPlanRowTests.swift in Sources */,
 				TF9000001342 /* ParkedStartAfterIdleReleaseTests.swift in Sources */,
 				TF9000001247 /* DictationFailureLogTests.swift in Sources */,
