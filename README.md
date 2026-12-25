@@ -47,6 +47,18 @@ Unchanged. Largest difference between before and after on any colour channel, ou
 
 For `changeA` and `changeB`, Dictus was sent to the background, its history file edited, and Dictus reopened.
 
-## Not here yet
+## iPhone, unchanged: `iphone/`
 
-The iPhone before and after captures.
+iPhone 17, iOS 26.5. **Before**: `develop` at `5f0c4a00`. **After**: `6ac5f835`, this PR with that `develop` merged in.
+
+| Name (`-before`, `-after`) | Shows | Largest colour difference, out of 255 |
+|---|---|---|
+| `list` | the list | 11, on the edge of one card |
+| `detail` | a dictation opened | 0 |
+| `voicenote` | a voice note with a summary | 0 |
+| `long` | a long text | 0 |
+| `list-axxxl` | the list at the largest text size | 14, around the glass of the search field |
+| `detail-axxxl` | a dictation at the largest text size | 0 |
+| `empty` | no saved dictation | 0 |
+
+The accessibility trees are identical in all seven.
