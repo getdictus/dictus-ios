@@ -151,6 +151,10 @@ Default canonical labels: `needs-triage`, `needs-info`, `ready-for-agent`, `read
 
 Single-context — `CONTEXT.md` + `docs/adr/` at the repo root (created lazily by `/domain-modeling`). See `docs/agents/domain.md`.
 
+### Waiting
+
+A build, a test run or a CI run goes in the background, and you work on something else meanwhile. Never wait in a foreground `sleep` loop, nor with `gh run watch` or `gh pr checks --watch`. Run `scripts/wait-for.sh` in the background instead: it waits for a log line, the end of a process, a booted simulator or a CI run, returns when it happens, and always has a time limit. Read only its last line and exit code; the usage is at the top of the file. For CI, one wait at a time, on the run id: the GitHub quota is shared by every agent.
+
 ### Headless simulator
 
 Boot, build, install, launch, capture, and what a simulator cannot show. See `docs/agents/simulator.md`.

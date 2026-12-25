@@ -48,8 +48,13 @@ final class AutocorrectTriggerTests: XCTestCase {
         XCTAssertEqual(type("\n", after: "le bureai", correction: "bureau"), "le bureau\n")
     }
 
+    func testTabCorrectsTheWordBeforeIt() {
+        // The 11" and 13" iPads' tab key (#1355), as on Apple's.
+        XCTAssertEqual(type("\t", after: "le bureai", correction: "bureau"), "le bureau\t")
+    }
+
     func testEveryCommittingMarkIsListed() {
-        for mark in [",", ".", ";", ":", "!", "?", "\n"] {
+        for mark in [",", ".", ";", ":", "!", "?", "\n", "\t"] {
             XCTAssertTrue(AutocorrectTrigger.commitsWord(mark), mark)
         }
     }

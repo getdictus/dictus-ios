@@ -76,6 +76,440 @@ final class KeyGridWidthTests: XCTestCase {
         assertTapsTypeTheKeysDrawn(on: keyboard, typed: typed)
     }
 
+    // MARK: - The docked iPad's rows (#1354)
+
+    /// Docked and floating, the keyboard has neither the same rows nor as many keys in each. The
+    /// floating one has five here, as with the number row on.
+    private let floatingRows = ["1234567890", "azertyuiop", "qsdfghjklm", "wxcvbnQ", "GHJ"]
+    private let dockedRows = ["azertyuiopA", "qsdfghjklmB", "CwxcvbnDEFG", "HIJKLM"]
+    private let docked = CGSize(width: 820, height: 284)
+
+    /// Docked → 0 → floating → 0 → floating → 0 → docked, as iPadOS does, with the sizes asked
+    /// for while there is no width.
+    func testUnevenRowsFollowTheWidthThroughZero() throws {
+        try useIPad()
+        let typed = TypedKeys()
+        let keyboard = makeKeyboard(delegate: typed, rows: floatingRows, padLayout: layout(dockedRows))
+        let window = try show(keyboard, size: docked)
+        defer { window.isHidden = true }
+        keyboard.update()
+        let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
+        try assertKeysTypeTheirLetters(dockedRows, width: docked.width, on: keyboard, keys: keys, typed: typed)
+
+        for (width, rows) in [(320, floatingRows), (320, floatingRows), (docked.width, dockedRows)] {
+            keyboard.bounds.size.width = 0
+            // The rows on screen keep their number and their keys until a width comes back.
+            let onScreen = (0..<keys.numberOfSections).map { keys.numberOfItems(inSection: $0) }
+            keys.collectionViewLayout.invalidateLayout()
+            for section in onScreen.indices {
+                let last = IndexPath(item: onScreen[section] - 1, section: section)
+                XCTAssertGreaterThan(self.width(of: last, in: keys) ?? 0, 0, "row \(section), no width")
+                XCTAssertEqual(keyboard.collectionView(keys, numberOfItemsInSection: section), onScreen[section])
+            }
+            XCTAssertEqual(keyboard.numberOfSections(in: keys), onScreen.count)
+            keyboard.bounds.size.width = width
+            keyboard.layoutIfNeeded()
+            try assertKeysTypeTheirLetters(rows, width: width, on: keyboard, keys: keys, typed: typed)
+        }
+    }
+
+    /// The same through `frame`, which does not call `bounds.didSet`: only the deferred check
+    /// sees the new width, so it has to bring the rows with the sizes.
+    func testUnevenRowsFollowAWidthSetThroughTheFrame() throws {
+        try useIPad()
+        let typed = TypedKeys()
+        let keyboard = makeKeyboard(delegate: typed, rows: floatingRows, padLayout: layout(dockedRows))
+        let window = try show(keyboard, size: docked)
+        defer { window.isHidden = true }
+        keyboard.update()
+        let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
+        try assertKeysTypeTheirLetters(dockedRows, width: docked.width, on: keyboard, keys: keys, typed: typed)
+        for (width, rows) in [(320, floatingRows), (docked.width, dockedRows)] {
+            keyboard.frame.size.width = 0
+            keyboard.layoutIfNeeded()
+            keyboard.frame.size.width = width
+            keyboard.layoutIfNeeded()
+            try assertKeysTypeTheirLetters(rows, width: width, on: keyboard, keys: keys, typed: typed)
+        }
+    }
+
+    /// The 13" iPad's five rows (#1355), with tab, caps lock and a return over rows 2 and 3, go
+    /// through 0 to the floating keyboard's four and back, with no key lost or misread.
+    func testThirteenInchRowsFollowTheWidthThroughZero() throws {
+        try useIPad()
+        let floating = ["azertyuiop", "qsdfghjklm", "wxcvbnQ", "GHJ"]
+        let docked = ["@&é'(§è!çà)-B", "⇥azertyuiopC€⏎", "⇪qsdfghjklmù`⏎", "<wxcvbn,;:=", "DEF"]
+        let size = CGSize(width: 1032, height: 349)
+        let typed = TypedKeys()
+        let keyboard = makeKeyboard(delegate: typed, rows: floating, padLayout: layout(docked))
+        let window = try show(keyboard, size: size)
+        defer { window.isHidden = true }
+        keyboard.update()
+        let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
+        try assertKeysTypeTheirLetters(docked, width: size.width, on: keyboard, keys: keys, typed: typed)
+        for (width, rows) in [(320, floating), (size.width, docked), (320, floating), (size.width, docked)] {
+            keyboard.bounds.size.width = 0
+            keys.collectionViewLayout.invalidateLayout()
+            // Drawn again with no width, as a page change does.
+            keyboard.update()
+            keys.layoutIfNeeded()
+            keyboard.bounds.size.width = width
+            keyboard.layoutIfNeeded()
+            try assertKeysTypeTheirLetters(rows, width: width, on: keyboard, keys: keys, typed: typed)
+        }
+    }
+
+    /// VoiceOver says caps lock is selected while it is on, as its glyph is filled (#1355).
+    func testCapsLockIsSelectedWhileItIsOn() throws {
+        try useIPad()
+        let docked = ["@&é'(§è!çà)-B", "⇥azertyuiopC€⏎", "⇪qsdfghjklmù`⏎", "<wxcvbn,;:=", "DEF"]
+        let keyboard = makeKeyboard(delegate: TypedKeys(), padLayout: layout(docked))
+        let window = try show(keyboard, size: CGSize(width: 1032, height: 349))
+        defer { window.isHidden = true }
+        let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
+        for (page, isOn) in [(KeyboardPage.normal, false), (.capslock, true), (.shifted, false), (.capslock, true), (.normal, false)] {
+            keyboard.page = page
+            keys.layoutIfNeeded()
+            let cell = keys.cellForItem(at: IndexPath(item: 0, section: 2)) as? GiellaKeyboardView.KeyCell
+            let key = try XCTUnwrap(cell?.keyView)
+            XCTAssertTrue(key.isAccessibilityElement)
+            XCTAssertEqual(key.accessibilityTraits.contains(.selected), isOn, "\(page)")
+        }
+    }
+
+    /// The 13" iPad's tall return is one key for VoiceOver too: one element, over both rows.
+    func testTheTallReturnIsOneElementOverItsTwoRows() throws {
+        let screen = UIScreen.main.bounds
+        try XCTSkipIf(min(screen.width, screen.height) < 1000, "only the 13-inch iPad draws it")
+        try useIPad()
+        let docked = ["@&é'(§è!çà)-B", "⇥azertyuiopC€⏎", "⇪qsdfghjklmù`⏎", "<wxcvbn,;:=", "DEF"]
+        let keyboard = makeKeyboard(delegate: TypedKeys(), padLayout: layout(docked))
+        let window = try show(keyboard, size: CGSize(width: 1032, height: 349))
+        defer { window.isHidden = true }
+        keyboard.update()
+        let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
+        keys.layoutIfNeeded()
+        func cell(_ section: Int) throws -> GiellaKeyboardView.KeyCell {
+            try XCTUnwrap(keys.cellForItem(at: IndexPath(item: 13, section: section)) as? GiellaKeyboardView.KeyCell)
+        }
+        let upper = try XCTUnwrap(cell(1).keyView), lower = try XCTUnwrap(cell(2).keyView)
+        try cell(1).layoutIfNeeded()
+        XCTAssertTrue(upper.isAccessibilityElement)
+        XCTAssertFalse(lower.isAccessibilityElement)
+        // Sizes only: without VoiceOver running, UIKit gives no place on the screen here.
+        let row = try cell(1).bounds.height
+        XCTAssertGreaterThan(upper.accessibilityFrame.height, row * 1.5)
+        XCTAssertLessThan(upper.accessibilityFrame.height, row * 2)
+        let a = try XCTUnwrap(keys.cellForItem(at: IndexPath(item: 1, section: 1)) as? GiellaKeyboardView.KeyCell)
+        a.layoutIfNeeded()
+        XCTAssertLessThanOrEqual(try XCTUnwrap(a.keyView).accessibilityFrame.height, row)
+        if #available(iOS 18.0, *) {
+            let half = keyboard.convert(try cell(2).bounds, from: try cell(2))
+            let found = keyboard.accessibilityHitTest(CGPoint(x: half.midX, y: half.midY), event: nil)
+            XCTAssertTrue(found as? KeyView === upper, "a touch on the lower half finds the whole key")
+        }
+    }
+
+    /// The capital a sentence starts with is for the letters: « , » stays « , » as on Apple's
+    /// iPad keyboard, and only a tapped shift makes it « ? ».
+    func testASentenceCapitalKeepsTheLowerSymbols() throws {
+        try useIPad()
+        let typed = TypedKeys()
+        let keyboard = makeKeyboard(delegate: typed, rows: floatingRows, padLayout: KeyboardDefinition.Layout(
+            normal: page(["azertyu,"]), shifted: page(["AZERTYU?"]), symbols1: page(["12"]), symbols2: page(["34"]),
+            capslock: page(["AZERTYU,"])
+        ))
+        let window = try show(keyboard, size: docked)
+        defer { window.isHidden = true }
+        keyboard.update()
+        let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
+        func check(_ row: String, line: UInt = #line) throws {
+            try assertKeysTypeTheirLetters([row], width: docked.width, on: keyboard, keys: keys, typed: typed, line: line)
+        }
+        keyboard.page = .shifted
+        try check("AZERTYU,")
+        keyboard.isManualShift = true
+        try check("AZERTYU?")
+        keyboard.isManualShift = false
+        keyboard.page = .normal
+        try check("azertyu,")
+        // The floating keyboard keeps the iPhone's shifted page.
+        keyboard.bounds.size.width = 320
+        keyboard.layoutIfNeeded()
+        keyboard.page = .shifted
+        try assertKeysTypeTheirLetters(floatingRows, width: 320, on: keyboard, keys: keys, typed: typed)
+    }
+
+    /// What changes while the grid has no width waits for it: the keyboard answers for the rows
+    /// it last drew, whatever becomes of shift and of the field, then draws the new ones.
+    func testChangesMadeWithoutAWidthWaitForIt() throws {
+        try checkChangesMadeWithoutAWidth { keyboard in { keyboard.bounds.size.width = $0 } }
+    }
+
+    /// The same through `frame`, back to the width the rows were built for.
+    func testChangesMadeWithoutAWidthSetThroughTheFrameWaitForIt() throws {
+        try checkChangesMadeWithoutAWidth { keyboard in { keyboard.frame.size.width = $0 } }
+    }
+
+    private func checkChangesMadeWithoutAWidth(
+        settingWidthWith makeSetter: (GiellaKeyboardView) -> (CGFloat) -> Void
+    ) throws {
+        try useIPad()
+        let typed = TypedKeys()
+        // The shifted page alone has a key more in an ordinary field, and all have in a URL field.
+        func pages(_ extra: String) -> KeyboardDefinition.Layout {
+            KeyboardDefinition.Layout(
+                normal: page(["azerty", "qs" + extra]), shifted: page(["AZERTY", "QS?!" + extra]),
+                symbols1: page(["123456", "78"]), symbols2: page(["654321", "87"]), capslock: page(["AZERTY", "QS" + extra]))
+        }
+        let keyboard = makeKeyboard(delegate: typed, rows: floatingRows, padLayout: pages(""), padFieldLayout: pages("."))
+        let window = try show(keyboard, size: docked)
+        defer { window.isHidden = true }
+        let setWidth = makeSetter(keyboard)
+        let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
+        keyboard.isManualShift = true
+        keyboard.page = .shifted
+        keyboard.update()
+        try assertKeysTypeTheirLetters(["AZERTY", "QS?!"], width: docked.width, on: keyboard, keys: keys, typed: typed)
+
+        func withoutAWidth(_ drawn: [String], _ change: () -> Void, line: UInt = #line) {
+            setWidth(0)
+            change()
+            XCTAssertEqual(keyboard.numberOfSections(in: keys), drawn.count, "rows, no width", line: line)
+            for section in drawn.indices {
+                XCTAssertEqual(keyboard.collectionView(keys, numberOfItemsInSection: section), drawn[section].count,
+                               "row \(section): keys, no width", line: line)
+            }
+            setWidth(docked.width)
+            keyboard.layoutIfNeeded()
+        }
+        // A sentence starts: the automatic capital has fewer keys than the tapped shift.
+        withoutAWidth(["AZERTY", "QS?!"]) { keyboard.isManualShift = false }
+        try assertKeysTypeTheirLetters(["AZERTY", "QS"], width: docked.width, on: keyboard, keys: keys, typed: typed)
+        // The cursor moves to a URL field.
+        withoutAWidth(["AZERTY", "QS"]) { XCTAssertTrue(keyboard.replaceDefinitionInPlace(inURLField(keyboard.definition))) }
+        try assertKeysTypeTheirLetters(["AZERTY", "QS."], width: docked.width, on: keyboard, keys: keys, typed: typed)
+        // And the page itself.
+        withoutAWidth(["AZERTY", "QS."]) { keyboard.page = .symbols1 }
+        try assertKeysTypeTheirLetters(["123456", "78"], width: docked.width, on: keyboard, keys: keys, typed: typed)
+    }
+
+    private func inURLField(_ definition: KeyboardDefinition) -> KeyboardDefinition {
+        let rows = definition.currentDeviceLayout ?? KeyboardDefinition.Layout()
+        return definition.copy(normal: rows.normal, shifted: rows.shifted, symbols1: rows.symbols1,
+                               symbols2: rows.symbols2, showsFieldPeriod: true)
+    }
+
+    /// UIKit may ask for the sizes at the new width before the deferred check runs. The docked
+    /// rows answered, so the check still has to bring the floating ones.
+    func testAnEarlySizeRequestDoesNotKeepTheOldRows() throws {
+        try useIPad()
+        let typed = TypedKeys()
+        let keyboard = makeKeyboard(delegate: typed, rows: floatingRows, padLayout: layout(dockedRows))
+        let window = try show(keyboard, size: docked)
+        defer { window.isHidden = true }
+        keyboard.update()
+        let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
+        try assertKeysTypeTheirLetters(dockedRows, width: docked.width, on: keyboard, keys: keys, typed: typed)
+
+        keyboard.frame.size.width = 320
+        _ = keyboard.collectionView(keys, layout: keys.collectionViewLayout, sizeForItemAt: IndexPath(item: 0, section: 0))
+        keyboard.layoutIfNeeded()
+        _ = keyboard.collectionView(keys, layout: keys.collectionViewLayout, sizeForItemAt: IndexPath(item: 0, section: 0))
+        try assertKeysTypeTheirLetters(floatingRows, width: 320, on: keyboard, keys: keys, typed: typed)
+    }
+
+    // MARK: - A flick and a reload (#1354)
+
+    /// The finger flicked « , » down: a reload before it lifts redraws the key, and the lift
+    /// still types « ? ».
+    func testAFlickOutlivesAReload() throws {
+        let typed = TypedKeys()
+        let keyboard = try keyboardWithATwoSymbolKey(delegate: typed)
+        let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
+        let touch = try flick(on: keyboard, keys: keys)
+        keyboard.updateTheme(theme: Theme.current(for: .current))
+        keys.layoutIfNeeded()
+        keyboard.touchesEnded([touch], with: nil)
+        XCTAssertEqual(typed.letters, ["?"])
+    }
+
+    /// The page changes under the flicked key: there is nothing left to type.
+    func testAPageChangeCancelsAFlick() throws {
+        let typed = TypedKeys()
+        let keyboard = try keyboardWithATwoSymbolKey(delegate: typed)
+        let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
+        let touch = try flick(on: keyboard, keys: keys)
+        keyboard.page = .symbols1
+        keys.layoutIfNeeded()
+        keyboard.touchesEnded([touch], with: nil)
+        XCTAssertEqual(typed.letters, [])
+    }
+
+    /// The finger moves a little while the grid has no width: the flick it holds stays.
+    func testAMoveWithoutAWidthKeepsTheFlick() throws {
+        let typed = TypedKeys()
+        let keyboard = try keyboardWithATwoSymbolKey(delegate: typed)
+        let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
+        let touch = try flick(on: keyboard, keys: keys)
+        keyboard.frame.size.width = 0
+        keyboard.layoutIfNeeded()
+        XCTAssertEqual(keys.bounds.width, 0)
+        touch.point.y += 1
+        keyboard.touchesMoved([touch], with: nil)
+        keyboard.frame.size.width = docked.width
+        keyboard.layoutIfNeeded()
+        nextMainQueueTurn()
+        keyboard.touchesEnded([touch], with: nil)
+        XCTAssertEqual(typed.letters, ["?"])
+    }
+
+    // MARK: - A hold let go away from its popup (#1354)
+
+    /// The docked iPad's « - » holds « · »: let go away from the popup, it types « - », in an
+    /// iPhone-only app as in any other.
+    func testASymbolHoldLetGoAwayTypesItsKeyInAnIPhoneApp() throws {
+        try useIPad()
+        let typed = TypedKeys()
+        let rows = ["1-", "34", "56", "78"]
+        let keyboard = makeKeyboard(delegate: typed, rows: rows, padLayout: layout(rows))
+        try showInAnIPhoneApp(keyboard)
+        try hold(on: keyboard, lettingGoAway: false)
+        XCTAssertEqual(typed.letters, ["\u{00B7}"], "the popup is up")
+        typed.letters = []
+        try hold(on: keyboard, lettingGoAway: true)
+        XCTAssertEqual(typed.letters, ["-"])
+    }
+
+    /// An accent popup let go away from it types nothing there, nor on the iPhone.
+    func testAnAccentHoldLetGoAwayTypesNothingInAnIPhoneApp() throws {
+        for model in ["iPhone18,3", "iPad16,3"] {
+            try useDevice(model)
+            let typed = TypedKeys()
+            let rows = ["ae", "qs", "wx", "cv"]
+            let keyboard = makeKeyboard(delegate: typed, rows: rows, padLayout: layout(rows), longPress: ["e": ["é", "è"]])
+            try showInAnIPhoneApp(keyboard)
+            try hold(on: keyboard, lettingGoAway: false)
+            XCTAssertEqual(typed.letters, ["e"], "\(model): the popup is up")
+            typed.letters = []
+            try hold(on: keyboard, lettingGoAway: true)
+            XCTAssertEqual(typed.letters, [], model)
+        }
+    }
+
+    private func showInAnIPhoneApp(_ keyboard: GiellaKeyboardView) throws {
+        keyboard.traitOverrides.userInterfaceIdiom = .phone
+        let window = try show(keyboard, size: docked)
+        addTeardownBlock { @MainActor in window.isHidden = true }
+        keyboard.update()
+        nextMainQueueTurn()
+        keyboard.layoutIfNeeded()
+        XCTAssertFalse(keyboard.shouldUseiPadLayout)
+    }
+
+    /// Holds the second key of the first row, then lifts on it or on the bottom row.
+    private func hold(on keyboard: GiellaKeyboardView, lettingGoAway: Bool) throws {
+        let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
+        let frame = try XCTUnwrap(keys.layoutAttributesForItem(at: IndexPath(item: 1, section: 0))?.frame)
+        let touch = FixedTouch(at: CGPoint(x: frame.midX, y: frame.midY))
+        keyboard.touchesBegan([touch], with: nil)
+        keyboard.touchesFoundLongpress(FixedHold(at: touch.point))
+        if lettingGoAway { touch.point.y = keys.bounds.height - 5 }
+        keyboard.touchesMoved([touch], with: nil)
+        keyboard.touchesEnded([touch], with: nil)
+    }
+
+    private func keyboardWithATwoSymbolKey(delegate: TypedKeys) throws -> GiellaKeyboardView {
+        try useIPad()
+        let letters = [[KeyDefinition(type: .input(key: "a", alternate: nil)), KeyDefinition(type: .input(key: ",", alternate: "?"))]]
+        let keyboard = makeKeyboard(delegate: delegate, padLayout: KeyboardDefinition.Layout(
+            normal: letters, shifted: letters, symbols1: page(["12"]), symbols2: page(["34"])))
+        let window = try show(keyboard, size: docked)
+        addTeardownBlock { @MainActor in window.isHidden = true }
+        keyboard.update()
+        nextMainQueueTurn()
+        keyboard.layoutIfNeeded()
+        return keyboard
+    }
+
+    /// Lands on « , » and goes 40 pt down, without lifting.
+    private func flick(on keyboard: GiellaKeyboardView, keys: UICollectionView) throws -> FixedTouch {
+        let frame = try XCTUnwrap(keys.layoutAttributesForItem(at: IndexPath(item: 1, section: 0))?.frame)
+        XCTAssertGreaterThan(frame.width, 0)
+        let touch = FixedTouch(at: CGPoint(x: frame.midX, y: frame.midY))
+        keyboard.touchesBegan([touch], with: nil)
+        touch.point.y += 40
+        keyboard.touchesMoved([touch], with: nil)
+        return touch
+    }
+
+    // MARK: - Shift tapped twice (#1355)
+
+    /// Two quick taps on shift lock the capitals. With a key typed between them they do not.
+    func testAKeyBetweenTwoTapsOnShiftIsNotADoubleTap() throws {
+        for key in ["a", ",", "⏎"] {
+            let typed = TypedKeys()
+            let keyboard = makeKeyboard(delegate: typed, rows: ["⇧a", ",⏎"])
+            let window = try show(keyboard)
+            defer { window.isHidden = true }
+            keyboard.update()
+            nextMainQueueTurn()
+            let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
+            keys.layoutIfNeeded()
+            try tap("⇧", on: keyboard, keys: keys)
+            try tap(key, on: keyboard, keys: keys)
+            try tap("⇧", on: keyboard, keys: keys)
+            XCTAssertEqual(typed.letters, ["⇧", key, "⇧"], "shift, \(key), shift")
+            try tap("⇧", on: keyboard, keys: keys)
+            XCTAssertEqual(typed.letters, ["⇧", key, "⇧", "⇧⇧"], "a real double tap")
+        }
+    }
+
+    private func tap(_ key: String, on keyboard: GiellaKeyboardView, keys: UICollectionView) throws {
+        let (section, item) = try XCTUnwrap(["⇧": (0, 0), "a": (0, 1), ",": (1, 0), "⏎": (1, 1)][key])
+        let frame = try XCTUnwrap(keys.layoutAttributesForItem(at: IndexPath(item: item, section: section))?.frame)
+        let touch = FixedTouch(at: CGPoint(x: frame.midX, y: frame.midY))
+        keyboard.touchesBegan([touch], with: nil)
+        keyboard.touchesEnded([touch], with: nil)
+    }
+
+    /// The rows follow the device, and CI runs these tests on an iPhone.
+    private func useIPad() throws { try useDevice("iPad16,3") }
+
+    private func useDevice(_ model: String) throws {
+        let real = GiellaKeyboardView.deviceCapabilities
+        GiellaKeyboardView.deviceCapabilities = DeviceCapabilities(
+            physicalMemoryGB: 8, availableMemoryMB: 0, deviceModelIdentifier: model, thermalState: .nominal)
+        addTeardownBlock { @MainActor in GiellaKeyboardView.deviceCapabilities = real }
+    }
+
+    /// Every row spans the grid with no gap, and the middle of each key types its letter.
+    private func assertKeysTypeTheirLetters(
+        _ rows: [String], width: CGFloat, on keyboard: GiellaKeyboardView, keys: UICollectionView,
+        typed: TypedKeys, line: UInt = #line
+    ) throws {
+        nextMainQueueTurn()
+        keys.layoutIfNeeded()
+        XCTAssertEqual(keys.numberOfSections, rows.count, "rows on screen", line: line)
+        for (section, row) in rows.enumerated() where section < keys.numberOfSections {
+            XCTAssertEqual(keys.numberOfItems(inSection: section), row.count, "row \(section): keys", line: line)
+            guard keys.numberOfItems(inSection: section) == row.count else { continue }
+            var edge: CGFloat = 0
+            for (item, letter) in row.enumerated() {
+                let frame = try XCTUnwrap(keys.layoutAttributesForItem(at: IndexPath(item: item, section: section))?.frame)
+                // Sizes are rounded to the pixel, and the row's rest can all go between two keys.
+                XCTAssertEqual(frame.minX, edge, accuracy: 2, "row \(section), key \(item): left edge", line: line)
+                edge = frame.maxX
+                let touch = FixedTouch(at: CGPoint(x: frame.midX, y: frame.midY))
+                typed.letters = []
+                keyboard.touchesBegan([touch], with: nil)
+                keyboard.touchesEnded([touch], with: nil)
+                XCTAssertEqual(typed.letters, [String(letter)], "row \(section), key \(item)", line: line)
+            }
+            XCTAssertEqual(edge, width, accuracy: 2, "row \(section): right edge", line: line)
+        }
+    }
+
     // MARK: - Checks
 
     private func assertKeysSpanTheGrid(_ keys: UICollectionView, line: UInt = #line) {
@@ -111,24 +545,45 @@ final class KeyGridWidthTests: XCTestCase {
         keys.layoutAttributesForItem(at: indexPath)?.frame.width
     }
 
-    private func makeKeyboard(delegate: TypedKeys) -> GiellaKeyboardView {
-        let page = rows.map { row in row.map { KeyDefinition(type: .input(key: String($0), alternate: nil)) } }
+    private func page(_ rows: [String]) -> [[KeyDefinition]] {
+        rows.map { row in
+            row.map { key in
+                switch key {
+                case "⇥": return KeyDefinition(type: .tab)
+                case "⇪": return KeyDefinition(type: .caps)
+                case "⇧": return KeyDefinition(type: .shift)
+                case "⏎": return KeyDefinition(type: .returnkey(name: ""))
+                default: return KeyDefinition(type: .input(key: String(key), alternate: nil))
+                }
+            }
+        }
+    }
+
+    private func layout(_ rows: [String]) -> KeyboardDefinition.Layout {
+        let page = page(rows)
+        return KeyboardDefinition.Layout(normal: page, shifted: page, symbols1: page, symbols2: page)
+    }
+
+    private func makeKeyboard(
+        delegate: TypedKeys, rows: [String]? = nil, padLayout: KeyboardDefinition.Layout? = nil,
+        padFieldLayout: KeyboardDefinition.Layout? = nil, longPress: [String: [String]] = [:]
+    ) -> GiellaKeyboardView {
         let definition = KeyboardDefinition(
-            name: "Test", locale: "fr", spaceName: "", returnName: "",
-            layout: KeyboardDefinition.Layout(normal: page, shifted: page, symbols1: page, symbols2: page)
+            name: "Test", locale: "fr", spaceName: "", returnName: "", longPress: longPress,
+            layout: layout(rows ?? self.rows), padLayout: padLayout, padFieldLayout: padFieldLayout
         )
         let keyboard = GiellaKeyboardView(definition: definition, theme: Theme.current(for: .current))
         keyboard.delegate = delegate
         return keyboard
     }
 
-    private func show(_ keyboard: GiellaKeyboardView) throws -> UIWindow {
+    private func show(_ keyboard: GiellaKeyboardView, size: CGSize? = nil) throws -> UIWindow {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)
         let host = UIViewController()
         window.rootViewController = host
         window.isHidden = false
-        keyboard.frame = CGRect(origin: CGPoint(x: 0, y: 200), size: grid)
+        keyboard.frame = CGRect(origin: CGPoint(x: 0, y: 200), size: size ?? grid)
         host.view.addSubview(keyboard)
         keyboard.layoutIfNeeded()
         return window
@@ -144,7 +599,7 @@ final class KeyGridWidthTests: XCTestCase {
 
 /// A finger at one point of the grid.
 private final class FixedTouch: UITouch {
-    private let point: CGPoint
+    var point: CGPoint
 
     init(at point: CGPoint) {
         self.point = point
@@ -154,16 +609,46 @@ private final class FixedTouch: UITouch {
     override func location(in view: UIView?) -> CGPoint { point }
 }
 
-/// Records the letters the keyboard types.
+/// A hold UIKit has just recognized.
+private final class FixedHold: UILongPressGestureRecognizer {
+    private let point: CGPoint
+
+    init(at point: CGPoint) {
+        self.point = point
+        super.init(target: nil, action: nil)
+    }
+
+    override var state: UIGestureRecognizer.State {
+        get { .began }
+        set {}
+    }
+
+    override func location(in view: UIView?) -> CGPoint { point }
+}
+
+/// Records the letters the keyboard types, and its tab, shift, caps lock and return keys.
 private final class TypedKeys: NSObject, GiellaKeyboardViewDelegate, GiellaKeyboardViewKeyboardKeyDelegate {
     var letters: [String] = []
 
     func didTriggerKey(_ key: KeyDefinition) {
-        if case .input(let letter, _) = key.type { letters.append(letter) }
+        switch key.type {
+        case .input(let letter, _): letters.append(letter)
+        case .tab: letters.append("⇥")
+        case .caps: letters.append("⇪")
+        case .shift: letters.append("⇧")
+        case .returnkey: letters.append("⏎")
+        default: break
+        }
     }
 
-    func didSwipeKey(_ key: KeyDefinition) {}
-    func didTriggerDoubleTap(forKey key: KeyDefinition) {}
+    func didSwipeKey(_ key: KeyDefinition) {
+        if case .input(_, let upper?) = key.type { letters.append(upper) }
+    }
+
+    func didTriggerDoubleTap(forKey key: KeyDefinition) {
+        if key.type == .shift { letters.append("⇧⇧") }
+    }
+
     func didTriggerHoldKey(_ key: KeyDefinition) {}
     func didTriggerRepeat(_ key: KeyDefinition, wordMode: Bool) -> KeyRepeatOutcome { .unavailable }
     func didMoveCursor(_ movement: Int) {}
