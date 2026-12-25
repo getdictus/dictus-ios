@@ -145,6 +145,39 @@ final class AdaptiveTouchTests: XCTestCase {
         XCTAssertEqual(touch.model.contexts[c].weak, 3)
     }
 
+    /// The 13" iPad's number row types « é » on a key of its own (#1355): the tap keeps its place
+    /// in the word and says nothing about where « e » is aimed at.
+    func testALetterTypedOnTheNumberRowDoesNotTeachItsBaseLetter() throws {
+        let touch = AdaptiveTouch(storage: .memory, defaults: nil)
+        touch.beginSession()
+        let e = try XCTUnwrap(Self.keys.centres["e"])
+        let acute = CGPoint(x: e.x - 20, y: e.y - 54)
+        touch.typed("t", at: Self.keys.centres["t"], slid: false, keys: Self.keys)
+        touch.typed("é", at: acute, slid: false, keys: Self.keys)
+        touch.finish(corrected: "te", before: "té")
+        touch.undone(original: "té")
+        var text = "té "
+        type("dog", bias: .zero, into: &text, with: touch)
+        let c = try XCTUnwrap(touch.model.contexts.firstIndex { $0.accepted > 0 })
+        XCTAssertEqual(touch.model.contexts[c].strong, 1, "the t teaches, the é does not")
+    }
+
+    /// « w » erased for « é » was a miss of the number row's key, not of « e ».
+    func testANeighbourErasedForANumberRowLetterDoesNotTeachItsBaseLetter() throws {
+        let touch = AdaptiveTouch(storage: .memory, defaults: nil)
+        touch.beginSession()
+        let e = try XCTUnwrap(Self.keys.centres["e"])
+        for c in "tw" { touch.typed(String(c), at: Self.keys.centres[c], slid: false, keys: Self.keys) }
+        touch.willDelete(before: "tw")
+        touch.typed("é", at: CGPoint(x: e.x - 20, y: e.y - 54), slid: false, keys: Self.keys)
+        touch.finish(before: "té")
+        var text = "té "
+        type("dog", bias: .zero, into: &text, with: touch)
+        let c = try XCTUnwrap(touch.model.contexts.firstIndex { $0.accepted > 0 })
+        XCTAssertEqual(touch.model.contexts[c].strong, 0)
+        XCTAssertEqual(touch.model.contexts[c].weak, 1, "the t")
+    }
+
     func testAnAccentKeyVowelAndAnElisionStillTeach() {
         let touch = AdaptiveTouch(storage: .memory, defaults: nil)
         touch.beginSession()
