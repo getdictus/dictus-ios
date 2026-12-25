@@ -121,7 +121,7 @@ public enum KeyType: Codable, Hashable {
 
     var triggersOnTouchDown: Bool {
         switch self {
-        case .shift, .backspace, .symbols, .shiftSymbols:
+        case .shift, .caps, .backspace, .symbols, .shiftSymbols:
             return true
         default:
             return false
@@ -209,6 +209,11 @@ public struct KeyDefinition: Codable {
             return NSLocalizedString("accessibility.backspace", comment: "")
         case .shift:
             return NSLocalizedString("accessibility.shift", comment: "")
+        case .caps:
+            // Dictus (#1355): the iPad's caps lock and tab keys.
+            return NSLocalizedString("accessibility.capsLock", comment: "")
+        case .tab:
+            return NSLocalizedString("accessibility.tab", comment: "")
         case .keyboardMode:
             // Dictus (#934): the iPad hide-keyboard key.
             return NSLocalizedString("accessibility.hideKeyboard", comment: "")

@@ -270,6 +270,7 @@
 		CC000008 /* SystemKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100008 /* SystemKeys.swift */; };
 		CC000009 /* KeyboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100009 /* KeyboardView.swift */; };
 		CC00000A /* KeyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC10000A /* KeyView.swift */; };
+		CC0000F5 /* TallReturnKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC1000F5 /* TallReturnKey.swift */; };
 		CC00000B /* KeyOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC10000B /* KeyOverlayView.swift */; };
 		CC00000C /* LongPressController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC10000C /* LongPressController.swift */; };
 		CC00000D /* DeadKeyHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC10000D /* DeadKeyHandler.swift */; };
@@ -322,6 +323,7 @@
 		TF9000000002 /* StoreKitConfig.storekit in Resources */ = {isa = PBXBuildFile; fileRef = SS100004 /* StoreKitConfig.storekit */; };
 		TF1367000101 /* KeyboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100009 /* KeyboardView.swift */; };
 		TF1367000102 /* LongPressController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC10000C /* LongPressController.swift */; };
+		TF13670001A5 /* TallReturnKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC1000F5 /* TallReturnKey.swift */; };
 		TF1367000103 /* KeyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC10000A /* KeyView.swift */; };
 		TF1367000104 /* SwipeTypingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = SW0948B2 /* SwipeTypingController.swift */; };
 		TF1367000105 /* KeyboardDefinition.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100003 /* KeyboardDefinition.swift */; };
@@ -644,6 +646,7 @@
 		CC100008 /* SystemKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemKeys.swift; sourceTree = "<group>"; };
 		CC100009 /* KeyboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardView.swift; sourceTree = "<group>"; };
 		CC10000A /* KeyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyView.swift; sourceTree = "<group>"; };
+		CC1000F5 /* TallReturnKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TallReturnKey.swift; sourceTree = "<group>"; };
 		CC10000B /* KeyOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyOverlayView.swift; sourceTree = "<group>"; };
 		CC10000C /* LongPressController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LongPressController.swift; sourceTree = "<group>"; };
 		CC10000D /* DeadKeyHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeadKeyHandler.swift; sourceTree = "<group>"; };
@@ -1266,6 +1269,7 @@
 			children = (
 				CC100009 /* KeyboardView.swift */,
 				CC10000A /* KeyView.swift */,
+				CC1000F5 /* TallReturnKey.swift */,
 				CC10000B /* KeyOverlayView.swift */,
 			);
 			path = Views;
@@ -1927,6 +1931,7 @@
 				CC000008 /* SystemKeys.swift in Sources */,
 				CC000009 /* KeyboardView.swift in Sources */,
 				CC00000A /* KeyView.swift in Sources */,
+				CC0000F5 /* TallReturnKey.swift in Sources */,
 				CC00000B /* KeyOverlayView.swift in Sources */,
 				CC00000C /* LongPressController.swift in Sources */,
 				CC00000D /* DeadKeyHandler.swift in Sources */,
@@ -1965,6 +1970,7 @@
 				TF1367000001 /* KeyGridWidthTests.swift in Sources */,
 				TF1367000101 /* KeyboardView.swift in Sources */,
 				TF1367000102 /* LongPressController.swift in Sources */,
+				TF13670001A5 /* TallReturnKey.swift in Sources */,
 				TF1367000103 /* KeyView.swift in Sources */,
 				TF1367000104 /* SwipeTypingController.swift in Sources */,
 				TF1367000105 /* KeyboardDefinition.swift in Sources */,
