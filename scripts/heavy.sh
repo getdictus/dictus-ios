@@ -3,10 +3,10 @@
 #
 #   scripts/heavy.sh -- xcodebuild build ...
 #
-# Waits for the machine-wide lock, runs the command, returns its exit code. The wait is a
-# flock(2) taken with macOS's own /usr/bin/lockf: the kernel wakes the next caller when the
-# holder ends, even by kill -9. A build server or a simulator that the command leaves
-# behind does not hold it.
+# Waits for the machine-wide lock, runs the command, returns its exit code. The lock is a
+# flock(2): the kernel wakes the next caller when the holder ends, even by kill -9, and a
+# waiting caller sleeps. A build server or a simulator that the command leaves behind does
+# not hold it.
 #
 #   HEAVY_LOCK_FILE        the lock file                      /tmp/dictus-heavy.lock
 #   HEAVY_WAIT_SECS        longest total wait                 1800
@@ -118,7 +118,9 @@ if ! lockf -s -t 0 9; then
   left=$(remaining)
   [ "$left" -gt 0 ] || give_up "$(holder)"
   say "waiting up to ${left}s for $(holder)"
-  run_helper lockf -s -t "$left" 9 || give_up "$(holder)"
+  # Not `lockf -t "$left" 9`: on a descriptor it spins at 100% CPU for the whole wait.
+  run_helper perl -e 'open(my $lock, ">>&=", 9) or die; $SIG{ALRM} = sub { exit 75 };
+    alarm shift; exit !flock($lock, 2)' "$left" || give_up "$(holder)"
 fi
 
 # 2. A record still there means that the last holder was killed before it could clean up.
