@@ -202,7 +202,7 @@ extension DictationCoordinator {
             ))
             deadlineArm.cancel()
             guard !loadWasAbandoned(since: epoch), outcome.settle() else { return }
-            setModelLoadState(.idle, reason: "init-preload-failed")
+            setModelLoadState(.idle, reason: "init-preload-failed", failure: error)
         }
     }
 
@@ -275,7 +275,7 @@ extension DictationCoordinator {
                 error: DictationFailureMessage.diagnostic(for: error)
             ))
             guard !loadWasAbandoned(since: epoch) else { return }
-            setModelLoadState(.idle, reason: "didBecomeActive-failed")
+            setModelLoadState(.idle, reason: "didBecomeActive-failed", failure: error)
         }
     }
 

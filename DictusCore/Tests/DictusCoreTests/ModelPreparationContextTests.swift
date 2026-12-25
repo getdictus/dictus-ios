@@ -87,6 +87,17 @@ final class ModelPreparationContextTests: XCTestCase {
         }
     }
 
+    /// #1409: a failed load owes the user a message. The deadline and the two other states do not.
+    func testOnlyALoadThatEndedOnIdleForAnotherReasonThanTheDeadlineFailed() {
+        for reason in ["selectModel-proactive-failed", "init-preload-failed", "didBecomeActive-failed"] {
+            XCTAssertTrue(ModelPreparationOutcome.loadFailed(state: .idle, reason: reason), reason)
+        }
+        XCTAssertFalse(ModelPreparationOutcome.loadFailed(
+            state: .idle, reason: ModelPreparationOutcome.deadlineExpiredReason))
+        XCTAssertFalse(ModelPreparationOutcome.loadFailed(state: .loading, reason: "selectModel-proactive"))
+        XCTAssertFalse(ModelPreparationOutcome.loadFailed(state: .ready, reason: "selectModel-proactive-success"))
+    }
+
     /// The strings are shared constants precisely so the writer and the reader cannot
     /// drift. If someone retypes one at a call site, this is what notices.
     func testTheReasonsAreTheLiteralsTheCoordinatorWrites() {

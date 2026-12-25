@@ -4,6 +4,12 @@
 import SwiftUI
 import DictusCore
 
+/// Why a preparation ended without a model, for the screen that was waiting on it (#1409).
+struct ModelPreparationFailure: Equatable {
+    /// The error's own user-facing sentence, nil when the load gave none.
+    let message: String?
+}
+
 /// Full-screen cover that surfaces long-running model preparation work to the user.
 ///
 /// Why this exists:
@@ -28,7 +34,8 @@ import DictusCore
 /// From top to bottom: a ring around the Dictus logo, a title, a subtitle, a card with the
 /// two steps of the wait, and a two-line caption. Every block has a fixed height
 /// (`ModelPreparationMetrics`), so a phase change only swaps content, and the ring sits at
-/// the same y in every phase and every context. No waveform, no button.
+/// the same y in every phase and every context. No waveform, no button. The one exception is
+/// a failed load (#1409): the blocks give way to the reason and a Close button.
 ///
 /// WHAT IS GONE FROM IT: the rotating phrases (`CyclingLoadingText`, deleted) and the
 /// #432 duration sentence. The phrases were the screen's way of looking alive; the ring
@@ -53,6 +60,9 @@ struct ModelLoadingOverlay: View {
 
     /// The user-facing flow that caused preparation to be shown.
     let context: ModelPreparationContext
+
+    /// Why the load behind this screen failed, or nil. Only `MainTabView` passes it.
+    let failure: ModelPreparationFailure?
 
     @State private var showCompletion = false
     @State private var activeContext: ModelPreparationContext
@@ -111,11 +121,13 @@ struct ModelLoadingOverlay: View {
         modelManager: ModelManager,
         modelIdentifier: String,
         context: ModelPreparationContext = .modelSelection,
+        failure: ModelPreparationFailure? = nil,
         isPresented: Binding<Bool>
     ) {
         self.modelManager = modelManager
         self.modelIdentifier = modelIdentifier
         self.context = context
+        self.failure = failure
         self._isPresented = isPresented
         self._activeContext = State(initialValue: context)
         let filesOnDisk = ModelManager.hasCompleteFilesOnDisk(modelIdentifier)
@@ -147,7 +159,11 @@ struct ModelLoadingOverlay: View {
                 // Centred in the height left, with fixed blocks between the two spacers, so
                 // the spacers never change size between phases.
                 Spacer(minLength: 0)
-                content
+                if let failure {
+                    failureContent(failure)
+                } else {
+                    content
+                }
                 Spacer(minLength: 0)
             }
         }
@@ -160,9 +176,15 @@ struct ModelLoadingOverlay: View {
         }
         .interactiveDismissDisabled(true)
         .onReceive(NotificationCenter.default.publisher(for: .dictusModelLoadStateChanged)) { note in
-            if let reason = note.userInfo?["reason"] as? String,
-               ModelPreparationOutcome.reasonMeansGaveUp(reason) {
+            let reason = note.userInfo?["reason"] as? String
+            if let reason, ModelPreparationOutcome.reasonMeansGaveUp(reason) {
                 loadGaveUp = true
+            }
+            // `MainTabView` receives this same post and hands the failure down on the next
+            // render. Until then the state reads `.idle`, which would celebrate (#1409).
+            if context.isPrepareOnly, let reason,
+               ModelPreparationOutcome.loadFailed(state: modelManager.modelLoadState, reason: reason) {
+                return
             }
             checkForCompletion()
         }
@@ -170,6 +192,9 @@ struct ModelLoadingOverlay: View {
             activeContext = .keyboardColdStart
         }
         .onChange(of: currentModelState) { _, _ in
+            checkForCompletion()
+        }
+        .onChange(of: failure) { _, _ in
             checkForCompletion()
         }
         .onAppear {
@@ -228,6 +253,41 @@ struct ModelLoadingOverlay: View {
         // Every text block above is a fixed slot: a phase change swaps what is in it, so
         // the fade is the only movement, and nothing slides.
         .animation(.easeInOut(duration: 0.25), value: phase)
+    }
+
+    // MARK: - Failure (#1409)
+
+    /// What replaces the wait when the load failed: the reason, and the way out.
+    private func failureContent(_ failure: ModelPreparationFailure) -> some View {
+        VStack(spacing: 16) {
+            Image(systemName: "exclamationmark.triangle")
+                .font(.system(size: 48))
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            Text("The voice model could not be prepared.")
+                .font(.title2.weight(.bold))
+                .foregroundStyle(.primary)
+                .accessibilityAddTraits(.isHeader)
+            if let message = failure.message {
+                Text(verbatim: message)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("modelPreparation.failure")
+            }
+            Button {
+                isPresented = false
+            } label: {
+                Text("Close")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Color.dictusAccent)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("modelPreparation.close")
+        }
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, Metrics.horizontalPadding)
     }
 
     // MARK: - Cancel (issue #493)
@@ -623,6 +683,8 @@ struct ModelLoadingOverlay: View {
             hasSeenWorkPhase = true
             return
         }
+        // The load failed: the user closes the screen, after reading why (#1409).
+        guard failure == nil else { return }
         // The model is ready, but if we have never seen any actual work happen
         // yet, the parent likely just opened the overlay and the state will
         // imminently flip to `.downloading`. Keep the cover up.
