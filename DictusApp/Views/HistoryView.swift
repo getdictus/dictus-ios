@@ -43,6 +43,9 @@ struct HistoryView: View {
     /// one highlighted.
     var columnSelection: Binding<UUID?>?
 
+    /// The clock the column's headings follow. A test moves it past midnight.
+    var now: () -> Date = { Date() }
+
     /// A deletion that could not be written to disk (#1278): the row is still there, and
     /// the alert says why.
     @State private var deletionFailure: HistoryDeletionFailure?
@@ -52,6 +55,7 @@ struct HistoryView: View {
 
     /// The day the column's headings count from.
     @State private var today = Date()
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.historySearchRequested) private var searchRequested
 
     /// The records the query finds, newest first. Recomputed on every body pass,
@@ -195,9 +199,15 @@ struct HistoryView: View {
         .scrollContentBackground(.hidden)
         .modifier(HistorySearchField(isEnabled: true, query: $query))
         // The iPad's tab stays loaded overnight: "Today" must not still name yesterday (#1347).
+        // Midnight is heard only by a list on screen in a running app. An empty History has no
+        // list, and a suspended app hears nothing, so both also look at the clock on return.
         .onReceive(
             NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)
-        ) { _ in today = Date() }
+        ) { _ in today = now() }
+        .onAppear { today = now() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { today = now() }
+        }
         .overlay {
             if visibleRecords.isEmpty {
                 noResultsState
