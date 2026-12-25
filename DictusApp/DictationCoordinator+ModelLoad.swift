@@ -40,6 +40,10 @@ final class LaunchPreloadOutcome {
 
 extension DictationCoordinator {
 
+    /// A model load followed by the audio warm-up. It names the loaded model as soon as the
+    /// load is done, so an error thrown after that is the audio's (#486).
+    typealias ModelLoadWork = @MainActor (_ onModelLoaded: (String) -> Void) async throws -> String
+
     /// What an in-app record button should do with a tap, right now (#484).
     ///
     /// WHY the buttons ask this instead of calling and finding out: `startDictation` refuses a
@@ -81,7 +85,15 @@ extension DictationCoordinator {
     /// on 2026-08-27 a cold launch preload of turbo_632MB took 202s and COMPLETED. This
     /// deadline is not guarding against a compile that never returns — it is guarding
     /// against the app having no way to know the difference.
-    func runLaunchPreload() async {
+    ///
+    /// `load` is the work under the deadline. Only a test passes its own: a test host has no
+    /// model to load.
+    func runLaunchPreload(load: ModelLoadWork? = nil) async {
+        let load = load ?? { onModelLoaded in
+            try await self.loadActiveModelIntoMemory(
+                context: "init-preload", attemptLog: .beforeAudioWarmUp, onModelLoaded: onModelLoaded
+            )
+        }
         let modelName = defaults.string(forKey: SharedKeys.activeModel) ?? "openai_whisper-small"
         let deadlineSeconds = ModelInfo.preloadDeadlineSeconds(for: modelName)
         let outcome = LaunchPreloadOutcome()
@@ -139,10 +151,7 @@ extension DictationCoordinator {
         // The load arm. The same work as before; the only new thing is that it has to
         // claim the outcome before publishing it, because the deadline may have won.
         do {
-            let loadedName = try await loadActiveModelIntoMemory(
-                context: "init-preload",
-                attemptLog: .beforeAudioWarmUp
-            )
+            let loadedName = try await load { _ in }
             PersistentLog.log(.appWhisperKitLoaded(modelName: loadedName))
             deadlineArm.cancel()
 
@@ -269,7 +278,7 @@ extension DictationCoordinator {
             _ = try await loadActiveModelIntoMemory(
                 context: "didBecomeActive",
                 attemptLog: .beforeModelLoad,
-                onModelLoaded: {
+                onModelLoaded: { _ in
                     modelIsLoaded = true
                     // Claim before publishing, as the launch preload does: this warm-up can be
                     // abandoned mid-flight too, and `.ready` would then announce an engine that

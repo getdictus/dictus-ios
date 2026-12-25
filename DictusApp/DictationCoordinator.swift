@@ -347,11 +347,11 @@ class DictationCoordinator: ObservableObject {
     /// `onModelLoaded` runs once the model is loaded, before the audio warm-up, whose error
     /// says nothing about the model (#486).
     func loadActiveModelIntoMemory(
-        context: String, attemptLog: WarmUpAttemptPosition, onModelLoaded: () -> Void = {}
+        context: String, attemptLog: WarmUpAttemptPosition, onModelLoaded: (String) -> Void
     ) async throws -> String {
         if attemptLog == .beforeModelLoad { PersistentLog.log(.engineWarmUpAttempt(context: context)) }
         try await ensureEngineReady()
-        onModelLoaded()
+        onModelLoaded(currentModelName ?? "unknown")
         if attemptLog == .beforeAudioWarmUp { PersistentLog.log(.engineWarmUpAttempt(context: context)) }
         try audioEngine.warmUp()
         return currentModelName ?? "unknown"

@@ -1,5 +1,6 @@
 // DictusAppTests/KeyboardPreparationLoadTests.swift
 // A preparation asked for by the keyboard starts the load it waits for, and says when it fails (#1409).
+import Combine
 import SwiftUI
 import XCTest
 @testable import DictusCore
@@ -16,6 +17,7 @@ final class KeyboardPreparationLoadTests: XCTestCase {
     private static let modelID = "openai_whisper-small"
     private static let loadStarted = "from=idle to=loading reason=selectModel-proactive"
     private static let loadFailed = "context=selectModel-proactive"
+    private static let launchWarmUpFailed = "engineWarmUpFailed context=init-preload"
     private static let audioFailed = "engineWarmUpFailed context=didBecomeActive"
     /// `SimulatedAudioServerReset`: every audio session activation fails while it is set.
     private static let audioFailureKey = "debugSimulateAudioServerResetMs"
@@ -59,7 +61,10 @@ final class KeyboardPreparationLoadTests: XCTestCase {
         window?.isHidden = true
         window = nil
         UserDefaults.standard.removeObject(forKey: Self.audioFailureKey)
-        if isPrepared { coordinator.setModelLoadState(.idle, reason: "test") }
+        if isPrepared {
+            coordinator.abandonedModel = nil
+            coordinator.setModelLoadState(.idle, reason: "test")
+        }
         // Before the screen closes: the tabs read these again when they come back.
         for (key, value) in Self.keys.map({ ($0, stored[$0]) }) { AppGroup.defaults.set(value, forKey: key) }
         if isPrepared {
@@ -181,6 +186,56 @@ final class KeyboardPreparationLoadTests: XCTestCase {
 
         XCTAssertEqual(coordinator.modelLoadState, .ready)
         XCTAssertEqual(lines(containing: Self.audioFailed).count, 1)
+    }
+
+    // MARK: - The launch (#486)
+
+    /// Dictus was closed and the keyboard's mic opened it during a call: the model loads, then
+    /// the audio engine refuses to start.
+    func testAnAudioFailureAtLaunchLeavesTheModelReady() async throws {
+        let root = try await showMainTabView()
+
+        await coordinator.runLaunchPreload { onModelLoaded in
+            self.requestPreparation()
+            try await self.waitUntil("the screen is up") { Self.tabs(in: root) == nil }
+            onModelLoaded(Self.modelID)
+            throw AudioEngineError.phoneCallActive(evidence: "test")
+        }
+
+        XCTAssertEqual(coordinator.modelLoadState, .ready)
+        XCTAssertEqual(lines(containing: Self.launchWarmUpFailed).count, 1)
+        XCTAssertEqual(lines(containing: "reason=init-preload-failed").count, 0)
+        try await waitUntil("the screen closes itself") { Self.tabs(in: root) != nil }
+    }
+
+    /// The deadline (#428) gives up first, then the load lands and publishes its engine.
+    func testAnAudioFailureAfterTheLaunchDeadlineLeavesTheModelReady() async throws {
+        await coordinator.runLaunchPreload { onModelLoaded in
+            // What the deadline writes.
+            self.coordinator.modelLoadEpoch += 1
+            self.coordinator.abandonedModel = Self.modelID
+            self.coordinator.setModelLoadState(.idle, reason: ModelPreparationOutcome.deadlineExpiredReason)
+            onModelLoaded(Self.modelID)
+            throw AudioEngineError.phoneCallActive(evidence: "test")
+        }
+
+        XCTAssertEqual(coordinator.modelLoadState, .ready)
+        XCTAssertNil(coordinator.abandonedModel)
+        XCTAssertEqual(lines(containing: Self.launchWarmUpFailed).count, 1)
+    }
+
+    func testALaunchLoadThatFailsIsStillAFailure() async throws {
+        var message: String?
+        let observer = NotificationCenter.default.publisher(for: .dictusModelLoadStateChanged)
+            .sink { message = $0.userInfo?["message"] as? String }
+        defer { observer.cancel() }
+
+        await coordinator.runLaunchPreload()
+
+        XCTAssertEqual(coordinator.modelLoadState, .idle)
+        XCTAssertEqual(message, Self.notInstalled)
+        XCTAssertEqual(lines(containing: "reason=init-preload-failed").count, 1)
+        XCTAssertEqual(lines(containing: Self.launchWarmUpFailed).count, 1)
     }
 
     private func failAudioSession() {
