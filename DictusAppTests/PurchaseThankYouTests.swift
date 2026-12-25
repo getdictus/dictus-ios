@@ -1,6 +1,7 @@
 // DictusAppTests/PurchaseThankYouTests.swift
 import XCTest
 import Combine
+import DictusCore
 @testable import DictusApp
 
 /// Two paywalls on screen observe the same purchase (#1351): the iPad's Dictus Pro page
