@@ -397,6 +397,76 @@ final class KeyGridWidthTests: XCTestCase {
         }
     }
 
+    /// The docked iPad's accents open in Apple's places, the middle one of the lower row selected
+    /// (#1387). The held letter is the second key, « e » : ę ê **é** è ë under ē ė.
+    func testAnAccentHoldOnADockedIPad() throws {
+        try useIPad()
+        // Moves are from the middle of the key.
+        let lifts: [(name: String, move: (_ key: CGRect) -> CGVector, types: String)] = [
+            ("in place", { _ in .zero }, "é"),
+            ("a tremble", { _ in CGVector(dx: 6, dy: -6) }, "é"),
+            ("20 pt down", { _ in CGVector(dx: 0, dy: 20) }, "é"),
+            ("30 pt down", { _ in CGVector(dx: 0, dy: 30) }, "e"),
+            ("beside the key", { key in CGVector(dx: key.width, dy: 0) }, "e"),
+            // The key is by the left edge, so its menu opens to the right: « ê » is over the key,
+            // « ę » over the one before. 40 pt above the key is within an option's height of them.
+            ("up", { key in CGVector(dx: 0, dy: -key.height / 2 - 40) }, "ê"),
+            ("up and left", { key in CGVector(dx: -key.width, dy: -key.height / 2 - 40) }, "ę")
+        ]
+        for lift in lifts {
+            XCTAssertEqual(try lettersTyped(holding: 1, page: .normal, move: lift.move), [lift.types], lift.name)
+        }
+        XCTAssertEqual(try lettersTyped(holding: 1, page: .capslock) { _ in .zero }, ["É"])
+        XCTAssertEqual(try lettersTyped(holding: 2, page: .normal) { _ in .zero }, ["y"], "one accent: none selected")
+        XCTAssertEqual(try lettersTyped(holding: 3, page: .normal) { _ in .zero }, ["b"], "not measured")
+    }
+
+    /// The same hold on the iPhone, and on an iPad's floating keyboard, whose menu is the iPhone's.
+    func testAnAccentHoldElsewhereTypesTheLetter() throws {
+        for (model, idiom, size) in [("iPhone18,3", UIUserInterfaceIdiom.phone, docked), ("iPad16,3", .phone, CGSize(width: 320, height: 216))] {
+            try useDevice(model)
+            XCTAssertEqual(try lettersTyped(holding: 1, page: .normal, idiom: idiom, size: size) { _ in .zero }, ["e"], model)
+        }
+    }
+
+    /// Holds a key of the first row, moves the finger from its middle, and lifts.
+    private func lettersTyped(
+        holding item: Int, page: KeyboardPage, idiom: UIUserInterfaceIdiom = .pad, size: CGSize? = nil,
+        move: (_ key: CGRect) -> CGVector
+    ) throws -> [String] {
+        let typed = TypedKeys()
+        let rows = ["aeybcdfghi", "qslkjhgfdm", "wxvnnuotrz", "pp"]
+        let capitals = layout(rows.map { $0.uppercased() })
+        let lower = layout(rows)
+        let pages = KeyboardDefinition.Layout(
+            normal: lower.normal, shifted: capitals.normal, symbols1: lower.symbols1, symbols2: lower.symbols2)
+        let keyboard = makeKeyboard(
+            delegate: typed, rows: rows, padLayout: pages, longPress: ["e": ["é", "è"], "y": ["ÿ"], "b": ["ḃ"]])
+        keyboard.traitOverrides.userInterfaceIdiom = idiom
+        let window = try show(keyboard, size: size ?? docked)
+        defer { window.isHidden = true }
+        // The menu stays inside the view around the keyboard, and the iPhone's screen is too narrow.
+        let screen = UIView(frame: CGRect(origin: .zero, size: CGSize(width: docked.width, height: 800)))
+        keyboard.superview?.addSubview(screen)
+        screen.addSubview(keyboard)
+        keyboard.page = page
+        keyboard.update()
+        nextMainQueueTurn()
+        keyboard.layoutIfNeeded()
+        let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
+        let frame = try XCTUnwrap(keys.layoutAttributesForItem(at: IndexPath(item: item, section: 0))?.frame)
+        let touch = FixedTouch(at: CGPoint(x: frame.midX, y: frame.midY))
+        keyboard.touchesBegan([touch], with: nil)
+        keyboard.touchesFoundLongpress(FixedHold(at: touch.point))
+        keyboard.layoutIfNeeded()
+        let by = move(frame)
+        touch.point.x += by.dx
+        touch.point.y += by.dy
+        keyboard.touchesMoved([touch], with: nil)
+        keyboard.touchesEnded([touch], with: nil)
+        return typed.letters
+    }
+
     private func showInAnIPhoneApp(_ keyboard: GiellaKeyboardView) throws {
         keyboard.traitOverrides.userInterfaceIdiom = .phone
         let window = try show(keyboard, size: docked)

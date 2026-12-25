@@ -367,6 +367,12 @@ class LongPressOverlayController: NSObject,
     /// Dictus (#1354): the option a finger that stays on the held key types, when it is not the
     /// key's own letter (« · » held on the iPad's « - »). Nil for every other popup.
     private let restingOption: KeyDefinition?
+    /// The options as drawn, top row first.
+    let rows: [[KeyDefinition]]
+    /// Dictus (#1387): set for a docked iPad's accent menu, whose rows are Apple's. How far below
+    /// the held key's middle the finger lets go of the menu.
+    private let padDropToLetter: CGFloat?
+    var isPadAccentMenu: Bool { padDropToLetter != nil }
 
     private var baselinePoint: CGPoint?
     private var collectionView: UICollectionView?
@@ -389,11 +395,31 @@ class LongPressOverlayController: NSObject,
         self.restingOption = restingOption
         self.theme = theme
         self.longpressValues = longpressValues
+        padDropToLetter = nil
+        // Split in two when too many for one row, the longer half on top.
+        let half = longpressValues.count > theme.popupLongpressKeysPerRow ? (longpressValues.count + 1) / 2 : longpressValues.count
+        rows = [Array(longpressValues[..<half]), Array(longpressValues[half...])].filter { !$0.isEmpty }
+        labelFont = Self.labelFont(page: page, theme: theme)
+    }
+
+    /// The accent menu of a docked iPad (#1387).
+    init(key: KeyDefinition, page: KeyboardPage, theme: Theme, padMenu: PadAccentMenu, dropToLetter: CGFloat) {
+        func option(_ accent: String) -> KeyDefinition { KeyDefinition(type: .input(key: accent, alternate: nil)) }
+        self.key = key
+        self.theme = theme
+        rows = padMenu.rows.map { $0.map(option) }
+        longpressValues = rows.flatMap { $0 }
+        restingOption = padMenu.preselected.map(option)
+        padDropToLetter = dropToLetter
+        labelFont = Self.labelFont(page: page, theme: theme)
+    }
+
+    private static func labelFont(page: KeyboardPage, theme: Theme) -> UIFont {
         switch page {
         case .normal:
-            labelFont = theme.popupLongpressLowerKeyFont
+            return theme.popupLongpressLowerKeyFont
         default:
-            labelFont = theme.popupLongpressCapitalKeyFont
+            return theme.popupLongpressCapitalKeyFont
         }
     }
 
@@ -518,10 +544,15 @@ class LongPressOverlayController: NSObject,
         guard let wholeView = superView else { return }
         guard let collectionView = self.collectionView else { return }
 
+        if let padDropToLetter {
+            selectedKey = padOption(at: fingerPoint, dropToLetter: padDropToLetter, cellSize: cellSize, view: collectionView, parentView: wholeView)
+            return
+        }
+
         let point = longPressTouchPoint(at: point, cellSize: cellSize, view: collectionView, parentView: wholeView)
 
         if let indexPath = collectionView.indexPathForItem(at: point) {
-            selectedKey = longpressValues[indexPath.row + Int(ceil(Double(longpressValues.count) / 2.0)) * indexPath.section]
+            selectedKey = rows[indexPath.section][indexPath.row]
         } else if let heldLetterOption, keepsHeldLetter(at: fingerPoint) {
             selectedKey = heldLetterOption
         } else {
@@ -529,15 +560,35 @@ class LongPressOverlayController: NSObject,
         }
     }
 
+    /// What a docked iPad's accent menu types where the finger is (#1387): the preselected accent
+    /// while it stays on the held key, the accent it slid to, or nil for the plain letter once
+    /// it is beside the key, or low enough under its middle.
+    private func padOption(
+        at finger: CGPoint, dropToLetter: CGFloat, cellSize: CGSize, view: UICollectionView, parentView: UIView
+    ) -> KeyDefinition? {
+        // The menu's reach covers the top of the key. A finger that only trembles there has
+        // not slid to the accent above it, which is another one when the menu is off center.
+        if let start = baselinePoint, hypot(finger.x - start.x, finger.y - start.y) <= TrackpadCursor.holdSlop {
+            return restingOption
+        }
+        if view.frame.insetBy(dx: -cellSize.width, dy: -cellSize.height).contains(parentView.convert(finger, to: view.superview)) {
+            let point = parentView.convert(finger, to: view)
+            let row = rows[min(max(Int(point.y / cellSize.height), 0), rows.count - 1)]
+            let left = (view.bounds.width - CGFloat(row.count) * cellSize.width) / 2
+            return row[min(max(Int((point.x - left) / cellSize.width), 0), row.count - 1)]
+        }
+        guard let held = delegate?.longpressHeldKeyFrame(),
+              (held.minX...held.maxX).contains(finger.x),
+              (held.minY..<held.midY + dropToLetter).contains(finger.y) else { return nil }
+        return restingOption
+    }
+
     func numberOfSections(in _: UICollectionView) -> Int {
-        return longpressValues.count > theme.popupLongpressKeysPerRow ? 2 : 1
+        return rows.count
     }
 
     func collectionView(_: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        if longpressValues.count > theme.popupLongpressKeysPerRow {
-            return section == 0 ? Int(ceil(Double(longpressValues.count) / 2.0)) : Int(floor(Double(longpressValues.count) / 2.0))
-        }
-        return longpressValues.count
+        return rows[section].count
     }
 
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
@@ -546,7 +597,7 @@ class LongPressOverlayController: NSObject,
             fatalError("Unable to cast to LongpressKeyCell")
         }
         cell.configure(theme: theme)
-        let key = longpressValues[indexPath.row + Int(ceil(Double(longpressValues.count) / 2.0)) * indexPath.section]
+        let key = rows[indexPath.section][indexPath.row]
 
         // Font scaled to match the reduced longpressKeySize height (#69).
         cell.label.font = labelFont.withSize(labelFont.pointSize * 0.8)
@@ -594,9 +645,14 @@ class LongPressOverlayController: NSObject,
 
     func collectionView(_ collectionView: UICollectionView,
                         layout _: UICollectionViewLayout,
-                        insetForSectionAt _: Int) -> UIEdgeInsets {
+                        insetForSectionAt section: Int) -> UIEdgeInsets {
         let cellSize = delegate?.longpressKeySize() ?? CGSize(width: 20.0, height: 30.0)
         let cellWidth = cellSize.width
+        if isPadAccentMenu {
+            // Each row is centered, as Apple's. Rounded down, or its last accent could wrap.
+            let side = max(0, floor((collectionView.bounds.width - CGFloat(rows[section].count) * cellWidth) / 2))
+            return UIEdgeInsets(top: 0, left: side, bottom: 0, right: side)
+        }
         let numberOfCells = CGFloat(longpressValues.count)
 
         guard numberOfCells <= 1 else { return .zero }

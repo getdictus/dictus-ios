@@ -624,23 +624,10 @@ final internal class GiellaKeyboardView: UIView,
         contentView.fill(superview: overlayContentView)
 
         if activeKey != nil,
-            let longpressValues = (self.longpressController as? LongPressOverlayController)?.longpressValues {
-            let count = longpressValues.count
-
-            let widthConstant: CGFloat
-            if count > theme.popupLongpressKeysPerRow {
-                widthConstant = longpressKeySize().width * ceil(CGFloat(count) / 2.0) + theme.keyHorizontalMargin
-            } else {
-                widthConstant = longpressKeySize().width * CGFloat(count) + theme.keyHorizontalMargin
-            }
-
-            let heightConstant: CGFloat
-
-            if count > theme.popupLongpressKeysPerRow {
-                heightConstant = longpressKeySize().height * 2
-            } else {
-                heightConstant = longpressKeySize().height
-            }
+            let rows = (self.longpressController as? LongPressOverlayController)?.rows {
+            let count = rows.map(\.count).max() ?? 0
+            let widthConstant = longpressKeySize().width * CGFloat(count) + theme.keyHorizontalMargin
+            let heightConstant = longpressKeySize().height * CGFloat(rows.count)
 
             contentView.widthAnchor.constraint(equalToConstant: widthConstant).enable(priority: .required)
             contentView.heightAnchor.constraint(equalToConstant: heightConstant).enable(priority: .required)
@@ -652,12 +639,13 @@ final internal class GiellaKeyboardView: UIView,
     }
 
     func longpressDidCancel() {
+        let isPadAccentMenu = (longpressController as? LongPressOverlayController)?.isPadAccentMenu == true
         longpressController = nil
         currentlyLongpressedKey = nil
         collectionView.alpha = 1.0
         // Dictus (#1354): an iPhone-only app on a docked iPad draws the iPad's rows too, so a symbol
         // hold falls back on its key there as well. An accent hold still types nothing there.
-        if let activeKey = activeKey, shouldUseiPadLayout || isPadSymbolHold(activeKey.key) {
+        if let activeKey = activeKey, shouldUseiPadLayout || isPadAccentMenu || isPadSymbolHold(activeKey.key) {
             switch activeKey.key.type {
             case .spacebar(name: _):
                 break
@@ -1595,6 +1583,14 @@ final internal class GiellaKeyboardView: UIView,
             guard typedOnLanding.allowsHold(on: key.type) else { return }
             currentlyLongpressedKey = key
             switch key.type {
+            case let .input(string, _) where padAccentMenu(for: string, row: indexPath.section) != nil:
+                guard longpressGestureRecognizer.state == .began,
+                      let menu = padAccentMenu(for: string, row: indexPath.section), !menu.rows.isEmpty else { break }
+                let longpressController = LongPressOverlayController(
+                    key: key, page: shownPage, theme: theme, padMenu: menu, dropToLetter: PadAccentMenu.dropToLetter(padSize))
+                longpressController.delegate = self
+                self.longpressController = longpressController
+                longpressController.touchesBegan(longpressGestureRecognizer.location(in: collectionView))
             case let .input(string, alternate):
                 // The 13" iPad's « - _ » key is flicked: only the plain « - » holds « · » (#1355).
                 guard alternate == nil || padSymbolHolds(for: string) == nil,
@@ -1713,11 +1709,32 @@ final internal class GiellaKeyboardView: UIView,
         }
     }
 
+    private var padSize: PadKeyboardSize {
+        DeviceContext.current.padScreenSize.map(PadKeyboardSize.forScreen) ?? .mini
+    }
+
+    /// Dictus (#1387): the docked iPad's accents open in Apple's places. An iPhone-only app keeps
+    /// the iPhone's menu: Apple's was not measured there.
+    private var usesPadAccentMenus: Bool {
+        drawsPadRows && traitCollection.userInterfaceIdiom == .pad
+    }
+
+    /// Nil off the docked iPad and for a key without a measured menu, which keeps its own (`longpressKeys`).
+    private func padAccentMenu(for key: String, row: Int) -> PadAccentMenu? {
+        guard usesPadAccentMenus, let language = SupportedLanguage(rawValue: definition.locale) else { return nil }
+        let keysDrawn = currentPage.joined().compactMap { drawn -> String? in
+            guard case let .input(character, _) = drawn.type else { return nil }
+            return character
+        }
+        // Over the first row of keys there is only the toolbar's height.
+        return PadAccentMenu.menu(
+            for: key, language: language, size: padSize, keysDrawn: Set(keysDrawn), rowsThatFit: row == 0 ? 2 : 3)
+    }
+
     /// Dictus (#1354): the docked iPad's rows hold a symbol the iPhone's have a key for.
     private func padSymbolHolds(for key: String) -> [String]? {
         guard drawsPadRows else { return nil }
-        let size = DeviceContext.current.padScreenSize.map(PadKeyboardSize.forScreen) ?? .mini
-        return PadKeyRows.symbolHolds(key, size: size, onSymbolPage: shownPage == .symbols1 || shownPage == .symbols2)
+        return PadKeyRows.symbolHolds(key, size: padSize, onSymbolPage: shownPage == .symbols1 || shownPage == .symbols2)
     }
 
     private func isPadSymbolHold(_ key: KeyDefinition) -> Bool {
