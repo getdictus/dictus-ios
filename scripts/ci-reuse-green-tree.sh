@@ -9,13 +9,11 @@
 #   scripts/ci-reuse-green-tree.sh <commit> [ref] [before] [now]
 #     ref      the pushed ref, default refs/heads/develop
 #     before   develop's commit before the push, default the commit's first parent
-#     now      the time of the decision, like 2026-12-24T19:30:00Z, default the clock
+#     now      the time of the decision, like 2026-12-24T19:30:00Z, default the clock when
+#              the last check is made
 #
 # The last line is "reuse: ..." or "mac: ...". In ci.yml, "reuse" also writes the job
 # outputs. The exit code is always 0: any error, or any doubt, is "mac".
-#
-# The cache check is the last one, so on an old commit "mac: no SwiftPM cache" means that
-# everything else passed.
 #
 # Written for bash 3.2 (macOS) and the ubuntu runner. Needs git, gh, jq and openssl.
 set -euo pipefail
@@ -38,10 +36,28 @@ mac() { VERDICT="mac: $*"; exit 0; }
 COMMIT=$(git rev-parse --verify "${1:?commit}^{commit}")
 REF="${2:-$DEVELOP}"
 BEFORE="${3:-$COMMIT^1}"
-NOW="${4:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
+NOW="${4:-}"
+clock() { echo "${NOW:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"; }
 echo "commit $COMMIT, pushed to $REF"
 
 [ "$REF" = "$DEVELOP" ] || mac "only a push to develop can reuse a run"
+# The first attempt may have been red on a Mac, and the API then only shows the new one.
+[ "${GITHUB_RUN_ATTEMPT:-1}" -eq 1 ] || mac "this run was started again by hand"
+
+# ios_job RUN: the iOS job of the run's latest attempt, as "<end> <status>/<conclusion>",
+# "reused" for a green one on ubuntu, "ubuntu" for the red guard, "unknown" for another
+# machine, nothing without the job. The end sorts as text; a job still going sorts last.
+# Jobs are compared by their own end, never by their run's id or date: an old run started
+# again keeps both, and its new result is the most recent one.
+ios_job() {
+  gh api "repos/$REPO/actions/runs/$1/jobs?filter=latest&per_page=100" \
+    | jq -r --arg job "$IOS_JOB" --arg label "$MAC_LABEL" '
+      .jobs[] | select(.name == $job)
+      | if .labels | index($label) then
+          (if .status == "completed" then .completed_at | fromdate | todate else "9999" end) + " \(.status)/\(.conclusion)"
+        elif .labels | index("ubuntu-latest") then (if .conclusion == "success" then "reused" else "ubuntu" end)
+        else "unknown" end'
+}
 
 # --- Same files as the pull request head? The pushed commit itself is compared, so a
 # commit added after the merge in the same push goes to the Mac.
@@ -76,52 +92,25 @@ done
 [ -n "$PR" ] || mac "no merged pull request of this repository for this commit"
 echo "pull request #$PR"
 
-# --- Its newest run on a Mac must be green. The red guard of a pull request push has the
-# same job name, on ubuntu: it tested nothing, so it is passed over.
+# --- Its most recent iOS job on a Mac must be green. The red guard of a pull request push
+# has the same job name, on ubuntu: it tested nothing, so it is passed over.
 RUNS=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?event=pull_request&head_sha=$HEAD_SHA&per_page=100" \
   | jq -r --arg repo "$REPO" --arg h "$HEAD_SHA" '
-    [.workflow_runs[] | select(.event == "pull_request" and .head_sha == $h
-       and .path == ".github/workflows/ci.yml" and .head_repository.full_name == $repo)]
-    | sort_by(.created_at) | reverse | .[].id')
+    .workflow_runs[] | select(.event == "pull_request" and .head_sha == $h
+      and .path == ".github/workflows/ci.yml" and .head_repository.full_name == $repo) | .id')
 RUN=""
+LAST=""
 for id in $RUNS; do
-  # filter=latest: the latest attempt of the run.
-  JOB=$(gh api "repos/$REPO/actions/runs/$id/jobs?filter=latest&per_page=100" \
-    | jq -r --arg job "$IOS_JOB" --arg label "$MAC_LABEL" '
-      .jobs[] | select(.name == $job and (.labels | index($label))) | "\(.status)/\(.conclusion)"')
-  echo "run $id, iOS job on a Mac: ${JOB:-none}"
-  if [ -n "$JOB" ]; then RUN=$id; break; fi
+  JOB=$(ios_job "$id")
+  echo "run $id, iOS job: ${JOB:-none}"
+  case "$JOB" in
+    ubuntu|"") ;;
+    [0-9]*) if [[ "$JOB" > "$LAST" ]]; then LAST=$JOB; RUN=$id; fi ;;
+    *) mac "the iOS job of run $id is on an unexpected machine ($JOB)" ;;
+  esac
 done
 [ -n "$RUN" ] || mac "the iOS job never ran on a Mac for $HEAD_SHA"
-[ "$JOB" = "completed/success" ] || mac "the iOS job of run $RUN is $JOB"
-
-# --- develop itself must have been green on a Mac less than 24 hours ago, so that a problem
-# the tree does not show (runner image, package versions) is seen within a day. Going back
-# from the run of this commit, the first iOS job with the Mac label decides. A reused job
-# is on ubuntu: it is passed over, or reuse would keep extending its own 24 hours. A run
-# with neither is not understood, so it is the Mac.
-EARLIER=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=develop&event=push&per_page=100" \
-  | jq -r --arg c "$COMMIT" '
-    ([.workflow_runs[] | select(.head_sha == $c) | .id] | max) as $own
-    | if $own == null then error("the run of this commit is not in the list") else . end
-    | [.workflow_runs[] | select(.id < $own) | .id] | sort | reverse | .[]')
-LAST=""
-for id in $EARLIER; do
-  JOB=$(gh api "repos/$REPO/actions/runs/$id/jobs?filter=latest&per_page=100" \
-    | jq -r --arg job "$IOS_JOB" --arg label "$MAC_LABEL" --arg now "$NOW" --argjson hours "$MAX_AGE_HOURS" '
-      .jobs[] | select(.name == $job)
-      | if (.labels | index("ubuntu-latest")) and .conclusion == "success" then "reused"
-        elif (.labels | index($label)) | not then "unknown machine"
-        elif .status != "completed" or .conclusion != "success" then "\(.status)/\(.conclusion)"
-        elif ($now | fromdate) - (.completed_at | fromdate) < $hours * 3600 then "green, ended \(.completed_at)"
-        else "too old, ended \(.completed_at)" end')
-  echo "develop run $id, iOS job: ${JOB:-none}"
-  if [ "$JOB" != "reused" ]; then LAST=$JOB; break; fi
-done
-case "$LAST" in
-  "green, "*) ;;
-  *) mac "develop's last iOS job on a Mac is not a green one of the last $MAX_AGE_HOURS hours (${LAST:-none found})" ;;
-esac
+[ "${LAST#* }" = "completed/success" ] || mac "the iOS job of run $RUN is ${LAST#* }"
 
 # --- Pull requests can only read their own SwiftPM cache and develop's, and only a run on
 # develop writes the latter. The name is the one of "Build: Cache SwiftPM" in ci.yml:
@@ -135,6 +124,39 @@ CACHE="spm-fa015-macOS-$HASH"
 CACHES=$(gh api "repos/$REPO/actions/caches?ref=$DEVELOP&key=$CACHE" --jq .total_count)
 echo "SwiftPM cache $CACHE on develop: $CACHES"
 [ "$CACHES" -gt 0 ] || mac "no SwiftPM cache with this key on develop"
+
+# --- develop itself must have been green on a Mac less than 24 hours ago, so that a problem
+# the tree does not show (runner image, package versions) is seen within a day. Its iOS job
+# with the Mac label that ended last decides. A reused job is on ubuntu: it is passed over,
+# or reuse would keep extending its own 24 hours. Anything else is not understood, so it is
+# the Mac.
+# GitHub can start a run again for 30 days, so those are listed. A job ends before its run
+# is last updated: from the last updated run back, the search stops at the first run last
+# updated before the end already found.
+SINCE=$(jq -rn --arg now "$(clock)" '($now | fromdate) - 31 * 86400 | todate')
+EARLIER=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=develop&event=push&per_page=100&created=%3E%3D$SINCE" --paginate \
+  | jq -rs --arg c "$COMMIT" '
+    map(.workflow_runs[]) | (map(select(.head_sha == $c) | .id) | max) as $own
+    | if $own == null then error("the run of this commit is not in the list") else . end
+    | map(select(.id < $own)) | sort_by(.updated_at) | reverse
+    | .[] | "\(.updated_at)/\(.id)"')
+LAST=""
+for run in $EARLIER; do
+  if [[ "${run%/*}" < "${LAST%% *}" ]]; then break; fi
+  JOB=$(ios_job "${run#*/}")
+  echo "develop run ${run#*/}, iOS job: ${JOB:-none}"
+  case "$JOB" in
+    reused) ;;
+    [0-9]*) if [[ "$JOB" > "$LAST" ]]; then LAST=$JOB; fi ;;
+    *) mac "the iOS job of develop run ${run#*/} is not understood (${JOB:-none})" ;;
+  esac
+done
+[ -n "$LAST" ] || mac "develop has no iOS job on a Mac in the last 30 days"
+[ "${LAST#* }" = "completed/success" ] || mac "develop's last iOS job on a Mac is ${LAST#* }"
+# The clock is read here and nothing is left to wait for after it.
+FRESH=$(jq -rn --arg now "$(clock)" --arg end "${LAST%% *}" --argjson hours "$MAX_AGE_HOURS" \
+  '($now | fromdate) - ($end | fromdate) < $hours * 3600')
+[ "$FRESH" = true ] || mac "develop's last green iOS job on a Mac ended ${LAST%% *}, over $MAX_AGE_HOURS hours ago"
 
 RUN_URL="https://github.com/$REPO/actions/runs/$RUN"
 if [ -n "${GITHUB_OUTPUT:-}" ]; then
