@@ -10,6 +10,8 @@ struct DeviceContext {
     static let current = DeviceContext()
     let isLandscape = false
     let isPad = false
+    let isHardwareIPad = false
+    let padScreenSize: CGSize? = nil
     let isLargeIPad = false
     let hasSensorHousing = true
 

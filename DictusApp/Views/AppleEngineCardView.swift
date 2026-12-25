@@ -88,7 +88,7 @@ struct AppleEngineCardView: View {
     private var content: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
-                Text("Apple (on-device)", comment: "Models screen: name of Apple's speech recognition as an engine the user can pick.")
+                Text(Self.name)
                     .font(.dictusSubheading)
                 Text(SpeechEngine.apple.rawValue)
                     .font(.caption2.bold())
@@ -99,8 +99,7 @@ struct AppleEngineCardView: View {
                     .cornerRadius(4)
             }
 
-            Text("Apple's speech recognition, built into iOS. Dictus downloads nothing.",
-                 comment: "Models screen: description of the Apple engine card.")
+            Text(Self.summary)
                 .font(.dictusCaption)
                 .foregroundStyle(.secondary)
 
@@ -154,13 +153,30 @@ struct AppleEngineCardView: View {
             .foregroundStyle(.orange)
         case .needsAsset, .ready:
             Label {
-                Text("No download in Dictus", comment: "Apple engine card: where the size of a downloadable model is shown.")
+                Text(Self.noDownload)
             } icon: {
                 Image(systemName: "iphone")
             }
             .font(.dictusCaption)
             .foregroundStyle(.secondary)
         }
+    }
+
+    // MARK: - Texts, shared with the comparison sheet (`ModelComparisonView`)
+
+    static var name: String {
+        String(localized: "Apple (on-device)",
+               comment: "Models screen: name of Apple's speech recognition as an engine the user can pick.")
+    }
+
+    static var summary: String {
+        String(localized: "Apple's speech recognition, built into iOS. Dictus downloads nothing.",
+               comment: "Models screen: description of the Apple engine card.")
+    }
+
+    static var noDownload: String {
+        String(localized: "No download in Dictus",
+               comment: "Apple engine card: where the size of a downloadable model is shown.")
     }
 
     /// The one explanation line under a greyed card.
