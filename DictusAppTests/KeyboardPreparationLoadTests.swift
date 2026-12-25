@@ -127,6 +127,26 @@ final class KeyboardPreparationLoadTests: XCTestCase {
         try await assertTheScreenSays("The connection was lost.", thenCloses: root)
     }
 
+    /// The ready state holds for 1.5 s before the screen closes itself. A failure that lands in
+    /// that time keeps the screen up, and a later success still closes it.
+    func testAFailureDuringTheReadyStateStaysUntilALaterSuccess() async throws {
+        let root = try await showMainTabView()
+        coordinator.setModelLoadState(.ready, reason: "test")
+        requestPreparation()
+        try await waitUntil("the screen is up") { Self.tabs(in: root) == nil }
+        try await Task.sleep(for: .milliseconds(200))
+
+        coordinator.setModelLoadState(
+            .idle, reason: "test", failure: SpeechModelError.modelNotInstalled(identifier: Self.modelID)
+        )
+        try await assertTheScreenSays(Self.notInstalled, in: root)
+
+        coordinator.setModelLoadState(.loading, reason: "test")
+        try await Task.sleep(for: .milliseconds(200))
+        coordinator.setModelLoadState(.ready, reason: "test")
+        try await waitUntil("the success closes the screen") { Self.tabs(in: root) != nil }
+    }
+
     // MARK: - The app on screen
 
     private static let notInstalled = DictationFailureMessage.userFacing(
@@ -134,6 +154,13 @@ final class KeyboardPreparationLoadTests: XCTestCase {
     )
 
     private func assertTheScreenSays(_ reason: String, thenCloses root: UIViewController) async throws {
+        try await assertTheScreenSays(reason, in: root)
+        let close = try XCTUnwrap(Self.element("modelPreparation.close", in: root.view))
+        XCTAssertTrue(close.accessibilityActivate())
+        try await waitUntil("the tabs come back") { Self.tabs(in: root) != nil }
+    }
+
+    private func assertTheScreenSays(_ reason: String, in root: UIViewController) async throws {
         try await waitUntil("the reason is on screen") {
             Self.element("modelPreparation.failure", in: root.view) != nil
         }
@@ -141,10 +168,6 @@ final class KeyboardPreparationLoadTests: XCTestCase {
         try await Task.sleep(for: .seconds(2))
         XCTAssertEqual(Self.element("modelPreparation.failure", in: root.view)?.accessibilityLabel, reason)
         XCTAssertNil(Self.tabs(in: root), "the screen waits for the user")
-
-        let close = try XCTUnwrap(Self.element("modelPreparation.close", in: root.view))
-        XCTAssertTrue(close.accessibilityActivate())
-        try await waitUntil("the tabs come back") { Self.tabs(in: root) != nil }
     }
 
     /// What a `ModelManager` tells the others about the model.
