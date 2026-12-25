@@ -401,6 +401,10 @@ final class TrackpadPaceTests: XCTestCase {
         let points = [CGPoint(x: 25, y: 0), CGPoint(x: 50, y: 0)] + ups + ups.dropLast().reversed() + [CGPoint(x: 50, y: 0)]
         for (i, point) in points.enumerated() {
             Rows.move(&gesture, to: point, at: 0.7 + Double(i) / 120)
+            if i == 4 {
+                let halfDrift = 0.5 * (TrackpadCursor.slantDamping + TrackpadCursor.gain(speed: gesture.lastSpeed))
+                XCTAssertEqual(gesture.lastVerticalGain, halfDrift, accuracy: 0.001, "the move across 10 pt")
+            }
             if i >= 5 { XCTAssertGreaterThanOrEqual(gesture.lastVerticalGain, 1, "move \(i)") }
         }
     }
