@@ -26,6 +26,9 @@ final class KeyboardPreparationLoadTests: XCTestCase {
     private let coordinator = DictationCoordinator.shared
     private var stored: [String: Any] = [:]
     private var window: UIWindow?
+    /// Set once setUp has changed the app's state. A skipped test must not tell the app that
+    /// an installed model is gone.
+    private var isPrepared = false
 
     override func setUp() async throws {
         // First, because tearDown writes them back even when the lines below skip or fail.
@@ -46,14 +49,18 @@ final class KeyboardPreparationLoadTests: XCTestCase {
         coordinator.setModelLoadState(.idle, reason: "test")
         PersistentLog.fileURLOverrideForTesting = FileManager.default.temporaryDirectory
             .appendingPathComponent("KeyboardPreparationLoadTests-\(UUID().uuidString).log")
+        isPrepared = true
     }
 
     override func tearDown() async throws {
-        // A failed model closes the screen at once, here and in the host app's window.
-        postModelState("error")
-        // Let both screens see it before the state goes back to what it was.
-        try await Task.sleep(for: .milliseconds(500))
-        postModelState("notDownloaded")
+        if isPrepared {
+            coordinator.setModelLoadState(.idle, reason: "test")
+            // A failed model closes the screen at once, here and in the host app's window.
+            postModelState("error")
+            // Let both screens see it before the state goes back to what it was.
+            try await Task.sleep(for: .milliseconds(500))
+            postModelState("notDownloaded")
+        }
         window?.isHidden = true
         window = nil
         for (key, value) in Self.keys.map({ ($0, stored[$0]) }) { AppGroup.defaults.set(value, forKey: key) }
