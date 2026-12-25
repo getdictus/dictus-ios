@@ -1,0 +1,4 @@
+start | R:t 140-140 len=140 «amp de test.|»
+6 left 60, up 30, slow | R:t 62-62 len=140 «us longue qu|e la pre»
+tap: start of line 2 | R:t 25-25 len=140 «e du texte.⏎|Deuxième»
+7 straight down 30, slow | R:t 77-77 len=140 «a première.⏎|Troisièm»

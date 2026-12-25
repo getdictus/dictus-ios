@@ -1,0 +1,5 @@
+start | R:t 140-140 len=140 «amp de test.|»
+tap on « , » | R:t 141-141 len=141 «mp de test.,|»
+flick 40 pt down on « , » | R:t 142-142 len=142 «p de test.,?|»
+tap on « - » (.?123) | R:t 143-143 len=143 « de test.,?-|»
+hold « - », then lift | R:t 144-144 len=144 «de test.,?-·|»

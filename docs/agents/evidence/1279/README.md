@@ -111,7 +111,11 @@ trackpad move pace=apple t=750.0 dt=0.0 dx=0.0 dy=0.0 path=4 speed=600 gain=2.18
 
 `experiments-trackpad-apple-pace.png`: Réglages → Expériences, « Trackpad : vitesse d'Apple » on.
 
-`experiments-header-on-trackpad.png` (2026-12-18, PR head after the merge of #1302 and the review fixes): the switch is the page's first, under its header « Désactivées par défaut. Ces fonctions peuvent changer ou disparaître. »
+`experiments-header-on-trackpad.png` (2026-12-24, 443e8dd8, iPhone 17 simulator, iOS 26.5, Debug
+build), after « Disposition iPad » left the page (#1346): the switch is the page's first, under its
+header « Désactivées par défaut. Ces fonctions peuvent changer ou disparaître. » It starts off with
+nothing stored; one tap turns it on and stores 1. « Modèle de langue local » below it is Debug
+only. A Debug build does not prove that TestFlight lists the page.
 
 ## The final code (2026-12-22, fb93b6b5: develop 26fba91f merged, all review fixes)
 
@@ -129,6 +133,42 @@ move reads `pace=apple`), `gestures.sh`.
 
 The reviews' exact 120 Hz sequences are replayed in `TrackpadPaceTests`, not here: `axe` does not
 control the sampling.
+
+## iPhone and iPad, off then on (2026-12-25, 4f3b75e3: develop 904e7960 merged)
+
+Same `ProbeHost` field and gestures (`runs/2026-12-25/gestures.sh`), iOS 26.5 simulators: iPhone 17,
+and iPad mini (A17 Pro) upright with the docked keyboard of #1371. For each of `iphone/` and `ipad/`,
+`off` and `on`: a video, the carets, the keyboard's trace, a capture mid-drag. The trace reads
+`pace=hex` on every move with the switch off and `pace=apple` on every move with it on.
+
+| Gesture | iPhone off | iPhone on | iPad off | iPad on |
+| --- | --- | --- | --- | --- |
+| 1. 80 pt left with 8 pt of upward drift, in 0.08 s | 140 to 93, slips up a line | 140 to 119, stays on its line | 140 to 93, slips up a line | 140 to 119, stays on its line |
+| 2. 45 pt straight up | 93 to 40 | 119 to 76 | 93 to 16 | 119 to 48 |
+| 3. 80 pt right, in 0.08 s, from 25 | 39 | 46 | 39 | 47 |
+| 4. 60 pt left and 30 pt down, slow | 39 to 70, down | 46 to 73, down | 39 to 31, same line | 47 to 39, same line |
+| 5. 40 pt right, slow | 70 to 75 | 73 to 76 | 31 to 36 | 39 to 45 |
+| 6. 60 pt left and 30 pt up, slow, from 140 | not run | not run | 62, up two lines | 93, up one line |
+| 7. 30 pt straight down, from 25 | not run | not run | 77, down | 77, down |
+
+Gesture 4 on the iPad stays on its line with the switch off too, so it is not this pull request's.
+The likely reason, from the code: the keyboard takes a line to be about as wide as itself. On the
+iPad that is wider than this 370 pt field, so line 2 is one row there, and the line under it is not
+in the text the host has shown yet. develop goes to a line it does not know yet only on a move more
+vertical than sideways. Straight down (gesture 7) goes there.
+
+The iPad's symbols (`ipad/symbols.sh`, `symbols.txt`, `symbols.mp4`, `symbols.hold-dash.png`), typed
+one after the other at the end of the text:
+
+| Gesture | Written |
+| --- | --- |
+| tap on « , » | `,` |
+| flick 40 pt down on « , » | `?` |
+| tap on « - » (`.?123` page) | `-` |
+| hold « - », then lift | `·` |
+
+Not replayed here: PR #1282's seventh review (a short way back down after a move up), since
+`axe drag` goes in a straight line; `testAShortWayBackFromAMoveUpIsNotDamped` replays it.
 
 ## Harness
 

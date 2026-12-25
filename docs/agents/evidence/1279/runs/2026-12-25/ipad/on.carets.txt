@@ -1,0 +1,8 @@
+start | R:t 140-140 len=140 «amp de test.|»
+1 left 80, drift 8 up, fast | R:t 119-119 len=140 «ne, la derni|ère du c»
+2 straight up 45 | R:t 48-48 len=140 «gne, un peu |plus lon»
+tap: start of line 2 | R:t 25-25 len=140 «e du texte.⏎|Deuxième»
+3 right 80 flick | R:t 47-47 len=140 «igne, un peu| plus lo»
+4 left 60, down 30, slow | R:t 39-39 len=140 «uxième ligne|, un peu»
+5 right 40, slow (captured mid-drag) | R:t 45-45 len=140 « ligne, un p|eu plus »
+moves: apple=167 hex=0
