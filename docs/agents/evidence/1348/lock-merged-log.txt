@@ -1,0 +1,77 @@
+   0.000  ---- armed same
+   1.006  TAP Compare, mode same
+   1.006  load state -> loading
+   3.512  STATE lock=false requested=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   3.906  load state -> ready
+   7.325  load state -> loading
+   9.725  STATE lock=false requested=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+  10.122  load state -> ready
+  13.533  error reported
+  15.436  STATE lock=false requested=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   0.000  ---- armed same
+   0.990  TAP Compare, mode same
+   0.991  load state -> loading
+   3.519  STATE lock=false requested=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   3.912  load state -> ready
+   7.325  load state -> loading
+   9.743  STATE lock=false requested=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+  10.143  load state -> ready
+  13.556  error reported
+  15.454  STATE lock=false requested=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   0.000  ---- armed same
+   1.004  TAP Compare, mode same
+   1.004  load state -> loading
+   3.511  STATE lock=false requested=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   3.894  load state -> ready
+   7.331  load state -> loading
+   9.741  STATE lock=false requested=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+  10.125  load state -> ready
+  13.533  error reported
+  15.393  STATE lock=false requested=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+  -0.000  ---- armed same
+   0.998  TAP Compare, mode same
+   0.998  load state -> loading
+   3.513  STATE lock=false requested=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   3.885  load state -> ready
+   7.286  load state -> loading
+   9.655  STATE lock=false requested=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+  10.020  load state -> ready
+  13.425  error reported
+  15.337  STATE lock=false requested=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   0.000  ---- armed same
+   1.004  TAP Compare, mode same
+   1.004  load state -> loading
+   3.529  STATE lock=false requested=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   3.924  load state -> ready
+   7.342  load state -> loading
+   9.757  STATE lock=false requested=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+  10.139  load state -> ready
+  13.540  error reported
+  15.459  STATE lock=false requested=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   0.000  ---- armed errsame
+   1.027  TAP Compare, mode errsame
+   1.027  error reported
+   3.524  STATE lock=false requested=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   5.643  load state -> loading
+   8.009  STATE lock=false requested=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   8.363  load state -> ready
+  11.780  error reported
+  13.687  STATE lock=false requested=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   0.000  ---- armed errsame
+   0.997  TAP Compare, mode errsame
+   0.997  error reported
+   3.524  STATE lock=false requested=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   5.639  load state -> loading
+   8.040  STATE lock=false requested=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   8.437  load state -> ready
+  11.841  error reported
+  13.753  STATE lock=false requested=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   0.000  ---- armed errsame
+   0.985  TAP Compare, mode errsame
+   0.985  error reported
+   3.453  STATE lock=false requested=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
+   5.521  load state -> loading
+   7.936  STATE lock=false requested=false preparing=openai_whisper-small errorAsked=false presented=["PresentationHostingController<AnyView> style 5"]
+   8.333  load state -> ready
+  11.743  error reported
+  13.658  STATE lock=false requested=false preparing=nil errorAsked=true presented=["PlatformAlertController style 4"]
