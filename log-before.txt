@@ -1,0 +1,8 @@
+[2026-12-25T16:06:45Z] INFO    [model] <APP> modelLoadStateChanged from=loading to=idle reason=init-preload-failed
+[2026-12-25T16:06:45Z] INFO    [model] <APP> modelLoadStateChanged from=idle to=loading reason=didBecomeActive-warmup
+[2026-12-25T16:06:45Z] DEBUG   [keyboard] <APP> diagnosticProbe component=WhisperKitLoad instanceID=openai_whisper-small action=localModelMissing details=model not installed locally: openai_whisper-small
+[2026-12-25T16:06:45Z] WARNING [audio] <APP> engineWarmUpFailed context=didBecomeActive error=model not installed locally: openai_whisper-small
+[2026-12-25T16:06:45Z] INFO    [model] <APP> modelLoadStateChanged from=loading to=idle reason=didBecomeActive-failed
+[2026-12-25T16:07:33Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-25T16:07:33Z] WARNING [dictation] <KBD> dictationDeferred reason=keyboard opened Dictus for model preparation (cold-cache)
+[2026-12-25T16:07:33Z] WARNING [dictation] <APP> dictationDeferred reason=keyboard prepare-only URL

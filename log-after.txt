@@ -1,0 +1,15 @@
+[2026-12-25T16:11:59Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-25T16:11:59Z] WARNING [dictation] <KBD> dictationDeferred reason=keyboard opened Dictus for model preparation (cold-cache)
+[2026-12-25T16:11:59Z] INFO    [model] <APP> modelLoadStateChanged from=idle to=loading reason=selectModel-proactive
+[2026-12-25T16:11:59Z] WARNING [dictation] <APP> dictationDeferred reason=keyboard prepare-only URL
+[2026-12-25T16:11:59Z] DEBUG   [keyboard] <APP> diagnosticProbe component=WhisperKitLoad instanceID=openai_whisper-small action=localModelMissing details=model not installed locally: openai_whisper-small
+[2026-12-25T16:11:59Z] WARNING [audio] <APP> engineWarmUpFailed context=selectModel-proactive error=model not installed locally: openai_whisper-small
+[2026-12-25T16:11:59Z] INFO    [model] <APP> modelLoadStateChanged from=loading to=idle reason=selectModel-proactive-failed
+[2026-12-25T16:12:29Z] INFO    [model] <APP> modelLoadStateChanged from=idle to=loading reason=selectModel-proactive
+[2026-12-25T16:12:30Z] DEBUG   [keyboard] <APP> diagnosticProbe component=WhisperKitLoad instanceID=openai_whisper-small action=localModelMissing details=model not installed locally: openai_whisper-small
+[2026-12-25T16:12:30Z] WARNING [audio] <APP> engineWarmUpFailed context=selectModel-proactive error=model not installed locally: openai_whisper-small
+[2026-12-25T16:12:30Z] INFO    [model] <APP> modelLoadStateChanged from=loading to=idle reason=selectModel-proactive-failed
+[2026-12-25T16:12:40Z] INFO    [model] <APP> modelLoadStateChanged from=idle to=loading reason=selectModel-proactive
+[2026-12-25T16:12:40Z] DEBUG   [keyboard] <APP> diagnosticProbe component=WhisperKitLoad instanceID=openai_whisper-small action=localModelMissing details=model not installed locally: openai_whisper-small
+[2026-12-25T16:12:40Z] WARNING [audio] <APP> engineWarmUpFailed context=selectModel-proactive error=model not installed locally: openai_whisper-small
+[2026-12-25T16:12:40Z] INFO    [model] <APP> modelLoadStateChanged from=loading to=idle reason=selectModel-proactive-failed
