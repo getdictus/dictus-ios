@@ -1,0 +1,260 @@
+udid 7BCF1319-84B4-4ACD-9AF6-FAB6B7A59C20
+tatus=4294967295, isTerminal=YES, Elapsed=02:50.
+	Finished
+install 0 
+tatus=4294967295, isTerminal=YES, Elapsed=00:09.
+	Finished
+mode en_US@sw=QWERTY;hw=Automatic keys 42
+en:* en_US@sw=QWERTY;hw=Automatic 744 07:58:02
+   {"size": "mini", "where": "en", "key": "w", "typed": "www", "lifts": 3, "blue": null, "ax": ["ŵ"], "at": [102.75, 887.25, 66.5, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "mini", "where": "en", "key": "e", "typed": "èèè", "lifts": 3, "blue": [165.8, 813.0, 28.5, 51.0], "ax": ["ė", "ē", "ẽ", "ę", "ě", "ê", "è", "é", "ë"], "at": [169.25, 887.25, 66.5, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "mini", "where": "en", "key": "r", "typed": "rrr", "lifts": 3, "blue": null, "ax": ["ř"], "at": [235.5, 887.25, 66, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "mini", "where": "en", "key": "t", "typed": "țțț", "lifts": 3, "blue": [297.8, 813.0, 28.5, 51.0], "ax": ["þ", "ț", "ť"], "at": [301.75, 887.25, 66.5, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "mini", "where": "en", "key": "y", "typed": "ýýý", "lifts": 3, "blue": [365.2, 813.0, 28.5, 51.0], "ax": ["ÿ", "ý", "ŷ"], "at": [368.25, 887.25, 66.5, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "mini", "where": "en", "key": "u", "typed": "ùùù", "lifts": 3, "blue": [431.2, 813.0, 28.5, 51.0], "ax": ["ų", "ű", "ū", "ũ", "ů", "ǔ", "û", "ù", "ú", "ü"], "at": [434.75, 887.25, 66.5, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "mini", "where": "en", "key": "i", "typed": "ììì", "lifts": 3, "blue": [497.2, 813.0, 28.5, 51.0], "ax": ["ı", "ī", "ĩ", "į", "ǐ", "î", "ì", "í", "ï"], "at": [501.25, 887.25, 66.5, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "mini", "where": "en", "key": "o", "typed": "òòò", "lifts": 3, "blue": [564.0, 813.0, 30.0, 51.0], "ax": ["ő", "õ", "ø", "œ", "ō", "ǒ", "ô", "ò", "ó", "ö"], "at": [567.75, 887.25, 66.5, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "mini", "where": "en", "key": "a", "typed": "ààà", "lifts": 3, "blue": [87.8, 877.5, 28.5, 51.0], "ax": ["ą", "ă", "å", "ã", "æ", "ā", "ǎ", "â", "à", "á", "ä"], "at": [62.75, 951.75, 66.5, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "mini", "where": "en", "key": "s", "typed": "ßßß", "lifts": 3, "blue": [125.2, 877.5, 28.5, 51.0], "ax": ["š", "ș", "ß", "ş", "ś"], "at": [129.25, 951.75, 66.5, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "mini", "where": "en", "key": "d", "typed": "ďďď", "lifts": 3, "blue": [161.2, 877.5, 28.5, 51.0], "ax": ["ď", "ð"], "at": [195.75, 951.75, 66.5, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "mini", "where": "en", "key": "g", "typed": "ğğğ", "lifts": 3, "blue": [294.8, 877.5, 28.5, 51.0], "ax": ["ğ", "ġ"], "at": [328.5, 951.75, 66, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "mini", "where": "en", "key": "h", "typed": "hhh", "lifts": 3, "blue": null, "ax": ["ħ"], "at": [394.75, 951.75, 66.5, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "mini", "where": "en", "key": "k", "typed": "kkk", "lifts": 3, "blue": null, "ax": ["ķ"], "at": [527.75, 951.75, 66.5, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "mini", "where": "en", "key": "l", "typed": "łłł", "lifts": 3, "blue": [590.2, 877.5, 28.5, 51.0], "ax": ["ľ", "ł", "ļ"], "at": [594.25, 951.75, 66.5, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "mini", "where": "en", "key": "z", "typed": "źźź", "lifts": 3, "blue": [99.0, 942.0, 30.0, 51.0], "ax": ["ż", "ź", "ž"], "at": [102.75, 1016.25, 66.5, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "mini", "where": "en", "key": "c", "typed": "ççç", "lifts": 3, "blue": [201.8, 942.0, 28.5, 51.0], "ax": ["č", "ç", "ć", "ċ"], "at": [235.5, 1016.25, 66, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "mini", "where": "en", "key": "n", "typed": "ñññ", "lifts": 3, "blue": [401.2, 942.0, 28.5, 51.0], "ax": ["ņ", "ñ", "ń", "ň"], "at": [434.75, 1016.25, 66.5, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+en:up en_US@sw=QWERTY;hw=Automatic 744 08:00:46
+   again en-up e 'ÈÈÈ' None 0 ✓ Batch completed successfully (12 steps)
+
+   {"size": "mini", "where": "en-up", "key": "e", "typed": "ÈÈÈ", "lifts": 3, "blue": [165.8, 813.0, 28.5, 51.0], "ax": null, "at": [169.25, 887.25, 66.5, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "mini", "where": "en-up", "key": "r", "typed": "RRR", "lifts": 3, "blue": null, "ax": null, "at": [235.5, 887.25, 66, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+en:side en_US@sw=QWERTY;hw=Automatic 744 08:01:35
+mode en_US@sw=QWERTY;hw=Automatic keys 42
+   again en-side e 'è' (252.1, 339.9, 45.0, 52.5) 1 X/T/axe-hid-501/aa4d5637898a8fc9-c8f1808a8cb74f3d-v3.sock.quarantine.json to allow input again.
+
+   again en-side e '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again en-side e '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "en-side", "key": "e", "typed": "", "lifts": 3, "blue": null, "ax": null, "at": [257.0, 424.0, 101, 86], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   again en-side o '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again en-side o '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again en-side o '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "en-side", "key": "o", "typed": "", "lifts": 3, "blue": null, "ax": null, "at": [864.0, 424.0, 101, 86], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+mode en_US@sw=QWERTY;hw=Automatic keys 42
+en:rest en_US@sw=QWERTY;hw=Automatic 744 08:03:33
+   again en-rest b '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again en-rest b '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again en-rest b '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "en-rest", "key": "b", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [368.25, 1016.25, 66.5, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   again en-rest f '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again en-rest f '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again en-rest f '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "en-rest", "key": "f", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [262.25, 951.75, 66.5, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   again en-rest j '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again en-rest j '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again en-rest j '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "en-rest", "key": "j", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [461.25, 951.75, 66.5, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   again en-rest m '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again en-rest m '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again en-rest m '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "en-rest", "key": "m", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [501.25, 1016.25, 66.5, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   again en-rest p '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again en-rest p '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again en-rest p '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "en-rest", "key": "p", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [634.25, 887.25, 66.5, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   again en-rest q '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again en-rest q '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again en-rest q '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "en-rest", "key": "q", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [36.25, 887.25, 66.5, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   again en-rest v '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again en-rest v '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again en-rest v '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "en-rest", "key": "v", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [301.75, 1016.25, 66.5, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   again en-rest x '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again en-rest x '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again en-rest x '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "en-rest", "key": "x", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [169.25, 1016.25, 66.5, 64.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+tatus=4294967295, isTerminal=YES, Elapsed=00:13.
+	Finished
+mode es_ES@sw=QWERTY-Spanish;hw=Automatic keys 43
+es:dl es_ES@sw=QWERTY-Spanish;hw=Automatic 744 08:08:10
+   again es d '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es d '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es d '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "es", "key": "d", "typed": "", "lifts": 3, "blue": null, "ax": null, "at": [178.75, 951.75, 65.5, 64.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   again es l '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es l '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es l '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "es", "key": "l", "typed": "", "lifts": 3, "blue": null, "ax": null, "at": [574.0, 951.75, 66, 64.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+es:up es_ES@sw=QWERTY-Spanish;hw=Automatic 744 08:09:18
+   again es-up e '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-up e '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-up e '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "es-up", "key": "e", "typed": "", "lifts": 3, "blue": null, "ax": null, "at": [167.5, 887.25, 66, 64.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   again es-up s '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-up s '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-up s '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "es-up", "key": "s", "typed": "", "lifts": 3, "blue": null, "ax": null, "at": [113.0, 951.75, 66, 64.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+es:rest es_ES@sw=QWERTY-Spanish;hw=Automatic 744 08:10:19
+   again es-rest b '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest b '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest b '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "es-rest", "key": "b", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [365.0, 1016.25, 66, 64.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   again es-rest f '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest f '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest f '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "es-rest", "key": "f", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [244.5, 951.75, 66, 64.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   again es-rest g '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest g '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest g '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "es-rest", "key": "g", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [310.5, 951.75, 66, 64.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   again es-rest h '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest h '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest h '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "es-rest", "key": "h", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [376.25, 951.75, 65.5, 64.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   again es-rest j '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest j '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest j '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "es-rest", "key": "j", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [442.0, 951.75, 66, 64.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   again es-rest k '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest k '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest k '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "es-rest", "key": "k", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [508.0, 951.75, 66, 64.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   again es-rest m '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest m '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest m '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "es-rest", "key": "m", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [496.75, 1016.25, 65.5, 64.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   again es-rest p '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest p '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest p '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "es-rest", "key": "p", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [628.5, 887.25, 66, 64.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   again es-rest q '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest q '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest q '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "es-rest", "key": "q", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [36.0, 887.25, 66, 64.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   again es-rest r '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest r '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest r '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "es-rest", "key": "r", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [233.5, 887.25, 66, 64.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   again es-rest t '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest t '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest t '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "es-rest", "key": "t", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [299.25, 887.25, 65.5, 64.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   again es-rest v '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest v '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest v '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "es-rest", "key": "v", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [299.25, 1016.25, 65.5, 64.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   again es-rest w '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest w '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest w '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "es-rest", "key": "w", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [101.75, 887.25, 65.5, 64.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   again es-rest x '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest x '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest x '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "es-rest", "key": "x", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [167.5, 1016.25, 66, 64.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   again es-rest y '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest y '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest y '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "es-rest", "key": "y", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [365.0, 887.25, 66, 64.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   again es-rest z '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest z '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest z '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "es-rest", "key": "z", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [101.75, 1016.25, 65.5, 64.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   again es-rest ñ '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest ñ '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   again es-rest ñ '' None 1 Error: Another AXe command is using the simulator. Try again when it finishes.
+
+   {"size": "mini", "where": "es-rest", "key": "ñ", "typed": "", "lifts": 1, "blue": null, "ax": null, "at": [639.75, 951.75, 65.5, 64.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+REMAINS from es:+aeiouc
+FIN 08:17:53 1443s

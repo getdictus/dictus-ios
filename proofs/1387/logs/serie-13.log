@@ -1,0 +1,8 @@
+work ~/Library/Caches/k1387/m87 tmp ~/Library/Caches/k1387/tmp
+pass 1 lock 19:25:53 19:25  up 35 days,  4:26, 3 users, load averages: 13.33 12.58 19.93 free 91
+exit 3 19:43:59 r2-13-1925.log load averages: 26.47 34.80 39.92
+given back 19:44:03
+pass 2 lock 19:45:03 19:45  up 35 days,  4:45, 3 users, load averages: 15.75 30.07 37.77 free 91
+exit 0 20:01:33 r2-13-1945.log load averages: 32.29 39.72 40.19
+given back 20:01:37
+ALLDONE

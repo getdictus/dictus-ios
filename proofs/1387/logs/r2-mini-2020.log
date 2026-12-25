@@ -1,0 +1,12 @@
+udid 3EE38702-92B0-491D-A33E-1F9100FE8E15
+tatus=4294967295, isTerminal=YES, Elapsed=02:50.
+	Finished
+install 0 
+tatus=4294967295, isTerminal=YES, Elapsed=00:17.
+	Finished
+mode de_DE@sw=QWERTZ-German;hw=Automatic keys 45
+de:up de_DE@sw=QWERTZ-German;hw=Automatic 744 20:25:34
+   again de-up e 'éÉÉ' None 0 ✓ Batch completed successfully (12 steps)
+
+   {"size": "mini", "where": "de-up", "key": "e", "typed": "ÉÉÉ", "lifts": 3, "blue": [147.8, 813.0, 25.5, 51.0], "ax": [["Ė", 95.2, 814.5], ["Ê", 122.0, 814.5], ["É", 148.8, 814.5], ["È", 175.5, 814.5], ["Ë", 202.2, 814.5], ["!", 508.8, 1016.2], ["?", 568.2, 1016.2], ["SS", 627.8, 1016.2]], "at": [151.75, 887.25, 59.5, 64.5], "mode": "de_DE@sw=QWERTZ-German;hw=Automatic"}
+FIN 20:26:27 362s

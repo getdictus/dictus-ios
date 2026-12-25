@@ -1,0 +1,49 @@
+udid F906F4D8-AA8B-4D3D-961E-D7217F48F9F3
+tatus=4294967295, isTerminal=YES, Elapsed=00:28.
+	Finished
+tatus=4294967295, isTerminal=YES, Elapsed=00:20.
+	Finished
+mode de_DE@sw=QWERTY-ISO;hw=Automatic keys 64
+deq:* de_DE@sw=QWERTY-ISO;hw=Automatic 1032 20:04:01
+   {"size": "13", "where": "deq", "key": "a", "typed": "aaa", "lifts": 3, "blue": null, "ax": [], "at": [162.25, 1185.8177159590043, 70.5, 66.5], "mode": "de_DE@sw=QWERTY-ISO;hw=Automatic"}
+   {"size": "13", "where": "deq", "key": "o", "typed": "ooo", "lifts": 3, "blue": null, "ax": [], "at": [713.75, 1117.3177159590043, 70.5, 66.5], "mode": "de_DE@sw=QWERTY-ISO;hw=Automatic"}
+   {"size": "13", "where": "deq", "key": "u", "typed": "uuu", "lifts": 3, "blue": null, "ax": [], "at": [572.25, 1117.3177159590043, 70.5, 66.5], "mode": "de_DE@sw=QWERTY-ISO;hw=Automatic"}
+tatus=4294967295, isTerminal=YES, Elapsed=00:17.
+	Finished
+mode de_DE@sw=QWERTZ-German;hw=Automatic keys 65
+deqp:* de_DE@sw=QWERTZ-German;hw=Automatic 1032 20:05:56
+   again deqp a 'ààà' None 0 ✓ Batch completed successfully (6 steps)
+
+   {"size": "13", "where": "deqp", "key": "a", "typed": "ààà", "lifts": 3, "blue": [160.5, 1121.2, 33.0, 52.5], "ax": [["ā", 143.5, 1049.0], ["å", 178.5, 1049.0], ["ã", 91.0, 1122.2], ["â", 126.0, 1122.2], ["à", 161.0, 1122.2], ["á", 196.0, 1122.2], ["æ", 231.0, 1122.2]], "at": [161.5, 1195.5, 71, 65], "mode": "de_DE@sw=QWERTZ-German;hw=Automatic"}
+   {"size": "13", "where": "deqp", "key": "o", "typed": "ôôô", "lifts": 3, "blue": [711.8, 1056.0, 34.5, 51.0], "ax": [["ō", 695.0, 984.0], ["ø", 730.0, 984.0], ["œ", 642.5, 1057.2], ["ó", 677.5, 1057.2], ["ô", 712.5, 1057.2], ["ò", 747.5, 1057.2], ["õ", 782.5, 1057.2]], "at": [713.0, 1130.5, 71, 65], "mode": "de_DE@sw=QWERTZ-German;hw=Automatic"}
+   again deqp u 'ûûû' None 0 ✓ Batch completed successfully (6 steps)
+
+   {"size": "13", "where": "deqp", "key": "u", "typed": "ûûû", "lifts": 3, "blue": [534.8, 1056.0, 34.5, 51.0], "ax": [["ú", 500.5, 1057.2], ["û", 535.5, 1057.2], ["ù", 570.5, 1057.2], ["ū", 605.5, 1057.2]], "at": [571.0, 1130.5, 71, 65], "mode": "de_DE@sw=QWERTZ-German;hw=Automatic"}
+tatus=4294967295, isTerminal=YES, Elapsed=00:25.
+	Finished
+mode es_ES@sw=QWERTY-ISO;hw=Automatic keys 64
+esq:* es_ES@sw=QWERTY-ISO;hw=Automatic 1032 20:08:35
+   {"size": "13", "where": "esq", "key": "n", "typed": "nnn", "lifts": 3, "blue": null, "ax": [], "at": [550.25, 1254.3177159590043, 70.5, 66.5], "mode": "es_ES@sw=QWERTY-ISO;hw=Automatic"}
+tatus=4294967295, isTerminal=YES, Elapsed=00:19.
+	Finished
+mode es_ES@sw=QWERTY-Spanish;hw=Automatic keys 65
+esqp:* es_ES@sw=QWERTY-Spanish;hw=Automatic 1032 20:09:54
+   {"size": "13", "where": "esqp", "key": "n", "typed": "nnn", "lifts": 3, "blue": null, "ax": [["ń", 551.5, 1181.0]], "at": [552.0, 1255.75, 71, 68.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+tatus=4294967295, isTerminal=YES, Elapsed=00:15.
+	Finished
+mode fr_FR@sw=AZERTY-French;hw=Automatic keys 65
+fr:back2 fr_FR@sw=AZERTY-French;hw=Automatic 1032 20:11:13
+   {"size": "13", "where": "back2", "key": "e", "move": "30 pt down", "key_height": 65, "typed": ["ê", "ê", "ê"]}
+   {"size": "13", "where": "back2", "key": "e", "move": "36 pt down", "key_height": 65, "typed": ["e", "e", "e"]}
+   {"size": "13", "where": "back2", "key": "e", "move": "45 pt down", "key_height": 65, "typed": ["e", "e", "e"]}
+   {"size": "13", "where": "back2", "key": "e", "move": "64 pt down", "key_height": 65, "typed": ["e", "e", "e"]}
+   {"size": "13", "where": "back2", "key": "o", "move": "30 pt down", "key_height": 65, "typed": ["ô", "ô", "ô"]}
+   {"size": "13", "where": "back2", "key": "o", "move": "36 pt down", "key_height": 65, "typed": ["o", "o", "o"]}
+   {"size": "13", "where": "back2", "key": "o", "move": "45 pt down", "key_height": 65, "typed": ["o", "o", "o"]}
+   {"size": "13", "where": "back2", "key": "o", "move": "64 pt down", "key_height": 65, "typed": ["o", "o", "o"]}
+tatus=4294967295, isTerminal=YES, Elapsed=01:12.
+	Finished
+mode en_US@sw=QWERTY;hw=Automatic keys 63
+en:up en_US@sw=QWERTY;hw=Automatic 1032 20:17:49
+   {"size": "13", "where": "en-up", "key": "r", "typed": "RRR", "lifts": 3, "blue": null, "ax": [["Ř", 357.5, 1044.8]], "at": [358.0, 1119.5, 71, 68], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+FIN 20:18:13 933s

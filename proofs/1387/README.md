@@ -20,3 +20,7 @@
 ![](mini-floating/e.png)
 
 `logs/`: one line per series, `typed` is the exact text of each try and `blue` the selected option's centre and size in points, null when none was found or no capture was taken. `back.jsonl` holds the moves made with the popup of « e » open. `tools/`: the scripts; they need `axe`, `simslim`, ImageMagick and KbProbe from `proofs/1341`.
+
+## Second round
+
+`orders.md`: the full order of every menu, four languages, three sizes. `round2/<size>/<keyboard>-<key>.png`: the captures (`up` uppercase, `side` landscape, `rest` letters outside Dictus's lists, `late` a second capture in the same hold, `deq` German QWERTY, `esq` Spanish QWERTY; `deqp` and `esqp` are the layouts the 13" refused). `round2/13-first/`: captures replaced because taken before the menu opened. `logs/r2-*`, `tools/all.py`, `tools/orders.py`: how it was measured and counted.

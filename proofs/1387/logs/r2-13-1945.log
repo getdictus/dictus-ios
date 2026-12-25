@@ -1,0 +1,67 @@
+udid F906F4D8-AA8B-4D3D-961E-D7217F48F9F3
+tatus=4294967295, isTerminal=YES, Elapsed=00:21.
+	Finished
+tatus=4294967295, isTerminal=YES, Elapsed=00:22.
+	Finished
+mode es_ES@sw=QWERTY-Spanish;hw=Automatic keys 65
+es:* es_ES@sw=QWERTY-Spanish;hw=Automatic 1032 19:46:18
+   again es u 'úúú' None 0 ✓ Batch completed successfully (6 steps)
+
+   {"size": "13", "where": "es", "key": "u", "typed": "úúú", "lifts": 3, "blue": [570.0, 1043.2, 33.0, 52.5], "ax": [["ū", 500.5, 1044.8], ["ù", 535.5, 1044.8], ["ú", 570.5, 1044.8], ["ü", 605.5, 1044.8], ["û", 640.5, 1044.8]], "at": [571.0, 1119.5, 71, 68], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   {"size": "13", "where": "es", "key": "i", "typed": "ííí", "lifts": 3, "blue": [640.5, 1043.2, 33.0, 52.5], "ax": [["ī", 641.5, 971.5], ["į", 571.5, 1044.8], ["ì", 606.5, 1044.8], ["í", 641.5, 1044.8], ["ï", 676.5, 1044.8], ["î", 711.5, 1044.8]], "at": [642.0, 1119.5, 71, 68], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   again es o 'óó' (711.8, 1043.2, 34.5, 52.5) 1 opped. Some input may have been sent; it was not repeated. Read the screen before trying again. Input was not repeated.
+
+   {"size": "13", "where": "es", "key": "o", "typed": "óóó", "lifts": 3, "blue": [711.8, 1043.2, 34.5, 52.5], "ax": [["ō", 677.5, 971.5], ["œ", 712.5, 971.5], ["ø", 747.5, 971.5], ["õ", 642.5, 1044.8], ["ö", 677.5, 1044.8], ["ó", 712.5, 1044.8], ["ò", 747.5, 1044.8], ["ô", 782.5, 1044.8]], "at": [713.0, 1119.5, 71, 68], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   {"size": "13", "where": "es", "key": "a", "typed": "ááá", "lifts": 3, "blue": [160.5, 1111.5, 33.0, 51.0], "ax": [["ª", 91.0, 1039.8], ["æ", 126.0, 1039.8], ["ą", 161.0, 1039.8], ["å", 196.0, 1039.8], ["ā", 231.0, 1039.8], ["ã", 91.0, 1113.0], ["ä", 126.0, 1113.0], ["á", 161.0, 1113.0], ["à", 196.0, 1113.0], ["â", 231.0, 1113.0]], "at": [161.5, 1187.5, 71, 68], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   {"size": "13", "where": "es", "key": "s", "typed": "sss", "lifts": 3, "blue": null, "ax": [["š", 232.0, 1113.0]], "at": [232.5, 1187.5, 71, 68], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   {"size": "13", "where": "es", "key": "d", "typed": "ddd", "lifts": 3, "blue": null, "ax": [["đ", 303.0, 1113.0]], "at": [303.5, 1187.5, 71, 68], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   {"size": "13", "where": "es", "key": "l", "typed": "lll", "lifts": 3, "blue": null, "ax": [["l·l", 729.0, 1113.0]], "at": [729.5, 1187.5, 71, 68], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   {"size": "13", "where": "es", "key": "c", "typed": "ććć", "lifts": 3, "blue": [303.0, 1179.8, 33.0, 52.5], "ax": [["ć", 303.5, 1181.0], ["č", 338.5, 1181.0]], "at": [339.0, 1255.75, 71, 68.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   {"size": "13", "where": "es", "key": "n", "typed": "nnn", "lifts": 3, "blue": null, "ax": [["ń", 551.5, 1181.0]], "at": [552.0, 1255.75, 71, 68.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+es:up es_ES@sw=QWERTY-Spanish;hw=Automatic 1032 19:49:59
+   {"size": "13", "where": "es-up", "key": "e", "typed": "ÉÉÉ", "lifts": 3, "blue": [286.5, 1043.2, 33.0, 52.5], "ax": [["Ē", 269.2, 971.5], ["Ė", 304.0, 971.5], ["Ę", 217.0, 1044.8], ["Ë", 252.0, 1044.8], ["É", 286.8, 1044.8], ["È", 321.5, 1044.8], ["Ê", 356.5, 1044.8]], "at": [287.25, 1119.5, 70.5, 68], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+   {"size": "13", "where": "es-up", "key": "s", "typed": "SSS", "lifts": 3, "blue": null, "ax": [["Š", 232.0, 1113.0]], "at": [232.5, 1187.5, 71, 68], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+tatus=4294967295, isTerminal=YES, Elapsed=00:28.
+	Finished
+mode es_ES@sw=QWERTY-ISO;hw=Automatic keys 64
+esq:* es_ES@sw=QWERTY-ISO;hw=Automatic 1032 19:51:20
+   {"size": "13", "where": "esq", "key": "n", "typed": "nnn", "lifts": 3, "blue": null, "ax": [], "at": [550.25, 1254.3177159590043, 70.5, 66.5], "mode": "es_ES@sw=QWERTY-ISO;hw=Automatic"}
+tatus=4294967295, isTerminal=YES, Elapsed=00:14.
+	Finished
+mode de_DE@sw=QWERTZ-German;hw=Automatic keys 65
+de:* de_DE@sw=QWERTZ-German;hw=Automatic 1032 19:52:35
+   again de e 'ééé' None 0 ✓ Batch completed successfully (6 steps)
+
+   {"size": "13", "where": "de", "key": "e", "typed": "ééé", "lifts": 3, "blue": [286.5, 1056.0, 33.0, 51.0], "ax": [["ė", 217.0, 1057.2], ["ê", 252.0, 1057.2], ["é", 286.8, 1057.2], ["è", 321.5, 1057.2], ["ë", 356.5, 1057.2]], "at": [287.25, 1130.5, 70.5, 65], "mode": "de_DE@sw=QWERTZ-German;hw=Automatic"}
+   {"size": "13", "where": "de", "key": "u", "typed": "ûûû", "lifts": 3, "blue": [534.8, 1056.0, 34.5, 51.0], "ax": [["ú", 500.5, 1057.2], ["û", 535.5, 1057.2], ["ù", 570.5, 1057.2], ["ū", 605.5, 1057.2]], "at": [571.0, 1130.5, 71, 65], "mode": "de_DE@sw=QWERTZ-German;hw=Automatic"}
+   again de i 'îî' (640.5, 1056.0, 33.0, 51.0) 1 opped. Some input may have been sent; it was not repeated. Read the screen before trying again. Input was not repeated.
+
+   {"size": "13", "where": "de", "key": "i", "typed": "îîî", "lifts": 3, "blue": [640.5, 1056.0, 33.0, 51.0], "ax": [["ì", 571.5, 1057.2], ["í", 606.5, 1057.2], ["î", 641.5, 1057.2], ["ï", 676.5, 1057.2], ["ī", 711.5, 1057.2]], "at": [642.0, 1130.5, 71, 65], "mode": "de_DE@sw=QWERTZ-German;hw=Automatic"}
+   {"size": "13", "where": "de", "key": "o", "typed": "ôôô", "lifts": 3, "blue": [711.8, 1056.0, 34.5, 51.0], "ax": [["ō", 695.0, 984.0], ["ø", 730.0, 984.0], ["œ", 642.5, 1057.2], ["ó", 677.5, 1057.2], ["ô", 712.5, 1057.2], ["ò", 747.5, 1057.2], ["õ", 782.5, 1057.2]], "at": [713.0, 1130.5, 71, 65], "mode": "de_DE@sw=QWERTZ-German;hw=Automatic"}
+   {"size": "13", "where": "de", "key": "a", "typed": "ààà", "lifts": 3, "blue": [160.5, 1121.2, 33.0, 52.5], "ax": [["ā", 143.5, 1049.0], ["å", 178.5, 1049.0], ["ã", 91.0, 1122.2], ["â", 126.0, 1122.2], ["à", 161.0, 1122.2], ["á", 196.0, 1122.2], ["æ", 231.0, 1122.2]], "at": [161.5, 1195.5, 71, 65], "mode": "de_DE@sw=QWERTZ-German;hw=Automatic"}
+   {"size": "13", "where": "de", "key": "s", "typed": "śśś", "lifts": 3, "blue": [196.5, 1121.2, 33.0, 52.5], "ax": [["ś", 197.0, 1122.2], ["š", 232.0, 1122.2]], "at": [232.5, 1195.5, 71, 65], "mode": "de_DE@sw=QWERTZ-German;hw=Automatic"}
+   {"size": "13", "where": "de", "key": "y", "typed": "yyy", "lifts": 3, "blue": null, "ax": [["ÿ", 196.5, 1187.2]], "at": [197.0, 1260.5, 71, 65], "mode": "de_DE@sw=QWERTZ-German;hw=Automatic"}
+   again de c 'ç' None 1 atch stopped: The batch session is no longer usable; input was not replayed. No input was sent. Input was not repeated.
+
+   {"size": "13", "where": "de", "key": "c", "typed": "ççç", "lifts": 3, "blue": [337.5, 1185.8, 33.0, 52.5], "ax": [["č", 303.5, 1187.2], ["ç", 338.5, 1187.2], ["ć", 373.5, 1187.2]], "at": [339.0, 1260.5, 71, 65], "mode": "de_DE@sw=QWERTZ-German;hw=Automatic"}
+   {"size": "13", "where": "de", "key": "n", "typed": "ñññ", "lifts": 3, "blue": [516.0, 1185.8, 33.0, 52.5], "ax": [["ñ", 516.5, 1187.2], ["ń", 551.5, 1187.2]], "at": [552.0, 1260.5, 71, 65], "mode": "de_DE@sw=QWERTZ-German;hw=Automatic"}
+de:up de_DE@sw=QWERTZ-German;hw=Automatic 1032 19:55:56
+   {"size": "13", "where": "de-up", "key": "e", "typed": "ÉÉÉ", "lifts": 3, "blue": [286.5, 1056.0, 33.0, 51.0], "ax": [["Ė", 217.0, 1057.2], ["Ê", 252.0, 1057.2], ["É", 286.8, 1057.2], ["È", 321.5, 1057.2], ["Ë", 356.5, 1057.2]], "at": [287.25, 1130.5, 70.5, 65], "mode": "de_DE@sw=QWERTZ-German;hw=Automatic"}
+   {"size": "13", "where": "de-up", "key": "y", "typed": "YYY", "lifts": 3, "blue": null, "ax": [["Ÿ", 196.5, 1187.2]], "at": [197.0, 1260.5, 71, 65], "mode": "de_DE@sw=QWERTZ-German;hw=Automatic"}
+tatus=4294967295, isTerminal=YES, Elapsed=00:19.
+	Finished
+mode de_DE@sw=QWERTY-ISO;hw=Automatic keys 64
+deq:* de_DE@sw=QWERTY-ISO;hw=Automatic 1032 19:57:21
+   {"size": "13", "where": "deq", "key": "a", "typed": "aaa", "lifts": 3, "blue": null, "ax": [], "at": [162.25, 1185.8177159590043, 70.5, 66.5], "mode": "de_DE@sw=QWERTY-ISO;hw=Automatic"}
+   {"size": "13", "where": "deq", "key": "o", "typed": "ooo", "lifts": 3, "blue": null, "ax": [], "at": [713.75, 1117.3177159590043, 70.5, 66.5], "mode": "de_DE@sw=QWERTY-ISO;hw=Automatic"}
+   {"size": "13", "where": "deq", "key": "u", "typed": "uuu", "lifts": 3, "blue": null, "ax": [], "at": [572.25, 1117.3177159590043, 70.5, 66.5], "mode": "de_DE@sw=QWERTY-ISO;hw=Automatic"}
+tatus=4294967295, isTerminal=YES, Elapsed=00:32.
+	Finished
+mode en_US@sw=QWERTY;hw=Automatic keys 63
+en:side en_US@sw=QWERTY;hw=Automatic 1032 19:59:01
+mode en_US@sw=QWERTY;hw=Automatic keys 65
+   again en-side e 'èèè' None 0 
+   {"size": "13", "where": "en-side", "key": "e", "typed": "èèè", "lifts": 3, "blue": [381.9, 622.7, 43.5, 51.0], "ax": [["ė", 314.2, 550.0]], "at": [384.25, 708.0, 94.5, 88], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "13", "where": "en-side", "key": "o", "typed": "òòò", "lifts": 3, "blue": [949.1, 622.7, 43.5, 51.0], "ax": [["ő", 859.5, 550.0], ["õ", 904.8, 550.0]], "at": [952.25, 708.0, 94.5, 88], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+mode en_US@sw=QWERTY;hw=Automatic keys 65
+FIN 20:01:33 989s

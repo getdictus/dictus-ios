@@ -1,0 +1,34 @@
+udid A7B3D2BA-E963-44B4-9260-EC3DC978FC27
+tatus=4294967295, isTerminal=YES, Elapsed=02:42.
+	Finished
+install 0 
+tatus=4294967295, isTerminal=YES, Elapsed=00:21.
+	Finished
+launch 1 ain, code=1):
+	The request to open "study.kbprobe" failed.
+	The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "study.kbprobe" is unknown to FrontBoard").
+
+mode es_ES@sw=QWERTY-Spanish;hw=Automatic keys 45
+es:l es_ES@sw=QWERTY-Spanish;hw=Automatic 820 20:34:19
+   {"size": "11", "where": "es", "key": "l", "typed": "lll", "lifts": 3, "blue": null, "ax": [["l·l", 650.2, 928.5]], "at": [652.25, 1000.75, 66.5, 63.5], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+tatus=4294967295, isTerminal=YES, Elapsed=00:28.
+	Finished
+launch 1 ain, code=1):
+	The request to open "study.kbprobe" failed.
+	The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "study.kbprobe" is unknown to FrontBoard").
+
+launch 1 ain, code=1):
+	The request to open "study.kbprobe" failed.
+	The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "study.kbprobe" is unknown to FrontBoard").
+
+launch 1 ain, code=1):
+	The request to open "study.kbprobe" failed.
+	The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "study.kbprobe" is unknown to FrontBoard").
+
+mode en_US@sw=QWERTY;hw=Automatic keys 44
+en:side en_US@sw=QWERTY;hw=Automatic 820 20:37:43
+mode en_US@sw=QWERTY;hw=Automatic keys 44
+   {"size": "11", "where": "en-side", "key": "e", "typed": "èèè", "lifts": 3, "blue": [356.6, 421.9, 40.5, 51.0], "ax": [["ė", 293.2, 349.8], ["ē", 335.8, 349.8], ["ẽ", 378.5, 349.8], ["ę", 421.2, 349.8], ["ě", 272.2, 422.5], ["ê", 314.8, 422.5], ["è", 357.2, 422.5], ["é", 399.8, 422.5], ["ë", 442.2, 422.5]], "at": [361.25, 505.25, 93.5, 84.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "11", "where": "en-side", "key": "o", "typed": "òòò", "lifts": 3, "blue": [915.0, 421.9, 40.5, 51.0], "ax": [], "at": [920.0, 505.25, 93, 84.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+mode en_US@sw=QWERTY;hw=Automatic keys 44
+FIN 20:39:01 621s

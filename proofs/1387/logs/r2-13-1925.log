@@ -1,0 +1,68 @@
+udid F906F4D8-AA8B-4D3D-961E-D7217F48F9F3
+tatus=4294967295, isTerminal=YES, Elapsed=02:36.
+	Finished
+install 0 
+tatus=4294967295, isTerminal=YES, Elapsed=00:17.
+	Finished
+launch 1 ain, code=1):
+	The request to open "study.kbprobe" failed.
+	The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "study.kbprobe" is unknown to FrontBoard").
+
+mode fr_FR@sw=AZERTY-French;hw=Automatic keys 65
+fr:s fr_FR@sw=AZERTY-French;hw=Automatic 1032 19:31:11
+   {"size": "13", "where": "fr", "key": "s", "typed": "sss", "lifts": 3, "blue": null, "ax": [], "at": [232.5, 1195.5, 71, 65], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic"}
+fr:+uicny fr_FR@sw=AZERTY-French;hw=Automatic 1032 19:31:33
+   {"size": "13", "where": "fr-more", "key": "u", "typed": "ûû", "lifts": 2, "blue": null, "ax": null, "at": [571.0, 1130.5, 71, 65], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic"}
+   {"size": "13", "where": "fr-more", "key": "i", "typed": "îî", "lifts": 2, "blue": null, "ax": null, "at": [642.0, 1130.5, 71, 65], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic"}
+   {"size": "13", "where": "fr-more", "key": "c", "typed": "ćć", "lifts": 2, "blue": null, "ax": null, "at": [339.0, 1260.5, 71, 65], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic"}
+   {"size": "13", "where": "fr-more", "key": "n", "typed": "ññ", "lifts": 2, "blue": null, "ax": null, "at": [552.0, 1260.5, 71, 65], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic"}
+   {"size": "13", "where": "fr-more", "key": "y", "typed": "yy", "lifts": 2, "blue": null, "ax": null, "at": [500.0, 1130.5, 71, 65], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic"}
+fr:up fr_FR@sw=AZERTY-French;hw=Automatic 1032 19:32:22
+   {"size": "13", "where": "fr-up", "key": "e", "typed": "ÉÉÉ", "lifts": 3, "blue": [286.5, 1056.0, 33.0, 51.0], "ax": [["Ē", 269.2, 984.0], ["Ė", 304.0, 984.0], ["Ę", 217.0, 1057.2], ["Ê", 252.0, 1057.2], ["É", 286.8, 1057.2], ["È", 321.5, 1057.2], ["Ë", 356.5, 1057.2]], "at": [287.25, 1130.5, 70.5, 65], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic"}
+   {"size": "13", "where": "fr-up", "key": "y", "typed": "YYY", "lifts": 3, "blue": null, "ax": [["Ÿ", 499.5, 1057.2]], "at": [500.0, 1130.5, 71, 65], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic"}
+fr:back fr_FR@sw=AZERTY-French;hw=Automatic 1032 19:32:52
+   {"size": "13", "where": "back", "key": "e", "move": "out of the menu, on its row", "typed": ["e", "e", "e"]}
+   {"size": "13", "where": "back", "key": "e", "move": "30 pt down", "typed": ["ê", "ê", "ê"]}
+   {"size": "13", "where": "back", "key": "o", "move": "out of the menu, on its row", "typed": ["o", "o", "o"]}
+   {"size": "13", "where": "back", "key": "o", "move": "30 pt down", "typed": ["ô", "ô", "ô"]}
+tatus=4294967295, isTerminal=YES, Elapsed=00:31.
+	Finished
+launch 1 ain, code=1):
+	The request to open "study.kbprobe" failed.
+	The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "study.kbprobe" is unknown to FrontBoard").
+
+mode en_US@sw=QWERTY;hw=Automatic keys 63
+en:* en_US@sw=QWERTY;hw=Automatic 1032 19:37:23
+   {"size": "13", "where": "en", "key": "w", "typed": "www", "lifts": 3, "blue": null, "ax": [["ŵ", 216.0, 1044.8]], "at": [216.5, 1119.5, 71, 68], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "13", "where": "en", "key": "e", "typed": "èèè", "lifts": 3, "blue": [286.5, 1043.2, 33.0, 52.5], "ax": [["ė", 234.5, 971.5], ["ē", 269.2, 971.5], ["ẽ", 304.0, 971.5], ["ę", 339.0, 971.5], ["ě", 217.0, 1044.8], ["ê", 252.0, 1044.8], ["è", 286.8, 1044.8], ["é", 321.5, 1044.8], ["ë", 356.5, 1044.8]], "at": [287.25, 1119.5, 70.5, 68], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "13", "where": "en", "key": "r", "typed": "rrr", "lifts": 3, "blue": null, "ax": [["ř", 357.5, 1044.8]], "at": [358.0, 1119.5, 71, 68], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "13", "where": "en", "key": "t", "typed": "țțț", "lifts": 3, "blue": [427.5, 1043.2, 33.0, 52.5], "ax": [["þ", 393.5, 1044.8], ["ț", 428.5, 1044.8], ["ť", 463.5, 1044.8]], "at": [429.0, 1119.5, 71, 68], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "13", "where": "en", "key": "y", "typed": "ýýý", "lifts": 3, "blue": [498.8, 1043.2, 34.5, 52.5], "ax": [["ÿ", 464.5, 1044.8], ["ý", 499.5, 1044.8], ["ŷ", 534.5, 1044.8]], "at": [500.0, 1119.5, 71, 68], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "13", "where": "en", "key": "u", "typed": "ùùù", "lifts": 3, "blue": [570.0, 1043.2, 33.0, 52.5], "ax": [["ų", 500.5, 971.5], ["ű", 535.5, 971.5], ["ū", 570.5, 971.5], ["ũ", 605.5, 971.5], ["ů", 640.5, 971.5], ["ǔ", 500.5, 1044.8], ["û", 535.5, 1044.8], ["ù", 570.5, 1044.8], ["ú", 605.5, 1044.8], ["ü", 640.5, 1044.8]], "at": [571.0, 1119.5, 71, 68], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "13", "where": "en", "key": "i", "typed": "ììì", "lifts": 3, "blue": [640.5, 1043.2, 33.0, 52.5], "ax": [["ı", 589.0, 971.5], ["ī", 624.0, 971.5], ["ĩ", 659.0, 971.5], ["į", 694.0, 971.5], ["ǐ", 571.5, 1044.8], ["î", 606.5, 1044.8], ["ì", 641.5, 1044.8], ["í", 676.5, 1044.8], ["ï", 711.5, 1044.8]], "at": [642.0, 1119.5, 71, 68], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "13", "where": "en", "key": "o", "typed": "òòò", "lifts": 3, "blue": [711.8, 1043.2, 34.5, 52.5], "ax": [["ő", 642.5, 971.5], ["õ", 677.5, 971.5], ["ø", 712.5, 971.5], ["œ", 747.5, 971.5], ["ō", 782.5, 971.5], ["ǒ", 642.5, 1044.8], ["ô", 677.5, 1044.8], ["ò", 712.5, 1044.8], ["ó", 747.5, 1044.8], ["ö", 782.5, 1044.8]], "at": [713.0, 1119.5, 71, 68], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "13", "where": "en", "key": "a", "typed": "ààà", "lifts": 3, "blue": [160.5, 1111.5, 33.0, 51.0], "ax": [["ą", 161.0, 966.5], ["ă", 91.0, 1039.8], ["å", 126.0, 1039.8], ["ã", 161.0, 1039.8], ["æ", 196.0, 1039.8], ["ā", 231.0, 1039.8], ["ǎ", 91.0, 1113.0], ["â", 126.0, 1113.0], ["à", 161.0, 1113.0], ["á", 196.0, 1113.0], ["ä", 231.0, 1113.0]], "at": [161.5, 1187.5, 71, 68], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "13", "where": "en", "key": "s", "typed": "ßßß", "lifts": 3, "blue": [231.0, 1111.5, 33.0, 51.0], "ax": [["š", 162.0, 1113.0], ["ș", 197.0, 1113.0], ["ß", 232.0, 1113.0], ["ş", 267.0, 1113.0], ["ś", 302.0, 1113.0]], "at": [232.5, 1187.5, 71, 68], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "13", "where": "en", "key": "d", "typed": "ďďď", "lifts": 3, "blue": [267.0, 1111.5, 33.0, 51.0], "ax": [["ď", 268.0, 1113.0], ["ð", 303.0, 1113.0]], "at": [303.5, 1187.5, 71, 68], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "13", "where": "en", "key": "g", "typed": "ğğğ", "lifts": 3, "blue": [409.5, 1111.5, 33.0, 51.0], "ax": [["ğ", 410.0, 1113.0], ["ġ", 445.0, 1113.0]], "at": [445.5, 1187.5, 71, 68], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "13", "where": "en", "key": "h", "typed": "hhh", "lifts": 3, "blue": null, "ax": [["ħ", 516.0, 1113.0]], "at": [516.5, 1187.5, 71, 68], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "13", "where": "en", "key": "k", "typed": "kkk", "lifts": 3, "blue": null, "ax": [["ķ", 658.0, 1113.0]], "at": [658.5, 1187.5, 71, 68], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "13", "where": "en", "key": "l", "typed": "łłł", "lifts": 3, "blue": [728.2, 1111.5, 34.5, 51.0], "ax": [["ľ", 694.0, 1113.0], ["ł", 729.0, 1113.0], ["ļ", 764.0, 1113.0]], "at": [729.5, 1187.5, 71, 68], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   again en z 'źźź' (195.8, 1179.8, 34.5, 52.5) 1 opped. Some input may have been sent; it was not repeated. Read the screen before trying again. Input was not repeated.
+
+   {"size": "13", "where": "en", "key": "z", "typed": "źźź", "lifts": 3, "blue": [195.8, 1179.8, 34.5, 52.5], "ax": [["ż", 161.5, 1181.0], ["ź", 196.5, 1181.0], ["ž", 231.5, 1181.0]], "at": [197.0, 1255.75, 71, 68.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "13", "where": "en", "key": "c", "typed": "ççç", "lifts": 3, "blue": [303.0, 1179.8, 33.0, 52.5], "ax": [["č", 268.5, 1181.0], ["ç", 303.5, 1181.0], ["ć", 338.5, 1181.0], ["ċ", 373.5, 1181.0]], "at": [339.0, 1255.75, 71, 68.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "13", "where": "en", "key": "n", "typed": "ñññ", "lifts": 3, "blue": [516.0, 1179.8, 33.0, 52.5], "ax": [["ņ", 481.5, 1181.0], ["ñ", 516.5, 1181.0], ["ń", 551.5, 1181.0], ["ň", 586.5, 1181.0]], "at": [552.0, 1255.75, 71, 68.5], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+en:up en_US@sw=QWERTY;hw=Automatic 1032 19:41:42
+   {"size": "13", "where": "en-up", "key": "e", "typed": "ÈÈÈ", "lifts": 3, "blue": [286.5, 1043.2, 33.0, 52.5], "ax": [["Ė", 234.5, 971.5], ["Ē", 269.2, 971.5], ["Ẽ", 304.0, 971.5], ["Ę", 339.0, 971.5], ["Ě", 217.0, 1044.8], ["Ê", 252.0, 1044.8], ["È", 286.8, 1044.8], ["É", 321.5, 1044.8], ["Ë", 356.5, 1044.8]], "at": [287.25, 1119.5, 70.5, 68], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+   {"size": "13", "where": "en-up", "key": "r", "typed": "RRR", "lifts": 3, "blue": null, "ax": [], "at": [358.0, 1119.5, 71, 68], "mode": "en_US@sw=QWERTY;hw=Automatic"}
+tatus=4294967295, isTerminal=YES, Elapsed=00:26.
+	Finished
+mode es_ES@sw=QWERTY-Spanish;hw=Automatic keys 65
+es:* es_ES@sw=QWERTY-Spanish;hw=Automatic 1032 19:42:57
+   again es e 'ééé' None 0 ✓ Batch completed successfully (6 steps)
+
+   again es e 'ééé' None 0 ✓ Batch completed successfully (6 steps)
+
+   {"size": "13", "where": "es", "key": "e", "typed": "ééé", "lifts": 3, "blue": [286.5, 1043.2, 33.0, 52.5], "ax": [["ē", 269.2, 971.5], ["ė", 304.0, 971.5], ["ę", 217.0, 1044.8], ["ë", 252.0, 1044.8], ["é", 286.8, 1044.8], ["è", 321.5, 1044.8], ["ê", 356.5, 1044.8]], "at": [287.25, 1119.5, 70.5, 68], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+TIME, stops before es u
