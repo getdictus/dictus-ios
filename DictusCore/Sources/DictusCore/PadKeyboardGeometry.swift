@@ -149,9 +149,6 @@ public struct PadKeyboardGeometry: Equatable, Sendable {
     /// row gap above the first keycaps, and Apple's inset under the last (study, K3, line 213:
     /// "4 × pitch + insets"). The grid is the view under Dictus's 52 pt toolbar; the toolbar
     /// and the 75 pt iPadOS adds come on top of it.
-    ///
-    /// WHY it takes the row count: Dictus's pages have four rows until K4b brings the 13"
-    /// number row, so the 13" needs both its four-row and its five-row height.
     public func gridHeight(rows: Int) -> CGFloat {
         CGFloat(rows) * rowPitch + bottomInset
     }
@@ -178,16 +175,16 @@ public struct PadKeyboardGeometry: Equatable, Sendable {
     /// This iPad geometry as a `KeyPlaneGeometry` inside Dictus's key grid, ready for
     /// `KeyPlaneGeometry.layout(rows:width:height:)` (#1309, K2).
     ///
-    /// With the rows of `PadKeyRows` (#1354) and `indentsShortRows`, the letter keycaps are
-    /// Apple's width on the mini. The 11" and 13" ones stay wider than Apple's, whose rows hold
-    /// more keys there (tab, caps lock: K4b).
+    /// With the rows of `PadKeyRows` (#1354, #1355) and `indentsShortRows`, the letter keycaps
+    /// are Apple's width on every iPad.
     public var keyPlane: KeyPlaneGeometry {
         KeyPlaneGeometry(
             keyHeight: keyHeight,
             rowPitch: rowPitch,
             bottomInset: gridBottomInset,
             sideInset: sideInset,
-            keyGap: keyGap
+            keyGap: keyGap,
+            rowCount: rowCount
         )
     }
 }
@@ -339,5 +336,195 @@ public struct KeyboardToolbarMetrics: Equatable, Sendable {
     /// Space left above and under a control, inside the bar.
     public var controlClearance: CGFloat {
         (Self.barHeight - topPadding - controlHeight) / 2
+    }
+}
+
+// MARK: - The recording overlay (#1320, K6b)
+
+/// Layout metrics for the keyboard recording overlay (`RecordingOverlay`).
+///
+/// iPhones and floating iPad keyboards (< 500 pt) use `.phone`, today's layout unchanged.
+/// Docked iPad keyboards use `.pad`: K6a's pills, and the toolbar's own side margin, so ✕
+/// takes the ☰'s place and ✓ the mic's, with the waveform across the whole width.
+/// **The top bar keeps its 52 pt in both**: the declared height (#166) does not move.
+///
+/// A first version put the docked panel in a centred 520 pt column. On Pierre's 11" turned
+/// (1,194 pt) that is 44 % of the keyboard, and it read as « tout petit » (2026-12-23).
+public struct RecordingOverlayMetrics: Equatable, Sendable {
+    /// Whether this is the docked iPad layout.
+    public let isDockedPad: Bool
+    /// Cancel / validate pill dimensions (shared with `KeyboardToolbarMetrics.pill`).
+    public let pill: MicPillMetrics
+    /// Point size of the ✕ / ✓ SF Symbol inside each pill.
+    public let pillGlyphSize: CGFloat
+    /// Top bar padding above the pills.
+    public let topBarTopPadding: CGFloat
+    /// Top bar padding below the pills.
+    public let topBarBottomPadding: CGFloat
+    /// From the keyboard's left edge to ✕.
+    public let topBarLeadingPadding: CGFloat
+    /// From ✓ to the keyboard's right edge.
+    public let topBarTrailingPadding: CGFloat
+    /// From the keyboard's side edges to the waveform.
+    public let waveformHorizontalPadding: CGFloat
+    /// Maximum bar height of the waveform.
+    public let waveformMaxHeight: CGFloat
+    /// Armed Smart Mode badge icon point size.
+    public let badgeIconSize: CGFloat
+    /// Armed Smart Mode badge label point size.
+    public let badgeTextSize: CGFloat
+    /// Armed Smart Mode badge horizontal padding.
+    public let badgeHorizontalPadding: CGFloat
+    /// Armed Smart Mode badge capsule height.
+    public let badgeHeight: CGFloat
+    /// Base font size for the elapsed timer (scaled with Dynamic Type in the view).
+    public let timerFontSize: CGFloat
+
+    /// The recording overlay as it has always been on iPhone and floating iPad keyboards:
+    /// full width, 56 × 36 pills (glyph 18), 10/6 vertical and 12/17 horizontal bar padding,
+    /// 2 pt waveform inset, 120 pt waveform max height, 28 pt badge, 20 pt timer.
+    public static let phone = RecordingOverlayMetrics(
+        isDockedPad: false, pill: .phone, pillGlyphSize: 18,
+        topBarTopPadding: 10, topBarBottomPadding: 6,
+        topBarLeadingPadding: 12, topBarTrailingPadding: 17,
+        waveformHorizontalPadding: 2, waveformMaxHeight: 120,
+        badgeIconSize: 12, badgeTextSize: 14,
+        badgeHorizontalPadding: 12, badgeHeight: 28,
+        timerFontSize: 20
+    )
+
+    /// The recording overlay on a docked iPad keyboard, across the whole keyboard: K6a's
+    /// 72 × 46 pills (glyph 22, 3 pt clearance in the 52 pt bar), a 36 pt badge (17 pt text),
+    /// and the toolbar's side margin (Apple's key inset) for the pills and the waveform.
+    public static func pad(_ size: PadKeyboardSize, _ orientation: KeyPlaneOrientation) -> RecordingOverlayMetrics {
+        let margin = KeyboardToolbarMetrics.pad(size, orientation).sideMargin
+        return RecordingOverlayMetrics(
+            isDockedPad: true, pill: .pad, pillGlyphSize: 22,
+            topBarTopPadding: 3, topBarBottomPadding: 3,
+            topBarLeadingPadding: margin, topBarTrailingPadding: margin,
+            waveformHorizontalPadding: margin, waveformMaxHeight: 144,
+            badgeIconSize: 15, badgeTextSize: 17,
+            badgeHorizontalPadding: 15, badgeHeight: 36,
+            timerFontSize: 24
+        )
+    }
+
+    /// Resolve recording overlay metrics from hardware, screen size and keyboard width.
+    /// Mirrors `KeyboardToolbarMetrics.resolve`: hardware is checked first so a wide
+    /// landscape iPhone stays on `.phone`.
+    public static func resolve(
+        device: DeviceCapabilities, screen: CGSize, keyboardWidth: CGFloat
+    ) -> RecordingOverlayMetrics {
+        guard device.isIPad else { return .phone }
+        return forPose(PadKeyboardPose.resolve(screen: screen, keyboardWidth: keyboardWidth))
+    }
+
+    /// Resolve both metrics and concrete layout consumed by `RecordingOverlay` and
+    /// `KeyboardWaveformView` at `keyboardWidth`.
+    public static func resolveLayout(
+        device: DeviceCapabilities, screen: CGSize, keyboardWidth: CGFloat
+    ) -> (metrics: RecordingOverlayMetrics, layout: RecordingOverlayLayout) {
+        let metrics = resolve(device: device, screen: screen, keyboardWidth: keyboardWidth)
+        return (metrics, metrics.layout(for: keyboardWidth))
+    }
+
+    /// `.pad` when docked on iPad; `.phone` when floating or while the pose is unknown.
+    public static func forPose(_ pose: PadKeyboardPose?) -> RecordingOverlayMetrics {
+        guard case .docked(let size, let orientation)? = pose else { return .phone }
+        return .pad(size, orientation)
+    }
+
+    /// Total height of the top bar: always 52 pt (`KeyboardToolbarMetrics.barHeight`).
+    public var topBarHeight: CGFloat {
+        topBarTopPadding + pill.height + topBarBottomPadding
+    }
+
+    /// Vertical offset that aligns the centred Smart Mode badge with the pills' centre
+    /// (+2 pt on iPhone for the asymmetric 10/6 bar padding; 0 pt on iPad for symmetric 3/3).
+    public var badgeVerticalOffset: CGFloat {
+        (topBarTopPadding - topBarBottomPadding) / 2
+    }
+
+    /// Whether inactive recording footers render a hidden styled timer text so SwiftUI
+    /// reserves the actual rendered line height (preventing vertical waveform shifts on
+    /// docked iPad where the 24 pt timer line height exceeds its font size). Compact
+    /// layouts (iPhone and floating iPad) keep the existing placeholder unchanged.
+    public var reservesRenderedTimerLineHeight: Bool { isDockedPad }
+
+    /// The waveform `RecordingOverlay` draws in a keyboard `keyboardWidth` pt wide.
+    ///
+    /// Compact layouts draw one bar per level, sharing the width. A docked iPad is two to
+    /// three times as wide, where 30 bars would be slabs up to 43 pt wide: it keeps bars of
+    /// about `dockedBarWidth` and draws as many as the width takes.
+    public func layout(for keyboardWidth: CGFloat) -> RecordingOverlayLayout {
+        let width = max(0, keyboardWidth - 2 * waveformHorizontalPadding)
+        let spacing = RecordingOverlayLayout.waveformBarSpacing
+        let levels = RecordingOverlayLayout.waveformLevelCount
+        let pitch = RecordingOverlayLayout.dockedBarWidth + spacing
+        let count = isDockedPad ? max(levels, Int(((width + spacing) / pitch).rounded())) : levels
+        return RecordingOverlayLayout(
+            waveformWidth: width,
+            waveformBarCount: count,
+            waveformBarWidth: max(0, (width - CGFloat(count - 1) * spacing) / CGFloat(count)),
+            waveformBarSpacing: spacing
+        )
+    }
+
+    /// Height the overlay gives the waveform in a `panelHeight` pt tall panel, from the
+    /// rendered line heights of the two footer rows.
+    ///
+    /// On a docked iPad it is `waveformMaxHeight`, capped by what the top bar and the footer
+    /// leave: K3's docked panels (336 pt and up) only run short at large text sizes. Every
+    /// state passes the same rows, so the waveform keeps its size and place between them.
+    ///
+    /// Compact layouts always get `waveformMaxHeight`. So does a panel no taller than the
+    /// top bar: that is the first frame, before the hosting view grows from the toolbar's
+    /// height, and capping there would draw the waveform squashed for one frame.
+    public func waveformHeight(
+        panelHeight: CGFloat, timerLineHeight: CGFloat, captionLineHeight: CGFloat
+    ) -> CGFloat {
+        guard isDockedPad, panelHeight > topBarHeight else { return waveformMaxHeight }
+        let footer = timerLineHeight + Self.timerBottomPadding + captionLineHeight + Self.captionBottomPadding
+        return min(waveformMaxHeight, max(0, panelHeight - topBarHeight - footer - 2 * Self.waveformVerticalSpacing))
+    }
+
+    /// Smallest gap above and below the waveform.
+    public static let waveformVerticalSpacing: CGFloat = 8
+    /// Padding under the timer row of the footer.
+    public static let timerBottomPadding: CGFloat = 4
+    /// Padding under the caption row of the footer.
+    public static let captionBottomPadding: CGFloat = 8
+}
+
+/// The waveform resolved for a keyboard width, shared between the renderer
+/// (`RecordingOverlay` / `KeyboardWaveformView`) and unit tests (#1320), so the tests assert
+/// on the bar count, width and spacing that are drawn.
+public struct RecordingOverlayLayout: Equatable, Sendable {
+    /// Number of energy levels `KeyboardWaveformDriver` animates.
+    public static let waveformLevelCount = ProcessingWaveform.barCount
+    /// Horizontal gap between consecutive bars in `KeyboardWaveformView`.
+    public static let waveformBarSpacing: CGFloat = 2
+    /// The bar width a docked iPad aims for: the iPhone's (about 12 pt) at K6a's 72 / 56.
+    public static let dockedBarWidth: CGFloat = 15
+
+    public let waveformWidth: CGFloat
+    /// Bars drawn: one per level on compact layouts, more on a docked iPad.
+    public let waveformBarCount: Int
+    /// Width of each bar. The docked renderer applies it; compact layouts let the stack share
+    /// the width, as they always have.
+    public let waveformBarWidth: CGFloat
+    public let waveformBarSpacing: CGFloat
+
+    /// The height level of bar `index` out of `barCount`, read from a waveform of
+    /// `waveformLevelCount` levels: the level itself when there is one bar per level, else
+    /// the blend of the two levels the bar falls between. The ends always match.
+    public static func level(ofBar index: Int, barCount: Int, levels: (Int) -> Float) -> Float {
+        let last = waveformLevelCount - 1
+        guard barCount != waveformLevelCount, barCount > 1 else { return levels(index) }
+        let position = Double(index) * Double(last) / Double(barCount - 1)
+        let lower = min(max(Int(position), 0), last)
+        let fraction = Float(position - Double(lower))
+        guard fraction > 0, lower < last else { return levels(lower) }
+        return levels(lower) * (1 - fraction) + levels(lower + 1) * fraction
     }
 }

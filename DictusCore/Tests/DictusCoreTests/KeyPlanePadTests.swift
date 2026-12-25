@@ -46,6 +46,9 @@ final class KeyPlanePadTests: XCTestCase {
         [1, 1.5, 1.5, 3, 2, 1]
     ]
 
+    /// The 13" iPad's number row, above a four-row page (#1355).
+    private let numberRow = [Array(repeating: CGFloat(1), count: 10)]
+
     private let miniScreen = CGSize(width: 756, height: 1158)
     private let air11Screen = CGSize(width: 820, height: 1180)
     private let pro13Screen = CGSize(width: 1032, height: 1376)
@@ -137,9 +140,9 @@ final class KeyPlanePadTests: XCTestCase {
             Case(size: .elevenInch, orientation: .landscape,
                  plane: KeyPlaneGeometry(keyHeight: 72.5, rowPitch: 84.3, bottomInset: 11, sideInset: 15, keyGap: 14)),
             Case(size: .thirteenInch, orientation: .portrait,
-                 plane: KeyPlaneGeometry(keyHeight: 58, rowPitch: 65, bottomInset: 4, sideInset: 3.5, keyGap: 7)),
+                 plane: KeyPlaneGeometry(keyHeight: 58, rowPitch: 65, bottomInset: 4, sideInset: 3.5, keyGap: 7, rowCount: 5)),
             Case(size: .thirteenInch, orientation: .landscape,
-                 plane: KeyPlaneGeometry(keyHeight: 75, rowPitch: 84, bottomInset: 4, sideInset: 5, keyGap: 10))
+                 plane: KeyPlaneGeometry(keyHeight: 75, rowPitch: 84, bottomInset: 4, sideInset: 5, keyGap: 10, rowCount: 5))
         ]
         XCTAssertEqual(expected.count, PadKeyboardSize.allCases.count * KeyPlaneOrientation.allCases.count)
         for item in expected {
@@ -273,48 +276,51 @@ final class KeyPlanePadTests: XCTestCase {
         // iPad Pro 13" portrait: screen 1032×1376, Dictus grid y=972..1356 (h=384).
         // Apple's bottom 4 rows run y=1099..1352 (24 pt above screen bottom).
         let pro13P = try XCTUnwrap(
-            PadKeyboardGeometry.apple(.thirteenInch, .portrait).keyPlane.layout(rows: azertyPad, width: 1032, height: 384)
+            PadKeyboardGeometry.apple(.thirteenInch, .portrait).keyPlane.layout(rows: numberRow + azertyPad, width: 1032, height: 384)
         )
         let pro13PWidth: CGFloat = tenKeyWidth(gridWidth: 1032, sideInset: 3.5, keyGap: 7)
-        XCTAssertEqual(972 + pro13P[0][0].cap.minY, 1099, accuracy: accuracy)
-        XCTAssertEqual(972 + pro13P[3][0].cap.maxY, 1352, accuracy: accuracy)
-        XCTAssertEqual(pro13P[0][0].cap.height, 58, accuracy: accuracy)
-        XCTAssertEqual(pro13P[0][0].cap.width, pro13PWidth, accuracy: accuracy)
-        XCTAssertEqual(pro13P[1][0].cap.minY - pro13P[0][0].cap.minY, 65, accuracy: accuracy)
-        XCTAssertEqual(pro13P[0][0].cap.minX, 3.5, accuracy: accuracy)
-        XCTAssertEqual(pro13P[0][9].cap.maxX, 1028.5, accuracy: accuracy)
-        XCTAssertEqual(pro13P[0][1].cap.minX - pro13P[0][0].cap.maxX, 7, accuracy: accuracy)
+        XCTAssertEqual(972 + pro13P[1][0].cap.minY, 1099, accuracy: accuracy)
+        XCTAssertEqual(972 + pro13P[4][0].cap.maxY, 1352, accuracy: accuracy)
+        XCTAssertEqual(pro13P[1][0].cap.height, 58, accuracy: accuracy)
+        XCTAssertEqual(pro13P[1][0].cap.width, pro13PWidth, accuracy: accuracy)
+        XCTAssertEqual(pro13P[2][0].cap.minY - pro13P[1][0].cap.minY, 65, accuracy: accuracy)
+        XCTAssertEqual(pro13P[1][0].cap.minX, 3.5, accuracy: accuracy)
+        XCTAssertEqual(pro13P[1][9].cap.maxX, 1028.5, accuracy: accuracy)
+        XCTAssertEqual(pro13P[1][1].cap.minX - pro13P[1][0].cap.maxX, 7, accuracy: accuracy)
 
         // iPad Pro 13" landscape: screen 1376×1032, Dictus grid y=536..1012 (h=476).
         // Apple's bottom 4 rows run y=681..1008 (24 pt above screen bottom).
         let pro13L = try XCTUnwrap(
-            PadKeyboardGeometry.apple(.thirteenInch, .landscape).keyPlane.layout(rows: azertyPad, width: 1376, height: 476)
+            PadKeyboardGeometry.apple(.thirteenInch, .landscape).keyPlane.layout(rows: numberRow + azertyPad, width: 1376, height: 476)
         )
         let pro13LWidth: CGFloat = tenKeyWidth(gridWidth: 1376, sideInset: 5, keyGap: 10)
-        XCTAssertEqual(536 + pro13L[0][0].cap.minY, 681, accuracy: accuracy)
-        XCTAssertEqual(536 + pro13L[3][0].cap.maxY, 1008, accuracy: accuracy)
-        XCTAssertEqual(pro13L[0][0].cap.height, 75, accuracy: accuracy)
-        XCTAssertEqual(pro13L[0][0].cap.width, pro13LWidth, accuracy: accuracy)
-        XCTAssertEqual(pro13L[1][0].cap.minY - pro13L[0][0].cap.minY, 84, accuracy: accuracy)
-        XCTAssertEqual(pro13L[0][0].cap.minX, 5, accuracy: accuracy)
-        XCTAssertEqual(pro13L[0][9].cap.maxX, 1371, accuracy: accuracy)
-        XCTAssertEqual(pro13L[0][1].cap.minX - pro13L[0][0].cap.maxX, 10, accuracy: accuracy)
+        XCTAssertEqual(536 + pro13L[1][0].cap.minY, 681, accuracy: accuracy)
+        XCTAssertEqual(536 + pro13L[4][0].cap.maxY, 1008, accuracy: accuracy)
+        XCTAssertEqual(pro13L[1][0].cap.height, 75, accuracy: accuracy)
+        XCTAssertEqual(pro13L[1][0].cap.width, pro13LWidth, accuracy: accuracy)
+        XCTAssertEqual(pro13L[2][0].cap.minY - pro13L[1][0].cap.minY, 84, accuracy: accuracy)
+        XCTAssertEqual(pro13L[1][0].cap.minX, 5, accuracy: accuracy)
+        XCTAssertEqual(pro13L[1][9].cap.maxX, 1371, accuracy: accuracy)
+        XCTAssertEqual(pro13L[1][1].cap.minX - pro13L[1][0].cap.maxX, 10, accuracy: accuracy)
     }
 
     // MARK: - Spatial decoder alignment regression (#1313)
 
-    /// Regression test: on iPad Pro 13" landscape (1376×476 grid), row 1's `hit` cell spans
-    /// y=0…224.5 while its visible keycap spans y=145…220. A tap in the lower half of A
-    /// (e.g. y=210, still inside A's visible keycap and hit target) must be scored closer to A
-    /// than to Q by the spatial decoder — not pulled onto Q by the stretched row-1 hit cell.
+    /// Regression test: on iPad Pro 13" landscape (1376×476 grid), the first letter row's visible
+    /// keycaps span y=145…220. A tap in the lower half of A (e.g. y=210, still inside A's visible
+    /// keycap and hit target) must be scored closer to A than to Q by the spatial decoder.
+    /// Before the number row (#1355) that row's `hit` cells reached the top of the grid, and
+    /// their centres pulled the tap onto Q; the number row's cells are the stretched ones now.
     func testPadSpatialKeysScoreLowerHalfOfFirstRowOnRowOneLetter() throws {
         let geometry = PadKeyboardGeometry.apple(.thirteenInch, .landscape).keyPlane
-        let slots = try XCTUnwrap(geometry.layout(rows: azertyPad, width: 1376, height: 476))
-        let keys = try XCTUnwrap(geometry.spatialKeys(slots: slots, rows: azertySpatialItems))
+        let slots = try XCTUnwrap(geometry.layout(rows: numberRow + azertyPad, width: 1376, height: 476))
+        let keys = try XCTUnwrap(geometry.spatialKeys(
+            slots: slots, rows: [numberRow[0].map { .init(kind: .other, units: $0) }] + azertySpatialItems
+        ))
 
-        let aSlot = slots[0][0]
-        let qSlot = slots[1][0]
-        let uSlot = slots[0][6]
+        let aSlot = slots[1][0]
+        let qSlot = slots[2][0]
+        let uSlot = slots[1][6]
 
         // Centres must come from visible keycaps (`cap`) and pitch from key-unit width × `rowPitch`.
         XCTAssertEqual(try XCTUnwrap(keys.centres["a"]).y, aSlot.cap.midY, accuracy: accuracy)
@@ -344,10 +350,10 @@ final class KeyPlanePadTests: XCTestCase {
         )
         XCTAssertNil(decision.replacement, "tap in lower half of A must not autocorrect 'au' to 'qu'")
 
-        let pSlot = slots[0][9]
-        let oSlot = slots[0][8]
-        let rSlot = slots[0][3]
-        let tSlot = slots[0][4]
+        let pSlot = slots[1][9]
+        let oSlot = slots[1][8]
+        let rSlot = slots[1][3]
+        let tSlot = slots[1][4]
         let portTaps = [
             CGPoint(x: pSlot.cap.midX, y: 210),
             CGPoint(x: oSlot.cap.midX, y: oSlot.cap.midY),
@@ -362,20 +368,22 @@ final class KeyPlanePadTests: XCTestCase {
 
     // MARK: - First-row accent popup anchoring regression (#1313)
 
-    /// Regression test: on iPad Pro 13" landscape (1376×476 grid), row 1's hit cell spans
-    /// y=0…224.5 while its visible cap spans y=145…220. Long-pressing a row-1 letter (e.g. E)
+    /// Regression test: on iPad Pro 13" landscape (1376×476 grid), the first letter row's hit
+    /// cells are taller than their visible caps (y=145…220). Long-pressing one (e.g. E)
     /// must anchor the popup ghost directly to the visible cap (`y=145…220`, height `75`) and
-    /// size the popup from the cap height rather than the 224.5 pt hit cell, keeping the
+    /// size the popup from the cap height rather than the hit cell, keeping the
     /// accent choices directly above the visible key inside the grid (`contentBottomY > 0`).
     func testPadFirstRowAccentPopupAnchorsToVisibleCapOnPro13Landscape() throws {
         let geometry = PadKeyboardGeometry.apple(.thirteenInch, .landscape).keyPlane
-        let slots = try XCTUnwrap(geometry.layout(rows: azertyPad, width: 1376, height: 476))
-        let eSlot = slots[0][2] // 'e' on row 1 of AZERTY
+        let slots = try XCTUnwrap(geometry.layout(rows: numberRow + azertyPad, width: 1376, height: 476))
+        let eSlot = slots[1][2] // 'e' on AZERTY's first letter row
         let popupCornerRadius: CGFloat = 12
 
-        // Precondition: hit cell reaches the top of the grid (y=0…224.5), cap sits at y=145…220.
-        XCTAssertEqual(eSlot.hit.minY, 0, accuracy: accuracy)
-        XCTAssertEqual(eSlot.hit.height, 224.5, accuracy: accuracy)
+        // Precondition: the hit cell is one row pitch (y=140.5…224.5), the cap sits at y=145…220,
+        // and the number row takes the grid's spare height.
+        XCTAssertEqual(slots[0][2].hit.minY, 0, accuracy: accuracy)
+        XCTAssertEqual(eSlot.hit.minY, 140.5, accuracy: accuracy)
+        XCTAssertEqual(eSlot.hit.height, 84, accuracy: accuracy)
         XCTAssertEqual(eSlot.cap.minY, 145, accuracy: accuracy)
         XCTAssertEqual(eSlot.cap.maxY, 220, accuracy: accuracy)
         XCTAssertEqual(eSlot.cap.height, 75, accuracy: accuracy)
@@ -387,7 +395,7 @@ final class KeyPlanePadTests: XCTestCase {
         XCTAssertEqual(anchor.overlayBottomY, eSlot.cap.maxY + 0.5, accuracy: accuracy)
         XCTAssertEqual(anchor.overlayMinHeight, eSlot.cap.height, accuracy: accuracy)
 
-        // Option height must derive from cap height (75 pt), not hit height (224.5 pt).
+        // Option height must derive from cap height (75 pt), not hit height (84 pt).
         let expectedOptionHeight: CGFloat = max(24.0, (eSlot.cap.height - popupCornerRadius * 2) * 0.6)
         XCTAssertEqual(anchor.optionHeight, expectedOptionHeight, accuracy: accuracy)
 
@@ -422,7 +430,8 @@ final class KeyPlanePadTests: XCTestCase {
             let orientation = item.orientation
             let grid = item.grid
             let geometry = PadKeyboardGeometry.apple(size, orientation).keyPlane
-            for page in [azertyPad, qwertyPad] {
+            for fourRows in [azertyPad, qwertyPad] {
+                let page = size == .thirteenInch ? numberRow + fourRows : fourRows
                 let slots = try XCTUnwrap(geometry.layout(rows: page, width: grid.width, height: grid.height), "\(size) \(orientation)")
                 var rowTop: CGFloat = 0
                 for row in slots {
@@ -443,7 +452,7 @@ final class KeyPlanePadTests: XCTestCase {
                     rowTop = row[0].hit.maxY
                 }
                 XCTAssertEqual(rowTop, grid.height, accuracy: accuracy, "\(size) \(orientation)")
-                XCTAssertEqual(grid.height - slots[3][0].cap.maxY, geometry.bottomInset, accuracy: accuracy, "\(size) \(orientation)")
+                XCTAssertEqual(grid.height - slots[slots.count - 1][0].cap.maxY, geometry.bottomInset, accuracy: accuracy, "\(size) \(orientation)")
                 for (upper, lower) in zip(slots, slots.dropFirst()) {
                     XCTAssertEqual(lower[0].cap.minY - upper[0].cap.minY, geometry.rowPitch, accuracy: accuracy, "\(size) \(orientation)")
                 }
@@ -460,18 +469,21 @@ final class KeyPlanePadTests: XCTestCase {
 
     /// Landscape iPhone-compatibility host grids across all three iPad sizes (mini 272 pt,
     /// Air 11" 202 pt, Pro 13" 272 pt — all shorter than their Apple plane, deferred to K3)
-    /// and five-row pages safely fall back to nil (keeping the even grid).
-    func testTooShortGridsAndFiveRowPagesKeepEvenGrid() {
+    /// and pages with another iPad's row count safely fall back to nil (keeping the even grid).
+    func testTooShortGridsAndOtherRowCountsKeepEvenGrid() {
         let miniL = PadKeyboardGeometry.apple(.mini, .landscape).keyPlane
         let air11L = PadKeyboardGeometry.apple(.elevenInch, .landscape).keyPlane
         let pro13L = PadKeyboardGeometry.apple(.thirteenInch, .landscape).keyPlane
         XCTAssertNil(miniL.layout(rows: azertyPad, width: 1158, height: 272))
         XCTAssertNil(air11L.layout(rows: azertyPad, width: 1180, height: 202))
-        XCTAssertNil(pro13L.layout(rows: azertyPad, width: 1376, height: 272))
+        XCTAssertNil(pro13L.layout(rows: numberRow + azertyPad, width: 1376, height: 272))
         XCTAssertNil(air11L.layout(rows: azertyPad, width: 1180, height: air11L.requiredHeight - 1))
         XCTAssertNotNil(air11L.layout(rows: azertyPad, width: 1180, height: air11L.requiredHeight))
 
-        let fiveRows = [Array(repeating: CGFloat(1), count: 10)] + azertyPad
-        XCTAssertNil(PadKeyboardGeometry.apple(.thirteenInch, .portrait).keyPlane.layout(rows: fiveRows, width: 1032, height: 384))
+        // Five rows only on the 13", four only on the others.
+        let pro13P = PadKeyboardGeometry.apple(.thirteenInch, .portrait).keyPlane
+        XCTAssertNotNil(pro13P.layout(rows: numberRow + azertyPad, width: 1032, height: 384))
+        XCTAssertNil(pro13P.layout(rows: azertyPad, width: 1032, height: 384))
+        XCTAssertNil(air11L.layout(rows: numberRow + azertyPad, width: 1180, height: 600))
     }
 }
