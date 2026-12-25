@@ -259,6 +259,31 @@ final class PendingDictationTests: XCTestCase {
         }
     }
 
+    /// The keyboard claims the next dictation after the app has checked the record of this one,
+    /// and before the app drops it.
+    func testAnEndingLeavesANewerDictationInPlace() throws {
+        try withAppGroup { defaults, container in
+            let record = pending(documentIdentifier: fieldA)
+            let next = pending(documentIdentifier: fieldA, claimedAt: record.claimedAt + 1)
+            PendingDictationChannel.store(record, in: defaults)
+            var isClaimed = false
+            let observer = NotificationCenter.default.addObserver(
+                forName: UserDefaults.didChangeNotification, object: defaults, queue: nil
+            ) { _ in
+                guard !isClaimed, RecoveredTranscriptionChannel.current(in: defaults) != nil else { return }
+                isClaimed = true
+                PendingDictationChannel.store(next, in: defaults)
+            }
+            defer { NotificationCenter.default.removeObserver(observer) }
+
+            XCTAssertTrue(PendingDictationChannel.offerUnfinished(record, in: defaults, container: container))
+
+            XCTAssertTrue(isClaimed)
+            XCTAssertEqual(PendingDictationChannel.current(in: defaults), next)
+            XCTAssertTrue(PendingDictationChannel.conclude(next, in: defaults, container: container), "it can still be typed")
+        }
+    }
+
     /// The keyboard may have typed the text.
     func testTheAppNeverTakesOverAnEndingOfTheKeyboard() throws {
         try withAppGroup { defaults, container in

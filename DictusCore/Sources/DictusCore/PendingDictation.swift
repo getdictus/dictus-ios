@@ -319,7 +319,7 @@ public enum PendingDictationChannel {
                                 in defaults: UserDefaults = AppGroup.defaults,
                                 container: URL? = AppGroup.containerURL) -> Bool {
         guard current(in: defaults) == pending, createMarker(of: pending, in: container) else { return false }
-        clear(in: defaults)
+        remove(pending, in: defaults)
         return true
     }
 
@@ -336,8 +336,19 @@ public enum PendingDictationChannel {
         guard current(in: defaults) == pending,
               createMarker(of: pending, in: container, permissions: appMarker) else { return false }
         RecoveredTranscriptionChannel.note(unfinished: pending, in: defaults)
-        clear(in: defaults)
+        remove(pending, in: defaults)
         return true
+    }
+
+    /// Drop the record of an ended dictation, and no other: the keyboard may have claimed the
+    /// next one since the ending began, and there is one slot for both.
+    ///
+    /// `UserDefaults` cannot compare and remove in one step, so a claim written between these
+    /// two lines would still be dropped.
+    private static func remove(_ pending: PendingDictation, in defaults: UserDefaults) {
+        defaults.synchronize()
+        guard current(in: defaults) == pending else { return }
+        clear(in: defaults)
     }
 
     /// Whose marker it is, said by its permissions: the kernel sets them as it creates the
