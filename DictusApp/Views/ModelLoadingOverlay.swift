@@ -159,8 +159,8 @@ struct ModelLoadingOverlay: View {
                 // Centred in the height left, with fixed blocks between the two spacers, so
                 // the spacers never change size between phases.
                 Spacer(minLength: 0)
-                if let failure {
-                    failureContent(failure)
+                if let shownFailure {
+                    failureContent(shownFailure)
                 } else {
                     content
                 }
@@ -256,6 +256,25 @@ struct ModelLoadingOverlay: View {
     }
 
     // MARK: - Failure (#1409)
+
+    /// The failure to draw, or nil while something is still preparing the model.
+    ///
+    /// The load's own reason first, because it says what to do. Without one, the model's:
+    /// a download that failed while this screen was showing it.
+    private var shownFailure: ModelPreparationFailure? {
+        guard rawPhase == .ready else { return nil }
+        if let failure { return failure }
+        guard modelManager.modelLoadState == .idle else { return nil }
+        return modelError.map { ModelPreparationFailure(message: $0) }
+    }
+
+    /// The model's error, in the contexts where no other screen would say it: incomplete
+    /// files, or a failed download. The onboarding and the Models screen show it themselves.
+    private var modelError: String? {
+        guard context.isPrepareOnly, case .error(let message) = currentModelState,
+              !message.isEmpty else { return nil }
+        return message
+    }
 
     /// What replaces the wait when the load failed: the reason, and the way out.
     private func failureContent(_ failure: ModelPreparationFailure) -> some View {
@@ -662,9 +681,13 @@ struct ModelLoadingOverlay: View {
         // A failed download must dismiss the cover immediately — without this,
         // `.error` falls into rawPhase's `.ready` mapping below and flashes the
         // "Model ready" celebration on a failure (issue #207). The parent view
-        // surfaces the error message once the cover is gone.
+        // surfaces the error message once the cover is gone. After a record tap there is no
+        // such parent, so the screen stays: `shownFailure` says why once no load is running,
+        // and only a model that loaded all the same closes it (#1409).
         if case .error = currentModelState {
-            isPresented = false
+            if modelError == nil || modelManager.modelLoadState == .ready {
+                isPresented = false
+            }
             return
         }
         // A download the user cancelled (issue #493): the model is back to "not
