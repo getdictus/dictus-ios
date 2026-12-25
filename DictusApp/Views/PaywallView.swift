@@ -257,8 +257,9 @@ struct PaywallView: View {
 
     /// Every purchase of this screen, so its thank-you shows here and nowhere else.
     private func purchase(_ product: Product) {
-        thankYou.operationStarted()
-        Task { await subscriptionManager.purchase(product) }
+        if subscriptionManager.startPurchase(product) {
+            thankYou.operationStarted()
+        }
     }
 
     // MARK: - Hub state (#216)
@@ -1019,9 +1020,11 @@ struct PaywallView: View {
     private var restoreAndRedeemRow: some View {
         FooterLineFit.pairLayout(isAccessibilitySize: dynamicTypeSize.isAccessibilitySize).callAsFunction {
             Button("Restore purchases") {
-                thankYou.operationStarted()
-                Task { await subscriptionManager.restorePurchases() }
+                if subscriptionManager.startRestore() {
+                    thankYou.operationStarted()
+                }
             }
+            .disabled(subscriptionManager.purchaseState == .purchasing)
             .accessibilityLabel("Restore previous purchases")
 
             if !dynamicTypeSize.isAccessibilitySize {
