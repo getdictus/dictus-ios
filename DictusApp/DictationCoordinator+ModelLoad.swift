@@ -233,7 +233,14 @@ extension DictationCoordinator {
     /// WHY it lives here rather than inline in the `didBecomeActive` observer: what this
     /// decides is no longer "warm up" but "may we start a load the user did not ask
     /// for?", which is a model-load policy question and belongs beside the rest of them.
-    func warmUpEngineOnForeground() async {
+    ///
+    /// `load`: as for `runLaunchPreload`, only a test passes its own.
+    func warmUpEngineOnForeground(load: ModelLoadWork? = nil) async {
+        let load = load ?? { onModelLoaded in
+            try await self.loadActiveModelIntoMemory(
+                context: "didBecomeActive", attemptLog: .beforeModelLoad, onModelLoaded: onModelLoaded
+            )
+        }
         guard !isAudioEngineRunning else {
             PersistentLog.log(.engineWarmUpSuccess(context: "didBecomeActive-already-running"))
             return
@@ -288,18 +295,14 @@ extension DictationCoordinator {
         var modelIsLoaded = false
         if ownsLoad { setModelLoadState(.loading, reason: "didBecomeActive-warmup") }
         do {
-            _ = try await loadActiveModelIntoMemory(
-                context: "didBecomeActive",
-                attemptLog: .beforeModelLoad,
-                onModelLoaded: { _ in
-                    modelIsLoaded = true
-                    // Claim before publishing, as the launch preload does: this warm-up can be
-                    // abandoned mid-flight too, and `.ready` would then announce an engine that
-                    // was discarded before it was installed (finding 5).
-                    guard ownsLoad, !loadWasAbandoned(since: epoch) else { return }
-                    setModelLoadState(.ready, reason: "didBecomeActive-success")
-                }
-            )
+            _ = try await load { _ in
+                modelIsLoaded = true
+                // Claim before publishing, as the launch preload does: this warm-up can be
+                // abandoned mid-flight too, and `.ready` would then announce an engine that
+                // was discarded before it was installed (finding 5).
+                guard ownsLoad, !loadWasAbandoned(since: epoch) else { return }
+                setModelLoadState(.ready, reason: "didBecomeActive-success")
+            }
             // The model is loaded either way, but the engine is cold when the warm-up
             // skipped for the record permission (#715), and that path has already logged
             // `engineWarmUpSkipped`. A success line after it would tell the log's reader

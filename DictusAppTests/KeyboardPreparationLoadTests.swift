@@ -188,6 +188,19 @@ final class KeyboardPreparationLoadTests: XCTestCase {
         XCTAssertEqual(lines(containing: Self.audioFailed).count, 1)
     }
 
+    func testAnAudioFailureAfterTheForegroundLoadLeavesTheModelReady() async throws {
+        AppGroup.defaults.set(true, forKey: SharedKeys.modelReady)
+
+        await coordinator.warmUpEngineOnForeground { onModelLoaded in
+            onModelLoaded(Self.modelID)
+            throw AudioEngineError.phoneCallActive(evidence: "test")
+        }
+
+        XCTAssertEqual(coordinator.modelLoadState, .ready)
+        XCTAssertEqual(lines(containing: "reason=didBecomeActive-failed").count, 0)
+        XCTAssertEqual(lines(containing: Self.audioFailed).count, 1)
+    }
+
     // MARK: - The launch (#486)
 
     /// Dictus was closed and the keyboard's mic opened it during a call: the model loads, then
