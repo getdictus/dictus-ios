@@ -1,0 +1,9 @@
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.003 (0.006) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.316 (0.319) seconds
+	 Executed 17 tests, with 1 test skipped and 0 failures (0 unexpected) in 1.242 (1.247) seconds
+	 Executed 189 tests, with 1 test skipped and 0 failures (0 unexpected) in 221.133 (221.210) seconds
+	 Executed 21 tests, with 0 failures (0 unexpected) in 1.100 (1.107) seconds
+	 Executed 24 tests, with 0 failures (0 unexpected) in 4.191 (4.200) seconds
+	 Executed 37 tests, with 0 failures (0 unexpected) in 195.068 (195.081) seconds
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAClaimDuringTheTimeoutIsWithdrawnAndNoOtherIs]' passed (0.101 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARecordLeftByAKilledKeyboardDoesNotHideAnUnclaimedText]' passed (0.067 seconds).

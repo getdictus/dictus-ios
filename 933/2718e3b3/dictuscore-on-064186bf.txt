@@ -1,0 +1,6 @@
+	 Executed 37 tests, with 9 failures (0 unexpected) in 0.569 (0.570) seconds
+	 Executed 37 tests, with 9 failures (0 unexpected) in 0.569 (0.571) seconds
+	 Executed 37 tests, with 9 failures (0 unexpected) in 0.569 (0.572) seconds
+Test Case '-[DictusCoreTests.PendingDictationTests testARecordTheKeyboardEndedStaysUntilItExpires]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.PendingDictationTests testAnExpiredRecordTheAppEndedIsStillFinishedByTheApp]' failed (0.471 seconds).
+Test Case '-[DictusCoreTests.PendingDictationTests testAnExpiredRecordTheKeyboardEndedGoesWithNoOffer]' failed (0.005 seconds).
