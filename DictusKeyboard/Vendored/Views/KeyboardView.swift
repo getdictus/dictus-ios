@@ -761,6 +761,7 @@ final internal class GiellaKeyboardView: UIView,
         longpressGestureRecognizer.minimumPressDuration = onSpace ? TrackpadCursor.holdDelay : Self.keyHoldDelay
         longpressGestureRecognizer.allowableMovement = TrackpadCursor.holdSlop
         spaceHoldTouch = onSpace ? touch : nil
+        holdTouch = touch
         return true
     }
 
@@ -773,6 +774,47 @@ final internal class GiellaKeyboardView: UIView,
     /// Always, with no switch since « Doigts simultanés » left the Experiments menu (Pierre,
     /// 2026-12-18).
     private var typedOnLanding = TypedOnLanding<UITouch, KeyType>()
+
+    /// Dictus (#1387): the finger whose hold is being timed, the first one down. It opens the
+    /// docked iPad's accent menu, and is the only one that moves it or picks from it.
+    private weak var holdTouch: UITouch?
+
+    private var isPadAccentMenuOpen: Bool {
+        (longpressController as? LongPressOverlayController)?.isPadAccentMenu == true
+    }
+
+    /// Whether the docked iPad's accent menu is up for a finger still down, asked when another
+    /// lands. UIKit reports the landings of an event before its lifts: a finger lifting in the
+    /// same event types its accent here, before the new key. A menu left without its finger
+    /// closes, or it would ignore every later touch.
+    private func padAccentMenuIsHeld() -> Bool {
+        guard isPadAccentMenuOpen else { return false }
+        guard let finger = holdTouch, finger.phase != .cancelled else {
+            closePadAccentMenu()
+            return false
+        }
+        guard finger.phase == .ended else { return true }
+        pickFromPadAccentMenu(lifting: finger)
+        return false
+    }
+
+    /// Types what the docked iPad's accent menu has under `finger`, which held it, and closes it.
+    private func pickFromPadAccentMenu(lifting finger: UITouch) {
+        swipeTyping?.forget([finger])
+        longpressController?.touchesEnded(finger.location(in: collectionView))
+        removeAllOverlays()
+        activeKey = nil
+        holdTouch = nil
+    }
+
+    /// Closes the docked iPad's accent menu, if it is up, and types nothing.
+    private func closePadAccentMenu() {
+        guard isPadAccentMenuOpen else { return }
+        longpressController = nil
+        currentlyLongpressedKey = nil
+        removeAllOverlays()
+        activeKey = nil
+    }
 
     // MARK: - Input handling
 
@@ -1152,6 +1194,8 @@ final internal class GiellaKeyboardView: UIView,
         // A swipe torn down with the view types nothing (#948).
         swipeTyping?.cancelAll()
         typedOnLanding.removeAll()
+        closePadAccentMenu()
+        holdTouch = nil
         // Clearing the active key is what `touchesCancelled` does, and it is what stops
         // the tick's own `activeKey != nil` guard from letting a stale hold resume if
         // anything reschedules. `stopKeyRepeat` already ran, so the `willSet` below
@@ -1216,6 +1260,8 @@ final internal class GiellaKeyboardView: UIView,
         // « Trackpad : un seul doigt » (#950): a finger landing while the trackpad is on is
         // ignored altogether, its haptic included.
         if longpressController is LongPressCursorMovementController { return }
+        // Dictus (#1387): so is a finger landing while another holds the iPad's accent menu.
+        if padAccentMenuIsHeld() { return }
 
         // Fire haptic on touchDown for ALL keys (not just triggersOnTouchDown).
         // The delegate's didTriggerKey() may fire on touchUp for input keys,
@@ -1450,6 +1496,13 @@ final internal class GiellaKeyboardView: UIView,
             trackpad.touchesMoved(touches, with: event, in: collectionView)
             return
         }
+        if isPadAccentMenuOpen {
+            // Only the finger holding the menu moves it (#1387).
+            if let finger = holdTouch, touches.contains(finger) {
+                longpressController?.touchesMoved(finger.location(in: collectionView))
+            }
+            return
+        }
         if let longpressController = self.longpressController, let touch = touches.first {
             longpressController.touchesMoved(touch.location(in: collectionView))
             return
@@ -1501,7 +1554,14 @@ final internal class GiellaKeyboardView: UIView,
         }
     }
 
-    override func touchesCancelled(_: Set<UITouch>, with _: UIEvent?) {
+    override func touchesCancelled(_ touches: Set<UITouch>, with _: UIEvent?) {
+        // Dictus (#1387): the finger holding the iPad's accent menu is still down.
+        if isPadAccentMenuOpen, let finger = holdTouch, !touches.contains(finger) {
+            typedOnLanding.lifted(touches)
+            return
+        }
+        closePadAccentMenu()
+        holdTouch = nil
         typedOnLanding.removeAll()
         swipeTyping?.cancelAll()
         (longpressController as? LongPressCursorMovementController)?.cancel()
@@ -1514,6 +1574,13 @@ final internal class GiellaKeyboardView: UIView,
         // Another finger lifting leaves the trackpad on (#950).
         if let trackpad = longpressController as? LongPressCursorMovementController,
            !trackpad.ends(lifting: touches, in: collectionView) { return }
+        if isPadAccentMenuOpen {
+            // Another finger lifting leaves the menu as it is (#1387).
+            swipeTyping?.forget(touches)
+            if let finger = holdTouch, touches.contains(finger) { pickFromPadAccentMenu(lifting: finger) }
+            return
+        }
+        if let finger = holdTouch, touches.contains(finger) { holdTouch = nil }
         if let longpressController = self.longpressController, let touch = touches.first {
             swipeTyping?.forget(touches)
             longpressController.touchesEnded(touch.location(in: collectionView))
@@ -1584,13 +1651,16 @@ final internal class GiellaKeyboardView: UIView,
             currentlyLongpressedKey = key
             switch key.type {
             case let .input(string, _) where padAccentMenu(for: string, row: indexPath.section) != nil:
+                // Another finger landing typed this one's letter and took `activeKey`: a menu now
+                // would type it a second time.
                 guard longpressGestureRecognizer.state == .began,
+                      let finger = holdTouch, activeKey?.pending.finger == finger,
                       let menu = padAccentMenu(for: string, row: indexPath.section), !menu.rows.isEmpty else { break }
                 let longpressController = LongPressOverlayController(
                     key: key, page: shownPage, theme: theme, padMenu: menu, dropToLetter: PadAccentMenu.dropToLetter(padSize))
                 longpressController.delegate = self
                 self.longpressController = longpressController
-                longpressController.touchesBegan(longpressGestureRecognizer.location(in: collectionView))
+                longpressController.touchesBegan(finger.location(in: collectionView))
             case let .input(string, alternate):
                 // The 13" iPad's « - _ » key is flicked: only the plain « - » holds « · » (#1355).
                 guard alternate == nil || padSymbolHolds(for: string) == nil,

@@ -571,16 +571,28 @@ class LongPressOverlayController: NSObject,
         if let start = baselinePoint, hypot(finger.x - start.x, finger.y - start.y) <= TrackpadCursor.holdSlop {
             return restingOption
         }
-        if view.frame.insetBy(dx: -cellSize.width, dy: -cellSize.height).contains(parentView.convert(finger, to: view.superview)) {
-            let point = parentView.convert(finger, to: view)
-            let row = rows[min(max(Int(point.y / cellSize.height), 0), rows.count - 1)]
-            let left = (view.bounds.width - CGFloat(row.count) * cellSize.width) / 2
-            return row[min(max(Int((point.x - left) / cellSize.width), 0), row.count - 1)]
+        // Level with the key or lower, only the key counts, although the menu's reach comes down
+        // over the top of it and of its neighbors: a slide sideways then types the letter
+        // wherever in the key it started.
+        guard let held = delegate?.longpressHeldKeyFrame() else { return nil }
+        if finger.y >= held.minY {
+            let isOnKey = (held.minX...held.maxX).contains(finger.x) && finger.y < held.midY + dropToLetter
+            return isOnKey ? restingOption : nil
         }
-        guard let held = delegate?.longpressHeldKeyFrame(),
-              (held.minX...held.maxX).contains(finger.x),
-              (held.minY..<held.midY + dropToLetter).contains(finger.y) else { return nil }
-        return restingOption
+        let reach = view.frame.insetBy(dx: -cellSize.width, dy: -cellSize.height)
+        guard reach.contains(parentView.convert(finger, to: view.superview)) else { return nil }
+        return option(nearest: parentView.convert(finger, to: view), in: view)
+    }
+
+    /// The option drawn at `point`, or the closest one for a finger around the menu or beside a
+    /// short row. Read from the cells themselves, so what is typed is what is under the finger.
+    private func option(nearest point: CGPoint, in view: UICollectionView) -> KeyDefinition? {
+        func frame(_ section: Int, _ item: Int) -> CGRect {
+            view.layoutAttributesForItem(at: IndexPath(item: item, section: section))?.frame ?? .zero
+        }
+        guard let section = rows.indices.first(where: { point.y < frame($0, 0).maxY }) ?? rows.indices.last else { return nil }
+        let row = rows[section]
+        return row.indices.first { point.x < frame(section, $0).maxX }.map { row[$0] } ?? row.last
     }
 
     func numberOfSections(in _: UICollectionView) -> Int {
