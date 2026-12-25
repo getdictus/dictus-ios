@@ -110,9 +110,18 @@ final internal class GiellaKeyboardView: UIView,
 
     /// The page whose keys are drawn. On the docked iPad a capital the keyboard puts there itself
     /// is for the letters only, as on Apple's: « , » and « . » keep their lower symbol, where a
-    /// tapped shift gives « ? » and « ' » (#1354).
+    /// tapped shift gives « ? » and « ' » (#1354), and so does « à » on the 13"'s number row,
+    /// where it gives « 0 » (#1355).
     private var drawnPage: KeyboardPage {
         page == .shifted && !isManualShift && drawsPadRows ? .capslock : page
+    }
+
+    /// The page a key draws its state from. Where a caps lock key shows caps lock, shift stays off,
+    /// as on Apple's 11" and 13" (#1355); without one, shift shows both.
+    private func statePage(for key: KeyDefinition) -> KeyboardPage {
+        guard key.type == .shift, shownPage == .capslock,
+              currentPage.contains(where: { $0.contains { $0.type == .caps } }) else { return shownPage }
+        return .normal
     }
 
     private func keyDefinitionsForPage(_ page: KeyboardPage) -> [[KeyDefinition]] {
@@ -346,7 +355,7 @@ final internal class GiellaKeyboardView: UIView,
                     let indexPath = IndexPath(row: row, section: section)
                     if let cell = collectionView.cellForItem(at: indexPath) as? KeyCell {
                         let key = KeyDefinition(type: .input(key: accentKeyLabel, alternate: nil))
-                        cell.configure(page: shownPage, key: key, theme: theme, traits: self.traitCollection,
+                        cell.configure(page: statePage(for: key), key: key, theme: theme, traits: self.traitCollection,
                                        capInsets: capInsets(at: indexPath))
                     }
                     return
@@ -379,9 +388,10 @@ final internal class GiellaKeyboardView: UIView,
                 guard case .returnkey = key.type else { continue }
                 let indexPath = IndexPath(row: row, section: section)
                 guard let cell = collectionView.cellForItem(at: indexPath) as? KeyCell else { continue }
-                let isPressed = activeKey?.indexPath == indexPath
-                cell.configure(page: shownPage, key: key, theme: theme, traits: traitCollection,
-                               returnKey: appearance, capInsets: capInsets(at: indexPath))
+                let isPressed = isPressed(indexPath)
+                cell.configure(page: statePage(for: key), key: key, theme: theme, traits: traitCollection,
+                               returnKey: appearance, capInsets: capInsets(at: indexPath),
+                               tallReturn: tallReturn(at: indexPath))
                 cell.keyView?.active = isPressed
             }
         }
@@ -911,7 +921,8 @@ final internal class GiellaKeyboardView: UIView,
         switch key.type {
         case .spacebar:
             kind = .space
-        case .input(let character, let alternate) where alternate != "accent":
+        // A two-symbol key's letter (« é 2 ») is read on its base letter (`SpatialDecoder.Keys.tap`).
+        case .input(let character, let alternate) where alternate == nil:
             if character.count == 1, let letter = character.lowercased().first, letter.isLetter {
                 kind = .letter(letter)
             } else {
@@ -936,7 +947,7 @@ final internal class GiellaKeyboardView: UIView,
                 switch key.type {
                 case .spacebar:
                     space = frame
-                case .input(let character, let alternate) where alternate != "accent":
+                case .input(let character, let alternate) where alternate == nil:
                     guard character.count == 1, let letter = character.lowercased().first, letter.isLetter else { continue }
                     centres[letter] = CGPoint(x: frame.midX, y: frame.midY)
                     bottom = max(bottom, frame.midY)
@@ -1079,6 +1090,7 @@ final internal class GiellaKeyboardView: UIView,
                 let cell = collectionView.cellForItem(at: activeKey.indexPath) as? KeyCell,
                 newValue?.indexPath != activeKey.indexPath {
                 cell.keyView?.active = false
+                pressTallReturn(from: activeKey.indexPath, false)
             }
             if newValue == nil, let activeKey = activeKey {
                 endDeleteSwipe()
@@ -1097,6 +1109,7 @@ final internal class GiellaKeyboardView: UIView,
                 let cell = collectionView.cellForItem(at: activeKey.indexPath) as? KeyCell,
                 activeKey.indexPath != oldValue?.indexPath {
                 cell.keyView?.active = true
+                pressTallReturn(from: activeKey.indexPath, true)
                 if case .input = activeKey.key.type, !shouldUseiPadLayout {
                     showOverlay(forKeyAtIndexPath: activeKey.indexPath)
                 }
@@ -1176,7 +1189,8 @@ final internal class GiellaKeyboardView: UIView,
         // top row, edge to edge. The iPad's top row holds delete too, so its width comes from
         // the key plane (#1354).
         var step = collectionView.bounds.width / 10
-        if isPadKeyPlane, let geometry = planeGeometry, let letter = planeSlots?.first?.first?.cap {
+        if isPadKeyPlane, let geometry = planeGeometry, let letter = planeSlots?.first?.dropFirst().first?.cap {
+            // The second key is a letter or a digit on every page: the first is tab on the 11" (#1355).
             step = letter.width + geometry.keyGap
         }
         delegate?.deleteSwipeBegan(atX: x, step: step)
@@ -1309,6 +1323,9 @@ final internal class GiellaKeyboardView: UIView,
                         }
                     }
                     keyTriggerTiming = KeyTriggerTiming(time: timeInterval, key: key)
+                } else {
+                    // A key between two taps on shift makes them two single taps (#1355).
+                    keyTriggerTiming = nil
                 }
 
                 if !key.type.isInputKey {
@@ -1578,8 +1595,10 @@ final internal class GiellaKeyboardView: UIView,
             guard typedOnLanding.allowsHold(on: key.type) else { return }
             currentlyLongpressedKey = key
             switch key.type {
-            case let .input(string, _):
-                guard let longpressValues = longpressKeys(for: string),
+            case let .input(string, alternate):
+                // The 13" iPad's « - _ » key is flicked: only the plain « - » holds « · » (#1355).
+                guard alternate == nil || padSymbolHolds(for: string) == nil,
+                    let longpressValues = longpressKeys(for: string),
                     longpressGestureRecognizer.state == .began else {
                         break
                 }
@@ -1696,7 +1715,9 @@ final internal class GiellaKeyboardView: UIView,
 
     /// Dictus (#1354): the docked iPad's rows hold a symbol the iPhone's have a key for.
     private func padSymbolHolds(for key: String) -> [String]? {
-        drawsPadRows ? PadKeyRows.symbolHolds[key] : nil
+        guard drawsPadRows else { return nil }
+        let size = DeviceContext.current.padScreenSize.map(PadKeyboardSize.forScreen) ?? .mini
+        return PadKeyRows.symbolHolds(key, size: size, onSymbolPage: shownPage == .symbols1 || shownPage == .symbols2)
     }
 
     private func isPadSymbolHold(_ key: KeyDefinition) -> Bool {
@@ -1883,12 +1904,65 @@ final internal class GiellaKeyboardView: UIView,
         guard let slots = planeSlots, indexPath.section < slots.count,
               indexPath.row < slots[indexPath.section].count else { return nil }
         let slot = slots[indexPath.section][indexPath.row]
+        // The tall return's keycap goes on over the row below its own (#1355).
+        var capBottom = slot.cap.maxY
+        if let paths = tallReturnPaths, indexPath == paths.upper {
+            capBottom = slots[paths.lower.section][paths.lower.row].cap.maxY
+        }
         return UIEdgeInsets(
             top: slot.cap.minY - slot.hit.minY,
             left: slot.cap.minX - slot.hit.minX,
-            bottom: slot.hit.maxY - slot.cap.maxY,
+            bottom: slot.hit.maxY - capBottom,
             right: slot.hit.maxX - slot.cap.maxX
         )
+    }
+
+    // MARK: - The 13" iPad's tall return key (#1355)
+
+    /// The two return keys of a page that ends rows 2 and 3 with one (`PadKeyRows`), or nil.
+    private var tallReturnPaths: (upper: IndexPath, lower: IndexPath)? {
+        guard isPadKeyPlane else { return nil }
+        let rows = currentPage
+        let ends = rows.indices.filter { if case .returnkey = rows[$0].last?.type { return true } else { return false } }
+        guard ends.count == 2, ends[1] == ends[0] + 1 else { return nil }
+        return (IndexPath(row: rows[ends[0]].count - 1, section: ends[0]),
+                IndexPath(row: rows[ends[1]].count - 1, section: ends[1]))
+    }
+
+    private func tallReturn(at indexPath: IndexPath) -> TallReturnPart? {
+        guard case .returnkey = currentPage[indexPath.section][indexPath.row].type,
+              let paths = tallReturnPaths, let slots = planeSlots else { return nil }
+        if indexPath == paths.lower { return .lower }
+        return .upper(TallReturnShape(upper: slots[paths.upper.section][paths.upper.row],
+                                      lower: slots[paths.lower.section][paths.lower.row]))
+    }
+
+    /// Whether the key at `indexPath` is drawn pressed. The tall return is, whichever of its
+    /// two rows the finger is on.
+    private func isPressed(_ indexPath: IndexPath) -> Bool {
+        guard let active = activeKey?.indexPath else { return false }
+        if active == indexPath { return true }
+        guard let paths = tallReturnPaths else { return false }
+        return active == paths.lower && indexPath == paths.upper
+    }
+
+    /// The lower half draws nothing, so a press on it shows on the upper one.
+    private func pressTallReturn(from indexPath: IndexPath, _ pressed: Bool) {
+        guard let paths = tallReturnPaths, indexPath == paths.lower else { return }
+        (collectionView.cellForItem(at: paths.upper) as? KeyCell)?.keyView?.active = pressed
+    }
+
+    /// VoiceOver's touch on the tall return's lower half finds the upper element, which stands for
+    /// the whole key: a frame that goes past its own cell is not enough, as the search stops at
+    /// the lower cell. Before iOS 18 only a swipe from key to key, or the upper half, reaches it.
+    @available(iOS 18.0, *)
+    override func accessibilityHitTest(_ point: CGPoint, event: UIEvent?) -> Any? {
+        if let paths = tallReturnPaths,
+           collectionView.indexPathForItem(at: convert(point, to: collectionView)) == paths.lower,
+           let key = (collectionView.cellForItem(at: paths.upper) as? KeyCell)?.keyView {
+            return key
+        }
+        return super.accessibilityHitTest(point, event: event)
     }
 
     private func calculateRows() {
@@ -1958,13 +2032,11 @@ final internal class GiellaKeyboardView: UIView,
             keyboardButtonFrame = cell.frame
         }
 
-        if let keyCell = cell as? KeyCell,
-           let activeKey = activeKey,
-           activeKey.indexPath == indexPath {
-            keyCell.keyView?.active = true
-            keyCell.keyView?.percentageAlternative = activeKey.flick
-        } else if let keyCell = cell as? KeyCell {
-            keyCell.keyView?.active = false
+        if let keyCell = cell as? KeyCell {
+            keyCell.keyView?.active = isPressed(indexPath)
+            if let activeKey, activeKey.indexPath == indexPath {
+                keyCell.keyView?.percentageAlternative = activeKey.flick
+            }
         }
     }
 
@@ -1983,8 +2055,9 @@ final internal class GiellaKeyboardView: UIView,
             key = KeyDefinition(type: .input(key: accentKeyLabel, alternate: nil))
         }
 
-        cell.configure(page: shownPage, key: key, theme: theme, traits: self.traitCollection,
-                       returnKey: returnKeyAppearance, capInsets: capInsets(at: indexPath))
+        cell.configure(page: statePage(for: key), key: key, theme: theme, traits: self.traitCollection,
+                       returnKey: returnKeyAppearance, capInsets: capInsets(at: indexPath),
+                       tallReturn: tallReturn(at: indexPath))
 
         if let swipeKeyView = cell.keyView, swipeKeyView.isSwipeKey {
             swipeKeyView.percentageAlternative = 0.0
@@ -2034,7 +2107,8 @@ final internal class GiellaKeyboardView: UIView,
         }
 
         func configure(page: KeyboardPage, key: KeyDefinition, theme: Theme, traits: UITraitCollection,
-                       returnKey: ReturnKeyAppearance = .standard, capInsets: UIEdgeInsets? = nil) {
+                       returnKey: ReturnKeyAppearance = .standard, capInsets: UIEdgeInsets? = nil,
+                       tallReturn: TallReturnPart? = nil) {
             contentView.subviews.forEach { view in
                 view.removeFromSuperview()
             }
@@ -2049,12 +2123,16 @@ final internal class GiellaKeyboardView: UIView,
             } else {
                 let keyView = KeyView(
                     page: page, key: key, theme: theme, traits: traits,
-                    returnKey: returnKey, capInsets: capInsets
+                    returnKey: returnKey, capInsets: capInsets, tallReturn: tallReturn
                 )
                 if let accessibilityLabel = key.accessibilityLabel(for: page) {
                     keyView.isAccessibilityElement = true
                     keyView.accessibilityLabel = accessibilityLabel
-                } else if case .returnkey = key.type {
+                    // Caps lock is on: the page that fills the glyph (`KeyView`) says so (#1355).
+                    if key.type == .caps, page == .capslock {
+                        keyView.accessibilityTraits.insert(.selected)
+                    }
+                } else if case .returnkey = key.type, tallReturn != .lower {
                     // The key's name for its type, since the glyph has no words (#1023).
                     keyView.isAccessibilityElement = true
                     keyView.accessibilityLabel = returnKey.style.label(in: KeyView.labelLanguage)
