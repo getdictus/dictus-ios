@@ -1,0 +1,103 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Dictus.xcodeproj -scheme DictusApp -configuration Debug -destination "platform=iOS Simulator,id=D29A9AB0-FBBB-46C3-8827-83C239C7D48A" -derivedDataPath ~/Library/Caches/k1410/DerivedData "-only-testing:DictusAppTests/WordBoundaryStaleSuggestionsTests" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 180 -resultBundlePath ~/Library/Caches/k1410/logs/after-iphone-class.xcresult
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  swift-crypto: https://github.com/apple/swift-crypto.git @ 4.5.2
+  Jinja: https://github.com/huggingface/swift-jinja.git @ 2.5.2
+  yyjson: https://github.com/ibireme/yyjson.git @ 0.12.0
+  FluidAudio: https://github.com/FluidInference/FluidAudio.git @ 0.18.8
+  swift-asn1: https://github.com/apple/swift-asn1.git @ 1.8.1
+  swift-collections: https://github.com/apple/swift-collections.git @ 1.7.8
+  swift-argument-parser: https://github.com/apple/swift-argument-parser.git @ 1.8.2
+  DeviceKit: https://github.com/devicekit/DeviceKit.git @ 5.10.0
+  whisperkit: https://github.com/argmaxinc/WhisperKit.git @ 0.18.0
+  DictusCore: DictusCore @ local
+  swift-transformers: https://github.com/huggingface/swift-transformers.git @ 1.1.9
+
+Writing result bundle at path:
+	~/Library/Caches/k1410/logs/after-iphone-class.xcresult
+
+2026-12-25 16:55:50.459355+0100 DictusApp[25353:87399243] [app] appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+2026-12-25 16:55:50.460799+0100 DictusApp[25353:87399243] [app] AppGroup diagnostic: healthy
+2026-12-25 16:55:51.011052+0100 DictusApp[25353:87399243] [app] ngramDiagnostic: lang=en ok=true size=6154536
+2026-12-25 16:55:53.031153+0100 DictusApp[25353:87400408] [app] modelDownloadSessionRestored tasks=0 models=0
+2026-12-25 16:55:54.165195+0100 DictusApp[25353:87399243] [app] deviceCapabilitySnapshot model=iPhone18,3 ramGB=16 availableMB=0 thermal=nominal
+2026-12-25 16:55:55.992878+0100 DictusApp[25353:87399243] [plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x10adfc640> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+2026-12-25 16:55:56.175595+0100 DictusApp[25353:87399243] [AVAudioSession Hang Risk]     AVAudioSession_iOS.mm:978   __delegate_identifier__:Performance Diagnostics__:::____message__:This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+2026-12-25 16:55:56.431335+0100 DictusApp[25353:87399243] [app] audioSessionConfigured category=playAndRecord purpose=standby microphone=automatic requestedInput=none route=MicrophoneBuiltIn
+2026-12-25 16:55:56.433636+0100 DictusApp[25353:87399243] [app] audioHapticsAllowance context=configureAudioSession allowed=true
+Cannot get endpoint for mach service com.apple.sessionservices
+Cannot get endpoint for mach service com.apple.sessionservices
+Cannot get endpoint for mach service com.apple.sessionservices
+2026-12-25 16:56:03.143750+0100 DictusApp[25353:87399243] [outputClient] Remote target does not exist
+2026-12-25 16:56:03.167228+0100 DictusApp[25353:87399243] [activityClient] Could not subscribe to activity updates: ActivityKit.OutputClientError.connectionNotActive
+Cannot get endpoint for mach service com.apple.sessionservices
+Cannot get endpoint for mach service com.apple.sessionservices
+2026-12-25 16:56:03.169102+0100 DictusApp[25353:87399243] [frequentUpdatesObservation] Frequent updates observation service: Failed to establish a connection
+2026-12-25 16:56:03.178066+0100 DictusApp[25353:87399243] [outputClient] Remote target does not exist
+2026-12-25 16:56:03.178902+0100 DictusApp[25353:87399243] [api] Unable to retrieve activities: L’opération n’a pas pu s’achever. (ActivityKit.OutputClientError erreur 0.)
+2026-12-25 16:56:03.288842+0100 DictusApp[25353:87399243] [app] appLaunchState state=inactive
+2026-12-25 16:56:03.347068+0100 DictusApp[25353:87399243] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+2026-12-25 16:56:04.527780+0100 DictusApp[25353:87399243] [app] liveActivityTransition from=idle to=recovery-standby
+Cannot get endpoint for mach service com.apple.sessionservices
+Cannot get endpoint for mach service com.apple.sessionservices
+2026-12-25 16:56:04.532557+0100 DictusApp[25353:87399243] [authorization] Authorization Service: Failed to establish a connection
+Cannot get endpoint for mach service com.apple.sessionservices
+2026-12-25 16:56:04.533964+0100 DictusApp[25353:87399243] [authorization] Authorization Service: Failed to establish a connection
+Cannot get endpoint for mach service com.apple.sessionservices
+2026-12-25 16:56:04.536986+0100 DictusApp[25353:87399243] [authorization] Authorization Service: Failed to establish a connection
+2026-12-25 16:56:04.538296+0100 DictusApp[25353:87399243] [app] Live Activities disabled by user -- skipping
+2026-12-25 16:56:04.539143+0100 DictusApp[25353:87399243] [app] liveActivityStandbySkipped reason=systemActivitiesDisabled isEnabled=true areActivitiesEnabled=false activityState=none
+2026-12-25 16:56:04.544209+0100 DictusApp[25353:87399243] [app] engineWarmUpFailed context=didBecomeActive error=modelReady=false
+2026-12-25 16:56:04.609178+0100 DictusApp[25353:87399243] [API] cannot add handler to 0 from 0 - dropping
+2026-12-25 16:56:04.615105+0100 DictusApp[25353:87399243] [API] cannot add handler to 0 from 0 - dropping
+2026-12-25 16:56:04.651704+0100 DictusApp[25353:87399243] [API] cannot add handler to 0 from 0 - dropping
+2026-12-25 16:56:04.651960+0100 DictusApp[25353:87399243] [API] cannot add handler to 0 from 0 - dropping
+Test Suite 'Selected tests' started at 2026-12-25 16:56:06.292.
+Test Suite 'DictusAppTests.xctest' started at 2026-12-25 16:56:06.306.
+Test Suite 'WordBoundaryStaleSuggestionsTests' started at 2026-12-25 16:56:06.306.
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testReturnDropsTheSuggestionsOfTheWordItEnds]' started.
+2026-12-25 16:56:06.780733+0100 DictusApp[25353:87399243] Successfully load keyboard extensions
+[FrequencyDictionary] Missing fr_frequency.json in bundle
+[AOSPTrieEngine] Failed to find fr_spellcheck.dict
+2026-12-25 16:56:07.597629+0100 DictusApp[25353:87400897] Lexicon creation for fr_FR failed: Error Domain=com.apple.Lexicon.ErrorDomain Code=0 "Could not determine the location of the base unigrams file, or one was not provided." UserInfo={NSLocalizedDescription=Could not determine the location of the base unigrams file, or one was not provided.}
+2026-12-25 16:56:07.823620+0100 DictusApp[25353:87400897] Lexicon creation for fr_FR failed: Error Domain=com.apple.Lexicon.ErrorDomain Code=0 "Could not determine the location of the base unigrams file, or one was not provided." UserInfo={NSLocalizedDescription=Could not determine the location of the base unigrams file, or one was not provided.}
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testReturnDropsTheSuggestionsOfTheWordItEnds]' passed (1.568 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testSpaceDropsTheSuggestionsOfTheWordItEnds]' started.
+[SuggestionState] updatePredictions context=["bon"] results=[]
+[SuggestionState] updatePredictions context=["bon"] results=[]
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testSpaceDropsTheSuggestionsOfTheWordItEnds]' passed (0.052 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testSuggestionsComeBackWithTheNextWord]' started.
+2026-12-25 16:56:08.014819+0100 DictusApp[25353:87400448] Lexicon creation for fr_FR failed: Error Domain=com.apple.Lexicon.ErrorDomain Code=0 "Could not determine the location of the base unigrams file, or one was not provided." UserInfo={NSLocalizedDescription=Could not determine the location of the base unigrams file, or one was not provided.}
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testSuggestionsComeBackWithTheNextWord]' passed (0.079 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTabDropsTheSuggestionsOfTheWordItEnds]' started.
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTabDropsTheSuggestionsOfTheWordItEnds]' passed (0.018 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheHeldResultReachesTheBarWhenNoKeyEndsTheWord]' started.
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheHeldResultReachesTheBarWhenNoKeyEndsTheWord]' passed (0.020 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheUndoChipShowsAfterReturnCorrectsTheWord]' started.
+[SuggestionState] updatePredictions context=["ça"] results=[]
+[SuggestionState] updatePredictions context=["ça"] results=[]
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheUndoChipShowsAfterReturnCorrectsTheWord]' passed (0.038 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheUndoChipShowsAfterTabCorrectsTheWord]' started.
+[SuggestionState] updatePredictions context=["ça"] results=[]
+[SuggestionState] updatePredictions context=["ça"] results=[]
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheUndoChipShowsAfterTabCorrectsTheWord]' passed (0.134 seconds).
+Test Suite 'WordBoundaryStaleSuggestionsTests' passed at 2026-12-25 16:56:08.285.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 1.909 (1.978) seconds
+Test Suite 'DictusAppTests.xctest' passed at 2026-12-25 16:56:08.287.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 1.909 (1.981) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 16:56:08.287.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 1.909 (1.995) seconds
+2026-12-25 16:56:09.941 xcodebuild[24743:87394373] [MT] IDETestOperationsObserverDebug: 112.357 elapsed -- Testing started completed.
+2026-12-25 16:56:09.949 xcodebuild[24743:87394373] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 16:56:09.949 xcodebuild[24743:87394373] [MT] IDETestOperationsObserverDebug: 112.361 sec, +112.361 sec -- end
+
+Test session results, code coverage, and logs:
+	~/Library/Caches/k1410/logs/after-iphone-class.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

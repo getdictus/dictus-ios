@@ -1,0 +1,213 @@
+Test Case '-[DictusAppTests.AccentFollowsProTests testProAcquiredBehindThePreparationScreenDrawsTheProColour]' passed (2.318 seconds).
+Test Case '-[DictusAppTests.AccentFollowsProTests testProLostBehindThePreparationScreenBringsTheBlueBack]' passed (2.062 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 4.379 (4.385) seconds
+Test Case '-[DictusAppTests.AudioInputPortNameTests testBackgroundVoiceNoteKeepsItsEngineUntilTheQueueDrains]' passed (0.002 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testCancellingAfterStandbyOnlyDeactivatesTheOwningStart]' passed (0.048 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testDeniedColdBluetoothStartClearsHoldBeforeFailureIsPublished]' passed (0.036 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testDroppedParkedStartCannotClearNewMicrophoneOwner]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testDroppedParkedStartReleasesOnceAcrossBothLifecycleExits]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testFailedStandbyDeactivatesEvenAfterClearingHFPWithDefaultTimeout]' passed (0.810 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testHFPArrivingAfterDeadlineWaitsForStandbyToSettle]' passed (0.050 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testImmediateRestartsTheReplacementForAVoiceNoteUntilTheQueueDrains]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testIPhoneNeverFallsBackToAnAccessoryAfterTimeoutOrRejectedPreference]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testOldVoiceNoteCheckCannotReleaseANewerBluetoothSession]' passed (0.021 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testPortNamesMatchAVAudioSession]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testRejectedVoiceNoteInputReleasesBluetoothImmediately]' passed (0.017 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testSilentBluetoothFailureAllowsImmediateRelease]' passed (0.002 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testStandbyOptionsNeverAllowHFP]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testStandbyResetErrorDeactivatesButSupersededWaitLeavesNewSessionAlone]' passed (0.024 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testVoiceNoteCompletionDuringMicrophonePreparationKeepsSession]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testVoiceNoteKeepsEngineWhenStandbyArrivesWithinDeadline]' passed (0.068 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testVoiceNoteReleasesBluetoothWhenRouteStaysOnHFP]' passed (0.335 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testVoiceNoteRouteChangeCannotRearmIdleReleaseUntilStandbyReturns]' passed (0.007 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testVoiceNotesKeepEngineButReturnForegroundBluetoothAfterHandoff]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testWarmBluetoothSelectionProbesEvenWithOnlyThePhoneSpeaker]' passed (0.001 seconds).
+	 Executed 21 tests, with 0 failures (0 unexpected) in 1.426 (1.438) seconds
+Test Case '-[DictusAppTests.DictationFailureLogTests testACancelAfterTheStopLogsItsModelAndStage]' passed (0.520 seconds).
+Test Case '-[DictusAppTests.DictationFailureLogTests testACancelBeforeTheLoadNamesTheModelSelectedAtTheStop]' passed (0.146 seconds).
+Test Case '-[DictusAppTests.DictationFailureLogTests testAMemoryWarningIsLoggedWithTheModelAtWork]' passed (0.054 seconds).
+Test Case '-[DictusAppTests.DictationFailureLogTests testATranscriptionFailureNamesTheModelOfTheEngineThatThrew]' passed (0.139 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.860 (0.862) seconds
+Test Case '-[DictusAppTests.GlassCloseLabelTests testASmallerCircleKeepsAFullSizeTarget]' passed (0.111 seconds).
+Test Case '-[DictusAppTests.GlassCloseLabelTests testThePaywallCrossIsTappableOverItsWholeCircle]' passed (0.013 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.124 (0.125) seconds
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAColdInterruptionEndFiresTheDeferredVoiceNoteAlertFirst]' skipped (0.073 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAColdInterruptionEndWaitsForTheRefusalsDwell]' skipped (0.010 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAColdSettlementDuringTheDeferredAlertWindowWaitsForIt]' skipped (0.014 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testADeferredOutcomeDoesNotLandOnAReplacementActivity]' skipped (0.012 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testADiscardedBatchsQueuedAlertIsNotSent]' skipped (0.007 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testADroppedAlertLeavesTheReplacementsHoldAlone]' skipped (0.008 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetDuringTheDeferredAlertWindowWaitsForIt]' skipped (0.007 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetDuringTheRefusalWaitsForItsDwell]' skipped (0.013 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetOverridesAWarmReleaseWaitingForTheAlert]' skipped (0.007 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetOverThePlainStandbyEndsAtOnce]' skipped (0.012 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnEngineReleaseFiresTheDeferredVoiceNoteAlertBeforeEnding]' skipped (0.007 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnEngineReleaseKeepsTheRefusalUpThroughItsDwellThenEnds]' skipped (0.008 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnEngineReleaseStillEndsAnOrdinaryResultAtOnce]' skipped (0.007 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnImmediatelyReleaseAfterTheWatchdogWaitsForTheAlertWindow]' skipped (0.005 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnInterruptionBeginningDuringAnOrdinaryResultEndsAtOnce]' skipped (0.006 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnInterruptionBeginningDuringTheRefusalWaitsForItsDwell]' skipped (0.006 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnOlderDeferredAlertsReturnLeavesANewerAlertAlone]' skipped (0.007 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnOlderLayoutResetDoesNotClearALaterAlert]' skipped (0.004 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnOlderLayoutResetDoesNotRunWhileALaterAlertWaits]' skipped (0.006 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnOlderRefusalIsNotSentOverTheNextDictationsResult]' skipped (0.006 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateStaysHeldThroughALongQueueWait]' skipped (0.006 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAParkedPillHoldsVoiceNoteAlertsUntilTheFinalEndingIsOver]' skipped (0.006 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAPauseDuringTheDeferredAlertWindowWaitsForIt]' skipped (0.005 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAQueuedAlertWaitsWhileAHandoffIsParked]' skipped (0.010 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARecoveredActivityDoesNotTakeTheParkedOutcome]' skipped (0.007 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateDuringTheDeferredAlertWindowIsHeld]' skipped (0.010 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAWaitThatEndsWithoutAnEndingReleasesTheAlerts]' skipped (0.005 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAWarmInterruptionEndKeepsTheRefusalOnScreen]' skipped (0.006 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testQueuedRingUpdatesDoNotLandOverTheRefusal]' skipped (0.007 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testStoppingTheActivityDuringADeferredEndReleasesTheBackgroundTask]' skipped (0.007 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheAlertFiredAtAnOrdinaryReturnToStandbyKeepsItsWindow]' skipped (0.006 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheBackgroundTaskIsHeldThroughAColdInterruptionEnd]' skipped (0.007 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheBackgroundTaskIsHeldThroughTheActivityEndCall]' skipped (0.005 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheDeferredAlertWindowAndItsEndWaitForItsWrite]' skipped (0.006 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheDeferredAlertWindowStartsWhenTheAlertIsSent]' skipped (0.007 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheRefusalsDwellAndDeferredEndWaitForItsWrite]' skipped (0.006 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheRefusalWaitsForAParkedStandbyWriteInFlight]' skipped (0.006 seconds).
+	 Executed 37 tests, with 37 tests skipped and 0 failures (0 unexpected) in 0.333 (0.358) seconds
+Test Case '-[DictusAppTests.HistoryColumnDetailTests testADictationHasOneText]' passed (0.004 seconds).
+Test Case '-[DictusAppTests.HistoryColumnDetailTests testAVoiceNoteWithAResultHasBothTexts]' passed (0.002 seconds).
+Test Case '-[DictusAppTests.HistoryColumnDetailTests testAVoiceNoteWithoutAResultHasItsTranscriptOnly]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.HistoryColumnDetailTests testComingBackTheNextDayMovesTodayToYesterday]' passed (2.652 seconds).
+Test Case '-[DictusAppTests.HistoryColumnDetailTests testMidnightMovesTodayToYesterdayOnScreen]' passed (1.000 seconds).
+Test Case '-[DictusAppTests.HistoryColumnDetailTests testTheColumnsTextIsLargerThanThePushedDetails]' passed (0.128 seconds).
+Test Case '-[DictusAppTests.HistoryColumnDetailTests testTheFirstDictationAfterMidnightIsUnderToday]' passed (0.996 seconds).
+	 Executed 7 tests, with 0 failures (0 unexpected) in 4.783 (4.787) seconds
+Test Case '-[DictusAppTests.IPadCommandsTests testDismissingHistoryCancelsFindBeforeManualReopen]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.IPadCommandsTests testFindCannotRevealLockedOrHiddenHistory]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.IPadCommandsTests testFindFromSettingsOpensHomeSheetOrHistoryTab]' passed (0.000 seconds).
+Test Case '-[DictusAppTests.IPadCommandsTests testNarrowingOnHistoryLandsOnHomeAndLeavesOtherTabs]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.IPadCommandsTests testSettingsPathIsTheSameInTheStackAndTheColumns]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.IPadCommandsTests testTabShortcutsDismissHistoryAndCancelPendingFocus]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.IPadCommandsTests testWideningKeepsAPendingSearch]' passed (0.000 seconds).
+Test Case '-[DictusAppTests.IPadCommandsTests testWideningLeavesTheSheetWhenHistoryIsNoLongerOffered]' passed (0.000 seconds).
+Test Case '-[DictusAppTests.IPadCommandsTests testWideningOverTheHistorySheetShowsTheTab]' passed (0.001 seconds).
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.005 (0.010) seconds
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFlickOutlivesAReload]' passed (0.060 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAKeyBetweenTwoTapsOnShiftIsNotADoubleTap]' passed (0.148 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAMoveWithoutAWidthKeepsTheFlick]' passed (0.058 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldLetGoAwayTypesNothingInAnIPhoneApp]' passed (0.090 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnEarlySizeRequestDoesNotKeepTheOldRows]' passed (0.222 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAPageChangeCancelsAFlick]' passed (0.042 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASentenceCapitalKeepsTheLowerSymbols]' passed (0.212 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASymbolHoldLetGoAwayTypesItsKeyInAnIPhoneApp]' passed (0.059 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testCapsLockIsSelectedWhileItIsOn]' passed (0.364 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthSetThroughTheFrameWaitForIt]' passed (0.150 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthWaitForIt]' passed (0.116 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway]' passed (0.203 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway]' passed (0.198 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheTallReturnIsOneElementOverItsTwoRows]' skipped (0.001 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testThirteenInchRowsFollowTheWidthThroughZero]' passed (0.565 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowAWidthSetThroughTheFrame]' passed (0.413 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowTheWidthThroughZero]' passed (0.377 seconds).
+	 Executed 17 tests, with 1 test skipped and 0 failures (0 unexpected) in 3.278 (3.288) seconds
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testACancelOnTheLatestRequestPublishesIdle]' passed (0.061 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testALateCancelEndsA1AndPublishesOnlyRequestedForA2]' passed (0.054 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.116 (0.117) seconds
+Test Case '-[DictusAppTests.MediaServicesResetEndingTests testAResetDuringTranscriptionLetsItFinish]' passed (1.813 seconds).
+Test Case '-[DictusAppTests.MediaServicesResetEndingTests testAResetWithNothingCapturedEndsOnAnErrorTheKeyboardCanShow]' passed (0.162 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 1.975 (1.976) seconds
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testACancelJustAfterTheDecisionStillEndsOnIdle]' passed (2.023 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testAMicTapDuringTheReleaseIsNotOverwrittenByIdle]' passed (0.461 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testAnIdleTheKeyboardWritesAfterTheDecisionStands]' passed (0.409 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testATapCancelledDuringTheReleaseEndsOnIdle]' passed (0.410 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testATapTheKeyboardGaveUpOnStillEndsOnIdle]' passed (0.388 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testWithoutATapTheReleaseStillEndsOnIdle]' passed (0.377 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 4.067 (4.073) seconds
+Test Case '-[DictusAppTests.ModelComparisonPresentationTests testASheetCancelledBeforeItAppearsHoldsNothingBack]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.ModelComparisonPresentationTests testASheetOnScreenHoldsOtherScreensUntilItHasClosed]' passed (0.001 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Case '-[DictusAppTests.ModelGridLayoutTests testAccessibilityTextTakesOneColumn]' passed (0.030 seconds).
+Test Case '-[DictusAppTests.ModelGridLayoutTests testBadgesGoUnderTheNameOnlyWhereTheyDoNotFit]' passed (0.025 seconds).
+Test Case '-[DictusAppTests.ModelGridLayoutTests testColumnsFollowTheContentWidth]' passed (0.005 seconds).
+Test Case '-[DictusAppTests.ModelGridLayoutTests testTheLongestNamesStayOnOneLineInTheNarrowestCard]' passed (0.021 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.080 (0.082) seconds
+Test Case '-[DictusAppTests.OnboardingLayoutTests testAHoldReportedLateCountsOnce]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.OnboardingLayoutTests testAPressThatWentElsewhereIsForgotten]' passed (0.000 seconds).
+Test Case '-[DictusAppTests.OnboardingLayoutTests testAReturnHeldAcrossATransitionCountsOnce]' passed (0.007 seconds).
+Test Case '-[DictusAppTests.OnboardingLayoutTests testAWindowTooNarrowForTheSplitTakesTheCard]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.OnboardingLayoutTests testIPadTakesTheCardUprightAndTheSplitTurned]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.OnboardingLayoutTests testNarrowWindowsAndIPhonesKeepTheFullPage]' passed (0.000 seconds).
+Test Case '-[DictusAppTests.OnboardingLayoutTests testReturnWorksWhenTheKeyCannotBeSeen]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.OnboardingLayoutTests testTheCardShrinksToTheRoomLeft]' passed (0.000 seconds).
+Test Case '-[DictusAppTests.OnboardingLayoutTests testThePageSlidingOutDoesNotReplaceTheNewPagesAction]' passed (0.004 seconds).
+Test Case '-[DictusAppTests.OnboardingLayoutTests testTwoQuickPressesOfReturnCountTwice]' passed (0.001 seconds).
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.016 (0.020) seconds
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testACancelledParkedStartIsStillDropped]' passed (0.374 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testANotificationWithNoStartWaitingStillBeginsASession]' passed (0.043 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testAParkedStartTheKeyboardStoppedWaitingForIsStillDropped]' passed (0.351 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testTheFirstTapAfterTheIdleReleaseRecords]' passed (0.336 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testTheLateNotificationDoesNotAbandonAStartWaitingForItsMicrophone]' passed (0.398 seconds).
+	 Executed 5 tests, with 0 failures (0 unexpected) in 1.502 (1.504) seconds
+Test Case '-[DictusAppTests.PaywallPlanRowTests testALongerPriceStacksWhereAShortOneStillFits]' passed (0.057 seconds).
+Test Case '-[DictusAppTests.PaywallPlanRowTests testTheRowStacksWhenItsTextsDoNotFitOnOneLine]' passed (0.011 seconds).
+Test Case '-[DictusAppTests.PaywallPlanRowTests testTheRowStaysOnOneLineOnAnIPhoneAndAtTheStandardSizes]' passed (0.011 seconds).
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.078 (0.081) seconds
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testACancelAfterAnEarlySignalReleasesTheDeferredAlert]' passed (0.055 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testACancelWithoutAnEarlySignalReleasesNothing]' passed (0.050 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalParksThePillWithoutAnEnding]' passed (0.061 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalThenARefusalAlertsAndPutsThePolishedTextOnTheCard]' passed (0.161 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalThenTheDocumentComesBackShowsTheOrdinaryDone]' passed (0.070 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalWithAnotherTokenIsIgnored]' passed (0.049 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testANewerDictationDropsTheFinalPost]' passed (0.063 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testTheWatchdogAfterAnEarlySignalReleasesTheDeferredAlert]' passed (0.059 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testWithoutAnEarlySignalAnInsertionShowsTheOrdinaryDone]' passed (0.069 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testWithoutAnEarlySignalARefusalAlertsAsBefore]' passed (0.078 seconds).
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.716 (0.723) seconds
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testAnInsertedHandoffKeepsTheOrdinaryReadyContentAndOneSecond]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testARefusedHandoffProducesTheNotInsertedReadyContent]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testContentWithoutTheFieldDecodesAsTheOrdinaryResult]' passed (0.004 seconds).
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testTheFlagMeansNothingOutsideReady]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testTheOrdinaryResultEncodesNoNewField]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.RefusedInsertionLiveActivityTests testThePreviewIsStillTruncated]' passed (0.001 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.007 (0.010) seconds
+Test Case '-[DictusAppTests.SmartModeFailureCleanupTests testAnInAppSmartModeFailureLeavesNoHandOffKeyBehind]' passed (0.157 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.157 (0.157) seconds
+Test Case '-[DictusAppTests.StuckStageEndingTests testAStuckTranscriptionEndsOnAnErrorTheKeyboardCanShow]' passed (0.107 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.107 (0.107) seconds
+2026-12-25 17:19:06.958435+0100 DictusApp[36385:87481392] [Default] Error in products service call: StoreKitServiceError(error: StoreKit.StoreKitServiceError.ErrorType.system(StoreKit.StoreKitInternalError.serviceConnectionFailed), environment: nil, storefront: nil)
+Test Case '-[DictusAppTests.SubscriptionForegroundRefreshTests testLifetimeBoughtOutsideTheAppUnlocksProOnForegroundAndAfterRelaunch]' exceeded execution time allowance of 2 minutes. The test may have hung; check Xcode's test report for additional diagnostics. If the test requires additional time, use -[XCTestCase executionTimeAllowance] or one of xcodebuild's command-line overrides.
+*** If you believe this error represents a bug, please attach the result bundle at ~/Library/Caches/k1410/logs/after-iphone-all.xcresult
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+2026-12-25 17:21:33.283299+0100 DictusApp[38078:87489870] [Default] Error in products service call: StoreKitServiceError(error: StoreKit.StoreKitServiceError.ErrorType.system(StoreKit.StoreKitInternalError.serviceConnectionFailed), environment: nil, storefront: nil)
+2026-12-25 17:21:33.283573+0100 DictusApp[38078:87489904] [Default] Error checking for subscription status updates: StoreKitServiceError(error: StoreKit.StoreKitServiceError.ErrorType.system(StoreKit.StoreKitInternalError.serviceConnectionFailed), environment: nil, storefront: nil)
+2026-12-25 17:21:33.286121+0100 DictusApp[38078:87489681] [Default] Error checking for transaction updates: StoreKitServiceError(error: StoreKit.StoreKitServiceError.ErrorType.system(StoreKit.StoreKitInternalError.serviceConnectionFailed), environment: nil, storefront: nil)
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedLifetimeEndsProThroughTransactionUpdates]' exceeded execution time allowance of 3 minutes. The test may have hung; check Xcode's test report for additional diagnostics. If the test requires additional time, use -[XCTestCase executionTimeAllowance] or one of xcodebuild's command-line overrides.
+*** If you believe this error represents a bug, please attach the result bundle at ~/Library/Caches/k1410/logs/after-iphone-all.xcresult
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+2026-12-25 17:26:15.567514+0100 DictusApp[40390:87501556] [Default] Error in products service call: StoreKitServiceError(error: StoreKit.StoreKitServiceError.ErrorType.system(StoreKit.StoreKitInternalError.serviceConnectionFailed), environment: nil, storefront: nil)
+2026-12-25 17:26:15.568165+0100 DictusApp[40390:87501218] [Default] Error checking for subscription status updates: StoreKitServiceError(error: StoreKit.StoreKitServiceError.ErrorType.system(StoreKit.StoreKitInternalError.serviceConnectionFailed), environment: nil, storefront: nil)
+2026-12-25 17:26:15.575647+0100 DictusApp[40390:87500501] [Default] Error checking for transaction updates: StoreKitServiceError(error: StoreKit.StoreKitServiceError.ErrorType.system(StoreKit.StoreKitInternalError.serviceConnectionFailed), environment: nil, storefront: nil)
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedYearlySubscriptionEndsProThroughTheListeners]' exceeded execution time allowance of 3 minutes. The test may have hung; check Xcode's test report for additional diagnostics. If the test requires additional time, use -[XCTestCase executionTimeAllowance] or one of xcodebuild's command-line overrides.
+*** If you believe this error represents a bug, please attach the result bundle at ~/Library/Caches/k1410/logs/after-iphone-all.xcresult
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Case '-[DictusAppTests.UnitTestHostGuardTests testAManagerThatDoesNotScanAtLaunchStartsNoLaunchScan]' passed (0.024 seconds).
+Test Case '-[DictusAppTests.UnitTestHostGuardTests testTheAppKnowsItIsTheUnitTestHost]' passed (0.002 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.025 (0.031) seconds
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkNeverShownBeforeTheAppLeftTheForegroundOpensOnTheNextReturn]' passed (9.948 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkOpenedBehindThePreparationScreenOpensTheNoteWhenItCloses]' passed (3.716 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkOpenedWithTheTabsOnScreenBringsHomeForwardAndOpensTheNote]' passed (2.452 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testANoteReallyShownStillClosesWhenTheAppLeavesTheForeground]' passed (2.360 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testAnUnshownIslandRequestWithoutTheSwipeBackOverlayExpiresInTheBackground]' passed (0.041 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testWithoutALinkThePreparationScreenGivesSettingsBack]' passed (2.020 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 20.538 (20.552) seconds
+Test Case '-[DictusAppTests.WhatsNewViewTests testOnlyTheExpandedSheetAddsTheFullListIncludingHighlightedChanges]' passed (0.004 seconds).
+Test Case '-[DictusAppTests.WhatsNewViewTests testOnlyTheExpandedSheetRendersTheHeadingAndLastChange]' passed (0.095 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.099 (0.100) seconds
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testReturnDropsTheSuggestionsOfTheWordItEnds]' passed (0.670 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testSpaceDropsTheSuggestionsOfTheWordItEnds]' passed (0.027 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testSuggestionsComeBackWithTheNextWord]' passed (0.054 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTabDropsTheSuggestionsOfTheWordItEnds]' passed (0.014 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheHeldResultReachesTheBarWhenNoKeyEndsTheWord]' passed (0.017 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheUndoChipShowsAfterReturnCorrectsTheWord]' passed (0.022 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheUndoChipShowsAfterTabCorrectsTheWord]' passed (0.014 seconds).
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.819 (0.824) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 21.481 (21.512) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 21.481 (21.522) seconds
+** TEST EXECUTE FAILED **

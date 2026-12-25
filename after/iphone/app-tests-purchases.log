@@ -1,0 +1,46 @@
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAColdInterruptionEndFiresTheDeferredVoiceNoteAlertFirst]' skipped (0.174 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAColdInterruptionEndWaitsForTheRefusalsDwell]' skipped (0.036 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAColdSettlementDuringTheDeferredAlertWindowWaitsForIt]' skipped (0.026 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testADeferredOutcomeDoesNotLandOnAReplacementActivity]' skipped (0.069 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testADiscardedBatchsQueuedAlertIsNotSent]' skipped (0.074 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testADroppedAlertLeavesTheReplacementsHoldAlone]' skipped (0.008 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetDuringTheDeferredAlertWindowWaitsForIt]' skipped (0.032 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetDuringTheRefusalWaitsForItsDwell]' skipped (0.016 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetOverridesAWarmReleaseWaitingForTheAlert]' skipped (0.026 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAMediaServicesResetOverThePlainStandbyEndsAtOnce]' skipped (0.005 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnEngineReleaseFiresTheDeferredVoiceNoteAlertBeforeEnding]' skipped (0.051 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnEngineReleaseKeepsTheRefusalUpThroughItsDwellThenEnds]' skipped (0.054 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnEngineReleaseStillEndsAnOrdinaryResultAtOnce]' skipped (0.005 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnImmediatelyReleaseAfterTheWatchdogWaitsForTheAlertWindow]' skipped (0.043 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnInterruptionBeginningDuringAnOrdinaryResultEndsAtOnce]' skipped (0.045 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnInterruptionBeginningDuringTheRefusalWaitsForItsDwell]' skipped (0.034 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnOlderDeferredAlertsReturnLeavesANewerAlertAlone]' skipped (0.005 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnOlderLayoutResetDoesNotClearALaterAlert]' skipped (0.028 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnOlderLayoutResetDoesNotRunWhileALaterAlertWaits]' skipped (0.006 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnOlderRefusalIsNotSentOverTheNextDictationsResult]' skipped (0.489 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateStaysHeldThroughALongQueueWait]' skipped (0.189 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAParkedPillHoldsVoiceNoteAlertsUntilTheFinalEndingIsOver]' skipped (0.010 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAPauseDuringTheDeferredAlertWindowWaitsForIt]' skipped (0.008 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAQueuedAlertWaitsWhileAHandoffIsParked]' skipped (0.009 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARecoveredActivityDoesNotTakeTheParkedOutcome]' skipped (0.008 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateDuringTheDeferredAlertWindowIsHeld]' skipped (0.008 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAWaitThatEndsWithoutAnEndingReleasesTheAlerts]' skipped (0.008 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAWarmInterruptionEndKeepsTheRefusalOnScreen]' skipped (0.006 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testQueuedRingUpdatesDoNotLandOverTheRefusal]' skipped (0.009 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testStoppingTheActivityDuringADeferredEndReleasesTheBackgroundTask]' skipped (0.005 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheAlertFiredAtAnOrdinaryReturnToStandbyKeepsItsWindow]' skipped (0.008 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheBackgroundTaskIsHeldThroughAColdInterruptionEnd]' skipped (0.006 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheBackgroundTaskIsHeldThroughTheActivityEndCall]' skipped (0.008 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheDeferredAlertWindowAndItsEndWaitForItsWrite]' skipped (0.009 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheDeferredAlertWindowStartsWhenTheAlertIsSent]' skipped (0.005 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheRefusalsDwellAndDeferredEndWaitForItsWrite]' skipped (0.006 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testTheRefusalWaitsForAParkedStandbyWriteInFlight]' skipped (0.006 seconds).
+	 Executed 37 tests, with 37 tests skipped and 0 failures (0 unexpected) in 1.535 (1.589) seconds
+Test Case '-[DictusAppTests.SubscriptionForegroundRefreshTests testLifetimeBoughtOutsideTheAppUnlocksProOnForegroundAndAfterRelaunch]' passed (2.338 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 2.338 (2.339) seconds
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedLifetimeEndsProThroughTransactionUpdates]' passed (0.830 seconds).
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedYearlySubscriptionEndsProThroughTheListeners]' passed (0.486 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 1.317 (1.318) seconds
+	 Executed 40 tests, with 37 tests skipped and 0 failures (0 unexpected) in 5.190 (5.253) seconds
+	 Executed 40 tests, with 37 tests skipped and 0 failures (0 unexpected) in 5.190 (5.258) seconds
+** TEST EXECUTE SUCCEEDED **

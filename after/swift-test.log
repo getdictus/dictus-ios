@@ -1,0 +1,7 @@
+DictusCore/Tests/DictusCoreTests/Polish/PolishContextBudgetTests.swift:163: error: -[DictusCoreTests.PolishContextBudgetTests testEstimatorCostIsNegligibleOnANormalDictation] : XCTAssertLessThan failed: ("1.8171260356903076") is not less than ("1.0") - estimator cost 1.8171260356903076 ms/call — it must not be visible in the latency breakdown
+Test Case '-[DictusCoreTests.PolishContextBudgetTests testEstimatorCostIsNegligibleOnANormalDictation]' failed (3.640 seconds).
+Test Suite 'PolishContextBudgetTests' failed at 2026-12-25 17:36:51.868.
+Test Suite 'DictusCoreTests.xctest' failed at 2026-12-25 17:38:01.234.
+	 Executed 5485 tests, with 9 tests skipped and 1 failure (0 unexpected) in 184.967 (185.878) seconds
+Test Suite 'All tests' failed at 2026-12-25 17:38:01.236.
+	 Executed 5485 tests, with 9 tests skipped and 1 failure (0 unexpected) in 184.967 (185.881) seconds

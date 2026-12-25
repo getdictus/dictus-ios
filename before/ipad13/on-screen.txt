@@ -1,0 +1,29 @@
+before-pro13-en-host-ctl 01 table+none batch=3.38s ink=2225 text=Table | Tables | Tablet
+before-pro13-en-host-ctl 02 house+none batch=1.63s ink=2892 text=House | Houses | Household
+before-pro13-en-host-ctl 03 light+none batch=1.42s ink=2406 text=Light | Lighting | Lights
+before-pro13-en-host-ctl 04 water+none batch=2.51s ink=2944 text=Water | Waters | Watershed
+before-pro13-en-host-tab 01 table+tab batch=2.04s ink=0 text=
+before-pro13-en-host-tab 02 house+tab batch=1.61s ink=0 text=
+before-pro13-en-host-tab 03 light+tab batch=1.57s ink=0 text=
+before-pro13-en-host-tab 04 water+tab batch=3.55s ink=0 text=
+before-pro13-en-host-tab 05 play+tab batch=4.00s ink=0 text=
+before-pro13-en-host-tab 06 work+tab batch=1.39s ink=0 text=
+before-pro13-en-host-tab 07 open+tab batch=2.66s ink=0 text=
+before-pro13-en-host-tab 08 paper+tab batch=1.67s ink=0 text=
+before-pro13-en-host-tab 09 book+tab batch=1.36s ink=0 text=
+before-pro13-en-host-tab 10 start+tab batch=1.55s ink=0 text=
+before-pro13-en-host-tab 11 train+tab batch=2.05s ink=0 text=
+before-pro13-en-host-tab 12 sound+tab batch=2.08s ink=0 text=
+before-pro13-en-host-ret 01 table+ret batch=2.00s ink=0 text=
+before-pro13-en-host-ret 02 house+ret batch=1.72s ink=0 text=
+before-pro13-en-host-ret 03 light+ret batch=2.11s ink=0 text=
+before-pro13-en-host-ret 04 water+ret batch=1.56s ink=0 text=
+before-pro13-en-host-ret 05 play+ret batch=1.80s ink=0 text=
+before-pro13-en-host-ret 06 work+ret batch=1.54s ink=0 text=
+before-pro13-en-host-ret 07 open+ret batch=3.99s ink=0 text=
+before-pro13-en-host-ret 08 paper+ret batch=2.35s ink=2850 text=Paper | Papers | Paperback
+before-pro13-en-host-ret 09 book+ret batch=1.41s ink=0 text=
+before-pro13-en-host-ret 10 start+ret batch=1.53s ink=0 text=
+before-pro13-en-host-ret 11 train+ret batch=1.44s ink=0 text=
+before-pro13-en-host-ret 12 sound+ret batch=1.72s ink=0 text=
+UI DONE

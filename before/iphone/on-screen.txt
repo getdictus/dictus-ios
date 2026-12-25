@@ -1,0 +1,24 @@
+before-iphone-en-ctl 01 table+none batch=2.75s ink=5027 text=Table | Tables | Tablet
+before-iphone-en-ctl 02 house+none batch=1.84s ink=6351 text=House | Houses | Household
+before-iphone-en-ctl 03 light+none batch=1.98s ink=5308 text=Light | Lighting | Lights
+before-iphone-en-ctl 04 water+none batch=2.33s ink=6348 text=Water | Waters | Watershed
+before-iphone-en-ret 01 table+ret batch=1.91s ink=3833 text=Maintenez le micro pour les modes →
+before-iphone-en-ret 02 house+ret batch=2.71s ink=3833 text=Maintenez le micro pour les modes →
+before-iphone-en-ret 03 light+ret batch=1.44s ink=3833 text=Maintenez le micro pour les modes →
+before-iphone-en-ret 04 water+ret batch=1.45s ink=3833 text=Maintenez le micro pour les modes →
+before-iphone-en-ret 05 play+ret batch=1.39s ink=3833 text=Maintenez le micro pour les modes →
+before-iphone-en-ret 06 work+ret batch=1.44s ink=3833 text=Maintenez le micro pour les modes →
+before-iphone-en-ret2 01 open+ret batch=1.91s ink=3833 text=Maintenez le micro pour les modes →
+before-iphone-en-ret2 02 paper+ret batch=1.41s ink=3833 text=Maintenez le micro pour les modes →
+before-iphone-en-ret2 03 book+ret batch=2.87s ink=3833 text=Maintenez le micro pour les modes →
+before-iphone-en-ret2 04 start+ret batch=1.44s ink=3833 text=Maintenez le micro pour les modes →
+before-iphone-en-ret2 05 train+ret batch=1.60s ink=3833 text=Maintenez le micro pour les modes →
+before-iphone-en-ret2 06 sound+ret batch=1.44s ink=3833 text=Maintenez le micro pour les modes →
+before-iphone-en-ret2 07 point+ret batch=1.81s ink=3833 text=Maintenez le micro pour les modes →
+before-iphone-en-ret2 08 plant+ret batch=2.01s ink=3833 text=Maintenez le micro pour les modes →
+before-iphone-en-ret2 09 green+ret batch=13.35s ink=3833 text=Maintenez le micro pour les modes →
+before-iphone-en-ret2 10 world+ret batch=1.78s ink=3833 text=Maintenez le micro pour les modes →
+before-iphone-en-ret2 11 money+ret batch=1.49s ink=3833 text=Maintenez le micro pour les modes →
+before-iphone-en-ret2 12 table+ret batch=1.68s ink=3833 text=Maintenez le micro pour les modes →
+before-iphone-en-ret2 13 house+ret batch=1.89s ink=3833 text=Maintenez le micro pour les modes →
+before-iphone-en-ret2 14 light+ret batch=1.59s ink=3833 text=Maintenez le micro pour les modes →

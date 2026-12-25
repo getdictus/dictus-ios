@@ -1,0 +1,56 @@
+after-pro13-en-host-ctl 01 table+none batch=1.49s ink=2225 text=Table | Tables | Tablet
+after-pro13-en-host-ctl 02 house+none batch=20.43s INPUT FAILED ink=0 text=
+after-pro13-en-host-ctl 03 light+none batch=2.69s ink=2406 text=Light | Lighting | Lights
+after-pro13-en-host-ctl 04 water+none batch=2.33s ink=2944 text=Water | Waters | Watershed
+after-pro13-en-host-tab 01 table+tab batch=1.46s ink=0 text=
+after-pro13-en-host-tab 02 house+tab batch=1.66s ink=0 text=
+after-pro13-en-host-tab 03 light+tab batch=2.21s ink=0 text=
+after-pro13-en-host-tab 04 water+tab batch=6.01s ink=0 text=
+after-pro13-en-host-tab 05 play+tab batch=1.71s ink=0 text=
+after-pro13-en-host-tab 06 work+tab batch=1.31s ink=0 text=
+after-pro13-en-host-tab 07 open+tab batch=1.71s ink=0 text=
+after-pro13-en-host-tab 08 paper+tab batch=2.38s ink=0 text=
+after-pro13-en-host-tab 09 book+tab batch=1.86s ink=0 text=
+after-pro13-en-host-tab 10 start+tab batch=1.96s ink=0 text=
+after-pro13-en-host-tab 11 train+tab batch=1.92s ink=0 text=
+after-pro13-en-host-tab 12 sound+tab batch=5.05s ink=0 text=
+after-pro13-en-host-ret 01 table+ret batch=2.06s ink=0 text=
+after-pro13-en-host-ret 02 house+ret batch=1.52s ink=0 text=
+after-pro13-en-host-ret 03 light+ret batch=1.74s ink=0 text=
+after-pro13-en-host-ret 04 water+ret batch=1.60s ink=0 text=
+after-pro13-en-host-ret 05 play+ret batch=1.50s ink=0 text=
+after-pro13-en-host-ret 06 work+ret batch=1.13s ink=0 text=
+after-pro13-en-host-ret 07 open+ret batch=1.26s ink=0 text=
+after-pro13-en-host-ret 08 paper+ret batch=15.26s ink=0 text=
+after-pro13-en-host-ret 09 book+ret batch=2.74s ink=0 text=
+after-pro13-en-host-ret 10 start+ret batch=1.75s ink=0 text=
+after-pro13-en-host-ret 11 train+ret batch=1.92s ink=0 text=
+after-pro13-en-host-ret 12 sound+ret batch=1.64s ink=0 text=
+after-pro13-en-host-undo-ret 01 teh+ret batch=1.11s ink=1638 text=• Teh | same | first
+after-pro13-en-host-next 01 table+none batch=1.96s ink=2012 text=• Teh | Table | Tables
+after-pro13-en-host-undo-tab 01 teh+tab batch=3.63s ink=1638 text=• Teh | same | first
+after-pro13-en-host-ret-more 01 table+ret batch=1.96s ink=0 text=
+after-pro13-en-host-ret-more 02 house+ret batch=1.50s ink=0 text=
+after-pro13-en-host-ret-more 03 light+ret batch=1.46s ink=0 text=
+after-pro13-en-host-ret-more 04 water+ret batch=1.42s ink=0 text=
+after-pro13-en-host-ret-more 05 play+ret batch=1.38s ink=0 text=
+after-pro13-en-host-ret-more 06 work+ret batch=1.29s ink=0 text=
+after-pro13-en-host-ret-more 07 open+ret batch=1.60s ink=0 text=
+after-pro13-en-host-ret-more 08 paper+ret batch=3.78s ink=0 text=
+after-pro13-en-host-ret-more 09 book+ret batch=1.81s ink=0 text=
+after-pro13-en-host-ret-more 10 start+ret batch=1.28s ink=0 text=
+after-pro13-en-host-ret-more 11 train+ret batch=1.26s ink=0 text=
+after-pro13-en-host-ret-more 12 sound+ret batch=1.23s ink=0 text=
+after-pro13-en-host-ret-more 13 table+ret batch=1.63s ink=0 text=
+after-pro13-en-host-ret-more 14 house+ret batch=1.28s ink=0 text=
+after-pro13-en-host-ret-more 15 light+ret batch=1.57s ink=0 text=
+after-pro13-en-host-ret-more 16 water+ret batch=15.55s ink=0 text=
+after-pro13-en-host-ret-more 17 play+ret batch=1.25s ink=0 text=
+after-pro13-en-host-ret-more 18 work+ret batch=1.12s ink=0 text=
+after-pro13-en-host-ret-more 19 open+ret batch=1.21s ink=0 text=
+after-pro13-en-host-ret-more 20 paper+ret batch=1.30s ink=0 text=
+after-pro13-en-host-ret-more 21 book+ret batch=1.19s ink=0 text=
+after-pro13-en-host-ret-more 22 start+ret batch=1.59s ink=0 text=
+after-pro13-en-host-ret-more 23 train+ret batch=1.47s ink=0 text=
+after-pro13-en-host-ret-more 24 sound+ret batch=3.15s ink=0 text=
+UI DONE

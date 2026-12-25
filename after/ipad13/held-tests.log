@@ -1,0 +1,125 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Dictus.xcodeproj -scheme DictusApp -configuration Debug -destination "platform=iOS Simulator,id=F786661D-E7CE-40A7-A6D0-76B562EE4439" -derivedDataPath ~/Library/Caches/k1410/DerivedData "-only-testing:DictusAppTests/WordBoundaryStaleSuggestionsTests" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 180 -resultBundlePath ~/Library/Caches/k1410/logs/after-pro13-class.xcresult
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  yyjson: https://github.com/ibireme/yyjson.git @ 0.12.0
+  Jinja: https://github.com/huggingface/swift-jinja.git @ 2.5.2
+  swift-crypto: https://github.com/apple/swift-crypto.git @ 4.5.2
+  swift-asn1: https://github.com/apple/swift-asn1.git @ 1.8.1
+  swift-collections: https://github.com/apple/swift-collections.git @ 1.7.8
+  DictusCore: DictusCore @ local
+  whisperkit: https://github.com/argmaxinc/WhisperKit.git @ 0.18.0
+  swift-argument-parser: https://github.com/apple/swift-argument-parser.git @ 1.8.2
+  swift-transformers: https://github.com/huggingface/swift-transformers.git @ 1.1.9
+  FluidAudio: https://github.com/FluidInference/FluidAudio.git @ 0.18.8
+  DeviceKit: https://github.com/devicekit/DeviceKit.git @ 5.10.0
+
+Writing result bundle at path:
+	~/Library/Caches/k1410/logs/after-pro13-class.xcresult
+
+2026-12-25 16:58:19.658836+0100 DictusApp[26660:87407339] [app] appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+2026-12-25 16:58:19.661885+0100 DictusApp[26660:87407339] [app] AppGroup diagnostic: healthy
+2026-12-25 16:58:20.892944+0100 DictusApp[26660:87407339] [app] ngramDiagnostic: lang=en ok=true size=6154536
+2026-12-25 16:58:21.085128+0100 DictusApp[26660:87407339] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:58:21.096145+0100 DictusApp[26660:87407339] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:58:21.146813+0100 DictusApp[26660:87408285] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:58:22.939659+0100 DictusApp[26660:87408330] [app] modelDownloadSessionRestored tasks=0 models=0
+2026-12-25 16:58:23.025142+0100 DictusApp[26660:87407339] [app] deviceCapabilitySnapshot model=iPad17,4 ramGB=16 availableMB=0 thermal=nominal
+2026-12-25 16:58:24.751348+0100 DictusApp[26660:87407339] [plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x103bf9ea0> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+2026-12-25 16:58:24.995365+0100 DictusApp[26660:87407339] [AVAudioSession Hang Risk]     AVAudioSession_iOS.mm:978   __delegate_identifier__:Performance Diagnostics__:::____message__:This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+2026-12-25 16:58:25.207556+0100 DictusApp[26660:87407339] [app] audioSessionConfigured category=playAndRecord purpose=standby microphone=automatic requestedInput=none route=MicrophoneBuiltIn
+2026-12-25 16:58:25.210631+0100 DictusApp[26660:87407339] [app] audioHapticsAllowance context=configureAudioSession allowed=true
+2026-12-25 16:58:28.181702+0100 DictusApp[26660:87407339] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:58:28.182544+0100 DictusApp[26660:87407339] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:58:28.183852+0100 DictusApp[26660:87407339] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:58:28.184753+0100 DictusApp[26660:87407339] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:58:28.187122+0100 DictusApp[26660:87407339] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:58:28.188040+0100 DictusApp[26660:87407339] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:58:28.190835+0100 DictusApp[26660:87407339] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:58:28.191617+0100 DictusApp[26660:87407339] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:58:28.596480+0100 DictusApp[26660:87407339] [API] cannot add handler to 0 from 0 - dropping
+2026-12-25 16:58:28.597297+0100 DictusApp[26660:87407339] [API] cannot add handler to 0 from 0 - dropping
+Cannot get endpoint for mach service com.apple.sessionservices
+Cannot get endpoint for mach service com.apple.sessionservices
+Cannot get endpoint for mach service com.apple.sessionservices
+2026-12-25 16:58:28.711006+0100 DictusApp[26660:87407339] [outputClient] Remote target does not exist
+2026-12-25 16:58:28.720213+0100 DictusApp[26660:87407339] [activityClient] Could not subscribe to activity updates: ActivityKit.OutputClientError.connectionNotActive
+Cannot get endpoint for mach service com.apple.sessionservices
+Cannot get endpoint for mach service com.apple.sessionservices
+2026-12-25 16:58:28.721997+0100 DictusApp[26660:87407339] [frequentUpdatesObservation] Frequent updates observation service: Failed to establish a connection
+2026-12-25 16:58:28.725217+0100 DictusApp[26660:87407339] [outputClient] Remote target does not exist
+2026-12-25 16:58:28.726000+0100 DictusApp[26660:87407339] [api] Unable to retrieve activities: L’opération n’a pas pu s’achever. (ActivityKit.OutputClientError erreur 0.)
+2026-12-25 16:58:28.726554+0100 DictusApp[26660:87407339] [app] appLaunchState state=inactive
+2026-12-25 16:58:28.776456+0100 DictusApp[26660:87407339] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+2026-12-25 16:58:28.882803+0100 DictusApp[26660:87407339] Successfully load keyboard extensions
+2026-12-25 16:58:29.009439+0100 DictusApp[26660:87407339] [TrackingElementWindowController] The tracking window controller is unable to get the keyboard scene from <UIWindowScene: 0x103be4c80; role: UIWindowSceneSessionRoleApplication; persistentIdentifier: 5FD58A4C-9DF0-4AAC-98E3-D44630AB242F; activationState: UISceneActivationStateForegroundInactive> for conversions
+2026-12-25 16:58:29.049180+0100 DictusApp[26660:87407339] [API] cannot add handler to 0 from 0 - dropping
+2026-12-25 16:58:29.049825+0100 DictusApp[26660:87407339] [API] cannot add handler to 0 from 0 - dropping
+2026-12-25 16:58:30.315309+0100 DictusApp[26660:87407339] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:58:30.315953+0100 DictusApp[26660:87407339] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:58:30.316673+0100 DictusApp[26660:87407339] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:58:30.317042+0100 DictusApp[26660:87407339] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:58:30.317978+0100 DictusApp[26660:87407339] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:58:30.318582+0100 DictusApp[26660:87407339] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:58:30.319902+0100 DictusApp[26660:87407339] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:58:30.320643+0100 DictusApp[26660:87407339] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:58:30.371467+0100 DictusApp[26660:87407339] [app] liveActivityTransition from=idle to=recovery-standby
+Cannot get endpoint for mach service com.apple.sessionservices
+Cannot get endpoint for mach service com.apple.sessionservices
+2026-12-25 16:58:30.395388+0100 DictusApp[26660:87407339] [authorization] Authorization Service: Failed to establish a connection
+Cannot get endpoint for mach service com.apple.sessionservices
+2026-12-25 16:58:30.397357+0100 DictusApp[26660:87407339] [authorization] Authorization Service: Failed to establish a connection
+Cannot get endpoint for mach service com.apple.sessionservices
+2026-12-25 16:58:30.400223+0100 DictusApp[26660:87407339] [authorization] Authorization Service: Failed to establish a connection
+2026-12-25 16:58:30.402162+0100 DictusApp[26660:87407339] [app] Live Activities disabled by user -- skipping
+2026-12-25 16:58:30.405373+0100 DictusApp[26660:87407339] [app] liveActivityStandbySkipped reason=systemActivitiesDisabled isEnabled=true areActivitiesEnabled=false activityState=none
+2026-12-25 16:58:30.407655+0100 DictusApp[26660:87407339] [app] engineWarmUpFailed context=didBecomeActive error=modelReady=false
+Test Suite 'Selected tests' started at 2026-12-25 16:58:31.807.
+Test Suite 'DictusAppTests.xctest' started at 2026-12-25 16:58:31.808.
+Test Suite 'WordBoundaryStaleSuggestionsTests' started at 2026-12-25 16:58:31.808.
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testReturnDropsTheSuggestionsOfTheWordItEnds]' started.
+2026-12-25 16:58:31.967194+0100 DictusApp[26660:87407339] Lexicon creation for fr_FR failed: Error Domain=com.apple.Lexicon.ErrorDomain Code=0 "Could not determine the location of the base unigrams file, or one was not provided." UserInfo={NSLocalizedDescription=Could not determine the location of the base unigrams file, or one was not provided.}
+
+2026-12-25 16:58:31.989126+0100 DictusApp[26660:87408285] Lexicon creation for fr_FR failed: Error Domain=com.apple.Lexicon.ErrorDomain Code=0 "Could not determine the location of the base unigrams file, or one was not provided." UserInfo={NSLocalizedDescription=Could not determine the location of the base unigrams file, or one was not provided.}
+[AOSPTrieEngine] Failed to find fr_spellcheck.dict
+2026-12-25 16:58:32.381814+0100 DictusApp[26660:87408285] Lexicon creation for fr_FR failed: Error Domain=com.apple.Lexicon.ErrorDomain Code=0 "Could not determine the location of the base unigrams file, or one was not provided." UserInfo={NSLocalizedDescription=Could not determine the location of the base unigrams file, or one was not provided.}
+ated from this process." UserInfo={NSDebugDescription=The connection to service named com.apple.mobileasset.autoasset was invalidated from this process.} for connection <NSXPCConnection: 0x1176fd5e0> connection to service named com.apple.mobileasset.autoasset
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testSpaceDropsTheSuggestionsOfTheWordItEnds]' started.
+2026-12-25 16:58:32.434243+0100 DictusApp[[SuggestionState] updatePredictions context=["bon"] results=[]
+2026-12-25 16:58:32.435776+0100 DictusApp[26660:87408257] Lexicon creation for fr_FR failed: Error Domain=com.apple.Lexicon.ErrorDomain Code=0 "Could not determine the location of the base unigrams file, or one was not provided." UserInfo={NSLocalizedDescription=Could not determine the location of the base unigrams file, or one was not provided.}
+26660:87408285] [UAFAssetManager] Failed to grant sandbox extension: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.mobileasset.autoasset was invalidated from this process." UserInfo={NSDebugDescription=The connection to service named com.apple.mobileasset.autoasset was invalidated from this process.}
+[SuggestionState] updatePredictions context=["bon"] results=[]
+ErrorDomain Code=4099 "The connection to service named com.apple.mobileasset.autoasset was invalidated from this process." UserInfo={NSDebugDescription=The connection to service named com.apple.mobileasset.autoasset was invalidated from this process.} for connection <NSXPCConnection: 0x1176fd720> connection to service named com.apple.mobileasset.autoasset
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testSuggestionsComeBackWithTheNextWord]' started.
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testSuggestionsComeBackWithTheNextWord]' passed (0.100 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTabDropsTheSuggestionsOfTheWordItEnds]' started.
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTabDropsTheSuggestionsOfTheWordItEnds]' passed (0.029 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheHeldResultReachesTheBarWhenNoKeyEndsTheWord]' started.
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheHeldResultReachesTheBarWhenNoKeyEndsTheWord]' passed (0.115 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheUndoChipShowsAfterReturnCorrectsTheWord]' started.
+[SuggestionState] updatePredictions context=["ça"] results=[]
+[SuggestionState] updatePredictions context=["ça"] results=[]
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheUndoChipShowsAfterReturnCorrectsTheWord]' passed (0.170 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheUndoChipShowsAfterTabCorrectsTheWord]' started.
+[SuggestionState] updatePredictions context=["ça"] results=[]
+[SuggestionState] updatePredictions context=["ça"] results=[]
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheUndoChipShowsAfterTabCorrectsTheWord]' passed (0.120 seconds).
+Test Suite 'WordBoundaryStaleSuggestionsTests' passed at 2026-12-25 16:58:33.100.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 1.268 (1.292) seconds
+Test Suite 'DictusAppTests.xctest' passed at 2026-12-25 16:58:33.100.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 1.268 (1.292) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 16:58:33.100.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 1.268 (1.293) seconds
+2026-12-25 16:58:34.298 xcodebuild[25969:87402672] [MT] IDETestOperationsObserverDebug: 83.724 elapsed -- Testing started completed.
+2026-12-25 16:58:34.298 xcodebuild[25969:87402672] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 16:58:34.298 xcodebuild[25969:87402672] [MT] IDETestOperationsObserverDebug: 83.724 sec, +83.724 sec -- end
+
+Test session results, code coverage, and logs:
+	~/Library/Caches/k1410/logs/after-pro13-class.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

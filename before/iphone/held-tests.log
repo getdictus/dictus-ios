@@ -1,0 +1,132 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Dictus.xcodeproj -scheme DictusApp -configuration Debug -destination "platform=iOS Simulator,id=D29A9AB0-FBBB-46C3-8827-83C239C7D48A" -derivedDataPath ~/Library/Caches/k1410/DerivedData "-only-testing:DictusAppTests/WordBoundaryStaleSuggestionsTests" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 180 -resultBundlePath ~/Library/Caches/k1410/logs/before-iphone-class.xcresult
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Jinja: https://github.com/huggingface/swift-jinja.git @ 2.5.2
+  yyjson: https://github.com/ibireme/yyjson.git @ 0.12.0
+  swift-asn1: https://github.com/apple/swift-asn1.git @ 1.8.1
+  DeviceKit: https://github.com/devicekit/DeviceKit.git @ 5.10.0
+  swift-argument-parser: https://github.com/apple/swift-argument-parser.git @ 1.8.2
+  swift-transformers: https://github.com/huggingface/swift-transformers.git @ 1.1.9
+  DictusCore: DictusCore @ local
+  FluidAudio: https://github.com/FluidInference/FluidAudio.git @ 0.18.8
+  whisperkit: https://github.com/argmaxinc/WhisperKit.git @ 0.18.0
+  swift-crypto: https://github.com/apple/swift-crypto.git @ 4.5.2
+  swift-collections: https://github.com/apple/swift-collections.git @ 1.7.8
+
+Writing result bundle at path:
+	~/Library/Caches/k1410/logs/before-iphone-class.xcresult
+
+2026-12-25 16:24:38.180635+0100 DictusApp[7579:87286061] [app] appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+2026-12-25 16:24:38.184931+0100 DictusApp[7579:87286061] [app] AppGroup diagnostic: healthy
+2026-12-25 16:24:39.615856+0100 DictusApp[7579:87286061] [app] ngramDiagnostic: lang=en ok=true size=6154536
+2026-12-25 16:24:40.906861+0100 DictusApp[7579:87287031] [app] modelDownloadSessionRestored tasks=0 models=0
+2026-12-25 16:24:41.041823+0100 DictusApp[7579:87286061] [app] deviceCapabilitySnapshot model=iPhone18,3 ramGB=16 availableMB=0 thermal=nominal
+2026-12-25 16:24:41.214576+0100 DictusApp[7579:87286061] [plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x10adecd20> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+2026-12-25 16:24:41.413339+0100 DictusApp[7579:87286061] [AVAudioSession Hang Risk]     AVAudioSession_iOS.mm:978   __delegate_identifier__:Performance Diagnostics__:::____message__:This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+2026-12-25 16:24:41.560568+0100 DictusApp[7579:87286061] [app] audioSessionConfigured category=playAndRecord purpose=standby microphone=automatic requestedInput=none route=MicrophoneBuiltIn
+2026-12-25 16:24:41.561903+0100 DictusApp[7579:87286061] [app] audioHapticsAllowance context=configureAudioSession allowed=true
+2026-12-25 16:24:44.198814+0100 DictusApp[7579:87287212] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+Cannot get endpoint for mach service com.apple.sessionservices
+Cannot get endpoint for mach service com.apple.sessionservices
+Cannot get endpoint for mach service com.apple.sessionservices
+2026-12-25 16:24:44.275044+0100 DictusApp[7579:87286061] [outputClient] Remote target does not exist
+2026-12-25 16:24:44.290310+0100 DictusApp[7579:87286061] [activityClient] Could not subscribe to activity updates: ActivityKit.OutputClientError.connectionNotActive
+Cannot get endpoint for mach service com.apple.sessionservices
+Cannot get endpoint for mach service com.apple.sessionservices
+2026-12-25 16:24:44.291377+0100 DictusApp[7579:87286061] [frequentUpdatesObservation] Frequent updates observation service: Failed to establish a connection
+2026-12-25 16:24:44.293081+0100 DictusApp[7579:87286061] [outputClient] Remote target does not exist
+2026-12-25 16:24:44.293704+0100 DictusApp[7579:87286061] [api] Unable to retrieve activities: L’opération n’a pas pu s’achever. (ActivityKit.OutputClientError erreur 0.)
+2026-12-25 16:24:44.320604+0100 DictusApp[7579:87286061] [app] appLaunchState state=inactive
+2026-12-25 16:24:44.369824+0100 DictusApp[7579:87286061] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+2026-12-25 16:24:44.432128+0100 DictusApp[7579:87286061] [API] cannot add handler to 0 from 0 - dropping
+2026-12-25 16:24:44.467871+0100 DictusApp[7579:87286061] [API] cannot add handler to 0 from 0 - dropping
+2026-12-25 16:24:44.478963+0100 DictusApp[7579:87286061] [API] cannot add handler to 0 from 0 - dropping
+2026-12-25 16:24:44.479316+0100 DictusApp[7579:87286061] [API] cannot add handler to 0 from 0 - dropping
+2026-12-25 16:24:45.196932+0100 DictusApp[7579:87286061] [app] liveActivityTransition from=idle to=recovery-standby
+Cannot get endpoint for mach service com.apple.sessionservices
+Cannot get endpoint for mach service com.apple.sessionservices
+2026-12-25 16:24:45.208833+0100 DictusApp[7579:87286061] [authorization] Authorization Service: Failed to establish a connection
+Cannot get endpoint for mach service com.apple.sessionservices
+2026-12-25 16:24:45.209332+0100 DictusApp[7579:87286061] [authorization] Authorization Service: Failed to establish a connection
+Cannot get endpoint for mach service com.apple.sessionservices
+2026-12-25 16:24:45.211367+0100 DictusApp[7579:87286061] [authorization] Authorization Service: Failed to establish a connection
+2026-12-25 16:24:45.212176+0100 DictusApp[7579:87286061] [app] Live Activities disabled by user -- skipping
+2026-12-25 16:24:45.213491+0100 DictusApp[7579:87286061] [app] liveActivityStandbySkipped reason=systemActivitiesDisabled isEnabled=true areActivitiesEnabled=false activityState=none
+2026-12-25 16:24:45.216654+0100 DictusApp[7579:87286061] [app] engineWarmUpFailed context=didBecomeActive error=modelReady=false
+2026-12-25 16:24:45.764341+0100 DictusApp[7579:87287201] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+Test Suite 'Selected tests' started at 2026-12-25 16:24:45.790.
+Test Suite 'DictusAppTests.xctest' started at 2026-12-25 16:24:45.794.
+Test Suite 'WordBoundaryStaleSuggestionsTests' started at 2026-12-25 16:24:45.794.
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testReturnDropsTheSuggestionsOfTheWordItEnds]' started.
+2026-12-25 16:24:46.016402+0100 DictusApp[7579:87286061] Successfully load keyboard extensions
+objc[7579]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.NMX9oz/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x107c64310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.NMX9oz/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x107c98398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+[FrequencyDictionary] Missing fr_frequency.json in bundle
+[AOSPTrieEngine] Failed to find fr_spellcheck.dict
+2026-12-25 16:24:46.363274+0100 DictusApp[7579:87287201] Lexicon creation for fr_FR failed: Error Domain=com.apple.Lexicon.ErrorDomain Code=0 "Could not determine the location of the base unigrams file, or one was not provided." UserInfo={NSLocalizedDescription=Could not determine the location of the base unigrams file, or one was not provided.}
+2026-12-25 16:24:46.750436+0100 DictusApp[7579:87287201] Lexicon creation for fr_FR failed: Error Domain=com.apple.Lexicon.ErrorDomain Code=0 "Could not determine the location of the base unigrams file, or one was not provided." UserInfo={NSLocalizedDescription=Could not determine the location of the base unigrams file, or one was not provided.}
+2026-12-25 16:24:46.835448+0100 DictusApp[7579:87287203] Lexicon creation for fr_FR failed: Error Domain=com.apple.Lexicon.ErrorDomain Code=0 "Could not determine the location of the base unigrams file, or one was not provided." UserInfo={NSLocalizedDescription=Could not determine the location of the base unigrams file, or one was not provided.}
+DictusAppTests/WordBoundaryStaleSuggestionsTests.swift:69: error: -[DictusAppTests.WordBoundaryStaleSuggestionsTests testReturnDropsTheSuggestionsOfTheWordItEnds] : XCTAssertEqual failed: ("["bonwordboundarytest"]") is not equal to ("[]") - beforeItStarts
+DictusAppTests/WordBoundaryStaleSuggestionsTests.swift:69: error: -[DictusAppTests.WordBoundaryStaleSuggestionsTests testReturnDropsTheSuggestionsOfTheWordItEnds] : XCTAssertEqual failed: ("completions") is not equal to ("idle") - beforeItStarts
+DictusAppTests/WordBoundaryStaleSuggestionsTests.swift:69: error: -[DictusAppTests.WordBoundaryStaleSuggestionsTests testReturnDropsTheSuggestionsOfTheWordItEnds] : XCTAssertEqual failed: ("bon") is not equal to ("") - beforeItStarts
+DictusAppTests/WordBoundaryStaleSuggestionsTests.swift:69: error: -[DictusAppTests.WordBoundaryStaleSuggestionsTests testReturnDropsTheSuggestionsOfTheWordItEnds] : XCTAssertEqual failed: ("["bonwordboundarytest"]") is not equal to ("[]") - beforeItIsPublished
+DictusAppTests/WordBoundaryStaleSuggestionsTests.swift:69: error: -[DictusAppTests.WordBoundaryStaleSuggestionsTests testReturnDropsTheSuggestionsOfTheWordItEnds] : XCTAssertEqual failed: ("completions") is not equal to ("idle") - beforeItIsPublished
+DictusAppTests/WordBoundaryStaleSuggestionsTests.swift:69: error: -[DictusAppTests.WordBoundaryStaleSuggestionsTests testReturnDropsTheSuggestionsOfTheWordItEnds] : XCTAssertEqual failed: ("bon") is not equal to ("") - beforeItIsPublished
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testReturnDropsTheSuggestionsOfTheWordItEnds]' failed (1.988 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testSpaceDropsTheSuggestionsOfTheWordItEnds]' started.
+[SuggestionState] updatePredictions context=["bon"] results=[]
+[SuggestionState] updatePredictions context=["bon"] results=[]
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testSpaceDropsTheSuggestionsOfTheWordItEnds]' passed (0.019 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testSuggestionsComeBackWithTheNextWord]' started.
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testSuggestionsComeBackWithTheNextWord]' passed (0.047 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTabDropsTheSuggestionsOfTheWordItEnds]' started.
+DictusAppTests/WordBoundaryStaleSuggestionsTests.swift:73: error: -[DictusAppTests.WordBoundaryStaleSuggestionsTests testTabDropsTheSuggestionsOfTheWordItEnds] : XCTAssertEqual failed: ("["bonwordboundarytest"]") is not equal to ("[]") - beforeItStarts
+DictusAppTests/WordBoundaryStaleSuggestionsTests.swift:73: error: -[DictusAppTests.WordBoundaryStaleSuggestionsTests testTabDropsTheSuggestionsOfTheWordItEnds] : XCTAssertEqual failed: ("completions") is not equal to ("idle") - beforeItStarts
+DictusAppTests/WordBoundaryStaleSuggestionsTests.swift:73: error: -[DictusAppTests.WordBoundaryStaleSuggestionsTests testTabDropsTheSuggestionsOfTheWordItEnds] : XCTAssertEqual failed: ("bon") is not equal to ("") - beforeItStarts
+DictusAppTests/WordBoundaryStaleSuggestionsTests.swift:73: error: -[DictusAppTests.WordBoundaryStaleSuggestionsTests testTabDropsTheSuggestionsOfTheWordItEnds] : XCTAssertEqual failed: ("["bonwordboundarytest"]") is not equal to ("[]") - beforeItIsPublished
+DictusAppTests/WordBoundaryStaleSuggestionsTests.swift:73: error: -[DictusAppTests.WordBoundaryStaleSuggestionsTests testTabDropsTheSuggestionsOfTheWordItEnds] : XCTAssertEqual failed: ("completions") is not equal to ("idle") - beforeItIsPublished
+DictusAppTests/WordBoundaryStaleSuggestionsTests.swift:73: error: -[DictusAppTests.WordBoundaryStaleSuggestionsTests testTabDropsTheSuggestionsOfTheWordItEnds] : XCTAssertEqual failed: ("bon") is not equal to ("") - beforeItIsPublished
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTabDropsTheSuggestionsOfTheWordItEnds]' failed (0.040 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheHeldResultReachesTheBarWhenNoKeyEndsTheWord]' started.
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheHeldResultReachesTheBarWhenNoKeyEndsTheWord]' passed (0.017 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheUndoChipShowsAfterReturnCorrectsTheWord]' started.
+[SuggestionState] updatePredictions context=["ça"] results=[]
+[SuggestionState] updatePredictions context=["ça"] results=[]
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheUndoChipShowsAfterReturnCorrectsTheWord]' passed (0.035 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheUndoChipShowsAfterTabCorrectsTheWord]' started.
+[SuggestionState] updatePredictions context=["ça"] results=[]
+[SuggestionState] updatePredictions context=["ça"] results=[]
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheUndoChipShowsAfterTabCorrectsTheWord]' passed (0.034 seconds).
+Test Suite 'WordBoundaryStaleSuggestionsTests' failed at 2026-12-25 16:24:47.996.
+	 Executed 7 tests, with 12 failures (0 unexpected) in 2.179 (2.202) seconds
+Test Suite 'DictusAppTests.xctest' failed at 2026-12-25 16:24:47.996.
+	 Executed 7 tests, with 12 failures (0 unexpected) in 2.179 (2.202) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 16:24:47.996.
+	 Executed 7 tests, with 12 failures (0 unexpected) in 2.179 (2.207) seconds
+2026-12-25 16:25:34.073 xcodebuild[7144:87283671] [MT] IDETestOperationsObserverDebug: 121.730 elapsed -- Testing started completed.
+2026-12-25 16:25:34.073 xcodebuild[7144:87283671] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 16:25:34.073 xcodebuild[7144:87283671] [MT] IDETestOperationsObserverDebug: 121.731 sec, +121.731 sec -- end
+
+Test session results, code coverage, and logs:
+	~/Library/Caches/k1410/logs/before-iphone-class.xcresult
+
+Failing tests:
+	WordBoundaryStaleSuggestionsTests.testReturnDropsTheSuggestionsOfTheWordItEnds()
+	WordBoundaryStaleSuggestionsTests.testReturnDropsTheSuggestionsOfTheWordItEnds()
+	WordBoundaryStaleSuggestionsTests.testReturnDropsTheSuggestionsOfTheWordItEnds()
+	WordBoundaryStaleSuggestionsTests.testReturnDropsTheSuggestionsOfTheWordItEnds()
+	WordBoundaryStaleSuggestionsTests.testReturnDropsTheSuggestionsOfTheWordItEnds()
+	WordBoundaryStaleSuggestionsTests.testReturnDropsTheSuggestionsOfTheWordItEnds()
+	WordBoundaryStaleSuggestionsTests.testTabDropsTheSuggestionsOfTheWordItEnds()
+	WordBoundaryStaleSuggestionsTests.testTabDropsTheSuggestionsOfTheWordItEnds()
+	WordBoundaryStaleSuggestionsTests.testTabDropsTheSuggestionsOfTheWordItEnds()
+	WordBoundaryStaleSuggestionsTests.testTabDropsTheSuggestionsOfTheWordItEnds()
+	WordBoundaryStaleSuggestionsTests.testTabDropsTheSuggestionsOfTheWordItEnds()
+	WordBoundaryStaleSuggestionsTests.testTabDropsTheSuggestionsOfTheWordItEnds()
+
+** TEST EXECUTE FAILED **
+
+Testing started

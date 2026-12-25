@@ -1,0 +1,22 @@
+Test Case '-[DictusCoreTests.PolishContextBudgetTests testBoundaryIsInclusiveOfTheWindow]' passed (0.006 seconds).
+Test Case '-[DictusCoreTests.PolishContextBudgetTests testComfortablyUnderBudgetFits]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.PolishContextBudgetTests testEmptyTextCostsNothing]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.PolishContextBudgetTests testEstimatorCostIsNegligibleOnANormalDictation]' passed (0.331 seconds).
+Test Case '-[DictusCoreTests.PolishContextBudgetTests testFarOverBudgetIsRefused]' passed (0.011 seconds).
+Test Case '-[DictusCoreTests.PolishContextBudgetTests testFrenchNaturalPromptAcceptsARealisticDictationLength]' passed (0.019 seconds).
+Test Case '-[DictusCoreTests.PolishContextBudgetTests testIdeographicTextIsPricedFarAboveLatinTextOfTheSameLength]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.PolishContextBudgetTests testInputUnderBudgetAloneIsRefusedOnceInstructionsAreAdded]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.PolishContextBudgetTests testJustUnderFitsAndJustOverIsRefused]' passed (0.019 seconds).
+Test Case '-[DictusCoreTests.PolishContextBudgetTests testLatinEstimateIsConservativeAgainstTheMeasuredRatio]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.PolishContextBudgetTests testLongerInstructionsShrinkTheAcceptedInputLength]' passed (0.037 seconds).
+Test Case '-[DictusCoreTests.PolishContextBudgetTests testOverflowIsDistinguishableFromAnEngineFailure]' passed (0.005 seconds).
+Test Case '-[DictusCoreTests.PolishContextBudgetTests testPassthroughEngineDeclaresNoCeiling]' passed (0.008 seconds).
+Test Case '-[DictusCoreTests.PolishContextBudgetTests testRealPromptsPriceDifferentlyPerModeAndLanguage]' passed (0.035 seconds).
+Test Case '-[DictusCoreTests.PolishContextBudgetTests testResolvedOutputFallsBackToTheFloorOnOverflow]' passed (0.005 seconds).
+Test Case '-[DictusCoreTests.PolishContextBudgetTests testShortDictationFitsUnderEveryRealPrompt]' passed (0.010 seconds).
+Test Case '-[DictusCoreTests.PolishContextBudgetTests testTransformRefusesOversizedInputWithoutCallingTheEngine]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.PolishContextBudgetTests testTransformRunsAnUnboundedEngineOnAnEnormousInput]' passed (3.877 seconds).
+Test Case '-[DictusCoreTests.PolishContextBudgetTests testTransformStillCallsTheEngineWhenTheInputFits]' passed (0.173 seconds).
+	 Executed 19 tests, with 0 failures (0 unexpected) in 4.541 (4.544) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 4.541 (4.544) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 4.541 (4.548) seconds

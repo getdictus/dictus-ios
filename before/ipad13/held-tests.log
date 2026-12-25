@@ -1,0 +1,140 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Dictus.xcodeproj -scheme DictusApp -configuration Debug -destination "platform=iOS Simulator,id=F786661D-E7CE-40A7-A6D0-76B562EE4439" -derivedDataPath ~/Library/Caches/k1410/DerivedData "-only-testing:DictusAppTests/WordBoundaryStaleSuggestionsTests" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 180 -resultBundlePath ~/Library/Caches/k1410/logs/before-pro13-class.xcresult
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  whisperkit: https://github.com/argmaxinc/WhisperKit.git @ 0.18.0
+  swift-argument-parser: https://github.com/apple/swift-argument-parser.git @ 1.8.2
+  Jinja: https://github.com/huggingface/swift-jinja.git @ 2.5.2
+  swift-crypto: https://github.com/apple/swift-crypto.git @ 4.5.2
+  DictusCore: DictusCore @ local
+  DeviceKit: https://github.com/devicekit/DeviceKit.git @ 5.10.0
+  swift-transformers: https://github.com/huggingface/swift-transformers.git @ 1.1.9
+  swift-asn1: https://github.com/apple/swift-asn1.git @ 1.8.1
+  yyjson: https://github.com/ibireme/yyjson.git @ 0.12.0
+  swift-collections: https://github.com/apple/swift-collections.git @ 1.7.8
+  FluidAudio: https://github.com/FluidInference/FluidAudio.git @ 0.18.8
+
+Writing result bundle at path:
+	~/Library/Caches/k1410/logs/before-pro13-class.xcresult
+
+2026-12-25 16:32:01.377140+0100 DictusApp[10987:87305806] [app] appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+2026-12-25 16:32:01.382196+0100 DictusApp[10987:87305806] [app] AppGroup diagnostic: healthy
+2026-12-25 16:32:02.257573+0100 DictusApp[10987:87305806] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:32:02.264086+0100 DictusApp[10987:87305806] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:32:02.305130+0100 DictusApp[10987:87309388] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:32:03.256029+0100 DictusApp[10987:87305806] [app] appLaunchState state=background
+2026-12-25 16:32:03.455043+0100 DictusApp[10987:87305806] [app] deviceCapabilitySnapshot model=iPad17,4 ramGB=16 availableMB=0 thermal=nominal
+2026-12-25 16:32:03.596896+0100 DictusApp[10987:87309460] [app] modelDownloadSessionRestored tasks=0 models=0
+2026-12-25 16:32:05.684237+0100 DictusApp[10987:87305806] [plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x102f97700> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+2026-12-25 16:32:05.986331+0100 DictusApp[10987:87305806] [AVAudioSession Hang Risk]     AVAudioSession_iOS.mm:978   __delegate_identifier__:Performance Diagnostics__:::____message__:This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+2026-12-25 16:32:06.138597+0100 DictusApp[10987:87305806] [app] audioSessionConfigured category=playAndRecord purpose=standby microphone=automatic requestedInput=none route=MicrophoneBuiltIn
+2026-12-25 16:32:06.139608+0100 DictusApp[10987:87305806] [app] audioHapticsAllowance context=configureAudioSession allowed=true
+2026-12-25 16:32:09.213110+0100 DictusApp[10987:87305806] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:32:09.219897+0100 DictusApp[10987:87305806] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:32:11.299108+0100 DictusApp[10987:87305806] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:32:11.299571+0100 DictusApp[10987:87305806] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:32:11.300336+0100 DictusApp[10987:87305806] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:32:11.300786+0100 DictusApp[10987:87305806] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:32:11.302111+0100 DictusApp[10987:87305806] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:32:11.302841+0100 DictusApp[10987:87305806] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:32:11.304311+0100 DictusApp[10987:87305806] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:32:11.305136+0100 DictusApp[10987:87305806] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:32:11.723418+0100 DictusApp[10987:87305806] [API] cannot add handler to 0 from 0 - dropping
+2026-12-25 16:32:11.725151+0100 DictusApp[10987:87305806] [API] cannot add handler to 0 from 0 - dropping
+2026-12-25 16:32:11.903905+0100 DictusApp[10987:87305806] [TrackingElementWindowController] The tracking window controller is unable to get the keyboard scene from <UIWindowScene: 0x102e90f00; role: UIWindowSceneSessionRoleApplication; persistentIdentifier: 5FD58A4C-9DF0-4AAC-98E3-D44630AB242F; activationState: UISceneActivationStateForegroundInactive> for conversions
+2026-12-25 16:32:12.021861+0100 DictusApp[10987:87305806] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+2026-12-25 16:32:12.788568+0100 DictusApp[10987:87305806] [API] cannot add handler to 0 from 0 - dropping
+2026-12-25 16:32:12.789003+0100 DictusApp[10987:87305806] [API] cannot add handler to 0 from 0 - dropping
+2026-12-25 16:32:13.176290+0100 DictusApp[10987:87305806] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:32:13.178116+0100 DictusApp[10987:87305806] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:32:13.180783+0100 DictusApp[10987:87305806] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:32:13.181385+0100 DictusApp[10987:87305806] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:32:13.182621+0100 DictusApp[10987:87305806] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:32:13.183125+0100 DictusApp[10987:87305806] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:32:13.183956+0100 DictusApp[10987:87305806] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:32:13.185217+0100 DictusApp[10987:87305806] [availability] Failed to get or decode unavailable reasons
+2026-12-25 16:32:13.251440+0100 DictusApp[10987:87305806] [app] liveActivityTransition from=idle to=recovery-standby
+2026-12-25 16:32:13.495764+0100 DictusApp[10987:87310164] [player] <<<< FigFilePlayer >>>> signalled err=-12843 at <>:22740
+2026-12-25 16:32:13.499406+0100 DictusApp[10987:87310139] [player] <<<< FigFilePlayer >>>> signalled err=-12843 at <>:22740
+2026-12-25 16:32:13.499508+0100 DictusApp[10987:87310167] [player] <<<< FigFilePlayer >>>> signalled err=-12843 at <>:22740
+unrecognised property keyunrecognised property keyunrecognised property keyunrecognised property keyunrecognised property keyunrecognised property key2026-12-25 16:32:13.727676+0100 DictusApp[10987:87305806] [app] Live Activity started in standby (id: E0E56E35-4E95-4456-AC95-7C78C5DF2E8F)
+2026-12-25 16:32:13.728567+0100 DictusApp[10987:87305806] [app] liveActivityStarted id=E0E56E35-4E95-4456-AC95-7C78C5DF2E8F
+2026-12-25 16:32:13.730014+0100 DictusApp[10987:87305806] [app] engineWarmUpFailed context=didBecomeActive error=modelReady=false
+2026-12-25 16:32:13.822891+0100 DictusApp[10987:87305806] [API] cannot add handler to 0 from 0 - dropping
+Test Suite 'Selected tests' started at 2026-12-25 16:32:13.943.
+Test Suite 'DictusAppTests.xctest' started at 2026-12-25 16:32:13.950.
+Test Suite 'WordBoundaryStaleSuggestionsTests' started at 2026-12-25 16:32:13.950.
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testReturnDropsTheSuggestionsOfTheWordItEnds]' started.
+2026-12-25 16:32:14.133211+0100 DictusApp[10987:87305806] Lexicon creation for fr_FR failed: Error Domain=com.apple.Lexicon.ErrorDomain Code=0 "Could not determine the location of the base unigrams file, or one was not provided." UserInfo={NSLocalizedDescription=Could not determine the location of the base unigrams file, or one was not provided.}
+[FrequencyDictionary] Missing fr_frequency.json in bundle
+[AOSPTrieEngine] Failed to find fr_spellcheck.dict
+2026-12-25 16:32:14.231029+0100 DictusApp[10987:87310033] Lexicon creation for fr_FR failed: Error Domain=com.apple.Lexicon.ErrorDomain Code=0 "Could not determine the location of the base unigrams file, or one was not provided." UserInfo={NSLocalizedDescription=Could not determine the location of the base unigrams file, or one was not provided.}
+2026-12-25 16:32:14.246912+0100 DictusApp[10987:87310032] Lexicon creation for fr_FR failed: Error Domain=com.apple.Lexicon.ErrorDomain Code=0 "Could not determine the location of the base unigrams file, or one was not provided." UserInfo={NSLocalizedDescription=Could not determine the location of the base unigrams file, or one was not provided.}
+2026-12-25 16:32:14.362759+0100 DictusApp[10987:87310032] Lexicon creation for fr_FR failed: Error Domain=com.apple.Lexicon.ErrorDomain Code=0 "Could not determine the location of the base unigrams file, or one was not provided." UserInfo={NSLocalizedDescription=Could not determine the location of the base unigrams file, or one was not provided.}
+2026-12-25 16:32:15.442761+0100 DictusApp[10987:87310099] Lexicon creation for fr_FR failed: Error Domain=com.apple.Lexicon.ErrorDomain Code=0 "Could not determine the location of the base unigrams file, or one was not provided." UserInfo={NSLocalizedDescription=Could not determine the location of the base unigrams file, or one was not provided.}
+2026-12-25 16:32:15.471253+0100 DictusApp[10987:87310165] [player] <<<< FigFilePlayer >>>> signalled err=-12843 at <>:22740
+unrecognised property keyunrecognised property key2026-12-25 16:32:15.512546+0100 DictusApp[10987:87309460] [UAFAssetProvider] Sandbox extension request for asset set: com.apple.linguisticdata failed with error: Error Domain=SUCoreError Code=8113 "[kSUCoreErrorNotSupported] [SendServerMessage](<NSXPCConnection: 0x107ce1a40> connection from pid 10987 on mach service named com.apple.mobileasset.autoasset) client is not entitled for specific message request" UserInfo={NSLocalizedDescription=[kSUCoreErrorNotSupported] [SendServerMessage](<NSXPCConnection: 0x107ce1a40> connection from pid 10987 on mach service named com.apple.mobileasset.autoasset) client is not entitled for specific message request}
+DictusAppTests/WordBoundaryStaleSuggestionsTests.swift:69: error: -[DictusAppTests.WordBoundaryStaleSuggestionsTests testReturnDropsTheSuggestionsOfTheWordItEnds] : XCTAssertEqual failed: ("["bonwordboundarytest"]") is not equal to ("[]") - beforeItStarts
+DictusAppTests/WordBoundaryStaleSuggestionsTests.swift:69: error: -[DictusAppTests.WordBoundaryStaleSuggestionsTests testReturnDropsTheSuggestionsOfTheWordItEnds] : XCTAssertEqual failed: ("completions") is not equal to ("idle") - beforeItStarts
+DictusAppTests/WordBoundaryStaleSuggestionsTests.swift:69: error: -[DictusAppTests.WordBoundaryStaleSuggestionsTests testReturnDropsTheSuggestionsOfTheWordItEnds] : XCTAssertEqual failed: ("bon") is not equal to ("") - beforeItStarts
+DictusAppTests/WordBoundaryStaleSuggestionsTests.swift:69: error: -[DictusAppTests.WordBoundaryStaleSuggestionsTests testReturnDropsTheSuggestionsOfTheWordItEnds] : XCTAssertEqual failed: ("["bonwordboundarytest"]") is not equal to ("[]") - beforeItIsPublished
+DictusAppTests/WordBoundaryStaleSuggestionsTests.swift:69: error: -[DictusAppTests.WordBoundaryStaleSuggestionsTests testReturnDropsTheSuggestionsOfTheWordItEnds] : XCTAssertEqual failed: ("completions") is not equal to ("idle") - beforeItIsPublished
+DictusAppTests/WordBoundaryStaleSuggestionsTests.swift:69: error: -[DictusAppTests.WordBoundaryStaleSuggestionsTests testReturnDropsTheSuggestionsOfTheWordItEnds] : XCTAssertEqual failed: ("bon") is not equal to ("") - beforeItIsPublished
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testReturnDropsTheSuggestionsOfTheWordItEnds]' failed (2.423 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testSpaceDropsTheSuggestionsOfTheWordItEnds]' started.
+[SuggestionState] updatePredictions context=["bon"] results=[]
+[SuggestionState] updatePredictions context=["bon"] results=[]
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testSpaceDropsTheSuggestionsOfTheWordItEnds]' passed (0.037 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testSuggestionsComeBackWithTheNextWord]' started.
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testSuggestionsComeBackWithTheNextWord]' passed (0.063 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTabDropsTheSuggestionsOfTheWordItEnds]' started.
+DictusAppTests/WordBoundaryStaleSuggestionsTests.swift:73: error: -[DictusAppTests.WordBoundaryStaleSuggestionsTests testTabDropsTheSuggestionsOfTheWordItEnds] : XCTAssertEqual failed: ("["bonwordboundarytest"]") is not equal to ("[]") - beforeItStarts
+DictusAppTests/WordBoundaryStaleSuggestionsTests.swift:73: error: -[DictusAppTests.WordBoundaryStaleSuggestionsTests testTabDropsTheSuggestionsOfTheWordItEnds] : XCTAssertEqual failed: ("completions") is not equal to ("idle") - beforeItStarts
+DictusAppTests/WordBoundaryStaleSuggestionsTests.swift:73: error: -[DictusAppTests.WordBoundaryStaleSuggestionsTests testTabDropsTheSuggestionsOfTheWordItEnds] : XCTAssertEqual failed: ("bon") is not equal to ("") - beforeItStarts
+DictusAppTests/WordBoundaryStaleSuggestionsTests.swift:73: error: -[DictusAppTests.WordBoundaryStaleSuggestionsTests testTabDropsTheSuggestionsOfTheWordItEnds] : XCTAssertEqual failed: ("["bonwordboundarytest"]") is not equal to ("[]") - beforeItIsPublished
+DictusAppTests/WordBoundaryStaleSuggestionsTests.swift:73: error: -[DictusAppTests.WordBoundaryStaleSuggestionsTests testTabDropsTheSuggestionsOfTheWordItEnds] : XCTAssertEqual failed: ("completions") is not equal to ("idle") - beforeItIsPublished
+DictusAppTests/WordBoundaryStaleSuggestionsTests.swift:73: error: -[DictusAppTests.WordBoundaryStaleSuggestionsTests testTabDropsTheSuggestionsOfTheWordItEnds] : XCTAssertEqual failed: ("bon") is not equal to ("") - beforeItIsPublished
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTabDropsTheSuggestionsOfTheWordItEnds]' failed (0.164 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheHeldResultReachesTheBarWhenNoKeyEndsTheWord]' started.
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheHeldResultReachesTheBarWhenNoKeyEndsTheWord]' passed (0.017 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheUndoChipShowsAfterReturnCorrectsTheWord]' started.
+[SuggestionState] updatePredictions context=["ça"] results=[]
+[SuggestionState] updatePredictions context=["ça"] results=[]
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheUndoChipShowsAfterReturnCorrectsTheWord]' passed (0.038 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheUndoChipShowsAfterTabCorrectsTheWord]' started.
+[SuggestionState] updatePredictions context=["ça"] results=[]
+[SuggestionState] updatePredictions context=["ça"] results=[]
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheUndoChipShowsAfterTabCorrectsTheWord]' passed (0.023 seconds).
+Test Suite 'WordBoundaryStaleSuggestionsTests' failed at 2026-12-25 16:32:16.729.
+	 Executed 7 tests, with 12 failures (0 unexpected) in 2.764 (2.779) seconds
+Test Suite 'DictusAppTests.xctest' failed at 2026-12-25 16:32:16.729.
+	 Executed 7 tests, with 12 failures (0 unexpected) in 2.764 (2.780) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 16:32:16.729.
+	 Executed 7 tests, with 12 failures (0 unexpected) in 2.764 (2.786) seconds
+2026-12-25 16:35:51.533 xcodebuild[9659:87297049] [MT] IDETestOperationsObserverDebug: 415.941 elapsed -- Testing started completed.
+2026-12-25 16:35:51.534 xcodebuild[9659:87297049] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 16:35:51.535 xcodebuild[9659:87297049] [MT] IDETestOperationsObserverDebug: 415.945 sec, +415.945 sec -- end
+
+Test session results, code coverage, and logs:
+	~/Library/Caches/k1410/logs/before-pro13-class.xcresult
+
+Failing tests:
+	WordBoundaryStaleSuggestionsTests.testReturnDropsTheSuggestionsOfTheWordItEnds()
+	WordBoundaryStaleSuggestionsTests.testReturnDropsTheSuggestionsOfTheWordItEnds()
+	WordBoundaryStaleSuggestionsTests.testReturnDropsTheSuggestionsOfTheWordItEnds()
+	WordBoundaryStaleSuggestionsTests.testReturnDropsTheSuggestionsOfTheWordItEnds()
+	WordBoundaryStaleSuggestionsTests.testReturnDropsTheSuggestionsOfTheWordItEnds()
+	WordBoundaryStaleSuggestionsTests.testReturnDropsTheSuggestionsOfTheWordItEnds()
+	WordBoundaryStaleSuggestionsTests.testTabDropsTheSuggestionsOfTheWordItEnds()
+	WordBoundaryStaleSuggestionsTests.testTabDropsTheSuggestionsOfTheWordItEnds()
+	WordBoundaryStaleSuggestionsTests.testTabDropsTheSuggestionsOfTheWordItEnds()
+	WordBoundaryStaleSuggestionsTests.testTabDropsTheSuggestionsOfTheWordItEnds()
+	WordBoundaryStaleSuggestionsTests.testTabDropsTheSuggestionsOfTheWordItEnds()
+	WordBoundaryStaleSuggestionsTests.testTabDropsTheSuggestionsOfTheWordItEnds()
+
+** TEST EXECUTE FAILED **
+
+Testing started
