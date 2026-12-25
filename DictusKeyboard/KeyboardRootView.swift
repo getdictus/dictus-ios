@@ -351,21 +351,33 @@ struct KeyboardRootView: View {
             if presentedMode == .recording {
                 // Recording overlay fills the full area (toolbar + keyboard space).
                 // The UIKit keyboard is hidden by KeyboardViewController when recording.
-                RecordingOverlay(
-                    dictationStatus: state.displayedDictationStatus,
-                    waveformEnergy: state.waveformEnergy,
-                    elapsedSeconds: state.recordingElapsed,
-                    waveformDriver: waveformDriver,
-                    onCancel: { state.requestCancel() },
-                    onStop: { state.requestStop() },
-                    // The effective mode, not the armed one (#423): the overlay's
-                    // capsule is the guaranteed-visible indicator that makes a
-                    // sticky mode safe, so naming a mode this dictation will not
-                    // run is the one thing it must never do. It already draws
-                    // nothing for Normal, and a mode that will not run *is* Normal.
-                    armedSmartMode: smartModes.effectiveMode,
-                    controllerID: controllerID
-                )
+                // Measure width so docked iPad keyboards take the toolbar's iPad sizes and
+                // margins while floating iPads and iPhones keep today's panel (#1320, K6b).
+                // The height only caps the docked iPad waveform.
+                GeometryReader { geo in
+                    let resolved = RecordingOverlayMetrics.resolveLayout(
+                        device: Self.device, screen: UIScreen.main.bounds.size, keyboardWidth: geo.size.width
+                    )
+                    RecordingOverlay(
+                        dictationStatus: state.displayedDictationStatus,
+                        waveformEnergy: state.waveformEnergy,
+                        elapsedSeconds: state.recordingElapsed,
+                        waveformDriver: waveformDriver,
+                        onCancel: { state.requestCancel() },
+                        onStop: { state.requestStop() },
+                        // The effective mode, not the armed one (#423): the overlay's
+                        // capsule is the guaranteed-visible indicator that makes a
+                        // sticky mode safe, so naming a mode this dictation will not
+                        // run is the one thing it must never do. It already draws
+                        // nothing for Normal, and a mode that will not run *is* Normal.
+                        armedSmartMode: smartModes.effectiveMode,
+                        controllerID: controllerID,
+                        metrics: resolved.metrics,
+                        layout: resolved.layout,
+                        panelHeight: geo.size.height
+                    )
+                    .frame(width: geo.size.width, height: geo.size.height)
+                }
             } else if presentedMode == .voiceNoteResult, let reader = voiceNotes.reader {
                 // The voice note reader (#637): the whole surface, toolbar band
                 // included, exactly like the recording overlay above — which is why it

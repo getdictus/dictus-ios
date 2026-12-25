@@ -513,7 +513,7 @@ extension DictationCoordinator {
         // point there — the document received nothing, so that card is the only place
         // the dictation still exists.
         if PolishHandoffConclusion.returnsToIdle(from: status) {
-            updateStatus(.idle)
+            updateStatus(.idle, keepsSharedStatus: newerRequestOutlivesHandoff())
         }
     }
 
@@ -547,7 +547,7 @@ extension DictationCoordinator {
         // Same write, same rule as the final post (#467): the keyboard has gone back to
         // a normal keyboard, and this process has nothing in flight to show.
         if PolishHandoffConclusion.returnsToIdle(from: status) {
-            updateStatus(.idle)
+            updateStatus(.idle, keepsSharedStatus: newerRequestOutlivesHandoff())
         }
     }
 
@@ -648,7 +648,7 @@ extension DictationCoordinator {
         // before the idle post, for the same reason.
         let withdrawn = pending.map { PendingDictationChannel.offerUnfinished($0) } ?? false
         if PolishHandoffConclusion.returnsToIdle(from: status) {
-            updateStatus(.idle)
+            updateStatus(.idle, keepsSharedStatus: newerRequestOutlivesHandoff())
         }
         if withdrawn, let pending {
             PersistentLog.log(.polishHandoff(
