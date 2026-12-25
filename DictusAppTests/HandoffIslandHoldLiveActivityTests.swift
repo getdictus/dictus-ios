@@ -474,9 +474,12 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
         let requested = Date()
         manager.endParking(firePendingAlert: true)
+        // Once the alert is shown: sent beside the alert's own write, a pause that did not
+        // wait could land just before it and be covered, unseen. A stall here delays the
+        // pause, which only makes the alert's time longer.
+        let alert = try await waitForDeferredAlert(timeout: slack)
         manager.handleInterruptionBegan()
 
-        let alert = try await waitForDeferredAlert(timeout: slack)
         let paused = try await waitForContent("the pause is shown once the window is over", timeout: alertWindow + slack) {
             $0.paused == true
         }
