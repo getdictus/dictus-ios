@@ -80,6 +80,17 @@ final class WarmUpPermissionGateTests: XCTestCase {
         XCTAssertFalse(body.contains("startRecording()"), body)
     }
 
+    /// #486: the foreground return is told the model is loaded before the audio warm-up, so an
+    /// audio error after it cannot be written as the model's.
+    func testTheModelIsReportedLoadedBeforeTheAudioWarmUp() throws {
+        let body = try body(of: "func loadActiveModelIntoMemory(",
+                            in: "DictusApp/DictationCoordinator.swift")
+        let load = try XCTUnwrap(body.range(of: "ensureEngineReady()"))
+        let report = try XCTUnwrap(body.range(of: "onModelLoaded()"), body)
+        let audio = try XCTUnwrap(body.range(of: "audioEngine.warmUp()"))
+        XCTAssertTrue(load.upperBound <= report.lowerBound && report.upperBound <= audio.lowerBound, body)
+    }
+
     // MARK: - Reading the repo
 
     /// The text between a function's opening brace and its matching close, with comment

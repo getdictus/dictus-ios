@@ -16,6 +16,9 @@ final class KeyboardPreparationLoadTests: XCTestCase {
     private static let modelID = "openai_whisper-small"
     private static let loadStarted = "from=idle to=loading reason=selectModel-proactive"
     private static let loadFailed = "context=selectModel-proactive"
+    private static let audioFailed = "engineWarmUpFailed context=didBecomeActive"
+    /// `SimulatedAudioServerReset`: every audio session activation fails while it is set.
+    private static let audioFailureKey = "debugSimulateAudioServerResetMs"
     private static let keyboardRequest = "keyboard prepare-only URL"
 
     private static let keys = [
@@ -53,17 +56,21 @@ final class KeyboardPreparationLoadTests: XCTestCase {
     }
 
     override func tearDown() async throws {
-        if isPrepared {
-            coordinator.setModelLoadState(.idle, reason: "test")
-            // A failed model closes the screen at once, here and in the host app's window.
-            postModelState("error")
-            // Let both screens see it before the state goes back to what it was.
-            try await Task.sleep(for: .milliseconds(500))
-            postModelState("notDownloaded")
-        }
         window?.isHidden = true
         window = nil
+        UserDefaults.standard.removeObject(forKey: Self.audioFailureKey)
+        if isPrepared { coordinator.setModelLoadState(.idle, reason: "test") }
+        // Before the screen closes: the tabs read these again when they come back.
         for (key, value) in Self.keys.map({ ($0, stored[$0]) }) { AppGroup.defaults.set(value, forKey: key) }
+        if isPrepared {
+            // An error without a reason closes the screen at once, in the host app's window too.
+            postModelState("error")
+            try await Task.sleep(for: .milliseconds(500))
+            // Then every live `ModelManager` gets back what it read at launch from the settings.
+            let recorded = (stored[SharedKeys.downloadedModels] as? Data)
+                .flatMap { try? JSONDecoder().decode([String].self, from: $0) } ?? []
+            postModelState(recorded.contains(Self.modelID) ? "ready" : "notDownloaded")
+        }
         PersistentLog.flush()
         if let url = PersistentLog.fileURLOverrideForTesting { try? FileManager.default.removeItem(at: url) }
         PersistentLog.fileURLOverrideForTesting = nil
@@ -145,6 +152,40 @@ final class KeyboardPreparationLoadTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(200))
         coordinator.setModelLoadState(.ready, reason: "test")
         try await waitUntil("the success closes the screen") { Self.tabs(in: root) != nil }
+    }
+
+    // MARK: - The return to the foreground (#486)
+
+    /// The tap brings Dictus to the front, so the foreground warm-up can run during the load.
+    func testAnAudioFailureDuringTheKeyboardsLoadLeavesItRunning() async throws {
+        _ = try await showMainTabView()
+        failAudioSession()
+
+        requestPreparation()
+        await coordinator.warmUpEngineOnForeground()
+        XCTAssertEqual(coordinator.modelLoadState, .loading, "the keyboard's load is still running")
+        XCTAssertEqual(lines(containing: Self.audioFailed).count, 1)
+
+        requestPreparation()
+        try await waitUntil("the load ends") { self.coordinator.modelLoadState == .idle }
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertEqual(lines(containing: Self.loadStarted).count, 1)
+        XCTAssertEqual(lines(containing: Self.loadFailed).count, 1)
+    }
+
+    func testAnAudioFailureLeavesALoadedModelReady() async throws {
+        coordinator.setModelLoadState(.ready, reason: "test")
+        failAudioSession()
+
+        await coordinator.warmUpEngineOnForeground()
+
+        XCTAssertEqual(coordinator.modelLoadState, .ready)
+        XCTAssertEqual(lines(containing: Self.audioFailed).count, 1)
+    }
+
+    private func failAudioSession() {
+        AppGroup.defaults.set(true, forKey: SharedKeys.modelReady)
+        UserDefaults.standard.set(3_600_000, forKey: Self.audioFailureKey)
     }
 
     // MARK: - The app on screen

@@ -66,8 +66,8 @@ final class ModelPreparationContextTests: XCTestCase {
         XCTAssertEqual(ModelPreparationOutcome.gaveUpReasons.count, 1)
     }
 
-    /// Every reason that means the load actually resolved must NOT be treated as giving
-    /// up, or a finished load would stop showing its completion.
+    /// A load that ended, well or badly, must NOT be treated as giving up: a finished one
+    /// would stop showing its completion, and a failed one its reason (#486, #1409).
     func testAFinishedLoadIsNotGivingUp() {
         let finished = [
             "init-preload-success",
@@ -82,7 +82,7 @@ final class ModelPreparationContextTests: XCTestCase {
         for reason in finished {
             XCTAssertFalse(
                 ModelPreparationOutcome.reasonMeansGaveUp(reason),
-                "\(reason) is a resolved load, not the app giving up on one"
+                "\(reason) is a load that ended, not the app giving up on one"
             )
         }
     }
