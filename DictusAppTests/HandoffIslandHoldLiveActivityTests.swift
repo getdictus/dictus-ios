@@ -4,6 +4,7 @@
 import XCTest
 import ActivityKit
 import DictusCore
+import os
 @testable import DictusApp
 
 /// WHY a hosted test on the real `LiveActivityManager`: both defects were in how two
@@ -19,12 +20,19 @@ import DictusCore
 /// ActivityKit has *returned* from the write, and how long that takes is the host's.
 /// A fixed sleep sized on a fast Mac reads the activity too early on a loaded CI
 /// simulator (develop, run 50367005156: « ready » where « standby » was due). So:
-/// - what must happen is waited for, with `slack` as a ceiling, never as a delay;
-/// - a poll can see a write seconds after its timer started. Measure minimum elapsed
-///   time from the request, adding consecutive waits (queue, dwell, alert window).
-///   Still observe each intermediate state to check ordering;
-/// - what must not happen is checked all through a window that starts at an observed
-///   state and ends before the next legitimate change (`assertHolds`).
+/// - what must happen is waited for, with `slack` as a ceiling, never as a delay. The
+///   ceiling counts looks, not seconds: a stalled main thread looks at nothing;
+/// - a notice or an alert stays up for 4 s only, and a stalled main thread can look
+///   again once it is gone (#1391). So whether it was shown is read in what the activity
+///   showed (`ShownContent`), never by catching it on screen, and an action that must
+///   fall inside its window is made right behind the call that opens the window, with no
+///   wait for the screen between them: `LiveActivityManager` protects the notice from
+///   that call on, not from the moment ActivityKit shows it;
+/// - minimum elapsed time is measured from the request, adding consecutive waits (queue,
+///   dwell, alert window), to when the app sent what came next (`Entry.sent`), never to
+///   when the test saw it: ActivityKit delivers a content up to 4 s late on a loaded host;
+/// - what must not happen is checked in what the activity showed too, or, on a state
+///   nothing legitimate changes, all through a window (`assertHolds`).
 /// The few fixed delays left place an action at a moment a timer race needs (each says
 /// so); none of them precedes an assertion that something has happened.
 @MainActor
@@ -34,12 +42,16 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
     private var manager: LiveActivityManager { .shared }
     private var defaults: UserDefaults { AppGroup.defaults }
     private var savedLiveActivitySetting: Any?
+    /// What the activity showed since `setUp()`, or the last `driveToProcessing()`.
+    private var shown: ShownContent?
 
     /// A refusal's dwell, counted from the return of its write.
     private let dwell = LiveActivityReadyEnding.keptInDictus.displayDuration
     /// A deferred alert's window, counted from the return of its write
     /// (`LiveActivityManager.alertHoldInterval`).
     private let alertWindow: TimeInterval = 4
+    /// How long an alert keeps its layout (`LiveActivityManager.scheduleAlertLayoutReset`).
+    private let layoutReset: TimeInterval = 6
     /// How late a write may show on a loaded CI simulator: added to a wait's ceiling.
     private let slack: TimeInterval = 6
     /// Polling step and clock slop allowed on a lower bound.
@@ -54,14 +66,27 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         for activity in Activity<DictusLiveActivityAttributes>.activities {
             await activity.end(nil, dismissalPolicy: .immediate)
         }
-        guard manager.startStandbyActivity().activityAvailable else {
+        let asked = Date()
+        let outcome = manager.startStandbyActivity()
+        guard outcome.activityAvailable else {
             throw XCTSkip("ActivityKit could not start a Live Activity on this simulator")
         }
+        let started = Date()
         // The activity needs a moment before it accepts updates (see transitionToRecording).
         try await waitForPhase(.standby)
+        let activity = try XCTUnwrap(liveActivity)
+        // `Entry.sent` is read off the stale date: it holds only while the app sets it this
+        // long after the content.
+        if case .created = outcome {
+            let sent = try XCTUnwrap(activity.content.staleDate).addingTimeInterval(-ShownContent.staleInterval)
+            XCTAssertGreaterThanOrEqual(sent.timeIntervalSince(asked), -0.01, "the app's stale interval changed")
+            XCTAssertLessThanOrEqual(sent.timeIntervalSince(started), 0.01, "the app's stale interval changed")
+        }
+        shown = ShownContent(of: activity)
     }
 
     override func tearDown() async throws {
+        shown = nil
         manager.updateVoiceNote(nil)
         manager.discardPendingVoiceNoteAlert()
         manager.endActivityForWarmStateRelease()
@@ -81,18 +106,13 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         try await driveToProcessing()
         let requested = Date()
         manager.endWithResult(preview: preview, ending: .keptInDictus)
-        NotificationCenter.default.post(name: .dictusWarmStateReleased, object: nil)
+        await postEngineRelease()
+        XCTAssertTrue(manager.hasLiveActivity)
+        XCTAssertTrue(manager.holdsDwellBackgroundTask, "the audio is gone: suspension must not eat the dwell's end")
 
         try await waitForRefusal()
-        XCTAssertEqual(liveActivity?.content.state.phase, .ready)
-        XCTAssertTrue(manager.hasLiveActivity)
-        try await waitUntil("the audio is gone: suspension must not eat the dwell's end") {
-            self.manager.holdsDwellBackgroundTask
-        }
 
-        let ended = try await waitUntil("the activity ends once the notice was read", timeout: dwell + slack) {
-            self.liveActivity == nil
-        }
+        let ended = try await waitForEnd("the activity ends once the notice was read", timeout: dwell + slack)
         XCTAssertGreaterThanOrEqual(ended.timeIntervalSince(requested), dwell - tolerance, "the release ended the activity under the notice")
         XCTAssertFalse(manager.hasLiveActivity)
         try await waitUntil("the background task is released") { !self.manager.holdsDwellBackgroundTask }
@@ -105,9 +125,8 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
     func testTheBackgroundTaskIsHeldThroughTheActivityEndCall() async throws {
         try await driveToProcessing()
         manager.endWithResult(preview: preview, ending: .keptInDictus)
-        NotificationCenter.default.post(name: .dictusWarmStateReleased, object: nil)
-        try await waitForRefusal()
-        try await waitUntil("the release is deferred under a background task") { self.manager.holdsDwellBackgroundTask }
+        await postEngineRelease()
+        XCTAssertTrue(manager.holdsDwellBackgroundTask, "the release is deferred under a background task")
 
         await manager.concludeReadyDwell()
         XCTAssertFalse(manager.hasLiveActivity, "the end was carried out")
@@ -124,7 +143,6 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         manager.parkAwaitingOutcome()
         manager.handleInterruptionBegan()
         manager.endWithResult(preview: preview, ending: .keptInDictus, afterParking: true)
-        try await waitForRefusal()
         XCTAssertEqual(manager.settleAfterInterruption(engineWarm: false), "ended-after-dwell")
 
         await manager.concludeReadyDwell()
@@ -149,12 +167,11 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         try await waitForRefusal()
         // The activity ending first times this wait out: the alert needs it a moment longer.
         let alerted = try await waitForDeferredAlert(timeout: dwell + slack)
-        XCTAssertGreaterThanOrEqual(alerted.timeIntervalSince(requested), dwell - tolerance, "the alert rang over the notice")
+        XCTAssertGreaterThanOrEqual(alerted.sent.timeIntervalSince(requested), dwell - tolerance, "the alert rang over the notice")
 
-        let ended = try await waitUntil("then the activity ends, as the release asked", timeout: alertWindow + slack) {
-            self.liveActivity == nil
-        }
+        let ended = try await waitForEnd("then the activity ends, as the release asked", timeout: alertWindow + slack)
         XCTAssertGreaterThanOrEqual(ended.timeIntervalSince(requested), dwell + alertWindow - tolerance, "the release ended the activity under the alert")
+        assertStayed(alerted, until: ended, for: alertWindow, "the alert")
     }
 
     // MARK: - An interruption during a refusal
@@ -167,16 +184,13 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         manager.handleInterruptionBegan()
         let requested = Date()
         manager.endWithResult(preview: preview, ending: .keptInDictus, afterParking: true)
-        try await waitForRefusal()
-
         XCTAssertEqual(manager.settleAfterInterruption(engineWarm: true), "resumed-under-ready")
-        try await assertHolds("the warm resume pushed standby over the notice", for: 1) {
-            self.liveActivity?.content.state.phase == .ready && self.liveActivity?.content.state.isNotInserted == true
-        }
 
-        let standby = try await waitForPhase(.standby, timeout: dwell + slack)
-        XCTAssertGreaterThanOrEqual(standby.timeIntervalSince(requested), dwell - tolerance, "standby came back before the notice was read")
-        XCTAssertNil(liveActivity?.content.state.paused, "the return to standby is plain")
+        let refusal = try await waitForRefusal()
+        let standby = try await waitForNext(after: refusal, "the pill goes back to standby", timeout: dwell + slack)
+        XCTAssertEqual(standby.state.phase, .standby)
+        XCTAssertGreaterThanOrEqual(standby.sent.timeIntervalSince(requested), dwell - tolerance, "standby came back before the notice was read")
+        XCTAssertNil(standby.state.paused, "the return to standby is plain")
     }
 
     /// Same, but the engine comes back cold: the activity ends after the notice.
@@ -186,10 +200,10 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         manager.handleInterruptionBegan()
         let requested = Date()
         manager.endWithResult(preview: preview, ending: .keptInDictus, afterParking: true)
-        try await waitForRefusal()
-
         XCTAssertEqual(manager.settleAfterInterruption(engineWarm: false), "ended-after-dwell")
-        let ended = try await waitUntil("ended once the notice was read", timeout: dwell + slack) { self.liveActivity == nil }
+
+        try await waitForRefusal()
+        let ended = try await waitForEnd("ended once the notice was read", timeout: dwell + slack)
         XCTAssertGreaterThanOrEqual(ended.timeIntervalSince(requested), dwell - tolerance, "the cold end ran under the notice")
     }
 
@@ -217,11 +231,12 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
 
         let requested = Date()
         manager.endWithResult(preview: preview, ending: .keptInDictus, afterParking: true)
-        try await waitForPhase(.ready)
         XCTAssertTrue(manager.isDictationShowing)
 
-        let standby = try await waitForPhase(.standby, timeout: dwell + slack)
-        XCTAssertGreaterThanOrEqual(standby.timeIntervalSince(requested), dwell - tolerance, "standby came back before the notice was read")
+        let refusal = try await waitForRefusal()
+        let standby = try await waitForNext(after: refusal, "the pill goes back to standby", timeout: dwell + slack)
+        XCTAssertEqual(standby.state.phase, .standby)
+        XCTAssertGreaterThanOrEqual(standby.sent.timeIntervalSince(requested), dwell - tolerance, "standby came back before the notice was read")
         XCTAssertFalse(manager.isDictationShowing, "the alert fires on this return to standby")
     }
 
@@ -247,17 +262,16 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         manager.handleInterruptionBegan()
         let requested = Date()
         manager.endWithResult(preview: preview, ending: .keptInDictus, afterParking: true)
-        try await waitForRefusal()
         XCTAssertEqual(manager.settleAfterInterruption(engineWarm: false), "ended-after-dwell")
+        try await waitForRefusal()
 
         // The activity ending first times this wait out: the alert needs it a moment longer.
         let alerted = try await waitForDeferredAlert(timeout: dwell + slack)
-        XCTAssertGreaterThanOrEqual(alerted.timeIntervalSince(requested), dwell - tolerance, "the alert rang over the notice")
+        XCTAssertGreaterThanOrEqual(alerted.sent.timeIntervalSince(requested), dwell - tolerance, "the alert rang over the notice")
 
-        let ended = try await waitUntil("then the interruption's end is carried out", timeout: alertWindow + slack) {
-            self.liveActivity == nil
-        }
+        let ended = try await waitForEnd("then the interruption's end is carried out", timeout: alertWindow + slack)
         XCTAssertGreaterThanOrEqual(ended.timeIntervalSince(requested), dwell + alertWindow - tolerance, "the end ran under the alert")
+        assertStayed(alerted, until: ended, for: alertWindow, "the alert")
     }
 
     /// A ring update sent during the deferred alert's window is held, as for an alert
@@ -267,16 +281,16 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         manager.parkAwaitingOutcome()
         manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
         manager.endWithResult(preview: preview, ending: .keptInDictus, afterParking: true)
-        NotificationCenter.default.post(name: .dictusWarmStateReleased, object: nil)
-        try await waitForRefusal()
-        try await waitForDeferredAlert(timeout: dwell + slack)
-
+        await postEngineRelease()
+        try await waitForTheDwellToEnd(timeout: dwell + slack)
         manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready, .pending]))
 
-        try await assertHolds("the alerting update stays the last one sent", for: 1) {
-            self.liveActivity?.content.state.voiceNote?.isAlerting == true
-                && self.liveActivity?.content.state.voiceNote?.segments == [.ready]
-        }
+        let alert = try await waitForDeferredAlert(timeout: slack)
+        XCTAssertEqual(alert.state.voiceNote?.segments, [.ready])
+        // The held ring, or the end the release asked for: whichever the window lets out.
+        let ended = try await waitForEnd("the release is carried out", timeout: alertWindow + slack)
+        let next = try XCTUnwrap(shown).entries.first { $0.index > alert.index }
+        assertStayed(alert, until: min(next?.sent ?? ended, ended), for: alertWindow, "the alerting update")
     }
 
     /// The parked hand-off times out (or is cancelled) with a voice note alert waiting,
@@ -289,16 +303,12 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
 
         let requested = Date()
         manager.endParking(firePendingAlert: true)
-        NotificationCenter.default.post(name: .dictusWarmStateReleased, object: nil)
+        await postEngineRelease()
+        XCTAssertTrue(manager.holdsDwellBackgroundTask, "the release is deferred under a background task")
 
-        try await waitUntil("the alert is shown (the release ended the activity under it?)") {
-            self.liveActivity?.content.state.voiceNote?.isAlerting == true
-        }
-        try await waitUntil("the release is deferred under a background task") { self.manager.holdsDwellBackgroundTask }
+        try await waitForDeferredAlert(timeout: slack)
 
-        let ended = try await waitUntil("the release is carried out after the window", timeout: alertWindow + slack) {
-            self.liveActivity == nil
-        }
+        let ended = try await waitForEnd("the release is carried out after the window", timeout: alertWindow + slack)
         XCTAssertGreaterThanOrEqual(ended.timeIntervalSince(requested), alertWindow - tolerance, "the release ended the activity under the alert")
         try await waitUntil("the background task is released") { !self.manager.holdsDwellBackgroundTask }
     }
@@ -333,11 +343,12 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         }
         manager.endWithResult(preview: preview, ending: .keptInDictus, afterParking: true)
 
-        try await waitForRefusal(timeout: slack)
-        // Shorter than the dwell, which starts at the earliest when the notice shows.
-        try await assertHolds("a queued standby update covered the notice", for: 2) {
-            self.liveActivity?.content.state.phase == .ready && self.liveActivity?.content.state.isNotInserted == true
-        }
+        let refusal = try await waitForRefusal(timeout: slack)
+        let next = try await waitForNext(after: refusal, "the pill goes back to standby", timeout: dwell + slack)
+        XCTAssertEqual(next.state.phase, .standby)
+        // By the dates the app sent them at: a ring update queued before the notice and
+        // landing over it, however late, was sent before it.
+        assertStayed(refusal, until: next.sent, for: dwell, "the notice")
     }
 
     /// An ordinary result, no hand-off: a voice note alert deferred during the dictation
@@ -346,15 +357,24 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
     func testTheAlertFiredAtAnOrdinaryReturnToStandbyKeepsItsWindow() async throws {
         try await driveToProcessing()
         manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
+        let requested = Date()
         manager.endWithResult(preview: preview, ending: .result)
-        try await waitForDeferredAlert(timeout: LiveActivityReadyEnding.result.displayDuration + slack)
-
+        try await waitForTheDwellToEnd(timeout: LiveActivityReadyEnding.result.displayDuration + slack)
         manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready, .pending]))
 
-        try await assertHolds("the alerting update stays the last one sent", for: 1) {
-            self.liveActivity?.content.state.voiceNote?.isAlerting == true
-                && self.liveActivity?.content.state.voiceNote?.segments == [.ready]
-        }
+        let result = try await waitForContent("the result is shown") { $0.phase == .ready }
+        XCTAssertFalse(result.state.isNotInserted)
+        let alert = try await waitForNext(after: result, "the deferred alert follows the result")
+        XCTAssertEqual(alert.state.phase, .standby)
+        XCTAssertEqual(alert.state.voiceNote?.isAlerting, true)
+        XCTAssertEqual(alert.state.voiceNote?.segments, [.ready])
+        XCTAssertGreaterThanOrEqual(
+            alert.sent.timeIntervalSince(requested), LiveActivityReadyEnding.result.displayDuration - tolerance,
+            "the alert rang over the result"
+        )
+        let next = try await waitForNext(after: alert, "the window ends", timeout: alertWindow + slack)
+        assertStayed(alert, until: next.sent, for: alertWindow, "the alerting update")
+        try await waitForContent("the held update is sent") { $0.voiceNote?.segments == [.ready, .pending] }
     }
 
     /// An interruption begins during the refusal notice: the audio stops, and the
@@ -363,15 +383,13 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         try await driveToProcessing()
         let requested = Date()
         manager.endWithResult(preview: preview, ending: .keptInDictus)
+        manager.handleInterruptionBegan()
+        XCTAssertTrue(manager.hasLiveActivity, "the interruption ended the activity under the notice")
+        XCTAssertTrue(manager.holdsDwellBackgroundTask, "the end is deferred under a background task")
+
         try await waitForRefusal()
 
-        manager.handleInterruptionBegan()
-        try await waitUntil("the end is deferred under a background task") { self.manager.holdsDwellBackgroundTask }
-        let activity = try XCTUnwrap(liveActivity, "the interruption ended the activity under the notice")
-        XCTAssertEqual(activity.content.state.phase, .ready)
-        XCTAssertTrue(activity.content.state.isNotInserted)
-
-        let ended = try await waitUntil("ended once the notice was read", timeout: dwell + slack) { self.liveActivity == nil }
+        let ended = try await waitForEnd("ended once the notice was read", timeout: dwell + slack)
         XCTAssertGreaterThanOrEqual(ended.timeIntervalSince(requested), dwell - tolerance, "the interruption ended the activity under the notice")
         try await waitUntil("the background task is released") { !self.manager.holdsDwellBackgroundTask }
     }
@@ -380,9 +398,8 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
     func testAnInterruptionBeginningDuringAnOrdinaryResultEndsAtOnce() async throws {
         try await driveToProcessing()
         manager.endWithResult(preview: preview, ending: .result)
-        try await waitForPhase(.ready)
-
         manager.handleInterruptionBegan()
+        XCTAssertFalse(manager.hasLiveActivity, "the end waited for the result")
         try await waitUntil("the interruption ends the activity") { self.liveActivity == nil }
     }
 
@@ -395,17 +412,13 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         let requested = Date()
         manager.endParking(firePendingAlert: true)
         manager.handleInterruptionBegan()
-        try await waitUntil("the deferred alert is sent") {
-            self.liveActivity?.content.state.voiceNote?.isAlerting == true
-        }
-
         XCTAssertEqual(manager.settleAfterInterruption(engineWarm: false), "ended-after-dwell")
-        try await waitUntil("the end is deferred under a background task") { self.manager.holdsDwellBackgroundTask }
-        XCTAssertNotNil(liveActivity, "the cold settlement ended the activity under the alert")
+        XCTAssertTrue(manager.holdsDwellBackgroundTask, "the end is deferred under a background task")
+        XCTAssertTrue(manager.hasLiveActivity, "the cold settlement ended the activity under the alert")
 
-        let ended = try await waitUntil("the end is carried out after the window", timeout: alertWindow + slack) {
-            self.liveActivity == nil
-        }
+        try await waitForDeferredAlert(timeout: slack)
+
+        let ended = try await waitForEnd("the end is carried out after the window", timeout: alertWindow + slack)
         XCTAssertGreaterThanOrEqual(ended.timeIntervalSince(requested), alertWindow - tolerance, "the cold settlement ended the activity under the alert")
         try await waitUntil("the background task is released") { !self.manager.holdsDwellBackgroundTask }
     }
@@ -460,47 +473,37 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
         let requested = Date()
         manager.endParking(firePendingAlert: true)
-        try await waitUntil("the deferred alert is sent") {
-            self.liveActivity?.content.state.voiceNote?.isAlerting == true
-        }
-
+        // Once the alert is shown: sent beside the alert's own write, a pause that did not
+        // wait could land just before it and be covered, unseen. A stall here delays the
+        // pause, which only makes the alert's time longer.
+        try await waitForDeferredAlert(timeout: slack)
         manager.handleInterruptionBegan()
-        let paused = try await waitUntil("the pause is shown once the window is over", timeout: alertWindow + slack) {
-            self.liveActivity?.content.state.paused == true
+
+        let paused = try await waitForContent("the pause is shown once the window is over", timeout: alertWindow + slack) {
+            $0.paused == true
         }
-        XCTAssertGreaterThanOrEqual(paused.timeIntervalSince(requested), alertWindow - tolerance, "the pause update was sent over the alert")
+        XCTAssertGreaterThanOrEqual(paused.sent.timeIntervalSince(requested), alertWindow - tolerance, "the pause update was sent over the alert")
     }
 
     /// An alert fired at once schedules its layout reset 6 s later. A deferred alert
-    /// presented before then keeps its alert layout past that older reset.
+    /// sent before then (held 3 s in the queue) keeps its alert layout past that older
+    /// reset, until its own, due 6 s after its write.
     func testAnOlderLayoutResetDoesNotClearALaterAlert() async throws {
+        let requested = Date()
         manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
-        let firstAlert = try await waitUntil("the first alert is sent") {
-            self.liveActivity?.content.state.voiceNote?.isAlerting == true
-        }
-        // Timer race: the second alert is presented well inside the first one's 6 s.
-        try await Task.sleep(for: .seconds(2))
-
-        try await driveToProcessing()
+        manager.delayVoiceNoteQueueForTests(3)
         manager.parkAwaitingOutcome()
         let alerting: [VoiceNoteSegment] = [.ready, .ready]
         manager.updateVoiceNote(VoiceNoteActivityContent(segments: alerting), alert: true)
         manager.endParking(firePendingAlert: true)
-        // The first reset is due 6 s after the first write returned, which is no sooner
-        // than it showed: presenting after that would test nothing.
-        XCTAssertLessThan(Date().timeIntervalSince(firstAlert), 5.5, "presented after the first alert's reset was due")
-        let secondAlert = try await waitUntil("the second alert is sent", timeout: slack) {
-            self.liveActivity?.content.state.voiceNote?.segments == alerting
-                && self.liveActivity?.content.state.voiceNote?.isAlerting == true
-        }
 
-        // Past the first reset (6 s, plus its write), never into the second one's
-        // (6 s after the second write returned, no sooner than it showed).
-        let until = min(firstAlert.addingTimeInterval(8), secondAlert.addingTimeInterval(5.5))
-        try await assertHolds("the first alert's reset cleared the second one", for: until.timeIntervalSinceNow) {
-            self.liveActivity?.content.state.voiceNote?.segments == alerting
-                && self.liveActivity?.content.state.voiceNote?.isAlerting == true
+        let later = try await waitForContent("the later alert is sent", timeout: 3 + slack) {
+            $0.voiceNote?.segments == alerting && $0.voiceNote?.isAlerting == true
         }
+        let reset = try await waitForNext(after: later, "the later alert's own reset", timeout: layoutReset + slack) {
+            $0.voiceNote?.isAlerting != true
+        }
+        XCTAssertGreaterThanOrEqual(reset.sent.timeIntervalSince(requested), 3 + layoutReset - tolerance, "the first alert's reset cleared the second one")
     }
 
     /// The deferred alert waits in the queue past 4 s (held 5 s, as a slow ActivityKit
@@ -515,12 +518,10 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         manager.endParking(firePendingAlert: true)
         NotificationCenter.default.post(name: .dictusWarmStateReleased, object: nil)
 
-        let alerted = try await waitUntil("the queued alert is sent", timeout: 5 + slack) {
-            self.liveActivity?.content.state.voiceNote?.isAlerting == true
-        }
-        XCTAssertGreaterThan(alerted.timeIntervalSince(queued), 4, "the alert waited past a window counted from the queueing")
+        let alerted = try await waitForDeferredAlert(timeout: 5 + slack)
+        XCTAssertGreaterThan(alerted.date.timeIntervalSince(queued), 4, "the alert waited past a window counted from the queueing")
 
-        let ended = try await waitUntil("then the release is carried out", timeout: alertWindow + slack) { self.liveActivity == nil }
+        let ended = try await waitForEnd("then the release is carried out", timeout: alertWindow + slack)
         XCTAssertGreaterThanOrEqual(ended.timeIntervalSince(queued), 5 + alertWindow - tolerance, "the release ended the activity before the alert's window was over")
     }
 
@@ -534,19 +535,16 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         let alerting: [VoiceNoteSegment] = [.ready, .ready]
         manager.updateVoiceNote(VoiceNoteActivityContent(segments: alerting), alert: true)
         manager.delayVoiceNoteQueueForTests(5)
-        manager.endParking(firePendingAlert: true)
         let queued = Date()
+        manager.endParking(firePendingAlert: true)
         manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready, .ready, .pending]))
 
-        let alerted = try await waitUntil("the queued alert is sent", timeout: 5 + slack) {
-            self.liveActivity?.content.state.voiceNote?.isAlerting == true
-        }
-        XCTAssertGreaterThan(alerted.timeIntervalSince(queued), 4, "the alert waited in the queue past its window")
+        let alerted = try await waitForDeferredAlert(timeout: 5 + slack)
+        XCTAssertGreaterThan(alerted.date.timeIntervalSince(queued), 4, "the alert waited in the queue past its window")
 
-        try await assertHolds("the held update went out right behind the alert", for: 1.5) {
-            self.liveActivity?.content.state.voiceNote?.isAlerting == true
-                && self.liveActivity?.content.state.voiceNote?.segments == alerting
-        }
+        XCTAssertEqual(alerted.state.voiceNote?.segments, alerting)
+        let held = try await waitForNext(after: alerted, "the held update is sent", timeout: alertWindow + slack)
+        XCTAssertGreaterThanOrEqual(held.sent.timeIntervalSince(queued), 5 + alertWindow - tolerance, "the held update went out right behind the alert")
     }
 
     /// A deferred alert queued on an activity that goes away is dropped. It must not
@@ -594,8 +592,10 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         }
         try await driveToProcessing()
         manager.endWithResult(preview: preview, ending: .result)
-        try await waitForPhase(.ready)
-        try await waitForPhase(.standby)
+        let result = try await waitForContent("the result is shown") { $0.phase == .ready }
+        let standby = try await waitForNext(after: result, "the pill goes back to standby")
+        XCTAssertEqual(standby.state.phase, .standby)
+        XCTAssertNotEqual(standby.state.voiceNote?.isAlerting, true, "the same batch alerted twice")
         try await assertHolds("the same batch alerted twice", for: 1) {
             self.liveActivity?.content.state.voiceNote?.isAlerting != true
         }
@@ -618,10 +618,11 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         let posted = Date()
 
         let shown = try await waitForRefusal(timeout: 4 + slack)
-        XCTAssertGreaterThan(shown.timeIntervalSince(posted), 2, "the refusal was sent while the parked write was in flight")
+        XCTAssertGreaterThan(shown.date.timeIntervalSince(posted), 2, "the refusal was sent while the parked write was in flight")
 
-        let standby = try await waitForPhase(.standby, timeout: dwell + slack)
-        XCTAssertGreaterThanOrEqual(standby.timeIntervalSince(parked), 4 + dwell - tolerance, "the dwell ran before the refusal's write returned")
+        let standby = try await waitForNext(after: shown, "the pill goes back to standby", timeout: dwell + slack)
+        XCTAssertEqual(standby.state.phase, .standby)
+        XCTAssertGreaterThanOrEqual(standby.sent.timeIntervalSince(parked), 4 + dwell - tolerance, "the dwell ran before the refusal's write returned")
     }
 
     /// An alert fired at once schedules its layout reset 6 s later. A deferred alert
@@ -629,27 +630,23 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
     /// run while it waits and land right behind it.
     func testAnOlderLayoutResetDoesNotRunWhileALaterAlertWaits() async throws {
         manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
-        let firstAlert = try await waitUntil("the first alert is sent") {
-            self.liveActivity?.content.state.voiceNote?.isAlerting == true
-        }
-        // Timer race: the later alert is queued before the first one's reset is due
-        // (6 s) and held in the queue past it.
-        try await Task.sleep(for: .seconds(4))
-
-        manager.delayVoiceNoteQueueForTests(4)
+        // The later alert is queued before the first one's reset is due (6 s) and held in
+        // the queue past it.
+        let queued = Date()
+        manager.delayVoiceNoteQueueForTests(8)
         manager.parkAwaitingOutcome()
         let alerting: [VoiceNoteSegment] = [.ready, .ready]
         manager.updateVoiceNote(VoiceNoteActivityContent(segments: alerting), alert: true)
         manager.endParking(firePendingAlert: true)
 
-        let later = try await waitUntil("the later alert is sent", timeout: 4 + slack) {
-            self.liveActivity?.content.state.voiceNote?.segments == alerting
-                && self.liveActivity?.content.state.voiceNote?.isAlerting == true
+        let later = try await waitForContent("the later alert is sent", timeout: 8 + slack) {
+            $0.voiceNote?.segments == alerting && $0.voiceNote?.isAlerting == true
         }
-        XCTAssertGreaterThan(later.timeIntervalSince(firstAlert), 6, "sent after the first alert's reset was due")
-        try await assertHolds("the older reset cleared the later alert's layout", for: 1.5) {
-            self.liveActivity?.content.state.voiceNote?.isAlerting == true
+        XCTAssertGreaterThan(later.date.timeIntervalSince(queued), layoutReset, "sent after the first alert's reset was due")
+        let reset = try await waitForNext(after: later, "the later alert's own reset", timeout: layoutReset + slack) {
+            $0.voiceNote?.isAlerting != true
         }
+        XCTAssertGreaterThanOrEqual(reset.sent.timeIntervalSince(queued), 8 + layoutReset - tolerance, "the older reset cleared the later alert's layout")
     }
 
     /// An alert still in the queue when a hand-off parks waits for that hand-off's exit
@@ -707,9 +704,7 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         try await waitForRefusal()
         NotificationCenter.default.post(name: .dictusWarmStateReleased, object: nil)
 
-        let ended = try await waitUntil("the activity ends once the dwell is over", timeout: 5 + dwell + slack) {
-            self.liveActivity == nil
-        }
+        let ended = try await waitForEnd("the activity ends once the dwell is over", timeout: 5 + dwell + slack)
         XCTAssertGreaterThanOrEqual(ended.timeIntervalSince(requested), 5 + dwell - tolerance, "the deferred end ran while the refusal's write was in flight")
     }
 
@@ -723,12 +718,10 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         manager.slowNextVoiceNoteWriteForTests(5, context: "alert-after-handoff")
         let requested = Date()
         manager.endParking(firePendingAlert: true)
-        try await waitUntil("the alert lands") { self.liveActivity?.content.state.voiceNote?.isAlerting == true }
         NotificationCenter.default.post(name: .dictusWarmStateReleased, object: nil)
+        try await waitForDeferredAlert(timeout: slack)
 
-        let ended = try await waitUntil("then the release is carried out", timeout: 5 + alertWindow + slack) {
-            self.liveActivity == nil
-        }
+        let ended = try await waitForEnd("then the release is carried out", timeout: 5 + alertWindow + slack)
         XCTAssertGreaterThanOrEqual(ended.timeIntervalSince(requested), 5 + alertWindow - tolerance, "the release ended the activity while the alert's write was in flight")
     }
 
@@ -745,23 +738,24 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         manager.slowNextVoiceNoteWriteForTests(3, context: "alert-after-handoff")
         manager.slowNextVoiceNoteWriteForTests(8, context: "alert-after-handoff")
         manager.endParking(firePendingAlert: true)
-        try await waitUntil("the first alert lands") { self.liveActivity?.content.state.voiceNote?.isAlerting == true }
+        try await waitForDeferredAlert(timeout: slack)
 
         try await driveToProcessing()
         manager.parkAwaitingOutcome()
         let newer: [VoiceNoteSegment] = [.ready, .ready]
         manager.updateVoiceNote(VoiceNoteActivityContent(segments: newer), alert: true)
+        let requested = Date()
         manager.endParking(firePendingAlert: true)
-        try await waitUntil("the newer alert lands", timeout: 3 + slack) {
-            self.liveActivity?.content.state.voiceNote?.segments == newer
-                && self.liveActivity?.content.state.voiceNote?.isAlerting == true
+        let alert = try await waitForContent("the newer alert lands", timeout: 3 + slack) {
+            $0.voiceNote?.segments == newer && $0.voiceNote?.isAlerting == true
         }
-        // The newer alert's call returns about 8 s after it landed, and its own reset is
-        // due 6 s after that: through 11 s it keeps its layout, whatever the older
-        // alert's return and reset do meanwhile.
-        try await assertHolds("the older alert's return cleared the newer alert's layout", for: 11) {
-            self.liveActivity?.content.state.voiceNote?.isAlerting == true
+        // The newer alert's call returns 8 s after it landed, and its own reset is due 6 s
+        // after that: until then it keeps its layout, whatever the older alert's return
+        // and reset do meanwhile.
+        let reset = try await waitForNext(after: alert, "the newer alert's own reset", timeout: 8 + layoutReset + slack) {
+            $0.voiceNote?.isAlerting != true
         }
+        XCTAssertGreaterThanOrEqual(reset.sent.timeIntervalSince(requested), 8 + layoutReset - tolerance, "the older alert's return cleared the newer alert's layout")
     }
 
     /// A batch's alert waits in the queue (held 2 s) when a new batch arrives, which
@@ -791,11 +785,11 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         try await driveToProcessing()
         let requested = Date()
         manager.endWithResult(preview: preview, ending: .keptInDictus)
-        try await waitForRefusal()
+        await postMediaServicesReset()
+        XCTAssertTrue(manager.holdsDwellBackgroundTask, "the reset protects the notice")
 
-        postMediaServicesReset()
-        try await waitUntil("the reset protects the notice") { self.manager.holdsDwellBackgroundTask }
-        let ended = try await waitUntil("the notice ends", timeout: dwell + slack) { self.liveActivity == nil }
+        try await waitForRefusal()
+        let ended = try await waitForEnd("the notice ends", timeout: dwell + slack)
         XCTAssertGreaterThanOrEqual(ended.timeIntervalSince(requested), dwell - tolerance)
         try await waitUntil("the background task is released") { !self.manager.holdsDwellBackgroundTask }
     }
@@ -813,17 +807,19 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         manager.parkAwaitingOutcome()
         manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready]), alert: true)
         let requested = Date()
-        manager.endParking(firePendingAlert: true)
-        try await waitForDeferredAlert(timeout: slack)
         let activity = try XCTUnwrap(liveActivity)
-
+        manager.endParking(firePendingAlert: true)
         if releaseFirst {
-            NotificationCenter.default.post(name: .dictusWarmStateReleased, object: nil)
-            try await waitUntil("the warm release is deferred") { self.manager.holdsDwellBackgroundTask }
+            // Handled before the reset is posted: the other way round, the release would
+            // not be the end already waiting that the reset must replace.
+            await postEngineRelease()
+            XCTAssertTrue(manager.holdsDwellBackgroundTask, "the release is deferred first")
         }
-        postMediaServicesReset()
-        try await waitUntil("the alert is protected") { self.manager.holdsDwellBackgroundTask }
-        let ended = try await waitUntil("the alert ends", timeout: alertWindow + slack) { self.liveActivity == nil }
+        await postMediaServicesReset()
+        XCTAssertTrue(manager.holdsDwellBackgroundTask, "the alert is protected")
+
+        try await waitForDeferredAlert(timeout: slack)
+        let ended = try await waitForEnd("the alert ends", timeout: alertWindow + slack)
         XCTAssertGreaterThanOrEqual(ended.timeIntervalSince(requested), alertWindow - tolerance)
         try await waitUntil("the background task is released") { !self.manager.holdsDwellBackgroundTask }
         // An ended activity can still show the voice note ring on the Lock Screen.
@@ -834,7 +830,7 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
     func testAMediaServicesResetOverThePlainStandbyEndsAtOnce() async throws {
         XCTAssertEqual(liveActivity?.content.state.phase, .standby)
 
-        postMediaServicesReset()
+        await postMediaServicesReset()
         try await waitUntil("the activity ends", timeout: 1) { self.liveActivity == nil }
         XCTAssertFalse(manager.hasLiveActivity)
         XCTAssertFalse(manager.holdsDwellBackgroundTask)
@@ -842,14 +838,27 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
 
     /// The post `UnifiedAudioEngine.handleMediaServicesReset()` sends, with no
     /// `handleInterruptionBegan()` before it.
-    private func postMediaServicesReset() {
+    private func postMediaServicesReset() async {
         NotificationCenter.default.post(
             name: .dictusAudioSessionInterrupted, object: nil,
             userInfo: [UnifiedAudioEngine.interruptionCauseKey: DictationInterruptionCause.mediaServicesReset.rawValue]
         )
+        await letTheObserversRun()
     }
 
     // MARK: - Helpers
+
+    /// The post `UnifiedAudioEngine.releaseWarmState` sends, once the manager took it.
+    private func postEngineRelease() async {
+        NotificationCenter.default.post(name: .dictusWarmStateReleased, object: nil)
+        await letTheObserversRun()
+    }
+
+    /// The manager's observers hop through a main-actor `Task`: give them their turn. The
+    /// caller asserts what the handler did, so an order that did not hold fails the test.
+    private func letTheObserversRun() async {
+        await Task { @MainActor in }.value
+    }
 
     private var liveActivity: Activity<DictusLiveActivityAttributes>? {
         Activity<DictusLiveActivityAttributes>.activities.first { $0.activityState == .active }
@@ -858,6 +867,7 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
     /// Each transition sends its own update, and two sent back to back can land out of
     /// order: wait until ActivityKit shows each phase before the next.
     private func driveToProcessing() async throws {
+        shown = try ShownContent(of: XCTUnwrap(liveActivity))
         manager.transitionToRecording()
         try await waitForPhase(.recording)
         manager.transitionToTranscribing()
@@ -874,31 +884,79 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         }
     }
 
-    /// Wait for the notice. The manager may already be partway through its dwell.
+    /// The notice was shown, whether or not it still is.
     @discardableResult
-    private func waitForRefusal(timeout: TimeInterval? = nil) async throws -> Date {
-        try await waitUntil("the refusal is shown", timeout: timeout ?? slack) {
-            self.liveActivity?.content.state.isNotInserted == true
+    private func waitForRefusal(timeout: TimeInterval? = nil) async throws -> ShownContent.Entry {
+        try await waitForContent("the refusal is shown", timeout: timeout) { $0.isNotInserted }
+    }
+
+    /// The deferred voice note alert rang on the return to standby, whether or not its
+    /// window is still open.
+    @discardableResult
+    private func waitForDeferredAlert(timeout: TimeInterval) async throws -> ShownContent.Entry {
+        try await waitForContent("the deferred alert fired on standby", timeout: timeout) {
+            $0.phase == .standby && $0.voiceNote?.isAlerting == true
         }
     }
 
-    /// The deferred voice note alert rang on the return to standby.
+    /// The first content in the record that matches.
     @discardableResult
-    private func waitForDeferredAlert(timeout: TimeInterval) async throws -> Date {
-        try await waitUntil("the deferred alert fired on standby", timeout: timeout) {
-            self.liveActivity?.content.state.phase == .standby
-                && self.liveActivity?.content.state.voiceNote?.isAlerting == true
-        }
+    private func waitForContent(_ what: String, timeout: TimeInterval? = nil,
+                                _ matches: (DictusLiveActivityAttributes.ContentState) -> Bool) async throws -> ShownContent.Entry {
+        let shown = try XCTUnwrap(shown)
+        try await waitUntil(what, timeout: timeout) { shown.entries.contains { matches($0.state) } }
+        return try XCTUnwrap(shown.entries.first { matches($0.state) })
     }
 
-    /// Poll a condition every 50 ms, failing the test after `timeout` seconds. Returns
-    /// when the condition was observed, which can be later than the transition.
+    /// The first content shown after `entry` that matches (any, by default): how long a
+    /// notice or an alert stayed up.
+    @discardableResult
+    private func waitForNext(after entry: ShownContent.Entry, _ what: String,
+                             timeout: TimeInterval? = nil,
+                             _ matches: (DictusLiveActivityAttributes.ContentState) -> Bool = { _ in true }) async throws -> ShownContent.Entry {
+        let shown = try XCTUnwrap(shown)
+        func next() -> ShownContent.Entry? { shown.entries.first { $0.index > entry.index && matches($0.state) } }
+        try await waitUntil(what, timeout: timeout) { next() != nil }
+        return try XCTUnwrap(next())
+    }
+
+    /// When the activity ended, as the record dated it. The date is not that of the look
+    /// that finds it: a stalled main thread looks late, and an activity ended at once
+    /// would then seem to have lasted.
+    private func waitForEnd(_ what: String, timeout: TimeInterval) async throws -> Date {
+        let shown = try XCTUnwrap(shown)
+        try await waitUntil(what, timeout: timeout) { shown.endDate != nil && self.liveActivity == nil }
+        return try XCTUnwrap(shown.endDate)
+    }
+
+    /// The ready ending's own timer ran out: the pill is back on standby and the deferred
+    /// alert is sent, or queued to be. Both change in one turn of the main actor.
+    private func waitForTheDwellToEnd(timeout: TimeInterval) async throws {
+        try await waitUntil("the dwell ends by itself", timeout: timeout) { !self.manager.isDictationShowing }
+    }
+
+    /// `end`, when the app sent what replaced `entry` or ended the activity, came `minimum`
+    /// after it sent `entry`. The app counts from when that write returned, which is later.
+    private func assertStayed(_ entry: ShownContent.Entry, until end: Date, for minimum: TimeInterval, _ what: String,
+                              file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertGreaterThanOrEqual(end.timeIntervalSince(entry.sent), minimum - tolerance,
+                                    "\(what) was cut short", file: file, line: line)
+    }
+
+    /// Poll a condition every 50 ms, failing the test after `timeout` seconds' worth of
+    /// looks. Returns when the condition was observed, which can be later than the
+    /// transition.
+    ///
+    /// WHY looks and not a deadline (#1391, #1402): a main thread stalled past a deadline
+    /// fails a condition it was never given a turn to reach. On an idle Mac the ceiling
+    /// is the same.
     @discardableResult
     private func waitUntil(_ what: String, timeout: TimeInterval? = nil,
                            _ condition: () -> Bool) async throws -> Date {
-        let deadline = Date().addingTimeInterval(timeout ?? slack)
+        var looksLeft = Int((timeout ?? slack) / 0.05)
         while !condition() {
-            guard Date() < deadline else { throw WaitTimeout(what: what) }
+            guard looksLeft > 0 else { throw WaitTimeout(what: what) }
+            looksLeft -= 1
             try await Task.sleep(for: .milliseconds(50))
         }
         return Date()
@@ -923,4 +981,59 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         let what: String
         var description: String { "timed out waiting: \(what)" }
     }
+}
+
+/// Every content an activity showed, in order, with when it came, and when the activity
+/// ended. Written off the main actor, so nothing is missed or dated late while the main
+/// thread is stalled.
+private final class ShownContent: Sendable {
+    struct Entry: Sendable {
+        let index: Int
+        /// When it reached the test.
+        let date: Date
+        /// When the app sent it, or queued it to be. Exact on any host: the app writes it in
+        /// the content, as its stale date.
+        let sent: Date
+        let state: DictusLiveActivityAttributes.ContentState
+    }
+
+    /// `LiveActivityManager.staleInterval`, checked in `setUp()`.
+    static let staleInterval: TimeInterval = 30
+
+    private struct Record {
+        var entries: [Entry] = []
+        var endDate: Date?
+    }
+
+    private let recorded: OSAllocatedUnfairLock<Record>
+    private let recordings: [Task<Void, Never>]
+
+    init(of activity: Activity<DictusLiveActivityAttributes>) {
+        let recorded = OSAllocatedUnfairLock(initialState: Record())
+        self.recorded = recorded
+        recordings = [
+            Task.detached(priority: .high) {
+                for await content in activity.contentUpdates {
+                    let date = Date()
+                    // Only an activity's final content has no stale date.
+                    let sent = content.staleDate?.addingTimeInterval(-Self.staleInterval) ?? date
+                    recorded.withLock {
+                        $0.entries.append(Entry(index: $0.entries.count, date: date, sent: sent, state: content.state))
+                    }
+                }
+            },
+            Task.detached(priority: .high) {
+                for await state in activity.activityStateUpdates where state == .ended || state == .dismissed {
+                    let date = Date()
+                    recorded.withLock { $0.endDate = $0.endDate ?? date }
+                }
+            }
+        ]
+    }
+
+    deinit { recordings.forEach { $0.cancel() } }
+
+    var entries: [Entry] { recorded.withLock { $0.entries } }
+    /// The first end seen, nil while the activity is up.
+    var endDate: Date? { recorded.withLock { $0.endDate } }
 }
