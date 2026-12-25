@@ -186,8 +186,8 @@ struct MainTabView: View {
     /// at `.idle`, which in a live process means the last load failed or was abandoned.
     /// Kicking the load is what makes the refusal productive.
     ///
-    /// ONLY in that exact state. `.loading` is #484 untouched, and `.ready` never reaches here
-    /// cold: the load that writes `.ready` is the same one that records the warmth.
+    /// ONLY in that exact state. `.loading` is #484 untouched. `.ready` reaches here cold only
+    /// when the warm inference failed, and a second load would not run it again (#1421).
     /// `preloadActiveModel` also clears the memory of an abandoned load, which is correct here:
     /// the user is asking for this load. It writes `.loading` before it returns, so the
     /// keyboard's second entry, in the same turn, starts nothing.
