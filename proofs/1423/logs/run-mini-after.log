@@ -1,0 +1,39 @@
+lock 22:25:17 load 18 free 83
+udid 48D440AA-3FEF-40EB-B9E5-DA11871A3C02
+tatus=4294967295, isTerminal=YES, Elapsed=00:19.
+	Finished
+install 0 
+fr None com.pivi.dictus.keyboard e at (163.0, 883.5, 53, 56) 107s
+   {"size": "mini", "tag": "after", "where": "fr", "key": "e", "move": "held, lifted in place", "typed": "é", "blue": [183.0, 831.8, 66.0, 22.5]}
+   {"size": "mini", "tag": "after", "where": "fr", "key": "e", "move": "slid to the accent up and left", "typed": "ê", "blue": null}
+   {"size": "mini", "tag": "after", "where": "fr", "key": "e", "move": "tap", "typed": "e", "blue": null}
+   {"size": "mini", "tag": "after", "where": "fr", "key": "e", "move": "20 pt below the middle", "typed": "é", "blue": null}
+   {"size": "mini", "tag": "after", "where": "fr", "key": "e", "move": "30 pt below the middle", "typed": "e", "blue": null}
+   {"size": "mini", "tag": "after", "where": "fr", "key": "e", "move": "36 pt below the middle", "typed": "e", "blue": null}
+   {"size": "mini", "tag": "after", "where": "fr", "key": "y", "move": "held, lifted in place", "typed": "y", "blue": null}
+   {"size": "mini", "tag": "after", "where": "fr", "key": "a", "move": "held, lifted in place", "typed": "à", "blue": [183.0, 831.8, 66.0, 22.5]}
+   {"size": "mini", "tag": "after", "where": "fr", "key": "E", "move": "held, lifted in place", "typed": "É", "blue": null}
+de None com.pivi.dictus.keyboard e at (148.5, 883.5, 48, 56) 210s
+   {"size": "mini", "tag": "after", "where": "de", "key": "s", "move": "held, lifted in place", "typed": "ś", "blue": [75.0, 896.2, 60.0, 22.5]}
+es None com.pivi.dictus.keyboard e at (166.0, 883.5, 55, 56) 244s
+   {"size": "mini", "tag": "after", "where": "es", "key": "n", "move": "held, lifted in place", "typed": "ñ", "blue": [396.0, 960.8, 66.0, 22.5]}
+de qwerty com.pivi.dictus.keyboard e at (166.0, 883.5, 55, 56) 275s
+   {"size": "mini", "tag": "after", "where": "de-qwerty", "key": "a", "move": "held, lifted in place", "typed": "ä", "blue": [183.0, 896.2, 66.0, 22.5]}
+   {"size": "mini", "tag": "after", "where": "de-qwerty", "key": "s", "move": "held, lifted in place", "typed": "ś", "blue": [57.0, 896.2, 66.0, 22.5]}
+en None com.pivi.dictus.keyboard e at (166.0, 883.5, 55, 56) 310s
+   {"size": "mini", "tag": "after", "where": "en", "key": "a", "move": "held, lifted in place", "typed": "à", "blue": [183.0, 896.2, 66.0, 22.5]}
+   {"size": "mini", "tag": "after", "where": "en", "key": "a", "move": "slid to the accent up and left", "typed": "ǎ", "blue": null}
+   {"size": "mini", "tag": "after", "where": "en", "key": "a", "move": "tap", "typed": "a", "blue": null}
+en azerty com.pivi.dictus.keyboard e at (163.0, 883.5, 53, 56) 356s
+   {"size": "mini", "tag": "after", "where": "en-azerty", "key": "a", "move": "held, lifted in place", "typed": "à", "blue": [216.0, 831.8, 66.0, 22.5]}
+fr None com.pivi.dictus.keyboard e at (248.5, 419.0, 86, 75) 382s
+   {"size": "mini", "tag": "after", "where": "fr-side", "key": "e", "move": "held, lifted in place", "typed": "é", "blue": null}
+   {"size": "mini", "tag": "after", "where": "fr-side", "key": "e", "move": "slid to the accent up and left", "typed": "ê", "blue": null}
+   {"size": "mini", "tag": "after", "where": "fr-side", "key": "e", "move": "tap", "typed": "e", "blue": null}
+de None com.pivi.dictus.keyboard e at (226.5, 419.0, 76, 75) 446s
+   {"size": "mini", "tag": "after", "where": "de-side", "key": "s", "move": "held, lifted in place", "typed": "ś", "blue": [114.1, 440.4, 93.0, 28.5]}
+es None com.pivi.dictus.keyboard e at (253.0, 419.0, 87, 75) 480s
+   {"size": "mini", "tag": "after", "where": "es-side", "key": "n", "move": "held, lifted in place", "typed": "ñ", "blue": [604.8, 526.0, 102.0, 28.5]}
+SHOTS-DONE mini after 490s
+exit 0 22:33:30
+given back 22:33:30
