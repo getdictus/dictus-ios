@@ -187,6 +187,10 @@
 		AA0000D4 /* SuggestionBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000D4 /* SuggestionBarView.swift */; };
 		AA0000EA /* LanguageSetupPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000EA /* LanguageSetupPage.swift */; };
 		AA0000E2 /* GaugeBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000E2 /* GaugeBarView.swift */; };
+		AA00134801 /* EngineDescriptionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10134801 /* EngineDescriptionsView.swift */; };
+		AA00134802 /* ModelComparisonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10134802 /* ModelComparisonView.swift */; };
+		AA00134803 /* ModelCardTitle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10134803 /* ModelCardTitle.swift */; };
+		AA00134804 /* ModelGridLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10134804 /* ModelGridLayout.swift */; };
 		AA0000E3 /* ModelCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000E3 /* ModelCardView.swift */; };
 		AA0000E4 /* SwipeBackOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000E4 /* SwipeBackOverlayView.swift */; };
 		AC1185A1 /* RecordingStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC1185A2 /* RecordingStage.swift */; };
@@ -273,6 +277,7 @@
 		CC00000F /* DeviceKit in Frameworks */ = {isa = PBXBuildFile; productRef = CC900001 /* DeviceKit */; };
 		CC000020 /* DictusKeyboardBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100020 /* DictusKeyboardBridge.swift */; };
 		SW0948A1 /* DictusKeyboardBridge+SwipeTyping.swift in Sources */ = {isa = PBXBuildFile; fileRef = SW0948B1 /* DictusKeyboardBridge+SwipeTyping.swift */; };
+		CC0000F6 /* DictusKeyboardBridge+Shift.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC1000F6 /* DictusKeyboardBridge+Shift.swift */; };
 		PK1148A1 /* DictusKeyboardBridge+FieldPeriodKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = PK1148B1 /* DictusKeyboardBridge+FieldPeriodKey.swift */; };
 		SW0948A2 /* SwipeTypingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = SW0948B2 /* SwipeTypingController.swift */; };
 		KT0949A1 /* DictusKeyboardBridge+KeyTargets.swift in Sources */ = {isa = PBXBuildFile; fileRef = KT0949B1 /* DictusKeyboardBridge+KeyTargets.swift */; };
@@ -304,6 +309,8 @@
 		TF9000001039 /* WhatsNewViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001039 /* WhatsNewViewTests.swift */; };
 		TF1352000001 /* OnboardingLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF1352000002 /* OnboardingLayoutTests.swift */; };
 		TF9000001335 /* GlassCloseLabelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001335 /* GlassCloseLabelTests.swift */; };
+		TF9000001348 /* ModelGridLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001348 /* ModelGridLayoutTests.swift */; };
+		TF9000001392 /* ModelComparisonPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001392 /* ModelComparisonPresentationTests.swift */; };
 		TF9000001351 /* PaywallPlanRowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001351 /* PaywallPlanRowTests.swift */; };
 		TF9000001347 /* HistoryColumnDetailTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001347 /* HistoryColumnDetailTests.swift */; };
 		TF9000001342 /* ParkedStartAfterIdleReleaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001342 /* ParkedStartAfterIdleReleaseTests.swift */; };
@@ -546,6 +553,10 @@
 		AA1000D4 /* SuggestionBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionBarView.swift; sourceTree = "<group>"; };
 		AA1000EA /* LanguageSetupPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSetupPage.swift; sourceTree = "<group>"; };
 		AA1000E2 /* GaugeBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GaugeBarView.swift; sourceTree = "<group>"; };
+		AA10134801 /* EngineDescriptionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineDescriptionsView.swift; sourceTree = "<group>"; };
+		AA10134802 /* ModelComparisonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelComparisonView.swift; sourceTree = "<group>"; };
+		AA10134803 /* ModelCardTitle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelCardTitle.swift; sourceTree = "<group>"; };
+		AA10134804 /* ModelGridLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelGridLayout.swift; sourceTree = "<group>"; };
 		AA1000E3 /* ModelCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelCardView.swift; sourceTree = "<group>"; };
 		AA1000E4 /* SwipeBackOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeBackOverlayView.swift; sourceTree = "<group>"; };
 		AC1185A2 /* RecordingStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingStage.swift; sourceTree = "<group>"; };
@@ -619,6 +630,7 @@
 		CC100010 /* KeyboardLayouts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardLayouts.swift; sourceTree = "<group>"; };
 		CC100020 /* DictusKeyboardBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictusKeyboardBridge.swift; sourceTree = "<group>"; };
 		SW0948B1 /* DictusKeyboardBridge+SwipeTyping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictusKeyboardBridge+SwipeTyping.swift"; sourceTree = "<group>"; };
+		CC1000F6 /* DictusKeyboardBridge+Shift.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictusKeyboardBridge+Shift.swift"; sourceTree = "<group>"; };
 		PK1148B1 /* DictusKeyboardBridge+FieldPeriodKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictusKeyboardBridge+FieldPeriodKey.swift"; sourceTree = "<group>"; };
 		SW0948B2 /* SwipeTypingController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeTypingController.swift; sourceTree = "<group>"; };
 		KT0949B1 /* DictusKeyboardBridge+KeyTargets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DictusKeyboardBridge+KeyTargets.swift"; sourceTree = "<group>"; };
@@ -700,6 +712,8 @@
 		TF9100001039 /* WhatsNewViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNewViewTests.swift; sourceTree = "<group>"; };
 		TF1352000002 /* OnboardingLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingLayoutTests.swift; sourceTree = "<group>"; };
 		TF9100001335 /* GlassCloseLabelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassCloseLabelTests.swift; sourceTree = "<group>"; };
+		TF9100001348 /* ModelGridLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelGridLayoutTests.swift; sourceTree = "<group>"; };
+		TF9100001392 /* ModelComparisonPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelComparisonPresentationTests.swift; sourceTree = "<group>"; };
 		TF9100001351 /* PaywallPlanRowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallPlanRowTests.swift; sourceTree = "<group>"; };
 		TF9100001347 /* HistoryColumnDetailTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryColumnDetailTests.swift; sourceTree = "<group>"; };
 		TF9100001342 /* ParkedStartAfterIdleReleaseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParkedStartAfterIdleReleaseTests.swift; sourceTree = "<group>"; };
@@ -860,6 +874,7 @@
 				CC100010 /* KeyboardLayouts.swift */,
 				CC100020 /* DictusKeyboardBridge.swift */,
 				SW0948B1 /* DictusKeyboardBridge+SwipeTyping.swift */,
+				CC1000F6 /* DictusKeyboardBridge+Shift.swift */,
 				PK1148B1 /* DictusKeyboardBridge+FieldPeriodKey.swift */,
 				AT1014B2 /* DictusKeyboardBridge+SpatialTouch.swift */,
 				KT0949B1 /* DictusKeyboardBridge+KeyTargets.swift */,
@@ -990,6 +1005,10 @@
 				AA1000A8 /* DebugLogView.swift */,
 				B565F0A2 /* FeedbackView.swift */,
 				AA1000E2 /* GaugeBarView.swift */,
+				AA10134801 /* EngineDescriptionsView.swift */,
+				AA10134802 /* ModelComparisonView.swift */,
+				AA10134803 /* ModelCardTitle.swift */,
+				AA10134804 /* ModelGridLayout.swift */,
 				AA1000E3 /* ModelCardView.swift */,
 				AE0E0003 /* AppleEngineCardView.swift */,
 				AA100302 /* ModelLanguageDetailView.swift */,
@@ -1331,6 +1350,8 @@
 				TF9100001039 /* WhatsNewViewTests.swift */,
 				TF1352000002 /* OnboardingLayoutTests.swift */,
 				TF9100001335 /* GlassCloseLabelTests.swift */,
+				TF9100001348 /* ModelGridLayoutTests.swift */,
+				TF9100001392 /* ModelComparisonPresentationTests.swift */,
 				TF9100001351 /* PaywallPlanRowTests.swift */,
 				TF9100001347 /* HistoryColumnDetailTests.swift */,
 				TF9100001342 /* ParkedStartAfterIdleReleaseTests.swift */,
@@ -1782,6 +1803,10 @@
 				AE0E0004 /* AppleEngineCardView.swift in Sources */,
 				AA0000F1 /* ParakeetEngine.swift in Sources */,
 				AA0000E2 /* GaugeBarView.swift in Sources */,
+				AA00134801 /* EngineDescriptionsView.swift in Sources */,
+				AA00134802 /* ModelComparisonView.swift in Sources */,
+				AA00134803 /* ModelCardTitle.swift in Sources */,
+				AA00134804 /* ModelGridLayout.swift in Sources */,
 				AA0000E3 /* ModelCardView.swift in Sources */,
 				AA0000E4 /* SwipeBackOverlayView.swift in Sources */,
 				AC1185A1 /* RecordingStage.swift in Sources */,
@@ -1891,6 +1916,7 @@
 				CC000010 /* KeyboardLayouts.swift in Sources */,
 				CC000020 /* DictusKeyboardBridge.swift in Sources */,
 				SW0948A1 /* DictusKeyboardBridge+SwipeTyping.swift in Sources */,
+				CC0000F6 /* DictusKeyboardBridge+Shift.swift in Sources */,
 				PK1148A1 /* DictusKeyboardBridge+FieldPeriodKey.swift in Sources */,
 				AT1014A2 /* DictusKeyboardBridge+SpatialTouch.swift in Sources */,
 				SW0948A2 /* SwipeTypingController.swift in Sources */,
@@ -1973,6 +1999,8 @@
 				TF9000001039 /* WhatsNewViewTests.swift in Sources */,
 				TF1352000001 /* OnboardingLayoutTests.swift in Sources */,
 				TF9000001335 /* GlassCloseLabelTests.swift in Sources */,
+				TF9000001348 /* ModelGridLayoutTests.swift in Sources */,
+				TF9000001392 /* ModelComparisonPresentationTests.swift in Sources */,
 				TF9000001351 /* PaywallPlanRowTests.swift in Sources */,
 				TF9000001347 /* HistoryColumnDetailTests.swift in Sources */,
 				TF9000001342 /* ParkedStartAfterIdleReleaseTests.swift in Sources */,

@@ -84,9 +84,13 @@ struct ModelManagerView: View {
     /// and compact iPad window (`AdaptiveLayout.isWide`).
     private var showsGrid: Bool { AdaptiveLayout.isWide(horizontalSizeClass) }
 
-    /// The grid's columns: as many as fit at 320 pt or more, so a card keeps the width it has
-    /// on an iPhone (its badges on one row) and an iPad shows two or three side by side.
-    private let gridColumns = [GridItem(.adaptive(minimum: 320), spacing: 16, alignment: .top)]
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var gridColumns: [GridItem] { ModelGridLayout.columns(for: dynamicTypeSize) }
+
+    /// The grid's comparison sheet (#1348). Attached outside the list and the grid, so it stays
+    /// up when the window narrows under it.
+    @State private var comparison = ModelComparisonPresentation()
 
     // MARK: - Computed model lists
 
@@ -172,6 +176,24 @@ struct ModelManagerView: View {
         modelCards
             .navigationTitle("Models")
             .background(Color.dictusBackground.ignoresSafeArea())
+            .toolbar {
+                // The list has the engine paragraphs at its foot instead.
+                if showsGrid {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        compareButton
+                    }
+                }
+            }
+            .sheet(isPresented: $comparison.isRequested, onDismiss: comparisonDidClose) {
+                ModelComparisonView(
+                    downloaded: downloadedModels.map { comparedModel($0, reason: downloadedReason($0)) },
+                    appleEngine: appleEngine.displayed,
+                    available: availableModels.map {
+                        comparedModel($0, reason: $0.incompatibilityReason(on: deviceCapabilities))
+                    }
+                )
+                .onAppear { comparison.didAppear() }
+            }
             // Sync state from onboarding's separate ModelManager instance (Bug #25 fix).
             // WHY onAppear loadState:
             // When the user downloads a model during onboarding, a separate ModelManager
@@ -192,8 +214,7 @@ struct ModelManagerView: View {
                     do {
                         try modelManager.deleteModel(model.identifier)
                     } catch {
-                        downloadError = error.localizedDescription
-                        showErrorAlert = true
+                        presentError(error.localizedDescription)
                     }
                 }
             } message: { model in
@@ -212,7 +233,10 @@ struct ModelManagerView: View {
                 Text("Delete the partially downloaded files for \(model.localizedDisplayName)? The next download will start from the beginning.")
             }
             // Error alert
-            .alert("Error", isPresented: $showErrorAlert) {
+            .alert("Error", isPresented: Binding(
+                get: { showErrorAlert && !comparison.isOnScreen },
+                set: { showErrorAlert = $0 }
+            )) {
                 Button("OK", role: .cancel) { }
             } message: {
                 if let error = downloadError {
@@ -348,7 +372,7 @@ struct ModelManagerView: View {
             // Placing them as a fixed footer at the bottom keeps the model sections clean
             // and avoids duplicating descriptions across Downloaded/Available sections.
             Section {
-                engineDescriptions
+                EngineDescriptionsView()
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
                 .listRowInsets(EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16))
@@ -359,27 +383,24 @@ struct ModelManagerView: View {
         .readableContentWidth()
     }
 
-    /// The adaptive grid (#1179): the same sections in the same order, each a grid of cards.
+    /// The adaptive grid (#1179, sizes in `ModelGridLayout`): what is on this iPad first,
+    /// Apple's engine included, then what can be downloaded.
     ///
     /// No swipe to delete here: a swipe action exists only in a `List`. The card's « … » menu
     /// (#193) carries the same delete and leads to the same confirmation, so nothing is lost.
     ///
-    /// WHY no readable-width cap: the cap keeps one column of text readable; a grid is what
-    /// uses the rest of the width, and each card stays at least 320 pt wide.
+    /// The engine paragraphs of the list are behind « Compare models » here (#1348).
     private var modelGrid: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                if !downloadedModels.isEmpty {
-                    gridHeader(Text("Downloaded"))
-                    LazyVGrid(columns: gridColumns, alignment: .leading, spacing: 12) {
-                        ForEach(downloadedModels) { model in
-                            downloadedCard(model)
-                        }
-                    }
-                }
-
-                gridHeader(Text("Apple", comment: "Models screen: inline header of the section holding the Apple engine card."))
+                gridHeader(Text(
+                    "On this \(DeviceNoun.current)",
+                    comment: "iPad Models screen: header above the downloaded models and Apple's engine. The placeholder is iPad or iPhone (#1348)."
+                ))
                 LazyVGrid(columns: gridColumns, alignment: .leading, spacing: 12) {
+                    ForEach(downloadedModels) { model in
+                        downloadedCard(model)
+                    }
                     AppleEngineCardView(modelManager: modelManager, model: appleEngine)
                 }
 
@@ -391,12 +412,8 @@ struct ModelManagerView: View {
                         }
                     }
                 }
-
-                engineDescriptions
-                    .padding(.vertical, 16)
-                    // The paragraphs are a column of text: they keep the readable width.
-                    .frame(maxWidth: AdaptiveLayout.readableContentWidth, alignment: .leading)
             }
+            .cappedContentWidth(ModelGridLayout.maxContentWidth)
             .padding(.horizontal, 20)
             .padding(.bottom, 16)
         }
@@ -417,16 +434,10 @@ struct ModelManagerView: View {
         ModelCardView(
             model: model,
             modelManager: modelManager,
-            onDownloadError: { error in
-                downloadError = error
-                showErrorAlert = true
-            },
+            onDownloadError: presentError,
             // #963: on a pre-A14 device an installed Tiny or Base is greyed
             // unless it is the active model; nil everywhere else.
-            incompatibilityReason: model.downloadedCardIncompatibilityReason(
-                on: deviceCapabilities,
-                isActive: modelManager.activeModel == model.identifier
-            ),
+            incompatibilityReason: downloadedReason(model),
             // Issue #193: explicit delete entry point via the
             // card's overflow menu. Funnels into the same
             // confirmation alert as swipe-to-delete, and is the
@@ -443,7 +454,8 @@ struct ModelManagerView: View {
                 partialModelToDelete = model
                 showPartialDeleteAlert = true
             },
-            isSupersededByApple: isAppleEngineInUse
+            isSupersededByApple: isAppleEngineInUse,
+            isInGrid: showsGrid
         )
     }
 
@@ -452,40 +464,61 @@ struct ModelManagerView: View {
         ModelCardView(
             model: model,
             modelManager: modelManager,
-            onDownloadError: { error in
-                downloadError = error
-                showErrorAlert = true
-            },
+            onDownloadError: presentError,
             // Issue #369: nil for a model this device can run, which
             // leaves the card fully interactive as before.
-            incompatibilityReason: model.incompatibilityReason(on: deviceCapabilities)
+            incompatibilityReason: model.incompatibilityReason(on: deviceCapabilities),
+            isInGrid: showsGrid
         )
     }
 
-    /// The engine paragraphs at the foot of the screen, in the list and in the grid.
-    private var engineDescriptions: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            engineParagraph(
-                icon: "waveform",
-                text: "WhisperKit — transcription engine developed by Argmax, optimized for Apple chips. Models trained on OpenAI Whisper."
-            )
-            engineParagraph(
-                icon: "bolt",
-                text: "Parakeet — transcription engine developed by NVIDIA, optimized for speed. Parakeet TDT models."
-            )
-            engineParagraph(
-                icon: "character.bubble",
-                text: "Nemotron: transcription engine developed by NVIDIA that transcribes in the language chosen in Settings. Nemotron 3.5 ASR model."
-            )
-            engineParagraph(
-                icon: "globe",
-                text: "Cohere: transcription engine developed by Cohere that transcribes in the language chosen in Settings. Cohere Transcribe 2 Nano model, 14 languages."
-            )
-            engineParagraph(
-                icon: "iphone",
-                text: "Apple: speech recognition built into iOS 26, on the device, in the dictation language chosen in Settings. iOS installs its model."
-            )
+    // MARK: - Comparison (#1348)
+
+    private var compareButton: some View {
+        Button {
+            comparison.isRequested = true
+        } label: {
+            Label {
+                Text("Compare models", comment: "iPad Models screen: toolbar button, and title of the sheet it opens (#1348).")
+            } icon: {
+                Image(systemName: "chart.bar.xaxis")
+            }
         }
+        .accessibilityIdentifier("models.compare")
+    }
+
+    /// The sheet has gone: show what it was closed for. A waiting error shows by itself (its
+    /// alert reads `comparison.isOnScreen`). A preparation is asked for again rather than
+    /// remembered, so one that ended meanwhile, or that a dictation now holds off, stays away.
+    private func comparisonDidClose() {
+        comparison.didClose()
+        raisePreparationIfAllowed(liveActivePrepModel)
+    }
+
+    /// Show `message` in the error alert, closing the comparison first when it is up.
+    private func presentError(_ message: String) {
+        downloadError = message
+        showErrorAlert = true
+        comparison.makeWay()
+    }
+
+    /// A model of the sheet, with the reason its card gives when greyed.
+    private func comparedModel(
+        _ model: ModelInfo,
+        reason: ModelInfo.IncompatibilityReason?
+    ) -> ModelComparisonView.Entry {
+        ModelComparisonView.Entry(
+            model: model,
+            isRecommended: modelManager.isRecommended(model.identifier),
+            incompatibilityReason: reason
+        )
+    }
+
+    private func downloadedReason(_ model: ModelInfo) -> ModelInfo.IncompatibilityReason? {
+        model.downloadedCardIncompatibilityReason(
+            on: deviceCapabilities,
+            isActive: modelManager.activeModel == model.identifier
+        )
     }
 
     /// Wrapper so we can use `.fullScreenCover(item:)` with a plain String.
@@ -512,27 +545,10 @@ struct ModelManagerView: View {
             dictationStatus: DictationCoordinator.shared.status,
             isPresenting: preparingModelID != nil
         ) {
+            // One presentation at a time (#1348): `comparisonDidClose` asks again.
+            guard comparison.makeWay() else { return }
             preparingModelID = id
         }
-    }
-
-    // MARK: - Engine descriptions
-
-    /// A single engine description paragraph with icon.
-    /// `LocalizedStringKey`, not `String` (#558): a `String` handed to `Text` is shown verbatim,
-    /// so these paragraphs never reached their French translations, which the catalogue has
-    /// carried all along. The literals at the call sites are the keys.
-    private func engineParagraph(icon: String, text: LocalizedStringKey) -> some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: icon)
-                .font(.dictusCaption)
-                .foregroundStyle(.tertiary)
-
-            Text(text)
-                .font(.dictusCaption)
-                .foregroundStyle(.tertiary)
-        }
-        .padding(.top, 4)
     }
 }
 
