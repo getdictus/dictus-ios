@@ -70,6 +70,14 @@ ios_job() {
         else "unknown" end'
 }
 
+# later JOB: does this Mac job, as given by ios_job, count as more recent than LAST? Ends are
+# in whole seconds: in the same second the order is unknown, so a result that is not green
+# wins and the job goes to the Mac.
+later() {
+  [[ "${1%% *}" > "${LAST%% *}" ]] \
+    || { [ "${1%% *}" = "${LAST%% *}" ] && [ "${1#* }" != "completed/success" ]; }
+}
+
 # --- Same files as the pull request head? The pushed commit itself is compared, so a
 # commit added after the merge in the same push goes to the Mac.
 PARENTS=$(git rev-parse "$COMMIT^@")
@@ -116,7 +124,7 @@ for id in $RUNS; do
   echo "run $id, iOS job: ${JOB:-none}"
   case "$JOB" in
     ubuntu|"") ;;
-    [0-9]*) if [[ "$JOB" > "$LAST" ]]; then LAST=$JOB; RUN=$id; fi ;;
+    [0-9]*) if later "$JOB"; then LAST=$JOB; RUN=$id; fi ;;
     *) mac "the iOS job of run $id is on an unexpected machine ($JOB)" ;;
   esac
 done
@@ -158,7 +166,7 @@ for run in $EARLIER; do
   echo "develop run ${run#*/}, iOS job: ${JOB:-none}"
   case "$JOB" in
     reused) ;;
-    [0-9]*) if [[ "$JOB" > "$LAST" ]]; then LAST=$JOB; fi ;;
+    [0-9]*) if later "$JOB"; then LAST=$JOB; fi ;;
     *) mac "the iOS job of develop run ${run#*/} is not understood (${JOB:-none})" ;;
   esac
 done
