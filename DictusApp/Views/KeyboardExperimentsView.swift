@@ -19,30 +19,31 @@ import DictusCore
 /// build, the App Store one included: « Dictation stats on Home » (#728) and « Pro accent
 /// colors » (#1186, Settings › Appearance is listed on its own now).
 ///
-/// No keyboard feature is tested here on every test build any more. Spatial autocorrect, the
-/// bilingual check, the English settings, the letter before the apostrophe, everyday French
-/// words, the suggestion bar, swipe typing and the paste pill left in 2.1, on by default and
-/// switched on the Keyboard page (`KeyboardSettingsView`). Five more left on 2026-12-18,
+/// One keyboard feature is tested here on every test build: Apple's pace for the space-bar
+/// trackpad (#1279). Spatial autocorrect, the bilingual check, the English settings, the
+/// letter before the apostrophe, everyday French words, the suggestion bar, swipe typing and
+/// the paste pill left in 2.1, on by default and switched on the Keyboard page
+/// (`KeyboardSettingsView`). Five more left on 2026-12-18,
 /// validated by Pierre and always on for everyone, with no switch anywhere: Adaptive touch
 /// (#1014, still acting only on top of spatial autocorrect; its learning line, its reset and
 /// the line saying so when spatial autocorrect is off are on the Keyboard page), « Fix the
 /// previous word » (#980), « Predictive key targets » (#949), « Trackpad: one finger only »
 /// (#950) and « Simultaneous fingers » (#1089).
 ///
-/// The app's « iPad layout » (#1174) left on 2026-12-23: every iPad has it (#1346). That
-/// leaves « Local language model » (#996), Debug only, so a TestFlight build has nothing to
-/// list and hides the row that opens this page (`hasSwitches`).
+/// The app's « iPad layout » (#1174) left on 2026-12-23: every iPad has it (#1346). « Local
+/// language model » (#996) is Debug only, so the trackpad's switch is the only one a TestFlight
+/// build lists, and what keeps the row that opens this page there (`hasSwitches`).
 struct KeyboardExperimentsView: View {
 
-    /// Whether this build has a switch to list. A new experiment for TestFlight makes this
-    /// true everywhere, or its page is never offered there.
-    static var hasSwitches: Bool {
-        #if DEBUG
-        return true
-        #else
-        return false
-        #endif
-    }
+    /// Whether this build has a switch to list. It does while an experiment sits outside
+    /// `#if DEBUG` in `body`, « Trackpad: Apple's speed » today (#1279). When the last one goes,
+    /// this is true in Debug only, or a TestFlight build would open an empty page.
+    static let hasSwitches = true
+
+    /// #1279: the space-bar trackpad goes as far as Apple's for a fast drag, and a drag along a
+    /// line stays on it. Off by default.
+    @AppStorage(SharedKeys.keyboardTrackpadApplePace, store: UserDefaults(suiteName: AppGroup.identifier))
+    private var trackpadApplePace = KeyboardFeatureSettings.Defaults.trackpadApplePace
 
     #if DEBUG
     /// The « Local language model » switch (#996): the model file the keyboard loads, empty
@@ -55,6 +56,7 @@ struct KeyboardExperimentsView: View {
 
     var body: some View {
         List {
+            trackpadApplePaceSection
             #if DEBUG
             languageModelSection
             #endif
@@ -66,6 +68,20 @@ struct KeyboardExperimentsView: View {
     }
 
     // MARK: - Sections
+
+    /// #1279: the space-bar trackpad at Apple's pace. The keyboard reads the switch at its next
+    /// appearance. First on the page, so it carries the page's header.
+    private var trackpadApplePaceSection: some View {
+        Section {
+            Toggle("Trackpad: Apple's speed", isOn: $trackpadApplePace)
+                .accessibilityIdentifier("settings.keyboard.experiments.trackpadApplePace")
+        } header: {
+            Text("Off by default. These features can change or disappear.")
+                .textCase(nil)
+        } footer: {
+            Text("Hold the space bar and drag: a quick drag moves the cursor as far as Apple's keyboard does, and a drag along a line no longer slips onto the line above or below.")
+        }
+    }
 
     #if DEBUG
     /// The keyboard's local language model (#996), compiled into Debug builds only: a
@@ -85,9 +101,6 @@ struct KeyboardExperimentsView: View {
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("settings.keyboard.experiments.languageModelMissing")
             }
-        } header: {
-            Text("Off by default. These features can change or disappear.")
-                .textCase(nil)
         } footer: {
             Text("A small model on the iPhone reorders the space bar's corrections and suggests the next word. The model file is not in the app: copy it to the keyboard-lm folder of the App Group. Debug builds only.")
         }

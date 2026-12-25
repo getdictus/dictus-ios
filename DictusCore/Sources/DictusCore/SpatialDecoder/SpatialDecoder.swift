@@ -101,6 +101,22 @@ public struct SpatialDecoder {
             self.bottomRowY = bottomRowY
             self.space = space
         }
+
+        /// Where the decoder reads a tap that typed `typed` at `point`.
+        ///
+        /// The 13" iPad's number row types « é è ç à » (ß on QWERTZ) and its row 3 « ù » (#1355), far from
+        /// the letters the decoder scores them as. Such a tap is read on the base letter's
+        /// centre: the user chose the letter exactly, and the word's other taps keep their
+        /// places. Any other tap, and a letter with a key of its own (German ü), stays where
+        /// it landed.
+        public func tap(_ typed: String, at point: CGPoint?) -> CGPoint? {
+            guard let point, typed.count == 1, let letter = typed.lowercased().first, letter.isLetter,
+                  centres[letter] == nil,
+                  let folded = typed.lowercased().folding(options: .diacriticInsensitive, locale: nil).first
+            else { return point }
+            // German ß folds to nothing shorter; a long press on « s » types it on the iPhone.
+            return centres[folded == "\u{00DF}" ? "s" : folded] ?? point
+        }
     }
 
     public struct Reading: Equatable, Sendable {

@@ -11,10 +11,13 @@ struct VoiceNoteResultView: View {
 
     let noteID: UUID
 
+    /// Whether this is the detail column of the iPad's History (#1347), whose toolbar says it all.
+    var isInColumn = false
+
     var body: some View {
-        VoiceNoteCardView(noteID: noteID, isActive: true)
+        VoiceNoteCardView(noteID: noteID, isActive: true, isInColumn: isInColumn)
             .background(Color.dictusBackground.ignoresSafeArea())
-            .navigationTitle("Voice note")
+            .navigationTitle(isInColumn ? Text(verbatim: "") : Text("Voice note"))
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
                 PersistentLog.log(.diagnosticProbe(component: "VoiceNote", instanceID: "stack", action: "present",

@@ -13,13 +13,16 @@ final class KeyView: UIView {
 
     public var contentView: UIView!
 
-    var isSwipeKey: Bool {
-        if case let .input(_, alt) = key.type, alt != nil {
+    var isSwipeKey: Bool { Self.isSwipeKey(key.type) }
+
+    /// Whether a flick down on a key of this type types its upper symbol.
+    static func isSwipeKey(_ type: KeyType) -> Bool {
+        if case let .input(_, alt) = type, alt != nil {
             // The "accent" alternate is a sentinel for the adaptive accent key,
             // not a real swipe alternate. Exclude it from swipe behavior.
             return alt != "accent"
         }
-        switch key.type {
+        switch type {
         case .comma, .fullStop:
             return true
         default:
@@ -52,7 +55,7 @@ final class KeyView: UIView {
                         : theme.specialKeyColor
                 }
 
-                contentView.backgroundColor = active
+                contentView.backgroundColor = active && tallReturn != .lower
                     ? activeColor
                     : regularColor
             }
@@ -67,17 +70,13 @@ final class KeyView: UIView {
 
     var percentageAlternative: CGFloat = 0.0 {
         didSet {
-            let minValue = theme.altLabelTopAnchorConstant
-            let maxValue = frame.height / 6.5
-
-            swipeLayoutConstraint?.constant = minValue + (maxValue * percentageAlternative)
+            // The flick brings the upper symbol down to the keycap's centre (#1354).
+            swipeLayoutConstraint?.constant = contentView.bounds.height * twoSymbolOffset * percentageAlternative
 
             if isSwipeKey {
                 let fontSizeDelta = fontSize - theme.modifierKeyFontSize
 
                 if let alternateLabel = alternateLabel {
-                    alternateLabel.textColor = UIColor.interpolate(from: theme.altKeyTextColor,
-                                                                   to: theme.textColor, with: percentageAlternative)
                     alternateLabel.font = alternateLabel.font.withSize(altFontSize + fontSizeDelta * percentageAlternative)
                 }
 
@@ -149,8 +148,28 @@ final class KeyView: UIView {
         fontSize = label.font.pointSize
     }
 
+    /// Both symbols of a two-symbol key (#1354): smaller than a letter, so the two fit one above
+    /// the other. About Apple's: a 14 pt tall « ? » on the iPad mini upright.
+    private var twoSymbolFontSize: CGFloat { (theme.capitalKeyFont.pointSize * 0.9).rounded() }
+
+    /// How far each symbol of a two-symbol key sits from the keycap's centre, in keycap heights:
+    /// measured on Apple's iPad mini, both ways up (#1354), and on its 13" (#1355), whose
+    /// number row stacks « 2 » over « é »: any closer and the accent runs into the digit.
+    private var twoSymbolOffset: CGFloat {
+        guard let screen = device.padScreenSize else { return 0.135 }
+        return PadKeyboardSize.forScreen(screen) == .thirteenInch ? 0.22 : 0.135
+    }
+
+    /// Centres `symbol` above (negative) or below the centre of `container`.
+    private func centre(_ symbol: UILabel, in container: UIView, offset: CGFloat) -> NSLayoutConstraint {
+        // A multiplier of the container's centre, which is half its height: 1 is the centre.
+        NSLayoutConstraint(item: symbol, attribute: .centerY, relatedBy: .equal,
+                           toItem: container, attribute: .centerY, multiplier: 1 + 2 * offset, constant: 0)
+    }
+
     private func configureAltKeyLabel(_ alternateLabel: UILabel, page: KeyboardPage) {
-        alternateLabel.textColor = theme.inactiveTextColor
+        // Dictus (#1354): a two-symbol key draws both symbols alike, as Apple's does.
+        alternateLabel.textColor = theme.textColor
         alternateLabel.adjustsFontSizeToFitWidth = false
         alternateLabel.numberOfLines = 0
         alternateLabel.textAlignment = .center
@@ -160,17 +179,7 @@ final class KeyView: UIView {
         alternateLabel.setContentHuggingPriority(.defaultLow, for: .horizontal)
         alternateLabel.setContentHuggingPriority(.defaultLow, for: .vertical)
 
-        if shouldUseiPadLayout && device.isLargeIPad {
-            switch page {
-            case .shifted, .capslock, .symbols1, .symbols2:
-                alternateLabel.font = theme.capitalKeyFont
-            default:
-                alternateLabel.font = theme.lowerKeyFont
-            }
-        } else {
-            alternateLabel.font = theme.altKeyFont
-        }
-
+        alternateLabel.font = theme.capitalKeyFont.withSize(twoSymbolFontSize)
         altFontSize = alternateLabel.font.pointSize
     }
 
@@ -183,6 +192,8 @@ final class KeyView: UIView {
         configureKeyLabel(label, page: page, text: string)
 
         if let alternateString = alt {
+            label.font = theme.capitalKeyFont.withSize(twoSymbolFontSize)
+            fontSize = twoSymbolFontSize
             self.alternateLabel = UILabel(frame: .zero)
             configureAltKeyLabel(self.alternateLabel!, page: page)
             alternateLabel!.text = alternateString
@@ -199,12 +210,8 @@ final class KeyView: UIView {
         let yConstant = labelYOffset(on: page)
 
         if let alternateLabel = self.alternateLabel {
-            swipeLayoutConstraint = alternateLabel.topAnchor
-                .constraint(equalTo: labelContainer.topAnchor, constant: theme.altLabelTopAnchorConstant)
-                .enable()
-
-            label.bottomAnchor.constraint(equalTo: labelContainer.bottomAnchor,
-                                          constant: theme.altLabelBottomAnchorConstant).enable()
+            swipeLayoutConstraint = centre(alternateLabel, in: labelContainer, offset: -twoSymbolOffset).enable()
+            centre(label, in: labelContainer, offset: twoSymbolOffset).enable()
 
             alternateLabel.centerXAnchor.constraint(equalTo: labelContainer.centerXAnchor).enable()
             alternateLabel.widthAnchor.constraint(equalTo: labelContainer.widthAnchor, multiplier: 1.0, constant: -4.0).enable()
@@ -258,8 +265,14 @@ final class KeyView: UIView {
 
             container.addSubview(imageView)
 
-            imageView.centerXAnchor.constraint(equalTo: container.centerXAnchor).isActive = true
-            imageView.centerYAnchor.constraint(equalTo: container.centerYAnchor).isActive = true
+            if case .upper(let shape) = tallReturn {
+                // Apple's glyph is on the lower, narrower part.
+                imageView.centerXAnchor.constraint(equalTo: container.centerXAnchor, constant: shape.step / 2).isActive = true
+                imageView.centerYAnchor.constraint(equalTo: container.bottomAnchor, constant: -shape.lowerHeight / 2).isActive = true
+            } else {
+                imageView.centerXAnchor.constraint(equalTo: container.centerXAnchor).isActive = true
+                imageView.centerYAnchor.constraint(equalTo: container.centerYAnchor).isActive = true
+            }
 
             addSubview(container)
 
@@ -271,11 +284,16 @@ final class KeyView: UIView {
         sfSymbol(named: symbolName, traits: traits, tintColor: theme.textColor)
     }
 
+    /// How this return key takes part in the 13" iPad's tall one, which spans two rows (#1355).
+    private let tallReturn: TallReturnPart?
+
     /// `capInsets` places the keycap inside the key's cell where `KeyPlaneGeometry` lays the
     /// page out (Apple's key plane); nil keeps the theme's even margins.
     init(page: KeyboardPage, key: KeyDefinition, theme: Theme, traits: UITraitCollection,
-         returnKey: ReturnKeyAppearance = .standard, capInsets: UIEdgeInsets? = nil) {
+         returnKey: ReturnKeyAppearance = .standard, capInsets: UIEdgeInsets? = nil,
+         tallReturn: TallReturnPart? = nil) {
         self.key = key
+        self.tallReturn = tallReturn
         self.theme = theme
         self.returnKey = returnKey
 
@@ -314,7 +332,11 @@ final class KeyView: UIView {
         case let .spacebar(string):
             text(string, page: page)
         case let .returnkey(string):
-            setupReturnKey(page, traits, string)
+            if case .lower = tallReturn {
+                text("", page: page)
+            } else {
+                setupReturnKey(page, traits, string)
+            }
         case .symbols:
             setupSymbols(page, traits)
         case .keyboardMode:
@@ -339,7 +361,8 @@ final class KeyView: UIView {
         case .fullStop:
             setupFullStop(traits, page)
         case .caps:
-            sfSymbol(named: "capslock", traits: traits)
+            // Filled while it is on, as shift is.
+            sfSymbol(named: page == .capslock ? "capslock.fill" : "capslock", traits: traits)
         case .tab:
             sfSymbol(named: "arrow.right.to.line", traits: traits)
         }
@@ -411,6 +434,7 @@ final class KeyView: UIView {
 
     /// The colour the key returns to when no finger is on it.
     private var restingColor: UIColor {
+        if case .lower = tallReturn { return .clear }
         if case .returnkey = key.type, returnKey.style.isAction, returnKey.isEnabled {
             return Self.returnActionColor
         }
@@ -492,12 +516,27 @@ final class KeyView: UIView {
         let percentageAlternative = self.percentageAlternative
         self.percentageAlternative = percentageAlternative
 
-        if let subview = contentView {
+        if case .upper(let shape) = tallReturn, let subview = contentView {
+            // One keycap over the two rows: the mask gives it the key's outline.
+            let mask = subview.layer.mask as? CAShapeLayer ?? CAShapeLayer()
+            mask.path = shape.path(in: subview.bounds, cornerRadius: theme.keyCornerRadius)
+            subview.layer.mask = mask
+        } else if let subview = contentView {
             subview.layer.borderWidth = 1.0
             subview.layer.borderColor = (key.type.isSpecialKeyStyle ? theme.specialKeyBorderColor : theme.borderColor).cgColor
             subview.layer.cornerRadius = theme.keyCornerRadius
             subview.clipsToBounds = true
         }
+    }
+
+    /// The tall return (#1355) is one element: its frame is the whole keycap, which goes on over
+    /// the row below its own. Any other key's is its view, as before.
+    override var accessibilityFrame: CGRect {
+        get {
+            guard case .upper = tallReturn, let contentView else { return super.accessibilityFrame }
+            return UIAccessibility.convertToScreenCoordinates(contentView.bounds, in: contentView)
+        }
+        set { super.accessibilityFrame = newValue }
     }
 
     required init?(coder _: NSCoder) {
