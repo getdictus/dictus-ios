@@ -1,0 +1,7 @@
+heavy.sh blob ff20a18810ba135343e2fc5d65028dbfcd076c5d head 9e7ee5975bf55dc613e7b3bdd95053b58a1aa150
+[00:43:50] pass 4 load 14.14 | 25 ok, 2 failed;19 ok, 0 failed; FAIL surviving child: next starts in under 1 s  ;FAIL kill -9 of both: next starts in under 1.5 s, legacy folder reclaimed  ;
+[00:44:59] pass 5 load 20.27 | 27 ok, 0 failed;19 ok, 0 failed; 
+[00:45:32] pass 6 load 16.47 | 27 ok, 0 failed;19 ok, 0 failed; 
+[00:46:07] pass 7 load 16.06 | 27 ok, 0 failed;19 ok, 0 failed; 
+three clean passes in a row
+DONE

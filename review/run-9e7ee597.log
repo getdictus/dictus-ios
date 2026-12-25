@@ -1,0 +1,28 @@
+head 9e7ee5975bf55dc613e7b3bdd95053b58a1aa150 heavy.sh blob ff20a18810ba135343e2fc5d65028dbfcd076c5d = file ff20a18810ba135343e2fc5d65028dbfcd076c5d
+[00:39:04] checks pass 1 load 12.27 pressure 1 builds []
+27 ok, 0 failed
+19 ok, 0 failed
+[00:39:38] checks pass 2 load 11.88 pressure 1 builds []
+27 ok, 0 failed
+19 ok, 0 failed
+[00:40:11] checks pass 3 load 9.63 pressure 1 builds []
+FAIL timeout: 75 after ~1 s, command not run  [[ $r = 75 ] && [ $e -le 2 ] && [ ! -e $D/never ]]
+26 ok, 1 failed
+19 ok, 0 failed
+[00:40:48] survivor 40 x, round 1 load 10.93 pressure 1 builds []
+  40 good
+[00:40:50] survivor 40 x, round 2 load 10.93 pressure 1 builds []
+  40 good
+[00:41:02] survivor 40 x, round 3 load 11.55 pressure 1 builds []
+  40 good
+[00:41:04] hand-over pass 1 load 11.55 pressure 1 builds []
+heavy 20 median 0.1125 max 1.726
+loop 20 median 9.4955 max 15.983
+[00:41:41] hand-over pass 2 load 10.66 pressure 1 builds []
+heavy 20 median 0.1235 max 0.286
+loop 20 median 9.424 max 16.288
+[00:42:03] hand-over pass 3 load 13.82 pressure 1 builds []
+heavy 20 median 0.1265 max 0.223
+loop 20 median 8.452 max 15.008
+[00:42:22] end load 13.75 pressure 1 builds []
+DONE all

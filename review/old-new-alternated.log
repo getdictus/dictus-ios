@@ -1,0 +1,11 @@
+00:32:30 old 1 4.7 s load 9.93 | 27 ok, 0 failed | 
+00:32:35 new 1 4.9 s load 11.30 | 27 ok, 0 failed | 
+00:32:40 old 2 5.1 s load 11.35 | 27 ok, 0 failed | 
+00:32:45 new 2 5.0 s load 11.41 | 27 ok, 0 failed | 
+00:32:50 old 3 10.5 s load 13.34 | 26 ok, 1 failed | FAIL kill -9 of both: next starts in under 1.5 s, legacy fol;
+00:33:00 new 3 5.7 s load 14.19 | 27 ok, 0 failed | 
+00:33:06 old 4 4.6 s load 14.82 | 27 ok, 0 failed | 
+00:33:11 new 4 4.8 s load 14.99 | 27 ok, 0 failed | 
+00:33:16 old 5 5.1 s load 14.59 | 27 ok, 0 failed | 
+00:33:21 new 5 11.1 s load 16.18 | 27 ok, 0 failed | 
+DONE

@@ -1,0 +1,23 @@
+FAIL 1 killed before the PID is recorded: no overlap  [[ "$(tr -d "\n" <$D/pid)" = "+-+-" ]]
+FAIL 2 nested call of a survivor runs, legacy lock left in place  [[ -e $D/n1 ] && ! gone]
+FAIL 2 third caller waits for the survivor  [[ "$(tr -d "\n" <$D/nest)" = "+-+-" ]]
+<work>/review-test-v3.sh: line 24: 32446 Killed: 9               PATH=$p "$H" -- touch $D/mk-no 2> /dev/null
+FAIL 3 killed right after taking the legacy lock (137): next caller runs  [[ $r = 137 ] && [ ! -e $D/mk-no ] && [ -e $D/mk-ok ] && gone]
+<work>/review-test-v3.sh: line 24: 32811 Killed: 9               PATH=$p "$H" -- true 2> /dev/null
+FAIL 3 killed while releasing it (137): next caller runs  [[ $r = 137 ] && [ -e $D/rel-ok ] && gone]
+FAIL side: TERM right after taking the legacy lock (143): nothing left behind  [[ $r = 143 ] && [ ! -e $D/lt-no ] && gone]
+FAIL 4 TERM, HUP reach the background worker too  [[ ! -e $D/w-TERM-late ] && [ ! -e $D/w-HUP-late ]]
+FAIL 4 a worker that ignores TERM keeps the lock until it ends (143, told)  [[ "$(tr -d "\n" <$D/term)" = "+-+-" ] && [ $r = 143 ] && [ -s $D/term-msg ]]
+FAIL 4 TERM then kill -9, worker still there: next caller waits  [[ "$(tr -d "\n" <$D/tk)" = "+-+-" ]]
+FAIL 5 INT sent to heavy.sh alone, in a terminal: command gets it once  [[ "$(cat $D/k 2>/dev/null)" = 1 ] && [ "$(cat $D/k.rc)" = 5 ]]
+ok   5 Ctrl-C in a terminal: command gets it once
+note terminal read: got [hello], exit 6
+ok   side: a command that reads the terminal does not hang
+FAIL side: INT before the command is ready still stops it (0)  [[ $r -gt 128 ]]
+ok   side: TERM before the command is ready still stops it (143)
+FAIL side: and the command never went on  [[ ! -e $D/early-INT ] && [ ! -e $D/early-TERM ]]
+ok   side: kill -9 of heavy.sh's whole group: no overlap (++-)
+ok   side: mkdir of an old session is refused meanwhile
+ok   side: an old session's EMPTY folder is respected, nothing put in it
+FAIL side: a caller that waited 3 s used 2.64 s of CPU (limit 0.5)  [perl -e "exit !($t<0.5)"]
+6 ok, 13 failed

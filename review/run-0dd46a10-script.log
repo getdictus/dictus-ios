@@ -1,0 +1,33 @@
+head a18dcf6a1622fd477cae6d4512880c7d8a7d7a11 heavy.sh blob 3bde33e9071a547cceffd6363034d5acf638e102 = file 3bde33e9071a547cceffd6363034d5acf638e102
+[00:26:16] checks pass 1 load 11.44 pressure 1 builds []
+27 ok, 0 failed
+18 ok, 0 failed
+[00:26:51] checks pass 2 load 11.95 pressure 1 builds []
+FAIL timeout: 75 after ~1 s, command not run  [[ $r = 75 ] && [ $e -le 2 ] && [ ! -e $D/never ]]
+26 ok, 1 failed
+18 ok, 0 failed
+[00:27:26] checks pass 3 load 11.31 pressure 1 builds []
+FAIL surviving child: next starts in under 1 s  [perl -e "exit !($b-$a<1)"]
+FAIL kill -9: the next caller waits for the surviving command  [[ "$(cat $D/ka)" = 1 ] && grep -q "left running by a killed" $D/km]
+FAIL timeout: 75 after ~1 s, command not run  [[ $r = 75 ] && [ $e -le 2 ] && [ ! -e $D/never ]]
+FAIL HEAVY_WAIT_SECS=0 does not wait  [[ $r = 75 ]]
+FAIL TERM while waiting: 143 at once, command not run  [[ $r = 143 ] && [ ! -e $D/w-no ] && perl -e "exit !($b-$a<0.8)"]
+22 ok, 5 failed
+18 ok, 0 failed
+[00:28:12] survivor 40 x, round 1 load 14.59 pressure 1 builds []
+  40 good
+[00:28:15] survivor 40 x, round 2 load 14.59 pressure 1 builds []
+  40 good
+[00:28:17] survivor 40 x, round 3 load 14.14 pressure 1 builds []
+  40 good
+[00:28:19] hand-over pass 1 load 14.14 pressure 1 builds []
+heavy 20 median 0.175 max 0.491
+loop 20 median 8.472 max 15.303
+[00:28:44] hand-over pass 2 load 12.56 pressure 1 builds []
+heavy 20 median 0.18 max 0.497
+loop 20 median 7.4245 max 14.471
+[00:29:01] hand-over pass 3 load 13.45 pressure 1 builds []
+heavy 20 median 0.2575 max 8.488
+loop 20 median 7.3835 max 14.452
+[00:29:24] end load 17.03 pressure 1 builds []
+DONE all
