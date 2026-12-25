@@ -84,6 +84,9 @@ struct ModelCardView: View {
     /// model is only the fallback: it keeps its delete protection, not its highlight.
     var isSupersededByApple = false
 
+    /// The card sits in the iPad grid, where it can be 300 pt wide (`ModelCardTitle`).
+    var isInGrid = false
+
     /// The model dictations run with now.
     private var isHighlighted: Bool {
         isActive && !isSupersededByApple
@@ -295,29 +298,12 @@ struct ModelCardView: View {
     private var cardContent: some View {
         VStack(alignment: .leading, spacing: 8) {
             // Row 1: Name + engine badge + recommended badge
-            HStack(spacing: 6) {
-                Text(model.localizedDisplayName)
-                    .font(.dictusSubheading)
-
-                // Engine badge pill (e.g. "WK" or "PK")
-                Text(model.engine.rawValue)
-                    .font(.caption2.bold())
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(Color.dictusAccentSurface)
-                    .foregroundColor(.dictusOnAccent)
-                    .cornerRadius(4)
-
-                if modelManager.isRecommended(model.identifier) {
-                    Text("Recommended")
-                        .font(.caption2.bold())
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(Color.dictusAccent.opacity(0.15))
-                        .foregroundColor(.dictusAccent)
-                        .cornerRadius(4)
-                }
-            }
+            ModelCardTitle(
+                name: model.localizedDisplayName,
+                engine: model.engine.rawValue,
+                isRecommended: modelManager.isRecommended(model.identifier),
+                stacksWhenNarrow: isInGrid
+            )
             // Reserve room for the overlaid top-trailing controls so badges
             // never slide underneath them on narrow screens. The ⓘ button is
             // always present (one width); the ellipsis menu and the cancel
