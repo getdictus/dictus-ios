@@ -1,0 +1,110 @@
+1282 done 02:00:09: poussée 4f3b75e3c1288db56031ef1778f4b3c117a112a5
+taken 02:00:09
+31 Gi free
+--- dock.py k4b-pro13 02:00:09
+tatus=4294967295, isTerminal=YES, Elapsed=00:06.
+	Finished
+floating, globe {'width': 46.13388873684799, 'x': 14.7137756977417, 'y': 1189.175807537219, 'height': 46.43269639978871}
+floating, globe {'x': 37.713775697741696, 'width': 46.13388873684799, 'height': 46.43269639978871, 'y': 1269.675807537219}
+docked {'width': 1032, 'y': 900, 'x': 0, 'height': 476}
+--- heights.py k4b-pro13 g 02:03:39
+open (900, 476, 1032) ['size=thirteenInch orientation=portrait rows=5 grid=349.0 total=401.0'] ['WillHide 0,1376,1032x0', 'WillHide 0,1376,1032x0', 'DidChangeFrame 0,1376,1032x0', 'DidHide 0,1376,1032x0', 'WillShow 0,976,1032x400', 'DidChangeFrame 0,976,1032x400', 'DidShow 0,976,1032x400', 'WillShow 0,976,1032x400', 'DidChangeFrame 0,976,1032x400', 'DidShow 0,976,1032x400', 'WillShow 0,900,1032x476', 'DidChangeFrame 0,900,1032x476', 'DidShow 0,900,1032x476']
+portrait before / recording / after (900, 476, 1032) (900, 476, 1032) (900, 476, 1032) SAME panel seen keyboard events []
+
+turned to landscape (478, 554, 1376) ['size=thirteenInch orientation=landscape rows=5 grid=444.0 total=496.0'] ['WillHide 0,1032,774x0', 'DidChangeFrame 0,1032,774x0', 'DidHide 0,1032,774x0', 'WillShow 0,417,774x357', 'DidChangeFrame 0,417,774x357', 'DidShow 0,417,774x357', 'WillShow 0,556,1376x476', 'DidChangeFrame 0,556,1376x476', 'DidShow 0,556,1376x476', 'WillShow 0,556,1376x476', 'DidChangeFrame 0,556,1376x476', 'DidShow 0,556,1376x476', 'WillShow 0,556,1376x476', 'DidChangeFrame 0,556,1376x476', 'DidShow 0,556,1376x476', 'WillShow 0,461,1376x571', 'DidChangeFrame 0,461,1376x571', 'DidShow 0,461,1376x571']
+landscape before / recording / after (478, 554, 1376) (478, 554, 1376) (478, 554, 1376) SAME panel seen keyboard events []
+
+turned to portrait again (917, 459, 1032) ['size=thirteenInch orientation=portrait rows=5 grid=349.0 total=401.0'] ['WillHide 0,774,1032x0', 'DidChangeFrame 0,774,1032x0', 'DidHide 0,774,1032x0', 'WillShow 0,604,1032x428', 'DidChangeFrame 0,604,1032x428', 'DidShow 0,604,1032x428', 'WillShow 0,805,1032x571', 'DidChangeFrame 0,805,1032x571', 'DidShow 0,805,1032x571', 'WillShow 0,900,1032x476', 'DidChangeFrame 0,900,1032x476', 'DidShow 0,900,1032x476']
+portrait again before / recording / after (917, 459, 1032) (917, 459, 1032) (917, 459, 1032) SAME panel seen keyboard events []
+--- float13.py k4b-pro13 g 02:04:43
+start {'x': 0, 'height': 476, 'width': 1032, 'y': 900} system globe None apple False
+to Apple True
+globe {'x': 363.7137756977417, 'y': 1165.675807537219, 'width': 46.13388873684801, 'height': 46.43269639978871}
+1b-dictus-floating dictus None | field 'Rechercher ou saisir un site'
+  tapped 'salut' field 'Rechercher ou saisir un site' -> 'salut' dictus False
+1d-docked-again dictus None | field 'salut'
+globe None
+crash reports [] log lines 1 ['2026-12-25 02:05:57.112 Df log[69771:0] [com.apple.log:] log run noninteractively, parent: 67880 (launchd_sim), args: \'log\' \'show\' \'--style\' \'compact\' \'--start\' \'2026-12-25 02:04:44\' \'--predicate\' \'(eventMessage CONTAINS "DictusKeyboard" OR process == "DictusKeyboard") AND (eventMessage CONTAINS "SIGABRT" OR ev']
+took 348 s
+released 02:05:58
+taken 02:05:58
+31 Gi free
+--- resume.py k4b-iphone S/app-develop5cf/DictusApp.app 02:05:58
+tatus=4294967295, isTerminal=YES, Elapsed=00:05.
+	Finished
+install 0 
+install 0 
+tatus=4294967295, isTerminal=YES, Elapsed=00:04.
+	Finished
+ready
+--- phone.py 02:06:33
+before portrait False
+None
+Traceback (most recent call last):
+  File "S/k/phone.py", line 7, in <module>
+    print(tag, o, s.host()); iv = s.find("inputView", 5); print(iv); W, H, Y, X = iv["width"], iv["height"], iv["y"], iv["x"]
+                                                                                  ~~^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+took 88 s
+released 02:07:30
+taken 02:07:30
+31 Gi free
+--- start.py k4b-mini iPad-mini-A20-Pro S/app-k4b/DictusApp.app 02:07:30
+tatus=4294967295, isTerminal=YES, Elapsed=01:30.
+	Finished
+install 0 
+install 0 
+tatus=4294967295, isTerminal=YES, Elapsed=00:04.
+	Finished
+--- boot.py k4b-mini - 02:09:54
+-8A6E-D8F7B4050ED9).
+Device already booted, nothing to do.
+install 0 
+warm after 1
+--- run4b.py k4b-mini mini portrait f all 02:11:16
+== f mini portrait inputView {'width': 756, 'x': 0, 'y': 745, 'height': 413} grid 286
+  de : 'Bonjour tout le monde '
+--- behave.py k4b-mini mini portrait f 02:11:40
+== f mini portrait inputView {'x': 0, 'width': 756, 'y': 745, 'height': 413} grid 286
+  tap ,: 'Bonjour tout le mon,'
+  flick down ,: 'Bonjour tout le mon,?'
+  slide right from ,: 'Bonjour tout le mon,?.'
+  slide left from ,: "Bonjour tout le mon,?.'"
+  hold - ->: "Bonjour tout le mon,?.' ·"
+  return: "Bonjour tout le mon,?.' ·\n"
+  bonjo(i/u)r + space: "Bonjour tout le mon,?.' ·\nBonjour "
+  swipe bonjour: "Bonjour tout le mon,?.' ·\nBonjour bonjour"
+  swipe maison: "Bonjour tout le mon,?.' ·\nBonjour bonjour maison"
+  swipe demain: "Bonjour tout le mon,?.' ·\nBonjour bonjour maison demain"
+--- turn.py k4b-mini left 02:12:15
+
+--- run4b.py k4b-mini mini landscape f all 02:12:19
+== f mini landscape inputView {'x': 0, 'y': 255.5, 'width': 1158, 'height': 500.5} grid 373.5
+  de : 'Bonjour tout le monde '
+--- behave.py k4b-mini mini landscape f 02:12:40
+== f mini landscape inputView {'y': 255.5, 'height': 500.5, 'x': 0, 'width': 1158} grid 373.5
+  tap ,: 'Bonjour tout le mon,'
+  flick down ,: 'Bonjour tout le mon,?'
+  slide right from ,: 'Bonjour tout le mon,?.'
+  slide left from ,: "Bonjour tout le mon,?.'"
+  hold - ->: "Bonjour tout le mon,?.' ·"
+  return: "Bonjour tout le mon,?.' ·\n"
+  bonjo(i/u)r + space: "Bonjour tout le mon,?.' ·\nBonjour "
+  swipe bonjour: "Bonjour tout le mon,?.' ·\nBonjour bonjour"
+  swipe maison: "Bonjour tout le mon,?.' ·\nBonjour bonjour maison"
+  swipe demain: "Bonjour tout le mon,?.' ·\nBonjour bonjour maison demain"
+--- turn.py k4b-mini right 02:13:40
+
+--- heights.py k4b-mini f 02:13:44
+open (745, 413, 756) ['size=mini orientation=portrait rows=4 grid=286.0 total=338.0'] ['WillHide 0,1158,756x0', 'DidChangeFrame 0,1158,756x0', 'DidHide 0,1158,756x0', 'WillShow 0,1083,756x75', 'DidChangeFrame 0,1083,756x75', 'DidShow 0,1083,756x75', 'WillShow 0,1083,756x75', 'DidChangeFrame 0,1083,756x75', 'DidShow 0,1083,756x75', 'WillShow 0,825,756x333', 'DidChangeFrame 0,825,756x333', 'DidShow 0,825,756x333', 'WillShow 0,745,756x413', 'DidChangeFrame 0,745,756x413', 'DidShow 0,745,756x413']
+portrait before / recording / after (745, 413, 756) (745, 413, 756) (745, 413, 756) SAME panel seen keyboard events []
+
+turned to landscape (272.5, 483.5, 1158) ['size=mini orientation=landscape rows=4 grid=373.5 total=425.5'] ['WillHide 0,756,494x0', 'DidChangeFrame 0,756,494x0', 'DidHide 0,756,494x0', 'WillShow 0,224,494x270', 'DidChangeFrame 0,224,494x270', 'DidShow 0,224,494x270', 'WillShow 0,343,1158x413', 'DidChangeFrame 0,343,1158x413', 'DidShow 0,343,1158x413', 'WillShow 0,343,1158x413', 'DidChangeFrame 0,343,1158x413', 'DidShow 0,343,1158x413', 'WillShow 0,343,1158x413', 'DidChangeFrame 0,343,1158x413', 'DidShow 0,343,1158x413', 'WillShow 0,256,1158x501', 'DidChangeFrame 0,256,1158x501', 'DidShow 0,256,1158x501']
+landscape before / recording / after (272.5, 483.5, 1158) (272.5, 483.5, 1158) (272.5, 483.5, 1158) SAME panel seen keyboard events []
+
+turned to portrait again (762, 396, 756) ['size=mini orientation=portrait rows=4 grid=286.0 total=338.0'] ['WillHide 0,494,756x0', 'DidChangeFrame 0,494,756x0', 'DidHide 0,494,756x0', 'WillShow 0,429,756x327', 'DidChangeFrame 0,429,756x327', 'DidShow 0,429,756x327', 'WillShow 0,658,756x501', 'DidChangeFrame 0,658,756x501', 'DidShow 0,658,756x501', 'WillShow 0,745,756x413', 'DidChangeFrame 0,745,756x413', 'DidShow 0,745,756x413']
+portrait again before / recording / after (762, 396, 756) (762, 396, 756) (762, 396, 756) SAME panel seen keyboard events []
+took 427 s
+released 02:14:37
+
+[exited with code 0]

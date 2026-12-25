@@ -1,0 +1,66 @@
+taken 00:52:34
+32 Gi free
+00:52:34
+** TEST BUILD SUCCEEDED **
+{
+  "GitBranch" => "feature/1355-ipad-k4b-extras"
+  "GitCommitSHA" => "af0b45a0d"
+}
+32 Gi free
+exit 0
+	 Executed 15 tests, with 0 failures (0 unexpected) in 2.329 (2.338) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 2.329 (2.339) seconds
+2026-12-25 00:54:32.047916+0100 DictusApp[30499:84840856] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": L’opération n’a pas pu s’achever. (XPC.XPCRichError erreur 1.); underlying error: Underlying co
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFlickOutlivesAReload]' passed (0.087 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAKeyBetweenTwoTapsOnShiftIsNotADoubleTap]' passed (0.159 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAMoveWithoutAWidthKeepsTheFlick]' passed (0.047 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAPageChangeCancelsAFlick]' passed (0.023 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASymbolHoldLetGoAwayTypesItsKeyInAnIPhoneApp]' passed (0.043 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldLetGoAwayTypesNothingInAnIPhoneApp]' passed (0.106 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnEarlySizeRequestDoesNotKeepTheOldRows]' passed (0.218 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthSetThroughTheFrameWaitForIt]' passed (0.100 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthWaitForIt]' passed (0.094 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway]' passed (0.148 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway]' passed (0.134 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testThirteenInchRowsFollowTheWidthThroughZero]' passed (0.466 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowAWidthSetThroughTheFrame]' passed (0.231 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowTheWidthThroughZero]' passed (0.269 seconds).
+unrecognised property keyunrecognised property keyTest Case '-[DictusAppTests.KeyGridWidthTests testASentenceCapitalKeepsTheLowerSymbols]' passed (0.204 seconds).
+An error was encountered processing the command (domain=com.apple.CoreSimulator.SimError, code=405):
+Unable to shutdown device in current state: Shutdown
+
+exit 0
+	 Executed 15 tests, with 0 failures (0 unexpected) in 1.455 (1.462) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 1.455 (1.466) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 1.455 (1.469) seconds
+2026-12-25 00:55:23.746394+0100 DictusApp[30920:84844877] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": L’opération n’a pas pu s’achever. (XPC.XPCRichError erreur 1.); underlying error: Underlying co
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFlickOutlivesAReload]' passed (0.062 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAKeyBetweenTwoTapsOnShiftIsNotADoubleTap]' passed (0.085 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAMoveWithoutAWidthKeepsTheFlick]' passed (0.019 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAPageChangeCancelsAFlick]' passed (0.019 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASentenceCapitalKeepsTheLowerSymbols]' passed (0.113 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASymbolHoldLetGoAwayTypesItsKeyInAnIPhoneApp]' passed (0.030 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldLetGoAwayTypesNothingInAnIPhoneApp]' passed (0.065 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnEarlySizeRequestDoesNotKeepTheOldRows]' passed (0.115 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthSetThroughTheFrameWaitForIt]' passed (0.057 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthWaitForIt]' passed (0.054 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway]' passed (0.104 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway]' passed (0.118 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testThirteenInchRowsFollowTheWidthThroughZero]' passed (0.306 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowAWidthSetThroughTheFrame]' passed (0.157 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowTheWidthThroughZero]' passed (0.149 seconds).
+00:55:32
+released 00:55:33
+taken 00:55:33
+32 Gi free
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+00:57:39
+released 00:57:39
+
+[exited with code 0]
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.

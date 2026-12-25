@@ -1,0 +1,144 @@
+1282 done 02:27:15: poussée 6baa219ff394419ae3dfcc3d49202dab72ff7c72
+taken 02:27:15
+30 Gi free
+** TEST BUILD SUCCEEDED **
+{
+  "GitBranch" => "HEAD"
+  "GitCommitSHA" => "904e79600"
+}
+30 Gi free
+S/k/work/bin/lines/KbProbe.app: replacing existing signature
+02:28:28
+af0b45a0d docs(keyboard): close the doc comment of the iPad grid height (#1355)
+released 02:28:28
+taken 02:28:28
+30 Gi free
+--- boot.py k4b-mini S/app-dev/DictusApp.app 02:28:28
+tatus=4294967295, isTerminal=YES, Elapsed=00:09.
+	Finished
+install 0 
+install 0 
+warm after 1
+--- trackpad.py k4b-mini 02:29:24
+warm after 1
+slant -60 +30 1 dictus True start line 3 col 13 -> end ('3', '5') path [('3', '12'), ('3', '11'), ('3', '10'), ('3', '9'), ('3', '8'), ('3', '7'), ('3', '6'), ('3', '5')] 
+slant -60 +30 2 dictus True start line 3 col 13 -> end ('3', '5') path [('3', '12'), ('3', '11'), ('3', '10'), ('3', '9'), ('3', '8'), ('3', '7'), ('3', '6'), ('3', '5')] 
+slant -60 +30 3 dictus True start line 3 col 13 -> end ('3', '5') path [('3', '12'), ('3', '11'), ('3', '10'), ('3', '9'), ('3', '8'), ('3', '7'), ('3', '6'), ('3', '5')] 
+straight down +30 1 dictus True start line 3 col 13 -> end ('4', '13') path [('4', '0'), ('4', '13')] 
+straight down +30 2 dictus True start line 3 col 13 -> end ('4', '13') path [('4', '0'), ('4', '13')] 
+straight down +30 3 dictus True start line 3 col 13 -> end ('4', '13') path [('4', '0'), ('4', '13')] 
+straight left -60 1 dictus True start line 3 col 13 -> end ('3', '5') path [('3', '12'), ('3', '11'), ('3', '10'), ('3', '9'), ('3', '8'), ('3', '7'), ('3', '6'), ('3', '5')] 
+straight left -60 2 dictus True start line 3 col 13 -> end ('3', '5') path [('3', '12'), ('3', '11'), ('3', '10'), ('3', '9'), ('3', '8'), ('3', '7'), ('3', '6'), ('3', '5')] 
+straight left -60 3 dictus True start line 3 col 13 -> end ('3', '5') path [('3', '12'), ('3', '11'), ('3', '10'), ('3', '9'), ('3', '8'), ('3', '7'), ('3', '6'), ('3', '5')] 
+took 178 s
+released 02:31:27
+taken 02:31:27
+30 Gi free
+--- dock.py k4b-pro13 02:31:27
+tatus=4294967295, isTerminal=YES, Elapsed=00:04.
+	Finished
+floating, globe {'y': 1269.675807537219, 'height': 46.43269639978871, 'x': 37.713775697741696, 'width': 46.13388873684799}
+docked {'x': 0, 'y': 900, 'height': 476, 'width': 1032}
+--- float13.py k4b-pro13 h 02:33:20
+start {'width': 1032, 'height': 476, 'y': 900, 'x': 0} system globe None apple False
+to Apple True
+globe {'y': 1165.675807537219, 'height': 46.43269639978871, 'x': 363.7137756977417, 'width': 46.13388873684801}
+1b-dictus-floating dictus None | field 'Rechercher ou saisir un site'
+  tapped 'salut' field 'Rechercher ou saisir un site' -> 'salut' dictus False
+1d-docked-again dictus None | field 'salut'
+globe None
+crash reports [] log lines 1 ['2026-12-25 02:35:24.913 Df log[84066:0] [com.apple.log:] log run noninteractively, parent: 83037 (launchd_sim), args: \'log\' \'show\' \'--style\' \'compact\' \'--start\' \'2026-12-25 02:33:23\' \'--predicate\' \'(eventMessage CONTAINS "DictusKeyboard" OR process == "DictusKeyboard") AND (eventMessage CONTAINS "SIGABRT" OR ev']
+took 238 s
+released 02:35:29
+taken 02:35:29
+30 Gi free
+--- resume.py k4b-iphone S/app-dev/DictusApp.app 02:35:29
+tatus=4294967295, isTerminal=YES, Elapsed=00:08.
+	Finished
+install 0 
+install 0 
+tatus=4294967295, isTerminal=YES, Elapsed=00:04.
+	Finished
+ready
+--- phone.py 02:36:37
+never warm
+before portrait False
+{'y': 514, 'width': 402, 'x': 0, 'height': 360}
+image 1206x2622 px, scale 3.0, scanned y 574.0-872.0 pt, 5 bands
+row 1: y 591.0-634.0 h 43.0 | 10 keys, first x 6.7, last end 395.3
+   widths: 33.3 33.7 33.7 33.7 33.7 33.7 33.7 33.7 33.7 33.3
+   gaps:   6.0 6.0 5.7 6.0 5.7 6.0 5.7 6.0 5.7
+row 2: y 645.3-688.3 h 43.0 | 10 keys, first x 6.7, last end 395.3
+   widths: 33.3 33.7 33.7 33.7 33.7 33.7 33.7 33.7 33.7 33.3
+   gaps:   6.0 6.0 5.7 6.0 5.7 6.0 5.7 6.0 5.7
+row 3: y 699.3-742.3 h 43.0 | 9 keys, first x 6.7, last end 395.7
+   widths: 53.0 33.7 33.7 33.7 33.7 33.7 33.7 33.7 53.3
+   gaps:   6.0 6.0 5.7 6.0 5.7 6.0 5.7 6.0
+row 4: y 753.3-796.3 h 43.0 | 4 keys, first x 6.7, last end 395.7
+   widths: 43.3 43.3 211.3 73.0
+   gaps:   6.0 6.0 6.0
+row 5: y 828.3-872.3 h 44.0 | 1 keys, first x 11.7, last end 390.3
+   widths: 378.7
+   gaps:   
+
+
+before landscape False
+{'height': 247, 'y': 155, 'width': 724, 'x': 75}
+image 2622x1206 px, scale 3.0, scanned y 215.0-400.0 pt, 4 bands
+row 1: y 244.7-272.0 h 27.3 | 10 keys, first x 79.0, last end 795.0
+   widths: 66.3 66.3 66.3 66.3 66.3 66.3 66.3 66.3 66.3 66.3
+   gaps:   6.0 5.7 6.0 5.7 6.0 6.0 5.7 6.0 5.7
+row 2: y 280.0-307.3 h 27.3 | 10 keys, first x 79.0, last end 795.0
+   widths: 66.3 66.3 66.3 66.3 66.3 66.3 66.3 66.3 66.3 66.3
+   gaps:   6.0 5.7 6.0 5.7 6.0 6.0 5.7 6.0 5.7
+row 3: y 315.3-342.7 h 27.3 | 9 keys, first x 79.0, last end 795.0
+   widths: 102.3 66.3 66.3 66.3 66.3 66.3 66.3 66.3 102.3
+   gaps:   6.0 6.0 5.7 6.0 5.7 6.0 6.0 5.7
+row 4: y 350.7-378.0 h 27.3 | 4 keys, first x 79.0, last end 795.0
+   widths: 84.3 84.3 391.0 138.3
+   gaps:   6.0 6.0 6.0
+
+
+install 0 
+never warm
+after portrait False
+{'y': 514, 'width': 402, 'x': 0, 'height': 360}
+image 1206x2622 px, scale 3.0, scanned y 574.0-872.0 pt, 5 bands
+row 1: y 591.0-634.0 h 43.0 | 10 keys, first x 6.7, last end 395.3
+   widths: 33.3 33.7 33.7 33.7 33.7 33.7 33.7 33.7 33.7 33.3
+   gaps:   6.0 6.0 5.7 6.0 5.7 6.0 5.7 6.0 5.7
+row 2: y 645.3-688.3 h 43.0 | 10 keys, first x 6.7, last end 395.3
+   widths: 33.3 33.7 33.7 33.7 33.7 33.7 33.7 33.7 33.7 33.3
+   gaps:   6.0 6.0 5.7 6.0 5.7 6.0 5.7 6.0 5.7
+row 3: y 699.3-742.3 h 43.0 | 9 keys, first x 6.7, last end 395.7
+   widths: 53.0 33.7 33.7 33.7 33.7 33.7 33.7 33.7 53.3
+   gaps:   6.0 6.0 5.7 6.0 5.7 6.0 5.7 6.0
+row 4: y 753.3-796.3 h 43.0 | 4 keys, first x 6.7, last end 395.7
+   widths: 43.3 43.3 211.3 73.0
+   gaps:   6.0 6.0 6.0
+row 5: y 828.3-872.3 h 44.0 | 1 keys, first x 11.7, last end 390.3
+   widths: 378.7
+   gaps:   
+
+
+after landscape False
+{'x': 75, 'height': 247, 'width': 724, 'y': 155}
+image 2622x1206 px, scale 3.0, scanned y 215.0-400.0 pt, 4 bands
+row 1: y 244.7-272.0 h 27.3 | 10 keys, first x 79.0, last end 795.0
+   widths: 66.3 66.3 66.3 66.3 66.3 66.3 66.3 66.3 66.3 66.3
+   gaps:   6.0 5.7 6.0 5.7 6.0 6.0 5.7 6.0 5.7
+row 2: y 280.0-307.3 h 27.3 | 10 keys, first x 79.0, last end 795.0
+   widths: 66.3 66.3 66.3 66.3 66.3 66.3 66.3 66.3 66.3 66.3
+   gaps:   6.0 5.7 6.0 5.7 6.0 6.0 5.7 6.0 5.7
+row 3: y 315.3-342.7 h 27.3 | 9 keys, first x 79.0, last end 795.0
+   widths: 102.3 66.3 66.3 66.3 66.3 66.3 66.3 66.3 102.3
+   gaps:   6.0 6.0 5.7 6.0 5.7 6.0 6.0 5.7
+row 4: y 350.7-378.0 h 27.3 | 4 keys, first x 79.0, last end 795.0
+   widths: 84.3 84.3 391.0 138.3
+   gaps:   6.0 6.0 6.0
+
+
+took 956 s
+released 02:51:28
+
+[exited with code 0]

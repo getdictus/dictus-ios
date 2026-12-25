@@ -1,0 +1,34 @@
+taken 03:20:59
+32 Gi free
+--- dock.py k4b-pro13 03:20:59
+tatus=4294967295, isTerminal=YES, Elapsed=00:07.
+	Finished
+floating, globe {'y': 1165.675807537219, 'x': 363.7137756977417, 'width': 46.13388873684801, 'height': 46.43269639978871}
+floating, globe {'width': 46.13388873684799, 'y': 1269.675807537219, 'x': 37.713775697741696, 'height': 46.43269639978871}
+docked {'x': 0, 'height': 476, 'width': 1032, 'y': 900}
+--- float13.py k4b-pro13 n 03:24:04
+start {'y': 900, 'width': 1032, 'x': 0, 'height': 476} system globe None apple False
+to Apple True
+globe {'width': 46.13388873684801, 'height': 46.43269639978871, 'y': 1165.675807537219, 'x': 363.7137756977417}
+1b-dictus-floating dictus None | field 'Rechercher ou saisir un site'
+  tapped 'salut' field 'Rechercher ou saisir un site' -> 'salut' dictus False
+  to Apple floating True
+  Apple docked {'x': 0, 'y': 973, 'height': 403, 'width': 1032}
+  to Dictus docked True
+1d-docked-again dictus {'x': 0, 'width': 1032, 'height': 476, 'y': 900} | field 'salut'
+  rows [(1063.0, 14), (1128.0, 15), (1193.0, 14), (1258.0, 13), (1324.0, 7), (1363.75, 1)]
+  é, a, e and « , » -> 'salut' -> 'salutéae,'
+globe {'height': 46.43269639978871, 'y': 1165.675807537219, 'x': 363.7137756977417, 'width': 46.13388873684801}
+2b-dictus-floating dictus None | field 'salutéae,'
+  tapped 'salut' field 'salutéae,' -> 'salutéae,salut' dictus False
+  to Apple floating True
+  Apple docked {'x': 0, 'width': 1032, 'height': 403, 'y': 973}
+  to Dictus docked True
+2d-docked-again dictus {'x': 0, 'y': 900, 'width': 1032, 'height': 476} | field 'salutéae,salut'
+  rows [(1063.0, 14), (1128.0, 15), (1193.0, 14), (1258.0, 13), (1324.0, 7), (1363.75, 1)]
+  é, a, e and « , » -> 'salutéae,salut' -> 'salutéae,salutéae,'
+crash reports [] log lines 1 ['2026-12-25 03:27:06.637 Df log[4615:0] [com.apple.log:] log run noninteractively, parent: 2721 (launchd_sim), args: \'log\' \'show\' \'--style\' \'compact\' \'--start\' \'2026-12-25 03:24:04\' \'--predicate\' \'(eventMessage CONTAINS "DictusKeyboard" OR process == "DictusKeyboard") AND (eventMessage CONTAINS "SIGABRT" OR eve']
+took 368 s
+released 03:27:08
+
+[exited with code 0]

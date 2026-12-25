@@ -1,0 +1,110 @@
+	 Executed 5445 tests, with 9 tests skipped and 0 failures (0 unexpected) in 102.227 (102.593) seconds
+	 Executed 5445 tests, with 9 tests skipped and 0 failures (0 unexpected) in 102.227 (102.595) seconds
+taken 01:10:46
+29 Gi free
+--- boot.py k4b-pro13 S/app-k4b/DictusApp.app 01:10:46
+tatus=4294967295, isTerminal=YES, Elapsed=00:06.
+	Finished
+install 0 
+install 0 
+warm after 1
+--- run4b.py k4b-pro13 13 portrait f all 01:11:29
+== f 13 portrait inputView {'y': 900, 'height': 476, 'width': 1032, 'x': 0} grid 349
+  de : 'Bonjour tout le monde '
+  tab: 'Bonjour tout le monde \t'
+  caps on: a z e r: 'Bonjour tout le monde \tAZER'
+  caps, space, q (stays on): 'Bonjour tout le monde \tAZER Q'
+  caps, tab, w: 'Bonjour tout le monde \tAZER Q\tW'
+  caps after .?123 and back, s: 'Bonjour tout le monde \tAZER Q\tWs'
+  caps on, q, caps off (second tap), q: 'Bonjour tout le monde \tAZER Q\tWsQq'
+--- behave.py k4b-pro13 13 portrait f 01:13:16
+== f 13 portrait inputView {'height': 476, 'width': 1032, 'y': 900, 'x': 0} grid 349
+  é by tap: 'Bonjour tout le moné'
+  shift é -> 2: 'Bonjour tout le moné2'
+  flick é -> 2: 'Bonjour tout le moné22'
+  slide é sideways -> ": 'Bonjour tout le moné22"'
+  letters after: 'Bonjour tout le moné22" '
+  tap ,: 'Bonjour tout le moné22" ,'
+  flick down ,: 'Bonjour tout le moné22" ,?'
+  slide right from ,: 'Bonjour tout le moné22" ,?;'
+  slide left from ,: 'Bonjour tout le moné22" ,?;n'
+  hold - ->: 'Bonjour tout le moné22" ,?;n ·'
+  return: 'Bonjour tout le moné22" ,?;n ·\n'
+  bonjo(i/u)r + space: 'Bonjour tout le moné22" ,?;n ·\nBonjour '
+  swipe bonjour: 'Bonjour tout le moné22" ,?;n ·\nBonjour bonjour'
+  swipe maison: 'Bonjour tout le moné22" ,?;n ·\nBonjour bonjour maison'
+  swipe demain: 'Bonjour tout le moné22" ,?;n ·\nBonjour bonjour maison demain'
+--- turn.py k4b-pro13 left 01:14:56
+
+--- run4b.py k4b-pro13 13 landscape f all 01:15:00
+== f 13 landscape inputView {'y': 461, 'width': 1376, 'x': 0, 'height': 571} grid 444
+  de : 'Bonjour tout le monde '
+  tab: 'Bonjour tout le monde \t'
+  caps on: a z e r: 'Bonjour tout le monde \tAZER'
+  caps, space, q (stays on): 'Bonjour tout le monde \tAZER Q'
+  caps, tab, w: 'Bonjour tout le monde \tAZER Q\tW'
+  caps after .?123 and back, s: 'Bonjour tout le monde \tAZER Q\tWs'
+  caps on, q, caps off (second tap), q: 'Bonjour tout le monde \tAZER Q\tWsQq'
+--- behave.py k4b-pro13 13 landscape f 01:15:37
+== f 13 landscape inputView {'height': 571, 'width': 1376, 'x': 0, 'y': 461} grid 444
+  é by tap: 'Bonjour tout le moné'
+  shift é -> 2: 'Bonjour tout le moné2'
+  flick é -> 2: 'Bonjour tout le moné22'
+  slide é sideways -> ": 'Bonjour tout le moné22"'
+  letters after: 'Bonjour tout le moné22" '
+  tap ,: 'Bonjour tout le moné22" ,'
+  flick down ,: 'Bonjour tout le moné22" ,?'
+  slide right from ,: 'Bonjour tout le moné22" ,?;'
+  slide left from ,: 'Bonjour tout le moné22" ,?;n'
+  hold - ->: 'Bonjour tout le moné22" ,?;n ·'
+  return: 'Bonjour tout le moné22" ,?;n ·\n'
+  bonjo(i/u)r + space: 'Bonjour tout le moné22" ,?;n ·\nBonjour '
+  swipe bonjour: 'Bonjour tout le moné22" ,?;n ·\nBonjour bonjour'
+  swipe maison: 'Bonjour tout le moné22" ,?;n ·\nBonjour bonjour maison'
+  swipe demain: 'Bonjour tout le moné22" ,?;n ·\nBonjour bonjour maison demain'
+--- turn.py k4b-pro13 right 01:16:20
+
+--- heights.py k4b-pro13 f 01:16:24
+open (900, 476, 1032) ['size=thirteenInch orientation=portrait rows=5 grid=349.0 total=401.0'] ['WillHide 0,1376,1032x0', 'DidChangeFrame 0,1376,1032x0', 'DidHide 0,1376,1032x0', 'WillShow 0,1301,1032x75', 'DidChangeFrame 0,1301,1032x75', 'DidShow 0,1301,1032x75', 'WillShow 0,1301,1032x75', 'DidChangeFrame 0,1301,1032x75', 'DidShow 0,1301,1032x75', 'WillShow 0,1301,1032x75', 'DidChangeFrame 0,1301,1032x75', 'DidShow 0,1301,1032x75', 'WillShow 0,976,1032x400', 'DidChangeFrame 0,976,1032x400', 'DidShow 0,976,1032x400', 'WillShow 0,900,1032x476', 'DidChangeFrame 0,900,1032x476', 'DidShow 0,900,1032x476']
+portrait before / recording / after (900, 476, 1032) (900, 476, 1032) (900, 476, 1032) SAME NO PANEL keyboard events []
+
+turned to landscape (478, 554, 1376) ['size=thirteenInch orientation=landscape rows=5 grid=444.0 total=496.0'] ['WillHide 0,1376,1032x0', 'DidChangeFrame 0,1376,1032x0', 'DidHide 0,1376,1032x0', 'WillShow 0,556,1032x476', 'DidChangeFrame 0,556,1032x476', 'DidShow 0,556,1032x476', 'WillShow 0,556,1376x476', 'DidChangeFrame 0,556,1376x476', 'DidShow 0,556,1376x476', 'WillShow 0,556,1376x476', 'DidChangeFrame 0,556,1376x476', 'DidShow 0,556,1376x476', 'WillShow 0,461,1376x571', 'DidChangeFrame 0,461,1376x571', 'DidShow 0,461,1376x571']
+landscape before / recording / after (478, 554, 1376) (478, 554, 1376) (478, 554, 1376) SAME NO PANEL keyboard events []
+
+turned to portrait again (917, 459, 1032) ['size=thirteenInch orientation=portrait rows=5 grid=349.0 total=401.0'] ['WillHide 0,774,1032x0', 'DidChangeFrame 0,774,1032x0', 'DidHide 0,774,1032x0', 'WillShow 0,604,1032x428', 'DidChangeFrame 0,604,1032x428', 'DidShow 0,604,1032x428', 'WillShow 0,805,1032x571', 'DidChangeFrame 0,805,1032x571', 'DidShow 0,805,1032x571', 'WillShow 0,900,1032x476', 'DidChangeFrame 0,900,1032x476', 'DidShow 0,900,1032x476']
+portrait again before / recording / after (917, 459, 1032) (917, 459, 1032) (917, 459, 1032) SAME NO PANEL keyboard events []
+--- lang.py k4b-pro13 13 en portrait 01:18:48
+== en 13 portrait inputView {'y': 900, 'x': 0, 'height': 476, 'width': 1032} grid 349
+  number row 1 0 -: 'Bonjour tout le mon10-'
+  tab a: 'Bonjour tout le mon10-\ta'
+  flick ,: 'Bonjour tout le mon10-\ta<'
+  hold - ->: 'Bonjour tout le mon10-\ta<·'
+--- lang.py k4b-pro13 13 fr portrait 01:19:20
+--- lang.py k4b-pro13 13 de portrait 01:19:23
+== de 13 portrait inputView {'width': 1032, 'height': 476, 'x': 0, 'y': 900} grid 349
+  number row 1 0 -: 'Bonjour tout le mon10-'
+  tab a: 'Bonjour tout le mon10-\ta'
+  flick ,: 'Bonjour tout le mon10-\ta;'
+  hold - ->: 'Bonjour tout le mon10-\ta;·'
+--- lang.py k4b-pro13 13 fr portrait 01:19:52
+--- field.py k4b-pro13 13 portrait f 01:19:54
+== f 13 portrait inputView {'height': 476, 'x': 0, 'width': 1032, 'y': 900} grid 349
+  à at start: 'À'
+  then a: 'Àa'
+  shift off, shift on, « , »/é key: ''
+    ->: '2'
+  tab at start, a: '\ta'
+  url: « . » key: 'Bonjour tout le mon.'
+--- float13.py k4b-pro13 f 01:20:48
+start {'x': 0, 'height': 476, 'y': 900, 'width': 1032} system globe None apple False
+to Apple True
+globe {'height': 46.43269639978871, 'width': 46.13388873684801, 'y': 1165.675807537219, 'x': 363.7137756977417}
+1b-dictus-floating dictus None | field 'Rechercher ou saisir un site'
+  tapped 'salut' field 'Rechercher ou saisir un site' -> 'g' dictus False
+1d-docked-again dictus None | field 'g'
+globe None
+crash reports [] log lines 1 ['2026-12-25 01:22:20.923 Df log[46928:0] [com.apple.log:] log run noninteractively, parent: 40942 (launchd_sim), args: \'log\' \'show\' \'--style\' \'compact\' \'--start\' \'2026-12-25 01:20:49\' \'--predicate\' \'(eventMessage CONTAINS "DictusKeyboard" OR process == "DictusKeyboard") AND (eventMessage CONTAINS "SIGABRT" OR ev']
+took 695 s
+released 01:22:25
+
+[exited with code 0]

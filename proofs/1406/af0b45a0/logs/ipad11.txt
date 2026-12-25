@@ -1,0 +1,73 @@
+taken 01:29:27
+29 Gi free
+--- start.py k4b-air11 iPad-Air-11-inch-M4 S/app-k4b/DictusApp.app 01:29:29
+tatus=4294967295, isTerminal=YES, Elapsed=01:19.
+	Finished
+install 0 
+install 0 
+tatus=4294967295, isTerminal=YES, Elapsed=00:04.
+	Finished
+--- boot.py k4b-air11 - 01:32:03
+-92AB-7117FD485F48).
+Device already booted, nothing to do.
+install 0 
+warm after 1
+--- run4b.py k4b-air11 11 portrait f all 01:33:35
+== f 11 portrait inputView {'y': 769, 'x': 0, 'width': 820, 'height': 411} grid 284
+  de : 'Bonjour tout le monde '
+  tab: 'Bonjour tout le monde \t'
+  caps on: a z e r: 'Bonjour tout le monde \tAZER'
+  caps, space, q (stays on): 'Bonjour tout le monde \tAZER Q'
+  caps, tab, w: 'Bonjour tout le monde \tAZER Q\tW'
+  caps after .?123 and back, s: 'Bonjour tout le monde \tAZER Q\tWs'
+  caps on, q, caps off (second tap), q: 'Bonjour tout le monde \tAZER Q\tWsQq'
+--- behave.py k4b-air11 11 portrait f 01:34:14
+== f 11 portrait inputView {'x': 0, 'height': 411, 'width': 820, 'y': 769} grid 284
+  tap ,: 'Bonjour tout le mon,'
+  flick down ,: 'Bonjour tout le mon,?'
+  slide right from ,: 'Bonjour tout le mon,?.'
+  slide left from ,: "Bonjour tout le mon,?.'"
+  hold - ->: "Bonjour tout le mon,?.' ·"
+  return: "Bonjour tout le mon,?.' ·\n"
+  bonjo(i/u)r + space: "Bonjour tout le mon,?.' ·\nBonjour "
+  swipe bonjour: "Bonjour tout le mon,?.' ·\nBonjour bonjour"
+  swipe maison: "Bonjour tout le mon,?.' ·\nBonjour bonjour maison"
+  swipe demain: "Bonjour tout le mon,?.' ·\nBonjour bonjour maison demain"
+--- turn.py k4b-air11 left 01:34:48
+
+--- run4b.py k4b-air11 11 landscape f all 01:34:52
+== f 11 landscape inputView {'width': 1180, 'x': 0, 'height': 495, 'y': 325} grid 368.2
+  de : 'Bonjour tout le monde '
+  tab: 'Bonjour tout le monde \t'
+  caps on: a z e r: 'Bonjour tout le monde \tAZER'
+  caps, space, q (stays on): 'Bonjour tout le monde \tAZER Q'
+  caps, tab, w: 'Bonjour tout le monde \tAZER Q\tW'
+  caps after .?123 and back, s: 'Bonjour tout le monde \tAZER Q\tWs'
+  caps on, q, caps off (second tap), q: 'Bonjour tout le monde \tAZER Q\tWsQq'
+--- behave.py k4b-air11 11 landscape f 01:35:30
+== f 11 landscape inputView {'width': 1180, 'x': 0, 'height': 495, 'y': 325} grid 368.2
+  tap ,: 'Bonjour tout le mon,'
+  flick down ,: 'Bonjour tout le mon,?'
+  slide right from ,: 'Bonjour tout le mon,?.'
+  slide left from ,: "Bonjour tout le mon,?.'"
+  hold - ->: "Bonjour tout le mon,?.' ·"
+  return: "Bonjour tout le mon,?.' ·\n"
+  bonjo(i/u)r + space: "Bonjour tout le mon,?.' ·\nBonjour "
+  swipe bonjour: "Bonjour tout le mon,?.' ·\nBonjour bonjour"
+  swipe maison: "Bonjour tout le mon,?.' ·\nBonjour bonjour maison"
+  swipe demain: "Bonjour tout le mon,?.' ·\nBonjour bonjour maison demain"
+--- turn.py k4b-air11 right 01:36:06
+
+--- heights.py k4b-air11 f 01:36:10
+open (769, 411, 820) ['size=elevenInch orientation=portrait rows=4 grid=284.0 total=336.0'] ['WillHide 0,1180,820x0', 'DidChangeFrame 0,1180,820x0', 'DidHide 0,1180,820x0', 'WillShow 0,1105,820x75', 'DidChangeFrame 0,1105,820x75', 'DidShow 0,1105,820x75', 'WillShow 0,1105,820x75', 'DidChangeFrame 0,1105,820x75', 'DidShow 0,1105,820x75', 'WillShow 0,1105,820x75', 'DidChangeFrame 0,1105,820x75', 'DidShow 0,1105,820x75', 'WillShow 0,850,820x330', 'DidChangeFrame 0,850,820x330', 'DidShow 0,850,820x330', 'WillShow 0,769,820x411', 'DidChangeFrame 0,769,820x411', 'DidShow 0,769,820x411']
+portrait before / recording / after (769, 411, 820) (769, 411, 820) (769, 411, 820) SAME panel seen keyboard events []
+
+turned to landscape (342, 478, 1180) ['size=elevenInch orientation=landscape rows=4 grid=368.2 total=420.2'] ['WillHide 0,820,570x0', 'DidChangeFrame 0,820,570x0', 'DidHide 0,820,570x0', 'WillShow 0,284,570x286', 'DidChangeFrame 0,284,570x286', 'DidShow 0,284,570x286', 'WillShow 0,409,1180x411', 'DidChangeFrame 0,409,1180x411', 'DidShow 0,409,1180x411', 'WillShow 0,409,1180x411', 'DidChangeFrame 0,409,1180x411', 'DidShow 0,409,1180x411', 'WillShow 0,409,1180x411', 'DidChangeFrame 0,409,1180x411', 'DidShow 0,409,1180x411', 'WillShow 0,325,1180x495', 'DidChangeFrame 0,325,1180x495', 'DidShow 0,325,1180x495']
+landscape before / recording / after (342, 478, 1180) (342, 478, 1180) (342, 478, 1180) SAME panel seen keyboard events []
+
+turned to portrait again (786, 394, 820) ['size=elevenInch orientation=portrait rows=4 grid=284.0 total=336.0'] ['WillHide 0,570,820x0', 'DidChangeFrame 0,570,820x0', 'DidHide 0,570,820x0', 'WillShow 0,476,820x344', 'DidChangeFrame 0,476,820x344', 'DidShow 0,476,820x344', 'WillShow 0,685,820x495', 'DidChangeFrame 0,685,820x495', 'DidShow 0,685,820x495', 'WillShow 0,769,820x411', 'DidChangeFrame 0,769,820x411', 'DidShow 0,769,820x411']
+portrait again before / recording / after (786, 394, 820) (786, 394, 820) (786, 394, 820) SAME panel seen keyboard events []
+took 467 s
+released 01:37:16
+
+[exited with code 0]

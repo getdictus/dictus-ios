@@ -1,0 +1,42 @@
+taken 03:04:53
+32 Gi free
+--- dock.py k4b-pro13 03:04:53
+tatus=4294967295, isTerminal=YES, Elapsed=00:07.
+	Finished
+floating, globe {'x': 37.713775697741696, 'height': 46.43269639978871, 'y': 1269.675807537219, 'width': 46.13388873684799}
+docked {'y': 900, 'x': 0, 'width': 1032, 'height': 476}
+--- dock.py k4b-pro13 03:06:54
+-82FA-6C5638469EDA).
+Device already booted, nothing to do.
+docked {'width': 1032, 'x': 0, 'height': 411, 'y': 965}
+--- dockab.py k4b-pro13 app-dev 03:07:44
+  0-start: inputView (0, 965, 1032, 411) globe None apple False
+  menu Fran True
+  1-apple-floating: inputView None globe (387, 1189) apple True
+  2-apple-dropped: inputView (0, 973, 1032, 403) globe (48, 1326) apple True
+  3-apple-floating-again: inputView None globe (387, 1189) apple True
+  menu Dictus True
+  4-dictus-floating: inputView None globe (387, 1189) apple True
+  5-dictus-dropped-2s: inputView None globe (38, 1363) apple True
+  6-dictus-dropped-5s: inputView None globe (38, 1363) apple True
+  7-dictus-refocused: inputView None globe None apple False
+--- dock.py k4b-pro13 03:09:05
+-82FA-6C5638469EDA).
+Device already booted, nothing to do.
+floating, globe {'x': 37.713775697741696, 'width': 46.13388873684799, 'y': 1269.675807537219, 'height': 46.43269639978871}
+docked {'width': 1032, 'y': 900, 'height': 476, 'x': 0}
+--- dockab.py k4b-pro13 app-k4b 03:10:28
+  0-start: inputView (0, 900, 1032, 476) globe None apple False
+  menu Fran True
+  1-apple-floating: inputView None globe (387, 1189) apple True
+  2-apple-dropped: inputView (0, 973, 1032, 403) globe (48, 1326) apple True
+  3-apple-floating-again: inputView None globe (387, 1189) apple True
+  menu Dictus True
+  4-dictus-floating: inputView None globe (387, 1189) apple True
+  5-dictus-dropped-2s: inputView None globe (38, 1363) apple True
+  6-dictus-dropped-5s: inputView None globe (38, 1363) apple True
+  7-dictus-refocused: inputView None globe None apple False
+took 435 s
+released 03:12:10
+
+[exited with code 0]
