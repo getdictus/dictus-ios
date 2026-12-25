@@ -37,6 +37,10 @@ struct VoiceNoteCardView: View {
     /// Intelligence on, cards the user has not swiped to.
     let isActive: Bool
 
+    /// Whether this card is the detail column of the iPad's History (#1347): texts at title
+    /// size and reading width, copy and share in that column's toolbar instead of each block.
+    var isInColumn = false
+
     @EnvironmentObject private var history: TranscriptionHistoryStore
     @ObservedObject private var queueStore = VoiceNoteQueueStore.shared
     @ObservedObject private var processor = VoiceNoteProcessor.shared
@@ -141,7 +145,9 @@ struct VoiceNoteCardView: View {
                     missing
                 }
             }
+            .frame(maxWidth: isInColumn ? AdaptiveLayout.readableContentWidth : nil, alignment: .leading)
             .padding()
+            .frame(maxWidth: isInColumn ? .infinity : nil)
         }
         .task(id: activationKey) { await activate() }
         .sheet(item: $vocabularySubject) { subject in
@@ -224,7 +230,7 @@ struct VoiceNoteCardView: View {
     @ViewBuilder
     private func summarySection(_ content: Content) -> some View {
         if let summary = content.summary {
-            textBlock(title: Text(modeTitle(content.summaryModeIdentifier)), text: summary, target: "summary")
+            textBlock(title: Text(Self.modeTitle(content.summaryModeIdentifier)), text: summary, target: "summary")
         } else if summaryState != .declined,
                   let mode = VoiceNoteSettings.load().mode.smartMode,
                   mode.runs(onInputOfLength: content.transcript.count) {
@@ -233,7 +239,7 @@ struct VoiceNoteCardView: View {
             // is the mode's answer since #650, not a voice note constant: a short
             // `Résumé` hides this card, a short `→ EN` translates.
             VStack(alignment: .leading, spacing: 8) {
-                Text(modeTitle(mode.id))
+                Text(Self.modeTitle(mode.id))
                     .font(.dictusSubheading)
                 summaryPlaceholder(content)
             }
@@ -337,7 +343,8 @@ struct VoiceNoteCardView: View {
         .dictusGlass()
     }
 
-    /// One titled block of text with its copy and share buttons.
+    /// One titled block of text with its copy and share buttons, which the iPad's History
+    /// column has in its toolbar instead.
     ///
     /// `offersVocabulary` is true for the transcript only (#723). The transcript is
     /// what the engine wrote, so a word misheard there is a variant worth teaching
@@ -349,33 +356,19 @@ struct VoiceNoteCardView: View {
             HStack {
                 title.font(.dictusSubheading)
                 Spacer()
-                Button {
-                    UIPasteboard.general.string = text
-                    HapticFeedback.recordingStopped()
-                    copiedTarget = target
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                        if copiedTarget == target { copiedTarget = nil }
-                    }
-                } label: {
-                    Image(systemName: copiedTarget == target ? "checkmark" : "doc.on.doc")
-                        .foregroundColor(.dictusAccent)
+                if !isInColumn {
+                    copyAndShare(text: text, target: target)
                 }
-                .accessibilityLabel(copiedTarget == target ? Text("Copied!") : Text("Copy"))
-                ShareLink(item: text) {
-                    Image(systemName: "square.and.arrow.up")
-                        .foregroundColor(.dictusAccent)
-                }
-                .accessibilityLabel(Text("Share"))
             }
 
             if offersVocabulary {
-                TranscriptTextView(text: text) { variant in
+                TranscriptTextView(text: text, textStyle: isInColumn ? .title3 : .body) { variant in
                     vocabularySubject = .observed(variant: variant)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 Text(text)
-                    .font(.dictusBody)
+                    .font(isInColumn ? .title3 : .dictusBody)
                     .foregroundColor(.primary)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -384,6 +377,27 @@ struct VoiceNoteCardView: View {
         }
         .padding()
         .dictusGlass()
+    }
+
+    @ViewBuilder
+    private func copyAndShare(text: String, target: String) -> some View {
+        Button {
+            UIPasteboard.general.string = text
+            HapticFeedback.recordingStopped()
+            copiedTarget = target
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                if copiedTarget == target { copiedTarget = nil }
+            }
+        } label: {
+            Image(systemName: copiedTarget == target ? "checkmark" : "doc.on.doc")
+                .foregroundColor(.dictusAccent)
+        }
+        .accessibilityLabel(copiedTarget == target ? Text("Copied!") : Text("Copy"))
+        ShareLink(item: text) {
+            Image(systemName: "square.and.arrow.up")
+                .foregroundColor(.dictusAccent)
+        }
+        .accessibilityLabel(Text("Share"))
     }
 
     private var missing: some View {
@@ -399,7 +413,7 @@ struct VoiceNoteCardView: View {
         .frame(maxWidth: .infinity)
     }
 
-    private func modeTitle(_ identifier: String?) -> String {
+    static func modeTitle(_ identifier: String?) -> String {
         // `resolve` rather than `builtIns` since #622, so a note translated "→ PT" is
         // titled "Translate → PT" and not "Summary".
         guard let identifier, let mode = SmartModeCatalogue.resolve(identifier: identifier) else {
