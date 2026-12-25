@@ -5,23 +5,29 @@
 #
 # Waits for the machine-wide lock, runs the command, returns its exit code. The wait is a
 # flock(2) taken with macOS's own /usr/bin/lockf: the kernel wakes the next caller when the
-# holder ends, even by kill -9. Only this script keeps the lock open, so a build server or
-# a simulator that the command leaves behind does not hold it.
+# holder ends, even by kill -9. A build server or a simulator that the command leaves
+# behind does not hold it.
 #
 #   HEAVY_LOCK_FILE        the lock file                      /tmp/dictus-heavy.lock
 #   HEAVY_WAIT_SECS        longest total wait                 1800
 #   HEAVY_LEGACY_LOCK_DIR  the older mkdir lock, see below    /tmp/swipe-xcode.lock
 #
 # Exit codes: the command's own; 75 when the wait ran out (command not started); 64 for a
-# usage error; 73 when the lock cannot be created; 126 or 127 when the command cannot start.
+# usage error; 73 when the lock cannot be written; 126 or 127 when the command cannot start.
 #
 # Nested calls run at once: the command gets HEAVY_LOCK_HELD, which counts only while the
 # lock is really held under that same value. A stale one takes the lock like any caller.
 #
+# The command runs in its own process group, which gets HUP, INT, QUIT and TERM. After such a
+# signal the lock is kept until the whole group has ended; nothing is killed by force. The
+# command can read its standard input but not /dev/tty (no sudo password). It survives a
+# kill -9 of this script: the next caller then waits for it.
+#
 # Transition: older sessions still take /tmp/swipe-xcode.lock with mkdir. This script takes
-# it too, after its own lock, and removes it at the end. It never removes one that it did
-# not make. mkdir has no wake-up, so that wait alone is a one-second poll. A session that
-# made the directory by hand sets HEAVY_LEGACY_LOCK_DIR= (empty) or it waits for itself.
+# it too, after its own lock, as a symbolic link: mkdir fails on it, and the link is made and
+# removed in one step with its owner's name in it. It never removes a lock that it did not
+# make. mkdir has no wake-up, so that wait alone is a one-second poll. A session that made
+# the directory by hand sets HEAVY_LEGACY_LOCK_DIR= (empty) or it waits for itself.
 # Once nobody uses the directory, delete the parts marked "legacy".
 #
 # It does not look at memory or simulators, nor see a build started without a lock.
@@ -62,6 +68,15 @@ holder() {
     echo "a process that has not said its name yet"
   fi
 }
+ours() { [ -n "$token" ] && [ "$token" = "${HEAVY_LOCK_HELD:-}" ]; }
+# Does the recorded command still run? After a signal, its whole group counts.
+alive() {
+  if [ "$cmd_started" = cancelled ]; then
+    kill -0 -- "-$cmd_pid" 2>/dev/null
+  else
+    [ -n "$cmd_started" ] && [ "$(started_at "$cmd_pid")" = "$cmd_started" ]
+  fi
+}
 
 remaining() { echo $((deadline > SECONDS ? deadline - SECONDS : 0)); }
 give_up() {
@@ -86,6 +101,11 @@ stop_waiting() {
 trap 'stop_waiting 129' HUP
 trap 'stop_waiting 130' INT
 trap 'stop_waiting 143' TERM
+run_nested() {
+  exec 9>&-
+  trap - HUP INT TERM
+  exec "$@"
+}
 
 # 1. The lock.
 if ! { exec 9>>"$lock_file"; } 2>/dev/null; then
@@ -94,11 +114,7 @@ if ! { exec 9>>"$lock_file"; } 2>/dev/null; then
 fi
 if ! lockf -s -t 0 9; then
   read_record
-  if [ -n "$token" ] && [ "$token" = "${HEAVY_LOCK_HELD:-}" ]; then
-    exec 9>&-
-    trap - HUP INT TERM
-    exec "$@"
-  fi
+  ! ours || run_nested "$@"
   left=$(remaining)
   [ "$left" -gt 0 ] || give_up "$(holder)"
   say "waiting up to ${left}s for $(holder)"
@@ -106,35 +122,32 @@ if ! lockf -s -t 0 9; then
 fi
 
 # 2. A record still there means that the last holder was killed before it could clean up.
-# Its command may have survived it: wait for that too, unless it is what called us.
+# Its command may have survived it. If that is what called us, run inside it and leave its
+# record for the next caller; if not, wait for it.
 read_record
-if [ -n "$cmd_pid" ] && [ "$token" != "${HEAVY_LOCK_HELD:-}" ]; then
-  told=""
-  while [ -n "$cmd_started" ] && [ "$(started_at "$cmd_pid")" = "$cmd_started" ]; do
-    [ "$(remaining)" -gt 0 ] || give_up "$(holder): its heavy.sh was killed, pid $cmd_pid still runs"
-    [ -n "$told" ] || say "waiting for pid $cmd_pid, left running by a killed heavy.sh: $(holder)"
-    told=1
-    run_helper sleep 1 9>&-
-  done
-fi
+told=""
+while alive; do
+  ! ours || run_nested "$@"
+  [ "$(remaining)" -gt 0 ] || give_up "$(holder): its heavy.sh was killed, pid $cmd_pid still runs"
+  [ -n "$told" ] || say "waiting for pid $cmd_pid, left running by a killed heavy.sh: $(holder)"
+  told=1
+  run_helper sleep 1 9>&-
+done
 
 HEAVY_LOCK_HELD="$$.$(date +%s).$RANDOM"
 export HEAVY_LOCK_HELD
 since=$(date +%s)
-write_record() { # command pid, its start time
-  printf '%s|%s|%s|%s|%s|%s\n' \
-    "$HEAVY_LOCK_HELD" "$1" "$2" "$since" "$label" "$PWD" >"$lock_file"
-}
 label=$(basename -- "$1")
+write_record() { # command pid, its start time or "cancelled"
+  echo "$HEAVY_LOCK_HELD|$1|$2|$since|$label|$PWD" >"$lock_file"
+}
 write_record "" ""
 
-# 3. legacy: the mkdir lock.
+# 3. legacy: the mkdir lock. perl's symlink never writes into an existing directory; ln does.
+legacy_target="heavy.sh:$lock_file:"
 legacy_mine=""
 release() {
-  if [ -n "$legacy_mine" ]; then
-    rm -f "$legacy_dir/heavy.sh"
-    rmdir "$legacy_dir" 2>/dev/null
-  fi
+  [ -z "$legacy_mine" ] || rm -f "$legacy_dir"
   : >"$lock_file"
 }
 trap release EXIT
@@ -142,17 +155,16 @@ legacy_holder() {
   local made
   made=$(stat -f %m "$legacy_dir" 2>/dev/null) || made=$(date +%s)
   echo "$legacy_dir, made at $(date -r "$made" +%T) ($(($(date +%s) - made))s ago):" \
-    "$(cat "$legacy_dir"/* 2>/dev/null | head -1 | tr -cd '[:print:]' | cut -c1-80)"
+    "$(readlink "$legacy_dir" || cat "$legacy_dir"/* 2>/dev/null | head -1 | tr -cd '[:print:]' | cut -c1-80)"
 }
 if [ -n "$legacy_dir" ]; then
   told=""
-  until mkdir "$legacy_dir" 2>/dev/null; do
+  until perl -e 'exit !symlink $ARGV[0], $ARGV[1]' -- "$legacy_target $label in $PWD, pid $$" "$legacy_dir"; do
     # Ours, from a heavy.sh killed under the lock that we now hold: nobody owns it.
-    if [ "$(head -1 "$legacy_dir/heavy.sh" 2>/dev/null)" = "$lock_file" ]; then
-      rm -f "$legacy_dir/heavy.sh"
-      rmdir "$legacy_dir" 2>/dev/null && continue
+    if [[ "$(readlink "$legacy_dir")" == "$legacy_target"* ]]; then
+      rm -f "$legacy_dir" && continue
     fi
-    if [ ! -d "$legacy_dir" ] && [ ! -w "$(dirname "$legacy_dir")" ]; then
+    if [ ! -e "$legacy_dir" ] && [ ! -L "$legacy_dir" ] && [ ! -w "$(dirname "$legacy_dir")" ]; then
       say "cannot create $legacy_dir"
       exit 73
     fi
@@ -163,38 +175,49 @@ if [ -n "$legacy_dir" ]; then
     run_helper sleep 1 9>&-
   done
   legacy_mine=1
-  printf '%s\n%s in %s, pid %s\n' "$lock_file" "$label" "$PWD" "$$" >"$legacy_dir/heavy.sh"
 fi
 
-# 4. The command. A terminal already sends Ctrl-C to it: passing it on would deliver it twice.
-child="" pending="" interrupted=""
-from_terminal() {
-  local pgid tpgid
-  read -r pgid tpgid < <(ps -o pgid=,tpgid= -p $$)
-  [ "$pgid" = "$tpgid" ]
-}
+# 4. The command. perl makes its process group and writes its record, then becomes it. Until
+# then it holds the lock too, so a killed heavy.sh never leaves a command without a record.
+child="" pending="" cancelled="" interrupted=""
 pass_on() {
-  interrupted=1
+  interrupted=1 cancelled=1
   if [ -z "$child" ]; then
     pending=$1
-  elif [ "$1" != INT ] || ! from_terminal; then
-    kill -s "$1" "$child" 2>/dev/null
+    return
   fi
+  # The group exists once perl is ready for signals, a few milliseconds after the fork.
+  until kill -s "$1" -- "-$child" 2>/dev/null; do
+    kill -0 "$child" 2>/dev/null || return
+    sleep 0.05 9>&-
+  done
+  write_record "$child" cancelled
 }
-for signal in HUP INT TERM; do trap "pass_on $signal" "$signal"; done
+for signal in HUP INT QUIT TERM; do trap "pass_on $signal" "$signal"; done
 
-# bash makes a background command ignore Ctrl-C and cannot undo it; perl can.
+# setsid, not setpgrp: a mere background group is stopped when it reads from the terminal.
 # shellcheck disable=SC2016
-perl -e '$SIG{INT} = $SIG{QUIT} = "DEFAULT"; exec { $ARGV[0] } @ARGV;
-  print STDERR "heavy.sh: $ARGV[0]: $!\n"; exit($!{ENOENT} ? 127 : 126)' -- "$@" <&0 9>&- &
+perl -MPOSIX=setsid -e 'my ($rest, $lock) = shift; $SIG{INT} = $SIG{QUIT} = "DEFAULT";
+  sub stop { print STDERR "heavy.sh: $_[0]: $!\n"; exit $_[1] }
+  open($lock, ">>&=", 9) && fcntl($lock, 2, 1) && setsid() > 0 or stop("cannot keep the lock", 73); # close-on-exec
+  chomp(my $start = `LC_ALL=C ps -o lstart= -p $$`);
+  truncate($lock, 0) && syswrite($lock, "$ENV{HEAVY_LOCK_HELD}|$$|$start|$rest\n")
+    or stop("cannot write the lock file", 73);
+  exec { $ARGV[0] } @ARGV; stop($ARGV[0], $!{ENOENT} ? 127 : 126)' \
+  -- "$since|$label|$PWD" "$@" <&0 &
 child=$!
-write_record "$child" "$(started_at "$child")"
-[ -z "$pending" ] || kill -s "$pending" "$child" 2>/dev/null
+[ -z "$pending" ] || pass_on "$pending"
 
 while :; do
   interrupted=""
   wait "$child" 2>/dev/null
   rc=$?
   [ -n "$interrupted" ] || break
+done
+told=""
+while [ -n "$cancelled" ] && kill -0 -- "-$child" 2>/dev/null; do
+  [ -n "$told" ] || say "stopped, but process group $child still has workers: keeping the lock until they end"
+  told=1
+  sleep 1 9>&-
 done
 exit "$rc"
