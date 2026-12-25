@@ -1,0 +1,41 @@
+{"key": "a", "x": 35.75, "y": 887.25, "w": 65.5, "upper": false, "typed": ["à"], "blue": [86.2, 813.0, 28.5, 51.0], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic", "screen": 744}
+{"key": "z", "x": 101.0, "y": 887.25, "w": 65, "upper": false, "typed": ["z"], "blue": null, "mode": "fr_FR@sw=AZERTY-French;hw=Automatic", "screen": 744}
+{"key": "e", "x": 166.25, "y": 887.25, "w": 65.5, "upper": false, "typed": ["é"], "blue": [162.8, 813.0, 28.5, 51.0], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic", "screen": 744}
+{"key": "r", "x": 231.5, "y": 887.25, "w": 65, "upper": false, "typed": ["r"], "blue": null, "mode": "fr_FR@sw=AZERTY-French;hw=Automatic", "screen": 744}
+{"key": "t", "x": 296.75, "y": 887.25, "w": 65.5, "upper": false, "typed": ["t"], "blue": null, "mode": "fr_FR@sw=AZERTY-French;hw=Automatic", "screen": 744}
+{"key": "y", "x": 362.0, "y": 887.25, "w": 65, "upper": false, "typed": ["y"], "blue": null, "mode": "fr_FR@sw=AZERTY-French;hw=Automatic", "screen": 744}
+{"key": "u", "x": 427.25, "y": 887.25, "w": 65.5, "upper": false, "typed": ["û"], "blue": [423.8, 813.0, 28.5, 51.0], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic", "screen": 744}
+{"key": "i", "x": 492.5, "y": 887.25, "w": 65, "upper": false, "typed": ["î"], "blue": [488.2, 813.0, 28.5, 51.0], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic", "screen": 744}
+{"key": "o", "x": 557.75, "y": 887.25, "w": 65.5, "upper": false, "typed": ["ô"], "blue": [554.2, 813.0, 28.5, 51.0], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic", "screen": 744}
+{"key": "p", "x": 623.0, "upper": false, "typed": ["p"], "blue": null}
+{"key": "q", "x": 48.75, "upper": false, "typed": ["q"], "blue": null}
+{"key": "s", "x": 114.0, "upper": false, "typed": ["s"], "blue": null}
+{"key": "d", "x": 179.25, "upper": false, "typed": ["d"], "blue": null}
+{"key": "f", "x": 244.5, "upper": false, "typed": ["f"], "blue": null}
+{"key": "g", "x": 309.75, "upper": false, "typed": ["g"], "blue": null}
+{"key": "h", "x": 375.0, "upper": false, "typed": ["h"], "blue": null}
+{"key": "j", "x": 440.25, "upper": false, "typed": ["j"], "blue": null}
+{"key": "k", "x": 505.5, "upper": false, "typed": ["k"], "blue": null}
+{"key": "l", "x": 570.75, "upper": false, "typed": ["l"], "blue": null}
+{"key": "m", "x": 636.0, "upper": false, "typed": ["m"], "blue": null}
+{"key": "w", "x": 104.25, "upper": false, "typed": ["w"], "blue": null}
+{"key": "x", "x": 169.5, "upper": false, "typed": ["x"], "blue": null}
+{"key": "c", "x": 234.75, "upper": false, "typed": ["ç"], "blue": [231.0, 942.0, 27.0, 51.0]}
+{"key": "v", "x": 300.0, "upper": false, "typed": ["v"], "blue": null}
+{"key": "b", "x": 365.25, "upper": false, "typed": ["b"], "blue": null}
+{"key": "n", "x": 430.5, "upper": false, "typed": ["ñ"], "blue": [396.8, 942.0, 28.5, 51.0]}
+{"key": "´", "x": 495.75, "upper": false, "typed": ["'"], "blue": [462.8, 942.0, 28.5, 51.0]}
+{"key": ",", "x": 561.0, "upper": false, "typed": ["-"], "blue": [527.2, 942.0, 28.5, 51.0]}
+{"key": ".", "x": 626.25, "upper": false, "typed": ["\""], "blue": [622.5, 942.0, 27.0, 51.0]}
+{"key": "a", "x": 35.75, "upper": false, "typed": ["à", "à"], "blue": null}
+{"key": "e", "x": 166.25, "upper": false, "typed": ["é", "é"], "blue": null}
+{"key": "u", "x": 427.25, "upper": false, "typed": ["û", "û"], "blue": null}
+{"key": "i", "x": 492.5, "upper": false, "typed": ["î", "î"], "blue": null}
+{"key": "o", "x": 557.75, "upper": false, "typed": ["ô", "ô"], "blue": null}
+{"key": "c", "x": 234.75, "upper": false, "typed": ["ç", "ç"], "blue": null}
+{"key": "n", "x": 430.5, "upper": false, "typed": ["ñ", "ñ"], "blue": null}
+{"key": "´", "x": 495.75, "upper": false, "typed": ["'", "'"], "blue": null}
+{"key": ",", "x": 561.0, "upper": false, "typed": ["-", "-"], "blue": null}
+{"key": ".", "x": 626.25, "upper": false, "typed": ["\"", "\""], "blue": null}
+{"key": "e", "x": 166.25, "upper": true, "typed": ["É", "É", "É"], "blue": [162.8, 813.0, 28.5, 51.0]}
+{"key": "a", "x": 35.75, "upper": true, "typed": ["À", "À", "À"], "blue": [86.2, 813.0, 28.5, 51.0]}

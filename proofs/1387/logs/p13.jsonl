@@ -1,0 +1,16 @@
+{"where": "up", "key": "e", "at": [287.25, 1130.5, 70.5, 65], "typed": ["ê"], "blue": [286.5, 1056.0, 33.0, 51.0], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic"}
+{"where": "up", "key": "a", "at": [145.5, 1130.5, 71, 65], "typed": ["â"], "blue": [144.0, 1056.0, 33.0, 51.0], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic"}
+{"where": "up", "key": "o", "at": [713.0, 1130.5, 71, 65], "typed": ["ô"], "blue": null, "mode": "fr_FR@sw=AZERTY-French;hw=Automatic"}
+{"where": "up", "key": "y", "at": [500.0, 1130.5, 71, 65], "typed": ["y"], "blue": null, "mode": "fr_FR@sw=AZERTY-French;hw=Automatic"}
+{"where": "up", "key": "n", "at": [552.0, 1260.5, 71, 65], "typed": ["ñ"], "blue": [516.0, 1185.8, 33.0, 52.5], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic"}
+{"where": "side", "key": "e", "at": [384.25, 722.0, 94.5, 84], "typed": ["ê"], "blue": [381.9, 638.5, 43.5, 52.5], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic"}
+{"where": "side", "key": "a", "at": [195.0, 722.0, 95, 84], "typed": ["â"], "blue": [192.8, 638.5, 43.5, 52.5], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic"}
+{"where": "side", "key": "o", "at": [952.25, 722.0, 94.5, 84], "typed": ["ô"], "blue": [949.1, 638.5, 43.5, 52.5], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic"}
+{"where": "side", "key": "y", "at": [668.25, 722.0, 94.5, 84], "typed": ["y"], "blue": null, "mode": "fr_FR@sw=AZERTY-French;hw=Automatic"}
+{"where": "side", "key": "n", "at": [737.25, 890.0, 94.5, 84], "typed": ["ñ"], "blue": [689.5, 806.5, 43.5, 52.5], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic"}
+{"where": "up again", "key": "o", "typed": ["ô", "ô", "ô"], "blue": [711.8, 1056.0, 34.5, 51.0]}
+{"where": "up again", "key": "e", "typed": ["ê", "ê"], "blue": null}
+{"where": "up again", "key": "a", "typed": ["â", "â"], "blue": null}
+{"where": "up again", "key": "u", "typed": ["û"], "blue": [534.8, 1056.0, 34.5, 51.0]}
+{"where": "up again", "key": "i", "typed": ["î"], "blue": [640.5, 1056.0, 33.0, 51.0]}
+{"where": "up again", "key": "c", "typed": ["ć"], "blue": [303.0, 1185.8, 33.0, 52.5]}

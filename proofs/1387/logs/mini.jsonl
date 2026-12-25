@@ -1,0 +1,26 @@
+{"where": "es", "key": "n", "at": [431.0, 1016.25, 66, 64.5], "typed": ["n"], "blue": null, "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+{"where": "es", "key": "n", "at": [431.0, 1016.25, 66, 64.5], "typed": ["n"], "blue": null, "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+{"where": "es", "key": "a", "at": [47.0, 951.75, 66, 64.5], "typed": ["á"], "blue": [87.8, 877.5, 28.5, 51.0], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+{"where": "es", "key": "e", "at": [167.5, 887.25, 66, 64.5], "typed": ["é"], "blue": [164.2, 813.0, 28.5, 51.0], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+{"where": "es", "key": "i", "at": [496.75, 887.25, 65.5, 64.5], "typed": ["í"], "blue": [492.8, 813.0, 28.5, 51.0], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+{"where": "es", "key": "o", "at": [562.5, 887.25, 66, 64.5], "typed": ["ó"], "blue": [558.8, 813.0, 28.5, 51.0], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+{"where": "es", "key": "u", "at": [431.0, 887.25, 66, 64.5], "typed": ["ú"], "blue": [426.8, 813.0, 28.5, 51.0], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+{"where": "es", "key": "c", "at": [233.5, 1016.25, 66, 64.5], "typed": ["ç"], "blue": [230.2, 942.0, 28.5, 51.0], "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+{"where": "es", "key": "s", "at": [113.0, 951.75, 66, 64.5], "typed": ["s"], "blue": null, "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+{"where": "es", "key": "y", "at": [365.0, 887.25, 66, 64.5], "typed": ["y"], "blue": null, "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+{"where": "es", "key": "ñ", "at": [639.75, 951.75, 65.5, 64.5], "typed": ["ñ"], "blue": null, "mode": "es_ES@sw=QWERTY-Spanish;hw=Automatic"}
+{"where": "de", "key": "u", "at": [389.75, 887.25, 59.5, 64.5], "typed": ["û"], "blue": [359.2, 813.0, 25.5, 51.0], "mode": "de_DE@sw=QWERTZ-German;hw=Automatic"}
+{"where": "de", "key": "s", "at": [110.25, 951.75, 59.5, 64.5], "typed": ["ś"], "blue": [80.2, 877.5, 25.5, 51.0], "mode": "de_DE@sw=QWERTZ-German;hw=Automatic"}
+{"where": "de", "key": "a", "at": [50.75, 951.75, 59.5, 64.5], "typed": ["à"], "blue": [78.8, 877.5, 25.5, 51.0], "mode": "de_DE@sw=QWERTZ-German;hw=Automatic"}
+{"where": "de", "key": "o", "at": [508.75, 887.25, 59.5, 64.5], "typed": ["ô"], "blue": [504.8, 813.0, 25.5, 51.0], "mode": "de_DE@sw=QWERTZ-German;hw=Automatic"}
+{"where": "de", "key": "e", "at": [151.75, 887.25, 59.5, 64.5], "typed": ["é"], "blue": [147.8, 813.0, 25.5, 51.0], "mode": "de_DE@sw=QWERTZ-German;hw=Automatic"}
+{"where": "de", "key": "i", "at": [449.25, 887.25, 59.5, 64.5], "typed": ["î"], "blue": [446.2, 813.0, 25.5, 51.0], "mode": "de_DE@sw=QWERTZ-German;hw=Automatic"}
+{"where": "de", "key": "c", "at": [211.25, 1016.25, 59.5, 64.5], "typed": ["ç"], "blue": [207.8, 942.0, 25.5, 51.0], "mode": "de_DE@sw=QWERTZ-German;hw=Automatic"}
+{"where": "de", "key": "n", "at": [389.75, 1016.25, 59.5, 64.5], "typed": ["ñ"], "blue": [359.2, 942.0, 25.5, 51.0], "mode": "de_DE@sw=QWERTZ-German;hw=Automatic"}
+{"where": "de", "key": "y", "at": [92.25, 1016.25, 59.5, 64.5], "typed": ["y"], "blue": null, "mode": "de_DE@sw=QWERTZ-German;hw=Automatic"}
+{"where": "side", "key": "e", "at": [252.5, 424.0, 99, 86], "typed": ["é"], "blue": [247.6, 339.9, 45.0, 52.5], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic"}
+{"where": "side", "key": "a", "at": [53.75, 424.0, 99.5, 86], "typed": ["à"], "blue": [127.6, 339.9, 45.0, 52.5], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic"}
+{"where": "side", "key": "o", "at": [848.75, 424.0, 99.5, 86], "typed": ["ô"], "blue": [844.1, 339.9, 43.5, 52.5], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic"}
+{"where": "float", "key": "e", "at": [299.5, 673.0, 32, 54], "typed": ["e"], "blue": [297.8, 605.2, 28.5, 49.5], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic"}
+{"where": "float", "key": "a", "at": [236.0, 673.0, 32, 54], "typed": ["a"], "blue": [243.8, 605.2, 28.5, 49.5], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic"}
+{"where": "float", "key": "o", "at": [490.25, 673.0, 31.5, 54], "typed": ["o"], "blue": [482.2, 605.2, 28.5, 49.5], "mode": "fr_FR@sw=AZERTY-French;hw=Automatic"}
