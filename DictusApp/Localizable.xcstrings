@@ -5363,6 +5363,29 @@
         }
       }
     },
+    "Delete this dictation?" : {
+      "comment" : "Title of the confirmation when deleting a record from the toolbar of the iPad's History (#1347).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Diktat löschen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar este dictado?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer cette dictée ?"
+          }
+        }
+      }
+    },
     "Detect automatically" : {
       "extractionState" : "manual",
       "localizations" : {
