@@ -65,6 +65,9 @@ struct ModelLoadingOverlay: View {
     let failure: ModelPreparationFailure?
 
     @State private var showCompletion = false
+
+    /// The dismissal waiting for the ready state to have been seen, cancelled by a failure.
+    @State private var completionDismissal: Task<Void, Never>?
     @State private var activeContext: ModelPreparationContext
 
     /// Set when the load ended because the app STOPPED WAITING for it, rather than
@@ -687,6 +690,8 @@ struct ModelLoadingOverlay: View {
         if case .error = currentModelState {
             if modelError == nil || modelManager.modelLoadState == .ready {
                 isPresented = false
+            } else {
+                cancelCompletion()
             }
             return
         }
@@ -707,7 +712,10 @@ struct ModelLoadingOverlay: View {
             return
         }
         // The load failed: the user closes the screen, after reading why (#1409).
-        guard failure == nil else { return }
+        guard failure == nil else {
+            cancelCompletion()
+            return
+        }
         // The model is ready, but if we have never seen any actual work happen
         // yet, the parent likely just opened the overlay and the state will
         // imminently flip to `.downloading`. Keep the cover up.
@@ -742,12 +750,22 @@ struct ModelLoadingOverlay: View {
 
         // The ready state holds for a moment, then the screen dismisses itself and the
         // onboarding moves on by itself (#708: no Continue button).
-        Task { @MainActor in
+        completionDismissal = Task { @MainActor in
             try? await Task.sleep(nanoseconds: 1_500_000_000)
+            // `try?` goes on after a cancelled sleep.
+            guard !Task.isCancelled else { return }
             withAnimation(.easeOut(duration: 0.4)) {
                 isPresented = false
             }
         }
+    }
+
+    /// A failure landed while the ready state was showing (#1409): the screen stays, and a
+    /// later success can complete it again.
+    private func cancelCompletion() {
+        completionDismissal?.cancel()
+        completionDismissal = nil
+        showCompletion = false
     }
 }
 
