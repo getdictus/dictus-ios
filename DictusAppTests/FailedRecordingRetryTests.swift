@@ -1,5 +1,6 @@
 // DictusAppTests/FailedRecordingRetryTests.swift
 // A dictation that fails leaves its audio and a message, and a retry never loses either (#933).
+import Combine
 import XCTest
 @testable import DictusCore
 @testable import DictusApp
@@ -195,13 +196,68 @@ final class FailedRecordingRetryTests: XCTestCase {
         XCTAssertFalse(kept.lowercased().contains("euh"), kept)
     }
 
-    /// The same for a hand-off no keyboard finishes, claimed or not.
-    func testTheTextOfferedAfterAHandOffIsTheOneAfterThePasses() throws {
-        // With the paste pill off, an unclaimed text is not offered at all (#881).
+    /// With the paste pill off, an unclaimed text is not offered at all (#881).
+    private func turnPastePillOn() {
         let key = SharedKeys.keyboardPasteTranscription
         let pastes = AppGroup.defaults.object(forKey: key)
         AppGroup.defaults.set(true, forKey: key)
-        defer { AppGroup.defaults.set(pastes, forKey: key) }
+        addTeardownBlock { AppGroup.defaults.set(pastes, forKey: key) }
+    }
+
+    private func handOff(_ text: String) {
+        coordinator.handOffToKeyboard(
+            transcript: DictationTranscript(engine: text, corrected: text), languagePolicy: policy,
+            smartMode: SmartModeResolution(mode: nil), audioDuration: 3, session: coordinator.dictationGeneration)
+        addTeardownBlock { @MainActor in _ = UnclaimedHandoff.withdraw() }
+    }
+
+    /// The keyboard was killed as it ended an earlier dictation: its record must not hide the
+    /// text of the next one, which no keyboard claims.
+    func testARecordLeftByAKilledKeyboardDoesNotHideAnUnclaimedText() throws {
+        try XCTSkipIf(AppGroup.containerURL == nil, "an unsigned build has no App Group container")
+        turnPastePillOn()
+        let orphan = pendingLongText(age: 60)
+        PendingDictationChannel.store(orphan)
+        XCTAssertTrue(PendingDictationChannel.conclude(orphan))
+        PendingDictationChannel.store(orphan)
+        handOff("Bonjour.")
+
+        coordinator.polishHandoffTimedOut(armedFor: coordinator.dictationGeneration)
+
+        XCTAssertNil(PendingDictationChannel.current)
+        XCTAssertEqual(RecoveredTranscriptionChannel.pasteable(), "Bonjour.")
+    }
+
+    /// The keyboard claims the raw after the timer has looked for a claim and before it is done:
+    /// `$status` fires inside `updateStatus(.idle)`.
+    func testAClaimDuringTheTimeoutIsWithdrawnAndNoOtherIs() {
+        turnPastePillOn()
+        for (claimed, isWithdrawn) in [("Bonjour.", true), ("Une autre.", false)] {
+            RecoveredTranscriptionChannel.clear()
+            PendingDictationChannel.clear()
+            handOff("Bonjour.")
+            // Already taken off the hand-off by the keyboard, which has not written its claim yet.
+            AppGroup.defaults.removeObject(forKey: SharedKeys.lastTranscription)
+            let claim = PendingDictation(raw: claimed, policy: policy, recordingDuration: 3, documentIdentifier: nil)
+            var claims = 0
+            let observer = coordinator.$status.dropFirst().first { $0 == .idle }.sink { _ in
+                claims += 1
+                PendingDictationChannel.store(claim)
+            }
+
+            coordinator.polishHandoffTimedOut(armedFor: coordinator.dictationGeneration)
+            observer.cancel()
+
+            XCTAssertEqual(claims, 1)
+            XCTAssertEqual(PendingDictationChannel.current == nil, isWithdrawn, claimed)
+            XCTAssertEqual(RecoveredTranscriptionChannel.current() != nil, isWithdrawn, claimed)
+            XCTAssertEqual(PendingDictationChannel.conclude(claim), !isWithdrawn, "the keyboard types it: \(claimed)")
+        }
+    }
+
+    /// The same for a hand-off no keyboard finishes, claimed or not.
+    func testTheTextOfferedAfterAHandOffIsTheOneAfterThePasses() throws {
+        turnPastePillOn()
         for isClaimed in [true, false] {
             RecoveredTranscriptionChannel.clear()
             coordinator.handOffToKeyboard(
