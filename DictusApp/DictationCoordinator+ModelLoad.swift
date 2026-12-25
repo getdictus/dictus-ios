@@ -151,7 +151,20 @@ extension DictationCoordinator {
         // The load arm. The same work as before; the only new thing is that it has to
         // claim the outcome before publishing it, because the deadline may have won.
         do {
-            let loadedName = try await load { _ in }
+            var modelInMemory: String?
+            let loadedName: String
+            do {
+                loadedName = try await load { modelInMemory = $0 }
+            } catch {
+                guard let name = modelInMemory else { throw error }
+                // The audio engine's error, not the model's (#486): the load goes on to its
+                // end below, and the next start opens the audio again.
+                PersistentLog.log(.engineWarmUpFailed(
+                    context: "init-preload",
+                    error: DictationFailureMessage.diagnostic(for: error)
+                ))
+                loadedName = name
+            }
             PersistentLog.log(.appWhisperKitLoaded(modelName: loadedName))
             deadlineArm.cancel()
 

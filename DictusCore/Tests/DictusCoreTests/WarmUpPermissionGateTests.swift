@@ -59,9 +59,8 @@ final class WarmUpPermissionGateTests: XCTestCase {
                           "the permission gate must run before warmUp() starts the engine")
     }
 
-    /// The launch preload writes the model's load state from a `warmUp()` throw (#486), so the
-    /// skip has to return. A `throw` between the gate and the engine start would report a
-    /// healthy model as a failed load.
+    /// A `warmUp()` throw is logged as a failed warm-up, and a skip is not one, so the skip has
+    /// to return.
     func testTheSkipReturnsInsteadOfThrowing() throws {
         let body = try body(of: "func warmUp(forVoiceNote: Bool = false) throws {", in: Self.enginePath)
         let gateRange = try XCTUnwrap(body.range(of: Self.gateCall))

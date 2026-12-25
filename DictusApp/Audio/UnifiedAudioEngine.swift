@@ -937,11 +937,10 @@ class UnifiedAudioEngine: ObservableObject {
         // minutes after the model finished downloading. So a warm-up never asks; the
         // dictation start paths do, through `ensureMicrophonePermission()`.
         //
-        // WHY return and not throw: a skip is not a failure. The launch preload treats a
-        // throw as the load failing and writes the model's state from it (#486), while the
-        // model here is fine. Returning lets the load publish `.ready`, and the
-        // log line is what says why the engine is cold. No idle release is armed, for the
-        // same reason as on a failed start below: there is no warm state to bound.
+        // WHY return and not throw: a skip is not a failure. A throw is logged as
+        // `engineWarmUpFailed`, and nothing failed here. The log line below says why the
+        // engine is cold. No idle release is armed, for the same reason as on a failed start
+        // below: there is no warm state to bound.
         if let reason = WarmUpPermissionGate.skipReason(for: Self.currentRecordPermission()) {
             PersistentLog.log(.engineWarmUpSkipped(context: "unifiedEngine-warmUp", reason: reason))
             return
