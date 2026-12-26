@@ -204,9 +204,6 @@ def digest_settings(values):
 
 def key_of(root, udid, corpus, runs, arguments):
     options = kept_options(arguments)
-    for name in sorted(os.environ):
-        if name.startswith(("KB_", "BENCH_", "SIMCTL_CHILD_")):
-            raise NotKept(f"{name} is set")
     return {
         "format": FORMAT,
         "commit": develop_commit(root),
@@ -356,6 +353,10 @@ def prune(cache, newest):
 
 def begin(args):
     remove_own(args.out, STATE)
+    # Here only: by the time of finish, run.sh has set its own for the replay.
+    for name in sorted(os.environ):
+        if name.startswith(("KB_", "BENCH_", "SIMCTL_CHILD_")):
+            raise NotKept(f"{name} is set")
     key = key_of(args.root, args.udid, args.corpus, args.runs, args.arguments)
     if "--fresh" not in args.arguments:
         date = restore(key, args.out)

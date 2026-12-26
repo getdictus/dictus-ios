@@ -287,6 +287,14 @@ class BaselineCacheTest(unittest.TestCase):
             with self.subTest(runs), self.assertRaises(cache.NotKept):
                 check("fr:qwerty,fr", **runs)
 
+    def test_the_variables_run_sh_sets_for_the_replay_do_not_stop_it_being_kept(self):
+        self.on_develop()
+        cache.begin(self.args())
+        self.replay()
+        with mock.patch.dict(os.environ, {"SIMCTL_CHILD_KB_PAIR": "fr,en"}):
+            self.assertIn("kept as", cache.finish(self.args()))
+        self.assertServed(True)
+
     def test_files_left_by_an_earlier_replay_are_not_kept(self):
         self.on_develop()
         self.replay()

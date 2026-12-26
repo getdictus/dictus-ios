@@ -58,7 +58,7 @@ not with typing studies. Changing it (`make_runs.py`) starts a new series.
 | | In-process replay | Real keyboard, simulator | Device |
 |---|---|---|---|
 | Command | `run.sh` | `sim_replay.py` | typing by hand, then `score.py --typed` |
-| Takes | ~1 min | ~15 min per language and keyboard | ~10 min per language and keyboard |
+| Takes | ~3 min | ~15 min per language and keyboard | ~10 min per language and keyboard |
 | Dictus | yes | yes | yes |
 | Apple | no | yes; English autocorrects, French, Spanish and German do not (below) | yes |
 | Wrong letters | per tap | from the text | from the text |

@@ -54,7 +54,7 @@ xcrun simctl boot <udid>                    # headless; your own simulator
 tools/keyboard-bench/run.sh --udid <udid> > report.md
 ```
 
-About a minute, most of it compiling DictusCore. Writes `taps.tsv`, `commits.tsv`,
+About two and a half minutes on a busy 8-core M1, most of it compiling. Writes `taps.tsv`, `commits.tsv`,
 `texts.tsv` and `register.tsv` to `build/keyboard-bench/out/` and prints the report.
 
 ## The kept develop result
