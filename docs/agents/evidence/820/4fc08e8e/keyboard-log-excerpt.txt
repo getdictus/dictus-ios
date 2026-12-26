@@ -1,0 +1,39 @@
+[2026-12-26T17:16:45Z] INFO    [keyboard] <KBD> userDictionaryPruned removed=0 learnedCount=0
+[2026-12-26T17:18:16Z] DEBUG   [keyboard] <KBD> TJ WHY #1 AUTOCORRECT branch=trie orig="Maeche" corr="Marche" prev=nil
+[2026-12-26T17:18:16Z] DEBUG   [keyboard] <KBD> TJ WHY #1 AUTOCORRECT-APPLY-BEFORE word="Maeche" corr="Marche" prev=nil ctx="Maeche"
+[2026-12-26T17:18:16Z] DEBUG   [keyboard] <KBD> TJ WHY #1 AUTOCORRECT-APPLY-AFTER-DELETE ctx="<nil>"
+[2026-12-26T17:18:16Z] DEBUG   [keyboard] <KBD> TJ WHY #1 AUTOCORRECT-APPLY-AFTER-INSERT ctx="Marche "
+[2026-12-26T17:18:45Z] DEBUG   [keyboard] <KBD> userDictionaryWordLearned learnedCount=1
+[2026-12-26T17:18:50Z] DEBUG   [keyboard] <KBD> TJ WHY #2 AUTOCORRECT-SKIP word="WisprFlow" reason=no-trie-candidate
+[2026-12-26T17:18:50Z] DEBUG   [keyboard] <KBD> TJ WHY #2 AUTOCORRECT-SKIP word="WisprFlow" reason=no-trie-candidate
+[2026-12-26T17:19:04Z] DEBUG   [keyboard] <KBD> userDictionaryWordLearned learnedCount=2
+[2026-12-26T17:19:04Z] DEBUG   [keyboard] <KBD> TJ WHY #3 AUTOCORRECT-SKIP word="WisprFlow" reason=no-trie-candidate
+[2026-12-26T17:19:04Z] DEBUG   [keyboard] <KBD> TJ WHY #3 AUTOCORRECT-SKIP word="WisprFlow" reason=no-trie-candidate
+[2026-12-26T17:19:33Z] DEBUG   [keyboard] <KBD> TJ WHY #4 AUTOCORRECT-SKIP word="kubernetes" reason=no-trie-candidate
+[2026-12-26T17:19:33Z] DEBUG   [keyboard] <KBD> TJ WHY #4 AUTOCORRECT-SKIP word="kubernetes" reason=no-trie-candidate
+[2026-12-26T17:19:45Z] DEBUG   [keyboard] <KBD> userDictionaryWordLearned learnedCount=3
+[2026-12-26T17:19:45Z] DEBUG   [keyboard] <KBD> TJ WHY #5 AUTOCORRECT-SKIP word="kubernetes" reason=no-trie-candidate
+[2026-12-26T17:19:45Z] DEBUG   [keyboard] <KBD> TJ WHY #5 AUTOCORRECT-SKIP word="kubernetes" reason=no-trie-candidate
+[2026-12-26T17:19:56Z] DEBUG   [keyboard] <KBD> TJ WHY #6 AUTOCORRECT-SKIP word="zorglub" reason=no-trie-candidate
+[2026-12-26T17:19:56Z] DEBUG   [keyboard] <KBD> TJ WHY #6 AUTOCORRECT-SKIP word="zorglub" reason=no-trie-candidate
+[2026-12-26T17:20:21Z] DEBUG   [keyboard] <KBD> userDictionaryWordLearned learnedCount=4
+[2026-12-26T17:20:21Z] DEBUG   [keyboard] <KBD> TJ WHY #7 AUTOCORRECT-SKIP word="zorglub" reason=no-trie-candidate
+[2026-12-26T17:20:21Z] DEBUG   [keyboard] <KBD> TJ WHY #7 AUTOCORRECT-SKIP word="zorglub" reason=no-trie-candidate
+[2026-12-26T17:20:31Z] DEBUG   [keyboard] <KBD> TJ WHY #8 AUTOCORRECT-SKIP word="TestFlight" reason=no-trie-candidate
+[2026-12-26T17:20:31Z] DEBUG   [keyboard] <KBD> TJ WHY #8 AUTOCORRECT-SKIP word="TestFlight" reason=no-trie-candidate
+[2026-12-26T17:20:42Z] DEBUG   [keyboard] <KBD> userDictionaryWordLearned learnedCount=5
+[2026-12-26T17:20:42Z] DEBUG   [keyboard] <KBD> TJ WHY #9 AUTOCORRECT-SKIP word="TestFlight" reason=no-trie-candidate
+[2026-12-26T17:20:42Z] DEBUG   [keyboard] <KBD> TJ WHY #9 AUTOCORRECT-SKIP word="TestFlight" reason=no-trie-candidate
+[2026-12-26T17:22:57Z] DEBUG   [keyboard] <KBD> TJ WHY #1 AUTOCORRECT-SKIP word="Maeche" reason=user-learned
+[2026-12-26T17:22:57Z] DEBUG   [keyboard] <KBD> TJ WHY #1 AUTOCORRECT-SKIP word="Maeche" reason=user-learned
+[2026-12-26T17:25:25Z] DEBUG   [keyboard] <KBD> TJ WHY #2 AUTOCORRECT branch=trie orig="Maeche" corr="Marche" prev=nil
+[2026-12-26T17:25:25Z] DEBUG   [keyboard] <KBD> TJ WHY #2 AUTOCORRECT-APPLY-BEFORE word="Maeche" corr="Marche" prev=nil ctx="Maeche"
+[2026-12-26T17:25:25Z] DEBUG   [keyboard] <KBD> TJ WHY #2 AUTOCORRECT-APPLY-AFTER-DELETE ctx="<nil>"
+[2026-12-26T17:25:25Z] DEBUG   [keyboard] <KBD> TJ WHY #2 AUTOCORRECT-APPLY-AFTER-INSERT ctx="Marche "
+[2026-12-26T17:25:33Z] DEBUG   [keyboard] <KBD> TJ WHY #3 AUTOCORRECT branch=trie orig="bonjoru" corr="bonjour" prev="Marche"
+[2026-12-26T17:25:33Z] DEBUG   [keyboard] <KBD> TJ WHY #3 AUTOCORRECT-APPLY-BEFORE word="bonjoru" corr="bonjour" prev="Marche" ctx="Marche bonjoru"
+[2026-12-26T17:25:33Z] DEBUG   [keyboard] <KBD> TJ WHY #3 AUTOCORRECT-APPLY-AFTER-DELETE ctx="Marche "
+[2026-12-26T17:25:33Z] DEBUG   [keyboard] <KBD> TJ WHY #3 AUTOCORRECT-APPLY-AFTER-INSERT ctx="Marche bonjour "
+[2026-12-26T17:25:42Z] DEBUG   [keyboard] <KBD> TJ WHY #4 AUTOCORRECT-SKIP word="WisprFlow" reason=user-learned
+[2026-12-26T17:25:42Z] DEBUG   [keyboard] <KBD> TJ WHY #4 AUTOCORRECT-SKIP word="WisprFlow" reason=user-learned
+[2026-12-26T17:27:50Z] INFO    [keyboard] <APP> userDictionaryReset clearedCount=4

@@ -1,0 +1,22 @@
+{
+ "dictus.userDictionary": {
+  "kubernetes": 2,
+  "maeche": 1,
+  "wisprflow": 2,
+  "zorglub": 2
+ },
+ "dictus.userDictionary.casing": {
+  "kubernetes": "kubernetes",
+  "maeche": "maeche",
+  "wisprflow": "WisprFlow",
+  "zorglub": "zorglub"
+ },
+ "dictus.userDictionary.lastUsed": {
+  "kubernetes": 1798304767,
+  "maeche": 1798304720,
+  "wisprflow": 1798304731,
+  "zorglub": 1798304795
+ },
+ "dictus.userDictionary.pending": {},
+ "dictus.userDictionary.prunedTrieDuplicates": true
+}
