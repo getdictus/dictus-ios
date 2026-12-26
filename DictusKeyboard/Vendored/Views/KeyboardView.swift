@@ -1642,7 +1642,7 @@ final internal class GiellaKeyboardView: UIView,
         // A swipe that slows on a key is still a swipe: no accent popup under it (#948).
         if swipeTyping?.isSwiping == true { return }
         let longpressPoint = clampedPoint(longpressGestureRecognizer.location(in: collectionView))
-        if let indexPath = collectionView.indexPathForItem(at: longpressPoint),
+        if let indexPath = padAccentHoldIndexPath(at: longpressPoint) ?? collectionView.indexPathForItem(at: longpressPoint),
             longpressController == nil {
             let key = currentPage[indexPath.section][indexPath.row]
             // A key typed when another finger landed, its finger still down, holds nothing:
@@ -1656,6 +1656,9 @@ final internal class GiellaKeyboardView: UIView,
                 guard longpressGestureRecognizer.state == .began,
                       let finger = holdTouch, activeKey?.pending.finger == finger,
                       let menu = padAccentMenu(for: string, row: indexPath.section), !menu.rows.isEmpty else { break }
+                if activeKey?.indexPath != indexPath {
+                    activeKey = ActiveKey(key: key, indexPath: indexPath, point: longpressPoint, touch: finger)
+                }
                 let longpressController = LongPressOverlayController(
                     key: key, page: shownPage, theme: theme, padMenu: menu, dropToLetter: padDropToLetter)
                 longpressController.delegate = self
@@ -1797,6 +1800,17 @@ final internal class GiellaKeyboardView: UIView,
     /// the iPhone's menu: Apple's was not measured there.
     private var usesPadAccentMenus: Bool {
         drawsPadRows && traitCollection.userInterfaceIdiom == .pad
+    }
+
+    /// The key whose accents a hold at `point` opens on a docked iPad (#1387). A touch near the edge
+    /// of a key can be given to its neighbor, the likelier letter (`KeyTargetPicker`). A finger on a key
+    /// as drawn still opens that key's menu, as on Apple's; between two keys, the key the touch was
+    /// given to is held, or its popup would list the other one's accents. Nil elsewhere.
+    private func padAccentHoldIndexPath(at point: CGPoint) -> IndexPath? {
+        guard usesPadAccentMenus, let active = activeKey, active.pending.finger == holdTouch,
+              let under = collectionView.indexPathForItem(at: point),
+              let drawn = padPopupAnchor(at: under)?.ghostFrame, !drawn.contains(point) else { return nil }
+        return active.indexPath
     }
 
     /// Nil off the docked iPad and for a key without a measured menu, which keeps its own (`longpressKeys`).

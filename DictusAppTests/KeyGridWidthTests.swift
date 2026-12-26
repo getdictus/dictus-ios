@@ -467,6 +467,35 @@ final class KeyGridWidthTests: XCTestCase {
         }
     }
 
+    /// Near the edge of a key, a touch can be given to the neighbor the word makes likelier
+    /// (`KeyTargetPicker`). A finger still on « e » as drawn holds « e »; between two keys, the menu
+    /// is the one of the key the touch was given to, never its neighbor's over it.
+    func testAHoldOffTheKeyDrawnBelongsToTheKeyTheTouchWasGiven() throws {
+        try useIPad()
+        let holds: [(name: String, given: IndexPath, at: (_ e: CGRect, _ y: CGRect) -> CGPoint, types: String)] = [
+            ("on « e », given to « l »", [1, 2], { e, _ in CGPoint(x: e.midX, y: e.maxY - 2) }, "é"),
+            ("under « e », given to « l »", [1, 2], { e, _ in CGPoint(x: e.midX, y: e.maxY + 1) }, "l"),
+            ("beside « y », given to « e »", [0, 1], { _, y in CGPoint(x: y.minX - 1, y: y.midY) }, "é")
+        ]
+        for hold in holds {
+            let press = try pressed(item: 1)
+            let e = try XCTUnwrap(press.keyboard.longpressHeldKeyFrame())
+            let cell = try XCTUnwrap(press.keys.layoutAttributesForItem(at: [0, 1])?.frame)
+            try XCTSkipIf(e.height >= cell.height, "only an iPad simulator draws a gap between the keys")
+            press.keyboard.touchesEnded([press.finger], with: nil)
+            press.typed.letters = []
+            let next = try XCTUnwrap(press.keys.layoutAttributesForItem(at: [0, 2])?.frame)
+            let y = e.offsetBy(dx: next.midX - cell.midX, dy: 0)
+            let given = try XCTUnwrap(press.keys.layoutAttributesForItem(at: hold.given)?.frame)
+            let finger = FixedTouch(at: CGPoint(x: given.midX, y: given.midY))
+            land(finger, on: press.keyboard)
+            finger.point = hold.at(e, y)
+            press.keyboard.touchesFoundLongpress(FixedHold(at: finger.point))
+            press.keyboard.touchesEnded([finger], with: nil)
+            XCTAssertEqual(press.typed.letters, [hold.types], hold.name)
+        }
+    }
+
     /// The accent typed is the one drawn under the finger, up to the edges of its cell (#1387).
     func testAnAccentHoldTypesTheCellUnderTheFinger() throws {
         try useIPad()
