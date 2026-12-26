@@ -1,0 +1,31 @@
+ok   surviving child does not keep the lock (lockf 0, child 0, old lock 0)
+ok   surviving child: next starts in under 1 s
+ok   exit codes 7,65,127,126,64,64,73 (got 7,65,127,126,64,64,73)
+ok   stdin reaches the command
+ok   arguments kept as given
+ok   kill -9 of heavy.sh: the kernel frees the lock at once
+ok   kill -9: the next caller waits for the surviving command
+ok   kill -9 of both: next starts in under 1.5 s, legacy folder reclaimed
+ok   legacy folder of another: 75, folder untouched, holder named
+ok   legacy folder of my own, set empty: runs
+ok   legacy folder released: runs
+ok   an old session's mkdir is refused while a command runs
+ok   and works after
+ok   nested three deep: at once, code kept
+ok   stale marker, lock held by another: refused
+ok   stale marker, lock free: takes the lock
+ok   six callers: all ran, never two at once
+Terminated: 15
+ok   TERM reaches the command, its code comes back
+ok   INT reaches the command, its code comes back
+Hangup: 1
+ok   HUP reaches the command, its code comes back
+ok   command killed by TERM: 143, lock and legacy folder gone
+ok   Ctrl-C in a terminal: the command gets it once
+ok   timeout: 75 after ~1 s, command not run
+ok   timeout: names the holder, its folder and since when
+ok   HEAVY_WAIT_SECS=0 does not wait
+ok   TERM while waiting: 143 at once, command not run
+ok   kill -9 of a waiter: the queue goes on
+27 ok, 0 failed
+left in WORK/t/heavy.OFsJtt

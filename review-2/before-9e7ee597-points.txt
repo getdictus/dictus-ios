@@ -1,0 +1,18 @@
+FAIL 1 advice followed (with HEAVY_LEGACY_LOCK_DIR=): A=75 B=75, A then B, never together  [[ $ra = 0 ] && [ $rb = 0 ] && [ "$(seq_of $D/x)" = "A+A-B+B-" ]]
+FAIL 2 kill -9 right after the signal left (137), worker alive: next caller waits  [[ $r = 137 ] && [ "$(seq_of $D/af)" = "+-+-" ]]
+ok   2 kill -9 right before the signal leaves (137): next caller waits
+ok   2 perl fails before its record, TERM meanwhile: code 73 after 1s, no endless loop
+ok   2 command ended just after its record (poll, code 143): its worker gets the signal
+     worker started: no, signal seen: no
+ok   2 command ended just after its record (reread, code 143): its worker gets the signal
+     worker started: no, signal seen: no
+ok   2 second TERM after cancelled: both reach the command, its code 5
+ok   2 INT before perl is ready (130): the command does not go on
+ok   2 TERM before perl is ready (143): the command does not go on
+FAIL 3 same relative name, two folders: the other's link is respected  [[ "$(seq_of $D/re)" = "+-+-" ]]
+FAIL 3 nested call from another folder runs and leaves the link  [[ -e $D/re-in ] && [ -s $D/re-link ]]
+ok   3 missing folder: 73 (relative 73, absolute 73)
+FAIL 4 a named pipe in the folder, 2 s allowed: 75 after 13s  [[ $r = 75 ] && [ $t -le 4 ] && [ ! -e $D/pi-no ]]
+FAIL 4 nothing of the folder's content is shown, its path is  [[ $r = 75 ] && ! grep -q private-text $D/te && grep -q "$L, made at" $D/te]
+     heavy.sh: waiting up to 1s for D/text.legacy, made at 16:05:29 (1s ago): private-text. If you made it yourself: HEAVY_LEGACY_LOCK_DIR= scripts/heavy.sh ...
+     heavy.sh: gave up after 2s (HEAVY_WAIT_SECS), command not started. Held by D/text.legacy, made at 16:05:29 (2s ago): private-text

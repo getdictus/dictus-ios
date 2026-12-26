@@ -1,0 +1,18 @@
+ok   1 advice followed (directly): A=0 B=0, A then B, never together
+ok   2 kill -9 right after the signal left (137), worker alive: next caller waits
+ok   2 kill -9 right before the signal leaves (137): next caller waits
+ok   2 perl fails before its record, TERM meanwhile: code 73 after 2s, no endless loop
+ok   2 command ended just after its record (poll, code 0): its worker gets the signal
+     worker started: yes, signal seen: yes
+ok   2 command ended just after its record (reread, code 0): its worker gets the signal
+     worker started: yes, signal seen: yes
+ok   2 second TERM after cancelled: both reach the command, its code 5
+ok   2 INT before perl is ready (130): the command does not go on
+ok   2 TERM before perl is ready (143): the command does not go on
+ok   3 same relative name, two folders: the other's link is respected
+ok   3 nested call from another folder runs and leaves the link
+ok   3 missing folder: 73 (relative 73, absolute 73)
+ok   4 a named pipe in the folder, 2 s allowed: 75 after 2s
+ok   4 nothing of the folder's content is shown, its path is
+     heavy.sh: waiting up to 2s for D/text.legacy, made at 16:13:16 (0s ago). If you made it yourself, run your command without heavy.sh, or remove it first.
+     heavy.sh: gave up after 2s (HEAVY_WAIT_SECS), command not started. Held by D/text.legacy, made at 16:13:16 (2s ago)

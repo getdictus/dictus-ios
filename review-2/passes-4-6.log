@@ -1,0 +1,14 @@
+blob 63bca29cf8fc609b1c3923a3c3a327a5a99dcd35
+[16:06:50-16:08:58] pass 4, load before 26.24 after 57.22 | probe: 493 starts, 13 over 0.5 s, longest 1.13 s
+   heavy: 27 ok, 0 failed; 
+   review: 19 ok, 0 failed; 
+   points: 14 ok, 0 failed; 
+[16:08:58-16:10:56] pass 5, load before 57.22 after 51.79 | probe: 489 starts, 3 over 0.5 s, longest 0.69 s
+   heavy: 27 ok, 0 failed; 
+   review: 19 ok, 0 failed; 
+   points: 14 ok, 0 failed; 
+[16:10:56-16:13:18] pass 6, load before 51.79 after 59.51 | probe: 504 starts, 6 over 0.5 s, longest 1.00 s
+   heavy: 27 ok, 0 failed; 
+   review: 19 ok, 0 failed; 
+   points: 14 ok, 0 failed; 
+SERIES-DONE

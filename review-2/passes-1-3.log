@@ -1,0 +1,21 @@
+head 0aebb082696392a2e8e244f7c2e025c083aed1a4 blob 63bca29cf8fc609b1c3923a3c3a327a5a99dcd35 committed 63bca29cf8fc609b1c3923a3c3a327a5a99dcd35
+[15:57:38-15:59:54] pass 1, load before 62.92 after 32.27, builds running 0/0
+   heavy: 24 ok, 3 failed; FAIL kill -9: the next caller waits for the surviving command  [[ "$(cat $D/ka)" = 1 ] && grep -q "left running by a killed" $D/km];FAIL timeout: 75 after ~1 s, command not run  [[ $r = 75 ] && [ $e -le 2 ] && [ ! -e $D/never ]];FAIL TERM while waiting: 143 at once, command not run  [[ $r = 143 ] && [ ! -e $D/w-no ] && perl -e "exit !($b-$a<0.8)"];
+   review: 19 ok, 0 failed; 
+   points: 14 ok, 0 failed; 
+[15:59:54-16:02:02] pass 2, load before 32.27 after 40.75, builds running 0/0
+   heavy: 27 ok, 0 failed; 
+   review: 19 ok, 0 failed; 
+   points: 14 ok, 0 failed; 
+[16:02:02-16:04:05] pass 3, load before 40.75 after 50.60, builds running 0/0
+   heavy: 27 ok, 0 failed; 
+   review: 19 ok, 0 failed; 
+   points: 13 ok, 1 failed; FAIL 4 a named pipe in the folder, 2 s allowed: 75 after 7s  [[ $r = 75 ] && [ $t -le 4 ] && [ ! -e $D/pi-no ]];
+survivor 1: 40 good, 0 bad, load 50.60 -> 56.40
+survivor 2: 40 good, 0 bad, load 56.40 -> 56.40
+survivor 3: 40 good, 0 bad, load 56.40 -> 57.17
+red on 9e7ee597: 8 ok, 6 failed; FAIL 1 advice followed (with HEAVY_LEGACY_LOCK_DIR=): A=75 B=75, A then B, never together  [[ $ra = 0 ] && [ $rb = 0 ] && [ "$(seq_of $D/x)" = "A+A-B+B-" ]];FAIL 2 kill -9 right after the signal left (137), worker alive: next caller waits  [[ $r = 137 ] && [ "$(seq_of $D/af)" = "+-+-" ]];FAIL 3 same relative name, two folders: the other's link is respected  [[ "$(seq_of $D/re)" = "+-+-" ]];FAIL 3 nested call from another folder runs and leaves the link  [[ -e $D/re-in ] && [ -s $D/re-link ]];FAIL 4 a named pipe in the folder, 2 s allowed: 75 after 13s  [[ $r = 75 ] && [ $t -le 4 ] && [ ! -e $D/pi-no ]];FAIL 4 nothing of the folder's content is shown, its path is  [[ $r = 75 ] && ! grep -q private-text $D/te && grep -q "$L, made at" $D/te]; load 57.17 -> 61.24
+hand-over load 61.24 -> 55.26
+  heavy n=20 median 0.131 max 0.216
+  loop n=20 median 7.4755 max 14.528
+SERIES-DONE
