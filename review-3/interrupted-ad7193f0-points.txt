@@ -1,0 +1,6 @@
+ok   1 advice followed (directly): A=0 B=0, A then B, never together
+ok   2 kill -9 right after the signal left (137), worker alive: next caller waits
+ok   2 kill -9 right before the signal leaves (137): next caller waits
+ok   2 perl fails before its record, TERM meanwhile: code 73 after 2s, no endless loop
+ok   2 command ended just after its record (poll, code 0): its worker gets the signal
+     worker started: yes, signal seen: yes

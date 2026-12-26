@@ -1,0 +1,10 @@
+head c267a2292aa7bd807ad33a8ce62f39e3ebc84563 blob 2e2f0e4175b78388078664e23152be9076b214a2 committed 2e2f0e4175b78388078664e23152be9076b214a2
+[16:42:55-16:45:48] pass 1, load before 53.49 after 54.61, builds running 0/0 | probe: 610 starts, 22 over 0.5 s, longest 1.74 s
+   heavy: 27 ok, 0 failed; 
+   review: 19 ok, 0 failed; 
+   points: 14 ok, 0 failed; 
+   guards: 18 ok, 0 failed; 
+survivor 1: 40 good, 0 bad, load 54.61 -> 51.20
+survivor 2: 40 good, 0 bad, load 51.20 -> 48.46
+survivor 3: 40 good, 0 bad, load 48.46 -> 41.16
+SERIES-DONE

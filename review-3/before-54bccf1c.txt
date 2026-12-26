@@ -1,0 +1,21 @@
+FAIL 1 forced window: the record is not empty meanwhile, it still names the command  [[[ "$(cat $D/win-during)" == *"|sh|$PWD" ]]]
+FAIL 1 forced window: killed while writing cancelled, next caller waits  [[ "$(seq_of $D/wi)" = "+-+-" ]]
+FAIL 1 record refused: no signal, record intact, told, command's own code (6)  [[ ! -e $D/ref-got ] && [ -n "$a" ] && [ "$a" = "$b" ] && [ $r = 6 ] && grep -q "cannot write the lock file" $D/ref-msg && grep -q "TERM not sent" $D/ref-msg]
+     WORK/heavy-54bccf1c.sh: line 148: D/ref.lock: Permission denied
+     Terminated: 15
+FAIL 2 build.lock and build.lock:other never run together (both orders)  [[[ "$(seq_of $D/pr1)" != *++* ]] && [[ "$(seq_of $D/pr2)" != *++* ]] && [ -s $D/pr2 ]]
+FAIL 2 colon in the lock path: refused (0), told, command not run  [[ $r = 64 ] && [ ! -e "$no" ] && grep -q "lock path must not contain" $msg]
+FAIL 2 bar in the lock path: refused (0), told, command not run  [[ $r = 64 ] && [ ! -e "$no" ] && grep -q "lock path must not contain" $msg]
+FAIL 2 colon-in-the-folder in the lock path: refused (0), told, command not run  [[ $r = 64 ] && [ ! -e "$no" ] && grep -q "lock path must not contain" $msg]
+ok   2 a folder with a colon is fine when the lock is elsewhere
+ok   2 link left by a killed caller is reclaimed
+ok   2 link format as in 54bccf1c
+FAIL 3 ps does `exit 1`: 73, told, command not run (0)  [[ $r = 73 ] && [ ! -e $D/nost$n-ran ] && grep -q "start time" $D/nost$n-msg && [ ! -L $HEAVY_LEGACY_LOCK_DIR ]]
+FAIL 3 ps does `exit 0`: 73, told, command not run (0)  [[ $r = 73 ] && [ ! -e $D/nost$n-ran ] && grep -q "start time" $D/nost$n-msg && [ ! -L $HEAVY_LEGACY_LOCK_DIR ]]
+FAIL 3 ps does `/bin/ps "$@"; exit 1`: 73, told, command not run (0)  [[ $r = 73 ] && [ ! -e $D/nost$n-ran ] && grep -q "start time" $D/nost$n-msg && [ ! -L $HEAVY_LEGACY_LOCK_DIR ]]
+FAIL 3 ps fails while the survivor lives: next caller waits  [[ "$(seq_of $D/un)" = "+-+-" ]]
+FAIL 3 ps never answers: 75 at the limit (0)  [[ $r = 75 ] && [ ! -e $D/li-no ] && grep -q "command not started" $D/li-msg]
+ok   3 empty record or empty start time: inactive
+ok   4 in the background: INT and QUIT ignored (0), TERM cancels (143)
+FAIL 1 not forced: record empty or cut in 66 of 75533 reads during 40 TERMs  [[ $e = 0 ] && [ $n -gt 1000 ] && [[ "$b" == *"|cancelled|"* ]]]
+5 ok, 13 failed

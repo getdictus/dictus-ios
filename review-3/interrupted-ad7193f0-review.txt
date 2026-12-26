@@ -1,0 +1,23 @@
+ok   1 killed before the PID is recorded: no overlap
+ok   2 nested call of a survivor runs, legacy lock left in place
+ok   2 third caller waits for the survivor
+WORK/review-test-v3.sh: line 24: 36885 Killed: 9               PATH=$p "$H" -- touch $D/mk-no 2> /dev/null
+ok   3 killed right after taking the legacy lock (137): next caller runs
+WORK/review-test-v3.sh: line 24: 37087 Killed: 9               PATH=$p "$H" -- true 2> /dev/null
+ok   3 killed while releasing it (137): next caller runs
+ok   side: TERM right after taking the legacy lock (143): nothing left behind
+ok   4 TERM, HUP reach the background worker too
+ok   4 a worker that ignores TERM keeps the lock until it ends (143, told)
+ok   4 TERM then kill -9, worker still there: next caller waits
+ok   5 INT sent to heavy.sh alone, in a terminal: command gets it once
+ok   5 Ctrl-C in a terminal: command gets it once
+note terminal read: got [hello], exit 6
+ok   side: a command that reads the terminal does not hang
+ok   side: INT before the command is ready still stops it (130)
+ok   side: TERM before the command is ready still stops it (143)
+ok   side: and the command never went on
+ok   side: kill -9 of heavy.sh's whole group: no overlap (+-+-)
+ok   side: mkdir of an old session is refused meanwhile
+ok   side: an old session's EMPTY folder is respected, nothing put in it
+ok   side: a caller that waited 3 s used 0.02 s of CPU (limit 0.5)
+19 ok, 0 failed
