@@ -159,6 +159,8 @@ Every ID in this map, in one table: the 22 features first, then their 165 sub-fe
 | `typing.delete-swipe` | Gratuit | non |
 | `learned-words.learn` | Gratuit | non |
 | `learned-words.casing` | Gratuit | non |
+| `learned-words.list` | Gratuit | non |
+| `learned-words.forget-one` | Gratuit | non |
 | `learned-words.reset` | Gratuit | non |
 | `typing.swipe-gesture` | Gratuit | non |
 | `typing.swipe-trail` | Gratuit | non |

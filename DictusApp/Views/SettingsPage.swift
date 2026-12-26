@@ -9,9 +9,9 @@ import DictusCore
 /// the two columns show it beside the list. Naming the pages once is what keeps a row
 /// from leading to one screen in one layout and another screen in the other.
 ///
-/// The pages opened from another page (Sounds, a sound, the app icon) are here too: where the
-/// user is in Settings is then one array of `SettingsPage`, which a window that changes width
-/// hands from the stack to the columns and back (`TabNavigation.settingsPath`).
+/// The pages opened from another page (Sounds, a sound, the learned words, the app icon) are
+/// here too: where the user is in Settings is then one array of `SettingsPage`, which a window
+/// that changes width hands from the stack to the columns and back (`TabNavigation.settingsPath`).
 enum SettingsPage: Hashable {
     case keyboard
     /// The Pro accent colour (#1186), listed on every build.
@@ -28,6 +28,8 @@ enum SettingsPage: Hashable {
     case polishDebug
     /// Opened from Keyboard.
     case sounds
+    /// Opened from Keyboard: the learned words, one of them deleted at a time (#820).
+    case learnedWords
     /// The sound of one event, opened from Sounds.
     case soundPicker(SoundSettingsView.SoundEvent)
     /// Opened from Appearance.
@@ -75,6 +77,8 @@ struct SettingsPageView: View {
             PolishDebugView()
         case .sounds:
             SoundSettingsView()
+        case .learnedWords:
+            LearnedWordsView()
         case .soundPicker(let event):
             SoundEventPickerView(event: event)
         case .appIcon:
