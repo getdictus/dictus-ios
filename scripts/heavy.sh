@@ -31,9 +31,7 @@
 # removed in one step with its owner's name in it. It never removes a lock that it did not
 # make. mkdir has no wake-up, so that wait alone is a one-second poll. A session that made
 # the directory by hand runs its command without this script, or removes the directory first:
-# a caller here may already hold the lock and be waiting for that directory. If somebody
-# deletes the lock file, a link made under it is no longer recognised: callers wait for it
-# until their limit, and never run beside its command.
+# a caller here may already hold the lock and be waiting for that directory.
 # Once nobody uses the directory, delete the parts marked "legacy".
 #
 # It does not look at memory or simulators, nor see a build started without a lock.
@@ -48,8 +46,13 @@ if [ $# -eq 0 ]; then
 fi
 
 lock_file="${HEAVY_LOCK_FILE:-/tmp/dictus-heavy.lock}"
-# Absolute, because nested calls may change folder.
+# Absolute, because it names the owner of the legacy link and nested calls may change folder.
 [[ "$lock_file" == /* ]] || lock_file="$PWD/$lock_file"
+# ":" ends this path in the legacy link: with one inside, two locks could look the same.
+if [[ "$lock_file" == *[:\|]* ]]; then
+  say "the lock path must not contain ':' or '|', command not run: $lock_file"
+  exit 64
+fi
 legacy_dir="${HEAVY_LEGACY_LOCK_DIR-/tmp/swipe-xcode.lock}"
 wait_secs="${HEAVY_WAIT_SECS:-1800}"
 if ! [[ "$wait_secs" =~ ^[0-9]{1,8}$ ]]; then
@@ -161,17 +164,10 @@ write_record() { # command pid, its start time or "cancelled"
 write_record "" ""
 
 # 3. legacy: the mkdir lock. perl's symlink never writes into an existing directory; ln does.
-# The link starts with its owner: device and inode of the lock file that we hold open.
-if ! legacy_owner="heavy.sh:$(stat -f %d.%i <&9)"; then
-  say "cannot identify the lock file $lock_file"
-  exit 73
-fi
-# Under the lock that we hold, a link with this owner is ours, or left by a killed heavy.sh:
-# nobody else has it.
-drop_legacy() {
-  local link
-  link=$(readlink "$legacy_dir") && [ "${link%%: *}" = "$legacy_owner" ] && rm -f "$legacy_dir"
-}
+legacy_target="heavy.sh:$lock_file:"
+# Under the lock that we hold, a link that names this lock file is ours, or left by a killed
+# heavy.sh: nobody else owns it.
+drop_legacy() { [[ "$(readlink "$legacy_dir")" == "$legacy_target"* ]] && rm -f "$legacy_dir"; }
 release() {
   drop_legacy
   : >"$lock_file"
@@ -184,7 +180,7 @@ legacy_holder() {
 }
 if [ -n "$legacy_dir" ]; then
   told=""
-  until perl -e 'exit !symlink $ARGV[0], $ARGV[1]' -- "$legacy_owner: $label in $PWD, pid $$" "$legacy_dir"; do
+  until perl -e 'exit !symlink $ARGV[0], $ARGV[1]' -- "$legacy_target $label in $PWD, pid $$" "$legacy_dir"; do
     ! drop_legacy || continue
     if [ ! -e "$legacy_dir" ] && [ ! -L "$legacy_dir" ] && [ ! -w "$(dirname "$legacy_dir")" ]; then
       say "cannot create $legacy_dir"
