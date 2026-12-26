@@ -163,8 +163,10 @@ def tap_section(rows):
         for kind, pick in (("letter", lambda r: r["resolved"] not in ("space", "backspace", "shift", "return",
                                                                          "123", "spacer", "none", "other")),
                            ("space", lambda r: r["resolved"] == "space")):
-            us = [int(r["engine_us"]) for r in rs if pick(r)]
-            out.append(f"| {lang} | {kind} | {len(us)} | {ms(us, 0.5)} | {ms(us, 0.95)} | {ms(us, 1.0)} |")
+            picked = [r for r in rs if pick(r)]
+            # A kept develop result has no times (baseline_cache.py): n/a.
+            us = [int(r["engine_us"]) for r in picked if r["engine_us"]]
+            out.append(f"| {lang} | {kind} | {len(picked)} | {ms(us, 0.5)} | {ms(us, 0.95)} | {ms(us, 1.0)} |")
     out.append("")
     # A bench built with `run.sh --debug` also times the typing journal's tap call (#1001).
     if any(int(r.get("journal_ns") or 0) for r in rows):
@@ -293,11 +295,12 @@ def main():
     parser.add_argument("--typed", action="append", default=[], metavar="LANG:FILE")
     parser.add_argument("--keyboard", required=True)
     parser.add_argument("--commit", default="unknown")
+    parser.add_argument("--note", default="", help="whether develop was replayed or kept, from run.sh")
     args = parser.parse_args()
     if bool(args.dir) == bool(args.typed):
         parser.error("pass either --dir or --typed")
 
-    lines = [f"# Keyboard measurement: {args.keyboard}", "", f"commit: `{args.commit}`", ""]
+    lines = [f"# Keyboard measurement: {args.keyboard}", "", f"commit: `{args.commit}`" + (f" ({args.note})" if args.note else ""), ""]
     if args.typed:
         lines += text_section(typed_rows(args.typed))
         lines += capital_i_section(typed_rows(args.typed))

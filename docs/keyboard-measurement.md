@@ -58,7 +58,7 @@ not with typing studies. Changing it (`make_runs.py`) starts a new series.
 | | In-process replay | Real keyboard, simulator | Device |
 |---|---|---|---|
 | Command | `run.sh` | `sim_replay.py` | typing by hand, then `score.py --typed` |
-| Takes | ~2 min | ~15 min per language and keyboard | ~10 min per language and keyboard |
+| Takes | ~1 min | ~15 min per language and keyboard | ~10 min per language and keyboard |
 | Dictus | yes | yes | yes |
 | Apple | no | yes; English autocorrects, French, Spanish and German do not (below) | yes |
 | Wrong letters | per tap | from the text | from the text |
@@ -84,6 +84,10 @@ per-tap, per-word and per-sentence rows are in `build/keyboard-bench/out/`.
 
 For a before/after, run it on both commits and diff the two reports. The replay is
 repeatable: three runs in a row gave identical output, timings aside.
+
+On a clean checkout of a develop commit, the second identical replay is served from the
+first ([README](../tools/keyboard-bench/README.md#the-kept-develop-result)), and its report
+says so. It has no times: to compare the time per keystroke, pass `--fresh`.
 
 ### 2. Real keyboard on a simulator
 

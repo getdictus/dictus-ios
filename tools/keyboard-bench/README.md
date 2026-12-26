@@ -53,8 +53,32 @@ xcrun simctl boot <udid>                    # headless; your own simulator
 tools/keyboard-bench/run.sh --udid <udid> > report.md
 ```
 
-About two minutes, most of it compiling DictusCore. Writes `taps.tsv`, `commits.tsv`,
+About a minute, most of it compiling DictusCore. Writes `taps.tsv`, `commits.tsv`,
 `texts.tsv` and `register.tsv` to `build/keyboard-bench/out/` and prints the report.
+
+## The kept develop result
+
+A before/after replays develop first, and develop has often not changed since the last
+time. So on a **clean checkout of a develop commit**, `run.sh` keeps what it wrote, and the
+next identical replay copies it back instead of compiling and typing again. Nothing to
+turn on. The report's commit line says which it was:
+
+- `(develop, replayed now, kept as 1a2b3c4d5e6f)`
+- `(develop, kept result 1a2b3c4d5e6f of 2026-12-24 23:50, times not kept)`
+
+**A branch is always replayed in full**, even once merged: only the first-parent history of
+`origin/develop` counts as develop.
+
+| | |
+|---|---|
+| In the key | the commit; the content of `DictusCore/Sources/DictusCore`, `DictusKeyboard` and this folder; the content of `--corpus` and `--runs`; every option; the simulator's model, iOS build, languages and keyboard settings; Xcode, SDK, compiler, macOS. One difference and develop is replayed. |
+| Never kept, never served | a checkout with any change; a replay that failed, is partial, or during which something changed; `--no-build`, `--debug`, `--journal`, `--probe`, `--lm*`, `--key-pause-ms`, `--adaptive-load`, `--adaptive-save`; a `KB_*` or `SIMCTL_CHILD_*` variable set by the caller; an option `baseline_cache.py` does not know. |
+| Not in a kept result | times and memory. They measure how busy the Mac was, not the code: the report prints `n/a`, the time columns are empty. To compare times, use `--fresh`, on both sides, one after the other. |
+| `--fresh` | replays develop anyway and keeps the new result. It warns if the result is not the one kept before. |
+| Where | `~/Library/Caches/dictus-keyboard-bench` (or `DICTUS_BENCH_CACHE`), readable by your account only, 60 results and 200 MB at most, one file each, the ones unused longest dropped first. It holds the text of the runs replayed, a private `--corpus` included. Deleting the folder is safe. |
+
+A kept result compiles nothing, so a `--no-build` replay after it may say there is no
+binary: start with `--fresh` when the develop checkout is going to be used that way.
 
 ## Field and « . » key (#1148)
 
