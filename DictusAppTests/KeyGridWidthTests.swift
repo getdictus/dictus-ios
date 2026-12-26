@@ -482,7 +482,7 @@ final class KeyGridWidthTests: XCTestCase {
             let press = try pressed(item: 1, height: 420)
             let e = try XCTUnwrap(press.keyboard.longpressHeldKeyFrame())
             let cell = try XCTUnwrap(press.keys.layoutAttributesForItem(at: [0, 1])?.frame)
-            try XCTSkipIf(e.height >= cell.height, "only an iPad simulator draws a gap between the keys")
+            try XCTSkipIf(e.height >= cell.height, "this simulator leaves no gap between the keys here: run it on an iPad mini")
             press.keyboard.touchesEnded([press.finger], with: nil)
             press.typed.letters = []
             let next = try XCTUnwrap(press.keys.layoutAttributesForItem(at: [0, 2])?.frame)
