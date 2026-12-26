@@ -1,0 +1,64 @@
+Test Case '-[DictusAppTests.KeyGridWidthTests testACancelClosesTheAccentMenuOnlyForItsFinger]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testACancelClosesTheAccentMenuOnlyForItsFinger]' passed (0.588 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerLandingAsTheHoldLiftsTypesItsKey]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerLandingAsTheHoldLiftsTypesItsKey]' passed (0.105 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFlickOutlivesAReload]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFlickOutlivesAReload]' passed (0.065 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHoldOffTheKeyDrawnBelongsToTheKeyTheTouchWasGiven]' started.
+~/.t3/worktrees/dictus/feature-1354-ipad-k4a-r-def8bd7e9d3c2fbd/DictusAppTests/KeyGridWidthTests.swift:496: error: -[DictusAppTests.KeyGridWidthTests testAHoldOffTheKeyDrawnBelongsToTheKeyTheTouchWasGiven] : XCTAssertEqual failed: ("["é"]") is not equal to ("["l"]") - under « e », given to « l »
+~/.t3/worktrees/dictus/feature-1354-ipad-k4a-r-def8bd7e9d3c2fbd/DictusAppTests/KeyGridWidthTests.swift:496: error: -[DictusAppTests.KeyGridWidthTests testAHoldOffTheKeyDrawnBelongsToTheKeyTheTouchWasGiven] : XCTAssertEqual failed: ("["e"]") is not equal to ("["é"]") - beside « y », given to « e »
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHoldOffTheKeyDrawnBelongsToTheKeyTheTouchWasGiven]' failed (0.964 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAKeyBetweenTwoTapsOnShiftIsNotADoubleTap]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAKeyBetweenTwoTapsOnShiftIsNotADoubleTap]' passed (0.176 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAKeyLandingDuringAnAccentHoldTypesEachLetterOnce]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAKeyLandingDuringAnAccentHoldTypesEachLetterOnce]' passed (0.157 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAMoveWithoutAWidthKeepsTheFlick]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAMoveWithoutAWidthKeepsTheFlick]' passed (0.032 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldElsewhereTypesTheLetter]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldElsewhereTypesTheLetter]' passed (0.146 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldLetGoAwayTypesNothingInAnIPhoneApp]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldLetGoAwayTypesNothingInAnIPhoneApp]' passed (0.097 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad]' passed (1.387 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger]' passed (5.690 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnEarlySizeRequestDoesNotKeepTheOldRows]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnEarlySizeRequestDoesNotKeepTheOldRows]' passed (0.303 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnotherFingerLeavesTheAccentMenuAlone]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnotherFingerLeavesTheAccentMenuAlone]' passed (0.192 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAPageChangeCancelsAFlick]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAPageChangeCancelsAFlick]' passed (0.030 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASentenceCapitalKeepsTheLowerSymbols]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testASentenceCapitalKeepsTheLowerSymbols]' passed (0.142 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASmallMoveKeepsTheAccentUnlessItEndsUnderTheKey]' started.
+~/.t3/worktrees/dictus/feature-1354-ipad-k4a-r-def8bd7e9d3c2fbd/DictusAppTests/KeyGridWidthTests.swift:466: error: -[DictusAppTests.KeyGridWidthTests testASmallMoveKeepsTheAccentUnlessItEndsUnderTheKey] : XCTAssertEqual failed: ("["é"]") is not equal to ("["e"]") - out of the bottom
+Test Case '-[DictusAppTests.KeyGridWidthTests testASmallMoveKeepsTheAccentUnlessItEndsUnderTheKey]' failed (0.482 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASymbolHoldLetGoAwayTypesItsKeyInAnIPhoneApp]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testASymbolHoldLetGoAwayTypesItsKeyInAnIPhoneApp]' passed (0.066 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testCapsLockIsSelectedWhileItIsOn]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testCapsLockIsSelectedWhileItIsOn]' passed (0.352 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthSetThroughTheFrameWaitForIt]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthSetThroughTheFrameWaitForIt]' passed (0.316 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthWaitForIt]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthWaitForIt]' passed (0.074 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway]' passed (0.214 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway]' passed (0.188 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheDropThatTypesTheLetterFollowsTheIPad]' started.
+~/.t3/worktrees/dictus/feature-1354-ipad-k4a-r-def8bd7e9d3c2fbd/DictusAppTests/KeyGridWidthTests.swift:445: error: -[DictusAppTests.KeyGridWidthTests testTheDropThatTypesTheLetterFollowsTheIPad] : XCTAssertEqual failed: ("["é"]") is not equal to ("["e"]") - (1032.0, 1376.0), 31.0 pt
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheDropThatTypesTheLetterFollowsTheIPad]' failed (0.920 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheHoldingFingerPicksTheAccentAmongTwo]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheHoldingFingerPicksTheAccentAmongTwo]' passed (0.826 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheTallReturnIsOneElementOverItsTwoRows]' started.
+~/.t3/worktrees/dictus/feature-1354-ipad-k4a-r-def8bd7e9d3c2fbd/DictusAppTests/KeyGridWidthTests.swift:183: -[DictusAppTests.KeyGridWidthTests testTheTallReturnIsOneElementOverItsTwoRows] : Test skipped - only the 13-inch iPad draws it
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheTallReturnIsOneElementOverItsTwoRows]' skipped (0.023 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testThirteenInchRowsFollowTheWidthThroughZero]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testThirteenInchRowsFollowTheWidthThroughZero]' passed (0.512 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowAWidthSetThroughTheFrame]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowAWidthSetThroughTheFrame]' passed (0.489 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowTheWidthThroughZero]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowTheWidthThroughZero]' passed (0.305 seconds).
+	 Executed 28 tests, with 1 test skipped and 4 failures (0 unexpected) in 14.843 (14.859) seconds
+	 Executed 28 tests, with 1 test skipped and 4 failures (0 unexpected) in 14.843 (14.862) seconds
+	 Executed 28 tests, with 1 test skipped and 4 failures (0 unexpected) in 14.843 (14.865) seconds
