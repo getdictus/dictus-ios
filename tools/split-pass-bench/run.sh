@@ -35,19 +35,14 @@ BUILD="$ROOT/build/split-pass-bench"
 BIN="$BUILD/bin"
 SDK="$(xcrun --sdk iphonesimulator --show-sdk-path)"
 TARGET="arm64-apple-ios17.0-simulator"
-# Without these the driver compiles the files one after the other: 256 s for DictusCore on an
-# 8-core M1, 33 s with them. Each file is still optimised on its own, as before.
-JOBS=(-enable-batch-mode -j "$(sysctl -n hw.ncpu)")
 AOSP="$ROOT/DictusKeyboard/Vendored/AOSPTrie"
 mkdir -p "$BUILD/obj" "$BIN" "$OUT"
 
 # Release settings of the DictusKeyboard target: Swift 5 mode, -O, no DEBUG
 # (so AutocorrectDebugLog compiles out exactly as in a TestFlight build), C++ gnu++20.
 echo "== DictusCore" >&2
-xcrun swiftc -target "$TARGET" -sdk "$SDK" -swift-version 5 -O "${JOBS[@]}" -parse-as-library \
-    -module-name DictusCore -emit-module -emit-module-path "$BUILD/DictusCore.swiftmodule" \
-    -emit-library -static -o "$BUILD/libDictusCore.a" \
-    $(find "$ROOT/DictusCore/Sources/DictusCore" -name '*.swift' | sort) 2>"$BUILD/dictuscore.log" \
+source "$ROOT/tools/keyboard-bench/compile_core.sh"
+compile_core "$BUILD" -target "$TARGET" -sdk "$SDK" -swift-version 5 -O 2>"$BUILD/dictuscore.log" \
     || { cat "$BUILD/dictuscore.log" >&2; exit 1; }
 
 echo "== AOSP trie" >&2
@@ -57,7 +52,7 @@ for src in "$AOSP"/src/*.cpp "$AOSP/bridge/AOSPTrieBridge.mm"; do
 done
 
 echo "== bench" >&2
-xcrun swiftc -target "$TARGET" -sdk "$SDK" -swift-version 5 -O "${JOBS[@]}" \
+xcrun swiftc -target "$TARGET" -sdk "$SDK" -swift-version 5 -O \
     -I "$BUILD" -L "$BUILD" -lDictusCore -lc++ \
     -import-objc-header "$AOSP/bridge/AOSPTrieBridge.h" \
     "$ROOT/DictusKeyboard/TextPrediction/TextPredictionEngine.swift" \

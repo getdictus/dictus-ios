@@ -198,6 +198,7 @@ xcrun simctl list devices booted | grep -q "$UDID" || { echo "simulator $UDID is
 
 BENCH="$ROOT/tools/keyboard-bench"
 source "$BENCH/remove_own.sh"
+source "$BENCH/compile_core.sh"
 # A DEBUG bench has its own build directory, so the two never reuse each other's binary.
 BUILD="$ROOT/build/keyboard-bench$([[ $DEBUG == 1 ]] && echo -debug || true)$([[ -n $LM ]] && echo -lm || true)"
 DEFINES=()
@@ -217,9 +218,6 @@ fi
 BIN="$BUILD/bin"
 SDK="$(xcrun --sdk iphonesimulator --show-sdk-path)"
 TARGET="arm64-apple-ios17.0-simulator"
-# Without these the driver compiles the files one after the other: 256 s for DictusCore on an
-# 8-core M1, 33 s with them. Each file is still optimised on its own, as before.
-JOBS=(-enable-batch-mode -j "$(sysctl -n hw.ncpu)")
 AOSP="$ROOT/DictusKeyboard/Vendored/AOSPTrie"
 mkdir -p "$BUILD/obj" "$BIN" "$OUT"
 # The spawned process does not run in this directory: hand it an absolute path.
@@ -244,11 +242,8 @@ elif [[ $BUILD_BENCH == 1 ]]; then
     remove_own "${BIN:?}" commit
     # Release settings of the DictusKeyboard target: Swift 5 mode, -O, no DEBUG, C++ gnu++20.
     echo "== DictusCore" >&2
-    xcrun swiftc -target "$TARGET" -sdk "$SDK" -swift-version 5 -O "${JOBS[@]}" ${DEFINES[@]+"${DEFINES[@]}"} \
-        ${LLAMA_FLAGS[@]+"${LLAMA_FLAGS[@]}"} -parse-as-library \
-        -module-name DictusCore -emit-module -emit-module-path "$BUILD/DictusCore.swiftmodule" \
-        -emit-library -static -o "$BUILD/libDictusCore.a" \
-        $(find "$ROOT/DictusCore/Sources/DictusCore" -name '*.swift' | sort) 2>"$BUILD/dictuscore.log" \
+    compile_core "$BUILD" -target "$TARGET" -sdk "$SDK" -swift-version 5 -O ${DEFINES[@]+"${DEFINES[@]}"} \
+        ${LLAMA_FLAGS[@]+"${LLAMA_FLAGS[@]}"} 2>"$BUILD/dictuscore.log" \
         || { cat "$BUILD/dictuscore.log" >&2; exit 1; }
 
     echo "== AOSP trie" >&2
@@ -258,7 +253,7 @@ elif [[ $BUILD_BENCH == 1 ]]; then
     done
 
     echo "== bench" >&2
-    xcrun swiftc -target "$TARGET" -sdk "$SDK" -swift-version 5 -O "${JOBS[@]}" ${DEFINES[@]+"${DEFINES[@]}"} \
+    xcrun swiftc -target "$TARGET" -sdk "$SDK" -swift-version 5 -O ${DEFINES[@]+"${DEFINES[@]}"} \
         -I "$BUILD" -L "$BUILD" -lDictusCore -lc++ ${LLAMA_LINK[@]+"${LLAMA_LINK[@]}"} \
         -import-objc-header "$AOSP/bridge/AOSPTrieBridge.h" \
         "$ROOT/DictusKeyboard/TextPrediction/TextPredictionEngine.swift" \

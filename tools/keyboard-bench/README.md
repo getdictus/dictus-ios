@@ -20,6 +20,7 @@ file says what each piece is.
 | `corpus/<lang>-learned.txt`, `corpus/<lang>-learned.words` | 8 sentences per language around words the user taught the keyboard, and the learned words the replay seeds before typing them, with their usage counts (#498). |
 | `runs/<lang>.tsv` | One row per tap: the key aimed at, where the finger lands relative to its centre (in key units), and when. Committed for fr, en, es, de, the learned runs and the typo runs. |
 | `run.sh` + `main.swift` + `DeviceContext.swift` | The in-process replay: compiles the shipping layout and engine sources, replays the runs on a simulator with `simctl spawn`, and prints the report. |
+| `compile_core.sh` | How this bench, `split-pass-bench`, `a-grave-eval` and `retroactive-eval` compile DictusCore: on every core, each file optimised on its own. |
 | `sim_replay.py` | Types the runs on a real keyboard in a simulator, Apple's or Dictus, through `axe`, and reads the text back. |
 | `probe_boundaries.py` | Sweeps taps across each boundary of the Dictus top row on the real keyboard and prints where a tap types nothing. |
 | `score.py` | The report, for every source: a replay directory, a simulator run, or text pasted from a device. |
