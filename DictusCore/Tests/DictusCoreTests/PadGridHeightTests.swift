@@ -189,12 +189,12 @@ final class PadGridHeightTests: XCTestCase {
         }
     }
 
-    // MARK: - K3 iPad declared heights (4 rows, docked)
+    // MARK: - iPad declared heights (docked)
 
-    /// Pin K3 four-row grid and declared heights (grid + 52 pt bar) for mini, 11", and 13"
+    /// Pin the grid and declared heights (grid + 52 pt bar) for mini, 11", and 13"
     /// in portrait and landscape, regardless of whether the screen rect is reported upright
     /// or rotated.
-    func testIPadFourRowHeightsPerSizeAndOrientation() throws {
+    func testIPadHeightsPerSizeAndOrientation() throws {
         let cases: [SizeCase] = [
             // Known and unknown (DeviceKit 5.10.0) iPad minis
             SizeCase(label: "mini 6", identifier: "iPad14,1", screen: mini6, size: .mini, portraitGrid: 286, landscapeGrid: 373.5),
@@ -203,9 +203,9 @@ final class PadGridHeightTests: XCTestCase {
             // 11-inch class
             SizeCase(label: "Air 11 M4", identifier: "iPad16,9", screen: air11, size: .elevenInch, portraitGrid: 284, landscapeGrid: 368.2),
             SizeCase(label: "Pro 11", identifier: "iPad16,3", screen: pro11, size: .elevenInch, portraitGrid: 284, landscapeGrid: 368.2),
-            // 13-inch class (4 rows in K3; 5 rows arrives in K4b)
-            SizeCase(label: "Air 13", identifier: "iPad14,10", screen: air13, size: .thirteenInch, portraitGrid: 284, landscapeGrid: 360),
-            SizeCase(label: "Pro 13 M5", identifier: "iPad17,4", screen: pro13, size: .thirteenInch, portraitGrid: 284, landscapeGrid: 360)
+            // 13-inch class: five rows, its number row (#1355)
+            SizeCase(label: "Air 13", identifier: "iPad14,10", screen: air13, size: .thirteenInch, portraitGrid: 349, landscapeGrid: 444),
+            SizeCase(label: "Pro 13 M5", identifier: "iPad17,4", screen: pro13, size: .thirteenInch, portraitGrid: 349, landscapeGrid: 444)
         ]
 
         for entry in cases {
@@ -222,7 +222,7 @@ final class PadGridHeightTests: XCTestCase {
                 )
                 XCTAssertEqual(portrait.size, entry.size, entry.label)
                 XCTAssertEqual(portrait.orientation, .portrait, entry.label)
-                XCTAssertEqual(portrait.rowCount, 4, entry.label)
+                XCTAssertEqual(portrait.rowCount, entry.size == .thirteenInch ? 5 : 4, entry.label)
                 XCTAssertEqual(portrait.gridHeight, entry.portraitGrid, accuracy: accuracy, "\(entry.label) portrait grid")
                 XCTAssertEqual(portrait.declaredHeight, entry.portraitGrid + 52, accuracy: accuracy, "\(entry.label) portrait total")
 
@@ -237,7 +237,7 @@ final class PadGridHeightTests: XCTestCase {
                 )
                 XCTAssertEqual(landscape.size, entry.size, entry.label)
                 XCTAssertEqual(landscape.orientation, .landscape, entry.label)
-                XCTAssertEqual(landscape.rowCount, 4, entry.label)
+                XCTAssertEqual(landscape.rowCount, entry.size == .thirteenInch ? 5 : 4, entry.label)
                 XCTAssertEqual(landscape.gridHeight, entry.landscapeGrid, accuracy: accuracy, "\(entry.label) landscape grid")
                 XCTAssertEqual(landscape.declaredHeight, entry.landscapeGrid + 52, accuracy: accuracy, "\(entry.label) landscape total")
             }
@@ -265,7 +265,7 @@ final class PadGridHeightTests: XCTestCase {
 
     /// Production path parity: native iPad hosts (`.nativePad`) and iPhone compatibility hosts
     /// (`.compatibilityPhone`) go through `PadGridHeight.decideGridHeight` (the exact entry
-    /// point `KeyboardHeightProvider.height` calls) and produce identical K3 heights without
+    /// point `KeyboardHeightProvider.height` calls) and produce identical heights without
     /// ever entering the legacy compatibility or diagonal branches.
     func testCompatAndNativeHostsGetTheSameHeightThroughProductionDecision() {
         let cases: [HostParityCase] = [
@@ -273,8 +273,8 @@ final class PadGridHeightTests: XCTestCase {
             HostParityCase(identifier: "iPad19,2", screen: miniA20, isLandscape: true, oldNative: 308, oldCompat: 272, expectedK3: 373.5),
             HostParityCase(identifier: "iPad16,9", screen: air11, isLandscape: false, oldNative: 314, oldCompat: 258, expectedK3: 284),
             HostParityCase(identifier: "iPad16,9", screen: air11, isLandscape: true, oldNative: 398, oldCompat: 202, expectedK3: 368.2),
-            HostParityCase(identifier: "iPad17,4", screen: pro13, isLandscape: false, oldNative: 384, oldCompat: 328, expectedK3: 284),
-            HostParityCase(identifier: "iPad17,4", screen: pro13, isLandscape: true, oldNative: 476, oldCompat: 272, expectedK3: 360)
+            HostParityCase(identifier: "iPad17,4", screen: pro13, isLandscape: false, oldNative: 384, oldCompat: 328, expectedK3: 349),
+            HostParityCase(identifier: "iPad17,4", screen: pro13, isLandscape: true, oldNative: 476, oldCompat: 272, expectedK3: 444)
         ]
 
         for entry in cases {
@@ -331,17 +331,25 @@ final class PadGridHeightTests: XCTestCase {
         }
     }
 
-    /// Explicit 5-row request (future K4b on 13") uses `PadKeyboardGeometry.gridHeight(rows: 5)`.
-    func testExplicitFiveRowCountOnThirteenInch() throws {
-        let pro = device("iPad17,4")
-        let portrait = try XCTUnwrap(
-            PadGridHeight.resolve(device: pro, screen: pro13, isLandscape: false, keyboardWidth: pro13.width, rowCount: 5)
-        )
-        let landscape = try XCTUnwrap(
-            PadGridHeight.resolve(device: pro, screen: turned(pro13), isLandscape: true, keyboardWidth: pro13.height, rowCount: 5)
-        )
-        XCTAssertEqual(portrait.gridHeight, 349, accuracy: accuracy)
-        XCTAssertEqual(landscape.gridHeight, 444, accuracy: accuracy)
+    /// The declared height holds the rows the keyboard draws, no more and no less: a row count
+    /// that differed from the drawn one would squeeze the keys or leave a hole (#166).
+    func testDeclaredHeightFollowsTheRowsDrawn() throws {
+        for (id, screen) in [("iPad19,2", miniA20), ("iPad16,9", air11), ("iPad17,4", pro13)] {
+            for isLandscape in [false, true] {
+                let resolved = try XCTUnwrap(PadGridHeight.resolve(
+                    device: device(id), screen: screen, isLandscape: isLandscape,
+                    keyboardWidth: isLandscape ? screen.height : screen.width
+                ))
+                let plane = PadKeyboardGeometry.apple(resolved.size, resolved.orientation).keyPlane
+                for page in PadKeyRows.Page.allCases {
+                    let rows = PadKeyRows.rows(page, layout: .azerty, size: resolved.size,
+                                               orientation: resolved.orientation, needsGlobe: true)
+                    XCTAssertEqual(rows.count, resolved.rowCount, "\(id) \(page)")
+                }
+                XCTAssertGreaterThanOrEqual(resolved.gridHeight, plane.requiredHeight, id)
+                XCTAssertLessThan(resolved.gridHeight - plane.requiredHeight, plane.rowPitch, id)
+            }
+        }
     }
 
     /// Invalid or zero screen dimensions return nil so the caller keeps a safe fallback.
@@ -353,7 +361,7 @@ final class PadGridHeightTests: XCTestCase {
     }
 
     /// On 11" and 13" iPads, K3 shrinks the landscape keyboard dramatically vs giellakbd
-    /// (525→495.2 pt on Air 11", 603→487 pt on Pro 13" host frame).
+    /// (525→495.2 pt on Air 11", 603→571 pt on Pro 13" host frame, its number row included).
     func testK3ShrinksElevenAndThirteenInchAgainstGiellakbd() throws {
         let airLandscape = try XCTUnwrap(
             PadGridHeight.resolve(device: device("iPad16,9"), screen: turned(air11), isLandscape: true, keyboardWidth: air11.height)
@@ -363,6 +371,6 @@ final class PadGridHeightTests: XCTestCase {
         )
         XCTAssertLessThan(airLandscape.gridHeight, 398)
         XCTAssertLessThan(proLandscape.gridHeight, 476)
-        XCTAssertEqual(476 - proLandscape.gridHeight, 116, accuracy: accuracy)
+        XCTAssertEqual(476 - proLandscape.gridHeight, 32, accuracy: accuracy)
     }
 }

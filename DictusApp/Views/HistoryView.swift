@@ -43,12 +43,19 @@ struct HistoryView: View {
     /// one highlighted.
     var columnSelection: Binding<UUID?>?
 
+    /// The clock the column's headings follow. A test moves it past midnight.
+    var now: () -> Date = { Date() }
+
     /// A deletion that could not be written to disk (#1278): the row is still there, and
     /// the alert says why.
     @State private var deletionFailure: HistoryDeletionFailure?
 
     /// What the search field holds (#621). Empty shows every record.
     @State private var query = ""
+
+    /// The day the column's headings count from.
+    @State private var today = Date()
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.historySearchRequested) private var searchRequested
 
     /// The records the query finds, newest first. Recomputed on every body pass,
@@ -191,6 +198,16 @@ struct HistoryView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .modifier(HistorySearchField(isEnabled: true, query: $query))
+        // The iPad's tab stays loaded overnight: "Today" must not still name yesterday (#1347).
+        // Midnight is heard only by a list on screen in a running app. An empty History has no
+        // list, and a suspended app hears nothing, so both also look at the clock on return.
+        .onReceive(
+            NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)
+        ) { _ in today = now() }
+        .onAppear { today = now() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { today = now() }
+        }
         .overlay {
             if visibleRecords.isEmpty {
                 noResultsState
@@ -247,74 +264,102 @@ struct HistoryView: View {
 
     private var recordRows: some View {
         Group {
-            // Rows act on the record's id, never on its position, so swipe-to-delete
-            // and the context menu work the same on a filtered list.
-            ForEach(visibleRecords) { record in
-                Button {
-                    // Guarded as well as locked below: a switched-off history is
-                    // shown, not opened (#216 decision 5).
-                    guard isAvailable else { return }
-                    if let columnSelection {
-                        columnSelection.wrappedValue = record.id
-                    } else {
-                        selection = record
-                    }
-                } label: {
-                    HistoryCard(record: record)
-                        .overlay {
-                            if isShownInColumn(record) {
-                                RoundedRectangle(cornerRadius: 16)
-                                    .strokeBorder(Color.dictusAccent, lineWidth: 2)
-                            }
-                        }
-                        // The whole card answers: glass draws a surface but takes no taps (#1331).
-                        .contentShape(Rectangle())
+            if columnSelection != nil {
+                // The iPad's column groups by day (#1347); its cards then give the time.
+                ForEach(HistoryDay.days(of: visibleRecords)) { day in
+                    dayHeading(day)
+                    rows(day.records)
                 }
-                .buttonStyle(GlassPressStyle(pressedScale: 0.98))
-                .modifier(HistoryCardInput(record: record, isAvailable: isAvailable))
-                .accessibilityAddTraits(isShownInColumn(record) ? .isSelected : [])
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
-                .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
-                // No action at all while History is switched off (#216): the
-                // `disabled` below stops taps, and an empty builder is what stops a
-                // swipe or a long-press from offering Delete on a locked list.
-                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                    if isAvailable {
-                        Button(role: .destructive) {
-                            delete(record)
-                        } label: {
-                            Label("Delete", systemImage: "trash")
-                        }
-                        // Explicit, because the destructive role is not enough here:
-                        // MainTabView tints the whole tab hierarchy `.dictusAccent`,
-                        // the sheet inherits that environment, and it wins over the
-                        // role. Measured on the simulator — the delete action drew
-                        // brand blue, which reads as an ordinary action.
-                        .tint(.red)
-                    }
-                }
-                .contextMenu {
-                    // The long-press half of the issue's "long-press or swipe to
-                    // delete", with the copy the detail screen also offers: a
-                    // long-press that only ever destroys is a trap to open by accident.
-                    if isAvailable {
-                        Button {
-                            UIPasteboard.general.string = record.text
-                            HapticFeedback.recordingStopped()
-                        } label: {
-                            Label("Copy", systemImage: "doc.on.doc")
-                        }
-                        Button(role: .destructive) {
-                            delete(record)
-                        } label: {
-                            Label("Delete", systemImage: "trash")
-                        }
-                    }
-                }
+            } else {
+                rows(visibleRecords)
             }
         }
         .proFeatureContent(isAvailable: isAvailable)
+    }
+
+    /// WHY a row and not a `Section` header: a plain list pins its headers, and a pinned one is
+    /// drawn over the card scrolling under it, since this list has no background to hide it.
+    private func dayHeading(_ day: HistoryDay) -> some View {
+        Text(day.title(now: today))
+            .font(.dictusBody.weight(.semibold))
+            .foregroundColor(.secondary)
+            .accessibilityAddTraits(.isHeader)
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: 18, leading: 16, bottom: 4, trailing: 16))
+    }
+
+    private func rows(_ records: [TranscriptionRecord]) -> some View {
+        // Rows act on the record's id, never on its position, so swipe-to-delete
+        // and the context menu work the same on a filtered list.
+        ForEach(records) { record in
+            row(record)
+        }
+    }
+
+    private func row(_ record: TranscriptionRecord) -> some View {
+        Button {
+            // Guarded as well as locked below: a switched-off history is
+            // shown, not opened (#216 decision 5).
+            guard isAvailable else { return }
+            if let columnSelection {
+                columnSelection.wrappedValue = record.id
+            } else {
+                selection = record
+            }
+        } label: {
+            HistoryCard(record: record, showsTimeOnly: columnSelection != nil)
+                .overlay {
+                    if isShownInColumn(record) {
+                        RoundedRectangle(cornerRadius: 16)
+                            .strokeBorder(Color.dictusAccent, lineWidth: 2)
+                    }
+                }
+                // The whole card answers: glass draws a surface but takes no taps (#1331).
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(GlassPressStyle(pressedScale: 0.98))
+        .modifier(HistoryCardInput(record: record, isAvailable: isAvailable))
+        .accessibilityAddTraits(isShownInColumn(record) ? .isSelected : [])
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+        .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+        // No action at all while History is switched off (#216): the
+        // `disabled` below stops taps, and an empty builder is what stops a
+        // swipe or a long-press from offering Delete on a locked list.
+        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+            if isAvailable {
+                Button(role: .destructive) {
+                    delete(record)
+                } label: {
+                    Label("Delete", systemImage: "trash")
+                }
+                // Explicit, because the destructive role is not enough here:
+                // MainTabView tints the whole tab hierarchy `.dictusAccent`,
+                // the sheet inherits that environment, and it wins over the
+                // role. Measured on the simulator — the delete action drew
+                // brand blue, which reads as an ordinary action.
+                .tint(.red)
+            }
+        }
+        .contextMenu {
+            // The long-press half of the issue's "long-press or swipe to
+            // delete", with the copy the detail screen also offers: a
+            // long-press that only ever destroys is a trap to open by accident.
+            if isAvailable {
+                Button {
+                    UIPasteboard.general.string = record.text
+                    HapticFeedback.recordingStopped()
+                } label: {
+                    Label("Copy", systemImage: "doc.on.doc")
+                }
+                Button(role: .destructive) {
+                    delete(record)
+                } label: {
+                    Label("Delete", systemImage: "trash")
+                }
+            }
+        }
     }
 
     /// Whether `record` is the one the next column shows. Always false outside the column.
@@ -322,12 +367,8 @@ struct HistoryView: View {
         columnSelection?.wrappedValue == record.id
     }
 
-    /// A shared voice note deleted here leaves its queue and the keyboard too (#1278, #639).
     private func delete(_ record: TranscriptionRecord) {
-        deletionFailure = withAnimation {
-            VoiceNoteProcessor.shared.deleteFromHistory(record.id)
-        }
-        if deletionFailure == nil { HapticFeedback.recordingStopped() }
+        deletionFailure = HistoryDeletionFailure.deleting(record.id)
     }
 
     // MARK: - No results
@@ -374,8 +415,8 @@ struct HistoryView: View {
 
 // MARK: - Detail
 
-/// One record in full: what a row opens, pushed over the list in the sheet and the Pro hub,
-/// or in the next column on an iPad (#1179).
+/// One record in full: what a row opens, pushed over the list in the sheet and the Pro hub.
+/// The iPad's column shows `HistoryColumnDetailView` instead (#1347).
 struct HistoryRecordDetail: View {
     let record: TranscriptionRecord
 
@@ -426,6 +467,9 @@ struct HistoryCard: View {
 
     let record: TranscriptionRecord
 
+    /// Under a heading that already names the day, as in the iPad's column (#1347).
+    var showsTimeOnly = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(record.text)
@@ -461,7 +505,7 @@ struct HistoryCard: View {
     /// business, not a translation.
     private var dateLabel: String {
         let calendar = Calendar.current
-        if calendar.isDateInToday(record.createdAt) {
+        if showsTimeOnly || calendar.isDateInToday(record.createdAt) {
             return record.createdAt.formatted(date: .omitted, time: .shortened)
         }
         if calendar.isDate(record.createdAt, equalTo: Date(), toGranularity: .year) {
@@ -483,6 +527,18 @@ enum HistoryDeletionFailure {
     case nothingDeleted
     /// "Clear history" emptied the history, not the polish journal.
     case journalLeft
+
+    /// Delete one record from a History screen: the list's swipe and context menu, and the
+    /// toolbar of the iPad's column (#1347). A shared voice note deleted here leaves its
+    /// queue and the keyboard too (#1278, #639).
+    @MainActor
+    static func deleting(_ id: UUID) -> HistoryDeletionFailure? {
+        let failure = withAnimation {
+            VoiceNoteProcessor.shared.deleteFromHistory(id)
+        }
+        if failure == nil { HapticFeedback.recordingStopped() }
+        return failure
+    }
 
     var title: LocalizedStringKey {
         switch self {

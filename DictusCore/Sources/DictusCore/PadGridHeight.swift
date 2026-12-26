@@ -37,15 +37,14 @@ public struct PadHeightDecision: Equatable, Sendable {
 /// compatibility host parity on the production entry point, the floating-width bypass
 /// (< 500 pt, deferred to K5), and the unchanged iPhone guard.
 ///
-/// WHY four rows for now: Dictus's pages have four rows on every iPad until K4b adds the 13"
-/// number row. `rowCount` still passes through so K4b can request five rows on 13" without
-/// reshaping this API.
+/// The rows are the ones the keyboard draws there (`PadKeyRows.rowCount`): four, five on the
+/// 13" (#1355).
 public struct PadGridHeight: Equatable, Sendable {
     /// The iPad size class read from the screen's shorter side (mini < 800, 11" < 1000, 13").
     public let size: PadKeyboardSize
     /// The keyboard's orientation.
     public let orientation: KeyPlaneOrientation
-    /// The number of key rows the grid height is computed for (4 until K4b).
+    /// The number of key rows the grid height is computed for (4, 5 on the 13").
     public let rowCount: Int
     /// The key grid height under Dictus's 52 pt toolbar (`PadKeyboardGeometry.gridHeight(rows:)`).
     public let gridHeight: CGFloat
@@ -67,9 +66,6 @@ public struct PadGridHeight: Equatable, Sendable {
     public var declaredHeight: CGFloat {
         gridHeight + KeyboardToolbarMetrics.barHeight
     }
-
-    /// Four rows on every iPad in K3; K4b brings five rows on the 13" iPad.
-    public static let defaultRowCount = 4
 
     /// Whether a laid-out input-view width belongs to iPadOS's floating keyboard
     /// (`0 < width < PadKeyboardPose.floatingWidthLimit`, 320 pt on every iPad).
@@ -116,13 +112,13 @@ public struct PadGridHeight: Equatable, Sendable {
         guard screenSize.width > 0, screenSize.height > 0 else { return nil }
         let padSize = PadKeyboardSize.forScreen(screenSize)
         let orientation: KeyPlaneOrientation = isLandscape ? .landscape : .portrait
-        let rows = rowCount ?? defaultRowCount
+        let rows = rowCount ?? PadKeyRows.rowCount(padSize)
         let grid = PadKeyboardGeometry.apple(padSize, orientation).gridHeight(rows: rows)
         return PadGridHeight(size: padSize, orientation: orientation, rowCount: rows, gridHeight: grid)
     }
 
     /// Production height entry point called by `KeyboardHeightProvider.height`:
-    /// - Docked iPad (`.nativePad` and `.compatibilityPhone` alike): applies Apple's K3 4-row
+    /// - Docked iPad (`.nativePad` and `.compatibilityPhone` alike): applies Apple's
     ///   grid height and bypasses `legacyHeight`.
     /// - Floating iPad (`0 < keyboardWidth < 500`) or iPhone (`!isIPad`): falls through to
     ///   `legacyHeight(hostIdiom)` unchanged, preserving pre-K3 floating heights until K5 and

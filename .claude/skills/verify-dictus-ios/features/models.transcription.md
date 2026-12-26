@@ -3,7 +3,7 @@
 - **ID:** `models.transcription`
 - **Tier:** Gratuit (Free)
 - **Targets:** DictusApp + DictusCore
-- **Screens:** `app.models`, `app.models.languages`, `app.models.loading`, `app.models.ipad-grid` and `app.models.compare` (iPad, not captured) — see [screens.md](screens.md)
+- **Screens:** `app.models`, `app.models.languages`, `app.models.loading`, `app.models.loading.failed`, `app.models.ipad-grid` and `app.models.compare` (iPad, not captured) — see [screens.md](screens.md)
 
 ## Sub-features
 
@@ -14,7 +14,7 @@
 - `models.delete`: Delete a downloaded model (« Model options »).
 - `models.retry`: Retry a failed download, or delete a partial one.
 - `models.languages`: ⓘ shows the languages a model supports.
-- `models.preparation`: A full-screen overlay while a model is prepared for on-device acceleration.
+- `models.preparation`: A full-screen overlay while a model is prepared for on-device acceleration. Raised by a mic tap (the keyboard's or Home's), it starts the load itself when none is running, once whatever the entry, and stays with the reason and « Fermer » when the load or the download fails (#1409).
 - `models.ipad-grid` (#1179, #1227, #1346, #1348): on an iPad in a regular-width window the model cards sit in an adaptive grid (`ModelGridLayout`: cards of 300 pt or more, content capped at 1100 pt, two or three columns depending on the window, one at the accessibility text sizes). Two sections: « Sur cet iPad » (downloaded models, then Apple), then « Disponibles ». Badges that do not fit beside a model's name go under it. There is no swipe to delete there, the card's « … » menu carries the same delete and confirmation. `AdaptiveLayout.isWide` alone decides. Everywhere else (every iPhone, the iPad compatibility window, a compact window) it is today's list, swipe to delete included.
 - `models.compare` (#1348): on the iPad grid only, the toolbar button « Comparer les modèles » (`models.compare`) opens a sheet with every listed model's description, precision, speed and size one under the other, in the grid's order, then the five engine paragraphs. Apple's row sits between the downloaded and the available models, with no gauge (Dictus has no score for it), « Aucun téléchargement dans Dictus » and, when greyed in the grid, the same reason. Read only. VoiceOver reads each gauge as « Précision, 4 sur 5 ». It stays open when the window narrows, and closes by itself when the preparation screen or an error alert has to show. The list (iPhone, compact window) has no button and keeps the paragraphs at its foot.
 - `models.device-gating`: Models too heavy for the device are refused (memory, chip). On a pre-A14 iPhone or iPad Parakeet v3 is the only selectable model and the recommended one; every other row, Tiny and Base included, reads « Non compatible avec cet iPhone/iPad » (#963).
@@ -58,6 +58,23 @@ The smallest model that downloads and transcribes is **Small (quantifié)**, `op
 ```
 
 `app.models.loading` (« On prépare votre modèle ») covers the screen until the model is ready. Measured on 2026-10-20: `modelDownloadStarted size=217MB` → `modelDownloadCompleted` 14 s, `modelCompilationCompleted duration=7658ms`, ready 24 s after the tap.
+
+The failed preparation (`app.models.loading.failed`, #1409) needs no download and no microphone: a model recorded as downloaded, with no file on disk. Run in the same shell as the `READY` line:
+
+```bash
+. <run dir from the READY line>/run.env
+P="$GROUP_DIR/Library/Preferences/group.solutions.pivi.dictus.plist"
+xcrun simctl terminate "$UDID" com.pivi.dictus
+xcrun simctl spawn "$UDID" defaults write "$P" dictus.modelReady -bool YES
+xcrun simctl spawn "$UDID" defaults write "$P" dictus.activeModel -string openai_whisper-small
+xcrun simctl spawn "$UDID" defaults write "$P" dictus.downloadedModels -data 5b226f70656e61695f776869737065722d736d616c6c225d   # ["openai_whisper-small"]
+.claude/skills/verify-dictus-ios/scripts/drive.sh relaunch
+.claude/skills/verify-dictus-ios/scripts/drive.sh tap-id home.newDictation
+.claude/skills/verify-dictus-ios/scripts/drive.sh wait-id modelPreparation.failure
+.claude/skills/verify-dictus-ios/scripts/drive.sh tap-id modelPreparation.close
+```
+
+One tap logs one `modelLoadStateChanged from=idle to=loading reason=selectModel-proactive`. For the keyboard's entries, tap the Dictus keyboard's mic in a text field of Dictus itself (Dictus Pro → Vocabulaire → Ajouter un terme).
 
 On an iPad in a regular-width window, the comparison sheet:
 

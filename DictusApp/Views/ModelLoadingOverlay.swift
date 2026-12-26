@@ -4,6 +4,12 @@
 import SwiftUI
 import DictusCore
 
+/// Why a preparation ended without a model, for the screen that was waiting on it (#1409).
+struct ModelPreparationFailure: Equatable {
+    /// The error's own user-facing sentence, nil when the load gave none.
+    let message: String?
+}
+
 /// Full-screen cover that surfaces long-running model preparation work to the user.
 ///
 /// Why this exists:
@@ -28,7 +34,8 @@ import DictusCore
 /// From top to bottom: a ring around the Dictus logo, a title, a subtitle, a card with the
 /// two steps of the wait, and a two-line caption. Every block has a fixed height
 /// (`ModelPreparationMetrics`), so a phase change only swaps content, and the ring sits at
-/// the same y in every phase and every context. No waveform, no button.
+/// the same y in every phase and every context. No waveform, no button. The one exception is
+/// a failed load (#1409): the blocks give way to the reason and a Close button.
 ///
 /// WHAT IS GONE FROM IT: the rotating phrases (`CyclingLoadingText`, deleted) and the
 /// #432 duration sentence. The phrases were the screen's way of looking alive; the ring
@@ -54,7 +61,13 @@ struct ModelLoadingOverlay: View {
     /// The user-facing flow that caused preparation to be shown.
     let context: ModelPreparationContext
 
+    /// Why the load behind this screen failed, or nil. Only `MainTabView` passes it.
+    let failure: ModelPreparationFailure?
+
     @State private var showCompletion = false
+
+    /// The dismissal waiting for the ready state to have been seen, cancelled by a failure.
+    @State private var completionDismissal: Task<Void, Never>?
     @State private var activeContext: ModelPreparationContext
 
     /// Set when the load ended because the app STOPPED WAITING for it, rather than
@@ -111,11 +124,13 @@ struct ModelLoadingOverlay: View {
         modelManager: ModelManager,
         modelIdentifier: String,
         context: ModelPreparationContext = .modelSelection,
+        failure: ModelPreparationFailure? = nil,
         isPresented: Binding<Bool>
     ) {
         self.modelManager = modelManager
         self.modelIdentifier = modelIdentifier
         self.context = context
+        self.failure = failure
         self._isPresented = isPresented
         self._activeContext = State(initialValue: context)
         let filesOnDisk = ModelManager.hasCompleteFilesOnDisk(modelIdentifier)
@@ -147,7 +162,11 @@ struct ModelLoadingOverlay: View {
                 // Centred in the height left, with fixed blocks between the two spacers, so
                 // the spacers never change size between phases.
                 Spacer(minLength: 0)
-                content
+                if let shownFailure {
+                    failureContent(shownFailure)
+                } else {
+                    content
+                }
                 Spacer(minLength: 0)
             }
         }
@@ -160,9 +179,15 @@ struct ModelLoadingOverlay: View {
         }
         .interactiveDismissDisabled(true)
         .onReceive(NotificationCenter.default.publisher(for: .dictusModelLoadStateChanged)) { note in
-            if let reason = note.userInfo?["reason"] as? String,
-               ModelPreparationOutcome.reasonMeansGaveUp(reason) {
+            let reason = note.userInfo?["reason"] as? String
+            if let reason, ModelPreparationOutcome.reasonMeansGaveUp(reason) {
                 loadGaveUp = true
+            }
+            // `MainTabView` receives this same post and hands the failure down on the next
+            // render. Until then the state reads `.idle`, which would celebrate (#1409).
+            if context.isPrepareOnly, let reason,
+               ModelPreparationOutcome.loadFailed(state: modelManager.modelLoadState, reason: reason) {
+                return
             }
             checkForCompletion()
         }
@@ -170,6 +195,9 @@ struct ModelLoadingOverlay: View {
             activeContext = .keyboardColdStart
         }
         .onChange(of: currentModelState) { _, _ in
+            checkForCompletion()
+        }
+        .onChange(of: failure) { _, _ in
             checkForCompletion()
         }
         .onAppear {
@@ -228,6 +256,60 @@ struct ModelLoadingOverlay: View {
         // Every text block above is a fixed slot: a phase change swaps what is in it, so
         // the fade is the only movement, and nothing slides.
         .animation(.easeInOut(duration: 0.25), value: phase)
+    }
+
+    // MARK: - Failure (#1409)
+
+    /// The failure to draw, or nil while something is still preparing the model.
+    ///
+    /// The load's own reason first, because it says what to do. Without one, the model's:
+    /// a download that failed while this screen was showing it.
+    private var shownFailure: ModelPreparationFailure? {
+        guard rawPhase == .ready else { return nil }
+        if let failure { return failure }
+        guard modelManager.modelLoadState == .idle else { return nil }
+        return modelError.map { ModelPreparationFailure(message: $0) }
+    }
+
+    /// The model's error, in the contexts where no other screen would say it: incomplete
+    /// files, or a failed download. The onboarding and the Models screen show it themselves.
+    private var modelError: String? {
+        guard context.isPrepareOnly, case .error(let message) = currentModelState,
+              !message.isEmpty else { return nil }
+        return message
+    }
+
+    /// What replaces the wait when the load failed: the reason, and the way out.
+    private func failureContent(_ failure: ModelPreparationFailure) -> some View {
+        VStack(spacing: 16) {
+            Image(systemName: "exclamationmark.triangle")
+                .font(.system(size: 48))
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            Text("The voice model could not be prepared.")
+                .font(.title2.weight(.bold))
+                .foregroundStyle(.primary)
+                .accessibilityAddTraits(.isHeader)
+            if let message = failure.message {
+                Text(verbatim: message)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("modelPreparation.failure")
+            }
+            Button {
+                isPresented = false
+            } label: {
+                Text("Close")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Color.dictusAccent)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("modelPreparation.close")
+        }
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, Metrics.horizontalPadding)
     }
 
     // MARK: - Cancel (issue #493)
@@ -602,9 +684,15 @@ struct ModelLoadingOverlay: View {
         // A failed download must dismiss the cover immediately — without this,
         // `.error` falls into rawPhase's `.ready` mapping below and flashes the
         // "Model ready" celebration on a failure (issue #207). The parent view
-        // surfaces the error message once the cover is gone.
+        // surfaces the error message once the cover is gone. After a record tap there is no
+        // such parent, so the screen stays: `shownFailure` says why once no load is running,
+        // and only a model that loaded all the same closes it (#1409).
         if case .error = currentModelState {
-            isPresented = false
+            if modelError == nil || modelManager.modelLoadState == .ready {
+                isPresented = false
+            } else {
+                cancelCompletion()
+            }
             return
         }
         // A download the user cancelled (issue #493): the model is back to "not
@@ -621,6 +709,11 @@ struct ModelLoadingOverlay: View {
         // until this flag flips, which would cause an infinite loop.
         if rawPhase != .ready {
             hasSeenWorkPhase = true
+            return
+        }
+        // The load failed: the user closes the screen, after reading why (#1409).
+        guard failure == nil else {
+            cancelCompletion()
             return
         }
         // The model is ready, but if we have never seen any actual work happen
@@ -657,12 +750,22 @@ struct ModelLoadingOverlay: View {
 
         // The ready state holds for a moment, then the screen dismisses itself and the
         // onboarding moves on by itself (#708: no Continue button).
-        Task { @MainActor in
+        completionDismissal = Task { @MainActor in
             try? await Task.sleep(nanoseconds: 1_500_000_000)
+            // `try?` goes on after a cancelled sleep.
+            guard !Task.isCancelled else { return }
             withAnimation(.easeOut(duration: 0.4)) {
                 isPresented = false
             }
         }
+    }
+
+    /// A failure landed while the ready state was showing (#1409): the screen stays, and a
+    /// later success can complete it again.
+    private func cancelCompletion() {
+        completionDismissal?.cancel()
+        completionDismissal = nil
+        showCompletion = false
     }
 }
 

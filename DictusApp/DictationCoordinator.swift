@@ -343,9 +343,15 @@ class DictationCoordinator: ObservableObject {
     /// before the model load, because that line is the ONLY marker a hang on that path
     /// leaves behind — and a hang there is the thing this whole branch is about (second
     /// review, finding 6).
-    func loadActiveModelIntoMemory(context: String, attemptLog: WarmUpAttemptPosition) async throws -> String {
+    ///
+    /// `onModelLoaded` runs once the model is loaded, before the audio warm-up, whose error
+    /// says nothing about the model (#486).
+    func loadActiveModelIntoMemory(
+        context: String, attemptLog: WarmUpAttemptPosition, onModelLoaded: (String) -> Void
+    ) async throws -> String {
         if attemptLog == .beforeModelLoad { PersistentLog.log(.engineWarmUpAttempt(context: context)) }
         try await ensureEngineReady()
+        onModelLoaded(currentModelName ?? "unknown")
         if attemptLog == .beforeAudioWarmUp { PersistentLog.log(.engineWarmUpAttempt(context: context)) }
         try audioEngine.warmUp()
         return currentModelName ?? "unknown"
@@ -1586,17 +1592,16 @@ class DictationCoordinator: ObservableObject {
     /// Update the tri-state load flag, persist it to the App Group so the keyboard
     /// can gate mic taps, and broadcast a notification so any in-app overlay can react.
     /// Must be called on the main actor (the class is @MainActor).
-    func setModelLoadState(_ newState: ModelLoadState, reason: String) {
+    /// `failure` is why a load ended on `.idle`; the preparation screen shows its sentence (#1409).
+    func setModelLoadState(_ newState: ModelLoadState, reason: String, failure: Error? = nil) {
         let oldRaw = defaults.string(forKey: SharedKeys.modelLoadState) ?? ModelLoadState.idle.rawValue
         guard oldRaw != newState.rawValue else { return }
         defaults.set(newState.rawValue, forKey: SharedKeys.modelLoadState)
         defaults.synchronize()
         PersistentLog.log(.modelLoadStateChanged(from: oldRaw, to: newState.rawValue, reason: reason))
-        NotificationCenter.default.post(
-            name: .dictusModelLoadStateChanged,
-            object: nil,
-            userInfo: ["state": newState.rawValue, "reason": reason]
-        )
+        var userInfo = ["state": newState.rawValue, "reason": reason]
+        userInfo["message"] = failure.map(DictationFailureMessage.userFacing)
+        NotificationCenter.default.post(name: .dictusModelLoadStateChanged, object: nil, userInfo: userInfo)
     }
 
     /// Eagerly load the active model into RAM. Called from `ModelManager.selectModel`
@@ -1613,9 +1618,11 @@ class DictationCoordinator: ObservableObject {
         // An explicit choice clears the memory of what was walked away from: the user
         // is asking for this load, so nothing here should be suppressed on their behalf.
         abandonedModel = nil
+        // Before the task, not inside it (#1409): one keyboard tap reaches `MainTabView` twice
+        // in the same turn, and the second must read `.loading`, or it starts a second load.
+        setModelLoadState(.loading, reason: "selectModel-proactive")
         Task {
             let epoch = self.modelLoadEpoch
-            self.setModelLoadState(.loading, reason: "selectModel-proactive")
             do {
                 try await ensureEngineReady()
                 PersistentLog.log(.appWhisperKitLoaded(modelName: self.currentModelName ?? "unknown"))
@@ -1630,7 +1637,7 @@ class DictationCoordinator: ObservableObject {
                     error: DictationFailureMessage.diagnostic(for: error)
                 ))
                 guard !self.loadWasAbandoned(since: epoch) else { return }
-                self.setModelLoadState(.idle, reason: "selectModel-proactive-failed")
+                self.setModelLoadState(.idle, reason: "selectModel-proactive-failed", failure: error)
             }
         }
     }
