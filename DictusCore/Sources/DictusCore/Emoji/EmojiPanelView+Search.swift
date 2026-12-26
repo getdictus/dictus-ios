@@ -62,7 +62,7 @@ extension EmojiPanelView {
     func layoutSearch() {
         let row = rowFrame
         searchField.frame = row
-        searchResults.frame = CGRect(x: metrics.side, y: row.maxY, width: bounds.width - 2 * metrics.side, height: 40)
+        searchResults.frame = CGRect(x: metrics.side, y: row.maxY, width: max(0, bounds.width - 2 * metrics.side), height: 40)
         searchResults.fontSize = rowFontSize
         let keysTop = searchResults.frame.maxY + 2
         searchKeys.frame = CGRect(x: 0, y: keysTop, width: bounds.width, height: max(0, bounds.height - metrics.bottomInset - keysTop))
@@ -201,7 +201,7 @@ final class EmojiSearchKeysView: UIView {
         let rowCount = CGFloat(rows.count + 1)
         let height = max(20, (bounds.height - Self.gap * (rowCount - 1)) / rowCount)
         let columns = CGFloat(max(1, rows.map(\.count).max() ?? 1))
-        let keyWidth = (bounds.width - 2 * Self.side - Self.gap * (columns - 1)) / columns
+        let keyWidth = max(0, (bounds.width - 2 * Self.side - Self.gap * (columns - 1)) / columns)
         for (index, row) in rows.enumerated() {
             let y = CGFloat(index) * (height + Self.gap)
             let isLast = index == rows.count - 1
@@ -218,7 +218,7 @@ final class EmojiSearchKeysView: UIView {
             }
         }
         let spaceY = CGFloat(rows.count) * (height + Self.gap)
-        spaceKey.frame = CGRect(x: Self.side, y: spaceY, width: bounds.width - 2 * Self.side, height: height)
+        spaceKey.frame = CGRect(x: Self.side, y: spaceY, width: max(0, bounds.width - 2 * Self.side), height: height)
     }
 
     @objc private func letterTapped(_ sender: PanelKeyButton) {

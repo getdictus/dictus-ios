@@ -149,9 +149,6 @@ public struct PadKeyboardGeometry: Equatable, Sendable {
     /// row gap above the first keycaps, and Apple's inset under the last (study, K3, line 213:
     /// "4 × pitch + insets"). The grid is the view under Dictus's 52 pt toolbar; the toolbar
     /// and the 75 pt iPadOS adds come on top of it.
-    ///
-    /// WHY it takes the row count: Dictus's pages have four rows until K4b brings the 13"
-    /// number row, so the 13" needs both its four-row and its five-row height.
     public func gridHeight(rows: Int) -> CGFloat {
         CGFloat(rows) * rowPitch + bottomInset
     }
@@ -178,19 +175,16 @@ public struct PadKeyboardGeometry: Equatable, Sendable {
     /// This iPad geometry as a `KeyPlaneGeometry` inside Dictus's key grid, ready for
     /// `KeyPlaneGeometry.layout(rows:width:height:)` (#1309, K2).
     ///
-    /// Width parity with Apple's letter keycaps (e.g. 55 pt on Air 11" portrait) is
-    /// deliberately deferred to K4: Dictus still draws the ten-key iPhone AZERTY row in K2
-    /// (without Delete on row 1, Return on row 2, or Tab/Caps Lock), so a row cannot satisfy
-    /// Apple's outer side insets, horizontal gaps, and letter width simultaneously. K2 keeps
-    /// Apple's measured side insets and gaps and divides the remaining width across the
-    /// current row's units: `(width - 2 * sideInset - 9 * keyGap) / 10`.
+    /// With the rows of `PadKeyRows` (#1354, #1355) and `indentsShortRows`, the letter keycaps
+    /// are Apple's width on every iPad.
     public var keyPlane: KeyPlaneGeometry {
         KeyPlaneGeometry(
             keyHeight: keyHeight,
             rowPitch: rowPitch,
             bottomInset: gridBottomInset,
             sideInset: sideInset,
-            keyGap: keyGap
+            keyGap: keyGap,
+            rowCount: rowCount
         )
     }
 }
@@ -349,15 +343,16 @@ public struct KeyboardToolbarMetrics: Equatable, Sendable {
 
 /// Layout metrics for the keyboard recording overlay (`RecordingOverlay`).
 ///
-/// iPhones and floating iPad keyboards (< 500 pt) use `.phone`, keeping the full-width
-/// layout unchanged byte-for-byte. Docked iPad keyboards use `.pad`, placing the cancel /
-/// validate pills, Smart Mode badge, waveform and timer in a centred column sized to
-/// K6a's iPad pill proportions (`MicPillMetrics.pad`) instead of stretching to the screen
-/// corners. **The top bar keeps its 52 pt in both**: the declared height (#166) does not move.
+/// iPhones and floating iPad keyboards (< 500 pt) use `.phone`, today's layout unchanged.
+/// Docked iPad keyboards use `.pad`: K6a's pills, and the toolbar's own side margin, so ✕
+/// takes the ☰'s place and ✓ the mic's, with the waveform across the whole width.
+/// **The top bar keeps its 52 pt in both**: the declared height (#166) does not move.
+///
+/// A first version put the docked panel in a centred 520 pt column. On Pierre's 11" turned
+/// (1,194 pt) that is 44 % of the keyboard, and it read as « tout petit » (2026-12-23).
 public struct RecordingOverlayMetrics: Equatable, Sendable {
-    /// Maximum width of the centred column, or `nil` for full-width layout (iPhone and
-    /// floating iPad keyboards).
-    public let columnMaxWidth: CGFloat?
+    /// Whether this is the docked iPad layout.
+    public let isDockedPad: Bool
     /// Cancel / validate pill dimensions (shared with `KeyboardToolbarMetrics.pill`).
     public let pill: MicPillMetrics
     /// Point size of the ✕ / ✓ SF Symbol inside each pill.
@@ -366,11 +361,11 @@ public struct RecordingOverlayMetrics: Equatable, Sendable {
     public let topBarTopPadding: CGFloat
     /// Top bar padding below the pills.
     public let topBarBottomPadding: CGFloat
-    /// Leading padding of the top bar inside the column (or screen on iPhone).
+    /// From the keyboard's left edge to ✕.
     public let topBarLeadingPadding: CGFloat
-    /// Trailing padding of the top bar inside the column (or screen on iPhone).
+    /// From ✓ to the keyboard's right edge.
     public let topBarTrailingPadding: CGFloat
-    /// Horizontal padding around the waveform inside the column (or screen on iPhone).
+    /// From the keyboard's side edges to the waveform.
     public let waveformHorizontalPadding: CGFloat
     /// Maximum bar height of the waveform.
     public let waveformMaxHeight: CGFloat
@@ -385,36 +380,11 @@ public struct RecordingOverlayMetrics: Equatable, Sendable {
     /// Base font size for the elapsed timer (scaled with Dynamic Type in the view).
     public let timerFontSize: CGFloat
 
-    public init(
-        columnMaxWidth: CGFloat?, pill: MicPillMetrics, pillGlyphSize: CGFloat,
-        topBarTopPadding: CGFloat, topBarBottomPadding: CGFloat,
-        topBarLeadingPadding: CGFloat, topBarTrailingPadding: CGFloat,
-        waveformHorizontalPadding: CGFloat, waveformMaxHeight: CGFloat,
-        badgeIconSize: CGFloat, badgeTextSize: CGFloat,
-        badgeHorizontalPadding: CGFloat, badgeHeight: CGFloat,
-        timerFontSize: CGFloat
-    ) {
-        self.columnMaxWidth = columnMaxWidth
-        self.pill = pill
-        self.pillGlyphSize = pillGlyphSize
-        self.topBarTopPadding = topBarTopPadding
-        self.topBarBottomPadding = topBarBottomPadding
-        self.topBarLeadingPadding = topBarLeadingPadding
-        self.topBarTrailingPadding = topBarTrailingPadding
-        self.waveformHorizontalPadding = waveformHorizontalPadding
-        self.waveformMaxHeight = waveformMaxHeight
-        self.badgeIconSize = badgeIconSize
-        self.badgeTextSize = badgeTextSize
-        self.badgeHorizontalPadding = badgeHorizontalPadding
-        self.badgeHeight = badgeHeight
-        self.timerFontSize = timerFontSize
-    }
-
     /// The recording overlay as it has always been on iPhone and floating iPad keyboards:
     /// full width, 56 × 36 pills (glyph 18), 10/6 vertical and 12/17 horizontal bar padding,
     /// 2 pt waveform inset, 120 pt waveform max height, 28 pt badge, 20 pt timer.
     public static let phone = RecordingOverlayMetrics(
-        columnMaxWidth: nil, pill: .phone, pillGlyphSize: 18,
+        isDockedPad: false, pill: .phone, pillGlyphSize: 18,
         topBarTopPadding: 10, topBarBottomPadding: 6,
         topBarLeadingPadding: 12, topBarTrailingPadding: 17,
         waveformHorizontalPadding: 2, waveformMaxHeight: 120,
@@ -423,21 +393,21 @@ public struct RecordingOverlayMetrics: Equatable, Sendable {
         timerFontSize: 20
     )
 
-    /// The recording overlay on a docked iPad keyboard: one centred 520 pt column on every
-    /// iPad and in both orientations, matching K6a's 72 × 46 pills (glyph 22, 3 pt clearance
-    /// in the 52 pt bar) and 36 pt badge (17 pt text). With 12 pt inner padding on both sides
-    /// of the top bar and waveform, the 496 pt content spans ~1.28× an iPhone keyboard — the
-    /// same scale factor as K6a's pills — keeping the 30 waveform bars sleek (~14.6 pt) and
-    /// the cancel / validate pills comfortably centred.
-    public static let pad = RecordingOverlayMetrics(
-        columnMaxWidth: 520, pill: .pad, pillGlyphSize: 22,
-        topBarTopPadding: 3, topBarBottomPadding: 3,
-        topBarLeadingPadding: 12, topBarTrailingPadding: 12,
-        waveformHorizontalPadding: 12, waveformMaxHeight: 144,
-        badgeIconSize: 15, badgeTextSize: 17,
-        badgeHorizontalPadding: 15, badgeHeight: 36,
-        timerFontSize: 24
-    )
+    /// The recording overlay on a docked iPad keyboard, across the whole keyboard: K6a's
+    /// 72 × 46 pills (glyph 22, 3 pt clearance in the 52 pt bar), a 36 pt badge (17 pt text),
+    /// and the toolbar's side margin (Apple's key inset) for the pills and the waveform.
+    public static func pad(_ size: PadKeyboardSize, _ orientation: KeyPlaneOrientation) -> RecordingOverlayMetrics {
+        let margin = KeyboardToolbarMetrics.pad(size, orientation).sideMargin
+        return RecordingOverlayMetrics(
+            isDockedPad: true, pill: .pad, pillGlyphSize: 22,
+            topBarTopPadding: 3, topBarBottomPadding: 3,
+            topBarLeadingPadding: margin, topBarTrailingPadding: margin,
+            waveformHorizontalPadding: margin, waveformMaxHeight: 144,
+            badgeIconSize: 15, badgeTextSize: 17,
+            badgeHorizontalPadding: 15, badgeHeight: 36,
+            timerFontSize: 24
+        )
+    }
 
     /// Resolve recording overlay metrics from hardware, screen size and keyboard width.
     /// Mirrors `KeyboardToolbarMetrics.resolve`: hardware is checked first so a wide
@@ -460,8 +430,8 @@ public struct RecordingOverlayMetrics: Equatable, Sendable {
 
     /// `.pad` when docked on iPad; `.phone` when floating or while the pose is unknown.
     public static func forPose(_ pose: PadKeyboardPose?) -> RecordingOverlayMetrics {
-        guard case .docked = pose else { return .phone }
-        return .pad
+        guard case .docked(let size, let orientation)? = pose else { return .phone }
+        return .pad(size, orientation)
     }
 
     /// Total height of the top bar: always 52 pt (`KeyboardToolbarMetrics.barHeight`).
@@ -479,42 +449,36 @@ public struct RecordingOverlayMetrics: Equatable, Sendable {
     /// reserves the actual rendered line height (preventing vertical waveform shifts on
     /// docked iPad where the 24 pt timer line height exceeds its font size). Compact
     /// layouts (iPhone and floating iPad) keep the existing placeholder unchanged.
-    public var reservesRenderedTimerLineHeight: Bool {
-        columnMaxWidth != nil
-    }
+    public var reservesRenderedTimerLineHeight: Bool { isDockedPad }
 
-    /// Concrete layout consumed by `RecordingOverlay` and `KeyboardWaveformView` at
-    /// `keyboardWidth`, keeping the 520 pt cap and waveform geometry in one place.
+    /// The waveform `RecordingOverlay` draws in a keyboard `keyboardWidth` pt wide.
+    ///
+    /// Compact layouts draw one bar per level, sharing the width. A docked iPad is two to
+    /// three times as wide, where 30 bars would be slabs up to 43 pt wide: it keeps bars of
+    /// about `dockedBarWidth` and draws as many as the width takes.
     public func layout(for keyboardWidth: CGFloat) -> RecordingOverlayLayout {
-        let effectiveWidth = max(0, contentWidth(for: keyboardWidth))
-        let side = max(0, (keyboardWidth - effectiveWidth) / 2)
-        let pillsGap = max(0, effectiveWidth - topBarLeadingPadding - topBarTrailingPadding - 2 * pill.width)
-        let waveformWidth = max(0, effectiveWidth - 2 * waveformHorizontalPadding)
-        let barCount = RecordingOverlayLayout.waveformBarCount
-        let barSpacing = RecordingOverlayLayout.waveformBarSpacing
-        let totalGap = CGFloat(max(barCount - 1, 0)) * barSpacing
-        let barWidth = barCount > 0 ? max(0, (waveformWidth - totalGap) / CGFloat(barCount)) : 0
+        let width = max(0, keyboardWidth - 2 * waveformHorizontalPadding)
+        let spacing = RecordingOverlayLayout.waveformBarSpacing
+        let levels = RecordingOverlayLayout.waveformLevelCount
+        let pitch = RecordingOverlayLayout.dockedBarWidth + spacing
+        let count = isDockedPad ? max(levels, Int(((width + spacing) / pitch).rounded())) : levels
         return RecordingOverlayLayout(
-            columnWidth: effectiveWidth,
-            columnMaxWidth: columnMaxWidth,
-            sideMargin: side,
-            pillSpacing: pillsGap,
-            waveformWidth: waveformWidth,
-            waveformBarWidth: barWidth,
-            waveformBarCount: barCount,
-            waveformBarSpacing: barSpacing
+            waveformWidth: width,
+            waveformBarCount: count,
+            waveformBarWidth: max(0, (width - CGFloat(count - 1) * spacing) / CGFloat(count)),
+            waveformBarSpacing: spacing
         )
     }
 
     /// Height the overlay gives the waveform in a `panelHeight` pt tall panel, from the
     /// rendered line heights of the two footer rows.
     ///
-    /// It is `waveformMaxHeight`, capped by what the top bar and the footer leave: an 11" iPad
-    /// turned in an iPhone-only app gives the panel only 254 pt, and a turned iPhone less
-    /// still. Without the cap the panel overflows, and SwiftUI centres the overflow: ✕ and ✓
-    /// jumped 6 pt up on a turned iPhone when a recording started (#1337). An upright iPhone
-    /// has room for the full height. Every state passes the same rows, so the waveform keeps
-    /// its size between them.
+    /// It is `waveformMaxHeight`, capped by what the top bar and the footer leave. A turned
+    /// iPhone runs short (227 pt on an iPhone 17); an upright one and K3's docked iPad panels
+    /// (336 pt and up) only do at large text sizes. Without the cap the panel overflows, and
+    /// SwiftUI centres the overflow: ✕ and ✓ jumped 5.7 pt up on a turned iPhone when a
+    /// recording started (#1337). Every state passes the same rows, so the waveform keeps its
+    /// size and place between them.
     ///
     /// A panel no taller than the top bar gets `waveformMaxHeight`: that is the first frame,
     /// before the hosting view grows from the toolbar's height, and capping there would draw
@@ -533,59 +497,37 @@ public struct RecordingOverlayMetrics: Equatable, Sendable {
     public static let timerBottomPadding: CGFloat = 4
     /// Padding under the caption row of the footer.
     public static let captionBottomPadding: CGFloat = 8
-
-    /// Effective column width inside a keyboard `keyboardWidth` pt wide.
-    public func contentWidth(for keyboardWidth: CGFloat) -> CGFloat {
-        columnMaxWidth.map { min($0, keyboardWidth) } ?? keyboardWidth
-    }
-
-    /// Empty horizontal margin on each side of the centred column.
-    public func sideMargin(for keyboardWidth: CGFloat) -> CGFloat {
-        max(0, (keyboardWidth - contentWidth(for: keyboardWidth)) / 2)
-    }
-
-    /// Clear horizontal gap between the cancel and validate pills inside the column.
-    public func pillSpacing(for keyboardWidth: CGFloat) -> CGFloat {
-        max(0, contentWidth(for: keyboardWidth) - topBarLeadingPadding - topBarTrailingPadding - 2 * pill.width)
-    }
 }
 
-/// Concrete layout resolved for a specific keyboard width, shared between the renderer
-/// (`RecordingOverlay` / `KeyboardWaveformView`) and unit tests (#1320).
-///
-/// `RecordingOverlay` applies `columnMaxWidth` directly and passes `waveformBarCount`,
-/// `waveformBarSpacing` and, when docked, `waveformBarWidth` to `KeyboardWaveformView`, so unit tests asserting on this value
-/// exercise the exact cap and waveform geometry drawn on screen.
+/// The waveform resolved for a keyboard width, shared between the renderer
+/// (`RecordingOverlay` / `KeyboardWaveformView`) and unit tests (#1320), so the tests assert
+/// on the bar count, width and spacing that are drawn.
 public struct RecordingOverlayLayout: Equatable, Sendable {
-    /// Number of vertical bars rendered by `KeyboardWaveformView` and driven by
-    /// `KeyboardWaveformDriver` (shared with `ProcessingWaveform.barCount`).
-    public static let waveformBarCount = ProcessingWaveform.barCount
+    /// Number of energy levels `KeyboardWaveformDriver` animates.
+    public static let waveformLevelCount = ProcessingWaveform.barCount
     /// Horizontal gap between consecutive bars in `KeyboardWaveformView`.
     public static let waveformBarSpacing: CGFloat = 2
+    /// The bar width a docked iPad aims for: the iPhone's (about 12 pt) at K6a's 72 / 56.
+    public static let dockedBarWidth: CGFloat = 15
 
-    public let columnWidth: CGFloat
-    public let columnMaxWidth: CGFloat?
-    public let sideMargin: CGFloat
-    public let pillSpacing: CGFloat
     public let waveformWidth: CGFloat
+    /// Bars drawn: one per level on compact layouts, more on a docked iPad.
+    public let waveformBarCount: Int
     /// Width of each bar. The docked renderer applies it; compact layouts let the stack share
     /// the width, as they always have.
     public let waveformBarWidth: CGFloat
-    public let waveformBarCount: Int
     public let waveformBarSpacing: CGFloat
 
-    public init(
-        columnWidth: CGFloat, columnMaxWidth: CGFloat?, sideMargin: CGFloat,
-        pillSpacing: CGFloat, waveformWidth: CGFloat, waveformBarWidth: CGFloat,
-        waveformBarCount: Int, waveformBarSpacing: CGFloat
-    ) {
-        self.columnWidth = columnWidth
-        self.columnMaxWidth = columnMaxWidth
-        self.sideMargin = sideMargin
-        self.pillSpacing = pillSpacing
-        self.waveformWidth = waveformWidth
-        self.waveformBarWidth = waveformBarWidth
-        self.waveformBarCount = waveformBarCount
-        self.waveformBarSpacing = waveformBarSpacing
+    /// The height level of bar `index` out of `barCount`, read from a waveform of
+    /// `waveformLevelCount` levels: the level itself when there is one bar per level, else
+    /// the blend of the two levels the bar falls between. The ends always match.
+    public static func level(ofBar index: Int, barCount: Int, levels: (Int) -> Float) -> Float {
+        let last = waveformLevelCount - 1
+        guard barCount != waveformLevelCount, barCount > 1 else { return levels(index) }
+        let position = Double(index) * Double(last) / Double(barCount - 1)
+        let lower = min(max(Int(position), 0), last)
+        let fraction = Float(position - Double(lower))
+        guard fraction > 0, lower < last else { return levels(lower) }
+        return levels(lower) * (1 - fraction) + levels(lower + 1) * fraction
     }
 }

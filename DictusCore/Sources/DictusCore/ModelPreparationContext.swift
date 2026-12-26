@@ -111,6 +111,14 @@ public enum ModelPreparationOutcome {
         gaveUpReasons.contains(reason)
     }
 
+    /// Whether a load-state change means the load the user is waiting for failed (#1409).
+    ///
+    /// `.idle` is written by a failed load and by the deadline alike. Only the first is a
+    /// failure: past the deadline the compile is still running.
+    public static func loadFailed(state: ModelLoadState, reason: String) -> Bool {
+        state == .idle && !reasonMeansGaveUp(reason)
+    }
+
     /// Whether a preparation may run its completion state without ever having seen work
     /// happen — the checkmark, then the dismissal — because the model is already loaded.
     ///

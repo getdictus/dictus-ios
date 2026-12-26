@@ -100,6 +100,29 @@ extension DictationCoordinator {
         return status
     }
 
+    /// Whether a concluded hand-off leaves the App Group status alone instead of writing `idle`:
+    /// a newer mic tap is waiting on the `requested` it wrote there (#1381).
+    ///
+    /// The release that ends a hand-off holds the main thread, and the keyboard can be tapped
+    /// meanwhile: `idle` over that `requested` ends the new dictation. Read at the end of the
+    /// release. Two taps do not count as waiting: one the keyboard gave up on, which has put the
+    /// status back to `idle` itself, and one cancelled with ✕, which leaves `requested` behind
+    /// until this app handles the cancel. The keyboard's write is kept rather than written again,
+    /// so an `idle` it writes after this read stands.
+    func newerRequestOutlivesHandoff() -> Bool {
+        defaults.synchronize()
+        guard let record = Self.keyboardRequestOfSession, record.session == dictationGeneration,
+              let served = record.requestID,
+              let latest = KeyboardDictationRequest.latestRequestID(in: defaults), latest != served,
+              latest != KeyboardDictationRequest.cancelledRequestID(in: defaults),
+              defaults.string(forKey: SharedKeys.dictationStatus) == DictationStatus.requested.rawValue
+        else { return false }
+        PersistentLog.log(.diagnosticProbe(
+            component: "KeyboardSignal", instanceID: "handoff", action: "newerRequestKept",
+            details: "served=\(served) latest=\(latest)"))
+        return true
+    }
+
     /// The keyboard request DictusApp's live dictation serves, or `nil` when nothing is live:
     /// no recording, transcription or processing, and no start parked or preparing its
     /// microphone. A cancel aimed at that request is honoured even after a newer tap (#899).
@@ -115,6 +138,10 @@ extension DictationCoordinator {
 
 extension DictationCoordinator {
 
+    /// The app state `startDictation` decides on. A hosted test replaces it, because its app is
+    /// always active and a start is only parked while it is not.
+    static var applicationState: () -> UIApplication.State = { UIApplication.shared.applicationState }
+
     /// Start the dictation the keyboard asked for over the Darwin notification, unless
     /// onboarding is not done and the app is not in the foreground.
     ///
@@ -129,6 +156,17 @@ extension DictationCoordinator {
             appIsActive: appState == .active
         ) else {
             PersistentLog.log(.dictationDeferred(reason: "keyboard start before onboarding with app not active"))
+            return
+        }
+        // This tap's URL can get here before its Darwin notification, which iOS holds while
+        // DictusApp is suspended. The notification then has nothing to start, and must not
+        // begin a session: that would abandon the start already waiting for DictusApp to become
+        // active or for its microphone, and the first tap would never record (#1342).
+        // With no such start, `startDictation` still begins one: that is what stops the
+        // previous dictation's delayed reset from landing on this request (#60).
+        if appState != .active && !isEngineRunning && preparingMicrophoneFor == dictationGeneration {
+            PersistentLog.log(.dictationDeferred(
+                reason: "no engine running, appState=\(appState.rawValue), start already waiting"))
             return
         }
         startDictation(origin: .keyboard)

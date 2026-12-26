@@ -24,6 +24,7 @@ public enum AccentPopupFit {
     ///   - count: the number of options, the key's own included.
     public static func optionWidth(keyWidth: Double, availableWidth: Double, margin: Double, count: Int) -> Double {
         guard count > 0 else { return keyWidth }
-        return min(keyWidth, (availableWidth - margin) / Double(count))
+        // Never negative while the keyboard has no width: a negative item size raises (#1367).
+        return max(1, min(keyWidth, (availableWidth - margin) / Double(count)))
     }
 }

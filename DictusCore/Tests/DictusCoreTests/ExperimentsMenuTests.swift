@@ -82,8 +82,6 @@ final class ExperimentsMenuTests: XCTestCase {
 
     /// The App Store read is a forced read, never a write: `stored` is not even evaluated
     /// there, so nothing is read or written, and a test build gets the stored choice back.
-    /// « iPad layout » (#1174) is the last switch on the menu since numbers in digits left it
-    /// (Pierre, 2026-12-21); its rule is this one.
     func testTheAppStoreReadDoesNotTouchTheStoredChoice() {
         var evaluated = false
         let stored: () -> Bool = { evaluated = true; return true }

@@ -29,10 +29,11 @@ public struct KeyTarget: Equatable {
         self.rowHeight = rowHeight
     }
 
-    /// Whether `key`'s label is one the model may choose: one letter, the AZERTY accent
-    /// key excepted (it types an accent or an apostrophe, not a letter).
+    /// Whether `key`'s label is one the model may choose: one letter, the AZERTY accent key
+    /// excepted (it types an accent or an apostrophe, not a letter), and the 13" iPad's
+    /// two-symbol keys (« é 2 »), whose letters are read on their base letter's key (#1355).
     public static func isLetter(_ label: String, alternate: String?) -> Bool {
-        alternate != "accent" && label.count == 1 && label.first?.isLetter == true
+        alternate == nil && label.count == 1 && label.first?.isLetter == true
     }
 }
 

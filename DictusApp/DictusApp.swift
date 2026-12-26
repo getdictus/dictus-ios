@@ -389,6 +389,7 @@ struct DictusApp: App {
         Self.applyKeyboardDebugArgument("DictusDebugAppleDictionary") { KeyboardFeatureSettings().appleDictionary = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugEnglishCapitalI") { KeyboardFeatureSettings().englishCapitalI = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugEnglishContractions") { KeyboardFeatureSettings().englishContractions = $0 }
+        Self.applyKeyboardDebugArgument("DictusDebugTrackpadApplePace") { KeyboardFeatureSettings().trackpadApplePace = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugFrenchEverydayWords") { KeyboardFeatureSettings().frenchEverydayWords = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugDuoKeyPlane") { KeyboardFeatureSettings().duoKeyPlane = $0 }
         Self.applyKeyboardDebugArgument("DictusDebugDuoGridHeights") { KeyboardFeatureSettings().duoGridHeights = $0 }
@@ -421,6 +422,7 @@ struct DictusApp: App {
     /// - `DictusDebugAppleDictionary`: Apple's dictionary in English (#1102).
     /// - `DictusDebugEnglishCapitalI`: the English pronoun's capital (#1103).
     /// - `DictusDebugEnglishContractions`: English contractions from the word pairs (#1104).
+    /// - `DictusDebugTrackpadApplePace`: the trackpad goes at Apple's pace (#1279).
     /// - `DictusDebugDuoKeyPlane`: the iPhone Duo's key plane (#1157).
     /// - `DictusDebugDuoGridHeights`: the iPhone Duo's grid heights (#1158).
     /// - `DictusDebugForcePro`: Settings' forced Pro entitlement (#460), for the stats screen;
@@ -527,6 +529,13 @@ struct DictusApp: App {
 
     @Environment(\.scenePhase) private var scenePhase
 
+    // One window on purpose, on iPad too: `UIApplicationSupportsMultipleScenes` stays false in
+    // Info.plist. The app runs one recording at a time (`DictationCoordinator.shared`) on the
+    // process's one audio session, so two windows would be two mics on the same recording, and
+    // this scene's `scenePhase` handling below assumes one scene (#783, #1360).
+    //
+    // WHY the reason is here and not beside the key: PlistBuddy, which
+    // `scripts/cut-testflight.sh` runs on that file, drops XML comments.
     var body: some Scene {
         WindowGroup {
             MainTabView()

@@ -10,7 +10,7 @@ On every build, the App Store one included, since the « Statistiques de dictée
 ## Sub-features
 
 - `stats.home-figure`: Home's card `home.stats.card`: « 7 derniers jours », the words dictated, and « environ N min gagnées » once enough audio is counted. Absent, not empty, while the last seven days hold nothing (`DictationStats.showsHomeFigure`).
-- `stats.share`: the share button on the card (`home.stats.share`) and on the detail sheet (`stats.share`): an image of the figure through the system share sheet (`DictationStatsShareImage`). Free.
+- `stats.share`: the share button on the card (`home.stats.share`) and on the detail sheet (`stats.share`): an image of the figure through the system share sheet (`DictationStatsShareImage`). Its tagline names the device, « … qui reste sur votre iPhone » or « … votre iPad » (#1360). Free.
 - `stats.detail`: a tap on the card. With Pro it opens the « Vos statistiques » sheet (`stats.screen`): the last days in bars, streaks, speaking pace, lifetime totals, the languages (from the History, so only with History on) and the privacy and time-saved footnotes. Without Pro it opens the paywall, the card showing a lock instead of the chevron; where the paywall cannot be reached (`PremiumFlags.paywallVisible` false) the card is a figure and nothing more.
 
 ## How to get to it (user POV)
@@ -56,6 +56,7 @@ A Release build has no seed: write `dictus.dictationTally` before the first laun
 ## Gotchas
 
 - Captures: the card on the App Store channel is `proofs/1305`, `docs/agents/evidence/1305/01-home-stats.png` (Release build, nine seeded days). `app.home`'s capture in `docs/agents/screens/` predates the card (no tally) and `app.stats` has none yet: re-take both with the recipe above.
+- The shared image is the same in portrait, landscape, light and dark: 1080 × 1350, always dark. A Debug build also writes it to `dictation-stats-share.png` at the root of the App Group container when the button is drawn: read the tagline there, on an iPhone and on an iPad.
 - The share sheet is the system's: the simulator shows it, but no messaging app receives the image.
 - Shared voice notes are not counted (#726): their words were often someone else's.
 - Time saved assumes 52 words per minute typed on an iPhone keyboard, minus the time spoken; it shows only once `DictationStats` has enough audio to compute it.

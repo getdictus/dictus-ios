@@ -49,10 +49,22 @@ final class DictationStatsCallSiteTests: XCTestCase {
         let firstFold = try XCTUnwrap(withStats.range(of: "foldsTrialReminder: true")?.lowerBound)
         XCTAssertLessThan(gate, firstFold, "the trial reminder folds only beside the stats card")
 
-        XCTAssertTrue(without.contains("dashboardCards(foldsTrialReminder: false)"))
+        XCTAssertTrue(without.contains("dashboardCards(foldsTrialReminder: false, isTight: canTighten)"))
         for change in ["foldsTrialReminder: true", ".mask", ".contentMargins", ".scrollIndicatorsFlash"] {
             XCTAssertFalse(without.contains(change), "\(change) changes Home with the stats off")
         }
+    }
+
+    /// The cards close up in a wide iPad window only (#1375): an iPhone keeps its spacing.
+    func testHomeClosesUpOnlyInAWideIPadWindow() throws {
+        let rule = try block(after: "private var canTighten: Bool {", in: Self.home)
+        XCTAssertTrue(rule.contains("AdaptiveLayout.isWide(horizontalSizeClass)"))
+
+        let cards = try block(after: "ViewThatFits(in: .vertical) {", in: Self.home)
+        XCTAssertEqual(cards.components(separatedBy: "isTight: true").count, 2, "one tight step")
+        let gate = try XCTUnwrap(cards.range(of: "if canTighten {")?.upperBound)
+        let tight = try XCTUnwrap(cards.range(of: "isTight: true")?.lowerBound)
+        XCTAssertFalse(try XCTUnwrap(cards[gate...].range(of: "}")?.lowerBound) < tight)
     }
 
     /// The launch arguments are applied at every activation; the seed must not be.

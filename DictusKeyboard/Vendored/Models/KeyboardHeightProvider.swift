@@ -39,7 +39,48 @@ struct KeyboardHeightProvider {
     static func height(
         for deviceContext: DeviceContext,
         traitCollection: UITraitCollection,
-        rowCount: Int? = nil
+        rowCount: Int? = nil,
+        keyboardWidth: CGFloat? = nil
+    ) -> CGFloat {
+        // #1310 (K3): on docked iPads (native or compatibility host, known or unknown to
+        // DeviceKit), declare Apple's 4-row grid height from PadKeyboardGeometry using the
+        // screen's shorter side. Floating iPad keyboards (< 500 pt, deferred to K5) and every
+        // iPhone fall through to `legacyHeight` byte for byte.
+        let hostIdiom: PadHostIdiom = traitCollection.userInterfaceIdiom == .pad
+            ? .nativePad
+            : .compatibilityPhone
+        let decision = PadGridHeight.decideGridHeight(
+            isIPad: deviceContext.isHardwareIPad,
+            hostIdiom: hostIdiom,
+            screen: deviceContext.padScreenSize ?? KeyboardSceneOrientation.screenSize,
+            isLandscape: deviceContext.isLandscape,
+            keyboardWidth: keyboardWidth,
+            rowCount: rowCount
+        ) { _ in
+            legacyHeight(for: deviceContext, traitCollection: traitCollection, rowCount: rowCount)
+        }
+
+        if let pad = decision.appliedPadGrid {
+            let screen = deviceContext.padScreenSize ?? KeyboardSceneOrientation.screenSize
+            PersistentLog.log(.diagnosticProbe(
+                component: "KeyboardHeightProvider",
+                instanceID: "",
+                action: "padGridHeight",
+                details: "size=\(pad.size.rawValue) orientation=\(pad.orientation.rawValue) rows=\(pad.rowCount) "
+                    + "grid=\(pad.gridHeight) total=\(pad.declaredHeight) "
+                    + "screen=\(Int(screen.width))x\(Int(screen.height)) "
+                    + "width=\(keyboardWidth.map { "\(Int($0))" } ?? "nil") "
+                    + "traitIdiom=\(traitCollection.userInterfaceIdiom.rawValue)"
+            ))
+        }
+
+        return decision.gridHeight
+    }
+
+    private static func legacyHeight(
+        for deviceContext: DeviceContext,
+        traitCollection: UITraitCollection,
+        rowCount: Int?
     ) -> CGFloat {
         let heights = heights(for: deviceContext, traitCollection: traitCollection)
         let isLandscape = deviceContext.isLandscape

@@ -567,10 +567,18 @@ public struct DictusHalo: View {
     private var outsideRing: some View {
         let size = Self.size(isPill: isPill)
         let shape = isPill ? AnyShape(Capsule()) : AnyShape(Circle())
-        return shape
+        let base = shape
             .fill(Color.clear)
             .frame(width: size.width, height: size.height)
-            .dictusGlass(in: shape)
+        // The pill lives in the keyboard's 52 pt toolbar, which would cut its glass's shadow into
+        // a rectangle (#1336). The circle is the app's Home mic: it has room and keeps its shadow.
+        return Group {
+            if isPill {
+                base.dictusFlatGlass(in: shape)
+            } else {
+                base.dictusGlass(in: shape)
+            }
+        }
             .overlay(
                 shape
                     .stroke(color.opacity(opacity), lineWidth: lineWidth)

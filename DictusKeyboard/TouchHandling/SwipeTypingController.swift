@@ -188,9 +188,10 @@ final class SwipeTypingController {
         return finish(swipe.stroke, keys: swipe.keys)
     }
 
-    /// A touch went down on `key` at `point`: a letter's may become a swipe.
+    /// A touch went down on `key` at `point`: a letter's may become a swipe. A two-symbol key's
+    /// (« é 2 » on the 13" iPad, #1355) is a flick, and the accent key's a slide.
     func began(_ touch: UITouch, at point: CGPoint, key: KeyDefinition) {
-        guard case let .input(character, alternate) = key.type, alternate != "accent",
+        guard case let .input(character, alternate) = key.type, alternate == nil,
               character.count == 1, character.first?.isLetter == true, allowsSwipes(), keys() != nil else { return }
         var stroke = Stroke(key: key)
         stroke.add(point, at: touch.timestamp)

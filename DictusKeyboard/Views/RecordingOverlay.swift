@@ -51,10 +51,10 @@ struct RecordingOverlay: View {
     var controllerID: String = "unknown"
 
     /// Layout metrics for the overlay: `.phone` (full width) on iPhone and floating iPad
-    /// keyboards, `.pad` (centred column with K6a pill sizes) on docked iPad keyboards (#1320).
+    /// keyboards, `.pad` (K6a pill sizes and the toolbar's margins) on docked iPad keyboards (#1320).
     let metrics: RecordingOverlayMetrics
 
-    /// Concrete column and waveform layout resolved for the current keyboard width (#1320).
+    /// Waveform layout resolved for the current keyboard width (#1320).
     let layout: RecordingOverlayLayout
 
     /// Height of the area the overlay fills, which caps the waveform (#1320, #1337).
@@ -95,7 +95,7 @@ struct RecordingOverlay: View {
         self.armedSmartMode = armedSmartMode
         self.controllerID = controllerID
         self.metrics = metrics
-        self.layout = layout ?? metrics.layout(for: metrics.columnMaxWidth ?? 0)
+        self.layout = layout ?? metrics.layout(for: 0)
         self.panelHeight = panelHeight
         self._timerFontSize = ScaledMetric(wrappedValue: metrics.timerFontSize)
     }
@@ -148,7 +148,7 @@ struct RecordingOverlay: View {
                     driver: waveformDriver,
                     barCount: layout.waveformBarCount,
                     barSpacing: layout.waveformBarSpacing,
-                    barWidth: layout.columnMaxWidth == nil ? nil : layout.waveformBarWidth
+                    barWidth: metrics.isDockedPad ? layout.waveformBarWidth : nil
                 )
                 .padding(.horizontal, metrics.waveformHorizontalPadding)
 
@@ -159,11 +159,6 @@ struct RecordingOverlay: View {
             // Footer: varies by state
             footer
         }
-        // On a docked iPad keyboard, cap and centre the recording panel into an
-        // iPad-proportioned column (#1320, K6b). When `columnMaxWidth` is nil (iPhone
-        // and floating iPad), this is a no-op and view identity stays stable across
-        // docking / floating transitions.
-        .frame(maxWidth: layout.columnMaxWidth)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.clear)
         .onAppear {
@@ -390,7 +385,7 @@ struct RecordingOverlay: View {
     ///
     /// Each pill keeps the outline of the control it takes the place of, so the bar does not
     /// jump when a recording starts (#1337). ✕ replaces ☰: the same bare capsule. ✓ replaces
-    /// the mic, whose outline on the iPhone is its halo, 66 × 46 around the 56 × 36 pill:
+    /// the mic, whose outline on the iPhone is its halo, 68 × 48 around the 56 × 36 pill:
     /// without a ring of its own, ✓ read smaller than the mic although both pills measured
     /// the same. On a docked iPad the mic's halo lies inside its pill
     /// (`MicPillMetrics.ringsInside`), so the 72 × 46 capsule is already the whole outline.

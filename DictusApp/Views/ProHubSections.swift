@@ -41,6 +41,40 @@ struct ProHubHero: View {
     }
 }
 
+/// The hub's feature cards: two by two in a wide iPad window, one under the other
+/// everywhere else (#1351).
+///
+/// WHY one column again at the accessibility text sizes: half the page leaves the
+/// feature names a few letters per line there.
+struct ProHubFeatureGrid<Card: View>: View {
+    @ViewBuilder let card: (ProFeature) -> Card
+
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private let spacing: CGFloat = 10
+
+    var body: some View {
+        if AdaptiveLayout.isWide(horizontalSizeClass) && !dynamicTypeSize.isAccessibilitySize {
+            // `Grid` and not `LazyVGrid`: it offers every card its row's height, so two
+            // cards side by side end at the same line.
+            Grid(horizontalSpacing: spacing, verticalSpacing: spacing) {
+                ForEach(Array(stride(from: 0, to: features.count, by: 2)), id: \.self) { start in
+                    GridRow {
+                        ForEach(features[start..<min(start + 2, features.count)], id: \.self, content: card)
+                    }
+                }
+            }
+        } else {
+            VStack(spacing: spacing) {
+                ForEach(features, id: \.self, content: card)
+            }
+        }
+    }
+
+    private var features: [ProFeature] { ProFeature.allCases }
+}
+
 /// A feature card for someone who has the feature: trial, subscriber, or the DEBUG
 /// forced entitlement (#216 decisions 4 and 5, amended after the first device test).
 ///
@@ -114,6 +148,8 @@ struct ProHubFeatureCard: View {
                     .accessibilityHidden(true)
             }
             .padding(12)
+            // As tall as its neighbour in the iPad grid; its own height in a column.
+            .frame(maxHeight: .infinity)
             .dictusGlass()
             // The whole card is the target, Spacer included.
             .contentShape(RoundedRectangle(cornerRadius: 16))
@@ -333,6 +369,7 @@ struct ProHubMembershipCard: View {
                         )
                 }
                 .buttonStyle(GlassPressStyle())
+                .cappedContentWidth(AdaptiveLayout.primaryButtonWidth)
             }
 
             if refundTransactionID != nil {
