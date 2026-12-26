@@ -416,11 +416,13 @@ final class KeyGridWidthTests: XCTestCase {
         for lift in lifts {
             XCTAssertEqual(try lettersTyped(holding: 1, page: .normal, move: lift.move), [lift.types], lift.name)
         }
-        // The same slide sideways from anywhere in the key: near its top, the menu is within an
-        // option's height of the finger.
+        // The same slide sideways from anywhere in the key: near its top, the menu of a real iPad is
+        // within an option's height of the finger. Only an iPad simulator draws that key, in a grid
+        // tall enough for its rows. An iPhone one draws its own rows, the menu far above them.
+        let tall = CGSize(width: docked.width, height: 420)
         for start in [0.05, 0.25, 0.75, 0.95] {
             XCTAssertEqual(
-                try lettersTyped(holding: 1, page: .normal, from: start) { key in CGVector(dx: key.width, dy: 0) },
+                try lettersTyped(holding: 1, page: .normal, size: tall, from: start) { key in CGVector(dx: key.width, dy: 0) },
                 ["e"], "beside the key, from \(start) of its height")
         }
         XCTAssertEqual(try lettersTyped(holding: 1, page: .capslock) { _ in .zero }, ["É"])
