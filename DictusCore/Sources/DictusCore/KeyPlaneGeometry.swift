@@ -85,18 +85,24 @@ public struct KeyPlaneGeometry: Equatable, Sendable {
     public let sideInset: CGFloat
     /// Between two keycaps of a row.
     public let keyGap: CGFloat
+    /// How many rows this table describes: four, five on the 13" iPad (its number row, #1355).
+    public let rowCount: Int
 
-    public init(keyHeight: CGFloat, rowPitch: CGFloat, bottomInset: CGFloat, sideInset: CGFloat, keyGap: CGFloat) {
+    public init(
+        keyHeight: CGFloat, rowPitch: CGFloat, bottomInset: CGFloat, sideInset: CGFloat, keyGap: CGFloat,
+        rowCount: Int = Self.phoneRowCount
+    ) {
         self.keyHeight = keyHeight
         self.rowPitch = rowPitch
         self.bottomInset = bottomInset
         self.sideInset = sideInset
         self.keyGap = keyGap
+        self.rowCount = rowCount
     }
 
-    /// The rows this table describes. A page with another count (the digit row, #331) keeps
-    /// the even grid it always had: Apple has no five-row iPhone keyboard to copy.
-    public static let rowCount = 4
+    /// The rows of every iPhone's table. An iPhone page with another count (the digit row,
+    /// #331) keeps the even grid it always had: Apple has no five-row iPhone keyboard to copy.
+    public static let phoneRowCount = 4
 
     /// Apple's key plane for a size and orientation (iOS 26.5).
     ///
@@ -205,9 +211,9 @@ public struct KeyPlaneGeometry: Equatable, Sendable {
         return applePad(PadKeyboardPose.resolve(screen: screen, keyboardWidth: keyboardWidth))
     }
 
-    /// The height four rows need: keycaps, the gaps between them, and the inset under them.
+    /// The height the rows need: keycaps, the gaps between them, and the inset under them.
     public var requiredHeight: CGFloat {
-        CGFloat(Self.rowCount - 1) * rowPitch + keyHeight + bottomInset
+        CGFloat(rowCount - 1) * rowPitch + keyHeight + bottomInset
     }
 }
 
@@ -226,7 +232,7 @@ public struct KeyPlaneSlot: Equatable, Sendable {
 
 public extension KeyPlaneGeometry {
     /// Lays out a page of keys in a grid `width` × `height`, or nil when this table does not
-    /// apply (not four rows, or a grid too short for Apple's rows) and the caller keeps its
+    /// apply (another row count, or a grid too short for Apple's rows) and the caller keeps its
     /// even grid.
     ///
     /// `rows` holds each key's width in key units, row by row, as `KeyDefinition.size.width`
@@ -239,10 +245,16 @@ public extension KeyPlaneGeometry {
     ///   between two rows of keycaps; the first row reaches up to the grid's top and the last
     ///   down to its bottom, and the first and last key of a row reach the grid's sides, so a
     ///   tap anywhere in the grid types a key (Apple's outer keys reach the edges the same way).
-    func layout(rows: [[CGFloat]], width: CGFloat, height: CGFloat) -> [[KeyPlaneSlot]]? {
-        guard rows.count == Self.rowCount, height >= requiredHeight, width > 2 * sideInset else { return nil }
+    /// - `indentsShortRows` (the iPad's rows, `PadKeyRows`): every row is drawn at the widest
+    ///   row's scale, and a row with fewer units starts further in, as Apple's row 2 does. Off,
+    ///   which is every iPhone, each row fills the width.
+    func layout(
+        rows: [[CGFloat]], width: CGFloat, height: CGFloat, indentsShortRows: Bool = false
+    ) -> [[KeyPlaneSlot]]? {
+        guard rows.count == rowCount, height >= requiredHeight, width > 2 * sideInset else { return nil }
         let rowGap = rowPitch - keyHeight
         let last = rows.count - 1
+        let widest = rows.map { $0.reduce(0, +) }.max() ?? 0
         var result: [[KeyPlaneSlot]] = []
         for (r, units) in rows.enumerated() {
             let capBottom = height - bottomInset - CGFloat(last - r) * rowPitch
@@ -250,13 +262,14 @@ public extension KeyPlaneGeometry {
             let hitTop = r == 0 ? 0 : capTop - rowGap / 2
             let hitBottom = r == last ? height : capBottom + rowGap / 2
 
-            let totalUnits = units.reduce(0, +)
-            guard totalUnits > 0 else { return nil }
+            let rowUnits = units.reduce(0, +)
+            guard rowUnits > 0 else { return nil }
+            let totalUnits = indentsShortRows ? widest : rowUnits
             // The slots span from half a gap outside the first keycap to half a gap outside
             // the last, so every keycap is its slot less half a gap on each side.
             let slotsStart = sideInset - keyGap / 2
             let unitWidth = (width - 2 * slotsStart) / totalUnits
-            var x = slotsStart
+            var x = slotsStart + (totalUnits - rowUnits) * unitWidth
             var row: [KeyPlaneSlot] = []
             for (i, unit) in units.enumerated() {
                 let slotWidth = unit * unitWidth

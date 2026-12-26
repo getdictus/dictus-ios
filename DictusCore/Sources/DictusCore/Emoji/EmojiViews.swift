@@ -17,20 +17,6 @@ extension UIColor {
     static let keyboardTouchFill = UIColor(white: 0, alpha: 0.001)
 }
 
-extension UIScrollView {
-    /// iOS 26 softens and blurs a scroll view's edges where it meets the keyboard's glass.
-    /// On a real keyboard the top and bottom effects blurred every emoji in the 44 pt rows,
-    /// and on the grid the section names and the columns at either side (TestFlight build
-    /// 32); the app's snapshot scenes, outside a keyboard, never showed it. Nothing sits over
-    /// these scroll views, so they need no edge effect.
-    func hideEdgeEffects() {
-        guard #available(iOS 26.0, *) else { return }
-        for edge in [topEdgeEffect, bottomEdgeEffect, leftEdgeEffect, rightEdgeEffect] {
-            edge.isHidden = true
-        }
-    }
-}
-
 /// One emoji in the grid or a row, its bitmap from the panel's `EmojiGlyphRenderer`, with a
 /// pressed fill.
 @MainActor
@@ -202,7 +188,7 @@ final class EmojiRowView: UIView, UICollectionViewDataSource, UICollectionViewDe
     /// The cell width that fits whole emoji across the row, about 42 pt.
     var cellWidth: CGFloat {
         let count = max(1, (bounds.width / 42).rounded(.down))
-        return bounds.width / count
+        return max(1, bounds.width / count)
     }
 
     override func layoutSubviews() {
@@ -481,13 +467,14 @@ final class EmojiSearchField: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         let height = min(36, bounds.height - 8)
-        let frame = CGRect(x: 6, y: (bounds.height - height) / 2, width: bounds.width - 12, height: height)
+        let frame = CGRect(x: 6, y: (bounds.height - height) / 2, width: max(0, bounds.width - 12), height: height)
         well.frame = frame
         well.layer.cornerRadius = height / 2
         icon.frame = CGRect(x: frame.minX + 6, y: frame.minY, width: 24, height: height)
         closeButton.frame = CGRect(x: frame.maxX - 40, y: frame.minY, width: 40, height: height)
         let textX = icon.frame.maxX + 4
-        let maxWidth = closeButton.frame.minX - textX - 6
+        // The icon and the cross keep their width in a field that has none yet (#1367).
+        let maxWidth = max(0, closeButton.frame.minX - textX - 6)
         let size = label.sizeThatFits(CGSize(width: maxWidth, height: height))
         // The caret sits after the query, or at the start of the placeholder.
         let textWidth = min(maxWidth, size.width)

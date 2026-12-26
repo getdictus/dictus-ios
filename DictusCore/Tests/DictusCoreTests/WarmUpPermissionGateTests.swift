@@ -59,9 +59,8 @@ final class WarmUpPermissionGateTests: XCTestCase {
                           "the permission gate must run before warmUp() starts the engine")
     }
 
-    /// Both callers of `warmUp()` write the model's load state from a throw (#486), so the
-    /// skip has to return. A `throw` between the gate and the engine start would report a
-    /// healthy model as a failed load.
+    /// A `warmUp()` throw is logged as a failed warm-up, and a skip is not one, so the skip has
+    /// to return.
     func testTheSkipReturnsInsteadOfThrowing() throws {
         let body = try body(of: "func warmUp(forVoiceNote: Bool = false) throws {", in: Self.enginePath)
         let gateRange = try XCTUnwrap(body.range(of: Self.gateCall))
@@ -78,6 +77,17 @@ final class WarmUpPermissionGateTests: XCTestCase {
                             in: "DictusApp/DictationCoordinator.swift")
         XCTAssertTrue(body.contains("audioEngine.warmUp()"), body)
         XCTAssertFalse(body.contains("startRecording()"), body)
+    }
+
+    /// #486: the launch and the foreground return are told the model is loaded before the audio warm-up, so an
+    /// audio error after it cannot be written as the model's.
+    func testTheModelIsReportedLoadedBeforeTheAudioWarmUp() throws {
+        let body = try body(of: "func loadActiveModelIntoMemory(",
+                            in: "DictusApp/DictationCoordinator.swift")
+        let load = try XCTUnwrap(body.range(of: "ensureEngineReady()"))
+        let report = try XCTUnwrap(body.range(of: "onModelLoaded("), body)
+        let audio = try XCTUnwrap(body.range(of: "audioEngine.warmUp()"))
+        XCTAssertTrue(load.upperBound <= report.lowerBound && report.upperBound <= audio.lowerBound, body)
     }
 
     // MARK: - Reading the repo

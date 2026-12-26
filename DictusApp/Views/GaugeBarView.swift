@@ -26,7 +26,7 @@ struct GaugeBarView: View {
     /// Number of segments in the gauge bar.
     var segments: Int = 5
 
-    /// How many segments should be filled based on the value.
+    /// How many segments should be filled based on the value. Drawn and read by VoiceOver.
     private var filledSegments: Int {
         Int(round(value * Double(segments)))
     }
@@ -45,6 +45,13 @@ struct GaugeBarView: View {
                 }
             }
         }
+        // The bars are shapes, which VoiceOver does not read (#1348).
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(label))
+        .accessibilityValue(Text(
+            "\(filledSegments) out of \(segments)",
+            comment: "VoiceOver value of a model's Accuracy or Speed gauge: how many of its segments are filled, for example « 4 out of 5 »."
+        ))
     }
 }
 

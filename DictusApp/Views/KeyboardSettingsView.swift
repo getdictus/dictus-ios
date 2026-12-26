@@ -173,20 +173,6 @@ struct KeyboardSettingsView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { readLearnedStatus() }
         }
-        .navigationDestination(for: Page.self) { page in
-            switch page {
-            case .sounds: SoundSettingsView()
-            case .learnedWords: LearnedWordsView()
-            }
-        }
-    }
-
-    /// The pages this one opens (#1176). Pushed as values rather than views so that the
-    /// stack holding them can be emptied: the iPad's Settings column does, when another
-    /// page is chosen beside the list (`SidebarNavigationView`).
-    enum Page: Hashable {
-        case sounds
-        case learnedWords
     }
 
     // MARK: - Sections
@@ -385,7 +371,7 @@ struct KeyboardSettingsView: View {
         Section {
             Toggle("Haptic feedback", isOn: $hapticsEnabled)
 
-            NavigationLink("Sounds", value: Page.sounds)
+            NavigationLink("Sounds", value: SettingsPage.sounds)
         } header: {
             Text("Feedback")
         }
@@ -396,7 +382,7 @@ struct KeyboardSettingsView: View {
     /// one word at a time on the list (#820), or all of them at once.
     private var learnedWordsSection: some View {
         Section {
-            NavigationLink("Show learned words", value: Page.learnedWords)
+            NavigationLink("Show learned words", value: SettingsPage.learnedWords)
                 .accessibilityIdentifier("settings.keyboard.learnedWords")
 
             Button("Reset learned words", role: .destructive) {

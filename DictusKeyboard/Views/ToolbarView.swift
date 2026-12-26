@@ -1174,7 +1174,7 @@ struct ToolbarView: View {
             .font(.system(size: size, weight: .medium))
             .foregroundColor(ringed ? .dictusAccent : .dictusPillIconSecondary)
             .frame(width: width, height: iconDiameter)
-            .dictusGlass(in: shape == .capsule ? AnyShape(Capsule()) : AnyShape(Circle()))
+            .dictusFlatGlass(in: shape == .capsule ? AnyShape(Capsule()) : AnyShape(Circle()))
             .background {
                 if ringed, !metrics.pill.ringsInside {
                     DictusHalo(isPill: shape == .capsule, color: .dictusAccent,
