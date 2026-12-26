@@ -1,0 +1,28 @@
+Test Case '-[DictusAppTests.KeyGridWidthTests testACancelClosesTheAccentMenuOnlyForItsFinger]' passed (0.469 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerLandingAsTheHoldLiftsTypesItsKey]' passed (0.080 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFlickOutlivesAReload]' passed (0.104 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAKeyBetweenTwoTapsOnShiftIsNotADoubleTap]' passed (0.198 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAKeyLandingDuringAnAccentHoldTypesEachLetterOnce]' passed (0.189 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAMoveWithoutAWidthKeepsTheFlick]' passed (0.038 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldElsewhereTypesTheLetter]' passed (0.174 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldLetGoAwayTypesNothingInAnIPhoneApp]' passed (0.076 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad]' passed (1.306 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger]' passed (5.501 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnEarlySizeRequestDoesNotKeepTheOldRows]' passed (0.345 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnotherFingerLeavesTheAccentMenuAlone]' passed (0.167 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAPageChangeCancelsAFlick]' passed (0.032 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASentenceCapitalKeepsTheLowerSymbols]' passed (0.210 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASymbolHoldLetGoAwayTypesItsKeyInAnIPhoneApp]' passed (0.056 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testCapsLockIsSelectedWhileItIsOn]' passed (0.372 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthSetThroughTheFrameWaitForIt]' passed (0.120 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthWaitForIt]' passed (0.105 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway]' passed (0.182 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway]' passed (0.185 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheHoldingFingerPicksTheAccentAmongTwo]' passed (0.719 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testThirteenInchRowsFollowTheWidthThroughZero]' passed (0.661 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowAWidthSetThroughTheFrame]' passed (0.390 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowTheWidthThroughZero]' passed (0.388 seconds).
+	 Executed 25 tests, with 1 test skipped and 0 failures (0 unexpected) in 12.096 (12.115) seconds
+	 Executed 25 tests, with 1 test skipped and 0 failures (0 unexpected) in 12.096 (12.121) seconds
+	 Executed 25 tests, with 1 test skipped and 0 failures (0 unexpected) in 12.096 (12.123) seconds
+** TEST EXECUTE SUCCEEDED **

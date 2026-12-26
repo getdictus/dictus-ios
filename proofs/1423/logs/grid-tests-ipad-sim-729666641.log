@@ -1,0 +1,52 @@
+DictusAppTests/KeyGridWidthTests.swift:528: error: -[DictusAppTests.KeyGridWidthTests testACancelClosesTheAccentMenuOnlyForItsFinger] : XCTAssertEqual failed: ("[]") is not equal to ("["é"]")
+DictusAppTests/KeyGridWidthTests.swift:538: error: -[DictusAppTests.KeyGridWidthTests testACancelClosesTheAccentMenuOnlyForItsFinger] : XCTAssertEqual failed: ("[]") is not equal to ("["c"]")
+DictusAppTests/KeyGridWidthTests.swift:538: error: -[DictusAppTests.KeyGridWidthTests testACancelClosesTheAccentMenuOnlyForItsFinger] : XCTAssertEqual failed: ("["é"]") is not equal to ("["c", "é"]")
+Test Case '-[DictusAppTests.KeyGridWidthTests testACancelClosesTheAccentMenuOnlyForItsFinger]' failed (1.293 seconds).
+DictusAppTests/KeyGridWidthTests.swift:517: error: -[DictusAppTests.KeyGridWidthTests testAFingerLandingAsTheHoldLiftsTypesItsKey] : XCTAssertEqual failed: ("["é"]") is not equal to ("["é", "y"]")
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerLandingAsTheHoldLiftsTypesItsKey]' failed (0.137 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFlickOutlivesAReload]' passed (0.040 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAKeyBetweenTwoTapsOnShiftIsNotADoubleTap]' passed (0.198 seconds).
+DictusAppTests/KeyGridWidthTests.swift:468: error: -[DictusAppTests.KeyGridWidthTests testAKeyLandingDuringAnAccentHoldTypesEachLetterOnce] : XCTAssertEqual failed: ("["e", "é"]") is not equal to ("["e", "y"]") - held key lifted first: true
+DictusAppTests/KeyGridWidthTests.swift:468: error: -[DictusAppTests.KeyGridWidthTests testAKeyLandingDuringAnAccentHoldTypesEachLetterOnce] : XCTAssertEqual failed: ("["e", "ë"]") is not equal to ("["e", "y"]") - held key lifted first: false
+Test Case '-[DictusAppTests.KeyGridWidthTests testAKeyLandingDuringAnAccentHoldTypesEachLetterOnce]' failed (0.274 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAMoveWithoutAWidthKeepsTheFlick]' passed (0.052 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldElsewhereTypesTheLetter]' passed (0.244 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldLetGoAwayTypesNothingInAnIPhoneApp]' passed (0.090 seconds).
+DBG start 0.05 held (89.0, 77.5, 68.0, 75.0) finger (205.0, 81.25) menu (12.0, 5.0, 415.0, 61.0) cell (82.0, 0.0, 82.0, 158.0)
+DictusAppTests/KeyGridWidthTests.swift:424: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad] : XCTAssertEqual failed: ("["é"]") is not equal to ("["e"]") - beside the key, from 0.05 of its height
+DBG start 0.25 held (89.0, 77.5, 68.0, 75.0) finger (205.0, 96.25) menu (12.0, 5.0, 415.0, 61.0) cell (82.0, 0.0, 82.0, 158.0)
+DictusAppTests/KeyGridWidthTests.swift:424: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad] : XCTAssertEqual failed: ("["é"]") is not equal to ("["e"]") - beside the key, from 0.25 of its height
+DBG start 0.75 held (89.0, 77.5, 68.0, 75.0) finger (205.0, 133.75) menu (12.0, 5.0, 415.0, 61.0) cell (82.0, 0.0, 82.0, 158.0)
+DBG start 0.95 held (89.0, 77.5, 68.0, 75.0) finger (205.0, 148.75) menu (12.0, 5.0, 415.0, 61.0) cell (82.0, 0.0, 82.0, 158.0)
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad]' failed (1.526 seconds).
+DictusAppTests/KeyGridWidthTests.swift:447: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["á"]") is not equal to ("["â"]") - key 0, 820.0 pt, cell 7, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:447: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ë"]") is not equal to ("["è"]") - key 1, 820.0 pt, cell 5, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:447: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ë"]") is not equal to ("["è"]") - key 1, 745.0 pt, cell 5, -0.25 pt inside
+DictusAppTests/KeyGridWidthTests.swift:447: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : XCTAssertEqual failed: ("["ę"]") is not equal to ("["ê"]") - key 1, 1133.0 pt, cell 3, 0.25 pt inside
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger]' failed (16.925 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnEarlySizeRequestDoesNotKeepTheOldRows]' passed (0.400 seconds).
+DictusAppTests/KeyGridWidthTests.swift:485: error: -[DictusAppTests.KeyGridWidthTests testAnotherFingerLeavesTheAccentMenuAlone] : XCTAssertEqual failed: ("["ē"]") is not equal to ("[]") - the menu is still up
+DictusAppTests/KeyGridWidthTests.swift:487: error: -[DictusAppTests.KeyGridWidthTests testAnotherFingerLeavesTheAccentMenuAlone] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["é"]")
+DictusAppTests/KeyGridWidthTests.swift:485: error: -[DictusAppTests.KeyGridWidthTests testAnotherFingerLeavesTheAccentMenuAlone] : XCTAssertEqual failed: ("["ē"]") is not equal to ("[]") - the menu is still up
+DictusAppTests/KeyGridWidthTests.swift:487: error: -[DictusAppTests.KeyGridWidthTests testAnotherFingerLeavesTheAccentMenuAlone] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["é"]")
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnotherFingerLeavesTheAccentMenuAlone]' failed (0.192 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAPageChangeCancelsAFlick]' passed (0.089 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASentenceCapitalKeepsTheLowerSymbols]' passed (0.183 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASymbolHoldLetGoAwayTypesItsKeyInAnIPhoneApp]' passed (0.047 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testCapsLockIsSelectedWhileItIsOn]' passed (0.367 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthSetThroughTheFrameWaitForIt]' passed (0.135 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthWaitForIt]' passed (0.082 seconds).
+2026-12-26 07:11:44.394548+0100 DictusApp[47805:900Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway]' passed (0.235 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway]' passed (0.229 seconds).
+DictusAppTests/KeyGridWidthTests.swift:504: error: -[DictusAppTests.KeyGridWidthTests testTheHoldingFingerPicksTheAccentAmongTwo] : XCTAssertEqual failed: ("["e"]") is not equal to ("["ę"]")
+DictusAppTests/KeyGridWidthTests.swift:504: error: -[DictusAppTests.KeyGridWidthTests testTheHoldingFingerPicksTheAccentAmongTwo] : XCTAssertEqual failed: ("["e"]") is not equal to ("["ê"]")
+DictusAppTests/KeyGridWidthTests.swift:504: error: -[DictusAppTests.KeyGridWidthTests testTheHoldingFingerPicksTheAccentAmongTwo] : XCTAssertEqual failed: ("["e"]") is not equal to ("["é"]")
+DictusAppTests/KeyGridWidthTests.swift:504: error: -[DictusAppTests.KeyGridWidthTests testTheHoldingFingerPicksTheAccentAmongTwo] : XCTAssertEqual failed: ("["e"]") is not equal to ("["è"]")
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheHoldingFingerPicksTheAccentAmongTwo]' failed (0.834 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testThirteenInchRowsFollowTheWidthThroughZero]' passed (0.533 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowAWidthSetThroughTheFrame]' passed (0.394 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowTheWidthThroughZero]' passed (0.286 seconds).
+	 Executed 25 tests, with 1 test skipped and 20 failures (0 unexpected) in 24.806 (24.900) seconds
+	 Executed 25 tests, with 1 test skipped and 20 failures (0 unexpected) in 24.806 (24.901) seconds
+	 Executed 25 tests, with 1 test skipped and 20 failures (0 unexpected) in 24.806 (24.902) seconds
+** TEST EXECUTE FAILED **
