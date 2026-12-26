@@ -230,8 +230,10 @@ def name_of(key):
 # MARK: - The kept files
 
 def rows(path):
+    """The rows of a tab-separated file. A run file opens with a `#` line that says how it was made."""
     with open(path, encoding="utf-8", newline="") as f:
-        return list(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
+        return list(csv.DictReader((line for line in f if not line.startswith("#")),
+                                   delimiter="\t", quoting=csv.QUOTE_NONE))
 
 
 def expected_files(options):
@@ -250,11 +252,13 @@ def check_complete(out, options, langs, runs, since):
     column, name = ("run", "pair.tsv") if "--pair" in options else ("lang", "texts.tsv")
     replayed = {}
     for row in rows(os.path.join(out, name)):
-        replayed.setdefault(row[column].split(":")[0], set()).add(row["sentence"])
-    for lang in langs.split(","):
-        lang = lang.split(":")[0]
-        asked = {row["sentence"] for row in rows(os.path.join(runs, f"{lang}.tsv"))}
-        if not asked or replayed.get(lang) != asked:
+        replayed.setdefault(row[column], set()).add(row["sentence"])
+    # Asked as `en:qwerty` and `en`, a pair's runs are written `en@qwerty` and `en@azerty`.
+    asked = [lang.split(":")[0] for lang in langs.split(",")]
+    for lang in asked:
+        sentences = {row["sentence"] for row in rows(os.path.join(runs, f"{lang}.tsv"))}
+        written = [found for run, found in replayed.items() if run.split("@")[0] == lang]
+        if not sentences or len(written) != asked.count(lang) or any(found != sentences for found in written):
             raise NotKept(f"the replay of {lang} is not complete")
 
 
