@@ -3,15 +3,16 @@
 - **ID:** `history`
 - **Tier:** Pro
 - **Targets:** DictusApp + DictusCore
-- **Screens:** `app.history`, `app.pro.history`, `app.history.detail` (not captured), `app.history.ipad-column` (not captured) — see [screens.md](screens.md)
+- **Screens:** `app.history`, `app.pro.history`, `app.history.detail` (not captured), `app.history.ipad-column` (not captured), `app.history.ipad-column.empty` (not captured) — see [screens.md](screens.md)
 
 ## Sub-features
 
 - `history.list`: The last 200 dictations, kept on the phone only.
 - `history.search` — « Rechercher dans les transcriptions ». On iPad with available records, ⌘F opens History and focuses search. Repeat after dismissing search to check focus returns.
 - `history.drag-text` (#1245) — Drag an unlocked iPad card to Notes. Compare the full text including accents and line breaks. The timestamp, badges, audio and voice note summary must stay in Dictus.
-- `history.delete`: Delete one entry (swipe or context menu).
+- `history.delete`: Delete one entry (swipe or context menu, at once; the wide iPad's toolbar asks first, see `history.ipad-detail`).
 - `history.detail`: An entry's detail: copy, share, add a word to the vocabulary.
+- `history.ipad-detail` (#1347): the wide iPad tab only. The list has a heading per day (« Aujourd’hui », « Hier », then the date), and its cards give the time. The detail shows the text at title size (`.title3`), selectable, 672 pt wide at most, under chips for the date, the language and the length. Copy, share and delete are in its toolbar, at the top right. Delete asks « Supprimer cette dictée ? » (« Supprimer » / « Annuler »), which the list's swipe and context menu do not; then the newest record takes its place. The question closes by itself when another record is shown or the window becomes narrow. A voice note with a Smart Mode result has two texts, so Copy and Share open a menu naming each. No Smart Mode action: that is #454. On an iPhone and in a compact window, nothing of this: no heading, the buttons under the text.
 - `history.clear`: « Effacer l'historique » in Réglages → Transcription. Since #906 it empties the history **and** the polish journal (`polish_events.jsonl` in the App Group, every dictation of the last 7 days, Pro or not). The row shows for a subscriber, and for anyone with saved transcriptions or a non-empty journal, so a free user who dictated this week sees it; it is enabled while either store holds something, and the count is drawn only when the history is not empty.
 - `history.toggle`: « Historique » on/off switch.
 - `history.home-entry`: « Historique » button on Home (swipe up).
@@ -68,6 +69,41 @@ shown                                                                  # 2: in t
 ```
 
 The points are for these two layouts. Elsewhere, read the row's frame with `axe describe-ui`. Swiping left from the same point must still show « Supprimer », and a long press there « Copier » / « Supprimer ». Before and after captures: [`proofs/1331`](https://github.com/getdictus/dictus-ios/tree/proofs/1331/proofs/1331).
+
+### Days and toolbar on a wide iPad (#1347)
+
+Sample records only. Continue from the seeded run above, on the iPad: the seed below spreads five records over four days, with a long text and a voice note that already has its result, so no model runs. `axe` finds the toolbar's buttons by label.
+
+```bash
+xcrun simctl terminate "$UDID" com.pivi.dictus
+python3 - "$GROUP_DIR/transcription_history.json" <<'PY'
+import datetime, json, sys
+now = datetime.datetime.now().astimezone()
+def record(n, days, hour, text, **more):
+    at = (now - datetime.timedelta(days=days)).replace(hour=hour, minute=5, second=0, microsecond=0)
+    return dict(id=f"6F1B2C3D-0000-4000-8000-0000000013{n}", text=text, language="fr", durationSeconds=8,
+                createdAt=at.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), sttProvider="PK", **more)
+long = "Compte rendu de la réunion : le client valide la maquette et attend les textes avant vendredi. " * 25
+json.dump([
+    record(70, 0, 0, "Rappeler le garage demain matin."),
+    record(71, 1, 18, "Bonjour, je serai en retard ce soir, ne m’attendez pas pour dîner.", source="sharedFile",
+           summary="Sera en retard ce soir.", summaryModeIdentifier="summary", openedAt="2026-12-01T09:00:00Z"),
+    record(72, 1, 9, "Acheter du pain."),
+    record(73, 9, 11, long.strip()),
+    record(74, 400, 11, "Liste de courses : œufs, lait, tomates."),
+], open(sys.argv[1], "w"), ensure_ascii=False)
+PY
+xcrun simctl launch "$UDID" com.pivi.dictus
+$D tab Historique
+$D wait-label "Aujourd’hui"                                            # then Hier, a date, a date with its year
+$D tap-label "Rappeler le garage demain matin."
+$D tap-label Copier                                                    # the icon turns to a check for 1.5 s
+xcrun simctl pbpaste "$UDID"                                           # the record's text
+$D tap-label Supprimer                                                 # the trash: « Supprimer cette dictée ? »
+$D tap-label Annuler                                                   # nothing changes; the trash again, then « Supprimer » in the dialog: gone, the next newest is shown
+```
+
+Then check by eye: the long text scrolls and stays 672 pt wide at most; a word of it selects, with « Ajouter au vocabulaire » in the menu; the voice note's Copy and Share each open a menu with « Résumé » and « Transcription »; at the largest accessibility text size the chips stack and the toolbar stays reachable. With `[]` in the file, the list says « Aucune transcription pour l’instant » and the detail is blank, without a toolbar.
 
 ### Clear history empties the polish journal (#906)
 

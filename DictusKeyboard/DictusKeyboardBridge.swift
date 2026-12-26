@@ -106,9 +106,8 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
 
     // MARK: - Shift state tracking
 
-    /// Timestamp of the last shift tap, used to detect double-tap for caps lock.
-    /// If two shift taps occur within 300ms, we activate caps lock.
-    var lastShiftTapTime: TimeInterval = 0
+    /// Detects the double tap on shift that locks the capitals.
+    var shiftDoubleTap = ShiftDoubleTap()
 
     /// Tracks whether shift was activated by the user tapping shift (true)
     /// or by autocapitalization (false). This distinction matters because:
@@ -226,6 +225,7 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         // Read by this key's handler, then gone: only the very next edit acts on the word a
         // swipe typed (#948).
         defer { if Self.editsDocument(key) { swipedWord = nil } }
+        endShiftDoubleTap(with: key)
         // An off return key does nothing, as Apple's does (#1023): the host asked for it to
         // be off while the field is empty. Read again here rather than trusting the drawn
         // state, which can be one event behind the document.
@@ -283,7 +283,7 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             handleInputKey(".")
 
         case .tab:
-            handleInputKey("\t")
+            handleTab()
 
         case .keyboard:
             // Globe/next keyboard button -- advance to next input method
@@ -303,8 +303,11 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             // The click still plays on touchDown, from KeySound.category(for:).
             break
 
-        case .spacer, .caps:
-            // Spacer is a layout element, caps is handled by double-tap shift
+        case .caps:
+            handleCapsLock()
+
+        case .spacer:
+            // A layout element, not a key.
             break
         }
     }
@@ -336,7 +339,7 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             // Double-tap shift activates caps lock.
             // Haptic and click already fired in touchesBegan.
             keyboardView?.page = .capslock
-            lastShiftTapTime = 0 // Reset to prevent triple-tap confusion
+            shiftDoubleTap.reset() // The next tap is not a third one
             isManualShift = false // Caps lock is its own mode, not "manual shift"
 
         default:
@@ -551,15 +554,7 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         )
         #endif
 
-        // Auto-unshift after one character (unless caps locked).
-        // This matches iOS native behavior: shift is "one-shot" unless locked.
-        if let page = keyboardView?.page, page == .shifted {
-            keyboardView?.page = .normal
-            isManualShift = false
-        }
-        if let page = keyboardView?.page, page == .symbols1 || page == .symbols2 {
-            typedOnSymbols = true
-        }
+        noteCharacterTypedOnPage()
 
         // Recheck autocapitalization after the character was inserted.
         // Example: typing "." won't trigger autocap yet (need space after),
@@ -810,28 +805,53 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         updateAccentKeyDisplay()
     }
 
+    /// What a typed character does to the page it was typed on.
+    private func noteCharacterTypedOnPage() {
+        // Auto-unshift after one character (unless caps locked).
+        // This matches iOS native behavior: shift is "one-shot" unless locked.
+        if let page = keyboardView?.page, page == .shifted {
+            keyboardView?.page = .normal
+            isManualShift = false
+        }
+        if let page = keyboardView?.page, page == .symbols1 || page == .symbols2 {
+            typedOnSymbols = true
+        }
+    }
+
     /// Handle return/newline key.
-    /// After inserting newline, recheck autocapitalization -- many apps use
-    /// .sentences autocap which should capitalize after a newline.
     private func handleReturn() {
+        endWord(with: .newline)
+    }
+
+    /// The iPad's tab key (#1355): it ends the word as return does, and acts on shift and on
+    /// the symbol pages as any typed character does.
+    private func handleTab() {
+        TypingSessionLog.counters.keyTyped()
+        noteCharacterTypedOnPage()
+        endWord(with: .tab)
+    }
+
+    /// Return and tab end the word before them, like a punctuation mark (#872): it is
+    /// corrected, the key's character follows, and the bar shows the undo chip.
+    /// Autocapitalization is rechecked last -- many apps use .sentences autocap, which
+    /// should capitalize after a newline.
+    private func endWord(with key: WordBoundaryKey) {
         learnWordMovedPast()
         suggestionState?.pendingUndo = nil
-        // Return ends the word before it, like a punctuation mark (#872).
-        autocorrectBeforeCursor(trailing: "", committedBy: "\n")
-        let mirrorBefore = mirrorLength()
-        controller?.textDocumentProxy.insertText("\n")
-        observeMirror(before: mirrorBefore, inserted: 1)
-        mirrorSync.noteBoundaryInserted(reason: "return", atLength: mirrorLength())
+        autocorrectBeforeCursor(trailing: "", committedBy: key.rawValue)
+        key.insert(into: documentEditor, mirror: mirrorSync)
         #if DEBUG
-        MirrorProbe.shared.record(.insert("\n"))
+        MirrorProbe.shared.record(.insert(key.rawValue))
         MirrorProbe.shared.probe(
-            event: "return",
+            event: key.reason,
             mirror: controller?.textDocumentProxy.documentContextBeforeInput
         )
         #endif
         secondToLastInsertedCharacter = lastInsertedCharacter
-        lastInsertedCharacter = "\n"
-        suggestionState?.clear()
+        lastInsertedCharacter = key.rawValue
+        // Drops what is still being computed for the word just ended (#1410): with no undo
+        // chip to show, no newer request comes to replace it.
+        suggestionState?.clearDroppingPending()
         if suggestionState?.pendingUndo != nil {
             // A correction was just made: the bar shows its undo chip.
             suggestionState?.updatePredictions(
