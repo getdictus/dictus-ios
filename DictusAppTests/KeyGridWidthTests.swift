@@ -478,7 +478,8 @@ final class KeyGridWidthTests: XCTestCase {
             ("beside « y », given to « e »", [0, 1], { _, y in CGPoint(x: y.minX - 1, y: y.midY) }, "é")
         ]
         for hold in holds {
-            let press = try pressed(item: 1)
+            // Tall enough for the iPad's rows, which leave a gap between the keys.
+            let press = try pressed(item: 1, height: 420)
             let e = try XCTUnwrap(press.keyboard.longpressHeldKeyFrame())
             let cell = try XCTUnwrap(press.keys.layoutAttributesForItem(at: [0, 1])?.frame)
             try XCTSkipIf(e.height >= cell.height, "only an iPad simulator draws a gap between the keys")
@@ -633,9 +634,9 @@ final class KeyGridWidthTests: XCTestCase {
         XCTAssertEqual(press.typed.letters, ["c", "é"], line: line)
     }
 
-    private func pressed(item: Int, width: CGFloat? = nil) throws -> Press {
+    private func pressed(item: Int, width: CGFloat? = nil, height: CGFloat? = nil) throws -> Press {
         let typed = TypedKeys()
-        let size = CGSize(width: width ?? docked.width, height: docked.height)
+        let size = CGSize(width: width ?? docked.width, height: height ?? docked.height)
         let (keyboard, window) = try accentKeyboard(typed: typed, page: .normal, idiom: .pad, size: size)
         addTeardownBlock { @MainActor in window.isHidden = true }
         let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
