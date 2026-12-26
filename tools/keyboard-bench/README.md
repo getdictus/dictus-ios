@@ -51,7 +51,8 @@ file says what each piece is.
 
 ```bash
 xcrun simctl boot <udid>                    # headless; your own simulator
-tools/keyboard-bench/run.sh --udid <udid> > report.md
+mkdir -p build
+tools/keyboard-bench/run.sh --udid <udid> > build/report.md
 ```
 
 About two and a half minutes on a busy 8-core M1, most of it compiling. Writes `taps.tsv`, `commits.tsv`,
@@ -73,10 +74,14 @@ turn on. The report's commit line says which it was:
 | | |
 |---|---|
 | In the key | the commit; the content of `DictusCore/Sources/DictusCore`, `DictusKeyboard` and this folder; the content of `--corpus` and `--runs`; every option; the simulator's model, iOS build, languages and keyboard settings; Xcode, SDK, compiler, macOS. One difference and develop is replayed. |
-| Never kept, never served | a checkout with any change; a replay that failed, is partial, or during which something changed; `--no-build`, `--debug`, `--journal`, `--probe`, `--lm*`, `--key-pause-ms`, `--adaptive-load`, `--adaptive-save`; a `KB_*` or `SIMCTL_CHILD_*` variable set by the caller; an option `baseline_cache.py` does not know. |
-| Not in a kept result | times and memory. They measure how busy the Mac was, not the code: the report prints `n/a`, the time columns are empty. To compare times, use `--fresh`, on both sides, one after the other. |
+| Never kept, never served | a checkout with any change, a report written outside `build/` included; a replay that failed, is partial, or during which something changed; a result over 200 MB; `--no-build`, `--debug`, `--journal`, `--probe`, `--lm*`, `--key-pause-ms`, `--adaptive-load`, `--adaptive-save`; a `KB_*` or `SIMCTL_CHILD_*` variable set by the caller; an option `baseline_cache.py` does not know. |
+| Not in a kept result | times and memory. They measure how busy the Mac was, not the code: the report prints `n/a`, the time columns are empty. To compare times, use `--fresh`, on both sides, one after the other. `compare_hits.py` and `tools/keyboard-lm/compare.py` print `n/a` for the side without times. |
 | `--fresh` | replays develop anyway and keeps the new result. It warns if the result is not the one kept before. |
-| Where | `~/Library/Caches/dictus-keyboard-bench` (or `DICTUS_BENCH_CACHE`), readable by your account only, 60 results and 200 MB at most, one file each, the ones unused longest dropped first. It holds the text of the runs replayed, a private `--corpus` included. Deleting the folder is safe. |
+| Where | `~/Library/Caches/dictus-keyboard-bench` (or `DICTUS_BENCH_CACHE`), readable by your account only (a folder other accounts can open is not used: `chmod 700` one of your own), 60 results and 200 MB at most, one file each, the ones unused longest dropped first. It holds the text of the runs replayed, a private `--corpus` included. Deleting the folder is safe. |
+
+A replay that may be kept writes to its own `.replay-…` folder in `--out`, then its files are
+moved into `--out`: two replays sent to the same `--out` can never be kept as one. If the bench
+stops half way, that folder stays there and can be deleted.
 
 A kept result compiles nothing, so a `--no-build` replay after it may say there is no
 binary: start with `--fresh` when the develop checkout is going to be used that way.
@@ -84,7 +89,8 @@ binary: start with `--fresh` when the develop checkout is going to be used that 
 ## Field and « . » key (#1148)
 
 ```bash
-tools/keyboard-bench/run.sh --udid <udid> --spatial --field url > report.md
+mkdir -p build
+tools/keyboard-bench/run.sh --udid <udid> --spatial --field url > build/report.md
 ```
 
 `--field` types the monolingual runs in a `standard` (default), `url`, `email` or `webSearch`
@@ -96,7 +102,8 @@ measures what the shorter bar does to the space taps, not the key itself.
 ## Bilingual replay (#1009)
 
 ```bash
-tools/keyboard-bench/run.sh --udid <udid> --pair fr,en > report.md
+mkdir -p build
+tools/keyboard-bench/run.sh --udid <udid> --pair fr,en > build/report.md
 ```
 
 Replays `fr`, `en` on QWERTY, `en`, `mixed`, `mixed-heldout` and `mixed-heldout-2` (the layout is the

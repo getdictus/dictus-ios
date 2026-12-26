@@ -175,7 +175,7 @@ def tap_section(rows):
                 "touch resolves to a key. Taps that resolved to no key are not recorded.", "",
                 "| lang | taps | p50 | p95 | max |", "|---|---:|---:|---:|---:|"]
         for lang, rs in by_lang.items():
-            us = sorted(int(r["journal_ns"]) / 1000 for r in rs if r["resolved"] != "none")
+            us = sorted(int(r["journal_ns"]) / 1000 for r in rs if r["resolved"] != "none" and r["journal_ns"])
             at = lambda q: f"{us[min(len(us) - 1, int(q * len(us)))]:.1f}" if us else "n/a"
             out.append(f"| {lang} | {len(us)} | {at(0.5)} | {at(0.95)} | {at(1.0)} |")
         out.append("")

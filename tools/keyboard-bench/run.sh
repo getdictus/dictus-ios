@@ -227,10 +227,14 @@ OUT="$(cd "$OUT" && pwd)"
 # option that is never kept: the replay below is then exactly what it was without a cache.
 baseline() {
     python3 -I "$BENCH/baseline_cache.py" "$1" --root "$ROOT" --udid "$UDID" --out "$OUT" \
-        --corpus "$CORPUS" --runs "$RUNS" --langs "$LANGS" -- "${ARGUMENTS[@]}"
+        --corpus "$CORPUS" --runs "$RUNS" --langs "$LANGS" --replay "$REPLAY" -- "${ARGUMENTS[@]}"
 }
+REPLAY=""
 BEGUN="$(baseline begin)" || exit 1
 read -r BASELINE NOTE <<< "$BEGUN"
+# A replay that may be kept writes to a folder of its own, so that another one sent to the same
+# --out cannot slip its files into it; `finish` then moves the files into --out.
+[[ $BASELINE != replay ]] || read -r REPLAY NOTE <<< "$NOTE"
 echo "== baseline: $BASELINE $NOTE" >&2
 [[ $BASELINE == off ]] && NOTE=""
 SOURCE="$(git -C "$ROOT" rev-parse HEAD)"
@@ -309,7 +313,7 @@ if [[ -n "$PAIR" ]]; then
         exit 0
     fi
     if [[ $BASELINE != kept ]]; then
-        xcrun simctl spawn "$UDID" "$BIN/keyboard-bench" "$BENCH" "$LANGS" "$OUT" "$WIDTH" "$HEIGHT" \
+        xcrun simctl spawn "$UDID" "$BIN/keyboard-bench" "$BENCH" "$LANGS" "$OUT${REPLAY:+/$REPLAY}" "$WIDTH" "$HEIGHT" \
             2> >(grep -v "Lexicon creation for" >&2) >&2
     fi
     if [[ $BASELINE == replay ]]; then NOTE="$(baseline finish)" || exit 1; fi
@@ -335,7 +339,7 @@ SIMCTL_CHILD_BENCH_LEXICON="$LEXICON" SIMCTL_CHILD_KB_APPLE_DICTIONARY="$APPLE_D
 SIMCTL_CHILD_KB_CAPITAL_I="$CAPITAL_I" SIMCTL_CHILD_KB_CONTRACTIONS="$CONTRACTIONS" \
 SIMCTL_CHILD_KB_ELISION_LETTER="$ELISION_LETTER" SIMCTL_CHILD_KB_FRENCH_EVERYDAY="$FRENCH_EVERYDAY" \
 SIMCTL_CHILD_KB_RETROACTIVE="$RETROACTIVE" SIMCTL_CHILD_KB_FIELD="$FIELD" \
-    xcrun simctl spawn "$UDID" "$BIN/keyboard-bench" "$BENCH" "$LANGS" "$RUN_OUT" "$WIDTH" "$HEIGHT" \
+    xcrun simctl spawn "$UDID" "$BIN/keyboard-bench" "$BENCH" "$LANGS" "$RUN_OUT${REPLAY:+/$REPLAY}" "$WIDTH" "$HEIGHT" \
     2> >(grep -v "Lexicon creation for" >&2) >&2
 
 if [[ $BASELINE == replay ]]; then NOTE="$(baseline finish)" || exit 1; fi

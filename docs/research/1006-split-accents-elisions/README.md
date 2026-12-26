@@ -13,8 +13,9 @@ split-pass bench (#499) ran from the same copy.
 ```bash
 git archive origin/chore/keyboard-bench-multilingual | tar -x -C <bench>
 git archive <commit> DictusCore/Sources DictusCore/Tests/DictusCoreTests/Fixtures DictusKeyboard tools/split-pass-bench | tar -x -C <bench>
-<bench>/tools/keyboard-bench/run.sh --udid <udid> --langs fr,en,en-typos,es,de > report.md
-<bench>/tools/split-pass-bench/run.sh --udid <udid> > split-report.md
+mkdir -p build
+<bench>/tools/keyboard-bench/run.sh --udid <udid> --langs fr,en,en-typos,es,de > build/report.md
+<bench>/tools/split-pass-bench/run.sh --udid <udid> > build/split-report.md
 ```
 
 The same pair of runs on the earlier base (`d86d5a99` against `c9ca8ca6`, #997 at
