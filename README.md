@@ -180,3 +180,130 @@ Passes failed, out of 3, and test:
    1 UserDictionaryTests.testThePruneAlsoClearsProbationEntriesTheDictionaryKnows
    1 UserDictionaryTests.testThePruneRunsOnlyOnce
 ```
+
+## Review fixes, `ab6ec6e14`
+
+Own new simulator (iPhone 17, iOS 26.5), scratch checkout whose origin/develop is this commit. The Mac was busy with other builds (load average above 200 at the start): these durations are not a measure, only the results are compared.
+
+```
+plain-1 exit 0 392 s | == baseline: replay develop, replayed now
+plain-2 exit 0 7 s | == baseline: kept develop, kept result 8d53b515d309 of 2026-12-26 22:57, times not kept
+model-1 exit 0 160 s | == baseline: replay develop, replayed now
+model-2 exit 0 5 s | == baseline: kept develop, kept result da37ba3b6ca2 of 2026-12-26 23:13, times not kept
+lm exit 0 321 s | == baseline: off --lm is always replayed
+pair-1 exit 0 251 s | == baseline: replay develop, replayed now
+pair-2 exit 0 4 s | == baseline: kept develop, kept result 4dc4d5123a7e of 2026-12-26 23:39, times not kept
+bili-1 exit 0 163 s | == baseline: replay develop, replayed now
+bili-2 exit 0 5 s | == baseline: kept develop, kept result af8beb2a8bb4 of 2026-12-26 23:48, times not kept
+```
+
+Replayed against kept, file by file:
+
+```
+plain-1 plain-2 same names True ['commits.tsv', 'register.tsv', 'taps.tsv', 'texts.tsv']
+   commits.tsv rows 307 identical apart from times: True raw equal: True
+   register.tsv rows 62 identical apart from times: True raw equal: True
+   taps.tsv rows 1608 identical apart from times: True raw equal: False
+   texts.tsv rows 41 identical apart from times: True raw equal: True
+model-1 model-2 same names True ['commits.tsv', 'register.tsv', 'taps.tsv', 'texts.tsv']
+   commits.tsv rows 307 identical apart from times: True raw equal: True
+   register.tsv rows 62 identical apart from times: True raw equal: True
+   taps.tsv rows 1608 identical apart from times: True raw equal: False
+   texts.tsv rows 41 identical apart from times: True raw equal: True
+pair-1 pair-2 same names True ['pair-cost.tsv', 'pair.tsv']
+   pair-cost.tsv rows 18101 identical apart from times: True raw equal: False
+   pair.tsv rows 3517 identical apart from times: True raw equal: True
+bili-1 bili-2 same names True ['commits.tsv', 'register.tsv', 'taps.tsv', 'texts.tsv']
+   commits.tsv rows 307 identical apart from times: True raw equal: True
+   register.tsv rows 62 identical apart from times: True raw equal: True
+   taps.tsv rows 1608 identical apart from times: True raw equal: False
+   texts.tsv rows 41 identical apart from times: True raw equal: True
+```
+
+compare_hits.py on two kept results (plain-2, model-2):
+
+| lang | letter taps | wrong letters, today | wrong letters, model | fixed | **broken** | letter changed | wrong words, today | wrong words, model |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| fr | 669 | 13 | 6 | 8 | **1** | 9 (1.3%) | 1 of 152 | 1 of 152 |
+| en | 629 | 20 | 11 | 9 | **0** | 9 (1.4%) | 8 of 157 | 7 of 157 |
+
+Pick time per tap (µs) and trie nodes visited:
+
+| lang | taps | today p50 | model p50 | model p95 | model max | nodes p50 | nodes p95 | nodes max |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| fr | 821 | n/a | n/a | n/a | n/a | 0 | 565 | 3738 |
+| en | 786 | n/a | n/a | n/a | n/a | 0 | 485 | 752 |
+
+Broken taps (today right, model wrong):
+
+- fr sentence 15 tap 32: `d` typed `s`
+
+
+keyboard-lm/compare.py, model off from a kept result, on with Qwen2.5-0.5B at weight 0.01:
+
+| run | replay | wrong words, final text | broken | miscorrected | fixed | missed | next word in top 3 | engine ms per space p50 / p95 | per letter p50 / p95 | model ms per space p50 / p95 (n) | per letter p50 / p95 (n) |
+|---|---|---:|---:|---:|---:|---:|---:|---|---|---|---|
+| fr | off | 1 / 152 | 0 | 0 | 30 | 1 | 17.4% | n/a / n/a | n/a / n/a | n/a / n/a (0) | n/a / n/a (0) |
+| fr | on | 1 / 152 | 0 | 0 | 30 | 1 | 35.6% | 0.33 / 2.93 | 0.58 / 179.45 | 61.90 / 319.54 (142) | 76.01 / 345.45 (187) |
+| en | off | 8 / 157 | 0 | 1 | 12 | 3 | 20.1% | n/a / n/a | n/a / n/a | n/a / n/a (0) | n/a / n/a (0) |
+| en | on | 8 / 157 | 0 | 1 | 12 | 3 | 45.5% | 0.19 / 2.43 | 3.43 / 111.87 | 63.71 / 223.20 (145) | 59.97 / 314.11 (110) |
+
+Two replays at once, same --out, on `928263321` (test_run.py):
+
+```
+FAIL: test_two_replays_to_one_folder_never_keep_the_other_ones_files (test_run.RunTest.test_two_replays_to_one_folder_never_keep_the_other_ones_files) [()]
+AssertionError: 'one' != 'two'
+FAIL: test_two_replays_to_one_folder_never_keep_the_other_ones_files (test_run.RunTest.test_two_replays_to_one_folder_never_keep_the_other_ones_files) [('--bilingual',)]
+AssertionError: 'one' != 'two'
+FAIL: test_two_replays_to_one_folder_never_keep_the_other_ones_files (test_run.RunTest.test_two_replays_to_one_folder_never_keep_the_other_ones_files) [('--pair', 'fr,en')]
+AssertionError: 'one' != 'two'
+Ran 1 test in 121.941s
+FAILED (failures=3)
+```
+
+On `ab6ec6e14`:
+
+```
+.
+Ran 1 test in 127.367s
+OK
+```
+
+The other new tests on `928263321`:
+
+```
+FAIL: test_compare_hits (test_kept_times.KeptTimesTest.test_compare_hits) [n/a | n/a | n/a | n/a]
+AssertionError: 1 != 0 : Traceback (most recent call last):
+ValueError: invalid literal for int() with base 10: ''
+FAIL: test_compare_hits (test_kept_times.KeptTimesTest.test_compare_hits) [n/a | 4.0 | 4.0 | 4.0]
+AssertionError: 1 != 0 : Traceback (most recent call last):
+ValueError: invalid literal for int() with base 10: ''
+FAIL: test_compare_hits (test_kept_times.KeptTimesTest.test_compare_hits) [4.0 | n/a | n/a | n/a]
+AssertionError: 1 != 0 : Traceback (most recent call last):
+ValueError: invalid literal for int() with base 10: ''
+FAIL: test_compare_hits (test_kept_times.KeptTimesTest.test_compare_hits) [4.0 | 4.0 | 4.0 | 4.0]
+AssertionError: 1 != 0 : Traceback (most recent call last):
+ValueError: invalid literal for int() with base 10: ''
+FAIL: test_the_language_model_comparison (test_kept_times.KeptTimesTest.test_the_language_model_comparison)
+AssertionError: 1 != 0 : Traceback (most recent call last):
+ValueError: invalid literal for int() with base 10: ''
+Ran 2 tests in 1.943s
+FAILED (failures=5)
+ERROR: test_a_cleanup_that_fails_says_the_result_is_kept (test_baseline_cache.BaselineCacheTest.test_a_cleanup_that_fails_says_the_result_is_kept)
+PermissionError: busy
+ERROR: test_a_replay_that_cannot_reach_out_stops_instead_of_scoring_older_files (test_baseline_cache.BaselineCacheTest.test_a_replay_that_cannot_reach_out_stops_instead_of_scoring_older_files)
+FAIL: test_a_chosen_folder_others_can_open_keeps_nothing_and_its_mode_stays (test_baseline_cache.BaselineCacheTest.test_a_chosen_folder_others_can_open_keeps_nothing_and_its_mode_stays)
+AssertionError: NotKept not raised
+FAIL: test_a_kept_file_is_private_from_its_first_byte (test_baseline_cache.BaselineCacheTest.test_a_kept_file_is_private_from_its_first_byte)
+AssertionError: Tuples differ: ([], 438) != ([384], 384)
+FAIL: test_a_result_over_the_limit_is_not_kept (test_baseline_cache.BaselineCacheTest.test_a_result_over_the_limit_is_not_kept)
+AssertionError: NotKept not raised
+FAIL: test_nothing_is_written_through_a_link_in_out (test_baseline_cache.BaselineCacheTest.test_nothing_is_written_through_a_link_in_out)
+AssertionError: True is not false : texts.tsv
+FAIL: test_the_default_folder_is_closed_if_it_is_ours (test_baseline_cache.BaselineCacheTest.test_the_default_folder_is_closed_if_it_is_ours)
+AssertionError: NotKept not raised
+Ran 7 tests in 2.813s
+FAILED (failures=5, errors=2)
+```
+
+`test_a_replay_that_cannot_reach_out…` fails there only because the old code has no replay folder: it proves nothing about it.
