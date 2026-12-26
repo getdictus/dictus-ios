@@ -418,6 +418,9 @@ struct HomeView: View {
                 .iPadCardHover()
             }
 
+            // Dictations that failed, with their audio (#933). Absent when there are none.
+            FailedRecordingsCard()
+
             // Last transcription preview
             if let result = coordinator.lastResult {
                 transcriptionCard(result: result)
@@ -691,6 +694,13 @@ struct HomeView: View {
                     .foregroundColor(.primary)
                     .lineLimit(3)
                     .multilineTextAlignment(.leading)
+                if let mode = coordinator.unappliedSmartMode {
+                    Text("\(mode): not applied. This is the text as dictated.",
+                         comment: "Under Home's last transcription (#933): a keyboard dictation made with a Smart Mode ended before the mode ran. The placeholder is the mode's name, e.g. \"→ EN\".")
+                        .font(.dictusCaption)
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.leading)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()

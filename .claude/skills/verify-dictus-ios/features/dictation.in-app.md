@@ -3,7 +3,7 @@
 - **ID:** `dictation.in-app`
 - **Tier:** Gratuit (Free)
 - **Targets:** DictusApp
-- **Screens:** `app.home`, `app.recording` (not captured) — see [screens.md](screens.md)
+- **Screens:** `app.home`, `app.recording` (not captured), `app.recording.failed`, `app.home.failed-recording`, `app.home.recovered-text` — see [screens.md](screens.md)
 
 ## Sub-features
 
@@ -13,6 +13,8 @@
 - `dictation.start-in-app`: The round mic at the bottom of Home (VoiceOver « Nouvelle dictée », #788) opens a full-screen recording.
 - `dictation.copy-last`: The last transcription card copies its text on tap.
 - `dictation.download-prompt`: Without a model, Home asks to download one instead of offering a dictation.
+- `dictation.retry-failed` (#933): a dictation of 0.5 s or more whose transcription fails (engine error, model that does not load, stage watchdog), from the keyboard or in the app, keeps its audio in DictusApp's own container (`Library/Application Support/FailedRecordings/*.wav`, 7 days, 5 at most, never in the App Group nor a backup). « Réessayer » transcribes it again with the model selected now, from the failure screen (`recording.retry`) or from Home's « Dictée non transcrite » card (`home.failedRecording.retry`, trash `home.failedRecording.delete`). The text ends in the app (recording screen, « Dernière transcription », History), never in the field it was meant for. The file goes on success, once the text is on disk, on delete, with « Effacer l'historique » and after 7 days. A trash that fails says « Suppression impossible. Touchez la corbeille pour réessayer. » under its row. « Aucun mot détecté » and a cancel create no recording; a retry that ends on either leaves the one it retried.
+- `dictation.recovered-text` (#933): with History off or not entitled, the text of a successful retry is written beside the recordings (`FailedRecordings/*.txt`, same 7 days, 5 at most, same « Effacer l'historique ») before the audio goes; if that write fails the audio stays (`action=keptTextNotSaved`). Home's « Dictée récupérée » card shows it (`home.recoveredText.copy`, trash `home.recoveredText.delete`), also while « Dernière transcription » shows the same words. A text whose file cannot be read keeps its row and trash, with « Ce texte ne peut pas être lu pour le moment. » and no « Copier ».
 - `dictation.from-widget`: A dictation started from the widget opens the same in-app recording.
 - `dictation.microphone`: Réglages → Transcription → « Micro » (`settings.microphone`, #1287) picks the microphone of every dictation, in the app and from the keyboard: « Automatique » (default, the route iOS picks), the device's own name (« iPhone », the built-in microphone even in CarPlay) or « Bluetooth » (AirPods, headset or car in HFP, for one dictation only). A caption under the picker describes the chosen mode. App Group key `dictus.audioInputPreference`.
 - `dictation.hesitations` (#1376): Hesitation sounds (French: « euh », « heu », « hum », « hm », « mmh »; English: "uh", "um", "erm", "uhm", "hmm", "mmm"; lengthened or not) never reach the text of a dictation in that language, in the app and from the keyboard, with every model, polish on or off, no switch. The comma, space and capital around them are repaired. Symbols, line breaks and custom vocabulary beside them stay; in doubt, the sound stays too. « ben », « bah », « hein », « bon », « voilà », "like", "ah", "eh", "ha" stay, and so do "mm" and "hm" unless a comma or a sentence sets them apart ("in mm." stays, "five, mm, maybe six" does not), a quoted sound (« il a dit "euh" ») and "uh-huh". Each language removes only its own list: "uh" or "um" in a French dictation stays. A dictation made only of these sounds is refused like silence. Order in `DictationCoordinator`: engine → non-speech markers → custom vocabulary → numbers in digits → hesitations → polish or hand-off.
@@ -34,6 +36,14 @@ argent run describe --udid <udid>      # without a model: « Télécharger un mo
 With a model installed (see `models.transcription`), `.claude/skills/verify-dictus-ios/scripts/drive.sh tap-id home.newDictation` (or `tap-label "Nouvelle dictée"`) opens the recording screen and `.claude/skills/verify-dictus-ios/scripts/drive.sh tap-label "Arrêter l'enregistrement"` stops it — only when the task accepts recording the Mac's microphone.
 
 The microphone setting: `drive.sh tab Réglages`, `drive.sh tap-id settings.microphone` opens the menu (its rows are not reachable by label; on an iPhone 17 they sit at y 407, 450, 491). To set a mode without the menu: `drive.sh set-default dictus.audioInputPreference -string <automatic|iPhone|bluetooth>`. Every dictation logs `audioSessionConfigured … purpose=dictation microphone=<mode> requestedInput=<port|none> route=<input>`; Bluetooth adds `diagnosticProbe … instanceID=microphone action=requestedInputWait … route=BluetoothHFP` once the link is up.
+
+**A failed dictation and its retry** (#933). Two Debug launch arguments replace the recording by a known file (16 kHz mono s16le WAV, 44-byte header, readable by the app) and make the first N transcriptions of the launch throw Core ML's error. Launch after `full-access`, which kills the app and with it the arguments:
+
+```bash
+xcrun simctl launch <udid> com.pivi.dictus -DictusDebugInjectAudio /tmp/clip.wav -DictusDebugFailTranscriptions 1
+```
+
+Dictate from the keyboard or from Home, stop, and read `<APP> … component=FailedRecording … action=kept details=seconds=N` after `dictationFailed`. The retry logs `action=retry`, then `transcriptionCompleted`, then `action=deleted details=reason=transcribed`. With a larger count the retry fails too: the same file stays, once.
 
 **Hesitations without the room** (`dictation.hesitations`, run on 2026-12-24 with Cohere Nano, which keeps every « euh »; Parakeet drops most of them itself, so it proves little). A Debug build replaces the recording with a clip (44-byte header, 16 kHz mono s16le) given on the launch line: `-DictusDebugInjectAudio <wav>`. Make one with `say -v Thomas "Euh, je voudrais, euh, un petit café, euh, peut-être demain. Bon, voilà, euh, c'est tout."`, start and stop a dictation from Home, and read « Dernière transcription »: « Je voudrais, un petit café, peut-être demain. Bon, voilà, c'est tout. » The log shows `component=InjectedAudio … action=replaced`; it never prints the text.
 

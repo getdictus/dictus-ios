@@ -78,6 +78,13 @@ enum DictationFailureMessage {
                comment: "Shown when a dictation fails for a reason the app cannot name. Deliberately names no cause (issues #313, #320).")
     }
 
+    /// The dictation failed and its audio is on the device to retry (#933). Says where, because
+    /// the keyboard shows it over another app.
+    static var recordingKept: String {
+        String(localized: "The dictation failed. Your audio is saved in the Dictus app.",
+               comment: "Shown on the keyboard and in the app when a dictation fails and its recording was kept, so the user can try again from Dictus (issue #933). Keep it short: the keyboard has two lines.")
+    }
+
     // MARK: - Resolution
 
     /// The sentence shown on whichever surface the user is on.

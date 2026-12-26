@@ -594,6 +594,11 @@ struct DictusApp: App {
                         // stay until the app happens to record a polish event itself.
                         // Off the main actor: the file coordinator blocks its thread.
                         Task.detached(priority: .utility) { PolishEventStore.pruneOldEntries() }
+                        // And the recordings of failed dictations: those whose text is
+                        // already saved, then those past their seven days (#933).
+                        FailedRecordingStore.shared.deleteTranscribed(
+                            isInHistory: TranscriptionHistoryStore.shared.isOnDisk(id:))
+                        FailedRecordingStore.shared.deleteExpired()
                     case .inactive:
                         PersistentLog.log(.appWillResignActive)
                     case .background:

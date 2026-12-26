@@ -168,23 +168,32 @@ extension DictationCoordinator {
         // `append` rather than here — see `TranscriptionHistoryStore`. Without it
         // this call stores nothing and returns nil; there is no path on which a
         // non-subscriber's dictation reaches the file.
-        if let saved = TranscriptionHistoryStore.shared.append(TranscriptionRecord(
-            text: finalText, policy: languagePolicy, duration: audioDuration
-        )) {
+        let saved = TranscriptionHistoryStore.shared.append(TranscriptionRecord(
+            id: historyIDOfRun(), text: finalText, policy: languagePolicy, duration: audioDuration
+        ))
+        if let saved {
             // The language actually spoken, for the stats (#728): measured on the
             // engine's text, before any Smart Mode rewrote or translated it.
             TranscriptionHistoryStore.shared.recordMeasuredLanguage(id: saved.id, rawText: transcript.text)
         }
+        keepTextOfRetry(finalText, savedAs: saved?.id)
         status = .ready
-        defaults.set(finalText, forKey: SharedKeys.lastTranscription)
-        defaults.set(Date().timeIntervalSince1970, forKey: SharedKeys.lastTranscriptionTimestamp)
+        // A retry's text stays in the app (#933): a keyboard on screen types whatever it finds
+        // here, and the field open now is not the one these words were said for.
+        let isRetry = dictationRun?.isRetry == true
+        if isRetry {
+            defaults.removeObject(forKey: SharedKeys.lastTranscription)
+        } else {
+            defaults.set(finalText, forKey: SharedKeys.lastTranscription)
+            defaults.set(Date().timeIntervalSince1970, forKey: SharedKeys.lastTranscriptionTimestamp)
+        }
         defaults.set(DictationStatus.ready.rawValue, forKey: SharedKeys.dictationStatus)
         // Not a hand-off, and the absence of the policy blob is what says so.
         clearHandOffKeys()
         defaults.synchronize()
 
         DarwinNotificationCenter.post(DarwinNotificationName.statusChanged)
-        DarwinNotificationCenter.post(DarwinNotificationName.transcriptionReady)
+        if !isRetry { DarwinNotificationCenter.post(DarwinNotificationName.transcriptionReady) }
         LiveActivityManager.shared.endWithResult(preview: finalText)
         // An in-app dictation is over once its text is written (#380).
         releaseWarmStateIfImmediate(after: "inAppResult")
@@ -617,17 +626,6 @@ extension DictationCoordinator {
         // that normally happens. The two conclusions of one hand-off have to leave the
         // same thing behind.
         //
-        // No keyboard ever claimed the raw (#881): iOS killed it before the post
-        // arrived. Left here, the next keyboard to appear, in any app, would type it.
-        // With the paste pill on it goes to the pill instead, and stays on the card.
-        // Before the idle post: the keyboard re-reads the pill on that post.
-        let offeredUnclaimed = PendingDictationChannel.current == nil
-            && KeyboardFeatureSettings().isPasteTranscriptionEffective
-            ? UnclaimedHandoff.withdraw(in: defaults)
-            : nil
-        if PolishHandoffConclusion.returnsToIdle(from: status) {
-            updateStatus(.idle, keepsSharedStatus: newerRequestOutlivesHandoff())
-        }
         // And it withdraws the dictation, which is the half that was missing. Telling
         // the user it is over and then typing into their field a few seconds later is
         // a resurrection, and decision 7's principle covers it: a result nobody is
@@ -637,11 +635,33 @@ extension DictationCoordinator {
         //
         // This is the second app-side writer of a record the keyboard otherwise owns;
         // the other is the launch sweep. Both are the app concluding something the
-        // keyboard did not.
-        if let pending = PendingDictationChannel.current {
-            PendingDictationChannel.clear()
+        // keyboard did not, so both offer the text: the keyboard will not (#933). Also
+        // before the idle post, for the same reason.
+        var withdrawn = PendingDictationChannel.current.flatMap { PendingDictationChannel.offerUnfinished($0) ? $0 : nil }
+        // No keyboard ever claimed the raw (#881): iOS killed it before the post
+        // arrived. Left here, the next keyboard to appear, in any app, would type it.
+        // With the paste pill on it goes to the pill instead, and stays on the card.
+        // Before the idle post: the keyboard re-reads the pill on that post. After the
+        // withdrawal above, which also drops a record a killed keyboard left (#933).
+        let offeredUnclaimed = withdrawn == nil && PendingDictationChannel.current == nil
+            && KeyboardFeatureSettings().isPasteTranscriptionEffective
+            ? UnclaimedHandoff.withdraw(in: defaults)
+            : nil
+        if PolishHandoffConclusion.returnsToIdle(from: status) {
+            updateStatus(.idle, keepsSharedStatus: newerRequestOutlivesHandoff())
+        }
+        // Read again: the keyboard may have claimed the raw since the first read, and would
+        // type a dictation this process has just called over. It can only be this one: a
+        // newer hand-off is written on the main thread, which this method holds, and the raw
+        // is compared all the same. The second post is for the pill, read on the first.
+        if withdrawn == nil, let late = PendingDictationChannel.current, late.raw == preview,
+           PendingDictationChannel.offerUnfinished(late) {
+            withdrawn = late
+            DarwinNotificationCenter.post(DarwinNotificationName.statusChanged)
+        }
+        if let withdrawn {
             PersistentLog.log(.polishHandoff(
-                step: "watchdog", outcome: "withdrawn", chars: pending.raw.count
+                step: "watchdog", outcome: "withdrawn", chars: withdrawn.raw.count
             ))
         } else if let raw = offeredUnclaimed {
             PersistentLog.log(.polishHandoff(

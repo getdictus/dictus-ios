@@ -21,6 +21,19 @@ final class DictationRun {
     /// Its task ended.
     var isOver = false
     var wasAbandoned = false
+    /// What was said, until the run ends: what a failure keeps for a retry (#933).
+    var samples: [Float] = []
+    /// The kept recording this run retries, or the one its failure left.
+    var failedRecordingID: FailedRecording.ID?
+    /// It transcribes a kept recording again; nothing was recorded.
+    let isRetry: Bool
+    /// The text of a retry is on disk, in the history or in `FailedRecordingStore`.
+    var isTextOnDisk = false
+
+    init(retrying recording: FailedRecording.ID? = nil) {
+        failedRecordingID = recording
+        isRetry = recording != nil
+    }
 }
 
 extension DictationCoordinator {
@@ -61,8 +74,11 @@ extension DictationCoordinator {
     func stageWatchdogTimeout(for status: DictationStatus) -> TimeInterval? {
         switch status {
         case .transcribing:
-            return DeviceCapabilities.current()
+            let timeout = DeviceCapabilities.current()
                 .transcriptionWatchdogTimeout(audioSeconds: Self.transcriptionAudioSeconds)
+            // A retry may be here because the transcription ran out of this very time
+            // (#933): the same limit would end it the same way. The user asked and is waiting.
+            return dictationRun?.isRetry == true ? timeout + Self.transcriptionAudioSeconds : timeout
         case .processing:
             return 60
         case .idle, .requested, .recording, .ready, .failed:
@@ -119,8 +135,10 @@ extension DictationCoordinator {
             component: "DictationCoordinator", instanceID: status.rawValue,
             action: "stageTimedOut", details: "model=\(failureModelLabel(of: dictationRun))"
         ))
+        // Before the cancel too, which abandons the run that holds the audio.
+        let message = failureMessage(for: nil, of: dictationRun)
         cancelDictation()
-        handleError(DictationFailureMessage.unexplainedFailure)
+        handleError(message)
     }
 
     /// The model a failed dictation was using, for its log line (#1247).

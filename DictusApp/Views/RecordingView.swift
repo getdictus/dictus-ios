@@ -154,7 +154,24 @@ struct RecordingView: View {
                                     .multilineTextAlignment(.center)
                                     .padding(.horizontal, 32)
 
-                                if mode == .onboarding {
+                                if let recording = coordinator.retryableRecording {
+                                    // The audio is kept (#933): the same dictation again,
+                                    // without having to say it again.
+                                    Button("Try again") {
+                                        coordinator.retryFailedRecording(recording)
+                                        // Still `.failed` when the file could not be read: no
+                                        // status change will bring the new sentence.
+                                        if coordinator.status == .failed {
+                                            handleStatusChange(.failed)
+                                        } else {
+                                            showError = false
+                                        }
+                                    }
+                                    .font(.dictusBody)
+                                    .foregroundColor(.dictusAccent)
+                                    .padding(.top, 8)
+                                    .accessibilityIdentifier("recording.retry")
+                                } else if mode == .onboarding {
                                     Button("Retry") {
                                         errorMessage = nil
                                         showError = false

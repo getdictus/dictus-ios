@@ -159,6 +159,26 @@ final class MicTapDuringReleaseTests: XCTestCase {
         XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus), DictationStatus.idle.rawValue)
     }
 
+    /// The keyboard claimed A1 and never answered: its text is offered (#933), and the tap that
+    /// landed during the release still waits (#1381).
+    func testAHandOffThatTimesOutOffersItsTextAndKeepsTheNewTap() throws {
+        let defaults = defaults
+        try handOffA1 { KeyboardDictationRequest.markRequested(in: defaults, requestID: "A2") }
+        PendingDictationChannel.store(PendingDictation(
+            raw: "rendez-vous demain", policy: .snapshot(), recordingDuration: 2, documentIdentifier: nil))
+        defer {
+            PendingDictationChannel.clear()
+            RecoveredTranscriptionChannel.clear()
+        }
+
+        coordinator.polishHandoffTimedOut(armedFor: coordinator.dictationGeneration)
+
+        XCTAssertNil(PendingDictationChannel.current)
+        XCTAssertEqual(RecoveredTranscriptionChannel.current()?.contains("rendez-vous demain"), true)
+        XCTAssertEqual(published, [])
+        XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus), DictationStatus.requested.rawValue)
+    }
+
     func testWithoutATapTheReleaseStillEndsOnIdle() throws {
         try handOffA1 {}
 

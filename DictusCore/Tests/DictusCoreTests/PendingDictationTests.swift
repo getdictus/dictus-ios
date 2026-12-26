@@ -120,6 +120,287 @@ final class PendingDictationTests: XCTestCase {
         XCTAssertTrue(record.isExpired(now: 1_000 + PendingDictation.recoveryWindow + 1))
     }
 
+    // MARK: - One ending (#933)
+
+    /// At thirty seconds the keyboard is still at work on a long text.
+    func testALongTextDoesNotExpireBeforeItsWatchdogs() {
+        let record = PendingDictation(raw: String(repeating: "a", count: 1_000), policy: policy,
+                                      recordingDuration: 60, documentIdentifier: fieldA, claimedAt: 1_000)
+        XCTAssertFalse(record.isExpired(now: 1_000 + PolishTimeBudget.generationCeiling(forCharacters: 1_000)))
+        XCTAssertFalse(record.isExpired(now: 1_000 + PolishTimeBudget.handoffCeiling(forCharacters: 1_000)))
+        XCTAssertTrue(record.isExpired(now: 1_000 + PolishTimeBudget.handoffCeiling(forCharacters: 1_000) + 1))
+    }
+
+    /// An App Group of the test's own: a defaults suite and a folder.
+    private func withAppGroup(_ body: (UserDefaults, URL) throws -> Void) throws {
+        let suite = "dictus.tests.pendingDictation"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        let container = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer {
+            defaults.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: container)
+        }
+        try body(defaults, container)
+    }
+
+    /// What `KeyboardPolishCoordinator` does when a result comes back, then when its watchdog
+    /// fires. That target has no test bundle, so its two calls are repeated here.
+    private func lateResult(_ record: PendingDictation, _ defaults: UserDefaults, _ container: URL) {
+        guard PendingDictationChannel.conclude(record, in: defaults, container: container) else { return }
+        RecoveredTranscriptionChannel.note(.refused(record.raw), in: defaults)
+    }
+
+    private func lateWatchdog(_ record: PendingDictation, _ defaults: UserDefaults, _ container: URL) {
+        guard PendingDictationChannel.conclude(record, in: defaults, container: container) else { return }
+        RecoveredTranscriptionChannel.note(unfinished: record, in: defaults)
+    }
+
+    func testAfterTheSweepALateResultOrWatchdogOffersNothingAgain() throws {
+        for late in [lateResult, lateWatchdog] {
+            try withAppGroup { defaults, container in
+                let record = pending(documentIdentifier: fieldA)
+                PendingDictationChannel.store(record, in: defaults)
+                XCTAssertTrue(PendingDictationChannel.conclude(record, in: defaults, container: container))
+                RecoveredTranscriptionChannel.note(unfinished: record, in: defaults)
+                XCTAssertNotNil(RecoveredTranscriptionChannel.take(in: defaults), "the user pastes it")
+
+                late(record, defaults, container)
+
+                XCTAssertNil(RecoveredTranscriptionChannel.current(in: defaults))
+            }
+        }
+    }
+
+    func testAfterTheSweepALateResultOrWatchdogLeavesTheUnappliedModeInPlace() throws {
+        let mode = try XCTUnwrap(SmartModeCatalogue.builtIns.first)
+        for late in [lateResult, lateWatchdog] {
+            try withAppGroup { defaults, container in
+                let record = PendingDictation(raw: "bonjour", policy: policy, smartMode: mode, recordingDuration: 4,
+                                              documentIdentifier: fieldA, claimedAt: 1_000)
+                PendingDictationChannel.store(record, in: defaults)
+                XCTAssertTrue(PendingDictationChannel.conclude(record, in: defaults, container: container))
+                RecoveredTranscriptionChannel.note(unfinished: record, in: defaults)
+
+                late(record, defaults, container)
+
+                XCTAssertEqual(RecoveredTranscriptionChannel.unappliedMode(in: defaults)?.identifier, mode.id)
+                XCTAssertNil(RecoveredTranscriptionChannel.pasteable(in: defaults))
+            }
+        }
+    }
+
+    /// Everyone reads the record before anyone has removed it: still one ending.
+    func testCallersAtTheSameMomentGetOneEnding() throws {
+        try withAppGroup { defaults, container in
+            for round in 0..<100 {
+                let record = pending(documentIdentifier: fieldA, claimedAt: 1_000 + Double(round))
+                PendingDictationChannel.store(record, in: defaults)
+                let lock = NSLock()
+                var endings = 0
+                DispatchQueue.concurrentPerform(iterations: 8) { _ in
+                    guard PendingDictationChannel.conclude(record, in: defaults, container: container) else { return }
+                    lock.withLock { endings += 1 }
+                }
+                XCTAssertEqual(endings, 1)
+            }
+        }
+    }
+
+    /// The marker is what decides, even against a record read before its removal showed.
+    func testARecordStillReadableAfterItsEndingEndsNothing() throws {
+        try withAppGroup { defaults, container in
+            let record = pending(documentIdentifier: fieldA)
+            PendingDictationChannel.store(record, in: defaults)
+            XCTAssertTrue(PendingDictationChannel.conclude(record, in: defaults, container: container))
+            PendingDictationChannel.store(record, in: defaults)
+            XCTAssertFalse(PendingDictationChannel.conclude(record, in: defaults, container: container))
+        }
+    }
+
+    /// DictusApp killed after its marker and before the text: its next launch finishes.
+    func testTheAppFinishesAnEndingItsDeathCutShort() throws {
+        try withAppGroup { defaults, container in
+            let record = pending(documentIdentifier: fieldA)
+            PendingDictationChannel.store(record, in: defaults)
+            XCTAssertTrue(PendingDictationChannel.offerUnfinished(record, in: defaults, container: container))
+            // Only the marker survives, with the record its death left behind.
+            RecoveredTranscriptionChannel.clear(in: defaults)
+            PendingDictationChannel.store(record, in: defaults)
+
+            XCTAssertFalse(PendingDictationChannel.conclude(record, in: defaults, container: container), "the keyboard")
+            XCTAssertTrue(PendingDictationChannel.offerUnfinished(record, in: defaults, container: container))
+
+            XCTAssertNotNil(RecoveredTranscriptionChannel.pasteable(in: defaults))
+            XCTAssertNil(PendingDictationChannel.current(in: defaults))
+        }
+    }
+
+    /// At no moment is the text in neither place, so no death can lose it.
+    func testTheRecordGoesOnlyOnceTheTextIsOffered() throws {
+        try withAppGroup { defaults, container in
+            let record = pending(documentIdentifier: fieldA)
+            PendingDictationChannel.store(record, in: defaults)
+            var changes = 0
+            var inNeither = 0
+            let observer = NotificationCenter.default.addObserver(
+                forName: UserDefaults.didChangeNotification, object: defaults, queue: nil
+            ) { _ in
+                changes += 1
+                if PendingDictationChannel.current(in: defaults) == nil,
+                   RecoveredTranscriptionChannel.current(in: defaults) == nil { inNeither += 1 }
+            }
+            defer { NotificationCenter.default.removeObserver(observer) }
+
+            XCTAssertTrue(PendingDictationChannel.offerUnfinished(record, in: defaults, container: container))
+
+            XCTAssertGreaterThan(changes, 1)
+            XCTAssertEqual(inNeither, 0)
+        }
+    }
+
+    /// The keyboard claims the next dictation after the app has checked the record of this one,
+    /// and before the app drops it.
+    func testAnEndingLeavesANewerDictationInPlace() throws {
+        try withAppGroup { defaults, container in
+            let record = pending(documentIdentifier: fieldA)
+            let next = pending(documentIdentifier: fieldA, claimedAt: record.claimedAt + 1)
+            PendingDictationChannel.store(record, in: defaults)
+            var isClaimed = false
+            let observer = NotificationCenter.default.addObserver(
+                forName: UserDefaults.didChangeNotification, object: defaults, queue: nil
+            ) { _ in
+                guard !isClaimed, RecoveredTranscriptionChannel.current(in: defaults) != nil else { return }
+                isClaimed = true
+                PendingDictationChannel.store(next, in: defaults)
+            }
+            defer { NotificationCenter.default.removeObserver(observer) }
+
+            XCTAssertTrue(PendingDictationChannel.offerUnfinished(record, in: defaults, container: container))
+
+            XCTAssertTrue(isClaimed)
+            XCTAssertEqual(PendingDictationChannel.current(in: defaults), next)
+            XCTAssertTrue(PendingDictationChannel.conclude(next, in: defaults, container: container), "it can still be typed")
+        }
+    }
+
+    /// The keyboard may have typed the text.
+    func testTheAppNeverTakesOverAnEndingOfTheKeyboard() throws {
+        try withAppGroup { defaults, container in
+            let record = pending(documentIdentifier: fieldA)
+            PendingDictationChannel.store(record, in: defaults)
+            XCTAssertTrue(PendingDictationChannel.conclude(record, in: defaults, container: container))
+            PendingDictationChannel.store(record, in: defaults)
+
+            XCTAssertFalse(PendingDictationChannel.offerUnfinished(record, in: defaults, container: container))
+            XCTAssertNil(RecoveredTranscriptionChannel.current(in: defaults))
+        }
+    }
+
+    // MARK: - A keyboard killed between its marker and the record's removal
+
+    /// Leaves the keyboard's marker, `age` seconds old, and the record beside it.
+    private func leaveOrphan(_ record: PendingDictation, markerAge age: TimeInterval = 0,
+                             _ defaults: UserDefaults, _ container: URL) throws {
+        PendingDictationChannel.store(record, in: defaults)
+        XCTAssertTrue(PendingDictationChannel.conclude(record, in: defaults, container: container))
+        PendingDictationChannel.store(record, in: defaults)
+        let folder = container.appendingPathComponent("DictationEndings")
+        for name in try FileManager.default.contentsOfDirectory(atPath: folder.path) {
+            try FileManager.default.setAttributes(
+                [.creationDate: Date().addingTimeInterval(-age)], ofItemAtPath: folder.appendingPathComponent(name).path)
+        }
+    }
+
+    /// After a day too: clearing old markers must not take the one that says the keyboard may
+    /// have typed this text.
+    func testAnExpiredRecordTheKeyboardEndedGoesWithNoOffer() throws {
+        for markerAge in [0, 90_000] as [TimeInterval] {
+            for isApp in [true, false] {
+                try withAppGroup { defaults, container in
+                    let record = pending(documentIdentifier: fieldA, claimedAt: 1_000)
+                    try leaveOrphan(record, markerAge: markerAge, defaults, container)
+
+                    let isEnded = isApp
+                        ? PendingDictationChannel.offerUnfinished(record, in: defaults, container: container)
+                        : PendingDictationChannel.conclude(record, in: defaults, container: container)
+
+                    let label = "markerAge=\(markerAge) app=\(isApp)"
+                    XCTAssertFalse(isEnded, label)
+                    XCTAssertNil(PendingDictationChannel.current(in: defaults), label)
+                    XCTAssertNil(RecoveredTranscriptionChannel.current(in: defaults), label)
+                }
+            }
+        }
+    }
+
+    func testARecordTheKeyboardEndedStaysUntilItExpires() throws {
+        try withAppGroup { defaults, container in
+            let record = pending(documentIdentifier: fieldA, claimedAt: Date().timeIntervalSince1970)
+            try leaveOrphan(record, defaults, container)
+
+            XCTAssertFalse(PendingDictationChannel.offerUnfinished(record, in: defaults, container: container))
+            XCTAssertFalse(PendingDictationChannel.conclude(record, in: defaults, container: container))
+
+            XCTAssertEqual(PendingDictationChannel.current(in: defaults), record)
+            XCTAssertNil(RecoveredTranscriptionChannel.current(in: defaults))
+        }
+    }
+
+    /// DictusApp's own marker, also a day old: the keyboard leaves the record, the app finishes.
+    func testAnExpiredRecordTheAppEndedIsStillFinishedByTheApp() throws {
+        for markerAge in [0, 90_000] as [TimeInterval] {
+            try withAppGroup { defaults, container in
+                let record = pending(documentIdentifier: fieldA, claimedAt: 1_000)
+                PendingDictationChannel.store(record, in: defaults)
+                XCTAssertTrue(PendingDictationChannel.offerUnfinished(record, in: defaults, container: container))
+                RecoveredTranscriptionChannel.clear(in: defaults)
+                PendingDictationChannel.store(record, in: defaults)
+                let marker = container.appendingPathComponent("DictationEndings/\(String(record.claimedAt.bitPattern, radix: 16))")
+                try FileManager.default.setAttributes(
+                    [.creationDate: Date().addingTimeInterval(-markerAge)], ofItemAtPath: marker.path)
+
+                XCTAssertFalse(PendingDictationChannel.conclude(record, in: defaults, container: container))
+                XCTAssertEqual(PendingDictationChannel.current(in: defaults), record)
+                XCTAssertTrue(PendingDictationChannel.offerUnfinished(record, in: defaults, container: container))
+
+                XCTAssertNotNil(RecoveredTranscriptionChannel.current(in: defaults))
+                XCTAssertNil(PendingDictationChannel.current(in: defaults))
+            }
+        }
+    }
+
+    /// DictusApp killed after the text and before the record, and the user pastes meanwhile.
+    func testATextPastedBeforeTheNextLaunchIsNotOfferedAgain() throws {
+        try withAppGroup { defaults, container in
+            let record = pending(documentIdentifier: fieldA)
+            PendingDictationChannel.store(record, in: defaults)
+            RecoveredTranscriptionChannel.note(unfinished: record, in: defaults)
+            XCTAssertNotNil(RecoveredTranscriptionChannel.take(in: defaults))
+            XCTAssertNil(PendingDictationChannel.current(in: defaults))
+
+            // Another dictation's record is not this text's to drop.
+            RecoveredTranscriptionChannel.note(unfinished: record, in: defaults)
+            let next = pending(documentIdentifier: fieldA, claimedAt: record.claimedAt + 1)
+            PendingDictationChannel.store(next, in: defaults)
+            RecoveredTranscriptionChannel.clear(in: defaults)
+            XCTAssertEqual(PendingDictationChannel.current(in: defaults), next)
+        }
+    }
+
+    /// No container, or no room for a marker: the record decides alone, and no text is lost.
+    func testWithoutAMarkerTheRecordStillDecides() throws {
+        try withAppGroup { defaults, container in
+            try Data().write(to: container)
+            for (index, place) in [nil, container].enumerated() {
+                let record = pending(documentIdentifier: fieldA, claimedAt: Double(index))
+                PendingDictationChannel.store(record, in: defaults)
+                XCTAssertTrue(PendingDictationChannel.conclude(record, in: defaults, container: place))
+                XCTAssertFalse(PendingDictationChannel.conclude(record, in: defaults, container: place))
+            }
+        }
+    }
+
     // MARK: - Crossing the App Group
 
     func testRecordSurvivesEncodingIntact() throws {

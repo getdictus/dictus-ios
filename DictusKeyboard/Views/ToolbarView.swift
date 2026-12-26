@@ -60,6 +60,10 @@ struct ToolbarView: View {
     /// tap or on the next dictation, and the pill also after its ten minutes.
     var recoveredTranscription: RecoveredTranscriptionOffer = .none
 
+    /// The Smart Mode that text was dictated for and that never ran (#933), named by the
+    /// banner. Nil for a plain dictation.
+    var unappliedSmartMode: String?
+
     /// Opens DictusApp on the recovered text.
     var onRecoveredTranscriptionTap: (() -> Void)?
 
@@ -990,7 +994,7 @@ struct ToolbarView: View {
             onRecoveredTranscriptionTap?()
         } label: {
             HStack(spacing: 6) {
-                Text("Dictation interrupted. Your text is in the Dictus app.")
+                recoveredTranscriptionText
                     .font(.caption)
                     .fontWeight(.medium)
                     .lineLimit(2)
@@ -1008,6 +1012,14 @@ struct ToolbarView: View {
         }
         .buttonStyle(GlassPressStyle())
         .accessibilityIdentifier("keyboard.recoveredTranscriptionBanner")
+    }
+
+    private var recoveredTranscriptionText: Text {
+        guard let unappliedSmartMode else {
+            return Text("Dictation interrupted. Your text is in the Dictus app.")
+        }
+        return Text("\(unappliedSmartMode): not applied. Your text is in the Dictus app.",
+                    comment: "Keyboard banner (#933): a dictation made with a Smart Mode ended before the mode ran. The text as dictated is in the app. The placeholder is the mode's name, e.g. \"→ EN\".")
     }
 
     /// The banner's text offered as a pill whose tap types it here (#881).

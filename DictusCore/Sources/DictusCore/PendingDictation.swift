@@ -236,7 +236,13 @@ public struct PendingDictation: Codable, Equatable, Sendable {
     /// Whether the record is old enough that nothing will ever act on it again, so
     /// whoever notices should drop it.
     public func isExpired(now: TimeInterval = Date().timeIntervalSince1970) -> Bool {
-        now - claimedAt > Self.recoveryWindow
+        now > expiresAt
+    }
+
+    /// Past the recovery window **and** past both watchdogs over the generation: on a long
+    /// text the keyboard is still working at thirty seconds, and its result must win (#933).
+    public var expiresAt: TimeInterval {
+        claimedAt + max(Self.recoveryWindow, PolishTimeBudget.handoffCeiling(forCharacters: raw.count))
     }
 
     /// What the keyboard's recovery path does with a record it may recover (#391).
@@ -268,30 +274,134 @@ public struct PendingDictation: Codable, Equatable, Sendable {
 /// `DictationErrorChannel` and `PolishAvailabilityChannel` make: the rule is not in
 /// the key, it is in who clears it and when. Stated once here — **the keyboard owns
 /// this record for its whole life.** It writes it the moment it claims the raw, and it
-/// normally clears it, on exactly three outcomes: the text was inserted, the insertion
+/// normally ends it, on exactly three outcomes: the text was inserted, the insertion
 /// was refused, or the record expired.
 ///
-/// DictusApp clears it in two places, and both are the app concluding something the
+/// DictusApp ends it in two places, and both are the app concluding something the
 /// keyboard did not: the launch sweep, for a keyboard process that died mid-dictation,
 /// and the hand-off watchdog, which has just told the user the dictation is over and
 /// must therefore also withdraw its right to be typed.
+///
+/// **Whoever ends it says where the text went, and nobody else does (#933).** Every ending
+/// goes through `conclude(_:)`, or `offerUnfinished(_:)` in DictusApp; the one it answers
+/// `true` types the text or offers it, and a generation that comes back to `false` touches
+/// nothing.
 public enum PendingDictationChannel {
 
-    public static var current: PendingDictation? {
-        guard let data = AppGroup.defaults.data(forKey: SharedKeys.pendingDictation) else { return nil }
+    public static var current: PendingDictation? { current(in: AppGroup.defaults) }
+
+    static func current(in defaults: UserDefaults) -> PendingDictation? {
+        guard let data = defaults.data(forKey: SharedKeys.pendingDictation) else { return nil }
         return try? JSONDecoder().decode(PendingDictation.self, from: data)
     }
 
-    public static func store(_ pending: PendingDictation) {
+    public static func store(_ pending: PendingDictation, in defaults: UserDefaults = AppGroup.defaults) {
         guard let data = try? JSONEncoder().encode(pending) else { return }
-        let defaults = AppGroup.defaults
         defaults.set(data, forKey: SharedKeys.pendingDictation)
         defaults.synchronize()
     }
 
-    public static func clear() {
-        let defaults = AppGroup.defaults
+    public static func clear(in defaults: UserDefaults = AppGroup.defaults) {
         defaults.removeObject(forKey: SharedKeys.pendingDictation)
         defaults.synchronize()
+    }
+
+    /// Take the right to end this dictation, and drop its record. True for one caller only,
+    /// whichever process it is in.
+    ///
+    /// The record alone cannot promise that: reading it and removing it are two steps, and
+    /// DictusApp and the keyboard could both read it before either removed it. So the caller
+    /// must also create the dictation's marker file, which the kernel grants once.
+    ///
+    /// WHY a file created and not a lock held: iOS kills a process it suspends while it holds
+    /// a lock on a file of the shared container, and a keyboard is suspended at any moment.
+    public static func conclude(_ pending: PendingDictation,
+                                in defaults: UserDefaults = AppGroup.defaults,
+                                container: URL? = AppGroup.containerURL) -> Bool {
+        guard current(in: defaults) == pending else { return false }
+        guard createMarker(of: pending, in: container) else {
+            dropIfOrphaned(pending, in: defaults, container: container)
+            return false
+        }
+        remove(pending, in: defaults)
+        return true
+    }
+
+    /// DictusApp's ending: take the right to end this dictation and offer its text.
+    ///
+    /// The record goes last. DictusApp killed anywhere before that leaves it behind with
+    /// DictusApp's own marker, and its next launch comes here again and finishes. A keyboard's
+    /// marker stays final: the keyboard may have typed the text.
+    ///
+    /// Main thread only: a second call for the same record means the first process died.
+    public static func offerUnfinished(_ pending: PendingDictation,
+                                       in defaults: UserDefaults = AppGroup.defaults,
+                                       container: URL? = AppGroup.containerURL) -> Bool {
+        guard current(in: defaults) == pending else { return false }
+        guard createMarker(of: pending, in: container, permissions: appMarker) else {
+            dropIfOrphaned(pending, in: defaults, container: container)
+            return false
+        }
+        RecoveredTranscriptionChannel.note(unfinished: pending, in: defaults)
+        remove(pending, in: defaults)
+        return true
+    }
+
+    /// Drop the record of an ended dictation, and no other: the keyboard may have claimed the
+    /// next one since the ending began, and there is one slot for both.
+    ///
+    /// `UserDefaults` cannot compare and remove in one step, so a claim written between these
+    /// two lines would still be dropped.
+    private static func remove(_ pending: PendingDictation, in defaults: UserDefaults) {
+        defaults.synchronize()
+        guard current(in: defaults) == pending else { return }
+        clear(in: defaults)
+    }
+
+    /// Drop an expired record the keyboard ended and was killed before removing. Nothing is
+    /// typed or offered: the text may be in the user's document. Left there, it would keep the
+    /// next unclaimed raw from being offered. One DictusApp ended is left for it to finish.
+    private static func dropIfOrphaned(_ pending: PendingDictation, in defaults: UserDefaults, container: URL?) {
+        var marker = stat()
+        guard pending.isExpired(), let path = markerURL(of: pending, in: container)?.path,
+              stat(path, &marker) == 0, marker.st_mode & 0o777 == keyboardMarker else { return }
+        remove(pending, in: defaults)
+    }
+
+    private static func markerURL(of pending: PendingDictation, in container: URL?) -> URL? {
+        container?.appendingPathComponent("DictationEndings", isDirectory: true)
+            .appendingPathComponent(String(pending.claimedAt.bitPattern, radix: 16))
+    }
+
+    /// Whose marker it is, said by its permissions: the kernel sets them as it creates the
+    /// file, where a name written inside could be cut off by the same kill.
+    private static let keyboardMarker: mode_t = 0o600
+    private static let appMarker: mode_t = 0o400
+
+    private static func createMarker(of pending: PendingDictation, in container: URL?,
+                                     permissions: mode_t = keyboardMarker) -> Bool {
+        guard let marker = markerURL(of: pending, in: container) else { return true }
+        let folder = marker.deletingLastPathComponent()
+        let files = FileManager.default
+        try? files.createDirectory(at: folder, withIntermediateDirectories: true)
+        // A day is far past any generation, and by then the record is gone and says it alone.
+        // Not this dictation's own: its record is still here, and only the marker says that
+        // the keyboard may have typed it.
+        for old in (try? files.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.creationDateKey])) ?? [] {
+            guard old.lastPathComponent != marker.lastPathComponent,
+                  let made = try? old.resourceValues(forKeys: [.creationDateKey]).creationDate,
+                  made.timeIntervalSinceNow < -86_400 else { continue }
+            try? files.removeItem(at: old)
+        }
+        let descriptor = open(marker.path, O_CREAT | O_EXCL | O_WRONLY, permissions)
+        guard descriptor >= 0 else {
+            // Any other error, a full disk say, must not cost the user the text.
+            guard errno == EEXIST else { return true }
+            var existing = stat()
+            return permissions == appMarker && stat(marker.path, &existing) == 0
+                && existing.st_mode & 0o777 == appMarker
+        }
+        close(descriptor)
+        return true
     }
 }
