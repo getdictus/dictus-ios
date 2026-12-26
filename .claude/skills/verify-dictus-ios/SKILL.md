@@ -82,8 +82,8 @@ argent run screenshot --udid <udid> --scale 1 --out ~/dev/dictus-evidence/verify
 | `onboarding.smartModePick.counter`, `onboarding.smartModePick.<mode>` | Smart Mode tiles: `structured`, `notes`, `message`, `summary`, `translate.fr/en/es/de` |
 | `onboarding.firstDictation.field`, `onboarding.firstDictation.banner` | Practice field |
 | `paywall.redeemCode` | « Saisir un code », right of « Restaurer les achats » on the paywall's pinned footer (#787, #913) |
-| `paywall.close` / `proHub.close` | The cross floating top left of the paywall / of the Pro hub (#913: neither has a navigation bar). Two ids because the hub's cross stays in the tree under the offers cover |
-| `proHub.continueToOffers` | « Continuer avec Dictus Pro » under the trial hub's cards: opens the paywall in a full-screen cover (#913) |
+| `paywall.close` / `proHub.close` | The cross floating top left (top right on an iPad) of the paywall / of the Pro hub (#913: neither has a navigation bar). Absent from the iPad's Dictus Pro page (#1351). Two ids because the hub's cross stays in the tree under the offers cover |
+| `proHub.continueToOffers` | « Continuer avec Dictus Pro » under the trial hub's cards: opens the paywall in a full-screen cover (#913), in a form sheet in a wide iPad window (#1351) |
 | `paywall.continueForFree` / `monthlyOffer.continueForFree` | « Continuer gratuitement » on the end-of-trial paywall / on the monthly offer sheet that closing it shows once (#724, #793) |
 | `proFeatureDemoLink`, `proFeatureScene.ok` | "Voir la démonstration" on a Pro screen, its OK |
 | `home.newDictation` | The round mic on Home that starts a dictation (label « Nouvelle dictée »; value: the mode the next dictation runs, when Smart Modes are offered; one VoiceOver action per choosable row, « Utiliser <mode> » / « Dictus Pro »; only with a model). Holding it opens the Smart Mode ring |

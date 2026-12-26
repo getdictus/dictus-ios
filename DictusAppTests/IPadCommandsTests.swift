@@ -68,7 +68,8 @@ final class IPadCommandsTests: XCTestCase {
     }
 
     func testNarrowingOnHistoryLandsOnHomeAndLeavesOtherTabs() {
-        for tab in [0, 1, 2, TabNavigation.historyTab] {
+        // The Dictus Pro page stays too (#1351): it may have a purchase under way.
+        for tab in [0, 1, 2, TabNavigation.historyTab, TabNavigation.proTab] {
             var navigation = TabNavigation(tab: tab)
             navigation.windowWidthChanged(isWide: false, history: .open)
             XCTAssertEqual(navigation.tab, tab == TabNavigation.historyTab ? 0 : tab)
