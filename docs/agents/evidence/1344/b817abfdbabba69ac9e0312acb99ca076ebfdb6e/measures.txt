@@ -1,0 +1,53 @@
+== iPhone 17, upright, light (measure.py)
+iphone before upright  menu 168x108 px = 56 x 36 pt, at 12,541
+iphone before upright  mic  168x108 px = 56 x 36 pt, at 329,541 | outline 68 x 48 pt
+iphone before upright  x    168x108 px = 56 x 36 pt, at 12,541
+iphone before upright  ok   168x108 px = 56 x 36 pt, at 329,541 | no ring outside
+iphone after  upright  menu 168x108 px = 56 x 36 pt, at 12,541
+iphone after  upright  mic  168x108 px = 56 x 36 pt, at 329,541 | outline 68 x 48 pt
+iphone after  upright  x    168x108 px = 56 x 36 pt, at 12,541
+iphone after  upright  ok   168x108 px = 56 x 36 pt, at 329,541 | outline 68 x 48 pt
+
+== iPhone 17, turned, light (edges.py: pill edges; ring.py: pill and ring on the right)
+iphone before turned menu 168x106 px = 56.0 x 35.3 pt, top 164.3, left 87.0
+iphone before turned mic  168x108 px = 56.0 x 36.0 pt, top 164.0, left 726.0
+iphone before turned x    168x108 px = 56.0 x 36.0 pt, top 158.3, left 87.0
+iphone before turned ok   168x108 px = 56.0 x 36.0 pt, top 158.3, left 726.0
+iphone before turned mic 56 x 36 pt, at 726,164 | outline 68 x 48 pt, at 720,158
+iphone after turned menu 168x106 px = 56.0 x 35.3 pt, top 164.3, left 87.0
+iphone after turned mic  168x108 px = 56.0 x 36.0 pt, top 164.0, left 726.0
+iphone after turned x    168x108 px = 56.0 x 36.0 pt, top 164.0, left 87.0
+iphone after turned mic 56 x 36 pt, at 726,164 | outline 68 x 48 pt, at 720,158
+iphone after turned ok  56 x 36 pt, at 726,164 | outline 68 x 48 pt, at 720,158
+
+== iPad Pro 13", light (measure.py)
+ipad   before upright  menu 144x92 px = 72 x 46 pt, at 3.5,958
+ipad   before upright  mic  144x92 px = 72 x 46 pt, at 956.5,958
+ipad   before upright  x    144x92 px = 72 x 46 pt, at 3.5,958
+ipad   before upright  ok   144x92 px = 72 x 46 pt, at 956.5,958 | no ring outside
+ipad   before turned   menu 144x92 px = 72 x 46 pt, at 5,519
+ipad   before turned   mic  144x92 px = 72 x 46 pt, at 1299,519
+ipad   before turned   x    144x92 px = 72 x 46 pt, at 5,519
+ipad   before turned   ok   144x92 px = 72 x 46 pt, at 1299,519 | no ring outside
+ipad   after  upright  menu 144x92 px = 72 x 46 pt, at 3.5,958
+ipad   after  upright  mic  144x92 px = 72 x 46 pt, at 956.5,958
+ipad   after  upright  x    144x92 px = 72 x 46 pt, at 3.5,958
+ipad   after  upright  ok   144x92 px = 72 x 46 pt, at 956.5,958 | no ring outside
+ipad   after  turned   menu 144x92 px = 72 x 46 pt, at 5,519
+ipad   after  turned   mic  144x92 px = 72 x 46 pt, at 1299,519
+ipad   after  turned   x    144x92 px = 72 x 46 pt, at 5,519
+ipad   after  turned   ok   144x92 px = 72 x 46 pt, at 1299,519 | no ring outside
+
+== iPad, after against develop
+iPad rest-light, keyboard area 2064x1000+0+1752: 0 px differ, 0 by more than 3 %
+iPad recording-light, keyboard area 2064x1000+0+1752: 0 px differ, 0 by more than 3 %
+iPad rest-dark, keyboard area 2064x1000+0+1752: 0 px differ, 0 by more than 3 %
+iPad recording-dark, keyboard area 2064x1000+0+1752: 42 px differ, 0 by more than 3 %
+iPad turned light: centre row 1524 / 1524 px, blue bars 32 / 32, largest gap on any edge 0 px, tallest 241 px
+iPad turned dark: centre row 1524 / 1524 px, blue bars 32 / 32, largest gap on any edge 0 px, tallest 241 px
+iPad land-recording-light, bottom of the keyboard 2752x300+0+1764: 0 px differ
+iPad land-recording-dark, bottom of the keyboard 2752x300+0+1764: 0 px differ
+iPad land-rest-light, bottom of the keyboard 2752x300+0+1764: 0 px differ
+iPad land-rest-dark, bottom of the keyboard 2752x300+0+1764: 0 px differ
+
+== Keyboard height logged by the keyboard (total=, pt), before and after: iPhone 268 upright, 227 turned; iPad 401 upright, 496 turned
