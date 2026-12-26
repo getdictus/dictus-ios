@@ -1834,10 +1834,6 @@ final class WhisperKitPrewarmTrace {
 
     private init(identifier: String) {
         self.identifier = identifier
-        // #897: the compute units the audio encoder is compiled for, read from the same rule
-        // `WhisperComputeOptions.current(forModel:)` applies to the config. `cpuAndGPU` for
-        // Turbo on an A20 is the #897 fix; `default` there means the build predates it.
-        let audioEncoderPolicy = DeviceCapabilities.current().audioEncoderComputePolicy(forModel: identifier)
         let start = self.start
         let lastStage = self.lastStage
         // Called on WhisperKit's threads, hence no `self`.
@@ -1851,7 +1847,9 @@ final class WhisperKitPrewarmTrace {
                 details: "\(stage.rawValue) afterMs=\(Int(Date().timeIntervalSince(start) * 1000))"
             ))
         }
-        log("traceStarted", "audioEncoder=\(audioEncoderPolicy.logLabel) ")
+        // #897: the compute units this compile runs with. `audioEncoder=cpuAndGPU` for Turbo on
+        // an A20 is the #897 fix; `default` there means the build predates it.
+        log("traceStarted", WhisperComputeOptions.logFields(forModel: identifier) + " ")
         heartbeat = Task { [weak self] in
             for _ in 0..<Self.heartbeatLimit {
                 try? await Task.sleep(nanoseconds: Self.heartbeatSeconds * 1_000_000_000)

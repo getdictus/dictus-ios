@@ -72,6 +72,7 @@ Accueil then shows the text in « Dernière transcription » (on a fresh install
 
 ## Gotchas
 
+- **A simulator lets a backgrounded app use the GPU and runs every Whisper stage on the CPU**, so the failure of #931 never happens there by itself. `drive.sh relaunch -DictusDebugRefuseBackgroundGPU YES` (Debug only) throws Core ML's error when a Whisper transcription runs in the background and the device's policy leaves a stage on the GPU: an iPad Pro M4 device inserts the text (`mel=cpuOnly`), an iPhone 17 fails (`mel=default`), although a real one works. It proves the policy, not the device. Pass it again after `full-access`, which kills DictusApp.
 - **The banner's real trigger is device-only.** The seeded key proves the banner, the tap and the card; that a call during a dictation actually ends in `polishInsertionRefused` and the banner is a physical iPhone check (#860's acceptance).
 
 - **A recording is the room.** A simulator records the Mac's microphone: what `say` plays through the speakers, and whatever else is said nearby, which ends up in the transcript. Do not start one unless the task asks, keep takes short, and never publish a transcript without reading it. Transcript quality is not a measurement: through speakers and a built-in mic, Small (quantifié) heard « Bonjour, si c'est un test de tes aiselles, c'est mieux le teur. » for the sentence above, after a sentence picked up from the room, and « *MUSIQUE*. » at the Mac's default input volume (34). Transcription timing is Mac silicon (~10 s for 9 s of audio here).

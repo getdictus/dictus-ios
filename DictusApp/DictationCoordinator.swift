@@ -1786,14 +1786,13 @@ private extension DictationCoordinator {
                 DictusLogger.app.info("Initializing WhisperKit with model: \(modelName, privacy: .public)")
             }
 
-            // #897: the debug log names the audio encoder's compute units at every load,
-            // so a slow or stuck load on an A20 can be tied to the policy that ran.
-            let audioEncoderPolicy = DeviceCapabilities.current().audioEncoderComputePolicy(forModel: modelName)
+            // #897, #931: the debug log names the compute units at every load, so a stuck
+            // load or a failed prediction can be tied to the policy that ran.
             PersistentLog.log(.diagnosticProbe(
                 component: "WhisperKitLoad",
                 instanceID: modelName,
                 action: "computePolicy",
-                details: "audioEncoder=\(audioEncoderPolicy.logLabel)"
+                details: WhisperComputeOptions.logFields(forModel: modelName)
             ))
 
             let config = WhisperKitConfig(
@@ -1801,7 +1800,7 @@ private extension DictationCoordinator {
                 modelFolder: modelFolder.path,
                 // Issues #370/#612: pre-A14 chips need the audio encoder off the Neural Engine;
                 // #897: so does Turbo's on an A20 and later.
-                computeOptions: WhisperComputeOptions.options(for: audioEncoderPolicy),
+                computeOptions: WhisperComputeOptions.current(forModel: modelName),
                 verbose: false,
                 prewarm: true,
                 load: true,

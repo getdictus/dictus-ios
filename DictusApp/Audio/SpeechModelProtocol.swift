@@ -294,6 +294,11 @@ class WhisperKitEngine: SpeechModelProtocol {
             throw TranscriptionError.emptyAudio
         }
 
+        #if DEBUG
+        try await DebugBackgroundGPURefusal.throwIfRefused(
+            modelIdentifier: whisperKit.modelFolder?.lastPathComponent ?? "unknown")
+        #endif
+
         // Variant A — `.vad` only. Issue #168 audit found WhisperAX canonical
         // defaults to chunkingStrategy = .vad. Earlier attempts on #163 combined
         // .vad with threshold tweaks (noSpeechThreshold, logProbThreshold) which

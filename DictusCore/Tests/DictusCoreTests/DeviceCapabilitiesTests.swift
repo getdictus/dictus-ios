@@ -131,23 +131,35 @@ final class DeviceCapabilitiesTests: XCTestCase {
         }
     }
 
-    // MARK: - iPad Pro M4 (issue #931)
+    // MARK: - Whisper's mel spectrogram off the GPU (issue #931)
 
-    /// Exactly the four iPad Pro M4 identifiers, and none of their `iPad16,*` neighbours.
-    func testOnlyTheIPadProM4IsDetected() {
-        for identifier in ["iPad16,3", "iPad16,4", "iPad16,5", "iPad16,6"] {
-            XCTAssertTrue(makeCapabilities(ramGB: 8, model: identifier).isIPadProM4, identifier)
-        }
-        for identifier in ["iPad16,1", "iPad16,2", "iPad16,8", "iPad16,11", "iPad16,30",
-                           "iPad17,3", "iPad19,1", "iPad14,3", "iPhone16,5", "iPhone16,2", "arm64"] {
-            XCTAssertFalse(makeCapabilities(ramGB: 8, model: identifier).isIPadProM4, identifier)
+    /// Every M4 and M5 iPad keeps the mel spectrogram on the CPU: iOS refuses the GPU to a
+    /// backgrounded app, and a keyboard dictation is transcribed in the background.
+    func testTheMelSpectrogramLeavesTheGPUOnM4AndM5IPads() {
+        for identifier in ["iPad16,3", "iPad16,4", "iPad16,5", "iPad16,6",
+                           "iPad16,8", "iPad16,9", "iPad16,10", "iPad16,11",
+                           "iPad17,1", "iPad17,2", "iPad17,3", "iPad17,4"] {
+            XCTAssertEqual(makeCapabilities(ramGB: 8, model: identifier).melComputePolicy, .cpuOnly, identifier)
         }
     }
 
-    /// The iPad Pro M4 keeps WhisperKit's default compute units: #931 refuses Turbo there,
-    /// it does not move any other model off the Neural Engine.
-    func testTheIPadProM4KeepsTheWhisperKitDefault() {
-        XCTAssertEqual(makeCapabilities(ramGB: 8, model: "iPad16,5").audioEncoderComputePolicy, .whisperKitDefault)
+    /// Every other device keeps WhisperKit's default, the iPad minis and the iPhones where
+    /// Turbo works from the keyboard first among them.
+    func testTheMelSpectrogramKeepsTheDefaultEverywhereElse() {
+        for identifier in ["iPad16,1", "iPad16,2", "iPad19,1", "iPad16,30", "iPad15,3", "iPad14,3", "iPad13,4",
+                           "iPad8,1", "iPhone12,1", "iPhone16,2", "iPhone16,5", "iPhone18,1", "iPhone19,2",
+                           "Mac16,8", "arm64"] {
+            XCTAssertEqual(makeCapabilities(ramGB: 8, model: identifier).melComputePolicy, .whisperKitDefault, identifier)
+        }
+    }
+
+    /// The audio encoder stays on the Neural Engine there. CPU + GPU, the #897 policy, would
+    /// put the largest stage on the unit the background is refused.
+    func testTheAudioEncoderStaysOnTheNeuralEngineOnM4AndM5IPads() {
+        for identifier in ["iPad16,5", "iPad16,8", "iPad17,4"] {
+            XCTAssertEqual(makeCapabilities(ramGB: 8, model: identifier).audioEncoderComputePolicy(forModel: turbo),
+                           .whisperKitDefault, identifier)
+        }
     }
 
     // MARK: - Dual-ANE compiler target (issue #897)
@@ -207,5 +219,7 @@ final class DeviceCapabilitiesTests: XCTestCase {
     func testPolicyLogLabels() {
         XCTAssertEqual(DeviceCapabilities.AudioEncoderComputePolicy.whisperKitDefault.logLabel, "default")
         XCTAssertEqual(DeviceCapabilities.AudioEncoderComputePolicy.cpuAndGPU.logLabel, "cpuAndGPU")
+        XCTAssertEqual(DeviceCapabilities.MelComputePolicy.whisperKitDefault.logLabel, "default")
+        XCTAssertEqual(DeviceCapabilities.MelComputePolicy.cpuOnly.logLabel, "cpuOnly")
     }
 }
