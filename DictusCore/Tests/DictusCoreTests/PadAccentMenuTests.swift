@@ -272,6 +272,7 @@ final class PadAccentMenuTests: XCTestCase {
     }
 
     func testTheDropBackToTheLetter() {
-        XCTAssertEqual(PadKeyboardSize.allCases.map(PadAccentMenu.dropToLetter), [29, 29, 35])
+        XCTAssertEqual(PadKeyboardSize.allCases.map { PadAccentMenu.dropToLetter($0, .portrait) }, [29, 29, 30.5])
+        XCTAssertEqual(PadKeyboardSize.allCases.map { PadAccentMenu.dropToLetter($0, .landscape) }, [29, 29, 37])
     }
 }

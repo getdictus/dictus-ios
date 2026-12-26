@@ -1657,7 +1657,7 @@ final internal class GiellaKeyboardView: UIView,
                       let finger = holdTouch, activeKey?.pending.finger == finger,
                       let menu = padAccentMenu(for: string, row: indexPath.section), !menu.rows.isEmpty else { break }
                 let longpressController = LongPressOverlayController(
-                    key: key, page: shownPage, theme: theme, padMenu: menu, dropToLetter: PadAccentMenu.dropToLetter(padSize))
+                    key: key, page: shownPage, theme: theme, padMenu: menu, dropToLetter: padDropToLetter)
                 longpressController.delegate = self
                 self.longpressController = longpressController
                 longpressController.touchesBegan(finger.location(in: collectionView))
@@ -1779,8 +1779,18 @@ final internal class GiellaKeyboardView: UIView,
         }
     }
 
+    /// The iPad's screen. A `var` for `KeyGridWidthTests` only, which tests every size on one simulator.
+    static var padScreenSize: () -> CGSize? = { DeviceContext.current.padScreenSize }
+
     private var padSize: PadKeyboardSize {
-        DeviceContext.current.padScreenSize.map(PadKeyboardSize.forScreen) ?? .mini
+        Self.padScreenSize().map(PadKeyboardSize.forScreen) ?? .mini
+    }
+
+    private var padDropToLetter: Double {
+        guard let screen = Self.padScreenSize(),
+              case .docked(_, let orientation)? = PadKeyboardPose.resolve(screen: screen, keyboardWidth: bounds.width)
+        else { return PadAccentMenu.dropToLetter(padSize, .portrait) }
+        return PadAccentMenu.dropToLetter(padSize, orientation)
     }
 
     /// Dictus (#1387): the docked iPad's accents open in Apple's places. An iPhone-only app keeps

@@ -64,11 +64,14 @@ public struct PadAccentMenu: Equatable, Sendable {
         )
     }
 
-    /// How far below the held key's middle, in points, lifting types the letter again. Apple's
-    /// types it at 30, and on the 13" the accent at 30 and the letter at 36: a point less, so
-    /// that a finger there is past the line.
-    public static func dropToLetter(_ size: PadKeyboardSize) -> Double {
-        size == .thirteenInch ? 35 : 29
+    /// How far below the held key's middle, in points, lifting types the letter again.
+    ///
+    /// Apple's types it at 30 on the mini, upright and turned, and on the 11" upright: a point
+    /// less, so that a finger there is past the line. The 13" upright types the accent at 30 and
+    /// the letter at 31; turned, the accent at 35.5 and the letter at 38.
+    public static func dropToLetter(_ size: PadKeyboardSize, _ orientation: KeyPlaneOrientation) -> Double {
+        guard size == .thirteenInch else { return 29 }
+        return orientation == .landscape ? 37 : 30.5
     }
 
     // MARK: - Places

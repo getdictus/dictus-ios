@@ -422,12 +422,49 @@ final class KeyGridWidthTests: XCTestCase {
         let tall = CGSize(width: docked.width, height: 420)
         for start in [0.05, 0.25, 0.75, 0.95] {
             XCTAssertEqual(
-                try lettersTyped(holding: 1, page: .normal, size: tall, from: start) { key in CGVector(dx: key.width, dy: 0) },
+                try lettersTyped(
+                    holding: 1, page: .normal, size: tall, from: { CGPoint(x: $0.midX, y: $0.minY + $0.height * start) },
+                    move: { key in CGVector(dx: key.width, dy: 0) }),
                 ["e"], "beside the key, from \(start) of its height")
         }
         XCTAssertEqual(try lettersTyped(holding: 1, page: .capslock) { _ in .zero }, ["É"])
         XCTAssertEqual(try lettersTyped(holding: 2, page: .normal) { _ in .zero }, ["y"], "one accent: none selected")
         XCTAssertEqual(try lettersTyped(holding: 3, page: .normal) { _ in .zero }, ["b"], "not measured")
+    }
+
+    /// How far down the letter comes back is Apple's distance for the iPad's size and way up (#1387).
+    func testTheDropThatTypesTheLetterFollowsTheIPad() throws {
+        try useIPad()
+        for (screen, accentDown, letterDown) in [
+            (CGSize(width: 744, height: 1133), 28.0, 30.0), (CGSize(width: 1133, height: 744), 28, 30),
+            (CGSize(width: 820, height: 1180), 28, 30),
+            (CGSize(width: 1032, height: 1376), 30, 31), (CGSize(width: 1376, height: 1032), 34, 38)
+        ] {
+            GiellaKeyboardView.padScreenSize = { screen }
+            for (down, types) in [(accentDown, "é"), (letterDown, "e")] {
+                XCTAssertEqual(
+                    try lettersTyped(holding: 1, page: .normal, size: CGSize(width: screen.width, height: docked.height)) { _ in
+                        CGVector(dx: 0, dy: down)
+                    }, [types], "\(screen), \(down) pt")
+            }
+        }
+    }
+
+    /// Within the hold's slop the accent stays, wherever in the key the finger landed, unless it
+    /// ends under the key. Measured on Apple's mini and 13", but for the drop that stays on the key.
+    func testASmallMoveKeepsTheAccentUnlessItEndsUnderTheKey() throws {
+        try useIPad()
+        let holds: [(name: String, start: (_ drawn: CGRect) -> CGPoint, move: CGVector, types: String)] = [
+            ("still at the bottom", { CGPoint(x: $0.midX, y: $0.maxY - 2) }, .zero, "é"),
+            ("still at the side", { CGPoint(x: $0.maxX - 2, y: $0.midY) }, .zero, "é"),
+            ("out of the bottom", { CGPoint(x: $0.midX, y: $0.maxY - 4) }, CGVector(dx: 0, dy: 8), "e"),
+            ("past the drop, on the key", { CGPoint(x: $0.midX, y: $0.midY + 25) }, CGVector(dx: 0, dy: 8), "é"),
+            ("out of the side", { CGPoint(x: $0.maxX - 3, y: $0.midY) }, CGVector(dx: 8, dy: 0), "é"),
+            ("out of the top", { CGPoint(x: $0.midX, y: $0.minY + 3) }, CGVector(dx: 0, dy: -8), "é")
+        ]
+        for hold in holds {
+            XCTAssertEqual(try lettersTyped(holding: 1, page: .normal, from: hold.start) { _ in hold.move }, [hold.types], hold.name)
+        }
     }
 
     /// The accent typed is the one drawn under the finger, up to the edges of its cell (#1387).
@@ -609,11 +646,11 @@ final class KeyGridWidthTests: XCTestCase {
         }
     }
 
-    /// Holds a key of the first row, moves the finger from its middle, or from another part of
-    /// the height of the key drawn, and lifts.
+    /// Holds a key of the first row, moves the finger from its middle, or from another point of
+    /// the key drawn, and lifts.
     private func lettersTyped(
         holding item: Int, page: KeyboardPage, idiom: UIUserInterfaceIdiom = .pad, size: CGSize? = nil,
-        from start: CGFloat? = nil, move: (_ key: CGRect) -> CGVector
+        from start: ((_ drawn: CGRect) -> CGPoint)? = nil, move: (_ key: CGRect) -> CGVector
     ) throws -> [String] {
         let typed = TypedKeys()
         let (keyboard, window) = try accentKeyboard(typed: typed, page: page, idiom: idiom, size: size ?? docked)
@@ -622,11 +659,9 @@ final class KeyGridWidthTests: XCTestCase {
         let frame = try XCTUnwrap(keys.layoutAttributesForItem(at: IndexPath(item: item, section: 0))?.frame)
         let touch = FixedTouch(at: CGPoint(x: frame.midX, y: frame.midY))
         land(touch, on: keyboard)
-        if let start {
-            // The first row's cell reaches above the key drawn.
-            let drawn = try XCTUnwrap(keyboard.longpressHeldKeyFrame())
-            touch.point.y = drawn.minY + drawn.height * start
-        }
+        // The first row's cell reaches above the key drawn, so its middle is higher.
+        let drawn = try XCTUnwrap(keyboard.longpressHeldKeyFrame())
+        touch.point = start?(drawn) ?? CGPoint(x: drawn.midX, y: drawn.midY)
         keyboard.touchesFoundLongpress(FixedHold(at: touch.point))
         keyboard.layoutIfNeeded()
         let by = move(frame)
@@ -749,7 +784,13 @@ final class KeyGridWidthTests: XCTestCase {
         let real = GiellaKeyboardView.deviceCapabilities
         GiellaKeyboardView.deviceCapabilities = DeviceCapabilities(
             physicalMemoryGB: 8, availableMemoryMB: 0, deviceModelIdentifier: model, thermalState: .nominal)
-        addTeardownBlock { @MainActor in GiellaKeyboardView.deviceCapabilities = real }
+        // The 11" that `useIPad` names, whatever simulator runs this.
+        let realScreen = GiellaKeyboardView.padScreenSize
+        GiellaKeyboardView.padScreenSize = { CGSize(width: 820, height: 1180) }
+        addTeardownBlock { @MainActor in
+            GiellaKeyboardView.deviceCapabilities = real
+            GiellaKeyboardView.padScreenSize = realScreen
+        }
     }
 
     /// Every row spans the grid with no gap, and the middle of each key types its letter.

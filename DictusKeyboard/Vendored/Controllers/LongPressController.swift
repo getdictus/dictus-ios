@@ -566,15 +566,18 @@ class LongPressOverlayController: NSObject,
     private func padOption(
         at finger: CGPoint, dropToLetter: CGFloat, cellSize: CGSize, view: UICollectionView, parentView: UIView
     ) -> KeyDefinition? {
+        guard let held = delegate?.longpressHeldKeyFrame() else { return nil }
         // The menu's reach covers the top of the key. A finger that only trembles there has
         // not slid to the accent above it, which is another one when the menu is off center.
+        // Measured on Apple's: a finger still at the very bottom of the key keeps the accent, even
+        // past the drop below, and so does one trembling out of its side. One trembling out of its
+        // bottom types the letter.
         if let start = baselinePoint, hypot(finger.x - start.x, finger.y - start.y) <= TrackpadCursor.holdSlop {
-            return restingOption
+            return finger.y < max(held.maxY, held.midY + dropToLetter) ? restingOption : nil
         }
         // Level with the key or lower, only the key counts, although the menu's reach comes down
         // over the top of it and of its neighbors: a slide sideways then types the letter
         // wherever in the key it started.
-        guard let held = delegate?.longpressHeldKeyFrame() else { return nil }
         if finger.y >= held.minY {
             let isOnKey = (held.minX...held.maxX).contains(finger.x) && finger.y < held.midY + dropToLetter
             return isOnKey ? restingOption : nil
