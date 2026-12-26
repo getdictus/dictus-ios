@@ -12,8 +12,9 @@
 #   HEAVY_WAIT_SECS        longest total wait                 1800
 #   HEAVY_LEGACY_LOCK_DIR  the older mkdir lock, see below    /tmp/swipe-xcode.lock
 #
-# Exit codes: the command's own; 75 when the wait ran out (command not started); 64 for a
-# usage error; 73 when the lock cannot be written; 126 or 127 when the command cannot start.
+# Exit codes: the command's own; 75 when the wait ran out; 64 for a usage error; 73 when the
+# lock cannot be written; 126 or 127 when the command cannot start. The command can return 75
+# too: only the message "command not started" says that the wait ran out.
 #
 # Nested calls run at once: the command gets HEAVY_LOCK_HELD, which counts only while the
 # lock is really held under that same value. A stale one takes the lock like any caller.
@@ -27,7 +28,8 @@
 # it too, after its own lock, as a symbolic link: mkdir fails on it, and the link is made and
 # removed in one step with its owner's name in it. It never removes a lock that it did not
 # make. mkdir has no wake-up, so that wait alone is a one-second poll. A session that made
-# the directory by hand sets HEAVY_LEGACY_LOCK_DIR= (empty) or it waits for itself.
+# the directory by hand runs its command without this script, or removes the directory first:
+# a caller here may already hold the lock and be waiting for that directory.
 # Once nobody uses the directory, delete the parts marked "legacy".
 #
 # It does not look at memory or simulators, nor see a build started without a lock.
@@ -42,6 +44,8 @@ if [ $# -eq 0 ]; then
 fi
 
 lock_file="${HEAVY_LOCK_FILE:-/tmp/dictus-heavy.lock}"
+# Absolute, because it names the owner of the legacy link and nested calls may change folder.
+[[ "$lock_file" == /* ]] || lock_file="$PWD/$lock_file"
 legacy_dir="${HEAVY_LEGACY_LOCK_DIR-/tmp/swipe-xcode.lock}"
 wait_secs="${HEAVY_WAIT_SECS:-1800}"
 if ! [[ "$wait_secs" =~ ^[0-9]{1,8}$ ]]; then
@@ -137,7 +141,7 @@ while alive; do
 done
 
 HEAVY_LOCK_HELD="$$.$(date +%s).$RANDOM"
-export HEAVY_LOCK_HELD
+export HEAVY_LOCK_HELD HEAVY_LOCK_FILE="$lock_file"
 since=$(date +%s)
 label=$(basename -- "$1")
 write_record() { # command pid, its start time or "cancelled"
@@ -158,8 +162,7 @@ trap release EXIT
 legacy_holder() {
   local made
   made=$(stat -f %m "$legacy_dir" 2>/dev/null) || made=$(date +%s)
-  echo "$legacy_dir, made at $(date -r "$made" +%T) ($(($(date +%s) - made))s ago):" \
-    "$(readlink "$legacy_dir" || cat "$legacy_dir"/* 2>/dev/null | head -1 | tr -cd '[:print:]' | cut -c1-80)"
+  echo "$legacy_dir, made at $(date -r "$made" +%T) ($(($(date +%s) - made))s ago)"
 }
 if [ -n "$legacy_dir" ]; then
   told=""
@@ -171,7 +174,7 @@ if [ -n "$legacy_dir" ]; then
     fi
     [ "$(remaining)" -gt 0 ] || give_up "$(legacy_holder)"
     [ -n "$told" ] || say "waiting up to $(remaining)s for $(legacy_holder)." \
-      "If you made it yourself: HEAVY_LEGACY_LOCK_DIR= scripts/heavy.sh ..."
+      "If you made it yourself, run your command without heavy.sh, or remove it first."
     told=1
     run_helper sleep 1 9>&-
   done
@@ -186,12 +189,18 @@ pass_on() {
     pending=$1
     return
   fi
-  # The group exists once perl is ready for signals, a few milliseconds after the fork.
-  until kill -s "$1" -- "-$child" 2>/dev/null; do
-    kill -0 "$child" 2>/dev/null || return
+  # Mark the record before the signal: killed in between, we still leave the group visible.
+  # perl writes the record once it is ready for signals; if it failed before, nothing started.
+  while read_record; [ "$cmd_pid" != "$child" ]; do
+    if ! kill -0 "$child" 2>/dev/null; then
+      read_record
+      [ "$cmd_pid" = "$child" ] && break
+      return
+    fi
     sleep 0.05 9>&-
   done
   write_record "$child" cancelled
+  kill -s "$1" -- "-$child" 2>/dev/null
 }
 for signal in HUP INT QUIT TERM; do trap "pass_on $signal" "$signal"; done
 
