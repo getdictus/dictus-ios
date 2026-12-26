@@ -1,10 +1,10 @@
 # Misspellings removed from the keyboard word lists (#995)
 
 The keyboard treats every word of `DictusKeyboard/Resources/<lang>_frequency.json` as
-correct and never corrects it. The English list comes from web counts (Norvig's
-`count_1w.txt`), so it held `teh`, `recieve`, `definately`, `becuase`, `beleive` and
-`adn`, and the keyboard left them as typed. This folder removes the misspellings a
-public list names, and records each removal.
+correct and never corrects it. The English list first came from web counts, so it held
+`teh`, `recieve`, `definately`, `becuase`, `beleive` and `adn`, and the keyboard left
+them as typed. This folder removes the misspellings a public list names, and records each
+removal.
 
 | File | What it is |
 |---|---|
@@ -73,7 +73,10 @@ python3 tools/dict_builder.py DictusKeyboard/Resources/es_frequency.json DictusK
 
 A word in `removed-<lang>.tsv` is removed on every run, so rerunning on the pruned
 lists changes nothing. A list rebuilt from its corpus (`scripts/curate_en_dictionary.py`)
-must go through this script again before its trie is built.
+must go through this script again before its trie is built. The English one already
+leaves out the words of `removed-en.tsv`. The counts in the TSV are those of the list a
+word was removed from: the web counts for the English words removed in #995, before
+#1147 replaced them with Google Books'.
 
 The spelling checker's verdicts depend on the macOS version and on words a user taught
 it, so a rerun on another Mac can select a different set. The committed TSV is the
