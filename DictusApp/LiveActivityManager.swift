@@ -197,9 +197,6 @@ class LiveActivityManager {
     private var alertLayoutResetGeneration = 0
     /// For the hosted tests: how late the next writes of each context return.
     private var slowWritesForTests: [String: [TimeInterval]] = [:]
-    /// For the hosted tests: runs right before each write sent from the queue, with its
-    /// context, so a test can hold one there. Nothing in the app sets it.
-    var beforeVoiceNoteWriteForTests: ((_ context: String) async -> Void)?
 
     /// When the voice note ready state stops being shown (#620 decision 4). Used when
     /// the engine is released first: the activity then ends with its final content and
@@ -1192,8 +1189,7 @@ extension LiveActivityManager {
         let sequence = voiceNoteUpdateSequence
         let isVoiceNoteAlert = alert != nil && phase == .standby
         if isVoiceNoteAlert { voiceNoteAlertGeneration += 1 }
-        let generation = voiceNoteAlertGeneration, batch = voiceNoteBatchGeneration
-        let previous = voiceNoteUpdateChain
+        let generation = voiceNoteAlertGeneration, batch = voiceNoteBatchGeneration, previous = voiceNoteUpdateChain
         let staleDate = Date().addingTimeInterval(staleInterval)
         PersistentLog.log(.diagnosticProbe(
             component: "VoiceNote", instanceID: "island", action: "update",
@@ -1219,7 +1215,9 @@ extension LiveActivityManager {
                 settled?(false)
                 return
             }
-            await self.beforeVoiceNoteWriteForTests?(context)
+            #if DEBUG
+            await Self.beforeVoiceNoteWriteForTests?(context)
+            #endif
             if let alert {
                 await activity.update(.init(state: state, staleDate: staleDate), alertConfiguration: alert)
             } else {

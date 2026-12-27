@@ -87,7 +87,7 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
 
     override func tearDown() async throws {
         shown = nil
-        manager.beforeVoiceNoteWriteForTests = nil
+        LiveActivityManager.beforeVoiceNoteWriteForTests = nil
         manager.updateVoiceNote(nil)
         manager.discardPendingVoiceNoteAlert()
         manager.endActivityForWarmStateRelease()
@@ -223,7 +223,7 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         let (gate, opener) = AsyncStream<Void>.makeStream()
         defer { opener.finish() }
         var pauseIsHeld = false
-        manager.beforeVoiceNoteWriteForTests = { context in
+        LiveActivityManager.beforeVoiceNoteWriteForTests = { context in
             guard context == "paused" else { return }
             pauseIsHeld = true
             for await _ in gate {}
