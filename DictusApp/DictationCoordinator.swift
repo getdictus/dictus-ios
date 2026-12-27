@@ -1555,8 +1555,7 @@ class DictationCoordinator: ObservableObject {
             handleError(DictationFailureMessage.microphoneStoppedResponding)
         case .flowing(attempt: 2):
             PersistentLog.log(.engineWarmUpSuccess(context: "zombie-recovery"))
-        case .flowing, .abandoned:
-            break
+        case .flowing, .abandoned: break
         }
     }
 
