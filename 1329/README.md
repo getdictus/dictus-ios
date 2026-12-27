@@ -52,7 +52,13 @@ iPad Air 11" (M4), iPadOS 26.5, upright, docked. Keys, recording with the microp
 
 ![Keys, with the line, without it, transcribing](ipad-panel-height.png)
 
-The keyboard declares 336 pt in all of them. With and without the line, the waveform's centre (pixel row 1980) and the timer (rows 2221 to 2254) are at the same place. Only « En écoute... » moves up by 4 pt, to make room for the line. Landscape was not replayed on screen.
+The keyboard declares 336 pt in all of them. With and without the line, the waveform's centre (pixel row 1980) and the timer (rows 2221 to 2254) are at the same place. Only « En écoute... » moves up by 4 pt, to make room for the line.
+
+Landscape, same iPad, same four states:
+
+![Landscape: keys, with the line, without it, transcribing](ipad-panel-height-landscape.png)
+
+420.2 pt in all of them. With and without the line, the waveform's centre (row 1176) and the timer (rows 1501 to 1534) are at the same place, and « En écoute... » moves up by the same 4 pt. This run had no audio file, only the tone, so it ended with no text. Measures: `ipad-panel-height-landscape.txt`.
 
 iPhone 17, iOS 26.5 unless said otherwise.
 

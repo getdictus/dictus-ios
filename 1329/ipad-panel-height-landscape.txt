@@ -1,0 +1,17 @@
+Commit 1de34be0, iPad Air 11-inch (M4), iPadOS 26.5, landscape. Heights the keyboard declares during one dictation:
+computeKbHeight details=grid=368.2 total=420.2 screen=1180x820 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=1180x820
+hostingSet_recording details=old=52.0 new=420.2 status=requested mode=recording
+computeKbHeight details=grid=368.2 total=420.2 screen=1180x820 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=1180x820
+hostingSet_recording details=old=420.2 new=420.2 status=recording mode=recording
+computeKbHeight details=grid=368.2 total=420.2 screen=1180x820 landscape=true numberRow=false orientSource=scene sceneOrient=4 sceneScreen=1180x820
+hostingSet_recording details=old=420.2 new=420.2 status=transcribing mode=recording
+hostingSet_idle details=old=420.2 new=52.0 status=failed mode=keys
+
+Pixel rows in the 2360 x 1640 captures (2 px = 1 pt):
+with the line:    waveform centre 1176, timer 1501-1534, En écoute 1552-1569, Micro 1580-1594
+without the line: waveform centre 1176, timer 1501-1534, En écoute 1560-1577
+
+The Mac's input device during the run:
+14:47:12 defaultMicRunning=0 processesWithInput=0 lastPid=0
+14:48:48 defaultMicRunning=0 processesWithInput=0 lastPid=0
+14:50:26 defaultMicRunning=0 processesWithInput=0 lastPid=0
