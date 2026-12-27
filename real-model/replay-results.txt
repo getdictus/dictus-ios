@@ -1,0 +1,25 @@
+replay-1: order=other result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true preparation=0
+replay-2: order=other result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true preparation=0
+replay-3: order=other result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true preparation=0
+replay-4: order=other result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true preparation=0
+replay-5: order=other result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true preparation=0
+replay-6: order=other result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true preparation=0
+replay-7: order=other result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true preparation=0
+replay-8: order=other result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true preparation=0
+replay-9: order=other result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true preparation=0
+replay-10: order=other result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true preparation=0
+flag-1: order=other result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true preparation=0
+inproc-1: order=iphone result=RECORDED isColdStart=true isEngineDead=false hasBeenActive=false preparation=0
+inproc-2: order=other result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true preparation=0
+inproc-3: order=other result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true preparation=0
+inproc-4: order=other result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true preparation=0
+inproc-5: order=other result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true preparation=0
+inproc-6: order=other result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true preparation=0
+inproc-7: order=other result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true preparation=0
+inproc-8: order=other result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true preparation=0
+inproc-9: order=other result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true preparation=0
+inproc-10: order=other result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true preparation=0
+iphone-1: order=iphone result=RECORDED isColdStart=true isEngineDead=false hasBeenActive=false preparation=0
+iphone-2: order=iphone result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true preparation=0
+iphone-3: order=iphone result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true preparation=0
+iphone-4: order=iphone result=RECORDED isColdStart=false isEngineDead=true hasBeenActive=true preparation=0 (read from iphone-4.log: the app trimmed its debug log during this attempt, so the script had printed "order=other result=NEITHER")

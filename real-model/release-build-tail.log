@@ -1,0 +1,76 @@
+head 2c80e83d946f6a942cd07395c91079e3c59decbb
+Sun Dec 27 23:00:52 CET 2026
+free before: 31.82 GB
+scripts/heavy.sh -- xcodebuild build -project Dictus.xcodeproj -scheme DictusApp -configuration Release -destination 'generic/platform=iOS Simulator' ONLY_ACTIVE_ARCH=NO ARCHS=arm64 -derivedDataPath build/DD-Release COMPILER_INDEX_STORE_ENABLE=NO
+Xcode 27.3
+Build version 27C47
+--- last 60 lines
+
+ExtractAppIntentsMetadata (in target 'DictusApp' from project 'Dictus')
+    cd <worktree>
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name DictusApp --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 17.0 --bundle-identifier com.pivi.dictus --output <worktree>/build/DD-Release/Build/Products/Release-iphonesimulator/DictusApp.app --target-triple arm64-apple-ios17.0-simulator --binary-file <worktree>/build/DD-Release/Build/Products/Release-iphonesimulator/DictusApp.app/DictusApp --dependency-file <worktree>/build/DD-Release/Build/Intermediates.noindex/Dictus.build/Release-iphonesimulator/DictusApp.build/Objects-normal/arm64/DictusApp_dependency_info.dat --stringsdata-file <worktree>/build/DD-Release/Build/Intermediates.noindex/Dictus.build/Release-iphonesimulator/DictusApp.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list <worktree>/build/DD-Release/Build/Intermediates.noindex/Dictus.build/Release-iphonesimulator/DictusApp.build/Objects-normal/arm64/DictusApp.SwiftFileList --metadata-file-list <worktree>/build/DD-Release/Build/Intermediates.noindex/Dictus.build/Release-iphonesimulator/DictusApp.build/DictusApp.DependencyMetadataFileList --static-metadata-file-list <worktree>/build/DD-Release/Build/Intermediates.noindex/Dictus.build/Release-iphonesimulator/DictusApp.build/DictusApp.DependencyStaticMetadataFileList --swift-const-vals-list <worktree>/build/DD-Release/Build/Intermediates.noindex/Dictus.build/Release-iphonesimulator/DictusApp.build/Objects-normal/arm64/DictusApp.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-27 23:02:55.595 appintentsmetadataprocessor[41866:76225094] Starting App Intents metadata extraction
+2026-12-27 23:02:55.653 appintentsmetadataprocessor[41866:76225094] Writing Metadata.appintents
+2026-12-27 23:02:55.653 appintentsmetadataprocessor[41866:76225094] Metadata root: <worktree>/build/DD-Release/Build/Products/Release-iphonesimulator/DictusApp.app/Metadata.appintents
+
+AppIntentsSSUTraining (in target 'DictusApp' from project 'Dictus')
+    cd <worktree>
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path <worktree>/build/DD-Release/Build/Products/Release-iphonesimulator/DictusApp.app/Info.plist --temp-dir-path <worktree>/build/DD-Release/Build/Intermediates.noindex/Dictus.build/Release-iphonesimulator/DictusApp.build/ssu --bundle-id com.pivi.dictus --product-path <worktree>/build/DD-Release/Build/Products/Release-iphonesimulator/DictusApp.app --extracted-metadata-path <worktree>/build/DD-Release/Build/Products/Release-iphonesimulator/DictusApp.app/Metadata.appintents --metadata-file-list <worktree>/build/DD-Release/Build/Intermediates.noindex/Dictus.build/Release-iphonesimulator/DictusApp.build/DictusApp.DependencyMetadataFileList --source-file <worktree>/build/DD-Release/Build/Products/Release-iphonesimulator/DictusApp.app/Info.plist --archive-ssu-assets
+2026-12-27 23:02:55.671 appintentsnltrainingprocessor[41869:76225103] Parsing options for appintentsnltrainingprocessor
+2026-12-27 23:02:55.671 appintentsnltrainingprocessor[41869:76225103] Starting AppIntents SSU YAML Generation
+2026-12-27 23:02:55.677 appintentsnltrainingprocessor[41869:76225103] No AppShortcuts found - Skipping.
+
+CodeSign <worktree>/build/DD-Release/Build/Products/Release-iphonesimulator/DictusApp.app (in target 'DictusApp' from project 'Dictus')
+    cd <worktree>
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements <worktree>/build/DD-Release/Build/Intermediates.noindex/Dictus.build/Release-iphonesimulator/DictusApp.build/DictusApp.app.xcent --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs <worktree>/build/DD-Release/Build/Products/Release-iphonesimulator/DictusApp.app
+
+ValidateEmbeddedBinary <worktree>/build/DD-Release/Build/Products/Release-iphonesimulator/DictusApp.app/PlugIns/DictusKeyboard.appex (in target 'DictusApp' from project 'Dictus')
+    cd <worktree>
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility <worktree>/build/DD-Release/Build/Products/Release-iphonesimulator/DictusApp.app/PlugIns/DictusKeyboard.appex -signing-cert - -info-plist-path <worktree>/build/DD-Release/Build/Products/Release-iphonesimulator/DictusApp.app/Info.plist
+
+ValidateEmbeddedBinary <worktree>/build/DD-Release/Build/Products/Release-iphonesimulator/DictusApp.app/PlugIns/DictusWidgets.appex (in target 'DictusApp' from project 'Dictus')
+    cd <worktree>
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility <worktree>/build/DD-Release/Build/Products/Release-iphonesimulator/DictusApp.app/PlugIns/DictusWidgets.appex -signing-cert - -info-plist-path <worktree>/build/DD-Release/Build/Products/Release-iphonesimulator/DictusApp.app/Info.plist
+
+ValidateEmbeddedBinary <worktree>/build/DD-Release/Build/Products/Release-iphonesimulator/DictusApp.app/PlugIns/DictusShare.appex (in target 'DictusApp' from project 'Dictus')
+    cd <worktree>
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility <worktree>/build/DD-Release/Build/Products/Release-iphonesimulator/DictusApp.app/PlugIns/DictusShare.appex -signing-cert - -info-plist-path <worktree>/build/DD-Release/Build/Products/Release-iphonesimulator/DictusApp.app/Info.plist
+
+RegisterExecutionPolicyException <worktree>/build/DD-Release/Build/Products/Release-iphonesimulator/DictusApp.app (in target 'DictusApp' from project 'Dictus')
+    cd <worktree>
+    builtin-RegisterExecutionPolicyException <worktree>/build/DD-Release/Build/Products/Release-iphonesimulator/DictusApp.app
+
+Validate <worktree>/build/DD-Release/Build/Products/Release-iphonesimulator/DictusApp.app (in target 'DictusApp' from project 'Dictus')
+    cd <worktree>
+    builtin-validationUtility <worktree>/build/DD-Release/Build/Products/Release-iphonesimulator/DictusApp.app -validate-for-store -shallow-bundle -infoplist-subpath Info.plist
+
+Touch <worktree>/build/DD-Release/Build/Products/Release-iphonesimulator/DictusApp.app (in target 'DictusApp' from project 'Dictus')
+    cd <worktree>
+    /usr/bin/touch -c <worktree>/build/DD-Release/Build/Products/Release-iphonesimulator/DictusApp.app
+
+PruneExplicitPrecompiledModules <worktree>/build/DD-Release/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules <worktree>/build/DD-Release/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules <worktree>/build/DD-Release/SDKExplicitPrecompiledModules
+
+note: Run script build phase 'Generate build info' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'DictusWidgets' from project 'Dictus')
+note: Run script build phase 'Generate build info' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'DictusShare' from project 'Dictus')
+note: Run script build phase 'Generate build info' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'DictusKeyboard' from project 'Dictus')
+note: Run script build phase 'Generate build info' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'DictusApp' from project 'Dictus')
+** BUILD SUCCEEDED **
+
+xcodebuild rc=0
+free after: 30.0762
+--- DictusBuildInfo.plist of the app and of the keyboard
+{
+  "GitBranch" => "fix/1421-warm-inference-retry"
+  "GitCommitSHA" => "2c80e83d9"
+}
+{
+  "GitBranch" => "fix/1421-warm-inference-retry"
+  "GitCommitSHA" => "2c80e83d9"
+}
