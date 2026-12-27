@@ -1179,11 +1179,14 @@ extension LiveActivityManager {
     ///
     /// `dictation` ties a dictation's own write (its result, its parked standby) to it: a
     /// newer recording drops it, even once the phase and activity match again. `settled`
-    /// runs once ActivityKit returned, or at once when the update is dropped.
+    /// runs once ActivityKit returned, or at once when the update is dropped. `current`
+    /// sends the standby content as it is when the write leaves the queue, not `state`.
+    /// That is for the pause and the resume (review of #1427): a ring that ran out
+    /// during a recording cancelled meanwhile must not come back with them.
     private func enqueueVoiceNoteUpdate(_ activity: Activity<DictusLiveActivityAttributes>,
                                         _ state: DictusLiveActivityAttributes.ContentState,
                                         alert: AlertConfiguration?, context: String,
-                                        phase: LiveActivityPhase = .standby, dictation: Int? = nil,
+                                        phase: LiveActivityPhase = .standby, dictation: Int? = nil, current: Bool = false,
                                         settled: ((_ sent: Bool) -> Void)? = nil) {
         voiceNoteUpdateSequence += 1
         let sequence = voiceNoteUpdateSequence
@@ -1218,13 +1221,15 @@ extension LiveActivityManager {
                 settled?(false)
                 return
             }
+            // Read before the test hold, which stands for ActivityKit: content handed to it is fixed.
+            let sent = current ? self.standbyState : state
             #if DEBUG
             await Self.beforeVoiceNoteWriteForTests?(context)
             #endif
             if let alert {
-                await activity.update(.init(state: state, staleDate: staleDate), alertConfiguration: alert)
+                await activity.update(.init(state: sent, staleDate: staleDate), alertConfiguration: alert)
             } else {
-                await activity.update(.init(state: state, staleDate: staleDate))
+                await activity.update(.init(state: sent, staleDate: staleDate))
             }
             if let slow = self.slowWritesForTests[context]?.first {
                 self.slowWritesForTests[context]?.removeFirst()
@@ -1406,14 +1411,12 @@ extension LiveActivityManager {
         guard let activity = currentActivity else { return }
         isPausedForInterruption = paused
         if !paused { interruptionPauseTimeout?.cancel() }
-        PersistentLog.log(.liveActivityTransition(
-            from: paused ? "standby" : "paused", to: paused ? "paused" : "standby"
-        ))
+        PersistentLog.log(.liveActivityTransition(from: paused ? "standby" : "paused", to: paused ? "paused" : "standby"))
         // During an alert's window the pause or resume content waits for it (#532 review).
         if holdsBehindAlert() { return }
         // Serialized with the refusal that may follow at once (refs #532): sent from its
         // own task, this standby write could land over the notice and erase it.
-        enqueueVoiceNoteUpdate(activity, standbyState, alert: nil, context: paused ? "paused" : "resumed")
+        enqueueVoiceNoteUpdate(activity, standbyState, alert: nil, context: paused ? "paused" : "resumed", current: true)
     }
 }
 

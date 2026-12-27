@@ -297,8 +297,13 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
 
     /// The pause is already being written when the audio comes back, then a recording starts
     /// and is cancelled. The pause lands last on the Island: the resume queued behind it
-    /// must still be sent, although a newer dictation came meanwhile.
+    /// must still be sent, although a newer dictation came meanwhile. The ring ran out during
+    /// that recording: the resume shows the ring as it is then, not as it was when queued.
     func testAQueuedResumeIsStillSentAfterANewDictation() async throws {
+        // Waiting for it to show also lets an earlier test's alert window close (4 s).
+        let ring: [VoiceNoteSegment] = [.ready]
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: ring))
+        _ = try await waitForContent("the ring shows", timeout: 4 + slack) { $0.voiceNote?.segments == ring }
         let (gate, opener) = AsyncStream<Void>.makeStream()
         let (resumeGate, resumeOpener) = AsyncStream<Void>.makeStream()
         defer {
@@ -320,6 +325,7 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
 
         manager.transitionToRecording()
         try await waitForPhase(.recording)
+        manager.updateVoiceNote(nil)
         await manager.returnToStandby()
         try await waitForPhase(.standby)
         opener.finish()
@@ -329,6 +335,7 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         let resumed = try await waitForNext(after: paused, "the resume follows it")
         XCTAssertEqual(resumed.state.phase, .standby)
         XCTAssertNil(resumed.state.paused, "the Island stayed paused")
+        XCTAssertNil(resumed.state.voiceNote, "the resume brought back the ring that ran out")
     }
 
     /// Same, but the engine comes back cold: the activity ends after the notice.
