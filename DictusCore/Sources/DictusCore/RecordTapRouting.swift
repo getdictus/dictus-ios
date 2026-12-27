@@ -42,8 +42,8 @@ public enum RecordTapRouting {
     ///   - dictationStatus: the coordinator's published status at the instant of the tap.
     ///   - isModelDownloaded: `SharedKeys.modelReady`, i.e. is there a model on disk at all.
     ///   - loadState: `SharedKeys.modelLoadState`, the flag the guard reads.
-    ///   - isModelWarm: `ModelWarmth.isActiveModelWarm`, i.e. has this model ever produced an
-    ///     inference in this installation. The one input the other three cannot stand in for.
+    ///   - isModelWarm: `ModelWarmth.isActiveModelWarm`, i.e. has this model ever been
+    ///     loaded in this installation. The one input the other three cannot stand in for.
     public static func decide(
         dictationStatus: DictationStatus,
         isModelDownloaded: Bool,

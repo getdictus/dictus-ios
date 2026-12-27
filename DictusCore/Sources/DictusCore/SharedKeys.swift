@@ -19,7 +19,7 @@ public enum SharedKeys {
     /// "ready" = active model is loaded in RAM and `transcribe()` calls will succeed.
     /// The keyboard reads this to refuse mic taps during load (issue #144).
     public static let modelLoadState = "dictus.modelLoadState"
-    /// `[modelIdentifier: installIdentity]` — which models have run an inference in THIS
+    /// `[modelIdentifier: installIdentity]` — which models have been loaded in THIS
     /// installation of Dictus (issue #542).
     ///
     /// The three keys above all describe the model FILE, and a downloaded file whose Core

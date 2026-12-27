@@ -1625,7 +1625,7 @@ class DictationCoordinator: ObservableObject {
             let epoch = self.modelLoadEpoch
             do {
                 try await ensureEngineReady()
-                PersistentLog.log(.appWhisperKitLoaded(modelName: self.currentModelName ?? "unknown"))
+                self.activeModelIsLoaded()
                 // Check before publishing (first review, finding 5). This load can be
                 // abandoned mid-flight like any other, and writing `.ready` afterwards
                 // would announce an engine that was discarded before it was installed.
@@ -1835,8 +1835,7 @@ private extension DictationCoordinator {
 
             self.whisperKit = kit
             self.currentModelName = modelName
-            // This model is loaded and working, whatever was decided about it earlier.
-            self.clearAbandonedModel(ifMatches: modelName)
+            self.modelWasPublished(modelName)
 
             // Share with TranscriptionService only — UnifiedAudioEngine doesn't need WhisperKit
             transcriptionService.prepare(whisperKit: kit)
@@ -1935,7 +1934,11 @@ private extension DictationCoordinator {
             loadWarmedEngine: { try await self.warmedCohereNanoEngine(modelName: modelName) }
         )
     }
+}
 
+/// Not private like the initializers above: a hosted test loads an engine of its own through it (#1421).
+@MainActor
+extension DictationCoordinator {
     /// Load a FluidAudio engine (Parakeet, Nemotron or Cohere Nano) under the coordinator's rules.
     ///
     /// ONE PATH FOR BOTH (#558). It was Parakeet's alone, and every line of it answers an
@@ -2028,7 +2031,7 @@ private extension DictationCoordinator {
 
             self.whisperKit = nil
             self.currentModelName = modelName
-            self.clearAbandonedModel(ifMatches: modelName)
+            self.modelWasPublished(modelName)
 
             transcriptionService.prepare(engine: engine, modelIdentifier: modelName)
 
