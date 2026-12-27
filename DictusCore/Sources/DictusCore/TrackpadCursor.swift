@@ -9,7 +9,8 @@
 // from Hex's FullKeyboardEngine, no UIKit (the character widths and the line height are
 // passed in, so the tests run on the Mac), `Gesture` (Hex's per-move step, out of its
 // engine), and one behaviour: `catchUp(keepingX:)`, which keeps the finger's place when the
-// host shows the start of a line it had shared from its middle (Safari, #950).
+// host shows the start of a line it had shared from its middle (Safari, #950). Apple's pace
+// (#1279, an experiment) is Dictus's too: `Gesture.pace`, in TrackpadPace.swift.
 import CoreGraphics
 import Foundation
 
@@ -483,15 +484,29 @@ public enum TrackpadCursor {
     public struct Gesture: Equatable {
         public private(set) var state: State
         public private(set) var path: [Sample]
+        /// How the finger's travel becomes the point's (#1279): `.hex`, develop's, unless the
+        /// « Trackpad : vitesse d'Apple » experiment is on.
+        public let pace: Pace
+        /// The speed (points a second) the last move went by, and the gains it applied along a
+        /// line and up and down, for the Debug trace (#1279).
+        public private(set) var lastSpeed: CGFloat = 0
+        public private(set) var lastGain: CGFloat = 1
+        public private(set) var lastVerticalGain: CGFloat = 1
+        /// Apple's pace only: whether the last move read as along a line, and the steep moves
+        /// in a row since one did.
+        private var isAlong = false
+        private var steepRun: SteepRun?
 
         /// The trackpad starts with the finger at `point`: travel before the hold doesn't count.
-        public init(state: State, at point: CGPoint, time: TimeInterval) {
+        public init(state: State, at point: CGPoint, time: TimeInterval, pace: Pace = .hex) {
             self.state = state
+            self.pace = pace
             path = [Sample(time: time, point: point)]
         }
 
         /// The finger moved to `point` at `time`: the UTF-16 offset to move the cursor by. The
-        /// finger's speed sets how far the point goes (`gain(speed:)`); with no time between
+        /// finger's speed sets how far the point goes (`gain(speed:)`, or Apple's pace's:
+        /// `Pace`); with no time between
         /// moves (a test's clock) it goes as far as the finger. Near the edge of the text it
         /// knows, `context` is read for what the host shows by now.
         public mutating func move(
@@ -502,11 +517,42 @@ public enum TrackpadCursor {
         ) -> Int {
             let last = path.last ?? Sample(time: time, point: point)
             let sample = Sample(time: time, point: point)
-            path = time > last.time ? path.suffix(7) + [sample] : [sample]
-            let gain = TrackpadCursor.gain(speed: TrackpadCursor.speed(along: path))
             let dx = point.x - last.point.x, dy = point.y - last.point.y
+            let travel: CGVector
+            switch pace {
+            case .hex:
+                path = time > last.time ? path.suffix(7) + [sample] : [sample]
+                lastSpeed = TrackpadCursor.speed(along: path)
+                lastGain = TrackpadCursor.gain(speed: lastSpeed)
+                lastVerticalGain = lastGain
+                travel = CGVector(dx: dx * lastGain, dy: dy * lastGain)
+            case .apple:
+                // After a rest the finger starts afresh: the path keeps only where it rested,
+                // so the damping and the edge read the direction it resumes in, and the speed
+                // its first frame (`pacedSpeed`). A sample at the last one's time (or earlier)
+                // takes its place: it no longer empties the path, which read as a finger at
+                // rest (#1279).
+                if time - last.time > TrackpadCursor.restGap {
+                    path = [last, sample]
+                    isAlong = false
+                    steepRun = nil
+                } else if time > last.time {
+                    path = path.suffix(7) + [sample]
+                } else if path.count > 1 {
+                    path[path.count - 1] = Sample(time: last.time, point: point)
+                } else {
+                    path = [sample]
+                }
+                lastSpeed = TrackpadCursor.pacedSpeed(along: path)
+                let damped = dampedShare(from: last.point, dx: dx, dy: dy)
+                isAlong = damped == 1
+                let along = TrackpadCursor.paceGains(speed: lastSpeed, along: true)
+                let own = TrackpadCursor.paceGains(speed: lastSpeed, along: false)
+                (lastGain, lastVerticalGain) = (own.x, damped * along.y + (1 - damped) * own.y)
+                travel = TrackpadCursor.travel(dx: dx, dy: dy, gains: (lastGain, lastVerticalGain))
+            }
             let vertical = path.count > 1 ? TrackpadCursor.isVertical(path) : abs(dy) > abs(dx)
-            var offset = state.move(by: CGVector(dx: dx * gain, dy: dy * gain), at: time, vertical: vertical)
+            var offset = state.move(by: travel, at: time, vertical: vertical)
             if state.nearsEdge {
                 let shown = context()
                 if state.catchUp(before: shown.before, after: shown.after, width: width, keepingX: vertical) {
@@ -514,6 +560,23 @@ public enum TrackpadCursor {
                 }
             }
             return offset
+        }
+
+        /// The share of the finger's move by `dx`, `dy` from `last` that goes along a line, whose
+        /// up-and-down travel is damped: 1 or 0, except for the move that takes drift off a line
+        /// past `SteepRun.travel`, damped up to there. Drift still goes along the line, a move up
+        /// or down of its own does not, and otherwise the path tells. A sample where the finger
+        /// did not move leaves the run as it is.
+        private mutating func dampedShare(from last: CGPoint, dx: CGFloat, dy: CGFloat) -> CGFloat {
+            if TrackpadCursor.isMostlyAlong(dx: dx, dy: dy) { steepRun = nil }
+            var within: CGFloat = steepRun?.isMoveOfItsOwn == true ? 0 : 1
+            if dy != 0, !TrackpadCursor.isMostlyAlong(dx: dx, dy: dy) {
+                var run = steepRun ?? SteepRun(startY: last.y, beganAlong: isAlong)
+                within = run.move(from: last.y, to: last.y + dy)
+                steepRun = run
+            }
+            let goesAlong = steepRun?.beganAlong == true || TrackpadCursor.isMostlyAlong(path, dx: dx, dy: dy)
+            return goesAlong ? within : 0
         }
 
         /// The field may have changed (the host following the moves): it may show more of the

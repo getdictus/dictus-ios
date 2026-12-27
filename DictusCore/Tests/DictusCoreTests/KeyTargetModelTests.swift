@@ -232,6 +232,7 @@ final class KeyTargetModelTests: XCTestCase {
         XCTAssertTrue(KeyTarget.isLetter("ü", alternate: nil))
         XCTAssertFalse(KeyTarget.isLetter("'", alternate: "accent"), "the AZERTY accent key keeps today's behaviour")
         XCTAssertFalse(KeyTarget.isLetter("é", alternate: "accent"))
+        XCTAssertFalse(KeyTarget.isLetter("é", alternate: "2"), "the 13-inch iPad's two-symbol keys")
         XCTAssertFalse(KeyTarget.isLetter("1", alternate: nil))
         XCTAssertFalse(KeyTarget.isLetter("ab", alternate: nil))
     }

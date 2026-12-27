@@ -60,6 +60,7 @@ extension DictusKeyboardBridge: SwipeTypingOutput {
     }
 
     func swipeTypingDidBegin() {
+        shiftDoubleTap.reset()
         suggestionState?.showSwipePreview(nil)
     }
 

@@ -326,6 +326,34 @@ final class CountingSiteReplayTests: XCTestCase {
         XCTAssertEqual(doc.document, "je pense que ")
     }
 
+    // MARK: - Return and tab end the word (#872, #1355)
+
+    /// The mirror misses the deletions of a first correction, then return or tab ends the
+    /// word: the second mistyped word is corrected all the same.
+    func testAReturnOrATabLetsTheNextWordBeCorrected() {
+        for key in [WordBoundaryKey.newline, .tab] {
+            let doc = FakeDocument(document: "bureai")
+            let state = MirrorSyncState()
+            doc.mirrorIgnoresDeletes = true
+            XCTAssertEqual(AutocorrectCountingSite.apply(
+                editor: doc, word: "bureai", correction: "bureau", trailing: "", mirror: state
+            ), .applied(deleted: 6))
+            doc.mirrorIgnoresDeletes = false
+            XCTAssertTrue(state.isSuspect, "the mirror missed the deletions")
+
+            key.insert(into: doc, mirror: state)
+            for letter in "prendrr" {
+                let before = doc.contextLength
+                doc.insertText(String(letter))
+                state.observe(before: before, after: doc.contextLength, deleted: 0, inserted: 1)
+            }
+            XCTAssertEqual(AutocorrectCountingSite.apply(
+                editor: doc, word: "prendrr", correction: "prendre", trailing: "", mirror: state
+            ), .applied(deleted: 7), key.reason)
+            XCTAssertEqual(doc.document, "bureau\(key.rawValue)prendre")
+        }
+    }
+
     // MARK: - The seam itself
 
     func testTheFakeKeepsDocumentAndMirrorApart() {

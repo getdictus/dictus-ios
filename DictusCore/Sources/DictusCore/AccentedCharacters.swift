@@ -73,6 +73,12 @@ public enum AccentedCharacters {
         }
     }
 
+    /// The letters of `language` that Apple's layout has keys for and that are written on `base`:
+    /// ä for a German « a », ñ for a Spanish « n ».
+    static func lettersWithOwnKey(on base: String, language: SupportedLanguage) -> [String] {
+        language.profile.lettersWithOwnKey.filter { baseLetter(of: $0) == base }
+    }
+
     /// The unaccented letter an accented one is written on ("ä" → "a"), nil for a letter
     /// that decomposes to nothing else.
     private static func baseLetter(of letter: String) -> String? {
