@@ -1,0 +1,19 @@
+before-rest       panel 333 x 427 pt, left 249, top 565.5
+   menu 56 x 36 pt, left 267.5, top 574.5 (9 under the panel top)
+   mic  56 x 36 pt, left 502.5, top 574.5 (9 under the panel top) | ring 68 x 48 pt, left 496.5, top 568.5, stroke px left 4, right 4, top 4, bottom 4
+before-recording  panel 333 x 427 pt, left 249, top 565.5
+   x    56 x 36 pt, left 267.5, top 574.5 (9 under the panel top)
+   ok   56 x 36 pt, left 502.5, top 574.5 (9 under the panel top) | ring sides {'left': None, 'right': None, 'top': None, 'bottom': None}
+before-rest2      panel 333 x 427 pt, left 249, top 565.5
+   menu 56 x 36 pt, left 267.5, top 574.5 (9 under the panel top)
+   mic  56 x 36 pt, left 502.5, top 574.5 (9 under the panel top) | ring 68 x 48 pt, left 496.5, top 568.5, stroke px left 4, right 4, top 4, bottom 4
+after-rest        panel 333 x 427 pt, left 249, top 565.5
+   menu 56 x 36 pt, left 267.5, top 574.5 (9 under the panel top)
+   mic  56 x 36 pt, left 502.5, top 574.5 (9 under the panel top) | ring 68 x 48 pt, left 496.5, top 568.5, stroke px left 4, right 4, top 4, bottom 4
+after-recording   panel 333 x 427 pt, left 249, top 565.5
+   x    56 x 36 pt, left 267.5, top 574.5 (9 under the panel top)
+   ok   56 x 36 pt, left 502.5, top 574.5 (9 under the panel top) | ring 68 x 48 pt, left 496.5, top 568.5, stroke px left 4, right 4, top 5, bottom 5
+after-rest2       panel 333 x 427 pt, left 249, top 565.5
+   menu 56 x 36 pt, left 267.5, top 574.5 (9 under the panel top)
+   mic  56 x 36 pt, left 502.5, top 574.5 (9 under the panel top) | ring 68 x 48 pt, left 496.5, top 568.5, stroke px left 4, right 4, top 4, bottom 4
+recording, develop against the PR, inside the panel: 10996 px differ on ✓ and its ring; 8 px elsewhere, by at most 1 of 255 (x 498-1163, y 1143-1946)

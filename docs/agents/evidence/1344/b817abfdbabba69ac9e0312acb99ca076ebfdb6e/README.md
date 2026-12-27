@@ -19,7 +19,7 @@ The keyboard's height does not move: 268 pt upright and 227 turned on the iPhone
 
 `measures.txt` holds the raw output. `before-*` and `after-*`: whole screens. `iphone-turned.png`, `iphone-upright.png`, `ipad.png`: the bars side by side.
 
-Not covered: a physical device, a real dictation, large text sizes, other iPhone sizes, the floating iPad keyboard (unit tests only).
+Not covered: a physical device, a real dictation, large text sizes, other iPhone sizes. The floating iPad keyboard is in [`floating/`](floating/).
 On a turned iPhone the backdrop shows through ☰, which blurs its top edge by 1 px (164.3 instead of 164.0).
 
 Order of the side-by-side sheets, top to bottom: light before rest, before recording, after rest, after recording, then the same in dark. `ipad.png`: `develop` left, this branch right.
