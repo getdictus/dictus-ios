@@ -245,6 +245,86 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         assertStayed(refusal, until: next.sent, for: dwell, "the notice")
     }
 
+    /// A pause still queued when a new dictation starts is dropped: the dictation proved
+    /// the audio is back, so its cancel must not bring « paused » back (review of #1427).
+    func testAQueuedPauseIsDroppedByANewDictation() async throws {
+        try await checkNoPauseComesBackAfterACancelledDictation {}
+    }
+
+    /// Same for a ring update asked for during the pause: its content says paused too.
+    func testARingUpdateQueuedDuringAPauseDoesNotBringItBack() async throws {
+        try await checkNoPauseComesBackAfterACancelledDictation {
+            self.manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.ready, .pending]))
+        }
+    }
+
+    /// An earlier write is held, so that the pause and `whilePaused` wait behind it while a
+    /// recording starts and is cancelled on the same activity. Then the queue is let go.
+    private func checkNoPauseComesBackAfterACancelledDictation(_ whilePaused: () -> Void) async throws {
+        let (gate, opener) = AsyncStream<Void>.makeStream()
+        defer { opener.finish() }
+        // Read in what the queue wrote: two contents sent close together can show as one.
+        var writes: [String] = []
+        LiveActivityManager.beforeVoiceNoteWriteForTests = { context in
+            writes.append(context)
+            if writes.count == 1 { for await _ in gate {} }
+        }
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: [.pending]))
+        try await waitUntil("the earlier write is held") { !writes.isEmpty }
+        manager.handleInterruptionBegan()
+        whilePaused()
+
+        manager.transitionToRecording()
+        try await waitForPhase(.recording)
+        await manager.returnToStandby()
+        try await waitForPhase(.standby)
+        opener.finish()
+
+        // Queued last: once it shows, everything before it was sent or dropped.
+        let last: [VoiceNoteSegment] = [.ready, .ready]
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: last))
+        let final = try await waitForContent("the queue is empty") { $0.voiceNote?.segments == last }
+        XCTAssertNil(final.state.paused)
+        XCTAssertEqual(writes, ["content", "content"], "more than the earlier write and the last one was sent")
+        XCTAssertFalse(try XCTUnwrap(shown).entries.contains { $0.state.paused == true }, "the old pause came back after the cancel")
+    }
+
+    /// The pause is already being written when the audio comes back, then a recording starts
+    /// and is cancelled. The pause lands last on the Island: the resume queued behind it
+    /// must still be sent, although a newer dictation came meanwhile.
+    func testAQueuedResumeIsStillSentAfterANewDictation() async throws {
+        let (gate, opener) = AsyncStream<Void>.makeStream()
+        let (resumeGate, resumeOpener) = AsyncStream<Void>.makeStream()
+        defer {
+            opener.finish()
+            resumeOpener.finish()
+        }
+        var pauseIsHeld = false
+        LiveActivityManager.beforeVoiceNoteWriteForTests = { context in
+            if context == "paused" {
+                pauseIsHeld = true
+                for await _ in gate {}
+            } else if context == "resumed" {
+                for await _ in resumeGate {}
+            }
+        }
+        manager.handleInterruptionBegan()
+        try await waitUntil("the pause is about to be written") { pauseIsHeld }
+        XCTAssertEqual(manager.settleAfterInterruption(engineWarm: true), "resumed")
+
+        manager.transitionToRecording()
+        try await waitForPhase(.recording)
+        await manager.returnToStandby()
+        try await waitForPhase(.standby)
+        opener.finish()
+
+        let paused = try await waitForContent("the pause lands late") { $0.paused == true }
+        resumeOpener.finish()
+        let resumed = try await waitForNext(after: paused, "the resume follows it")
+        XCTAssertEqual(resumed.state.phase, .standby)
+        XCTAssertNil(resumed.state.paused, "the Island stayed paused")
+    }
+
     /// Same, but the engine comes back cold: the activity ends after the notice.
     func testAColdInterruptionEndWaitsForTheRefusalsDwell() async throws {
         try await driveToProcessing()

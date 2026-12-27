@@ -1205,7 +1205,10 @@ extension LiveActivityManager {
             // queued or its batch discarded since: that one is current. An alert whose
             // batch was discarded while it waited is not sent at all (#532 review).
             guard self.currentPhase == phase, self.currentActivity?.id == activity.id,
-                  dictation.map({ $0 == self.dictationGeneration }) ?? true,
+                  // Content that says « paused » is dropped once the pause is over (review of #1427):
+                  // whatever ended it writes plain content. A resume is never dropped for that.
+                  // An alert is still sent, and its layout reset corrects it.
+                  dictation.map({ $0 == self.dictationGeneration }) ?? true, state.paused != true || alert != nil || self.isPausedForInterruption,
                   !isVoiceNoteAlert || (batch == self.voiceNoteBatchGeneration && !self.handoffHold.defersVoiceNoteAlerts) else {
                 if isVoiceNoteAlert, generation == self.voiceNoteAlertGeneration { self.pendingVoiceNoteAlert = true }
                 PersistentLog.log(.diagnosticProbe(
