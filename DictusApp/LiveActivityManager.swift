@@ -197,6 +197,9 @@ class LiveActivityManager {
     private var alertLayoutResetGeneration = 0
     /// For the hosted tests: how late the next writes of each context return.
     private var slowWritesForTests: [String: [TimeInterval]] = [:]
+    /// For the hosted tests: runs right before each write sent from the queue, with its
+    /// context, so a test can hold one there. Nothing in the app sets it.
+    var beforeVoiceNoteWriteForTests: ((_ context: String) async -> Void)?
 
     /// When the voice note ready state stops being shown (#620 decision 4). Used when
     /// the engine is released first: the activity then ends with its final content and
@@ -1216,6 +1219,7 @@ extension LiveActivityManager {
                 settled?(false)
                 return
             }
+            await self.beforeVoiceNoteWriteForTests?(context)
             if let alert {
                 await activity.update(.init(state: state, staleDate: staleDate), alertConfiguration: alert)
             } else {

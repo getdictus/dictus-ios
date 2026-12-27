@@ -87,6 +87,7 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
 
     override func tearDown() async throws {
         shown = nil
+        manager.beforeVoiceNoteWriteForTests = nil
         manager.updateVoiceNote(nil)
         manager.discardPendingVoiceNoteAlert()
         manager.endActivityForWarmStateRelease()
@@ -211,6 +212,37 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
         try await assertHolds("the pause landed over the notice", for: 1) {
             self.liveActivity?.content.state.isNotInserted == true
         }
+    }
+
+    /// The order seen in CI (run 51828508275): the pause is still being written when the
+    /// refusal is asked for. Its write is held until the test lets it go, so the order does
+    /// not depend on the host. The refusal waits behind it, and the pause cannot land over
+    /// the notice.
+    func testAPauseStillBeingWrittenDoesNotLandOverTheRefusal() async throws {
+        try await driveToProcessing()
+        let (gate, opener) = AsyncStream<Void>.makeStream()
+        defer { opener.finish() }
+        var pauseIsHeld = false
+        manager.beforeVoiceNoteWriteForTests = { context in
+            guard context == "paused" else { return }
+            pauseIsHeld = true
+            for await _ in gate {}
+        }
+        manager.parkAwaitingOutcome()
+        manager.handleInterruptionBegan()
+        try await waitUntil("the pause is about to be written") { pauseIsHeld }
+
+        manager.endWithResult(preview: preview, ending: .keptInDictus, afterParking: true)
+        XCTAssertEqual(manager.settleAfterInterruption(engineWarm: true), "resumed-under-ready")
+        try await assertHolds("the refusal was sent past the pause", for: 1) {
+            self.liveActivity?.content.state.isNotInserted != true
+        }
+        opener.finish()
+
+        let refusal = try await waitForRefusal()
+        let next = try await waitForNext(after: refusal, "the pill goes back to standby", timeout: dwell + slack)
+        XCTAssertNil(next.state.paused, "the pause landed over the notice")
+        assertStayed(refusal, until: next.sent, for: dwell, "the notice")
     }
 
     /// Same, but the engine comes back cold: the activity ends after the notice.
