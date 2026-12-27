@@ -261,6 +261,12 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
     /// An earlier write is held, so that the pause and `whilePaused` wait behind it while a
     /// recording starts and is cancelled on the same activity. Then the queue is let go.
     private func checkNoPauseComesBackAfterACancelledDictation(_ whilePaused: () -> Void) async throws {
+        // The test before may leave an alert's window open (4 s): an update asked for in it
+        // is sent when it closes, as « held ». Let one through first, so the queue is empty
+        // and the window closed, and the first write held below is this test's own.
+        let drained: [VoiceNoteSegment] = [.pending, .pending]
+        manager.updateVoiceNote(VoiceNoteActivityContent(segments: drained))
+        _ = try await waitForContent("the earlier writes are sent", timeout: 4 + slack) { $0.voiceNote?.segments == drained }
         let (gate, opener) = AsyncStream<Void>.makeStream()
         defer { opener.finish() }
         // Read in what the queue wrote: two contents sent close together can show as one.
