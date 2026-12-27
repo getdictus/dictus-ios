@@ -1,12 +1,20 @@
-pop-up up, fresh install: no stored value
-tapped label Continuer
-after Continuer: bluetooth
-after picking iPhone (no pop-up): iPhone
-pop-up up, from iPhone: iPhone
-tapped label Rester sur Automatique
-after Rester sur Automatique: automatic
-
-English run, fresh install
-fresh: no stored value
-during pop-up: no stored value
-after Stay on Automatic: automatic
+Commit 1de34be0, French. 'stored' is read from the App Group file, which iOS writes a few seconds late: 'none' or the previous value means not written yet.
+start: stored=none row=Automatique  
+"AXLabel" : "Automatique"
+"AXLabel" : "sélectionné"
+"AXLabel" : "iPhone"
+"AXLabel" : "Écouteurs Bluetooth"
+pop-up open: stored=none row=Automatique  
+"AXLabel" : "Continuer"
+"AXLabel" : "Rester sur Automatique"
+"AXLabel" : "Utiliser le micro des écouteurs ?"
+Rester sur Automatique: stored=none row=Automatique  
+Continuer: stored=automatic row=Écouteurs Bluetooth  
+later (iOS writes the file late): stored=bluetooth
+after a relaunch: stored=bluetooth, on screen:
+"AXLabel" : "Écouteurs Bluetooth"
+"AXValue" : "Écouteurs Bluetooth"
+back to Automatic: stored=bluetooth, on screen:
+"AXLabel" : "Automatique"
+"AXValue" : "Automatique"
+final read, after two dictations on Automatic: stored=automatic

@@ -1,0 +1,21 @@
+First attempt, category playAndRecord (stopped at 14:22:32):
+14:18:50 defaultMicRunning=0 processesWithInput=0 lastPid=0
+14:20:01 defaultMicRunning=0 processesWithInput=0 lastPid=0
+14:21:13 defaultMicRunning=0 processesWithInput=0 lastPid=0
+14:22:14 defaultMicRunning=1 processesWithInput=0 lastPid=0
+14:22:24 defaultMicRunning=1 processesWithInput=0 lastPid=0
+14:22:32 defaultMicRunning=0 processesWithInput=0 lastPid=0
+
+All runs of the proof, category playback:
+14:23:06 defaultMicRunning=0 processesWithInput=0 lastPid=0
+14:24:43 defaultMicRunning=0 processesWithInput=0 lastPid=0
+14:26:27 defaultMicRunning=0 processesWithInput=0 lastPid=0
+14:28:06 defaultMicRunning=0 processesWithInput=0 lastPid=0
+14:29:51 defaultMicRunning=0 processesWithInput=0 lastPid=0
+14:31:36 defaultMicRunning=0 processesWithInput=0 lastPid=0
+14:33:20 defaultMicRunning=0 processesWithInput=0 lastPid=0
+14:35:04 defaultMicRunning=0 processesWithInput=0 lastPid=0
+14:36:46 defaultMicRunning=0 processesWithInput=0 lastPid=0
+14:38:29 defaultMicRunning=0 processesWithInput=0 lastPid=0
+14:40:10 defaultMicRunning=0 processesWithInput=0 lastPid=0
+14:41:47 defaultMicRunning=0 processesWithInput=0 lastPid=0

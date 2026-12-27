@@ -1,0 +1,297 @@
+Commit 1de34be0. Stand-in headset, stored choice Bluetooth: two dictations from the keyboard. Then back on Automatic, two dictations.
+
+14:37:53.977 NOTICE  [keyboard] <KBD> hostReturn hostId=com.apple.mobilesafari outcome=tap-resolved hostPid=65052 arbiterSays=com.apple.mobilesafari@pid65052
+14:37:53.984 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=startRecording details=sessionID=95F7DCE3 status=idle energyCount=0
+14:37:53.984 INFO    [keyboard] <KBD> keyboardMicTapped
+14:37:53.984 DEBUG   [audio] <APP> engineDarwinStartReceived appState=2 engineRunning=true
+14:37:53.984 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=markRequested details=sessionID=95F7DCE3 status=idle energyCount=0
+14:37:53.992 INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+14:37:53.992 DEBUG   [keyboard] <APP> diagnosticProbe component=UnifiedAudioEngine instanceID=microphone action=engineStoppedForMicrophone details=microphone=bluetooth outputs= route=MicrophoneBuiltIn available=MicrophoneBuiltIn preferred=none
+14:37:53.999 INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+14:37:53.999 INFO    [audio] <APP> warmStateReleased idleSeconds=17 reason=microphoneChange
+14:37:54.000 INFO    [keyboard] <KBD> overlayShown status=requested
+14:37:54.007 INFO    [audio] <APP> audioHapticsAllowance context=releaseWarmState-microphoneChange allowed=true
+14:37:54.007 WARNING [dictation] <APP> dictationDeferred reason=no engine running, appState=2
+14:37:54.015 INFO    [keyboard] <KBD> overlayBodyEvaluated status=idle showsOverlay=true energyCount=0
+14:37:54.523 WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=525 status=requested
+14:37:54.523 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=fallbackOpenURL details=sessionID=95F7DCE3 status=requested energyCount=0
+14:37:54.530 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=extensionURLFallback details=extensionContext.open returned false
+14:37:54.553 DEBUG   [keyboard] <APP> diagnosticProbe component=sourceApp instanceID=0 action=urlComponents details=host=dictate query=source=keyboard,hostId=com.apple.mobilesafari
+14:37:54.553 INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=true isEngineDead=false hasBeenActive=false
+14:37:54.561 INFO    [lifecycle] <APP> coldStartFlagSet active=true context=first launch
+14:37:54.561 INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+14:37:54.561 INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
+14:37:54.561 INFO    [audio] <APP> audioSessionConfigured category=playAndRecord purpose=dictation microphone=bluetooth requestedInput=none route=MicrophoneBuiltIn
+14:37:54.568 INFO    [audio] <APP> audioHapticsAllowance context=configureAudioSession allowed=true
+14:37:54.568 WARNING [dictation] <APP> dictationDeferred reason=cold start deferred to didBecomeActive, appState=1
+14:37:54.568 NOTICE  [keyboard] <APP> hostReturn hostId=com.apple.mobilesafari outcome=no-scheme-known
+14:37:54.599 DEBUG   [lifecycle] <APP> appWillResignActive
+14:37:54.632 DEBUG   [keyboard] <APP> diagnosticProbe component=WindowShapeReader instanceID=swipeBack action=windowShapeReported details=size=402x874 radii=62,62,62,62 insets=62,0,34,0 scene=1
+14:37:55.004 DEBUG   [keyboard] <APP> diagnosticProbe component=ModelRecovery instanceID=app action=none details=trigger=foreground
+14:37:55.011 DEBUG   [audio] <APP> engineStateSnapshot engineRunning=false isRecording=false hasWhisperKit=true sessionConfigured=true allowsHaptics=true context=didBecomeActive
+14:37:55.019 INFO    [lifecycle] <APP> coldStartRetry keyboardStatus=requested
+14:37:55.019 INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+14:37:55.019 INFO    [dictation] <APP> dictationStarted fromURL=true appState=0 engineRunning=false
+14:37:55.019 DEBUG   [keyboard] <APP> diagnosticProbe component=UnifiedAudioEngine instanceID=microphone action=sessionTiming details=purpose=dictation categoryMs=10 activeMs=0 inputMs=0
+14:37:55.026 INFO    [audio] <APP> audioSessionConfigured category=playAndRecord purpose=dictation microphone=bluetooth requestedInput=BluetoothHFP route=MicrophoneBuiltIn
+14:37:55.026 INFO    [audio] <APP> audioHapticsAllowance context=configureAudioSession allowed=true
+14:37:55.026 DEBUG   [lifecycle] <APP> appDidBecomeActive
+14:37:55.360 DEBUG   [keyboard] <KBD> keyboardDidDisappear
+14:37:56.520 DEBUG   [keyboard] <APP> diagnosticProbe component=UnifiedAudioEngine instanceID=microphone action=requestedInputWait details=waitedMs=1505 ready=true route=BluetoothHFP available=MicrophoneBuiltIn,BluetoothHFP preferred=BluetoothHFP
+14:37:56.528 INFO    [audio] <APP> audioHapticsAllowance context=startEngine-startRecording allowed=true
+14:37:56.536 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=receivedDarwinStatusChanged details=
+14:37:56.536 INFO    [audio] <APP> audioEngineStarted
+14:37:56.536 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=refreshFromDefaults details=storedStatus=recording visible=true sessionID=95F7DCE3 status=requested energyCount=0
+14:37:56.536 INFO    [audio] <APP> audioHapticsAllowance context=startRecording allowed=true
+14:37:56.543 INFO    [dictation] <KBD> statusChanged from=requested to=recording source=keyboardState
+14:37:56.543 INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+14:37:56.543 INFO    [keyboard] <KBD> overlayShown status=recording
+14:37:56.551 INFO    [audio] <APP> audioEngineStarted
+14:37:56.551 DEBUG   [keyboard] <APP> diagnosticProbe component=coldStart instanceID=0 action=assertionEnded details=reason=engine-started
+14:37:56.588 DEBUG   [keyboard] <APP> diagnosticProbe component=UnifiedAudioEngine instanceID=microphone action=microphoneLive details=attempt=1 engineMs=13 firstSamplesMs=72 samples=1366
+14:37:56.744 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=registerControllerDeallocation details=controllerID=159B9450 ownership=owned(159B9450) next=awaitingReclaim(159B9450) sessionID=95F7DCE3 status=recording energyCount=30
+14:37:56.752 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=reclaimNudge details=ownership=awaitingReclaim(159B9450) mode=recording sessionID=95F7DCE3 status=recording energyCount=30
+14:37:58.604 INFO    [model] <APP> modelLoadStateChanged from=ready to=loading reason=cold-start-load
+14:37:58.604 INFO    [lifecycle] <APP> appWhisperKitLoaded model=openai_whisper-small_216MB
+14:37:58.612 INFO    [model] <APP> modelLoadStateChanged from=loading to=ready reason=cold-start-success
+14:38:02.830 DEBUG   [lifecycle] <APP> appWillResignActive
+14:38:02.882 DEBUG   [keyboard] <KBD> spatialAutocorrectConfigured on=true channel=debug trigger=newView
+14:38:02.889 DEBUG   [keyboard] <KBD> adaptiveTouchConfigured on=true trigger=newView
+14:38:02.890 DEBUG   [keyboard] <KBD> retroactiveCorrectionConfigured on=true trigger=newView
+14:38:02.890 DEBUG   [keyboard] <KBD> adaptiveTouchStatus on=true labelled=0 sessions=0 profile=no active=no promotions=0 maxShift=0
+14:38:02.890 DEBUG   [keyboard] <KBD> swipeTypingConfigured on=true channel=debug reason=newView:on
+14:38:02.914 DEBUG   [keyboard] <KBD> diagnosticProbe component=ToolbarView instanceID=3F99CC61 action=fullAccessBanner details=hasFullAccess=true banner=false controllerID=3F99CC61
+14:38:02.959 DEBUG   [keyboard] <KBD> diagnosticProbe component=DictusKeyboardBridge instanceID=0 action=fieldPeriodKey details=shown=true field=webSearch swapped=true
+14:38:02.981 INFO    [keyboard] <KBD> keyboardDidAppear
+14:38:02.981 NOTICE  [keyboard] <KBD> hostReturn hostId=none outcome=arbiter-already atLoad-installed connection-started
+14:38:02.989 NOTICE  [keyboard] <KBD> hostReturn hostId=none outcome=harvest arbiterSays=com.apple.mobilesafari@pid65052
+14:38:02.989 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=registerControllerAppearance details=controllerID=3F99CC61 previousOwner=none ownership=awaitingReclaim(159B9450) wasVisible=false sessionID=95F7DCE3 status=recording energyCo
+14:38:02.989 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=refreshFromDefaults details=storedStatus=recording visible=true sessionID=95F7DCE3 status=recording energyCount=30
+14:38:02.996 DEBUG   [keyboard] <KBD> spatialAutocorrectConfigured on=true channel=debug trigger=viewWillAppear
+14:38:02.996 DEBUG   [keyboard] <KBD> adaptiveTouchConfigured on=true trigger=viewWillAppear
+14:38:02.996 DEBUG   [keyboard] <KBD> retroactiveCorrectionConfigured on=true trigger=viewWillAppear
+14:38:03.004 DEBUG   [keyboard] <KBD> adaptiveTouchStatus on=true labelled=0 sessions=0 profile=no active=no promotions=0 maxShift=0
+14:38:03.004 DEBUG   [keyboard] <KBD> swipeTypingConfigured on=true channel=debug reason=viewWillAppear:on
+14:38:03.026 INFO    [keyboard] <KBD> overlayBodyEvaluated status=recording showsOverlay=true energyCount=30
+14:38:03.619 DEBUG   [lifecycle] <APP> appDidEnterBackground
+14:38:06.614 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=requestStop details=sessionID=95F7DCE3 status=recording energyCount=30
+14:38:06.621 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=receivedDarwinStatusChanged details=
+14:38:06.621 INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+14:38:06.629 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=refreshFromDefaults details=storedStatus=transcribing visible=true sessionID=95F7DCE3 status=recording energyCount=30
+14:38:06.636 INFO    [dictation] <KBD> statusChanged from=recording to=transcribing source=keyboardState
+14:38:06.636 INFO    [keyboard] <KBD> overlayShown status=transcribing
+14:38:06.911 DEBUG   [audio] <APP> engineCollectResult sampleCount=166652 engineRunning=true
+14:38:06.911 WARNING [audio] <APP> audioInputMuteFailed context=collectSamples muted=true error=not yet implemented
+14:38:06.911 INFO    [audio] <APP> idleReleaseArmed option=tenMinutes timerSeconds=600 context=collectSamples
+14:38:06.911 DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=166652 injectedSamples=66463
+14:38:06.918 INFO    [transcription] <APP> transcriptionStarted model=openai_whisper-small_216MB
+14:38:06.918 DEBUG   [keyboard] <APP> diagnosticProbe component=TranscriptionService instanceID=audio action=transcribing details=audioSec=4.2
+14:38:06.926 DEBUG   [keyboard] <APP> diagnosticProbe component=TranscriptionService instanceID=languageResolution action=resolved details=mode=followKeyboard keyboard=fr engine=WK stt=fr sttEffective=yes
+14:38:09.423 DEBUG   [keyboard] <APP> diagnosticProbe component=WhisperKitEngine instanceID=transcribe action=segmentsReturned details=results=1 segments=1 chars=63 audioSec=4.15 sentSec=4.15 lastSegmentEndSec=3.96
+14:38:09.423 INFO    [transcription] <APP> transcriptionCompleted duration=2510ms words=11
+14:38:09.423 INFO    [transcription] <APP> transcriptionPerformance model=openai_whisper-small_216MB audioMs=4153 transcribeMs=2510 peakMB=0
+14:38:09.423 DEBUG   [keyboard] <APP> diagnosticProbe component=TranscriptionService instanceID=WhisperKit action=resources details=outcome=completed appState=background elapsedMs=2511 footprintMB=77 peakFootprintMB=139
+14:38:09.430 INFO    [transcription] <APP> vocabularyApplied enabled=yes entries=0 replacements=0 chars=63
+14:38:09.430 DEBUG   [keyboard] <APP> diagnosticProbe component=SpokenNumbers instanceID=dictation action=unchanged details=lang=fr chars=63->63
+14:38:09.430 INFO    [transcription] <APP> polishHandoff step=handedOff outcome=raw chars=63
+14:38:09.438 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=receivedDarwinStatusChanged details=
+14:38:09.438 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=refreshFromDefaults details=storedStatus=ready visible=true sessionID=95F7DCE3 status=transcribing energyCount=30
+14:38:09.438 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=handoffStageHeld details=stored=ready handoff=here sessionID=95F7DCE3 status=transcribing energyCount=30
+14:38:09.446 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=receivedDarwinTranscriptionReady details=
+14:38:09.446 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=handleTranscriptionReady details=sessionID=95F7DCE3 status=transcribing energyCount=30
+14:38:09.446 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=refreshFromDefaults details=storedStatus=ready visible=true sessionID=95F7DCE3 status=transcribing energyCount=30
+14:38:09.453 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=handoffStageHeld details=stored=ready handoff=here sessionID=95F7DCE3 status=transcribing energyCount=30
+14:38:09.453 INFO    [transcription] <KBD> polishHandoff step=claimed outcome=pending chars=63
+14:38:09.453 DEBUG   [keyboard] <KBD> diagnosticProbe component=PolishMemory instanceID=4 action=claimed details=mb=41
+14:38:09.453 DEBUG   [keyboard] <KBD> diagnosticProbe component=PolishMemory instanceID=4 action=beforePolish details=mb=41
+14:38:09.461 DEBUG   [keyboard] <KBD> diagnosticProbe component=PolishMemory instanceID=4 action=afterPolish details=mb=41
+14:38:09.461 DEBUG   [keyboard] <KBD> keyboardTextInserted
+14:38:09.476 DEBUG   [keyboard] <KBD> diagnosticProbe component=ToolbarView instanceID=3F99CC61 action=fullAccessBanner details=hasFullAccess=true banner=false controllerID=3F99CC61
+14:38:09.476 INFO    [dictation] <KBD> statusChanged from=transcribing to=idle source=keyboardState
+14:38:09.476 INFO    [keyboard] <KBD> overlayHidden status=idle
+14:38:09.484 DEBUG   [keyboard] <KBD> diagnosticProbe component=PolishMemory instanceID=4 action=finishedInserted details=mb=41
+14:38:09.484 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=dictationUndoArmed details=deleteCount=64 verified=64 truncated=false
+14:38:09.484 INFO    [audio] <APP> warmStateReleased idleSeconds=2 reason=bluetoothInput-handoff
+14:38:09.491 INFO    [audio] <APP> audioHapticsAllowance context=releaseWarmState-bluetoothInput-handoff allowed=true
+14:38:09.491 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=receivedDarwinStatusChanged details=
+14:38:09.491 INFO    [transcription] <APP> polishHandoff step=finished outcome=inserted chars=64
+14:38:09.491 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=refreshFromDefaults details=storedStatus=idle visible=true sessionID=none status=idle energyCount=0
+14:38:09.499 INFO    [dictation] <APP> statusChanged from=ready to=idle source=coordinator
+14:38:16.158 NOTICE  [keyboard] <KBD> hostReturn hostId=com.apple.mobilesafari outcome=tap-resolved hostPid=65052 arbiterSays=com.apple.mobilesafari@pid65052
+14:38:16.165 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=dictationUndoInvalidated details=reason=new-dictation
+14:38:16.165 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=startRecording details=sessionID=DD96D8CF status=idle energyCount=0
+14:38:16.173 DEBUG   [audio] <APP> engineDarwinStartReceived appState=2 engineRunning=false
+14:38:16.173 INFO    [keyboard] <KBD> keyboardMicTapped
+14:38:16.173 INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+14:38:16.173 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=markRequested details=sessionID=DD96D8CF status=idle energyCount=0
+14:38:16.179 WARNING [dictation] <APP> dictationDeferred reason=no engine running, appState=2
+14:38:16.195 INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+14:38:16.195 INFO    [keyboard] <KBD> overlayShown status=requested
+14:38:16.202 INFO    [keyboard] <KBD> overlayBodyEvaluated status=idle showsOverlay=true energyCount=0
+14:38:16.695 WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=524 status=requested
+14:38:16.695 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=fallbackOpenURL details=sessionID=DD96D8CF status=requested energyCount=0
+14:38:16.695 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=extensionURLFallback details=extensionContext.open returned false
+14:38:16.717 DEBUG   [keyboard] <APP> diagnosticProbe component=sourceApp instanceID=0 action=urlComponents details=host=dictate query=source=keyboard,hostId=com.apple.mobilesafari
+14:38:16.717 INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=false isEngineDead=true hasBeenActive=true
+14:38:16.725 INFO    [lifecycle] <APP> coldStartFlagSet active=true context=engine dead
+14:38:16.725 INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+14:38:16.725 INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
+14:38:16.733 INFO    [audio] <APP> audioSessionConfigured category=playAndRecord purpose=dictation microphone=bluetooth requestedInput=none route=MicrophoneBuiltIn
+14:38:16.733 INFO    [audio] <APP> audioHapticsAllowance context=configureAudioSession allowed=true
+14:38:16.733 WARNING [dictation] <APP> dictationDeferred reason=cold start deferred to didBecomeActive, appState=1
+14:38:16.733 NOTICE  [keyboard] <APP> hostReturn hostId=com.apple.mobilesafari outcome=no-scheme-known
+14:38:16.740 DEBUG   [lifecycle] <APP> appWillResignActive
+14:38:16.755 DEBUG   [keyboard] <APP> diagnosticProbe component=WindowShapeReader instanceID=swipeBack action=windowShapeReported details=size=402x874 radii=62,62,62,62 insets=62,0,34,0 scene=1
+14:38:17.158 DEBUG   [keyboard] <APP> diagnosticProbe component=ModelRecovery instanceID=app action=none details=trigger=foreground
+14:38:17.165 DEBUG   [audio] <APP> engineStateSnapshot engineRunning=false isRecording=false hasWhisperKit=true sessionConfigured=true allowsHaptics=true context=didBecomeActive
+14:38:17.173 INFO    [lifecycle] <APP> coldStartRetry keyboardStatus=requested
+14:38:17.173 INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+14:38:17.181 INFO    [dictation] <APP> dictationStarted fromURL=true appState=0 engineRunning=false
+14:38:17.181 DEBUG   [keyboard] <APP> diagnosticProbe component=UnifiedAudioEngine instanceID=microphone action=sessionTiming details=purpose=dictation categoryMs=2 activeMs=0 inputMs=0
+14:38:17.181 INFO    [audio] <APP> audioSessionConfigured category=playAndRecord purpose=dictation microphone=bluetooth requestedInput=BluetoothHFP route=MicrophoneBuiltIn
+14:38:17.181 INFO    [audio] <APP> audioHapticsAllowance context=configureAudioSession allowed=true
+14:38:17.188 DEBUG   [lifecycle] <APP> appDidBecomeActive
+14:38:17.525 DEBUG   [keyboard] <KBD> keyboardDidDisappear
+14:38:18.689 DEBUG   [keyboard] <APP> diagnosticProbe component=UnifiedAudioEngine instanceID=microphone action=requestedInputWait details=waitedMs=1504 ready=true route=BluetoothHFP available=MicrophoneBuiltIn,BluetoothHFP preferred=BluetoothHFP
+14:38:18.696 INFO    [audio] <APP> audioHapticsAllowance context=startEngine-startRecording allowed=true
+14:38:18.696 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=receivedDarwinStatusChanged details=
+14:38:18.696 INFO    [audio] <APP> audioEngineStarted
+14:38:18.697 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=refreshFromDefaults details=storedStatus=recording visible=true sessionID=DD96D8CF status=requested energyCount=0
+14:38:18.704 INFO    [audio] <APP> audioHapticsAllowance context=startRecording allowed=true
+14:38:18.704 INFO    [dictation] <KBD> statusChanged from=requested to=recording source=keyboardState
+14:38:18.704 INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+14:38:18.704 INFO    [keyboard] <KBD> overlayShown status=recording
+14:38:18.712 INFO    [audio] <APP> audioEngineStarted
+14:38:18.719 DEBUG   [keyboard] <APP> diagnosticProbe component=coldStart instanceID=0 action=assertionEnded details=reason=engine-started
+14:38:18.750 DEBUG   [keyboard] <APP> diagnosticProbe component=UnifiedAudioEngine instanceID=microphone action=microphoneLive details=attempt=1 engineMs=11 firstSamplesMs=72 samples=1366
+14:38:18.926 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=registerControllerDeallocation details=controllerID=3F99CC61 ownership=owned(3F99CC61) next=awaitingReclaim(3F99CC61) sessionID=DD96D8CF status=recording energyCount=30
+14:38:18.934 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=reclaimNudge details=ownership=awaitingReclaim(3F99CC61) mode=recording sessionID=DD96D8CF status=recording energyCount=30
+14:38:20.734 INFO    [model] <APP> modelLoadStateChanged from=ready to=loading reason=cold-start-load
+14:38:20.734 INFO    [lifecycle] <APP> appWhisperKitLoaded model=openai_whisper-small_216MB
+14:38:20.734 INFO    [model] <APP> modelLoadStateChanged from=loading to=ready reason=cold-start-success
+
+--- back on Automatic
+14:39:11.645 DEBUG   [keyboard] <KBD> diagnosticProbe component=PolishMemory instanceID=5 action=atRest30s details=mb=41
+14:39:12.515 NOTICE  [keyboard] <KBD> hostReturn hostId=com.apple.mobilesafari outcome=tap-resolved hostPid=65052 arbiterSays=com.apple.mobilesafari@pid65052
+14:39:12.515 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=startRecording details=sessionID=1428A44F status=idle energyCount=0
+14:39:12.515 INFO    [keyboard] <KBD> keyboardMicTapped
+14:39:12.523 DEBUG   [audio] <APP> engineDarwinStartReceived appState=2 engineRunning=true
+14:39:12.523 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=markRequested details=sessionID=1428A44F status=idle energyCount=0
+14:39:12.523 INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+14:39:12.531 INFO    [dictation] <APP> dictationStarted fromURL=false appState=2 engineRunning=true
+14:39:12.531 INFO    [audio] <APP> audioSessionConfigured category=playAndRecord purpose=dictation microphone=automatic requestedInput=none route=MicrophoneBuiltIn
+14:39:12.531 INFO    [audio] <APP> audioHapticsAllowance context=configureAudioSession allowed=true
+14:39:12.538 INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+14:39:12.538 INFO    [keyboard] <KBD> overlayShown status=requested
+14:39:12.538 INFO    [audio] <APP> audioEngineStarted
+14:39:12.546 INFO    [audio] <APP> audioHapticsAllowance context=startRecording allowed=true
+14:39:12.546 INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+14:39:12.554 INFO    [keyboard] <KBD> overlayBodyEvaluated status=idle showsOverlay=true energyCount=0
+14:39:12.554 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=receivedDarwinStatusChanged details=
+14:39:12.561 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=refreshFromDefaults details=storedStatus=recording visible=true sessionID=1428A44F status=requested energyCount=0
+14:39:12.561 INFO    [audio] <APP> audioEngineStarted
+14:39:12.577 INFO    [dictation] <KBD> statusChanged from=requested to=recording source=keyboardState
+14:39:12.577 INFO    [keyboard] <KBD> overlayShown status=recording
+14:39:16.295 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=requestStop details=sessionID=1428A44F status=recording energyCount=30
+14:39:16.310 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=receivedDarwinStatusChanged details=
+14:39:16.311 INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+14:39:16.311 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=refreshFromDefaults details=storedStatus=transcribing visible=true sessionID=1428A44F status=recording energyCount=30
+14:39:16.318 INFO    [dictation] <KBD> statusChanged from=recording to=transcribing source=keyboardState
+14:39:16.326 INFO    [keyboard] <KBD> overlayShown status=transcribing
+14:39:16.549 DEBUG   [audio] <APP> engineCollectResult sampleCount=64202 engineRunning=true
+14:39:16.550 WARNING [audio] <APP> audioInputMuteFailed context=collectSamples muted=true error=not yet implemented
+14:39:16.550 INFO    [audio] <APP> idleReleaseArmed option=tenMinutes timerSeconds=600 context=collectSamples
+14:39:16.557 DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=64202 injectedSamples=66463
+14:39:16.565 INFO    [transcription] <APP> transcriptionStarted model=openai_whisper-small_216MB
+14:39:16.565 DEBUG   [keyboard] <APP> diagnosticProbe component=TranscriptionService instanceID=audio action=transcribing details=audioSec=4.2
+14:39:16.572 DEBUG   [keyboard] <APP> diagnosticProbe component=TranscriptionService instanceID=languageResolution action=resolved details=mode=followKeyboard keyboard=fr engine=WK stt=fr sttEffective=yes
+14:39:19.056 DEBUG   [keyboard] <APP> diagnosticProbe component=WhisperKitEngine instanceID=transcribe action=segmentsReturned details=results=1 segments=1 chars=63 audioSec=4.15 sentSec=4.15 lastSegmentEndSec=3.96
+14:39:19.056 INFO    [transcription] <APP> transcriptionCompleted duration=2503ms words=11
+14:39:19.063 INFO    [transcription] <APP> transcriptionPerformance model=openai_whisper-small_216MB audioMs=4153 transcribeMs=2503 peakMB=0
+14:39:19.064 DEBUG   [keyboard] <APP> diagnosticProbe component=TranscriptionService instanceID=WhisperKit action=resources details=outcome=completed appState=background elapsedMs=2503 footprintMB=79 peakFootprintMB=141
+14:39:19.064 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=receivedDarwinStatusChanged details=
+14:39:19.064 INFO    [transcription] <APP> vocabularyApplied enabled=yes entries=0 replacements=0 chars=63
+14:39:19.071 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=refreshFromDefaults details=storedStatus=ready visible=true sessionID=1428A44F status=transcribing energyCount=30
+14:39:19.071 DEBUG   [keyboard] <APP> diagnosticProbe component=SpokenNumbers instanceID=dictation action=unchanged details=lang=fr chars=63->63
+14:39:19.071 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=handoffStageHeld details=stored=ready handoff=here sessionID=1428A44F status=transcribing energyCount=30
+14:39:19.079 INFO    [transcription] <APP> polishHandoff step=handedOff outcome=raw chars=63
+14:39:19.079 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=receivedDarwinTranscriptionReady details=
+14:39:19.079 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=handleTranscriptionReady details=sessionID=1428A44F status=transcribing energyCount=30
+14:39:19.086 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=refreshFromDefaults details=storedStatus=ready visible=true sessionID=1428A44F status=transcribing energyCount=30
+14:39:19.086 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=handoffStageHeld details=stored=ready handoff=here sessionID=1428A44F status=transcribing energyCount=30
+14:39:19.086 INFO    [transcription] <KBD> polishHandoff step=claimed outcome=pending chars=63
+14:39:19.086 DEBUG   [keyboard] <KBD> diagnosticProbe component=PolishMemory instanceID=6 action=claimed details=mb=41
+14:39:19.094 DEBUG   [keyboard] <KBD> diagnosticProbe component=PolishMemory instanceID=6 action=beforePolish details=mb=41
+14:39:19.094 DEBUG   [keyboard] <KBD> diagnosticProbe component=PolishMemory instanceID=6 action=afterPolish details=mb=41
+14:39:19.094 DEBUG   [keyboard] <KBD> keyboardTextInserted
+14:39:19.109 INFO    [transcription] <APP> polishHandoff step=finished outcome=inserted chars=64
+14:39:19.117 DEBUG   [keyboard] <KBD> diagnosticProbe component=ToolbarView instanceID=03A9A8E8 action=fullAccessBanner details=hasFullAccess=true banner=false controllerID=03A9A8E8
+14:39:19.117 INFO    [dictation] <APP> statusChanged from=ready to=idle source=coordinator
+14:39:19.117 INFO    [dictation] <KBD> statusChanged from=transcribing to=idle source=keyboardState
+14:39:19.117 INFO    [keyboard] <KBD> overlayHidden status=idle
+14:39:19.125 DEBUG   [keyboard] <KBD> diagnosticProbe component=PolishMemory instanceID=6 action=finishedInserted details=mb=41
+14:39:19.125 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=dictationUndoArmed details=deleteCount=64 verified=64 truncated=false
+14:39:19.125 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=receivedDarwinStatusChanged details=
+14:39:19.125 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=refreshFromDefaults details=storedStatus=idle visible=true sessionID=none status=idle energyCount=0
+14:39:26.209 NOTICE  [keyboard] <KBD> hostReturn hostId=com.apple.mobilesafari outcome=tap-resolved hostPid=65052 arbiterSays=com.apple.mobilesafari@pid65052
+14:39:26.217 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=dictationUndoInvalidated details=reason=new-dictation
+14:39:26.217 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=startRecording details=sessionID=93DC8D17 status=idle energyCount=0
+14:39:26.217 DEBUG   [audio] <APP> engineDarwinStartReceived appState=2 engineRunning=true
+14:39:26.225 INFO    [keyboard] <KBD> keyboardMicTapped
+14:39:26.225 INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+14:39:26.225 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=markRequested details=sessionID=93DC8D17 status=idle energyCount=0
+14:39:26.225 INFO    [dictation] <APP> dictationStarted fromURL=false appState=2 engineRunning=true
+14:39:26.232 INFO    [audio] <APP> audioSessionConfigured category=playAndRecord purpose=dictation microphone=automatic requestedInput=none route=MicrophoneBuiltIn
+14:39:26.232 INFO    [audio] <APP> audioHapticsAllowance context=configureAudioSession allowed=true
+14:39:26.240 INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+14:39:26.240 INFO    [audio] <APP> audioEngineStarted
+14:39:26.240 INFO    [keyboard] <KBD> overlayShown status=requested
+14:39:26.248 INFO    [audio] <APP> audioHapticsAllowance context=startRecording allowed=true
+14:39:26.248 INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+14:39:26.255 INFO    [keyboard] <KBD> overlayBodyEvaluated status=idle showsOverlay=true energyCount=0
+14:39:26.263 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=receivedDarwinStatusChanged details=
+14:39:26.263 INFO    [audio] <APP> audioEngineStarted
+14:39:26.263 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=refreshFromDefaults details=storedStatus=recording visible=true sessionID=93DC8D17 status=requested energyCount=0
+14:39:26.278 INFO    [dictation] <KBD> statusChanged from=requested to=recording source=keyboardState
+14:39:26.278 INFO    [keyboard] <KBD> overlayShown status=recording
+14:39:29.992 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=requestStop details=sessionID=93DC8D17 status=recording energyCount=30
+14:39:30.007 INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+14:39:30.007 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=receivedDarwinStatusChanged details=
+14:39:30.013 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=refreshFromDefaults details=storedStatus=transcribing visible=true sessionID=93DC8D17 status=recording energyCount=30
+14:39:30.021 INFO    [dictation] <KBD> statusChanged from=recording to=transcribing source=keyboardState
+14:39:30.021 INFO    [keyboard] <KBD> overlayShown status=transcribing
+14:39:30.279 DEBUG   [audio] <APP> engineCollectResult sampleCount=65568 engineRunning=true
+14:39:30.287 WARNING [audio] <APP> audioInputMuteFailed context=collectSamples muted=true error=not yet implemented
+14:39:30.287 INFO    [audio] <APP> idleReleaseArmed option=tenMinutes timerSeconds=600 context=collectSamples
+14:39:30.287 DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=65568 injectedSamples=66463
+14:39:30.295 INFO    [transcription] <APP> transcriptionStarted model=openai_whisper-small_216MB
+14:39:30.300 DEBUG   [keyboard] <APP> diagnosticProbe component=TranscriptionService instanceID=audio action=transcribing details=audioSec=4.2
+14:39:30.300 DEBUG   [keyboard] <APP> diagnosticProbe component=TranscriptionService instanceID=languageResolution action=resolved details=mode=followKeyboard keyboard=fr engine=WK stt=fr sttEffective=yes
+14:39:32.791 DEBUG   [keyboard] <APP> diagnosticProbe component=WhisperKitEngine instanceID=transcribe action=segmentsReturned details=results=1 segments=1 chars=63 audioSec=4.15 sentSec=4.15 lastSegmentEndSec=3.96
+14:39:32.793 INFO    [transcription] <APP> transcriptionCompleted duration=2505ms words=11
+14:39:32.800 INFO    [transcription] <APP> transcriptionPerformance model=openai_whisper-small_216MB audioMs=4153 transcribeMs=2505 peakMB=0
+14:39:32.801 DEBUG   [keyboard] <APP> diagnosticProbe component=TranscriptionService instanceID=WhisperKit action=resources details=outcome=completed appState=background elapsedMs=2505 footprintMB=78 peakFootprintMB=141
+14:39:32.801 INFO    [transcription] <APP> vocabularyApplied enabled=yes entries=0 replacements=0 chars=63
+14:39:32.801 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=receivedDarwinStatusChanged details=
+14:39:32.808 DEBUG   [keyboard] <APP> diagnosticProbe component=SpokenNumbers instanceID=dictation action=unchanged details=lang=fr chars=63->63
+14:39:32.808 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=refreshFromDefaults details=storedStatus=ready visible=true sessionID=93DC8D17 status=transcribing energyCount=30
+14:39:32.808 INFO    [transcription] <APP> polishHandoff step=handedOff outcome=raw chars=63
+14:39:32.816 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=handoffStageHeld details=stored=ready handoff=here sessionID=93DC8D17 status=transcribing energyCount=30
+14:39:32.816 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=receivedDarwinTranscriptionReady details=
+14:39:32.816 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=handleTranscriptionReady details=sessionID=93DC8D17 status=transcribing energyCount=30
+14:39:32.823 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=refreshFromDefaults details=storedStatus=ready visible=true sessionID=93DC8D17 status=transcribing energyCount=30
+14:39:32.823 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=handoffStageHeld details=stored=ready handoff=here sessionID=93DC8D17 status=transcribing energyCount=30
+14:39:32.823 INFO    [transcription] <KBD> polishHandoff step=claimed outcome=pending chars=63
+14:39:32.831 DEBUG   [keyboard] <KBD> diagnosticProbe component=PolishMemory instanceID=7 action=claimed details=mb=41
+14:39:32.831 DEBUG   [keyboard] <KBD> diagnosticProbe component=PolishMemory instanceID=7 action=beforePolish details=mb=41
+14:39:32.831 DEBUG   [keyboard] <KBD> diagnosticProbe component=PolishMemory instanceID=7 action=afterPolish details=mb=41
+14:39:32.839 DEBUG   [keyboard] <KBD> keyboardTextInserted
+14:39:32.846 INFO    [transcription] <APP> polishHandoff step=finished outcome=inserted chars=64
+14:39:32.854 DEBUG   [keyboard] <KBD> diagnosticProbe component=ToolbarView instanceID=03A9A8E8 action=fullAccessBanner details=hasFullAccess=true banner=false controllerID=03A9A8E8
+14:39:32.854 INFO    [dictation] <APP> statusChanged from=ready to=idle source=coordinator
+14:39:32.854 INFO    [dictation] <KBD> statusChanged from=transcribing to=idle source=keyboardState
+14:39:32.861 INFO    [keyboard] <KBD> overlayHidden status=idle
+14:39:32.861 DEBUG   [keyboard] <KBD> diagnosticProbe component=PolishMemory instanceID=7 action=finishedInserted details=mb=41
+14:39:32.861 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=dictationUndoArmed details=deleteCount=64 verified=64 truncated=false
+14:39:32.861 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=receivedDarwinStatusChanged details=
+14:39:32.869 DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=BA98D030 action=refreshFromDefaults details=storedStatus=idle visible=true sessionID=none status=idle energyCount=0
