@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+# Fake gh. State in $GH_STATE, `git` only on the local bare origin. Any command that is
+# not listed here exits 99.
+import json, os, subprocess, sys
+S = os.environ["GH_STATE"]; BARE = os.environ["BARE"]
+A = sys.argv[1:]
+URL = "https://github.example/pr/900"
+IOS = "iOS (build + DictusCore + App Tests)"
+def log(m): open(S + "/calls.log", "a").write(m + "\n")
+log("gh " + " ".join(a if len(a) < 90 else a[:60].replace("\n", " ") + "..." for a in A))
+def load(): return json.load(open(S + "/state.json"))
+def save(d): json.dump(d, open(S + "/state.json", "w"), indent=1)
+def git(*a): return subprocess.run(["git", "-C", BARE, *a], check=True, capture_output=True, text=True).stdout.strip()
+def die(code, m): print(m, file=sys.stderr); sys.exit(code)
+def unexpected(): log("UNEXPECTED"); die(99, "fake gh: unexpected command: " + " ".join(A))
+def opt(n): return A[A.index(n) + 1] if n in A else None
+def jq(data):
+    r = subprocess.run(["/usr/bin/jq", "-r", opt("--jq")], input=json.dumps(data), text=True, capture_output=True)
+    if r.returncode: die(1, r.stderr)
+    sys.stdout.write(r.stdout)
+def add_run(d, action):
+    pr = d["pr"]; ready = action == "ready_for_review"
+    new = {"id": 1000 + len(d["runs"]) + 1, "action": action, "event": "pull_request", "head_branch": pr["head"],
+           "head_sha": pr["sha"], "path": ".github/workflows/ci.yml",
+           "hidden": int(os.environ.get("READY_HIDDEN" if ready else "OPENED_HIDDEN", 0)),
+           "polls": int(os.environ.get("READY_POLLS", 1)) if ready else 0,
+           "ios": os.environ.get("READY_IOS", "success") if ready else "failure"}
+    if ready: new["run_conclusion"] = os.environ.get("READY_RUN") or new["ios"]
+    else: new["run_conclusion"] = "failure"
+    d["runs"].append(new)
+def view(r):
+    done = r["polls"] <= 0
+    return dict(r, status="completed" if done else "in_progress", conclusion=r["run_conclusion"] if done else None)
+def jobs(r):
+    done = r["polls"] <= 0
+    out = [{"name": "SwiftLint", "head_sha": r["head_sha"], "status": "completed", "conclusion": "success", "steps": []}]
+    if r["ios"] != "missing":
+        steps = [{"name": "Guard: iOS job not run on this push", "conclusion": "failure"}] if r["ios"] == "failure" else []
+        out.append({"name": IOS, "head_sha": r["head_sha"], "status": "completed" if done else "in_progress",
+                    "conclusion": r["ios"] if done else None, "steps": steps})
+    return out
+d = load(); pr = d["pr"]
+if A[:2] == ["pr", "list"] and opt("--base") == "main" and opt("--state") == "open" and opt("--jq"):
+    rows = list(d.get("forks", []))
+    if pr and pr["state"] == "OPEN" and pr["head"] == opt("--head"):
+        rows.append({"url": URL, "headRefOid": pr["sha"], "isDraft": pr["draft"], "isCrossRepository": False})
+    jq(rows)
+elif A[:2] == ["pr", "create"] and opt("--base") == "main":
+    head = opt("--head")
+    if pr and pr["state"] == "OPEN":
+        die(1, f'a pull request for branch "{head}" into branch "main" already exists:\n{URL}')
+    pr = d["pr"] = {"head": head, "sha": git("rev-parse", "refs/heads/" + head), "draft": "--draft" in A, "state": "OPEN"}
+    add_run(d, "opened")
+    if os.environ.get("HAND_TOGGLE"): log("(someone toggles draft/ready by hand)"); add_run(d, "ready_for_review")
+    save(d); print(URL)
+elif A[:3] == ["pr", "ready", URL] and A[3:] in ([], ["--undo"]):
+    undo = bool(A[3:])
+    if undo == pr["draft"]: print("already in that state", file=sys.stderr)
+    else:
+        pr["draft"] = undo
+        if not undo: add_run(d, "ready_for_review")
+        save(d); print("converted to draft" if undo else "marked as ready for review", file=sys.stderr)
+elif A == ["pr", "checks", URL, "--watch"]:
+    r = [r for r in d["runs"] if not r["hidden"]][-1]
+    r["polls"] = 0; bad = False
+    for j in jobs(r):
+        c = j["conclusion"]; print(f'{j["name"]}\t{"pass" if c == "success" else "fail"}\trun {r["id"]} ({r["action"]})')
+        bad |= c == "failure"      # a cancelled job reads "fail", yet the command exits 0
+    sys.exit(1 if bad else 0)
+elif A[:3] == ["pr", "merge", URL] and set(A[3:]) - {opt("--match-head-commit")} <= {"--merge", "--admin", "--delete-branch", "--match-head-commit"}:
+    if pr["draft"]: die(1, "Pull Request is still a draft")
+    if opt("--match-head-commit") not in (None, pr["sha"]): die(1, "Head branch was modified")
+    if os.environ.get("REFUSE_MERGE"): die(1, "At least 1 approving review is required (fake refusal)")
+    tree = git("merge-tree", "--write-tree", "refs/heads/main", pr["sha"])
+    c = git("commit-tree", tree, "-p", "refs/heads/main", "-p", pr["sha"], "-m", "Merge " + pr["head"])
+    git("update-ref", "refs/heads/main", c); git("update-ref", "-d", "refs/heads/" + pr["head"])
+    pr["state"] = "MERGED"; save(d); log("MERGED " + pr["sha"])
+elif A[:2] == ["release", "create"]:
+    log("RELEASED " + A[2])
+elif A[0:1] == ["api"] and len(A) == 4 and A[2] == "--jq":
+    p = A[1].replace("{owner}/{repo}", "getdictus/dictus-ios").replace("repos/getdictus/dictus-ios/actions/", "")
+    if p.startswith("workflows/ci.yml/runs?event=pull_request&head_sha="):
+        sha = p.split("head_sha=")[1].split("&")[0]
+        out = [view(r) for r in reversed(d["runs"]) if not r["hidden"] and r["head_sha"] == sha]
+        for r in d["runs"]: r["hidden"] = max(0, r["hidden"] - 1)
+        save(d); jq({"workflow_runs": out})
+    elif p.startswith("runs/") and p.endswith("/jobs?per_page=100"):
+        jq({"jobs": jobs(next(r for r in d["runs"] if str(r["id"]) == p.split("/")[1]))})
+    elif p.startswith("runs/") and p[5:].isdigit():
+        r = next(r for r in d["runs"] if str(r["id"]) == p[5:])
+        out = view(r); r["polls"] = max(0, r["polls"] - 1); save(d); jq(out)
+    else: unexpected()
+else: unexpected()

@@ -1,0 +1,57 @@
+######## before / a. first opening
+origin = WORK/work/before-a/origin.git
+gh     = WORK/bench/bin/gh
+$ scripts/promote-to-appstore.sh 7
+→ build      : 7  (tag build/7)
+→ commit     : d0147be2bfadc4c39ca29941fc095ff352bbd367
+→ version    : 1.1  -> will tag v1.1 + GitHub Release
+→ PR         : release/1.1 -> main (admin merge after CI)
+Proceed with the App Store promotion of build 7? [y/N] To WORK/work/before-a/origin.git
+ * [new branch]      release/1.1 -> release/1.1
+PR: https://github.example/pr/900
+Waiting for required checks (SwiftLint + iOS (build + DictusCore + App Tests))…
+SwiftLint	pass	run 1001 (opened)
+iOS (build + DictusCore + App Tests)	fail	run 1001 (opened)
+--- exit code: 1
+--- calls to the fake gh:
+gh pr create --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `d0147be2bfadc...
+gh pr checks https://github.example/pr/900 --watch
+=== OK: expected unmerged, got unmerged; exit 1; tag v1.1: no; back-merge: no
+
+######## before / b. just after ready, the red check of the opened run is still the newest
+origin = WORK/work/before-b/origin.git
+gh     = WORK/bench/bin/gh
+$ scripts/promote-to-appstore.sh 7
+→ build      : 7  (tag build/7)
+→ commit     : d0147be2bfadc4c39ca29941fc095ff352bbd367
+→ version    : 1.1  -> will tag v1.1 + GitHub Release
+→ PR         : release/1.1 -> main (admin merge after CI)
+Proceed with the App Store promotion of build 7? [y/N] To WORK/work/before-b/origin.git
+ * [new branch]      release/1.1 -> release/1.1
+PR: https://github.example/pr/900
+Waiting for required checks (SwiftLint + iOS (build + DictusCore + App Tests))…
+SwiftLint	pass	run 1001 (opened)
+iOS (build + DictusCore + App Tests)	fail	run 1001 (opened)
+--- exit code: 1
+--- calls to the fake gh:
+gh pr create --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `d0147be2bfadc...
+(someone toggles draft/ready by hand)
+gh pr checks https://github.example/pr/900 --watch
+=== OK: expected unmerged, got unmerged; exit 1; tag v1.1: no; back-merge: no
+
+######## before / c. release PR already open (ready, with only the red opened run)
+origin = WORK/work/before-c/origin.git
+gh     = WORK/bench/bin/gh
+$ scripts/promote-to-appstore.sh 7
+→ build      : 7  (tag build/7)
+→ commit     : d0147be2bfadc4c39ca29941fc095ff352bbd367
+→ version    : 1.1  -> will tag v1.1 + GitHub Release
+→ PR         : release/1.1 -> main (admin merge after CI)
+Proceed with the App Store promotion of build 7? [y/N] Everything up-to-date
+a pull request for branch "release/1.1" into branch "main" already exists:
+https://github.example/pr/900
+--- exit code: 1
+--- calls to the fake gh:
+gh pr create --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `d0147be2bfadc...
+=== OK: expected unmerged, got unmerged; exit 1; tag v1.1: no; back-merge: no
+
