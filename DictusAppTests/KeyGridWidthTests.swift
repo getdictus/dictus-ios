@@ -1,4 +1,5 @@
 // DictusAppTests/KeyGridWidthTests.swift
+import UIKit.UIGestureRecognizerSubclass
 import XCTest
 import DictusCore
 
@@ -893,6 +894,7 @@ final class KeyGridWidthTests: XCTestCase {
                 case "⇪": return KeyDefinition(type: .caps)
                 case "⇧": return KeyDefinition(type: .shift)
                 case "⏎": return KeyDefinition(type: .returnkey(name: ""))
+                case "⌫": return KeyDefinition(type: .backspace)
                 default: return KeyDefinition(type: .input(key: String(key), alternate: nil))
                 }
             }
@@ -937,6 +939,316 @@ final class KeyGridWidthTests: XCTestCase {
     }
 }
 
+// MARK: - A key held while the keyboard docks or floats (#1394)
+
+extension KeyGridWidthTests {
+    /// The rows of the 11" iPad and those of its floating keyboard, where the same place in the
+    /// rows is not the same key: « t » is the sixth key of row 1 docked, the fifth floating.
+    private static let dockedKeys = ["⇥azertyuiop⌫", "⇪qsdfghjklm⏎", "⇧wxcvbn;:⇧", "123"]
+    private static let floatingKeys = ["azertyuiop", "qsdfghjklm", "⇧wxcvbn⌫", "123"]
+
+    private enum Pose: CaseIterable {
+        case docked, floating
+
+        var width: CGFloat { self == .docked ? 820 : 320 }
+        var keys: [String] { self == .docked ? dockedKeys : floatingKeys }
+        var other: Pose { self == .docked ? .floating : .docked }
+    }
+
+    /// Case 1 of the issue. The finger does not move, and lifts after the swap: a key typed then
+    /// goes to autocorrect with a point read on the rows that are gone.
+    func testALiftAfterTheSwapSendsNoPointOfTheOldRows() throws {
+        for pose in Pose.allCases {
+            let press = try holding("t", in: pose)
+            try swapRows(of: press, to: pose.other)
+            press.keyboard.touchesEnded([press.finger], with: nil)
+            assertEachTapIsOnItsKey(press.typed, "\(pose) to \(pose.other)")
+            XCTAssertEqual(press.typed.letters, [], "\(pose) to \(pose.other)")
+            try assertEveryKeyTypes(press, in: pose.other)
+        }
+    }
+
+    /// Case 2 of the issue. After the swap the finger moves on the key now at the old place in the
+    /// rows, and lifts there: that key is another one, and the old one must not be typed.
+    func testAMoveAfterTheSwapDoesNotKeepTheOldKey() throws {
+        for pose in Pose.allCases {
+            let press = try holding("t", in: pose)
+            let place = try path(of: "t", in: pose)
+            try swapRows(of: press, to: pose.other)
+            let now = Array(pose.other.keys[place.section])[place.item]
+            XCTAssertNotEqual(now, "t", "the same key is there, so this test proves nothing")
+            press.finger.point = try middle(of: place, in: press.keys)
+            press.keyboard.touchesMoved([press.finger], with: nil)
+            press.finger.point.x += 1
+            press.keyboard.touchesMoved([press.finger], with: nil)
+            press.keyboard.touchesEnded([press.finger], with: nil)
+            XCTAssertFalse(press.typed.letters.contains("t"), "\(pose) to \(pose.other): typed « t » from « \(now) »")
+            XCTAssertEqual(press.typed.letters, [], "\(pose) to \(pose.other)")
+            try assertEveryKeyTypes(press, in: pose.other)
+        }
+    }
+
+    /// The held key's place in the rows is gone: « p » is the eleventh key docked, and the
+    /// floating row has ten.
+    func testAPlaceThatIsGoneTypesNothing() throws {
+        for moves in [false, true] {
+            let press = try holding("p", in: .docked)
+            try swapRows(of: press, to: .floating)
+            if moves {
+                press.finger.point = CGPoint(x: 300, y: press.finger.point.y)
+                press.keyboard.touchesMoved([press.finger], with: nil)
+            }
+            press.keyboard.touchesEnded([press.finger], with: nil)
+            XCTAssertEqual(press.typed.letters, [], "moves: \(moves)")
+            try assertEveryKeyTypes(press, in: .floating)
+        }
+    }
+
+    /// No key of the new rows is drawn pressed.
+    func testNoKeyStaysPressedAfterTheSwap() throws {
+        for pose in Pose.allCases {
+            let press = try holding("t", in: pose)
+            try swapRows(of: press, to: pose.other)
+            let pressed = press.keys.visibleCells.compactMap { ($0 as? GiellaKeyboardView.KeyCell)?.keyView }.filter(\.active)
+            XCTAssertEqual(pressed.count, 0, "\(pose) to \(pose.other)")
+        }
+    }
+
+    /// « , ? » held, flicked down or not, while the rows change, even for rows with the same key
+    /// at the same place: neither symbol is typed. Without a change, each is.
+    func testAHeldTwoSymbolKeyTypesNothingAfterTheSwap() throws {
+        let comma = KeyDefinition(type: .input(key: ",", alternate: "?"))
+        func rows(_ letters: String) -> KeyboardDefinition.Layout {
+            let rows = [page([letters])[0] + [comma]]
+            return KeyboardDefinition.Layout(normal: rows, shifted: rows, symbols1: rows, symbols2: rows)
+        }
+        for pose in Pose.allCases {
+            for floating in ["az", "azer"] {
+                for (down, symbol) in [(40.0, "?"), (4, ",")] {
+                    for swaps in [false, true] {
+                        let press = try keyboard(in: pose, floating: rows(floating), docked: rows("az"))
+                        let item = pose == .docked ? 2 : floating.count
+                        press.finger.point = try middle(of: IndexPath(item: item, section: 0), in: press.keys)
+                        press.finger.point.y = 60
+                        land(press.finger, on: press.keyboard)
+                        press.finger.point.y += down
+                        press.keyboard.touchesMoved([press.finger], with: nil)
+                        if swaps { try setWidth(pose.other.width, of: press) }
+                        press.keyboard.touchesEnded([press.finger], with: nil)
+                        XCTAssertEqual(press.typed.letters, swaps ? [] : [symbol],
+                                       "from \(pose), floating « \(floating) », \(down) pt down, swaps: \(swaps)")
+                    }
+                }
+            }
+        }
+    }
+
+    /// Backspace held while the rows change: the finger's new place is not a slide, which would
+    /// delete words, nothing is deleted once it has lifted, and the next hold repeats again.
+    func testAHeldBackspaceStopsWithItsFinger() throws {
+        for pose in Pose.allCases {
+            let press = try holding("⌫", in: pose)
+            XCTAssertEqual(press.typed.letters, ["⌫"])
+            wait(0.75)
+            XCTAssertGreaterThan(press.typed.repeats, 0, "the hold repeats")
+            try swapRows(of: press, to: pose.other)
+            press.finger.point = CGPoint(x: 100, y: press.finger.point.y)
+            press.keyboard.touchesMoved([press.finger], with: nil)
+            XCTAssertEqual(press.typed.deleteSlides, 0, "\(pose) to \(pose.other): read as a slide")
+            press.keyboard.touchesEnded([press.finger], with: nil)
+            let lifted = press.typed.repeats
+            wait(0.75)
+            XCTAssertEqual(press.typed.repeats, lifted, "\(pose) to \(pose.other): repeats after the lift")
+            XCTAssertNil(press.keyboard.keyRepeatTimer)
+            XCTAssertEqual(press.typed.letters, ["⌫"])
+
+            let next = FixedTouch(at: try middle(of: path(of: "⌫", in: pose.other), in: press.keys))
+            land(next, on: press.keyboard)
+            wait(0.75)
+            press.keyboard.touchesEnded([next], with: nil)
+            XCTAssertGreaterThan(press.typed.repeats, lifted, "\(pose) to \(pose.other): the next hold repeats")
+        }
+    }
+
+    /// An accent menu open while the rows change closes, and its finger types nothing.
+    func testAnAccentMenuOpenDuringTheSwapTypesNothing() throws {
+        for pose in Pose.allCases {
+            let press = try holding("e", in: pose)
+            press.keyboard.touchesFoundLongpress(FixedHold(at: press.finger.point))
+            try swapRows(of: press, to: pose.other)
+            press.keyboard.touchesMoved([press.finger], with: nil)
+            press.keyboard.touchesEnded([press.finger], with: nil)
+            XCTAssertEqual(press.typed.letters, [], "\(pose) to \(pose.other)")
+            wait(0.1)
+            XCTAssertTrue(press.keyboard.overlays.isEmpty, "\(pose) to \(pose.other): the menu is still up")
+            try assertEveryKeyTypes(press, in: pose.other)
+        }
+    }
+
+    /// The rows change before the hold is long enough: UIKit's own timer opens no menu on the key
+    /// now under the finger. Without a change, it does.
+    func testAHoldStillBeingTimedOpensNoMenuAfterTheSwap() throws {
+        for pose in Pose.allCases {
+            for swaps in [false, true] {
+                let press = try holding("e", in: pose)
+                press.keyboard.longpressGestureRecognizer.touchesBegan([press.finger], with: UIEvent())
+                if swaps {
+                    try swapRows(of: press, to: pose.other)
+                    press.finger.point = try middle(of: path(of: "e", in: pose.other), in: press.keys)
+                }
+                wait(0.75)
+                press.keyboard.touchesEnded([press.finger], with: nil)
+                let accent = pose == .docked ? "é" : "e"
+                XCTAssertEqual(press.typed.letters, swaps ? [] : [accent], "from \(pose), swaps: \(swaps)")
+                XCTAssertEqual(press.keyboard.longpressGestureRecognizer.state == .began, !swaps, "from \(pose), swaps: \(swaps)")
+            }
+        }
+    }
+
+    /// Two fingers landed in turn, which typed the first one's key: after the swap, neither types
+    /// anything more.
+    func testTwoFingersHeldThroughTheSwapTypeNothingMore() throws {
+        let press = try holding("t", in: .docked)
+        let other = FixedTouch(at: try middle(of: path(of: "p", in: .docked), in: press.keys))
+        press.keyboard.touchesBegan([other], with: nil)
+        XCTAssertEqual(press.typed.letters, ["t"])
+        try swapRows(of: press, to: .floating)
+        for finger in [press.finger, other] {
+            finger.point.x = 100
+            press.keyboard.touchesMoved([finger], with: nil)
+            press.keyboard.touchesEnded([finger], with: nil)
+        }
+        XCTAssertEqual(press.typed.letters, ["t"])
+        try assertEveryKeyTypes(press, in: .floating)
+    }
+
+    /// The width goes to 0 and back, or changes, and the rows stay: the press is as it was. Its
+    /// point, its key through a small drift, its slide to another key, and its repeat.
+    func testAPressWithoutASwapIsUnchanged() throws {
+        for (model, pose, width) in [
+            ("iPad16,3", Pose.docked, 820.0), ("iPad16,3", .docked, 1180), ("iPad16,3", .floating, 320),
+            ("iPhone18,3", .floating, 320), ("iPhone18,3", .floating, 820)
+        ] {
+            let place = try path(of: "t", in: pose)
+            func check(types letter: String, _ move: (Press) throws -> Void) throws {
+                let press = try holding("t", in: pose, model: model)
+                try setWidth(width, of: press)
+                try move(press)
+                press.keyboard.touchesEnded([press.finger], with: nil)
+                XCTAssertEqual(press.typed.letters, [letter], "\(model), \(pose), \(width) pt")
+                XCTAssertEqual(press.keyboard.lastTriggerPoint, press.finger.point, "\(model), \(pose), \(width) pt")
+            }
+            try check(types: "t") { _ in }
+            // Past the border by less than the cushion: the key stays, with the point it landed at.
+            let drift = try holding("t", in: pose, model: model)
+            let landed = drift.finger.point
+            try setWidth(width, of: drift)
+            let frame = try XCTUnwrap(drift.keys.layoutAttributesForItem(at: place)?.frame)
+            drift.finger.point = CGPoint(x: frame.maxX + 5, y: frame.midY)
+            drift.keyboard.touchesMoved([drift.finger], with: nil)
+            drift.keyboard.touchesEnded([drift.finger], with: nil)
+            XCTAssertEqual(drift.typed.letters, ["t"], "\(model), \(pose), \(width) pt")
+            XCTAssertEqual(drift.keyboard.lastTriggerPoint, landed, "\(model), \(pose), \(width) pt")
+            // Two keys further.
+            try check(types: "u") { press in
+                press.finger.point = try self.middle(of: IndexPath(item: place.item + 2, section: 0), in: press.keys)
+                press.keyboard.touchesMoved([press.finger], with: nil)
+            }
+
+            let delete = try holding("⌫", in: pose, model: model)
+            try setWidth(width, of: delete)
+            wait(0.75)
+            XCTAssertGreaterThan(delete.typed.repeats, 0, "\(model), \(pose), \(width) pt: the hold repeats")
+            delete.keyboard.touchesEnded([delete.finger], with: nil)
+        }
+    }
+
+    // MARK: Helpers
+
+    /// A finger down on `key` in `pose`.
+    private func holding(_ key: Character, in pose: Pose, model: String = "iPad16,3") throws -> Press {
+        let press = try keyboard(in: pose, model: model, floating: layout(Self.floatingKeys), docked: layout(Self.dockedKeys))
+        press.finger.point = try middle(of: path(of: key, in: pose), in: press.keys)
+        land(press.finger, on: press.keyboard)
+        return press
+    }
+
+    private func keyboard(
+        in pose: Pose, model: String = "iPad16,3", floating: KeyboardDefinition.Layout, docked: KeyboardDefinition.Layout
+    ) throws -> Press {
+        try useDevice(model)
+        let typed = TypedKeys()
+        let definition = KeyboardDefinition(
+            name: "Test", locale: "fr", spaceName: "", returnName: "", longPress: ["e": ["é", "è"]],
+            layout: floating, padLayout: docked)
+        let keyboard = GiellaKeyboardView(definition: definition, theme: Theme.current(for: .current))
+        keyboard.delegate = typed
+        typed.keyboard = keyboard
+        let window = try show(keyboard, size: CGSize(width: pose.width, height: 284))
+        addTeardownBlock { @MainActor in window.isHidden = true }
+        keyboard.update()
+        nextMainQueueTurn()
+        keyboard.layoutIfNeeded()
+        let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
+        return Press(keyboard: keyboard, typed: typed, finger: FixedTouch(at: .zero), keys: keys)
+    }
+
+    /// Docks or floats the keyboard under the finger.
+    private func swapRows(of press: Press, to pose: Pose) throws {
+        try setWidth(pose.width, of: press)
+        XCTAssertEqual((0..<press.keys.numberOfSections).map { press.keys.numberOfItems(inSection: $0) }, pose.keys.map(\.count),
+                       "the rows did not change, so this test proves nothing")
+    }
+
+    /// Takes the width through 0, as iPadOS does.
+    private func setWidth(_ width: CGFloat, of press: Press) throws {
+        press.keyboard.bounds.size.width = 0
+        press.keyboard.layoutIfNeeded()
+        press.keyboard.bounds.size.width = width
+        press.keyboard.layoutIfNeeded()
+        nextMainQueueTurn()
+        press.keys.layoutIfNeeded()
+    }
+
+    private func path(of key: Character, in pose: Pose) throws -> IndexPath {
+        let section = try XCTUnwrap(pose.keys.firstIndex { $0.contains(key) })
+        return IndexPath(item: try XCTUnwrap(Array(pose.keys[section]).firstIndex(of: key)), section: section)
+    }
+
+    private func middle(of path: IndexPath, in keys: UICollectionView) throws -> CGPoint {
+        let frame = try XCTUnwrap(keys.layoutAttributesForItem(at: path)?.frame)
+        return CGPoint(x: frame.midX, y: frame.midY)
+    }
+
+    /// Autocorrect weighs the letters around the point a key was typed at: the nearest is the key.
+    private func assertEachTapIsOnItsKey(_ typed: TypedKeys, _ message: String, line: UInt = #line) {
+        for tap in typed.taps {
+            XCTAssertEqual(tap.nearest, tap.letter, "\(message): « \(tap.letter) » sent with a point of « \(tap.nearest) »", line: line)
+        }
+    }
+
+    /// Nothing is left of the press: a tap on each letter types it, once, at its own point.
+    private func assertEveryKeyTypes(_ press: Press, in pose: Pose, line: UInt = #line) throws {
+        press.typed.taps = []
+        for letter in "azertyuiopqsdfghjklmwxcvbn" {
+            press.typed.letters = []
+            let tap = FixedTouch(at: try middle(of: path(of: letter, in: pose), in: press.keys))
+            land(tap, on: press.keyboard)
+            press.keyboard.touchesEnded([tap], with: nil)
+            XCTAssertEqual(press.typed.letters, [String(letter)], line: line)
+        }
+        XCTAssertEqual(press.typed.taps.count, 26, line: line)
+        assertEachTapIsOnItsKey(press.typed, "a new tap", line: line)
+    }
+
+    /// Lets the keyboard's own timers run.
+    private func wait(_ seconds: TimeInterval) {
+        let done = expectation(description: "\(seconds) s")
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { done.fulfill() }
+        wait(for: [done], timeout: seconds + 5)
+    }
+}
+
 /// A finger at one point of the grid.
 private final class FixedTouch: UITouch {
     var point: CGPoint
@@ -972,17 +1284,31 @@ private final class FixedHold: UILongPressGestureRecognizer {
 /// Records the letters the keyboard types, and its tab, shift, caps lock and return keys.
 private final class TypedKeys: NSObject, GiellaKeyboardViewDelegate, GiellaKeyboardViewKeyboardKeyDelegate {
     var letters: [String] = []
+    /// Set to record `taps`: each letter typed, and the one whose centre is nearest to the point
+    /// autocorrect reads for it.
+    weak var keyboard: GiellaKeyboardView?
+    var taps: [(letter: String, nearest: String)] = []
+    /// The ticks of a held backspace, and its moves read as a slide.
+    var repeats = 0
+    var deleteSlides = 0
 
     func didTriggerKey(_ key: KeyDefinition) {
+        if case .input(let letter, _) = key.type, let point = keyboard?.spatialTriggerPoint,
+           let nearest = keyboard?.spatialKeys()?.centres.min(by: { distance($0.value, point) < distance($1.value, point) }) {
+            taps.append((letter, String(nearest.key)))
+        }
         switch key.type {
         case .input(let letter, _): letters.append(letter)
         case .tab: letters.append("⇥")
         case .caps: letters.append("⇪")
         case .shift: letters.append("⇧")
         case .returnkey: letters.append("⏎")
+        case .backspace: letters.append("⌫")
         default: break
         }
     }
+
+    private func distance(_ a: CGPoint, _ b: CGPoint) -> CGFloat { hypot(a.x - b.x, a.y - b.y) }
 
     func didSwipeKey(_ key: KeyDefinition) {
         if case .input(_, let upper?) = key.type { letters.append(upper) }
@@ -993,11 +1319,19 @@ private final class TypedKeys: NSObject, GiellaKeyboardViewDelegate, GiellaKeybo
     }
 
     func didTriggerHoldKey(_ key: KeyDefinition) {}
-    func didTriggerRepeat(_ key: KeyDefinition, wordMode: Bool) -> KeyRepeatOutcome { .unavailable }
+    func didTriggerRepeat(_ key: KeyDefinition, wordMode: Bool) -> KeyRepeatOutcome {
+        repeats += 1
+        return .unavailable
+    }
+
     func didMoveCursor(_ movement: Int) {}
     func trackpadTextContext() -> (before: String, after: String) { ("", "") }
     func deleteSwipeBegan(atX x: CGFloat, step: CGFloat) {}
-    func deleteSwipeMoved(toX x: CGFloat) -> Bool { false }
+    func deleteSwipeMoved(toX x: CGFloat) -> Bool {
+        deleteSlides += 1
+        return false
+    }
+
     func deleteSwipeEnded() {}
     func didTriggerKeyboardButton(sender: UIView, forEvent event: UIEvent) {}
 }
