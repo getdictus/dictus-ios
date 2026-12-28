@@ -195,14 +195,29 @@ final class AppIconRenderTests: XCTestCase {
             let rgb = (0..<3).map { UInt32((a[$0] + (b[$0] - a[$0]) * t) * alpha + 0.5) }
             palette[step] = rgb[0] | rgb[1] << 8 | rgb[2] << 16 | UInt32(alpha * 255 + 0.5) << 24
         }
+        // Each column's share of the projection, the same on every row.
+        let across = (0..<side).map { ((CGFloat($0) + 0.5) / scale - start.x) * axis.x }
         var pixels = [UInt32](repeating: 0, count: side * side)
+        // `while` and raw buffers: `swift test` builds without optimisation, where a `for` over a
+        // range and an array subscript cost several calls each, a million times per image.
         pixels.withUnsafeMutableBufferPointer { buffer in
-            for row in 0..<side {
-                let y = (CGFloat(row) + 0.5) / scale - start.y
-                for column in 0..<side {
-                    let x = (CGFloat(column) + 0.5) / scale - start.x
-                    let t = min(1, max(0, (x * axis.x + y * axis.y) / length))
-                    buffer[row * side + column] = palette[Int(t * CGFloat(steps) + 0.5)]
+            palette.withUnsafeBufferPointer { palette in
+                across.withUnsafeBufferPointer { across in
+                    let last = CGFloat(steps), width = side
+                    var index = 0
+                    var row = 0
+                    while row < width {
+                        let down = ((CGFloat(row) + 0.5) / scale - start.y) * axis.y
+                        var column = 0
+                        while column < width {
+                            var t = (across[column] + down) / length
+                            if t < 0 { t = 0 } else if t > 1 { t = 1 }
+                            buffer[index] = palette[Int(t * last + 0.5)]
+                            index += 1
+                            column += 1
+                        }
+                        row += 1
+                    }
                 }
             }
         }
@@ -311,14 +326,29 @@ final class AppIconRenderTests: XCTestCase {
     private static func assertClose(_ a: [UInt8], _ b: [UInt8], _ label: String, edgeShare: Double, file: StaticString = #filePath, line: UInt = #line) {
         var total = 0
         var far = 0
-        for pixel in stride(from: 0, to: a.count, by: 4) {
-            var worst = 0
-            for channel in 0..<3 {
-                let delta = abs(Int(a[pixel + channel]) - Int(b[pixel + channel]))
-                total += delta
-                worst = max(worst, delta)
+        XCTAssertEqual(a.count, b.count, label, file: file, line: line)
+        // Equal bytes have no difference to add up. Otherwise `while` and raw buffers, as in
+        // `gradientImage`: every pixel is compared either way.
+        if a != b {
+            a.withUnsafeBufferPointer { a in
+                b.withUnsafeBufferPointer { b in
+                    let count = min(a.count, b.count)
+                    var pixel = 0
+                    while pixel < count {
+                        var worst = 0
+                        var channel = pixel
+                        while channel < pixel + 3 {
+                            var delta = Int(a[channel]) - Int(b[channel])
+                            if delta < 0 { delta = -delta }
+                            total += delta
+                            if delta > worst { worst = delta }
+                            channel += 1
+                        }
+                        if worst > 24 { far += 1 }
+                        pixel += 4
+                    }
+                }
             }
-            if worst > 24 { far += 1 }
         }
         let mean = Double(total) / Double(side * side * 3)
         let farShare = Double(far) / Double(side * side)
