@@ -62,7 +62,8 @@ RARE_LANGS="$(langs_in "$BENCH/corpus-rare")"
 [[ -n "$RARE_LANGS" ]] && make_runs --corpus "$BENCH/corpus-rare" --out "$WORK/runs-rare" --seed 949 --passes 5 --langs "$RARE_LANGS"
 
 # Build once, with the first replay; the others reuse the binary.
-build="$BUILD"
+# --fresh: the comparison needs the times, which a kept develop result does not have, and the binary.
+build="${BUILD:---fresh}"
 for set in ${SETS//,/ }; do
     case "$set" in
         committed) corpus="$BENCH/corpus"; runs="$BENCH/runs"; langs="$(langs_in "$BENCH/corpus")" ;;

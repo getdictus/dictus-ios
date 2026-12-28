@@ -58,7 +58,7 @@ not with typing studies. Changing it (`make_runs.py`) starts a new series.
 | | In-process replay | Real keyboard, simulator | Device |
 |---|---|---|---|
 | Command | `run.sh` | `sim_replay.py` | typing by hand, then `score.py --typed` |
-| Takes | ~2 min | ~15 min per language and keyboard | ~10 min per language and keyboard |
+| Takes | ~3 min | ~15 min per language and keyboard | ~10 min per language and keyboard |
 | Dictus | yes | yes | yes |
 | Apple | no | yes; English autocorrects, French, Spanish and German do not (below) | yes |
 | Wrong letters | per tap | from the text | from the text |
@@ -74,7 +74,8 @@ keyboard types. Use a device run before claiming a result holds on a phone.
 
 ```bash
 xcrun simctl boot <udid>                     # your own simulator, headless
-tools/keyboard-bench/run.sh --udid <udid> > report.md
+mkdir -p build
+tools/keyboard-bench/run.sh --udid <udid> > build/report.md
 ```
 
 It compiles the keyboard's layout, the text prediction engine, the vendored C++ trie
@@ -84,6 +85,12 @@ per-tap, per-word and per-sentence rows are in `build/keyboard-bench/out/`.
 
 For a before/after, run it on both commits and diff the two reports. The replay is
 repeatable: three runs in a row gave identical output, timings aside.
+
+On a clean checkout of a develop commit, the second identical replay is served from the
+first ([README](../tools/keyboard-bench/README.md#the-kept-develop-result)), and its report
+says so. It has no times: to compare the time per keystroke, pass `--fresh`. Write the report
+outside the checkout or in `build/`, which git ignores: any other new file is a change, and
+nothing is kept.
 
 ### 2. Real keyboard on a simulator
 
