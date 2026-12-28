@@ -15,7 +15,12 @@
 #       [--capital-i] [--contractions] [--elision-letter] [--french-everyday] [--retroactive]
 #       [--adaptive learn|frozen|monitor] [--adaptive-load <profile>] [--adaptive-save <profile>]
 #       [--lm <model.gguf>] [--lm-weights <w,w,...>] [--lm-budget-ms <ms>] [--lm-next-budget-ms <ms>]
-#       [--key-pause-ms <ms>]
+#       [--key-pause-ms <ms>] [--fresh]
+#
+# On a clean checkout of a develop commit, the result is kept outside the repository and the
+# next identical replay reads it instead of compiling and typing again: baseline_cache.py says
+# what "identical" covers. The report's commit line says which it was. A branch is always
+# replayed. A kept result has no times (n/a): --fresh replays develop anyway, and keeps that.
 #
 # --lexicon loads those words as contacts / text replacements (#873), the way an iPhone
 # hands its lexicon to the keyboard. The default is none, as on a fresh simulator.
@@ -140,6 +145,8 @@ LM_WEIGHTS=""
 LM_BUDGET_MS=""
 LM_NEXT_BUDGET_MS=""
 KEY_PAUSE_MS=""
+FRESH=0
+ARGUMENTS=("$@")
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --udid) UDID="$2"; shift 2 ;;
@@ -178,16 +185,20 @@ while [[ $# -gt 0 ]]; do
         --lm-budget-ms) LM_BUDGET_MS="$2"; shift 2 ;;
         --lm-next-budget-ms) LM_NEXT_BUDGET_MS="$2"; shift 2 ;;
         --key-pause-ms) KEY_PAUSE_MS="$2"; shift 2 ;;
+        --fresh) FRESH=1; shift ;;
         *) echo "unknown argument: $1" >&2; exit 2 ;;
     esac
 done
 [[ -n "$UDID" ]] || { echo "--udid is required" >&2; exit 2; }
+[[ $FRESH == 0 || $BUILD_BENCH == 1 ]] || { echo "--fresh compiles: drop --no-build" >&2; exit 2; }
 if [[ -z "$LANGS" ]]; then
     if [[ -n "$PAIR" ]]; then LANGS="fr,en:qwerty,en,mixed,mixed-heldout,mixed-heldout-2"; else LANGS="fr,en"; fi
 fi
 xcrun simctl list devices booted | grep -q "$UDID" || { echo "simulator $UDID is not booted" >&2; exit 1; }
 
 BENCH="$ROOT/tools/keyboard-bench"
+source "$BENCH/remove_own.sh"
+source "$BENCH/compile_core.sh"
 # A DEBUG bench has its own build directory, so the two never reuse each other's binary.
 BUILD="$ROOT/build/keyboard-bench$([[ $DEBUG == 1 ]] && echo -debug || true)$([[ -n $LM ]] && echo -lm || true)"
 DEFINES=()
@@ -212,14 +223,31 @@ mkdir -p "$BUILD/obj" "$BIN" "$OUT"
 # The spawned process does not run in this directory: hand it an absolute path.
 OUT="$(cd "$OUT" && pwd)"
 
-if [[ $BUILD_BENCH == 1 ]]; then
+# A develop checkout's kept result (baseline_cache.py). `off` is any other checkout or an
+# option that is never kept: the replay below is then exactly what it was without a cache.
+baseline() {
+    python3 -I "$BENCH/baseline_cache.py" "$1" --root "$ROOT" --udid "$UDID" --out "$OUT" \
+        --corpus "$CORPUS" --runs "$RUNS" --langs "$LANGS" --replay "$REPLAY" -- "${ARGUMENTS[@]}"
+}
+REPLAY=""
+BEGUN="$(baseline begin)" || exit 1
+read -r BASELINE NOTE <<< "$BEGUN"
+# A replay that may be kept writes to a folder of its own, so that another one sent to the same
+# --out cannot slip its files into it; `finish` then moves the files into --out.
+[[ $BASELINE != replay ]] || read -r REPLAY NOTE <<< "$NOTE"
+echo "== baseline: $BASELINE $NOTE" >&2
+[[ $BASELINE == off ]] && NOTE=""
+SOURCE="$(git -C "$ROOT" rev-parse HEAD)"
+if [[ $BASELINE == kept ]]; then
+    echo "   nothing compiled, nothing typed, no time or memory measured: --fresh does" >&2
+    # A binary of another commit must not serve the next --no-build.
+    [[ "$(cat "$BIN/commit" 2>/dev/null)" == "$SOURCE" ]] || remove_own "${BIN:?}" keyboard-bench
+elif [[ $BUILD_BENCH == 1 ]]; then
+    remove_own "${BIN:?}" commit
     # Release settings of the DictusKeyboard target: Swift 5 mode, -O, no DEBUG, C++ gnu++20.
     echo "== DictusCore" >&2
-    xcrun swiftc -target "$TARGET" -sdk "$SDK" -swift-version 5 -O ${DEFINES[@]+"${DEFINES[@]}"} \
-        ${LLAMA_FLAGS[@]+"${LLAMA_FLAGS[@]}"} -parse-as-library \
-        -module-name DictusCore -emit-module -emit-module-path "$BUILD/DictusCore.swiftmodule" \
-        -emit-library -static -o "$BUILD/libDictusCore.a" \
-        $(find "$ROOT/DictusCore/Sources/DictusCore" -name '*.swift' | sort) 2>"$BUILD/dictuscore.log" \
+    compile_core "$BUILD" -target "$TARGET" -sdk "$SDK" -swift-version 5 -O ${DEFINES[@]+"${DEFINES[@]}"} \
+        ${LLAMA_FLAGS[@]+"${LLAMA_FLAGS[@]}"} 2>"$BUILD/dictuscore.log" \
         || { cat "$BUILD/dictuscore.log" >&2; exit 1; }
 
     echo "== AOSP trie" >&2
@@ -258,14 +286,18 @@ if [[ $BUILD_BENCH == 1 ]]; then
        "$ROOT"/DictusKeyboard/Resources/*_ngrams.dict \
        "$ROOT"/DictusKeyboard/Resources/*_frequency.json \
        "$ROOT"/DictusKeyboard/Resources/*.hextm "$BIN/"
+    [[ $BASELINE == replay ]] && echo "$SOURCE" > "$BIN/commit"
 fi
-[[ -x "$BIN/keyboard-bench" ]] || { echo "no bench binary: run without --no-build first" >&2; exit 1; }
+[[ $BASELINE == kept || -x "$BIN/keyboard-bench" ]] || {
+    echo "no bench binary: run without --no-build first (on develop with --fresh, a kept result compiles nothing)" >&2
+    exit 1
+}
 
 # Fixed hash seed. Some corrections are ties the engine breaks in Swift's hash order,
 # which changes from one process to the next: "boue" and "meef" each came out two
 # different ways over six runs (tools/keyboard-bench/README.md). With the seed fixed, a replay is repeatable and a change in
 # the report is a change in the code. Drop the variable to see which words flip.
-echo "== replay on $UDID" >&2
+[[ $BASELINE == kept ]] || echo "== replay on $UDID" >&2
 # The engine prints its load messages on stdout; they belong with the build log, not the report.
 if [[ -n "$PAIR" ]]; then
     export SIMCTL_CHILD_SWIFT_DETERMINISTIC_HASHING=1 SIMCTL_CHILD_KB_CORPUS="$CORPUS" SIMCTL_CHILD_KB_RUNS="$RUNS" \
@@ -280,9 +312,12 @@ if [[ -n "$PAIR" ]]; then
             "$WIDTH" "$HEIGHT" 2> >(grep -v "Lexicon creation for" >&2) | grep -v '^\['
         exit 0
     fi
-    xcrun simctl spawn "$UDID" "$BIN/keyboard-bench" "$BENCH" "$LANGS" "$OUT" "$WIDTH" "$HEIGHT" \
-        2> >(grep -v "Lexicon creation for" >&2) >&2
-    python3 -I "$BENCH/score_pair.py" --commit "$(git -C "$ROOT" rev-parse HEAD)" --pair "$PAIR" --dir "$OUT"
+    if [[ $BASELINE != kept ]]; then
+        xcrun simctl spawn "$UDID" "$BIN/keyboard-bench" "$BENCH" "$LANGS" "$OUT${REPLAY:+/$REPLAY}" "$WIDTH" "$HEIGHT" \
+            2> >(grep -v "Lexicon creation for" >&2) >&2
+    fi
+    if [[ $BASELINE == replay ]]; then NOTE="$(baseline finish)" || exit 1; fi
+    python3 -I "$BENCH/score_pair.py" --note "$NOTE" --commit "$(git -C "$ROOT" rev-parse HEAD)" --pair "$PAIR" --dir "$OUT"
     exit 0
 fi
 # #996: one replay per language-model weight; without --lm, one replay, model off.
@@ -293,6 +328,7 @@ for WEIGHT in "${WEIGHT_LIST[@]}"; do
 [[ $WEIGHT == default ]] && WEIGHT=""
 RUN_OUT="$OUT"
 if [[ ${#WEIGHT_LIST[@]} -gt 1 ]]; then RUN_OUT="$OUT/w$WEIGHT"; mkdir -p "$RUN_OUT"; fi
+[[ $BASELINE == kept ]] || \
 SIMCTL_CHILD_SWIFT_DETERMINISTIC_HASHING=1 SIMCTL_CHILD_KB_JOURNAL="$JOURNAL" \
 SIMCTL_CHILD_KB_ADAPTIVE="$ADAPTIVE" SIMCTL_CHILD_KB_ADAPTIVE_TUNE="$ADAPTIVE_TUNE" SIMCTL_CHILD_KB_ADAPTIVE_LOAD="$ADAPTIVE_LOAD" SIMCTL_CHILD_KB_ADAPTIVE_SAVE="$ADAPTIVE_SAVE" \
 SIMCTL_CHILD_KB_SPATIAL="$SPATIAL" SIMCTL_CHILD_KB_LAYOUT="$LAYOUT" SIMCTL_CHILD_KB_SPATIAL_TUNE="$SPATIAL_TUNE" \
@@ -303,9 +339,10 @@ SIMCTL_CHILD_BENCH_LEXICON="$LEXICON" SIMCTL_CHILD_KB_APPLE_DICTIONARY="$APPLE_D
 SIMCTL_CHILD_KB_CAPITAL_I="$CAPITAL_I" SIMCTL_CHILD_KB_CONTRACTIONS="$CONTRACTIONS" \
 SIMCTL_CHILD_KB_ELISION_LETTER="$ELISION_LETTER" SIMCTL_CHILD_KB_FRENCH_EVERYDAY="$FRENCH_EVERYDAY" \
 SIMCTL_CHILD_KB_RETROACTIVE="$RETROACTIVE" SIMCTL_CHILD_KB_FIELD="$FIELD" \
-    xcrun simctl spawn "$UDID" "$BIN/keyboard-bench" "$BENCH" "$LANGS" "$RUN_OUT" "$WIDTH" "$HEIGHT" \
+    xcrun simctl spawn "$UDID" "$BIN/keyboard-bench" "$BENCH" "$LANGS" "$RUN_OUT${REPLAY:+/$REPLAY}" "$WIDTH" "$HEIGHT" \
     2> >(grep -v "Lexicon creation for" >&2) >&2
 
-python3 -I "$BENCH/score.py" --commit "$(git -C "$ROOT" rev-parse HEAD)" \
+if [[ $BASELINE == replay ]]; then NOTE="$(baseline finish)" || exit 1; fi
+python3 -I "$BENCH/score.py" --note "$NOTE" --commit "$(git -C "$ROOT" rev-parse HEAD)" \
     --keyboard "Dictus (replay, ${WIDTH}x${HEIGHT} pt grid, hit test: $HIT${MODEL:+ $MODEL}$([[ $SPATIAL == 1 ]] && echo ", spatial decoder${SPATIAL_TUNE:+ $SPATIAL_TUNE}" || true)${ADAPTIVE:+, adaptive touch $ADAPTIVE${ADAPTIVE_TUNE:+ $ADAPTIVE_TUNE}}$([[ $BILINGUAL == 1 ]] && echo ", bilingual check" || true)$([[ $APPLE_DICTIONARY == 1 ]] && echo ", Apple's dictionary in English" || true)$([[ $CAPITAL_I == 1 ]] && echo ", English capital I" || true)$([[ $CONTRACTIONS == 1 ]] && echo ", English contractions" || true)$([[ $ELISION_LETTER == 1 ]] && echo ", letter before the apostrophe" || true)$([[ $FRENCH_EVERYDAY == 1 ]] && echo ", everyday French words" || true)$([[ $RETROACTIVE == 1 ]] && echo ", retroactive correction" || true)${LM:+, language model $(basename "$LM") w=${WEIGHT:-default}}, field $FIELD$([[ $DEBUG == 1 ]] && echo ", DEBUG, journal $([[ $JOURNAL == 1 ]] && echo on || echo off)" || true))" --dir "$RUN_OUT"
 done
