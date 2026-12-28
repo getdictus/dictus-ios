@@ -753,6 +753,7 @@ final internal class GiellaKeyboardView: UIView,
     /// `allowableMovement`) before then fails the hold, so it stays a tap and types its space.
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
         guard gestureRecognizer === longpressGestureRecognizer, longpressGestureRecognizer.numberOfTouches == 0 else { return true }
+        swapRowsIfDue()
         var onSpace = false
         if let indexPath = collectionView.indexPathForItem(at: clampedPoint(touch.location(in: collectionView))),
            case .spacebar = currentPage[indexPath.section][indexPath.row].type {
@@ -1271,6 +1272,7 @@ final internal class GiellaKeyboardView: UIView,
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with _: UIEvent?) {
+        swapRowsIfDue()
         fingersInPlay.formUnion(touches.map(ObjectIdentifier.init))
         // « Trackpad : un seul doigt » (#950): a finger landing while the trackpad is on is
         // ignored altogether, its haptic included.
@@ -2101,6 +2103,16 @@ final internal class GiellaKeyboardView: UIView,
             return key
         }
         return super.accessibilityHitTest(point, event: event)
+    }
+
+    /// A finger is landing and the rows of another width are still up, `layoutSubviews` having left
+    /// them for the next turn: the swap would take this finger for one from before it (#1394).
+    private func swapRowsIfDue() {
+        guard bounds.width > 0,
+              PadKeyRows.areUsed(device: Self.deviceCapabilities, keyboardWidth: bounds.width) != drawsPadRows else { return }
+        calculateRows()
+        // The key under the finger is read from the new grid.
+        layoutIfNeeded()
     }
 
     private func calculateRows() {
