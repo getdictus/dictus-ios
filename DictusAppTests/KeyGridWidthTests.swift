@@ -1273,6 +1273,52 @@ extension KeyGridWidthTests {
         }
     }
 
+    /// A swipe under way when the rows change is cancelled: it delivers no word, not when the next finger
+    /// lands, nor when its own lifts. Without a change, its lift delivers one.
+    func testASwipeUnderWayDuringTheSwapDeliversNothing() throws {
+        let extensions = try XCTUnwrap(Bundle.main.builtInPlugInsURL)
+        let keyboardBundle = try XCTUnwrap(Bundle(url: extensions.appendingPathComponent("DictusKeyboard.appex")))
+        let file = try XCTUnwrap(keyboardBundle.path(forResource: "fr", ofType: "hextm"))
+        let model = try XCTUnwrap(SpatialDecoderModel(path: file))
+        for pose in Pose.allCases {
+            for swaps in [false, true] {
+                let press = try keyboard(in: pose, floating: layout(Self.floatingKeys), docked: layout(Self.dockedKeys))
+                let swipe = SwipeTypingController(model: model, showsTrail: false)
+                swipe.allowsSwipes = { true }
+                let spy = SwipeSpy()
+                swipe.output = spy
+                press.keyboard.swipeTyping = swipe
+                let stops = try "salut".map { try middle(of: path(of: $0, in: pose), in: press.keys) }
+                press.finger.point = stops[0]
+                land(press.finger, on: press.keyboard)
+                for (from, to) in zip(stops, stops.dropFirst()) {
+                    for step in 1...10 {
+                        let part = CGFloat(step) / 10
+                        press.finger.point = CGPoint(x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part)
+                        press.finger.time += 0.01
+                        press.keyboard.touchesMoved([press.finger], with: nil)
+                    }
+                }
+                XCTAssertTrue(swipe.isSwiping, "no swipe, so this test proves nothing")
+                guard swaps else {
+                    press.keyboard.touchesEnded([press.finger], with: nil)
+                    XCTAssertEqual(spy.ends.map(\.first), ["salut"], "\(pose): no word without a swap either")
+                    continue
+                }
+                try swapRows(of: press, to: pose.other)
+                let next = FixedTouch(at: try middle(of: path(of: "a", in: pose.other), in: press.keys))
+                press.keyboard.touchesBegan([next], with: nil)
+                press.keyboard.touchesEnded([next], with: nil)
+                for moment in ["the new finger lifted", "the old one lifted too"] {
+                    if moment == "the old one lifted too" { press.keyboard.touchesEnded([press.finger], with: nil) }
+                    XCTAssertEqual(spy.cancels, 1, "\(pose) to \(pose.other), \(moment): cancels")
+                    XCTAssertEqual(spy.ends, [], "\(pose) to \(pose.other), \(moment): readings")
+                    XCTAssertEqual(press.typed.letters, ["a"], "\(pose) to \(pose.other), \(moment)")
+                }
+            }
+        }
+    }
+
     /// A width set through the frame leaves the old rows until the next main queue turn. A finger that
     /// lands before then types the key the new rows draw under it, once, though the letter held on the
     /// shifted page would turn that page back as it lands.
@@ -1383,6 +1429,47 @@ extension KeyGridWidthTests {
                 wait(0.2)
                 XCTAssertTrue(press.keyboard.overlays.isEmpty, "\(pose) to \(pose.other), lifted first: \(lifts): 0.2 s later")
             }
+        }
+    }
+
+    /// Return held while the rows change: it types nothing, and the next letters' previews have their own
+    /// height, not that of Return's popup. Only an iPhone-only app shows previews on an iPad.
+    func testAHeldReturnLeavesTheNextPreviewItsSize() throws {
+        // The floating rows, with Return where delete is.
+        let floating = Self.floatingKeys.map { $0.replacingOccurrences(of: "⌫", with: "⏎") }
+        func inAnIPhoneApp(_ pose: Pose) throws -> Press {
+            let press = try keyboard(in: pose, floating: layout(floating), docked: layout(Self.dockedKeys))
+            press.keyboard.traitOverrides.userInterfaceIdiom = .phone
+            press.keyboard.updateTraitsIfNeeded()
+            XCTAssertFalse(press.keyboard.shouldUseiPadLayout)
+            return press
+        }
+        func previewSize(of finger: FixedTouch, on press: Press, in pose: Pose) throws -> CGSize {
+            finger.point = try middle(of: path(of: "t", in: pose), in: press.keys)
+            land(finger, on: press.keyboard)
+            press.keyboard.layoutIfNeeded()
+            let preview = try XCTUnwrap(press.keyboard.overlays.values.first, "no preview, so this test proves nothing")
+            return try XCTUnwrap(preview.overlayContentView.subviews.first).bounds.size
+        }
+        for pose in Pose.allCases {
+            let alone = try inAnIPhoneApp(pose.other)
+            let size = try previewSize(of: alone.finger, on: alone, in: pose.other)
+
+            let press = try inAnIPhoneApp(pose)
+            let place = pose == .docked ? try path(of: "⏎", in: pose) : try path(of: "⌫", in: pose)
+            press.finger.point = try middle(of: place, in: press.keys)
+            land(press.finger, on: press.keyboard)
+            press.keyboard.touchesFoundLongpress(FixedHold(at: press.finger.point))
+            let popup = press.keyboard.longpressKeySize().height
+            XCTAssertEqual(popup, 35, "Return's popup is not up, so this test proves nothing")
+            XCTAssertNotEqual(size.height, popup, accuracy: 1, "the two heights are the same, so this test proves nothing")
+            try swapRows(of: press, to: pose.other)
+            press.keyboard.touchesEnded([press.finger], with: nil)
+            XCTAssertEqual(press.typed.letters, [], "\(pose) to \(pose.other)")
+            let next = FixedTouch(at: .zero)
+            XCTAssertEqual(try previewSize(of: next, on: press, in: pose.other), size, "\(pose) to \(pose.other)")
+            press.keyboard.touchesEnded([next], with: nil)
+            XCTAssertEqual(press.typed.letters, ["t"], "\(pose) to \(pose.other)")
         }
     }
 
