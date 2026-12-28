@@ -70,7 +70,9 @@ elif A[:3] == ["pr", "ready", URL] and A[3:] in ([], ["--undo"]):
     if undo == pr["draft"]: print("already in that state", file=sys.stderr)
     else:
         pr["draft"] = undo
-        if not undo: add_run(d, "ready_for_review")
+        if not undo:
+            if os.environ.get("MOVE_AT_READY"): move_main(d, tick(d)); tick(d)  # 2 s before the run exists
+            add_run(d, "ready_for_review")
         save(d); print("converted to draft" if undo else "marked as ready for review", file=sys.stderr)
 elif A == ["pr", "checks", URL, "--watch"]:
     r = [r for r in d["runs"] if not r["hidden"]][-1]

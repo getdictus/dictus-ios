@@ -1,16 +1,31 @@
 ## release/2.1.0 at 48acfa2ce76cbdfee88d812213862f1196d20ff5
 newest_run: 47792924379 completed success
-main_unmoved: no (run created 2026-12-07T09:43:49Z; moves since: 1; main now: caae33787594125ac0dd99c9b0e35219fd654bf2)
+main_unmoved: no (run created 2026-12-07T09:43:49Z; moves since 5 min before: 1; main now: caae33787594125ac0dd99c9b0e35219fd654bf2)
   SwiftLint: success
   iOS (build + DictusCore + App Tests): success
-## fix/1382-release-script-ready at ac25b135e77b87c697101bfd8c38a683a12d4ba1
-newest_run: 52378357018 completed failure
-main_unmoved: yes (run created 2026-12-28T20:23:36Z; moves since: 0; main now: caae33787594125ac0dd99c9b0e35219fd654bf2)
+## fix/1382-release-script-ready at dfa9ec1f41086420fe72b76a64d4704d4744ae8e
+newest_run: 52380507878 completed failure
+main_unmoved: yes (run created 2026-12-28T20:36:09Z; moves since 5 min before: 0; main now: caae33787594125ac0dd99c9b0e35219fd654bf2)
   SwiftLint: success
   iOS (build + DictusCore + App Tests): failure
 ## merge of the 2.1.0 release (#1149)
 merge commit: caae33787594125ac0dd99c9b0e35219fd654bf2
 parents     : af8019795c8714e4ee20fcca8a95dfeec23f04a4 48acfa2ce76cbdfee88d812213862f1196d20ff5
-main before : af8019795c8714e4ee20fcca8a95dfeec23f04a4
-## an open PR (#1436): nothing merged, no commit taken
-refused, MERGED=''
+## the same query of the real gh, with a run date changed to another format: refused
+error: unexpected date: 2026-12-28T20:36:09.5Z
+refused
+error: unexpected date: 2026-12-28T20:36:09+02:00
+refused
+error: unexpected date: 
+refused
+
+## formats seen (every digit shown as 9)
+moves of main, .timestamp:
+  62 9999-99-99T99:99:99Z
+moves of every branch, .timestamp:
+ 100 9999-99-99T99:99:99Z
+CI runs of pull requests, .created_at:
+ 100 9999-99-99T99:99:99Z
+examples:
+2026-12-07T10:04:09Z = 1796637849 s
+2026-12-07T09:43:49Z = 1796636629 s

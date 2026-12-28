@@ -1,0 +1,7 @@
+## before: TERM to the parent, 0.7 s after the start (command: sleep 12, limit: 30 s)
+  parent ended with 143; child: still running, parent 1
+=== OK: as expected
+## after: TERM to the parent, 0.7 s after the start (command: sleep 12, limit: 30 s)
+  parent ended with 130; child: gone
+=== OK: as expected
+ALL AS EXPECTED

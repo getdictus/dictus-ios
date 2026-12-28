@@ -3,7 +3,7 @@ origin = WORK/work/reviewed-k-OPEN/origin.git
 gh     = WORK/bench/bin/gh
 $ scripts/promote-to-appstore.sh 7
 → build      : 7  (tag build/7)
-→ commit     : f985af901c8e36be656dfeac297af46152eeeed8
+→ commit     : 4ae46d035512d0dac0d9f369abaef617ec021e4b
 → version    : 1.1  -> will tag v1.1 + GitHub Release
 → PR         : release/1.1 -> main (admin merge after CI), resuming https://github.example/pr/900
 Proceed with the App Store promotion of build 7? [y/N] PR: https://github.example/pr/900 (already open, resumed)
@@ -19,7 +19,7 @@ To WORK/work/reviewed-k-OPEN/origin.git
 Switched to branch 'develop'
 Merge made by the 'ort' strategy.
 To WORK/work/reviewed-k-OPEN/origin.git
-   2eceb02..fca2c31  develop -> develop
+   9490d06..f77326c  develop -> develop
 
 ✅ Source promoted: v1.1 tagged on main, GitHub Release created, main merged back into develop.
 
@@ -37,13 +37,13 @@ To WORK/work/reviewed-k-OPEN/origin.git
 --- calls to the fake gh:
 gh pr list --base main --head release/1.1 --state open --json url,headRefOid,isDraft,isCrossRepository --jq .[] | select(.isCrossRepository | not) | "\(.url) \(.headRefOid) \(.isDraft)"
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
-gh api repos/{owner}/{repo}/actions/runs/1001/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "f98...
+gh api repos/{owner}/{repo}/actions/runs/1001/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "4ae...
 gh api repos/{owner}/{repo}/actions/runs/1001/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
 gh api repos/getdictus/dictus-ios/actions/runs/1001 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
-gh api repos/{owner}/{repo}/actions/runs/1001/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "f98...
+gh api repos/{owner}/{repo}/actions/runs/1001/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "4ae...
 gh api repos/{owner}/{repo}/actions/runs/1001/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
-gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit f985af901c8e36be656dfeac297af46152eeeed8
-MERGED f985af901c8e36be656dfeac297af46152eeeed8
+gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit 4ae46d035512d0dac0d9f369abaef617ec021e4b
+MERGED 4ae46d035512d0dac0d9f369abaef617ec021e4b
 gh release create v1.1 --title v1.1 --notes Build 7. Edit these notes with the user-facing changelog.
 RELEASED v1.1
 === OK: expected merged, got merged; exit 0; tag v1.1: yes; back-merge: yes
@@ -54,7 +54,7 @@ origin = WORK/work/reviewed-k-CLOSED/origin.git
 gh     = WORK/bench/bin/gh
 $ scripts/promote-to-appstore.sh 7
 → build      : 7  (tag build/7)
-→ commit     : f985af901c8e36be656dfeac297af46152eeeed8
+→ commit     : 4ae46d035512d0dac0d9f369abaef617ec021e4b
 → version    : 1.1  -> will tag v1.1 + GitHub Release
 → PR         : release/1.1 -> main (admin merge after CI), resuming https://github.example/pr/900
 Proceed with the App Store promotion of build 7? [y/N] PR: https://github.example/pr/900 (already open, resumed)
@@ -70,7 +70,7 @@ To WORK/work/reviewed-k-CLOSED/origin.git
 Switched to branch 'develop'
 Merge made by the 'ort' strategy.
 To WORK/work/reviewed-k-CLOSED/origin.git
-   2eceb02..fca2c31  develop -> develop
+   e7c5978..ddd372d  develop -> develop
 
 ✅ Source promoted: v1.1 tagged on main, GitHub Release created, main merged back into develop.
 
@@ -88,13 +88,13 @@ To WORK/work/reviewed-k-CLOSED/origin.git
 --- calls to the fake gh:
 gh pr list --base main --head release/1.1 --state open --json url,headRefOid,isDraft,isCrossRepository --jq .[] | select(.isCrossRepository | not) | "\(.url) \(.headRefOid) \(.isDraft)"
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
-gh api repos/{owner}/{repo}/actions/runs/1001/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "f98...
+gh api repos/{owner}/{repo}/actions/runs/1001/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "4ae...
 gh api repos/{owner}/{repo}/actions/runs/1001/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
 gh api repos/getdictus/dictus-ios/actions/runs/1001 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
-gh api repos/{owner}/{repo}/actions/runs/1001/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "f98...
+gh api repos/{owner}/{repo}/actions/runs/1001/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "4ae...
 gh api repos/{owner}/{repo}/actions/runs/1001/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
-gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit f985af901c8e36be656dfeac297af46152eeeed8
-MERGED f985af901c8e36be656dfeac297af46152eeeed8
+gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit 4ae46d035512d0dac0d9f369abaef617ec021e4b
+MERGED 4ae46d035512d0dac0d9f369abaef617ec021e4b
 gh release create v1.1 --title v1.1 --notes Build 7. Edit these notes with the user-facing changelog.
 RELEASED v1.1
 === OK: expected merged, got merged; exit 0; tag v1.1: yes; back-merge: yes
@@ -105,7 +105,7 @@ origin = WORK/work/reviewed-l/origin.git
 gh     = WORK/bench/bin/gh
 $ scripts/promote-to-appstore.sh 7
 → build      : 7  (tag build/7)
-→ commit     : 574b2a5fc7c58ec50b027997b21aed73e1aca0ad
+→ commit     : 4ae46d035512d0dac0d9f369abaef617ec021e4b
 → version    : 1.1  -> will tag v1.1 + GitHub Release
 → PR         : release/1.1 -> main (admin merge after CI), resuming https://github.example/pr/900
 Proceed with the App Store promotion of build 7? [y/N] PR: https://github.example/pr/900 (already open, resumed)
@@ -130,7 +130,7 @@ origin = WORK/work/reviewed-m/origin.git
 gh     = WORK/bench/bin/gh
 $ scripts/promote-to-appstore.sh 7
 → build      : 7  (tag build/7)
-→ commit     : 574b2a5fc7c58ec50b027997b21aed73e1aca0ad
+→ commit     : 4ae46d035512d0dac0d9f369abaef617ec021e4b
 → version    : 1.1  -> will tag v1.1 + GitHub Release
 → PR         : release/1.1 -> main (admin merge after CI), resuming https://github.example/pr/900
 Proceed with the App Store promotion of build 7? [y/N] PR: https://github.example/pr/900 (already open, resumed)
@@ -146,7 +146,7 @@ To WORK/work/reviewed-m/origin.git
 Switched to branch 'develop'
 Merge made by the 'ort' strategy.
 To WORK/work/reviewed-m/origin.git
-   6cfb957..26c0ef5  develop -> develop
+   9490d06..e8a4647  develop -> develop
 
 ✅ Source promoted: v1.1 tagged on main, GitHub Release created, main merged back into develop.
 
@@ -164,13 +164,13 @@ To WORK/work/reviewed-m/origin.git
 --- calls to the fake gh:
 gh pr list --base main --head release/1.1 --state open --json url,headRefOid,isDraft,isCrossRepository --jq .[] | select(.isCrossRepository | not) | "\(.url) \(.headRefOid) \(.isDraft)"
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
-gh api repos/{owner}/{repo}/actions/runs/1001/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "574...
+gh api repos/{owner}/{repo}/actions/runs/1001/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "4ae...
 gh api repos/{owner}/{repo}/actions/runs/1001/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
 gh api repos/getdictus/dictus-ios/actions/runs/1001 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
-gh api repos/{owner}/{repo}/actions/runs/1001/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "574...
+gh api repos/{owner}/{repo}/actions/runs/1001/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "4ae...
 gh api repos/{owner}/{repo}/actions/runs/1001/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
-gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit 574b2a5fc7c58ec50b027997b21aed73e1aca0ad
-MERGED 574b2a5fc7c58ec50b027997b21aed73e1aca0ad
+gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit 4ae46d035512d0dac0d9f369abaef617ec021e4b
+MERGED 4ae46d035512d0dac0d9f369abaef617ec021e4b
 gh release create v1.1 --title v1.1 --notes Build 7. Edit these notes with the user-facing changelog.
 RELEASED v1.1
 === OK: expected merged, got merged; exit 0; tag v1.1: yes; back-merge: yes
@@ -181,7 +181,7 @@ origin = WORK/work/reviewed-n/origin.git
 gh     = WORK/bench/bin/gh
 $ scripts/promote-to-appstore.sh 7
 → build      : 7  (tag build/7)
-→ commit     : 574b2a5fc7c58ec50b027997b21aed73e1aca0ad
+→ commit     : 4ae46d035512d0dac0d9f369abaef617ec021e4b
 → version    : 1.1  -> will tag v1.1 + GitHub Release
 → PR         : release/1.1 -> main (admin merge after CI)
 Proceed with the App Store promotion of build 7? [y/N] To WORK/work/reviewed-n/origin.git
@@ -198,7 +198,7 @@ To WORK/work/reviewed-n/origin.git
 Switched to branch 'develop'
 Merge made by the 'ort' strategy.
 To WORK/work/reviewed-n/origin.git
-   6cfb957..fe12fed  develop -> develop
+   9490d06..3ff390d  develop -> develop
 
 ✅ Source promoted: v1.1 tagged on main, GitHub Release created, main merged back into develop.
 
@@ -216,17 +216,17 @@ To WORK/work/reviewed-n/origin.git
 --- calls to the fake gh:
 gh pr list --base main --head release/1.1 --state open --json url,headRefOid,isDraft,isCrossRepository --jq .[] | select(.isCrossRepository | not) | "\(.url) \(.headRefOid) \(.isDraft)"
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
-gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `574b2a5fc7c58...
+gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `4ae46d035512d...
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
 gh pr ready https://github.example/pr/900
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
 (someone pushes to main)
 gh api repos/getdictus/dictus-ios/actions/runs/1002 --jq "\(.path // "?" | split("@")[0]) \(.status) \(.conclusion) \(.event) \(.id)"
-gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "574...
+gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "SwiftLint" and .head_sha == "4ae...
 gh api repos/{owner}/{repo}/actions/runs/1002/jobs?per_page=100 --jq [.jobs[] | select(.name == "iOS (build + DictusCore + App Te...
-gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit 574b2a5fc7c58ec50b027997b21aed73e1aca0ad
-MERGED 574b2a5fc7c58ec50b027997b21aed73e1aca0ad
+gh pr merge https://github.example/pr/900 --merge --admin --delete-branch --match-head-commit 4ae46d035512d0dac0d9f369abaef617ec021e4b
+MERGED 4ae46d035512d0dac0d9f369abaef617ec021e4b
 gh release create v1.1 --title v1.1 --notes Build 7. Edit these notes with the user-facing changelog.
 RELEASED v1.1
 === OK: expected merged, got merged; exit 0; tag v1.1: yes; back-merge: yes
@@ -236,7 +236,7 @@ origin = WORK/work/reviewed-o/origin.git
 gh     = WORK/bench/bin/gh
 $ scripts/promote-to-appstore.sh 7
 → build      : 7  (tag build/7)
-→ commit     : f985af901c8e36be656dfeac297af46152eeeed8
+→ commit     : 4ae46d035512d0dac0d9f369abaef617ec021e4b
 → version    : 1.1  -> will tag v1.1 + GitHub Release
 → PR         : release/1.1 -> main (admin merge after CI)
 Proceed with the App Store promotion of build 7? [y/N] To WORK/work/reviewed-o/origin.git
@@ -249,9 +249,9 @@ error: GitHub started no new CI run in 5 minutes (does the PR conflict with main
 --- calls to the fake gh:
 gh pr list --base main --head release/1.1 --state open --json url,headRefOid,isDraft,isCrossRepository --jq .[] | select(.isCrossRepository | not) | "\(.url) \(.headRefOid) \(.isDraft)"
 gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pul... --jq [.workflow_runs[] | select(.head_branch == "release/1.1")] |...
-gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `f985af901c8e3...
+gh pr create --draft --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `4ae46d035512d...
 (31 calls to gh api, one shown)
 === OK: expected unmerged, got unmerged; exit 1; tag v1.1: no; back-merge: no
-stopped after about 1156 s
+stopped after about 1294 s
 === OK: time as expected
 

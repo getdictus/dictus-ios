@@ -1,8 +1,8 @@
 #!/bin/bash
-# run-cases.sh REPO BEFORE_REV REVIEWED_REV REVIEWED2_REV WORK — run the release script at BEFORE_REV (before
-# the PR), at REVIEWED_REV and REVIEWED2_REV (before the fixes of each review), then the one in REPO's working tree, on throwaway repositories with a fake gh. Contacts nothing outside WORK.
+# run-cases.sh REPO BEFORE_REV REVIEWED_REV REVIEWED2_REV REVIEWED3_REV WORK — run the release script at BEFORE_REV (before
+# the PR), at REVIEWED_REV, REVIEWED2_REV, REVIEWED3_REV (before the fixes of each review), then the one in REPO's working tree, on throwaway repositories with a fake gh. Contacts nothing outside WORK.
 set -u
-REPO=$1 REV=$2 REVIEWED=$3 REVIEWED2=$4 WORK=$5
+REPO=$1 REV=$2 REVIEWED=$3 REVIEWED2=$4 REVIEWED3=$5 WORK=$6
 BENCH=$(cd "$(dirname "$0")" && pwd)
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null GIT_TERMINAL_PROMPT=0
 export GIT_AUTHOR_NAME=bench GIT_AUTHOR_EMAIL=bench@example.invalid GIT_COMMITTER_NAME=bench GIT_COMMITTER_EMAIL=bench@example.invalid
@@ -105,14 +105,14 @@ case_l() { # a draft left before its opened run existed
   promote; if [ "$1" = reviewed ]; then expect unmerged; else expect merged; fi
 }
 case_m() { # main moved after the green run of an earlier attempt
-  setup "$1" m; existing_pr "$X" "$GREEN"; gh bench-move-main 2026-01-01T00:00:05Z; world '.clock=6'
+  setup "$1" m; existing_pr "$X" "$GREEN"; gh bench-move-main 2026-01-01T00:00:05Z; world '.clock=600'
   promote; expect merged
   if [ "$1" = reviewed ]; then note "$(calls 'pr ready')" 0 "merged on the stale green, new runs started"
   else note "$(calls 'pr ready .*900$')" 1 "new runs started before the merge"; fi
 }
 case_n() { # main moves while the script waits
   setup "$1" n; export MAIN_MOVES=1; promote
-  if [ "$1" = reviewed ]; then expect merged; else expect unmerged; unset MAIN_MOVES; promote; expect merged; fi
+  if [ "$1" = reviewed ]; then expect merged; else expect unmerged; unset MAIN_MOVES; world '.clock+=600'; promote; expect merged; fi
 }
 case_o() { # every answer takes 15 s and no run ever comes: 5 minutes, not 12 (each process start also counts 50 times)
   local start took; setup "$1" o; export OPENED_HIDDEN=999 GH_DELAY=0.3
@@ -125,17 +125,17 @@ untouched() { # nothing written: no ref, no PR
   if git -C "$BARE" show-ref | cmp - "$D/refs"; then echo "=== OK: no ref changed on origin"; else echo "=== BAD: a ref changed"; BAD=1; fi
   note "$(grep -cE 'pr (create|ready|merge)|release create' "$GH_STATE/calls.log")" 0 "commands that write"
 }
-# p, q: an answer that takes 50 real seconds, from a gh that ignores SIGALRM.
+# p, q: an answer that takes 42 real seconds, from a gh that ignores SIGALRM.
 cut_off() { # reviewed|after SECONDS
   echo "stopped after $2 real seconds"
-  if [ "$1" = reviewed ]; then [ "$2" -ge 50 ]; else [ "$2" -lt 45 ]; fi && echo "=== OK: time as expected" || { echo "=== BAD: time"; BAD=1; }
+  if [ "$1" = reviewed ]; then [ "$2" -ge 42 ]; else [ "$2" -lt 40 ]; fi && echo "=== OK: time as expected" || { echo "=== BAD: time"; BAD=1; }
 }
 case_p() {
-  local start; setup "$1" p; export GH_DELAY=50 OPENED_HIDDEN=999
+  local start; setup "$1" p; export GH_DELAY=42 OPENED_HIDDEN=999
   start=$(/bin/date +%s); promote; expect unmerged; cut_off "$1" $(($(/bin/date +%s) - start))
 }
 case_q() {
-  local start; setup "$1" q; export LIST_DELAY=50 OPENED_HIDDEN=999 GH_DELAY=0.1; git -C "$BARE" show-ref >"$D/refs"
+  local start; setup "$1" q; export LIST_DELAY=42 OPENED_HIDDEN=999 GH_DELAY=0.1; git -C "$BARE" show-ref >"$D/refs"
   start=$(/bin/date +%s); promote; expect unmerged; cut_off "$1" $(($(/bin/date +%s) - start))
   [ "$1" = reviewed ] || untouched
 }
@@ -158,11 +158,32 @@ case_s() {
 case_t() { setup after t; export MERGE_UNREADABLE=1; promote; published no; }
 case_u() { setup after u; export SQUASH=1; promote; published no; }
 
+# main moves around the creation of the run. The run of existing_pr is created at 00:00:01.
+runs() { note "$(calls 'pr ready .*900$')" "$1" "new runs started"; }
+no_wait() { note "$(calls 'actions/runs/1002 --jq "')" "$1" "reads of the run's status (0: no wait for CI)"; }
+case_v() { # 2 s before, between ready and the run
+  setup "$1" v; export MOVE_AT_READY=1; promote
+  if [ "$1" = reviewed ]; then published yes
+  else expect unmerged; no_wait 0; unset MOVE_AT_READY; world '.clock+=600'; promote; expect merged; runs 1; fi
+}
+case_w() { setup "$1" w; gh bench-move-main 2026-01-01T00:00:00Z; world '.clock=600'; promote; expect merged; } # 10 min before
+case_x() { # a PR already open with a green run, main moved $2 before it
+  setup "$1" "x$3"; existing_pr "$X" "$GREEN"; gh bench-move-main "$2"; world '.clock=600'; promote; expect merged; runs "$4"
+}
+case_y() { # a date in another format, 24 h before the run: never an agreement
+  setup "$1" "y$3"; gh bench-move-main "$2"; world '.clock=600'; promote
+  if [ "$1" = reviewed ]; then expect merged; else expect unmerged; no_wait 0; fi
+}
+case_z() { # the same for the date of the run
+  setup "$1" z; existing_pr "$X" "$GREEN"; world '.runs[0].created_at="2026-01-01T00:00:01.5Z" | .clock=600'; promote; expect merged
+  if [ "$1" = reviewed ]; then runs 0; else runs 1; fi
+}
+
 # Every case has its own repositories and state: they run at the same time, and their
 # output is printed in order.
 PIDS=() N_CASE=100
-run() { # TITLE FUNCTION ARGS... (title "reviewed2 / ...": the script at REVIEWED2_REV)
-  local title=$1 REVIEWED=$REVIEWED; case "$1" in reviewed2*) REVIEWED=$REVIEWED2 ;; esac; shift; N_CASE=$((N_CASE + 1))
+run() { # TITLE FUNCTION ARGS... (title "reviewed2 / ...": the script at REVIEWED2_REV, same for 3)
+  local title=$1 REVIEWED=$REVIEWED; case "$1" in reviewed2*) REVIEWED=$REVIEWED2 ;; reviewed3*) REVIEWED=$REVIEWED3 ;; esac; shift; N_CASE=$((N_CASE + 1))
   (echo "######## $title"; "$@"; echo; exit "$BAD") >"$WORK/$N_CASE.log" 2>&1 &
   PIDS+=($!)
 }
@@ -195,6 +216,17 @@ for V in reviewed2 after; do
   run "$V / q. an answer that never comes, on the first read" case_q $A
   run "$V / r. main moves just before the merge, which still goes through" case_r $A
   run "$V / s. main moves just after a correct merge" case_s $A
+done
+for V in reviewed3 after; do
+  A=$V; [ $V = after ] || A=reviewed
+  run "$V / v. main moves 2 s before the run is created, after ready" case_v $A
+  run "$V / w. main moved 10 min before the run" case_w $A
+  if [ $V = after ]; then NEW=1; else NEW=0; fi
+  run "$V / x. PR already open and green, main moved 2 s before its run" case_x $A 2025-12-31T23:59:59Z 1 $NEW
+  run "$V / x. PR already open and green, main moved 10 min before its run" case_x $A 2025-12-31T23:50:01Z 2 0
+  run "$V / y. date of a move with a fraction of a second" case_y $A 2025-12-31T00:00:00.5Z 1
+  run "$V / y. date of a move with a time zone" case_y $A 2025-12-31T00:00:00+02:00 2
+  run "$V / z. date of the run with a fraction of a second" case_z $A
 done
 run "after / t. the merge commit cannot be read" case_t
 run "after / u. merged with one parent (squash)" case_u
