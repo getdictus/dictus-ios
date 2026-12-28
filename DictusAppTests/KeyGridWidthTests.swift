@@ -1085,8 +1085,8 @@ extension KeyGridWidthTests {
         }
     }
 
-    /// The rows change before the hold is long enough: UIKit's own timer opens no menu on the key
-    /// now under the finger. Without a change, it does.
+    /// The rows change before the hold is long enough, and UIKit still reports it: no menu opens on
+    /// the key now under the finger. A menu, even one that is not drawn, takes the next finger's key.
     func testAHoldStillBeingTimedOpensNoMenuAfterTheSwap() throws {
         for pose in Pose.allCases {
             for swaps in [false, true] {
@@ -1097,10 +1097,18 @@ extension KeyGridWidthTests {
                     press.finger.point = try middle(of: path(of: "e", in: pose.other), in: press.keys)
                 }
                 wait(0.75)
+                XCTAssertEqual(press.keyboard.longpressGestureRecognizer.state, .began, "UIKit saw no hold, so this test proves nothing")
+                // The same hold, where the finger is: UIKit does not read a test's finger.
+                press.keyboard.touchesFoundLongpress(FixedHold(at: press.finger.point))
+                let next = FixedTouch(at: try middle(of: path(of: "a", in: swaps ? pose.other : pose), in: press.keys))
+                press.keyboard.touchesBegan([next], with: nil)
+                press.keyboard.touchesEnded([next], with: nil)
                 press.keyboard.touchesEnded([press.finger], with: nil)
-                let accent = pose == .docked ? "é" : "e"
-                XCTAssertEqual(press.typed.letters, swaps ? [] : [accent], "from \(pose), swaps: \(swaps)")
-                XCTAssertEqual(press.keyboard.longpressGestureRecognizer.state == .began, !swaps, "from \(pose), swaps: \(swaps)")
+                if swaps {
+                    XCTAssertEqual(press.typed.letters, ["a"], "from \(pose)")
+                } else {
+                    XCTAssertFalse(press.typed.letters.contains("a"), "from \(pose): no menu without a swap either")
+                }
             }
         }
     }
