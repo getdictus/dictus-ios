@@ -16,7 +16,8 @@ The reports print an empty commit because the copy is not a git checkout.
 ```bash
 git archive origin/chore/keyboard-bench-multilingual | tar -x -C <bench>
 git archive <commit> DictusCore/Sources DictusKeyboard | tar -x -C <bench>
-<bench>/tools/keyboard-bench/run.sh --udid <udid> --langs fr,en,en-typos,es,de > report.md
+mkdir -p build
+<bench>/tools/keyboard-bench/run.sh --udid <udid> --langs fr,en,en-typos,es,de > build/report.md
 ```
 
 ## Autocorrect

@@ -21,14 +21,15 @@
 // block the default one. It is a number for a sentence on a screen, not a gate signal.
 import Foundation
 
-/// Remembers, across processes and across app launches, which models have actually run an
-/// inference in *this* installation of Dictus.
+/// Remembers, across processes and across app launches, which models have been loaded, compile
+/// included, in *this* installation of Dictus.
 ///
-/// The record is written when a warm inference completes (`DictationCoordinator`'s
-/// `runWarmInference`), which is the first moment anything in this install has proof that
-/// the model can produce a result rather than merely be loaded. Everything before that
-/// point — the file existing, the weights being resident, `modelLoadState` saying `ready`
-/// — is compatible with a multi-minute compile still to come.
+/// The record is written when a load publishes its engine (`DictationCoordinator`'s
+/// `modelWasPublished`), after the warm inference and whether or not it succeeded: a model
+/// that is loaded but not recorded sends every mic tap to a preparation screen with nothing
+/// to prepare (#1421). Everything before that point — the file existing, `modelLoadState`
+/// saying `ready` since an earlier process — is compatible with a multi-minute compile
+/// still to come.
 public enum ModelWarmth {
 
     // MARK: - Install identity
@@ -68,7 +69,7 @@ public enum ModelWarmth {
 
     // MARK: - Reading
 
-    /// Whether `model` has completed a warm inference in this install.
+    /// Whether `model` has been loaded in this install.
     ///
     /// - Parameter identity: the value from `installIdentity`. **Nil answers `true`**, and
     ///   that direction is deliberate: nil means the question could not be asked, not that
@@ -115,10 +116,9 @@ public enum ModelWarmth {
 
     // MARK: - Writing
 
-    /// Record that `model` has run an inference in this install.
+    /// Record that `model` has been loaded in this install.
     ///
-    /// Idempotent, and cheap enough to call on every warm inference: the load path already
-    /// runs at most one per model per process.
+    /// Idempotent, and cheap enough to call on every load.
     public static func markWarm(
         _ model: String,
         identity: String?,

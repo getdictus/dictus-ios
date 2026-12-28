@@ -182,7 +182,7 @@ a worktree.
 ```bash
 tools/keyboard-lm/build-llama.sh
 xcrun simctl boot <udid>
-tools/keyboard-bench/run.sh --udid <udid> --langs fr,en,en-typos,es,de,fr-pierre-device --out build/996/off
+tools/keyboard-bench/run.sh --udid <udid> --langs fr,en,en-typos,es,de,fr-pierre-device --fresh --out build/996/off
 tools/keyboard-bench/run.sh --udid <udid> --langs fr,en,en-typos,es,de,fr-pierre-device \
     --lm ~/dev/swipe-models/qwen2.5-0.5b-instruct-q4_k_m.gguf --lm-weights 0.01,0,0.0125,0.015,0.0175,0.02 \
     --out build/996/qwen
@@ -334,7 +334,7 @@ manifest cache, above).
 ```bash
 U=<27.2 simulator>; M=~/dev/swipe-models/qwen2.5-0.5b-instruct-q4_k_m.gguf
 L=fr,en,en-typos,es,de,fr-pierre-device
-tools/keyboard-bench/run.sh --udid $U --langs $L --out build/1214/off-272
+tools/keyboard-bench/run.sh --udid $U --langs $L --fresh --out build/1214/off-272
 tools/keyboard-bench/run.sh --udid $U --langs $L --lm $M --lm-budget-ms 15 --out build/1214/head-15
 tools/keyboard-bench/run.sh --udid $U --langs fr-pierre-device --lm $M --no-build \
     --lm-budget-ms 15 --key-pause-ms 150 --out build/1214/jak/p150

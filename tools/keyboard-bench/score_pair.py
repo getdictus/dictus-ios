@@ -60,6 +60,7 @@ def main():
     parser.add_argument("--dir", required=True)
     parser.add_argument("--pair", default="fr,en")
     parser.add_argument("--commit", default="")
+    parser.add_argument("--note", default="", help="whether develop was replayed or kept, from run.sh")
     args = parser.parse_args()
 
     by = collections.OrderedDict()
@@ -73,7 +74,9 @@ def main():
         f.readline()
         for line in f:
             run, policy, kind, us = line.rstrip("\n").split("\t")
-            cost[(run, policy, kind)].append(int(us))
+            # A kept develop result has no times (baseline_cache.py).
+            if us:
+                cost[(run, policy, kind)].append(int(us))
 
     runs = list(collections.OrderedDict.fromkeys(run for run, _ in by))
     policies = list(collections.OrderedDict.fromkeys(policy for _, policy in by))
@@ -81,7 +84,8 @@ def main():
     def wrong(rows):
         return [r for r in rows if r["final"].lower() != r["meant"].lower()]
 
-    print(f"# Bilingual replay, pair {args.pair}" + (f", commit {args.commit[:8]}" if args.commit else ""))
+    print(f"# Bilingual replay, pair {args.pair}" + (f", commit {args.commit[:8]}" if args.commit else "")
+          + (f" ({args.note})" if args.note else ""))
     print()
     print("Wrong words in the final text, per committed word, case ignored. `mono-<lang>` is today's "
           "keyboard set to that language; `detect` is #1010's bilingual keyboard (window and keep rule); "
@@ -144,6 +148,9 @@ def main():
         for policy in policies:
             letters = cost[(run, policy, "letter")]
             spaces = cost[(run, policy, "space")]
+            if not letters or not spaces:
+                print(f"| {run} | `{policy}` | n/a | n/a | n/a | n/a |")
+                continue
             print(f"| {run} | `{policy}` | {statistics.median(letters):.0f} | {percentile(letters, 0.95)} "
                   f"| {statistics.median(spaces):.0f} | {percentile(spaces, 0.95)} |")
 
