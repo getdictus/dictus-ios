@@ -1,0 +1,10 @@
+free before: 29143176 KiB, HEAD 007decd2b0e40eefa673beb405c6b4c34126ddde, Mon Dec 28 14:05:48 CET 2026
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAQueuedRingUpdateDoesNotBringBackARingThatRanOut]' started.
+DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:368: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAQueuedRingUpdateDoesNotBringBackARingThatRanOut] : XCTAssertNil failed: "VoiceNoteActivityContent(segments: [DictusCore.VoiceNoteSegment.ready], receivedLine: nil, statusLine: nil, isAlerting: false)" - the ring that ran out came back after the cancel
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAQueuedRingUpdateDoesNotBringBackARingThatRanOut]' failed (0.686 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' started.
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' passed (4.216 seconds).
+	 Executed 2 tests, with 1 failure (0 unexpected) in 4.902 (4.906) seconds
+	 Executed 2 tests, with 1 failure (0 unexpected) in 4.902 (4.906) seconds
+	 Executed 2 tests, with 1 failure (0 unexpected) in 4.902 (4.906) seconds
+** TEST EXECUTE FAILED **

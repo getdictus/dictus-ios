@@ -1,0 +1,12 @@
+free before: 28632752 KiB, HEAD 347b895a3d74524f92edd0d85631442a8de1b70f, Mon Dec 28 14:08:47 CET 2026
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAQueuedResumeIsStillSentAfterANewDictation]' started.
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAQueuedResumeIsStillSentAfterANewDictation]' passed (0.369 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAQueuedRingUpdateDoesNotBringBackARingThatRanOut]' started.
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAQueuedRingUpdateDoesNotBringBackARingThatRanOut]' passed (0.336 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' started.
+DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:389: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout] : XCTAssertEqual failed: ("Optional(true)") is not equal to ("Optional(false)") - the ring update took the alert's layout
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' failed (4.222 seconds).
+	 Executed 3 tests, with 1 failure (0 unexpected) in 4.927 (4.930) seconds
+	 Executed 3 tests, with 1 failure (0 unexpected) in 4.927 (4.930) seconds
+	 Executed 3 tests, with 1 failure (0 unexpected) in 4.927 (4.930) seconds
+** TEST EXECUTE FAILED **

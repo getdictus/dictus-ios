@@ -1,0 +1,12 @@
+free before: 28702048 KiB, HEAD 347b895a3d74524f92edd0d85631442a8de1b70f, Mon Dec 28 14:07:37 CET 2026
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAQueuedResumeIsStillSentAfterANewDictation]' started.
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAQueuedResumeIsStillSentAfterANewDictation]' passed (0.372 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAQueuedRingUpdateDoesNotBringBackARingThatRanOut]' started.
+DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:1194: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAQueuedRingUpdateDoesNotBringBackARingThatRanOut] : failed: caught error: "timed out waiting: the update queued behind it is sent"
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAQueuedRingUpdateDoesNotBringBackARingThatRanOut]' failed (6.731 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' started.
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' passed (4.146 seconds).
+	 Executed 3 tests, with 1 failure (1 unexpected) in 11.250 (11.252) seconds
+	 Executed 3 tests, with 1 failure (1 unexpected) in 11.250 (11.253) seconds
+	 Executed 3 tests, with 1 failure (1 unexpected) in 11.250 (11.253) seconds
+** TEST EXECUTE FAILED **

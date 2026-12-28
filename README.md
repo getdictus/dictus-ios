@@ -1,0 +1,15 @@
+# Proofs for #1432 (issue #1428)
+
+iPhone 17 simulator, iOS 27.2, Debug. Test lines of the `xcodebuild` logs; local paths shortened.
+
+| File | Code under test |
+|---|---|
+| `1-red-develop.log` | `develop` 007decd2b + the two new tests: the ring comes back |
+| `2-variant-dictation-token.log` | the updates tied to `dictationGeneration` (not kept, `variant-token.diff`) |
+| `3-variant-without-layout-line.log` | the fix without its line on the alert's layout (not kept) |
+| `4-green-fix.log` | the fix, same tests |
+| `5-live-activity-classes.log` | the fix, the 3 Live Activity classes |
+| `6-new-tests-x8.log` | the fix, the two new tests 8 times |
+
+Logs 2 to 6 name HEAD 347b895a3, the commit of the tests: the app file was not committed yet. For 4 to 6 it was
+the one of 78e09ddb0.
