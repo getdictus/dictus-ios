@@ -337,7 +337,7 @@ struct LicensesView: View {
         Commons Attribution 4.0 International License \
         (https://creativecommons.org/licenses/by/4.0/) in English and Spanish, and under the \
         Creative Commons Attribution-ShareAlike 4.0 International License in French. Text \
-        published before 2005-09-25 is in the public domain.
+        published before 2005-09-25 (2005-09-24 in French) is in the public domain.
 
         Changes: up to 50,000 pages per language were split into words and lowercased, and \
         only counts of two- and three-word sequences seen at least twice were kept. The \
