@@ -200,9 +200,23 @@ public struct KeyboardDefinition: Codable {
         var shifted: [[KeyDefinition]] = []
         var symbols1: [[KeyDefinition]] = []
         var symbols2: [[KeyDefinition]] = []
+        /// Dictus (#1354): the caps lock page, when it is not the shifted one (iPad rows).
+        var capslock: [[KeyDefinition]]?
     }
 
     private(set) var currentDeviceLayout: Layout?
+
+    /// Dictus (#1354): the rows of a docked iPad keyboard, nil on an iPhone. The view picks
+    /// between the two from its own width, because the floating iPad keyboard keeps
+    /// `currentDeviceLayout` and the user floats and docks it without a new definition.
+    var padLayout: Layout? { showsFieldPeriod ? padFieldLayout : padPlainLayout }
+
+    /// The iPad's rows in an ordinary field, and in the fields that type addresses, where the
+    /// pages without a « . » key gain one (#1148). Both are built with the definition, so a
+    /// change of field only picks the other.
+    private var padPlainLayout: Layout?
+    private var padFieldLayout: Layout?
+    private var showsFieldPeriod = false
 
     public var supportsCurrentDevice: Bool {
         return currentDeviceLayout != nil
@@ -284,7 +298,9 @@ public struct KeyboardDefinition: Codable {
         deadKeys: [String: [String]] = [:],
         longPress: [String: [String]] = [:],
         transforms: [String: TransformTree] = [:],
-        layout: Layout
+        layout: Layout,
+        padLayout: Layout? = nil,
+        padFieldLayout: Layout? = nil
     ) {
         self.name = name
         self.locale = locale
@@ -294,6 +310,8 @@ public struct KeyboardDefinition: Codable {
         self.longPress = longPress
         self.transforms = transforms
         self.currentDeviceLayout = layout
+        self.padPlainLayout = padLayout
+        self.padFieldLayout = padFieldLayout
     }
 
     private func keyDefinitionsFromRaw(_ rawKeyDefinitions: [[RawKeyDefinition]]) -> [[KeyDefinition]] {
@@ -313,10 +331,12 @@ public struct KeyboardDefinition: Codable {
         normal: [[KeyDefinition]],
         shifted: [[KeyDefinition]],
         symbols1: [[KeyDefinition]],
-        symbols2: [[KeyDefinition]]
+        symbols2: [[KeyDefinition]],
+        showsFieldPeriod: Bool? = nil
     ) -> KeyboardDefinition {
         return KeyboardDefinition(
-            other: self, normal: normal, shifted: shifted, symbols1: symbols1, symbols2: symbols2)
+            other: self, normal: normal, shifted: shifted, symbols1: symbols1, symbols2: symbols2,
+            showsFieldPeriod: showsFieldPeriod)
     }
 
     private init(
@@ -324,7 +344,8 @@ public struct KeyboardDefinition: Codable {
         normal: [[KeyDefinition]],
         shifted: [[KeyDefinition]],
         symbols1: [[KeyDefinition]],
-        symbols2: [[KeyDefinition]]
+        symbols2: [[KeyDefinition]],
+        showsFieldPeriod: Bool?
     ) {
         self.name = other.name
         self.locale = other.locale
@@ -334,6 +355,9 @@ public struct KeyboardDefinition: Codable {
         self.deadKeys = other.deadKeys
         self.transforms = other.transforms
         self.longPress = other.longPress
+        self.padPlainLayout = other.padPlainLayout
+        self.padFieldLayout = other.padFieldLayout
+        self.showsFieldPeriod = showsFieldPeriod ?? other.showsFieldPeriod
 
         self.currentDeviceLayout = Layout(
             normal: normal,

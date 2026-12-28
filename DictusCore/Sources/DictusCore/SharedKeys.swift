@@ -19,7 +19,7 @@ public enum SharedKeys {
     /// "ready" = active model is loaded in RAM and `transcribe()` calls will succeed.
     /// The keyboard reads this to refuse mic taps during load (issue #144).
     public static let modelLoadState = "dictus.modelLoadState"
-    /// `[modelIdentifier: installIdentity]` — which models have run an inference in THIS
+    /// `[modelIdentifier: installIdentity]` — which models have been loaded in THIS
     /// installation of Dictus (issue #542).
     ///
     /// The three keys above all describe the model FILE, and a downloaded file whose Core
@@ -107,6 +107,10 @@ public enum SharedKeys {
     /// kept, and an unknown word of five letters or more is not replaced by a far-fetched
     /// correction, `kiffe` → `livre` (#1078). See `KeyboardFeatureSettings.isFrenchEverydayWordsEffective`.
     public static let keyboardFrenchEverydayWords = "dictus.keyboard.frenchEverydayWords"
+    /// Bool, default false: the space-bar trackpad reads the finger's speed from its moves
+    /// alone and keeps a drag along a line on that line, to go as far as Apple's (#1279). See
+    /// `KeyboardFeatureSettings.isTrackpadApplePaceEffective`.
+    public static let keyboardTrackpadApplePace = "dictus.keyboard.trackpadApplePace"
     /// Bool, default false: Apple's key plane on the iPhone Duo, read from the keyboard's own
     /// screen (#1157). Debug builds only, off in Release whatever is stored. See
     /// `KeyboardFeatureSettings.isDuoKeyPlaneEffective`.

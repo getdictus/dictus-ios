@@ -151,7 +151,7 @@ public struct SplitKeyPlane: Equatable, Sendable {
     /// The split page for `rows` in a grid `width` × `height`, or nil where the page does
     /// not split: not four rows, a row with no key, or a grid too short or too narrow.
     public init?(rows keys: [[Key]], width: CGFloat, height: CGFloat, base: KeyPlaneGeometry) {
-        guard keys.count == KeyPlaneGeometry.rowCount, width > 0, height > 0 else { return nil }
+        guard keys.count == KeyPlaneGeometry.phoneRowCount, width > 0, height > 0 else { return nil }
         let units = keys.map { row in row.map(\.units) }
         let fallback = KeyPlaneGeometry.apple(.small, .landscape)
         let vertical: KeyPlaneGeometry

@@ -50,6 +50,16 @@ struct RecordingOverlay: View {
     /// The controller whose view drew this overlay, for the ghost-overlay probe (build 77).
     var controllerID: String = "unknown"
 
+    /// Layout metrics for the overlay: `.phone` (full width) on iPhone and floating iPad
+    /// keyboards, `.pad` (K6a pill sizes and the toolbar's margins) on docked iPad keyboards (#1320).
+    let metrics: RecordingOverlayMetrics
+
+    /// Waveform layout resolved for the current keyboard width (#1320).
+    let layout: RecordingOverlayLayout
+
+    /// Height of the area the overlay fills, which caps the docked iPad waveform (#1320).
+    let panelHeight: CGFloat
+
     @State private var instanceID = String(UUID().uuidString.prefix(8))
 
     /// Adaptive foreground color -- dark on light keyboard, light on dark keyboard.
@@ -61,7 +71,48 @@ struct RecordingOverlay: View {
     /// Keyboard extensions should respect Dynamic Type. Using @ScaledMetric makes
     /// the timer font size scale proportionally with the user's text size setting,
     /// while keeping monospaced design for proper digit alignment.
-    @ScaledMetric private var timerFontSize: CGFloat = 20
+    @ScaledMetric private var timerFontSize: CGFloat
+
+    init(
+        dictationStatus: DictationStatus,
+        waveformEnergy: [Float],
+        elapsedSeconds: Double,
+        waveformDriver: KeyboardWaveformDriver,
+        onCancel: @escaping () -> Void,
+        onStop: @escaping () -> Void,
+        armedSmartMode: SmartMode? = nil,
+        controllerID: String = "unknown",
+        metrics: RecordingOverlayMetrics = .phone,
+        layout: RecordingOverlayLayout? = nil,
+        panelHeight: CGFloat = 0
+    ) {
+        self.dictationStatus = dictationStatus
+        self.waveformEnergy = waveformEnergy
+        self.elapsedSeconds = elapsedSeconds
+        self.waveformDriver = waveformDriver
+        self.onCancel = onCancel
+        self.onStop = onStop
+        self.armedSmartMode = armedSmartMode
+        self.controllerID = controllerID
+        self.metrics = metrics
+        self.layout = layout ?? metrics.layout(for: 0)
+        self.panelHeight = panelHeight
+        self._timerFontSize = ScaledMetric(wrappedValue: metrics.timerFontSize)
+    }
+
+    /// The waveform's height, from the real line heights of the footer's two rows at the
+    /// user's text size (the timer's font and `.dictusCaption`, which is `.caption`).
+    ///
+    /// Compact layouts leave first: their height is fixed, and this runs on every animation
+    /// tick, so they must not pay for two font lookups they do not use.
+    private var waveformHeight: CGFloat {
+        guard metrics.isDockedPad else { return metrics.waveformMaxHeight }
+        return metrics.waveformHeight(
+            panelHeight: panelHeight,
+            timerLineHeight: UIFont.monospacedSystemFont(ofSize: timerFontSize, weight: .medium).lineHeight.rounded(.up),
+            captionLineHeight: UIFont.preferredFont(forTextStyle: .caption1).lineHeight.rounded(.up)
+        )
+    }
 
     private var foregroundColor: Color {
         colorScheme == .dark ? .white : Color(white: 0.15)
@@ -84,19 +135,23 @@ struct RecordingOverlay: View {
             }
 
             // Waveform area fills remaining space between topBar and footer.
-            // WHY no GeometryReader: On the first frame, the hosting view may still be
+            // WHY no height GeometryReader: On the first frame, the hosting view may still be
             // at toolbar height (52pt) before expanding to full keyboard height.
-            // GeometryReader would measure the old frame, rendering the waveform
-            // compressed at the top for ~1 frame before re-measuring. Using a fixed
-            // maxHeight + Spacers ensures the waveform is centered from the first frame.
-            VStack(spacing: 8) {
+            // Reading height would render the waveform compressed at the top for ~1 frame.
+            // Using a fixed maxHeight + Spacers ensures the waveform is centered from the first frame.
+            // A docked iPad caps it by the panel's height, and ignores that first short frame
+            // (`RecordingOverlayMetrics.waveformHeight`).
+            VStack(spacing: RecordingOverlayMetrics.waveformVerticalSpacing) {
                 Spacer(minLength: 0)
 
                 KeyboardWaveformView(
-                    maxHeight: 120,
-                    driver: waveformDriver
+                    maxHeight: waveformHeight,
+                    driver: waveformDriver,
+                    barCount: layout.waveformBarCount,
+                    barSpacing: layout.waveformBarSpacing,
+                    barWidth: metrics.isDockedPad ? layout.waveformBarWidth : nil
                 )
-                .padding(.horizontal, 2)
+                .padding(.horizontal, metrics.waveformHorizontalPadding)
 
                 Spacer(minLength: 0)
             }
@@ -105,6 +160,7 @@ struct RecordingOverlay: View {
             // Footer: varies by state
             footer
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.clear)
         .onAppear {
             PersistentLog.log(.diagnosticProbe(
@@ -160,55 +216,55 @@ struct RecordingOverlay: View {
         case .requested:
             // Cancel only (no stop button -- nothing to stop yet)
             HStack {
-                PillButton(icon: "xmark", color: secondaryForeground) {
+                PillButton(icon: "xmark", color: secondaryForeground, metrics: metrics) {
                     HapticFeedback.recordingStopped()
                     onCancel()
                 }
                 Spacer()
             }
-            .padding(.leading, 12)
-            .padding(.trailing, 17)
-            .padding(.top, 10)
-            .padding(.bottom, 6)
+            .padding(.leading, metrics.topBarLeadingPadding)
+            .padding(.trailing, metrics.topBarTrailingPadding)
+            .padding(.top, metrics.topBarTopPadding)
+            .padding(.bottom, metrics.topBarBottomPadding)
 
         case .transcribing, .processing:
             // Reserve same height as button row so waveform doesn't shift.
             // The LLM stage is not cancellable (#267), so it shows the same empty
             // bar as transcription rather than a button that would do nothing.
             Color.clear
-                .frame(height: 36)
-                .padding(.horizontal, 12)
-                .padding(.top, 10)
-                .padding(.bottom, 6)
+                .frame(height: metrics.pill.height)
+                .padding(.horizontal, metrics.topBarLeadingPadding)
+                .padding(.top, metrics.topBarTopPadding)
+                .padding(.bottom, metrics.topBarBottomPadding)
 
         default:
             // Cancel (left) and validate (right) -- pill-shaped Liquid Glass buttons
             HStack {
-                PillButton(icon: "xmark", color: secondaryForeground) {
+                PillButton(icon: "xmark", color: secondaryForeground, metrics: metrics) {
                     HapticFeedback.recordingStopped()
                     onCancel()
                 }
 
                 Spacer()
 
-                PillButton(icon: "checkmark", color: .dictusSuccess) {
+                PillButton(icon: "checkmark", color: .dictusSuccess, metrics: metrics) {
                     HapticFeedback.recordingStopped()
                     onStop()
                 }
             }
-            .padding(.leading, 12)
-            .padding(.trailing, 17)
-            .padding(.top, 10)
-            .padding(.bottom, 6)
+            .padding(.leading, metrics.topBarLeadingPadding)
+            .padding(.trailing, metrics.topBarTrailingPadding)
+            .padding(.top, metrics.topBarTopPadding)
+            .padding(.bottom, metrics.topBarBottomPadding)
         }
     }
 
     /// The armed mode's name, centred between the top bar's two pills (#79).
     ///
-    /// WHY the 2 pt offset: the bar's padding is asymmetric — 10 pt above, 6 pt
-    /// below, which is what makes it interchangeable with `ToolbarView` (see
-    /// `topBar`). So the pills' own centre sits 2 pt below the region's, and a badge
-    /// centred on the region would read as sitting slightly high next to them.
+    /// WHY `metrics.badgeVerticalOffset`: on iPhone the bar's padding is asymmetric — 10 pt
+    /// above, 6 pt below, matching `ToolbarView` (see `topBar`) — so the pills' centre sits
+    /// 2 pt below the region's. On docked iPad the padding is symmetric (3 / 3) and the
+    /// offset is 0.
     ///
     /// Renders nothing at all for Normal. An "off" state announced on every dictation
     /// is noise, and the absence is already unambiguous — the mic that opened this
@@ -218,21 +274,50 @@ struct RecordingOverlay: View {
         if let armedSmartMode {
             HStack(spacing: 5) {
                 Image(systemName: armedSmartMode.icon)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: metrics.badgeIconSize, weight: .semibold))
 
                 Text(armedSmartMode.localizedDisplayName)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: metrics.badgeTextSize, weight: .semibold))
                     .lineLimit(1)
             }
             .foregroundColor(.dictusAccent)
-            .padding(.horizontal, 12)
-            .frame(height: 28)
+            .padding(.horizontal, metrics.badgeHorizontalPadding)
+            .frame(height: metrics.badgeHeight)
             .background(Capsule().fill(Color.dictusAccent.opacity(0.14)))
-            .offset(y: 2)
+            .offset(y: metrics.badgeVerticalOffset)
         }
     }
 
     // MARK: - Footer (varies by state)
+
+    /// Styled timer line shared between active recording and docked iPad inactive
+    /// placeholders so both reserve the exact same rendered line height.
+    private func timerText(_ value: String) -> some View {
+        Text(value)
+            .font(.system(size: timerFontSize, weight: .medium, design: .monospaced))
+            .foregroundColor(foregroundColor)
+            .padding(.bottom, RecordingOverlayMetrics.timerBottomPadding)
+    }
+
+    /// Placeholder reserving the timer row's height in inactive states so the centred
+    /// waveform never shifts vertically when the timer appears or disappears.
+    ///
+    /// On docked iPad (`metrics.reservesRenderedTimerLineHeight`), render the same styled
+    /// timer text hidden so SwiftUI reserves its actual rendered line height instead of
+    /// only the smaller raw font size. Compact layouts (iPhone and floating iPad) keep the
+    /// existing `Color.clear` placeholder unchanged to preserve #1320's scope.
+    @ViewBuilder
+    private var inactiveTimerPlaceholder: some View {
+        if metrics.reservesRenderedTimerLineHeight {
+            timerText(formattedTime)
+                .hidden()
+                .accessibilityHidden(true)
+        } else {
+            Color.clear
+                .frame(height: timerFontSize)
+                .padding(.bottom, RecordingOverlayMetrics.timerBottomPadding)
+        }
+    }
 
     /// Footer with status text and optional timer.
     /// WHY matching heights: Each state reserves the same total footer height
@@ -242,34 +327,26 @@ struct RecordingOverlay: View {
     private var footer: some View {
         switch dictationStatus {
         case .requested:
-            // Reserve timer height (invisible) so waveform doesn't shift
-            Color.clear
-                .frame(height: timerFontSize)
-                .padding(.bottom, 4)
+            inactiveTimerPlaceholder
 
             Text("Starting...")
                 .font(.dictusCaption)
                 .foregroundColor(secondaryForeground)
-                .padding(.bottom, 8)
+                .padding(.bottom, RecordingOverlayMetrics.captionBottomPadding)
 
         case .transcribing:
-            // Reserve timer height (invisible) so waveform doesn't shift
-            Color.clear
-                .frame(height: timerFontSize)
-                .padding(.bottom, 4)
+            inactiveTimerPlaceholder
 
             Text("Transcribing...")
                 .font(.dictusCaption)
                 .foregroundColor(secondaryForeground)
-                .padding(.bottom, 8)
+                .padding(.bottom, RecordingOverlayMetrics.captionBottomPadding)
 
         case .processing:
             // Same two lines, same heights, same paddings as every other state --
             // only the caption differs. Naming the stage is half of #267: the
             // animation says "something else is happening", the label says what.
-            Color.clear
-                .frame(height: timerFontSize)
-                .padding(.bottom, 4)
+            inactiveTimerPlaceholder
 
             // #79 will want the armed Smart Mode's name here instead of the generic
             // stage name. There is no armed mode to read today -- `ProFeature`
@@ -278,18 +355,15 @@ struct RecordingOverlay: View {
             Text("Processing...")
                 .font(.dictusCaption)
                 .foregroundColor(secondaryForeground)
-                .padding(.bottom, 8)
+                .padding(.bottom, RecordingOverlayMetrics.captionBottomPadding)
 
         default:
-            Text(formattedTime)
-                .font(.system(size: timerFontSize, weight: .medium, design: .monospaced))
-                .foregroundColor(foregroundColor)
-                .padding(.bottom, 4)
+            timerText(formattedTime)
 
             Text("Listening...")
                 .font(.dictusCaption)
                 .foregroundColor(secondaryForeground)
-                .padding(.bottom, 8)
+                .padding(.bottom, RecordingOverlayMetrics.captionBottomPadding)
         }
     }
 
@@ -312,14 +386,15 @@ struct RecordingOverlay: View {
     private struct PillButton: View {
         let icon: String
         let color: Color
+        let metrics: RecordingOverlayMetrics
         let action: () -> Void
 
         var body: some View {
             Button(action: action) {
                 Image(systemName: icon)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.system(size: metrics.pillGlyphSize, weight: .semibold))
                     .foregroundColor(color)
-                    .frame(width: 56, height: 36)
+                    .frame(width: metrics.pill.width, height: metrics.pill.height)
                     .contentShape(Rectangle())
                     .dictusGlass(in: Capsule())
             }

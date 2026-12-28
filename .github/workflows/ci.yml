@@ -1,19 +1,31 @@
 name: CI
 
+# SwiftLint runs on every event below. The iOS job needs a Mac for about 20 minutes, so
+# on a pull request it runs only when asked for, on the head to be merged:
+#   gh pr ready --undo N && gh pr ready N       (`ready_for_review`)
+# Any other pull request event turns the iOS check red (see the job's first step).
+#
+# `gh workflow run ci.yml --ref <branch>` (`workflow_dispatch`) runs the same jobs on the
+# branch head, but GitHub does not count a dispatched run as a pull request check: it
+# gives a result to read and leaves the required check red.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [develop, main]
   push:
     branches: [develop, main]
+  workflow_dispatch:
 
-# One group per workflow and ref. On a pull request, a new push cancels that PR's
-# runs still going: they test a commit nobody will merge. On develop and main a run
-# in progress is never cancelled — each push there is a state that has to be checked
-# (a merge, a release) — so a newer run waits for it instead. GitHub keeps one
-# waiting run per group, so of several quick pushes the newest is tested.
+# One group per branch, shared by its pull request events and its dispatches: a new one
+# cancels the runs still going, which test a commit nobody will merge or repeat a check.
+# On develop and main a push run in progress is never cancelled — each push there is a
+# state that has to be checked (a merge, a release) — so a newer run waits for it
+# instead. GitHub keeps one waiting run per group, so of several quick pushes the newest
+# is tested. Pushes have groups of their own (`push-`, not `branch-`), so that a dispatch on develop,
+# or a pull request from develop, can never cancel or replace one.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && 'push' || 'branch' }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
   lint:
@@ -32,6 +44,42 @@ jobs:
       - name: Run SwiftLint (strict)
         run: swiftlint lint --strict --reporter github-actions-logging
 
+  # On a push to develop only: did a Mac already test exactly these files, on the pull
+  # request that was just merged, and was develop green on a Mac in the last 24 hours?
+  # scripts/ci-reuse-green-tree.sh decides and explains; it sets `reuse` only when it has
+  # proved both. No output, for whatever reason (a doubt, an API error, this job failed,
+  # cancelled or timed out), means the Mac.
+  #
+  # Its permissions are its own: a `permissions` block at the top of the file would also
+  # change the other jobs'.
+  reuse:
+    name: Reuse a green pull request run
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    outputs:
+      reuse: ${{ steps.decide.outputs.reuse }}
+      run_url: ${{ steps.decide.outputs.run_url }}
+      head_sha: ${{ steps.decide.outputs.head_sha }}
+      tree_sha: ${{ steps.decide.outputs.tree_sha }}
+    steps:
+      # All branches and their history, without the file contents of old commits.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Compare the pushed tree with the pull request head's
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: scripts/ci-reuse-green-tree.sh "$GITHUB_SHA" "$GITHUB_REF" "$BEFORE"
+
   # Everything that needs a Mac, on one Mac: a run used to take three macOS runners
   # (Build, DictusCore Tests, App Tests), each paying its own boot, checkout and Xcode
   # setup. The three are now step groups of this job, in the same order, and every
@@ -45,14 +93,65 @@ jobs:
   # verdicts. The job is red if any group is.
   #
   # Timeout: the sum of the three old jobs' (25 + 20 + 30 minutes).
+  #
+  # On a pull request event other than `ready_for_review`, the job goes to ubuntu, where
+  # its first step fails it. Never replace this with an `if:` on the job: GitHub counts a
+  # skipped job as passed, so the required check would be green with nothing tested.
+  #
+  # `needs` would bring that skip back, since a job is skipped when one it needs did not
+  # succeed. The `if:` below is there to prevent it, and never to skip:
+  # - on a push it is always true, whatever became of the `reuse` job. A push run in
+  #   progress is never cancelled by a newer one, so nothing is lost there; only a manual
+  #   cancel is ignored by this job (`gh api -X POST .../actions/runs/ID/force-cancel`);
+  # - on a pull request or a dispatch, `reuse` does not run, so there is no outcome to
+  #   depend on. The condition is false only once the run is cancelled, as for a job
+  #   without `if:`. `always()` would be wrong here: GitHub does not cancel a job whose
+  #   condition is still true, so a new push would no longer stop the Mac of the old one.
+  #
+  # When `reuse` proved that a Mac already tested these files, the job goes to ubuntu,
+  # shows the run it relies on, and every step after that is skipped. Only on the first
+  # attempt: when this job alone is started again, GitHub keeps the output of `reuse`
+  # without running it, so from the second attempt on it is the Mac. REUSED holds that
+  # condition for the steps; `runs-on` cannot read `env`, so it repeats it.
   ios:
     name: iOS (build + DictusCore + App Tests)
-    runs-on: macos-26
+    needs: reuse
+    if: ${{ github.event_name == 'push' || !cancelled() }}
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.action == 'ready_for_review') && !(github.run_attempt == 1 && needs.reuse.outputs.reuse == 'true') && 'macos-26' || 'ubuntu-latest' }}
     timeout-minutes: 75
+    env:
+      REUSED: ${{ github.run_attempt == 1 && needs.reuse.outputs.reuse == 'true' }}
     steps:
+      - name: "Reuse: Show the run that tested this tree"
+        if: env.REUSED == 'true'
+        env:
+          RUN_URL: ${{ needs.reuse.outputs.run_url }}
+          HEAD_SHA: ${{ needs.reuse.outputs.head_sha }}
+          TREE_SHA: ${{ needs.reuse.outputs.tree_sha }}
+        run: |
+          {
+            echo "Not run again on a Mac: a pull request run already tested exactly these files."
+            echo
+            echo "- Reused run: $RUN_URL"
+            echo "- Pull request head: $HEAD_SHA"
+            echo "- Tree, the same for that head and for $GITHUB_SHA: $TREE_SHA"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Tied to the machine, not to the event: off a Mac, and with no run to reuse, this
+      # job can only be red. The `!cancelled()` steps below still start after it and fail or
+      # do nothing within seconds; this step's message is the one to read.
+      - name: "Guard: iOS job not run on this push"
+        if: runner.os != 'macOS' && env.REUSED != 'true'
+        env:
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          echo "::error title=iOS job not run on this push::iOS job not run on this push. Run it on the final head: gh pr ready --undo $PR && gh pr ready $PR"
+          exit 1
+
       # ---------------------------------------------------------------- Build ----
 
       - name: "Build: Checkout"
+        if: env.REUSED != 'true'
         uses: actions/checkout@v4
 
       # Xcode 26.4.1, the local development toolchain, as the original 26.3 pin intended
@@ -64,12 +163,15 @@ jobs:
       # is also what the device and TestFlight builds are made with. The macos-26 image
       # ships 26.0.1 through 26.6 (actions/runner-images, image 20260907).
       - name: "Build: Select Xcode 26.4.1"
+        if: env.REUSED != 'true'
         run: sudo xcode-select -s /Applications/Xcode_26.4.1.app
 
       - name: "Build: Show Xcode version"
+        if: env.REUSED != 'true'
         run: xcodebuild -version
 
       - name: "Build: Install xcbeautify (if missing)"
+        if: env.REUSED != 'true'
         run: |
           if ! command -v xcbeautify >/dev/null 2>&1; then
             brew install xcbeautify
@@ -79,6 +181,7 @@ jobs:
       # the same keys; on one machine the second restore would download the same
       # archive again into the same place.
       - name: "Build: Cache SwiftPM"
+        if: env.REUSED != 'true'
         uses: actions/cache@v4
         with:
           path: |
@@ -88,17 +191,20 @@ jobs:
           # resolution fail on 0.15.7 with "Disabled default traits … on package 'fluidaudio'
           # that declares no traits" (measured on a local checkout). The prefix keeps any
           # cache from before the bump from being restored.
+          # scripts/ci-reuse-green-tree.sh builds the same key: change both together.
           key: spm-fa015-${{ runner.os }}-${{ hashFiles('Dictus.xcodeproj/project.pbxproj', 'DictusCore/Package.swift') }}
           restore-keys: |
             spm-fa015-${{ runner.os }}-
 
       - name: "Build: Resolve SwiftPM dependencies"
+        if: env.REUSED != 'true'
         run: |
           xcodebuild -resolvePackageDependencies \
             -project Dictus.xcodeproj \
             -scheme DictusApp
 
       - name: "Build: Build DictusApp (and embedded Keyboard, Widgets, Core)"
+        if: env.REUSED != 'true'
         run: |
           set -o pipefail
           xcodebuild build \
@@ -114,7 +220,7 @@ jobs:
 
       # Only Build steps run before this one, so `failure()` is a Build failure.
       - name: "Build: Upload build logs on failure"
-        if: failure()
+        if: failure() && env.REUSED != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: xcodebuild-logs
@@ -143,10 +249,10 @@ jobs:
       #
       # Its own checkout, in a subdirectory: the Build and App Tests groups keep the
       # default ref, as their jobs did, and share `build/DerivedData` in the root one.
-      # On a push the two refs are the same commit.
+      # On a push or a dispatch the two refs are the same commit.
       - name: "DictusCore: Checkout the head commit"
         id: core-checkout
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.REUSED != 'true' }}
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -266,7 +372,7 @@ jobs:
       # Same toolchain as the Build group, for the same reasons (see its comment).
       - name: "App Tests: Select Xcode 26.4.1"
         id: app-xcode
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.REUSED != 'true' }}
         run: sudo xcode-select -s /Applications/Xcode_26.4.1.app
 
       - name: "App Tests: Show Xcode version"
@@ -403,7 +509,7 @@ jobs:
       # not pass, so one before it, or it, failed. A Build or DictusCore failure alone
       # does not upload this log.
       - name: "App Tests: Upload test log on failure"
-        if: ${{ !cancelled() && steps.app-result.outcome != 'success' }}
+        if: ${{ !cancelled() && env.REUSED != 'true' && steps.app-result.outcome != 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: app-tests-log

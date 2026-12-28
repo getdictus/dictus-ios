@@ -110,16 +110,21 @@ final class AccentFollowsProTests: XCTestCase {
         controller is UITabBarController || controller.children.contains(where: showsTabs)
     }
 
-    /// Looks every 50 ms, and ends the test if `condition` still fails after 10 s.
+    /// Looks every 50 ms, and ends the test if `condition` still fails after 200 looks.
+    ///
+    /// WHY looks and not a deadline (#1402): on a loaded host the main thread can stall for
+    /// seconds in one block, and a deadline then ends the wait before SwiftUI had a turn to
+    /// put the tabs back. On an idle Mac the ceiling is the same 10 s.
     private func waitUntil(_ what: String, _ condition: () -> Bool) async throws {
-        let deadline = Date().addingTimeInterval(10)
+        var looksLeft = 200
         while !condition() {
-            guard Date() < deadline else {
+            guard looksLeft > 0 else {
                 XCTFail("timed out: \(what)")
                 // A red test must not leave the host app behind the screen either.
                 endPreparation()
                 throw TimedOut()
             }
+            looksLeft -= 1
             try await Task.sleep(for: .milliseconds(50))
         }
     }

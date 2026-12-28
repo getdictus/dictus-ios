@@ -90,6 +90,8 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     weak var keyboardView: GiellaKeyboardView? {
         didSet {
             refreshReturnKey()
+            // A turn puts the shifted page back on the new view; whose shift it was goes with it.
+            keyboardView?.isManualShift = isManualShift
             // A new view starts without swipe typing; it gets it back here when it acts (#948).
             refreshExperiments(trigger: "newView")
         }
@@ -104,19 +106,17 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
 
     // MARK: - Shift state tracking
 
-    /// Timestamp of the last shift tap, used to detect double-tap for caps lock.
-    /// If two shift taps occur within 300ms, we activate caps lock.
-    private var lastShiftTapTime: TimeInterval = 0
-
-    /// Threshold for double-tap detection (300ms matches iOS native behavior).
-    private static let doubleTapThreshold: TimeInterval = 0.3
+    /// Detects the double tap on shift that locks the capitals.
+    var shiftDoubleTap = ShiftDoubleTap()
 
     /// Tracks whether shift was activated by the user tapping shift (true)
     /// or by autocapitalization (false). This distinction matters because:
     /// - Manual shift: returns to .normal after ONE character typed (one-shot shift)
     /// - Autocap shift: also returns to .normal after one character, but updateCapitalization
     ///   may re-apply shift if conditions still hold (e.g., still at start of sentence)
-    var isManualShift = false
+    var isManualShift = false {
+        didSet { keyboardView?.isManualShift = isManualShift }
+    }
 
     /// Whether a character was typed since the symbols pages opened (#504). The space
     /// bar returns to letters only after one, as Apple's keyboard does: `123` then
@@ -225,6 +225,7 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         // Read by this key's handler, then gone: only the very next edit acts on the word a
         // swipe typed (#948).
         defer { if Self.editsDocument(key) { swipedWord = nil } }
+        endShiftDoubleTap(with: key)
         // An off return key does nothing, as Apple's does (#1023): the host asked for it to
         // be off while the field is empty. Read again here rather than trusting the drawn
         // state, which can be one event behind the document.
@@ -282,7 +283,7 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             handleInputKey(".")
 
         case .tab:
-            handleInputKey("\t")
+            handleTab()
 
         case .keyboard:
             // Globe/next keyboard button -- advance to next input method
@@ -302,8 +303,11 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             // The click still plays on touchDown, from KeySound.category(for:).
             break
 
-        case .spacer, .caps:
-            // Spacer is a layout element, caps is handled by double-tap shift
+        case .caps:
+            handleCapsLock()
+
+        case .spacer:
+            // A layout element, not a key.
             break
         }
     }
@@ -335,7 +339,7 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             // Double-tap shift activates caps lock.
             // Haptic and click already fired in touchesBegan.
             keyboardView?.page = .capslock
-            lastShiftTapTime = 0 // Reset to prevent triple-tap confusion
+            shiftDoubleTap.reset() // The next tap is not a third one
             isManualShift = false // Caps lock is its own mode, not "manual shift"
 
         default:
@@ -345,9 +349,10 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
     }
 
     func didSwipeKey(_ key: KeyDefinition) {
-        // Swipe key inserts the alternate character (e.g., swipe down on "e" for accent)
-        // For now, treat same as regular trigger -- Phase 19 will add accent handling
-        didTriggerKey(key)
+        // A flick down on an iPad two-symbol key types its upper symbol, as on Apple's (#1354).
+        // The accent key is not one (`KeyView.isSwipeKey`).
+        guard case .input(_, let alternate?) = key.type else { return didTriggerKey(key) }
+        didTriggerKey(KeyDefinition(type: .input(key: alternate, alternate: nil), size: key.size))
     }
 
     func didTriggerHoldKey(_ key: KeyDefinition) {
@@ -549,15 +554,7 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         )
         #endif
 
-        // Auto-unshift after one character (unless caps locked).
-        // This matches iOS native behavior: shift is "one-shot" unless locked.
-        if let page = keyboardView?.page, page == .shifted {
-            keyboardView?.page = .normal
-            isManualShift = false
-        }
-        if let page = keyboardView?.page, page == .symbols1 || page == .symbols2 {
-            typedOnSymbols = true
-        }
+        noteCharacterTypedOnPage()
 
         // Recheck autocapitalization after the character was inserted.
         // Example: typing "." won't trigger autocap yet (need space after),
@@ -808,28 +805,53 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         updateAccentKeyDisplay()
     }
 
+    /// What a typed character does to the page it was typed on.
+    private func noteCharacterTypedOnPage() {
+        // Auto-unshift after one character (unless caps locked).
+        // This matches iOS native behavior: shift is "one-shot" unless locked.
+        if let page = keyboardView?.page, page == .shifted {
+            keyboardView?.page = .normal
+            isManualShift = false
+        }
+        if let page = keyboardView?.page, page == .symbols1 || page == .symbols2 {
+            typedOnSymbols = true
+        }
+    }
+
     /// Handle return/newline key.
-    /// After inserting newline, recheck autocapitalization -- many apps use
-    /// .sentences autocap which should capitalize after a newline.
     private func handleReturn() {
+        endWord(with: .newline)
+    }
+
+    /// The iPad's tab key (#1355): it ends the word as return does, and acts on shift and on
+    /// the symbol pages as any typed character does.
+    private func handleTab() {
+        TypingSessionLog.counters.keyTyped()
+        noteCharacterTypedOnPage()
+        endWord(with: .tab)
+    }
+
+    /// Return and tab end the word before them, like a punctuation mark (#872): it is
+    /// corrected, the key's character follows, and the bar shows the undo chip.
+    /// Autocapitalization is rechecked last -- many apps use .sentences autocap, which
+    /// should capitalize after a newline.
+    private func endWord(with key: WordBoundaryKey) {
         learnWordMovedPast()
         suggestionState?.pendingUndo = nil
-        // Return ends the word before it, like a punctuation mark (#872).
-        autocorrectBeforeCursor(trailing: "", committedBy: "\n")
-        let mirrorBefore = mirrorLength()
-        controller?.textDocumentProxy.insertText("\n")
-        observeMirror(before: mirrorBefore, inserted: 1)
-        mirrorSync.noteBoundaryInserted(reason: "return", atLength: mirrorLength())
+        autocorrectBeforeCursor(trailing: "", committedBy: key.rawValue)
+        key.insert(into: documentEditor, mirror: mirrorSync)
         #if DEBUG
-        MirrorProbe.shared.record(.insert("\n"))
+        MirrorProbe.shared.record(.insert(key.rawValue))
         MirrorProbe.shared.probe(
-            event: "return",
+            event: key.reason,
             mirror: controller?.textDocumentProxy.documentContextBeforeInput
         )
         #endif
         secondToLastInsertedCharacter = lastInsertedCharacter
-        lastInsertedCharacter = "\n"
-        suggestionState?.clear()
+        lastInsertedCharacter = key.rawValue
+        // Drops what is still being computed for the word just ended (#1410): with no undo
+        // chip to show, no newer request comes to replace it.
+        suggestionState?.clearDroppingPending()
         if suggestionState?.pendingUndo != nil {
             // A correction was just made: the bar shows its undo chip.
             suggestionState?.updatePredictions(
@@ -945,46 +967,6 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             precedingChar: secondToLastInsertedCharacter
         )
         keyboardView?.updateAccentKeyLabel(label)
-    }
-
-    /// Handle single shift tap: cycle through normal -> shifted -> normal.
-    /// Double-tap within 300ms activates caps lock.
-    ///
-    /// WHY we handle double-tap here AND in didTriggerDoubleTap:
-    /// The GiellaKeyboardView fires didTriggerDoubleTap for keys with supportsDoubleTap,
-    /// but we also detect it here as a fallback because the timing can differ between
-    /// the gesture recognizer and our manual tracking. Both paths lead to .capslock.
-    private func handleShift() {
-        guard let kbView = keyboardView else { return }
-
-        let now = Date.timeIntervalSinceReferenceDate
-
-        // Check if this is a double-tap (within 300ms of last shift tap)
-        if (now - lastShiftTapTime) < Self.doubleTapThreshold {
-            // Double-tap -> caps lock
-            kbView.page = .capslock
-            lastShiftTapTime = 0
-            isManualShift = false
-            return
-        }
-
-        lastShiftTapTime = now
-
-        // Single tap: toggle between normal and shifted
-        switch kbView.page {
-        case .normal:
-            kbView.page = .shifted
-            isManualShift = true
-        case .shifted:
-            kbView.page = .normal
-            isManualShift = false
-        case .capslock:
-            kbView.page = .normal
-            isManualShift = false
-        default:
-            // On symbols pages, shift doesn't do anything
-            break
-        }
     }
 
     /// Handle 123/ABC layer switch.
@@ -1412,8 +1394,8 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             let beforeInput = proxy.documentContextBeforeInput ?? ""
             if beforeInput.isEmpty {
                 // Beginning of text field -- capitalize first letter
-                kbView.page = .shifted
                 isManualShift = false
+                kbView.page = .shifted
             } else {
                 let trimmed = beforeInput.trimmingCharacters(in: .whitespaces)
                 let lastChar = trimmed.last
@@ -1426,12 +1408,12 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
 
                 if endsWithSentencePunctuation && (lastInputChar == " " || lastInputChar == "\n") {
                     // After sentence-ending punctuation + space/newline -> capitalize
-                    kbView.page = .shifted
                     isManualShift = false
+                    kbView.page = .shifted
                 } else if lastInputChar == "\n" {
                     // After a newline (return key) -> capitalize for new paragraph
-                    kbView.page = .shifted
                     isManualShift = false
+                    kbView.page = .shifted
                 } else if kbView.page == .shifted && !isManualShift {
                     // Was shifted from autocap, now typing regular text -> return to normal
                     kbView.page = .normal
@@ -1441,8 +1423,8 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
         case .words:
             let beforeInput = proxy.documentContextBeforeInput ?? ""
             if beforeInput.isEmpty || beforeInput.last == " " || beforeInput.last == "\n" {
-                kbView.page = .shifted
                 isManualShift = false
+                kbView.page = .shifted
             } else if kbView.page == .shifted && !isManualShift {
                 kbView.page = .normal
             }

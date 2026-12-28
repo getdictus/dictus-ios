@@ -343,9 +343,15 @@ class DictationCoordinator: ObservableObject {
     /// before the model load, because that line is the ONLY marker a hang on that path
     /// leaves behind — and a hang there is the thing this whole branch is about (second
     /// review, finding 6).
-    func loadActiveModelIntoMemory(context: String, attemptLog: WarmUpAttemptPosition) async throws -> String {
+    ///
+    /// `onModelLoaded` runs once the model is loaded, before the audio warm-up, whose error
+    /// says nothing about the model (#486).
+    func loadActiveModelIntoMemory(
+        context: String, attemptLog: WarmUpAttemptPosition, onModelLoaded: (String) -> Void
+    ) async throws -> String {
         if attemptLog == .beforeModelLoad { PersistentLog.log(.engineWarmUpAttempt(context: context)) }
         try await ensureEngineReady()
+        onModelLoaded(currentModelName ?? "unknown")
         if attemptLog == .beforeAudioWarmUp { PersistentLog.log(.engineWarmUpAttempt(context: context)) }
         try audioEngine.warmUp()
         return currentModelName ?? "unknown"
@@ -1119,6 +1125,12 @@ class DictationCoordinator: ObservableObject {
                     action: transcript.text == beforeSpokenNumbers ? "unchanged" : "converted",
                     details: "lang=\(spokenNumbersLanguage) chars=\(beforeSpokenNumbers.count)->\(transcript.text.count)"
                 ))
+                // "euh", "hum", "um" out of every dictation (#1376), at the same single place.
+                // A dictation made only of them is no speech, like one of markers alone (#766).
+                transcript = transcript.withoutHesitations(languageCode: spokenNumbersLanguage)
+                guard !transcript.text.isEmpty else {
+                    throw TranscriptionError.noSpeechDetected(context: "hesitation sounds only")
+                }
                 // Counted here, for every user and both origins (#726): the keyboard's
                 // dictations transcribe in this process too, and this is the one line
                 // both tails below share. Counted once the transcript exists, so a
@@ -1462,7 +1474,10 @@ class DictationCoordinator: ObservableObject {
     /// scopes `private` to the file. Nothing outside this type may call it.
     /// - Parameter sharedStatus: what the App Group reads instead of `newStatus`, published by
     ///   the same write and `statusChanged` (#899). `nil` publishes `newStatus`.
-    func updateStatus(_ newStatus: DictationStatus, sharedStatus: DictationStatus? = nil) {
+    /// - Parameter keepsSharedStatus: leave the App Group status as the keyboard wrote it (#1381).
+    func updateStatus(
+        _ newStatus: DictationStatus, sharedStatus: DictationStatus? = nil, keepsSharedStatus: Bool = false
+    ) {
         if newStatus == .recording || newStatus == .failed { endMicrophonePreparation() }
         if newStatus == .failed { audioEngine.stopFailedCapture() }
         // Invariant (issue #60): entering .idle while the engine is still capturing
@@ -1486,9 +1501,11 @@ class DictationCoordinator: ObservableObject {
         let oldStatus = status
         PersistentLog.log(.statusChanged(from: oldStatus.rawValue, to: newStatus.rawValue, source: "coordinator"))
         status = newStatus
-        defaults.set((sharedStatus ?? newStatus).rawValue, forKey: SharedKeys.dictationStatus)
-        defaults.synchronize()
-        Self.sharedStatusPublished?(sharedStatus ?? newStatus)
+        if !keepsSharedStatus {
+            defaults.set((sharedStatus ?? newStatus).rawValue, forKey: SharedKeys.dictationStatus)
+            defaults.synchronize()
+            Self.sharedStatusPublished?(sharedStatus ?? newStatus)
+        }
 
         // Re-arm on every stage the watchdog covers, disarm on everything else.
         // The `.transcribing -> .processing` hand-over is the case that makes the
@@ -1575,17 +1592,16 @@ class DictationCoordinator: ObservableObject {
     /// Update the tri-state load flag, persist it to the App Group so the keyboard
     /// can gate mic taps, and broadcast a notification so any in-app overlay can react.
     /// Must be called on the main actor (the class is @MainActor).
-    func setModelLoadState(_ newState: ModelLoadState, reason: String) {
+    /// `failure` is why a load ended on `.idle`; the preparation screen shows its sentence (#1409).
+    func setModelLoadState(_ newState: ModelLoadState, reason: String, failure: Error? = nil) {
         let oldRaw = defaults.string(forKey: SharedKeys.modelLoadState) ?? ModelLoadState.idle.rawValue
         guard oldRaw != newState.rawValue else { return }
         defaults.set(newState.rawValue, forKey: SharedKeys.modelLoadState)
         defaults.synchronize()
         PersistentLog.log(.modelLoadStateChanged(from: oldRaw, to: newState.rawValue, reason: reason))
-        NotificationCenter.default.post(
-            name: .dictusModelLoadStateChanged,
-            object: nil,
-            userInfo: ["state": newState.rawValue, "reason": reason]
-        )
+        var userInfo = ["state": newState.rawValue, "reason": reason]
+        userInfo["message"] = failure.map(DictationFailureMessage.userFacing)
+        NotificationCenter.default.post(name: .dictusModelLoadStateChanged, object: nil, userInfo: userInfo)
     }
 
     /// Eagerly load the active model into RAM. Called from `ModelManager.selectModel`
@@ -1602,12 +1618,14 @@ class DictationCoordinator: ObservableObject {
         // An explicit choice clears the memory of what was walked away from: the user
         // is asking for this load, so nothing here should be suppressed on their behalf.
         abandonedModel = nil
+        // Before the task, not inside it (#1409): one keyboard tap reaches `MainTabView` twice
+        // in the same turn, and the second must read `.loading`, or it starts a second load.
+        setModelLoadState(.loading, reason: "selectModel-proactive")
         Task {
             let epoch = self.modelLoadEpoch
-            self.setModelLoadState(.loading, reason: "selectModel-proactive")
             do {
                 try await ensureEngineReady()
-                PersistentLog.log(.appWhisperKitLoaded(modelName: self.currentModelName ?? "unknown"))
+                self.activeModelIsLoaded()
                 // Check before publishing (first review, finding 5). This load can be
                 // abandoned mid-flight like any other, and writing `.ready` afterwards
                 // would announce an engine that was discarded before it was installed.
@@ -1619,7 +1637,7 @@ class DictationCoordinator: ObservableObject {
                     error: DictationFailureMessage.diagnostic(for: error)
                 ))
                 guard !self.loadWasAbandoned(since: epoch) else { return }
-                self.setModelLoadState(.idle, reason: "selectModel-proactive-failed")
+                self.setModelLoadState(.idle, reason: "selectModel-proactive-failed", failure: error)
             }
         }
     }
@@ -1816,8 +1834,7 @@ private extension DictationCoordinator {
 
             self.whisperKit = kit
             self.currentModelName = modelName
-            // This model is loaded and working, whatever was decided about it earlier.
-            self.clearAbandonedModel(ifMatches: modelName)
+            self.modelWasPublished(modelName)
 
             // Share with TranscriptionService only — UnifiedAudioEngine doesn't need WhisperKit
             transcriptionService.prepare(whisperKit: kit)
@@ -1916,7 +1933,11 @@ private extension DictationCoordinator {
             loadWarmedEngine: { try await self.warmedCohereNanoEngine(modelName: modelName) }
         )
     }
+}
 
+/// Not private like the initializers above: a hosted test loads an engine of its own through it (#1421).
+@MainActor
+extension DictationCoordinator {
     /// Load a FluidAudio engine (Parakeet, Nemotron or Cohere Nano) under the coordinator's rules.
     ///
     /// ONE PATH FOR BOTH (#558). It was Parakeet's alone, and every line of it answers an
@@ -2009,7 +2030,7 @@ private extension DictationCoordinator {
 
             self.whisperKit = nil
             self.currentModelName = modelName
-            self.clearAbandonedModel(ifMatches: modelName)
+            self.modelWasPublished(modelName)
 
             transcriptionService.prepare(engine: engine, modelIdentifier: modelName)
 
