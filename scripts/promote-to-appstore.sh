@@ -8,8 +8,12 @@
 # What it does:
 #   1. Resolve origin's `build/N` tag -> commit C and marketing version X.Y.Z (a local
 #      tag that disagrees with origin's stops it).
-#   2. Create an ephemeral `release/X.Y.Z` branch at C and open a PR to main.
-#   3. Wait for required checks (SwiftLint + iOS (build + DictusCore + App Tests)), then merge with --admin.
+#   2. Create an ephemeral `release/X.Y.Z` branch at C and open a draft PR to main. If
+#      that PR is already open it is reused, provided its head is C; otherwise it stops.
+#   3. Mark the PR ready, which starts the iOS job on a Mac (see ci.yml), wait for that
+#      run, and merge with --admin only if both required checks (SwiftLint + iOS (build +
+#      DictusCore + App Tests)) succeeded on C. Red, cancelled, skipped, missing or too
+#      long: no merge, and running the script again picks the PR up where it is.
 #   4. Tag `vX.Y.Z` (annotated) on main + push, create a GitHub Release.
 #   5. Back-merge main -> develop (the step that must never be forgotten).
 #   6. Print the App Store Connect checklist (the only manual part).
@@ -20,6 +24,7 @@
 #
 # Usage:
 #   scripts/promote-to-appstore.sh 18
+#   PROMOTE_CI_TIMEOUT=10800 scripts/promote-to-appstore.sh 18   # seconds, default 7200
 #
 # See docs/VERSIONING.md and docs/GIT_WORKFLOW.md for the full policy.
 set -eu
@@ -32,6 +37,8 @@ N="${1:-}"
 case "$N" in
   ''|*[!0-9]*) echo "usage: scripts/promote-to-appstore.sh <build-number>" >&2; exit 1 ;;
 esac
+
+CI_TIMEOUT="${PROMOTE_CI_TIMEOUT:-7200}"   # the iOS job alone may take 75 minutes
 
 TAG="build/$N"
 # Origin's tag decides the commit, never a local one: a local tag can be stale (a push
@@ -67,28 +74,117 @@ if git rev-parse -q --verify "refs/tags/$VTAG" >/dev/null; then
   echo "error: tag $VTAG already exists — $VERSION looks already released." >&2; exit 1
 fi
 
+# A release PR left open by an earlier run is picked up again. It must be at the release
+# commit: checked here, before anything is written. Forks can use the same branch name.
+PR=$(gh pr list --base main --head "$RELEASE_BRANCH" --state open \
+  --json url,headRefOid,isDraft,isCrossRepository \
+  --jq '.[] | select(.isCrossRepository | not) | "\(.url) \(.headRefOid) \(.isDraft)"')
+PR_URL=; PR_DRAFT=
+if [ -n "$PR" ]; then
+  read -r PR_URL PR_HEAD PR_DRAFT <<EOF
+$PR
+EOF
+  if [ "$PR_HEAD" != "$COMMIT" ]; then
+    echo "error: $PR_URL is already open for $RELEASE_BRANCH, at another commit." >&2
+    echo "  its head : $PR_HEAD" >&2
+    echo "  $TAG : $COMMIT" >&2
+    echo "  Nothing was changed. If that PR is obsolete, close it, then run this again:" >&2
+    echo "    gh pr close $PR_URL --delete-branch" >&2
+    exit 1
+  fi
+fi
+
 echo "→ build      : $N  (tag $TAG)"
 echo "→ commit     : $COMMIT"
 echo "→ version    : $VERSION  -> will tag $VTAG + GitHub Release"
-echo "→ PR         : $RELEASE_BRANCH -> main (admin merge after CI)"
+echo "→ PR         : $RELEASE_BRANCH -> main (admin merge after CI)${PR_URL:+, resuming $PR_URL}"
 printf "Proceed with the App Store promotion of build %s? [y/N] " "$N"
 read -r ANSWER
 case "$ANSWER" in [yY]*) : ;; *) echo "Aborted."; exit 1 ;; esac
 
-# --- 1. Ephemeral release branch at the pinned commit -----------------------
-git branch -f "$RELEASE_BRANCH" "$COMMIT"
-git push -f origin "$RELEASE_BRANCH"
+# The newest ci.yml pull request run of the release commit: "ID STATUS CONCLUSION", with
+# ID 0 when there is none. Runs of develop's pushes at the same commit are left out.
+newest_run() {
+  gh api "repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pull_request&head_sha=$COMMIT&per_page=100" \
+    --jq "[.workflow_runs[] | select(.head_branch == \"$RELEASE_BRANCH\")] | max_by(.id)
+          | \"\(.id // 0) \(.status) \(.conclusion)\""
+}
 
-# --- 2. PR to main ----------------------------------------------------------
-PR_URL=$(gh pr create --base main --head "$RELEASE_BRANCH" \
-  --title "release: $VTAG (build $N)" \
-  --body "Promote TestFlight build $N (\`$TAG\`, commit \`$COMMIT\`) to the App Store. Source-only; binary is promoted in App Store Connect.")
-echo "PR: $PR_URL"
+# wait_new_run ID — wait up to 5 minutes for a run newer than ID, and put its id in RUN.
+wait_new_run() {
+  TRIES=30
+  while :; do
+    RUN=$(newest_run) || RUN=0   # GitHub did not answer: look again
+    RUN=${RUN%% *}
+    [ "$RUN" -le "$1" ] || return 0
+    TRIES=$((TRIES - 1))
+    [ "$TRIES" -gt 0 ] || not_merged "GitHub started no new CI run in 5 minutes (does the PR conflict with main?)."
+    sleep 10
+  done
+}
+
+not_merged() {
+  echo "error: $1" >&2
+  echo "  Not merged, nothing tagged: $PR_URL" >&2
+  echo "  To try again on the same PR: scripts/promote-to-appstore.sh $N" >&2
+  exit 1
+}
+
+# succeeded JOB — print the result of JOB in run RUN, true only if it is a success.
+succeeded() {
+  RESULT=$(gh api "repos/{owner}/{repo}/actions/runs/$RUN/jobs?per_page=100" \
+    --jq "[.jobs[] | select(.name == \"$1\" and .head_sha == \"$COMMIT\") | .conclusion // .status]
+          | if . == [] then \"missing\" else join(\",\") end") || RESULT="unreadable"
+  echo "  $1: $RESULT"
+  [ "$RESULT" = success ]
+}
+
+# A run can be green with a job skipped or missing: read the two required ones by name.
+required_checks_succeeded() {
+  succeeded "SwiftLint" && succeeded "iOS (build + DictusCore + App Tests)"
+}
+
+LAST=$(newest_run)
+RUN=${LAST%% *}
+
+if [ -z "$PR_URL" ]; then
+  # --- 1. Ephemeral release branch at the pinned commit ---------------------
+  git branch -f "$RELEASE_BRANCH" "$COMMIT"
+  git push -f origin "$RELEASE_BRANCH"
+
+  # --- 2. Draft PR to main --------------------------------------------------
+  PR_URL=$(gh pr create --draft --base main --head "$RELEASE_BRANCH" \
+    --title "release: $VTAG (build $N)" \
+    --body "Promote TestFlight build $N (\`$TAG\`, commit \`$COMMIT\`) to the App Store. Source-only; binary is promoted in App Store Connect.")
+  PR_DRAFT=true
+  echo "PR: $PR_URL"
+  # Opening starts a run that is always red (no Mac). Let it exist before going on, so
+  # that it cannot be mistaken for the one `gh pr ready` starts, nor cancel it.
+  wait_new_run "$RUN"
+else
+  echo "PR: $PR_URL (already open, resumed)"
+fi
 
 # --- 3. Wait for required checks, then admin-merge --------------------------
-echo "Waiting for required checks (SwiftLint + iOS (build + DictusCore + App Tests))…"
-gh pr checks "$PR_URL" --watch
-gh pr merge "$PR_URL" --merge --admin --delete-branch
+# Only `gh pr ready` on a draft starts the iOS job on a Mac. It is skipped when an earlier
+# attempt already did it and that run is still going, or green.
+START=yes
+case "$PR_DRAFT $LAST" in
+  "false 0 "*) : ;;
+  "false "*" completed success") ! required_checks_succeeded || START=no ;;
+  "false "*" completed "*) : ;;
+  "false "*) START=no ;;
+esac
+if [ "$START" = yes ]; then
+  BEFORE=$RUN
+  [ "$PR_DRAFT" = true ] || gh pr ready "$PR_URL" --undo
+  gh pr ready "$PR_URL"
+  wait_new_run "$BEFORE"
+fi
+echo "Waiting for CI run $RUN (SwiftLint + iOS (build + DictusCore + App Tests)), $CI_TIMEOUT s at most…"
+scripts/wait-for.sh ci "$RUN" --timeout "$CI_TIMEOUT" || not_merged "CI run $RUN did not succeed (line above)."
+required_checks_succeeded || not_merged "a required check of run $RUN is not a success (line above)."
+gh pr merge "$PR_URL" --merge --admin --delete-branch --match-head-commit "$COMMIT"
 
 # --- 4. Tag + GitHub Release on main ----------------------------------------
 git checkout main
