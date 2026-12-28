@@ -1,24 +1,16 @@
 ## release/2.1.0 at 48acfa2ce76cbdfee88d812213862f1196d20ff5
 newest_run: 47792924379 completed success
-main_unmoved: no (run created 2026-12-07T09:43:49Z, later moves of main: 1)
+main_unmoved: no (run created 2026-12-07T09:43:49Z; moves since: 1; main now: caae33787594125ac0dd99c9b0e35219fd654bf2)
   SwiftLint: success
   iOS (build + DictusCore + App Tests): success
-## fix/1430-wikimedia-licenses at 4c6093eadaef2a8f243a6bf4737d5d110041d75c
-newest_run: 52304501143 completed success
-main_unmoved: yes (run created 2026-12-28T13:25:49Z, later moves of main: 0)
-  SwiftLint: success
-  iOS (build + DictusCore + App Tests): success
-## fix/1430-wikimedia-licenses at f348bb9c767faff78c8b2798c38b908e28eb2f85
-newest_run: 52302446859 completed cancelled
-main_unmoved: yes (run created 2026-12-28T13:13:45Z, later moves of main: 0)
-  SwiftLint: success
-  iOS (build + DictusCore + App Tests): cancelled
-## fix/1382-release-script-ready at c45994fd19f3ee689feb35567bf21a289997b749
-newest_run: 52375842229 completed failure
-main_unmoved: yes (run created 2026-12-28T20:09:15Z, later moves of main: 0)
+## fix/1382-release-script-ready at ac25b135e77b87c697101bfd8c38a683a12d4ba1
+newest_run: 52378357018 completed failure
+main_unmoved: yes (run created 2026-12-28T20:23:36Z; moves since: 0; main now: caae33787594125ac0dd99c9b0e35219fd654bf2)
   SwiftLint: success
   iOS (build + DictusCore + App Tests): failure
-## no-such-branch at c45994fd19f3ee689feb35567bf21a289997b749
-newest_run: 0 null null
-## pr list fields
-main MERGED https://github.com/getdictus/dictus-ios/pull/1149 48acfa2ce76cbdfee88d812213862f1196d20ff5 false
+## merge of the 2.1.0 release (#1149)
+merge commit: caae33787594125ac0dd99c9b0e35219fd654bf2
+parents     : af8019795c8714e4ee20fcca8a95dfeec23f04a4 48acfa2ce76cbdfee88d812213862f1196d20ff5
+main before : af8019795c8714e4ee20fcca8a95dfeec23f04a4
+## an open PR (#1436): nothing merged, no commit taken
+refused, MERGED=''

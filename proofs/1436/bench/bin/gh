@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # Fake gh. State in $GH_STATE, `git` only on the local bare origin. Any command that is
 # not listed here exits 99.
-import json, os, subprocess, sys, time
+import json, os, signal, subprocess, sys, time
+signal.signal(signal.SIGALRM, signal.SIG_IGN)  # the real gh does not die of it either
 S = os.environ["GH_STATE"]; BARE = os.environ["BARE"]
 A = sys.argv[1:]
 URL = "https://github.example/pr/900"
@@ -21,6 +22,10 @@ def jq(data):
 def tick(d):  # GitHub's clock: one second per event
     d["clock"] = d.get("clock", 0) + 1
     return "2026-01-01T00:%02d:%02dZ" % divmod(d["clock"], 60)
+def move_main(d, when):  # someone else's commit lands on main
+    c = git("commit-tree", "refs/heads/main^{tree}", "-p", "refs/heads/main", "-m", "hotfix")
+    git("update-ref", "refs/heads/main", c)
+    d.setdefault("main_moves", []).insert(0, {"timestamp": when, "after": c}); log("(someone pushes to main)")
 def add_run(d, action):
     pr = d["pr"]; ready = action == "ready_for_review"
     new = {"id": 1000 + len(d["runs"]) + 1, "action": action, "created_at": tick(d), "event": "pull_request", "head_branch": pr["head"],
@@ -43,7 +48,10 @@ def jobs(r):
                     "conclusion": r["ios"] if done else None, "steps": steps})
     return out
 d = load(); pr = d["pr"]
-if A[:2] == ["pr", "list"] and opt("--state") in ("open", "all") and opt("--jq"):
+if A[:1] == ["bench-move-main"]:
+    move_main(d, A[1]); save(d)
+elif A[:2] == ["pr", "list"] and opt("--state") in ("open", "all") and opt("--jq"):
+    time.sleep(float(os.environ.get("LIST_DELAY", 0)))
     rows = [dict(o, headRefOid=o.get("headRefOid", "0"), isDraft=False) for o in d.get("others", [])]
     if pr and pr["head"] == opt("--head"):
         rows.append({"url": URL, "state": pr["state"], "baseRefName": "main", "headRefOid": pr["sha"],
@@ -75,10 +83,13 @@ elif A[:3] == ["pr", "merge", URL] and set(A[3:]) - {opt("--match-head-commit")}
     if pr["draft"]: die(1, "Pull Request is still a draft")
     if opt("--match-head-commit") not in (None, pr["sha"]): die(1, "Head branch was modified")
     if os.environ.get("REFUSE_MERGE"): die(1, "At least 1 approving review is required (fake refusal)")
+    if os.environ.get("MOVE_BEFORE_MERGE"): move_main(d, tick(d))
     tree = git("merge-tree", "--write-tree", "refs/heads/main", pr["sha"])
-    c = git("commit-tree", tree, "-p", "refs/heads/main", "-p", pr["sha"], "-m", "Merge " + pr["head"])
+    c = git("commit-tree", tree, "-p", "refs/heads/main", *([] if os.environ.get("SQUASH") else ["-p", pr["sha"]]), "-m", "Merge " + pr["head"])
     git("update-ref", "refs/heads/main", c); git("update-ref", "-d", "refs/heads/" + pr["head"])
-    pr["state"] = "MERGED"; save(d); log("MERGED " + pr["sha"])
+    pr["state"] = "MERGED"; pr["merge_commit"] = c
+    if os.environ.get("MOVE_AFTER_MERGE"): move_main(d, tick(d))
+    save(d); log("MERGED " + pr["sha"])
 elif A[:2] == ["release", "create"]:
     log("RELEASED " + A[2])
 elif A[0:1] == ["api"] and len(A) == 4 and A[2] == "--jq":
@@ -96,10 +107,15 @@ elif A[0:1] == ["api"] and len(A) == 4 and A[2] == "--jq":
         out = view(r)
         if opt("--jq") != ".created_at":
             r["polls"] = max(0, r["polls"] - 1)
-            if os.environ.get("MAIN_MOVES") and not r["polls"]: d["main_moves"] = [tick(d)]; log("(someone merges into main)")
+            if os.environ.get("MAIN_MOVES") and r["polls"] == 0 and not d.get("moved"): d["moved"] = 1; move_main(d, tick(d))
             save(d)
         jq(out)
     elif A[1] == "repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100":
-        jq([{"timestamp": t} for t in d.get("main_moves", []) + ["2025-01-01T00:00:00Z"]])
+        jq(d.get("main_moves", []) + [{"timestamp": "2025-01-01T00:00:00Z", "after": git("rev-list", "--max-parents=0", "refs/heads/main")}])
+    elif A[1] == "repos/{owner}/{repo}/pulls/900":
+        if os.environ.get("MERGE_UNREADABLE"): die(1, "HTTP 502 (fake)")
+        jq({"merged": pr["state"] == "MERGED", "merge_commit_sha": pr.get("merge_commit")})
+    elif p.startswith("repos/getdictus/dictus-ios/git/commits/"):
+        jq({"parents": [{"sha": x} for x in git("rev-parse", p.split("/")[-1] + "^@").split()]})
     else: unexpected()
 else: unexpected()

@@ -1,8 +1,8 @@
 #!/bin/bash
-# run-cases.sh REPO BEFORE_REV REVIEWED_REV WORK — run the release script at BEFORE_REV (before
-# the PR), at REVIEWED_REV (before its review fixes), then the one in REPO's working tree, on throwaway repositories with a fake gh. Contacts nothing outside WORK.
+# run-cases.sh REPO BEFORE_REV REVIEWED_REV REVIEWED2_REV WORK — run the release script at BEFORE_REV (before
+# the PR), at REVIEWED_REV and REVIEWED2_REV (before the fixes of each review), then the one in REPO's working tree, on throwaway repositories with a fake gh. Contacts nothing outside WORK.
 set -u
-REPO=$1 REV=$2 REVIEWED=$3 WORK=$4
+REPO=$1 REV=$2 REVIEWED=$3 REVIEWED2=$4 WORK=$5
 BENCH=$(cd "$(dirname "$0")" && pwd)
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null GIT_TERMINAL_PROMPT=0
 export GIT_AUTHOR_NAME=bench GIT_AUTHOR_EMAIL=bench@example.invalid GIT_COMMITTER_NAME=bench GIT_COMMITTER_EMAIL=bench@example.invalid
@@ -105,7 +105,7 @@ case_l() { # a draft left before its opened run existed
   promote; if [ "$1" = reviewed ]; then expect unmerged; else expect merged; fi
 }
 case_m() { # main moved after the green run of an earlier attempt
-  setup "$1" m; existing_pr "$X" "$GREEN"; world '.main_moves=["2026-01-01T00:00:05Z"] | .clock=6'
+  setup "$1" m; existing_pr "$X" "$GREEN"; gh bench-move-main 2026-01-01T00:00:05Z; world '.clock=6'
   promote; expect merged
   if [ "$1" = reviewed ]; then note "$(calls 'pr ready')" 0 "merged on the stale green, new runs started"
   else note "$(calls 'pr ready .*900$')" 1 "new runs started before the merge"; fi
@@ -114,22 +114,55 @@ case_n() { # main moves while the script waits
   setup "$1" n; export MAIN_MOVES=1; promote
   if [ "$1" = reviewed ]; then expect merged; else expect unmerged; unset MAIN_MOVES; promote; expect merged; fi
 }
-case_o() { # every answer takes 15 s and no run ever comes: 5 minutes, not 12
+case_o() { # every answer takes 15 s and no run ever comes: 5 minutes, not 12 (each process start also counts 50 times)
   local start took; setup "$1" o; export OPENED_HIDDEN=999 GH_DELAY=0.3
   start=$(date +%s); promote >"$D/out"; took=$(($(date +%s) - start))
   awk '/^gh api / && n++ { next } 1; END { print "(" n " calls to gh api, one shown)" }' "$D/out"; expect unmerged
   echo "stopped after about $took s"
-  if [ "$1" = reviewed ]; then [ $took -gt 600 ]; else [ $took -lt 420 ]; fi && echo "=== OK: time as expected" || { echo "=== BAD: time"; BAD=1; }
+  if [ "$1" = reviewed ]; then [ $took -gt 600 ]; else [ $took -lt 600 ]; fi && echo "=== OK: time as expected" || { echo "=== BAD: time"; BAD=1; }
 }
-case_p() { # one answer never comes (40 real seconds here)
-  setup after p; export GH_DELAY=40 OPENED_HIDDEN=999; promote; expect unmerged
+untouched() { # nothing written: no ref, no PR
+  if git -C "$BARE" show-ref | cmp - "$D/refs"; then echo "=== OK: no ref changed on origin"; else echo "=== BAD: a ref changed"; BAD=1; fi
+  note "$(grep -cE 'pr (create|ready|merge)|release create' "$GH_STATE/calls.log")" 0 "commands that write"
 }
+# p, q: an answer that takes 50 real seconds, from a gh that ignores SIGALRM.
+cut_off() { # reviewed|after SECONDS
+  echo "stopped after $2 real seconds"
+  if [ "$1" = reviewed ]; then [ "$2" -ge 50 ]; else [ "$2" -lt 45 ]; fi && echo "=== OK: time as expected" || { echo "=== BAD: time"; BAD=1; }
+}
+case_p() {
+  local start; setup "$1" p; export GH_DELAY=50 OPENED_HIDDEN=999
+  start=$(/bin/date +%s); promote; expect unmerged; cut_off "$1" $(($(/bin/date +%s) - start))
+}
+case_q() {
+  local start; setup "$1" q; export LIST_DELAY=50 OPENED_HIDDEN=999 GH_DELAY=0.1; git -C "$BARE" show-ref >"$D/refs"
+  start=$(/bin/date +%s); promote; expect unmerged; cut_off "$1" $(($(/bin/date +%s) - start))
+  [ "$1" = reviewed ] || untouched
+}
+# After the merge. The PR is merged in each of these; what matters is what comes next.
+published() { # yes|no
+  local tag=no release=no back=no
+  git -C "$BARE" rev-parse -q --verify refs/tags/v1.1 >/dev/null && tag=yes
+  grep -q RELEASED "$GH_STATE/calls.log" && release=yes
+  git -C "$BARE" merge-base --is-ancestor main develop && back=yes
+  note "tag $tag, release $release, back-merge $back" "tag $1, release $1, back-merge $1" "after the merge (exit $RC)"
+  [ "$1" = yes ] || note "$([ "$RC" != 0 ] && echo no)" no "exit code 0"
+}
+case_r() { setup "$1" r; export MOVE_BEFORE_MERGE=1; promote; if [ "$1" = reviewed ]; then published yes; else published no; fi; }
+case_s() {
+  local merge; setup "$1" s; export MOVE_AFTER_MERGE=1; promote; published yes
+  merge=$(jq -r .pr.merge_commit "$GH_STATE/state.json")
+  if [ "$1" = reviewed ]; then note "$(git -C "$BARE" rev-parse 'v1.1^{commit}')" "$(jq -r '.main_moves[0].after' "$GH_STATE/state.json")" "the tag is on the later tip of main"
+  else note "$(git -C "$BARE" rev-parse 'v1.1^{commit}')" "$merge" "the tag is on the merge commit"; fi
+}
+case_t() { setup after t; export MERGE_UNREADABLE=1; promote; published no; }
+case_u() { setup after u; export SQUASH=1; promote; published no; }
 
 # Every case has its own repositories and state: they run at the same time, and their
 # output is printed in order.
 PIDS=() N_CASE=100
-run() { # TITLE FUNCTION ARGS...
-  local title=$1; shift; N_CASE=$((N_CASE + 1))
+run() { # TITLE FUNCTION ARGS... (title "reviewed2 / ...": the script at REVIEWED2_REV)
+  local title=$1 REVIEWED=$REVIEWED; case "$1" in reviewed2*) REVIEWED=$REVIEWED2 ;; esac; shift; N_CASE=$((N_CASE + 1))
   (echo "######## $title"; "$@"; echo; exit "$BAD") >"$WORK/$N_CASE.log" 2>&1 &
   PIDS+=($!)
 }
@@ -156,7 +189,15 @@ for V in reviewed after; do
   run "$V / n. main moves during the wait" case_n $V
   run "$V / o. slow answers and no run: the 5 minutes are elapsed time" case_o $V
 done
-run "after / p. an answer that never comes is cut off" case_p
+for V in reviewed2 after; do
+  A=$V; [ $V = after ] || A=reviewed
+  run "$V / p. an answer that never comes, while waiting for a run" case_p $A
+  run "$V / q. an answer that never comes, on the first read" case_q $A
+  run "$V / r. main moves just before the merge, which still goes through" case_r $A
+  run "$V / s. main moves just after a correct merge" case_s $A
+done
+run "after / t. the merge commit cannot be read" case_t
+run "after / u. merged with one parent (squash)" case_u
 for P in "${PIDS[@]}"; do wait "$P" || BAD=1; done
 cat "$WORK"/1??.log
 if [ $BAD = 0 ]; then echo "ALL CASES AS EXPECTED (${#PIDS[@]})"; else echo "SOME CASES FAILED"; fi
