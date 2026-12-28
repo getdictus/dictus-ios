@@ -45,17 +45,25 @@ CI_TIMEOUT="${PROMOTE_CI_TIMEOUT:-7200}"   # the iOS job alone may take 75 minut
 
 # bounded SECONDS CMD... — run CMD, which only reads; past SECONDS, kill it with its children
 # and return 124. A parent has to do it: gh is a Go program, and an alarm set before `exec`
-# does not end it. Same idea as `bounded` in wait-for.sh, which cannot be sourced.
+# does not end it. Same idea as `bounded` in wait-for.sh, which cannot be sourced. Signals are
+# held during the fork, so none can end the parent and leave CMD running with no time limit.
 bounded() {
-  perl -e '
+  perl -MPOSIX=:signal_h -e '
     my $secs = shift @ARGV;
+    my $held = POSIX::SigSet->new(SIGALRM, SIGHUP, SIGINT, SIGTERM);
+    sigprocmask(SIG_BLOCK, $held);
     my $pid = fork() // die "fork: $!\n";
-    if ($pid == 0) { setpgrp(0, 0); exec { $ARGV[0] } @ARGV or die "exec $ARGV[0]: $!\n"; }
+    if ($pid == 0) {
+      setpgrp(0, 0);
+      sigprocmask(SIG_UNBLOCK, $held);
+      exec { $ARGV[0] } @ARGV or die "exec $ARGV[0]: $!\n";
+    }
     setpgrp($pid, $pid);
     my $stop = sub { kill "KILL", -$pid; waitpid($pid, 0); exit $_[0]; };
     $SIG{ALRM} = sub { print STDERR "no answer in $secs s: $ARGV[0] $ARGV[1]\n"; $stop->(124) };
     $SIG{$_} = sub { $stop->(130) } for qw(HUP INT TERM);
     alarm $secs;
+    sigprocmask(SIG_UNBLOCK, $held);
     waitpid($pid, 0);
     exit(($? & 127) ? 128 + ($? & 127) : $? >> 8);
   ' "$@" </dev/null
@@ -160,16 +168,25 @@ wait_new_run() {
   done
 }
 
-# main_unmoved — true if main has not moved since run RUN was created, so that the run
-# tested what would be merged. TESTED_MAIN is then the commit main was at, from the same
-# answer: read apart, it could already be a later one. False too when GitHub does not answer.
+# main_unmoved — true if main has not moved since 5 minutes before run RUN was created, so
+# that the run tested what would be merged. The 5 minutes are for a move between the event
+# that starts a run and the creation of that run: GitHub does not say which main it tested.
+# TESTED_MAIN is then the commit main was at, from the same answer: read apart, it could
+# already be a later one. False too when GitHub does not answer, or with a date in another
+# format than 2026-12-07T10:04:09Z.
 main_unmoved() {
   CREATED=$(bounded 30 gh api "repos/{owner}/{repo}/actions/runs/$RUN" --jq .created_at) || return 1
-  [ -n "$CREATED" ] || return 1
   MOVES=$(bounded 30 gh api "repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100" \
-    --jq "\"\([.[] | select(.timestamp >= \"$CREATED\")] | length) \(.[0].after)\"") || return 1
+    --jq "def at: if test(\"^[0-9]{4}(-[0-9]{2}){2}T([0-9]{2}:){2}[0-9]{2}Z\$\") then fromdateiso8601
+                  else error(\"unexpected date: \" + .) end;
+          (\"$CREATED\" | at) as \$run
+          | \"\([.[] | select((.timestamp | at) >= \$run - 300)] | length) \(.[0].after)\"") || return 1
   TESTED_MAIN=${MOVES#* }
   [ "${MOVES%% *}" = 0 ] && [ "$TESTED_MAIN" != null ]
+}
+
+require_main_unmoved() {
+  main_unmoved || not_merged "main moved after CI run $RUN started or in the 5 minutes before (or GitHub did not say): that run may not have tested this merge. Wait until main has not moved for 5 minutes."
 }
 
 not_merged() {
@@ -270,11 +287,12 @@ if [ "$START" = yes ]; then
   [ "$PR_DRAFT" = true ] || gh pr ready "$PR_URL" --undo
   gh pr ready "$PR_URL"
   wait_new_run "$BEFORE" || not_merged "$NO_RUN"
+  require_main_unmoved   # now, rather than after an hour of CI for nothing
 fi
 echo "Waiting for CI run $RUN (SwiftLint + iOS (build + DictusCore + App Tests)), $CI_TIMEOUT s at most…"
 scripts/wait-for.sh ci "$RUN" --timeout "$CI_TIMEOUT" || not_merged "CI run $RUN did not succeed (line above)."
 required_checks_succeeded || not_merged "a required check of run $RUN is not a success (line above)."
-main_unmoved || not_merged "main moved since CI run $RUN started (or GitHub did not say): that run did not test this merge."
+require_main_unmoved
 gh pr merge "$PR_URL" --merge --admin --delete-branch --match-head-commit "$COMMIT"
 # --match-head-commit holds the head only: main can still move just before GitHub merges.
 merge_parents || merged_untested "its merge commit could not be read."

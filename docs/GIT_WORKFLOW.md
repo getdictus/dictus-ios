@@ -104,8 +104,8 @@ The script:
    run (2 hours at most, `PROMOTE_CI_TIMEOUT` in seconds to change it). The red iOS
    check of the run started by opening the PR is expected and ignored. It merges with
    `--admin` only if `SwiftLint` and `iOS (build + DictusCore + App Tests)` both
-   succeeded on X and `main` has not moved since that run started (you are in main's
-   bypass list; you cannot self-approve, so `--admin` is how the merge lands).
+   succeeded on X and `main` has not moved since 5 minutes before that run started (you
+   are in main's bypass list; you cannot self-approve, so `--admin` is how the merge lands).
 4. Checks that the merge commit has exactly two parents, the `main` that CI tested and X,
    then tags that commit `v1.8.0` (annotated) + pushes, creates the GitHub Release.
 5. **Back-merges `main → develop`** — the step whose omission caused the v1.7.1
@@ -115,8 +115,10 @@ The script:
 If a check is red, cancelled (no Mac available), skipped or missing, or the wait is too
 long, or if `main` moved, the script stops before the merge and tags nothing. Run the same
 command again: it resumes the open PR, waits for a run still going, and starts a new one if
-the last failed or if `main` moved since. It also stops, before writing anything, if the release branch has
-an open PR to another branch than `main`: GitHub does not say which PR a CI run is for.
+the last failed or if `main` moved since. After a stop because `main` moved, first wait
+until it has not moved for 5 minutes. It also stops, before writing anything, if the release
+branch has an open PR to another branch than `main`: GitHub does not say which PR a CI run
+is for.
 
 One stop comes after the merge: if `main` moved in the last instant, or the merge commit
 cannot be read, nothing is tagged, released or merged back. The script cannot resume a
