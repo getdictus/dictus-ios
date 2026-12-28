@@ -1,0 +1,70 @@
+Test Case '-[DictusAppTests.KeyGridWidthTests testACancelClosesTheAccentMenuOnlyForItsFinger]' passed (0.359 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerLandingAsTheHoldLiftsTypesItsKey]' passed (0.128 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFlickOutlivesAReload]' passed (0.030 seconds).
+DictusAppTests/KeyGridWidthTests.swift:1057: error: -[DictusAppTests.KeyGridWidthTests testAHeldBackspaceStopsWithItsFinger] : XCTAssertEqual failed: ("1") is not equal to ("0") - docked to floating: read as a slide
+DictusAppTests/KeyGridWidthTests.swift:1057: error: -[DictusAppTests.KeyGridWidthTests testAHeldBackspaceStopsWithItsFinger] : XCTAssertEqual failed: ("1") is not equal to ("0") - floating to docked: read as a slide
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHeldBackspaceStopsWithItsFinger]' failed (5.445 seconds).
+DictusAppTests/KeyGridWidthTests.swift:1038: error: -[DictusAppTests.KeyGridWidthTests testAHeldTwoSymbolKeyTypesNothingAfterTheSwap] : XCTAssertEqual failed: ("["?"]") is not equal to ("[]") - from docked, floating « az », 40.0 pt down, swaps: true
+DictusAppTests/KeyGridWidthTests.swift:1038: error: -[DictusAppTests.KeyGridWidthTests testAHeldTwoSymbolKeyTypesNothingAfterTheSwap] : XCTAssertEqual failed: ("[","]") is not equal to ("[]") - from docked, floating « az », 4.0 pt down, swaps: true
+DictusAppTests/KeyGridWidthTests.swift:1038: error: -[DictusAppTests.KeyGridWidthTests testAHeldTwoSymbolKeyTypesNothingAfterTheSwap] : XCTAssertEqual failed: ("[","]") is not equal to ("[]") - from docked, floating « azer », 4.0 pt down, swaps: true
+DictusAppTests/KeyGridWidthTests.swift:1038: error: -[DictusAppTests.KeyGridWidthTests testAHeldTwoSymbolKeyTypesNothingAfterTheSwap] : XCTAssertEqual failed: ("["?"]") is not equal to ("[]") - from floating, floating « az », 40.0 pt down, swaps: true
+DictusAppTests/KeyGridWidthTests.swift:1038: error: -[DictusAppTests.KeyGridWidthTests testAHeldTwoSymbolKeyTypesNothingAfterTheSwap] : XCTAssertEqual failed: ("[","]") is not equal to ("[]") - from floating, floating « az », 4.0 pt down, swaps: true
+DictusAppTests/KeyGridWidthTests.swift:1038: error: -[DictusAppTests.KeyGridWidthTests testAHeldTwoSymbolKeyTypesNothingAfterTheSwap] : XCTAssertEqual failed: ("[","]") is not equal to ("[]") - from floating, floating « azer », 4.0 pt down, swaps: true
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHeldTwoSymbolKeyTypesNothingAfterTheSwap]' failed (0.387 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHoldOffTheKeyDrawnBelongsToTheKeyTheTouchWasGiven]' passed (0.235 seconds).
+DictusAppTests/KeyGridWidthTests.swift:1108: error: -[DictusAppTests.KeyGridWidthTests testAHoldStillBeingTimedOpensNoMenuAfterTheSwap] : XCTAssertEqual failed: ("["e"]") is not equal to ("["a"]") - from docked
+DictusAppTests/KeyGridWidthTests.swift:1108: error: -[DictusAppTests.KeyGridWidthTests testAHoldStillBeingTimedOpensNoMenuAfterTheSwap] : XCTAssertEqual failed: ("["é"]") is not equal to ("["a"]") - from floating
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHoldStillBeingTimedOpensNoMenuAfterTheSwap]' failed (3.465 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAKeyBetweenTwoTapsOnShiftIsNotADoubleTap]' passed (0.059 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAKeyLandingDuringAnAccentHoldTypesEachLetterOnce]' passed (0.128 seconds).
+DictusAppTests/KeyGridWidthTests.swift:965: error: -[DictusAppTests.KeyGridWidthTests testALiftAfterTheSwapSendsNoPointOfTheOldRows] : XCTAssertEqual failed: ("p") is not equal to ("t") - docked to floating: « t » sent with a point of « p »
+DictusAppTests/KeyGridWidthTests.swift:966: error: -[DictusAppTests.KeyGridWidthTests testALiftAfterTheSwapSendsNoPointOfTheOldRows] : XCTAssertEqual failed: ("["t"]") is not equal to ("[]") - docked to floating
+DictusAppTests/KeyGridWidthTests.swift:965: error: -[DictusAppTests.KeyGridWidthTests testALiftAfterTheSwapSendsNoPointOfTheOldRows] : XCTAssertEqual failed: ("z") is not equal to ("t") - floating to docked: « t » sent with a point of « z »
+DictusAppTests/KeyGridWidthTests.swift:966: error: -[DictusAppTests.KeyGridWidthTests testALiftAfterTheSwapSendsNoPointOfTheOldRows] : XCTAssertEqual failed: ("["t"]") is not equal to ("[]") - floating to docked
+Test Case '-[DictusAppTests.KeyGridWidthTests testALiftAfterTheSwapSendsNoPointOfTheOldRows]' failed (0.228 seconds).
+DictusAppTests/KeyGridWidthTests.swift:985: error: -[DictusAppTests.KeyGridWidthTests testAMoveAfterTheSwapDoesNotKeepTheOldKey] : XCTAssertFalse failed - docked to floating: typed « t » from « y »
+DictusAppTests/KeyGridWidthTests.swift:986: error: -[DictusAppTests.KeyGridWidthTests testAMoveAfterTheSwapDoesNotKeepTheOldKey] : XCTAssertEqual failed: ("["t"]") is not equal to ("[]") - docked to floating
+DictusAppTests/KeyGridWidthTests.swift:985: error: -[DictusAppTests.KeyGridWidthTests testAMoveAfterTheSwapDoesNotKeepTheOldKey] : XCTAssertFalse failed - floating to docked: typed « t » from « r »
+DictusAppTests/KeyGridWidthTests.swift:986: error: -[DictusAppTests.KeyGridWidthTests testAMoveAfterTheSwapDoesNotKeepTheOldKey] : XCTAssertEqual failed: ("["t"]") is not equal to ("[]") - floating to docked
+Test Case '-[DictusAppTests.KeyGridWidthTests testAMoveAfterTheSwapDoesNotKeepTheOldKey]' failed (0.264 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAMoveWithoutAWidthKeepsTheFlick]' passed (0.021 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldElsewhereTypesTheLetter]' passed (0.115 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldLetGoAwayTypesNothingInAnIPhoneApp]' passed (0.100 seconds).
+DictusAppTests/KeyGridWidthTests.swift:418: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["ê"]") - up
+DictusAppTests/KeyGridWidthTests.swift:418: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["ę"]") - up and left
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad]' failed (0.993 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger]' passed (8.283 seconds).
+DictusAppTests/KeyGridWidthTests.swift:1081: error: -[DictusAppTests.KeyGridWidthTests testAnAccentMenuOpenDuringTheSwapTypesNothing] : XCTAssertEqual failed: ("["é"]") is not equal to ("[]") - docked to floating
+DictusAppTests/KeyGridWidthTests.swift:1081: error: -[DictusAppTests.KeyGridWidthTests testAnAccentMenuOpenDuringTheSwapTypesNothing] : XCTAssertEqual failed: ("["e"]") is not equal to ("[]") - floating to docked
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentMenuOpenDuringTheSwapTypesNothing]' failed (0.551 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnEarlySizeRequestDoesNotKeepTheOldRows]' passed (0.124 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnotherFingerLeavesTheAccentMenuAlone]' passed (0.138 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAPageChangeCancelsAFlick]' passed (0.015 seconds).
+DictusAppTests/KeyGridWidthTests.swift:1002: error: -[DictusAppTests.KeyGridWidthTests testAPlaceThatIsGoneTypesNothing] : XCTAssertEqual failed: ("["p"]") is not equal to ("[]") - moves: false
+DictusAppTests/KeyGridWidthTests.swift:1002: error: -[DictusAppTests.KeyGridWidthTests testAPlaceThatIsGoneTypesNothing] : XCTAssertEqual failed: ("["p"]") is not equal to ("[]") - moves: true
+Test Case '-[DictusAppTests.KeyGridWidthTests testAPlaceThatIsGoneTypesNothing]' failed (0.233 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAPressWithoutASwapIsUnchanged]' passed (6.532 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASentenceCapitalKeepsTheLowerSymbols]' passed (0.135 seconds).
+DictusAppTests/KeyGridWidthTests.swift:467: error: -[DictusAppTests.KeyGridWidthTests testASmallMoveKeepsTheAccentUnlessItEndsUnderTheKey] : XCTAssertEqual failed: ("["e"]") is not equal to ("["é"]") - past the drop, on the key
+Test Case '-[DictusAppTests.KeyGridWidthTests testASmallMoveKeepsTheAccentUnlessItEndsUnderTheKey]' failed (0.377 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASymbolHoldLetGoAwayTypesItsKeyInAnIPhoneApp]' passed (0.039 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testCapsLockIsSelectedWhileItIsOn]' passed (0.206 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthSetThroughTheFrameWaitForIt]' passed (0.069 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthWaitForIt]' passed (0.058 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway]' passed (0.159 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway]' passed (0.129 seconds).
+DictusAppTests/KeyGridWidthTests.swift:1013: error: -[DictusAppTests.KeyGridWidthTests testNoKeyStaysPressedAfterTheSwap] : XCTAssertEqual failed: ("1") is not equal to ("0") - docked to floating
+DictusAppTests/KeyGridWidthTests.swift:1013: error: -[DictusAppTests.KeyGridWidthTests testNoKeyStaysPressedAfterTheSwap] : XCTAssertEqual failed: ("1") is not equal to ("0") - floating to docked
+Test Case '-[DictusAppTests.KeyGridWidthTests testNoKeyStaysPressedAfterTheSwap]' failed (0.219 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheDropThatTypesTheLetterFollowsTheIPad]' passed (0.633 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheHoldingFingerPicksTheAccentAmongTwo]' passed (0.495 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheTallReturnIsOneElementOverItsTwoRows]' skipped (0.018 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testThirteenInchRowsFollowTheWidthThroughZero]' passed (0.301 seconds).
+DictusAppTests/KeyGridWidthTests.swift:1129: error: -[DictusAppTests.KeyGridWidthTests testTwoFingersHeldThroughTheSwapTypeNothingMore] : XCTAssertEqual failed: ("["t", "r"]") is not equal to ("["t"]")
+Test Case '-[DictusAppTests.KeyGridWidthTests testTwoFingersHeldThroughTheSwapTypeNothingMore]' failed (0.148 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowAWidthSetThroughTheFrame]' passed (0.229 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowTheWidthThroughZero]' passed (0.189 seconds).
+	 Executed 38 tests, with 1 test skipped and 28 failures (0 unexpected) in 31.238 (31.258) seconds
+	 Executed 38 tests, with 1 test skipped and 28 failures (0 unexpected) in 31.238 (31.259) seconds
+	 Executed 38 tests, with 1 test skipped and 28 failures (0 unexpected) in 31.238 (31.260) seconds
+** TEST FAILED **

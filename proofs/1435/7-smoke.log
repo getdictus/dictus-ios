@@ -1,0 +1,11 @@
+[16:59:46] step 1 device
+[17:00:48] step 2 build
+[17:01:28] step 3 install and launch
+[17:01:42] step 4 liveness
+pid 81467 alive, appLaunched logged
+[17:01:46] step 5 navigation
+[17:01:58] step 6 full access
+  tap on id 'Keyboard' did not reach 'KEYBOARDS' (attempt 1)
+  tap on id 'Keyboard' did not reach 'KEYBOARDS' (attempt 2)
+  tap on id 'Keyboard' did not reach 'KEYBOARDS' (attempt 3)
+SMOKE FAIL step 6 full access: tapping id 'Keyboard' never reached id 'KEYBOARDS'

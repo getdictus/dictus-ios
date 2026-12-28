@@ -1,0 +1,6 @@
+DictusAppTests/KeyGridWidthTests.swift:1108: error: -[DictusAppTests.KeyGridWidthTests testAHoldStillBeingTimedOpensNoMenuAfterTheSwap] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]") - from docked
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHoldStillBeingTimedOpensNoMenuAfterTheSwap]' failed (4.070 seconds).
+	 Executed 1 test, with 1 failure (0 unexpected) in 4.070 (4.072) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 4.070 (4.072) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 4.070 (4.073) seconds
+** TEST FAILED **

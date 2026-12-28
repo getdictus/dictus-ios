@@ -1,0 +1,9 @@
+DictusAppTests/KeyGridWidthTests.swift:417: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["ê"]") - up
+DictusAppTests/KeyGridWidthTests.swift:417: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["ę"]") - up and left
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad]' failed (1.570 seconds).
+DictusAppTests/KeyGridWidthTests.swift:466: error: -[DictusAppTests.KeyGridWidthTests testASmallMoveKeepsTheAccentUnlessItEndsUnderTheKey] : XCTAssertEqual failed: ("["e"]") is not equal to ("["é"]") - past the drop, on the key
+Test Case '-[DictusAppTests.KeyGridWidthTests testASmallMoveKeepsTheAccentUnlessItEndsUnderTheKey]' failed (0.414 seconds).
+	 Executed 2 tests, with 3 failures (0 unexpected) in 1.984 (1.986) seconds
+	 Executed 2 tests, with 3 failures (0 unexpected) in 1.984 (1.987) seconds
+	 Executed 2 tests, with 3 failures (0 unexpected) in 1.984 (1.989) seconds
+** TEST FAILED **
