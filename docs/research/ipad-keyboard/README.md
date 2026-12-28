@@ -173,7 +173,7 @@ The keyboard extension's own `UIDeviceFamily` does not decide what iPadOS gives 
 7. **Floating.** Not detected: docked height in a 320 pt keyboard, a second globe, a hide key.
 8. **Two bars.** iPadOS's shortcut bar (55 pt) above Dictus's toolbar (52 pt). The shortcut bar belongs to the host and cannot be removed. The toolbar is Dictus's: it could take less on an iPad, or carry what iPadOS's bar does not. That is a design question for Pierre, not a measurement. Its proportions were measured in #1181 (section below).
 9. **Recording panel.** Edge to edge; pills at the corners (code, and Iris's first-pass capture).
-10. **Dead vendored iPad code.** giellakbd's JSON layout path was never used: `DeviceVariant`, the `Raw…` types and `SystemKeys.swift`, removed in #1357 (K7). Dictus builds its layouts in code (`KeyboardLayouts`). `keyboardModeDefinitions` (`KeyboardView.swift`), listed here as dead at first, is not: holding the return key calls it, on iPhone too, so it stays.
+10. **Dead vendored iPad code.** giellakbd's JSON layout path was never used: `DeviceVariant`, `RawKeyDefinition`, `RawKeyboardMode`, `RawKeyboardDefinition` and `SystemKeys.swift`, removed in #1357 (K7). Dictus builds its layouts in code (`KeyboardLayouts`). `keyboardModeDefinitions` (`KeyboardView.swift`), listed here as dead at first, is not: holding the return key calls it, on iPhone too, so it stays.
 
 ## Hex (anomalyco/hex, `dev` at `0866310`, MIT)
 
