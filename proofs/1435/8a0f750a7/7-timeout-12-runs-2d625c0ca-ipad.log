@@ -1,0 +1,17 @@
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger]' passed (13.603 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger]' passed (9.610 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger]' passed (10.290 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger]' passed (9.188 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger]' passed (11.299 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger]' passed (12.163 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger]' passed (10.012 seconds).
+DictusAppTests/KeyGridWidthTests.swift:938: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger] : Asynchronous wait failed: Exceeded timeout of 5 seconds, with unfulfilled expectations: "next main queue turn".
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger]' failed (13.980 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger]' passed (9.402 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger]' passed (11.226 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger]' passed (9.226 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger]' passed (8.795 seconds).
+	 Executed 12 tests, with 1 failure (0 unexpected) in 128.793 (128.802) seconds
+	 Executed 12 tests, with 1 failure (0 unexpected) in 128.793 (128.802) seconds
+	 Executed 12 tests, with 1 failure (0 unexpected) in 128.793 (128.803) seconds
+** TEST FAILED **

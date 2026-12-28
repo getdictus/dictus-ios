@@ -1,0 +1,11 @@
+DictusAppTests/KeyGridWidthTests.swift:1342: error: -[DictusAppTests.KeyGridWidthTests testAFingerLandingBeforeTheNewRowsKeepsItsHold] : XCTAssertNotNil failed - docked to floating, laid out: true: the menu
+DictusAppTests/KeyGridWidthTests.swift:1342: error: -[DictusAppTests.KeyGridWidthTests testAFingerLandingBeforeTheNewRowsKeepsItsHold] : XCTAssertNotNil failed - docked to floating, laid out: false: the menu
+DictusAppTests/KeyGridWidthTests.swift:1342: error: -[DictusAppTests.KeyGridWidthTests testAFingerLandingBeforeTheNewRowsKeepsItsHold] : XCTAssertNotNil failed - floating to docked, laid out: true: the menu
+DictusAppTests/KeyGridWidthTests.swift:1344: error: -[DictusAppTests.KeyGridWidthTests testAFingerLandingBeforeTheNewRowsKeepsItsHold] : XCTAssertEqual failed: ("["e"]") is not equal to ("["é"]") - floating to docked, laid out: true
+DictusAppTests/KeyGridWidthTests.swift:1342: error: -[DictusAppTests.KeyGridWidthTests testAFingerLandingBeforeTheNewRowsKeepsItsHold] : XCTAssertNotNil failed - floating to docked, laid out: false: the menu
+DictusAppTests/KeyGridWidthTests.swift:1344: error: -[DictusAppTests.KeyGridWidthTests testAFingerLandingBeforeTheNewRowsKeepsItsHold] : XCTAssertEqual failed: ("["e"]") is not equal to ("["é"]") - floating to docked, laid out: false
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerLandingBeforeTheNewRowsKeepsItsHold]' failed (1.591 seconds).
+	 Executed 1 test, with 6 failures (0 unexpected) in 1.591 (1.592) seconds
+	 Executed 1 test, with 6 failures (0 unexpected) in 1.591 (1.593) seconds
+	 Executed 1 test, with 6 failures (0 unexpected) in 1.591 (1.593) seconds
+** TEST FAILED **

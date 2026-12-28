@@ -1,0 +1,9 @@
+DictusAppTests/KeyGridWidthTests.swift:1270: error: -[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTheNextSwipeAlone] : XCTAssertEqual failed: ("[]") is not equal to ("[Optional("salut")]") - docked to floating
+DictusAppTests/KeyGridWidthTests.swift:1271: error: -[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTheNextSwipeAlone] : XCTAssertEqual failed: ("1") is not equal to ("0") - docked to floating
+DictusAppTests/KeyGridWidthTests.swift:1270: error: -[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTheNextSwipeAlone] : XCTAssertEqual failed: ("[]") is not equal to ("[Optional("salut")]") - floating to docked
+DictusAppTests/KeyGridWidthTests.swift:1271: error: -[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTheNextSwipeAlone] : XCTAssertEqual failed: ("1") is not equal to ("0") - floating to docked
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTheNextSwipeAlone]' failed (0.816 seconds).
+	 Executed 1 test, with 4 failures (0 unexpected) in 0.816 (0.818) seconds
+	 Executed 1 test, with 4 failures (0 unexpected) in 0.816 (0.818) seconds
+	 Executed 1 test, with 4 failures (0 unexpected) in 0.816 (0.819) seconds
+** TEST FAILED **
