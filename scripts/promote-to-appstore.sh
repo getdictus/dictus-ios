@@ -15,7 +15,9 @@
 #      DictusCore + App Tests)) succeeded on C and main has not moved since. Red,
 #      cancelled, skipped, missing or too long: no merge, and running the script again
 #      picks the PR up where it is.
-#   4. Tag `vX.Y.Z` (annotated) on main + push, create a GitHub Release.
+#   4. Check that the merge commit joins the main that was tested and C, and nothing else;
+#      tag that commit `vX.Y.Z` (annotated) + push, create a GitHub Release. If main moved
+#      just before the merge: no tag, no release, no back-merge, and what to do by hand.
 #   5. Back-merge main -> develop (the step that must never be forgotten).
 #   6. Print the App Store Connect checklist (the only manual part).
 #
@@ -41,11 +43,29 @@ esac
 
 CI_TIMEOUT="${PROMOTE_CI_TIMEOUT:-7200}"   # the iOS job alone may take 75 minutes
 
+# bounded SECONDS CMD... — run CMD, which only reads; past SECONDS, kill it with its children
+# and return 124. A parent has to do it: gh is a Go program, and an alarm set before `exec`
+# does not end it. Same idea as `bounded` in wait-for.sh, which cannot be sourced.
+bounded() {
+  perl -e '
+    my $secs = shift @ARGV;
+    my $pid = fork() // die "fork: $!\n";
+    if ($pid == 0) { setpgrp(0, 0); exec { $ARGV[0] } @ARGV or die "exec $ARGV[0]: $!\n"; }
+    setpgrp($pid, $pid);
+    my $stop = sub { kill "KILL", -$pid; waitpid($pid, 0); exit $_[0]; };
+    $SIG{ALRM} = sub { print STDERR "no answer in $secs s: $ARGV[0] $ARGV[1]\n"; $stop->(124) };
+    $SIG{$_} = sub { $stop->(130) } for qw(HUP INT TERM);
+    alarm $secs;
+    waitpid($pid, 0);
+    exit(($? & 127) ? 128 + ($? & 127) : $? >> 8);
+  ' "$@" </dev/null
+}
+
 TAG="build/$N"
 # Origin's tag decides the commit, never a local one: a local tag can be stale (a push
 # that was refused, an old clone), and it would pin the release to a commit that never
 # shipped. A local tag that disagrees with origin's stops here.
-if ! REMOTE_REFS=$(git ls-remote origin "refs/tags/$TAG" "refs/tags/$TAG^{}"); then
+if ! REMOTE_REFS=$(bounded 30 git ls-remote origin "refs/tags/$TAG" "refs/tags/$TAG^{}"); then
   echo "error: cannot read the tag $TAG on origin (git ls-remote failed)." >&2; exit 1
 fi
 # An annotated tag lists its commit on a second line, "$TAG^{}": that line wins.
@@ -77,9 +97,10 @@ fi
 
 # A release PR left open by an earlier run is picked up again. It must be at the release
 # commit: checked here, before anything is written. Forks can use the same branch name.
-PRS=$(gh pr list --head "$RELEASE_BRANCH" --state all \
+PRS=$(bounded 30 gh pr list --head "$RELEASE_BRANCH" --state all \
   --json url,state,baseRefName,headRefOid,isDraft,isCrossRepository \
-  --jq '.[] | select(.isCrossRepository | not) | "\(.baseRefName) \(.state) \(.url) \(.headRefOid) \(.isDraft)"')
+  --jq '.[] | select(.isCrossRepository | not) | "\(.baseRefName) \(.state) \(.url) \(.headRefOid) \(.isDraft)"') || {
+  echo "error: cannot read the pull requests of $RELEASE_BRANCH on GitHub. Nothing was changed." >&2; exit 1; }
 PR=$(printf '%s\n' "$PRS" | awk '$1 == "main" && $2 == "OPEN" { print $3, $4, $5 }')
 # A PR from the same branch to another base has CI runs of its own, and GitHub does not say
 # which PR started a run (`pull_requests` lists every open PR of the branch). So an open one
@@ -115,17 +136,11 @@ printf "Proceed with the App Store promotion of build %s? [y/N] " "$N"
 read -r ANSWER
 case "$ANSWER" in [yY]*) : ;; *) echo "Aborted."; exit 1 ;; esac
 
-# read_api SECONDS ARGS... — `gh api`, stopped after SECONDS: gh has no time limit of its own.
-read_api() {
-  LIMIT=$1; shift
-  perl -e 'alarm shift; exec @ARGV or die "exec: $!\n"' "$LIMIT" gh api "$@"
-}
-
 # newest_run SECONDS — the newest ci.yml pull request run of the release commit: "ID STATUS
 # CONCLUSION", with ID 0 when there is none. Runs of develop's pushes at the same commit are
 # left out.
 newest_run() {
-  read_api "$1" "repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pull_request&head_sha=$COMMIT&per_page=100" \
+  bounded "$1" gh api "repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pull_request&head_sha=$COMMIT&per_page=100" \
     --jq "[.workflow_runs[] | select(.head_branch == \"$RELEASE_BRANCH\")] | max_by(.id)
           | \"\(.id // 0) \(.status) \(.conclusion)\""
 }
@@ -146,13 +161,15 @@ wait_new_run() {
 }
 
 # main_unmoved — true if main has not moved since run RUN was created, so that the run
-# tested what would be merged. False too when GitHub does not answer.
+# tested what would be merged. TESTED_MAIN is then the commit main was at, from the same
+# answer: read apart, it could already be a later one. False too when GitHub does not answer.
 main_unmoved() {
-  CREATED=$(read_api 30 "repos/{owner}/{repo}/actions/runs/$RUN" --jq .created_at) || return 1
+  CREATED=$(bounded 30 gh api "repos/{owner}/{repo}/actions/runs/$RUN" --jq .created_at) || return 1
   [ -n "$CREATED" ] || return 1
-  MOVES=$(read_api 30 "repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100" \
-    --jq "[.[] | select(.timestamp >= \"$CREATED\")] | length") || return 1
-  [ "$MOVES" = 0 ]
+  MOVES=$(bounded 30 gh api "repos/{owner}/{repo}/activity?ref=refs/heads/main&per_page=100" \
+    --jq "\"\([.[] | select(.timestamp >= \"$CREATED\")] | length) \(.[0].after)\"") || return 1
+  TESTED_MAIN=${MOVES#* }
+  [ "${MOVES%% *}" = 0 ] && [ "$TESTED_MAIN" != null ]
 }
 
 not_merged() {
@@ -162,9 +179,46 @@ not_merged() {
   exit 1
 }
 
+# merge_parents — put the merge commit of the PR in MERGED, and its parents in PARENTS. Three
+# tries: nothing can be resumed after the merge.
+merge_parents() {
+  MERGED=; PARENTS=
+  for TRY in 1 2 3; do
+    [ "$TRY" = 1 ] || sleep 10
+    MERGED=$(bounded 30 gh api "repos/{owner}/{repo}/pulls/${PR_URL##*/}" \
+      --jq 'select(.merged) | .merge_commit_sha // empty') || MERGED=
+    [ -n "$MERGED" ] || continue
+    PARENTS=$(bounded 30 gh api "repos/{owner}/{repo}/git/commits/$MERGED" \
+      --jq '[.parents[].sha] | join(" ")') && return 0
+    PARENTS=
+  done
+  return 1
+}
+
+# merged_untested — the PR is merged, but not shown to be what CI tested. The script cannot
+# resume from here, so say what is left to do by hand.
+merged_untested() {
+  cat >&2 <<EOF
+error: $PR_URL is merged, but $1
+  merge commit : ${MERGED:-not read, see the PR}
+  its parents  : ${PARENTS:-not read}
+  expected     : $TESTED_MAIN $COMMIT
+  Nothing is tagged, no GitHub Release, main is not merged back into develop.
+  Do not run this script again for build $N: it cannot resume a merged PR.
+  Look at what is on main now, and wait for its CI:
+    scripts/wait-for.sh ci ${MERGED:-<merge commit>}
+  Green, and the content is right: finish by hand.
+    git fetch origin && git tag -a $VTAG -m "$VTAG (build $N)" ${MERGED:-<merge commit>} && git push origin $VTAG
+    gh release create $VTAG --title $VTAG --notes "Build $N."
+    git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
+  Otherwise: do not tag. Fix main with a pull request, then cut and promote a new build.
+EOF
+  exit 1
+}
+
 # succeeded JOB — print the result of JOB in run RUN, true only if it is a success.
 succeeded() {
-  RESULT=$(read_api 30 "repos/{owner}/{repo}/actions/runs/$RUN/jobs?per_page=100" \
+  RESULT=$(bounded 30 gh api "repos/{owner}/{repo}/actions/runs/$RUN/jobs?per_page=100" \
     --jq "[.jobs[] | select(.name == \"$1\" and .head_sha == \"$COMMIT\") | .conclusion // .status]
           | if . == [] then \"missing\" else join(\",\") end") || RESULT="unreadable"
   echo "  $1: $RESULT"
@@ -222,11 +276,14 @@ scripts/wait-for.sh ci "$RUN" --timeout "$CI_TIMEOUT" || not_merged "CI run $RUN
 required_checks_succeeded || not_merged "a required check of run $RUN is not a success (line above)."
 main_unmoved || not_merged "main moved since CI run $RUN started (or GitHub did not say): that run did not test this merge."
 gh pr merge "$PR_URL" --merge --admin --delete-branch --match-head-commit "$COMMIT"
+# --match-head-commit holds the head only: main can still move just before GitHub merges.
+merge_parents || merged_untested "its merge commit could not be read."
+[ "$PARENTS" = "$TESTED_MAIN $COMMIT" ] || merged_untested "it is not the merge that CI tested."
 
 # --- 4. Tag + GitHub Release on main ----------------------------------------
 git checkout main
 git pull origin main --quiet
-git tag -a "$VTAG" -m "$VTAG (build $N)"
+git tag -a "$VTAG" -m "$VTAG (build $N)" "$MERGED"   # not main, which may have moved on
 git push origin "$VTAG"
 gh release create "$VTAG" --title "$VTAG" --notes "Build $N. Edit these notes with the user-facing changelog."
 

@@ -106,7 +106,8 @@ The script:
    `--admin` only if `SwiftLint` and `iOS (build + DictusCore + App Tests)` both
    succeeded on X and `main` has not moved since that run started (you are in main's
    bypass list; you cannot self-approve, so `--admin` is how the merge lands).
-4. Tags `v1.8.0` (annotated) on main + pushes, creates the GitHub Release.
+4. Checks that the merge commit has exactly two parents, the `main` that CI tested and X,
+   then tags that commit `v1.8.0` (annotated) + pushes, creates the GitHub Release.
 5. **Back-merges `main → develop`** — the step whose omission caused the v1.7.1
    drift. Never skipped because the script owns it.
 6. Prints the App Store Connect checklist.
@@ -116,6 +117,10 @@ long, or if `main` moved, the script stops before the merge and tags nothing. Ru
 command again: it resumes the open PR, waits for a run still going, and starts a new one if
 the last failed or if `main` moved since. It also stops, before writing anything, if the release branch has
 an open PR to another branch than `main`: GitHub does not say which PR a CI run is for.
+
+One stop comes after the merge: if `main` moved in the last instant, or the merge commit
+cannot be read, nothing is tagged, released or merged back. The script cannot resume a
+merged PR, so do not run it again: it prints the merge commit and the steps to do by hand.
 
 ### App Store Connect (the only manual part)
 
