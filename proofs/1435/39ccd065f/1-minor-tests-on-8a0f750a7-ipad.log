@@ -1,0 +1,4 @@
+DictusAppTests/KeyGridWidthTests.swift:1470: error: -[DictusAppTests.KeyGridWidthTests testAHeldReturnLeavesTheNextPreviewItsSize] : XCTAssertEqual failed: ("(32.0, 35.0)") is not equal to ("(32.0, 28.0)") - docked to floating
+DictusAppTests/KeyGridWidthTests.swift:1470: error: -[DictusAppTests.KeyGridWidthTests testAHeldReturnLeavesTheNextPreviewItsSize] : XCTAssertEqual failed: ("(57.5, 35.0)") is not equal to ("(57.5, 24.0)") - floating to docked
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHeldReturnLeavesTheNextPreviewItsSize]' failed (0.691 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASwipeUnderWayDuringTheSwapDeliversNothing]' passed (0.585 seconds).

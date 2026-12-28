@@ -1,0 +1,40 @@
+CONTROL docked [12, 11, 11, 6]
+CONTROL before the finger: view 320.0 grid 820.0 [12, 11, 11, 6]
+CONTROL after the finger: grid 320.0 [10, 11, 9, 7] typed ["p"]
+CONTROL SURVIVED [10, 11, 9, 7] typed ["p"]
+Test Case '-[DictusAppTests.KeyGridWidthTests testControl_english_atOnce]' passed (0.698 seconds).
+CONTROL docked [12, 11, 11, 6]
+CONTROL before the finger: view 320.0 grid 320.0 [12, 11, 11, 6]
+CONTROL after the finger: grid 320.0 [10, 11, 9, 7] typed ["p"]
+CONTROL SURVIVED [10, 11, 9, 7] typed ["p"]
+Test Case '-[DictusAppTests.KeyGridWidthTests testControl_english_laidOut]' passed (0.687 seconds).
+CONTROL docked [12, 11, 11, 6]
+CONTROL before the finger: view 320.0 grid 820.0 [12, 11, 11, 6]
+CONTROL after the finger: grid 820.0 [12, 11, 11, 6] typed []
+CONTROL SURVIVED [10, 11, 9, 7] typed []
+Test Case '-[DictusAppTests.KeyGridWidthTests testControl_english_nobody]' passed (0.678 seconds).
+CONTROL docked [12, 11, 11, 6]
+CONTROL before the finger: view 320.0 grid 0.0 [12, 11, 11, 6]
+CONTROL after the finger: grid 320.0 [10, 11, 9, 7] typed ["r"]
+CONTROL SURVIVED [10, 11, 9, 7] typed ["r"]
+Test Case '-[DictusAppTests.KeyGridWidthTests testControl_english_zero]' passed (0.987 seconds).
+CONTROL docked [12, 12, 11, 6]
+CONTROL before the finger: view 320.0 grid 820.0 [12, 12, 11, 6]
+CONTROL after the finger: grid 320.0 [10, 10, 9, 7] typed ["p"]
+CONTROL SURVIVED [10, 10, 9, 7] typed ["p"]
+Test Case '-[DictusAppTests.KeyGridWidthTests testControl_french_atOnce]' passed (0.685 seconds).
+CONTROL docked [12, 12, 11, 6]
+CONTROL before the finger: view 320.0 grid 320.0 [12, 12, 11, 6]
+CONTROL after the finger: grid 320.0 [10, 10, 9, 7] typed ["p"]
+CONTROL SURVIVED [10, 10, 9, 7] typed ["p"]
+Test Case '-[DictusAppTests.KeyGridWidthTests testControl_french_laidOut]' passed (0.689 seconds).
+CONTROL docked [12, 12, 11, 6]
+CONTROL before the finger: view 320.0 grid 820.0 [12, 12, 11, 6]
+CONTROL after the finger: grid 820.0 [12, 12, 11, 6] typed []
+CONTROL SURVIVED [10, 10, 9, 7] typed []
+Test Case '-[DictusAppTests.KeyGridWidthTests testControl_french_nobody]' passed (0.658 seconds).
+CONTROL docked [12, 12, 11, 6]
+CONTROL before the finger: view 320.0 grid 0.0 [12, 12, 11, 6]
+CONTROL after the finger: grid 320.0 [10, 10, 9, 7] typed ["r"]
+CONTROL SURVIVED [10, 10, 9, 7] typed ["r"]
+Test Case '-[DictusAppTests.KeyGridWidthTests testControl_french_zero]' passed (0.987 seconds).
