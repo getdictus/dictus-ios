@@ -322,9 +322,10 @@ with its own different misses. That total is an estimate, not a measurement.
 Reproduce a Dictus column (own booted simulator):
 
 ```bash
+mkdir -p build
 tools/keyboard-bench/run.sh --udid <udid> --langs en-us \
     --corpus docs/research/1101-english-autocorrect/corpus \
-    --runs docs/research/1101-english-autocorrect/runs [--spatial] > report.md
+    --runs docs/research/1101-english-autocorrect/runs [--spatial] > build/report.md
 python3 -I docs/research/1101-english-autocorrect/score_1101.py \
     --corpus docs/research/1101-english-autocorrect/corpus/sentences.tsv \
     --run "develop"=build/keyboard-bench/out/texts.tsv

@@ -988,6 +988,29 @@
         }
       }
     },
+    "Microphone: %@" : {
+      "comment" : "Shown while dictating: the microphone in use, by the name iOS gives it, \"iPhone\" or \"CarPlay\" (#1327).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrofon: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Micrófono: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Micro : %@"
+          }
+        }
+      }
+    },
     "No recent voice note" : {
       "comment" : "Keyboard voice note reader, opened by a long press on the menu button when no shared voice note is waiting (#639).",
       "localizations" : {

@@ -291,11 +291,13 @@ struct RecordingOverlay: View {
 
     /// Styled timer line shared between active recording and docked iPad inactive
     /// placeholders so both reserve the exact same rendered line height.
-    private func timerText(_ value: String) -> some View {
+    private func timerText(
+        _ value: String, bottomPadding: CGFloat = RecordingOverlayMetrics.timerBottomPadding
+    ) -> some View {
         Text(value)
             .font(.system(size: timerFontSize, weight: .medium, design: .monospaced))
             .foregroundColor(foregroundColor)
-            .padding(.bottom, RecordingOverlayMetrics.timerBottomPadding)
+            .padding(.bottom, bottomPadding)
     }
 
     /// Placeholder reserving the timer row's height in inactive states so the centred
@@ -357,14 +359,32 @@ struct RecordingOverlay: View {
                 .padding(.bottom, RecordingOverlayMetrics.captionBottomPadding)
 
         default:
-            timerText(formattedTime)
+            timerText(
+                formattedTime, bottomPadding: microphoneName == nil ? RecordingOverlayMetrics.timerBottomPadding : 0
+            )
 
             Text("Listening...")
                 .font(.dictusCaption)
                 .foregroundColor(secondaryForeground)
-                .padding(.bottom, RecordingOverlayMetrics.captionBottomPadding)
+                .padding(.bottom, microphoneName == nil ? RecordingOverlayMetrics.captionBottomPadding : 0)
+
+            // The microphone in use (#1327), in the height of the two paddings above, which are
+            // given up: the footer keeps the height it has in every other state, on iPad too.
+            if let microphoneName {
+                Text("Microphone: \(microphoneName)")
+                    .font(.system(size: 10))
+                    .foregroundColor(secondaryForeground)
+                    .lineLimit(1)
+                    .padding(.horizontal, 12)
+                    .frame(height: RecordingOverlayMetrics.timerBottomPadding
+                        + RecordingOverlayMetrics.captionBottomPadding)
+            }
         }
     }
+
+    /// Read at each frame while recording, with or without a `waveformUpdate` from DictusApp:
+    /// this view observes `waveformDriver`, whose display link publishes at every tick.
+    private var microphoneName: String? { MicrophoneInUse.current(in: AppGroup.defaults) }
 
     // MARK: - Helpers
 

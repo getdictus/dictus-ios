@@ -89,7 +89,8 @@ with a vowel), so it belongs to the contraction issue rather than to this regist
 
 ```bash
 xcrun simctl boot <udid>                     # your own simulator
-tools/keyboard-bench/run.sh --udid <udid> > report.md
+mkdir -p build
+tools/keyboard-bench/run.sh --udid <udid> > build/report.md
 ```
 
 The register is the last section of the report. New cases go in
