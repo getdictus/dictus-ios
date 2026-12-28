@@ -67,6 +67,7 @@ import math
 import multiprocessing
 import os
 import re
+import select
 import subprocess
 import sys
 import tarfile
@@ -85,6 +86,9 @@ EXTRA_WORDS = os.path.join(HERE, "en_extra_words.tsv")
 BOOKS = "https://storage.googleapis.com/books/ngrams/books/20200217"
 SCOWL = "https://downloads.sourceforge.net/project/wordlist/SCOWL/2020.12.07/scowl-2020.12.07.tar.gz"
 CORPORA = {"eng": 24, "eng-fiction": 1}  # corpus: 1-gram shards
+# Gives up after 30 s without a connection, or a minute below 1 KB/s: a shard, hundreds of
+# megabytes, would take days at that speed. A shorter silence or a slow line is left alone.
+CURL = ["curl", "-sSfL", "--connect-timeout", "30", "--speed-limit", "1000", "--speed-time", "60"]
 
 WORDS = 40_000
 FIRST_YEAR = b"2000"      # to 2019, the corpus's last year
@@ -126,7 +130,7 @@ def published(path):
     folder, name = os.path.split(path)
     handle, part = tempfile.mkstemp(prefix=name + ".", suffix=".part", dir=folder)
     try:
-        with os.fdopen(handle, "wb") as f:
+        with os.fdopen(handle, "w+b") as f:
             yield f
         os.replace(part, path)
     except BaseException:
@@ -142,6 +146,29 @@ def share_stopped(event):
     stopped = event
 
 
+@contextlib.contextmanager
+def downloading(url):
+    """curl's process, killed on an error: it may be waiting for a server that sends nothing."""
+    with subprocess.Popen([*CURL, url], stdout=subprocess.PIPE, bufsize=0) as curl:
+        try:
+            yield curl
+        except BaseException:
+            curl.kill()
+            raise
+
+
+def chunks(pipe, shard):
+    """What arrives in the pipe, looking at `stopped` twice a second even if nothing does."""
+    while True:
+        if stopped.is_set():
+            raise InputError(f"{shard}: stopped")
+        if select.select([pipe], [], [], 0.5)[0]:
+            chunk = pipe.read(1 << 20)
+            if not chunk:
+                return
+            yield chunk
+
+
 def count_shard(job):
     """Streams one shard and caches its words' counts since FIRST_YEAR: (corpus, cache file)."""
     work, corpus, name = job
@@ -153,12 +180,8 @@ def count_shard(job):
         raise InputError(f"{shard}: stopped")
     digest, gzip, counts, tail = hashlib.sha256(), zlib.decompressobj(31), collections.Counter(), b""
     try:
-        with subprocess.Popen(["curl", "-sSfL", f"{BOOKS}/{shard}"], stdout=subprocess.PIPE) as curl:
-            # read1: whatever has arrived, so that a slow download notices `stopped` too.
-            while chunk := curl.stdout.read1(1 << 20):
-                if stopped.is_set():
-                    curl.kill()
-                    raise InputError(f"{shard}: stopped")
+        with downloading(f"{BOOKS}/{shard}") as curl:
+            for chunk in chunks(curl.stdout, shard):
                 digest.update(chunk)
                 lines = (tail + gzip.decompress(chunk)).split(b"\n")
                 tail = lines.pop()
@@ -223,16 +246,21 @@ def scowl(work):
     path = os.path.join(work, name)
     if not os.path.exists(path):
         with published(path) as f:
-            if subprocess.run(["curl", "-sSfL", SCOWL], stdout=f).returncode != 0:
+            if subprocess.run([*CURL, SCOWL], stdout=f).returncode != 0:
                 raise InputError(f"{name}: download failed")
-    with open(path, "rb") as f:
-        digest = hashlib.sha256(f.read()).hexdigest()
-    if digest != expected_sha256()[name]:
-        with contextlib.suppress(FileNotFoundError):  # another run may have removed it
-            os.remove(path)  # so that a rerun downloads it again
-    check(name, digest)
+            f.seek(0)
+            check(name, hashlib.sha256(f.read()).hexdigest())
     sure, known = set(), set()
-    with tarfile.open(path) as archive:
+    # One open file for the check and the reading: another run may replace the one at `path`.
+    with open(path, "rb") as f:
+        try:
+            check(name, hashlib.sha256(f.read()).hexdigest())
+        except InputError:
+            with contextlib.suppress(FileNotFoundError):  # another run may have removed it
+                os.remove(path)  # so that a rerun downloads it again
+            raise
+        f.seek(0)
+        archive = tarfile.open(fileobj=f)
         for member in archive.getmembers():
             size = member.name.rpartition(".")[2]
             if "/final/" not in member.name or not size.isdigit() or int(size) > MAX_SIZE:
