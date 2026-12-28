@@ -57,7 +57,7 @@ struct RecordingOverlay: View {
     /// Waveform layout resolved for the current keyboard width (#1320).
     let layout: RecordingOverlayLayout
 
-    /// Height of the area the overlay fills, which caps the docked iPad waveform (#1320).
+    /// Height of the area the overlay fills, which caps the waveform (#1320, #1337).
     let panelHeight: CGFloat
 
     @State private var instanceID = String(UUID().uuidString.prefix(8))
@@ -103,11 +103,10 @@ struct RecordingOverlay: View {
     /// The waveform's height, from the real line heights of the footer's two rows at the
     /// user's text size (the timer's font and `.dictusCaption`, which is `.caption`).
     ///
-    /// Compact layouts leave first: their height is fixed, and this runs on every animation
-    /// tick, so they must not pay for two font lookups they do not use.
+    /// Compact layouts need the line heights too: on a turned iPhone the panel is too short
+    /// for the full waveform, and overflowing it pushes ✕ and ✓ up (#1337).
     private var waveformHeight: CGFloat {
-        guard metrics.isDockedPad else { return metrics.waveformMaxHeight }
-        return metrics.waveformHeight(
+        metrics.waveformHeight(
             panelHeight: panelHeight,
             timerLineHeight: UIFont.monospacedSystemFont(ofSize: timerFontSize, weight: .medium).lineHeight.rounded(.up),
             captionLineHeight: UIFont.preferredFont(forTextStyle: .caption1).lineHeight.rounded(.up)
@@ -139,7 +138,7 @@ struct RecordingOverlay: View {
             // at toolbar height (52pt) before expanding to full keyboard height.
             // Reading height would render the waveform compressed at the top for ~1 frame.
             // Using a fixed maxHeight + Spacers ensures the waveform is centered from the first frame.
-            // A docked iPad caps it by the panel's height, and ignores that first short frame
+            // The panel's height only caps it, and that first short frame is ignored
             // (`RecordingOverlayMetrics.waveformHeight`).
             VStack(spacing: RecordingOverlayMetrics.waveformVerticalSpacing) {
                 Spacer(minLength: 0)
@@ -247,7 +246,7 @@ struct RecordingOverlay: View {
 
                 Spacer()
 
-                PillButton(icon: "checkmark", color: .dictusSuccess, metrics: metrics) {
+                PillButton(icon: "checkmark", color: .dictusSuccess, metrics: metrics, replacesMic: true) {
                     HapticFeedback.recordingStopped()
                     onStop()
                 }
@@ -403,10 +402,19 @@ struct RecordingOverlay: View {
     /// The old xmark.circle.fill / checkmark.circle.fill were small and hard to tap.
     /// Pill buttons (56x36) match the toolbar mic button shape, create visual consistency
     /// across the recording UI, and provide a larger hit target.
+    ///
+    /// Each pill keeps the outline of the control it takes the place of, so the bar does not
+    /// jump when a recording starts (#1337). ✕ replaces ☰: the same bare capsule. ✓ replaces
+    /// the mic, whose outline on the iPhone is its halo, 68 × 48 around the 56 × 36 pill:
+    /// without a ring of its own, ✓ read smaller than the mic although both pills measured
+    /// the same. On a docked iPad the mic's halo lies inside its pill
+    /// (`MicPillMetrics.ringsInside`), so the 72 × 46 capsule is already the whole outline.
     private struct PillButton: View {
         let icon: String
         let color: Color
         let metrics: RecordingOverlayMetrics
+        /// Whether this pill stands where the mic was, and so wears the mic's halo.
+        var replacesMic = false
         let action: () -> Void
 
         var body: some View {
@@ -417,6 +425,13 @@ struct RecordingOverlay: View {
                     .frame(width: metrics.pill.width, height: metrics.pill.height)
                     .contentShape(Rectangle())
                     .dictusGlass(in: Capsule())
+                    // A background, so the ring adds nothing to the layout: the pill stays
+                    // on the mic's place. Values of the mic's halo at rest, in the ✓'s colour.
+                    .background {
+                        if replacesMic, !metrics.pill.ringsInside {
+                            DictusHalo(isPill: true, color: color, opacity: 0.45, lineWidth: 2)
+                        }
+                    }
             }
             .buttonStyle(GlassPressStyle())
         }
