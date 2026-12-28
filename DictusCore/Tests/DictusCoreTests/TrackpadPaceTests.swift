@@ -3,7 +3,7 @@ import XCTest
 @testable import DictusCore
 
 /// The space-bar trackpad at Apple's pace (#1279), behind « Trackpad : vitesse d'Apple »:
-/// off, the trackpad moves exactly as develop's; on, it reads the finger's speed from its moves
+/// off, the trackpad moves as develop's did, but for the slant down (#1404); on, it reads the finger's speed from its moves
 /// alone and goes as far as Apple's on the #950 study's script, and a drag along a line stays
 /// on it.
 final class TrackpadPaceTests: XCTestCase {
@@ -74,11 +74,12 @@ final class TrackpadPaceTests: XCTestCase {
 
     private let widths: (Character) -> CGFloat = { $0 == "m" || $0 == "w" ? 13 : $0 == "i" || $0 == "l" ? 4 : 8 }
 
-    /// Two hundred random gestures, each played through develop's move and through `Gesture`
+    /// Two hundred random gestures, each played through develop's move, with the slant down's
+    /// rule added (#1404), and through `Gesture`
     /// with the switch off (`pace` left out, and `.hex` given): the same offset at every move,
     /// refresh and lift, and the same cursor and point. Holds, 60 and 120 Hz, samples at the
     /// same time, flicks, slants, and drags past the text the host shares are all in them.
-    func testWithTheSwitchOffTheTrackpadMovesExactlyAsDevelop() {
+    func testWithTheSwitchOffTheTrackpadMovesAsDevelopButForTheSlantDown() {
         replayRandomGestures(slants: true) { speed, random in
             CGVector(dx: CGFloat.random(in: -1...1, using: &random) * speed, dy: CGFloat.random(in: -1...1, using: &random) * speed * 0.6)
         }

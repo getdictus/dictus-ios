@@ -86,20 +86,25 @@ final class TrackpadSlantTests: XCTestCase {
     /// Drift is not a slant: along a line with the finger sinking a little, slowly or in a
     /// flick, there and back, or shaking by a point, the cursor stays on its line.
     func testADragAlongALineThatDriftsDownStaysOnIt() {
-        let drifts: [(name: String, points: [CGPoint], step: TimeInterval)] = [
-            ("80 along, 8 down", drag(-80, 8), 1.0 / 60),
-            ("80 along, 12 down", drag(-80, 12), 1.0 / 60),
-            ("80 along, 20 down", drag(-80, 20), 1.0 / 60),
-            ("80 along, 8 down, a flick", drag(-80, 8, moves: 10), 0.008),
-            ("there and back, 26 down", drag(-80, 13) + drag(80, 13).map { CGPoint(x: $0.x - 80, y: $0.y + 13) }, 1.0 / 60),
-            ("100 along, 25 down, shaking", drag(-100, 25, moves: 100).enumerated().map {
+        struct Drift {
+            let name: String
+            let points: [CGPoint]
+            let step: TimeInterval
+        }
+        let drifts = [
+            Drift(name: "80 along, 8 down", points: drag(-80, 8), step: 1.0 / 60),
+            Drift(name: "80 along, 12 down", points: drag(-80, 12), step: 1.0 / 60),
+            Drift(name: "80 along, 20 down", points: drag(-80, 20), step: 1.0 / 60),
+            Drift(name: "80 along, 8 down, a flick", points: drag(-80, 8, moves: 10), step: 0.008),
+            Drift(name: "there and back, 26 down", points: drag(-80, 13) + drag(80, 13).map { CGPoint(x: $0.x - 80, y: $0.y + 13) }, step: 1.0 / 60),
+            Drift(name: "100 along, 25 down, shaking", points: drag(-100, 25, moves: 100).enumerated().map {
                 CGPoint(x: $1.x, y: $1.y + ($0 % 2 == 0 ? 1 : 0))
-            }, 1.0 / 120)
+            }, step: 1.0 / 120)
         ]
         for pace in paces {
-            for (name, points, step) in drifts {
-                let place = play(points, every: step, on: host(), pace: pace)
-                XCTAssertEqual(place.first, "3", "\(pace), \(name): \(place)")
+            for drift in drifts {
+                let place = play(drift.points, every: drift.step, on: host(), pace: pace)
+                XCTAssertEqual(place.first, "3", "\(pace), \(drift.name): \(place)")
             }
         }
     }
