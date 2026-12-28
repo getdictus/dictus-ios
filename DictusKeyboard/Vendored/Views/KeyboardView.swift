@@ -1592,6 +1592,7 @@ final internal class GiellaKeyboardView: UIView,
         swipeTyping?.cancelAll()
         (longpressController as? LongPressCursorMovementController)?.cancel()
         longpressController = nil
+        currentlyLongpressedKey = nil
         activeKey = nil
     }
 
