@@ -32,6 +32,19 @@ final class AudioInputPreferenceTests: XCTestCase {
         XCTAssertEqual(AudioInputPreference.current(in: defaults), .automatic)
     }
 
+    /// No migration (#1327): what is stored before the update is read as it was.
+    func testAStoredBluetoothChoiceStaysWithoutAsking() throws {
+        let suite = "AudioInputPreferenceMigrationTests"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        for (stored, read) in [("bluetooth", AudioInputPreference.bluetooth), ("iPhone", .iPhone), ("automatic", .automatic)] {
+            defaults.set(stored, forKey: SharedKeys.audioInputPreference)
+            XCTAssertEqual(AudioInputPreference.current(in: defaults), read)
+            XCTAssertEqual(defaults.string(forKey: SharedKeys.audioInputPreference), stored)
+        }
+        XCTAssertFalse(MicrophonePick().isAsking)
+    }
+
     /// The raw values are on users' devices.
     func testRawValuesAreFrozen() {
         XCTAssertEqual(AudioInputPreference.allCases.map(\.rawValue), ["automatic", "iPhone", "bluetooth"])
@@ -56,6 +69,14 @@ final class AudioInputPreferenceTests: XCTestCase {
         XCTAssertEqual(AudioInputPreference.bluetooth.requestedPort(among: [builtIn, hfp]), hfp)
         XCTAssertNil(AudioInputPreference.bluetooth.requestedPort(among: [builtIn, "BluetoothLE"]))
         XCTAssertNil(AudioInputPreference.bluetooth.requestedPort(among: [builtIn, wired, car]))
+    }
+
+    /// CarPlay is left to iOS, which already prefers it: a forced port would override the
+    /// microphone picked in Control Center.
+    func testAutomaticLeavesCarPlayToIOS() {
+        XCTAssertNil(AudioInputPreference.automatic.requestedPort(among: [car, builtIn, hfp]))
+        XCTAssertFalse(AudioInputPreference.automatic.needsSessionChange(
+            route: route(inputs: [car], outputs: [car], available: [car, builtIn]), usesBluetoothInput: false))
     }
 
     // MARK: - Warm engine

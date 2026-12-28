@@ -33,4 +33,11 @@ extension LiveActivityManager {
         ),
         sound: .default
     )
+
+    #if DEBUG
+    /// For the hosted tests: runs right before each write sent from the update queue, with
+    /// its context, so a test can hold one there. Nil, so without effect, unless a test sets
+    /// it. Not in a Release build.
+    static var beforeVoiceNoteWriteForTests: ((_ context: String) async -> Void)?
+    #endif
 }

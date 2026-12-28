@@ -20,6 +20,7 @@ file says what each piece is.
 | `corpus/<lang>-learned.txt`, `corpus/<lang>-learned.words` | 8 sentences per language around words the user taught the keyboard, and the learned words the replay seeds before typing them, with their usage counts (#498). |
 | `runs/<lang>.tsv` | One row per tap: the key aimed at, where the finger lands relative to its centre (in key units), and when. Committed for fr, en, es, de, the learned runs and the typo runs. |
 | `run.sh` + `main.swift` + `DeviceContext.swift` | The in-process replay: compiles the shipping layout and engine sources, replays the runs on a simulator with `simctl spawn`, and prints the report. |
+| `compile_core.sh` | How this bench, `split-pass-bench`, `a-grave-eval` and `retroactive-eval` compile DictusCore: on every core, each file optimised on its own. |
 | `sim_replay.py` | Types the runs on a real keyboard in a simulator, Apple's or Dictus, through `axe`, and reads the text back. |
 | `probe_boundaries.py` | Sweeps taps across each boundary of the Dictus top row on the real keyboard and prints where a tap types nothing. |
 | `score.py` | The report, for every source: a replay directory, a simulator run, or text pasted from a device. |
@@ -50,16 +51,46 @@ file says what each piece is.
 
 ```bash
 xcrun simctl boot <udid>                    # headless; your own simulator
-tools/keyboard-bench/run.sh --udid <udid> > report.md
+mkdir -p build
+tools/keyboard-bench/run.sh --udid <udid> > build/report.md
 ```
 
-About two minutes, most of it compiling DictusCore. Writes `taps.tsv`, `commits.tsv`,
+About two and a half minutes on a busy 8-core M1, most of it compiling. Writes `taps.tsv`, `commits.tsv`,
 `texts.tsv` and `register.tsv` to `build/keyboard-bench/out/` and prints the report.
+
+## The kept develop result
+
+A before/after replays develop first, and develop has often not changed since the last
+time. So on a **clean checkout of a develop commit**, `run.sh` keeps what it wrote, and the
+next identical replay copies it back instead of compiling and typing again. Nothing to
+turn on. The report's commit line says which it was:
+
+- `(develop, replayed now, kept as 1a2b3c4d5e6f)`
+- `(develop, kept result 1a2b3c4d5e6f of 2026-12-24 23:50, times not kept)`
+
+**A branch is always replayed in full**, even once merged: only the first-parent history of
+`origin/develop` counts as develop.
+
+| | |
+|---|---|
+| In the key | the commit; the content of `DictusCore/Sources/DictusCore`, `DictusKeyboard` and this folder; the content of `--corpus` and `--runs`; every option; the simulator's model, iOS build, languages and keyboard settings; Xcode, SDK, compiler, macOS. One difference and develop is replayed. |
+| Never kept, never served | a checkout with any change, a report written outside `build/` included; a replay that failed, is partial, or during which something changed; a result over 200 MB; `--no-build`, `--debug`, `--journal`, `--probe`, `--lm*`, `--key-pause-ms`, `--adaptive-load`, `--adaptive-save`; a `KB_*` or `SIMCTL_CHILD_*` variable set by the caller; an option `baseline_cache.py` does not know. |
+| Not in a kept result | times and memory. They measure how busy the Mac was, not the code: the report prints `n/a`, the time columns are empty. To compare times, use `--fresh`, on both sides, one after the other. `compare_hits.py` and `tools/keyboard-lm/compare.py` print `n/a` for the side without times. |
+| `--fresh` | replays develop anyway and keeps the new result. It warns if the result is not the one kept before. |
+| Where | `~/Library/Caches/dictus-keyboard-bench` (or `DICTUS_BENCH_CACHE`), readable by your account only (a folder other accounts can open is not used: `chmod 700` one of your own), 60 results and 200 MB at most, one file each, the ones unused longest dropped first. It holds the text of the runs replayed, a private `--corpus` included. Deleting the folder is safe. |
+
+A replay that may be kept writes to its own `.replay-…` folder in `--out`, then its files are
+moved into `--out`: two replays sent to the same `--out` can never be kept as one. If the bench
+stops half way, that folder stays there and can be deleted.
+
+A kept result compiles nothing, so a `--no-build` replay after it may say there is no
+binary: start with `--fresh` when the develop checkout is going to be used that way.
 
 ## Field and « . » key (#1148)
 
 ```bash
-tools/keyboard-bench/run.sh --udid <udid> --spatial --field url > report.md
+mkdir -p build
+tools/keyboard-bench/run.sh --udid <udid> --spatial --field url > build/report.md
 ```
 
 `--field` types the monolingual runs in a `standard` (default), `url`, `email` or `webSearch`
@@ -71,7 +102,8 @@ measures what the shorter bar does to the space taps, not the key itself.
 ## Bilingual replay (#1009)
 
 ```bash
-tools/keyboard-bench/run.sh --udid <udid> --pair fr,en > report.md
+mkdir -p build
+tools/keyboard-bench/run.sh --udid <udid> --pair fr,en > build/report.md
 ```
 
 Replays `fr`, `en` on QWERTY, `en`, `mixed`, `mixed-heldout` and `mixed-heldout-2` (the layout is the
