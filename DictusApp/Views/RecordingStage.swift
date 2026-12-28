@@ -3,8 +3,8 @@
 import SwiftUI
 import DictusCore
 
-/// The part of `RecordingView` under its result zone: the waveform, the line under it and
-/// the mic / stop button, each in a fixed-height slot so nothing moves between states.
+/// The part of `RecordingView` under its result zone: the waveform, the lines under it and
+/// the mic / stop button, each in a slot of the same height in every state so nothing moves.
 ///
 /// WHY its own view (#1185): the swipe-back screen shows this exact stage, scaled down
 /// inside the drawn device, so its type, spacing and colours are the app's own at every
@@ -25,8 +25,12 @@ struct RecordingStage: View {
     let energyLevels: [Float]
     /// `DictationCoordinator.bufferSeconds`, shown as the timer while recording.
     let elapsedSeconds: Double
+    /// The microphone in use, drawn under the timer while recording (#1327).
+    var microphoneName: String?
     var showsCopiedFeedback = false
     var showsResult = false
+    /// One caption line. It grows with the text size, never below the default layout (#1327).
+    @ScaledMetric(relativeTo: .caption) private var captionLine: CGFloat = 16
     var onStart: () -> Void = {}
     var onStop: () -> Void = {}
 
@@ -39,13 +43,16 @@ struct RecordingStage: View {
 
             // MARK: - Status text (duration or processing indicator)
             statusText
-                .frame(height: 30)
+                .frame(height: max(30, captionLine))
                 .padding(.top, 8)
+
+            // MARK: - Microphone in use (its slot is the gap above the button)
+            microphoneCaption
+                .frame(height: max(16, captionLine))
 
             // MARK: - Mic / Stop button (always in same position)
             micOrStopButton
                 .frame(height: Self.micSlotHeight)
-                .padding(.top, 16)
         }
     }
 
@@ -131,6 +138,20 @@ struct RecordingStage: View {
             // Empty placeholder to maintain layout
             Text(" ")
                 .font(.dictusCaption)
+        }
+    }
+
+    /// One line, as wide as the screen at most: a long headset name is cut (#1327).
+    private var microphoneCaption: some View {
+        ZStack {
+            Color.clear
+            if status == .recording, let microphoneName {
+                Text("Microphone: \(microphoneName)")
+                    .font(.dictusCaption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .padding(.horizontal, 24)
+            }
         }
     }
 
