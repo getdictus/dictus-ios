@@ -1,0 +1,28 @@
+# Untouched develop 4c8325f7c. « both ways » = docked to floating, then back to docked.
+dev-url-fr pass 1 ok 20:25:44 both ways, pid 93967 / 93967 / 93967  reports 0
+dev-url-fr pass 2 ok 20:26:33 both ways, pid 93967 / 93967 / 93967  reports 0
+dev-email-fr pass 1 ok 20:27:39 both ways, pid 93967 / 93967 / 93967  reports 0
+dev-email-fr pass 2 ok 20:28:31 both ways, pid 93967 / 93967 / 93967  reports 0
+dev-search-fr pass 1 ok 20:29:43 both ways, pid 93967 / 93967 / 93967  reports 0   [NOT COUNTED: this field shows no « . »]
+dev-search-fr pass 2 ok 20:30:34 both ways, pid 93967 / 93967 / 93967  reports 0   [NOT COUNTED: this field shows no « . »]
+dev-url-en pass 1 ok 20:31:31 both ways, pid 93967 / 93967 / 93967  reports 0
+dev-url-en pass 2 ok 20:32:21 both ways, pid 93967 / 93967 / 93967  reports 0
+dev-email-en pass 1 ok 20:33:20 both ways, pid 93967 / 93967 / 93967  reports 0
+dev-email-en pass 2 ok 20:34:13 both ways, pid 93967 / 93967 / 93967  reports 0
+dev-search-en pass 1 ok 20:35:10 both ways, pid 93967 / 93967 / 93967  reports 0   [NOT COUNTED: this field shows no « . »]
+dev-search-en pass 2 ok 20:36:04 both ways, pid 93967 / 93967 / 93967  reports 0   [NOT COUNTED: this field shows no « . »]
+dev-rot-en ok 20:36:47 pid 93967 / 93967  reports 0
+fka daemon: 12608	0	com.apple.fullkeyboardaccess
+dev-fka-url-fr pass 1 ok 20:39:07 both ways, pid 13449 / 13449 / 13449  reports 0
+dev-rot-fka-fr ok 20:39:50 pid 13449 / 13449  reports 0
+dev-fka-search-en INVALID pass: Apple's keyboard is not up
+dev-fka-search-en-retry INVALID pass: Apple's keyboard is not up
+reports: 
+SERIES DONE Mon Dec 28 20:40:42 CET 2026 20:40  up 38 days,  5:41, 3 users, load averages: 10.51 22.14 29.90
+dev-fka-websearch-en pass 1 ok 20:41:59 both ways, pid 13449 / 13449 / 13449  reports 0
+dev-websearch-fr pass 1 ok 20:43:58 both ways, pid 19620 / 19620 / 19620  reports 0
+dev-websearch-fr pass 2 ok 20:44:50 both ways, pid 19620 / 19620 / 19620  reports 0
+dev-websearch-en pass 1 ok 20:45:49 both ways, pid 19620 / 19620 / 19620  reports 0
+dev-websearch-en pass 2 ok 20:46:41 both ways, pid 19620 / 19620 / 19620  reports 0
+reports: 
+SEARCH DONE Mon Dec 28 20:46:41 CET 2026

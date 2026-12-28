@@ -1,0 +1,123 @@
+##### testIssue_1none
+GT rows fr [12, 12, 11, 6] page normal bounds (0.0, 0.0) grid (0.0, 0.0) window 0
+GT bounds (0.0, 0.0) -> (820.0, 284.0) grid (0.0, 0.0)
+GT rows fr [12, 12, 11, 6] page normal bounds (820.0, 284.0) grid (0.0, 0.0) window 1
+GT prepare grid (820.0, 284.0) last row 6 focus 1
+GT == width 0.0
+GT == width 320.0
+GT == end of the turn
+GT bounds (820.0, 284.0) -> (320.0, 284.0) grid (820.0, 284.0)
+GT rows fr [10, 10, 9, 7] page normal bounds (320.0, 284.0) grid (820.0, 284.0) window 1
+GT prepare grid (320.0, 284.0) last row 7 focus 1
+GT == SURVIVED [10, 10, 9, 7]
+Test Case '-[DictusAppTests.KeyGridWidthTests testIssue_1none]' passed (0.772 seconds).
+##### testIssue_2layoutPass
+GT rows fr [12, 12, 11, 6] page normal bounds (0.0, 0.0) grid (0.0, 0.0) window 0
+GT bounds (0.0, 0.0) -> (820.0, 284.0) grid (0.0, 0.0)
+GT rows fr [12, 12, 11, 6] page normal bounds (820.0, 284.0) grid (0.0, 0.0) window 1
+GT prepare grid (820.0, 284.0) last row 6 focus 1
+GT == focus before the change 1, pad rows 6
+GT == width 0.0
+GT bounds (820.0, 284.0) -> (0.0, 284.0) grid (820.0, 284.0)
+GT asked 3-5 grid (0.0, 284.0) from -[_UICollectionViewSectionFocusGuideController _sectionEndFrameForSect < -[_UICollectionViewSectionFocusGuideController _updateSectionEndFocusG < -[_UICollectionViewSectionFocusGuideController _createOrUpdateSectionF < -[_UICollectionViewSectionFocusGuideController performLayout] + 484
+GT asked 3-5 grid (0.0, 284.0) from -[_UICollectionViewSectionFocusGuideController _sectionEndFrameForSect < -[_UICollectionViewSectionFocusGuideController _updateSectionEndFocusG < -[_UICollectionViewSectionFocusGuideController _createOrUpdateSectionF < -[_UICollectionViewSectionFocusGuideController performLayout] + 484
+GT prepare grid (0.0, 284.0) last row 6 focus 1
+GT asked 3-5 grid (0.0, 284.0) from -[UICollectionViewData layoutAttributesForItemAtIndexPath:] + 252 < -[UICollectionView layoutAttributesForItemAtIndexPath:] + 80 < -[UICollectionView _updateContentFocusContainerGuides] + 500 < -[UICollectionView layoutSubviews] + 464
+GT == width 320.0
+GT == end of the turn
+GT bounds (0.0, 284.0) -> (320.0, 284.0) grid (0.0, 284.0)
+GT rows fr [10, 10, 9, 7] page normal bounds (320.0, 284.0) grid (0.0, 284.0) window 1
+GT asked 3-5 grid (0.0, 284.0) from -[_UICollectionViewSectionFocusGuideController _sectionEndFrameForSect < -[_UICollectionViewSectionFocusGuideController _updateSectionEndFocusG < -[_UICollectionViewSectionFocusGuideController _createOrUpdateSectionF < -[_UICollectionViewSectionFocusGuideController performLayout] + 484
+GT asked 3-5 grid (320.0, 284.0) from -[_UICollectionViewSectionFocusGuideController _sectionEndFrameForSect < -[_UICollectionViewSectionFocusGuideController _updateSectionEndFocusG < -[_UICollectionViewSectionFocusGuideController _createOrUpdateSectionF < -[_UICollectionViewSectionFocusGuideController performLayout] + 484
+GT prepare grid (320.0, 284.0) last row 7 focus 1
+GT asked 3-6 grid (320.0, 284.0) from -[UICollectionViewData layoutAttributesForItemAtIndexPath:] + 252 < -[UICollectionView layoutAttributesForItemAtIndexPath:] + 80 < -[UICollectionView _updateContentFocusContainerGuides] + 500 < -[UICollectionView layoutSubviews] + 464
+DictusKeyboard/Vendored/Views/KeyboardView.swift:2335: error: -[DictusAppTests.KeyGridWidthTests testIssue_2layoutPass] : *** -[__NSArrayM objectAtIndex:]: index 6 beyond bounds [0 .. 5] (NSRangeException)
+*** Terminating app due to uncaught exception 'NSRangeException', reason: '*** -[__NSArrayM objectAtIndex:]: index 6 beyond bounds [0 .. 5]'
+*** Terminating app due to uncaught exception 'NSRangeException', reason: '*** -[__NSArrayM objectAtIndex:]: index 6 beyond bounds [0 .. 5]'
+##### testFocus_1cut
+GT == switched the class method
+GT == switched the view method
+GT rows fr [12, 12, 11, 6] page normal bounds (0.0, 0.0) grid (0.0, 0.0) window 0
+GT bounds (0.0, 0.0) -> (820.0, 284.0) grid (0.0, 0.0)
+GT rows fr [12, 12, 11, 6] page normal bounds (820.0, 284.0) grid (0.0, 0.0) window 1
+GT prepare grid (820.0, 284.0) last row 6 focus 0
+GT == focus before the change 0, pad rows 6
+GT == width 0.0
+GT bounds (820.0, 284.0) -> (0.0, 284.0) grid (820.0, 284.0)
+GT prepare grid (0.0, 284.0) last row 6 focus 0
+GT == width 320.0
+GT == end of the turn
+GT bounds (0.0, 284.0) -> (320.0, 284.0) grid (0.0, 284.0)
+GT rows fr [10, 10, 9, 7] page normal bounds (320.0, 284.0) grid (0.0, 284.0) window 1
+GT prepare grid (320.0, 284.0) last row 7 focus 0
+GT rows fr [10, 10, 9, 7] page normal bounds (320.0, 284.0) grid (320.0, 284.0) window 1
+GT prepare grid (320.0, 284.0) last row 7 focus 0
+GT == SURVIVED [10, 10, 9, 7]
+Test Case '-[DictusAppTests.KeyGridWidthTests testFocus_1cut]' passed (1.004 seconds).
+##### testFocus_2on
+GT == switched the class method
+GT == switched the view method
+GT rows fr [12, 12, 11, 6] page normal bounds (0.0, 0.0) grid (0.0, 0.0) window 0
+GT bounds (0.0, 0.0) -> (820.0, 284.0) grid (0.0, 0.0)
+GT rows fr [12, 12, 11, 6] page normal bounds (820.0, 284.0) grid (0.0, 0.0) window 1
+GT prepare grid (820.0, 284.0) last row 6 focus 1
+GT == focus before the change 1, pad rows 6
+GT == width 0.0
+GT bounds (820.0, 284.0) -> (0.0, 284.0) grid (820.0, 284.0)
+GT asked 3-5 grid (0.0, 284.0) from -[_UICollectionViewSectionFocusGuideController _sectionEndFrameForSect < -[_UICollectionViewSectionFocusGuideController _updateSectionEndFocusG < -[_UICollectionViewSectionFocusGuideController _createOrUpdateSectionF < -[_UICollectionViewSectionFocusGuideController performLayout] + 484
+GT asked 3-5 grid (0.0, 284.0) from -[_UICollectionViewSectionFocusGuideController _sectionEndFrameForSect < -[_UICollectionViewSectionFocusGuideController _updateSectionEndFocusG < -[_UICollectionViewSectionFocusGuideController _createOrUpdateSectionF < -[_UICollectionViewSectionFocusGuideController performLayout] + 484
+GT prepare grid (0.0, 284.0) last row 6 focus 1
+GT asked 3-5 grid (0.0, 284.0) from -[UICollectionViewData layoutAttributesForItemAtIndexPath:] + 252 < -[UICollectionView layoutAttributesForItemAtIndexPath:] + 80 < -[UICollectionView _updateContentFocusContainerGuides] + 500 < -[UICollectionView layoutSubviews] + 464
+GT == width 320.0
+GT == end of the turn
+GT bounds (0.0, 284.0) -> (320.0, 284.0) grid (0.0, 284.0)
+GT rows fr [10, 10, 9, 7] page normal bounds (320.0, 284.0) grid (0.0, 284.0) window 1
+GT asked 3-5 grid (0.0, 284.0) from -[_UICollectionViewSectionFocusGuideController _sectionEndFrameForSect < -[_UICollectionViewSectionFocusGuideController _updateSectionEndFocusG < -[_UICollectionViewSectionFocusGuideController _createOrUpdateSectionF < -[_UICollectionViewSectionFocusGuideController performLayout] + 484
+GT asked 3-5 grid (320.0, 284.0) from -[_UICollectionViewSectionFocusGuideController _sectionEndFrameForSect < -[_UICollectionViewSectionFocusGuideController _updateSectionEndFocusG < -[_UICollectionViewSectionFocusGuideController _createOrUpdateSectionF < -[_UICollectionViewSectionFocusGuideController performLayout] + 484
+GT prepare grid (320.0, 284.0) last row 7 focus 1
+GT asked 3-6 grid (320.0, 284.0) from -[UICollectionViewData layoutAttributesForItemAtIndexPath:] + 252 < -[UICollectionView layoutAttributesForItemAtIndexPath:] + 80 < -[UICollectionView _updateContentFocusContainerGuides] + 500 < -[UICollectionView layoutSubviews] + 464
+DictusKeyboard/Vendored/Views/KeyboardView.swift:2335: error: -[DictusAppTests.KeyGridWidthTests testFocus_2on] : *** -[__NSArrayM objectAtIndex:]: index 6 beyond bounds [0 .. 5] (NSRangeException)
+*** Terminating app due to uncaught exception 'NSRangeException', reason: '*** -[__NSArrayM objectAtIndex:]: index 6 beyond bounds [0 .. 5]'
+*** Terminating app due to uncaught exception 'NSRangeException', reason: '*** -[__NSArrayM objectAtIndex:]: index 6 beyond bounds [0 .. 5]'
+##### testFocus_3cutThenOn
+GT == switched the class method
+GT == switched the view method
+GT rows fr [12, 12, 11, 6] page normal bounds (0.0, 0.0) grid (0.0, 0.0) window 0
+GT bounds (0.0, 0.0) -> (820.0, 284.0) grid (0.0, 0.0)
+GT rows fr [12, 12, 11, 6] page normal bounds (820.0, 284.0) grid (0.0, 0.0) window 1
+GT prepare grid (820.0, 284.0) last row 6 focus 0
+GT == focus before the change 0, pad rows 6
+GT == width 0.0
+GT bounds (820.0, 284.0) -> (0.0, 284.0) grid (820.0, 284.0)
+GT prepare grid (0.0, 284.0) last row 6 focus 0
+GT == width 320.0
+GT == end of the turn
+GT bounds (0.0, 284.0) -> (320.0, 284.0) grid (0.0, 284.0)
+GT rows fr [10, 10, 9, 7] page normal bounds (320.0, 284.0) grid (0.0, 284.0) window 1
+GT prepare grid (320.0, 284.0) last row 7 focus 0
+GT rows fr [10, 10, 9, 7] page normal bounds (320.0, 284.0) grid (320.0, 284.0) window 1
+GT prepare grid (320.0, 284.0) last row 7 focus 0
+GT == SURVIVED [10, 10, 9, 7]
+GT == same again, focus on
+GT rows fr [12, 12, 11, 6] page normal bounds (0.0, 0.0) grid (0.0, 0.0) window 0
+GT bounds (0.0, 0.0) -> (820.0, 284.0) grid (0.0, 0.0)
+GT rows fr [12, 12, 11, 6] page normal bounds (820.0, 284.0) grid (0.0, 0.0) window 1
+GT prepare grid (820.0, 284.0) last row 6 focus 1
+GT == focus before the change 1, pad rows 6
+GT == width 0.0
+GT bounds (820.0, 284.0) -> (0.0, 284.0) grid (820.0, 284.0)
+GT asked 3-5 grid (0.0, 284.0) from -[_UICollectionViewSectionFocusGuideController _sectionEndFrameForSect < -[_UICollectionViewSectionFocusGuideController _updateSectionEndFocusG < -[_UICollectionViewSectionFocusGuideController _createOrUpdateSectionF < -[_UICollectionViewSectionFocusGuideController performLayout] + 484
+GT asked 3-5 grid (0.0, 284.0) from -[_UICollectionViewSectionFocusGuideController _sectionEndFrameForSect < -[_UICollectionViewSectionFocusGuideController _updateSectionEndFocusG < -[_UICollectionViewSectionFocusGuideController _createOrUpdateSectionF < -[_UICollectionViewSectionFocusGuideController performLayout] + 484
+GT prepare grid (0.0, 284.0) last row 6 focus 1
+GT asked 3-5 grid (0.0, 284.0) from -[UICollectionViewData layoutAttributesForItemAtIndexPath:] + 252 < -[UICollectionView layoutAttributesForItemAtIndexPath:] + 80 < -[UICollectionView _updateContentFocusContainerGuides] + 500 < -[UICollectionView layoutSubviews] + 464
+GT == width 320.0
+GT == end of the turn
+GT bounds (0.0, 284.0) -> (320.0, 284.0) grid (0.0, 284.0)
+GT rows fr [10, 10, 9, 7] page normal bounds (320.0, 284.0) grid (0.0, 284.0) window 1
+GT asked 3-5 grid (0.0, 284.0) from -[_UICollectionViewSectionFocusGuideController _sectionEndFrameForSect < -[_UICollectionViewSectionFocusGuideController _updateSectionEndFocusG < -[_UICollectionViewSectionFocusGuideController _createOrUpdateSectionF < -[_UICollectionViewSectionFocusGuideController performLayout] + 484
+GT asked 3-5 grid (320.0, 284.0) from -[_UICollectionViewSectionFocusGuideController _sectionEndFrameForSect < -[_UICollectionViewSectionFocusGuideController _updateSectionEndFocusG < -[_UICollectionViewSectionFocusGuideController _createOrUpdateSectionF < -[_UICollectionViewSectionFocusGuideController performLayout] + 484
+GT prepare grid (320.0, 284.0) last row 7 focus 1
+GT asked 3-6 grid (320.0, 284.0) from -[UICollectionViewData layoutAttributesForItemAtIndexPath:] + 252 < -[UICollectionView layoutAttributesForItemAtIndexPath:] + 80 < -[UICollectionView _updateContentFocusContainerGuides] + 500 < -[UICollectionView layoutSubviews] + 464
+DictusKeyboard/Vendored/Views/KeyboardView.swift:2335: error: -[DictusAppTests.KeyGridWidthTests testFocus_3cutThenOn] : *** -[__NSArrayM objectAtIndex:]: index 6 beyond bounds [0 .. 5] (NSRangeException)
+*** Terminating app due to uncaught exception 'NSRangeException', reason: '*** -[__NSArrayM objectAtIndex:]: index 6 beyond bounds [0 .. 5]'
+*** Terminating app due to uncaught exception 'NSRangeException', reason: '*** -[__NSArrayM objectAtIndex:]: index 6 beyond bounds [0 .. 5]'
