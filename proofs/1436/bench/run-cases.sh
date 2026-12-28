@@ -1,8 +1,8 @@
 #!/bin/bash
-# run-cases.sh REPO BEFORE_REV WORK — run the release script at BEFORE_REV, then the one in
-# REPO's working tree, on throwaway repositories with a fake gh. Contacts nothing outside WORK.
+# run-cases.sh REPO BEFORE_REV REVIEWED_REV WORK — run the release script at BEFORE_REV (before
+# the PR), at REVIEWED_REV (before its review fixes), then the one in REPO's working tree, on throwaway repositories with a fake gh. Contacts nothing outside WORK.
 set -u
-REPO=$1 REV=$2 WORK=$3
+REPO=$1 REV=$2 REVIEWED=$3 WORK=$4
 BENCH=$(cd "$(dirname "$0")" && pwd)
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null GIT_TERMINAL_PROMPT=0
 export GIT_AUTHOR_NAME=bench GIT_AUTHOR_EMAIL=bench@example.invalid GIT_COMMITTER_NAME=bench GIT_COMMITTER_EMAIL=bench@example.invalid
@@ -11,13 +11,14 @@ unset GH_REPO
 BAD=0
 
 plist() { printf '<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleShortVersionString</key><string>%s</string></dict></plist>\n' "$1" >DictusApp/Info.plist; }
-setup() { # before|after NAME
+setup() { # before|reviewed|after NAME
   D=$WORK/$1-$2; mkdir -p "$D/state"; export BARE=$D/origin.git GH_STATE=$D/state
   echo '{"pr": null, "runs": []}' >"$GH_STATE/state.json"; : >"$GH_STATE/calls.log"
   git init -q --bare -b main "$BARE"; git init -q -b main "$D/clone"; cd "$D/clone" || exit 1
   git remote add origin "$BARE"; mkdir scripts DictusApp
   cp "$REPO/scripts/wait-for.sh" scripts/
   if [ "$1" = before ]; then git -C "$REPO" show "$REV:scripts/promote-to-appstore.sh" >scripts/promote-to-appstore.sh
+  elif [ "$1" = reviewed ]; then git -C "$REPO" show "$REVIEWED:scripts/promote-to-appstore.sh" >scripts/promote-to-appstore.sh
   else cp "$REPO/scripts/promote-to-appstore.sh" scripts/; fi
   chmod +x scripts/*.sh
   plist 1.0; git add .; git commit -qm "v1.0"; git checkout -qb develop
@@ -28,7 +29,7 @@ setup() { # before|after NAME
 existing_pr() { # SHA RUN — a ready release PR left open by an earlier attempt, with one run
   git push -q origin "$1:refs/heads/release/1.1"
   jq -n --arg s "$1" --argjson r "$2" '{pr:{head:"release/1.1",sha:$s,draft:false,state:"OPEN"},
-    runs:[$r+{id:1001,event:"pull_request",head_branch:"release/1.1",head_sha:$s,path:".github/workflows/ci.yml",hidden:0}]}' >"$GH_STATE/state.json"
+    clock:1,runs:[$r+{id:1001,created_at:"2026-01-01T00:00:01Z",event:"pull_request",head_branch:"release/1.1",head_sha:$s,path:".github/workflows/ci.yml",hidden:0}]}' >"$GH_STATE/state.json"
 }
 promote() {
   if [ "$(git remote get-url origin)" != "$BARE" ] || [ "$(git remote get-url --push origin)" != "$BARE" ] || [ ! -d "$BARE" ] ||
@@ -81,9 +82,47 @@ case_h() {
 }
 case_i() { setup after i; export OPENED_HIDDEN=999; promote; expect unmerged; }
 case_j() {
-  setup after j
-  echo '{"pr":null,"runs":[],"forks":[{"url":"https://github.example/pr/1","headRefOid":"0","isDraft":false,"isCrossRepository":true}]}' >"$GH_STATE/state.json"
+  setup after j; world '.others=[{url:"https://github.example/pr/1",state:"OPEN",baseRefName:"main",isCrossRepository:true}]'
   promote; expect merged
+}
+
+world() { jq "$1" "$GH_STATE/state.json" >"$D/s" && cp "$D/s" "$GH_STATE/state.json"; }
+calls() { grep -c "$1" "$GH_STATE/calls.log"; }
+note() { if [ "$1" = "$2" ]; then echo "=== OK: $3: $1"; else echo "=== BAD: $3: $1, expected $2"; BAD=1; fi; }
+# The four points of the review. $1 is reviewed (the defect shows) or after (fixed).
+case_k() { # OPEN|CLOSED: the green run is that of a PR from the same branch to develop
+  setup "$1" "k-$2"; existing_pr "$X" "$GREEN"
+  world ".others=[{url:\"https://github.example/pr/901\",state:\"$2\",baseRefName:\"develop\",isCrossRepository:false}]"
+  promote
+  case "$1 $2" in
+    reviewed*) expect merged; note "$(calls 'pr ready')" 0 "merged on the other PR's run, new runs started" ;;
+    *OPEN) expect unmerged; note "$(calls 'pr merge')" 0 "merge attempts" ;;
+    *) expect merged; note "$(calls 'pr ready .*900$')" 1 "new runs started before the merge" ;;
+  esac
+}
+case_l() { # a draft left before its opened run existed
+  setup "$1" l; existing_pr "$X" "$RED"; world '.pr.draft=true | .runs[0].hidden=1'; export READY_HIDDEN=2
+  promote; if [ "$1" = reviewed ]; then expect unmerged; else expect merged; fi
+}
+case_m() { # main moved after the green run of an earlier attempt
+  setup "$1" m; existing_pr "$X" "$GREEN"; world '.main_moves=["2026-01-01T00:00:05Z"] | .clock=6'
+  promote; expect merged
+  if [ "$1" = reviewed ]; then note "$(calls 'pr ready')" 0 "merged on the stale green, new runs started"
+  else note "$(calls 'pr ready .*900$')" 1 "new runs started before the merge"; fi
+}
+case_n() { # main moves while the script waits
+  setup "$1" n; export MAIN_MOVES=1; promote
+  if [ "$1" = reviewed ]; then expect merged; else expect unmerged; unset MAIN_MOVES; promote; expect merged; fi
+}
+case_o() { # every answer takes 15 s and no run ever comes: 5 minutes, not 12
+  local start took; setup "$1" o; export OPENED_HIDDEN=999 GH_DELAY=0.3
+  start=$(date +%s); promote >"$D/out"; took=$(($(date +%s) - start))
+  awk '/^gh api / && n++ { next } 1; END { print "(" n " calls to gh api, one shown)" }' "$D/out"; expect unmerged
+  echo "stopped after about $took s"
+  if [ "$1" = reviewed ]; then [ $took -gt 600 ]; else [ $took -lt 420 ]; fi && echo "=== OK: time as expected" || { echo "=== BAD: time"; BAD=1; }
+}
+case_p() { # one answer never comes (40 real seconds here)
+  setup after p; export GH_DELAY=40 OPENED_HIDDEN=999; promote; expect unmerged
 }
 
 # Every case has its own repositories and state: they run at the same time, and their
@@ -109,6 +148,15 @@ run "after / g. the run never ends: time limit" case_g
 run "after / h. merge refused, then the same command again: the green run is reused" case_h
 run "after / i. GitHub starts no run at all" case_i
 run "after / j. a fork has an open PR from a branch of the same name: ignored" case_j
+for V in reviewed after; do
+  run "$V / k. the newest green run is that of an open PR from the same branch to develop" case_k $V OPEN
+  run "$V / k. same, that other PR is closed" case_k $V CLOSED
+  run "$V / l. draft left by an earlier attempt, its opened run not there yet" case_l $V
+  run "$V / m. main moved after the green run of an earlier attempt" case_m $V
+  run "$V / n. main moves during the wait" case_n $V
+  run "$V / o. slow answers and no run: the 5 minutes are elapsed time" case_o $V
+done
+run "after / p. an answer that never comes is cut off" case_p
 for P in "${PIDS[@]}"; do wait "$P" || BAD=1; done
 cat "$WORK"/1??.log
 if [ $BAD = 0 ]; then echo "ALL CASES AS EXPECTED (${#PIDS[@]})"; else echo "SOME CASES FAILED"; fi
