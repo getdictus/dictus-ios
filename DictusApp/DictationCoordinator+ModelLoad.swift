@@ -690,8 +690,10 @@ extension DictationCoordinator {
     /// produced a working engine must not be failed because the optimisation did not
     /// take. If it throws, the engine is published anyway and the first real
     /// transcription pays the specialization exactly as it did before this existed —
-    /// the old behaviour, not a broken one. A cancelled load takes this branch too:
-    /// `WhisperKit.transcribe` checks cancellation between its stages.
+    /// the old behaviour, not a broken one. `modelWasPublished` records the model as warm
+    /// all the same, or no mic tap would ever reach that transcription (#1421). A cancelled
+    /// load takes this branch too: `WhisperKit.transcribe` checks cancellation between its
+    /// stages.
     ///
     /// WHY THE LEDGER RATHER THAN THE CALL SITE. Every caller reaches this from inside
     /// the engine-load task, which only runs on a genuine load, so the once-per-load
@@ -719,24 +721,11 @@ extension DictationCoordinator {
         let start = Date()
         do {
             try await engine.runWarmInference()
-            // This line is also where the model stops being cold for this install (#542).
-            // A completed warm inference is the first proof anything in this process has
-            // that the model can produce a RESULT rather than merely be resident — which is
-            // exactly the distinction the readiness gate was missing. Written here and
-            // nowhere else, so the claim can never outrun the evidence for it.
-            ModelWarmth.markWarm(
-                modelName,
-                identity: ModelWarmth.installIdentity(
-                    bundlePathComponents: Bundle.main.bundleURL.pathComponents,
-                    systemVersion: UIDevice.current.systemVersion
-                ),
-                defaults: defaults
-            )
             PersistentLog.log(.diagnosticProbe(
                 component: "WarmInference",
                 instanceID: modelName,
                 action: "completed",
-                details: "ms=\(Int(Date().timeIntervalSince(start) * 1000)) engine=\(engine.engineName) samples=\(WarmInferenceAudio.sampleCount) warmthRecorded=true"
+                details: "ms=\(Int(Date().timeIntervalSince(start) * 1000)) engine=\(engine.engineName) samples=\(WarmInferenceAudio.sampleCount)"
             ))
         } catch {
             // Not warm after all, so do not remember it as warm: the next load of this
@@ -749,6 +738,48 @@ extension DictationCoordinator {
                 details: "ms=\(Int(Date().timeIntervalSince(start) * 1000)) engine=\(engine.engineName) error=\(DictationFailureMessage.diagnostic(for: error))"
             ))
         }
+    }
+
+    /// A load has just made `modelName` the engine dictations use.
+    func modelWasPublished(_ modelName: String) {
+        // This model is loaded and working, whatever was decided about it earlier.
+        clearAbandonedModel(ifMatches: modelName)
+        recordAsWarm(modelName)
+    }
+
+    /// `preloadActiveModel`'s load is over, whether it published an engine or found it loaded.
+    ///
+    /// In the second case `modelWasPublished` did not run, and a new download of the model has
+    /// cleared its warm record (#1421).
+    func activeModelIsLoaded() {
+        if let loaded = currentModelName { recordAsWarm(loaded) }
+        PersistentLog.log(.appWhisperKitLoaded(modelName: currentModelName ?? "unknown"))
+    }
+
+    /// Record that a mic tap may start a dictation with `modelName`, whose engine is loaded (#542).
+    ///
+    /// WHY THE LOADED ENGINE AND NOT THE WARM INFERENCE (#1421): the record used to be written
+    /// when that inference succeeded. When it failed the model was still published, so every mic
+    /// tap opened the preparation screen, which had nothing left to prepare. The long part of a
+    /// cold start, the compile, is over once the engine is loaded. If the inference failed, the
+    /// first dictation pays the rest, or fails and says why.
+    ///
+    /// Never for an engine that was discarded: every caller comes after its publication.
+    func recordAsWarm(_ modelName: String) {
+        // Apple's engine has no Core ML cache of Dictus's (`ModelWarmth.isActiveModelWarm`).
+        guard modelName != AppleSpeechEngineIdentity.identifier else { return }
+        let identity = ModelWarmth.installIdentity(
+            bundlePathComponents: Bundle.main.bundleURL.pathComponents,
+            systemVersion: UIDevice.current.systemVersion
+        )
+        guard !ModelWarmth.isWarm(modelName, identity: identity, defaults: defaults) else { return }
+        ModelWarmth.markWarm(modelName, identity: identity, defaults: defaults)
+        PersistentLog.log(.diagnosticProbe(
+            component: "ModelWarmth",
+            instanceID: modelName,
+            action: "recorded",
+            details: "warmInferenceSucceeded=\(warmInferenceLedger.warmModel == modelName)"
+        ))
     }
 
     /// Forget that a model was abandoned, once a load of it has actually succeeded.
