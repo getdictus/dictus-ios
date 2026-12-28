@@ -762,6 +762,7 @@ final internal class GiellaKeyboardView: UIView,
         longpressGestureRecognizer.allowableMovement = TrackpadCursor.holdSlop
         spaceHoldTouch = onSpace ? touch : nil
         holdTouch = touch
+        ignoresHold = false
         return true
     }
 
@@ -778,6 +779,10 @@ final internal class GiellaKeyboardView: UIView,
     /// Dictus (#1387): the finger whose hold is being timed, the first one down. It opens the
     /// docked iPad's accent menu, and is the only one that moves it or picks from it.
     private weak var holdTouch: UITouch?
+
+    /// The rows changed under the finger being timed (#1394): UIKit still reports its hold, which
+    /// would open the menu of the key now there. Until the next first finger lands.
+    private var ignoresHold = false
 
     private var isPadAccentMenuOpen: Bool {
         (longpressController as? LongPressOverlayController)?.isPadAccentMenu == true
@@ -1560,6 +1565,11 @@ final internal class GiellaKeyboardView: UIView,
             typedOnLanding.lifted(touches)
             return
         }
+        cancelPress()
+    }
+
+    /// Forgets the fingers down and what they press: they type nothing more.
+    private func cancelPress() {
         closePadAccentMenu()
         holdTouch = nil
         typedOnLanding.removeAll()
@@ -1639,6 +1649,7 @@ final internal class GiellaKeyboardView: UIView,
     }
 
     @objc func touchesFoundLongpress(_ longpressGestureRecognizer: UILongPressGestureRecognizer) {
+        if ignoresHold { return }
         // A swipe that slows on a key is still a swipe: no accent popup under it (#948).
         if swipeTyping?.isSwiping == true { return }
         let longpressPoint = clampedPoint(longpressGestureRecognizer.location(in: collectionView))
@@ -2089,7 +2100,14 @@ final internal class GiellaKeyboardView: UIView,
             keyTargetsCache.clear()
         }
         builtGrid = bounds.size
-        drawsPadRows = PadKeyRows.areUsed(device: Self.deviceCapabilities, keyboardWidth: bounds.width)
+        let willDrawPadRows = PadKeyRows.areUsed(device: Self.deviceCapabilities, keyboardWidth: bounds.width)
+        if willDrawPadRows != drawsPadRows {
+            // The keyboard docks or floats (#1394): a key held now, its place in the rows and its
+            // point are the old rows', and mean another key in the new ones.
+            cancelPress()
+            ignoresHold = true
+        }
+        drawsPadRows = willDrawPadRows
         shownPage = page
         shownRowsPage = drawnPage
         joinedPage = keyDefinitionsForPage(shownRowsPage)
