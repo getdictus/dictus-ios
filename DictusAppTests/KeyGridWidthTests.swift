@@ -397,6 +397,340 @@ final class KeyGridWidthTests: XCTestCase {
         }
     }
 
+    /// The docked iPad's accents open in Apple's places, the middle one of the lower row selected
+    /// (#1387). The held letter is the second key, « e » : ę ê **é** è ë under ē ė.
+    func testAnAccentHoldOnADockedIPad() throws {
+        try useIPad()
+        // Moves are from the middle of the key.
+        let lifts: [(name: String, move: (_ key: CGRect) -> CGVector, types: String)] = [
+            ("in place", { _ in .zero }, "é"),
+            ("a tremble", { _ in CGVector(dx: 6, dy: -6) }, "é"),
+            ("20 pt down", { _ in CGVector(dx: 0, dy: 20) }, "é"),
+            ("30 pt down", { _ in CGVector(dx: 0, dy: 30) }, "e"),
+            ("beside the key", { key in CGVector(dx: key.width, dy: 0) }, "e"),
+            // The key is by the left edge, so its menu opens to the right: « ê » is over the key,
+            // « ę » over the one before. 40 pt above the key is within an option's height of them.
+            ("up", { key in CGVector(dx: 0, dy: -key.height / 2 - 40) }, "ê"),
+            ("up and left", { key in CGVector(dx: -key.width, dy: -key.height / 2 - 40) }, "ę")
+        ]
+        for lift in lifts {
+            XCTAssertEqual(try lettersTyped(holding: 1, page: .normal, move: lift.move), [lift.types], lift.name)
+        }
+        // The same slide sideways from anywhere in the key: near its top, the menu of a real iPad is
+        // within an option's height of the finger. Only an iPad simulator draws that key, in a grid
+        // tall enough for its rows. An iPhone one draws its own rows, the menu far above them.
+        let tall = CGSize(width: docked.width, height: 420)
+        for start in [0.05, 0.25, 0.75, 0.95] {
+            XCTAssertEqual(
+                try lettersTyped(
+                    holding: 1, page: .normal, size: tall, from: { CGPoint(x: $0.midX, y: $0.minY + $0.height * start) },
+                    move: { key in CGVector(dx: key.width, dy: 0) }),
+                ["e"], "beside the key, from \(start) of its height")
+        }
+        XCTAssertEqual(try lettersTyped(holding: 1, page: .capslock) { _ in .zero }, ["É"])
+        XCTAssertEqual(try lettersTyped(holding: 2, page: .normal) { _ in .zero }, ["y"], "one accent: none selected")
+        XCTAssertEqual(try lettersTyped(holding: 3, page: .normal) { _ in .zero }, ["b"], "not measured")
+    }
+
+    /// How far down the letter comes back is Apple's distance for the iPad's size and way up (#1387).
+    func testTheDropThatTypesTheLetterFollowsTheIPad() throws {
+        try useIPad()
+        for (screen, accentDown, letterDown) in [
+            (CGSize(width: 744, height: 1133), 28.0, 30.0), (CGSize(width: 1133, height: 744), 28, 30),
+            (CGSize(width: 820, height: 1180), 28, 30),
+            (CGSize(width: 1032, height: 1376), 30, 31), (CGSize(width: 1376, height: 1032), 34, 38)
+        ] {
+            GiellaKeyboardView.padScreenSize = { screen }
+            for (down, types) in [(accentDown, "é"), (letterDown, "e")] {
+                XCTAssertEqual(
+                    try lettersTyped(holding: 1, page: .normal, size: CGSize(width: screen.width, height: docked.height)) { _ in
+                        CGVector(dx: 0, dy: down)
+                    }, [types], "\(screen), \(down) pt")
+            }
+        }
+    }
+
+    /// Within the hold's slop the accent stays, wherever in the key the finger landed, unless it
+    /// ends under the key. Measured on Apple's mini and 13", but for the drop that stays on the key.
+    func testASmallMoveKeepsTheAccentUnlessItEndsUnderTheKey() throws {
+        try useIPad()
+        let holds: [(name: String, start: (_ drawn: CGRect) -> CGPoint, move: CGVector, types: String)] = [
+            ("still at the bottom", { CGPoint(x: $0.midX, y: $0.maxY - 2) }, .zero, "é"),
+            ("still at the side", { CGPoint(x: $0.maxX - 2, y: $0.midY) }, .zero, "é"),
+            ("out of the bottom", { CGPoint(x: $0.midX, y: $0.maxY - 4) }, CGVector(dx: 0, dy: 8), "e"),
+            ("past the drop, on the key", { CGPoint(x: $0.midX, y: $0.midY + 25) }, CGVector(dx: 0, dy: 8), "é"),
+            ("out of the side", { CGPoint(x: $0.maxX - 3, y: $0.midY) }, CGVector(dx: 8, dy: 0), "é"),
+            ("out of the top", { CGPoint(x: $0.midX, y: $0.minY + 3) }, CGVector(dx: 0, dy: -8), "é")
+        ]
+        for hold in holds {
+            XCTAssertEqual(try lettersTyped(holding: 1, page: .normal, from: hold.start) { _ in hold.move }, [hold.types], hold.name)
+        }
+    }
+
+    /// Near the edge of a key, a touch can be given to the neighbor the word makes likelier
+    /// (`KeyTargetPicker`). A finger still on « e » as drawn holds « e »; between two keys, the menu
+    /// is the one of the key the touch was given to, never its neighbor's over it.
+    func testAHoldOffTheKeyDrawnBelongsToTheKeyTheTouchWasGiven() throws {
+        try useIPad()
+        let holds: [(name: String, given: IndexPath, at: (_ e: CGRect, _ y: CGRect) -> CGPoint, types: String)] = [
+            ("on « e », given to « l »", [1, 2], { e, _ in CGPoint(x: e.midX, y: e.maxY - 2) }, "é"),
+            ("under « e », given to « l »", [1, 2], { e, _ in CGPoint(x: e.midX, y: e.maxY + 1) }, "l"),
+            ("beside « y », given to « e »", [0, 1], { _, y in CGPoint(x: y.minX - 1, y: y.midY) }, "é")
+        ]
+        for hold in holds {
+            // Tall enough for the iPad's rows, which leave a gap between the keys.
+            let press = try pressed(item: 1, height: 420)
+            let e = try XCTUnwrap(press.keyboard.longpressHeldKeyFrame())
+            let cell = try XCTUnwrap(press.keys.layoutAttributesForItem(at: [0, 1])?.frame)
+            try XCTSkipIf(e.height >= cell.height, "this simulator leaves no gap between the keys here: run it on an iPad mini")
+            press.keyboard.touchesEnded([press.finger], with: nil)
+            press.typed.letters = []
+            let next = try XCTUnwrap(press.keys.layoutAttributesForItem(at: [0, 2])?.frame)
+            let y = e.offsetBy(dx: next.midX - cell.midX, dy: 0)
+            let given = try XCTUnwrap(press.keys.layoutAttributesForItem(at: hold.given)?.frame)
+            let finger = FixedTouch(at: CGPoint(x: given.midX, y: given.midY))
+            land(finger, on: press.keyboard)
+            finger.point = hold.at(e, y)
+            press.keyboard.touchesFoundLongpress(FixedHold(at: finger.point))
+            press.keyboard.touchesEnded([finger], with: nil)
+            XCTAssertEqual(press.typed.letters, [hold.types], hold.name)
+        }
+    }
+
+    /// The accent typed is the one drawn under the finger, up to the edges of its cell (#1387).
+    func testAnAccentHoldTypesTheCellUnderTheFinger() throws {
+        try useIPad()
+        // « a » has 9 accents on a wide keyboard, « e » 7: rows of different lengths and margins.
+        for (item, width) in [(0, 820.0), (1, 820.0), (1, 745.0), (1, 1133.0)] {
+            let count = try openMenu(holding: item, width: width).cells.count
+            XCTAssertGreaterThan(count, 3)
+            for index in 0..<count {
+                for side in [0.25, -0.25] {
+                    let menu = try openMenu(holding: item, width: width)
+                    let cell = menu.cells[index]
+                    menu.finger.point = CGPoint(x: side > 0 ? cell.frame.minX + side : cell.frame.maxX + side, y: cell.frame.midY)
+                    menu.keyboard.touchesMoved([menu.finger], with: nil)
+                    menu.keyboard.touchesEnded([menu.finger], with: nil)
+                    XCTAssertEqual(menu.typed.letters, [cell.letter], "key \(item), \(width) pt, cell \(index), \(side) pt inside")
+                }
+            }
+        }
+    }
+
+    // MARK: - Two fingers and the docked iPad's accent menu (#1387)
+
+    /// « e » is held, and « y » lands in a later event, which types « e ». The hold on « e », if
+    /// UIKit still recognizes it, opens nothing: its lift would type an accent on top.
+    func testAKeyLandingDuringAnAccentHoldTypesEachLetterOnce() throws {
+        try useIPad()
+        for heldLiftsFirst in [true, false] {
+            let hold = try pressed(item: 1)
+            let other = FixedTouch(at: try hold.middle(ofItem: 2))
+            hold.keyboard.touchesBegan([other], with: nil)
+            XCTAssertEqual(hold.typed.letters, ["e"])
+            hold.keyboard.touchesFoundLongpress(FixedHold(at: hold.finger.point))
+            for finger in heldLiftsFirst ? [hold.finger, other] : [other, hold.finger] {
+                hold.keyboard.touchesEnded([finger], with: nil)
+            }
+            XCTAssertEqual(hold.typed.letters, ["e", "y"], "held key lifted first: \(heldLiftsFirst)")
+            try assertATapTypes(hold)
+        }
+    }
+
+    /// With the menu open, another finger landing, moving and lifting changes nothing.
+    func testAnotherFingerLeavesTheAccentMenuAlone() throws {
+        try useIPad()
+        for item in [2, 9] {
+            let menu = try openMenu(holding: 1)
+            let other = FixedTouch(at: try menu.middle(ofItem: item))
+            menu.keyboard.touchesBegan([other], with: nil)
+            // Over the first accent, which it would pick if it were read.
+            let first = try XCTUnwrap(menu.cells.first)
+            other.point = CGPoint(x: first.frame.midX, y: first.frame.midY)
+            menu.keyboard.touchesMoved([other], with: nil)
+            menu.keyboard.touchesEnded([other], with: nil)
+            XCTAssertEqual(menu.typed.letters, [], "the menu is still up")
+            menu.keyboard.touchesEnded([menu.finger], with: nil)
+            XCTAssertEqual(menu.typed.letters, ["é"])
+            try assertATapTypes(menu)
+        }
+    }
+
+    /// Both fingers move and lift in the same events: only the one that held is read.
+    func testTheHoldingFingerPicksTheAccentAmongTwo() throws {
+        try useIPad()
+        let count = try openMenu(holding: 1).cells.count
+        for index in 0..<count {
+            let menu = try openMenu(holding: 1)
+            let other = FixedTouch(at: try menu.middle(ofItem: 9))
+            menu.keyboard.touchesBegan([other], with: nil)
+            let cell = menu.cells[index]
+            menu.finger.point = CGPoint(x: cell.frame.midX, y: cell.frame.midY)
+            menu.keyboard.touchesMoved([menu.finger, other], with: nil)
+            menu.keyboard.touchesEnded([menu.finger, other], with: nil)
+            XCTAssertEqual(menu.typed.letters, [cell.letter])
+        }
+    }
+
+    /// The held finger lifts in the event that lands the next one: the accent, then the key.
+    func testAFingerLandingAsTheHoldLiftsTypesItsKey() throws {
+        try useIPad()
+        let menu = try openMenu(holding: 1)
+        let other = FixedTouch(at: try menu.middle(ofItem: 2))
+        menu.finger.now = .ended
+        menu.keyboard.touchesBegan([other], with: nil)
+        menu.keyboard.touchesEnded([menu.finger], with: nil)
+        menu.keyboard.touchesEnded([other], with: nil)
+        XCTAssertEqual(menu.typed.letters, ["é", "y"])
+    }
+
+    /// A cancel of the other finger leaves the menu up; one of the held finger types nothing.
+    func testACancelClosesTheAccentMenuOnlyForItsFinger() throws {
+        try useIPad()
+        let kept = try openMenu(holding: 1)
+        let other = FixedTouch(at: try kept.middle(ofItem: 2))
+        kept.keyboard.touchesBegan([other], with: nil)
+        kept.keyboard.touchesCancelled([other], with: nil)
+        kept.keyboard.touchesEnded([kept.finger], with: nil)
+        XCTAssertEqual(kept.typed.letters, ["é"])
+
+        let closed = try openMenu(holding: 1)
+        closed.keyboard.touchesCancelled([closed.finger], with: nil)
+        XCTAssertEqual(closed.typed.letters, [])
+        try assertATapTypes(closed)
+
+        let gone = try openMenu(holding: 1)
+        gone.keyboard.cancelKeyRepeat(reason: "test")
+        XCTAssertEqual(gone.typed.letters, [])
+        try assertATapTypes(gone)
+    }
+
+    /// A finger down on a key of the first row, and the accent menu when it is up.
+    private struct Press {
+        let keyboard: GiellaKeyboardView
+        let typed: TypedKeys
+        let finger: FixedTouch
+        let keys: UICollectionView
+        /// The accents drawn, first row first, in the coordinates of `keys`, as the fingers.
+        var cells: [(letter: String, frame: CGRect)] = []
+
+        func middle(ofItem item: Int) throws -> CGPoint {
+            let frame = try XCTUnwrap(keys.layoutAttributesForItem(at: IndexPath(item: item, section: 0))?.frame)
+            return CGPoint(x: frame.midX, y: frame.midY)
+        }
+    }
+
+    /// Nothing is left of the gesture: the next tap types its key, once, and a new hold opens.
+    private func assertATapTypes(_ press: Press, line: UInt = #line) throws {
+        press.typed.letters = []
+        let tap = FixedTouch(at: try press.middle(ofItem: 4))
+        land(tap, on: press.keyboard)
+        press.keyboard.touchesEnded([tap], with: nil)
+        XCTAssertEqual(press.typed.letters, ["c"], line: line)
+        let hold = FixedTouch(at: try press.middle(ofItem: 1))
+        land(hold, on: press.keyboard)
+        press.keyboard.touchesFoundLongpress(FixedHold(at: hold.point))
+        press.keyboard.touchesEnded([hold], with: nil)
+        XCTAssertEqual(press.typed.letters, ["c", "é"], line: line)
+    }
+
+    private func pressed(item: Int, width: CGFloat? = nil, height: CGFloat? = nil) throws -> Press {
+        let typed = TypedKeys()
+        let size = CGSize(width: width ?? docked.width, height: height ?? docked.height)
+        let (keyboard, window) = try accentKeyboard(typed: typed, page: .normal, idiom: .pad, size: size)
+        addTeardownBlock { @MainActor in window.isHidden = true }
+        let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
+        let frame = try XCTUnwrap(keys.layoutAttributesForItem(at: IndexPath(item: item, section: 0))?.frame)
+        let finger = FixedTouch(at: CGPoint(x: frame.midX, y: frame.midY))
+        land(finger, on: keyboard)
+        return Press(keyboard: keyboard, typed: typed, finger: finger, keys: keys)
+    }
+
+    private func openMenu(holding item: Int, width: CGFloat? = nil) throws -> Press {
+        var press = try pressed(item: item, width: width)
+        press.keyboard.touchesFoundLongpress(FixedHold(at: press.finger.point))
+        let root = try XCTUnwrap(press.keyboard.superview)
+        root.layoutIfNeeded()
+        let menu = try XCTUnwrap(Self.menu(in: root), "the menu is up")
+        menu.layoutIfNeeded()
+        for section in 0..<menu.numberOfSections {
+            for item in 0..<menu.numberOfItems(inSection: section) {
+                let cell = try XCTUnwrap(
+                    menu.cellForItem(at: IndexPath(item: item, section: section)) as? LongPressOverlayController.LongpressKeyCell)
+                press.cells.append((try XCTUnwrap(cell.label.text), cell.convert(cell.bounds, to: press.keys)))
+            }
+        }
+        return press
+    }
+
+    private static func menu(in view: UIView) -> UICollectionView? {
+        if let menu = view as? LongPressOverlayController.LongpressCollectionView { return menu }
+        return view.subviews.lazy.compactMap { menu(in: $0) }.first
+    }
+
+    /// The same hold on the iPhone, and on an iPad's floating keyboard, whose menu is the iPhone's.
+    func testAnAccentHoldElsewhereTypesTheLetter() throws {
+        for (model, idiom, size) in [("iPhone18,3", UIUserInterfaceIdiom.phone, docked), ("iPad16,3", .phone, CGSize(width: 320, height: 216))] {
+            try useDevice(model)
+            XCTAssertEqual(try lettersTyped(holding: 1, page: .normal, idiom: idiom, size: size) { _ in .zero }, ["e"], model)
+        }
+    }
+
+    /// Holds a key of the first row, moves the finger from its middle, or from another point of
+    /// the key drawn, and lifts.
+    private func lettersTyped(
+        holding item: Int, page: KeyboardPage, idiom: UIUserInterfaceIdiom = .pad, size: CGSize? = nil,
+        from start: ((_ drawn: CGRect) -> CGPoint)? = nil, move: (_ key: CGRect) -> CGVector
+    ) throws -> [String] {
+        let typed = TypedKeys()
+        let (keyboard, window) = try accentKeyboard(typed: typed, page: page, idiom: idiom, size: size ?? docked)
+        defer { window.isHidden = true }
+        let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
+        let frame = try XCTUnwrap(keys.layoutAttributesForItem(at: IndexPath(item: item, section: 0))?.frame)
+        let touch = FixedTouch(at: CGPoint(x: frame.midX, y: frame.midY))
+        land(touch, on: keyboard)
+        // The first row's cell reaches above the key drawn, so its middle is higher.
+        let drawn = try XCTUnwrap(keyboard.longpressHeldKeyFrame())
+        touch.point = start?(drawn) ?? CGPoint(x: drawn.midX, y: drawn.midY)
+        keyboard.touchesFoundLongpress(FixedHold(at: touch.point))
+        keyboard.layoutIfNeeded()
+        let by = move(frame)
+        touch.point.x += by.dx
+        touch.point.y += by.dy
+        keyboard.touchesMoved([touch], with: nil)
+        keyboard.touchesEnded([touch], with: nil)
+        return typed.letters
+    }
+
+    /// The first finger down, as UIKit reports it: to the hold's delegate, then to the view.
+    private func land(_ touch: FixedTouch, on keyboard: GiellaKeyboardView) {
+        _ = keyboard.gestureRecognizer(keyboard.longpressGestureRecognizer, shouldReceive: touch)
+        keyboard.touchesBegan([touch], with: nil)
+    }
+
+    private func accentKeyboard(
+        typed: TypedKeys, page: KeyboardPage, idiom: UIUserInterfaceIdiom, size: CGSize
+    ) throws -> (GiellaKeyboardView, UIWindow) {
+        let rows = ["aeybcdfghi", "qslkjhgfdm", "wxvnnuotrz", "pp"]
+        let capitals = layout(rows.map { $0.uppercased() })
+        let lower = layout(rows)
+        let pages = KeyboardDefinition.Layout(
+            normal: lower.normal, shifted: capitals.normal, symbols1: lower.symbols1, symbols2: lower.symbols2)
+        let keyboard = makeKeyboard(
+            delegate: typed, rows: rows, padLayout: pages, longPress: ["e": ["é", "è"], "y": ["ÿ"], "b": ["ḃ"]])
+        keyboard.traitOverrides.userInterfaceIdiom = idiom
+        let window = try show(keyboard, size: size)
+        // The menu stays inside the view around the keyboard, and the iPhone's screen is too narrow.
+        let screen = UIView(frame: CGRect(origin: .zero, size: CGSize(width: max(size.width, docked.width), height: 800)))
+        keyboard.superview?.addSubview(screen)
+        screen.addSubview(keyboard)
+        keyboard.page = page
+        keyboard.update()
+        nextMainQueueTurn()
+        keyboard.layoutIfNeeded()
+        return (keyboard, window)
+    }
+
     private func showInAnIPhoneApp(_ keyboard: GiellaKeyboardView) throws {
         keyboard.traitOverrides.userInterfaceIdiom = .phone
         let window = try show(keyboard, size: docked)
@@ -412,7 +746,7 @@ final class KeyGridWidthTests: XCTestCase {
         let keys = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UICollectionView }.first)
         let frame = try XCTUnwrap(keys.layoutAttributesForItem(at: IndexPath(item: 1, section: 0))?.frame)
         let touch = FixedTouch(at: CGPoint(x: frame.midX, y: frame.midY))
-        keyboard.touchesBegan([touch], with: nil)
+        land(touch, on: keyboard)
         keyboard.touchesFoundLongpress(FixedHold(at: touch.point))
         if lettingGoAway { touch.point.y = keys.bounds.height - 5 }
         keyboard.touchesMoved([touch], with: nil)
@@ -480,7 +814,13 @@ final class KeyGridWidthTests: XCTestCase {
         let real = GiellaKeyboardView.deviceCapabilities
         GiellaKeyboardView.deviceCapabilities = DeviceCapabilities(
             physicalMemoryGB: 8, availableMemoryMB: 0, deviceModelIdentifier: model, thermalState: .nominal)
-        addTeardownBlock { @MainActor in GiellaKeyboardView.deviceCapabilities = real }
+        // The 11" that `useIPad` names, whatever simulator runs this.
+        let realScreen = GiellaKeyboardView.padScreenSize
+        GiellaKeyboardView.padScreenSize = { CGSize(width: 820, height: 1180) }
+        addTeardownBlock { @MainActor in
+            GiellaKeyboardView.deviceCapabilities = real
+            GiellaKeyboardView.padScreenSize = realScreen
+        }
     }
 
     /// Every row spans the grid with no gap, and the middle of each key types its letter.
@@ -600,11 +940,14 @@ final class KeyGridWidthTests: XCTestCase {
 /// A finger at one point of the grid.
 private final class FixedTouch: UITouch {
     var point: CGPoint
+    var now = UITouch.Phase.began
 
     init(at point: CGPoint) {
         self.point = point
         super.init()
     }
+
+    override var phase: UITouch.Phase { now }
 
     override func location(in view: UIView?) -> CGPoint { point }
 }
