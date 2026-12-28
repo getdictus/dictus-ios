@@ -1,0 +1,114 @@
+One pass over every tracked text file of develop 007decd2b (code, tests, tools, scripts, JSON, project.pbxproj, docs):
+$ git grep -InE '<all the names below, joined by |>' 007decd2b -- .
+Then sorted by name. .planning (old phase notes) is listed apart, by file.
+
+## fromRaw
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:229:    init(fromRaw raw: RawKeyboardDefinition, traits: UITraitCollection) throws {
+
+## RawKeyboardDefinition
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:114:struct RawKeyboardDefinition: Decodable {
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:229:    init(fromRaw raw: RawKeyboardDefinition, traits: UITraitCollection) throws {
+
+## RawKeyboardMode
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:86:public struct RawKeyboardMode: Decodable {
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:124:    let ipad9in: RawKeyboardMode?
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:125:    let ipad12in: RawKeyboardMode?
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:126:    let iphone: RawKeyboardMode
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:178:        iphone = try container.decode(RawKeyboardMode.self, forKey: .iphone)
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:179:        ipad9in = try? container.decode(RawKeyboardMode.self, forKey: .ipad9in)
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:180:        ipad12in = try? container.decode(RawKeyboardMode.self, forKey: .ipad12in)
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:241:        let mode: RawKeyboardMode?
+
+## RawKeyDefinition
+DictusKeyboard/Vendored/Models/KeyDefinition.swift:193:    init(input: RawKeyDefinition, alternate: String? = nil, spaceName: String, returnName: String) {
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:31:struct RawKeyDefinition: Decodable {
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:87:    let normal: [[RawKeyDefinition]]
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:88:    let shifted: [[RawKeyDefinition]]
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:89:    let alt: [[RawKeyDefinition]]?
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:90:    let altShift: [[RawKeyDefinition]]?
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:91:    let symbols1: [[RawKeyDefinition]]?
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:92:    let symbols2: [[RawKeyDefinition]]?
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:105:        normal = try container.decode([[RawKeyDefinition]].self, forKey: .normal)
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:106:        shifted = try container.decode([[RawKeyDefinition]].self, forKey: .shifted)
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:107:        alt = try container.decodeIfPresent([[RawKeyDefinition]].self, forKey: .alt)
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:108:        altShift = try container.decodeIfPresent([[RawKeyDefinition]].self, forKey: .altShift)
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:109:        symbols1 = try container.decodeIfPresent([[RawKeyDefinition]].self, forKey: .symbols1)
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:110:        symbols2 = try container.decodeIfPresent([[RawKeyDefinition]].self, forKey: .symbols2)
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:317:    private func keyDefinitionsFromRaw(_ rawKeyDefinitions: [[RawKeyDefinition]]) -> [[KeyDefinition]] {
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:321:    private func keyDefinitionsFromRaw(_ rawKeyDefinitions: [[RawKeyDefinition]],
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:322:                                       alternates: [[RawKeyDefinition]]) -> [[KeyDefinition]] {
+
+## DeviceVariant
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:59:enum DeviceVariant: String, Decodable {
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:64:    static func from(traits: UITraitCollection) -> DeviceVariant {
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:230:        let deviceVariant = DeviceVariant.from(traits: traits)
+docs/research/ipad-keyboard/README.md:176:10. **Dead vendored iPad code.** giellakbd's JSON layout path is never used: `DeviceVariant` (`KeyboardDefinition.swift:59-84`, 
+docs/research/ipad-keyboard/README.md:338:| K7 (optional) | Delete giellakbd's unused iPad paths: `DeviceVariant` and the JSON `platformize` path, `SystemKeys.swift`, `ke
+
+## keyDefinitionsFromRaw
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:259:                normal: keyDefinitionsFromRaw(mode.normal),
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:260:                shifted: keyDefinitionsFromRaw(mode.shifted),
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:261:                symbols1: keyDefinitionsFromRaw(mode.symbols1 ?? []),
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:262:                symbols2: keyDefinitionsFromRaw(mode.symbols2 ?? [])
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:271:            let normal = keyDefinitionsFromRaw(mode.normal, alternates: alt)
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:272:            let shifted = keyDefinitionsFromRaw(mode.shifted, alternates: altShift)
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:277:                symbols1Converted = keyDefinitionsFromRaw(symbols1)
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:279:                symbols1Converted = keyDefinitionsFromRaw(symbols1, alternates: symbols2)
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:280:                symbols2Converted = keyDefinitionsFromRaw(symbols2)
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:317:    private func keyDefinitionsFromRaw(_ rawKeyDefinitions: [[RawKeyDefinition]]) -> [[KeyDefinition]] {
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:321:    private func keyDefinitionsFromRaw(_ rawKeyDefinitions: [[RawKeyDefinition]],
+
+## KeyDefinition\(input:|init\(input: RawKey
+DictusKeyboard/Vendored/Models/KeyDefinition.swift:193:    init(input: RawKeyDefinition, alternate: String? = nil, spaceName: String, returnName: String) {
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:318:        return rawKeyDefinitions.map { $0.map { KeyDefinition(input: $0, spaceName: spaceName, returnName: ret
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:325:                KeyDefinition(input: $0, alternate: $1.id, spaceName: spaceName, returnName: returnName)
+
+## SystemKeys
+Dictus.xcodeproj/project.pbxproj:271:		CC000008 /* SystemKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100008 /* SystemKeys.swift */; };
+Dictus.xcodeproj/project.pbxproj:346:		TF1367000116 /* SystemKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100008 /* SystemKeys.swift */; };
+Dictus.xcodeproj/project.pbxproj:678:		CC100008 /* SystemKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemKeys.swift; sourceTre
+Dictus.xcodeproj/project.pbxproj:1324:				CC100008 /* SystemKeys.swift */,
+Dictus.xcodeproj/project.pbxproj:1973:				CC000008 /* SystemKeys.swift in Sources */,
+Dictus.xcodeproj/project.pbxproj:2029:				TF1367000116 /* SystemKeys.swift in Sources */,
+DictusKeyboard/Vendored/Models/SystemKeys.swift:1:// DictusKeyboard/Vendored/Models/SystemKeys.swift
+DictusKeyboard/Vendored/Models/SystemKeys.swift:2:// Vendored from giellakbd-ios Keyboard/Models/SystemKeys.swift
+DictusKeyboard/Vendored/Models/SystemKeys.swift:8:final class SystemKeys {
+DictusKeyboard/Vendored/Models/SystemKeys.swift:47:        append(SystemKeys.systemKeyRowsForCurrentDevice(spaceName: spaceName, returnName: returnName, traits: traits))
+docs/research/ipad-keyboard/README.md:176:10. **Dead vendored iPad code.** giellakbd's JSON layout path is never used: `DeviceVariant` (`KeyboardDefinition.swift:59-84`, 
+docs/research/ipad-keyboard/README.md:338:| K7 (optional) | Delete giellakbd's unused iPad paths: `DeviceVariant` and the JSON `platformize` path, `SystemKeys.swift`, `ke
+tools/keyboard-bench/DeviceContext.swift:4:// questions: is this an iPad (no), is it landscape (no), and SystemKeys asks whether
+tools/keyboard-bench/run.sh:275:        "$ROOT/DictusKeyboard/Vendored/Models/SystemKeys.swift" \
+
+## systemKeyRowsForCurrentDevice
+DictusKeyboard/Vendored/Models/SystemKeys.swift:9:    static func systemKeyRowsForCurrentDevice(spaceName: String,
+DictusKeyboard/Vendored/Models/SystemKeys.swift:47:        append(SystemKeys.systemKeyRowsForCurrentDevice(spaceName: spaceName, returnName: returnName, traits: traits))
+
+## platformize
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:286:        currentDeviceLayout!.normal.platformize(page: .normal, spaceName: spaceName, returnName: returnName, t
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:287:        currentDeviceLayout!.shifted.platformize(page: .shifted, spaceName: spaceName, returnName: returnName,
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:288:        currentDeviceLayout!.symbols1.platformize(page: .symbols1, spaceName: spaceName, returnName: returnNam
+DictusKeyboard/Vendored/Models/KeyboardDefinition.swift:289:        currentDeviceLayout!.symbols2.platformize(page: .symbols2, spaceName: spaceName, returnName: returnNam
+DictusKeyboard/Vendored/Models/SystemKeys.swift:46:    mutating func platformize(page: KeyboardPage, spaceName: String, returnName: String, traits: UITraitCollection) {
+docs/research/ipad-keyboard/README.md:338:| K7 (optional) | Delete giellakbd's unused iPad paths: `DeviceVariant` and the JSON `platformize` path, `SystemKeys.swift`, `ke
+
+## splitAndBalanceSpacebar
+DictusKeyboard/Vendored/Models/SystemKeys.swift:50:    func splitAndBalanceSpacebar() -> [[KeyDefinition]] {
+
+## hasSensorHousing
+DictusKeyboard/Vendored/Models/DeviceContext.swift:40:    var hasSensorHousing: Bool { device.hasSensorHousing }
+DictusKeyboard/Vendored/Models/SystemKeys.swift:18:        if !device.hasSensorHousing {
+tools/keyboard-bench/DeviceContext.swift:16:    let hasSensorHousing = true
+
+## keyboardModeDefinitions|showKeyboardModeOverlay
+DictusKeyboard/Vendored/Views/KeyboardView.swift:1614:    private func showKeyboardModeOverlay(_ longpressGestureRecognizer: UILongPressGestureRecognizer, key: KeyDefinit
+DictusKeyboard/Vendored/Views/KeyboardView.swift:1615:        let longpressValues = keyboardModeDefinitions()
+DictusKeyboard/Vendored/Views/KeyboardView.swift:1624:    private func keyboardModeDefinitions() -> [KeyDefinition] {
+DictusKeyboard/Vendored/Views/KeyboardView.swift:1711:                    showKeyboardModeOverlay(longpressGestureRecognizer, key: key)
+docs/research/ipad-keyboard/README.md:176:10. **Dead vendored iPad code.** giellakbd's JSON layout path is never used: `DeviceVariant` (`KeyboardDefinition.swift:59-84`, 
+docs/research/ipad-keyboard/README.md:338:| K7 (optional) | Delete giellakbd's unused iPad paths: `DeviceVariant` and the JSON `platformize` path, `SystemKeys.swift`, `ke
+
+## .planning, files that name one of them
+.planning/milestones/v1.3-phases/18-keyboard-base/18-01-PLAN.md
+.planning/milestones/v1.3-phases/18-keyboard-base/18-01-SUMMARY.md
+.planning/milestones/v1.3-phases/18-keyboard-base/18-RESEARCH.md
+.planning/milestones/v1.3-phases/18-keyboard-base/18-VERIFICATION.md

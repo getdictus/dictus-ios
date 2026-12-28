@@ -1,0 +1,29 @@
+13-landscape-1-letters.png	2752x2064	0
+13-landscape-2-shift.png	2752x2064	0
+13-landscape-3-symbols1.png	2752x2064	0
+13-landscape-5-return-held.png	2752x2064	0
+13-landscape-6-return-released.png	2752x2064	0
+13-portrait-1-letters.png	2064x2752	0
+13-portrait-2-shift.png	2064x2752	0
+13-portrait-3-symbols1.png	2064x2752	2	box 73,1800-1990,1800	max 2/255
+13-portrait-5-return-held.png	2064x2752	2	box 73,1800-1990,1800	max 2/255
+13-portrait-6-return-released.png	2064x2752	0
+iphone-portrait-1-letters.png	1206x2622	0
+iphone-portrait-2-shift.png	1206x2622	0
+iphone-portrait-3-symbols1.png	1206x2622	0
+iphone-portrait-4-symbols2.png	1206x2622	0
+iphone-portrait-5-return-held.png	1206x2622	0
+iphone-portrait-6-return-released.png	1206x2622	0
+mini-landscape-1-letters.png	2266x1488	0
+mini-landscape-2-shift.png	2266x1488	0
+mini-landscape-3-symbols1.png	2266x1488	0
+mini-landscape-4-symbols2.png	2266x1488	0
+mini-landscape-5-return-held.png	2266x1488	0
+mini-landscape-6-return-released.png	2266x1488	0
+mini-portrait-1-letters.png	1488x2266	0
+mini-portrait-2-shift.png	1488x2266	0
+mini-portrait-3-symbols1.png	1488x2266	0
+mini-portrait-4-symbols2.png	1488x2266	0
+mini-portrait-5-return-held.png	1488x2266	0
+mini-portrait-6-return-released.png	1488x2266	0
+TOTAL 4 differing pixels over 28 captures
