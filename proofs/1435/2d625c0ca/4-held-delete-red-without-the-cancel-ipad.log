@@ -1,0 +1,11 @@
+DictusAppTests/KeyGridWidthTests.swift:1058: error: -[DictusAppTests.KeyGridWidthTests testAHeldBackspaceStopsWithItsFinger] : XCTAssertEqual failed: ("7") is not equal to ("3") - docked to floating: repeats under the finger
+DictusAppTests/KeyGridWidthTests.swift:1065: error: -[DictusAppTests.KeyGridWidthTests testAHeldBackspaceStopsWithItsFinger] : XCTAssertEqual failed: ("15") is not equal to ("7") - docked to floating: repeats after the lift
+DictusAppTests/KeyGridWidthTests.swift:1066: error: -[DictusAppTests.KeyGridWidthTests testAHeldBackspaceStopsWithItsFinger] : XCTAssertNil failed: "<__NSCFTimer: 0x11c732a00>"
+DictusAppTests/KeyGridWidthTests.swift:1058: error: -[DictusAppTests.KeyGridWidthTests testAHeldBackspaceStopsWithItsFinger] : XCTAssertEqual failed: ("6") is not equal to ("3") - floating to docked: repeats under the finger
+DictusAppTests/KeyGridWidthTests.swift:1065: error: -[DictusAppTests.KeyGridWidthTests testAHeldBackspaceStopsWithItsFinger] : XCTAssertEqual failed: ("14") is not equal to ("6") - floating to docked: repeats after the lift
+DictusAppTests/KeyGridWidthTests.swift:1066: error: -[DictusAppTests.KeyGridWidthTests testAHeldBackspaceStopsWithItsFinger] : XCTAssertNil failed: "<__NSCFTimer: 0x131e95500>"
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHeldBackspaceStopsWithItsFinger]' failed (5.878 seconds).
+	 Executed 1 test, with 6 failures (0 unexpected) in 5.878 (5.879) seconds
+	 Executed 1 test, with 6 failures (0 unexpected) in 5.878 (5.880) seconds
+	 Executed 1 test, with 6 failures (0 unexpected) in 5.878 (5.880) seconds
+** TEST FAILED **

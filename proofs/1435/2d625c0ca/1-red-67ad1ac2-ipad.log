@@ -1,0 +1,66 @@
+Test Case '-[DictusAppTests.KeyGridWidthTests testACancelClosesTheAccentMenuOnlyForItsFinger]' passed (0.351 seconds).
+DictusAppTests/KeyGridWidthTests.swift:1222: error: -[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTheNextMenuAlone] : XCTAssertEqual failed: ("["e"]") is not equal to ("[]") - docked to floating, cancels: false: the menu is still up
+DictusAppTests/KeyGridWidthTests.swift:1229: error: -[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTheNextMenuAlone] : XCTAssertEqual failed: ("[]") is not equal to ("["e"]") - docked to floating, cancels: true
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTheNextMenuAlone]' failed (1.774 seconds).
+DictusAppTests/KeyGridWidthTests.swift:1165: error: -[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTheNextPressAlone] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]") - docked to floating, isCancelled
+DictusAppTests/KeyGridWidthTests.swift:1165: error: -[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTheNextPressAlone] : XCTAssertEqual failed: ("[]") is not equal to ("["a"]") - floating to docked, isCancelled
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTheNextPressAlone]' failed (1.794 seconds).
+DictusAppTests/KeyGridWidthTests.swift:1254: error: -[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTheNextSwipeAlone] : XCTAssertTrue failed - docked to floating
+DictusAppTests/KeyGridWidthTests.swift:1254: error: -[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTheNextSwipeAlone] : XCTAssertTrue failed - floating to docked
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTheNextSwipeAlone]' failed (0.238 seconds).
+DictusAppTests/KeyGridWidthTests.swift:1202: error: -[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTwoNewOnesAlone] : XCTAssertEqual failed: ("["e"]") is not equal to ("["e", "y"]") - docked to floating
+DictusAppTests/KeyGridWidthTests.swift:1202: error: -[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTwoNewOnesAlone] : XCTAssertEqual failed: ("["e"]") is not equal to ("["e", "y"]") - floating to docked
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTwoNewOnesAlone]' failed (0.213 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerLandingAsTheHoldLiftsTypesItsKey]' passed (0.070 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFlickOutlivesAReload]' passed (0.067 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHeldBackspaceStopsWithItsFinger]' passed (5.479 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHeldTwoSymbolKeyTypesNothingAfterTheSwap]' passed (0.366 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHoldOffTheKeyDrawnBelongsToTheKeyTheTouchWasGiven]' passed (0.177 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHoldStillBeingTimedOpensNoMenuAfterTheSwap]' passed (3.513 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAKeyBetweenTwoTapsOnShiftIsNotADoubleTap]' passed (0.056 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAKeyLandingDuringAnAccentHoldTypesEachLetterOnce]' passed (0.150 seconds).
+DictusAppTests/KeyGridWidthTests.swift:1293: error: -[DictusAppTests.KeyGridWidthTests testAKeyPreviewGoesWithTheRows] : XCTAssertTrue failed - docked to floating, lifted first: false: at the swap
+DictusAppTests/KeyGridWidthTests.swift:1293: error: -[DictusAppTests.KeyGridWidthTests testAKeyPreviewGoesWithTheRows] : XCTAssertTrue failed - docked to floating, lifted first: true: at the swap
+DictusAppTests/KeyGridWidthTests.swift:1295: error: -[DictusAppTests.KeyGridWidthTests testAKeyPreviewGoesWithTheRows] : XCTAssertTrue failed - docked to floating, lifted first: true: 0.2 s later
+DictusAppTests/KeyGridWidthTests.swift:1293: error: -[DictusAppTests.KeyGridWidthTests testAKeyPreviewGoesWithTheRows] : XCTAssertTrue failed - floating to docked, lifted first: false: at the swap
+DictusAppTests/KeyGridWidthTests.swift:1293: error: -[DictusAppTests.KeyGridWidthTests testAKeyPreviewGoesWithTheRows] : XCTAssertTrue failed - floating to docked, lifted first: true: at the swap
+DictusAppTests/KeyGridWidthTests.swift:1295: error: -[DictusAppTests.KeyGridWidthTests testAKeyPreviewGoesWithTheRows] : XCTAssertTrue failed - floating to docked, lifted first: true: 0.2 s later
+Test Case '-[DictusAppTests.KeyGridWidthTests testAKeyPreviewGoesWithTheRows]' failed (1.091 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testALiftAfterTheSwapSendsNoPointOfTheOldRows]' passed (0.227 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAMoveAfterTheSwapDoesNotKeepTheOldKey]' passed (0.214 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAMoveWithoutAWidthKeepsTheFlick]' passed (0.019 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldElsewhereTypesTheLetter]' passed (0.112 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldLetGoAwayTypesNothingInAnIPhoneApp]' passed (0.076 seconds).
+DictusAppTests/KeyGridWidthTests.swift:418: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["ê"]") - up
+DictusAppTests/KeyGridWidthTests.swift:418: error: -[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad] : XCTAssertEqual failed: ("["ē"]") is not equal to ("["ę"]") - up and left
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad]' failed (0.888 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger]' passed (11.302 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentMenuOpenDuringTheSwapTypesNothing]' passed (0.509 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnEarlySizeRequestDoesNotKeepTheOldRows]' passed (0.109 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnotherFingerLeavesTheAccentMenuAlone]' passed (0.172 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAPageChangeCancelsAFlick]' passed (0.014 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAPlaceThatIsGoneTypesNothing]' passed (0.248 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAPressWithoutASwapIsUnchanged]' passed (6.030 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASentenceCapitalKeepsTheLowerSymbols]' passed (0.138 seconds).
+DictusAppTests/KeyGridWidthTests.swift:467: error: -[DictusAppTests.KeyGridWidthTests testASmallMoveKeepsTheAccentUnlessItEndsUnderTheKey] : XCTAssertEqual failed: ("["e"]") is not equal to ("["é"]") - past the drop, on the key
+Test Case '-[DictusAppTests.KeyGridWidthTests testASmallMoveKeepsTheAccentUnlessItEndsUnderTheKey]' failed (0.388 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASymbolHoldLetGoAwayTypesItsKeyInAnIPhoneApp]' passed (0.050 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testATouchObjectUsedAgainAfterTheSwapTypes]' passed (0.518 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testCapsLockIsSelectedWhileItIsOn]' passed (0.231 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthSetThroughTheFrameWaitForIt]' passed (0.075 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthWaitForIt]' passed (0.051 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway]' passed (0.136 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway]' passed (0.126 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testNoKeyStaysPressedAfterTheSwap]' passed (0.217 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheDropThatTypesTheLetterFollowsTheIPad]' passed (0.668 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheHoldingFingerPicksTheAccentAmongTwo]' passed (0.505 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheTallReturnIsOneElementOverItsTwoRows]' skipped (0.018 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testThirteenInchRowsFollowTheWidthThroughZero]' passed (0.397 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testTwoFingersHeldThroughTheSwapTypeNothingMore]' passed (0.112 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUIKitReportsNoSecondHoldWhileTheFirstFingerIsDown]' passed (3.310 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowAWidthSetThroughTheFrame]' passed (0.203 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowTheWidthThroughZero]' passed (0.176 seconds).
+	 Executed 45 tests, with 1 test skipped and 17 failures (0 unexpected) in 42.577 (42.601) seconds
+	 Executed 45 tests, with 1 test skipped and 17 failures (0 unexpected) in 42.577 (42.601) seconds
+	 Executed 45 tests, with 1 test skipped and 17 failures (0 unexpected) in 42.577 (42.602) seconds
+** TEST FAILED **
