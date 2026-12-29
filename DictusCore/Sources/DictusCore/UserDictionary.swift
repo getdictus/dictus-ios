@@ -807,12 +807,13 @@ private struct Store {
             let used = defaults.dictionary(forKey: UserDictionary.lastUsedKey) as? [String: Int]
             let pending = defaults.dictionary(forKey: UserDictionary.pendingKey) as? [String: Int]
             let words = defaults.dictionary(forKey: UserDictionary.storageKey) as? [String: Int]
-            guard words != nil || count == 0 else {
-                // Something was saved, yet there is no list: it cannot be read, so this copy
-                // stays and the next change reads again. Or no word was ever learned, only
-                // seen once: the probation is taken for that.
+            guard words != nil || (count == 0 && (used ?? [:]).isEmpty && lastUsed.isEmpty) else {
+                // Something was saved, or there are dates, stored or in this copy, yet there is
+                // no list: it cannot be read, so this copy stays and the next change reads again
+                // (-1 when the counter is 0). Or no word was ever learned, only seen once: the
+                // probation is taken for that.
                 pendingWords = pending ?? pendingWords
-                knownSaves = knownSaves ?? 0
+                knownSaves = min(knownSaves ?? 0, count - 1)
                 return
             }
             if words == nil { (pendingWords, lastUsed, casings) = ([:], [:], [:]) }

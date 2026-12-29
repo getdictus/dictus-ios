@@ -116,9 +116,8 @@ final class UserDictionarySaveCountTests: XCTestCase {
         XCTAssertEqual(UserDictionary().casing(of: "wisprflow"), "WisprFlow")
     }
 
-    /// Everything reads back empty, counter included, at a `reload()`: the copy is emptied, as
-    /// before, and nothing is written. Old dates kept beside an empty list would look like
-    /// orphans, and their repair would empty the stored maps.
+    /// Everything reads back empty, counter included, at a `reload()`: the copy has dates, so
+    /// the store had words. The copy stays and nothing is written.
     func testAReloadThatReadsNothingWritesNothing() throws {
         let store = try XCTUnwrap(FlakyDefaults(suiteName: AppGroup.identifier))
         let keyboard = UserDictionary(defaults: { store })
@@ -126,8 +125,68 @@ final class UserDictionarySaveCountTests: XCTestCase {
 
         store.readsNothing = true
         XCTAssertEqual(posts { keyboard.reload() }, 0, "A repair was written")
-        XCTAssertEqual(keyboard.count, 0)
+        XCTAssertEqual(keyboard.allLearnedWords, ["maeche": 1, "grokbot": 1, "wisprflow": 1])
         XCTAssertEqual(storedWords, ["maeche": 1, "grokbot": 1, "wisprflow": 1])
+    }
+
+    // MARK: - A list that cannot be read just after the update, the counter still at 0
+
+    /// Both processes hold their copy, and nothing was saved since the update. The list does
+    /// not come while the app deletes « maeche »: the app must not save an empty list, which
+    /// the keyboard would then take.
+    func testADeletionWithAnUnreadableListJustAfterTheUpdateKeepsTheOtherWords() throws {
+        let words = ["maeche": 1, "grokbot": 3, "kubernetes": 2]
+        let dates = ["maeche": now - 900, "grokbot": now - 800, "kubernetes": now - 700]
+        AppGroup.defaults.set(words, forKey: UserDictionary.storageKey)
+        AppGroup.defaults.set(dates, forKey: UserDictionary.lastUsedKey)
+        AppGroup.defaults.set(["grokbot": "GrokBot", "maeche": "Maeche"], forKey: UserDictionary.casingKey)
+        let store = try XCTUnwrap(FlakyDefaults(suiteName: AppGroup.identifier))
+        let app = UserDictionary(defaults: { store })
+        let keyboard = UserDictionary()
+        XCTAssertEqual(saveCount, 0, "Precondition: the counter is still at 0")
+
+        store.unreadableKey = UserDictionary.storageKey
+        LearnedWordDeletion.forget("maeche", in: app)
+        store.unreadableKey = nil
+        XCTAssertEqual(storedWords, ["grokbot": 3, "kubernetes": 2])
+        keyboard.learn("WisprFlow")
+
+        XCTAssertEqual(storedWords, ["grokbot": 3, "kubernetes": 2, "wisprflow": 1])
+        XCTAssertEqual(storedDates.filter { $0.key != "wisprflow" }, ["grokbot": now - 800, "kubernetes": now - 700])
+        XCTAssertEqual(storedCasings, ["grokbot": "GrokBot", "wisprflow": "WisprFlow"])
+        app.recordUsage("grokbot")
+        XCTAssertEqual(storedWords, ["grokbot": 4, "kubernetes": 2, "wisprflow": 1])
+    }
+
+    /// The first start after the update cannot read the list. Nothing is repaired, a prune
+    /// waits, and the next change reads the list although the counter has not moved.
+    func testAnUnreadableFirstStartAfterTheUpdateReadsAgain() throws {
+        let dates = ["maeche": now - 900, "grokbot": now - 800]
+        AppGroup.defaults.set(dates, forKey: UserDictionary.lastUsedKey)
+        let store = try XCTUnwrap(FlakyDefaults(suiteName: AppGroup.identifier))
+
+        store.unreadableKey = UserDictionary.storageKey
+        let keyboard = UserDictionary(defaults: { store })
+        keyboard.pruneTrieDuplicatesIfNeeded(using: NoWords())
+        XCTAssertEqual(storedDates, dates, "A repair was written")
+        XCTAssertEqual(storedWords, ["maeche": 1, "grokbot": 1])
+        XCTAssertFalse(keyboard.hasPrunedTrieDuplicates)
+        XCTAssertEqual(saveCount, 0)
+        store.unreadableKey = nil
+        keyboard.learn("Kubernetes")
+
+        XCTAssertEqual(storedWords, ["maeche": 1, "grokbot": 1, "kubernetes": 1])
+        XCTAssertEqual(storedDates.filter { $0.key != "kubernetes" }, dates)
+    }
+
+    /// Control: a real first install, no list and no date, learns its first word.
+    func testAFirstInstallLearnsItsFirstWord() {
+        clearStore()
+        let keyboard = UserDictionary()
+        keyboard.learn("Kubernetes")
+        XCTAssertEqual(storedWords, ["kubernetes": 1])
+        XCTAssertEqual(saveCount, 1)
+        XCTAssertEqual(UserDictionary().casing(of: "kubernetes"), "Kubernetes")
     }
 
     // MARK: - Dates, casings or probation that cannot be read while the list can
