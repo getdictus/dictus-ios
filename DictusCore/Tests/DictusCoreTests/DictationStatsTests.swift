@@ -152,19 +152,4 @@ final class DictationStatsTests: XCTestCase {
         XCTAssertEqual(seeded.window.words, 2_260)
     }
     #endif
-
-    // MARK: - Switch
-
-    func testTheSwitchIsOffByDefaultAndOffOutsideATestBuild() {
-        let name = "dictus.tests.dictationStats.\(UUID().uuidString)"
-        // swiftlint:disable:next force_unwrapping
-        let defaults = UserDefaults(suiteName: name)!  // A fresh, non-App-Group suite name is always valid.
-        defer { UserDefaults.standard.removePersistentDomain(forName: name) }
-
-        XCTAssertFalse(KeyboardFeatureSettings(store: defaults, channel: .testBuild).isDictationStatsEffective)
-        KeyboardFeatureSettings(store: defaults, channel: .testBuild).dictationStats = true
-        XCTAssertTrue(KeyboardFeatureSettings(store: defaults, channel: .testBuild).isDictationStatsEffective)
-        XCTAssertFalse(KeyboardFeatureSettings(store: defaults, channel: .appStore).isDictationStatsEffective,
-                       "the App Store build never shows the stats")
-    }
 }

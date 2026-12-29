@@ -71,61 +71,23 @@ final class ExperimentsMenuTests: XCTestCase {
         }
     }
 
-    /// A keyboard key, read the way the keyboard reads it: the distribution the app recorded
-    /// (#948), through `KeyboardFeatureSettings.forKeyboard`. Switched on by the user:
-    /// on in Debug and TestFlight, at its default (off) in the App Store.
-    func testAKeyboardSwitchTurnedOnActsInTestBuildsOnly() {
-        KeyboardFeatureSettings(store: defaults, channel: .testBuild).retroactiveCorrection = true
-        for (distribution, expected) in [(debug, true), (testFlight, true), (appStore, false)] {
-            AppDistribution.record(distribution, in: defaults)
-            let keyboard = KeyboardFeatureSettings.forKeyboard(store: defaults, configuration: .release)
-            XCTAssertEqual(keyboard.isRetroactiveCorrectionEffective, expected, "\(distribution)")
-            // The app reads its own build the same way.
-            let app = KeyboardFeatureSettings(store: defaults, channel: distribution.channel, configuration: .release)
-            XCTAssertEqual(app.isSpokenNumbersToDigitsEffective, false, "untouched, \(distribution)")
-        }
-        XCTAssertFalse(KeyboardFeatureSettings.Defaults.retroactiveCorrection)
-    }
-
-    /// Adaptive touch the same way, on top of spatial autocorrect (always on in Release).
-    func testAdaptiveTouchTurnedOnActsInTestBuildsOnly() {
-        KeyboardFeatureSettings(store: defaults, channel: .testBuild).adaptiveTouch = true
-        for (distribution, expected) in [(debug, true), (testFlight, true), (appStore, false)] {
+    /// Adaptive touch left the menu on for everyone (Pierre, 2026-12-18): it acts on every
+    /// distribution, the App Store included, with nothing stored.
+    func testAdaptiveTouchActsOnEveryDistribution() {
+        for distribution in [debug, testFlight, appStore] {
             let settings = KeyboardFeatureSettings(store: defaults, channel: distribution.channel, configuration: .release)
-            XCTAssertEqual(settings.isAdaptiveTouchEffective, expected, "\(distribution)")
+            XCTAssertTrue(settings.isAdaptiveTouchEffective, "\(distribution)")
         }
     }
 
-    /// App keys: numbers in digits and the Pro accent switch, turned on.
-    func testAppSwitchesTurnedOnActInTestBuildsOnly() {
-        KeyboardFeatureSettings(store: defaults, channel: .testBuild).spokenNumbersToDigits = true
-        defaults.set(true, forKey: AccentSettings.Keys.proPaletteSwitch)
-        defaults.set(AccentPalette.lavender.rawValue, forKey: AccentSettings.Keys.palette)
-        for (distribution, expected) in [(debug, true), (testFlight, true), (appStore, false)] {
-            let channel = distribution.channel
-            XCTAssertEqual(KeyboardFeatureSettings(store: defaults, channel: channel).isSpokenNumbersToDigitsEffective,
-                           expected, "numbers, \(distribution)")
-            XCTAssertEqual(AccentSettings.effective(store: defaults, channel: channel, isPro: true).palette == .lavender,
-                           expected, "Pro palette, \(distribution)")
-        }
-    }
-
-    /// The App Store read is a forced read, never a write: the stored choice is still there,
-    /// and the same store read as a TestFlight build finds it again.
-    func testTheAppStoreReadLeavesTheStoredChoiceInPlace() {
-        let stored = KeyboardFeatureSettings(store: defaults, channel: .testBuild)
-        stored.retroactiveCorrection = true
-
-        XCTAssertFalse(KeyboardFeatureSettings(store: defaults, channel: .appStore).isRetroactiveCorrectionEffective)
-
-        XCTAssertEqual(defaults.object(forKey: SharedKeys.keyboardRetroactiveCorrection) as? Bool, true)
-        XCTAssertTrue(KeyboardFeatureSettings(store: defaults, channel: .testBuild).isRetroactiveCorrectionEffective)
-    }
-
-    /// A keyboard whose app never recorded where it came from reads the App Store: defaults.
-    func testAKeyboardWithNothingRecordedReadsTheDefaults() {
-        KeyboardFeatureSettings(store: defaults, channel: .testBuild).retroactiveCorrection = true
-        XCTAssertNil(AppDistribution.recorded(in: defaults))
-        XCTAssertFalse(KeyboardFeatureSettings.forKeyboard(store: defaults, configuration: .release).isRetroactiveCorrectionEffective)
+    /// The App Store read is a forced read, never a write: `stored` is not even evaluated
+    /// there, so nothing is read or written, and a test build gets the stored choice back.
+    func testTheAppStoreReadDoesNotTouchTheStoredChoice() {
+        var evaluated = false
+        let stored: () -> Bool = { evaluated = true; return true }
+        XCTAssertFalse(ExperimentsMenu.value(stored(), default: false, on: appStore.channel))
+        XCTAssertFalse(evaluated)
+        XCTAssertTrue(ExperimentsMenu.value(stored(), default: false, on: testFlight.channel))
+        XCTAssertTrue(evaluated)
     }
 }

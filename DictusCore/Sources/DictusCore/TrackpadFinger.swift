@@ -3,8 +3,8 @@
 import CoreGraphics
 
 /// The finger that started the space-bar trackpad, the only one it follows while it is on
-/// (#950, behind the « Trackpad : un seul doigt » Experiments switch,
-/// `KeyboardFeatureSettings.isTrackpadOwnFingerEffective`).
+/// (#950). Always, with no switch since « Trackpad : un seul doigt » left the Experiments
+/// menu (Pierre, 2026-12-18).
 ///
 /// Every other finger is ignored: its moves move nothing, and its lift does not end the
 /// trackpad. The keyboard view also gives it no haptic and types nothing for it.

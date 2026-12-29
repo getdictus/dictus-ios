@@ -13,6 +13,15 @@ final class AccentPopupFitTests: XCTestCase {
         XCTAssertEqual(AccentPopupFit.optionWidth(keyWidth: key, availableWidth: width, margin: margin, count: 5), key)
     }
 
+    /// A keyboard with no width yet never gives an option a zero or negative one (#1367).
+    func testAKeyboardWithNoWidthYetGivesAPositiveOption() {
+        for count in [1, 5, 10] {
+            XCTAssertGreaterThan(
+                AccentPopupFit.optionWidth(keyWidth: 0, availableWidth: -24, margin: margin, count: count), 0
+            )
+        }
+    }
+
     /// French o and a: ten options with the key's own. At one key wide the row was 405 pt in a
     /// 378 pt bubble and the tenth (º, ª) was cut off.
     func testTenOptionsNarrowJustEnoughToFit() {

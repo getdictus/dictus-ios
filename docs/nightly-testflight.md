@@ -32,7 +32,8 @@ slot, which ran without `--slot`); whatever read that file must now read
 
 The status is one of:
 
-- `built`: uploaded, processed, tagged `build/NN`, What to Test set.
+- `built`: uploaded, processed, tagged `build/NN`. What to Test is normally set; when a
+  locale could not be written, the summary's `What to Test` line names it.
 - `uploaded`: uploaded and tagged, but App Store Connect was still processing it when the
   run stopped waiting (see "Upload and processing" below). Team PIVI gets it when Apple
   finishes. Nothing to redo.
@@ -96,11 +97,15 @@ Build du matin de develop (aaa7c06d)
 
 À tester :
 • Glissez depuis la touche Supprimer pour effacer mot par mot. (#1047)
-• Saisie par glissement, en et fr. (#1052, réglage : Expériences > Saisie par glissement)
+• Saisie par glissement, en et fr. (#1052, réglage : Expériences → Saisie par glissement)
 
 Sans test (interne) :
 • CI: run build and tests in a single macOS job (#1045)
 ```
+
+App Store Connect refuses emoji, pictographic symbols and `<` in this text, so the script
+drops them first (`☰` becomes "menu", and the ` > ` of a menu path becomes ` → `). French
+and English are written independently, and a locale that still fails does not fail the run.
 
 The English header is "Morning develop build (sha)". The build is internal, so the notes
 keep the PR numbers. The public beta has its own text (last
@@ -211,8 +216,15 @@ rm ~/Library/LaunchAgents/solutions.pivi.dictus.morning-testflight.plist
 
 ## How the build number is set without a commit
 
-`NN` = the highest of App Store Connect's latest build number and the highest `build/NN`
-tag, plus one. The plists hold a literal number, so it cannot be passed as a build setting.
+`NN` = the highest of App Store Connect's latest build number, the highest `build/NN`
+tag and the highest `build-claim/NN` tag, plus one. Before building, the run claims `NN`
+on origin by pushing `build-claim/NN`, an annotated tag object at `develop`'s tip made for
+this attempt alone (a random nonce in its message). A tag push only creates, and accepts
+again only the object already there: so if `scripts/cut-testflight.sh` (it pushes its claim
+with its bump commit and `build/NN`) or another run, even at the same commit, already holds
+`NN`, the run fails before archiving. If the push reports an error, the run goes on only
+when origin holds this attempt's own object (the push landed and its answer was lost). A
+claim stays after a failed run, and that number is skipped: the 06:30 attempt takes the next. The plists hold a literal number, so it cannot be passed as a build setting.
 The script writes `NN` into the four plists of a throwaway detached worktree, checks that
 the diff is those four lines and nothing else, and marks the four files `skip-worktree` in
 that worktree's own index so `upload-testflight.sh` sees a clean tree. The worktree, and the

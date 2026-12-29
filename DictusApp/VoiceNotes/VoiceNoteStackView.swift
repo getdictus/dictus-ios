@@ -75,6 +75,8 @@ struct VoiceNoteStackView: View {
         }
         .presentationDragIndicator(.visible)
         .onAppear {
+            // Shown: this request now closes with the activation (#620, #1298).
+            VoiceNoteProcessor.shared.stackAppeared(request)
             loadCards()
             loaded = true
         }

@@ -19,7 +19,11 @@
 #    3. skip if a build/NN tag already points to HEAD
 #    4. skip unless the CI run of HEAD on develop has every job of CI_JOBS green (read only)
 #    5. skip if HEAD's marketing version is the one on main (closed train, ASC refuses it)
-#    6. NN = max(highest build number in App Store Connect, highest build/NN tag) + 1
+#    6. NN = max(highest build number in App Store Connect, highest build/NN tag,
+#       highest build-claim/NN tag) + 1
+#    6b. claim NN on origin: create-only push of build-claim/NN, a tag object made for
+#       this attempt alone; refused (cut-testflight.sh or another run took NN) = fail
+#       before anything is built
 #    7. detached worktree at HEAD; CFBundleVersion = NN in the four plists, never committed
 #    8. scripts/upload-testflight.sh from that worktree: archive, export, upload, wait.
 #       Once the upload is committed the build exists in App Store Connect, so a
@@ -131,6 +135,7 @@ PR_TABLE=""
 FR_NOTES=""
 EN_NOTES=""
 UPLOAD_STATE=""
+NOTES_STATE=""
 PROCESSED=0
 CI_STATE="not read"
 ASC_STATE="not read"
@@ -172,6 +177,19 @@ run_timeout() {
   fi
   return "$rc"
 }
+
+# --- build-claim helper ---------------------------------------------------------
+# new_claim_object REPO N COMMIT: write a new annotated tag object that claims build N
+# for COMMIT and print its id. No ref is made. Every call makes a different object
+# (time, process, random nonce): a tag push of an object origin already holds is
+# accepted again, so two attempts at the same commit must never push the same one.
+# cut-testflight.sh has the same function.
+new_claim_object() {
+  printf 'object %s\ntype commit\ntag build-claim/%s\ntagger Dictus build claim <build-claim@localhost> %s +0000\n\nClaim build %s for %s (pid %s, nonce %s)\n' \
+    "$3" "$2" "$(date +%s)" "$2" "$3" "$$" "$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')" \
+    | git -C "$1" mktag
+}
+# --- end build-claim helper
 
 # --- Credentials, before logging starts, never printed ----------------------
 # scripts/upload-testflight.sh reads ASC_KEY_ID and ASC_ISSUER_ID from the environment.
@@ -252,6 +270,7 @@ write_summary() {
     echo "- CI: $CI_STATE"
     echo "- App Store Connect: $ASC_STATE"
     if [ -n "$UPLOAD_STATE" ]; then echo "- Upload: $UPLOAD_STATE"; fi
+    if [ -n "$NOTES_STATE" ]; then echo "- What to Test: $NOTES_STATE"; fi
     echo "- DictusBuildInfo: $BUILD_INFO_STATE"
     [ -n "$IPA_KEPT" ] && echo "- IPA kept: $IPA_KEPT"
     echo "- Log: $LOG"
@@ -388,10 +407,14 @@ log "2. HEAD = origin/develop = $SHA ($SHORT), marketing version $VERSION"
 # --- 3. Already built? -------------------------------------------------------
 # Every integer build/NN tag is considered, not only the newest: the newest can sit on a
 # release branch while an older one already names develop's tip.
-TAGS_AT_HEAD=$(git -C "$REPO" tag --points-at "$SHA" -l 'build/*' | grep -E '^build/[0-9]+$' || true)
-HIGHEST_TAG_N=$(git -C "$REPO" tag -l 'build/*' | grep -E '^build/[0-9]+$' | sed 's#^build/##' | sort -n | tail -1)
+# One ref per line even with column.tag=always. An empty list is valid.
+TAGS_AT_HEAD=$(git -C "$REPO" for-each-ref --format='%(refname:strip=2)' --points-at "$SHA" 'refs/tags/build/*' \
+  | sed -n '/^build\/[1-9][0-9]*$/p') || fail "cannot list build tags at $SHORT"
+BUILD_NUMBERS=$(git -C "$REPO" for-each-ref --format='%(refname:strip=2)' 'refs/tags/build/*' \
+  | sed -n 's#^build/\([1-9][0-9]*\)$#\1#p' | sort -rn) || fail "cannot list build tags"
+HIGHEST_TAG_N=$(printf '%s\n' "$BUILD_NUMBERS" | sed -n '1p')
 HIGHEST_TAG_N=${HIGHEST_TAG_N:-0}
-for n in $(git -C "$REPO" tag -l 'build/*' | grep -E '^build/[0-9]+$' | sed 's#^build/##' | sort -rn); do
+for n in $BUILD_NUMBERS; do
   if git -C "$REPO" merge-base --is-ancestor "build/$n" "$SHA"; then PREV_TAG="build/$n"; break; fi
 done
 log "3. highest build tag: build/$HIGHEST_TAG_N; previous build on this line: ${PREV_TAG:-none}"
@@ -403,7 +426,7 @@ if [ -n "$TAGS_AT_HEAD" ]; then
   skip "$(echo "$TAGS_AT_HEAD" | tr '\n' ' ')already points to $SHORT, nothing new on develop"
   # Only a dry run gets here. So that it still shows the What to Test of this commit,
   # count the PRs from the build before the one at HEAD.
-  for n in $(git -C "$REPO" tag -l 'build/*' | grep -E '^build/[0-9]+$' | sed 's#^build/##' | sort -rn); do
+  for n in $BUILD_NUMBERS; do
     if [ "$(git -C "$REPO" rev-parse "build/$n^{commit}")" != "$SHA" ] \
        && git -C "$REPO" merge-base --is-ancestor "build/$n" "$SHA"; then PREV_TAG="build/$n"; break; fi
   done
@@ -465,14 +488,23 @@ fi
 NBN=$(run_timeout "$T_READ" "asc builds next-build-number" asc builds next-build-number \
   --app "$ASC_APP_ID" --platform IOS --output json 2>>"$LOG") \
   || fail "asc builds next-build-number failed (auth, network or a keychain prompt)"
-ASC_LATEST=$(printf '%s' "$NBN" | jq -r '.latestObservedBuildNumber // "0"')
-case "$ASC_LATEST" in ''|*[!0-9]*) fail "App Store Connect returned a non-integer latest build '$ASC_LATEST'" ;; esac
+ASC_LATEST=$(printf '%s' "$NBN" | jq -r '.latestObservedBuildNumber // empty' 2>/dev/null) \
+  || fail "cannot parse latestObservedBuildNumber from App Store Connect"
+case "$ASC_LATEST" in
+  ''|0*|*[!0-9]*) fail "App Store Connect must return a positive integer for latestObservedBuildNumber" ;;
+esac
 LATEST_INFO=$(run_timeout "$T_READ" "asc builds info" asc builds info --app "$ASC_APP_ID" \
   --build-number "$ASC_LATEST" --platform IOS --output json 2>>"$LOG" || true)
 ASC_LATEST_STATE=$(printf '%s' "$LATEST_INFO" | jq -r '.data.attributes.processingState // "unknown"' 2>/dev/null || echo unknown)
-NN=$(( (ASC_LATEST > HIGHEST_TAG_N ? ASC_LATEST : HIGHEST_TAG_N) + 1 ))
+# A claim (6b) holds a number from before its upload until its tag is pushed, and stays
+# after a failed run: that number is never reused. sed, not grep: none may exist yet.
+HIGHEST_CLAIM_N=$(git -C "$REPO" for-each-ref --format='%(refname:strip=2)' 'refs/tags/build-claim/*' \
+  | sed -n 's#^build-claim/\([1-9][0-9]*\)$#\1#p' | sort -n | tail -1) || fail "cannot list build claims"
+HIGHEST_CLAIM_N=${HIGHEST_CLAIM_N:-0}
+NN=$(( ASC_LATEST > HIGHEST_TAG_N ? ASC_LATEST : HIGHEST_TAG_N ))
+NN=$(( (NN > HIGHEST_CLAIM_N ? NN : HIGHEST_CLAIM_N) + 1 ))
 ASC_STATE="latest build in App Store Connect: $ASC_LATEST ($ASC_LATEST_STATE)"
-log "6. ASC latest build $ASC_LATEST ($ASC_LATEST_STATE), highest tag $HIGHEST_TAG_N -> next build $NN"
+log "6. ASC latest build $ASC_LATEST ($ASC_LATEST_STATE), highest tag $HIGHEST_TAG_N, highest claim $HIGHEST_CLAIM_N -> next build $NN"
 
 # --- What to Test, from each merged PR ---------------------------------------
 # A PR may carry this block in its body (.github/pull_request_template.md):
@@ -564,6 +596,24 @@ $FR_NOTEST"
 No test (internal):
 $EN_NOTEST"
 fi
+# --- What to Test sanitizer
+# sanitize_notes: stdin to stdout. App Store Connect refuses some characters in What to
+# Test, and asc then sends nothing. The ranges are asc 6.4.1's own list
+# (rejectedTestNotesRunes in internal/cli/shared/test_notes.go), plus "<", ">" and the
+# joiner U+200D that a dropped emoji sequence leaves behind. "☰" becomes "menu", the
+# name of that button, and " > " in a menu path becomes " → ". NFC first, as asc does
+# before its check. Accents, « », • and → are not in the list, so they stay.
+sanitize_notes() {
+  perl -CSD -MUnicode::Normalize=NFC -0777 -pe '
+    $_ = NFC($_);
+    s/\x{2630}\x{FE0F}?/menu/g;
+    s/ > / \x{2192} /g;
+    s/[<>\x{200D}\x{20D0}-\x{20FF}\x{2400}-\x{245F}\x{2500}-\x{259F}\x{2600}-\x{27EF}\x{2800}-\x{28FF}\x{2980}-\x{2BFF}\x{E000}-\x{F8FF}\x{FE00}-\x{FE0F}\x{FFFD}\x{10000}-\x{10FFFF}]//g;
+    s/ {2,}/ /g;'
+}
+# --- end What to Test sanitizer
+FR_NOTES=$(printf '%s' "$FR_NOTES" | sanitize_notes)
+EN_NOTES=$(printf '%s' "$EN_NOTES" | sanitize_notes)
 # TestFlight caps What to Test at 4000 characters: cut the whole text, by character.
 FR_NOTES=$(printf '%s' "$FR_NOTES" | perl -CSD -0777 -pe 'substr($_, 4000) = "" if length > 4000')
 EN_NOTES=$(printf '%s' "$EN_NOTES" | perl -CSD -0777 -pe 'substr($_, 4000) = "" if length > 4000')
@@ -577,6 +627,7 @@ IDENTITY=$(security find-identity -v -p codesigning 2>/dev/null | awk '/"Apple D
 log "   preflight: API key readable, credentials $CRED_NOTE (not printed), signing identity present"
 
 if [ "$DRY_RUN" -eq 1 ]; then
+  would "claim build $NN on origin: a new annotated tag object at $SHORT, pushed to refs/tags/build-claim/$NN (create-only; refused = fail, nothing built)"
   would "sign a scratch file with the Apple Development identity (${T_PROBE}s timeout) to catch a keychain prompt before archiving"
   would "git worktree add --detach $CACHE_DIR/run-$DATE.XXXXXX/worktree $SHORT"
   would "set CFBundleVersion $NN in $PLISTS (no commit; git update-index --skip-worktree on those four)"
@@ -597,6 +648,25 @@ if [ "$DRY_RUN" -eq 1 ]; then
   else STATUS="dry-run"; REASON="dry run; a real run would build $NN"; fi
   exit 0
 fi
+
+# --- 6b. Claim NN on origin, before anything is built --------------------------
+# The claim is a tag object made for this attempt alone. A tag push only creates, and
+# accepts again only the object already there: one attempt wins NN, whether the other
+# is scripts/cut-testflight.sh (it claims in its own push) or another run (another Mac,
+# another cache), even at the same commit. A failed run's claim stays: the 06:30
+# attempt fetches it and takes the next number.
+CLAIM_ID=$(new_claim_object "$REPO" "$NN" "$SHA") \
+  || fail "could not create the claim object for build $NN. Nothing was built"
+if ! run_timeout "$T_NET" "git push claim" git -C "$REPO" push --quiet origin "$CLAIM_ID:refs/tags/build-claim/$NN"; then
+  # The push may have reached origin and lost its answer: this attempt's own object
+  # there, and nothing else, makes the claim ours.
+  REMOTE_CLAIM=$(run_timeout "$T_NET" "git ls-remote claim" git -C "$REPO" ls-remote origin "refs/tags/build-claim/$NN") \
+    || REMOTE_CLAIM=""
+  [ "${REMOTE_CLAIM%%[[:space:]]*}" = "$CLAIM_ID" ] \
+    || fail "could not claim build $NN on origin (refs/tags/build-claim/$NN): another run or cut holds it, or the push failed. Nothing was built"
+  log "6b. the claim push reported an error, but origin holds this attempt's claim"
+fi
+log "6b. claimed build $NN on origin (build-claim/$NN, claim ${CLAIM_ID:0:10}, at $SHORT)"
 
 # Keep the Mac awake for the length of the run; caffeinate exits with this script.
 caffeinate -i -s -w $$ &
@@ -725,13 +795,11 @@ TAG_PUSHED=1
 log "10. pushed tag build/$NN"
 
 # --- 11. What to Test ---------------------------------------------------------
-# Build processed: any failure here is a failure. Still processing: a build App Store
-# Connect does not show yet leaves the notes unset (the text is in the summary).
+# The build is uploaded and tagged: nothing here fails the run. Each locale is written on
+# its own; one that is not set is named in the summary, which also holds its text.
 INFO=$(run_timeout "$T_READ" "asc builds info" asc builds info --app "$ASC_APP_ID" \
-  --build-number "$NN" --platform IOS --output json 2>>"$LOG") \
-  || { [ "$PROCESSED" -eq 0 ] || fail "could not read build $NN back from App Store Connect"; INFO=""; }
+  --build-number "$NN" --platform IOS --output json 2>>"$LOG") || INFO=""
 BUILD_ID=$(printf '%s' "$INFO" | jq -r '.data.id // empty' 2>/dev/null || true)
-[ -n "$BUILD_ID" ] || [ "$PROCESSED" -eq 0 ] || fail "build $NN not found in App Store Connect after upload"
 # create, or update when App Store Connect already made that locale for the build.
 set_notes() {
   run_timeout "$T_NOTES" "test notes $1 create" asc builds test-notes create --build-id "$BUILD_ID" \
@@ -739,15 +807,22 @@ set_notes() {
   || run_timeout "$T_NOTES" "test notes $1 update" asc builds test-notes update --build-id "$BUILD_ID" \
     --locale "$1" --whats-new "$2" --output json >/dev/null
 }
-NOTES_STATE="What to Test not set: build $NN not visible in App Store Connect yet (the text is below)"
+NOTES_SET=""
+NOTES_MISSING=""
 if [ -n "$BUILD_ID" ]; then
-  set_notes fr-FR "$FR_NOTES" || fail "What to Test fr-FR failed for build $NN"
-  set_notes en-GB "$EN_NOTES" || fail "What to Test en-GB failed for build $NN"
-  NOTES_STATE="What to Test fr-FR + en-GB"
-  log "11. What to Test set in fr-FR and en-GB"
+  if set_notes fr-FR "$FR_NOTES"; then NOTES_SET="fr-FR"; else NOTES_MISSING="fr-FR"; fi
+  if set_notes en-GB "$EN_NOTES"; then NOTES_SET="${NOTES_SET:+$NOTES_SET + }en-GB"
+  else NOTES_MISSING="${NOTES_MISSING:+$NOTES_MISSING + }en-GB"; fi
+  NOTES_WHY="the write failed, see the log"
 else
-  log "11. $NOTES_STATE"
+  NOTES_MISSING="fr-FR + en-GB"
+  NOTES_WHY="build $NN could not be read from App Store Connect"
 fi
+NOTES_STATE="set in ${NOTES_SET:-no locale}"
+if [ -n "$NOTES_MISSING" ]; then
+  NOTES_STATE="**MISSING in $NOTES_MISSING** ($NOTES_WHY; the text is below), $NOTES_STATE"
+fi
+log "11. What to Test: $NOTES_STATE"
 
 # --- ASC state for the summary ------------------------------------------------
 STATE=$(printf '%s' "$INFO" | jq -r '.data.attributes.processingState // "unknown"' 2>/dev/null || echo unknown)
@@ -756,7 +831,7 @@ if [ -n "$BUILD_ID" ]; then
   BUILD_GROUPS=$(run_timeout "$T_READ" "asc builds groups list" asc builds groups list --build-id "$BUILD_ID" \
     --output json 2>>"$LOG" | jq -r '[.groups[]? | "\(.name) (\(.type))"] | join(", ")' || echo "unread")
 fi
-ASC_STATE="build $NN ${STATE:-unknown}, groups: ${BUILD_GROUPS:-none}, $NOTES_STATE"
+ASC_STATE="build $NN ${STATE:-unknown}, groups: ${BUILD_GROUPS:-none}"
 case "$BUILD_GROUPS" in *"(external)"*) ASC_STATE="$ASC_STATE. WARNING: an external group has it; this script added none" ;; esac
 
 if [ "$PROCESSED" -eq 1 ]; then

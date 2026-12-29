@@ -31,9 +31,13 @@ public struct DictationTranscript: Equatable, Sendable {
     /// The text every stage after transcription works on.
     public let text: String
 
-    /// The engine's own output when the vocabulary pass or the spoken-number pass rewrote
+    /// The engine's own output when the vocabulary, spoken-number or hesitation pass rewrote
     /// it, else nil.
     public let engineRaw: String?
+
+    /// The parts of `text` the vocabulary pass wrote (`VocabularyReplacer.Outcome.writtenRanges`):
+    /// the user's own spellings, which `withSpokenNumbers` and `withoutHesitations` leave alone.
+    private let vocabularyRanges: [Range<Int>]
 
     /// Build the pair from the engine's output, running the custom-vocabulary pass
     /// on it (#80 decision 5).
@@ -43,26 +47,56 @@ public struct DictationTranscript: Equatable, Sendable {
     /// from more than one branch depending on the active engine, so a pass added to
     /// one would be silently skipped by the other.
     public static func corrected(_ engineText: String) -> DictationTranscript {
-        DictationTranscript(engine: engineText, corrected: CustomVocabulary.corrected(engineText))
+        DictationTranscript(engine: engineText, vocabulary: CustomVocabulary.outcome(engineText))
     }
 
     /// The same dictation with its spoken numbers written in digits (`SpokenNumbers`,
     /// #1068), run on the corrected text. `engineRaw` stays what the engine returned, so
     /// the record keeps the words the model wrote.
     ///
+    /// What the vocabulary wrote is never converted: « Studio Vingt-Trois » is the spelling
+    /// the user saved, not a number they dictated (#1328 review). The result still says where
+    /// those words are, for `withoutHesitations`.
+    ///
     /// - Parameter languageCode: the dictation's language; any language other than French
     ///   or English leaves the transcript as it is.
     public func withSpokenNumbers(languageCode: String?) -> DictationTranscript {
-        let converted = SpokenNumbers.converted(text, languageCode: languageCode)
-        guard converted != text else { return self }
-        return DictationTranscript(engine: engineRaw ?? text, corrected: converted)
+        let converted = SpokenNumbers.outcome(text, languageCode: languageCode, protecting: vocabularyRanges)
+        guard converted.text != text else { return self }
+        return DictationTranscript(engine: engineRaw ?? text, corrected: converted.text,
+                                   vocabularyRanges: converted.protected)
+    }
+
+    /// The same dictation without its hesitation sounds (`HesitationSounds`, #1376), run after
+    /// `withSpokenNumbers`. `engineRaw` stays what the engine returned, and a word the
+    /// vocabulary wrote stays too. `text` is empty when nothing but sounds was dictated.
+    /// Called last: the result no longer says where the vocabulary's words are.
+    ///
+    /// - Parameter languageCode: the dictation's language; any language other than French
+    ///   or English leaves the transcript as it is.
+    public func withoutHesitations(languageCode: String?) -> DictationTranscript {
+        let cleaned = HesitationSounds.removed(from: text, languageCode: languageCode, protecting: vocabularyRanges)
+        guard cleaned != text else { return self }
+        return DictationTranscript(engine: engineRaw ?? text, corrected: cleaned)
     }
 
     /// - Parameters:
     ///   - engine: what the speech engine returned.
     ///   - corrected: what the vocabulary pass made of it.
     public init(engine: String, corrected: String) {
+        self.init(engine: engine, corrected: corrected, vocabularyRanges: [])
+    }
+
+    /// - Parameters:
+    ///   - engine: what the speech engine returned.
+    ///   - vocabulary: what the vocabulary pass did to it.
+    init(engine: String, vocabulary: VocabularyReplacer.Outcome) {
+        self.init(engine: engine, corrected: vocabulary.text, vocabularyRanges: vocabulary.writtenRanges)
+    }
+
+    private init(engine: String, corrected: String, vocabularyRanges: [Range<Int>]) {
         self.text = corrected
         self.engineRaw = corrected == engine ? nil : engine
+        self.vocabularyRanges = vocabularyRanges
     }
 }

@@ -255,6 +255,8 @@ struct OnboardingPage<Content: View, Bottom: View, TitleAccessory: View>: View {
     @ViewBuilder let content: Content
     @ViewBuilder let bottom: Bottom
 
+    @Environment(\.onboardingLayout) private var layout
+
     /// - Parameter titleAccessory: drawn at the trailing end of the title's first line,
     ///   like the Smart Mode pick's `n / 3` counter (#677).
     init(
@@ -274,6 +276,20 @@ struct OnboardingPage<Content: View, Bottom: View, TitleAccessory: View>: View {
     }
 
     var body: some View {
+        if layout == .split {
+            OnboardingSplitPage(pictureFits: fittedContentMinimumHeight != nil) {
+                content
+            } header: {
+                OnboardingHeader(title: title, subtitle: subtitle) { titleAccessory }
+            } bottom: {
+                bottom
+            }
+        } else {
+            stacked
+        }
+    }
+
+    private var stacked: some View {
         VStack(spacing: 0) {
             if let minimum = fittedContentMinimumHeight {
                 // The content takes the height left, down to `minimum`; under that, the
@@ -405,6 +421,8 @@ struct OnboardingCenteredPage<Illustration: View, Bottom: View>: View {
     @ViewBuilder let illustration: Illustration
     @ViewBuilder let bottom: Bottom
 
+    @Environment(\.onboardingLayout) private var layout
+
     init(
         title: Text,
         message: Text? = nil,
@@ -418,6 +436,20 @@ struct OnboardingCenteredPage<Illustration: View, Bottom: View>: View {
     }
 
     var body: some View {
+        if layout == .split {
+            OnboardingSplitPage {
+                illustration
+            } header: {
+                OnboardingHeader(title: title, subtitle: message)
+            } bottom: {
+                bottom
+            }
+        } else {
+            stacked
+        }
+    }
+
+    private var stacked: some View {
         VStack(spacing: 0) {
             // WHY A GEOMETRY READER: the block is centred in the height left above the
             // buttons when it fits (`minHeight`), and scrolls instead of clipping when a
@@ -472,6 +504,8 @@ struct OnboardingPrimaryButton: View {
     var isEnabled = true
     let action: () -> Void
 
+    @Environment(\.onboardingPageStep) private var pageStep
+
     init(_ title: Text, isEnabled: Bool = true, action: @escaping () -> Void) {
         self.title = title
         self.isEnabled = isEnabled
@@ -493,6 +527,7 @@ struct OnboardingPrimaryButton: View {
         .buttonStyle(GlassPressStyle(pressedScale: 0.97))
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.5)
+        .preference(key: OnboardingReturnAction.self, value: isEnabled ? [pageStep: action] : [:])
     }
 }
 
@@ -755,7 +790,8 @@ extension OnboardingPhoneCard where Header == EmptyView {
 // MARK: - Fit to height
 
 /// Shows `content` whole in the height it is given: at its natural size when that fits,
-/// scaled down uniformly, from its top centre, when it does not. Never clipped.
+/// scaled down uniformly, from its top centre, when it does not. Never clipped. In the
+/// split layout (#1352) it is centred in that height instead of held at its top.
 ///
 /// WHY (#680, Pierre's device test of 18dc4e99): a scene page used to scroll its card like
 /// any other page. While the model downloads, the download pill takes a row above *Next*,
@@ -773,17 +809,24 @@ struct OnboardingFitToHeight<Content: View>: View {
     /// The content's height at the full width, measured.
     @State private var naturalHeight: CGFloat = 0
 
+    @Environment(\.onboardingLayout) private var layout
+
     var body: some View {
         GeometryReader { geometry in
             let scale = naturalHeight > geometry.size.height && naturalHeight > 0
                 ? geometry.size.height / naturalHeight
                 : 1
+            let isCentred = layout == .split
             content
                 .frame(width: geometry.size.width)
                 .fixedSize(horizontal: false, vertical: true)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { naturalHeight = $0 }
-                .scaleEffect(scale, anchor: .top)
-                .frame(width: geometry.size.width, height: geometry.size.height, alignment: .top)
+                .scaleEffect(scale, anchor: isCentred ? .center : .top)
+                .frame(
+                    width: geometry.size.width,
+                    height: geometry.size.height,
+                    alignment: isCentred ? .center : .top
+                )
         }
     }
 }

@@ -35,13 +35,17 @@ class DictationCoordinator: ObservableObject {
     /// Forwarded from UnifiedAudioEngine for elapsed time display in RecordingView.
     @Published var bufferSeconds: Double = 0
 
+    /// Forwarded from UnifiedAudioEngine for the caption under the timer (#1327).
+    @Published private(set) var microphoneInUse: String?
+
     // MARK: - Private
 
     /// Not `private` only because `DictationHandoff.swift` writes the hand-off keys
     /// through it and Swift scopes `private` to the file. Read-only reference, one
     /// owner.
     let defaults = AppGroup.defaults
-    private let audioEngine = UnifiedAudioEngine()
+    /// Not `private` only because the tests change its microphone.
+    let audioEngine = UnifiedAudioEngine()
     private let transcriptionService = TranscriptionService()
 
     /// Whether the audio engine is currently running.
@@ -125,6 +129,8 @@ class DictationCoordinator: ObservableObject {
     /// Which dictation the app is currently in. Moves when one starts and when one
     /// is abandoned -- see `DictationSessionGeneration` for why both matter.
     private var sessionGeneration = DictationSessionGeneration()
+    /// The start owns the session before the first activation, while status can still be idle.
+    var preparingMicrophoneFor: Int?
 
     /// The generation delayed UI closures capture (issue #60). RecordingView's
     /// dismiss and onboarding auto-advance bail out when it has moved on, so a
@@ -142,7 +148,7 @@ class DictationCoordinator: ObservableObject {
     ///
     /// Not `private` only because the second consumer lives in `ColdStartResolution.swift`
     /// and `private` is file-scoped. Still single-writer.
-    var pendingColdStartDictation = false
+    var pendingColdStartDictation: Int?
 
     /// Background execution assertion held across the resolution of a parked cold
     /// start (#311). `.invalid` when none is held. Managed entirely from
@@ -341,9 +347,15 @@ class DictationCoordinator: ObservableObject {
     /// before the model load, because that line is the ONLY marker a hang on that path
     /// leaves behind — and a hang there is the thing this whole branch is about (second
     /// review, finding 6).
-    func loadActiveModelIntoMemory(context: String, attemptLog: WarmUpAttemptPosition) async throws -> String {
+    ///
+    /// `onModelLoaded` runs once the model is loaded, before the audio warm-up, whose error
+    /// says nothing about the model (#486).
+    func loadActiveModelIntoMemory(
+        context: String, attemptLog: WarmUpAttemptPosition, onModelLoaded: (String) -> Void
+    ) async throws -> String {
         if attemptLog == .beforeModelLoad { PersistentLog.log(.engineWarmUpAttempt(context: context)) }
         try await ensureEngineReady()
+        onModelLoaded(currentModelName ?? "unknown")
         if attemptLog == .beforeAudioWarmUp { PersistentLog.log(.engineWarmUpAttempt(context: context)) }
         try audioEngine.warmUp()
         return currentModelName ?? "unknown"
@@ -377,9 +389,7 @@ class DictationCoordinator: ObservableObject {
 
     /// Keep the warm audio engine, and with it the process, alive while a voice note
     /// transcribes in the background (#620). See `UnifiedAudioEngine.extendWarmWindow`.
-    func extendWarmWindowForVoiceNote() {
-        audioEngine.extendWarmWindow()
-    }
+    func extendWarmWindowForVoiceNote() { audioEngine.extendWarmWindow() }
 
     private init() {
         // Forward UnifiedAudioEngine's energy levels and seconds to coordinator.
@@ -399,6 +409,7 @@ class DictationCoordinator: ObservableObject {
             .sink { [weak self] seconds in
                 self?.bufferSeconds = seconds
             }
+        audioEngine.$microphoneInUse.assign(to: &$microphoneInUse)
 
         // Observe keyboard-initiated stop/cancel signals via Darwin notifications.
         observeKeyboardSignals()
@@ -573,17 +584,12 @@ class DictationCoordinator: ObservableObject {
                 // This stays the primary path — it is the one that runs from a fully
                 // active app with a recovered audio session. The background path added
                 // in #311 is the fallback for when this event never arrives.
-                if self.pendingColdStartDictation {
-                    self.pendingColdStartDictation = false
-                    // Only retry if keyboard is still waiting (watchdog hasn't reset to idle)
-                    let keyboardStatus = self.defaults.string(forKey: SharedKeys.dictationStatus) ?? "nil"
-                    PersistentLog.log(.coldStartRetry(keyboardStatus: keyboardStatus))
-                    if keyboardStatus == DictationStatus.requested.rawValue {
-                        self.startDictation(fromURL: true, origin: .keyboard)
-                    }
+                if self.pendingColdStartDictation != nil {
+                    self.runParkedStartOnActivation()
                     return
                 }
 
+                if self.audioEngine.keepingVoiceNoteEngine { self.releaseWarmStateIfImmediate(after: "foreground") }
                 await self.warmUpEngineOnForeground()
             }
         }
@@ -682,6 +688,8 @@ class DictationCoordinator: ObservableObject {
         // Assigned after the duplicate guard above, so a rejected tap cannot
         // repoint a dictation that is already running at the other origin.
         dictationOrigin = origin
+        // Which keyboard request this session serves, for a cancel that arrives late (#899).
+        recordKeyboardRequest(for: origin)
         // Whatever the previous dictation was waiting for, it is over (#361).
         endPolishHandoff(abandonedAs: "new-dictation")
 
@@ -689,7 +697,9 @@ class DictationCoordinator: ObservableObject {
         // iOS forbids starting an audio engine from background. If the engine isn't
         // running and we're in background (Darwin notification from keyboard), attempting
         // to start will fail. The keyboard's fallback opens the URL scheme after 500ms.
-        let appState = UIApplication.shared.applicationState
+        let appState = Self.applicationState()
+        let microphone = AudioInputPreference.current()
+        audioEngine.stopIfAnotherMicrophoneIsChosen(microphone)
         if !fromURL && appState != .active && !audioEngine.isEngineRunning {
             PersistentLog.log(.dictationDeferred(reason: "no engine running, appState=\(appState.rawValue)"))
             return
@@ -755,7 +765,8 @@ class DictationCoordinator: ObservableObject {
         // was refused (#853). It has to be here, before the cold start's defer below: the
         // host return reads it at its 250 ms ceiling, which in the capture lands before
         // `didBecomeActive` retries, so this call's own `'msrv'` is the only signal by then.
-        let firstActivation = activateSessionAtStart(engine: audioEngine)
+        preparingMicrophoneFor = dictationGeneration
+        let firstActivation = activateSessionAtStart(engine: audioEngine, microphone: microphone)
 
         // The session these start paths belong to. `ensureMicrophonePermission` is
         // an await even when permission is already granted, so a cancel queued on
@@ -765,6 +776,7 @@ class DictationCoordinator: ObservableObject {
         if audioEngine.isEngineRunning {
             // WARM START: engine already running → purge + record (instant)
             dictationTask = Task {
+                defer { finishMicrophonePreparation(session) }
                 do {
                     let hasPermission = try await audioEngine.ensureMicrophonePermission()
                     guard hasPermission else {
@@ -777,12 +789,13 @@ class DictationCoordinator: ObservableObject {
                     // capturing for a dictation the user called off -- the orphaned
                     // engine of #60, arrived at from the other end.
                     guard mayReport(session, "warm start") else { return }
+                    if microphone == .iPhone { try firstActivation.get() }
+                    try audioEngine.startRecording(microphone: microphone)
                     updateStatus(.recording)
                     LiveActivityManager.shared.transitionToRecording()
-                    try audioEngine.startRecording()
                     PersistentLog.log(.audioEngineStarted)
                     schedulePolishPrewarm()
-                    await verifyAudioFlow()
+                    await verifyAudioFlow(microphone: microphone)
                 } catch {
                     PersistentLog.log(.dictationFailed(
                         error: "Warm start: \(DictationFailureMessage.diagnostic(for: error))"))
@@ -803,7 +816,7 @@ class DictationCoordinator: ObservableObject {
             // second defer there would re-park the request with nothing left to unpark
             // it, which is the bug this whole change is about.
             if appState != .active && !allowInactiveStart {
-                pendingColdStartDictation = true
+                pendingColdStartDictation = session
                 PersistentLog.log(.dictationDeferred(
                     reason: "cold start deferred to didBecomeActive, appState=\(appState.rawValue)"))
                 return
@@ -816,6 +829,7 @@ class DictationCoordinator: ObservableObject {
                 // permission denial, and the `mayReport` guards that drop an abandoned
                 // session. A no-op when no assertion is held, which is every other call.
                 defer { self.endColdStartAssertion(reason: "task-exit") }
+                defer { finishMicrophonePreparation(session) }
                 do {
                     let hasPermission = try await audioEngine.ensureMicrophonePermission()
                     guard hasPermission else {
@@ -825,8 +839,10 @@ class DictationCoordinator: ObservableObject {
                     }
                     // Checks `mayReport(session, "cold start")` first, then makes sure the
                     // session is up before the engine waits on its route (#775).
-                    guard try await activateSessionForColdStart(after: firstActivation, engine: audioEngine, session: session, origin: origin) else { return }
-                    try audioEngine.startRecording()
+                    guard try await activateSessionForColdStart(
+                        after: firstActivation, engine: audioEngine, session: session, origin: origin, microphone: microphone
+                    ) else { return }
+                    try audioEngine.startRecording(microphone: microphone)
                     updateStatus(.recording)
                     LiveActivityManager.shared.transitionToRecording()
                     PersistentLog.log(.audioEngineStarted)
@@ -836,7 +852,7 @@ class DictationCoordinator: ObservableObject {
                     // seconds, does not sit on an assertion it no longer needs.
                     endColdStartAssertion(reason: "engine-started")
                     schedulePolishPrewarm()
-                    await verifyAudioFlow()
+                    await verifyAudioFlow(microphone: microphone)
 
                     // Load the transcription model in parallel while recording
                     self.setModelLoadState(.loading, reason: "cold-start-load")
@@ -1096,38 +1112,43 @@ class DictationCoordinator: ObservableObject {
                     try await transcriptionService.transcribe(audioSamples: samples, languagePolicy: languagePolicy)
                 )
                 run.stage = .afterTranscription
-                // Numbers dictated in words, written in digits (#1068), behind its
-                // Experiments switch, off by default. Here for the vocabulary's reason: one
-                // call serves both origins, before the hand-off and before the polish. The
-                // language is the dictation's, or the keyboard's when the engine detects
-                // (Parakeet ignores the code; auto-detect passes none).
-                if KeyboardFeatureSettings().isSpokenNumbersToDigitsEffective {
-                    let before = transcript.text
-                    transcript = transcript.withSpokenNumbers(
-                        languageCode: languagePolicy.sttLanguageCode ?? languagePolicy.keyboardLanguage.rawValue
-                    )
-                    // Whether it changed the text, never the text: the log is exported.
-                    PersistentLog.log(.diagnosticProbe(
-                        component: "SpokenNumbers", instanceID: "dictation",
-                        action: transcript.text == before ? "unchanged" : "converted",
-                        details: "chars=\(before.count)->\(transcript.text.count)"
-                    ))
-                    #if DEBUG
-                    // Both texts in a Debug build's unified log, for the simulator proof.
-                    DictusLogger.app.info("SpokenNumbers raw=\(before, privacy: .public) final=\(transcript.text, privacy: .public)")
-                    #endif
+                // Numbers dictated in words, written in digits (#1068), for every dictation
+                // on every build: its Experiments switch was removed (Pierre, 2026-12-21).
+                // Here for the vocabulary's reason: one call serves both origins, before the
+                // hand-off and before the polish. The language is the one the engine was
+                // forced to, or the transcript's own when the engine chose it from the audio
+                // (`spokenNumbersLanguageCode`).
+                let beforeSpokenNumbers = transcript.text
+                let spokenNumbersLanguage = languagePolicy.spokenNumbersLanguageCode(
+                    languageMix: PolishLanguageMix.measure(transcript.text)
+                )
+                transcript = transcript.withSpokenNumbers(languageCode: spokenNumbersLanguage)
+                // Whether it changed the text and in which language, never the text: the
+                // log is exported, and no build writes the dictation to the unified log.
+                PersistentLog.log(.diagnosticProbe(
+                    component: "SpokenNumbers", instanceID: "dictation",
+                    action: transcript.text == beforeSpokenNumbers ? "unchanged" : "converted",
+                    details: "lang=\(spokenNumbersLanguage) chars=\(beforeSpokenNumbers.count)->\(transcript.text.count)"
+                ))
+                // "euh", "hum", "um" out of every dictation (#1376), at the same single place.
+                // A dictation made only of them is no speech, like one of markers alone (#766).
+                transcript = transcript.withoutHesitations(languageCode: spokenNumbersLanguage)
+                guard !transcript.text.isEmpty else {
+                    throw TranscriptionError.noSpeechDetected(context: "hesitation sounds only")
                 }
                 // Counted here, for every user and both origins (#726): the keyboard's
                 // dictations transcribe in this process too, and this is the one line
                 // both tails below share. Counted once the transcript exists, so a
-                // dictation cancelled during polish still counts what was said.
+                // dictation cancelled during polish still counts what was said. The text
+                // before the number pass: « mille soixante cinq » is three words dictated,
+                // however the transcript writes them.
                 //
                 // Not counted when the user cancelled during the transcription: the
                 // engine does not stop promptly and can still hand back a transcript,
                 // whose words never reach the document. Both checks, because a cancel
                 // abandons the session and does not always cancel this task in time.
                 if !Task.isCancelled, sessionGeneration.mayReport(from: session) {
-                    DictationTally.record(transcript.text, audioDuration: audioDuration)
+                    DictationTally.record(beforeSpokenNumbers, audioDuration: audioDuration)
                 }
                 // Polish and the hand-off below do not touch the speech engine.
                 releaseEngine()
@@ -1196,7 +1217,9 @@ class DictationCoordinator: ObservableObject {
 
     /// Cancel the current dictation without transcribing.
     /// Called when the keyboard sends a cancel signal via Darwin notification.
-    func cancelDictation() {
+    /// - Parameter sharedStatus: what the App Group status reads afterwards, when it must not be
+    ///   `idle` (#899: a newer keyboard tap still waiting). The coordinator itself goes `idle`.
+    func cancelDictation(sharedStatus: DictationStatus? = nil) {
         // FIRST, before anything is cancelled: from here on, the transcription task
         // is working for a session that no longer exists and may not report (#267).
         // `Task.cancel()` below is only a request -- neither WhisperKit nor Apple FM
@@ -1231,7 +1254,7 @@ class DictationCoordinator: ObservableObject {
         LiveActivityManager.shared.recoverFromAbandonedStage()
         // Arm watchdog: safety net if returnToStandby's guard rejects.
         LiveActivityManager.shared.startRecordingWatchdog()
-        updateStatus(.idle)
+        updateStatus(.idle, sharedStatus: sharedStatus)
 
         if #available(iOS 14.0, *) {
             DictusLogger.app.info("Dictation cancelled by keyboard")
@@ -1281,8 +1304,7 @@ class DictationCoordinator: ObservableObject {
         DarwinNotificationCenter.addObserver(for: DarwinNotificationName.cancelRecording) { [weak self] in
             DispatchQueue.main.async {
                 guard let self = self else { return }
-                guard self.mayActOnKeyboardSignal(.cancel, flagKey: SharedKeys.cancelRequested) else { return }
-                self.cancelDictation()
+                self.handleKeyboardCancel()
             }
         }
 
@@ -1356,7 +1378,13 @@ class DictationCoordinator: ObservableObject {
     /// WHY it does NOT go through `updateStatus`: this process is not failing
     /// anything. It is auditing state a dead one left behind, and `status` is
     /// correctly `.idle` here.
-    private func reconcileOrphanedDictationState() {
+    ///
+    /// Not `private` so that DictusAppTests can run the audit without a new process.
+    func reconcileOrphanedDictationState() {
+        // Before the guard, whatever the stored status: the keyboard may have written `idle`
+        // already, and no recording exists yet in this process to have a microphone (#1327).
+        MicrophoneInUse.publish(nil, in: defaults)
+
         // WHY the cases are spelled out here and not asked of `isActive` (#267):
         // this list is deliberately narrower. `.requested` is active but is written
         // by the keyboard moments before it launches this app, so reconciling it at
@@ -1455,7 +1483,14 @@ class DictationCoordinator: ObservableObject {
     /// **Still the single funnel every status write goes through**, and the reason it
     /// is no longer `private` is narrow: `DictationHandoff.swift` needs it, and Swift
     /// scopes `private` to the file. Nothing outside this type may call it.
-    func updateStatus(_ newStatus: DictationStatus) {
+    /// - Parameter sharedStatus: what the App Group reads instead of `newStatus`, published by
+    ///   the same write and `statusChanged` (#899). `nil` publishes `newStatus`.
+    /// - Parameter keepsSharedStatus: leave the App Group status as the keyboard wrote it (#1381).
+    func updateStatus(
+        _ newStatus: DictationStatus, sharedStatus: DictationStatus? = nil, keepsSharedStatus: Bool = false
+    ) {
+        if newStatus == .recording || newStatus == .failed { endMicrophonePreparation() }
+        if newStatus == .failed { audioEngine.stopFailedCapture() }
         // Invariant (issue #60): entering .idle while the engine is still capturing
         // means some path skipped the teardown. Stop capture (engine stays warm per
         // #106), force the Live Activity out of .recording, and log the violation so
@@ -1477,8 +1512,11 @@ class DictationCoordinator: ObservableObject {
         let oldStatus = status
         PersistentLog.log(.statusChanged(from: oldStatus.rawValue, to: newStatus.rawValue, source: "coordinator"))
         status = newStatus
-        defaults.set(newStatus.rawValue, forKey: SharedKeys.dictationStatus)
-        defaults.synchronize()
+        if !keepsSharedStatus {
+            defaults.set((sharedStatus ?? newStatus).rawValue, forKey: SharedKeys.dictationStatus)
+            defaults.synchronize()
+            Self.sharedStatusPublished?(sharedStatus ?? newStatus)
+        }
 
         // Re-arm on every stage the watchdog covers, disarm on everything else.
         // The `.transcribing -> .processing` hand-over is the case that makes the
@@ -1497,38 +1535,27 @@ class DictationCoordinator: ObservableObject {
     /// Verify audio samples are actually being captured after startRecording.
     /// Detects "zombie engine" state where engine.isRunning but tap receives no buffers.
     /// If 0 samples after 2s, force-restarts the engine and retries once.
-    private func verifyAudioFlow() async {
-        do {
-            try await Task.sleep(nanoseconds: 2_000_000_000)
-        } catch { return } // Task cancelled (user stopped recording)
-
-        guard status == .recording else { return }
-
-        let sampleCount = audioEngine.currentSampleCount
-        if sampleCount > 0 { return } // Healthy — samples flowing
-
-        PersistentLog.log(.dictationFailed(error: "Zombie engine: 0 samples after 2s, force-restarting"))
-
-        // Force restart: stop engine, reconfigure, restart
-        audioEngine.forceRestart()
-        do {
-            try audioEngine.startRecording()
-        } catch {
+    private func verifyAudioFlow(microphone: AudioInputPreference) async {
+        let outcome = await AudioFlowCheck.run(
+            samples: { audioEngine.currentSampleCount },
+            isRecording: { status == .recording },
+            onSilence: { silence, attempt in
+                audioEngine.logBluetoothSilence(silence, attempt: attempt)
+                guard silence == .restarting else { return }
+                PersistentLog.log(.dictationFailed(error: "Zombie engine: 0 samples after 2s, force-restarting"))
+            },
+            restart: {
+                // Force restart: stop engine, reconfigure, restart
+                audioEngine.forceRestart()
+                try audioEngine.startRecording(microphone: microphone, attempt: 2)
+            }
+        )
+        switch outcome {
+        case .failed:
             handleError(DictationFailureMessage.microphoneStoppedResponding)
-            return
-        }
-
-        // Check again after restart
-        do {
-            try await Task.sleep(nanoseconds: 2_000_000_000)
-        } catch { return }
-
-        guard status == .recording else { return }
-
-        if audioEngine.currentSampleCount == 0 {
-            handleError(DictationFailureMessage.microphoneStoppedResponding)
-        } else {
+        case .flowing(attempt: 2):
             PersistentLog.log(.engineWarmUpSuccess(context: "zombie-recovery"))
+        case .flowing, .abandoned: break
         }
     }
 
@@ -1565,17 +1592,16 @@ class DictationCoordinator: ObservableObject {
     /// Update the tri-state load flag, persist it to the App Group so the keyboard
     /// can gate mic taps, and broadcast a notification so any in-app overlay can react.
     /// Must be called on the main actor (the class is @MainActor).
-    func setModelLoadState(_ newState: ModelLoadState, reason: String) {
+    /// `failure` is why a load ended on `.idle`; the preparation screen shows its sentence (#1409).
+    func setModelLoadState(_ newState: ModelLoadState, reason: String, failure: Error? = nil) {
         let oldRaw = defaults.string(forKey: SharedKeys.modelLoadState) ?? ModelLoadState.idle.rawValue
         guard oldRaw != newState.rawValue else { return }
         defaults.set(newState.rawValue, forKey: SharedKeys.modelLoadState)
         defaults.synchronize()
         PersistentLog.log(.modelLoadStateChanged(from: oldRaw, to: newState.rawValue, reason: reason))
-        NotificationCenter.default.post(
-            name: .dictusModelLoadStateChanged,
-            object: nil,
-            userInfo: ["state": newState.rawValue, "reason": reason]
-        )
+        var userInfo = ["state": newState.rawValue, "reason": reason]
+        userInfo["message"] = failure.map(DictationFailureMessage.userFacing)
+        NotificationCenter.default.post(name: .dictusModelLoadStateChanged, object: nil, userInfo: userInfo)
     }
 
     /// Eagerly load the active model into RAM. Called from `ModelManager.selectModel`
@@ -1592,12 +1618,14 @@ class DictationCoordinator: ObservableObject {
         // An explicit choice clears the memory of what was walked away from: the user
         // is asking for this load, so nothing here should be suppressed on their behalf.
         abandonedModel = nil
+        // Before the task, not inside it (#1409): one keyboard tap reaches `MainTabView` twice
+        // in the same turn, and the second must read `.loading`, or it starts a second load.
+        setModelLoadState(.loading, reason: "selectModel-proactive")
         Task {
             let epoch = self.modelLoadEpoch
-            self.setModelLoadState(.loading, reason: "selectModel-proactive")
             do {
                 try await ensureEngineReady()
-                PersistentLog.log(.appWhisperKitLoaded(modelName: self.currentModelName ?? "unknown"))
+                self.activeModelIsLoaded()
                 // Check before publishing (first review, finding 5). This load can be
                 // abandoned mid-flight like any other, and writing `.ready` afterwards
                 // would announce an engine that was discarded before it was installed.
@@ -1609,7 +1637,7 @@ class DictationCoordinator: ObservableObject {
                     error: DictationFailureMessage.diagnostic(for: error)
                 ))
                 guard !self.loadWasAbandoned(since: epoch) else { return }
-                self.setModelLoadState(.idle, reason: "selectModel-proactive-failed")
+                self.setModelLoadState(.idle, reason: "selectModel-proactive-failed", failure: error)
             }
         }
     }
@@ -1807,8 +1835,7 @@ private extension DictationCoordinator {
 
             self.whisperKit = kit
             self.currentModelName = modelName
-            // This model is loaded and working, whatever was decided about it earlier.
-            self.clearAbandonedModel(ifMatches: modelName)
+            self.modelWasPublished(modelName)
 
             // Share with TranscriptionService only — UnifiedAudioEngine doesn't need WhisperKit
             transcriptionService.prepare(whisperKit: kit)
@@ -1907,7 +1934,11 @@ private extension DictationCoordinator {
             loadWarmedEngine: { try await self.warmedCohereNanoEngine(modelName: modelName) }
         )
     }
+}
 
+/// Not private like the initializers above: a hosted test loads an engine of its own through it (#1421).
+@MainActor
+extension DictationCoordinator {
     /// Load a FluidAudio engine (Parakeet, Nemotron or Cohere Nano) under the coordinator's rules.
     ///
     /// ONE PATH FOR BOTH (#558). It was Parakeet's alone, and every line of it answers an
@@ -2000,7 +2031,7 @@ private extension DictationCoordinator {
 
             self.whisperKit = nil
             self.currentModelName = modelName
-            self.clearAbandonedModel(ifMatches: modelName)
+            self.modelWasPublished(modelName)
 
             transcriptionService.prepare(engine: engine, modelIdentifier: modelName)
 
@@ -2041,7 +2072,13 @@ private extension DictationCoordinator {
 extension DictationCoordinator {
     func applyIdleTimeoutChangeToEngine() { audioEngine.applyIdleTimeoutChange() }
 
+    var usesBluetoothInput: Bool { audioEngine.usesBluetoothInput }
+
     func releaseWarmEngine(reason: String) { audioEngine.releaseWarmState(reason: reason) }
+
+    func leaveBluetoothInput(after event: String, forVoiceNote: Bool) {
+        audioEngine.leaveBluetoothInput(after: event, forVoiceNote: forVoiceNote)
+    }
 
     /// The tail of `updateStatus`: tell the keyboard, then, when the dictation is over
     /// (failed, cancelled, dismissed), release the engine if the timeout is Immediately.

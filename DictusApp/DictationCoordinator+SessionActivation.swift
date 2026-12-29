@@ -31,6 +31,14 @@ extension DictationCoordinator {
         }
     }
 
+    /// Permission denial can skip the activation helper. Clear the owning start's hold
+    /// before publishing failure, or the host return can miss the failure notification.
+    func endMicrophonePreparation() {
+        guard preparingMicrophoneFor == dictationGeneration else { return }
+        isRecoveringAudioSession = false
+        preparingMicrophoneFor = nil
+    }
+
     /// `startDictation`'s own activation, which also says whether a cold start will have to
     /// recover its session (#853).
     ///
@@ -39,11 +47,16 @@ extension DictationCoordinator {
     /// 250 ms ceiling lands in between (measured: `via=ceiling` before the retry's own
     /// activation line), so this first refusal is all it has to go on. A warm engine never
     /// recovers: its running engine means the session is up.
-    func activateSessionAtStart(engine: UnifiedAudioEngine) -> Result<Void, Error> {
-        let activation = Result { try engine.configureAudioSession() }
+    func activateSessionAtStart(engine: UnifiedAudioEngine, microphone: AudioInputPreference) -> Result<Void, Error> {
+        let activation = Result { try engine.configureAudioSession(for: .dictation, microphone: microphone) }
+        // A Bluetooth microphone takes longer to come up than the host return's ceiling, so
+        // that start holds the foreground like a recovering one (#1287). The setting and not
+        // `usesBluetoothInput`: a start parked while inactive has not switched yet.
         isRecoveringAudioSession = !engine.isEngineRunning
-            && ForegroundAudioRecoveryPolicy.sessionNeedsRecovery(
-                after: activation, mediaServicesLost: engine.mediaServicesLost)
+            && (microphone == .bluetooth
+                || ForegroundAudioRecoveryPolicy.sessionNeedsRecovery(
+                    after: activation, mediaServicesLost: engine.mediaServicesLost,
+                    preferredInputPending: engine.preferredInputPending))
         return activation
     }
 
@@ -70,22 +83,31 @@ extension DictationCoordinator {
         after firstActivation: Result<Void, Error>,
         engine: UnifiedAudioEngine,
         session: Int,
-        origin: DictationOrigin
+        origin: DictationOrigin,
+        microphone: AudioInputPreference
     ) async throws -> Bool {
         // Whatever happens below, the recovery is over when this returns (#853). Cleared
         // before the caller's catch reports a failure, and on an abandoned start too.
-        defer { isRecoveringAudioSession = false }
+        var prepared = false
+        defer {
+            if preparingMicrophoneFor == session {
+                isRecoveringAudioSession = false
+                if !prepared && engine.sessionConfigured && !engine.isEngineRunning && !engine.isRecording {
+                    engine.deactivateSession()
+                }
+            }
+        }
 
         // The cold start's own abandonment check, moved in here so the coordinator's class
         // body stays inside its #146 length budget.
         guard mayReport(session, "cold start") else { return false }
 
-        // Sampled before the run, on the same two inputs its first decision reads with no
-        // await in between: this is whether the run will do anything but return at once.
-        // Re-read rather than trusted from `activateSessionAtStart`, since a loss can have
-        // been posted during the microphone-permission await.
-        let needsRecovery = ForegroundAudioRecoveryPolicy.sessionNeedsRecovery(
-            after: firstActivation, mediaServicesLost: engine.mediaServicesLost)
+        // A route change can finish during the permission await or begin after activation.
+        // Keep the hold through the final foreground check even once the port is ready.
+        let needsRecovery = isRecoveringAudioSession || engine.usesBluetoothInput
+            || ForegroundAudioRecoveryPolicy.sessionNeedsRecovery(
+                after: firstActivation, mediaServicesLost: engine.mediaServicesLost,
+                preferredInputPending: engine.preferredInputPending)
         isRecoveringAudioSession = needsRecovery
         // A recovering start can wait seconds for the audio server, and with a host that has no
         // return scheme the user swipes back during that wait (#899). Without an assertion iOS
@@ -95,7 +117,7 @@ extension DictationCoordinator {
         if needsRecovery { beginColdStartAssertion() }
 
         let run = AudioSessionActivationRun(
-            activate: { try engine.configureAudioSession() },
+            activate: { try engine.configureAudioSession(for: .dictation, microphone: microphone) },
             mediaServicesLost: { engine.mediaServicesLost },
             mediaServicesResetCount: { engine.mediaServicesResetCount },
             sleep: { await self.sleepUnlessCancelled(milliseconds: $0) },
@@ -117,6 +139,8 @@ extension DictationCoordinator {
             log: { self.logActivation($0, $1) }
         )
         guard try await run.run(after: firstActivation) else { return false }
+        let input = await engine.waitForRequestedInput()
+        guard input != .cancelled, !Task.isCancelled, mayReport(session, "microphone wait") else { return false }
 
         // The reset can land after DictusApp has left the foreground: a manual swipe during
         // the wait, or a host return that was not held (#853). iOS then refuses
@@ -128,6 +152,17 @@ extension DictationCoordinator {
             logActivation("engineStartSkipped", "appState=\(appState.rawValue) reason=recoveredOutsideForeground")
             throw ColdStartOutsideForegroundError(appState: appState.rawValue)
         }
+        func ownsSession() -> Bool {
+            preparingMicrophoneFor == session
+        }
+        guard try await engine.prepareInputAfterWait(input, microphone: microphone, ownsSession: ownsSession),
+              ownsSession(), !Task.isCancelled, dictationGeneration == session else { return false }
+        // The user can swipe back while the standby route settles.
+        let finalState = UIApplication.shared.applicationState.sceneMarker
+        guard ForegroundAudioRecoveryPolicy.mayStartEngine(afterRecovery: needsRecovery, appState: finalState) else {
+            throw ColdStartOutsideForegroundError(appState: finalState.rawValue)
+        }
+        prepared = true
         return true
     }
 

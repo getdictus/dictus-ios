@@ -48,8 +48,8 @@ struct DictationStatsShareImage: View {
 
             Spacer()
 
-            Text("Voice dictation that stays on your iPhone",
-                 comment: "Dictation stats share image (#728): the tagline at the bottom.")
+            Text("Voice dictation that stays on your \(DeviceNoun.current)",
+                 comment: "Dictation stats share image (#728): the tagline at the bottom. The argument is « iPhone » or « iPad ».")
                 .font(.system(size: 15, weight: .medium))
                 .foregroundColor(.white.opacity(0.65))
             Text(verbatim: "getdictus.com")

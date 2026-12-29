@@ -39,12 +39,12 @@ public struct KeyTargetTouch {
     }
 }
 
-/// Tells a load that finished in time from one the switch overtook.
+/// Tells a load that finished in time from one a newer request overtook.
 ///
-/// The keyboard builds a language's prior off the main thread. If the switch goes off (or
-/// the request is replaced) before that load completes, its completion must neither install a
-/// picker nor keep the dictionary mapped. Each request takes a ticket; turning the feature
-/// off, or a newer request, makes every earlier ticket stale. Main thread only.
+/// The keyboard builds a language's prior off the main thread. If the request is replaced
+/// (the language changed) before that load completes, its completion must not install a
+/// picker. Each request takes a ticket; a newer request makes every earlier ticket stale.
+/// Main thread only.
 public struct KeyTargetLoadGate {
     private var generation = 0
 
@@ -54,11 +54,6 @@ public struct KeyTargetLoadGate {
     public mutating func begin() -> Int {
         generation += 1
         return generation
-    }
-
-    /// The feature went off: every outstanding ticket is stale.
-    public mutating func cancel() {
-        generation += 1
     }
 
     /// Whether a load started with `ticket` may still complete.

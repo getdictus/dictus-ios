@@ -27,7 +27,9 @@ import Foundation
 /// Never: the article ("un", "une", "one") or a scale word alone ("Mille excuses", "a
 /// hundred"), an ordinal outside a date ("premier ministre"), or an idiom of
 /// `SpokenNumberLexicon.idioms` ("cent fois"). "deux ou trois choses" stays: each number is
-/// small, simple and followed by nothing that counts.
+/// small, simple and followed by nothing that counts. Nor a span that touches a digit run
+/// ("5 cent 6 euros", "2 millions", #1221): the engine wrote that number half in digits, and
+/// it stays as written. Only the day of an English date may touch its digit year.
 ///
 /// Dates, times, decimals, percents and phone numbers are the small rules of
 /// `SpokenNumberRules`, each with its own trigger.
@@ -35,8 +37,8 @@ import Foundation
 /// ### Where it runs
 ///
 /// In DictusApp, on the transcript, right after the custom vocabulary and before the hand-off
-/// and the polish (`DictationTranscript.withSpokenNumbers`), only while the Experiments switch
-/// is on (`KeyboardFeatureSettings.isSpokenNumbersToDigitsEffective`).
+/// and the polish (`DictationTranscript.withSpokenNumbers`), for every dictation on every build:
+/// its Experiments switch was removed on 2026-12-21 (Pierre).
 public enum SpokenNumbers {
 
     /// The languages the pass knows. Any other leaves the text unchanged.
@@ -57,17 +59,36 @@ public enum SpokenNumbers {
 
     /// `text` with its spoken numbers written in digits, or `text` itself when the language
     /// is not French or English or nothing converts.
-    public static func converted(_ text: String, languageCode: String?) -> String {
-        guard let language = Language(code: languageCode) else { return text }
-        return converted(text, language: language)
+    ///
+    /// - Parameter protecting: UTF-8 ranges of `text` to copy as written, in ascending order:
+    ///   what the custom vocabulary wrote (`VocabularyReplacer.Outcome.writtenRanges`).
+    public static func converted(_ text: String, languageCode: String?, protecting: [Range<Int>] = []) -> String {
+        outcome(text, languageCode: languageCode, protecting: protecting).text
     }
 
-    public static func converted(_ text: String, language: Language) -> String {
-        let sentence = SpokenNumberSentence(text)
-        guard !sentence.words.isEmpty else { return text }
-        let rules = SpokenNumberRules(sentence: sentence, lexicon: .lexicon(for: language), isFrench: language == .french)
-        let output = rules.rewritten()
-        return output
+    public static func converted(_ text: String, language: Language, protecting: [Range<Int>] = []) -> String {
+        outcome(text, language: language, protecting: protecting).text
+    }
+
+    /// The converted text, and where the ranges of `protecting` are in it, symbols included:
+    /// digits are shorter than words, so every offset after a number moves (#1376).
+    static func outcome(_ text: String, languageCode: String?,
+                        protecting: [Range<Int>]) -> (text: String, protected: [Range<Int>]) {
+        guard let language = Language(code: languageCode) else { return (text, protecting) }
+        return outcome(text, language: language, protecting: protecting)
+    }
+
+    private static func outcome(_ text: String, language: Language,
+                                protecting: [Range<Int>]) -> (text: String, protected: [Range<Int>]) {
+        let sentence = SpokenNumberSentence(text, protecting: protecting)
+        guard !sentence.words.isEmpty else { return (text, protecting) }
+        let rewritten = SpokenNumberRules(sentence: sentence, lexicon: .lexicon(for: language), isFrench: language == .french)
+            .rewritten()
+        let protected = protecting.map { range in
+            let shift = rewritten.shifts.last { $0.end <= range.lowerBound }?.shift ?? 0
+            return (range.lowerBound + shift)..<(range.upperBound + shift)
+        }
+        return (rewritten.text, protected)
     }
 }
 
@@ -78,10 +99,14 @@ struct SpokenNumberSentence {
     struct Word {
         /// As written.
         let text: String
-        /// Lowercased, for the lexicon.
+        /// Lowercased, for the lexicon. Empty for a protected word: no lexicon holds the
+        /// empty string, so no rule can read the word as a number, take it into a span or
+        /// rewrite it.
         let key: String
         /// The characters between the previous word (or the start) and this one.
         let gapBefore: String
+
+        var isProtected: Bool { key.isEmpty }
     }
 
     let words: [Word]
@@ -90,22 +115,39 @@ struct SpokenNumberSentence {
 
     /// A word is a run of letters, or a run of digits, or one of the symbols a unit can be
     /// written with (€, $, %, °). Everything else is separator.
-    init(_ text: String) {
+    ///
+    /// - Parameters:
+    ///   - protecting: UTF-8 ranges of `text`, ascending; a word touching one is protected.
+    ///   - keepsSpansWhole: makes each range one protected word, its symbols and spaces
+    ///     included ("@alice"), instead of protecting the words in it.
+    init(_ text: String, protecting: [Range<Int>] = [], keepsSpansWhole: Bool = false) {
         var words: [Word] = []
         var gap = ""
         var current = ""
         var currentKind: Kind?
+        var remaining = protecting[...]
+        /// The UTF-8 offset of the end of `current`.
+        var offset = 0
 
         func flush() {
             guard !current.isEmpty else { return }
-            words.append(Word(text: current, key: current.lowercased(), gapBefore: gap))
+            let start = offset - current.utf8.count
+            while let first = remaining.first, first.upperBound <= start { remaining.removeFirst() }
+            let isProtected = remaining.first.map { $0.lowerBound < offset } ?? false
+            words.append(Word(text: current, key: isProtected ? "" : current.lowercased(), gapBefore: gap))
             gap = ""
             current = ""
             currentKind = nil
         }
 
+        var spans = keepsSpansWhole ? protecting[...] : []
         for character in text {
-            let kind = Kind(character)
+            while let span = spans.first, span.upperBound <= offset {
+                flush()
+                spans.removeFirst()
+            }
+            let isInSpan = spans.first.map { $0.contains(offset) } ?? false
+            let kind = isInSpan ? .span : Kind(character)
             if let kind, kind == currentKind, kind != .symbol {
                 current.append(character)
             } else if let kind {
@@ -116,6 +158,7 @@ struct SpokenNumberSentence {
                 flush()
                 gap.append(character)
             }
+            offset += character.utf8.count
         }
         flush()
         self.words = words
@@ -126,6 +169,8 @@ struct SpokenNumberSentence {
         case letters
         case digits
         case symbol
+        /// A whole protected range.
+        case span
 
         init?(_ character: Character) {
             if character.isLetter {

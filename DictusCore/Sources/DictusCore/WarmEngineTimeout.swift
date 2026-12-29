@@ -53,6 +53,11 @@ public enum WarmEngineTimeoutOption: String, CaseIterable, Sendable {
     public var idleTimerInterval: TimeInterval? {
         self == .immediately ? Self.defaultOption.interval : interval
     }
+
+    /// Returning from HFP replaces the engine a voice note still needs for background execution.
+    public func shouldWarmUp(forVoiceNote: Bool) -> Bool {
+        forVoiceNote || self != .immediately
+    }
 }
 
 /// The warm engine's idle window, from one place (#620 decision 4).

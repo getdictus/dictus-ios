@@ -201,7 +201,7 @@ public struct AccentChoice: Equatable, Hashable, Sendable {
         self.palette = palette
     }
 
-    /// Today's blue, as shipped: what every install draws with the Pro palette switch off.
+    /// Today's blue, as shipped: what every install draws without Pro.
     public static let shippedBlue = AccentChoice(palette: .blue)
 
     /// The tokens of this choice in `appearance`.

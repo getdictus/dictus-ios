@@ -18,6 +18,11 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     /// KeyboardViewController.deinit; the singleton makes the leak benign.
     private let suggestionState = SuggestionState.shared
 
+    /// This controller's own `hasFullAccess`, for its toolbar's banner and its paste
+    /// offer (#1301): never another instance's, whatever `KeyboardState.controller` points
+    /// at. Lazy because `hasFullAccess` is not readable from a stored property's default.
+    private lazy var fullAccess = KeyboardFullAccess(controllerID: controllerID, isGranted: hasFullAccess)
+
     /// The giellakbd-ios UICollectionView keyboard, added as a direct UIKit subview.
     /// WHY not wrapped in UIViewRepresentable: SwiftUI recreates representable views
     /// on state changes, which would destroy/rebuild the UICollectionView and lose
@@ -90,6 +95,14 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     /// extension is brought back to foreground after a URL scheme app switch. The system
     /// keyboard row (globe, mic) bleeds through and the recording overlay gets compressed.
     private var heightConstraint: NSLayoutConstraint?
+
+    /// Explicit height constraint on `giellaKeyboard`, kept in sync with `heightConstraint`
+    /// when an iPad keyboard's laid-out width crosses `PadKeyboardPose.floatingWidthLimit` (#1310).
+    private var keyboardGridHeightConstraint: NSLayoutConstraint?
+
+    /// Last laid-out floating state reconciled on iPad (`true` = width < 500 pt, `false` = docked).
+    /// Nil before the first non-zero width on iPad; never read or written on iPhone.
+    private var lastReconciledPadFloating: Bool?
 
     /// Height constraint for the SwiftUI hosting view (toolbar + recording overlay).
     /// Changes from toolbarHeight (52pt) to full height when recording overlay is active.
@@ -167,8 +180,15 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     /// rather than one that is observed.
     private var didCountIntoLiveCensus = false
 
+    /// Ghost-overlay probes (build 77): when `viewDidLoad` ran, and whether this instance
+    /// has written its first-render line. Written once; the first-layout line rides on
+    /// `isFirstLayoutPass`.
+    private var viewDidLoadAt: CFTimeInterval = 0
+    private var didLogFirstRootRender = false
+
     override func viewDidLoad() {
         super.viewDidLoad()
+        viewDidLoadAt = CACurrentMediaTime()
         PersistentLog.source = "KBD"
         // #23. The swizzle is installed before `main` by a load-time constructor. This is
         // a retry for the case where the private class was not yet loaded then, and it
@@ -251,9 +271,11 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         // the View struct creates a strong ref cycle through UIHostingController that
         // prevents stale controllers from deiniting across app-switches (#134).
         // The view accesses the controller through KeyboardState.shared.controller
-        // (weak), which is set in viewWillAppear below.
+        // (weak), which is set in viewWillAppear below. Full Access is the exception
+        // (#1301): that reference may point at another instance, or at none.
         let rootView = KeyboardRootView(
             controllerID: controllerID,
+            fullAccess: fullAccess,
             suggestionState: suggestionState,
             bridge: keyBridge,
             onLanguageChanged: { [weak self] newLang in
@@ -261,6 +283,11 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
             },
             onLayoutChanged: { [weak self] layout, language in
                 self?.handleLayoutChange(layout, for: language)
+            },
+            onFirstRender: { [weak self] presented in
+                guard let self, !self.didLogFirstRootRender else { return }
+                self.didLogFirstRootRender = true
+                self.logFirstFrame("firstRootRender", mode: presented, showsOverlay: presented == .recording)
             }
         )
         let hosting = UIHostingController(rootView: rootView)
@@ -324,6 +351,7 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         let keyGridHeight = computeKeyboardHeight() - toolbarHeight
         let keyboardHeight = keyboard.heightAnchor.constraint(equalToConstant: keyGridHeight)
         keyboardHeight.priority = UILayoutPriority(999)
+        self.keyboardGridHeightConstraint = keyboardHeight
 
         // #92 fix: bottom-anchor the content stack inside kbInputView (matches
         // upstream giellakbd-ios). Combined with kbInputView.backgroundColor =
@@ -484,6 +512,7 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         // has to be in place first. Nothing in the registration path reads it, so the
         // swap is an ordering change and not a behavioural one.
         KeyboardState.shared.controller = self
+        fullAccess.refresh(hasFullAccess)
         KeyboardState.shared.registerControllerAppearance(controllerID: controllerID)
         hasAppeared = true
         isAttached = true
@@ -746,6 +775,13 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         super.viewDidLayoutSubviews()
         if isFirstLayoutPass {
             isFirstLayoutPass = false
+            // What the UIKit layer shows at this instance's first layout: the overlay
+            // needs the hosting visible, the area in `.recording` and this instance its
+            // owner (the guard in `handleDictationStatusChange`).
+            let mode = KeyboardState.shared.areaMode
+            let showsOverlay = mode == .recording && hostingController?.view.isHidden == false
+                && KeyboardState.shared.activeControllerID == controllerID
+            logFirstFrame("firstLayout", mode: mode, showsOverlay: showsOverlay)
             // Defer constraint installation to the next runloop turn so we
             // don't mutate constraints inside iOS's own layout pass. Upstream
             // comment: "If this is removed, iPhone 5s glitches before finding
@@ -754,6 +790,24 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
                 self?.installInputViewHeightConstraint()
             }
         }
+        reconcileIPadFloatingWidthIfNeeded()
+    }
+
+    /// Ghost overlay (build 77): the recording overlay seen for a few milliseconds on an
+    /// opening keyboard, with every logged status idle. One line per instance at its first
+    /// SwiftUI render and its first layout, so the next capture says whether this process
+    /// could have drawn it. State only, nothing from the field.
+    private func logFirstFrame(_ action: String, mode: KeyboardAreaMode, showsOverlay: Bool) {
+        let state = KeyboardState.shared
+        let hosting = hostingController.map { ObjectIdentifier($0).debugDescription } ?? "nil"
+        let storedStatus = AppGroup.defaults.string(forKey: SharedKeys.dictationStatus) ?? "nil"
+        let sinceLoadMs = Int((CACurrentMediaTime() - viewDidLoadAt) * 1000)
+        PersistentLog.log(.diagnosticProbe(
+            component: "KeyboardViewController",
+            instanceID: controllerID,
+            action: action,
+            details: "controllerID=\(controllerID) hosting=\(hosting) status=\(state.dictationStatus.rawValue) storedStatus=\(storedStatus) mode=\(mode.rawValue) areaMode=\(state.areaMode.rawValue) showsOverlay=\(showsOverlay) live=\(KeyboardLifecycleProbe.liveCount) sinceLoadMs=\(sinceLoadMs)"
+        ))
     }
 
     /// Installs the 999-priority height constraint on kbInputView. Called once
@@ -764,6 +818,15 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
     private func installInputViewHeightConstraint() {
         guard heightConstraint == nil, let kbInputView = inputView else { return }
         let height = computeKeyboardHeight()
+        let gridHeight = height - toolbarHeight
+        if let gridConstraint = keyboardGridHeightConstraint, abs(gridConstraint.constant - gridHeight) > 0.01 {
+            gridConstraint.constant = gridHeight
+        }
+        if KeyboardState.shared.areaMode != .keys,
+           let hostingConstraint = hostingHeightConstraint,
+           abs(hostingConstraint.constant - height) > 0.01 {
+            hostingConstraint.constant = height
+        }
         let constraint = kbInputView.heightAnchor.constraint(equalToConstant: height)
         constraint.priority = UILayoutPriority(999)
         constraint.isActive = true
@@ -1063,10 +1126,15 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
         // cells shrink instead of the grid growing — is unreachable for the same reason since
         // #336: `drawsDigitRow` is false on any iPad, so this passes nil there and the provider
         // early-returns the height it has always returned.
+        let laidOutWidth: CGFloat? = {
+            let width = inputView?.bounds.width ?? 0
+            return width > 0 ? width : nil
+        }()
         let keyGridHeight = KeyboardHeightProvider.height(
             for: deviceContext,
             traitCollection: traitCollection,
-            rowCount: KeyboardLayouts.drawsDigitRow ? 5 : nil
+            rowCount: KeyboardLayouts.drawsDigitRow ? 5 : nil,
+            keyboardWidth: laidOutWidth
         )
         // bottomPadding was previously 8pt but had no real effect — keyboard view's
         // bottomAnchor is pinned to kbInputView.bottomAnchor, so the extra height got
@@ -1572,6 +1640,7 @@ class KeyboardViewController: UIInputViewController { // swiftlint:disable:this 
             let keyGridHeight = computeKeyboardHeight() - toolbarHeight
             let keyboardHeight = keyboard.heightAnchor.constraint(equalToConstant: keyGridHeight)
             keyboardHeight.priority = UILayoutPriority(999)
+            self.keyboardGridHeightConstraint = keyboardHeight
             let newHostingBottomIdle = hostingView.bottomAnchor.constraint(equalTo: keyboard.topAnchor)
             NSLayoutConstraint.activate([
                 keyboard.bottomAnchor.constraint(equalTo: kbInputView.bottomAnchor),
@@ -1805,5 +1874,51 @@ extension KeyboardViewController {
     /// The first 8 characters of a document identifier, enough to tell fields apart in a log.
     private static func shortDocument(_ document: String?) -> String {
         document.map { String($0.prefix(8)) } ?? "nil"
+    }
+}
+
+// MARK: - iPad floating-width height reconciliation (#1310)
+
+extension KeyboardViewController {
+
+    /// Reconciles `keyboardGridHeightConstraint` and `heightConstraint` on iPad when a
+    /// laid-out width crosses `PadKeyboardPose.floatingWidthLimit` (500 pt), or becomes
+    /// available after initial sizing (`viewDidLoad` sees width 0).
+    ///
+    /// Dispatched async to avoid mutating constraints synchronously inside
+    /// `viewDidLayoutSubviews` (#202), and gated on `DeviceContext.isHardwareIPadDevice` so
+    /// iPhones never run it.
+    fileprivate func reconcileIPadFloatingWidthIfNeeded() {
+        guard DeviceContext.isHardwareIPadDevice else { return }
+        let width = inputView?.bounds.width ?? 0
+        guard width > 0 else { return }
+        let isFloating = PadGridHeight.isFloatingWidth(width)
+        guard lastReconciledPadFloating != isFloating else { return }
+        lastReconciledPadFloating = isFloating
+        DispatchQueue.main.async { [weak self] in
+            self?.applyReconciledIPadHeight(isFloating: isFloating, width: width)
+        }
+    }
+
+    private func applyReconciledIPadHeight(isFloating: Bool, width: CGFloat) {
+        guard let kbInputView = inputView, heightConstraint != nil else { return }
+        let newTotal = computeKeyboardHeight()
+        let newGrid = newTotal - toolbarHeight
+        let oldTotal = heightConstraint?.constant ?? -1
+        let oldGrid = keyboardGridHeightConstraint?.constant ?? -1
+        guard abs(newTotal - oldTotal) > 0.01 || abs(newGrid - oldGrid) > 0.01 else { return }
+        keyboardGridHeightConstraint?.constant = newGrid
+        heightConstraint?.constant = newTotal
+        if KeyboardState.shared.areaMode != .keys {
+            hostingHeightConstraint?.constant = newTotal
+        }
+        PersistentLog.log(.diagnosticProbe(
+            component: "KeyboardViewController",
+            instanceID: controllerID,
+            action: "padHeightWidthReconciled",
+            details: "floating=\(isFloating) width=\(Int(width)) oldGrid=\(oldGrid) newGrid=\(newGrid) oldTotal=\(oldTotal) newTotal=\(newTotal)"
+        ))
+        kbInputView.setNeedsLayout()
+        kbInputView.layoutIfNeeded()
     }
 }

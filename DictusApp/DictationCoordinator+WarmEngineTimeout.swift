@@ -5,10 +5,33 @@
 // the same reason `DictationCoordinator+SessionActivation.swift` exists. The timer itself
 // lives in `UnifiedAudioEngine`; what lives here is the part only the coordinator can
 // judge, whether a dictation or a voice note still needs the engine.
-import Foundation
+import UIKit
 import DictusCore
 
+enum WarmEngineAction: Equatable {
+    case keep, restoreStandby(forVoiceNote: Bool), release
+
+    static func afterDictation(
+        immediate: Bool, voiceNotesRunning: Bool, foreground: Bool,
+        usesBluetoothInput: Bool = false, preparingMicrophone: Bool = false
+    ) -> Self {
+        guard !preparingMicrophone else { return .keep }
+        if voiceNotesRunning {
+            return foreground || usesBluetoothInput ? .restoreStandby(forVoiceNote: true) : .keep
+        }
+        if usesBluetoothInput && !foreground { return .release }
+        return immediate ? .release : .restoreStandby(forVoiceNote: false)
+    }
+}
+
 extension DictationCoordinator {
+
+    /// A dropped start may exit without publishing a status. Never clear a newer start.
+    func finishMicrophonePreparation(_ session: Int) {
+        guard preparingMicrophoneFor == session else { return }
+        preparingMicrophoneFor = nil
+        if session == dictationGeneration { releaseWarmStateIfImmediate(after: "startDropped") }
+    }
 
     /// The user changed the inactivity timeout in Settings: the warm engine takes the
     /// new window now rather than at its next dictation.
@@ -27,14 +50,21 @@ extension DictationCoordinator {
     /// that, and from the keyboard the warm engine is what keeps Dictus running in
     /// the background while they do (`WarmEngineTimeoutOption.idleTimerInterval`).
     ///
-    /// It waits for all three to be over, so the end of one never cuts another: a
-    /// dictation finishing while a voice note transcribes leaves the release to the
-    /// note's queue (#620). Recording always wins, again, inside `releaseWarmState`.
+    /// Restore standby in front or release HFP in the background once the hand-off ends.
     func releaseWarmStateIfImmediate(after event: String) {
-        guard WarmEngineTimeout.option() == .immediately,
-              !DictationSessionLivenessPolicy.isActive(status),
-              polishHandoffSession == nil,
-              !VoiceNoteProcessor.shared.isRunning else { return }
-        releaseWarmEngine(reason: "immediately-\(event)")
+        guard !DictationSessionLivenessPolicy.isActive(status), polishHandoffSession == nil else { return }
+        switch WarmEngineAction.afterDictation(
+            immediate: WarmEngineTimeout.option() == .immediately,
+            voiceNotesRunning: VoiceNoteProcessor.shared.isRunning,
+            foreground: UIApplication.shared.applicationState == .active,
+            usesBluetoothInput: usesBluetoothInput,
+            preparingMicrophone: preparingMicrophoneFor == dictationGeneration
+        ) {
+        case .keep: return
+        case .restoreStandby(let forVoiceNote): leaveBluetoothInput(after: event, forVoiceNote: forVoiceNote)
+        case .release:
+            let reason = usesBluetoothInput ? "bluetoothInput" : "immediately"
+            releaseWarmEngine(reason: "\(reason)-\(event)")
+        }
     }
 }

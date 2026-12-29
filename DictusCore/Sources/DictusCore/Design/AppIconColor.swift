@@ -92,24 +92,18 @@ public enum AppIconColor: String, CaseIterable, Sendable {
 
     /// The alternate icon the Home Screen should show, `nil` for the primary icon.
     ///
-    /// A pastel is shown only while every condition holds: a test build (the switches have
-    /// no screen on the App Store), the Pro palette switch on, Pro active, and a pastel
-    /// chosen. Any other state reads the primary icon, so turning the switch off brings
-    /// Dictus blue back, and the stored choice returns when the switch is turned on again.
+    /// A pastel is shown while Pro is active and a pastel is chosen, on every build (the
+    /// « Couleurs d'accent Pro » switch that gated it in test builds was removed on
+    /// 2026-12-18). Without Pro the primary icon is read, and the stored choice returns
+    /// with Pro.
     ///
-    /// `store` and `isPro` are autoclosures, as in `AccentSettings.effective`: the App Store
-    /// case touches neither.
+    /// `store` is an autoclosure, as in `AccentSettings.effective`: without Pro it is not read.
     public static func alternateIconName(
         store: @autoclosure () -> UserDefaults,
-        channel: BuildChannel,
-        isPro: @autoclosure () -> Bool
+        isPro: Bool
     ) -> String? {
-        guard AccentSettings.areSwitchesAvailable(on: channel) else { return nil }
-        let defaults = store()
-        let proSwitch = defaults.object(forKey: AccentSettings.Keys.proPaletteSwitch) as? Bool
-            ?? AccentSettings.Defaults.proPaletteSwitch
-        guard proSwitch, isPro() else { return nil }
-        return stored(in: defaults).alternateIconName
+        guard isPro else { return nil }
+        return stored(in: store()).alternateIconName
     }
 
     // MARK: - Keeping the Home Screen in step
@@ -133,9 +127,8 @@ public enum AppIconColor: String, CaseIterable, Sendable {
     /// a purchase, an expiry, the debug override.
     ///
     /// Pro ending while a pastel is shown brings the primary icon back once; Pro coming
-    /// back restores the stored pastel, which the reset leaves untouched, as the Pro
-    /// palette switch does. Already on the right icon, nothing is asked, so a launch
-    /// shows no alert.
+    /// back restores the stored pastel, which the reset leaves untouched. Already on the
+    /// right icon, nothing is asked, so a launch shows no alert.
     ///
     /// - Parameter entitlementsResolved: `ProStatusManager.hasResolvedEntitlements`.
     ///   Before StoreKit's first scan of the launch the paid half is the App Group's
@@ -145,13 +138,12 @@ public enum AppIconColor: String, CaseIterable, Sendable {
         shown: String?,
         entitlementsResolved: Bool,
         store: @autoclosure () -> UserDefaults,
-        channel: BuildChannel,
         isPro: @autoclosure () -> Bool
     ) -> IconChange {
         guard entitlementsResolved else { return .keep }
         return change(
             shown: shown,
-            wanted: alternateIconName(store: store(), channel: channel, isPro: isPro())
+            wanted: alternateIconName(store: store(), isPro: isPro())
         )
     }
 }

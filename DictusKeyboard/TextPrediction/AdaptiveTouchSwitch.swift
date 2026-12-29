@@ -7,16 +7,13 @@ import DictusCore
 import Foundation
 
 /// Whether the keyboard learns where this user lands on each key and the spatial decoder
-/// reads the taps with those centres: the Experiments page's "Adaptive touch" switch
-/// (`SharedKeys.keyboardAdaptiveTouch`) as it acts,
-/// `KeyboardFeatureSettings.isAdaptiveTouchEffective` — off by default, the user's choice
-/// on every build, and only with spatial autocorrect acting too. Read at each keyboard
-/// appearance with spatial autocorrect (`DictusKeyboardBridge.refreshExperiments`), never
-/// per tap.
+/// reads the taps with those centres: `KeyboardFeatureSettings.isAdaptiveTouchEffective`,
+/// on for everyone with no switch since it left the Experiments menu (Pierre, 2026-12-18),
+/// and only with spatial autocorrect acting too. Read at each keyboard appearance with
+/// spatial autocorrect (`DictusKeyboardBridge.refreshExperiments`), never per tap.
 ///
-/// The Debug app's launch argument `-DictusDebugAdaptiveTouch YES` (or `NO`) writes the same
-/// switch; `-DictusDebugAdaptiveTouchReset YES` and the Experiments page's reset forget what
-/// was learned (`AdaptiveTouchStore.requestReset`).
+/// The Debug app's launch argument `-DictusDebugAdaptiveTouchReset YES` and the Keyboard
+/// page's « Reset adaptive touch » forget what was learned (`AdaptiveTouchStore.requestReset`).
 enum AdaptiveTouchSwitch {
     /// Main thread only: refreshed by the bridge, read by its keystroke handlers.
     static let runtime = AdaptiveTouchRuntime {

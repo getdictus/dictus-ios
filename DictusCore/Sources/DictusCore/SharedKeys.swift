@@ -19,7 +19,7 @@ public enum SharedKeys {
     /// "ready" = active model is loaded in RAM and `transcribe()` calls will succeed.
     /// The keyboard reads this to refuse mic taps during load (issue #144).
     public static let modelLoadState = "dictus.modelLoadState"
-    /// `[modelIdentifier: installIdentity]` — which models have run an inference in THIS
+    /// `[modelIdentifier: installIdentity]` — which models have been loaded in THIS
     /// installation of Dictus (issue #542).
     ///
     /// The three keys above all describe the model FILE, and a downloaded file whose Core
@@ -65,14 +65,6 @@ public enum SharedKeys {
 
     /// Bool, default false: the space bar reads where the finger landed on each key (#1011).
     public static let keyboardSpatialAutocorrect = "dictus.keyboard.spatialAutocorrect"
-    /// Bool, default false: personal key centres for the spatial decoder (#1014). Has an
-    /// effect only with `keyboardSpatialAutocorrect` on — see
-    /// `KeyboardFeatureSettings.isAdaptiveTouchEffective`.
-    public static let keyboardAdaptiveTouch = "dictus.keyboard.adaptiveTouch"
-    /// Bool, default false: the « Clavier iPad » Debug switch, Apple's iPad keyboard on an
-    /// iPad (#1178, `PadKeyboardGeometry`). Read on iPad hardware only, in Debug builds only:
-    /// off in Release whatever is stored. See `KeyboardFeatureSettings.isIPadLayoutEffective`.
-    public static let keyboardIPadLayout = "dictus.keyboard.iPadLayout"
     /// Bool, default false: the keyboard also corrects its partner language (#1015).
     public static let keyboardBilingualAutocorrect = "dictus.keyboard.bilingualAutocorrect"
     /// String, a `SupportedLanguage` raw value: the second language the bilingual check
@@ -111,26 +103,14 @@ public enum SharedKeys {
     /// from the word pairs, and `wont` written `won't` (#1104). See
     /// `KeyboardFeatureSettings.isEnglishContractionsEffective`.
     public static let keyboardEnglishContractions = "dictus.keyboard.englishContractions"
-    /// Bool, default false: numbers dictated in words are written in digits (#1068), see
-    /// `SpokenNumbers`. On the Experiments page although it is a dictation feature, read by
-    /// DictusApp only: the app is where the transcript is made.
-    public static let dictationSpokenNumbersToDigits = "dictus.dictation.spokenNumbersToDigits"
     /// Bool, default false: in French, everyday slang the list lacks (`kiffe`, `chelou`) is
     /// kept, and an unknown word of five letters or more is not replaced by a far-fetched
     /// correction, `kiffe` → `livre` (#1078). See `KeyboardFeatureSettings.isFrenchEverydayWordsEffective`.
     public static let keyboardFrenchEverydayWords = "dictus.keyboard.frenchEverydayWords"
-    /// Bool, default false: the next word may correct the word before it, in French (#980):
-    /// `une machine a laver` -> `à laver`, `il ma dit` -> `m'a dit`. See
-    /// `KeyboardFeatureSettings.isRetroactiveCorrectionEffective`.
-    public static let keyboardRetroactiveCorrection = "dictus.keyboard.retroactiveCorrection"
-    /// Bool, default false: while the space bar is a trackpad, only the finger that started it
-    /// moves the cursor or ends it; any other finger is ignored (#950). See
-    /// `KeyboardFeatureSettings.isTrackpadOwnFingerEffective`.
-    public static let keyboardTrackpadOwnFinger = "dictus.keyboard.trackpadOwnFinger"
-    /// Bool, default false: fingers that land on letters in the same frame each type their
-    /// letter; off, only the last one does (#1089). See
-    /// `KeyboardFeatureSettings.isSimultaneousTapsEffective`.
-    public static let keyboardSimultaneousTaps = "dictus.keyboard.simultaneousTaps"
+    /// Bool, default false: the space-bar trackpad reads the finger's speed from its moves
+    /// alone and keeps a drag along a line on that line, to go as far as Apple's (#1279). See
+    /// `KeyboardFeatureSettings.isTrackpadApplePaceEffective`.
+    public static let keyboardTrackpadApplePace = "dictus.keyboard.trackpadApplePace"
     /// Bool, default false: Apple's key plane on the iPhone Duo, read from the keyboard's own
     /// screen (#1157). Debug builds only, off in Release whatever is stored. See
     /// `KeyboardFeatureSettings.isDuoKeyPlaneEffective`.
@@ -139,9 +119,6 @@ public enum SharedKeys {
     /// the height Apple's rows need there (#1158). Debug builds only, off in Release whatever is
     /// stored. See `KeyboardFeatureSettings.isDuoGridHeightsEffective`.
     public static let keyboardDuoGridHeights = "dictus.keyboard.duoGridHeights"
-    /// Bool, default false: a tap near the edge between two letters types the one the word
-    /// being typed needs next (#949). Read through `KeyboardFeatureSettings.isKeyTargetsEffective`.
-    public static let keyboardKeyTargets = "dictus.keyboard.keyTargets"
     /// Bool, default false (joined): the ☰ panel's « Joint » / « Séparé » choice (#1190),
     /// offered on every foldable iPhone. Acts only on the Duo open upright (`DuoSplitKeyboard`).
     public static let keyboardDuoSplitSelected = "dictus.keyboard.duoSplitSelected"
@@ -164,6 +141,15 @@ public enum SharedKeys {
     public static let stopTapSessionID = "dictus.stopTapSessionID"
     /// Bool flag set by keyboard to request recording cancellation
     public static let cancelRequested = "dictus.cancelRequested"
+    /// String: the id of the keyboard's latest dictation request, written at the mic tap (#899).
+    /// Read and written only through `KeyboardDictationRequest`.
+    public static let keyboardRequestID = "dictus.keyboardRequestID"
+    /// String: the request id the keyboard's last cancel was tapped on (#899). Absent when
+    /// unknown. Read and written only through `KeyboardDictationRequest`.
+    public static let cancelledRequestID = "dictus.cancelledRequestID"
+    /// String: the name of the microphone the current dictation records from, absent when iOS
+    /// reports none (#1327). Written by DictusApp, shown by both recording screens.
+    public static let microphoneInUse = "dictus.microphoneInUse"
     /// Double: elapsed recording seconds, updated at ~5Hz during recording
     public static let recordingElapsedSeconds = "dictus.recordingElapsedSeconds"
 
@@ -279,6 +265,11 @@ public enum SharedKeys {
     // Live Activity preference
     /// Whether Live Activity (Dynamic Island + Lock Screen) is enabled, default true
     public static let liveActivityEnabled = "dictus.liveActivityEnabled"
+
+    // Microphone (issue #1287)
+    /// Raw value of `AudioInputPreference`: the microphone the next dictation records from.
+    /// Missing means Automatic, the behaviour before the setting.
+    public static let audioInputPreference = "dictus.audioInputPreference"
 
     // Inactivity timeout (issue #380)
     /// Raw value of `WarmEngineTimeoutOption`: how long the warm audio engine waits after
@@ -534,10 +525,6 @@ public enum SharedKeys {
     /// not, from the first dictation on 2.0.0. Integers only, never text. See
     /// `DictationTally`.
     public static let dictationTally = "dictus.dictationTally"
-    /// Bool, default false: the dictation stats (#728) on Home, their Pro screen and their
-    /// share image. An Experiments switch: off, and unreachable, in the App Store build.
-    /// See `KeyboardFeatureSettings.isDictationStatsEffective`.
-    public static let experimentDictationStats = "dictus.experiments.dictationStats"
 
     // MARK: - Speech engine choice
     /// String: which engine the app dictates with, "model" (the downloaded
@@ -591,18 +578,63 @@ public enum SharedKeys {
     /// the switch on keeps the choice they made; clearing it only leaves no stale `true` behind.
     static let retiredKeyboardDuoSplit = "dictus.keyboard.duoSplit"
 
+    // The five Experiments switches validated by Pierre on 2026-12-18 and now always on for
+    // everyone, on every build: their behaviour is the keyboard's only one, so nothing reads
+    // them. A tester who had turned one off gets the feature like everyone else; clearing the
+    // key only leaves no stale value behind.
+
+    /// « Adaptive touch » (#1014). It still acts only while spatial autocorrect does
+    /// (`KeyboardFeatureSettings.isAdaptiveTouchEffective`); what it learned is kept.
+    static let retiredKeyboardAdaptiveTouch = "dictus.keyboard.adaptiveTouch"
+    /// « Fix the previous word » (#980).
+    static let retiredKeyboardRetroactiveCorrection = "dictus.keyboard.retroactiveCorrection"
+    /// « Predictive key targets » (#949).
+    static let retiredKeyboardKeyTargets = "dictus.keyboard.keyTargets"
+    /// « Trackpad: one finger only » (#950).
+    static let retiredKeyboardTrackpadOwnFinger = "dictus.keyboard.trackpadOwnFinger"
+    /// « Simultaneous fingers » (#1089).
+    static let retiredKeyboardSimultaneousTaps = "dictus.keyboard.simultaneousTaps"
+
+    // Two app Experiments switches retired by Pierre on 2026-12-18, their features on for
+    // everyone on every build, the App Store one included. Nothing reads them; clearing the
+    // key only leaves no stale value behind.
+
+    /// « Dictation stats on Home » (#728): Home's figure, the Pro stats screen and the share
+    /// image show for everyone. The tally they read (`dictationTally`) is kept.
+    static let retiredExperimentDictationStats = "dictus.experiments.dictationStats"
+    /// « Pro accent colors » (#1186): a Pro subscriber's colour (`AccentSettings.Keys.palette`)
+    /// and app icon (`AppIconColor.storeKey`) act without it; both choices are kept.
+    static let retiredAccentProPaletteSwitch = "dictus.accent.proPaletteEnabled"
+
+    /// « Numbers in digits » (#1068), retired by Pierre on 2026-12-21: dictated numbers are
+    /// written in digits for everyone, on every build (`DictationTranscript.withSpokenNumbers`).
+    /// Nothing reads it; a tester who had left it off gets digits like everyone else.
+    static let retiredDictationSpokenNumbersToDigits = "dictus.dictation.spokenNumbersToDigits"
+
     /// Every key no live code reads, cleared once per app launch.
     static let retiredKeys = [
         retiredAppleFMExtensionProbeArmed,
         retiredDefaultKeyboardLayer,
         retiredKeyboardMode,
-        retiredKeyboardDuoSplit
+        retiredKeyboardDuoSplit,
+        retiredKeyboardAdaptiveTouch,
+        retiredKeyboardRetroactiveCorrection,
+        retiredKeyboardKeyTargets,
+        retiredKeyboardTrackpadOwnFinger,
+        retiredKeyboardSimultaneousTaps,
+        retiredExperimentDictationStats,
+        retiredAccentProPaletteSwitch,
+        retiredDictationSpokenNumbersToDigits
     ]
 
     /// Remove the retired keys above. Called from DictusApp's launch, which is the
     /// only process that owns hygiene over shared state.
     public static func clearRetiredKeys() {
-        let defaults = AppGroup.defaults
+        clearRetiredKeys(in: AppGroup.defaults)
+    }
+
+    /// The cleanup on a given store: tests pass a throwaway suite, never the App Group.
+    static func clearRetiredKeys(in defaults: UserDefaults) {
         for key in retiredKeys where defaults.object(forKey: key) != nil {
             defaults.removeObject(forKey: key)
         }

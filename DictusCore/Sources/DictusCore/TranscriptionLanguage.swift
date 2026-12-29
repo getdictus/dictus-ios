@@ -402,6 +402,33 @@ public struct TranscriptionLanguagePolicy: Equatable, Sendable, Codable {
         }
     }
 
+    /// The language the spoken-number pass reads a transcript in (`SpokenNumbers`, #1068).
+    ///
+    /// - The code the engine was forced to, when it honours one (`sttLanguageIsEffective`)
+    ///   and was given one: Whisper, Nemotron and Cohere Nano outside Auto-detect, Apple's
+    ///   recognizer always. The text is in that language.
+    /// - Otherwise the engine chose the language from the audio (Parakeet always, the others
+    ///   in Auto-detect), and the transcript's own language decides: the language holding at
+    ///   least `dominantLanguageShareFloor` of it (`PolishLanguageMix`), whatever it is. A
+    ///   language other than French or English then leaves the text unchanged.
+    /// - The keyboard language only when no language holds enough of the transcript.
+    ///
+    /// WHY not `sttLanguageCode`: for Parakeet it is the keyboard language, which the engine
+    /// ignores. An English keyboard with French speech read « mille soixante-cinq » with the
+    /// English lexicon and left it in words.
+    ///
+    /// - Parameter languageMix: measured only when the engine chose the language.
+    public func spokenNumbersLanguageCode(languageMix: @autoclosure () -> PolishLanguageMix) -> String {
+        if sttLanguageIsEffective, let forced = sttLanguageCode {
+            return forced
+        }
+        let mix = languageMix()
+        if mix.dominantShare >= Self.dominantLanguageShareFloor, let code = mix.dominantCode {
+            return code
+        }
+        return keyboardLanguage.rawValue
+    }
+
     /// `sttLanguageCode` rendered for logs and the debug export, with `nil`
     /// (Whisper auto-detection) spelled out rather than dropped.
     public var sttLanguageCodeDescription: String {

@@ -49,6 +49,11 @@ public enum ForegroundAudioRecoveryPolicy {
     /// number: see `recoveryHoldCeilingMilliseconds`.
     public static let recordingWaitCeilingMilliseconds = 250
 
+    /// The preferred port can come up after activation. A failed Bluetooth switch also
+    /// needs a short window for iOS to route the input back to standby.
+    public static let preferredInputWaitMilliseconds = 2_000
+    public static let standbyRouteWaitMilliseconds = 300
+
     /// Margin for the engine start itself, after the session is up. A healthy cold start
     /// reaches `.recording` in well under this; it is margin, not a measurement.
     public static let engineStartMarginMilliseconds = 750
@@ -57,9 +62,8 @@ public enum ForegroundAudioRecoveryPolicy {
     ///
     /// The sum of every budget a recovering start can spend before `.recording`: the single
     /// activation retry, the full media-services reset wait, the late-reset wait a keyboard
-    /// start adds when that one runs out (#899), the route wait #515's start makes after an
-    /// empty route, and the engine start. 10 000 ms today, inside the keyboard's 15 s
-    /// cold-start grace.
+    /// start adds when that one runs out (#899), preferred input and standby fallback,
+    /// the empty-route wait (#515), and engine startup. Still within the keyboard's 15 s grace.
     ///
     /// WHY holding past the ~300 ms `open()` window is still a gain if that window is real:
     /// the alternative is the capture's outcome, a dictation lost for certain. Held, the user
@@ -71,6 +75,8 @@ public enum ForegroundAudioRecoveryPolicy {
         AudioSessionActivationPolicy.retryDelayMilliseconds
         + AudioSessionActivationPolicy.mediaServicesResetTimeoutMilliseconds
         + AudioSessionActivationPolicy.lateMediaServicesResetTimeoutMilliseconds
+        + preferredInputWaitMilliseconds
+        + standbyRouteWaitMilliseconds
         + AudioStartReadinessPolicy.inputRouteWaitMilliseconds
         + engineStartMarginMilliseconds
 
@@ -84,20 +90,18 @@ public enum ForegroundAudioRecoveryPolicy {
     }
 
     /// Whether a cold start's audio session has to recover before the engine can start: its
-    /// own activation was refused (`'msrv'`, `'!int'`, any code), or the audio server is
-    /// known to be down.
-    ///
-    /// This is exactly when `AudioSessionActivationRun` does more than return at once: it
-    /// decides on the same two inputs, first thing, with no await before.
+    /// activation failed, the audio server is down, or a requested input is still switching.
+    /// A successful activation alone does not mean the requested microphone is routed.
     ///
     /// WHY any refusal and not only `'msrv'`: whatever the code, the run then retries and may
     /// wait for a reset, and none of that can end in a started engine from the background.
     public static func sessionNeedsRecovery(
         after firstActivation: Result<Void, Error>,
-        mediaServicesLost: Bool
+        mediaServicesLost: Bool,
+        preferredInputPending: Bool = false
     ) -> Bool {
         if case .failure = firstActivation { return true }
-        return mediaServicesLost
+        return mediaServicesLost || preferredInputPending
     }
 
     /// - Parameter sessionNeedsRecovery: sampled when the ordinary ceiling is reached, so a

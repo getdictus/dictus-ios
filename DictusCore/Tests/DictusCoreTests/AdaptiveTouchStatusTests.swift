@@ -186,20 +186,20 @@ final class AdaptiveTouchStatusTests: XCTestCase {
             defaults.removePersistentDomain(forName: suite)
             try? FileManager.default.removeItem(at: url.deletingLastPathComponent())
         }
-        let settings = KeyboardFeatureSettings(store: defaults, channel: .testBuild)
-        settings.spatialAutocorrect = true
+        // Debug: the one build where spatial autocorrect off turns Adaptive touch off.
+        let settings = KeyboardFeatureSettings(store: defaults, channel: .testBuild, configuration: .debug)
         var made = 0
         let runtime = AdaptiveTouchRuntime {
             made += 1
             return AdaptiveTouch(storage: .file(url), defaults: defaults)
         }
 
-        settings.adaptiveTouch = false
+        settings.spatialAutocorrect = false
         runtime.refresh(settings)
         XCTAssertEqual(runtime.statusEvent(file: url, defaults: defaults).message, "on=false stored=none")
         XCTAssertEqual(made, 0, "off, the line builds no learner")
 
-        settings.adaptiveTouch = true
+        settings.spatialAutocorrect = true
         runtime.refresh(settings)
         let empty = runtime.statusEvent(file: url, defaults: defaults)
         XCTAssertEqual(empty.message, "on=true labelled=0 sessions=0 profile=no active=no promotions=0 maxShift=0")
@@ -212,7 +212,7 @@ final class AdaptiveTouchStatusTests: XCTestCase {
 
         // No wait here: the line itself must read the file after the save turning off queued.
         let expected = AdaptiveTouchStatus(model: learner.model).logFields
-        settings.adaptiveTouch = false
+        settings.spatialAutocorrect = false
         runtime.refresh(settings)
         let off = runtime.statusEvent(file: url, defaults: defaults).message
         XCTAssertTrue(off.hasPrefix("on=false stored=yes labelled="), off)
@@ -223,9 +223,8 @@ final class AdaptiveTouchStatusTests: XCTestCase {
         XCTAssertEqual(runtime.statusEvent(file: url, defaults: defaults).message, "on=false stored=stale")
     }
 
-    /// A TestFlight build is Release on the test channel: the switch on, the runtime learns and
-    /// the line reports it, with spatial autocorrect's stored off ignored (always on in Release).
-    /// The App Store build reads the switch at its default, off, whatever is stored (#1203).
+    /// A Release build, TestFlight or App Store: the runtime learns with nothing stored and the
+    /// line reports it, with spatial autocorrect's stored off ignored (always on in Release).
     /// The line is counts and one key name, never a word.
     func testTheRuntimeLineInAReleaseBuild() throws {
         let suite = "AdaptiveTouchStatusTests.\(UUID().uuidString)"
@@ -238,7 +237,6 @@ final class AdaptiveTouchStatusTests: XCTestCase {
         }
         let testFlight = KeyboardFeatureSettings(store: defaults, channel: .testBuild, configuration: .release)
         testFlight.spatialAutocorrect = false
-        testFlight.adaptiveTouch = true
         let runtime = AdaptiveTouchRuntime { AdaptiveTouch(storage: .file(url), defaults: defaults) }
 
         XCTAssertTrue(runtime.refresh(testFlight))
@@ -253,8 +251,7 @@ final class AdaptiveTouchStatusTests: XCTestCase {
         }
 
         let appStore = KeyboardFeatureSettings(store: defaults, channel: .appStore, configuration: .release)
-        XCTAssertTrue(appStore.adaptiveTouch, "the stored choice is still there")
-        XCTAssertFalse(runtime.refresh(appStore))
-        XCTAssertTrue(runtime.statusEvent(file: url, defaults: defaults).message.hasPrefix("on=false stored=yes"))
+        XCTAssertTrue(runtime.refresh(appStore), "the App Store build learns too")
+        XCTAssertTrue(runtime.statusEvent(file: url, defaults: defaults).message.hasPrefix("on=true labelled="))
     }
 }

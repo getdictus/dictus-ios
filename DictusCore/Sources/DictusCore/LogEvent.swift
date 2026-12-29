@@ -65,7 +65,11 @@ public enum LogEvent: Sendable {
     // MARK: Audio
     case audioEngineStarted
     case audioEngineStopped
-    case audioSessionConfigured(category: String)
+    /// The session is active. `microphone` is the user's choice and `requestedInput` the port
+    /// asked of iOS for it, `none` when the choice is left to iOS; `route` is the input in use
+    /// at that moment, which can still change while a Bluetooth link comes up (#1287).
+    case audioSessionConfigured(category: String, purpose: String, microphone: String,
+                                requestedInput: String, route: String)
     case audioSessionFailed(error: String)
     /// `setCategory` or `setActive(true)` threw while activating the audio session (#775).
     /// `status` is `code` with its four-character code when it spells one (`'!int'`,
@@ -359,9 +363,10 @@ public enum LogEvent: Sendable {
     /// `stored` says what the App Group file holds and `status` summarizes it when it is valid.
     case adaptiveTouchStatus(on: Bool, stored: AdaptiveTouchStatus.Stored, status: AdaptiveTouchStatus?)
     /// The keyboard read whether "Fix the previous word" corrects the word before the one
-    /// the space bar commits (#980). `on` is `KeyboardFeatureSettings
-    /// .isRetroactiveCorrectionEffective`, read with `adaptiveTouchConfigured`; `trigger` as
-    /// above. Diagnostic for the Adaptive touch / retro A/B/A measurement, always logged.
+    /// the space bar commits (#980). `on` is `RetroactiveChoice.isOn` in the keyboard, always
+    /// true since the switch left the Experiments menu (Pierre, 2026-12-18), read with
+    /// `adaptiveTouchConfigured`; `trigger` as above. Diagnostic for the Adaptive touch /
+    /// retro A/B/A measurement, always logged.
     case retroactiveCorrectionConfigured(on: Bool, trigger: String)
     /// One keyboard session's counts, written when the keyboard goes away; none for a session
     /// that counted nothing (`TypingSessionCounters`). Keys, backspaces, corrections applied
@@ -943,8 +948,9 @@ public enum LogEvent: Sendable {
         // Audio
         case .audioEngineStarted, .audioEngineStopped:
             return ""
-        case .audioSessionConfigured(let category):
-            return "category=\(category)"
+        case .audioSessionConfigured(let category, let purpose, let microphone, let requestedInput, let route):
+            return "category=\(category) purpose=\(purpose) microphone=\(microphone) "
+                + "requestedInput=\(requestedInput) route=\(route)"
         case .audioSessionFailed(let error):
             return "error=\(error)"
         case .audioSessionActivationFailed(let step, let domain, let code, let status, let errorDescription, let context):

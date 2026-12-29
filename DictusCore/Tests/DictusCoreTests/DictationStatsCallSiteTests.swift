@@ -27,10 +27,15 @@ final class DictationStatsCallSiteTests: XCTestCase {
         XCTAssertTrue(trigger.contains("refreshDictationStats()"))
     }
 
-    /// The App Store build shows no stats whatever the switch says.
-    func testHomeAsksTheStatsOwnGate() throws {
+    /// The stats show on every build, the App Store one included, since their Experiments
+    /// switch was removed (Pierre, 2026-12-18): the refresh reads the figures and asks no
+    /// switch and no build.
+    func testHomeShowsTheStatsOnEveryBuild() throws {
         let refresh = try block(after: "private func refreshDictationStats() {", in: Self.home)
-        XCTAssertTrue(refresh.contains("isDictationStatsEffective"))
+        XCTAssertTrue(refresh.contains("DictationStats.current()"))
+        for gate in ["KeyboardFeatureSettings", "ExperimentsMenu", "BuildChannel", "dictationStatsSwitch"] {
+            XCTAssertFalse(refresh.contains(gate), gate)
+        }
     }
 
     /// Without the stats card nothing folds and nothing fades: the branch is develop's Home.
@@ -44,10 +49,22 @@ final class DictationStatsCallSiteTests: XCTestCase {
         let firstFold = try XCTUnwrap(withStats.range(of: "foldsTrialReminder: true")?.lowerBound)
         XCTAssertLessThan(gate, firstFold, "the trial reminder folds only beside the stats card")
 
-        XCTAssertTrue(without.contains("dashboardCards(foldsTrialReminder: false)"))
+        XCTAssertTrue(without.contains("dashboardCards(foldsTrialReminder: false, isTight: canTighten)"))
         for change in ["foldsTrialReminder: true", ".mask", ".contentMargins", ".scrollIndicatorsFlash"] {
             XCTAssertFalse(without.contains(change), "\(change) changes Home with the stats off")
         }
+    }
+
+    /// The cards close up in a wide iPad window only (#1375): an iPhone keeps its spacing.
+    func testHomeClosesUpOnlyInAWideIPadWindow() throws {
+        let rule = try block(after: "private var canTighten: Bool {", in: Self.home)
+        XCTAssertTrue(rule.contains("AdaptiveLayout.isWide(horizontalSizeClass)"))
+
+        let cards = try block(after: "ViewThatFits(in: .vertical) {", in: Self.home)
+        XCTAssertEqual(cards.components(separatedBy: "isTight: true").count, 2, "one tight step")
+        let gate = try XCTUnwrap(cards.range(of: "if canTighten {")?.upperBound)
+        let tight = try XCTUnwrap(cards.range(of: "isTight: true")?.lowerBound)
+        XCTAssertFalse(try XCTUnwrap(cards[gate...].range(of: "}")?.lowerBound) < tight)
     }
 
     /// The launch arguments are applied at every activation; the seed must not be.

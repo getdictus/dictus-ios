@@ -17,8 +17,10 @@ extension DictusKeyboardBridge {
     /// the token there.
     func noteSpatialTap(_ typed: String, context: String?, replacing: Bool = false) {
         guard SpatialAutocorrect.isOn else { return }
+        let keys = keyboardView?.spatialKeys()
+        let point = keyboardView?.spatialTriggerPoint
         spatialTouches.typed(
-            typed, at: keyboardView?.spatialTriggerPoint, keys: keyboardView?.spatialKeys(),
+            typed, at: keys.map { $0.tap(typed, at: point) } ?? point, keys: keys,
             token: SpatialTouchBuffer.token(before: context), replacing: replacing
         )
         // #1014: a letter key's letter. The accent key's vowel keeps the vowel key's tap, and
@@ -73,12 +75,8 @@ extension DictusKeyboardBridge {
         let isOn = SpatialAutocorrect.refresh(settings)
         // #1104: read here, it holds from the next word.
         ContractionChoice.refresh(settings)
-        // #980: read here, it holds from the next word.
-        RetroactiveChoice.refresh(settings)
-        // #950: read here, it holds from the next trackpad.
-        LongPressCursorMovementController.followsOwnFingerOnly = settings.isTrackpadOwnFingerEffective
-        // #1089: read here, it holds from the next touch.
-        GiellaKeyboardView.typesEveryLandingFinger = settings.isSimultaneousTapsEffective
+        // #1279: read here, it holds from the next trackpad.
+        LongPressCursorMovementController.pace = settings.isTrackpadApplePaceEffective ? .apple : .hex
         // The partner engine follows at the next `SuggestionState.setLanguage` (#1015).
         BilingualAutocorrect.refresh(settings)
         // Taps recorded under the other answer belong to no decode now.

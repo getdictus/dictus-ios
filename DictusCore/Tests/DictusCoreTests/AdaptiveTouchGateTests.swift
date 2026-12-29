@@ -17,8 +17,4 @@ final class AdaptiveTouchGateTests: XCTestCase {
         XCTAssertEqual(touch.activeTaps, 400, "the keyboard's runtime starts from the same gate")
         XCTAssertEqual(touch.activeSessions, 3)
     }
-
-    func testAdaptiveTouchIsOffByDefault() {
-        XCTAssertFalse(KeyboardFeatureSettings.Defaults.adaptiveTouch)
-    }
 }

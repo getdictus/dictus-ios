@@ -119,13 +119,14 @@ struct PaywallView: View {
             ScrollView {
                 if showsSales {
                     salesContent
+                        .modifier(PaywallColumn())
                         // At least the visible height, so the spacers inside share out
                         // what a tall iPhone has left instead of leaving it under the
                         // plans (#913, device test on an iPhone 15 Pro Max).
                         .frame(minHeight: proxy.size.height)
                 } else {
                     hubContent
-                        .readableContentWidth()
+                        .cappedContentWidth(AdaptiveLayout.proHubContentWidth)
                 }
             }
             // Scrolls only when the content outgrows the screen: large Dynamic Type,
@@ -145,7 +146,7 @@ struct PaywallView: View {
         // geometry on both the logo does not jump when the hub opens the paywall. The
         // cross floats over the content. Absent while the thank-you screen is up, so
         // the only way forward from it is Continue.
-        .overlay(alignment: .topLeading) {
+        .overlay(alignment: GlassCloseLabel.corner) {
             if !showPurchaseSuccess {
                 floatingCloseButton
             }
@@ -308,17 +309,13 @@ struct PaywallView: View {
         Button {
             close()
         } label: {
-            Image(systemName: "xmark")
-                .font(.body.weight(.semibold))
-                .foregroundColor(.dictusAccent)
-                .frame(width: 44, height: 44)
-                .dictusGlass(in: Circle())
+            GlassCloseLabel()
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Close")
         // Distinct ids: with the offers cover up, the hub's cross is still in the tree.
         .accessibilityIdentifier(showsSales ? "paywall.close" : "proHub.close")
-        .padding(.leading, 16)
+        .padding(GlassCloseLabel.corner == .topLeading ? .leading : .trailing, 16)
         .padding(.top, 4)
     }
 
@@ -445,6 +442,8 @@ struct PaywallView: View {
         .padding(.horizontal, 20)
         .padding(.top, space(12, compact: 8))
         .padding(.bottom, 4)
+        // The same column as the plans above; the background still spans the window.
+        .modifier(PaywallColumn())
         .background(Color.dictusBackground.ignoresSafeArea())
     }
 
@@ -475,17 +474,15 @@ struct PaywallView: View {
             // the trial hub moves neither the logo nor « Dictus Pro ».
             ProHubHero(compact: isCompact)
 
-            VStack(spacing: 10) {
-                ForEach(ProFeature.allCases, id: \.self) { feature in
-                    if cardsAreActive {
-                        ProHubFeatureCard(
-                            feature: feature,
-                            isAvailable: isAvailable(feature),
-                            open: { openedFeature = feature }
-                        )
-                    } else {
-                        featureCard(feature)
-                    }
+            ProHubFeatureGrid { feature in
+                if cardsAreActive {
+                    ProHubFeatureCard(
+                        feature: feature,
+                        isAvailable: isAvailable(feature),
+                        open: { openedFeature = feature }
+                    )
+                } else {
+                    featureCard(feature)
                 }
             }
 
@@ -520,6 +517,7 @@ struct PaywallView: View {
         }
         .buttonStyle(GlassPressStyle())
         .accessibilityIdentifier("proHub.continueToOffers")
+        .cappedContentWidth(AdaptiveLayout.primaryButtonWidth)
     }
 
     private var membershipCard: some View {
@@ -565,6 +563,7 @@ struct PaywallView: View {
             Spacer()
         }
         .padding(12)
+        .frame(maxHeight: .infinity)
         .dictusGlass()
         // Dimmed, not hidden, and not disabled: the card is still a truthful part of
         // what Pro contains, and the sentence under it is the point.

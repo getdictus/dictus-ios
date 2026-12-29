@@ -1,16 +1,22 @@
 // DictusApp/Views/MainTabView.swift
-// Root navigation container with 3 tabs and full-screen recording overlay.
+// Root navigation container: the tabs (a sidebar on a wide iPad) and the recording overlay.
 import SwiftUI
 import StoreKit
 import DictusCore
 
-/// Root view presenting the 3-tab navigation structure.
+/// Root view presenting the tab navigation: Home, Models and Settings, plus History in a wide
+/// iPad window.
 ///
 /// WHY TabView instead of NavigationStack:
 /// The app has 3 distinct sections (Home, Models, Settings) that the user should be able
 /// to switch between freely. A TabView provides standard iOS navigation for this pattern.
 /// Each tab wraps its content in its own NavigationStack so push navigation works
 /// independently per tab.
+///
+/// WHY `.sidebarAdaptable` (#1346, iPad plan #783): one `TabView` for every window. iPadOS draws
+/// it as a sidebar in landscape and as a tab bar at the top in portrait; a compact window and
+/// every iPhone get the tab bar at the bottom. The tabs stay the same views when
+/// the sidebar comes and goes, so a rotation never sends the user back to a tab's root.
 ///
 /// WHY ZStack overlay for RecordingView:
 /// When dictation is active, the recording UI must cover the entire screen INCLUDING
@@ -22,7 +28,20 @@ struct MainTabView: View {
     @EnvironmentObject var proStatus: ProStatusManager
     @StateObject private var modelManager = ModelManager()
 
-    @State private var selectedTab: Int = 0
+    @State private var navigation = TabNavigation()
+    @ObservedObject private var featureSwitches = ProFeatureSwitches.shared
+
+    private var historyIsOpen: Bool {
+        _ = featureSwitches.isOn(.history)
+        _ = proStatus.isProActive
+        return HistoryAvailability.entryPoint == .open
+    }
+
+    private func navigate(_ shortcut: TabNavigation.Shortcut) {
+        // Leave onboarding, paywalls and unrelated sheets in charge of their own input.
+        guard navigation.historySheet || !ReviewPromptTrigger.somethingIsPresented else { return }
+        navigation.perform(shortcut, hasHistoryTab: isWide, history: HistoryAvailability.entryPoint)
+    }
 
     /// In-memory flag: true after the first URL has been handled in this process.
     /// Resets naturally when iOS terminates the process (true cold start).
@@ -52,6 +71,8 @@ struct MainTabView: View {
     private struct PreparationPresentation: Equatable {
         let modelIdentifier: String
         let context: ModelPreparationContext
+        /// Set when the load behind the screen fails, nil while it runs (#1409).
+        var failure: ModelPreparationFailure?
     }
 
     /// The paywall, opened from the keyboard (#404).
@@ -88,20 +109,18 @@ struct MainTabView: View {
 
     @Environment(\.scenePhase) private var scenePhase
 
-    /// The « iPad layout » experiment (#1174), off by default. The stored value only: it acts
-    /// through `usesSidebar`, which reads it at its default in the App Store build (#1203).
-    @AppStorage(SidebarNavigationView.experimentKey, store: UserDefaults(suiteName: AppGroup.identifier))
-    private var iPadLayoutExperiment = false
-
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
-    /// Whether the root navigation is the sidebar rather than the tab bar: never on an
-    /// iPhone, never in today's iPad compatibility window (`AdaptiveLayout.isWide`).
-    private var usesSidebar: Bool {
-        SidebarNavigationView.isUsed(
-            experimentOn: ExperimentsMenu.value(iPadLayoutExperiment, default: false, on: .current),
-            horizontalSizeClass: horizontalSizeClass
-        )
+    /// Whether the window takes the iPad layout: a History tab, and Settings in columns.
+    /// Never on an iPhone or in a compact iPad window (`AdaptiveLayout.isWide`).
+    private var isWide: Bool { AdaptiveLayout.isWide(horizontalSizeClass) }
+
+    /// The History tab: wherever Home offers the history open (`HistoryEntryPoint.open`), and
+    /// for as long as History is on screen, so a subscription that lapses there does not take
+    /// the tab from under the user. Locked, Home's hint opens the paywall as on an iPhone;
+    /// hidden, nothing in the app names History (#236).
+    private var showsHistoryTab: Bool {
+        isWide && (historyIsOpen || navigation.tab == TabNavigation.historyTab)
     }
 
     /// Seeds the presentation state from the URL this process was launched with (issue #264).
@@ -157,6 +176,44 @@ struct MainTabView: View {
     private static func dueWhatsNewNotes() -> ReleaseNotes? {
         guard WhatsNew.isDue() else { return nil }
         return ReleaseNotes.current()
+    }
+
+    /// Raises the preparation screen, and starts the load behind it if none is running. The
+    /// keyboard's two entries and the in-app record tap all come through here (#1409).
+    ///
+    /// A preparation screen with nothing preparing behind it is a dead end (#542). #484's case
+    /// always had a load in flight, but the cold-cache refusal can land with `modelLoadState`
+    /// at `.idle`, which in a live process means the last load failed or was abandoned.
+    /// Kicking the load is what makes the refusal productive.
+    ///
+    /// ONLY in that exact state. `.loading` is #484 untouched. `.ready` needs no load: a model
+    /// is recorded as warm as soon as its engine is loaded (#1421).
+    /// `preloadActiveModel` also clears the memory of an abandoned load, which is correct here:
+    /// the user is asking for this load. It writes `.loading` before it returns, so the
+    /// keyboard's second entry, in the same turn, starts nothing.
+    private func presentPreparation(context: ModelPreparationContext) {
+        if coordinator.modelLoadState == .idle {
+            coordinator.preloadActiveModel()
+        }
+        preparation = PreparationPresentation(modelIdentifier: activeModelIdentifier, context: context)
+    }
+
+    /// Tells the preparation screen how the load behind it ended (#1409).
+    ///
+    /// WHY HERE and not in the screen: with the model's files missing, the load can fail before
+    /// SwiftUI has mounted the screen, which would then wait for work that is already over.
+    /// This view is always mounted. A later load clears the failure, and the screen follows it.
+    private func recordPreparationOutcome(_ note: Notification) {
+        guard let shown = preparation,
+              let raw = note.userInfo?["state"] as? String, let state = ModelLoadState(rawValue: raw),
+              let reason = note.userInfo?["reason"] as? String else { return }
+        // A model whose files are still arriving cannot load yet, and that is not a failure:
+        // the screen keeps showing the download, which loads the model when it ends (#558).
+        let modelState = modelManager.modelStates[shown.modelIdentifier]
+        guard modelState != .downloading, modelState != .prewarming else { return }
+        preparation?.failure = ModelPreparationOutcome.loadFailed(state: state, reason: reason)
+            ? ModelPreparationFailure(message: note.userInfo?["message"] as? String)
+            : nil
     }
 
     /// The active model as persisted in the App Group, with the shipped default.
@@ -232,7 +289,7 @@ struct MainTabView: View {
     /// over it (no dictation, preparation, paywall, What's new, trial screen or voice note).
     /// The only moment the rating request may come (#448).
     private var homeIsAloneOnScreen: Bool {
-        selectedTab == 0
+        navigation.tab == 0
             && scenePhase == .active
             && mayRaiseTrialScreens
             && trialCoordinator.announcement == nil
@@ -240,13 +297,76 @@ struct MainTabView: View {
             && voiceNotes.presentation == nil
     }
 
-    /// The voice note sheet's presentation, read from and written back to the
-    /// processor, which is what the Live Activity link and the cold path set.
+    /// The voice note sheet's presentation: the processor's request, held back while the preparation screen or the cold-start overlay replaces the tabs, so
+    /// the sheet is never shown over either. Behind the preparation screen the request waits,
+    /// and the note opens when the screen closes (#1295). The cold-start overlay ends only
+    /// when the app goes to the background; the processor holds a request never shown across
+    /// that, and the note opens on the next return (`VoiceNoteProcessor.appWentToBackground`,
+    /// #1298).
     private var voiceNotePresentation: Binding<VoiceNoteStackRequest?> {
         Binding(
-            get: { voiceNotes.presentation },
+            get: { preparation == nil && !isColdStartMode ? voiceNotes.presentation : nil },
             set: { voiceNotes.presentation = $0 }
         )
+    }
+
+    /// The tabs. The screens keep the accent's text tone; only the tab bar takes
+    /// `dictusTabSelected` (#1248).
+    private var tabs: some View {
+        TabView(selection: $navigation.tab) {
+            // Tab 0: Home dashboard
+            NavigationStack {
+                HomeView(modelManager: modelManager, showHistory: $navigation.historySheet)
+            }
+            // Home's hint and swipe open the History tab where there is one, not the sheet.
+            .environment(\.openHistoryColumn, isWide ? OpenHistoryColumnAction {
+                navigation.tab = TabNavigation.historyTab
+            } : nil)
+            .tint(.dictusAccent)
+            .tabItem {
+                Label("Home", systemImage: "house.fill")
+            }
+            .tag(0)
+
+            if showsHistoryTab {
+                HistoryColumnsView()
+                    .tint(.dictusAccent)
+                    .tabItem {
+                        Label("History", systemImage: ProFeature.history.icon)
+                    }
+                    .tag(TabNavigation.historyTab)
+            }
+
+            // Tab 1: Model management
+            NavigationStack {
+                ModelManagerView(modelManager: modelManager)
+            }
+            .tint(.dictusAccent)
+            .tabItem {
+                Label("Models", systemImage: "cpu")
+            }
+            .tag(1)
+
+            // Tab 2: Settings
+            Group {
+                if isWide {
+                    SettingsColumnsView(path: $navigation.settingsPath)
+                } else {
+                    NavigationStack(path: $navigation.settingsPath) {
+                        SettingsView(path: $navigation.settingsPath)
+                    }
+                }
+            }
+            .tint(.dictusAccent)
+            .tabItem {
+                Label("Settings", systemImage: "gearshape.fill")
+            }
+            .tag(2)
+        }
+        .modifier(AdaptiveSidebar(showsPaywall: $showsPaywall))
+        // The selected tab: the Pro colour, or the label colour with one line
+        // (`Color.dictusTabSelectedFollowsAccent`, #1248).
+        .tint(.dictusTabSelected)
     }
 
     var body: some View {
@@ -256,6 +376,7 @@ struct MainTabView: View {
                     modelManager: modelManager,
                     modelIdentifier: preparation.modelIdentifier,
                     context: preparation.context,
+                    failure: preparation.failure,
                     isPresented: Binding(
                         get: { self.preparation != nil },
                         set: { if !$0 { self.preparation = nil } }
@@ -267,73 +388,18 @@ struct MainTabView: View {
                 // The overlay has its own animation state and bilingual logic -- keeping it
                 // in a separate file follows "one file = one responsibility".
                 SwipeBackOverlayView(isPreparingMicrophone: coordinator.isRecoveringAudioSession)
-            } else {
-                // Main navigation (normal launch path): the tab bar, or on an iPad in a wide
-                // window with the « iPad layout » experiment on, a sidebar (#1174). The tab bar
-                // is untouched; every presentation below hangs off whichever is drawn.
-                Group {
-                    if usesSidebar {
-                        SidebarNavigationView(
-                            modelManager: modelManager,
-                            selectedTab: $selectedTab,
-                            showsPaywall: $showsPaywall,
-                            voiceNotePresentation: voiceNotePresentation
-                        )
-                    } else {
-                        TabView(selection: $selectedTab) {
-                            // Tab 0: Home dashboard
-                            NavigationStack {
-                                HomeView(modelManager: modelManager)
-                            }
-                            // The screens keep the accent's text tone; only the tab bar takes
-                            // `dictusTabSelected` (#1248).
-                            .tint(.dictusAccent)
-                            // On the Home stack rather than the TabView, which already carries
-                            // the trial's sheet: one sheet per view is what SwiftUI honours.
-                            // Shown only from the ordinary navigation — never over the cold
-                            // start overlay or the preparation screen, which replace it.
-                            .sheet(item: voiceNotePresentation) { request in
-                                VoiceNoteStackView(request: request)
-                                    // A new request is a new screen, never the previous one kept.
-                                    .id(request.id)
-                            }
-                            .tabItem {
-                                Label("Home", systemImage: "house.fill")
-                            }
-                            .tag(0)
-
-                            // Tab 1: Model management
-                            NavigationStack {
-                                ModelManagerView(modelManager: modelManager)
-                            }
-                            .tint(.dictusAccent)
-                            .tabItem {
-                                Label("Models", systemImage: "cpu")
-                            }
-                            .tag(1)
-
-                            // Tab 2: Settings
-                            NavigationStack {
-                                SettingsView()
-                            }
-                            .tint(.dictusAccent)
-                            .tabItem {
-                                Label("Settings", systemImage: "gearshape.fill")
-                            }
-                            .tag(2)
-                        }
-                        // The selected tab: the Pro colour, or the label colour with one
-                        // line (`Color.dictusTabSelectedFollowsAccent`, #1248).
-                        .tint(.dictusTabSelected)
+                    // Only this overlay ends by backgrounding. Record the request while it
+                    // is here, before either scene-phase handler can remove the overlay.
+                    .onReceive(voiceNotes.$presentation) { request in
+                        if let request { voiceNotes.swipeBackOverlayBlocked(request) }
                     }
-                }
+            } else {
+                // Main navigation (normal launch path). Every presentation below hangs off it.
+                tabs
                 .tint(.dictusAccent)
-                // The voice note sheet hangs off the Home tab; a sheet on a tab that is
-                // not on screen does not present, so a Live Activity tap brings Home
-                // forward first.
-                .onChange(of: voiceNotes.presentation) { _, presentation in
-                    if presentation != nil { selectedTab = 0 }
-                }
+                .environment(\.historySearchRequested, $navigation.searchRequested)
+                .focusedSceneValue(\.navigateDictus, coordinator.status == .idle ? navigate : nil)
+                .focusedSceneValue(\.historyIsOpen, historyIsOpen)
                 // Dismissing a sheet is the app becoming idle again: a voice note that
                 // waited behind it may come up now (`VoiceNoteStackPresentationPolicy`).
                 .onChange(of: showsPaywall) { _, shown in
@@ -400,19 +466,45 @@ struct MainTabView: View {
         // state is a no-op. It remains the only path for every URL that arrives while the
         // process is already alive.
         .paywallCover(isPresented: $showsPaywall)
-        // History is a sidebar screen only (#1179); the tab bar has no tab for it. A window
-        // that narrows on it (Split View, Stage Manager) lands on Home, where History is the
-        // sheet again. On the ZStack, which never leaves the tree, so a narrowing that
-        // happens behind the preparation screen or the cold-start overlay is caught too.
-        .onChange(of: usesSidebar) { _, sidebar in
-            if !sidebar && selectedTab == SidebarNavigationView.historyTab { selectedTab = 0 }
+        // The voice note sheet (#620). On a background of the ZStack, which never leaves the tree: hung on the Home stack, it presented in the same
+        // update that rebuilt the tabs after the preparation screen, before the tab bar was
+        // in the window, and UIKit refused it for good (#1295; 11 of 45 runs of
+        // `VoiceNoteLinkBehindOverlayTests` on a simulator). A background view because the
+        // ZStack already carries the paywall's cover: one presentation per view is what
+        // SwiftUI honours.
+        .background {
+            Color.clear.sheet(item: voiceNotePresentation) { request in
+                VoiceNoteStackView(request: request)
+                    // A new request is a new screen, never the previous one kept.
+                    .id(request.id)
+            }
+        }
+        // Only a wide window has the History tab (#1346). One that narrows on it (Split View,
+        // Stage Manager) lands on Home, where History is the sheet again, and one that widens
+        // over the sheet shows the tab. On the ZStack, which
+        // never leaves the tree, so a narrowing that happens behind the preparation screen or
+        // the cold-start overlay is caught too.
+        .onChange(of: isWide) { _, wide in
+            navigation.windowWidthChanged(isWide: wide, history: HistoryAvailability.entryPoint)
         }
         // The Pro accent colour (#1186) is drawn only while Pro is active: a trial that ends
         // or a purchase that lands repaints the app without a relaunch. On the ZStack for the
         // same reason: the launch's entitlement scan lands about a second in, often behind
-        // the preparation screen or the cold-start overlay (#1290).
+        // the preparation screen or the cold-start overlay (#1290). The ping repaints a
+        // keyboard left on screen in another app (`AccentRefresh`), as a colour change does.
+        // `preview(nil)` rather than `reload()`: a purchase that lands while a free user
+        // tries a colour in Appearance drops that preview, so the app draws the stored colour
+        // the keyboard is pinged to draw. With no preview it is a plain reload.
         .onChange(of: proStatus.isProActive) { _, _ in
-            AccentTheme.shared.reload()
+            AccentTheme.shared.preview(nil)
+            DarwinNotificationCenter.post(DarwinNotificationName.accentChanged)
+        }
+        // A Live Activity tap brings Home forward: the note opens over Home, and closing it
+        // leaves the user there.
+        // On the ZStack, which never leaves the tree: a link opened behind the preparation
+        // screen selects Home there, and the note opens when the tabs come back (#1295).
+        .onChange(of: voiceNotes.presentation) { _, presentation in
+            if presentation != nil { navigation.tab = 0 }
         }
         // The preparation screen and the cold-start overlay replace the tab bar without
         // being sheets; the voice note stack waits for them to go.
@@ -467,7 +559,7 @@ struct MainTabView: View {
                     component: "recoveredTranscription", instanceID: "0", action: "opened",
                     details: "source=keyboard chars=\(recovered?.count ?? 0)"
                 ))
-                selectedTab = 0
+                navigation.tab = 0
                 return
             }
 
@@ -492,10 +584,7 @@ struct MainTabView: View {
                 guard !ModelPreparationGate.dictationOwnsTheDisplay(coordinator.status) else {
                     return
                 }
-                preparation = PreparationPresentation(
-                    modelIdentifier: activeModelIdentifier,
-                    context: .keyboardColdStart
-                )
+                presentPreparation(context: .keyboardColdStart)
                 return
             }
 
@@ -518,10 +607,10 @@ struct MainTabView: View {
             guard !ModelPreparationGate.dictationOwnsTheDisplay(coordinator.status) else {
                 return
             }
-            preparation = PreparationPresentation(
-                modelIdentifier: activeModelIdentifier,
-                context: .keyboardColdStart
-            )
+            presentPreparation(context: .keyboardColdStart)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .dictusModelLoadStateChanged)) { note in
+            recordPreparationOutcome(note)
         }
         // The fourth writer (#484): a record button inside the app, tapped while a model load
         // was in flight. The decision to present rather than to call `startDictation` was
@@ -529,24 +618,7 @@ struct MainTabView: View {
         // so this handler only presents. It is installed on the ZStack rather than on the
         // TabView so `RecordingView`, a sibling and the second of the two buttons, sees it too.
         .environment(\.presentModelPreparation, PresentModelPreparationAction {
-            // A preparation screen with nothing preparing behind it is a dead end (#542).
-            // #484's case always had a load in flight — that is what it was refusing for —
-            // but the cold-cache refusal can land with `modelLoadState` at `.idle`, which in
-            // a live process means the last load failed or was abandoned. The screen would
-            // then show its ready state, dismiss, and send the user back to a tap that
-            // refuses again. Kicking the load is what makes the refusal productive.
-            //
-            // ONLY in that exact state. `.loading` is #484 untouched, and `.ready` never
-            // reaches here cold: the load that writes `.ready` is the same one that records
-            // the warmth. `preloadActiveModel` also clears the memory of an abandoned load,
-            // which is correct here and only here — the user is asking for this load.
-            if coordinator.modelLoadState == .idle {
-                coordinator.preloadActiveModel()
-            }
-            preparation = PreparationPresentation(
-                modelIdentifier: activeModelIdentifier,
-                context: .appRecordTap
-            )
+            presentPreparation(context: .appRecordTap)
         })
         .onChange(of: scenePhase) { _, newPhase in
             // Every return to the foreground can be "the next launch" #593 speaks of:
@@ -570,6 +642,47 @@ struct MainTabView: View {
     }
 }
 
+/// The tab bar that becomes a sidebar in a wide window, with Dictus Pro as its bottom row
+/// (#1346).
+///
+/// iOS 17 has no such style: an iPad still on it keeps the plain tab bar, with the same tabs.
+///
+/// WHY Settings is not `.tabPlacement(.pinned)`, although iOS 26 gives the top bar about half
+/// of the window, so on an iPad mini in portrait it is behind the bar's chevron: with a pinned
+/// tab, a tap on any tab while History's search field is active opens the pinned one instead
+/// (iOS 26.5 simulator, reproduced in a bare app).
+private struct AdaptiveSidebar: ViewModifier {
+    /// `MainTabView`'s paywall cover, the one the keyboard's Pro entry opens too.
+    @Binding var showsPaywall: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content
+                .tabViewStyle(.sidebarAdaptable)
+                .tabViewSidebarBottomBar {
+                    // The same gate as Settings' Dictus Pro row.
+                    if ProEntry.isVisible {
+                        Button {
+                            showsPaywall = true
+                        } label: {
+                            Label("Dictus Pro", systemImage: "crown.fill")
+                                .foregroundStyle(Color.primary)
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                                // The crown lines up with the icons of the tabs above.
+                                .padding(.horizontal, 28)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.bottom, 8)
+                        .accessibilityIdentifier("sidebar.dictusPro")
+                    }
+                }
+        } else {
+            content
+        }
+    }
+}
+
 /// Asks the system for an App Store rating once Home has been alone on screen for a moment,
 /// when `ReviewPrompt.shouldRequest` allows it (#448).
 ///
@@ -582,7 +695,7 @@ struct MainTabView: View {
 /// WHY A DELAY: the sheet would otherwise cover Home the instant it opens, before the user
 /// has seen what they came for.
 ///
-/// WHY ALSO ASK UIKIT (CodeRabbit on PR #1229): Home presents its own sheets (history, its
+/// WHY ALSO ASK UIKIT (CodeRabbit on PR #1229): Home presents its own sheets (stats, its
 /// paywall) from state `MainTabView` cannot see. So the window is checked every
 /// `presentationPoll`, and the delay runs from the first check that finds nothing presented
 /// over it: a sheet still up holds the request back, and one opened and closed within the
@@ -606,7 +719,7 @@ private struct ReviewPromptTrigger: ViewModifier {
 
     /// Whether a sheet or cover is presented over the app's key window, whoever presented it.
     @MainActor
-    private static var somethingIsPresented: Bool {
+    static var somethingIsPresented: Bool {
         UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .flatMap(\.windows)

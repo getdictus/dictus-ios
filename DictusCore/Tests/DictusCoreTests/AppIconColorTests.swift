@@ -19,12 +19,11 @@ final class AppIconColorTests: XCTestCase {
         super.tearDown()
     }
 
-    private func iconName(channel: BuildChannel = .testBuild, isPro: Bool = true) -> String? {
-        AppIconColor.alternateIconName(store: store, channel: channel, isPro: isPro)
+    private func iconName(isPro: Bool = true) -> String? {
+        AppIconColor.alternateIconName(store: store, isPro: isPro)
     }
 
-    private func choose(_ icon: AppIconColor, proSwitch: Bool = true) {
-        store.set(proSwitch, forKey: AccentSettings.Keys.proPaletteSwitch)
+    private func choose(_ icon: AppIconColor) {
         store.set(icon.rawValue, forKey: AppIconColor.storeKey)
     }
 
@@ -54,11 +53,11 @@ final class AppIconColorTests: XCTestCase {
         XCTAssertEqual(AppIconColor.stored(in: store), .dictusBlue)
     }
 
-    func testTurningTheProPaletteSwitchOffBringsThePrimaryIconBack() {
-        choose(.lagoon, proSwitch: false)
-        XCTAssertNil(iconName())
-        // The choice is kept, and comes back with the switch.
-        store.set(true, forKey: AccentSettings.Keys.proPaletteSwitch)
+    /// The retired « Couleurs d'accent Pro » switch decides nothing (Pierre, 2026-12-18):
+    /// stored off, a subscriber's pastel is still shown.
+    func testTheRetiredSwitchKeyDecidesNothing() {
+        choose(.lagoon)
+        store.set(false, forKey: "dictus.accent.proPaletteEnabled")
         XCTAssertEqual(iconName(), "AppIcon-Lagoon")
     }
 
@@ -67,11 +66,10 @@ final class AppIconColorTests: XCTestCase {
         XCTAssertNil(iconName(isPro: false))
     }
 
-    func testTheAppStoreReadsNeitherTheStoreNorTheEntitlement() {
+    func testWithoutProTheStoreIsNotRead() {
         let icon = AppIconColor.alternateIconName(
-            store: { XCTFail("store read on the App Store"); return UserDefaults.standard }(),
-            channel: .appStore,
-            isPro: { XCTFail("entitlement read on the App Store"); return true }()
+            store: { XCTFail("store read without Pro"); return UserDefaults.standard }(),
+            isPro: false
         )
         XCTAssertNil(icon)
     }
@@ -86,10 +84,9 @@ final class AppIconColorTests: XCTestCase {
 
     // MARK: - Entitlement refresh (#1239)
 
-    private func changeAfterRefresh(shown: String?, isPro: Bool, resolved: Bool = true,
-                                    channel: BuildChannel = .testBuild) -> AppIconColor.IconChange {
+    private func changeAfterRefresh(shown: String?, isPro: Bool, resolved: Bool = true) -> AppIconColor.IconChange {
         AppIconColor.changeAfterEntitlementRefresh(
-            shown: shown, entitlementsResolved: resolved, store: store, channel: channel, isPro: isPro
+            shown: shown, entitlementsResolved: resolved, store: store, isPro: isPro
         )
     }
 
@@ -122,20 +119,9 @@ final class AppIconColorTests: XCTestCase {
         XCTAssertEqual(changeAfterRefresh(shown: nil, isPro: true, resolved: false), .keep)
     }
 
-    func testWithTheSwitchOffARefreshKeepsThePrimaryIcon() {
-        choose(.lagoon, proSwitch: false)
-        XCTAssertEqual(changeAfterRefresh(shown: nil, isPro: true), .keep)
-        XCTAssertEqual(changeAfterRefresh(shown: nil, isPro: false), .keep)
-    }
-
     func testAnUntouchedInstallAsksNothingWhateverTheEntitlement() {
         XCTAssertEqual(changeAfterRefresh(shown: nil, isPro: true), .keep)
         XCTAssertEqual(changeAfterRefresh(shown: nil, isPro: false), .keep)
-    }
-
-    func testTheAppStoreAsksNothing() {
-        choose(.lagoon)
-        XCTAssertEqual(changeAfterRefresh(shown: nil, isPro: true, channel: .appStore), .keep)
     }
 
     func testChangeComparesTheShownIconWithTheWantedOne() {

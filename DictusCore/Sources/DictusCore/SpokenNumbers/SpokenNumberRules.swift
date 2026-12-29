@@ -12,10 +12,18 @@ struct SpokenNumberRules {
     let lexicon: SpokenNumberLexicon
     let isFrench: Bool
 
-    private var words: [SpokenNumberSentence.Word] { sentence.words }
-    private var parser: SpokenNumberParser {
-        SpokenNumberParser(lexicon: lexicon, isFrench: isFrench, words: sentence.words.map(\.key))
+    /// Built once per sentence: every span the pass parses reads the same word keys, and
+    /// rebuilding them per span made a number-heavy transcript quadratic.
+    private let parser: SpokenNumberParser
+
+    init(sentence: SpokenNumberSentence, lexicon: SpokenNumberLexicon, isFrench: Bool) {
+        self.sentence = sentence
+        self.lexicon = lexicon
+        self.isFrench = isFrench
+        self.parser = SpokenNumberParser(lexicon: lexicon, isFrench: isFrench, words: sentence.words.map(\.key))
     }
+
+    private var words: [SpokenNumberSentence.Word] { sentence.words }
 
     /// A rewrite of the words from an index up to `end` (excluded).
     private struct Rewrite {
@@ -23,19 +31,23 @@ struct SpokenNumberRules {
         let text: String
     }
 
-    func rewritten() -> String {
+    /// The rewritten sentence, and how far the text after each rewrite moved: `end` is where the
+    /// rewritten words ended in the original, in UTF-8, and `shift` the total move from there.
+    func rewritten() -> (text: String, shifts: [(end: Int, shift: Int)]) {
         var output = ""
+        var shifts: [(end: Int, shift: Int)] = []
+        var offset = 0
         var index = 0
         while index < words.count {
-            if let rewrite = firstOfMonth(at: index) ?? englishDate(at: index) ?? span(at: index) {
-                output += words[index].gapBefore + rewrite.text
-                index = rewrite.end
-            } else {
-                output += words[index].gapBefore + words[index].text
-                index += 1
-            }
+            let rewrite = firstOfMonth(at: index) ?? englishDate(at: index) ?? span(at: index)
+            let end = rewrite?.end ?? index + 1
+            let original = sentence.original(index..<end)
+            output += words[index].gapBefore + (rewrite?.text ?? original)
+            offset += words[index].gapBefore.utf8.count + original.utf8.count
+            if let rewrite, rewrite.text != original { shifts.append((offset, output.utf8.count - offset)) }
+            index = end
         }
-        return output + sentence.trailing
+        return (output + sentence.trailing, shifts)
     }
 
     // MARK: - Spans
@@ -63,9 +75,71 @@ struct SpokenNumberRules {
         return parser.pieces(in: start..<spanEnd(from: start))
     }
 
+    /// The digit run right before or right after a word, with only spaces, one hyphen or
+    /// nothing in between: the "5" and the "6" of "5 cent 6 euros".
+    private func digits(at index: Int, gapBefore gapIndex: Int) -> String? {
+        guard words.indices.contains(index), words.indices.contains(gapIndex),
+              words[index].text.allSatisfy(\.isNumber),
+              words[gapIndex].gapBefore.isEmpty || sentence.joinsNumber(gapIndex) else {
+            return nil
+        }
+        return words[index].text
+    }
+
+    /// Include trailing digits in the protected range so a suffix starts after them (#1221).
+    private func mixedNumberEnd(from start: Int) -> Int? {
+        let end = spanEnd(from: start)
+        if digits(at: end, gapBefore: end) != nil { return end + 1 }
+        if joinsDigitContinuation(at: end, from: start) { return end + 2 }
+        return digits(at: start - 1, gapBefore: start) == nil ? nil : end
+    }
+
+    /// Mirror the parser's "one hundred and five", "vingt et un" and "soixante et onze".
+    /// A conjunction between independent amounts ("vingt et 30") ends the number.
+    private func joinsDigitContinuation(at end: Int, from start: Int) -> Bool {
+        guard end + 1 < words.count, words[end].key == lexicon.joiner,
+              sentence.joinsNumber(end), sentence.joinsNumber(end + 1),
+              let value = Int(words[end + 1].text),
+              let last = parser.pieces(in: start..<end).last, last.range.upperBound == end else { return false }
+        if !isFrench {
+            return lexicon.hundreds.contains(words[end - 1].key) && (1...99).contains(value)
+        }
+        // "cent vingt" ends in 20, but "quatre-vingt" ends in 80.
+        guard let tens = lexicon.tens[words[end - 1].key], last.value % 100 == tens else { return false }
+        return ((20...60).contains(tens) && value == 1) || (tens == 60 && value == 11)
+    }
+
+    /// Where a kept span ends once what belongs to it is taken too: its decimal part
+    /// ("virgule cinq", "virgule 5") and its percent ("pour cent"), which would otherwise be
+    /// rewritten apart from it ("12 trois virgule 5 %", "12 trois pour 100"). The decimal
+    /// only before a unit or a percent, as in `decimal(_:)`: otherwise "virgule" is the
+    /// spoken comma, and the number after it is its own.
+    private func keptEnd(after end: Int) -> Int {
+        var end = end
+        let fraction = end + 1
+        if fraction < words.count, words[end].key == lexicon.decimalMark, sentence.joinsNumber(end),
+           sentence.joinsNumber(fraction) {
+            let fractionEnd = words[fraction].text.allSatisfy(\.isNumber)
+                ? fraction + 1 : pieces(from: fraction).last?.range.upperBound
+            if let fractionEnd, trigger(at: fractionEnd) != nil { end = fractionEnd }
+        }
+        if case let .percent(percentEnd) = trigger(at: end) { end = percentEnd }
+        return end
+    }
+
     private func span(at start: Int) -> Rewrite? {
+        if lexicon.isNumberWord(words[start].key), let numberEnd = mixedNumberEnd(from: start) {
+            let end = keptEnd(after: numberEnd)
+            return Rewrite(end: end, text: sentence.original(start..<end))
+        }
         let pieces = pieces(from: start)
         guard let last = pieces.last else { return nil }
+        // In "5 pour cent", "cent" belongs to the digit's percent phrase. In
+        // "5 pour cent vingt", the cardinal extends past that phrase and still means 120.
+        if isFrench, digits(at: start - 2, gapBefore: start - 1) != nil,
+           case let .percent(end) = trigger(at: start - 1), pieces.first?.range.upperBound == end {
+            return nil
+        }
         if let phone = phoneNumber(pieces) {
             return Rewrite(end: last.range.upperBound, text: phone)
         }
@@ -113,8 +187,13 @@ struct SpokenNumberRules {
     private func isIdiom(_ piece: SpokenNumberPiece) -> Bool {
         lexicon.idioms.contains { idiom in
             let start = piece.range.lowerBound - idiom.numberAt
-            guard start >= 0, start + idiom.words.count <= words.count else { return false }
-            return idiom.words.indices.allSatisfy { words[start + $0].key == idiom.words[$0] }
+            // The idiom covers the whole piece: "son trente et un mille euros" is 31 000.
+            guard start >= 0, start + idiom.words.count >= piece.range.upperBound,
+                  start + idiom.words.count <= words.count else { return false }
+            // One phrase, with no punctuation inside: "sur son. Trente et un euros" is not it.
+            return idiom.words.indices.allSatisfy {
+                words[start + $0].key == idiom.words[$0] && ($0 == 0 || sentence.joinsNumber(start + $0))
+            }
         }
     }
 
@@ -154,7 +233,9 @@ struct SpokenNumberRules {
             if matches { return .percent(end: end) }
         }
         let word = words[index]
-        if lexicon.unitWords.contains(word.key) { return .kept }
+        // The text and not the key: a unit the vocabulary wrote ("cinq Go") is not rewritten
+        // here, it only says that the number before it counts something.
+        if lexicon.unitWords.contains(word.text.lowercased()) { return .kept }
         if isFrench, lexicon.months.contains(word.key) { return .kept }
         if isAcronym(at: index) { return .kept }
         return nil
@@ -186,12 +267,13 @@ struct SpokenNumberRules {
 
     /// "quatorze heures trente" → "14 h 30", "une heure cinq" → "1 h 05". Not when the
     /// minutes are counted ("deux heures trente minutes"). Without minutes, the hour stays a
-    /// number before a unit: "neuf heures" → "9 heures".
+    /// number before a unit: "neuf heures" → "9 heures". Nor when the minutes touch digits
+    /// ("quatorze heures vingt 5").
     private func frenchTime(_ hour: SpokenNumberPiece) -> Rewrite? {
         let hourWord = hour.range.upperBound
         guard isFrench, (0...24).contains(hour.value), hourWord < words.count,
               lexicon.hourWords.contains(words[hourWord].key), sentence.joinsNumber(hourWord),
-              hourWord + 1 < words.count, sentence.joinsNumber(hourWord + 1),
+              hourWord + 1 < words.count, sentence.joinsNumber(hourWord + 1), mixedNumberEnd(from: hourWord + 1) == nil,
               let minutes = pieces(from: hourWord + 1).first, (1...59).contains(minutes.value) else {
             return nil
         }
@@ -210,9 +292,31 @@ struct SpokenNumberRules {
         }
         let fraction = pieces(from: mark + 1)
         guard let last = fraction.last else { return nil }
+        let end = last.range.upperBound
+        // "two point five million": the scale closes the number, it is not a fractional digit,
+        // and stays a word, as in `rendered`. A scale anywhere else, or a hundred in the
+        // decimal part ("two point five million five hundred"), makes the amount unclear: the
+        // whole expression stays as spoken, percent phrase included. Words are better than a
+        // wrong amount (#1328 review).
+        let closing = words[end - 1]
+        let scale = lexicon.scales[closing.key]
+        let digitWords = (mark + 1)..<(scale == nil ? end : end - 1)
+        var isUnclear = digitWords.contains { isScale($0) || lexicon.hundreds.contains(words[$0].key) }
+        var keptEnd = end
+        if case let .percent(percentEnd) = trigger(at: end) { keptEnd = percentEnd }
+        if scale != nil {
+            isUnclear = isUnclear || last.range.count < 2 || keptEnd > end || whole.range.contains(where: isScale)
+        }
+        if isUnclear {
+            return Rewrite(end: keptEnd, text: sentence.original(whole.range.lowerBound..<keptEnd))
+        }
+        if let scale {
+            let digits = (fraction.dropLast().map(\.value) + [last.value / scale]).map(String.init).joined()
+            return Rewrite(end: end, text: "\(whole.value)" + lexicon.decimalSeparator + digits + " " + closing.text)
+        }
         let digits = fraction.map { String($0.value) }.joined()
         let number = "\(whole.value)" + lexicon.decimalSeparator + digits
-        switch trigger(at: last.range.upperBound) {
+        switch trigger(at: end) {
         case let .percent(end):
             return Rewrite(end: end, text: number + lexicon.percentSign)
         case .kept:
@@ -220,6 +324,10 @@ struct SpokenNumberRules {
         case nil:
             return nil
         }
+    }
+
+    private func isScale(_ index: Int) -> Bool {
+        lexicon.scales[words[index].key] != nil
     }
 
     // MARK: - Phone numbers
@@ -273,7 +381,12 @@ struct SpokenNumberRules {
               let day = englishDay(at: index) else {
             return nil
         }
-        if day.end < words.count, sentence.joinsNumber(day.end) {
+        // Digits after the day are its year ("December seven 2026"), or the rest of the day
+        // itself ("December twenty 5", "December twenty first 5"), which stays as written.
+        if let after = digits(at: day.end, gapBefore: day.end), after.count != 4 {
+            return Rewrite(end: day.end, text: sentence.original(index..<day.end))
+        }
+        if day.end < words.count, sentence.joinsNumber(day.end), mixedNumberEnd(from: day.end) == nil {
             let year = pieces(from: day.end)
             if let first = year.first, (1000...2999).contains(first.value) {
                 return Rewrite(end: first.range.upperBound, text: day.text + ", \(first.value)")

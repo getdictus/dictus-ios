@@ -42,7 +42,7 @@ So the window can be tiled wider than an iPhone, and the layout then reflows to 
 | Fact | Where |
 | --- | --- |
 | iPhone only, all targets | `Dictus.xcodeproj/project.pbxproj:1984`, `:2011` (app), `:2039`–`:2188` (others) |
-| Single scene | `DictusApp/Info.plist:44` `UIApplicationSupportsMultipleScenes = false` |
+| Single scene: one recording, one audio session (reason beside `WindowGroup` in `DictusApp.swift`) | `DictusApp/Info.plist:44` `UIApplicationSupportsMultipleScenes = false` |
 | Orientations: portrait, landscape left and right; no `~ipad` key, no upside down | `DictusApp/Info.plist:65` |
 | `UIRequiresFullScreen` absent: the window can be tiled and resized | `DictusApp/Info.plist` |
 | One `WindowGroup`, no `openWindow`, no `.commands` | `DictusApp/DictusApp.swift:487` |
