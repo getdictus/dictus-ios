@@ -106,6 +106,7 @@ elif A == ["pr", "reopen", URL]:
     if pr["state"] != "CLOSED": die(1, "not closed")
     pr["state"] = "OPEN"; add_run(d, "opened"); save(d)
 elif A[:2] == ["release", "create"]:
+    if os.environ.get("RELEASE_FAILS"): die(1, "HTTP 502 (fake, no release)")
     # like GitHub: a missing tag is created at the tip of main, unless --verify-tag forbids it
     if subprocess.run(["git", "-C", BARE, "rev-parse", "-q", "--verify", "refs/tags/" + A[2]], capture_output=True).returncode:
         if "--verify-tag" in A: die(1, "tag " + A[2] + " doesn't exist in the repo, aborting due to --verify-tag flag")
