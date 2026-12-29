@@ -19,7 +19,8 @@ final class ParkedStartAfterIdleReleaseTests: XCTestCase {
 
     private static let touchedKeys = [
         SharedKeys.modelReady, SharedKeys.hasCompletedOnboarding, SharedKeys.dictationStatus,
-        SharedKeys.keyboardRequestID, SharedKeys.cancelledRequestID, SharedKeys.cancelRequested
+        SharedKeys.keyboardRequestID, SharedKeys.keyboardRequestedAt, SharedKeys.cancelledRequestID,
+        SharedKeys.cancelRequested
     ]
 
     override func setUp() async throws {
@@ -105,6 +106,7 @@ final class ParkedStartAfterIdleReleaseTests: XCTestCase {
     /// delayed reset to idle cannot land on the new request (#60).
     func testANotificationWithNoStartWaitingStillBeginsASession() {
         let session = coordinator.dictationGeneration
+        KeyboardDictationRequest.markRequested(in: defaults, requestID: "A1")
 
         deliverTheTapsDarwinNotification()
 

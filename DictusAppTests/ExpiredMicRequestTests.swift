@@ -10,10 +10,11 @@ import DictusCore
 /// keyboard does with a `requested` it finds in the App Group, and the extension has no test
 /// target. DictusApp's side is the real `DictationCoordinator`.
 ///
-/// Nothing here waits. The keyboard's 500 ms callback is not run: it is a closure inside
-/// `startRecording`, and that method also posts a real start to DictusApp. Its only condition
-/// is `dictationStatus == .requested`, which is what these tests read. The refresh a
-/// `statusChanged` triggers is called by hand, because Darwin notifications arrive later.
+/// Nothing here waits: a request is made as old as the test needs. The keyboard's 500 ms
+/// callback is not run: it is a closure inside `startRecording`, and that method also posts a
+/// real start to DictusApp. It opens Dictus only while `dictationStatus` is `requested`, which
+/// is what these tests read. The refresh a `statusChanged` triggers is called by hand, because
+/// Darwin notifications arrive later.
 @MainActor
 final class ExpiredMicRequestTests: XCTestCase {
 
@@ -38,6 +39,7 @@ final class ExpiredMicRequestTests: XCTestCase {
     private static let touchedKeys = [
         SharedKeys.modelReady, SharedKeys.hasCompletedOnboarding, SharedKeys.coldStartActive,
         SharedKeys.warmEngineTimeout, SharedKeys.dictationStatus, SharedKeys.keyboardRequestID,
+        SharedKeys.keyboardRequestedAt,
         SharedKeys.cancelledRequestID, SharedKeys.cancelRequested,
         // What `handOffToKeyboard` writes, and the keyboard's answer.
         SharedKeys.lastTranscription, SharedKeys.lastTranscriptionTimestamp, SharedKeys.handoffToken,
@@ -50,6 +52,7 @@ final class ExpiredMicRequestTests: XCTestCase {
     override func setUp() async throws {
         for key in Self.touchedKeys { savedDefaults[key] = defaults.object(forKey: key) }
         defaults.set(false, forKey: SharedKeys.coldStartActive)
+        defaults.removeObject(forKey: SharedKeys.cancelledRequestID)
         coordinator.clearHandOffKeys()
         keyboard.forceResetToIdle()
         keyboard.openURL = { [weak self] in self?.openedURLs.append($0) }
@@ -77,13 +80,9 @@ final class ExpiredMicRequestTests: XCTestCase {
 
     /// What a mic tap made `age` seconds ago leaves behind when iOS ends the keyboard before its
     /// 500 ms callback: the App Group writes of `KeyboardState.markRequested`, and no callback.
-    ///
-    /// `age` has nowhere to go today: the request carries an id and no date, so a request made
-    /// an hour ago and one made just now are the same bytes. This is the line that passes the
-    /// date on once a request has one.
     private func leaveRequestBehind(age: TimeInterval) {
-        _ = Date().addingTimeInterval(-age)
-        KeyboardDictationRequest.markRequested(in: defaults, requestID: "A1")
+        KeyboardDictationRequest.markRequested(
+            in: defaults, requestID: "A1", now: Date().addingTimeInterval(-age))
     }
 
     func testAKeyboardReopenedAnHourLaterShowsTheKeys() {
@@ -93,8 +92,60 @@ final class ExpiredMicRequestTests: XCTestCase {
 
         XCTAssertEqual(keyboard.dictationStatus, .idle, "« Démarrage… » for a tap made an hour ago")
         XCTAssertEqual(keyboard.areaMode, .keys, "the overlay hides the keys")
-        XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus), DictationStatus.idle.rawValue)
         XCTAssertEqual(openedURLs, [], "nothing is opening Dictus")
+    }
+
+    /// Refusing a request writes nothing to the App Group, so it cannot end a newer request or
+    /// the dictation DictusApp just started.
+    func testRefusingARequestLeavesTheAppGroupAlone() {
+        leaveRequestBehind(age: 31)
+        keyboard.registerControllerAppearance(controllerID: "reopened")
+        XCTAssertEqual(keyboard.dictationStatus, .idle)
+        XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus), DictationStatus.requested.rawValue)
+
+        // DictusApp got there first and records: the age of the request no longer matters.
+        defaults.set(DictationStatus.recording.rawValue, forKey: SharedKeys.dictationStatus)
+        keyboard.refreshFromDefaults()
+        XCTAssertEqual(keyboard.dictationStatus, .recording)
+    }
+
+    /// The refused request stays in the App Group, so each reopened keyboard reads it again. The
+    /// next tap must still start, for the keyboard and for DictusApp.
+    func testARefusedRequestStaysRefusedAndTheNextTapStarts() {
+        defaults.set(true, forKey: SharedKeys.hasCompletedOnboarding)
+        DictationCoordinator.applicationState = { .inactive }
+        leaveRequestBehind(age: 3600)
+        for controllerID in ["reopened", "reopened again"] {
+            keyboard.registerControllerAppearance(controllerID: controllerID)
+            XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus), DictationStatus.requested.rawValue)
+            XCTAssertEqual(keyboard.dictationStatus, .idle)
+            XCTAssertEqual(keyboard.areaMode, .keys)
+            keyboard.registerControllerDisappearance(controllerID: controllerID)
+        }
+        keyboard.registerControllerAppearance(controllerID: "reopened")
+        let session = coordinator.dictationGeneration
+
+        keyboard.markRequested()
+        keyboard.refreshFromDefaults()
+        coordinator.startKeyboardDictationUnlessBeforeOnboarding(appState: .inactive)
+
+        XCTAssertEqual(keyboard.dictationStatus, .requested)
+        XCTAssertEqual(keyboard.areaMode, .recording)
+        XCTAssertNotEqual(KeyboardDictationRequest.latestRequestID(in: defaults), "A1")
+        XCTAssertEqual(coordinator.dictationGeneration, session + 1)
+    }
+
+    func testANewTapRightAfterACancelStarts() {
+        keyboard.markRequested()
+        keyboard.requestCancel()
+        keyboard.refreshFromDefaults()
+        XCTAssertEqual(keyboard.dictationStatus, .idle)
+
+        keyboard.markRequested()
+        keyboard.refreshFromDefaults()
+
+        XCTAssertEqual(keyboard.dictationStatus, .requested)
+        XCTAssertEqual(keyboard.areaMode, .recording)
     }
 
     func testAKeyboardBackBeforeTheDeadlineStillStarts() {
@@ -157,11 +208,11 @@ final class ExpiredMicRequestTests: XCTestCase {
             forName: .dictusWarmStateReleased, object: nil, queue: nil) { _ in duringRelease() }
     }
 
-    // MARK: - The cold start
+    // MARK: - DictusApp
 
-    /// The tap's URL opens DictusApp, which parks the start until it is active. The keyboard
-    /// that iOS shows again meanwhile keeps waiting, and the start runs.
-    func testAColdStartStillRunsAndTheKeyboardKeepsWaiting() {
+    /// The tap's URL opens DictusApp, which parks the start. It becomes active `age` seconds
+    /// after the tap, and the keyboard iOS shows again meanwhile rereads the status.
+    private func coldStart(age: TimeInterval) -> (starts: Int, releases: Int) {
         defaults.set(true, forKey: SharedKeys.modelReady)
         defaults.set(true, forKey: SharedKeys.hasCompletedOnboarding)
         coordinator.releaseWarmEngine(reason: "idleTimeout")
@@ -172,15 +223,49 @@ final class ExpiredMicRequestTests: XCTestCase {
         DictationCoordinator.applicationState = { .inactive }
         coordinator.startDictation(fromURL: true, origin: .keyboard)
         XCTAssertEqual(coordinator.pendingColdStartDictation, coordinator.dictationGeneration)
+        defaults.set(Date().timeIntervalSince1970 - age, forKey: SharedKeys.keyboardRequestedAt)
         keyboard.registerControllerAppearance(controllerID: "reopened")
-        XCTAssertEqual(keyboard.dictationStatus, .requested)
 
         DictationCoordinator.applicationState = { .active }
         coordinator.runParkedStartOnActivation(release: { releases += 1 }, start: { starts += 1 })
+        return (starts, releases)
+    }
 
-        XCTAssertEqual(starts, 1)
-        XCTAssertEqual(releases, 0)
+    func testAColdStartStillRunsAndTheKeyboardKeepsWaiting() {
+        let result = coldStart(age: 0)
+        XCTAssertEqual(result.starts, 1)
+        XCTAssertEqual(result.releases, 0)
         XCTAssertEqual(keyboard.dictationStatus, .requested)
+    }
+
+    func testASlowColdStartStillRuns() {
+        let result = coldStart(age: 25)
+        XCTAssertEqual(result.starts, 1)
+        XCTAssertEqual(result.releases, 0)
+        XCTAssertEqual(keyboard.dictationStatus, .requested)
+    }
+
+    func testAStartWhoseRequestIsOverIsDroppedAndGivesTheAudioSessionBack() {
+        let result = coldStart(age: 31)
+        XCTAssertEqual(result.starts, 0)
+        XCTAssertEqual(result.releases, 1)
+        XCTAssertNil(coordinator.pendingColdStartDictation)
+        XCTAssertEqual(keyboard.dictationStatus, .idle)
+    }
+
+    /// The tap's Darwin notification, held by iOS while DictusApp was suspended.
+    func testANotificationDeliveredLongAfterTheTapStartsNothing() {
+        defaults.set(true, forKey: SharedKeys.hasCompletedOnboarding)
+        DictationCoordinator.applicationState = { .inactive }
+        let session = coordinator.dictationGeneration
+
+        leaveRequestBehind(age: 31)
+        coordinator.startKeyboardDictationUnlessBeforeOnboarding(appState: .inactive)
+        XCTAssertEqual(coordinator.dictationGeneration, session)
+
+        leaveRequestBehind(age: 0)
+        coordinator.startKeyboardDictationUnlessBeforeOnboarding(appState: .inactive)
+        XCTAssertEqual(coordinator.dictationGeneration, session + 1)
     }
 }
 

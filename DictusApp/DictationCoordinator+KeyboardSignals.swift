@@ -158,6 +158,11 @@ extension DictationCoordinator {
             PersistentLog.log(.dictationDeferred(reason: "keyboard start before onboarding with app not active"))
             return
         }
+        // iOS can hold the notification until DictusApp resumes, long after the tap (#1393).
+        guard KeyboardDictationRequest.mayTakeUp(in: defaults) else {
+            PersistentLog.log(.dictationDeferred(reason: "keyboard request is over"))
+            return
+        }
         // This tap's URL can get here before its Darwin notification, which iOS holds while
         // DictusApp is suspended. The notification then has nothing to start, and must not
         // begin a session: that would abandon the start already waiting for DictusApp to become

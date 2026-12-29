@@ -191,4 +191,41 @@ final class KeyboardDictationRequestTests: XCTestCase {
         XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus), DictationStatus.requested.rawValue)
         XCTAssertFalse(defaults.bool(forKey: SharedKeys.cancelRequested))
     }
+
+    // MARK: - How long a request can be taken up (#1393)
+
+    private let tappedAt = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private func mayTakeUp(after age: TimeInterval) -> Bool {
+        KeyboardDictationRequest.mayTakeUp(in: defaults, now: tappedAt.addingTimeInterval(age))
+    }
+
+    func testARequestCanBeTakenUpForThirtySeconds() {
+        KeyboardDictationRequest.markRequested(in: defaults, requestID: "A1", now: tappedAt)
+        XCTAssertEqual(KeyboardDictationRequest.lifetime, 30)
+        XCTAssertTrue(mayTakeUp(after: 0))
+        XCTAssertTrue(mayTakeUp(after: 29.9))
+        XCTAssertFalse(mayTakeUp(after: 30.1))
+    }
+
+    func testARequestDatedInTheFutureIsTooOld() {
+        KeyboardDictationRequest.markRequested(in: defaults, requestID: "A1", now: tappedAt)
+        XCTAssertFalse(mayTakeUp(after: -1))
+    }
+
+    func testARequestWithNoDateIsTooOld() {
+        // What a version before #1393 left behind.
+        defaults.set("A1", forKey: SharedKeys.keyboardRequestID)
+        defaults.set(DictationStatus.requested.rawValue, forKey: SharedKeys.dictationStatus)
+        XCTAssertFalse(mayTakeUp(after: 0))
+    }
+
+    func testACancelEndsItsOwnRequestAndNotTheNextOne() {
+        // All at the same time: only the ids tell the two requests apart.
+        KeyboardDictationRequest.markRequested(in: defaults, requestID: "A1", now: tappedAt)
+        KeyboardDictationRequest.markCancelled(in: defaults)
+        XCTAssertFalse(mayTakeUp(after: 0))
+        KeyboardDictationRequest.markRequested(in: defaults, requestID: "A2", now: tappedAt)
+        XCTAssertTrue(mayTakeUp(after: 0))
+    }
 }

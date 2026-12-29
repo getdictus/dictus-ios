@@ -29,9 +29,11 @@ extension DictationCoordinator {
         guard preparingMicrophoneFor == parked else { return .none }
         preparingMicrophoneFor = nil
         isRecoveringAudioSession = false
+        // A request that is over is dropped like one the keyboard gave up on (#1393).
+        let isWanted = parked == dictationGeneration && KeyboardDictationRequest.mayTakeUp(in: defaults)
         let resolution = ColdStartResolutionPolicy.resolution(
             isPending: true,
-            storedStatus: parked == dictationGeneration ? storedStatus : nil,
+            storedStatus: isWanted ? storedStatus : nil,
             coordinatorStatus: status)
         if resolution != .retry {
             if let release { release() } else { releaseWarmEngine(reason: "parkedStartDropped") }

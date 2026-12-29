@@ -716,7 +716,11 @@ class KeyboardState: ObservableObject {
         if reconcileIfOrphaned(source: "keyboard-refresh") { return }
 
         if let rawStatus = defaults.string(forKey: SharedKeys.dictationStatus),
-           let status = DictationStatus(rawValue: rawStatus) {
+           let stored = DictationStatus(rawValue: rawStatus) {
+            // A request that is over reads as `idle` (#1393). Here only: writing `idle` to the
+            // App Group could end a newer request, or the dictation DictusApp just started.
+            let isOver = stored == .requested && !KeyboardDictationRequest.mayTakeUp(in: defaults)
+            let status = isOver ? .idle : stored
             // The `.ready` DictusApp writes when it hands a dictation over is true
             // about the app and false about the dictation, which is not over until
             // this process has typed it (#361). See `holdsHandoffStage(against:)`.
@@ -1503,6 +1507,9 @@ class KeyboardState: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             guard let self = self else { return }
             let elapsedMs = Int(Date().timeIntervalSince(darwinPostTime) * 1000)
+            // iOS can hold this callback while the keyboard is suspended: back to the keys if the
+            // request is over by now (#1393).
+            if self.dictationStatus == .requested, !KeyboardDictationRequest.mayTakeUp(in: self.defaults) { self.refreshFromDefaults() }
             if self.dictationStatus == .requested {
                 if let deferral = self.preparationDeferral() {
                     self.forceResetToIdle()
