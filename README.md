@@ -5,7 +5,9 @@ Simulator iPhone 17, iOS 26.5, the Dictus keyboard in Safari, 2026-12-29. No mod
 
 Before is develop `c2f8ed823`. After is `6be7af471`, built from a clean tree (`build/app.txt`, `build/build.log`).
 
-The pushed head is `b52cfda9e`, also built from a clean tree (`build/app-b52cfda9e.txt`). Only G, H and the new case I were played on it: `after-b52cfda9e/`. Everything else was captured on `6be7af471`.
+The pushed head is `cf62af510`, with develop `489c14844` (#1369) merged in, also built from a clean tree (`build/app-cf62af510.txt`).
+Only G, H and I were played on it: `after-cf62af510/`. `after-b52cfda9e/` holds the same three on the head before that merge.
+Everything else was captured on `6be7af471`.
 
 | Case | Before | After |
 |---|---|---|
@@ -17,10 +19,10 @@ The pushed head is `b52cfda9e`, also built from a clean tree (`build/app-b52cfda
 | F. The widget's URL with the same old request | not played | starts |
 | G. Valid URL from a mic tap, Dictus closed | not played | "Dictée en cours", starts |
 | H. Valid URL from a mic tap, Dictus already running | not played | "Dictée en cours", starts |
-| I. Mic tap, Dictus closed, the request ends between the overlay and the URL (`b52cfda9e` only) | not played | "Dictée en cours" for less than a second, then Home, nothing starts |
+| I. Mic tap, Dictus closed, the request ends between the overlay and the URL (`b52cfda9e` and `cf62af510`) | not played | "Dictée en cours" for less than a second, then Home, nothing starts |
 
 In I, Dictus was stopped with a signal from the Mac during its launch, the request's date in the App Group was set 31 s
-back, and Dictus was resumed. `after-b52cfda9e/I1.mp4` films it, `I-frames.png` is every frame of the change. While Dictus
+back, and Dictus was resumed. `I1.mp4` films it, `I-frames.png` is every frame of the change. While Dictus
 was stopped, the keyboard's own watchdog gave up, as it does after 5 s without news.
 In A and D a signal from the Mac ended or froze the keyboard, not iOS. In E and F the URL was opened from the Mac.
 
@@ -34,6 +36,11 @@ In A and D a signal from the Mac ended or froze the keyboard, not iOS. In E and 
   `head-*.txt`: the runs on `6be7af471`.
 - `scripts/`: what drove the simulator.
 - `tests/red-round3.txt`: the tests for the overlay and the widget before their fix. Its two watchdog failures come from the
-  test's own clean-up, corrected before the commit. `tests/b52cfda9e-*.txt`: the runs on the pushed head.
+  test's own clean-up, corrected before the commit. `tests/b52cfda9e-*.txt`: the runs on that commit.
+  `tests/cf62af510-*.txt`: the runs on the pushed head.
 - `tests/widget-idle-on-develop.txt`: on develop, a parked widget start is dropped unless the shared status is `requested`.
   `widget-probe-develop.diff` is the throwaway test.
+- `retry-overlay-bug/`: a bug that is already on develop `489c14844`, not fixed by this PR. A keyboard mic tap during "Try again"
+  (#1369) leaves "Dictée en cours" up when the retry ends. `test.patch` is the throwaway test, `develop.txt` and `pr1447.txt`
+  its output on `489c14844` and `cf62af510`. The pictures show the screen during the retry, then 5 s after its end.
+  A voice note holds the speech engine to keep the retry waiting while the tap arrives, and the test's engine gives a fixed text.

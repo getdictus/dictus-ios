@@ -1,0 +1,15 @@
+[2026-12-29T19:06:46Z] NOTICE  [keyboard] <KBD> hostReturn hostId=com.apple.mobilesafari outcome=tap-resolved hostPid=31322 arbiterSays=com.apple.mobilesafari@pid31322
+[2026-12-29T19:06:46Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T19:06:46Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=FC90052D action=markRequested details=sessionID=B8AC4D6F status=idle energyCount=0
+[2026-12-29T19:06:46Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+[2026-12-29T19:06:47Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=FC70B225 action=statusChanged details=newStatus=requested energyCount=0
+[2026-12-29T19:06:47Z] WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=507 status=requested
+[2026-12-29T19:06:47Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=FC90052D action=fallbackOpenURL details=sessionID=B8AC4D6F status=requested energyCount=0
+[2026-12-29T19:06:49Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-29T19:06:51Z] WARNING [dictation] <KBD> watchdogReset source=keyboard staleState=requested
+[2026-12-29T19:06:51Z] WARNING [dictation] <KBD> dictationStateReconciled source=keyboard-watchdog-stale staleStatus=requested heartbeatAgeMs=-1
+[2026-12-29T19:06:52Z] INFO    [dictation] <KBD> statusChanged from=requested to=idle source=keyboardState
+[2026-12-29T19:06:52Z] INFO    [keyboard] <KBD> dictationMessageSet reason=reconciled-keyboard-watchdog-stale owner=2E5E67EC visible=true
+[2026-12-29T19:06:52Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=FC90052D action=refreshFromDefaults details=storedStatus=idle visible=true sessionID=none status=idle energyCount=0
+[2026-12-29T19:06:53Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=FC90052D action=registerControllerDisappearance details=controllerID=2E5E67EC owner=2E5E67EC ownsVisibility=true wasVisible=true sessionID=none status=idle energ
+[2026-12-29T19:06:53Z] WARNING [dictation] <APP> dictationDeferred reason=keyboard request is over, dictate URL refused

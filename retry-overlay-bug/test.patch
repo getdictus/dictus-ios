@@ -1,0 +1,80 @@
+diff --git a/DictusAppTests/FailedRecordingRetryTests.swift b/DictusAppTests/FailedRecordingRetryTests.swift
+index 1092ca1ae..d3faa9ece 100644
+--- a/DictusAppTests/FailedRecordingRetryTests.swift
++++ b/DictusAppTests/FailedRecordingRetryTests.swift
+@@ -591,6 +591,75 @@ final class FailedRecordingRetryTests: XCTestCase {
+         }
+     }
+ 
++    // MARK: - THROWAWAY: a keyboard mic tap while a retry runs
++
++    private static var hostShowsItsTabs: Bool {
++        func hasTabs(_ controller: UIViewController) -> Bool {
++            controller is UITabBarController || controller.children.contains(where: hasTabs)
++        }
++        return UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
++            .flatMap(\.windows).compactMap(\.rootViewController).contains(where: hasTabs)
++    }
++
++    private func picture(_ name: String) {
++        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
++        guard let window = windows.first(where: \.isKeyWindow) ?? windows.first,
++              let folder = ProcessInfo.processInfo.environment["PICTURES"] else { return }
++        let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
++            window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
++        }
++        try? image.pngData()?.write(to: URL(fileURLWithPath: folder).appendingPathComponent(name + ".png"))
++    }
++
++    /// A voice note holds the speech engine, so the real retry waits. The keyboard's real tap and
++    /// URL arrive meanwhile, through DictusApp's own handlers. The voice note then ends, the retry
++    /// gives its text, and « Dictée en cours » has no dictation behind it any more.
++    func testTEMPAKeyboardTapDuringARetryDoesNotLeaveTheOverlayUp() async throws {
++        let defaults = AppGroup.defaults
++        let onboarded = defaults.object(forKey: SharedKeys.hasCompletedOnboarding)
++        defaults.set(true, forKey: SharedKeys.hasCompletedOnboarding)
++        defer { defaults.set(onboarded, forKey: SharedKeys.hasCompletedOnboarding) }
++        let engine = try await loadHearingEngine()
++        let recording = try failDictation(armed: nil)
++        coordinator.resetStatus()
++        coordinator.releaseWarmEngine(reason: "idleTimeout")
++        XCTAssertFalse(coordinator.isEngineRunning, "precondition")
++        try await Task.sleep(for: .milliseconds(500))
++        XCTAssertTrue(Self.hostShowsItsTabs, "precondition: the tabs are up before the retry")
++        picture("1-before")
++
++        await EngineAccessGate.shared.acquire(.voiceNote)
++        XCTAssertTrue(coordinator.retryFailedRecording(recording))
++        try await Task.sleep(for: .milliseconds(300))
++        XCTAssertEqual(coordinator.status, .transcribing, "precondition: the retry runs")
++        let retry = coordinator.dictationGeneration
++
++        // The keyboard's tap: its App Group writes, its notification, then its URL 500 ms later.
++        KeyboardDictationRequest.markRequested(in: defaults, requestID: "TAP")
++        DarwinNotificationCenter.post(DarwinNotificationName.startRecording)
++        try await Task.sleep(for: .milliseconds(500))
++        let opened = await UIApplication.shared.open(try XCTUnwrap(KeyboardDictationURL.dictationURL(intent: .record)))
++        XCTAssertTrue(opened)
++        try await Task.sleep(for: .seconds(1))
++        print("TEMP1393 during the retry: tabs=\(Self.hostShowsItsTabs) status=\(coordinator.status) sameSession=\(coordinator.dictationGeneration == retry) coldStartActive=\(defaults.bool(forKey: SharedKeys.coldStartActive)) transcriptions=\(engine.transcriptions)")
++        XCTAssertFalse(Self.hostShowsItsTabs, "precondition: « Dictée en cours » came up for the tap")
++        XCTAssertEqual(coordinator.dictationGeneration, retry, "precondition: the tap started nothing")
++        picture("2-during")
++
++        EngineAccessGate.shared.release()
++        for _ in 0..<500 where coordinator.status == .transcribing || coordinator.status == .processing {
++            try await Task.sleep(for: .milliseconds(10))
++        }
++        print("TEMP1393 retry over: status=\(coordinator.status) transcriptions=\(engine.transcriptions) shared=\(defaults.string(forKey: SharedKeys.dictationStatus) ?? "nil")")
++        XCTAssertEqual(engine.transcriptions, 1, "precondition: the retry ran to its end")
++        for second in 1...5 {
++            try await Task.sleep(for: .seconds(1))
++            print("TEMP1393 \(second) s later: tabs=\(Self.hostShowsItsTabs) status=\(coordinator.status) preparing=\(coordinator.preparingMicrophoneFor.map(String.init) ?? "nil") engineRunning=\(coordinator.isEngineRunning) sameSession=\(coordinator.dictationGeneration == retry) coldStartActive=\(defaults.bool(forKey: SharedKeys.coldStartActive))")
++        }
++        picture("3-after")
++        XCTAssertTrue(Self.hostShowsItsTabs, "BUG: « Dictée en cours » is still up, and no dictation runs")
++    }
++
+     // MARK: - A retry while a dictation is on its way to the keyboard
+ 
+     private let newer = "Rendez-vous lundi."

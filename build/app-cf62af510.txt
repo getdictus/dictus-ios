@@ -1,0 +1,17 @@
+HEAD cf62af510ee25d670e4b50068f5483da9a41d6bf
+uncommitted files: 0
+copied 2026-12-29 20:02:21 CET
+app stamp:
+{
+  "GitBranch" => "fix/1393-expired-mic-request"
+  "GitCommitSHA" => "cf62af510"
+}
+keyboard stamp:
+{
+  "GitBranch" => "fix/1393-expired-mic-request"
+  "GitCommitSHA" => "cf62af510"
+}
+Dec 29 20:02:21 2026 DictusApp.debug.dylib
+Dec 29 20:02:21 2026 PlugIns/DictusKeyboard.appex/DictusKeyboard.debug.dylib
+b46dc6319a722e3fc57723ba1b99749c97855ef994fc1546bc560eb0da3b4c5b  DictusApp.debug.dylib
+5deedc70e143e06795cada46dcaa67e5459dfe2247fd42d0cfba1a90a2243ee0  PlugIns/DictusKeyboard.appex/DictusKeyboard.debug.dylib

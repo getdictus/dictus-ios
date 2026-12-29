@@ -1,0 +1,159 @@
+2026-12-29 20:03:23.650171+0100 DictusApp[30962:2006424] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": L’opération n’a pas pu s’achever. (XPC.XPCRichError erreur 1.); underlying error: Underlying connection was invalidated. Reason: Connection init failed at lookup with error 3 - No such process
+Test Case '-[DictusAppTests.AudioInputPortNameTests testBackgroundVoiceNoteKeepsItsEngineUntilTheQueueDrains]' passed (0.002 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testCancellingAfterStandbyOnlyDeactivatesTheOwningStart]' passed (0.036 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testDeniedColdBluetoothStartClearsHoldBeforeFailureIsPublished]' passed (0.010 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testDroppedParkedStartCannotClearNewMicrophoneOwner]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testDroppedParkedStartReleasesOnceAcrossBothLifecycleExits]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testFailedStandbyDeactivatesEvenAfterClearingHFPWithDefaultTimeout]' passed (0.648 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testHFPArrivingAfterDeadlineWaitsForStandbyToSettle]' passed (0.060 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testImmediateRestartsTheReplacementForAVoiceNoteUntilTheQueueDrains]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testIPhoneNeverFallsBackToAnAccessoryAfterTimeoutOrRejectedPreference]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testLaunchRemovesTheMicrophoneNameOfAKilledRecording]' passed (0.005 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testOldVoiceNoteCheckCannotReleaseANewerBluetoothSession]' passed (0.007 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testOnlyTheBluetoothChoiceOpensABluetoothMicrophone]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testPortNamesMatchAVAudioSession]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testRejectedVoiceNoteInputReleasesBluetoothImmediately]' passed (0.003 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testSilentBluetoothFailureAllowsImmediateRelease]' passed (0.002 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testStandbyOptionsNeverAllowHFP]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testStandbyResetErrorDeactivatesButSupersededWaitLeavesNewSessionAlone]' passed (0.024 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testTheCaptionFollowsARouteChangeWithoutSamples]' passed (0.002 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testTheMicrophoneNameLeavesTheAppGroupWithTheRecording]' passed (0.004 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testVoiceNoteCompletionDuringMicrophonePreparationKeepsSession]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testVoiceNoteKeepsEngineWhenStandbyArrivesWithinDeadline]' passed (0.092 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testVoiceNoteReleasesBluetoothWhenRouteStaysOnHFP]' passed (0.309 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testVoiceNoteRouteChangeCannotRearmIdleReleaseUntilStandbyReturns]' passed (0.006 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testVoiceNotesKeepEngineButReturnForegroundBluetoothAfterHandoff]' passed (0.001 seconds).
+Test Case '-[DictusAppTests.AudioInputPortNameTests testWarmBluetoothSelectionProbesEvenWithOnlyThePhoneSpeaker]' passed (0.001 seconds).
+	 Executed 25 tests, with 0 failures (0 unexpected) in 1.220 (1.234) seconds
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testACancelledRequestIsNotTakenUpAgainByTheKeyboard]' passed (0.442 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAColdStartStillRunsAndTheKeyboardKeepsWaiting]' passed (0.432 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAFailedColdStartIsStillReportedAfterFifteenSeconds]' passed (2.077 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAKeyboardBackBeforeTheDeadlineShowsTheWaitingScreenAgain]' passed (0.054 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAKeyboardReopenedAnHourLaterShowsTheKeys]' passed (0.044 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testANewTapRightAfterACancelStarts]' passed (0.057 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testANotificationDeliveredLongAfterTheTapStartsNothing]' passed (0.064 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAParkedWidgetStartRunsInTheBackgroundDespiteAnOldKeyboardRequest]' passed (0.315 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAParkedWidgetStartRunsOnActivationDespiteAnOldKeyboardRequest]' passed (0.419 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAPreparationURLIsAcceptedWhateverTheRequest]' passed (0.040 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARecordingURLDeliveredAfterTheCancelIsRefused]' passed (0.040 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARecordingURLDeliveredInTimeIsAccepted]' passed (0.039 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARecordingURLDeliveredThirtySecondsLateIsRefused]' passed (0.044 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARefusedRecordingURLOpensDictusOnItsTabs]' passed (1.256 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARefusedRequestStaysRefusedAndTheNextTapStarts]' passed (0.054 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARefusedURLKeepsTheOverlayOfADictationPreparingItsMicrophone]' passed (2.436 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARefusedURLKeepsTheOverlayOfADictationThatRecords]' passed (1.566 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARequestThatEndsBetweenTheOverlayAndItsURLTakesTheOverlayDown]' passed (1.064 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARequestThatEndsWhileItsStartIsParkedTakesTheOverlayDown]' passed (0.951 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testASlowColdStartStillRuns]' passed (0.300 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAStartWhoseRequestIsOverIsDroppedAndGivesTheAudioSessionBack]' passed (0.409 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testRefusingARequestLeavesTheAppGroupAlone]' passed (0.042 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testTheWatchdogJoinsADictationThatStartedMeanwhile]' passed (1.041 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testTheWatchdogLeavesACancelledRequestInSilence]' passed (2.088 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testTheWatchdogLeavesARequestThatIsTooOldInSilence]' passed (2.039 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testTheWatchdogStillEndsARequestWithNoSharedStatus]' passed (1.044 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testTheWidgetStillStartsWithAnOldRequestStored]' passed (0.113 seconds).
+	 Executed 27 tests, with 0 failures (0 unexpected) in 18.469 (18.479) seconds
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testACancelledDictationKeepsNothing]' passed (0.030 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAColdStartWhoseModelDoesNotLoadKeepsTheAudioAndSaysSo]' passed (0.371 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testADictationClearedThenExpiredIsNeitherKeptNorOffered]' passed (0.037 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testADictationRefusedAfterTheTapIsStillOffered]' passed (0.811 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAFailedDeletionIsNotLoggedAsDeleted]' passed (0.280 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testALostRecordingDoesNotOfferTheOneThatFailedBeforeIt]' passed (0.266 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAMissingModelKeepsTheRecordingAndItsOwnSentence]' passed (0.189 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAnEngineErrorKeepsTheRecordingAndNoWordsDoesNot]' passed (0.188 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAPassingReadErrorKeepsTheRecording]' passed (0.240 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARecordingThatCannotBeReadEndsOnAMessageAndLeavesTheList]' passed (0.112 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARecoveredTextThatCannotBeDeletedKeepsItsPreview]' passed (0.280 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARefusedRetryKeepsTheLastTranscription]' passed (0.294 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryDoesNotStartWhileNoKeyboardHasTakenTheNewerDictation]' passed (0.631 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryDoesNotStartWhileTheKeyboardIsFinishingTheNewerDictation]' passed (0.523 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryDoesNotStartWhileTheKeyboardIsTakingTheNewerDictation]' passed (0.513 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryKeepsTheTranslationItWasDictatedFor]' passed (0.532 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryOfANormalDictationStaysNormal]' passed (0.516 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryThatFailsKeepsTheOneRecordingAndSaysItFailed]' passed (0.303 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryTooShortForItsModeGivesItsTextLikeAnyDictation]' passed (0.153 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryWhoseListHasTooFewItemsGivesItsText]' passed (0.241 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryWhoseModeCannotRunAnyMoreSaysSoAndKeepsTheAudio]' passed (0.570 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryWhoseModeOnlyGivesTheTextAsDictatedKeepsTheAudio]' passed (0.208 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAStopWhileTheModelLoadsTranscribesTheWholeRecording]' passed (1.032 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAStuckTranscriptionKeepsTheRecordingAndSaysSo]' passed (0.199 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testATextThatCannotBeWrittenKeepsTheAudio]' passed (0.199 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testCancellingARetryKeepsTheRecording]' passed (0.072 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testClearHistoryDeletesTheTextTheKeyboardOffers]' passed (0.044 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testClearHistoryLeavesADictationOnItsWayAlone]' passed (0.123 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testClearHistorySaysTheRecordingsAreLeftAndCanBeTriedAgain]' passed (0.095 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testDeletingARecoveredTextEmptiesItsPreviewOnly]' passed (0.222 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testTheNextLaunchDeletesTheAudioOfARetryCutShort]' passed (0.126 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testTheTextKeptForARetryIsTheOneAfterThePasses]' passed (0.238 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testTheTextOfARetryStaysInTheApp]' passed (0.046 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testWithoutHistoryARetrysTextIsOnDiskBeforeItsAudioGoes]' passed (0.110 seconds).
+	 Executed 34 tests, with 0 failures (0 unexpected) in 9.795 (9.808) seconds
+Test Case '-[DictusAppTests.KeyboardPreparationLoadTests testADownloadThatFailsBehindTheScreenSaysWhyAndCanBeClosed]' passed (3.541 seconds).
+Test Case '-[DictusAppTests.KeyboardPreparationLoadTests testAFailedLoadSaysWhyAndCanBeClosed]' passed (3.300 seconds).
+Test Case '-[DictusAppTests.KeyboardPreparationLoadTests testAFailureDuringTheReadyStateStaysUntilALaterSuccess]' passed (5.297 seconds).
+Test Case '-[DictusAppTests.KeyboardPreparationLoadTests testALaunchLoadThatFailsIsStillAFailure]' passed (0.605 seconds).
+Test Case '-[DictusAppTests.KeyboardPreparationLoadTests testAModelAlreadyInErrorSaysWhyAndCanBeClosed]' passed (3.206 seconds).
+Test Case '-[DictusAppTests.KeyboardPreparationLoadTests testAnAudioFailureAfterTheForegroundLoadLeavesTheModelReady]' passed (0.710 seconds).
+Test Case '-[DictusAppTests.KeyboardPreparationLoadTests testAnAudioFailureAfterTheLaunchDeadlineLeavesTheModelReady]' passed (0.617 seconds).
+Test Case '-[DictusAppTests.KeyboardPreparationLoadTests testAnAudioFailureAtLaunchLeavesTheModelReady]' passed (2.720 seconds).
+Test Case '-[DictusAppTests.KeyboardPreparationLoadTests testAnAudioFailureDuringTheKeyboardsLoadLeavesItRunning]' passed (1.429 seconds).
+Test Case '-[DictusAppTests.KeyboardPreparationLoadTests testAnAudioFailureLeavesALoadedModelReady]' passed (0.601 seconds).
+Test Case '-[DictusAppTests.KeyboardPreparationLoadTests testTheKeyboardNotificationStartsOneLoad]' passed (1.415 seconds).
+Test Case '-[DictusAppTests.KeyboardPreparationLoadTests testThePrepareURLReachesBothEntriesAndStartsOneLoad]' passed (1.167 seconds).
+	 Executed 12 tests, with 0 failures (0 unexpected) in 24.606 (24.610) seconds
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testACancelOnTheLatestRequestPublishesIdle]' passed (0.060 seconds).
+Test Case '-[DictusAppTests.LateKeyboardCancelTests testALateCancelEndsA1AndPublishesOnlyRequestedForA2]' passed (0.068 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.128 (0.128) seconds
+Test Case '-[DictusAppTests.MediaServicesResetEndingTests testAResetDuringTranscriptionLetsItFinish]' passed (0.289 seconds).
+Test Case '-[DictusAppTests.MediaServicesResetEndingTests testAResetWithNothingCapturedEndsOnAnErrorTheKeyboardCanShow]' passed (0.115 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.403 (0.404) seconds
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testACancelJustAfterTheDecisionStillEndsOnIdle]' passed (0.248 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testAMicTapDuringTheReleaseIsNotOverwrittenByIdle]' passed (0.360 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testAnIdleTheKeyboardWritesAfterTheDecisionStands]' passed (0.354 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testATapCancelledDuringTheReleaseEndsOnIdle]' passed (0.271 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testATapTheKeyboardGaveUpOnStillEndsOnIdle]' passed (0.353 seconds).
+Test Case '-[DictusAppTests.MicTapDuringReleaseTests testWithoutATapTheReleaseStillEndsOnIdle]' passed (0.345 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 1.929 (1.932) seconds
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testACancelledParkedStartIsStillDropped]' passed (0.354 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testANewerTapWrittenBeforeTheActivationGetsTheOneDictation]' passed (0.254 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testANotificationWithNoStartWaitingStillBeginsASession]' passed (0.032 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testAParkedStartTheKeyboardStoppedWaitingForIsStillDropped]' passed (0.409 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testTheFirstTapAfterTheIdleReleaseRecords]' passed (0.427 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testTheLateNotificationDoesNotAbandonAStartWaitingForItsMicrophone]' passed (0.323 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 1.800 (1.802) seconds
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testACancelAfterAnEarlySignalReleasesTheDeferredAlert]' passed (0.075 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testACancelWithoutAnEarlySignalReleasesNothing]' passed (0.070 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalParksThePillWithoutAnEnding]' passed (0.079 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalThenARefusalAlertsAndPutsThePolishedTextOnTheCard]' passed (0.129 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalThenTheDocumentComesBackShowsTheOrdinaryDone]' passed (0.100 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testAnEarlySignalWithAnotherTokenIsIgnored]' passed (0.073 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testANewerDictationDropsTheFinalPost]' passed (0.080 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testTheWatchdogAfterAnEarlySignalReleasesTheDeferredAlert]' passed (0.071 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testWithoutAnEarlySignalAnInsertionShowsTheOrdinaryDone]' passed (0.101 seconds).
+Test Case '-[DictusAppTests.PolishHandoffDisplayConcludedTests testWithoutAnEarlySignalARefusalAlertsAsBefore]' passed (0.101 seconds).
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.881 (0.885) seconds
+Test Case '-[DictusAppTests.SmartModeFailureCleanupTests testAnInAppSmartModeFailureLeavesNoHandOffKeyBehind]' passed (0.068 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.068 (0.069) seconds
+Test Case '-[DictusAppTests.StuckStageEndingTests testAStuckTranscriptionEndsOnAnErrorTheKeyboardCanShow]' passed (0.065 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.065 (0.066) seconds
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkNeverShownBeforeTheAppLeftTheForegroundOpensOnTheNextReturn]' passed (2.840 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkOpenedBehindThePreparationScreenOpensTheNoteWhenItCloses]' passed (3.329 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testALinkOpenedWithTheTabsOnScreenBringsHomeForwardAndOpensTheNote]' passed (2.261 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testANoteReallyShownStillClosesWhenTheAppLeavesTheForeground]' passed (2.312 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testAnUnshownIslandRequestWithoutTheSwipeBackOverlayExpiresInTheBackground]' passed (0.061 seconds).
+Test Case '-[DictusAppTests.VoiceNoteLinkBehindOverlayTests testWithoutALinkThePreparationScreenGivesSettingsBack]' passed (2.083 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 12.887 (12.889) seconds
+Test Case '-[DictusAppTests.WhatsNewViewTests testOnlyTheExpandedSheetAddsTheFullListIncludingHighlightedChanges]' passed (0.002 seconds).
+Test Case '-[DictusAppTests.WhatsNewViewTests testOnlyTheExpandedSheetRendersTheHeadingAndLastChange]' passed (0.016 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.018 (0.019) seconds
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testReturnDropsTheSuggestionsOfTheWordItEnds]' passed (0.167 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testSpaceDropsTheSuggestionsOfTheWordItEnds]' passed (0.012 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testSuggestionsComeBackWithTheNextWord]' passed (0.017 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTabDropsTheSuggestionsOfTheWordItEnds]' passed (0.006 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheHeldResultReachesTheBarWhenNoKeyEndsTheWord]' passed (0.005 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheUndoChipShowsAfterReturnCorrectsTheWord]' passed (0.013 seconds).
+Test Case '-[DictusAppTests.WordBoundaryStaleSuggestionsTests testTheUndoChipShowsAfterTabCorrectsTheWord]' passed (0.006 seconds).
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.225 (0.227) seconds
+	 Executed 141 tests, with 0 failures (0 unexpected) in 72.494 (72.555) seconds
+	 Executed 141 tests, with 0 failures (0 unexpected) in 72.494 (72.556) seconds
+** TEST EXECUTE SUCCEEDED **

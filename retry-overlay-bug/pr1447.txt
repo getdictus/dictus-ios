@@ -1,0 +1,14 @@
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testTEMPAKeyboardTapDuringARetryDoesNotLeaveTheOverlayUp]' started.
+TEMP1393 during the retry: tabs=false status=transcribing sameSession=true coldStartActive=true transcriptions=0
+TEMP1393 retry over: status=ready transcriptions=1 shared=ready
+TEMP1393 1 s later: tabs=false status=ready preparing=nil engineRunning=false sameSession=true coldStartActive=false
+TEMP1393 2 s later: tabs=false status=ready preparing=nil engineRunning=false sameSession=true coldStartActive=false
+TEMP1393 3 s later: tabs=false status=ready preparing=nil engineRunning=false sameSession=true coldStartActive=false
+TEMP1393 4 s later: tabs=false status=ready preparing=nil engineRunning=false sameSession=true coldStartActive=false
+TEMP1393 5 s later: tabs=false status=ready preparing=nil engineRunning=false sameSession=true coldStartActive=false
+/Users/pierre/.t3/worktrees/dictus/fix-1393-expired-mic-re-73e3186407f67fb0/DictusAppTests/FailedRecordingRetryTests.swift:660: error: -[DictusAppTests.FailedRecordingRetryTests testTEMPAKeyboardTapDuringARetryDoesNotLeaveTheOverlayUp] : XCTAssertTrue failed - BUG: « Dictée en cours » is still up, and no dictation runs
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testTEMPAKeyboardTapDuringARetryDoesNotLeaveTheOverlayUp]' failed (10.435 seconds).
+	 Executed 1 test, with 1 failure (0 unexpected) in 10.435 (10.436) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 10.435 (10.437) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 10.435 (10.437) seconds
+** TEST EXECUTE FAILED **
