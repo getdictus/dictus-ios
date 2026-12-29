@@ -1,0 +1,24 @@
+#!/bin/bash
+# under heavy.sh: burst with variants of the new build, and a real refusal
+W=<worktrees>; S=<scratch>/simple-rule
+OLD=$W/tmp-1293-red/DictusCore; NEW=$W/tmp-1293-new/DictusCore; F=$NEW/Sources/DictusCore/UserDictionary.swift
+D=$(mktemp -d <temp>/dictus-1293-simple.XXXXXX)
+role() { PROBE_SUITE=$1 PROBE_ROLE=$3 PROBE_DIR=$4 xcrun xctest -XCTest DictusCoreTests.SimpleRuleProbe/testRole "$2/.build/debug/DictusCoreTests.xctest" 2>&1 | grep -E "PROBE|error:"; }
+burst() { for r in 1 2 3 4 5 6; do n=$1$r; mkdir $D/$n; role dictus1293.b $2 seed $D/$n; role dictus1293.b $2 keyboard $D/$n & role dictus1293.b $2 app $D/$n > $D/$n/out; wait; echo "$1 $(cut -c7-75 $D/$n/out)"; done; }
+build() { (cd $NEW && swift build --build-tests > $S/build-exp.log 2>&1 || { echo "build failed"; grep error: $S/build-exp.log; }); }
+burst develop $OLD; burst counter $NEW
+P='(version 1)(allow default)(deny user-preference-write)(deny file-write* (subpath "~/Library/Preferences"))'
+X=$(xcrun -f xctest)
+for s in OLD NEW; do n=ref$s; mkdir $D/$n; u=dictus1293.$n; role $u ${!s} seed $D/$n; role $u ${!s} refused-app $D/$n &
+ echo "== refused, $s"; PROBE_SUITE=$u PROBE_ROLE=refused-keyboard PROBE_DIR=$D/$n sandbox-exec -p "$P" $X -XCTest DictusCoreTests.SimpleRuleProbe/testRole "${!s}/.build/debug/DictusCoreTests.xctest" 2>&1 | grep -E "PROBE|error:|prefer|denied"; wait; role $u ${!s} clear $D/$n; done
+cp $F $D/keep.swift
+# variant: synchronize before the counter is read, and once the save is counted
+python3 - "$F" <<'PY'
+import sys; f=sys.argv[1]; t=open(f).read()
+a='        guard let knownSaves, defaults.integer('; assert a in t
+t=t.replace(a,'        defaults.synchronize()\n'+a)
+a='        // Otherwise the other process saved meanwhile'; assert a in t
+t=t.replace(a,'        defaults.synchronize()\n'+a); open(f,'w').write(t)
+PY
+build; burst synchronize $NEW; role dictus1293.cost $NEW cost /tmp; role dictus1293.cost $NEW clear /tmp
+cp $D/keep.swift $F; role dictus1293.b $NEW clear /tmp; echo "temp $D"

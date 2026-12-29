@@ -1,0 +1,53 @@
+== OLD run 1, burst
+PROBE 166/200 deleted words back, 0/200 learned words lost, grokbot kept, one date per word true
+== OLD run 2, burst
+PROBE 168/200 deleted words back, 3/200 learned words lost, grokbot kept, one date per word true
+== OLD run 3, burst
+PROBE 159/200 deleted words back, 2/200 learned words lost, grokbot kept, one date per word true
+== NEW run 1, burst
+PROBE 44/200 deleted words back, 12/200 learned words lost, grokbot kept, one date per word true
+== NEW run 2, burst
+PROBE 78/200 deleted words back, 5/200 learned words lost, grokbot kept, one date per word true
+== NEW run 3, burst
+PROBE 69/200 deleted words back, 25/200 learned words lost, grokbot kept, one date per word true
+== OLD run 3, one change per 0.1 s
+== OLD run 1, one change per 0.1 s
+== OLD run 2, one change per 0.1 s
+PROBE 200/200 deleted words back, 0/200 learned words lost, grokbot kept, one date per word true
+PROBE 200/200 deleted words back, 0/200 learned words lost, grokbot kept, one date per word true
+PROBE 200/200 deleted words back, 0/200 learned words lost, grokbot kept, one date per word true
+== NEW run 2, one change per 0.1 s
+== NEW run 3, one change per 0.1 s
+== NEW run 1, one change per 0.1 s
+PROBE 0/200 deleted words back, 0/200 learned words lost, grokbot kept, one date per word true
+PROBE 0/200 deleted words back, 0/200 learned words lost, grokbot kept, one date per word true
+PROBE 0/200 deleted words back, 0/200 learned words lost, grokbot kept, one date per word true
+== OLD, a keyboard whose saves are refused (sandbox)
+PROBE keyboard: read 202 words, counter after its own save 0; kubernetes kept, wisprflow kept, 204 words in memory
+PROBE after reload: 204 words
+PROBE store afterwards: 204 words, kubernetes present
+== NEW, a keyboard whose saves are refused (sandbox)
+PROBE keyboard: read 202 words, counter after its own save 1; kubernetes kept, wisprflow kept, 204 words in memory
+PROBE after reload: 204 words
+PROBE store afterwards: 204 words, kubernetes present
+== OLD writes, NEW reads
+PROBE kubernetes uses=2 last=1798552725 casing=Kubernetes
+PROBE wisprflow uses=3 last=1798552725 casing=WisprFlow
+PROBE œuvré uses=1 last=1798552725 casing=œuvré
+PROBE pending ["zorgo": 1]
+--
+PROBE kubernetes uses=2 last=1798552725 casing=Kubernetes
+PROBE wisprflow uses=3 last=1798552725 casing=WisprFlow
+PROBE œuvré uses=1 last=1798552725 casing=œuvré
+PROBE pending ["zorgo": 1]
+== NEW writes, OLD reads
+PROBE kubernetes uses=2 last=1798552725 casing=Kubernetes
+PROBE wisprflow uses=3 last=1798552725 casing=WisprFlow
+PROBE œuvré uses=1 last=1798552725 casing=œuvré
+PROBE pending ["zorgo": 1]
+--
+PROBE kubernetes uses=2 last=1798552725 casing=Kubernetes
+PROBE wisprflow uses=3 last=1798552725 casing=WisprFlow
+PROBE œuvré uses=1 last=1798552725 casing=œuvré
+PROBE pending ["zorgo": 1]
+temp <temp>

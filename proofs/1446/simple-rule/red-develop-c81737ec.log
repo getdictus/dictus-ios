@@ -1,0 +1,349 @@
+Building for debugging...
+[Constructing description]
+[Planning deferred tasks]
+[69 / 132] DictusCore_DictusCore
+[84 / 132]
+[85 / 133] DictusCore
+[93 / 232]
+[96 / 232]
+[102 / 232]
+[107 / 232]
+[109 / 232]
+[115 / 232]
+[117 / 232]
+[120 / 232]
+[126 / 232]
+[129 / 232]
+[131 / 232]
+[132 / 232]
+[146 / 232]
+[149 / 232]
+[151 / 232]
+[156 / 232]
+[160 / 232]
+[161 / 232]
+[162 / 232]
+[163 / 232]
+[172 / 232] DictusCore
+<repo>/DictusCore/Sources/DictusCore/AppDistribution.swift:24:81: [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m22 |[0;0m     /// construction, then the receipt's file name. Reliable in the app, not in an extension.
+[0;36m23 |[0;0m     public static let current: AppDistribution = detect(isDebug: BuildChannel.isDebugBuild,
+[0;36m24 |[0;0m                                                         receiptURL: Bundle.main.appStoreReceiptURL)
+   [0;36m|[0;0m                                                                                 `- [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m25 |[0;0m 
+[0;36m26 |[0;0m     /// The rule behind `current`, with its inputs passed in so tests can drive it. The same
+
+<repo>/DictusCore/Sources/DictusCore/BuildChannel.swift:26:101: [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m24 |[0;0m     /// not document, so an extension may read `.appStore` from a TestFlight install.
+[0;36m25 |[0;0m     /// Both failures land on the side that writes no text.
+[0;36m26 |[0;0m     public static let current: BuildChannel = detect(isDebug: isDebugBuild, receiptURL: Bundle.main.appStoreReceiptURL)
+   [0;36m|[0;0m                                                                                                     `- [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m27 |[0;0m 
+[0;36m28 |[0;0m     /// Whether this binary was compiled for Debug. Shared with `AppDistribution.current`.
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[173 / 232] DictusCore
+[176 / 232] DictusCore
+[181 / 232] DictusCore
+<repo>/DictusCore/Sources/DictusCore/Polish/PolishEventStore.swift:131:13: [1;33mwarning: [1;39mresult of 'try?' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+[0;36m129 |[0;0m             guard let handle = try? FileHandle(forWritingTo: coordURL) else { return }
+[0;36m130 |[0;0m             defer { try? handle.close() }
+[0;36m131 |[0;0m             [4;39mtry? handle.seekToEnd()[0;0m
+    [0;36m|[0;0m             `- [1;33mwarning: [1;39mresult of 'try?' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+[0;36m132 |[0;0m             try? handle.write(contentsOf: payload)
+[0;36m133 |[0;0m         }
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[182 / 232] adaptive-touch-status-product
+<repo>/DictusCore/Sources/DictusCore/BuildChannel.swift:26:101: [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m24 |[0;0m     /// not document, so an extension may read `.appStore` from a TestFlight install.
+[0;36m25 |[0;0m     /// Both failures land on the side that writes no text.
+[0;36m26 |[0;0m     public static let current: BuildChannel = detect(isDebug: isDebugBuild, receiptURL: Bundle.main.appStoreReceiptURL)
+   [0;36m|[0;0m                                                                                                     `- [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m27 |[0;0m 
+[0;36m28 |[0;0m     /// Whether this binary was compiled for Debug. Shared with `AppDistribution.current`.
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[183 / 232] DictusCore-product
+<repo>/DictusCore/Sources/DictusCore/History/TranscriptionHistoryStore.swift:108:55: [1;33mwarning: [1;39mmain actor-isolated static property 'fileName' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode[0;0m
+ [0;36m98 |[0;0m     public var onEvicted: (([UUID]) -> Void)?
+ [0;36m99 |[0;0m 
+[0;36m100 |[0;0m     static let fileName = "transcription_history.json"
+    [0;36m|[0;0m                `- [1;39mnote: [1;39mstatic property declared here[0;0m
+[0;36m101 |[0;0m 
+[0;36m102 |[0;0m     /// Where the records live, or nil when the App Group container is unreachable —
+    [0;36m:[0;0m
+[0;36m106 |[0;0m     /// the instance exists and therefore outside the actor.
+[0;36m107 |[0;0m     nonisolated public static var defaultFileURL: URL? {
+[0;36m108 |[0;0m         AppGroup.containerURL?.appendingPathComponent(fileName)
+    [0;36m|[0;0m                                                       `- [1;33mwarning: [1;39mmain actor-isolated static property 'fileName' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode[0;0m
+[0;36m109 |[0;0m     }
+[0;36m110 |[0;0m 
+[186 / 232] DictusCore
+[187 / 232] DictusCore
+[188 / 232] DictusCore
+<repo>/DictusCore/Sources/DictusCore/AppDistribution.swift:24:81: [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m22 |[0;0m     /// construction, then the receipt's file name. Reliable in the app, not in an extension.
+[0;36m23 |[0;0m     public static let current: AppDistribution = detect(isDebug: BuildChannel.isDebugBuild,
+[0;36m24 |[0;0m                                                         receiptURL: Bundle.main.appStoreReceiptURL)
+   [0;36m|[0;0m                                                                                 `- [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m25 |[0;0m 
+[0;36m26 |[0;0m     /// The rule behind `current`, with its inputs passed in so tests can drive it. The same
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[189 / 232] DictusCore
+[190 / 232]
+[193 / 233]
+[194 / 234]
+[194 / 234] PolishFidelity
+[199 / 242] adaptive-touch-status-product
+[207 / 242] PolishFidelity
+[215 / 243] adaptive-touch-status-product
+[215 / 243] PolishFidelity
+[217 / 243] DictusCore
+[218 / 243] DictusCore
+[226 / 244] polish-harness-product
+[233 / 253] polish-harness-product
+[236 / 253] polish-harness-product
+[238 / 253]
+[238 / 253] polish-harness-product
+[240 / 270] DictusCoreTests-product
+[249 / 281]
+[250 / 281] polish-harness-product
+[261 / 281] DictusCoreTests-product
+[264 / 281] DictusCoreTests-product
+[265 / 281] DictusCoreTests-product
+[267 / 281] DictusCoreTests-product
+[271 / 281] DictusCoreTests-product
+<repo>/DictusCore/Tests/DictusCoreTests/VoiceNotes/VoiceNoteKeyboardReceiptsTests.swift:56:9: [1;33mwarning: [1;39mresult of call to 'apply()' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+ [0;36m54 |[0;0m         let id = savedVoiceNote()
+ [0;36m55 |[0;0m         deliveries.acknowledge(id, action: .shown, at: shownAt)
+ [0;36m56 |[0;0m         apply()
+    [0;36m|[0;0m         `- [1;33mwarning: [1;39mresult of call to 'apply()' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+ [0;36m57 |[0;0m         XCTAssertEqual(apply(), [])
+ [0;36m58 |[0;0m         XCTAssertEqual(history.record(id: id)?.openedAt, shownAt)
+
+<repo>/DictusCore/Tests/DictusCoreTests/VoiceNotes/VoiceNoteKeyboardReceiptsTests.swift:66:9: [1;33mwarning: [1;39mresult of call to 'apply()' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+ [0;36m64 |[0;0m         let id = savedVoiceNote()
+ [0;36m65 |[0;0m         deliveries.acknowledge(id, action: .shown, at: shownAt)
+ [0;36m66 |[0;0m         apply()
+    [0;36m|[0;0m         `- [1;33mwarning: [1;39mresult of call to 'apply()' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+ [0;36m67 |[0;0m         deliveries.acknowledge(id, action: .inserted, at: shownAt.addingTimeInterval(60))
+ [0;36m68 |[0;0m         XCTAssertEqual(apply().map(\.action), [.inserted])
+
+<repo>/DictusCore/Tests/DictusCoreTests/VoiceNotes/VoiceNoteKeyboardReceiptsTests.swift:78:9: [1;33mwarning: [1;39mresult of call to 'apply()' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+ [0;36m76 |[0;0m         queue.mutate { $0.add([note]) }
+ [0;36m77 |[0;0m         deliveries.acknowledge(note.id, action: .shown, at: shownAt)
+ [0;36m78 |[0;0m         apply()
+    [0;36m|[0;0m         `- [1;33mwarning: [1;39mresult of call to 'apply()' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+ [0;36m79 |[0;0m         XCTAssertNil(queue.queue.note(id: note.id))
+ [0;36m80 |[0;0m         deliveries.acknowledge(note.id, action: .inserted, at: shownAt.addingTimeInterval(5))
+
+<repo>/DictusCore/Tests/DictusCoreTests/VoiceNotes/VoiceNoteKeyboardReceiptsTests.swift:91:9: [1;33mwarning: [1;39mresult of call to 'apply()' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+ [0;36m89 |[0;0m                                                          transcribedAt: Date(), language: "fr", durationSeconds: 7))
+ [0;36m90 |[0;0m         deliveries.acknowledge(id, action: .shown)
+ [0;36m91 |[0;0m         apply()
+    [0;36m|[0;0m         `- [1;33mwarning: [1;39mresult of call to 'apply()' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+ [0;36m92 |[0;0m         XCTAssertEqual(deliveries.pending().map(\.id), [id])
+ [0;36m93 |[0;0m     }
+
+<repo>/DictusCore/Tests/DictusCoreTests/VoiceNotes/VoiceNoteRulesTests.swift:135:22: [1;33mwarning: [1;39mexpression implicitly coerced from 'UUID??' to 'Any?'[0;0m
+[0;36m133 |[0;0m         let screen = try XCTUnwrap(VoiceNoteActivityContent(segments: [.ready]).url)
+[0;36m134 |[0;0m         XCTAssertEqual(VoiceNoteURL.target(of: screen), .some(nil))
+[0;36m135 |[0;0m         XCTAssertNil([4;39mVoiceNoteURL.target(of: try XCTUnwrap(URL(string: "dictus://dictate")))[0;0m)
+    [0;36m|[0;0m                      |            |- [1;39mnote: [1;39mprovide a default value to avoid this warning[0;0m
+    [0;36m|[0;0m                      |            |- [1;39mnote: [1;39mforce-unwrap the value to avoid this warning[0;0m
+    [0;36m|[0;0m                      |            `- [1;39mnote: [1;39mexplicitly cast to 'Any?' with 'as Any?' to silence this warning[0;0m
+    [0;36m|[0;0m                      `- [1;33mwarning: [1;39mexpression implicitly coerced from 'UUID??' to 'Any?'[0;0m
+[0;36m136 |[0;0m     }
+[0;36m137 |[0;0m 
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+<repo>/DictusCore/Tests/DictusCoreTests/Vocabulary/VocabularyPairSuggestionsTests.swift:316:38: [1;33mwarning: [1;39mclass property 'isMainThread' is unavailable from asynchronous contexts; Work intended for the main actor should be marked with @MainActor; this is an error in the Swift 6 language mode[0;0m
+[0;36m314 |[0;0m             let analysis = VocabularySuggestionAnalysis.run(records: records, vocabulary: terms, learnedWords: [],
+[0;36m315 |[0;0m                                                             ignored: [], isKnownWord: Self.isKnown)
+[0;36m316 |[0;0m             return (analysis, Thread.isMainThread)
+    [0;36m|[0;0m                                      `- [1;33mwarning: [1;39mclass property 'isMainThread' is unavailable from asynchronous contexts; Work intended for the main actor should be marked with @MainActor; this is an error in the Swift 6 language mode[0;0m
+[0;36m317 |[0;0m         }.value
+[0;36m318 |[0;0m         XCTAssertFalse(result.1)
+
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSThread.h:126:34: [1;39mnote: [1;39m'isMainThread' declared here[0;0m
+[0;36m124 |[0;0m 
+[0;36m125 |[0;0m /// Returns a Boolean value that indicates whether the current thread is the main thread.
+[0;36m126 |[0;0m @property (class, readonly) BOOL isMainThread API_AVAILABLE(macos(10.5), ios(2.0), watchos(2.0), tvos(9.0)) NS_SWIFT_UNAVAILABLE_FROM_ASYNC("Work intended for the main actor should be marked with @MainActor"); // reports whether current thread is main
+    [0;36m|[0;0m                                  `- [1;39mnote: [1;39m'isMainThread' declared here[0;0m
+[0;36m127 |[0;0m 
+[0;36m128 |[0;0m /// Returns the `NSThread` object representing the main thread.
+
+<repo>/DictusCore/Tests/DictusCoreTests/Vocabulary/VocabularyReplacerTests.swift:279:44: [1;33mwarning: [1;39mmain actor-isolated class property 'maxEntries' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode[0;0m
+[0;36m276 |[0;0m     // MARK: - Scale
+[0;36m277 |[0;0m 
+[0;36m278 |[0;0m     func testTwoHundredEntriesReplaceCorrectly() {
+    [0;36m|[0;0m          `- [1;39mnote: [1;39madd '@MainActor' to make instance method 'testTwoHundredEntriesReplaceCorrectly()' part of global actor 'MainActor'[0;0m
+[0;36m279 |[0;0m         let entries = (0..<VocabularyStore.maxEntries).compactMap {
+    [0;36m|[0;0m                                            `- [1;33mwarning: [1;39mmain actor-isolated class property 'maxEntries' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode[0;0m
+[0;36m280 |[0;0m             VocabularyEntry(term: "Term\($0)", variants: ["variant\($0)"])
+[0;36m281 |[0;0m         }
+
+DictusCore.VocabularyStore.maxEntries:2:29: [1;39mnote: [1;39mclass property declared here[0;0m
+[0;36m1 |[0;0m class VocabularyStore {
+[0;36m2 |[0;0m @MainActor public class let maxEntries: Int}
+  [0;36m|[0;0m                             `- [1;39mnote: [1;39mclass property declared here[0;0m
+[0;36m3 |[0;0m 
+
+<repo>/DictusCore/Tests/DictusCoreTests/Vocabulary/VocabularyReplacerTests.swift:282:55: [1;33mwarning: [1;39mmain actor-isolated class property 'maxEntries' can not be referenced from a nonisolated autoclosure; this is an error in the Swift 6 language mode[0;0m
+[0;36m280 |[0;0m             VocabularyEntry(term: "Term\($0)", variants: ["variant\($0)"])
+[0;36m281 |[0;0m         }
+[0;36m282 |[0;0m         XCTAssertEqual(entries.count, VocabularyStore.maxEntries)
+    [0;36m|[0;0m                                                       `- [1;33mwarning: [1;39mmain actor-isolated class property 'maxEntries' can not be referenced from a nonisolated autoclosure; this is an error in the Swift 6 language mode[0;0m
+[0;36m283 |[0;0m         let raw = "on dit variant0 puis variant199 et variant42"
+[0;36m284 |[0;0m         XCTAssertEqual(
+
+DictusCore.VocabularyStore.maxEntries:2:29: [1;39mnote: [1;39mclass property declared here[0;0m
+[0;36m1 |[0;0m class VocabularyStore {
+[0;36m2 |[0;0m @MainActor public class let maxEntries: Int}
+  [0;36m|[0;0m                             `- [1;39mnote: [1;39mclass property declared here[0;0m
+[0;36m3 |[0;0m 
+[274 / 281] DictusCoreTests-product
+<repo>/DictusCore/Tests/DictusCoreTests/KeyboardFullAccessTests.swift:38:18: [1;33mwarning: [1;39mweak variable 'releasedAccess' was never mutated; consider changing to 'let' constant[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated\VariableNeverMutated]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/weak-mutability\WeakMutability]8;;\]
+[0;36m36 |[0;0m         stale?.willAppear()
+[0;36m37 |[0;0m 
+[0;36m38 |[0;0m         weak var releasedAccess = stale?.fullAccess
+   [0;36m|[0;0m                  `- [1;33mwarning: [1;39mweak variable 'releasedAccess' was never mutated; consider changing to 'let' constant[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated\VariableNeverMutated]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/weak-mutability\WeakMutability]8;;\]
+[0;36m39 |[0;0m         stale = nil
+[0;36m40 |[0;0m         XCTAssertNil(releasedAccess, "the released instance must really be gone")
+
+[#VariableNeverMutated]: <https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated>
+[#WeakMutability]: <https://docs.swift.org/compiler/documentation/diagnostics/weak-mutability>
+<repo>/DictusCore/Tests/DictusCoreTests/FrenchAdaptiveKeyTests.swift:100:49: [1;33mwarning: [1;39mtrailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning[0;0m
+ [0;36m98 |[0;0m             // The French long-press lists exist on every layout; the key must ignore them.
+ [0;36m99 |[0;0m             XCTAssertNotNil(AccentedCharacters.accents(for: "o", language: .french, layout: layout))
+[0;36m100 |[0;0m             for letter in letters + letters.map { $0.uppercased() } {
+    [0;36m|[0;0m                                                 `- [1;33mwarning: [1;39mtrailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning[0;0m
+[0;36m101 |[0;0m                 let lower = letter.lowercased()
+[0;36m102 |[0;0m                 let expected = accentAfter[lower].map { letter == lower ? $0 : $0.uppercased() } ?? "'"
+[275 / 281] DictusCoreTests-product
+[275 / 281] AllIncludingTests
+<repo>/DictusCore/Tests/DictusCoreTests/AudioSessionActivationRunTests.swift:43:59: [1;33mwarning: [1;39mmain actor-isolated static property 'cannotInterruptOthers' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode[0;0m
+ [0;36m12 |[0;0m 
+ [0;36m13 |[0;0m     /// `AVAudioSessionErrorCodeCannotInterruptOthers`, the code #515's capture carried.
+ [0;36m14 |[0;0m     private static let cannotInterruptOthers = NSError(
+    [0;36m|[0;0m                        `- [1;39mnote: [1;39mstatic property declared here[0;0m
+ [0;36m15 |[0;0m         domain: NSOSStatusErrorDomain, code: 560_557_684,
+ [0;36m16 |[0;0m         userInfo: [NSLocalizedDescriptionKey: "Session activation failed"])
+    [0;36m:[0;0m
+ [0;36m41 |[0;0m                 try AudioSessionActivationPolicy.perform(.setActive, context: { "lost=\(self.lost)" }, log: {
+ [0;36m42 |[0;0m                     self.lines.append($0.formatted())
+ [0;36m43 |[0;0m                 }) { throw AudioSessionActivationRunTests.cannotInterruptOthers }
+    [0;36m|[0;0m                                                           `- [1;33mwarning: [1;39mmain actor-isolated static property 'cannotInterruptOthers' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode[0;0m
+ [0;36m44 |[0;0m             }
+ [0;36m45 |[0;0m         }
+[275 / 281] DictusCoreTests-product
+<repo>/DictusCore/Tests/DictusCoreTests/ProTrialTests.swift:704:15: [1;33mwarning: [1;39mresult of call to 'startIfNeverStarted(now:)' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+[0;36m702 |[0;0m         XCTAssertTrue(ProTrialUsage.snapshot(in: defaults).isEmpty, "before the trial")
+[0;36m703 |[0;0m 
+[0;36m704 |[0;0m         store.startIfNeverStarted(now: t0)
+    [0;36m|[0;0m               `- [1;33mwarning: [1;39mresult of call to 'startIfNeverStarted(now:)' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+[0;36m705 |[0;0m         count(at: t0.addingTimeInterval(60))
+[0;36m706 |[0;0m         count(at: t0.addingTimeInterval(86_400))
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+<repo>/DictusCore/Tests/DictusCoreTests/Polish/PolishContextBudgetTests.swift:330:14: [1;33mwarning: [1;39minstance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode[0;0m
+[0;36m328 |[0;0m 
+[0;36m329 |[0;0m     func polish(raw: String, targetLanguage: SupportedLanguage, task: PolishTask) async throws -> String {
+[0;36m330 |[0;0m         lock.lock()
+    [0;36m|[0;0m              `- [1;33mwarning: [1;39minstance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode[0;0m
+[0;36m331 |[0;0m         calls += 1
+[0;36m332 |[0;0m         lock.unlock()
+
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSLock.h:15:1: [1;39mnote: [1;39m'lock()' declared here[0;0m
+ [0;36m13 |[0;0m 
+ [0;36m14 |[0;0m /// Attempts to acquire a lock, blocking a thread's execution until the lock can be acquired.
+ [0;36m15 |[0;0m - (void)lock NS_SWIFT_UNAVAILABLE_FROM_ASYNC("Use async-safe scoped locking instead");
+    [0;36m|[0;0m `- [1;39mnote: [1;39m'lock()' declared here[0;0m
+ [0;36m16 |[0;0m 
+ [0;36m17 |[0;0m /// Relinquishes a previously acquired lock.
+
+<repo>/DictusCore/Tests/DictusCoreTests/Polish/PolishContextBudgetTests.swift:332:14: [1;33mwarning: [1;39minstance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode[0;0m
+[0;36m330 |[0;0m         lock.lock()
+[0;36m331 |[0;0m         calls += 1
+[0;36m332 |[0;0m         lock.unlock()
+    [0;36m|[0;0m              `- [1;33mwarning: [1;39minstance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode[0;0m
+[0;36m333 |[0;0m         return raw
+[0;36m334 |[0;0m     }
+
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSLock.h:18:1: [1;39mnote: [1;39m'unlock()' declared here[0;0m
+ [0;36m16 |[0;0m 
+ [0;36m17 |[0;0m /// Relinquishes a previously acquired lock.
+ [0;36m18 |[0;0m - (void)unlock NS_SWIFT_UNAVAILABLE_FROM_ASYNC("Use async-safe scoped locking instead");
+    [0;36m|[0;0m `- [1;39mnote: [1;39m'unlock()' declared here[0;0m
+ [0;36m19 |[0;0m 
+ [0;36m20 |[0;0m @end
+[277 / 281] DictusCoreTests-product
+[280 / 281] DictusCoreTests-product
+Build complete! (25,06 s)
+Test Suite 'Selected tests' started at 2026-12-29 14:55:01.195.
+Test Suite 'DictusCoreTests.xctest' started at 2026-12-29 14:55:01.196.
+Test Suite 'UserDictionaryRealPathsTests' started at 2026-12-29 14:55:01.196.
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testADeletionDuringThePruneLookupsHolds]' started.
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryRealPathsTests.swift:155: error: -[DictusCoreTests.UserDictionaryRealPathsTests testADeletionDuringThePruneLookupsHolds] : XCTAssertEqual failed: ("["maeche": 1, "grokbot": 1]") is not equal to ("["grokbot": 1]") - The prune wrote its older copy over the app's delete
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testADeletionDuringThePruneLookupsHolds]' failed (0.547 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAPrunedDuplicateDoesNotComeBackThroughTheApp]' started.
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryRealPathsTests.swift:170: error: -[DictusCoreTests.UserDictionaryRealPathsTests testAPrunedDuplicateDoesNotComeBackThroughTheApp] : XCTAssertEqual failed: ("["grokbot": 1, "maison": 1]") is not equal to ("["grokbot": 1]") - « maison », pruned once and for all, came back through the app
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAPrunedDuplicateDoesNotComeBackThroughTheApp]' failed (0.003 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAWordDeletedFromTheListDoesNotComeBackThroughTheKeyboard]' started.
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryRealPathsTests.swift:80: error: -[DictusCoreTests.UserDictionaryRealPathsTests testAWordDeletedFromTheListDoesNotComeBackThroughTheKeyboard] : XCTAssertNil failed: "1" - « maeche », deleted in the app, came back through the keyboard
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryRealPathsTests.swift:83: error: -[DictusCoreTests.UserDictionaryRealPathsTests testAWordDeletedFromTheListDoesNotComeBackThroughTheKeyboard] : XCTAssertEqual failed: ("Optional(["grokbot", "maeche"])") is not equal to ("Optional(["grokbot"])") - The list shows the deleted word again
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAWordDeletedFromTheListDoesNotComeBackThroughTheKeyboard]' failed (0.005 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAWordDiscardedByOpeningTheListDoesNotComeBackThroughTheKeyboard]' started.
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryRealPathsTests.swift:120: error: -[DictusCoreTests.UserDictionaryRealPathsTests testAWordDiscardedByOpeningTheListDoesNotComeBackThroughTheKeyboard] : XCTAssertNil failed: "1" - « ancien », discarded by opening the list, came back through the keyboard
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAWordDiscardedByOpeningTheListDoesNotComeBackThroughTheKeyboard]' failed (0.003 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAWordLearnedDuringADeletionIsNotLost]' started.
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryRealPathsTests.swift:101: error: -[DictusCoreTests.UserDictionaryRealPathsTests testAWordLearnedDuringADeletionIsNotLost] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(1)") - « kubernetes », learned by the keyboard, was lost by the app's delete
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAWordLearnedDuringADeletionIsNotLost]' failed (0.003 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testThePruneDoesNotBringBackAWordDeletedInTheApp]' started.
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryRealPathsTests.swift:136: error: -[DictusCoreTests.UserDictionaryRealPathsTests testThePruneDoesNotBringBackAWordDeletedInTheApp] : XCTAssertEqual failed: ("["maeche": 1, "grokbot": 1]") is not equal to ("["grokbot": 1]") - The prune wrote its older copy over the app's delete
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testThePruneDoesNotBringBackAWordDeletedInTheApp]' failed (0.003 seconds).
+Test Suite 'UserDictionaryRealPathsTests' failed at 2026-12-29 14:55:01.760.
+	 Executed 6 tests, with 7 failures (0 unexpected) in 0.563 (0.563) seconds
+Test Suite 'UserDictionaryTwoWritersTests' started at 2026-12-29 14:55:01.760.
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testADeletedWordStaysGoneWhenTheOtherSideSavesAfterTheDelete]' started.
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:104: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testADeletedWordStaysGoneWhenTheOtherSideSavesAfterTheDelete] : XCTAssertNil failed: "1" - « maeche » was deleted but is back in the stored words
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:104: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testADeletedWordStaysGoneWhenTheOtherSideSavesAfterTheDelete] : XCTAssertNil failed: "1797688501" - « maeche » was deleted but its last-used stamp is back
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:104: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testADeletedWordStaysGoneWhenTheOtherSideSavesAfterTheDelete] : XCTAssertFalse failed - A process opening the store now learns « maeche » again
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testADeletedWordStaysGoneWhenTheOtherSideSavesAfterTheDelete]' failed (0.003 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testADeletedWordStaysGoneWhenTheOtherSideSavesBeforeTheDelete]' started.
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:121: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testADeletedWordStaysGoneWhenTheOtherSideSavesBeforeTheDelete] : XCTAssertEqual failed: ("Optional(1)") is not equal to ("Optional(2)") - The keyboard's use of « grokbot » was undone by the app's save of its older copy
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:125: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testADeletedWordStaysGoneWhenTheOtherSideSavesBeforeTheDelete] : XCTAssertEqual failed: ("Optional(1797688501)") is not equal to ("Optional(1798552501)") - The last-used stamp of « grokbot » went back to the app's older copy (1797688501)
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testADeletedWordStaysGoneWhenTheOtherSideSavesBeforeTheDelete]' failed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedAfterTheForgetSurvivesWithItsDateAndCasing]' started.
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:158: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedAfterTheForgetSurvivesWithItsDateAndCasing] : XCTAssertNil failed: "1" - « maeche » was deleted but is back in the stored words
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:158: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedAfterTheForgetSurvivesWithItsDateAndCasing] : XCTAssertNil failed: "1797688501" - « maeche » was deleted but its last-used stamp is back
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:158: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedAfterTheForgetSurvivesWithItsDateAndCasing] : XCTAssertNil failed: "maeche" - « maeche » was deleted but its casing is back
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:158: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedAfterTheForgetSurvivesWithItsDateAndCasing] : XCTAssertFalse failed - A process opening the store now learns « maeche » again
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedAfterTheForgetSurvivesWithItsDateAndCasing]' failed (0.003 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedBetweenTheReloadAndTheForgetSurvivesWithItsDateAndCasing]' started.
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:143: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedBetweenTheReloadAndTheForgetSurvivesWithItsDateAndCasing] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(1)") - « wisprflow », learned by the keyboard, was lost
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:143: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedBetweenTheReloadAndTheForgetSurvivesWithItsDateAndCasing] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(1798552501)") - The last-used stamp of « wisprflow » was lost
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:143: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedBetweenTheReloadAndTheForgetSurvivesWithItsDateAndCasing] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("WisprFlow")") - The casing of « wisprflow » was lost
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:143: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedBetweenTheReloadAndTheForgetSurvivesWithItsDateAndCasing] : XCTAssertTrue failed - A process opening the store now does not know « wisprflow »
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedBetweenTheReloadAndTheForgetSurvivesWithItsDateAndCasing]' failed (0.003 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavedJustBeforeAReset]' started.
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:207: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavedJustBeforeAReset] : XCTAssertEqual failed: ("["maeche": 1, "grokbot": 1, "kubernetes": 1, "rayan": 4]") is not equal to ("[:]") - Words from before the reset are back in the store
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:208: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavedJustBeforeAReset] : XCTAssertEqual failed: ("["maeche": 1797688501, "grokbot": 1797688501, "kubernetes": 1798552501, "rayan": 1798552501]") is not equal to ("[:]") - Stamps from before the reset are back
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:210: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavedJustBeforeAReset] : XCTAssertEqual failed: ("["zorgo": 1]") is not equal to ("["rayan": 1]") - After a reset, typing « Rayan » once only puts it in probation
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavedJustBeforeAReset]' failed (0.003 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavesAfterAReset]' started.
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:185: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavesAfterAReset] : XCTAssertEqual failed: ("["maeche": 1, "grokbot": 1, "kubernetes": 1, "rayan": 3]") is not equal to ("["kubernetes": 1]") - Words from before the reset are back in the store
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:186: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavesAfterAReset] : XCTAssertEqual failed: ("["grokbot", "kubernetes", "maeche", "rayan"]") is not equal to ("["kubernetes"]") - Stamps from before the reset are back
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:187: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavesAfterAReset] : XCTAssertEqual failed: ("["maeche": "maeche", "kubernetes": "Kubernetes", "grokbot": "grokbot", "rayan": "Rayan"]") is not equal to ("["kubernetes": "Kubernetes"]") - Casings from before the reset are back
+<repo>/DictusCore/Tests/DictusCoreTests/UserDictionaryTwoWritersTests.swift:188: error: -[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavesAfterAReset] : XCTAssertEqual failed: ("["zorgo": 1]") is not equal to ("[:]") - The probation pad from before the reset is back
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavesAfterAReset]' failed (0.003 seconds).
+Test Suite 'UserDictionaryTwoWritersTests' failed at 2026-12-29 14:55:01.776.
+	 Executed 6 tests, with 20 failures (0 unexpected) in 0.016 (0.016) seconds
+Test Suite 'DictusCoreTests.xctest' failed at 2026-12-29 14:55:01.776.
+	 Executed 12 tests, with 27 failures (0 unexpected) in 0.579 (0.580) seconds
+Test Suite 'Selected tests' failed at 2026-12-29 14:55:01.776.
+	 Executed 12 tests, with 27 failures (0 unexpected) in 0.579 (0.581) seconds
+Note: Some test targets reported failures:
+  - DictusCoreTests (XCTest)

@@ -1,0 +1,101 @@
+// One-off, never committed: two real processes on one store, no lock (#1293).
+import XCTest
+@testable import DictusCore
+
+final class SimpleRuleProbe: XCTestCase {
+    private var env: [String: String] { ProcessInfo.processInfo.environment }
+    private var dir: String { env["PROBE_DIR"] ?? "/nonexistent" }
+    private var suite: String { env["PROBE_SUITE"] ?? "dictus1293.none" }
+    private var d: UserDefaults { UserDefaults(suiteName: suite)! }
+    private func dictionary() -> UserDictionary { let s = suite; return UserDictionary(defaults: { UserDefaults(suiteName: s)! }) }
+    private func mark(_ name: String) { FileManager.default.createFile(atPath: dir + "/" + name, contents: nil) }
+    private func waitFor(_ name: String) {
+        let end = Date().addingTimeInterval(60)
+        while !FileManager.default.fileExists(atPath: dir + "/" + name) { if Date() > end { XCTFail("no \(name)"); return }; usleep(200) }
+    }
+    private let old = (0..<200).map { "vieux\($0)" }
+    private let new = (0..<200).map { "nouveau\($0)" }
+    private let keys = ["dictus.userDictionary", "dictus.userDictionary.lastUsed", "dictus.userDictionary.casing", "dictus.userDictionary.pending",
+                        "dictus.userDictionary.prunedTrieDuplicates", "dictus.userDictionary.saveCount"]
+    private var words: [String: Int] { d.dictionary(forKey: keys[0]) as? [String: Int] ?? [:] }
+    private func seed(_ all: [String]) {
+        keys.forEach { d.removeObject(forKey: $0) }
+        let now = Int(Date().timeIntervalSince1970)
+        d.set(Dictionary(uniqueKeysWithValues: all.map { ($0, 1) }), forKey: keys[0])
+        d.set(Dictionary(uniqueKeysWithValues: all.map { ($0, now) }), forKey: keys[1])
+        d.synchronize()
+    }
+    /// One change every `pace` seconds from a start both processes share, `shift` late.
+    private func run(_ list: [String], shift: Double, _ change: (String) -> Void) {
+        let pace = Double(env["PROBE_PACE"] ?? "") ?? 0
+        let start = Double(try! String(contentsOfFile: dir + "/start", encoding: .utf8))!
+        for (i, w) in list.enumerated() {
+            if pace > 0 { let left = start + (Double(i) + shift) * pace - Date().timeIntervalSince1970; if left > 0 { usleep(UInt32(left * 1e6)) } } else { usleep(500) }
+            change(w)
+        }
+    }
+
+    func testRole() throws {
+        guard let role = env["PROBE_ROLE"] else { throw XCTSkip("probe") }
+        switch role {
+        case "clear": keys.forEach { d.removeObject(forKey: $0) }; d.removePersistentDomain(forName: suite); d.synchronize()
+        case "seed": seed(old + ["maeche", "grokbot"])
+        case "app":
+            let app = dictionary()
+            mark("app"); waitFor("kb")
+            try "\(Date().timeIntervalSince1970 + 0.3)".write(toFile: dir + "/start", atomically: true, encoding: .utf8)
+            run(old, shift: 0) { LearnedWordDeletion.forget($0, in: app) }
+            mark("app-done"); waitFor("kb-done"); app.reload()
+            let left = app.allLearnedWords, dates = app.learnedWordsByLastUsed
+            print("PROBE \(old.filter { left[$0] != nil }.count)/200 deleted words back, \(new.filter { left[$0] == nil }.count)/200 learned words lost, grokbot \(left["grokbot"] == nil ? "LOST" : "kept"), one date per word \(Set(dates.keys) == Set(left.keys))")
+        case "keyboard":
+            let kb = dictionary()
+            waitFor("app"); mark("kb"); waitFor("start")
+            run(new, shift: 0.5) { kb.learn($0) }
+            waitFor("app-done"); mark("kb-done")
+        case "refused-app":
+            let app = dictionary()
+            waitFor("learned"); for _ in 0..<5 { app.recordUsage("grokbot"); usleep(100_000) }
+            mark("app-saved"); waitFor("kb-done")
+            print("PROBE store afterwards: \(words.count) words, kubernetes \(words["kubernetes"] == nil ? "absent" : "present")")
+        case "refused-keyboard":
+            let kb = dictionary()
+            let before = kb.count
+            kb.learn("Kubernetes")
+            let raw = d.integer(forKey: keys[5])
+            FileManager.default.createFile(atPath: dir + "/learned", contents: nil); waitFor("app-saved")
+            kb.learn("WisprFlow")
+            print("PROBE keyboard: read \(before) words, counter after its own save \(raw); kubernetes \(kb.isLearned("kubernetes") ? "kept" : "LOST"), wisprflow \(kb.isLearned("wisprflow") ? "kept" : "LOST"), \(kb.count) words in memory")
+            kb.reload(); print("PROBE after reload: \(kb.count) words"); mark("kb-done")
+        case "write":
+            let w = dictionary()
+            for _ in 0..<3 { w.learn("WisprFlow") }
+            w.learn("Rayan"); w.learn("œuvré"); w.recordUsage("zorgo"); w.recordUsage("kubernetes"); w.recordUsage("Kubernetes"); w.forget("rayan")
+            d.synchronize(); dump(w)
+        case "read": dump(dictionary())
+        case "cost": cost()
+        default: XCTFail(role)
+        }
+    }
+    private func dump(_ u: UserDictionary) {
+        let used = u.learnedWordsByLastUsed
+        for (k, v) in u.allLearnedWords.sorted(by: { $0.key < $1.key }) { print("PROBE \(k) uses=\(v) last=\(used[k] ?? 0) casing=\(u.casing(of: k) ?? "nil")") }
+        print("PROBE pending \((d.dictionary(forKey: keys[3]) ?? [:]))")
+    }
+    private func cost() {
+        let now = Int(Date().timeIntervalSince1970), all = (0..<1000).map { "perfword\($0)" }
+        seed(all)
+        d.set(Dictionary(uniqueKeysWithValues: all.enumerated().map { ($1, now - $0 * 60) }), forKey: keys[1])
+        d.set(Dictionary(uniqueKeysWithValues: all.map { ($0, $0.capitalized) }), forKey: keys[2])
+        d.set(Dictionary(uniqueKeysWithValues: (0..<500).map { ("pendingword\($0)", 1) }), forKey: keys[3])
+        let keyboard = dictionary(), app = dictionary()
+        func measure(_ label: String, prepare: () -> Void = {}, _ body: () -> Void) {
+            var s: [Double] = []
+            for _ in 0..<300 { prepare(); let t = DispatchTime.now().uptimeNanoseconds; body(); s.append(Double(DispatchTime.now().uptimeNanoseconds - t) / 1e6) }
+            s.sort(); print(String(format: "PROBE %@: median %.3f ms, p99 %.3f ms (300 runs)", label, s[150], s[297]))
+        }
+        measure("recordUsage") { keyboard.recordUsage("perfword0") }
+        measure("recordUsage, the other process just saved", prepare: { app.recordUsage("perfword1") }) { keyboard.recordUsage("perfword0") }
+        measure("full re-read, then recordUsage") { keyboard.reload(); keyboard.recordUsage("perfword0") }
+    }
+}

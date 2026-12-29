@@ -1,0 +1,16 @@
+== OLD pass 1
+PROBE recordUsage: median 0.939 ms, p99 1.126 ms (300 runs)
+PROBE recordUsage, the other process just saved: median 1.459 ms, p99 1.788 ms (300 runs)
+PROBE full re-read, then recordUsage: median 2.794 ms, p99 3.365 ms (300 runs)
+== NEW pass 1
+PROBE recordUsage: median 1.049 ms, p99 1.356 ms (300 runs)
+PROBE recordUsage, the other process just saved: median 2.585 ms, p99 3.049 ms (300 runs)
+PROBE full re-read, then recordUsage: median 2.577 ms, p99 3.052 ms (300 runs)
+== OLD pass 2
+PROBE recordUsage: median 0.887 ms, p99 1.132 ms (300 runs)
+PROBE recordUsage, the other process just saved: median 1.402 ms, p99 1.627 ms (300 runs)
+PROBE full re-read, then recordUsage: median 2.606 ms, p99 2.997 ms (300 runs)
+== NEW pass 2
+PROBE recordUsage: median 0.984 ms, p99 1.224 ms (300 runs)
+PROBE recordUsage, the other process just saved: median 2.632 ms, p99 3.135 ms (300 runs)
+PROBE full re-read, then recordUsage: median 2.584 ms, p99 4.189 ms (300 runs)

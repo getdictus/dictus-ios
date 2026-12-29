@@ -1,5 +1,7 @@
 # #1293: iPad simulator, before and after
 
+> **Outdated, except develop's side.** These proofs show the file lock version of the PR (`7948dbd4`), which was dropped. What they show of develop (`before`) still holds; what they show of the fix (`after`, `maj-*`, `update.log`, NEW in `mac/two-process.log`) is not the code of the PR any more. Current proofs: [`simple-rule`](simple-rule/).
+
 iPad Air 11" (M4) simulator, iPadOS 27.2, 2026-12-29. Dictus and Reminders side by side in windows, the Dictus keyboard docked with Full Access. Invented words only.
 
 - **before**: develop `c81737ec`. **after**: `7948dbd4`. Same device, same script (`scenario.sh`), empty store at the start of each run.

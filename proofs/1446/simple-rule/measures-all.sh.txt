@@ -1,0 +1,4 @@
+#!/bin/bash
+for a in build burst typed "pace 0.1 200 1" "pace 0.1 200 7" "pace 0.3 200 1" "pace 0.3 200 7" "pace 1 90 1" "pace 1 90 7"; do
+  scripts/heavy.sh -- <scratch>/measures/run.sh $a || { echo "FAILED $a $?"; exit 1; }
+done; echo ALLDONE

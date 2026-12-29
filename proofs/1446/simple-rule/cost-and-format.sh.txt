@@ -1,0 +1,24 @@
+#!/bin/bash
+# Run under heavy.sh. probe.sh build | cost | pairs
+W=~/.t3/worktrees/dictus; S=<scratch>/simple-rule
+OLD=$W/tmp-1293-red/DictusCore; NEW=$W/tmp-1293-new/DictusCore
+role() { PROBE_SUITE=$1 PROBE_ROLE=$3 PROBE_DIR=$4 ${WRAP:-env} xcrun xctest -XCTest DictusCoreTests.SimpleRuleProbe/testRole "$2/.build/debug/DictusCoreTests.xctest" 2>&1 | grep -E "PROBE|error:|Executed 0"; }
+case $1 in
+build) for s in OLD NEW; do cp $S/Probe.swift ${!s}/Tests/DictusCoreTests/SimpleRuleProbe.swift
+  (cd ${!s} && swift build --build-tests >$S/build-$s.log 2>&1; echo "build $s $?"; grep "error:" $S/build-$s.log | head -5); done;;
+cost) for pass in 1 2; do for s in OLD NEW; do echo "== $s pass $pass"; role dictus1293.cost ${!s} cost /tmp; role dictus1293.cost ${!s} clear /tmp; done; done;;
+pairs)
+  D=$(mktemp -d <temp>)
+  pair() { # side run pace
+    local n=$1$2-$3 u=dictus1293.$1$2; mkdir $D/$n; export PROBE_PACE=$3
+    role $u ${!1} seed $D/$n; role $u ${!1} keyboard $D/$n & role $u ${!1} app $D/$n > $D/$n/out; wait; echo "== $1 run $2, one change per $3 s"; cat $D/$n/out; role $u ${!1} clear $D/$n; }
+  for s in OLD NEW; do for r in 1 2 3; do pair $s $r 0; done; done | sed 's/one change per 0 s/burst/'
+  for s in OLD NEW; do for r in 1 2 3; do (pair $s $r 0.1) & done; wait; done
+  for s in OLD NEW; do n=refused$s; mkdir $D/$n; echo "== $s, a keyboard whose saves are refused (sandbox)"
+    role dictus1293.$n ${!s} seed $D/$n; role dictus1293.$n ${!s} refused-app $D/$n &
+    WRAP="sandbox-exec -p (version_1)" ; unset WRAP
+    PROBE_SUITE=dictus1293.$n PROBE_ROLE=refused-keyboard PROBE_DIR=$D/$n sandbox-exec -p '(version 1)(allow default)(deny user-preference-write)' xcrun xctest -XCTest DictusCoreTests.SimpleRuleProbe/testRole "${!s}/.build/debug/DictusCoreTests.xctest" 2>&1 | grep -E "PROBE|error:|Executed 0"
+    wait; role dictus1293.$n ${!s} clear $D/$n; done
+  for x in "OLD NEW" "NEW OLD"; do set -- $x; echo "== $1 writes, $2 reads"; role dictus1293.f ${!1} clear /tmp; role dictus1293.f ${!1} write /tmp; echo --; role dictus1293.f ${!2} read /tmp; done; role dictus1293.f $NEW clear /tmp
+  echo "temp $D";;
+esac

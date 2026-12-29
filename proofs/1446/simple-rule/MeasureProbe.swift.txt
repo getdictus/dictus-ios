@@ -1,0 +1,83 @@
+// One-off, never committed: cadence, overlaps and fate of each word, two real processes (#1293).
+import XCTest
+@testable import DictusCore
+
+final class MeasureProbe: XCTestCase {
+    private var env: [String: String] { ProcessInfo.processInfo.environment }
+    private var dir: String { env["PROBE_DIR"] ?? "/nonexistent" }
+    private var d: UserDefaults { UserDefaults(suiteName: env["PROBE_SUITE"] ?? "dictus1293.b")! }
+    private func dictionary() -> UserDictionary { let s = env["PROBE_SUITE"] ?? "dictus1293.b"; return UserDictionary(defaults: { UserDefaults(suiteName: s)! }) }
+    private func mark(_ n: String) { FileManager.default.createFile(atPath: dir + "/" + n, contents: nil) }
+    private func waitFor(_ n: String) {
+        let end = Date().addingTimeInterval(200)
+        while !FileManager.default.fileExists(atPath: dir + "/" + n) { if Date() > end { XCTFail("no \(n)"); return }; usleep(500) }
+    }
+    private let keys = ["dictus.userDictionary", "dictus.userDictionary.lastUsed", "dictus.userDictionary.casing", "dictus.userDictionary.pending",
+                        "dictus.userDictionary.prunedTrieDuplicates", "dictus.userDictionary.saveCount"]
+    private func map(_ i: Int) -> [String: Int] { d.dictionary(forKey: keys[i]) as? [String: Int] ?? [:] }
+    private var n: Int { Int(env["PROBE_N"] ?? "") ?? 200 }
+    private var pace: Double { Double(env["PROBE_PACE"] ?? "") ?? 0 }
+    private var old: [String] { (0..<n).map { "vieux\($0)" } }
+    private var typed: Bool { env["PROBE_TYPED"] == "1" }
+    private var new: [String] { (0..<(typed ? n / 2 : n)).map { "nouveau\($0)" } }
+    private func nowNs() -> UInt64 { DispatchTime.now().uptimeNanoseconds } // one clock for the whole Mac
+
+    /// SplitMix64: the same offsets for the same pass, whatever the version.
+    private func offsets(_ side: UInt64) -> [Double] {
+        var x = (UInt64(env["PROBE_SEED"] ?? "") ?? 1) &* 1_000_003 &+ side
+        return (0..<n).map { _ in
+            x = x &+ 0x9E37_79B9_7F4A_7C15
+            var z = x; z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9; z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB; z ^= z >> 31
+            return Double(z >> 11) / Double(1 << 53)
+        }
+    }
+    /// Runs the changes, and writes for each: start, end, and which words this process then
+    /// held, which is what its save put in the store.
+    private func run(_ list: [String], side: UInt64, _ u: UserDictionary, _ change: (String) -> Void) throws {
+        let start = UInt64(try String(contentsOfFile: dir + "/start", encoding: .utf8))!, off = offsets(side)
+        var log: [(UInt64, UInt64, [String: Int])] = []; log.reserveCapacity(list.count)
+        for (i, w) in list.enumerated() {
+            if pace > 0 { let at = start + UInt64((Double(i) + off[i]) * pace * 1e9), t = nowNs(); if at > t { usleep(UInt32((at - t) / 1000)) } }
+            else { usleep(500) }
+            let a = nowNs(); change(w); log.append((a, nowNs(), u.allLearnedWords))
+        }
+        let rows: [[Any]] = log.map { row in
+            [row.0, row.1, String(new.map { row.2[$0] != nil ? "1" : "0" }), String(old.map { row.2[$0] != nil ? "1" : "0" })]
+        }
+        try JSONSerialization.data(withJSONObject: rows).write(to: URL(fileURLWithPath: dir + "/log\(side).json"))
+    }
+
+    func testRole() throws {
+        guard let role = env["PROBE_ROLE"] else { throw XCTSkip("probe") }
+        switch role {
+        case "seed":
+            keys.forEach { d.removeObject(forKey: $0) }
+            let now = Int(Date().timeIntervalSince1970), all = old + ["grokbot"]
+            d.set(Dictionary(uniqueKeysWithValues: all.map { ($0, 1) }), forKey: keys[0])
+            d.set(Dictionary(uniqueKeysWithValues: all.map { ($0, now) }), forKey: keys[1]); d.synchronize()
+        case "app":
+            let app = dictionary(); mark("app"); waitFor("kb")
+            try "\(nowNs() + 300_000_000)".write(toFile: dir + "/start", atomically: true, encoding: .utf8)
+            try run(old, side: 1, app) { LearnedWordDeletion.forget($0, in: app) }
+            mark("app-done")
+        case "keyboard":
+            let kb = dictionary(); waitFor("app"); mark("kb"); waitFor("start"); usleep(1000)
+            if typed { try run(new.flatMap { [$0, $0] }, side: 2, kb) { kb.recordUsage($0) } } else { try run(new, side: 2, kb) { kb.learn($0) } }
+            waitFor("app-done"); usleep(100_000)
+            // Same counts, same place, in both versions: the store itself, before any reload.
+            let stored = map(0), pending = map(3)
+            let back = old.filter { stored[$0] != nil }, lost = new.filter { stored[$0] == nil }
+            var out: [String: Any] = ["back": back.count, "lost": lost, "inMemory": lost.filter { kb.isLearned($0) },
+                                      "pendingOnDisk": lost.filter { pending[$0] != nil }]
+            let reopened = dictionary()
+            out["afterReopening"] = lost.filter { reopened.isLearned($0) }
+            kb.recordUsage("zorgo"); out["afterAnUnknownWord"] = lost.filter { map(0)[$0] != nil }
+            kb.recordUsage("grokbot"); let s = map(0); out["afterAKnownWord"] = lost.filter { s[$0] != nil }
+            let still = lost.filter { s[$0] == nil }; out["still"] = still
+            still.forEach { kb.recordUsage($0) }; out["typedOnce"] = still.filter { map(0)[$0] != nil }
+            still.forEach { if map(0)[$0] == nil { kb.recordUsage($0) } }; out["typedTwice"] = still.filter { map(0)[$0] != nil }
+            try JSONSerialization.data(withJSONObject: out).write(to: URL(fileURLWithPath: dir + "/fate.json"))
+        default: XCTFail(role)
+        }
+    }
+}

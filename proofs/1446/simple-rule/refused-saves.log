@@ -1,0 +1,8 @@
+== refused, OLD
+PROBE keyboard: read 202 words, counter after its own save 0; kubernetes kept, wisprflow kept, 204 words in memory
+PROBE after reload: 204 words
+PROBE store afterwards: 202 words, kubernetes absent
+== refused, NEW
+PROBE keyboard: read 202 words, counter after its own save 1; kubernetes kept, wisprflow kept, 204 words in memory
+PROBE after reload: 204 words
+PROBE store afterwards: 202 words, kubernetes absent

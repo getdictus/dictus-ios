@@ -1,0 +1,39 @@
+import json,glob,os,sys,statistics as st
+M=os.path.expanduser('~/.t3/scratch/1293/measures')
+q=lambda v,p: sorted(v)[min(len(v)-1,int(len(v)*p))]
+ms=lambda x:f'{x/1e6:.2f}'
+for pace in ['burst','typed','0.1','0.3','1']:
+  for v in ['develop','new']:
+    T=dict(passes=0,writes=0,back=0,lost=0,over=0,near=0,wiped=0,restored=0,lostOver=0); per=[];gap=[];durA=[];durK=[];fate={};perpass=[];missing=[];last=[]
+    for d in sorted(glob.glob(f'{M}/runs/{pace}/{v}-*')):
+      try: a,k,f=[json.load(open(f'{d}/{x}.json')) for x in('log1','log2','fate')]
+      except Exception as e: print('MISSING',d,e); continue
+      T['passes']+=1; T['writes']+=len(a)+len(k); T['back']+=f['back']; T['lost']+=len(f['lost'])
+      for l,D in((a,durA),(k,durK)):
+        per+=[y[0]-x[0] for x,y in zip(l,l[1:])]; D+=[x[1]-x[0] for x in l]
+      ev=sorted([(x[1],0,i,x) for i,x in enumerate(a)]+[(x[1],1,i,x) for i,x in enumerate(k)])
+      s=sorted([(x[0],0) for x in a]+[(x[0],1) for x in k]); gap+=[y[0]-x[0] for x,y in zip(s,s[1:]) if x[1]!=y[1]]
+      ov=set(i for i,y in enumerate(k) for x in a if x[0]<y[1] and y[0]<x[1]); o=sum(1 for y in k for x in a if x[0]<y[1] and y[0]<x[1]); T['over']+=o
+      typed=pace=='typed'
+      # each learned word: is it in the copies saved after its learning?
+      nw=len(a[0][2]); lostidx=[int(w[7:]) for w in f['lost']]
+      for w in range(nw):
+        i=w*2+1 if typed else w; t=k[i][1]; here=True
+        for (e,side,_,x) in ev:
+          if e<=t: continue
+          p=x[2][w]=='1'
+          if here and not p: T['wiped']+=1
+          if not here and p: T['restored']+=1
+          here=p
+        if w in lostidx and (i in ov or (typed and i-1 in ov)): T['lostOver']+=1
+      seen=[]
+      for (e,side,_,x) in ev:
+        learned=[w for w in range(nw) if k[w*2+1 if typed else w][1]<=e]; seen.append(sum(x[2][w]=='0' for w in learned))
+      missing.append(max(seen)); last.append('kb' if ev[-1][1] else 'app')
+      for key in('inMemory','pendingOnDisk','afterReopening','afterAnUnknownWord','afterAKnownWord','still','typedOnce','typedTwice'): fate[key]=fate.get(key,0)+len(f[key])
+      perpass.append((f['back'],len(f['lost']),o))
+    if not T['passes']: continue
+    print(f'\n## {pace} {v}',T); print('  per pass (back,lost,overlaps):',perpass)
+    print('  between two writes of one process, start to start ms: median',ms(st.median(per)),'min',ms(min(per)),'p95',ms(q(per,.95)),'| between app and keyboard: median',ms(st.median(gap)),'min',ms(min(gap)),'p95',ms(q(gap,.95)))
+    print('  one change lasts: app',ms(st.median(durA)),'keyboard',ms(st.median(durK)),'| most learned words missing at once from a saved copy, per pass',missing,'last writer',last)
+    print('  fate of lost words',fate)

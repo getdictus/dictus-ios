@@ -1,5 +1,7 @@
 # PR #1446, first review: proofs
 
+> **Outdated.** This is the file lock version of the PR, which was dropped. Current proofs: [`simple-rule`](../simple-rule/).
+
 Code: `3e4fbbb7a7278ef0c17e7e6c8a02c7561aa7ca77`. Before: `11a74364` (reviewed head), and develop `c81737ec` for the race and the format.
 
 | File | What it shows |

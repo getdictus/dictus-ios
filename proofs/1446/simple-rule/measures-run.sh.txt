@@ -1,0 +1,18 @@
+#!/bin/bash
+# Under heavy.sh. run.sh build | burst | typed | pace <seconds> <changes> <first pass>
+W=~/.t3/worktrees/dictus; M=<scratch>/measures
+develop=$W/tmp-1293-develop/DictusCore; new=$W/tmp-1293-new/DictusCore; X=$(xcrun -f xctest)
+[ "$(df -g /System/Volumes/Data | awk 'END{print $4}')" -ge 30 ] || { echo "STOP under 30 GB"; exit 1; }
+role() { PROBE_SUITE=dictus1293.$1 PROBE_ROLE=$3 PROBE_DIR=$4 $X -XCTest DictusCoreTests.MeasureProbe/testRole "$2/.build/debug/DictusCoreTests.xctest" 2>&1 | grep -E "error:|Executed 0"; }
+pass() { # suite version dir
+  mkdir -p $3; role $1 ${!2} seed $3; role $1 ${!2} keyboard $3 & role $1 ${!2} app $3; wait; }
+case $1 in
+build) for v in develop new; do cp $M/Probe.swift ${!v}/Tests/DictusCoreTests/MeasureProbe.swift
+  (cd ${!v} && swift build --build-tests > $M/build-$v.log 2>&1; echo "build $v $?"; grep "error:" $M/build-$v.log | head -5); done;;
+burst|typed) export PROBE_N=200 PROBE_PACE=0; [ $1 = typed ] && export PROBE_TYPED=1
+  for p in 1 2 3 4 5 6; do for v in develop new; do pass b $v $M/runs/$1/$v-$p; done; done;;
+pace) export PROBE_PACE=$2 PROBE_N=$3; i=0
+  o=(OLD1 OLD2 OLD3 refOLD refusedOLD cost); w=(NEW1 NEW2 NEW3 refNEW refusedNEW f)
+  for i in 0 1 2 3 4 5; do p=$(($4 + i)); export PROBE_SEED=$p
+    pass ${o[$i]} develop $M/runs/$2/develop-$p & pass ${w[$i]} new $M/runs/$2/new-$p & done; wait;;
+esac; echo "done $* $(date +%T) load $(uptime | sed 's/.*averages: //')"

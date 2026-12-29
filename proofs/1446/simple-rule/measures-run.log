@@ -1,0 +1,13 @@
+heavy.sh: waiting up to 1800s for sim.sh in <repo>, since 15:10:31 (133s ago)
+build develop 0
+build new 0
+done build 15:16:52 load 14.45 10.08 10.81
+done burst 15:17:03 load 12.45 9.80 10.70
+done typed 15:17:12 load 11.16 9.61 10.62
+done pace 0.1 200 1 15:17:33 load 8.33 9.07 10.40
+done pace 0.1 200 7 15:17:54 load 6.59 8.62 10.21
+done pace 0.3 200 1 15:18:55 load 3.33 7.33 9.62
+done pace 0.3 200 7 15:19:56 load 4.32 6.85 9.27
+done pace 1 90 1 15:21:27 load 3.10 5.76 8.60
+done pace 1 90 7 15:22:58 load 3.51 5.06 8.03
+ALLDONE
