@@ -1,8 +1,8 @@
 #!/bin/bash
-# run-cases.sh REPO BEFORE_REV REVIEWED_REV REVIEWED2_REV REVIEWED3_REV REVIEWED4_REV WORK — run the release script at BEFORE_REV (before
-# the PR), at REVIEWED_REV, REVIEWED2_REV, REVIEWED3_REV, REVIEWED4_REV (before the fixes of each review), then the one in REPO's working tree, on throwaway repositories with a fake gh. Contacts nothing outside WORK.
+# run-cases.sh REPO BEFORE_REV REVIEWED_REV REVIEWED2_REV REVIEWED3_REV REVIEWED4_REV REVIEWED5_REV WORK — run the release script at BEFORE_REV (before
+# the PR), at REVIEWED_REV, REVIEWED2_REV, REVIEWED3_REV, REVIEWED4_REV, REVIEWED5_REV (before the fixes of each review), then the one in REPO's working tree, on throwaway repositories with a fake gh. Contacts nothing outside WORK.
 set -u
-REPO=$1 REV=$2 REVIEWED1=$3 REVIEWED2=$4 REVIEWED3=$5 REVIEWED4=$6 WORK=$7
+REPO=$1 REV=$2 REVIEWED1=$3 REVIEWED2=$4 REVIEWED3=$5 REVIEWED4=$6 REVIEWED5=$7 WORK=$8
 BENCH=$(cd "$(dirname "$0")" && pwd)
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null GIT_TERMINAL_PROMPT=0
 export GIT_AUTHOR_NAME=bench GIT_AUTHOR_EMAIL=bench@example.invalid GIT_COMMITTER_NAME=bench GIT_COMMITTER_EMAIL=bench@example.invalid
@@ -184,7 +184,8 @@ says() { note "$(grep -cF -- "$2" "$D/out")" "$1" "lines with \"$2\""; } # COUNT
 merge_fails() { setup "$1" "$2"; promote >"$D/out"; cat "$D/out"; } # after the exports
 case_A() { export MERGE_ERROR=1; merge_fails "$1" next-A; if [ "$1" = reviewed ]; then published no; else published yes; fi; }
 case_B() { export MERGE_ERROR=1 MOVE_BEFORE_MERGE=1; merge_fails "$1" next-B; published no; if [ "$1" = reviewed ]; then says 0 "is merged"; else says 1 "it is not the merge that CI tested"; fi; }
-case_C() { export REFUSE_MERGE=1; merge_fails "$1" next-C; expect unmerged; if [ "$1" = reviewed ]; then says 0 "error:"; else says 1 "and the PR is OPEN"; says 1 "Not merged"; fi; }
+case_C() { export REFUSE_MERGE=1; merge_fails "$1" next-C; expect unmerged; if [ "$1" = reviewed ]; then says 0 "error:"; else says 1 "Last read of the state of https://github.example/pr/900: OPEN."; maybe; fi; }
+maybe() { says 1 "It may be merged or not"; says 0 "Not merged"; note "$(calls 'pr view')" 3 "reads of the state"; }
 case_D() { # merged or open, but the state cannot be read
   export STATE_UNREADABLE=1 "$2=1"; merge_fails "$1" "next-D-$2"; if [ "$2" = MERGE_ERROR ]; then published no; else expect unmerged; fi; says 0 "Not merged"
   if [ "$1" = reviewed ]; then says 0 "error:"; else says 1 "It may be merged or not"; fi
@@ -198,6 +199,36 @@ case_E() { # $2 newer fork PRs before the open release PR, which is at another c
   else untouched; if [ "$2" -ge 99 ]; then says 1 "The list may be cut"; else says 1 "at another commit"; fi; fi
 }
 
+# The review of the follow-up. $1 is reviewed (the defect shows) or after (fixed).
+paste() { # bash|zsh COMMANDS — paste them in an interactive shell, exactly as they are
+  local sh="bash --norc --noprofile -i"; [ "$1" = bash ] || sh="zsh -f -i"
+  [ -n "$2" ] && [ "$(git remote get-url --push origin)" = "$BARE" ] && [ "$(command -v gh)" = "$BENCH/bin/gh" ] || { echo "=== BAD: no commands, or origin or gh is not the local one"; BAD=1; return; }
+  echo "--- pasted in $1:"; printf '%s\n' "$2"; echo "--- output:"
+  printf '%s\n' "$2" | HOME=$D HISTFILE=/dev/null PS1='$ ' PS2='> ' BASH_SILENCE_DEPRECATION_WARNING=1 $sh 2>&1; echo
+}
+printed() { awk '/^    git fetch origin/{p=1} p; /git push origin develop/{p=0}' "$D/out"; }
+pasted() { if [ "$1" = reviewed ]; then note "$(calls RELEASED)" 1 "releases created by the pasted commands"; else published no; fi; }
+case_F() { # the tag push is refused
+  export MOVE_BEFORE_MERGE=1; merge_fails "$1" "next-F-$2"; published no
+  printf '#!/bin/sh\ncase "$1" in refs/tags/v*) echo "tag refused (fake)"; exit 1 ;; esac\n' >"$BARE/hooks/update"; chmod +x "$BARE/hooks/update"
+  paste "$2" "$(printed)"; pasted "$1"
+}
+case_G() { export MERGE_ERROR=1 STATE_UNREADABLE=1; merge_fails "$1" "next-G-$2"; published no; paste "$2" "$(printed)"; pasted "$1"; } # placeholder left as it is
+case_H() { # the same commands with the merge commit filled in: they do finish the release
+  export MERGE_ERROR=1 STATE_UNREADABLE=1; merge_fails after "next-H-$1"; local c; c=$(jq -r .pr.merge_commit "$GH_STATE/state.json")
+  paste "$1" "$(printed | sed "s/<merge commit>/$c/")"; RC=0; published yes; note "$(git -C "$BARE" rev-parse 'v1.1^{commit}')" "$c" "the tag is on the merge commit"
+}
+case_I() { # CLOSED, then what the message says to do
+  export CLOSED_INSTEAD=1; merge_fails "$1" next-I; expect unmerged; unset CLOSED_INSTEAD
+  if [ "$1" = reviewed ]; then says 1 "To try again on the same PR: scripts/promote"; else says 1 "gh pr reopen https://github.example/pr/900 &&"; says 1 "opens a new PR"; gh pr reopen https://github.example/pr/900; fi
+  promote; expect merged; if [ "$1" = reviewed ]; then note "$(calls 'pr create')" 1 "new PRs opened by the second run"; else note "$(calls 'pr create')" 0 "new PRs opened by the second run"; fi
+}
+case_J() { # OPEN, and GitHub merges just after that answer
+  export LATE_MERGE=1; merge_fails "$1" next-J
+  if [ "$1" = reviewed ]; then published no; says 1 "Not merged"; else published yes; note "$(calls 'pr view')" 2 "reads of the state"; note "$(calls 'release create v1.1 --verify-tag')" 1 "releases created with --verify-tag"; fi
+}
+case_K() { export REFUSE_MERGE=1; merge_fails "$1" next-K; expect unmerged; if [ "$1" = reviewed ]; then says 1 "Not merged"; note "$(calls 'pr view')" 1 "reads of the state"; else maybe; fi; } # OPEN three times
+
 # Every case has its own repositories and state, so they run at the same time and their output
 # is printed in order. The timed ones (o, p, q) start first; the others at most 14 at once,
 # because a busy Mac distorts the times.
@@ -205,7 +236,7 @@ PIDS=() TITLES=() CALLS=()
 run() { TITLES+=("$1"); shift; CALLS+=("$*"); } # TITLE FUNCTION ARGS...
 launch() { # INDEX
   local title=${TITLES[$1]} call
-  case "$title" in reviewed2*) REVIEWED=$REVIEWED2 ;; reviewed3*) REVIEWED=$REVIEWED3 ;; reviewed4*) REVIEWED=$REVIEWED4 ;; *) REVIEWED=$REVIEWED1 ;; esac
+  case "$title" in reviewed2*) REVIEWED=$REVIEWED2 ;; reviewed3*) REVIEWED=$REVIEWED3 ;; reviewed4*) REVIEWED=$REVIEWED4 ;; reviewed5*) REVIEWED=$REVIEWED5 ;; *) REVIEWED=$REVIEWED1 ;; esac
   read -r -a call <<<"${CALLS[$1]}"
   (echo "######## $title"; "${call[@]}"; echo; exit "$BAD") >"$WORK/$((100 + $1)).log" 2>&1 &
   PIDS+=($!)
@@ -260,6 +291,17 @@ for V in reviewed4 after; do
   run "$V / D. gh pr merge fails without a merge, state unreadable" case_D $A REFUSE_MERGE
   run "$V / E. 30 newer fork PRs hide an open release PR at another commit" case_E $A 30
   run "$V / E. 99 newer fork PRs, so 100 in all: the list may be cut" case_E $A 99
+done
+for V in reviewed5 after; do
+  A=$V; [ $V = after ] || A=reviewed
+  for SH in bash zsh; do
+    run "$V / F. printed commands pasted in $SH, the tag push is refused" case_F $A $SH
+    run "$V / G. printed commands pasted in $SH, <merge commit> left as it is" case_G $A $SH
+    [ $V = reviewed5 ] || run "$V / H. printed commands pasted in $SH, <merge commit> filled in" case_H $SH
+  done
+  run "$V / I. gh pr merge fails, the PR is closed" case_I $A
+  run "$V / J. gh pr merge fails, the PR reads as open, then merged" case_J $A
+  run "$V / K. gh pr merge fails, the PR reads as open three times" case_K $A
 done
 run "after / t. the merge commit cannot be read" case_t
 run "after / u. merged with one parent (squash)" case_u

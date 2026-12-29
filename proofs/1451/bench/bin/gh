@@ -26,6 +26,15 @@ def move_main(d, when):  # someone else's commit lands on main
     c = git("commit-tree", "refs/heads/main^{tree}", "-p", "refs/heads/main", "-m", "hotfix")
     git("update-ref", "refs/heads/main", c)
     d.setdefault("main_moves", []).insert(0, {"timestamp": when, "after": c}); log("(someone pushes to main)")
+def merge(d):
+    pr = d["pr"]
+    if os.environ.get("MOVE_BEFORE_MERGE"): move_main(d, tick(d))
+    tree = git("merge-tree", "--write-tree", "refs/heads/main", pr["sha"])
+    c = git("commit-tree", tree, "-p", "refs/heads/main", *([] if os.environ.get("SQUASH") else ["-p", pr["sha"]]), "-m", "Merge " + pr["head"])
+    git("update-ref", "refs/heads/main", c); git("update-ref", "-d", "refs/heads/" + pr["head"])
+    pr["state"] = "MERGED"; pr["merge_commit"] = c
+    if os.environ.get("MOVE_AFTER_MERGE"): move_main(d, tick(d))
+    save(d); log("MERGED " + pr["sha"])
 def add_run(d, action):
     pr = d["pr"]; ready = action == "ready_for_review"
     new = {"id": 1000 + len(d["runs"]) + 1, "action": action, "created_at": tick(d), "event": "pull_request", "head_branch": pr["head"],
@@ -85,18 +94,22 @@ elif A[:3] == ["pr", "merge", URL] and set(A[3:]) - {opt("--match-head-commit")}
     if pr["draft"]: die(1, "Pull Request is still a draft")
     if opt("--match-head-commit") not in (None, pr["sha"]): die(1, "Head branch was modified")
     if os.environ.get("REFUSE_MERGE"): die(1, "At least 1 approving review is required (fake refusal)")
-    if os.environ.get("MOVE_BEFORE_MERGE"): move_main(d, tick(d))
-    tree = git("merge-tree", "--write-tree", "refs/heads/main", pr["sha"])
-    c = git("commit-tree", tree, "-p", "refs/heads/main", *([] if os.environ.get("SQUASH") else ["-p", pr["sha"]]), "-m", "Merge " + pr["head"])
-    git("update-ref", "refs/heads/main", c); git("update-ref", "-d", "refs/heads/" + pr["head"])
-    pr["state"] = "MERGED"; pr["merge_commit"] = c
-    if os.environ.get("MOVE_AFTER_MERGE"): move_main(d, tick(d))
-    save(d); log("MERGED " + pr["sha"])
+    if os.environ.get("CLOSED_INSTEAD"): pr["state"] = "CLOSED"; save(d); die(1, "Pull request is closed (fake)")
+    if os.environ.get("LATE_MERGE"): d["late"] = 1; save(d); die(1, "HTTP 504 (fake, GitHub merges a little later)")
+    merge(d)
     if os.environ.get("MERGE_ERROR"): die(1, "failed to delete remote branch (fake error, after the merge)")
 elif A == ["pr", "view", URL, "--json", "state", "--jq", ".state"]:
     if os.environ.get("STATE_UNREADABLE"): die(1, "HTTP 502 (fake)")
     print(pr["state"])
+    if d.pop("late", 0): merge(d)  # just after this answer
+elif A == ["pr", "reopen", URL]:
+    if pr["state"] != "CLOSED": die(1, "not closed")
+    pr["state"] = "OPEN"; add_run(d, "opened"); save(d)
 elif A[:2] == ["release", "create"]:
+    # like GitHub: a missing tag is created at the tip of main, unless --verify-tag forbids it
+    if subprocess.run(["git", "-C", BARE, "rev-parse", "-q", "--verify", "refs/tags/" + A[2]], capture_output=True).returncode:
+        if "--verify-tag" in A: die(1, "tag " + A[2] + " doesn't exist in the repo, aborting due to --verify-tag flag")
+        git("tag", A[2], "refs/heads/main")
     log("RELEASED " + A[2])
 elif A[0:1] == ["api"] and len(A) == 4 and A[2] == "--jq":
     p = A[1].replace("{owner}/{repo}", "getdictus/dictus-ios").replace("repos/getdictus/dictus-ios/actions/", "")
