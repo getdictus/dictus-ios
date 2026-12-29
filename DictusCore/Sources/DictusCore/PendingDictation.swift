@@ -116,6 +116,10 @@ public struct PendingDictation: Codable, Equatable, Sendable {
     /// When the keyboard claimed the raw, seconds since 1970.
     public let claimedAt: TimeInterval
 
+    /// When DictusApp handed the raw over, seconds since 1970 (#933). Before `claimedAt`, so
+    /// "Clear history" between the two still covers it. Nil when unknown.
+    public let handedOffAt: TimeInterval?
+
     /// How long after `claimedAt` a *recovery* may still insert the raw.
     ///
     /// This bounds only the degraded path — a keyboard that comes back to find a
@@ -144,7 +148,8 @@ public struct PendingDictation: Codable, Equatable, Sendable {
                 skippedSmartMode: SmartModeSkipNotice? = nil,
                 recordingDuration: TimeInterval,
                 documentIdentifier: String?,
-                claimedAt: TimeInterval = Date().timeIntervalSince1970) {
+                claimedAt: TimeInterval = Date().timeIntervalSince1970,
+                handedOffAt: TimeInterval? = nil) {
         self.raw = raw
         self.engineRaw = engineRaw
         self.policy = policy
@@ -153,6 +158,7 @@ public struct PendingDictation: Codable, Equatable, Sendable {
         self.recordingDuration = recordingDuration
         self.documentIdentifier = documentIdentifier
         self.claimedAt = claimedAt
+        self.handedOffAt = handedOffAt
     }
 
     // MARK: - The two questions
@@ -347,11 +353,14 @@ public enum PendingDictationChannel {
         return true
     }
 
-    /// End the dictation in the slot, whoever began to, and offer nothing: its text is to be
-    /// deleted ("Clear history"). The marker stays, so a keyboard still at work types nothing.
-    public static func discard(in defaults: UserDefaults = AppGroup.defaults,
-                               container: URL? = AppGroup.containerURL) {
+    /// Drop the dictation in the slot and offer nothing, for "Clear history". Only one that no
+    /// keyboard can still type: expired, or already ended by a process that died before
+    /// removing it. The marker stays, so a keyboard that comes back types nothing.
+    public static func discardIfOver(in defaults: UserDefaults = AppGroup.defaults,
+                                     container: URL? = AppGroup.containerURL) {
         guard let pending = current(in: defaults) else { return }
+        let isEnded = markerURL(of: pending, in: container).map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+        guard isEnded || pending.isExpired() else { return }
         _ = conclude(pending, in: defaults, container: container)
         remove(pending, in: defaults)
     }

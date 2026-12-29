@@ -39,8 +39,11 @@ public enum UnclaimedHandoff {
     ///   - handedOffAt: `SharedKeys.lastTranscriptionTimestamp`, nil when absent.
     ///   - pastes: `KeyboardFeatureSettings.isPasteTranscriptionEffective`. Off, every
     ///     unclaimed raw is typed, as before #881.
-    public static func disposition(handedOffAt: Date?, now: Date = Date(), pastes: Bool) -> Disposition {
-        guard pastes else { return .type }
+    ///   - wasCleared: the raw is from before "Clear history" (#933). It keeps the few seconds
+    ///     in which the user waits for it, pill or not; then it goes.
+    public static func disposition(handedOffAt: Date?, now: Date = Date(), pastes: Bool,
+                                   wasCleared: Bool = false) -> Disposition {
+        guard pastes || wasCleared else { return .type }
         guard let handedOffAt else { return .offer }
         let age = now.timeIntervalSince(handedOffAt)
         // A negative age is a clock that moved: the raw's age is unknown, so it is not typed.
@@ -75,6 +78,7 @@ public enum UnclaimedHandoff {
     @discardableResult
     public static func withdraw(in defaults: UserDefaults = AppGroup.defaults, now: Date = Date()) -> String? {
         guard let raw = waitingRaw(in: defaults) else { return nil }
+        let handedOffAt = handedOffAt(in: defaults)?.timeIntervalSince1970
         for key in [
             SharedKeys.lastTranscription,
             SharedKeys.lastTranscriptionPolicy,
@@ -86,7 +90,7 @@ public enum UnclaimedHandoff {
         ] {
             defaults.removeObject(forKey: key)
         }
-        RecoveredTranscriptionChannel.note(.refused(raw), in: defaults, now: now)
+        RecoveredTranscriptionChannel.note(.refused(raw), handedOffAt: handedOffAt, in: defaults, now: now)
         return raw
     }
 }
