@@ -309,18 +309,21 @@ final class FailedRecordingRetryTests: XCTestCase {
 
     // MARK: - The Smart Mode of a retry
 
-    /// Always hears the same sentence, and counts how often it is asked.
+    /// Hears the same sentence every time, unless told otherwise, and counts how often it is asked.
     private final class HearingEngine: SpeechModelProtocol {
         let engineName = "Test"
         let isReady = true
         private(set) var transcriptions = 0
         private(set) var heard: [Float]?
+        var text = "Bonjour à tous."
+        var error: Error?
         func prepare(modelIdentifier: String) async throws {}
         func runWarmInference() async throws {}
         func transcribe(audioSamples: [Float], language: String?) async throws -> SpeechTranscription {
             transcriptions += 1
             heard = audioSamples
-            return SpeechTranscription(text: "Bonjour à tous.", confidence: nil)
+            if let error { throw error }
+            return SpeechTranscription(text: text, confidence: nil)
         }
     }
 
@@ -589,6 +592,184 @@ final class FailedRecordingRetryTests: XCTestCase {
             XCTAssertEqual(DictationErrorChannel.current, DictationFailureMessage.recordingKept, "\(error)")
             coordinator.resetStatus()
         }
+    }
+
+    // MARK: - A keyboard mic tap while a retry runs
+
+    /// DictusApp's own window, the one a URL reaches: « Dictée en cours » takes the place of its tabs.
+    private static var hostShowsItsTabs: Bool {
+        func hasTabs(_ controller: UIViewController) -> Bool {
+            controller is UITabBarController || controller.children.contains(where: hasTabs)
+        }
+        return UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows).compactMap(\.rootViewController).contains(where: hasTabs)
+    }
+
+    /// Loads an engine that hears speech and stops the microphone. DictusApp reads as not active
+    /// yet, as when a URL brings it forward: a start it accepts is parked, before the microphone
+    /// permission nobody answers on CI. Everything is put back when the test ends.
+    private func prepareForKeyboardTaps() async throws -> HearingEngine {
+        let defaults = AppGroup.defaults
+        let stored = [SharedKeys.hasCompletedOnboarding, SharedKeys.modelReady, SharedKeys.dictationStatus,
+                      SharedKeys.keyboardRequestID, SharedKeys.keyboardRequestedAt, SharedKeys.cancelledRequestID,
+                      SharedKeys.cancelRequested]
+            .map { ($0, defaults.object(forKey: $0)) }
+        let engine = try await loadHearingEngine()
+        addTeardownBlock { @MainActor [coordinator] in
+            // The host app is the same one for every later test: give it its tabs back.
+            try await Self.endTheStart(in: coordinator)
+            DictationCoordinator.applicationState = { UIApplication.shared.applicationState }
+            for (key, value) in stored { defaults.set(value, forKey: key) }
+        }
+        defaults.set(true, forKey: SharedKeys.hasCompletedOnboarding)
+        defaults.set(true, forKey: SharedKeys.modelReady)
+        DictationCoordinator.applicationState = { .inactive }
+        coordinator.releaseWarmEngine(reason: "idleTimeout")
+        XCTAssertFalse(coordinator.isEngineRunning)
+        XCTAssertTrue(Self.hostShowsItsTabs)
+        return engine
+    }
+
+    /// Forgets a parked start or a dictation, and takes its « Dictée en cours » down.
+    private static func endTheStart(in coordinator: DictationCoordinator) async throws {
+        coordinator.pendingColdStartDictation = nil
+        coordinator.endMicrophonePreparation()
+        coordinator.cancelDictation()
+        coordinator.releaseWarmEngine(reason: "testEnded")
+        coordinator.endColdStartDisplay()
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertTrue(hostShowsItsTabs)
+    }
+
+    /// The keyboard's mic tap: its App Group writes, its Darwin notification, then its URL, which
+    /// iOS hands to the running DictusApp.
+    private func tapTheKeyboardsMic() async throws {
+        KeyboardDictationRequest.markRequested(in: AppGroup.defaults, requestID: UUID().uuidString)
+        DarwinNotificationCenter.post(DarwinNotificationName.startRecording)
+        try await Task.sleep(for: .milliseconds(500))
+        let opened = await UIApplication.shared.open(try XCTUnwrap(KeyboardDictationURL.dictationURL(intent: .record)))
+        XCTAssertTrue(opened)
+        try await Task.sleep(for: .seconds(1))
+    }
+
+    /// Retries a failed dictation until it ends on `ending`; `idle` is a cancel. A voice note holds
+    /// the speech engine while `tap` runs, so the retry is still waiting for it.
+    private func retryAFailedDictation(
+        endingOn ending: DictationStatus = .ready, whileItRuns tap: () async throws -> Void
+    ) async throws {
+        let recording = try failDictation(armed: nil)
+        await EngineAccessGate.shared.acquire(.voiceNote)
+        do {
+            XCTAssertTrue(coordinator.retryFailedRecording(recording))
+            let retry = coordinator.dictationGeneration
+            try await tap()
+            XCTAssertEqual(coordinator.status, .transcribing, "the retry still runs")
+            XCTAssertEqual(coordinator.dictationGeneration, retry, "the tap started nothing")
+            if ending == .idle { coordinator.cancelDictation() }
+        } catch {
+            EngineAccessGate.shared.release()
+            throw error
+        }
+        EngineAccessGate.shared.release()
+        for _ in 0..<500 where ![.ready, .failed, .idle].contains(coordinator.status) {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertEqual(coordinator.status, ending)
+    }
+
+    /// A mic tap is a dictation's again: its start is accepted, « Dictée en cours » is up, and the
+    /// start runs once DictusApp is active.
+    private func assertAMicTapStartsADictation(_ context: String) async throws {
+        XCTAssertTrue(Self.hostShowsItsTabs, context)
+        let before = coordinator.dictationGeneration
+
+        try await tapTheKeyboardsMic()
+
+        XCTAssertGreaterThan(coordinator.dictationGeneration, before, context)
+        XCTAssertEqual(coordinator.pendingColdStartDictation, coordinator.dictationGeneration, context)
+        XCTAssertFalse(Self.hostShowsItsTabs, "« Dictée en cours » is up for the new dictation, \(context)")
+        var starts = 0
+        coordinator.runParkedStartOnActivation(
+            release: { XCTFail("the start was dropped, \(context)") }, start: { starts += 1 })
+        XCTAssertEqual(starts, 1, context)
+        XCTAssertFalse(Self.hostShowsItsTabs, context)
+    }
+
+    /// Two taps: `MainTabView` raises the overlay for the first URL of a process and for the next
+    /// ones by two different conditions.
+    func testAMicTapDuringARetryDoesNotLeaveTheRecordingScreenUp() async throws {
+        _ = try await prepareForKeyboardTaps()
+
+        try await retryAFailedDictation {
+            try await tapTheKeyboardsMic()
+            XCTAssertTrue(Self.hostShowsItsTabs, "« Dictée en cours » is up for a start that was refused")
+            try await tapTheKeyboardsMic()
+        }
+
+        try await Task.sleep(for: .seconds(1))
+        XCTAssertTrue(Self.hostShowsItsTabs, "« Dictée en cours » is still up, and no dictation runs")
+        XCTAssertFalse(AppGroup.defaults.bool(forKey: SharedKeys.coldStartActive))
+    }
+
+    func testAMicTapDuringARetryDoesNotLoseItsText() async throws {
+        let engine = try await prepareForKeyboardTaps()
+
+        try await retryAFailedDictation { try await tapTheKeyboardsMic() }
+
+        XCTAssertEqual(engine.transcriptions, 1)
+        XCTAssertEqual(engine.heard?.count, speech.count)
+        XCTAssertEqual(coordinator.lastResult?.trimmingCharacters(in: .whitespaces), "Bonjour à tous.")
+        XCTAssertEqual(store.texts.map { $0.text.trimmingCharacters(in: .whitespaces) }, ["Bonjour à tous."])
+        XCTAssertTrue(store.recordings.isEmpty)
+    }
+
+    /// The tap comes as soon as the retry is over, with its result still on screen.
+    func testAMicTapJustAfterARetryStartsADictation() async throws {
+        _ = try await prepareForKeyboardTaps()
+        try await retryAFailedDictation { try await tapTheKeyboardsMic() }
+        try await assertAMicTapStartsADictation("the retry gave its text")
+    }
+
+    /// Every other way a retry ends. The first one never reaches the transcription.
+    func testAMicTapJustAfterARetryThatGaveNoTextStartsADictation() async throws {
+        let engine = try await prepareForKeyboardTaps()
+        let installed = AppGroup.defaults.string(forKey: SharedKeys.activeModel)
+        let notInstalled = NemotronModelRepository.catalogueIdentifier
+        XCTAssertNil(NemotronEngine.installedModelDirectory())
+        let failures: [(String, DictationStatus, () -> Void)] = [
+            ("no model", .failed, { AppGroup.defaults.set(notInstalled, forKey: SharedKeys.activeModel) }),
+            ("engine error", .failed, { engine.error = NSError(domain: "com.apple.CoreML", code: 0) }),
+            ("no words", .failed, { engine.text = "" }),
+            ("cancelled", .idle, {})
+        ]
+        for (index, (context, ending, prepare)) in failures.enumerated() {
+            AppGroup.defaults.set(installed, forKey: SharedKeys.activeModel)
+            engine.error = nil
+            prepare()
+            let transcriptions = engine.transcriptions
+            try await retryAFailedDictation(endingOn: ending) { try await tapTheKeyboardsMic() }
+            XCTAssertEqual(engine.transcriptions, [1, 2].contains(index) ? transcriptions + 1 : transcriptions, context)
+
+            try await assertAMicTapStartsADictation(context)
+            try await Self.endTheStart(in: coordinator)
+            store.deleteAll()
+        }
+    }
+
+    /// The second tap is refused too, but the screen belongs to the dictation that is under way.
+    func testAStartShowsTheRecordingScreenAndItsDictationKeepsIt() async throws {
+        _ = try await prepareForKeyboardTaps()
+
+        try await tapTheKeyboardsMic()
+        XCTAssertEqual(coordinator.pendingColdStartDictation, coordinator.dictationGeneration)
+        XCTAssertFalse(Self.hostShowsItsTabs)
+
+        coordinator.pendingColdStartDictation = nil
+        startTranscribing(speech)
+        let dictation = coordinator.dictationGeneration
+        try await tapTheKeyboardsMic()
+        XCTAssertEqual(coordinator.dictationGeneration, dictation)
+        XCTAssertFalse(Self.hostShowsItsTabs)
     }
 
     // MARK: - A retry while a dictation is on its way to the keyboard
