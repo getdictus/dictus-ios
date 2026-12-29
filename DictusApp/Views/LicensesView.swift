@@ -16,7 +16,7 @@ import DictusCore
 /// and CLDR, VivaDicta, WhisperKit, Wikidata, Wikimedia projects. FluidAudio uses Apache 2.0,
 /// Nemotron 3.5 ASR OpenMDW-1.1, DM Sans the SIL Open Font License, the German wordlist and
 /// Wikidata CC0 1.0, both Google Books Ngram entries CC BY 3.0, FrequencyWords and Lexique 3.83
-/// CC BY-SA 4.0, the Wikimedia projects CC BY-SA 4.0,
+/// CC BY-SA 4.0, the Wikimedia projects CC BY-SA 4.0, the GNU Free Documentation License,
 /// CC BY 4.0 and CC BY 2.5, Grammalecte MPL 2.0, RLA-ES MPL 1.1, SCOWL its own notice, the
 /// Unicode data the Unicode licence; all others use MIT.
 ///
@@ -318,14 +318,23 @@ struct LicensesView: View {
 
         Wikiquote, Wikibooks and Wikivoyage text is licensed under the Creative Commons \
         Attribution-ShareAlike 4.0 International License \
-        (https://creativecommons.org/licenses/by-sa/4.0/).
+        (https://creativecommons.org/licenses/by-sa/4.0/) and the GNU Free Documentation \
+        License; some text may be available only under the Creative Commons license. \
+        Wikimedia's page (https://dumps.wikimedia.org/legal.html) gives no version of the GNU \
+        license; version 1.3 is at https://www.gnu.org/licenses/fdl-1.3.html.
 
-        Wikinews text is licensed under the Creative Commons Attribution 2.5 License \
-        (https://creativecommons.org/licenses/by/2.5/). Recent text is under the Creative \
-        Commons Attribution 4.0 International License \
-        (https://creativecommons.org/licenses/by/4.0/) in English and Spanish, and under the \
-        Creative Commons Attribution-ShareAlike 4.0 International License in French. Text \
-        published before 2005-09-25 (2005-09-24 in French) is in the public domain.
+        Wikinews text is licensed under these Creative Commons licenses: Attribution 2.5 \
+        (https://creativecommons.org/licenses/by/2.5/), Attribution 4.0 International \
+        (https://creativecommons.org/licenses/by/4.0/) and Attribution-ShareAlike 4.0 \
+        International.
+        English: Attribution 4.0 after 2024-12-16, Attribution 2.5 before.
+        French: Attribution-ShareAlike 4.0 since 2025-01-02, Attribution 2.5 from 2005-09-24 \
+        to that date.
+        Spanish: the site publishes two statements. Its page footer gives Attribution 4.0 for \
+        content created after 2005-09-25; its Creative Commons page gives Attribution 2.5 from \
+        2005-09-25.
+        German: Attribution 2.5.
+        Text published before 2005-09-25 (2005-09-24 in French) is in the public domain.
 
         Changes: up to 50,000 pages per language were split into words and lowercased, and \
         only counts of two- and three-word sequences seen at least twice were kept. The \
