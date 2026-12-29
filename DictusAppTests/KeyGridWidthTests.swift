@@ -1514,6 +1514,73 @@ extension KeyGridWidthTests {
         }
     }
 
+    // MARK: - Return held (#1437)
+
+    /// Holding return opens nothing, and lifting types what a tap types: one return on the key or a
+    /// little off it, and otherwise what a tap that slid as far types. On an iPhone, a docked iPad and
+    /// an iPad's floating keyboard.
+    func testAHeldReturnTypesWhatATapTypes() throws {
+        let moves: [(name: String, by: CGVector, types: [String]?)] = [
+            ("still", .zero, ["⏎"]), ("a small drift", CGVector(dx: 3, dy: 3), ["⏎"]),
+            ("up", CGVector(dx: 0, dy: -60), nil), ("left", CGVector(dx: -60, dy: 0), nil),
+            ("far below", CGVector(dx: 0, dy: 300), nil)
+        ]
+        for (model, pose) in [("iPhone18,3", Pose.floating), ("iPad16,3", .docked), ("iPad16,3", .floating)] {
+            for move in moves {
+                func press(held: Bool) throws -> [String] {
+                    let press = try pressOnReturn(in: pose, model: model)
+                    let message = "\(model), \(pose), \(move.name)"
+                    if held {
+                        press.keyboard.touchesFoundLongpress(FixedHold(at: press.finger.point))
+                        XCTAssertNil(Self.menu(in: try XCTUnwrap(press.keyboard.superview)), message)
+                        XCTAssertTrue(press.keyboard.overlays.isEmpty, message)
+                        XCTAssertEqual(press.typed.letters, [], "\(message): typed before the lift")
+                    }
+                    if move.by != .zero {
+                        press.finger.point.x += move.by.dx
+                        press.finger.point.y += move.by.dy
+                        press.keyboard.touchesMoved([press.finger], with: nil)
+                    }
+                    press.keyboard.touchesEnded([press.finger], with: nil)
+                    XCTAssertEqual(pressedKeys(press), [], message)
+                    return press.typed.letters
+                }
+                let tapped = try press(held: false)
+                if let types = move.types { XCTAssertEqual(tapped, types, "\(model), \(pose), \(move.name): tapped") }
+                XCTAssertEqual(try press(held: true), tapped, "\(model), \(pose), \(move.name): held")
+            }
+        }
+    }
+
+    /// After a held return, the next letter's preview has its usual size.
+    func testAHeldReturnLeavesTheNextPreviewItsSizeOnAnIPhone() throws {
+        func previewSize(on press: Press) throws -> CGSize {
+            let finger = FixedTouch(at: try middle(of: path(of: "t", in: .floating), in: press.keys))
+            land(finger, on: press.keyboard)
+            press.keyboard.layoutIfNeeded()
+            let preview = try XCTUnwrap(press.keyboard.overlays.values.first, "no preview, so this test proves nothing")
+            return try XCTUnwrap(preview.overlayContentView.subviews.first).bounds.size
+        }
+        func afterReturn(held: Bool) throws -> CGSize {
+            let press = try pressOnReturn(in: .floating, model: "iPhone18,3")
+            if held { press.keyboard.touchesFoundLongpress(FixedHold(at: press.finger.point)) }
+            press.keyboard.touchesEnded([press.finger], with: nil)
+            return try previewSize(on: press)
+        }
+        XCTAssertEqual(try afterReturn(held: true), try afterReturn(held: false))
+    }
+
+    /// A finger down on return, which ends row 2 docked and takes delete's place floating.
+    private func pressOnReturn(in pose: Pose, model: String) throws -> Press {
+        let floating = Self.floatingKeys.map { $0.replacingOccurrences(of: "⌫", with: "⏎") }
+        let press = try keyboard(in: pose, model: model, floating: layout(floating), docked: layout(Self.dockedKeys))
+        press.keyboard.traitOverrides.userInterfaceIdiom = pose == .docked ? .pad : .phone
+        press.keyboard.updateTraitsIfNeeded()
+        press.finger.point = try middle(of: path(of: pose == .docked ? "⏎" : "⌫", in: pose), in: press.keys)
+        land(press.finger, on: press.keyboard)
+        return press
+    }
+
     // MARK: Helpers
 
     /// A finger down on `key` in `pose`.
