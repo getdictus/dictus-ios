@@ -1,0 +1,7 @@
+DictusAppTests/FailedRecordingRetryTests.swift:705: error: -[DictusAppTests.FailedRecordingRetryTests testAMicTapDuringARetryDoesNotLeaveTheRecordingScreenUp] : XCTAssertTrue failed - « Dictée en cours » is up for a start that was refused
+DictusAppTests/FailedRecordingRetryTests.swift:710: error: -[DictusAppTests.FailedRecordingRetryTests testAMicTapDuringARetryDoesNotLeaveTheRecordingScreenUp] : XCTAssertTrue failed - « Dictée en cours » is still up, and no dictation runs
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAMicTapDuringARetryDoesNotLeaveTheRecordingScreenUp]' failed (7.445 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAMicTapDuringARetryDoesNotLoseItsText]' passed (2.185 seconds).
+	 Executed 2 tests, with 2 failures (0 unexpected) in 9.630 (9.642) seconds
+	 Executed 2 tests, with 2 failures (0 unexpected) in 9.630 (9.642) seconds
+	 Executed 2 tests, with 2 failures (0 unexpected) in 9.630 (9.643) seconds
