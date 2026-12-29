@@ -1,0 +1,44 @@
+diff --git a/DictusKeyboard/Vendored/Views/KeyboardView.swift b/DictusKeyboard/Vendored/Views/KeyboardView.swift
+index eaf0a60d9..d999ab6c1 100644
+--- a/DictusKeyboard/Vendored/Views/KeyboardView.swift
++++ b/DictusKeyboard/Vendored/Views/KeyboardView.swift
+@@ -3,6 +3,7 @@
+ // Stripped: No external dependencies to remove (no Sentry in this file)
+ 
+ import UIKit
++import os
+ import DictusCore
+ 
+ /// What one tick of the backspace auto-repeat achieved, which is what decides whether
+@@ -639,6 +640,7 @@ final internal class GiellaKeyboardView: UIView,
+     }
+ 
+     func longpressDidCancel() {
++        os.Logger(subsystem: "com.pivi.dictus", category: "t1437").notice("didCancel active=\(String(describing: self.activeKey?.key.type), privacy: .public) padLayout=\(self.shouldUseiPadLayout)")
+         let isPadAccentMenu = (longpressController as? LongPressOverlayController)?.isPadAccentMenu == true
+         longpressController = nil
+         currentlyLongpressedKey = nil
+@@ -657,6 +659,7 @@ final internal class GiellaKeyboardView: UIView,
+     }
+ 
+     func longpress(didSelectKey key: KeyDefinition) {
++        os.Logger(subsystem: "com.pivi.dictus", category: "t1437").notice("didSelect \(String(describing: key.type), privacy: .public)")
+         // A key picked in a popup was not tapped where it is drawn (#1011).
+         lastTriggerPoint = nil
+         delegate?.didTriggerKey(key)
+@@ -1641,6 +1644,7 @@ final internal class GiellaKeyboardView: UIView,
+     }
+ 
+     private func showKeyboardModeOverlay(_ longpressGestureRecognizer: UILongPressGestureRecognizer, key: KeyDefinition) {
++        os.Logger(subsystem: "com.pivi.dictus", category: "t1437").notice("showKeyboardModeOverlay")
+         let longpressValues = keyboardModeDefinitions()
+         let longpressController = LongPressOverlayController(key: key, page: shownPage, theme: theme, longpressValues: longpressValues)
+         longpressController.delegate = self
+@@ -1679,6 +1683,7 @@ final internal class GiellaKeyboardView: UIView,
+             // its popup's lift would type it again (#1089).
+             guard typedOnLanding.allowsHold(on: key.type) else { return }
+             currentlyLongpressedKey = key
++            os.Logger(subsystem: "com.pivi.dictus", category: "t1437").notice("found longpress key=\(String(describing: key.type), privacy: .public) state=\(longpressGestureRecognizer.state.rawValue)")
+             switch key.type {
+             case let .input(string, _) where padAccentMenu(for: string, row: indexPath.section) != nil:
+                 // Another finger landing typed this one's letter and took `activeKey`: a menu now

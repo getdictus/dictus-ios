@@ -1,0 +1,26 @@
+New cancel test, iPhone 17, iOS 26.5, 2026-12-29. 1435-head is cef711148 plus the new tests; without-reset is the same with cancelPress() no longer clearing currentlyLongpressedKey; fix-1437 is d4166b94d.
+== 1435-head
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.803 (0.806) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.803 (0.807) seconds
+** TEST EXECUTE SUCCEEDED **
+Test Case '-[DictusAppTests.KeyGridWidthTests testACancelledHeldReturnTypesNothingAndLeavesTheNextPreviewItsSizeOnAnIPhone]' passed (0.195 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHeldReturnLeavesTheNextPreviewItsSizeOnAnIPhone]' passed (0.151 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHeldReturnLeavesTheNextPreviewItsSize]' passed (0.458 seconds).
+== 1435-head-without-reset
+	 Executed 3 tests, with 3 failures (0 unexpected) in 1.251 (1.253) seconds
+	 Executed 3 tests, with 3 failures (0 unexpected) in 1.251 (1.254) seconds
+** TEST EXECUTE FAILED **
+KeyGridWidthTests.swift:1470: error: -[DictusAppTests.KeyGridWidthTests testAHeldReturnLeavesTheNextPreviewItsSize] : XCTAssertEqual failed: ("(31.333333333333332, 35.0)") is not equal to ("(31.333333333333332, 28.333333333333332)") - docked to floating
+KeyGridWidthTests.swift:1470: error: -[DictusAppTests.KeyGridWidthTests testAHeldReturnLeavesTheNextPreviewItsSize] : XCTAssertEqual failed: ("(67.66666666666667, 35.0)") is not equal to ("(67.66666666666667, 28.333333333333332)") - floating to docked
+KeyGridWidthTests.swift:1574: error: -[DictusAppTests.KeyGridWidthTests testACancelledHeldReturnTypesNothingAndLeavesTheNextPreviewItsSizeOnAnIPhone] : XCTAssertEqual failed: ("(31.333333333333332, 35.0)") is not equal to ("(31.333333333333332, 28.333333333333332)")
+Test Case '-[DictusAppTests.KeyGridWidthTests testACancelledHeldReturnTypesNothingAndLeavesTheNextPreviewItsSizeOnAnIPhone]' failed (0.631 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHeldReturnLeavesTheNextPreviewItsSizeOnAnIPhone]' passed (0.157 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHeldReturnLeavesTheNextPreviewItsSize]' failed (0.463 seconds).
+== fix-1437
+	 Executed 52 tests, with 2 tests skipped and 0 failures (0 unexpected) in 42.399 (42.424) seconds
+	 Executed 52 tests, with 2 tests skipped and 0 failures (0 unexpected) in 42.399 (42.425) seconds
+** TEST EXECUTE SUCCEEDED **
+Test Case '-[DictusAppTests.KeyGridWidthTests testACancelledHeldReturnTypesNothingAndLeavesTheNextPreviewItsSizeOnAnIPhone]' passed (0.152 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHeldReturnLeavesTheNextPreviewItsSizeOnAnIPhone]' passed (0.119 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHeldReturnLeavesTheNextPreviewItsSize]' passed (0.418 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHeldReturnTypesWhatATapTypes]' passed (2.206 seconds).

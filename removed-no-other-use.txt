@@ -1,0 +1,56 @@
+Search of every tracked file but .planning, before (39ccd065f)
+39ccd065:DictusKeyboard/DictusKeyboardBridge.swift:300:        case .splitKeyboard, .normalKeyboard,
+39ccd065:DictusKeyboard/DictusKeyboardBridge.swift:301:             .sideKeyboardLeft, .sideKeyboardRight:
+39ccd065:DictusKeyboard/KeySoundPolicy.swift:36:             .keyboardMode, .splitKeyboard, .normalKeyboard,
+39ccd065:DictusKeyboard/KeySoundPolicy.swift:37:             .sideKeyboardLeft, .sideKeyboardRight:
+39ccd065:DictusKeyboard/Vendored/Controllers/LongPressController.swift:620:        func setupKeyboardModeCell(imageName: String) {
+39ccd065:DictusKeyboard/Vendored/Controllers/LongPressController.swift:628:        } else if case .normalKeyboard = key.type {
+39ccd065:DictusKeyboard/Vendored/Controllers/LongPressController.swift:629:            setupKeyboardModeCell(imageName: "keyboard-mode-normal")
+39ccd065:DictusKeyboard/Vendored/Controllers/LongPressController.swift:630:        } else if case .splitKeyboard = key.type {
+39ccd065:DictusKeyboard/Vendored/Controllers/LongPressController.swift:631:            setupKeyboardModeCell(imageName: "keyboard-mode-split")
+39ccd065:DictusKeyboard/Vendored/Controllers/LongPressController.swift:632:        } else if case .sideKeyboardLeft = key.type {
+39ccd065:DictusKeyboard/Vendored/Controllers/LongPressController.swift:633:            setupKeyboardModeCell(imageName: "keyboard-mode-left")
+39ccd065:DictusKeyboard/Vendored/Controllers/LongPressController.swift:634:        } else if case .sideKeyboardRight = key.type {
+39ccd065:DictusKeyboard/Vendored/Controllers/LongPressController.swift:635:            setupKeyboardModeCell(imageName: "keyboard-mode-right")
+39ccd065:DictusKeyboard/Vendored/Models/KeyDefinition.swift:24:    case splitKeyboard
+39ccd065:DictusKeyboard/Vendored/Models/KeyDefinition.swift:25:    case normalKeyboard
+39ccd065:DictusKeyboard/Vendored/Models/KeyDefinition.swift:26:    case sideKeyboardLeft
+39ccd065:DictusKeyboard/Vendored/Models/KeyDefinition.swift:27:    case sideKeyboardRight
+39ccd065:DictusKeyboard/Vendored/Views/KeyView.swift:352:        case .spacer, .normalKeyboard, .splitKeyboard, .sideKeyboardLeft, .sideKeyboardRight:
+39ccd065:DictusKeyboard/Vendored/Views/KeyboardView.swift:194:    private var currentlyLongpressedKey: KeyDefinition?
+39ccd065:DictusKeyboard/Vendored/Views/KeyboardView.swift:644:        currentlyLongpressedKey = nil
+39ccd065:DictusKeyboard/Vendored/Views/KeyboardView.swift:664:        currentlyLongpressedKey = nil
+39ccd065:DictusKeyboard/Vendored/Views/KeyboardView.swift:694:        switch currentlyLongpressedKey?.type {
+39ccd065:DictusKeyboard/Vendored/Views/KeyboardView.swift:829:        currentlyLongpressedKey = nil
+39ccd065:DictusKeyboard/Vendored/Views/KeyboardView.swift:1595:        currentlyLongpressedKey = nil
+39ccd065:DictusKeyboard/Vendored/Views/KeyboardView.swift:1643:    private func showKeyboardModeOverlay(_ longpressGestureRecognizer: UILongPressGestureRecognizer, key: KeyDefinition) {
+39ccd065:DictusKeyboard/Vendored/Views/KeyboardView.swift:1644:        let longpressValues = keyboardModeDefinitions()
+39ccd065:DictusKeyboard/Vendored/Views/KeyboardView.swift:1653:    private func keyboardModeDefinitions() -> [KeyDefinition] {
+39ccd065:DictusKeyboard/Vendored/Views/KeyboardView.swift:1656:                KeyDefinition(type: .sideKeyboardLeft),
+39ccd065:DictusKeyboard/Vendored/Views/KeyboardView.swift:1657:                KeyDefinition(type: .normalKeyboard),
+39ccd065:DictusKeyboard/Vendored/Views/KeyboardView.swift:1658:                KeyDefinition(type: .sideKeyboardRight),
+39ccd065:DictusKeyboard/Vendored/Views/KeyboardView.swift:1659:                KeyDefinition(type: .splitKeyboard)
+39ccd065:DictusKeyboard/Vendored/Views/KeyboardView.swift:1663:                KeyDefinition(type: .sideKeyboardLeft),
+39ccd065:DictusKeyboard/Vendored/Views/KeyboardView.swift:1664:                KeyDefinition(type: .normalKeyboard),
+39ccd065:DictusKeyboard/Vendored/Views/KeyboardView.swift:1665:                KeyDefinition(type: .sideKeyboardRight)
+39ccd065:DictusKeyboard/Vendored/Views/KeyboardView.swift:1681:            currentlyLongpressedKey = key
+39ccd065:DictusKeyboard/Vendored/Views/KeyboardView.swift:1741:                    showKeyboardModeOverlay(longpressGestureRecognizer, key: key)
+39ccd065:docs/research/ipad-keyboard/README.md:176:10. **Dead vendored iPad code.** giellakbd's JSON layout path is never used: `DeviceVariant` (`KeyboardDefinition.swift:59-84`, `:216-276`), `SystemKeys.swift`, and `Key
+39ccd065:docs/research/ipad-keyboard/README.md:338:| K7 (optional) | Delete giellakbd's unused iPad paths: `DeviceVariant` and the JSON `platformize` path, `SystemKeys.swift`, `keyboardModeDefinitions` | `KeyboardDefinit
+
+LongpressKeyCell.imageView, before
+39ccd065:DictusKeyboard/Vendored/Controllers/LongPressController.swift:622:            cell.imageView.image = UIImage(named: imageName, in: Bundle.main, compatibleWith: collectionView.traitCollection)
+39ccd065:DictusKeyboard/Vendored/Controllers/LongPressController.swift:627:            cell.imageView.image = nil
+39ccd065:DictusKeyboard/Vendored/Controllers/LongPressController.swift:681:        let imageView: UIImageView
+39ccd065:DictusKeyboard/Vendored/Controllers/LongPressController.swift:688:            imageView.tintColor = theme.activeTextColor
+39ccd065:DictusKeyboard/Vendored/Controllers/LongPressController.swift:695:            imageView.tintColor = theme.textColor
+39ccd065:DictusKeyboard/Vendored/Controllers/LongPressController.swift:705:            imageView = UIImageView()
+39ccd065:DictusKeyboard/Vendored/Controllers/LongPressController.swift:706:            imageView.translatesAutoresizingMaskIntoConstraints = false
+39ccd065:DictusKeyboard/Vendored/Controllers/LongPressController.swift:707:            imageView.contentMode = .scaleAspectFit
+39ccd065:DictusKeyboard/Vendored/Controllers/LongPressController.swift:712:            addSubview(imageView)
+39ccd065:DictusKeyboard/Vendored/Controllers/LongPressController.swift:713:            imageView.fill(superview: self)
+39ccd065:DictusKeyboard/Vendored/Controllers/LongPressController.swift:719:            imageView.tintColor = theme.textColor
+
+The same search, after (only the iPad research notes are left)
+HEAD:docs/research/ipad-keyboard/README.md:176:10. **Dead vendored iPad code.** giellakbd's JSON layout path is never used: `DeviceVariant` (`KeyboardDefinition.swift:59-84`, `:216-276`), `SystemKeys.swift`, and `Keyboar
+HEAD:docs/research/ipad-keyboard/README.md:338:| K7 (optional) | Delete giellakbd's unused iPad paths: `DeviceVariant` and the JSON `platformize` path, `SystemKeys.swift`, `keyboardModeDefinitions` | `KeyboardDefinition.

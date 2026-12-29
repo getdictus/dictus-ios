@@ -1,0 +1,5 @@
+Filtering the log data using "category == "t1437""
+Timestamp                       Thread     Type        Activity             PID    TTL  
+2026-12-29 09:14:49.739560+0100 0x6031f3a  Default     0x4ff47cab           66361  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:t1437] found longpress key=returnkey(name: "retour") state=1
+2026-12-29 09:14:49.739704+0100 0x6031f3a  Default     0x4ff47cab           66361  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:t1437] showKeyboardModeOverlay
+2026-12-29 09:14:50.467468+0100 0x6031f3a  Default     0x0                  66361  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:t1437] didCancel active=Optional(DictusKeyboard.KeyType.returnkey(name: "retour")) padLayout=false
