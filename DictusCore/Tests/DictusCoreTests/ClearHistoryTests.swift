@@ -188,7 +188,13 @@ final class ClearHistoryTests: XCTestCase {
         mode: .followKeyboard, keyboardLanguage: .french, engine: .parakeet, modelIdentifier: "parakeet-tdt-0.6b-v3")
 
     /// An App Group of its own, and a folder for the endings' markers.
-    private func makeSharedStorage() throws -> (defaults: UserDefaults, container: URL, suite: String) {
+    private struct SharedStorage {
+        let defaults: UserDefaults
+        let container: URL
+        let suite: String
+    }
+
+    private func makeSharedStorage() throws -> SharedStorage {
         let suite = "dictus.tests.clearShared.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         let container = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -196,14 +202,14 @@ final class ClearHistoryTests: XCTestCase {
             defaults.removePersistentDomain(forName: suite)
             try? FileManager.default.removeItem(at: container)
         }
-        return (defaults, container, suite)
+        return SharedStorage(defaults: defaults, container: container, suite: suite)
     }
 
     /// The name of every shared value that holds the dictated text: one added later is seen too.
-    private func namesHoldingTheText(_ defaults: UserDefaults, suite: String) -> [String] {
+    private func namesHoldingTheText(_ shared: SharedStorage) -> [String] {
         var names: [String] = []
-        for (name, value) in defaults.persistentDomain(forName: suite) ?? [:] {
-            let text = (value as? Data).map { String(decoding: $0, as: UTF8.self) } ?? "\(value)"
+        for (name, value) in shared.defaults.persistentDomain(forName: shared.suite) ?? [:] {
+            let text = (value as? Data).map { String(bytes: $0, encoding: .utf8) ?? "" } ?? "\(value)"
             if text.contains(dictated) { names.append(name) }
         }
         return names.sorted()
@@ -225,21 +231,22 @@ final class ClearHistoryTests: XCTestCase {
             })
         ]
         for ending in endings {
-            let (defaults, container, suite) = try makeSharedStorage()
-            try ending.finish(defaults)
-            XCTAssertFalse(namesHoldingTheText(defaults, suite: suite).isEmpty, ending.name)
-            XCTAssertTrue(ClearHistory.hasUntypedText(in: defaults), "\(ending.name): the button must be available")
+            let shared = try makeSharedStorage()
+            try ending.finish(shared.defaults)
+            XCTAssertFalse(namesHoldingTheText(shared).isEmpty, ending.name)
+            XCTAssertTrue(ClearHistory.hasUntypedText(in: shared.defaults), "\(ending.name): the button must be available")
 
-            ClearHistory.deleteUntypedText(in: defaults, container: container)
+            ClearHistory.deleteUntypedText(in: shared.defaults, container: shared.container)
 
-            XCTAssertEqual(namesHoldingTheText(defaults, suite: suite), [], ending.name)
+            XCTAssertEqual(namesHoldingTheText(shared), [], ending.name)
         }
     }
 
     /// The keyboard took the text and is polishing it, in front of its field, when the user
     /// clears the history. It must still get the right to type it, once.
     func testADictationTheKeyboardIsFinishingIsStillTypedOnce() throws {
-        let (defaults, container, _) = try makeSharedStorage()
+        let shared = try makeSharedStorage()
+        let defaults = shared.defaults, container = shared.container
         let pending = PendingDictation(raw: dictated, policy: sharedPolicy, recordingDuration: 3, documentIdentifier: "field")
         PendingDictationChannel.store(pending, in: defaults)
 
