@@ -18,7 +18,7 @@ import Foundation
 public struct LiveActivityStateMachine {
 
     /// Phases of the Live Activity lifecycle.
-    /// Maps 1:1 to the private LiveActivityPhase enum in LiveActivityManager.
+    /// Maps 1:1 to LiveActivityManager's own LiveActivityPhase enum.
     public enum Phase: String, Sendable {
         case idle, standby, recording, transcribing, processing, ready, failed
     }

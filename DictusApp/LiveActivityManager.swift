@@ -24,21 +24,6 @@ class LiveActivityManager {
 
     // MARK: - State Machine
 
-    /// Internal state machine for Live Activity lifecycle.
-    /// WHY separate from DictusLiveActivityAttributes.Phase: This tracks the manager's own state,
-    /// including .idle (no activity exists). DictusLiveActivityAttributes.Phase is the ActivityKit
-    /// display state sent to the widget. The state machine prevents Dynamic Island
-    /// desync after chaining multiple recordings (#42).
-    private enum LiveActivityPhase: String {
-        case idle       // No activity exists
-        case standby    // Activity exists, waiting for user
-        case recording  // Active recording
-        case transcribing // Processing audio
-        case processing // Running the LLM stage on the transcript (#267)
-        case ready      // Showing result (auto-dismiss pending)
-        case failed     // Showing error (auto-dismiss pending)
-    }
-
     /// Returns true if transitioning from the current phase to `target` is valid.
     /// Invalid transitions are logged and rejected -- callers check the return value.
     /// WHY: Without validation, concurrent Activity.update() calls arrive out of order
@@ -46,7 +31,7 @@ class LiveActivityManager {
     private func validateTransition(to target: LiveActivityPhase) -> Bool {
         // Delegate validation to the extracted state machine in DictusCore.
         // WHY keep both: The state machine provides unit-testable validation logic.
-        // The private enum stays as the canonical internal state. We map to the
+        // The manager's enum stays as the canonical internal state. We map to the
         // shared Phase type for validation, then sync if accepted.
         let smTarget = mapToStateMachinePhase(target)
         var copy = stateMachine
@@ -69,36 +54,11 @@ class LiveActivityManager {
         }
     }
 
-    /// Map internal LiveActivityPhase to the shared state machine Phase.
-    private func mapToStateMachinePhase(_ phase: LiveActivityPhase) -> LiveActivityStateMachine.Phase {
-        switch phase {
-        case .idle: return .idle
-        case .standby: return .standby
-        case .recording: return .recording
-        case .transcribing: return .transcribing
-        case .processing: return .processing
-        case .ready: return .ready
-        case .failed: return .failed
-        }
-    }
-
     /// Force-sync the state machine to match a direct currentPhase assignment.
     /// WHY force (not transition): Direct assignments happen in recovery/bootstrap paths
     /// where the state machine's transition rules may reject the change.
     private func syncStateMachine(to phase: LiveActivityPhase) {
         stateMachine.forcePhase(mapToStateMachinePhase(phase))
-    }
-
-    /// Maps DictusLiveActivityAttributes.Phase (ActivityKit display) to LiveActivityPhase (internal state machine).
-    private func mapContentPhase(_ phase: DictusLiveActivityAttributes.Phase) -> LiveActivityPhase {
-        switch phase {
-        case .standby: return .standby
-        case .recording: return .recording
-        case .transcribing: return .transcribing
-        case .processing: return .processing
-        case .ready: return .ready
-        case .failed: return .failed
-        }
     }
 
     /// Current Live Activity instance. nil if no activity is running.

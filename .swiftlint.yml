@@ -99,10 +99,6 @@ force_unwrapping:
 # same extension; each side alone stayed under 900. Same protocol: above the
 # largest offender (ModelManager, 902) with modest headroom (+11%).
 #
-# Raised again from 1000 to 1100 on 2026-12-29: LiveActivityManager stood at exactly 1000
-# and #1414 took it to 1023. Its extensions say in their own doc comments that they stay
-# in the file to keep the manager's state private. Same protocol, headroom +8%.
-#
 # cyclomatic_complexity gets proportionally less headroom on purpose: it counts
 # branches, not lines, so a single added `if` is a far bigger relative step than
 # a handful of added lines.
@@ -119,7 +115,7 @@ type_body_length:
   error: 900
 
 file_length:
-  warning: 1100
+  warning: 1000
   error: 1200
   ignore_comment_only_lines: true
 
