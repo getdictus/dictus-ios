@@ -1,0 +1,37 @@
+== 9-green-x8, HEAD e0bcac59f33bd2fab96934776939b0ef650e19da + local test change; app file change:
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateAskedForRightAfterAnAlertWaitsForItsWindow]' started (Iteration 1 of 8).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateAskedForRightAfterAnAlertWaitsForItsWindow]' passed (4.166 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateAskedForRightAfterAnAlertWaitsForItsWindow]' started (Iteration 2 of 8).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateAskedForRightAfterAnAlertWaitsForItsWindow]' passed (4.217 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateAskedForRightAfterAnAlertWaitsForItsWindow]' started (Iteration 3 of 8).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateAskedForRightAfterAnAlertWaitsForItsWindow]' passed (4.196 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateAskedForRightAfterAnAlertWaitsForItsWindow]' started (Iteration 4 of 8).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateAskedForRightAfterAnAlertWaitsForItsWindow]' passed (4.199 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateAskedForRightAfterAnAlertWaitsForItsWindow]' started (Iteration 5 of 8).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateAskedForRightAfterAnAlertWaitsForItsWindow]' passed (4.158 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateAskedForRightAfterAnAlertWaitsForItsWindow]' started (Iteration 6 of 8).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateAskedForRightAfterAnAlertWaitsForItsWindow]' passed (4.198 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateAskedForRightAfterAnAlertWaitsForItsWindow]' started (Iteration 7 of 8).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateAskedForRightAfterAnAlertWaitsForItsWindow]' passed (4.148 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateAskedForRightAfterAnAlertWaitsForItsWindow]' started (Iteration 8 of 8).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateAskedForRightAfterAnAlertWaitsForItsWindow]' passed (4.156 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' started (Iteration 1 of 8).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' passed (0.286 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' started (Iteration 2 of 8).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' passed (4.156 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' started (Iteration 3 of 8).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' passed (4.094 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' started (Iteration 4 of 8).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' passed (4.105 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' started (Iteration 5 of 8).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' passed (4.148 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' started (Iteration 6 of 8).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' passed (4.082 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' started (Iteration 7 of 8).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' passed (4.099 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' started (Iteration 8 of 8).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' passed (4.160 seconds).
+	 Executed 16 tests, with 0 failures (0 unexpected) in 62.568 (62.576) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 62.568 (62.576) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 62.568 (62.577) seconds
+** TEST SUCCEEDED **

@@ -1,0 +1,11 @@
+== 8-red-without-layout-line, HEAD e0bcac59f33bd2fab96934776939b0ef650e19da + local test change; app file change:
+-            if current, generation != self.voiceNoteAlertGeneration { sent.voiceNote?.isAlerting = false }
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateAskedForRightAfterAnAlertWaitsForItsWindow]' started.
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateAskedForRightAfterAnAlertWaitsForItsWindow]' passed (4.222 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' started.
+DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:388: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout] : XCTAssertEqual failed: ("Optional(true)") is not equal to ("Optional(false)") - the ring update took the alert's layout
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' failed (0.398 seconds).
+	 Executed 2 tests, with 1 failure (0 unexpected) in 4.620 (4.624) seconds
+	 Executed 2 tests, with 1 failure (0 unexpected) in 4.620 (4.624) seconds
+	 Executed 2 tests, with 1 failure (0 unexpected) in 4.620 (4.624) seconds
+** TEST FAILED **

@@ -1,0 +1,12 @@
+== 7-red-hold-bypassed, HEAD e0bcac59f33bd2fab96934776939b0ef650e19da + local test change; app file change:
+-        if holdsBehindAlert() { return }
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateAskedForRightAfterAnAlertWaitsForItsWindow]' started.
+DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:411: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateAskedForRightAfterAnAlertWaitsForItsWindow] : XCTAssertEqual failed: ("["content", "alert", "content"]") is not equal to ("["content", "alert", "held"]") - the update did not wait for the alert's window
+DictusAppTests/HandoffIslandHoldLiveActivityTests.swift:413: error: -[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateAskedForRightAfterAnAlertWaitsForItsWindow] : XCTAssertGreaterThanOrEqual failed: ("0.0006771087646484375") is less than ("3.75") - the alert was cut short
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testAnUpdateAskedForRightAfterAnAlertWaitsForItsWindow]' failed (0.513 seconds).
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' started.
+Test Case '-[DictusAppTests.HandoffIslandHoldLiveActivityTests testARingUpdateQueuedBeforeAnAlertDoesNotTakeItsLayout]' passed (0.292 seconds).
+	 Executed 2 tests, with 2 failures (0 unexpected) in 0.804 (0.807) seconds
+	 Executed 2 tests, with 2 failures (0 unexpected) in 0.804 (0.807) seconds
+	 Executed 2 tests, with 2 failures (0 unexpected) in 0.804 (0.807) seconds
+** TEST FAILED **
