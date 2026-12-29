@@ -1,8 +1,8 @@
 #!/bin/bash
-# run-cases.sh REPO BEFORE_REV REVIEWED_REV REVIEWED2_REV REVIEWED3_REV REVIEWED4_REV REVIEWED5_REV REVIEWED6_REV WORK — run the release script at BEFORE_REV (before
-# the PR), at REVIEWED_REV, REVIEWED2_REV, REVIEWED3_REV, REVIEWED4_REV, REVIEWED5_REV, REVIEWED6_REV (before the fixes of each review), then the one in REPO's working tree, on throwaway repositories with a fake gh. Contacts nothing outside WORK.
+# run-cases.sh REPO BEFORE_REV REVIEWED_REV REVIEWED2_REV REVIEWED3_REV REVIEWED4_REV REVIEWED5_REV REVIEWED6_REV REVIEWED7_REV WORK — run the release script at BEFORE_REV (before
+# the PR), at REVIEWED_REV, REVIEWED2_REV, REVIEWED3_REV, REVIEWED4_REV, REVIEWED5_REV, REVIEWED6_REV, REVIEWED7_REV (before the fixes of each review), then the one in REPO's working tree, on throwaway repositories with a fake gh. Contacts nothing outside WORK.
 set -u
-REPO=$1 REV=$2 REVIEWED1=$3 REVIEWED2=$4 REVIEWED3=$5 REVIEWED4=$6 REVIEWED5=$7 REVIEWED6=$8 WORK=$9
+REPO=$1 REV=$2 REVIEWED1=$3 REVIEWED2=$4 REVIEWED3=$5 REVIEWED4=$6 REVIEWED5=$7 REVIEWED6=$8 REVIEWED7=$9 WORK=${10}
 BENCH=$(cd "$(dirname "$0")" && pwd)
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null GIT_TERMINAL_PROMPT=0
 export GIT_AUTHOR_NAME=bench GIT_AUTHOR_EMAIL=bench@example.invalid GIT_COMMITTER_NAME=bench GIT_COMMITTER_EMAIL=bench@example.invalid
@@ -264,16 +264,44 @@ case_Q() { # maybe_merged prints the same bytes as before
   done
   cat "$D/after-$s"; [ -s "$D/after-$s" ] && cmp "$D/before-$s" "$D/after-$s" && echo "=== OK: the same $(wc -c <"$D/after-$s" | tr -d ' ') bytes, state read: ${s:-none}" || { echo "=== BAD: maybe_merged changed"; BAD=1; }; done
 }
-case_R() { # docs/GIT_WORKFLOW.md, "Doing it by hand". $3: refused|accepted, the push of the tag
-  setup "$1" "next-R-$2-$3"; git tag build/18 "$X"; git push -q origin build/18; watch_pushes
-  [ "$3" = accepted ] || printf '#!/bin/sh\ncase "$1" in refs/tags/v*) echo "tag refused (fake)"; exit 1 ;; esac\n' >"$BARE/hooks/update"
+manual() { setup "$1" "$2"; git tag build/18 "$X"; git push -q origin build/18; watch_pushes; }
+paste_block() { # reviewed|after SHELL
   { if [ "$1" = reviewed ]; then git -C "$REPO" show "$REVIEWED:docs/GIT_WORKFLOW.md"; else cat "$REPO/docs/GIT_WORKFLOW.md"; fi; } |
     awk '/^### Doing it by hand/{s=1} s&&/^```$/{exit} p{print} s&&/^```sh$/{p=1}' >"$D/block"
   [ "$1" = reviewed ] || export PASTE_LC=C   # stricter: bash then mangles anything but ASCII
   paste "$2" "$(cat "$D/block")"
+}
+order() { note "$(grep -oE 'PUSH .*|RELEASED .*' "$GH_STATE/calls.log" | tr '\n' ' ')" "$1" "in this order"; }
+FULL="PUSH refs/heads/main PUSH refs/tags/v1.8.0 RELEASED v1.8.0 PUSH refs/heads/develop "
+ref() { git -C "$BARE" rev-parse -q --verify "$1" || echo none; }
+case_S() { # the local build/18 is stale: it is at another commit than origin's
+  manual "$1" "next-S-$2"; local stale; stale=$(git rev-parse develop); git tag -f build/18 "$stale"; paste_block "$1" "$2"; order "$FULL"
+  if [ "$1" = reviewed ]; then note "$(ref main^2)" "$stale" "merged into main: the stale local tag"
+  else note "$(ref main^2)" "$X" "merged into main: origin's tag"; note "$(git -C "$BARE" cat-file -e main:later.txt 2>/dev/null && echo yes || echo no)" no "later work shipped"; fi
+}
+case_T() { # someone pushes to main after the pull, before the push
+  manual "$1" "next-T-$2"; local develop; develop=$(ref develop)
+  printf '#!/bin/sh\nunset $(git rev-parse --local-env-vars)\ngh bench-move-main 2026-01-01T00:00:05Z\n' >.git/hooks/post-merge; chmod +x .git/hooks/post-merge
+  paste_block "$1" "$2"; note "$(calls 'someone pushes')" 1 "pushes to main by someone else"
+  note "$(ref main)" "$(jq -r '.main_moves[0].after' "$GH_STATE/state.json")" "main on origin is still their commit"
+  if [ "$1" = reviewed ]; then note "$([ "$(ref refs/tags/v1.8.0)" = none ] && echo no || echo yes)" yes "tag v1.8.0 on origin although main was refused"
+  else note "$(ref refs/tags/v1.8.0)" none "tag v1.8.0 on origin"; fi
+  note "$(calls RELEASED)" 0 "releases created"; note "$(ref develop)" "$develop" "develop on origin has not moved"
+}
+case_U() { # develop has moved on origin since the last pull
+  manual "$1" "next-U-$2"; local new; new=$(git -C "$BARE" commit-tree 'develop^{tree}' -p develop -m "someone else's work"); git -C "$BARE" update-ref refs/heads/develop "$new"
+  paste_block "$1" "$2"
+  if [ "$1" = reviewed ]; then order "${FULL%PUSH*}"; note "$(ref develop)" "$new" "no back-merge: the push of develop was refused"
+  else order "$FULL"; note "$(ref main^2)" "$X" "merged into main"; note "$(ref 'v1.8.0^{commit}')" "$(ref main)" "the tag is on main"
+    note "$(git -C "$BARE" merge-base --is-ancestor main develop && git -C "$BARE" merge-base --is-ancestor "$new" develop && echo yes)" yes "develop has main and the other work"; fi
+}
+case_R() { # docs/GIT_WORKFLOW.md, "Doing it by hand". $3: refused|accepted, the push of the tag
+  manual "$1" "next-R-$2-$3"; local refs; refs="$(ref main) $(ref develop)"
+  [ "$3" = accepted ] || printf '#!/bin/sh\ncase "$1" in refs/tags/v*) echo "tag refused (fake)"; exit 1 ;; esac\n' >"$BARE/hooks/update"
+  paste_block "$1" "$2"
   if [ "$1" = reviewed ]; then note "$(calls RELEASED)" 1 "releases created although the tag push was refused"
-  elif [ "$3" = refused ]; then note "$(calls RELEASED)" 0 "releases created"; note "$(git -C "$BARE" tag -l 'v1.8.0' | wc -l | tr -d ' ')" 0 "tags v1.8.0 on origin"; note "$(git -C "$BARE" merge-base --is-ancestor main develop && echo yes || echo no)" no "back-merge"
-  else note "$(grep -oE 'PUSH .*|RELEASED .*' "$GH_STATE/calls.log" | tr '\n' ' ')" "PUSH refs/heads/main PUSH refs/tags/v1.8.0 RELEASED v1.8.0 PUSH refs/heads/develop " "in this order"; fi
+  elif [ "$3" = refused ]; then note "$(calls RELEASED)" 0 "releases created"; note "$(git -C "$BARE" tag -l 'v1.8.0' | wc -l | tr -d ' ')" 0 "tags v1.8.0 on origin"; note "$(ref main) $(ref develop)" "$refs" "main and develop on origin have not moved"
+  else order "$FULL"; fi
 }
 
 # Every case has its own repositories and state, so they run at the same time and their output
@@ -283,7 +311,7 @@ PIDS=() TITLES=() CALLS=()
 run() { TITLES+=("$1"); shift; CALLS+=("$*"); } # TITLE FUNCTION ARGS...
 launch() { # INDEX
   local title=${TITLES[$1]} call
-  case "$title" in reviewed2*) REVIEWED=$REVIEWED2 ;; reviewed3*) REVIEWED=$REVIEWED3 ;; reviewed4*) REVIEWED=$REVIEWED4 ;; reviewed5*) REVIEWED=$REVIEWED5 ;; reviewed6*) REVIEWED=$REVIEWED6 ;; *) REVIEWED=$REVIEWED1 ;; esac
+  case "$title" in reviewed2*) REVIEWED=$REVIEWED2 ;; reviewed3*) REVIEWED=$REVIEWED3 ;; reviewed4*) REVIEWED=$REVIEWED4 ;; reviewed5*) REVIEWED=$REVIEWED5 ;; reviewed6*) REVIEWED=$REVIEWED6 ;; reviewed7*) REVIEWED=$REVIEWED7 ;; *) REVIEWED=$REVIEWED1 ;; esac
   read -r -a call <<<"${CALLS[$1]}"
   (echo "######## $title"; "${call[@]}"; echo; exit "$BAD") >"$WORK/$((100 + $1)).log" 2>&1 &
   PIDS+=($!)
@@ -361,6 +389,14 @@ for SH in bash zsh; do
   run "after / P. same in $SH, no CI run at the first read, then green" case_P $SH
   run "after / R. the commands of GIT_WORKFLOW.md pasted in $SH, tag push refused" case_R after $SH refused
   run "after / R. the commands of GIT_WORKFLOW.md pasted in $SH, tag push accepted" case_R after $SH accepted
+done
+for V in reviewed7 after; do
+  A=$V; [ $V = after ] || A=reviewed
+  for SH in bash zsh; do
+    run "$V / S. the commands of GIT_WORKFLOW.md pasted in $SH, local build tag stale" case_S $A $SH
+    run "$V / T. same in $SH, main moves between the pull and the push" case_T $A $SH
+    run "$V / U. same in $SH, develop had moved on origin" case_U $A $SH
+  done
 done
 run "reviewed6 / R. the commands of GIT_WORKFLOW.md pasted in bash, tag push refused" case_R reviewed bash refused
 run "after / Q. maybe_merged prints the same bytes as before" case_Q
