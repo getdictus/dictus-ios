@@ -1,0 +1,55 @@
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testACancelledDictationKeepsNothing]' passed (0.109 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAColdStartWhoseModelDoesNotLoadKeepsTheAudioAndSaysSo]' passed (1.312 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testADictationClearedThenExpiredIsNeitherKeptNorOffered]' passed (0.079 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testADictationRefusedAfterTheTapIsStillOffered]' passed (0.885 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAFailedDeletionIsNotLoggedAsDeleted]' passed (0.305 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testALostRecordingDoesNotOfferTheOneThatFailedBeforeIt]' passed (0.304 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAMicTapDuringARetryDoesNotLeaveTheRecordingScreenUp]' passed (5.496 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAMicTapDuringARetryDoesNotLoseItsText]' passed (2.415 seconds).
+DictusAppTests/FailedRecordingRetryTests.swift:761: error: -[DictusAppTests.FailedRecordingRetryTests testAMicTapInNotesDuringARetryDoesNotLeaveTheRetry] : XCTAssertFalse failed - first URL
+DictusAppTests/FailedRecordingRetryTests.swift:762: error: -[DictusAppTests.FailedRecordingRetryTests testAMicTapInNotesDuringARetryDoesNotLeaveTheRetry] : XCTAssertEqual failed: ("[mobilenotes://]") is not equal to ("[]") - the user is sent to Notes, away from the retry, first URL
+DictusAppTests/FailedRecordingRetryTests.swift:763: error: -[DictusAppTests.FailedRecordingRetryTests testAMicTapInNotesDuringARetryDoesNotLeaveTheRetry] : XCTAssertEqual failed: ("2") is not equal to ("0") - a return was scheduled, first URL
+DictusAppTests/FailedRecordingRetryTests.swift:764: error: -[DictusAppTests.FailedRecordingRetryTests testAMicTapInNotesDuringARetryDoesNotLeaveTheRetry] : XCTAssertEqual failed: ("0") is not equal to ("1") - first URL
+DictusAppTests/FailedRecordingRetryTests.swift:769: error: -[DictusAppTests.FailedRecordingRetryTests testAMicTapInNotesDuringARetryDoesNotLeaveTheRetry] : XCTAssertEqual failed: ("[mobilenotes://]") is not equal to ("[]") - first URL
+DictusAppTests/FailedRecordingRetryTests.swift:773: error: -[DictusAppTests.FailedRecordingRetryTests testAMicTapInNotesDuringARetryDoesNotLeaveTheRetry] : XCTAssertEqual failed: ("[mobilenotes://, mobilenotes://]") is not equal to ("[mobilenotes://]") - first URL
+DictusAppTests/FailedRecordingRetryTests.swift:761: error: -[DictusAppTests.FailedRecordingRetryTests testAMicTapInNotesDuringARetryDoesNotLeaveTheRetry] : XCTAssertFalse failed - next URL
+DictusAppTests/FailedRecordingRetryTests.swift:762: error: -[DictusAppTests.FailedRecordingRetryTests testAMicTapInNotesDuringARetryDoesNotLeaveTheRetry] : XCTAssertEqual failed: ("[mobilenotes://]") is not equal to ("[]") - the user is sent to Notes, away from the retry, next URL
+DictusAppTests/FailedRecordingRetryTests.swift:763: error: -[DictusAppTests.FailedRecordingRetryTests testAMicTapInNotesDuringARetryDoesNotLeaveTheRetry] : XCTAssertEqual failed: ("6") is not equal to ("4") - a return was scheduled, next URL
+DictusAppTests/FailedRecordingRetryTests.swift:764: error: -[DictusAppTests.FailedRecordingRetryTests testAMicTapInNotesDuringARetryDoesNotLeaveTheRetry] : XCTAssertEqual failed: ("0") is not equal to ("1") - next URL
+DictusAppTests/FailedRecordingRetryTests.swift:769: error: -[DictusAppTests.FailedRecordingRetryTests testAMicTapInNotesDuringARetryDoesNotLeaveTheRetry] : XCTAssertEqual failed: ("[mobilenotes://]") is not equal to ("[]") - next URL
+DictusAppTests/FailedRecordingRetryTests.swift:773: error: -[DictusAppTests.FailedRecordingRetryTests testAMicTapInNotesDuringARetryDoesNotLeaveTheRetry] : XCTAssertEqual failed: ("[mobilenotes://, mobilenotes://]") is not equal to ("[mobilenotes://]") - next URL
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAMicTapInNotesDuringARetryDoesNotLeaveTheRetry]' failed (9.382 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAMicTapJustAfterARetryStartsADictation]' passed (4.172 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAMicTapJustAfterARetryThatGaveNoTextStartsADictation]' passed (15.993 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAMissingModelKeepsTheRecordingAndItsOwnSentence]' passed (0.046 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAnEngineErrorKeepsTheRecordingAndNoWordsDoesNot]' passed (0.142 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAPassingReadErrorKeepsTheRecording]' passed (0.046 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARecordingThatCannotBeReadEndsOnAMessageAndLeavesTheList]' passed (0.087 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARecoveredTextThatCannotBeDeletedKeepsItsPreview]' passed (0.283 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARefusedRetryKeepsTheLastTranscription]' passed (0.225 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryDoesNotStartWhileNoKeyboardHasTakenTheNewerDictation]' passed (0.555 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryDoesNotStartWhileTheKeyboardIsFinishingTheNewerDictation]' passed (0.529 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryDoesNotStartWhileTheKeyboardIsTakingTheNewerDictation]' passed (0.536 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryKeepsTheTranslationItWasDictatedFor]' passed (0.608 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryOfANormalDictationStaysNormal]' passed (0.560 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryThatFailsKeepsTheOneRecordingAndSaysItFailed]' passed (0.305 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryTooShortForItsModeGivesItsTextLikeAnyDictation]' passed (0.118 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryWhoseListHasTooFewItemsGivesItsText]' passed (0.206 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryWhoseModeCannotRunAnyMoreSaysSoAndKeepsTheAudio]' passed (0.567 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryWhoseModeOnlyGivesTheTextAsDictatedKeepsTheAudio]' passed (0.064 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAStartShowsTheRecordingScreenAndItsDictationKeepsIt]' passed (3.871 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAStopWhileTheModelLoadsTranscribesTheWholeRecording]' passed (1.051 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testAStuckTranscriptionKeepsTheRecordingAndSaysSo]' passed (0.057 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testATextThatCannotBeWrittenKeepsTheAudio]' passed (0.269 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testCancellingARetryKeepsTheRecording]' passed (0.245 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testClearHistoryDeletesTheTextTheKeyboardOffers]' passed (0.073 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testClearHistoryLeavesADictationOnItsWayAlone]' passed (0.122 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testClearHistorySaysTheRecordingsAreLeftAndCanBeTriedAgain]' passed (0.096 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testDeletingARecoveredTextEmptiesItsPreviewOnly]' passed (0.292 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testTheNextLaunchDeletesTheAudioOfARetryCutShort]' passed (0.147 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testTheTextKeptForARetryIsTheOneAfterThePasses]' passed (0.243 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testTheTextOfARetryStaysInTheApp]' passed (0.051 seconds).
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testWithoutHistoryARetrysTextIsOnDiskBeforeItsAudioGoes]' passed (0.117 seconds).
+	 Executed 40 tests, with 12 failures (0 unexpected) in 51.961 (51.975) seconds
+	 Executed 40 tests, with 12 failures (0 unexpected) in 51.961 (51.976) seconds
+	 Executed 40 tests, with 12 failures (0 unexpected) in 51.961 (51.976) seconds

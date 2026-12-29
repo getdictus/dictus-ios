@@ -1,0 +1,21 @@
+Stopped by a disk-space guard (27 GiB) before the end: not a verdict.
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testACancelledRequestIsNotTakenUpAgainByTheKeyboard]' passed (0.577 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAColdStartStillRunsAndTheKeyboardKeepsWaiting]' passed (0.389 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAFailedColdStartIsStillReportedAfterFifteenSeconds]' passed (2.091 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAKeyboardBackBeforeTheDeadlineShowsTheWaitingScreenAgain]' passed (0.053 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAKeyboardReopenedAnHourLaterShowsTheKeys]' passed (0.042 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testANewTapRightAfterACancelStarts]' passed (0.059 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testANotificationDeliveredLongAfterTheTapStartsNothing]' passed (0.071 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAParkedWidgetStartRunsInTheBackgroundDespiteAnOldKeyboardRequest]' passed (1.304 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAParkedWidgetStartRunsOnActivationDespiteAnOldKeyboardRequest]' passed (0.342 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAPreparationURLIsAcceptedWhateverTheRequest]' passed (0.039 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARecordingURLDeliveredAfterTheCancelIsRefused]' passed (0.043 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARecordingURLDeliveredInTimeIsAccepted]' passed (0.039 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARecordingURLDeliveredThirtySecondsLateIsRefused]' passed (0.044 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARefusedRecordingURLOpensDictusOnItsTabs]' passed (1.259 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARefusedRequestStaysRefusedAndTheNextTapStarts]' passed (0.068 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARefusedURLKeepsTheOverlayOfADictationPreparingItsMicrophone]' passed (1.627 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARefusedURLKeepsTheOverlayOfADictationThatRecords]' passed (1.626 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARequestThatEndsBetweenTheOverlayAndItsURLTakesTheOverlayDown]' passed (0.978 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARequestThatEndsWhileItsStartIsParkedTakesTheOverlayDown]' passed (0.870 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testASlowColdStartStillRuns]' passed (0.310 seconds).

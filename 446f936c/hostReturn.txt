@@ -1,0 +1,16 @@
+== before
+[2026-12-29T21:06:36Z] NOTICE  [keyboard] <KBD> hostReturn hostId=com.apple.reminders outcome=tap-resolved hostPid=36632 arbiterSays=com.apple.reminders@pid36632
+[2026-12-29T21:06:36Z] NOTICE  [keyboard] <APP> hostReturn hostId=com.apple.reminders outcome=opening via=ceiling recState=transcribing waitedMs=260
+[2026-12-29T21:06:37Z] NOTICE  [keyboard] <APP> hostReturn hostId=com.apple.reminders outcome=returned
+[2026-12-29T21:07:02Z] NOTICE  [keyboard] <KBD> hostReturn hostId=com.apple.reminders outcome=tap-resolved hostPid=36632 arbiterSays=com.apple.reminders@pid36632
+[2026-12-29T21:07:03Z] NOTICE  [keyboard] <APP> hostReturn hostId=com.apple.reminders outcome=opening via=ceiling recState=failed waitedMs=250
+[2026-12-29T21:07:03Z] NOTICE  [keyboard] <APP> hostReturn hostId=com.apple.reminders outcome=returned
+== after
+[2026-12-29T21:14:59Z] NOTICE  [keyboard] <KBD> hostReturn hostId=com.apple.reminders outcome=tap-resolved hostPid=43869 arbiterSays=com.apple.reminders@pid43869
+[2026-12-29T21:15:00Z] WARNING [dictation] <APP> dictationDeferred reason=a retry is under way, dictate URL refused
+[2026-12-29T21:15:25Z] NOTICE  [keyboard] <KBD> hostReturn hostId=com.apple.reminders outcome=tap-resolved hostPid=43869 arbiterSays=com.apple.reminders@pid43869
+[2026-12-29T21:15:28Z] NOTICE  [keyboard] <APP> hostReturn hostId=com.apple.reminders outcome=opening via=ceiling recState=failed waitedMs=254
+[2026-12-29T21:15:28Z] NOTICE  [keyboard] <APP> hostReturn hostId=com.apple.reminders outcome=returned
+== after-back
+[2026-12-29T21:13:24Z] NOTICE  [keyboard] <KBD> hostReturn hostId=com.apple.reminders outcome=tap-resolved hostPid=42277 arbiterSays=com.apple.reminders@pid42277
+[2026-12-29T21:13:25Z] WARNING [dictation] <APP> dictationDeferred reason=a retry is under way, dictate URL refused

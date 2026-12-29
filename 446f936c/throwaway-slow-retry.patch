@@ -1,0 +1,29 @@
+diff --git a/DictusApp/DictationCoordinator.swift b/DictusApp/DictationCoordinator.swift
+index 01d9f49..cbc85a8 100644
+--- a/DictusApp/DictationCoordinator.swift
++++ b/DictusApp/DictationCoordinator.swift
+@@ -1051,7 +1051,13 @@ class DictationCoordinator: ObservableObject {
+ 
+                 // Wrapped, not just called: this is the one place in a dictation that
+                 // can queue on hardware someone else holds (finding 2).
+-                try await waitingForNeuralEngine { try await self.ensureEngineReady() }
++                let slowRetry = run.isRetry && UserDefaults.standard.bool(forKey: "TEMPSlowRetry")
++                // Without it the simulator ends the suspended app within seconds.
++                let kept = slowRetry ? UIApplication.shared.beginBackgroundTask() : .invalid
++                defer { if slowRetry { UIApplication.shared.endBackgroundTask(kept) } }
++                try await waitingForNeuralEngine {
++                    if slowRetry { try await Task.sleep(for: .seconds(36)) } else { try await self.ensureEngineReady() }
++                }
+                 stopTrace?.log("modelReady")
+ 
+                 // One language-policy snapshot per dictation (#226): mode,
+@@ -1099,7 +1105,8 @@ class DictationCoordinator: ObservableObject {
+                 #endif
+                 run.stage = .transcription
+                 var transcript = DictationTranscript.corrected(
+-                    try await transcriptionService.transcribe(audioSamples: samples, languagePolicy: languagePolicy)
++                    slowRetry ? "Rendez-vous demain à dix heures devant la gare."
++                        : try await transcriptionService.transcribe(audioSamples: samples, languagePolicy: languagePolicy)
+                 )
+                 run.stage = .afterTranscription
+                 // Numbers dictated in words, written in digits (#1068), for every dictation
