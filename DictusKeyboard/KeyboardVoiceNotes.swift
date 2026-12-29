@@ -355,8 +355,8 @@ final class KeyboardVoiceNoteState: ObservableObject {
     /// rings the ☰ — never takes the surface over (decision 1) — and says so once with one light
     /// haptic.
     ///
-    /// A reader opened before the clear closes first (#1448). Seen on an iPad, with Dictus beside
-    /// the app being typed in: elsewhere the keyboard has left the screen by then.
+    /// A reader opened before the clear closes first (#1448). Rare: opening Dictus normally
+    /// takes the keyboard off the screen, which closes the reader already.
     ///
     /// An open reader takes the new note as a last page rather than leaving it behind
     /// the halo: appended, so the page under the user's eyes does not move. An empty
