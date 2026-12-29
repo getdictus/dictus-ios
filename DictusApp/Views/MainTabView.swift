@@ -136,7 +136,10 @@ struct MainTabView: View {
         // #827: a launch from the keyboard before onboarding is done raises neither
         // screen; onboarding is what the user must see.
         let onboarded = KeyboardOnboardingGate.isOnboardingCompleted()
-        _isColdStartMode = State(initialValue: onboarded && launchIntent == .record)
+        // Nor does a launch whose mic request is over (#1393): `DictusApp` refuses that URL, and
+        // « Dictée en cours » would be said of a dictation that never starts.
+        let startsDictation = launchIntent == .record && KeyboardDictationRequest.mayTakeUp(in: AppGroup.defaults)
+        _isColdStartMode = State(initialValue: onboarded && startsDictation)
         _preparation = State(
             initialValue: onboarded && launchIntent == .prepare
                 ? PreparationPresentation(
@@ -588,6 +591,13 @@ struct MainTabView: View {
                 return
             }
 
+            // The same request as in init (#1393). `DictusApp` refuses it too, and takes down an
+            // overlay already up unless it belongs to a dictation under way.
+            guard KeyboardDictationRequest.mayTakeUp(in: AppGroup.defaults) else {
+                Self.hasHandledURL = true
+                return
+            }
+
             if !Self.hasHandledURL {
                 // True cold start: process was just launched by keyboard URL.
                 isColdStartMode = true
@@ -608,6 +618,9 @@ struct MainTabView: View {
                 return
             }
             presentPreparation(context: .keyboardColdStart)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .dictusColdStartRefused)) { _ in
+            isColdStartMode = false
         }
         .onReceive(NotificationCenter.default.publisher(for: .dictusModelLoadStateChanged)) { note in
             recordPreparationOutcome(note)
