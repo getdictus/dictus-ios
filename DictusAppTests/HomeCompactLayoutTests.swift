@@ -4,7 +4,7 @@ import SwiftUI
 @testable import DictusApp
 
 /// Home's compact cards (#1440): the active model's line never cuts a text, and an iPad keeps
-/// its measures.
+/// its measures. The last transcription's height does not depend on its text.
 @MainActor
 final class HomeCompactLayoutTests: XCTestCase {
     /// The card's width on an iPhone SE: 375 pt less Home's padding.
@@ -44,6 +44,21 @@ final class HomeCompactLayoutTests: XCTestCase {
         XCTAssertEqual(HomeCardsLayout.resolve(idiom: .phone, isTight: false), compact)
     }
 
+    /// The cards below the last transcription stay in place between a short and a long dictation.
+    func testTheLastTranscriptionKeepsItsHeightWhateverItsLength() {
+        let long = String(repeating: "Nous commençons samedi à dix heures par un tour de table. ", count: 6)
+        let compact = transcriptionHeight(long)
+        XCTAssertEqual(transcriptionHeight("Merci"), compact, accuracy: 0.5)
+        // The text does run past the two lines: a card that allows three is taller.
+        XCTAssertGreaterThan(transcriptionHeight(long, isCompact: false), compact + 10)
+    }
+
+    /// The card Home draws, on its own: it reads nothing from Home's environment.
+    private func transcriptionHeight(_ text: String, isCompact: Bool = true) -> CGFloat {
+        let home = HomeView(modelManager: ModelManager(), showHistory: .constant(false))
+        return height(of: home.transcriptionCard(result: text, isCompact: isCompact), at: phoneSE, size: .large)
+    }
+
     private func height(
         at width: CGFloat,
         name: String = "Parakeet v3",
@@ -52,7 +67,11 @@ final class HomeCompactLayoutTests: XCTestCase {
     ) -> CGFloat {
         let card = ActiveModelCard(name: Text(verbatim: name), detail: Text(verbatim: "~217 MB"), isCompact: isCompact)
             .environment(\.locale, Locale(identifier: "de"))
-        return UIHostingController(rootView: card.dynamicTypeSize(size))
+        return height(of: card, at: width, size: size)
+    }
+
+    private func height(of card: some View, at width: CGFloat, size: DynamicTypeSize) -> CGFloat {
+        UIHostingController(rootView: card.dynamicTypeSize(size))
             .sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude)).height
     }
 }

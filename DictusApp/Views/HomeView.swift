@@ -638,7 +638,9 @@ struct HomeView: View {
     ///
     /// - Parameter isCompact: two lines, kept even for a shorter text, so that the cards stay
     ///   where they are from one dictation to the next (#1440).
-    private func transcriptionCard(result: String, isCompact: Bool) -> some View {
+    ///
+    /// Not private: `HomeCompactLayoutTests` measures it.
+    func transcriptionCard(result: String, isCompact: Bool) -> some View {
         Button {
             UIPasteboard.general.string = result
             HapticFeedback.recordingStopped()
