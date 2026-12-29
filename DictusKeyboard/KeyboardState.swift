@@ -495,6 +495,8 @@ class KeyboardState: ObservableObject {
         defaults.removeObject(forKey: SharedKeys.recordingHeartbeat)
         defaults.removeObject(forKey: SharedKeys.waveformEnergy)
         defaults.removeObject(forKey: SharedKeys.recordingElapsedSeconds)
+        // An app iOS killed never cleared it, and a headset's name is often its owner's (#1327).
+        MicrophoneInUse.publish(nil, in: defaults)
         defaults.set(false, forKey: SharedKeys.coldStartActive)
         defaults.synchronize()
         DarwinNotificationCenter.post(DarwinNotificationName.statusChanged)

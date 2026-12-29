@@ -1493,6 +1493,29 @@
         }
       }
     },
+    "AirPods and other headsets" : {
+      "comment" : "Subtitle of \"Bluetooth headphones\" in the microphone picker's menu (#1327).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirPods und andere Headsets"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirPods y otros auriculares"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirPods et autres casques"
+          }
+        }
+      }
+    },
     "Always uses the built-in microphone, even in CarPlay." : {
       "comment" : "Caption under the microphone picker when the iPhone is selected (#1287).",
       "localizations" : {
@@ -1675,6 +1698,52 @@
         }
       }
     },
+    "Bluetooth headphones" : {
+      "comment" : "Option of the microphone picker in Settings (#1327). Its subtitle is \"AirPods and other headsets\".",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth-Kopfhörer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auriculares Bluetooth"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écouteurs Bluetooth"
+          }
+        }
+      }
+    },
+    "Close to “%@”" : {
+      "comment" : "Learned words list (#820): under a doubtful word, the common word it is very close to (maeche → “marche”).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ähnlich wie „%@“"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parecida a “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proche de « %@ »"
+          }
+        }
+      }
+    },
     "Cohere: transcription engine developed by Cohere that transcribes in the language chosen in Settings. Cohere Transcribe 2 Nano model, 14 languages." : {
       "comment" : "Models screen: engine paragraph about Cohere Nano (#1164).",
       "localizations" : {
@@ -1819,6 +1888,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dictus garde la teinte et ajuste la clarté pour que le texte sur la couleur reste lisible, en mode clair comme en mode sombre."
+          }
+        }
+      }
+    },
+    "Dictus will record with your headphones' microphone. iOS then requires opening Dictus for every dictation, and starting takes a few seconds longer." : {
+      "comment" : "Body of the alert shown when Bluetooth headphones are picked as the microphone (#1327).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictus nimmt dann mit dem Mikrofon deiner Kopfhörer auf. iOS verlangt dafür, dass sich Dictus bei jedem Diktat öffnet, und der Start dauert ein paar Sekunden länger."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictus grabará con el micrófono de tus auriculares. A cambio, iOS obliga a abrir Dictus en cada dictado, y el inicio tarda unos segundos más."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictus enregistrera avec le micro de vos écouteurs. Mais iOS oblige alors à ouvrir Dictus à chaque dictée, et le démarrage prend quelques secondes de plus."
+          }
+        }
+      }
+    },
+    "Each of these words is very close to a common word. If you kept one by mistake, delete it: autocorrect will fix it again." : {
+      "comment" : "Learned words list (#820): footer of the doubtful words.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedes dieser Wörter liegt sehr nah an einem häufigen Wort. Hast du eines aus Versehen behalten, lösche es: Die Autokorrektur korrigiert es dann wieder."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada una de estas palabras se parece mucho a una palabra común. Si guardaste una por error, bórrala: la autocorrección volverá a corregirla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chacun de ces mots est très proche d’un mot courant. Si vous en avez gardé un par erreur, supprimez-le : la correction automatique le corrigera de nouveau."
           }
         }
       }
@@ -1971,6 +2086,29 @@
         }
       }
     },
+    "Microphone: %@" : {
+      "comment" : "Shown while dictating: the microphone in use, by the name iOS gives it, \"iPhone\" or \"CarPlay\" (#1327).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrofon: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Micrófono: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Micro : %@"
+          }
+        }
+      }
+    },
     "Mint" : {
       "comment" : "A pastel green (#1235): an accent color in Settings › Appearance, and an icon in Settings › App icon.",
       "localizations" : {
@@ -1990,6 +2128,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menthe"
+          }
+        }
+      }
+    },
+    "No learned words" : {
+      "comment" : "Learned words list (#820): empty state title.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine gelernten Wörter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay palabras aprendidas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun mot appris"
           }
         }
       }
@@ -2069,6 +2230,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seule l’icône de l’écran d’accueil change, pas les couleurs de l’app. iOS confirme chaque changement."
+          }
+        }
+      }
+    },
+    "Other words" : {
+      "comment" : "Learned words list (#820): header of the learned words that are not doubtful, shown when some are.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitere Wörter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otras palabras"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autres mots"
           }
         }
       }
@@ -2211,6 +2395,29 @@
         }
       }
     },
+    "Show learned words" : {
+      "comment" : "Settings › Keyboard › Learned words: opens the list of learned words (#820).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelernte Wörter anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver palabras aprendidas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir les mots appris"
+          }
+        }
+      }
+    },
     "Share my figure" : {
       "comment" : "Dictation stats (#728): VoiceOver label of the share button.",
       "localizations" : {
@@ -2280,6 +2487,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Débit de parole"
+          }
+        }
+      }
+    },
+    "Stay on Automatic" : {
+      "comment" : "Button of the Bluetooth microphone alert: sets the microphone to Automatic (#1327).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei Automatisch bleiben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir en Automático"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rester sur Automatique"
           }
         }
       }
@@ -8303,6 +8533,29 @@
         }
       }
     },
+    "Use your headphones' microphone?" : {
+      "comment" : "Title of the alert shown when Bluetooth headphones are picked as the microphone (#1327).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrofon deiner Kopfhörer verwenden?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Usar el micrófono de tus auriculares?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser le micro des écouteurs ?"
+          }
+        }
+      }
+    },
     "Uses a wired headset, a USB microphone or CarPlay when connected, otherwise the built-in microphone." : {
       "comment" : "Caption under the microphone picker when Automatic is selected (#1287).",
       "localizations" : {
@@ -8452,6 +8705,29 @@
         }
       }
     },
+    "When you keep a word the keyboard didn’t know, it appears here." : {
+      "comment" : "Learned words list (#820): empty state description.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du ein Wort behältst, das die Tastatur nicht kannte, erscheint es hier."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando conservas una palabra que el teclado no conocía, aparece aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand vous gardez un mot que le clavier ne connaissait pas, il apparaît ici."
+          }
+        }
+      }
+    },
     "With a downloaded model (Parakeet or Whisper), automatic detection transcribes each voice note in the language it was spoken in. Without one, Apple's model transcribes voice notes set to automatic detection in your dictation language." : {
       "comment" : "Voice note settings, footer of the language picker: automatic detection needs a downloaded model; without one, Apple's model reads auto-detect voice notes in the dictation language (#1084).",
       "localizations" : {
@@ -8494,6 +8770,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sans le journal, la plupart des bugs ne peuvent pas être analysés."
+          }
+        }
+      }
+    },
+    "Worth a look" : {
+      "comment" : "Learned words list (#820): header of the words very close to a common word, which may be typos.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu prüfen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para revisar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À vérifier"
           }
         }
       }

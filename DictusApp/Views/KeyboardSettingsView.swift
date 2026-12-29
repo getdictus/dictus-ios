@@ -378,9 +378,13 @@ struct KeyboardSettingsView: View {
     }
 
     /// The learned-words dictionary (#222). Words learned by the keyboard bypass
-    /// autocorrect forever, so the user needs a way to recover from accidental learning.
+    /// autocorrect forever, so the user needs a way to recover from accidental learning:
+    /// one word at a time on the list (#820), or all of them at once.
     private var learnedWordsSection: some View {
         Section {
+            NavigationLink("Show learned words", value: SettingsPage.learnedWords)
+                .accessibilityIdentifier("settings.keyboard.learnedWords")
+
             Button("Reset learned words", role: .destructive) {
                 // Sync from App Group first: words learned by the keyboard process since
                 // app launch aren't in this process's cache.

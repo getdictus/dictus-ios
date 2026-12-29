@@ -344,7 +344,7 @@ struct KeyboardRootView: View {
                 // The UIKit keyboard is hidden by KeyboardViewController when recording.
                 // Measure width so docked iPad keyboards take the toolbar's iPad sizes and
                 // margins while floating iPads and iPhones keep today's panel (#1320, K6b).
-                // The height only caps the docked iPad waveform.
+                // The height only caps the waveform.
                 GeometryReader { geo in
                     let resolved = RecordingOverlayMetrics.resolveLayout(
                         device: Self.device, screen: UIScreen.main.bounds.size, keyboardWidth: geo.size.width
