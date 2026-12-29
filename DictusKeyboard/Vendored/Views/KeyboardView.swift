@@ -753,6 +753,7 @@ final internal class GiellaKeyboardView: UIView,
     /// `allowableMovement`) before then fails the hold, so it stays a tap and types its space.
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
         guard gestureRecognizer === longpressGestureRecognizer, longpressGestureRecognizer.numberOfTouches == 0 else { return true }
+        swapRowsIfDue()
         var onSpace = false
         if let indexPath = collectionView.indexPathForItem(at: clampedPoint(touch.location(in: collectionView))),
            case .spacebar = currentPage[indexPath.section][indexPath.row].type {
@@ -762,6 +763,7 @@ final internal class GiellaKeyboardView: UIView,
         longpressGestureRecognizer.allowableMovement = TrackpadCursor.holdSlop
         spaceHoldTouch = onSpace ? touch : nil
         holdTouch = touch
+        ignoresHold = false
         return true
     }
 
@@ -778,6 +780,19 @@ final internal class GiellaKeyboardView: UIView,
     /// Dictus (#1387): the finger whose hold is being timed, the first one down. It opens the
     /// docked iPad's accent menu, and is the only one that moves it or picks from it.
     private weak var holdTouch: UITouch?
+
+    /// The fingers that landed since the rows last docked or floated (#1394). One that was down
+    /// before is out until it ends, whatever UIKit reports of it. By identifier, not to hold a
+    /// finger that has ended; if UIKit uses its object again, that finger lands and is in.
+    private var fingersInPlay: Set<ObjectIdentifier> = []
+
+    private func inPlay(_ touches: Set<UITouch>) -> Set<UITouch> {
+        touches.filter { fingersInPlay.contains(ObjectIdentifier($0)) }
+    }
+
+    /// The rows changed under the finger being timed (#1394): UIKit still reports its hold, which
+    /// would open the menu of the key now there. Until the next first finger lands.
+    private var ignoresHold = false
 
     private var isPadAccentMenuOpen: Bool {
         (longpressController as? LongPressOverlayController)?.isPadAccentMenu == true
@@ -1257,6 +1272,8 @@ final internal class GiellaKeyboardView: UIView,
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with _: UIEvent?) {
+        swapRowsIfDue()
+        fingersInPlay.formUnion(touches.map(ObjectIdentifier.init))
         // « Trackpad : un seul doigt » (#950): a finger landing while the trackpad is on is
         // ignored altogether, its haptic included.
         if longpressController is LongPressCursorMovementController { return }
@@ -1492,6 +1509,8 @@ final internal class GiellaKeyboardView: UIView,
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        var touches = inPlay(touches)
+        if touches.isEmpty { return }
         if let trackpad = longpressController as? LongPressCursorMovementController {
             trackpad.touchesMoved(touches, with: event, in: collectionView)
             return
@@ -1511,7 +1530,6 @@ final internal class GiellaKeyboardView: UIView,
 
         // A letter touch that went a key's pitch is a swipe (#948): it moves the trail, not
         // the keys. What it does not own goes on below as before.
-        var touches = touches
         if let swipe = swipeTyping {
             touches = swipe.moved(touches, with: event, in: collectionView, onBegin: swipeDidBegin)
             if touches.isEmpty { return }
@@ -1555,21 +1573,33 @@ final internal class GiellaKeyboardView: UIView,
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with _: UIEvent?) {
+        let touches = inPlay(touches)
+        if touches.isEmpty { return }
+        fingersInPlay.subtract(touches.map(ObjectIdentifier.init))
         // Dictus (#1387): the finger holding the iPad's accent menu is still down.
         if isPadAccentMenuOpen, let finger = holdTouch, !touches.contains(finger) {
             typedOnLanding.lifted(touches)
             return
         }
+        cancelPress()
+    }
+
+    /// Forgets the fingers down and what they press: they type nothing more.
+    private func cancelPress() {
         closePadAccentMenu()
         holdTouch = nil
         typedOnLanding.removeAll()
         swipeTyping?.cancelAll()
         (longpressController as? LongPressCursorMovementController)?.cancel()
         longpressController = nil
+        currentlyLongpressedKey = nil
         activeKey = nil
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with _: UIEvent?) {
+        var touches = inPlay(touches)
+        if touches.isEmpty { return }
+        fingersInPlay.subtract(touches.map(ObjectIdentifier.init))
         typedOnLanding.lifted(touches)
         // Another finger lifting leaves the trackpad on (#950).
         if let trackpad = longpressController as? LongPressCursorMovementController,
@@ -1590,7 +1620,6 @@ final internal class GiellaKeyboardView: UIView,
         }
 
         // The swipe's finger lifted: its word goes in (#948). A tap that slid types its key.
-        var touches = touches
         if let swipe = swipeTyping {
             for touch in touches where swipe.owns(touch) {
                 touches.remove(touch)
@@ -1639,6 +1668,7 @@ final internal class GiellaKeyboardView: UIView,
     }
 
     @objc func touchesFoundLongpress(_ longpressGestureRecognizer: UILongPressGestureRecognizer) {
+        if ignoresHold { return }
         // A swipe that slows on a key is still a swipe: no accent popup under it (#948).
         if swipeTyping?.isSwiping == true { return }
         let longpressPoint = clampedPoint(longpressGestureRecognizer.location(in: collectionView))
@@ -2076,6 +2106,16 @@ final internal class GiellaKeyboardView: UIView,
         return super.accessibilityHitTest(point, event: event)
     }
 
+    /// A finger is landing and the rows of another width are still up, `layoutSubviews` having left
+    /// them for the next turn: the swap would take this finger for one from before it (#1394).
+    private func swapRowsIfDue() {
+        guard bounds.width > 0,
+              PadKeyRows.areUsed(device: Self.deviceCapabilities, keyboardWidth: bounds.width) != drawsPadRows else { return }
+        calculateRows()
+        // The key under the finger is read from the new grid.
+        layoutIfNeeded()
+    }
+
     private func calculateRows() {
         // Without a width the grid stays as it is on screen (`currentPage`).
         guard bounds.width > 0 || builtGrid == nil else {
@@ -2089,7 +2129,17 @@ final internal class GiellaKeyboardView: UIView,
             keyTargetsCache.clear()
         }
         builtGrid = bounds.size
-        drawsPadRows = PadKeyRows.areUsed(device: Self.deviceCapabilities, keyboardWidth: bounds.width)
+        let willDrawPadRows = PadKeyRows.areUsed(device: Self.deviceCapabilities, keyboardWidth: bounds.width)
+        if willDrawPadRows != drawsPadRows {
+            // The keyboard docks or floats (#1394): a key held now, its place in the rows and its
+            // point are the old rows', and mean another key in the new ones.
+            cancelPress()
+            // Its timer is gone if the key was lifted just before.
+            removeAllOverlays()
+            ignoresHold = true
+            fingersInPlay = []
+        }
+        drawsPadRows = willDrawPadRows
         shownPage = page
         shownRowsPage = drawnPage
         joinedPage = keyDefinitionsForPage(shownRowsPage)
