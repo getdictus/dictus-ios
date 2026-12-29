@@ -24,3 +24,8 @@ the one of 78e09ddb0.
 | `10-live-activity-classes.log` | the 3 Live Activity classes |
 
 The logs name the HEAD before the test commit; the test file was the one committed as 7268ea531d15d0eaaa87829cd228577642a51980.
+
+## The wait between two tests (test only, 532020d91e144bb4a0138da3c0893955551b3230)
+
+`11-hold-class-30s-drain.log`: the app file as committed, the whole `HandoffIslandHoldLiveActivityTests` class.
+The log names the HEAD before the commit; the test file was the one committed as 532020d91e144bb4a0138da3c0893955551b3230.
