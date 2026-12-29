@@ -18,9 +18,34 @@ final class DictationRun {
     /// it and not the model still loaded, then the one its load resolves to. A model picked
     /// while it transcribes does not change it.
     var model = ActiveSpeechEngine.current()?.identifier
-    /// Its task ended.
-    var isOver = false
+    /// Its task ended, and with it the need for the samples.
+    var isOver = false {
+        didSet { if isOver { samples = [] } }
+    }
     var wasAbandoned = false
+    /// What was said, until the run ends: what a failure keeps for a retry (#933).
+    var samples: [Float] = []
+    /// The kept recording this run retries, or the one its failure left.
+    var failedRecordingID: FailedRecording.ID?
+    /// It transcribes a kept recording again; nothing was recorded.
+    let isRetry: Bool
+    /// The text of a retry is on disk, in the history or in `FailedRecordingStore`.
+    var isTextOnDisk = false
+    /// The Smart Mode the user dictated for, nil for Normal: what a failure keeps with the
+    /// audio. The one armed at the stop, then the one the dictation resolved to run.
+    var smartModeID: String?
+
+    init(retrying recording: FailedRecording.ID? = nil) {
+        failedRecordingID = recording
+        isRetry = recording != nil
+        smartModeID = recording.map(FailedRecordingStore.smartModeID(of:)) ?? Self.runnableArmedModeID
+    }
+
+    /// Nil too for an armed mode this device cannot run now: that dictation would run Normal
+    /// (`SmartModeStore.resolveArmedMode`), so its retry must not wait for the mode.
+    private static var runnableArmedModeID: String? {
+        SmartModeAvailability.forDictation.reason == nil ? SmartModeStore.armedMode?.id : nil
+    }
 }
 
 extension DictationCoordinator {
@@ -61,8 +86,11 @@ extension DictationCoordinator {
     func stageWatchdogTimeout(for status: DictationStatus) -> TimeInterval? {
         switch status {
         case .transcribing:
-            return DeviceCapabilities.current()
+            let timeout = DeviceCapabilities.current()
                 .transcriptionWatchdogTimeout(audioSeconds: Self.transcriptionAudioSeconds)
+            // A retry may be here because the transcription ran out of this very time
+            // (#933): the same limit would end it the same way. The user asked and is waiting.
+            return dictationRun?.isRetry == true ? timeout + Self.transcriptionAudioSeconds : timeout
         case .processing:
             return 60
         case .idle, .requested, .recording, .ready, .failed:
@@ -119,8 +147,10 @@ extension DictationCoordinator {
             component: "DictationCoordinator", instanceID: status.rawValue,
             action: "stageTimedOut", details: "model=\(failureModelLabel(of: dictationRun))"
         ))
+        // Before the cancel too, which abandons the run that holds the audio.
+        let message = failureMessage(for: nil, of: dictationRun)
         cancelDictation()
-        handleError(DictationFailureMessage.unexplainedFailure)
+        handleError(message)
     }
 
     /// The model a failed dictation was using, for its log line (#1247).
