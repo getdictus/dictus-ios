@@ -1,0 +1,6 @@
+develop 4cb7c6eb67e5cca8bd93e2df0d01d3fd97607d91, throwaway test, not committed
+TEMP1393 stored=nil opened=true parked=true sharedWhenParked=nil starts=0 releases=1
+TEMP1393 stored=idle opened=true parked=true sharedWhenParked=idle starts=0 releases=1
+TEMP1393 stored=ready opened=true parked=true sharedWhenParked=ready starts=0 releases=1
+TEMP1393 stored=failed opened=true parked=true sharedWhenParked=failed starts=0 releases=1
+TEMP1393 stored=requested opened=true parked=true sharedWhenParked=requested starts=1 releases=0

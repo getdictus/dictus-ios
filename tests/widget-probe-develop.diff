@@ -1,0 +1,31 @@
+diff --git a/DictusAppTests/ParkedStartAfterIdleReleaseTests.swift b/DictusAppTests/ParkedStartAfterIdleReleaseTests.swift
+index 3821c6b08..9865796dd 100644
+--- a/DictusAppTests/ParkedStartAfterIdleReleaseTests.swift
++++ b/DictusAppTests/ParkedStartAfterIdleReleaseTests.swift
+@@ -80,6 +80,26 @@ final class ParkedStartAfterIdleReleaseTests: XCTestCase {
+         XCTAssertEqual(coordinator.dictationGeneration, session)
+     }
+ 
++    func testTEMPWidgetWithoutAnyKeyboardRequest() async throws {
++        for stored in [nil, "idle", "ready", "failed", "requested"] as [String?] {
++            coordinator.resetStatus()
++            coordinator.pendingColdStartDictation = nil
++            coordinator.endMicrophonePreparation()
++            coordinator.releaseWarmEngine(reason: "idleTimeout")
++            starts = 0; releases = 0
++            DictationCoordinator.applicationState = { .inactive }
++            defaults.removeObject(forKey: SharedKeys.keyboardRequestID)
++            defaults.set(stored, forKey: SharedKeys.dictationStatus)
++            let opened = await UIApplication.shared.open(try XCTUnwrap(URL(string: "dictus://dictate")))
++            let deadline = Date().addingTimeInterval(5)
++            while coordinator.pendingColdStartDictation == nil, Date() < deadline { try await Task.sleep(for: .milliseconds(20)) }
++            let parked = coordinator.pendingColdStartDictation != nil
++            let shared = defaults.string(forKey: SharedKeys.dictationStatus) ?? "nil"
++            becomeActive()
++            print("TEMP1393 stored=\(stored ?? "nil") opened=\(opened) parked=\(parked) sharedWhenParked=\(shared) starts=\(starts) releases=\(releases)")
++        }
++    }
++
+     func testACancelledParkedStartIsStillDropped() throws {
+         try tapMicAndOpenDictus()
+         deliverTheTapsDarwinNotification()

@@ -1,0 +1,41 @@
+2026-12-29 16:39:25.581744+0100 DictusApp[74318:1599533] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": L’opération n’a pas pu s’achever. (XPC.XPCRichError erreur 1.); underlying error: Underlying connection was invalidated. Reason: Connection init failed at lookup with error 3 - No such process
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testACancelledRequestIsNotTakenUpAgainByTheKeyboard]' passed (0.577 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAColdStartStillRunsAndTheKeyboardKeepsWaiting]' passed (0.476 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAFailedColdStartIsStillReportedAfterFifteenSeconds]' passed (2.073 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAKeyboardBackBeforeTheDeadlineShowsTheWaitingScreenAgain]' passed (0.051 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAKeyboardReopenedAnHourLaterShowsTheKeys]' passed (0.041 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testANewTapRightAfterACancelStarts]' passed (0.048 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testANotificationDeliveredLongAfterTheTapStartsNothing]' passed (0.066 seconds).
+/Users/pierre/.t3/worktrees/dictus/fix-1393-expired-mic-re-73e3186407f67fb0/DictusAppTests/ExpiredMicRequestTests.swift:514: error: -[DictusAppTests.ExpiredMicRequestTests testAParkedWidgetStartRunsInTheBackgroundDespiteAnOldKeyboardRequest] : XCTAssertEqual failed: ("4") is not equal to ("5")
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAParkedWidgetStartRunsInTheBackgroundDespiteAnOldKeyboardRequest]' failed (2.044 seconds).
+/Users/pierre/.t3/worktrees/dictus/fix-1393-expired-mic-re-73e3186407f67fb0/DictusAppTests/ExpiredMicRequestTests.swift:500: error: -[DictusAppTests.ExpiredMicRequestTests testAParkedWidgetStartRunsOnActivationDespiteAnOldKeyboardRequest] : failed - the widget's start was dropped
+/Users/pierre/.t3/worktrees/dictus/fix-1393-expired-mic-re-73e3186407f67fb0/DictusAppTests/ExpiredMicRequestTests.swift:502: error: -[DictusAppTests.ExpiredMicRequestTests testAParkedWidgetStartRunsOnActivationDespiteAnOldKeyboardRequest] : XCTAssertEqual failed: ("5") is not equal to ("6")
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAParkedWidgetStartRunsOnActivationDespiteAnOldKeyboardRequest]' failed (0.483 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAPreparationURLIsAcceptedWhateverTheRequest]' passed (0.046 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARecordingURLDeliveredAfterTheCancelIsRefused]' passed (0.041 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARecordingURLDeliveredInTimeIsAccepted]' passed (0.041 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARecordingURLDeliveredThirtySecondsLateIsRefused]' passed (0.049 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARefusedRecordingURLOpensDictusOnItsTabs]' passed (1.272 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARefusedRequestStaysRefusedAndTheNextTapStarts]' passed (0.059 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARefusedURLKeepsTheOverlayOfADictationPreparingItsMicrophone]' passed (2.465 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARefusedURLKeepsTheOverlayOfADictationThatRecords]' passed (1.529 seconds).
+/Users/pierre/.t3/worktrees/dictus/fix-1393-expired-mic-re-73e3186407f67fb0/DictusAppTests/ExpiredMicRequestTests.swift:441: error: -[DictusAppTests.ExpiredMicRequestTests testARequestThatEndsBetweenTheOverlayAndItsURLTakesTheOverlayDown] : XCTAssertTrue failed - « Dictée en cours » with no dictation
+/Users/pierre/.t3/worktrees/dictus/fix-1393-expired-mic-re-73e3186407f67fb0/DictusAppTests/ExpiredMicRequestTests.swift:442: error: -[DictusAppTests.ExpiredMicRequestTests testARequestThatEndsBetweenTheOverlayAndItsURLTakesTheOverlayDown] : XCTAssertFalse failed
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARequestThatEndsBetweenTheOverlayAndItsURLTakesTheOverlayDown]' failed (1.594 seconds).
+/Users/pierre/.t3/worktrees/dictus/fix-1393-expired-mic-re-73e3186407f67fb0/DictusAppTests/ExpiredMicRequestTests.swift:452: error: -[DictusAppTests.ExpiredMicRequestTests testARequestThatEndsWhileItsStartIsParkedTakesTheOverlayDown] : XCTAssertTrue failed - « Dictée en cours » with no dictation
+/Users/pierre/.t3/worktrees/dictus/fix-1393-expired-mic-re-73e3186407f67fb0/DictusAppTests/ExpiredMicRequestTests.swift:453: error: -[DictusAppTests.ExpiredMicRequestTests testARequestThatEndsWhileItsStartIsParkedTakesTheOverlayDown] : XCTAssertFalse failed
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARequestThatEndsWhileItsStartIsParkedTakesTheOverlayDown]' failed (1.433 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testASlowColdStartStillRuns]' passed (0.988 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAStartWhoseRequestIsOverIsDroppedAndGivesTheAudioSessionBack]' passed (0.987 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testRefusingARequestLeavesTheAppGroupAlone]' passed (0.609 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testTheWatchdogJoinsADictationThatStartedMeanwhile]' passed (1.607 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testTheWatchdogLeavesACancelledRequestInSilence]' passed (2.741 seconds).
+/Users/pierre/.t3/worktrees/dictus/fix-1393-expired-mic-re-73e3186407f67fb0/DictusAppTests/ExpiredMicRequestTests.swift:428: error: -[DictusAppTests.ExpiredMicRequestTests testTheWatchdogLeavesARequestThatIsTooOldInSilence] : XCTAssertEqual failed: ("0") is not equal to ("1")
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testTheWatchdogLeavesARequestThatIsTooOldInSilence]' failed (7.646 seconds).
+/Users/pierre/.t3/worktrees/dictus/fix-1393-expired-mic-re-73e3186407f67fb0/DictusAppTests/ExpiredMicRequestTests.swift:428: error: -[DictusAppTests.ExpiredMicRequestTests testTheWatchdogStillEndsARequestWithNoSharedStatus] : XCTAssertEqual failed: ("0") is not equal to ("1")
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testTheWatchdogStillEndsARequestWithNoSharedStatus]' failed (6.619 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testTheWidgetStillStartsWithAnOldRequestStored]' passed (0.599 seconds).
+	 Executed 27 tests, with 9 failures (0 unexpected) in 36.186 (36.199) seconds
+	 Executed 27 tests, with 9 failures (0 unexpected) in 36.186 (36.200) seconds
+	 Executed 27 tests, with 9 failures (0 unexpected) in 36.186 (36.200) seconds
+** TEST EXECUTE FAILED **

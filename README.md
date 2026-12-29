@@ -3,7 +3,9 @@
 Simulator iPhone 17, iOS 26.5, the Dictus keyboard in Safari, 2026-12-29. No model: nothing was recorded.
 "Starts" means `dictationStarted` in the log, followed by `No model downloaded`.
 
-Before is develop `c2f8ed823`. After is the pushed head `6be7af471`, built from a clean tree (`build/app.txt`, `build/build.log`).
+Before is develop `c2f8ed823`. After is `6be7af471`, built from a clean tree (`build/app.txt`, `build/build.log`).
+
+The pushed head is `b52cfda9e`, also built from a clean tree (`build/app-b52cfda9e.txt`). Only G, H and the new case I were played on it: `after-b52cfda9e/`. Everything else was captured on `6be7af471`.
 
 | Case | Before | After |
 |---|---|---|
@@ -15,7 +17,11 @@ Before is develop `c2f8ed823`. After is the pushed head `6be7af471`, built from 
 | F. The widget's URL with the same old request | not played | starts |
 | G. Valid URL from a mic tap, Dictus closed | not played | "Dictée en cours", starts |
 | H. Valid URL from a mic tap, Dictus already running | not played | "Dictée en cours", starts |
+| I. Mic tap, Dictus closed, the request ends between the overlay and the URL (`b52cfda9e` only) | not played | "Dictée en cours" for less than a second, then Home, nothing starts |
 
+In I, Dictus was stopped with a signal from the Mac during its launch, the request's date in the App Group was set 31 s
+back, and Dictus was resumed. `after-b52cfda9e/I1.mp4` films it, `I-frames.png` is every frame of the change. While Dictus
+was stopped, the keyboard's own watchdog gave up, as it does after 5 s without news.
 In A and D a signal from the Mac ended or froze the keyboard, not iOS. In E and F the URL was opened from the Mac.
 
 - `before/sheet.png`: A to D. `after/sheet.png`: A to G. `after/sheet-url.png`: E, G and H.
@@ -27,3 +33,7 @@ In A and D a signal from the Mac ended or froze the keyboard, not iOS. In E and 
 - `tests/red.txt`, `red-url-and-watchdog.txt`, `red-overlay.txt`: the new tests before each fix.
   `head-*.txt`: the runs on the head.
 - `scripts/`: what drove the simulator.
+- `tests/red-round3.txt`: the tests for the overlay and the widget before their fix. Its two watchdog failures come from the
+  test's own clean-up, corrected before the commit. `tests/b52cfda9e-*.txt`: the runs on the pushed head.
+- `tests/widget-idle-on-develop.txt`: on develop, a parked widget start is dropped unless the shared status is `requested`.
+  `widget-probe-develop.diff` is the throwaway test.

@@ -1,0 +1,30 @@
+  "GitCommitSHA" => "b52cfda9e"
+com.pivi.dictus: 86448
+[16:53:52.508] keyboard at 0 531 402 343, mic 357,559; 1 fullAccess lines
+[16:53:53.097] shot 0-keyboard
+[16:53:53.186] === setup: close the trial announcement a fresh install shows once
+[16:54:02.579] shot 1-home
+[16:54:05.416] launchd_sim 85387, Dictus found: [87628]
+[16:54:05.520] === I1: request over between the overlay and the URL; Dictus stopped at « trigger=launch »
+[16:54:35.283] keyboard back at 0 531 402 343
+stopped ['88552'] 16:54:40.315 URL already handled: False
+[16:54:41.936] shot I1-stopped
+[16:54:42.958] request made 31 s old, Dictus goes on
+[16:54:48.559] shot I1-later
+[2026-12-29T15:54:37Z] NOTICE  [keyboard] <KBD> hostReturn hostId=com.apple.mobilesafari outcome=tap-resolved hostPid=86504 arbiterSays=com.apple.mobilesafari@pid86504
+[2026-12-29T15:54:37Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T15:54:37Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=F59901A9 action=markRequested details=sessionID=2237A1D5 status=idle energyCount=0
+[2026-12-29T15:54:37Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+[2026-12-29T15:54:37Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=C5067F9F action=statusChanged details=newStatus=requested energyCount=0
+[2026-12-29T15:54:38Z] WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=515 status=requested
+[2026-12-29T15:54:38Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=F59901A9 action=fallbackOpenURL details=sessionID=2237A1D5 status=requested energyCount=0
+[2026-12-29T15:54:39Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-29T15:54:42Z] WARNING [dictation] <KBD> watchdogReset source=keyboard staleState=requested
+[2026-12-29T15:54:42Z] WARNING [dictation] <KBD> dictationStateReconciled source=keyboard-watchdog-stale staleStatus=requested heartbeatAgeMs=-1
+[2026-12-29T15:54:42Z] INFO    [dictation] <KBD> statusChanged from=requested to=idle source=keyboardState
+[2026-12-29T15:54:42Z] INFO    [keyboard] <KBD> dictationMessageSet reason=reconciled-keyboard-watchdog-stale owner=924D61BA visible=true
+[2026-12-29T15:54:42Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=F59901A9 action=refreshFromDefaults details=storedStatus=idle visible=true sessionID=none status=idle energyCount=0
+[2026-12-29T15:54:43Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=F59901A9 action=registerControllerDisappearance details=controllerID=924D61BA owner=924D61BA ownsVisibility=true wasVisible=true sessionID=none status=idle energ
+[2026-12-29T15:54:44Z] WARNING [dictation] <APP> dictationDeferred reason=keyboard request is over, dictate URL refused
+[16:54:50.316] state:  "dictus.coldStartActive" = 0; "dictus.dictationStatus" = idle; "dictus.keyboardRequestID" = 2237A1D5;  DictusApp running: yes
+shutdown 16:54:53
