@@ -85,7 +85,11 @@ extension DictationCoordinator {
         // ends the dictation as a failure, which a dictation that produced text is
         // not. Inventing one belongs with the block that owns this target's UI (#79
         // block C), not with the keyboard block that created the state.
-        guard let text = outcome.text else {
+        //
+        // A retry has that sentence and needs it (#933): its audio goes once it has given a
+        // result, and the text as dictated is not the one it was asked for.
+        let isRetry = dictationRun?.isRetry == true
+        guard let text = outcome.text, !(isRetry && outcome.isDegraded) else {
             guard mayReport(session, "smart mode failure") else { return }
             // The same hygiene as the success path below, which this return used to
             // step over (#391): a previous hand-off's mode or policy could still be
@@ -180,7 +184,6 @@ extension DictationCoordinator {
         status = .ready
         // A retry's text stays in the app (#933): a keyboard on screen types whatever it finds
         // here, and the field open now is not the one these words were said for.
-        let isRetry = dictationRun?.isRetry == true
         if isRetry {
             defaults.removeObject(forKey: SharedKeys.lastTranscription)
         } else {

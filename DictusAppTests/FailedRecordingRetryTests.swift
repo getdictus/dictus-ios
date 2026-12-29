@@ -595,6 +595,38 @@ final class FailedRecordingRetryTests: XCTestCase {
         XCTAssertEqual(engine.transcriptions, 1, "it runs again once the mode can")
     }
 
+    /// The mode failed and handed back the text as dictated. For a retry that is no result: the
+    /// audio is what a later retry needs. A dictation that is not a retry keeps that text.
+    func testARetryWhoseModeOnlyGivesTheTextAsDictatedKeepsTheAudio() throws {
+        ProFeatureSwitches.shared.set(.history, isOn: false)
+        let english = SmartModeCatalogue.translate(to: .english)
+        let degraded = PolishOutcome(degradedTo: "Bonjour à tous.", failure: SmartModeFailure(
+            modeIdentifier: english.id, modeDisplayName: english.displayName,
+            outcome: PolishMetrics.Outcome.engineFailed.rawValue, reason: "guardrailViolation"))
+        let recording = try XCTUnwrap(store.keep(speech, smartModeID: english.id))
+
+        for isRetry in [true, false] {
+            let run = isRetry ? DictationRun(retrying: recording.id) : DictationRun()
+            coordinator.dictationRun = run
+            coordinator.lastResult = nil
+            DictationErrorChannel.clear()
+
+            coordinator.finishInApp(
+                outcome: degraded, transcript: DictationTranscript(engine: "Bonjour à tous.", corrected: "Bonjour à tous."),
+                languagePolicy: policy, audioDuration: 3, session: coordinator.dictationGeneration)
+            // As `stopDictation` does.
+            if coordinator.status == .ready { coordinator.forgetRetriedRecording(of: run) }
+
+            XCTAssertEqual(coordinator.status, isRetry ? .failed : .ready)
+            XCTAssertEqual(coordinator.lastResult?.trimmingCharacters(in: .whitespaces), isRetry ? nil : "Bonjour à tous.")
+            XCTAssertEqual(DictationErrorChannel.current?.contains(english.displayName) ?? false, isRetry)
+            XCTAssertEqual(store.recordings, [recording], "retry: \(isRetry)")
+            XCTAssertTrue(store.texts.isEmpty)
+            XCTAssertEqual(coordinator.retryableRecording, isRetry ? recording : nil)
+        }
+        AppGroup.defaults.removeObject(forKey: SharedKeys.lastTranscription)
+    }
+
     // MARK: - Clear history and the text of an unfinished keyboard dictation
 
     private func unfinished(claimedAgo age: TimeInterval) throws -> PendingDictation {
