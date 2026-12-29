@@ -1,0 +1,36 @@
+
+## burst prev {'passes': 6, 'writes': 2400, 'back': 281, 'lost': 63, 'over': 1756, 'near': 0, 'wiped': 159, 'restored': 96, 'lostOver': 63}
+  per pass (back,lost,overlaps): [(65, 7, 293), (45, 11, 286), (50, 13, 303), (44, 6, 282), (38, 17, 305), (39, 9, 287)]
+  between two writes of one process, start to start ms: median 1.91 min 1.36 p95 3.37 | between app and keyboard: median 0.97 min 0.00 p95 1.85
+  one change lasts: app 1.13 keyboard 1.06 | most learned words missing at once from a saved copy, per pass [8, 12, 13, 7, 18, 10] last writer ['app', 'app', 'app', 'app', 'app', 'app']
+  fate of lost words {'inMemory': 0, 'pendingOnDisk': 0, 'afterReopening': 0, 'afterAnUnknownWord': 0, 'afterAKnownWord': 0, 'still': 63, 'typedOnce': 0, 'typedTwice': 63}
+
+## burst new {'passes': 6, 'writes': 2400, 'back': 210, 'lost': 58, 'over': 1666, 'near': 0, 'wiped': 185, 'restored': 127, 'lostOver': 58}
+  per pass (back,lost,overlaps): [(40, 8, 284), (41, 5, 292), (24, 8, 276), (33, 8, 287), (26, 14, 259), (46, 15, 268)]
+  between two writes of one process, start to start ms: median 1.84 min 1.35 p95 3.65 | between app and keyboard: median 0.95 min 0.00 p95 1.72
+  one change lasts: app 1.07 keyboard 1.01 | most learned words missing at once from a saved copy, per pass [8, 6, 8, 9, 14, 16] last writer ['app', 'app', 'app', 'app', 'app', 'app']
+  fate of lost words {'inMemory': 3, 'pendingOnDisk': 0, 'afterReopening': 0, 'afterAnUnknownWord': 0, 'afterAKnownWord': 0, 'still': 58, 'typedOnce': 0, 'typedTwice': 58}
+
+## typed prev {'passes': 6, 'writes': 2400, 'back': 33, 'lost': 61, 'over': 1643, 'near': 0, 'wiped': 79, 'restored': 18, 'lostOver': 61}
+  per pass (back,lost,overlaps): [(11, 11, 286), (1, 6, 249), (5, 12, 279), (9, 12, 300), (0, 5, 236), (7, 15, 293)]
+  between two writes of one process, start to start ms: median 1.81 min 0.90 p95 2.61 | between app and keyboard: median 0.93 min 0.00 p95 1.33
+  one change lasts: app 0.95 keyboard 1.02 | most learned words missing at once from a saved copy, per pass [11, 6, 13, 12, 5, 15] last writer ['app', 'kb', 'app', 'app', 'kb', 'app']
+  fate of lost words {'inMemory': 0, 'pendingOnDisk': 53, 'afterReopening': 0, 'afterAnUnknownWord': 0, 'afterAKnownWord': 0, 'still': 61, 'typedOnce': 53, 'typedTwice': 61}
+
+## typed new {'passes': 6, 'writes': 2400, 'back': 57, 'lost': 57, 'over': 1689, 'near': 0, 'wiped': 93, 'restored': 36, 'lostOver': 57}
+  per pass (back,lost,overlaps): [(13, 14, 295), (5, 12, 289), (3, 6, 257), (8, 11, 285), (18, 11, 305), (10, 3, 258)]
+  between two writes of one process, start to start ms: median 1.86 min 1.02 p95 2.77 | between app and keyboard: median 0.95 min 0.00 p95 1.40
+  one change lasts: app 1.05 keyboard 1.05 | most learned words missing at once from a saved copy, per pass [14, 13, 7, 11, 12, 3] last writer ['app', 'app', 'app', 'app', 'app', 'app']
+  fate of lost words {'inMemory': 0, 'pendingOnDisk': 31, 'afterReopening': 0, 'afterAnUnknownWord': 0, 'afterAKnownWord': 0, 'still': 57, 'typedOnce': 31, 'typedTwice': 57}
+
+## 0.1 prev {'passes': 12, 'writes': 4800, 'back': 48, 'lost': 11, 'over': 196, 'near': 0, 'wiped': 18, 'restored': 7, 'lostOver': 11}
+  per pass (back,lost,overlaps): [(6, 0, 13), (4, 0, 17), (2, 2, 18), (4, 1, 16), (5, 2, 23), (3, 1, 14), (4, 0, 12), (7, 2, 14), (1, 0, 6), (4, 0, 20), (4, 2, 19), (4, 1, 24)]
+  between two writes of one process, start to start ms: median 100.53 min 1.32 p95 170.21 | between app and keyboard: median 40.27 min 0.00 p95 103.57
+  one change lasts: app 2.37 keyboard 2.69 | most learned words missing at once from a saved copy, per pass [0, 0, 2, 1, 2, 1, 0, 2, 0, 1, 2, 1] last writer ['app', 'kb', 'app', 'app', 'kb', 'kb', 'kb', 'app', 'app', 'app', 'app', 'kb']
+  fate of lost words {'inMemory': 0, 'pendingOnDisk': 0, 'afterReopening': 0, 'afterAnUnknownWord': 0, 'afterAKnownWord': 0, 'still': 11, 'typedOnce': 0, 'typedTwice': 11}
+
+## 0.1 new {'passes': 12, 'writes': 4800, 'back': 17, 'lost': 12, 'over': 188, 'near': 0, 'wiped': 18, 'restored': 6, 'lostOver': 12}
+  per pass (back,lost,overlaps): [(2, 0, 18), (2, 4, 17), (1, 1, 14), (3, 1, 12), (3, 1, 24), (0, 3, 9), (1, 1, 19), (2, 0, 14), (0, 0, 13), (1, 1, 15), (2, 0, 15), (0, 0, 18)]
+  between two writes of one process, start to start ms: median 100.62 min 1.26 p95 170.41 | between app and keyboard: median 40.54 min 0.00 p95 102.63
+  one change lasts: app 2.37 keyboard 2.63 | most learned words missing at once from a saved copy, per pass [0, 4, 2, 1, 2, 3, 1, 0, 0, 1, 1, 0] last writer ['kb', 'app', 'app', 'app', 'kb', 'kb', 'kb', 'app', 'app', 'app', 'app', 'kb']
+  fate of lost words {'inMemory': 0, 'pendingOnDisk': 0, 'afterReopening': 0, 'afterAnUnknownWord': 0, 'afterAKnownWord': 0, 'still': 12, 'typedOnce': 0, 'typedTwice': 12}

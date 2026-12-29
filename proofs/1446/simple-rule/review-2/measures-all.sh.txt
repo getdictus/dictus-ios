@@ -1,0 +1,4 @@
+#!/bin/bash
+# one turn of heavy.sh for the whole series, so that no other heavy job runs in between
+M=<scratch>/round2
+for a in burst typed "pace 0.1 200 1" "pace 0.1 200 7"; do $M/run.sh $a || { echo "FAILED $a $?"; exit 1; }; done; echo ALLDONE
