@@ -270,7 +270,6 @@
 		CC000005 /* DeviceContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100005 /* DeviceContext.swift */; };
 		CC000006 /* KeyboardHeightProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100006 /* KeyboardHeightProvider.swift */; };
 		CC000007 /* InputContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100007 /* InputContext.swift */; };
-		CC000008 /* SystemKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100008 /* SystemKeys.swift */; };
 		CC000009 /* KeyboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100009 /* KeyboardView.swift */; };
 		CC00000A /* KeyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC10000A /* KeyView.swift */; };
 		CC0000F5 /* TallReturnKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC1000F5 /* TallReturnKey.swift */; };
@@ -345,7 +344,6 @@
 		TF1367000115 /* KeySoundPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100050 /* KeySoundPolicy.swift */; };
 		TF1367000001 /* KeyGridWidthTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF1367000002 /* KeyGridWidthTests.swift */; };
 		TF1367000003 /* DeviceKit in Frameworks */ = {isa = PBXBuildFile; productRef = TF1367000004 /* DeviceKit */; };
-		TF1367000116 /* SystemKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100008 /* SystemKeys.swift */; };
 		TF1367000117 /* KeyboardLayouts.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100010 /* KeyboardLayouts.swift */; };
 		TF1410000001 /* WordBoundaryStaleSuggestionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF1410000002 /* WordBoundaryStaleSuggestionsTests.swift */; };
 		TF1410000101 /* DictusKeyboardBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100020 /* DictusKeyboardBridge.swift */; };
@@ -679,7 +677,6 @@
 		CC100005 /* DeviceContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceContext.swift; sourceTree = "<group>"; };
 		CC100006 /* KeyboardHeightProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardHeightProvider.swift; sourceTree = "<group>"; };
 		CC100007 /* InputContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputContext.swift; sourceTree = "<group>"; };
-		CC100008 /* SystemKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemKeys.swift; sourceTree = "<group>"; };
 		CC100009 /* KeyboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardView.swift; sourceTree = "<group>"; };
 		CC10000A /* KeyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyView.swift; sourceTree = "<group>"; };
 		CC1000F5 /* TallReturnKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TallReturnKey.swift; sourceTree = "<group>"; };
@@ -1327,7 +1324,6 @@
 				CC100005 /* DeviceContext.swift */,
 				CC100006 /* KeyboardHeightProvider.swift */,
 				CC100007 /* InputContext.swift */,
-				CC100008 /* SystemKeys.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -1978,7 +1974,6 @@
 				CC000005 /* DeviceContext.swift in Sources */,
 				CC000006 /* KeyboardHeightProvider.swift in Sources */,
 				CC000007 /* InputContext.swift in Sources */,
-				CC000008 /* SystemKeys.swift in Sources */,
 				CC000009 /* KeyboardView.swift in Sources */,
 				CC00000A /* KeyView.swift in Sources */,
 				CC0000F5 /* TallReturnKey.swift in Sources */,
@@ -2034,7 +2029,6 @@
 				TF1367000113 /* SwipeTrailView.swift in Sources */,
 				TF1367000114 /* KeyTapSignposter.swift in Sources */,
 				TF1367000115 /* KeySoundPolicy.swift in Sources */,
-				TF1367000116 /* SystemKeys.swift in Sources */,
 				TF1367000117 /* KeyboardLayouts.swift in Sources */,
 				TF1410000001 /* WordBoundaryStaleSuggestionsTests.swift in Sources */,
 				TF1410000101 /* DictusKeyboardBridge.swift in Sources */,
