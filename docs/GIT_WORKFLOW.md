@@ -125,8 +125,8 @@ cannot be read, nothing is tagged, released or merged back. The script cannot re
 merged PR, so do not run it again: it prints the merge commit and the steps to do by hand.
 
 If the merge command itself fails, the script reads the state of the PR: merged, it goes on
-to that check; open or closed, it stops and nothing is tagged; unreadable, it stops, says it
-does not know, and prints what to do in each case.
+to that check; closed, it stops and nothing is tagged; still open after three reads, or
+unreadable, it stops, says that the PR may be merged or not, and prints what to do in each case.
 
 ### App Store Connect (the only manual part)
 

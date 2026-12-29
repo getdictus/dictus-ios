@@ -220,19 +220,22 @@ merge_parents() {
   return 1
 }
 
-# finish_by_hand COMMIT — the commands for what the script does after the merge.
+# finish_by_hand COMMIT — the commands for what the script does after the merge. One chain, and
+# COMMIT in quotes: nothing may run after a tag push that failed, nor with a placeholder left in
+# (without quotes it is a syntax error, and a shell goes on with the next pasted line).
 finish_by_hand() {
   cat >&2 <<EOF
-    git fetch origin && git tag -a $VTAG -m "$VTAG (build $N)" $1 && git push origin $VTAG
-    gh release create $VTAG --title $VTAG --notes "Build $N."
+    git fetch origin && git tag -a $VTAG -m "$VTAG (build $N)" "$1" && git push origin $VTAG &&
+    gh release create $VTAG --verify-tag --title $VTAG --notes "Build $N." &&
     git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
 EOF
 }
 
-# maybe_merged — `gh pr merge` failed and the state of the PR cannot be read: claim neither.
+# maybe_merged — `gh pr merge` failed and the PR did not read as merged, but GitHub can still
+# complete the merge after that, or the state cannot be read: claim neither.
 maybe_merged() {
   cat >&2 <<EOF
-error: gh pr merge failed (above), and GitHub did not say whether $PR_URL is merged.
+error: gh pr merge failed (above). Last read of the state of $PR_URL: ${STATE:-no answer}.
   It may be merged or not. Nothing is tagged, no GitHub Release, main is not merged back into develop.
   Look at the PR first.
   Still open: run scripts/promote-to-appstore.sh $N again, it resumes the PR.
@@ -242,6 +245,17 @@ error: gh pr merge failed (above), and GitHub did not say whether $PR_URL is mer
 EOF
   finish_by_hand "<merge commit>"
   echo "  If not, do not tag. Fix main with a pull request, then cut and promote a new build." >&2
+  exit 1
+}
+
+# closed_unmerged — `gh pr merge` failed and the PR is closed: only an open one is resumed.
+closed_unmerged() {
+  cat >&2 <<EOF
+error: gh pr merge failed (above), and the PR is closed without a merge: $PR_URL
+  Nothing tagged. To try again on the same PR, reopen it first:
+    gh pr reopen $PR_URL && scripts/promote-to-appstore.sh $N
+  Without that, running the script again opens a new PR.
+EOF
   exit 1
 }
 
@@ -325,16 +339,17 @@ scripts/wait-for.sh ci "$RUN" --timeout "$CI_TIMEOUT" || not_merged "CI run $RUN
 required_checks_succeeded || not_merged "a required check of run $RUN is not a success (line above)."
 require_main_unmoved
 if ! gh pr merge "$PR_URL" --merge --admin --delete-branch --match-head-commit "$COMMIT"; then
-  # gh can fail after GitHub merged (lost answer, branch not deleted): ask what happened.
+  # gh can fail after GitHub merged (lost answer, branch not deleted), or before it completes
+  # the merge: ask what happened, and ask again while the PR is open.
   STATE=
   for TRY in 1 2 3; do
     [ "$TRY" = 1 ] || sleep 10
     STATE=$(bounded 30 gh pr view "$PR_URL" --json state --jq .state) || STATE=
-    [ -z "$STATE" ] || break
+    case "$STATE" in MERGED|CLOSED) break ;; esac
   done
   case "$STATE" in
     MERGED) echo "gh pr merge failed (above), but $PR_URL is merged: going on. $RELEASE_BRANCH may be left to delete." >&2 ;;
-    OPEN|CLOSED) not_merged "gh pr merge failed (above), and the PR is $STATE." ;;
+    CLOSED) closed_unmerged ;;
     *) maybe_merged ;;
   esac
 fi
@@ -347,7 +362,7 @@ git checkout main
 git pull origin main --quiet
 git tag -a "$VTAG" -m "$VTAG (build $N)" "$MERGED"   # not main, which may have moved on
 git push origin "$VTAG"
-gh release create "$VTAG" --title "$VTAG" --notes "Build $N. Edit these notes with the user-facing changelog."
+gh release create "$VTAG" --verify-tag --title "$VTAG" --notes "Build $N. Edit these notes with the user-facing changelog."
 
 # --- 5. Back-merge main -> develop (never forget) ---------------------------
 git checkout develop
