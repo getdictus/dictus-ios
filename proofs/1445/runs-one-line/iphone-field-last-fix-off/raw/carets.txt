@@ -1,0 +1,5 @@
+warm #1 | before: 478+0 line=1 col=478 | after: 474+0 line=1 col=474 len=482 | path: 477 476 475 474 
+slant 60L30D #1 | before: 478+0 line=1 col=478 | after: 470+0 line=1 col=470 len=482 | path: 477 476 475 474 473 471 470 
+slant 60L30D #1 | before: 478+0 line=1 col=478 | after: 470+0 line=1 col=470 len=482 | path: 477 476 475 474 473 471 470 
+down 30 #1 | before: 478+0 line=1 col=478 | after: 478+0 line=1 col=478 len=482 | path: 
+down 30 #1 | before: 478+0 line=1 col=478 | after: 478+0 line=1 col=478 len=482 | path: 

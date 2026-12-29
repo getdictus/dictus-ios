@@ -1,0 +1,7 @@
+slant 60L30D #1 | before: 241+0 | after: 336+0 len=482 | path: 240 239 238 237 236 235 234 338 337 336 | moves=30 | pass 1
+slant 60L30D #1 | before: 241+0 | after: 336+0 len=482 | path: 240 239 238 237 236 235 234 338 337 336 | moves=30 | pass 2
+slant 60L30D #1 | before: 241+0 | after: 336+0 len=482 | path: 240 239 238 237 236 235 234 338 337 336 | moves=30 | pass 3
+down 30 #1 | before: 241+0 | after: 345+0 len=482 | path: 345 | moves=30 | pass 1
+down 30 #1 | before: 241+0 | after: 345+0 len=482 | path: 345 | moves=30 | pass 2
+down 30 #1 | before: 241+0 | after: 345+0 len=482 | path: 345 | moves=30 | pass 3
+paces: apple=210 hex=0

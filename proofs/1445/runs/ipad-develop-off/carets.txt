@@ -1,0 +1,31 @@
+slant-down 60L 30D #1 | before: 69+0 line=3 col=13 | after: 61+0 line=3 col=5 len=139 | path: 68 67 66 65 64 63 62 61 
+slant-down 60L 30D #2 | before: 69+0 line=3 col=13 | after: 61+0 line=3 col=5 len=139 | path: 68 67 66 65 64 63 62 61 
+slant-down 60L 30D #3 | before: 69+0 line=3 col=13 | after: 61+0 line=3 col=5 len=139 | path: 68 67 66 65 64 63 62 61 
+slant-down-right 60R 30D #1 | before: 69+0 line=3 col=13 | after: 76+0 line=3 col=20 len=139 | path: 70 71 72 73 74 75 76 
+slant-down-right 60R 30D #2 | before: 69+0 line=3 col=13 | after: 76+0 line=3 col=20 len=139 | path: 70 71 72 73 74 75 76 
+slant-down-right 60R 30D #3 | before: 69+0 line=3 col=13 | after: 76+0 line=3 col=20 len=139 | path: 70 71 72 73 74 75 76 
+slant-up 60L 30U #1 | before: 69+0 line=3 col=13 | after: 5+0 line=1 col=5 len=139 | path: 68 67 38 37 36 35 34 33 27 5 
+slant-up 60L 30U #2 | before: 69+0 line=3 col=13 | after: 5+0 line=1 col=5 len=139 | path: 68 67 38 37 36 35 34 33 27 5 
+slant-up 60L 30U #3 | before: 69+0 line=3 col=13 | after: 5+0 line=1 col=5 len=139 | path: 68 67 38 37 36 35 34 33 27 5 
+straight-down 30 #1 | before: 69+0 line=3 col=13 | after: 97+0 line=4 col=13 len=139 | path: 84 97 
+straight-down 30 #2 | before: 69+0 line=3 col=13 | after: 97+0 line=4 col=13 len=139 | path: 84 97 
+straight-down 30 #3 | before: 69+0 line=3 col=13 | after: 97+0 line=4 col=13 len=139 | path: 84 97 
+straight-up 30 #1 | before: 69+0 line=3 col=13 | after: 41+0 line=2 col=13 len=139 | path: 41 
+straight-up 30 #2 | before: 69+0 line=3 col=13 | after: 41+0 line=2 col=13 len=139 | path: 41 
+straight-up 30 #3 | before: 69+0 line=3 col=13 | after: 41+0 line=2 col=13 len=139 | path: 41 
+left 60 #1 | before: 69+0 line=3 col=13 | after: 61+0 line=3 col=5 len=139 | path: 68 67 66 65 64 63 62 61 
+left 60 #2 | before: 69+0 line=3 col=13 | after: 61+0 line=3 col=5 len=139 | path: 68 67 66 65 64 63 62 61 
+left 60 #3 | before: 69+0 line=3 col=13 | after: 61+0 line=3 col=5 len=139 | path: 68 67 66 65 64 63 62 61 
+right 60 #1 | before: 69+0 line=3 col=13 | after: 76+0 line=3 col=20 len=139 | path: 70 71 72 73 74 75 76 
+right 60 #2 | before: 69+0 line=3 col=13 | after: 76+0 line=3 col=20 len=139 | path: 70 71 72 73 74 75 76 
+right 60 #3 | before: 69+0 line=3 col=13 | after: 76+0 line=3 col=20 len=139 | path: 70 71 72 73 74 75 76 
+drift 80L 8D #1 | before: 69+0 line=3 col=13 | after: 58+0 line=3 col=2 len=139 | path: 68 67 66 65 64 63 62 61 60 59 58 
+drift 80L 8D #2 | before: 69+0 line=3 col=13 | after: 58+0 line=3 col=2 len=139 | path: 68 67 66 65 64 63 62 61 60 59 58 
+drift 80L 8D #3 | before: 69+0 line=3 col=13 | after: 58+0 line=3 col=2 len=139 | path: 68 67 66 65 64 63 62 61 60 59 58 
+drift 80L 12D #1 | before: 69+0 line=3 col=13 | after: 58+0 line=3 col=2 len=139 | path: 68 67 66 65 64 63 62 61 60 59 58 
+drift 80L 12D #2 | before: 69+0 line=3 col=13 | after: 58+0 line=3 col=2 len=139 | path: 68 67 66 65 64 63 62 61 60 59 58 
+drift 80L 12D #3 | before: 69+0 line=3 col=13 | after: 58+0 line=3 col=2 len=139 | path: 68 67 66 65 64 63 62 61 60 59 58 
+drift 80L 20D #1 | before: 69+0 line=3 col=13 | after: 58+0 line=3 col=2 len=139 | path: 68 67 66 65 64 63 62 61 60 59 58 
+drift 80L 20D #2 | before: 69+0 line=3 col=13 | after: 58+0 line=3 col=2 len=139 | path: 68 67 66 65 64 63 62 61 60 59 58 
+drift 80L 20D #3 | before: 69+0 line=3 col=13 | after: 58+0 line=3 col=2 len=139 | path: 68 67 66 65 64 63 62 61 60 59 58 
+moves: apple=0 hex=900

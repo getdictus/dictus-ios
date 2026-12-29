@@ -1,0 +1,4 @@
+slant-down 60L 30D #1 | before: 69+0 line=3 col=13 | after: 89+0 line=4 col=5 len=139 | path: 68 67 66 65 64 84 92 91 90 89 
+slant-down 60L 30D #2 | before: 69+0 line=3 col=13 | after: 89+0 line=4 col=5 len=139 | path: 68 67 66 65 64 84 92 91 90 89 
+slant-down 60L 30D #3 | before: 69+0 line=3 col=13 | after: 89+0 line=4 col=5 len=139 | path: 68 67 66 65 64 84 91 90 89 
+moves: apple=0 hex=90

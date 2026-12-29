@@ -1,0 +1,4 @@
+22:39  up 38 days,  7:40, 3 users, load averages: 33.23 42.26 35.89
+slant 60L30D #1 | before: 69+0 line=3 col=13 | after: 61+0 line=3 col=5 len=139 | path: 68 67 66 65 64 63 62 61 | moves=30 | pass 1
+down 30 #1 | before: 69+0 line=3 col=13 | after: 97+0 line=4 col=13 len=139 | path: 84 97 | moves=30 | pass 1
+paces: apple=0 hex=90

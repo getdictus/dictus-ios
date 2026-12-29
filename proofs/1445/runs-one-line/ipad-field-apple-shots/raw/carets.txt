@@ -1,0 +1,3 @@
+down 30 captured 1 #1 | before: 241+0 line=1 col=241 | after: 241+0 line=1 col=241 len=482 | path: 
+down 30 captured 2 #1 | before: 241+0 line=1 col=241 | after: 241+0 line=1 col=241 len=482 | path: 
+down 30 captured 3 #1 | before: 241+0 line=1 col=241 | after: 241+0 line=1 col=241 len=482 | path: 

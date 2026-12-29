@@ -1,0 +1,16 @@
+slant-down 60L 30D #1 | before: 69+0 line=3 col=13 | after: 88+0 line=4 col=4 len=139 | path: 68 67 66 65 64 84 91 90 89 88 
+slant-down 60L 30D #2 | before: 69+0 line=3 col=13 | after: 88+0 line=4 col=4 len=139 | path: 68 67 66 65 64 84 91 90 89 88 
+slant-down 60L 30D #3 | before: 69+0 line=3 col=13 | after: 89+0 line=4 col=5 len=139 | path: 68 67 66 65 64 84 91 90 89 
+straight-down 30 #1 | before: 69+0 line=3 col=13 | after: 97+0 line=4 col=13 len=139 | path: 84 97 
+straight-down 30 #2 | before: 69+0 line=3 col=13 | after: 97+0 line=4 col=13 len=139 | path: 84 97 
+straight-down 30 #3 | before: 69+0 line=3 col=13 | after: 97+0 line=4 col=13 len=139 | path: 84 97 
+straight-up 30 #1 | before: 69+0 line=3 col=13 | after: 41+0 line=2 col=13 len=139 | path: 41 
+straight-up 30 #2 | before: 69+0 line=3 col=13 | after: 41+0 line=2 col=13 len=139 | path: 41 
+straight-up 30 #3 | before: 69+0 line=3 col=13 | after: 41+0 line=2 col=13 len=139 | path: 41 
+left 60 #1 | before: 69+0 line=3 col=13 | after: 61+0 line=3 col=5 len=139 | path: 68 67 66 65 64 63 62 61 
+left 60 #2 | before: 69+0 line=3 col=13 | after: 61+0 line=3 col=5 len=139 | path: 68 67 66 65 64 63 62 61 
+left 60 #3 | before: 69+0 line=3 col=13 | after: 61+0 line=3 col=5 len=139 | path: 68 67 66 65 64 63 62 61 
+drift 80L 12D #1 | before: 69+0 line=3 col=13 | after: 57+0 line=3 col=1 len=139 | path: 68 67 66 65 64 63 62 61 60 59 58 57 
+drift 80L 12D #2 | before: 69+0 line=3 col=13 | after: 57+0 line=3 col=1 len=139 | path: 68 67 66 65 64 63 62 61 60 59 58 57 
+drift 80L 12D #3 | before: 69+0 line=3 col=13 | after: 57+0 line=3 col=1 len=139 | path: 68 67 66 65 64 63 62 61 60 59 58 57 
+moves: apple=450 hex=0

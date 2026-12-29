@@ -1,0 +1,8 @@
+22:34  up 38 days,  7:35, 3 users, load averages: 25.75 28.03 28.83
+slant 60L30D | before 231 | after 400 | length 463 | moves=30 | pass 1
+slant 60L30D | before 231 | after 400 | length 463 | moves=30 | pass 2
+slant 60L30D | before 231 | after 400 | length 463 | moves=30 | pass 3
+down 30 | before 231 | after 320 | length 463 | moves=30 | pass 1
+down 30 | before 231 | after 320 | length 463 | moves=30 | pass 2
+down 30 | before 231 | after 320 | length 463 | moves=30 | pass 3
+paces: apple=0 hex=210

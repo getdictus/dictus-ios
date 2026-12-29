@@ -1,0 +1,6 @@
+22:47  up 38 days,  7:48, 3 users, load averages: 37.96 43.84 40.42
+slant 60L30D #1 | before: 478+0 line=1 col=478 | after: 469+0 line=1 col=469 len=482 | path: 477 476 475 474 473 472 471 470 469 | moves=30 | pass 1
+slant 60L30D #1 | before: 478+0 line=1 col=478 | after: 469+0 line=1 col=469 len=482 | path: 477 476 475 474 473 472 471 470 469 | moves=30 | pass 2
+down 30 #1 | before: 478+0 line=1 col=478 | after: 478+0 line=1 col=478 len=482 | path: | moves=30 | pass 1
+down 30 #1 | before: 478+0 line=1 col=478 | after: 478+0 line=1 col=478 len=482 | path: | moves=30 | pass 2
+paces: apple=150 hex=0

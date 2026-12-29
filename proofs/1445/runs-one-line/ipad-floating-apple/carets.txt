@@ -1,0 +1,1 @@
+slant 60L30D #1 | before: 69+0 line=3 col=13 | after: 90+0 line=4 col=6 len=139 | path: 68 67 66 94 93 92 91 90 89 90 

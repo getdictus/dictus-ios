@@ -1,0 +1,9 @@
+slant-down 60L 30D #1 | before: 69+0 line=3 col=13 | after: 89+0 line=4 col=5 len=139 | path: 68 67 66 94 93 92 91 90 89 
+slant-down 60L 30D #2 | before: 69+0 line=3 col=13 | after: 89+0 line=4 col=5 len=139 | path: 68 67 66 94 93 92 91 90 89 
+slant-down 60L 30D #3 | before: 69+0 line=3 col=13 | after: 89+0 line=4 col=5 len=139 | path: 68 67 66 94 93 92 91 90 89 
+straight-down 30 #1 | before: 69+0 line=3 col=13 | after: 97+0 line=4 col=13 len=139 | path: 97 
+straight-down 30 #2 | before: 69+0 line=3 col=13 | after: 97+0 line=4 col=13 len=139 | path: 97 
+straight-down 30 #3 | before: 69+0 line=3 col=13 | after: 97+0 line=4 col=13 len=139 | path: 97 
+left 60 #1 | before: 69+0 line=3 col=13 | after: 63+0 line=3 col=7 len=139 | path: 68 67 66 65 64 63 62 61 63 
+left 60 #2 | before: 69+0 line=3 col=13 | after: 63+0 line=3 col=7 len=139 | path: 68 67 66 65 64 63 62 61 63 
+left 60 #3 | before: 69+0 line=3 col=13 | after: 63+0 line=3 col=7 len=139 | path: 68 67 66 65 64 63 62 61 63 

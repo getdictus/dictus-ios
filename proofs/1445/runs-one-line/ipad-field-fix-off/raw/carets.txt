@@ -1,0 +1,6 @@
+slant 60L30D #1 | before: 241+0 line=1 col=241 | after: 442+0 line=1 col=442 len=482 | path: 240 239 238 342 341 340 339 338 337 443 442 
+slant 60L30D #1 | before: 241+0 line=1 col=241 | after: 442+0 line=1 col=442 len=482 | path: 240 239 238 342 341 340 339 338 337 443 442 
+slant 60L30D #1 | before: 241+0 line=1 col=241 | after: 442+0 line=1 col=442 len=482 | path: 240 239 238 342 341 340 339 338 337 443 442 
+down 30 #1 | before: 241+0 line=1 col=241 | after: 345+0 line=1 col=345 len=482 | path: 345 
+down 30 #1 | before: 241+0 line=1 col=241 | after: 345+0 line=1 col=345 len=482 | path: 345 
+down 30 #1 | before: 241+0 line=1 col=241 | after: 345+0 line=1 col=345 len=482 | path: 345 

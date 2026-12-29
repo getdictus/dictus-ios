@@ -1,0 +1,7 @@
+22:37  up 38 days,  7:38, 3 users, load averages: 76.33 48.58 36.98
+slant 60L30D | before 231 | after 224 | length 463 | moves=- | pass 1
+slant 60L30D | before 231 | after 222 | length 463 | moves=- | pass 2
+slant 60L30D | before 231 | after 223 | length 463 | moves=- | pass 3
+down 30 | before 231 | after 231 | length 463 | moves=- | pass 1
+down 30 | before 231 | after 231 | length 463 | moves=- | pass 2
+down 30 | before 231 | after 231 | length 463 | moves=- | pass 3

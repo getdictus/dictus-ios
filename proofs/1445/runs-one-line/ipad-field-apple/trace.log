@@ -1,0 +1,3 @@
+getpwuid_r did not find a match for uid 501
+Filtering the log data using "subsystem == "com.pivi.dictus" AND category == "trackpad""
+Child process terminated with signal 15: Terminated
