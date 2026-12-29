@@ -25,3 +25,16 @@ The notes `1321429E` (failed) and `8EA7CC8B` (waiting) were really shared from F
 | `simulator-after-locked-audio.txt`, `fail-*.png` | An audio locked with `chflags uchg`: the alert in French and English, the row that stays, and the second clear that finishes |
 | `simulator-after-orphan-audio.txt` | An audio without its sidecar: the row becomes available about a minute later with Settings left open |
 | `keyboard-1` to `keyboard-4` | The ☰ and its reader before the clear, then after it: no halo, no note |
+
+## After the review of `7aa93dc54`
+
+Fix: `e5db2d062`. The tests were written first, on the old behaviour (`685923cfb`).
+
+| File | What it shows |
+|---|---|
+| `review-red-core.txt`, `review-red-app.txt` | Before: 61 tests in 3 DictusCore classes, 9 red; 61 tests in 4 app classes, 2 red |
+| `review-green-core.txt`, `review-green-app.txt` | After: the whole DictusCore suite, 5640 tests, 0 failures, 9 skipped (same "passed" line left out as above); the same 4 app classes, 61 tests, 0 failures |
+| `review-mutation-core.txt` | The mark of a half-cleared share deleted at once instead of kept: 2 tests go red, a second tap would say "all deleted" with the audio still there |
+| `review-reader-before.png` / `.txt`, `review-reader-after.png` / `.txt` | iPad Air 11" (M4), iOS 26.5, the reader on screen. Left: open. Middle: after the clear. Right: a new note arrives. Before, the deleted text stays. After, the reader closes, then the halo comes back for the new note |
+
+The clear of these iPad images was played from outside Dictus by a script (files removed, clear number moved, signal sent): touching Dictus beside another app takes the keyboard away from that app, which closes the reader. The notes are injected text.

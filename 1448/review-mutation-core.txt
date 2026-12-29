@@ -1,0 +1,102 @@
+diff --git a/DictusCore/Sources/DictusCore/VoiceNotes/VoiceNoteInbox.swift b/DictusCore/Sources/DictusCore/VoiceNotes/VoiceNoteInbox.swift
+--- a/DictusCore/Sources/DictusCore/VoiceNotes/VoiceNoteInbox.swift
++++ b/DictusCore/Sources/DictusCore/VoiceNotes/VoiceNoteInbox.swift
+@@ -151,7 +151,7 @@ public enum VoiceNoteInbox {
+         let marks = sidecars.map(markCleared)
+         let left = Set(others.filter { FileManager.default.removeChecked($0) == .failed }.map(noteName))
+         let marksLeft = marks.filter {
+-            left.contains(noteName($0)) || FileManager.default.removeChecked($0) == .failed
++            FileManager.default.removeChecked($0) == .failed
+         }
+         return left.isEmpty && marksLeft.isEmpty
+     }
+Test Suite 'Selected tests' started at 2026-12-29 20:56:02.010.
+Test Suite 'DictusCoreTests.xctest' started at 2026-12-29 20:56:02.011.
+Test Suite 'ClearHistoryVoiceNoteTests' started at 2026-12-29 20:56:02.011.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testAKeyboardFolderThatStaysIsReportedAndClearedAgain]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testAKeyboardFolderThatStaysIsReportedAndClearedAgain]' passed (0.083 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testAnAudioFolderThatStaysIsReportedAndClearedAgain]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testAnAudioFolderThatStaysIsReportedAndClearedAgain]' passed (0.058 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testAnInboxThatStaysIsReportedAndClearedAgain]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testAnInboxThatStaysIsReportedAndClearedAgain]' passed (0.054 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testANoteBeingSharedDuringAnIngestIsKept]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testANoteBeingSharedDuringAnIngestIsKept]' passed (0.004 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testANoteBeingSharedDuringTheClearIsKept]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testANoteBeingSharedDuringTheClearIsKept]' passed (0.011 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testANoteSharedAfterTheClearIsTranscribedAsUsual]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testANoteSharedAfterTheClearIsTranscribedAsUsual]' passed (0.041 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testAPartlyClearedShareGoesAfterAnHour]' started.
+./DictusCore/Tests/DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:312: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAPartlyClearedShareGoesAfterAnHour] : XCTAssertEqual failed: ("[]") is not equal to ("[DictusCore.ClearHistory.Place.inbox]") - said to be all deleted with the audio still there
+./DictusCore/Tests/DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:313: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAPartlyClearedShareGoesAfterAnHour] : XCTAssertTrue failed
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testAPartlyClearedShareGoesAfterAnHour]' failed (0.664 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testAPartlyClearedShareIsNotTranscribedAtTheNextLaunch]' started.
+./DictusCore/Tests/DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:312: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAPartlyClearedShareIsNotTranscribedAtTheNextLaunch] : XCTAssertEqual failed: ("[]") is not equal to ("[DictusCore.ClearHistory.Place.inbox]") - said to be all deleted with the audio still there
+./DictusCore/Tests/DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:313: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAPartlyClearedShareIsNotTranscribedAtTheNextLaunch] : XCTAssertTrue failed
+./DictusCore/Tests/DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:326: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAPartlyClearedShareIsNotTranscribedAtTheNextLaunch] : XCTAssertTrue failed
+./DictusCore/Tests/DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:328: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAPartlyClearedShareIsNotTranscribedAtTheNextLaunch] : XCTAssertEqual failed: ("["Inbox"]") is not equal to ("[]") - second clear: on disk after the clear
+./DictusCore/Tests/DictusCoreTests/VoiceNotes/ClearHistoryVoiceNoteTests.swift:328: error: -[DictusCoreTests.ClearHistoryVoiceNoteTests testAPartlyClearedShareIsNotTranscribedAtTheNextLaunch] : XCTAssertEqual failed: ("["Inbox"]") is not equal to ("[]") - second clear: on disk after a relaunch
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testAPartlyClearedShareIsNotTranscribedAtTheNextLaunch]' failed (0.012 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testAQueueThatCannotBeReadKeepsTheRowAvailableAndIsCleared]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testAQueueThatCannotBeReadKeepsTheRowAvailableAndIsCleared]' passed (0.006 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testAQueueThatCannotBeWrittenKeepsEverythingAndTheRow]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testAQueueThatCannotBeWrittenKeepsEverythingAndTheRow]' passed (0.036 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testAShareThatNeverEndsCanBeClearedAMinuteLater]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testAShareThatNeverEndsCanBeClearedAMinuteLater]' passed (0.008 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testClearDeletesAFailedNoteWithHistoryOff]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testClearDeletesAFailedNoteWithHistoryOff]' passed (0.009 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testClearDeletesAFailedNoteWithHistoryOn]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testClearDeletesAFailedNoteWithHistoryOn]' passed (0.010 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testClearDeletesAFinishedNoteWithHistoryOff]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testClearDeletesAFinishedNoteWithHistoryOff]' passed (0.014 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testClearDeletesAFinishedNoteWithHistoryOn]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testClearDeletesAFinishedNoteWithHistoryOn]' passed (0.015 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testClearDeletesANoteInTheInboxWithHistoryOff]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testClearDeletesANoteInTheInboxWithHistoryOff]' passed (0.007 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testClearDeletesANoteInTheInboxWithHistoryOn]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testClearDeletesANoteInTheInboxWithHistoryOn]' passed (0.007 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testClearDeletesAWaitingNoteWithHistoryOff]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testClearDeletesAWaitingNoteWithHistoryOff]' passed (0.009 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testClearDeletesAWaitingNoteWithHistoryOn]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testClearDeletesAWaitingNoteWithHistoryOn]' passed (0.009 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testDeletingOneRecordLeavesTheOtherNotes]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testDeletingOneRecordLeavesTheOtherNotes]' passed (0.025 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testItIsNotTranscribedAgainAtTheNextLaunchWithHistoryOff]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testItIsNotTranscribedAgainAtTheNextLaunchWithHistoryOff]' passed (0.008 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testItIsNotTranscribedAgainAtTheNextLaunchWithHistoryOn]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testItIsNotTranscribedAgainAtTheNextLaunchWithHistoryOn]' passed (0.008 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testItsFailureIsNotKeptWithHistoryOff]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testItsFailureIsNotKeptWithHistoryOff]' passed (0.008 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testItsFailureIsNotKeptWithHistoryOn]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testItsFailureIsNotKeptWithHistoryOn]' passed (0.009 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testItsSmartModeResultIsNotKeptWithHistoryOff]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testItsSmartModeResultIsNotKeptWithHistoryOff]' passed (0.014 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testItsSmartModeResultIsNotKeptWithHistoryOn]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testItsSmartModeResultIsNotKeptWithHistoryOn]' passed (0.015 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testItsTranscriptIsNotSavedWithHistoryOff]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testItsTranscriptIsNotSavedWithHistoryOff]' passed (0.009 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testItsTranscriptIsNotSavedWithHistoryOn]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testItsTranscriptIsNotSavedWithHistoryOn]' passed (0.009 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testTheKeyboardWritesNothingForANoteTheClearTook]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testTheKeyboardWritesNothingForANoteTheClearTook]' passed (0.013 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testTheRowIsAvailableForAFailedNoteWithHistoryOff]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testTheRowIsAvailableForAFailedNoteWithHistoryOff]' passed (0.005 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testTheRowIsAvailableForAFailedNoteWithHistoryOn]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testTheRowIsAvailableForAFailedNoteWithHistoryOn]' passed (0.005 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testTheRowIsAvailableForAFinishedNoteWithHistoryOff]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testTheRowIsAvailableForAFinishedNoteWithHistoryOff]' passed (0.007 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testTheRowIsAvailableForAFinishedNoteWithHistoryOn]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testTheRowIsAvailableForAFinishedNoteWithHistoryOn]' passed (0.009 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testTheRowIsAvailableForANoteInTheInboxWithHistoryOff]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testTheRowIsAvailableForANoteInTheInboxWithHistoryOff]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testTheRowIsAvailableForANoteInTheInboxWithHistoryOn]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testTheRowIsAvailableForANoteInTheInboxWithHistoryOn]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testTheRowIsAvailableForAWaitingNoteWithHistoryOff]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testTheRowIsAvailableForAWaitingNoteWithHistoryOff]' passed (0.004 seconds).
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testTheRowIsAvailableForAWaitingNoteWithHistoryOn]' started.
+Test Case '-[DictusCoreTests.ClearHistoryVoiceNoteTests testTheRowIsAvailableForAWaitingNoteWithHistoryOn]' passed (0.004 seconds).
+Test Suite 'ClearHistoryVoiceNoteTests' failed at 2026-12-29 20:56:03.228.
+	 Executed 37 tests, with 7 failures (0 unexpected) in 1.214 (1.217) seconds
+Test Suite 'DictusCoreTests.xctest' failed at 2026-12-29 20:56:03.229.
+	 Executed 37 tests, with 7 failures (0 unexpected) in 1.214 (1.217) seconds
+Test Suite 'Selected tests' failed at 2026-12-29 20:56:03.229.
+	 Executed 37 tests, with 7 failures (0 unexpected) in 1.214 (1.219) seconds

@@ -1,0 +1,6 @@
+[2026-12-29T19:56:52Z] DEBUG   [keyboard] <KBD> KeyboardVoiceNotes instanceID=13B62E0E action=pageShown details=id=E95D7A0B used=true receipt=true
+[2026-12-29T19:56:52Z] DEBUG   [keyboard] <KBD> KeyboardVoiceNotes instanceID=13B62E0E action=readerOpened details=source=menuTap pages=1 ids=E95D7A0B
+[2026-12-29T19:56:56Z] DEBUG   [keyboard] <KBD> KeyboardVoiceNotes instanceID=13B62E0E action=waitingChanged details=reason=signal from=1 to=0 ids=
+[2026-12-29T19:56:56Z] DEBUG   [keyboard] <KBD> KeyboardVoiceNotes instanceID=13B62E0E action=readerClosed details=reason=historyCleared waiting=0
+[2026-12-29T19:56:59Z] DEBUG   [keyboard] <KBD> KeyboardVoiceNotes instanceID=13B62E0E action=waitingChanged details=reason=signal from=0 to=1 ids=810D9D0B
+[2026-12-29T19:56:59Z] DEBUG   [keyboard] <KBD> KeyboardVoiceNotes instanceID=13B62E0E action=arrived details=count=1 ids=810D9D0B visible=true readerOpen=false
