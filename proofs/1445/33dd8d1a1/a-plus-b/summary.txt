@@ -1,0 +1,36 @@
+268800 drags in the wide grid, x 2 switches
+== bb87eba0
+   ('steep at the end', 'a stop over 100 ms') 46080 {'slope so far UNDER 21.8': 11598, 'slope so far 21.8 or more': 1268}
+   ('steep at the end', 'no stop over 100 ms') 316800 {'slope so far UNDER 21.8': 91023, 'slope so far 21.8 or more': 18421}
+   ('steep at the start', 'a stop over 100 ms') 15360 {'slope so far 21.8 or more': 3214, 'slope so far UNDER 21.8': 10}
+   ('steep at the start', 'no stop over 100 ms') 105600 {'slope so far 21.8 or more': 34490, 'slope so far UNDER 21.8': 64}
+   ('straight', 'a stop over 100 ms') 6720 {'slope so far UNDER 21.8': 252, 'slope so far 21.8 or more': 160}
+   ('straight', 'no stop over 100 ms') 47040 {'slope so far UNDER 21.8': 2014, 'slope so far 21.8 or more': 2232}
+   lowest ('straight', 'no stop over 100 ms', 'slope so far UNDER 21.8') (21.0, 'off', ['straight', '8', '8', '21.0', '1.00', '4,21.00|3,0.00', 'l40 step5 side-1 ph0.7 gap0 d1=40.0,15.4'], ['3', '0.00'])
+   lowest ('straight', 'a stop over 100 ms', 'slope so far UNDER 21.8') (21.0, 'off', ['straight', 'mixed100', '102', '21.0', '1.00', '4,21.00|4,21.00', 'l60 step5 side-1 ph0.0 gap0 d1=60.0,23.0'], ['3', '0.00'])
+   lowest ('steep at the end', 'no stop over 100 ms', 'slope so far UNDER 21.8') (8.32, 'off', ['steep at the end', '8', '52', '14.0', '0.00', '5,8.32|5,8.32', 'l120 step5 side-1 ph0.0 gap52 d1=84.0,3.0'], ['3', '0.00'])
+   lowest ('steep at the end', 'a stop over 100 ms', 'slope so far UNDER 21.8') (9.16, 'on', ['steep at the end', 'mixed100', '102', '14.0', '0.00', '4,14.00|5,9.16', 'l120 step13 side-1 ph0.0 gap0 d1=84.0,3.0'], ['3', '0.00'])
+   lowest ('steep at the start', 'no stop over 100 ms', 'slope so far UNDER 21.8') (21.4, 'off', ['steep at the start', '8', '8', '14.0', '1.00', '4,21.40|3,0.00', 'l80 step2 side-1 ph0.7 gap0 d1=48.0,18.8'], ['3', '0.00'])
+   lowest ('steep at the start', 'a stop over 100 ms', 'slope so far UNDER 21.8') (21.4, 'off', ['steep at the start', 'mixed100', '102', '14.0', '0.50', '4,21.40|4,21.40', 'l120 step5 side-1 ph0.7 gap0 d1=72.0,28.2'], ['3', '0.00'])
+== literal
+   ('steep at the end', 'a stop over 100 ms') 46080 {'slope so far UNDER 21.8': 13425, 'slope so far 21.8 or more': 2125}
+   ('steep at the end', 'no stop over 100 ms') 316800 {}
+   ('steep at the start', 'a stop over 100 ms') 15360 {'slope so far 21.8 or more': 3774}
+   ('steep at the start', 'no stop over 100 ms') 105600 {'slope so far 21.8 or more': 49556}
+   ('straight', 'a stop over 100 ms') 6720 {}
+   ('straight', 'no stop over 100 ms') 47040 {}
+   lowest ('steep at the end', 'a stop over 100 ms', 'slope so far UNDER 21.8') (9.16, 'off', ['steep at the end', 'mixed100', '102', '14.0', '0.00', '5,9.16|5,9.16', 'l120 step13 side-1 ph0.0 gap0 d1=84.0,3.0'], ['3', '0.00'])
+   lowest ('steep at the start', 'no stop over 100 ms', 'slope so far 21.8 or more') (23.05, 'off', ['steep at the start', '8', '8', '21.0', '1.00', '4,23.05|5,35.14', 'l60 step13 side-1 ph0.7 gap0 d1=18.0,12.7'], ['3', '0.00'])
+   lowest ('steep at the start', 'a stop over 100 ms', 'slope so far 21.8 or more') (24.57, 'off', ['steep at the start', 'mixed100', '102', '14.0', '0.00', '4,24.57|3,0.00', 'l120 step13 side-1 ph0.0 gap0 d1=36.0,16.5'], ['3', '0.00'])
+   lowest ('steep at the end', 'a stop over 100 ms', 'slope so far 21.8 or more') (21.9, 'off', ['steep at the end', 'mixed100', '102', '21.9', '0.00', '4,21.90|4,21.90', 'l60 step13 side-1 ph0.0 gap0 d1=24.0,1.4'], ['3', '0.00'])
+== head
+   ('steep at the end', 'a stop over 100 ms') 46080 {'slope so far UNDER 21.8': 13668, 'slope so far 21.8 or more': 2125}
+   ('steep at the end', 'no stop over 100 ms') 316800 {}
+   ('steep at the start', 'a stop over 100 ms') 15360 {'slope so far 21.8 or more': 3842}
+   ('steep at the start', 'no stop over 100 ms') 105600 {'slope so far 21.8 or more': 58466}
+   ('straight', 'a stop over 100 ms') 6720 {}
+   ('straight', 'no stop over 100 ms') 47040 {}
+   lowest ('steep at the end', 'a stop over 100 ms', 'slope so far UNDER 21.8') (9.16, 'off', ['steep at the end', 'mixed100', '102', '14.0', '0.00', '5,9.16|5,9.16', 'l120 step13 side-1 ph0.0 gap0 d1=84.0,3.0'], ['3', '0.00'])
+   lowest ('steep at the start', 'no stop over 100 ms', 'slope so far 21.8 or more') (22.44, 'on', ['steep at the start', 'mixed50', '52', '21.0', '1.00', '3,0.00|4,22.44', 'l60 step5 side1 ph0.7 gap0 d1=18.0,12.7'], ['3', '0.00'])
+   lowest ('steep at the start', 'a stop over 100 ms', 'slope so far 21.8 or more') (24.57, 'off', ['steep at the start', 'mixed100', '102', '14.0', '0.00', '4,24.57|3,0.00', 'l120 step13 side-1 ph0.0 gap0 d1=36.0,16.5'], ['3', '0.00'])
+   lowest ('steep at the end', 'a stop over 100 ms', 'slope so far 21.8 or more') (21.9, 'off', ['steep at the end', 'mixed100', '102', '21.9', '0.00', '4,21.90|4,21.90', 'l60 step13 side-1 ph0.0 gap0 d1=24.0,1.4'], ['3', '0.00'])

@@ -1,0 +1,4 @@
+back-quick #1 | before: 69+0 line=3 col=13 | after: 63+0 line=3 col=7 len=139 | moves=6 | path: 64 60 57 56 60 63 
+rest-slant #1 | before: 69+0 line=3 col=13 | after: 56+0 line=3 col=0 len=139 | moves=50 | path: 68 67 66 65 64 63 62 61 60 59 58 57 56 
+back-short #1 | before: 69+0 line=3 col=13 | after: 84+0 line=4 col=0 len=139 | moves=5 | path: 65 61 56 84 
+moves: apple=91 hex=0

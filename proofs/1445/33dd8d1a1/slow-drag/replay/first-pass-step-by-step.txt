@@ -1,0 +1,53 @@
+  switch off
+    t=835.1 move (-13.00, 5.00) dt=835.1 -> point y=35.45, caret 3:12
+    t=887.0 move (-13.00, 5.00) dt=51.9 -> point y=41.64, caret 3:9
+    t=939.5 move (-13.00, 5.00) dt=52.5 -> point y=68.11, caret 3:7
+    t=988.0 move (-13.00, 5.50) dt=48.5 -> point y=75.05, caret 3:5
+    t=1041.0 move (3.00, 1.00) dt=53.0 -> point y=76.07, caret 3:6
+  switch on
+    t=835.1 move (-13.00, 5.00) dt=835.1 -> point y=32.95, caret 3:9
+    t=887.0 move (-13.00, 5.00) dt=51.9 -> point y=55.75, caret 3:5
+    t=939.5 move (-13.00, 5.00) dt=52.5 -> point y=58.25, caret 3:0
+    t=988.0 move (-13.00, 5.50) dt=48.5 -> point y=61.00, caret 3:0
+    t=1041.0 move (3.00, 1.00) dt=53.0 -> point y=61.50, caret 3:0
+off=3:6 [stays] ; on=3:0 [stays]
+  switch off
+    t=835.1 move (-13.00, 5.00) dt=835.1 -> point y=35.45, caret 3:12
+    t=887.0 move (-13.00, 5.00) dt=51.9 -> point y=41.64, caret 3:9
+    t=939.5 move (-13.00, 5.00) dt=52.5 -> point y=68.11, caret 3:7
+    t=988.0 move (-13.00, 5.50) dt=48.5 -> point y=75.05, caret 4:0
+    t=1041.0 move (3.00, 1.00) dt=53.0 -> point y=76.07, caret 4:6
+  switch on
+    t=835.1 move (-13.00, 5.00) dt=835.1 -> point y=32.95, caret 3:9
+    t=887.0 move (-13.00, 5.00) dt=51.9 -> point y=55.75, caret 3:5
+    t=939.5 move (-13.00, 5.00) dt=52.5 -> point y=58.25, caret 3:0
+    t=988.0 move (-13.00, 5.50) dt=48.5 -> point y=61.00, caret 4:0
+    t=1041.0 move (3.00, 1.00) dt=53.0 -> point y=61.50, caret 4:0
+off=4:6 [slant rule past the known text, at 988 ms, point -7.21 pt above the edge before the move, moved 6.94 down] ; on=4:0 [slant rule past the known text, at 988 ms, point 2.65 pt above the edge before the move, moved 2.75 down]
+KNOWN
+  switch off
+    t=835.1 move (-13.00, 5.00) dt=835.1 -> point y=35.45, caret 3:12
+    t=887.0 move (-13.00, 5.00) dt=51.9 -> point y=41.64, caret 4:9
+    t=939.5 move (-13.00, 5.00) dt=52.5 -> point y=47.81, caret 4:7
+    t=988.0 move (-13.00, 5.50) dt=48.5 -> point y=54.75, caret 4:5
+    t=1041.0 move (3.00, 1.00) dt=53.0 -> point y=55.77, caret 4:6
+  switch on
+    t=835.1 move (-13.00, 5.00) dt=835.1 -> point y=32.95, caret 3:9
+    t=887.0 move (-13.00, 5.00) dt=51.9 -> point y=55.75, caret 3:5
+    t=939.5 move (-13.00, 5.00) dt=52.5 -> point y=58.25, caret 3:0
+    t=988.0 move (-13.00, 5.50) dt=48.5 -> point y=61.00, caret 4:0
+    t=1041.0 move (3.00, 1.00) dt=53.0 -> point y=61.50, caret 4:0
+off=4:6 [edge of a known row, at 887 ms, point 5.15 pt above the edge before the move, moved 6.19 down] ; on=4:0 [edge of a known row, at 988 ms, point 2.65 pt above the edge before the move, moved 2.75 down]
+  switch off
+    t=835.1 move (-13.00, 5.00) dt=835.1 -> point y=35.45, caret 3:12
+    t=887.0 move (-13.00, 5.00) dt=51.9 -> point y=41.64, caret 4:9
+    t=939.5 move (-13.00, 5.00) dt=52.5 -> point y=47.81, caret 4:7
+    t=988.0 move (-13.00, 5.50) dt=48.5 -> point y=54.75, caret 4:5
+    t=1041.0 move (3.00, 1.00) dt=53.0 -> point y=55.77, caret 4:6
+  switch on
+    t=835.1 move (-13.00, 5.00) dt=835.1 -> point y=32.95, caret 3:9
+    t=887.0 move (-13.00, 5.00) dt=51.9 -> point y=55.75, caret 3:5
+    t=939.5 move (-13.00, 5.00) dt=52.5 -> point y=58.25, caret 3:0
+    t=988.0 move (-13.00, 5.50) dt=48.5 -> point y=61.00, caret 4:0
+    t=1041.0 move (3.00, 1.00) dt=53.0 -> point y=61.50, caret 4:0
+off=4:6 [edge of a known row, at 887 ms, point 5.15 pt above the edge before the move, moved 6.19 down] ; on=4:0 [edge of a known row, at 988 ms, point 2.65 pt above the edge before the move, moved 2.75 down]

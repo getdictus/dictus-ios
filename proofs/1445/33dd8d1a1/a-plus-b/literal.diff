@@ -1,0 +1,12 @@
+106c106
+<         dy > 0 && dy * 5 >= abs(dx) * 2
+---
+>         (dy - 1) * 5 >= (abs(dx) + 1) * 2
+113c113
+<         let resumed = path.indices.dropFirst().last { path[$0].time - path[$0 - 1].time > restGap }
+---
+>         let resumed = path.indices.dropFirst().last { path[$0].time - path[$0 - 1].time > 0.1 }
+598c598
+<             if time - last.time > TrackpadCursor.restGap, hasMoved {
+---
+>             if time - last.time > 0.1, hasMoved {

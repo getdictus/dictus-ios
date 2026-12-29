@@ -1,0 +1,14 @@
+touch -x 378.000 -y 1102.000 --down
+sleep 0.8
+touch -x 374.000 -y 1102.000 --down
+touch -x 370.000 -y 1102.000 --down
+touch -x 366.000 -y 1102.000 --down
+touch -x 362.000 -y 1102.000 --down
+touch -x 358.000 -y 1102.000 --down
+touch -x 354.000 -y 1102.000 --down
+touch -x 350.000 -y 1102.000 --down
+touch -x 346.000 -y 1102.000 --down
+touch -x 342.000 -y 1102.000 --down
+touch -x 338.000 -y 1102.000 --down
+sleep 0.4
+draw 338.000,1102.000 278.000,1132.000 --duration 0.5000

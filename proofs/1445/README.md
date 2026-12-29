@@ -70,3 +70,26 @@ mistake (10.000000000000002 pt down in place of 10), corrected to 9.9 pt before 
 Head `83660c92d`. `1-red-on-7fc5c5c68.log`: the new test on the code before this correction (2 failures, at Apple's pace). `2-whole-suite.log`: the
 whole suite on the head (5,557 tests, 0 failures, 9 skipped; the sweep: 0 of 5,400 drags off develop's line). `3-slant-after-a-rest.txt`: the
 review's second example, where the caret ends (line:column); kept as it is, see the description's limits. No app build and no simulator measurement on this head.
+
+## The slow drag (`33dd8d1a1/`)
+
+Head `33dd8d1a1`, develop `489c14844`.
+
+- `slow-drag/`: 52 pt left with 20.28 down in 4 moves, then 3 pt back with 1.17 down (about 21°), iPad mini simulator, iOS 27.2, on develop and on
+  `bb87eba07`, the commit before the correction. `first-pass-kept-as-is` is the first run, where the line changed: its touches came later than asked, and
+  it is kept because a real finger can do the same. `setup-bunched-touches` are the runs where the tool bunched the touches. `series-mean-48ms` and
+  `series-mean-56ms` are the two series, 12 passes per cell, none rejected. The corrected commit was not run in the simulator for this gesture.
+- `slow-drag/replay/`: the 96 paths the keyboard received (`received.txt`) replayed through each version's own `TrackpadCursor.swift`
+  (`result-*.txt`, one line per path, line:column with the switch off and on). `33dd8d1a1` ends where develop does on 96 of 96, `bb87eba07` on 87.
+- `a-plus-b/`: a grid of 268,800 computed drags, at both settings. `summary.txt` compares three versions with develop. `literal` is a first version of
+  the rule, dropped because it lost the issue's own gesture at 120 Hz (`issue-literal.txt`). `origin` is the version kept; the grid run on the commit's
+  own code gives a file identical to `wide-origin.txt`, and `head` in the summary is that run. `issue-*.txt`: where a 27° slant ends, by speed.
+- `tests/`: `1-red-on-bb87eba07.log`, the new tests on the code before the correction (57 failures); `2-green-trackpad.log`, the trackpad suites after
+  it; `3-whole-suite.log`, the whole suite on the head (5,593 tests, 0 failures, 9 skipped).
+
+## The final head (`38ae51c5b/`)
+
+`38ae51c5b` is `33dd8d1a1` plus a merge of develop `4800009ac` (#1447), which changes no trackpad file. `checks/`: the whole suite (5,597 tests, 0 failures,
+9 skipped), `KeyGridWidthTests` (53 tests, 0 failures, 1 skipped), SwiftLint, the app build. `main-gesture/`: one pass of 60 pt left and 30 down on the
+iPad mini simulator, iOS 27.2, from line 3 column 13 to line 4 column 5, switch off and on. `tests/3-whole-suite.log` above was run on `33dd8d1a1`.
+The two lines of one passing `CohereNanoTests` test were taken out of both whole-suite logs: GitHub's secret scanner took the test's long name for a key.

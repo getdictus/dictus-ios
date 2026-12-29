@@ -1,0 +1,150 @@
+Building for debugging...
+[Using on-disk description]
+[1 / 5]
+[2 / 6] DictusCore
+<repo>/DictusCore/Sources/DictusCore/AppDistribution.swift:24:81: [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m22 |[0;0m     /// construction, then the receipt's file name. Reliable in the app, not in an extension.
+[0;36m23 |[0;0m     public static let current: AppDistribution = detect(isDebug: BuildChannel.isDebugBuild,
+[0;36m24 |[0;0m                                                         receiptURL: Bundle.main.appStoreReceiptURL)
+   [0;36m|[0;0m                                                                                 `- [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m25 |[0;0m 
+[0;36m26 |[0;0m     /// The rule behind `current`, with its inputs passed in so tests can drive it. The same
+
+<repo>/DictusCore/Sources/DictusCore/BuildChannel.swift:26:101: [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m24 |[0;0m     /// not document, so an extension may read `.appStore` from a TestFlight install.
+[0;36m25 |[0;0m     /// Both failures land on the side that writes no text.
+[0;36m26 |[0;0m     public static let current: BuildChannel = detect(isDebug: isDebugBuild, receiptURL: Bundle.main.appStoreReceiptURL)
+   [0;36m|[0;0m                                                                                                     `- [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m27 |[0;0m 
+[0;36m28 |[0;0m     /// Whether this binary was compiled for Debug. Shared with `AppDistribution.current`.
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[3 / 7] DictusCore
+[7 / 12] DictusCore
+[8 / 12] DictusCore
+[12 / 21] DictusCoreTests-product
+[16 / 25] DictusCoreTests-product
+[22 / 25] DictusCoreTests-product
+[23 / 25] DictusCoreTests-product
+[25 / 25] DictusCoreTests-product
+Build complete! (10,23 s)
+Test Suite 'Selected tests' started at 2026-12-29 20:12:02.317.
+Test Suite 'DictusCoreTests.xctest' started at 2026-12-29 20:12:02.319.
+Test Suite 'TrackpadSlantSweepTests' started at 2026-12-29 20:12:02.319.
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testNearlyHorizontalDragsChangeLineOnlyWhereDevelopDoes]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testNearlyHorizontalDragsChangeLineOnlyWhereDevelopDoes]' passed (1.947 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow]' passed (0.078 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testSlowDragsUnderTheSlopeChangeLineOnlyWhereDevelopDoes]' started.
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantSweepTests.swift:216: error: -[DictusCoreTests.TrackpadSlantSweepTests testSlowDragsUnderTheSlopeChangeLineOnlyWhereDevelopDoes] : XCTAssertTrue failed - 226 of 1800 drags:
+line 4, develop 3, at step 6: hex, rows of 20.3 pt, 125 Hz: 1 x (-5.0, 2.0), then 1 x (-5.0, 2.0), then 1 x (-5.0, 2.0), then 1 x (-5.0, 2.0), then 1 x (-5.0, 2.0), then 1 x (-5.0, 2.0), then 1 x (-5.0, 2.0), then 1 x (-5.0, 2.0), then 1 x (-5.0, 2.0), then 1 x (-5.0, 2.0), then 1 x (-5.0, 1.0), then 1 x (-5.0, 2.0), then 1 x (-5.0, 2.0), then 1 x (-5.0, 2.0), then 1 x (-5.0, 2.0), then 1 x (-5.0, 2.0)
+line 4, develop 3, at step 6: hex, rows of 20.3 pt, 125 Hz: 1 x (5.0, 2.0), then 1 x (5.0, 2.0), then 1 x (5.0, 2.0), then 1 x (5.0, 2.0), then 1 x (5.0, 2.0), then 1 x (5.0, 2.0), then 1 x (5.0, 2.0), then 1 x (5.0, 2.0), then 1 x (5.0, 2.0), then 1 x (5.0, 2.0), then 1 x (5.0, 1.0), then 1 x (5.0, 2.0), then 1 x (5.0, 2.0), then 1 x (5.0, 2.0), then 1 x (5.0, 2.0), then 1 x (5.0, 2.0)
+line 4, develop 3, at step 2: hex, rows of 20.3 pt, 125 Hz: 1 x (-13.0, 5.0), then 1 x (-13.0, 6.0), then 1 x (-14.0, 5.0), then 1 x (-13.0, 5.0), then 1 x (-13.0, 5.0), then 1 x (-14.0, 5.0)
+line 4, develop 3, at step 2: hex, rows of 20.3 pt, 125 Hz: 1 x (13.0, 5.0), then 1 x (13.0, 6.0), then 1 x (14.0, 5.0), then 1 x (13.0, 5.0), then 1 x (13.0, 5.0), then 1 x (14.0, 5.0)
+line 4, develop 3, at step 18: hex, rows of 20.3 pt, 125 Hz: 1 x (-5.0, 2.0), then rest 0.025 s, 1 x (-5.0, 2.0), then rest 0.025 s, 1 x (-5.0, 2.0), then rest 0.025 s, 1 x (-5.0, 2.0), then rest 0.025 s, 1 x (-5.0, 2.0), then rest 0.025 s, 1 x (-5.0, 2.0), then rest 0.025 s, 1 x (-5.0, 2.0), then rest 0.025 s, 1 x (-5.0, 2.0), then rest 0.025 s, 1 x (-5.0, 2.0), then rest 0.025 s, 1 x (-5.0, 2.0), then rest 0.025 s, 1 x (-5.0, 1.0), then rest 0.025 s, 1 x (-5.0, 2.0), then rest 0.025 s, 1 x (-5.0, 2.0), then rest 0.025 s, 1 x (-5.0, 2.0), then rest 0.025 s, 1 x (-5.0, 2.0), then rest 0.025 s, 1 x (-5.0, 2.0)
+line 4, develop 3, at step 18: hex, rows of 20.3 pt, 125 Hz: 1 x (5.0, 2.0), then rest 0.025 s, 1 x (5.0, 2.0), then rest 0.025 s, 1 x (5.0, 2.0), then rest 0.025 s, 1 x (5.0, 2.0), then rest 0.025 s, 1 x (5.0, 2.0), then rest 0.025 s, 1 x (5.0, 2.0), then rest 0.025 s, 1 x (5.0, 2.0), then rest 0.025 s, 1 x (5.0, 2.0), then rest 0.025 s, 1 x (5.0, 2.0), then rest 0.025 s, 1 x (5.0, 2.0), then rest 0.025 s, 1 x (5.0, 1.0), then rest 0.025 s, 1 x (5.0, 2.0), then rest 0.025 s, 1 x (5.0, 2.0), then rest 0.025 s, 1 x (5.0, 2.0), then rest 0.025 s, 1 x (5.0, 2.0), then rest 0.025 s, 1 x (5.0, 2.0)
+line 4, develop 3, at step 4: hex, rows of 20.3 pt, 125 Hz: 1 x (-13.0, 5.0), then rest 0.025 s, 1 x (-13.0, 6.0), then rest 0.025 s, 1 x (-14.0, 5.0), then rest 0.025 s, 1 x (-13.0, 5.0), then rest 0.025 s, 1 x (-13.0, 5.0), then rest 0.025 s, 1 x (-14.0, 5.0)
+line 4, develop 3, at step 4: hex, rows of 20.3 pt, 125 Hz: 1 x (13.0, 5.0), then rest 0.025 s, 1 x (13.0, 6.0), then rest 0.025 s, 1 x (14.0, 5.0), then rest 0.025 s, 1 x (13.0, 5.0), then rest 0.025 s, 1 x (13.0, 5.0), then rest 0.025 s, 1 x (14.0, 5.0)
+line 4, develop 3, at step 18: hex, rows of 20.3 pt, 125 Hz: 1 x (-5.0, 2.0), then rest 0.041 s, 1 x (-5.0, 2.0), then rest 0.041 s, 1 x (-5.0, 2.0), then rest 0.041 s, 1 x (-5.0, 2.0), then rest 0.041 s, 1 x (-5.0, 2.0), then rest 0.041 s, 1 x (-5.0, 2.0), then rest 0.041 s, 1 x (-5.0, 2.0), then rest 0.041 s, 1 x (-5.0, 2.0), then rest 0.041 s, 1 x (-5.0, 2.0), then rest 0.041 s, 1 x (-5.0, 2.0), then rest 0.041 s, 1 x (-5.0, 1.0), then rest 0.041 s, 1 x (-5.0, 2.0), then rest 0.041 s, 1 x (-5.0, 2.0), then rest 0.041 s, 1 x (-5.0, 2.0), then rest 0.041 s, 1 x (-5.0, 2.0), then rest 0.041 s, 1 x (-5.0, 2.0)
+line 4, develop 3, at step 18: hex, rows of 20.3 pt, 125 Hz: 1 x (5.0, 2.0), then rest 0.041 s, 1 x (5.0, 2.0), then rest 0.041 s, 1 x (5.0, 2.0), then rest 0.041 s, 1 x (5.0, 2.0), then rest 0.041 s, 1 x (5.0, 2.0), then rest 0.041 s, 1 x (5.0, 2.0), then rest 0.041 s, 1 x (5.0, 2.0), then rest 0.041 s, 1 x (5.0, 2.0), then rest 0.041 s, 1 x (5.0, 2.0), then rest 0.041 s, 1 x (5.0, 2.0), then rest 0.041 s, 1 x (5.0, 1.0), then rest 0.041 s, 1 x (5.0, 2.0), then rest 0.041 s, 1 x (5.0, 2.0), then rest 0.041 s, 1 x (5.0, 2.0), then rest 0.041 s, 1 x (5.0, 2.0), then rest 0.041 s, 1 x (5.0, 2.0)
+line 4, develop 3, at step 8: hex, rows of 20.3 pt, 125 Hz: 1 x (-13.0, 5.0), then rest 0.04 s, 1 x (-14.0, 5.0), then rest 0.044 s, 1 x (-13.0, 5.0), then rest 0.04 s, 1 x (-13.0, 5.0), then rest 0.04 s, 1 x (-14.0, 6.0), then rest 0.044 s, 1 x (-13.0, 5.0)
+line 4, develop 3, at step 8: hex, rows of 20.3 pt, 125 Hz: 1 x (13.0, 5.0), then rest 0.04 s, 1 x (14.0, 5.0), then rest 0.044 s, 1 x (13.0, 5.0), then rest 0.04 s, 1 x (13.0, 5.0), then rest 0.04 s, 1 x (14.0, 6.0), then rest 0.044 s, 1 x (13.0, 5.0)
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testSlowDragsUnderTheSlopeChangeLineOnlyWhereDevelopDoes]' failed (1.837 seconds).
+Test Suite 'TrackpadSlantSweepTests' failed at 2026-12-29 20:12:06.181.
+	 Executed 3 tests, with 1 failure (0 unexpected) in 3.861 (3.862) seconds
+Test Suite 'TrackpadSlantTests' started at 2026-12-29 20:12:06.181.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testACurvedDragWithAShortGapStaysOnItsLine]' started.
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:280: error: -[DictusCoreTests.TrackpadSlantTests testACurvedDragWithAShortGapStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side -1.0: 4:0
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:280: error: -[DictusCoreTests.TrackpadSlantTests testACurvedDragWithAShortGapStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side 1.0: 4:27
+Test Case '-[DictusCoreTests.TrackpadSlantTests testACurvedDragWithAShortGapStaysOnItsLine]' failed (0.002 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testADragAlongALineThatDriftsDownStaysOnIt]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testADragAlongALineThatDriftsDownStaysOnIt]' passed (0.015 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testADragUnderTheSlopeReadInWholePointsStaysOnItsLine]' started.
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:292: error: -[DictusCoreTests.TrackpadSlantTests testADragUnderTheSlopeReadInWholePointsStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side -1.0, 12 moves: 4:4
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:292: error: -[DictusCoreTests.TrackpadSlantTests testADragUnderTheSlopeReadInWholePointsStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side -1.0, 20 moves: 4:4
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:292: error: -[DictusCoreTests.TrackpadSlantTests testADragUnderTheSlopeReadInWholePointsStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side -1.0, 30 moves: 4:5
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:292: error: -[DictusCoreTests.TrackpadSlantTests testADragUnderTheSlopeReadInWholePointsStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side 1.0, 12 moves: 4:22
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:292: error: -[DictusCoreTests.TrackpadSlantTests testADragUnderTheSlopeReadInWholePointsStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side 1.0, 20 moves: 4:22
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:292: error: -[DictusCoreTests.TrackpadSlantTests testADragUnderTheSlopeReadInWholePointsStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side 1.0, 30 moves: 4:21
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:292: error: -[DictusCoreTests.TrackpadSlantTests testADragUnderTheSlopeReadInWholePointsStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side -1.0, 12 moves: 4:1
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:292: error: -[DictusCoreTests.TrackpadSlantTests testADragUnderTheSlopeReadInWholePointsStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side -1.0, 20 moves: 4:3
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:292: error: -[DictusCoreTests.TrackpadSlantTests testADragUnderTheSlopeReadInWholePointsStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side -1.0, 30 moves: 4:4
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:292: error: -[DictusCoreTests.TrackpadSlantTests testADragUnderTheSlopeReadInWholePointsStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side 1.0, 12 moves: 4:25
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:292: error: -[DictusCoreTests.TrackpadSlantTests testADragUnderTheSlopeReadInWholePointsStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side 1.0, 20 moves: 4:23
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:292: error: -[DictusCoreTests.TrackpadSlantTests testADragUnderTheSlopeReadInWholePointsStaysOnItsLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side 1.0, 30 moves: 4:22
+Test Case '-[DictusCoreTests.TrackpadSlantTests testADragUnderTheSlopeReadInWholePointsStaysOnItsLine]' failed (0.009 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAFingerSettlingAfterARestStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAFingerSettlingAfterARestStaysOnItsLine]' passed (0.004 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAQuickWayBackThatDriftsDownStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAQuickWayBackThatDriftsDownStaysOnItsLine]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testARestBackAtTheFirstHeightIsStillARest]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testARestBackAtTheFirstHeightIsStillARest]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAShortWayBackThatDriftsDownStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAShortWayBackThatDriftsDownStaysOnItsLine]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownAfterARestReachesTheNextLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownAfterARestReachesTheNextLine]' passed (0.010 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownOnTheLastLineStaysOnIt]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownOnTheLastLineStaysOnIt]' passed (0.004 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownReachesALineTheHostHasNotShown]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownReachesALineTheHostHasNotShown]' passed (0.006 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlowSlantReachesTheNextLine]' started.
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:307: error: -[DictusCoreTests.TrackpadSlantTests testASlowSlantReachesTheNextLine] : XCTAssertGreaterThan failed: ("3") is not greater than ("3") - hex, side -1.0, 12.0 pt/s, 1.0 pt: 3:5
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:307: error: -[DictusCoreTests.TrackpadSlantTests testASlowSlantReachesTheNextLine] : XCTAssertGreaterThan failed: ("3") is not greater than ("3") - hex, side -1.0, 20.0 pt/s, 1.0 pt: 3:5
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:307: error: -[DictusCoreTests.TrackpadSlantTests testASlowSlantReachesTheNextLine] : XCTAssertGreaterThan failed: ("3") is not greater than ("3") - hex, side 1.0, 12.0 pt/s, 1.0 pt: 3:20
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:307: error: -[DictusCoreTests.TrackpadSlantTests testASlowSlantReachesTheNextLine] : XCTAssertGreaterThan failed: ("3") is not greater than ("3") - hex, side 1.0, 20.0 pt/s, 1.0 pt: 3:21
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:307: error: -[DictusCoreTests.TrackpadSlantTests testASlowSlantReachesTheNextLine] : XCTAssertGreaterThan failed: ("3") is not greater than ("3") - apple, side -1.0, 20.0 pt/s, 1.0 pt: 3:5
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:307: error: -[DictusCoreTests.TrackpadSlantTests testASlowSlantReachesTheNextLine] : XCTAssertGreaterThan failed: ("3") is not greater than ("3") - apple, side 1.0, 20.0 pt/s, 1.0 pt: 3:20
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlowSlantReachesTheNextLine]' failed (0.125 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASmallSlantAfterDriftAndARestStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASmallSlantAfterDriftAndARestStaysOnItsLine]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine]' started.
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side -1.0, gaps [815.1, 55.9, 50.8, 48.0, 52.0]: 4:6
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side -1.0, gaps [806.7, 44.9, 51.1, 45.8, 45.4]: 4:6
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side -1.0, gaps [804.9, 50.6, 50.0, 43.5, 45.7]: 4:6
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side -1.0, gaps [803.9, 50.7, 50.7, 46.1, 51.2]: 4:6
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side -1.0, gaps [804.0, 50.8, 50.3, 47.4, 51.1]: 4:6
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side -1.0, gaps [811.7, 56.0, 52.4, 49.8, 54.6]: 4:6
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side -1.0, gaps [807.4, 49.2, 50.4, 47.0, 54.1]: 4:6
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side -1.0, gaps [810.1, 50.6, 51.1, 44.3, 43.6]: 4:6
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side -1.0, gaps [810.2, 49.7, 51.0, 44.9, 46.4]: 4:6
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side 1.0, gaps [815.1, 55.9, 50.8, 48.0, 52.0]: 4:20
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side 1.0, gaps [806.7, 44.9, 51.1, 45.8, 45.4]: 4:20
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side 1.0, gaps [804.9, 50.6, 50.0, 43.5, 45.7]: 4:20
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side 1.0, gaps [803.9, 50.7, 50.7, 46.1, 51.2]: 4:20
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side 1.0, gaps [804.0, 50.8, 50.3, 47.4, 51.1]: 4:20
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side 1.0, gaps [811.7, 56.0, 52.4, 49.8, 54.6]: 4:20
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side 1.0, gaps [807.4, 49.2, 50.4, 47.0, 54.1]: 4:20
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side 1.0, gaps [810.1, 50.6, 51.1, 44.3, 43.6]: 4:20
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - hex, side 1.0, gaps [810.2, 49.7, 51.0, 44.9, 46.4]: 4:20
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side -1.0, gaps [815.1, 55.9, 50.8, 48.0, 52.0]: 4:0
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side -1.0, gaps [806.7, 44.9, 51.1, 45.8, 45.4]: 4:0
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side -1.0, gaps [804.9, 50.6, 50.0, 43.5, 45.7]: 4:0
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side -1.0, gaps [803.9, 50.7, 50.7, 46.1, 51.2]: 4:0
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side -1.0, gaps [804.0, 50.8, 50.3, 47.4, 51.1]: 4:0
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side -1.0, gaps [811.7, 56.0, 52.4, 49.8, 54.6]: 4:0
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side -1.0, gaps [807.4, 49.2, 50.4, 47.0, 54.1]: 4:0
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side -1.0, gaps [810.1, 50.6, 51.1, 44.3, 43.6]: 4:0
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side -1.0, gaps [810.2, 49.7, 51.0, 44.9, 46.4]: 4:0
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side 1.0, gaps [815.1, 55.9, 50.8, 48.0, 52.0]: 4:27
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side 1.0, gaps [806.7, 44.9, 51.1, 45.8, 45.4]: 4:26
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side 1.0, gaps [804.9, 50.6, 50.0, 43.5, 45.7]: 4:27
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side 1.0, gaps [803.9, 50.7, 50.7, 46.1, 51.2]: 4:27
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side 1.0, gaps [804.0, 50.8, 50.3, 47.4, 51.1]: 4:27
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side 1.0, gaps [811.7, 56.0, 52.4, 49.8, 54.6]: 4:27
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side 1.0, gaps [807.4, 49.2, 50.4, 47.0, 54.1]: 4:26
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side 1.0, gaps [810.1, 50.6, 51.1, 44.3, 43.6]: 4:27
+<repo>/DictusCore/Tests/DictusCoreTests/TrackpadSlantTests.swift:267: error: -[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine] : XCTAssertEqual failed: ("Optional("4")") is not equal to ("Optional("3")") - apple, side 1.0, gaps [810.2, 49.7, 51.0, 44.9, 46.4]: 4:26
+Test Case '-[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine]' failed (0.016 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testStraightDownAndUpGoOneLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testStraightDownAndUpGoOneLine]' passed (0.003 seconds).
+Test Suite 'TrackpadSlantTests' failed at 2026-12-29 20:12:06.378.
+	 Executed 14 tests, with 56 failures (0 unexpected) in 0.196 (0.197) seconds
+Test Suite 'DictusCoreTests.xctest' failed at 2026-12-29 20:12:06.378.
+	 Executed 17 tests, with 57 failures (0 unexpected) in 4.057 (4.059) seconds
+Test Suite 'Selected tests' failed at 2026-12-29 20:12:06.378.
+	 Executed 17 tests, with 57 failures (0 unexpected) in 4.057 (4.061) seconds
+TrackpadSlantSweepTests: 5400 drags, 0 off develop's line
+TrackpadSlantSweepTests: 1800 drags, 226 off develop's line
+Note: Some test targets reported failures:
+  - DictusCoreTests (XCTest)
+exit 1

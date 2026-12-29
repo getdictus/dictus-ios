@@ -1,0 +1,226 @@
+Building for debugging...
+[Using on-disk description]
+[2 / 6] DictusCore
+<repo>/DictusCore/Sources/DictusCore/AppDistribution.swift:24:81: [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m22 |[0;0m     /// construction, then the receipt's file name. Reliable in the app, not in an extension.
+[0;36m23 |[0;0m     public static let current: AppDistribution = detect(isDebug: BuildChannel.isDebugBuild,
+[0;36m24 |[0;0m                                                         receiptURL: Bundle.main.appStoreReceiptURL)
+   [0;36m|[0;0m                                                                                 `- [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m25 |[0;0m 
+[0;36m26 |[0;0m     /// The rule behind `current`, with its inputs passed in so tests can drive it. The same
+
+<repo>/DictusCore/Sources/DictusCore/BuildChannel.swift:26:101: [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m24 |[0;0m     /// not document, so an extension may read `.appStore` from a TestFlight install.
+[0;36m25 |[0;0m     /// Both failures land on the side that writes no text.
+[0;36m26 |[0;0m     public static let current: BuildChannel = detect(isDebug: isDebugBuild, receiptURL: Bundle.main.appStoreReceiptURL)
+   [0;36m|[0;0m                                                                                                     `- [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m27 |[0;0m 
+[0;36m28 |[0;0m     /// Whether this binary was compiled for Debug. Shared with `AppDistribution.current`.
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[3 / 7] DictusCore
+[9 / 13] PolishFidelity
+[11 / 15] DictusCore
+[20 / 29] DictusCore
+<repo>/DictusCore/Sources/DictusCore/BuildChannel.swift:26:101: [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m24 |[0;0m     /// not document, so an extension may read `.appStore` from a TestFlight install.
+[0;36m25 |[0;0m     /// Both failures land on the side that writes no text.
+[0;36m26 |[0;0m     public static let current: BuildChannel = detect(isDebug: isDebugBuild, receiptURL: Bundle.main.appStoreReceiptURL)
+   [0;36m|[0;0m                                                                                                     `- [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m27 |[0;0m 
+[0;36m28 |[0;0m     /// Whether this binary was compiled for Debug. Shared with `AppDistribution.current`.
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[21 / 29] DictusCore
+<repo>/DictusCore/Sources/DictusCore/Polish/PolishEventStore.swift:131:13: [1;33mwarning: [1;39mresult of 'try?' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+[0;36m129 |[0;0m             guard let handle = try? FileHandle(forWritingTo: coordURL) else { return }
+[0;36m130 |[0;0m             defer { try? handle.close() }
+[0;36m131 |[0;0m             [4;39mtry? handle.seekToEnd()[0;0m
+    [0;36m|[0;0m             `- [1;33mwarning: [1;39mresult of 'try?' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+[0;36m132 |[0;0m             try? handle.write(contentsOf: payload)
+[0;36m133 |[0;0m         }
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+<repo>/DictusCore/Sources/DictusCore/History/TranscriptionHistoryStore.swift:108:55: [1;33mwarning: [1;39mmain actor-isolated static property 'fileName' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode[0;0m
+ [0;36m98 |[0;0m     public var onEvicted: (([UUID]) -> Void)?
+ [0;36m99 |[0;0m 
+[0;36m100 |[0;0m     static let fileName = "transcription_history.json"
+    [0;36m|[0;0m                `- [1;39mnote: [1;39mstatic property declared here[0;0m
+[0;36m101 |[0;0m 
+[0;36m102 |[0;0m     /// Where the records live, or nil when the App Group container is unreachable —
+    [0;36m:[0;0m
+[0;36m106 |[0;0m     /// the instance exists and therefore outside the actor.
+[0;36m107 |[0;0m     nonisolated public static var defaultFileURL: URL? {
+[0;36m108 |[0;0m         AppGroup.containerURL?.appendingPathComponent(fileName)
+    [0;36m|[0;0m                                                       `- [1;33mwarning: [1;39mmain actor-isolated static property 'fileName' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode[0;0m
+[0;36m109 |[0;0m     }
+[0;36m110 |[0;0m 
+[23 / 29] DictusCore
+[25 / 29] DictusCore
+<repo>/DictusCore/Sources/DictusCore/AppDistribution.swift:24:81: [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m22 |[0;0m     /// construction, then the receipt's file name. Reliable in the app, not in an extension.
+[0;36m23 |[0;0m     public static let current: AppDistribution = detect(isDebug: BuildChannel.isDebugBuild,
+[0;36m24 |[0;0m                                                         receiptURL: Bundle.main.appStoreReceiptURL)
+   [0;36m|[0;0m                                                                                 `- [1;33mwarning: [1;39m'appStoreReceiptURL' was deprecated in macOS 15.0: Use AppTransaction.shared and Transaction.all from StoreKit.framework instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m25 |[0;0m 
+[0;36m26 |[0;0m     /// The rule behind `current`, with its inputs passed in so tests can drive it. The same
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[26 / 29] DictusCore
+[27 / 30] DictusCore
+[28 / 31] PolishFidelity
+[29 / 34] DictusCoreTests-product
+[35 / 40] DictusCoreTests-product
+[39 / 42] DictusCoreTests-product
+[40 / 42] DictusCoreTests-product
+[43 / 43] DictusCore-product
+[45 / 51] adaptive-touch-status-product
+[51 / 52] adaptive-touch-status-product
+[53 / 53] polish-harness-product
+Build complete! (15,55 s)
+Test Suite 'Selected tests' started at 2026-12-29 20:12:36.010.
+Test Suite 'DictusCoreTests.xctest' started at 2026-12-29 20:12:36.011.
+Test Suite 'TrackpadCursorTests' started at 2026-12-29 20:12:36.011.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testAGestureDownPastTheKnownTextReadsTheNextLineOnRefresh]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testAGestureDownPastTheKnownTextReadsTheNextLineOnRefresh]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testAGestureUpGoesALineAtATime]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testAGestureUpGoesALineAtATime]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testAlongALineMoreTextNeverJumpsTheCursor]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testAlongALineMoreTextNeverJumpsTheCursor]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testASlowDragFollowsTheTextsOwnWidths]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testASlowDragFollowsTheTextsOwnWidths]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testEightyPointsGoFurtherTheFasterTheyAreCovered]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testEightyPointsGoFurtherTheFasterTheyAreCovered]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testOnlyAStillHoldStartsTheTrackpad]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testOnlyAStillHoldStartsTheTrackpad]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheCursorStopsWithTheFinger]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheCursorStopsWithTheFinger]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheGainIsContinuousAndRising]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheGainIsContinuousAndRising]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheTrackpadFollowsRowsTheFieldWraps]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheTrackpadFollowsRowsTheFieldWraps]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheTrackpadGoesFurtherTheFasterTheFinger]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheTrackpadGoesFurtherTheFasterTheFinger]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheTrackpadMovesOverAnEmojiInOneStep]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheTrackpadMovesOverAnEmojiInOneStep]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheTrackpadMovesThroughLinesAtTheTextsOwnScale]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheTrackpadMovesThroughLinesAtTheTextsOwnScale]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheTrackpadStepsPastTheTextItKnowsForTheHostToShowMore]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheTrackpadStepsPastTheTextItKnowsForTheHostToShowMore]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheWrapWidthFollowsTheKeyboard]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTheWrapWidthFollowsTheKeyboard]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTravelBeforeTheHoldDoesNotMoveTheCursor]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testTravelBeforeTheHoldDoesNotMoveTheCursor]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadCursorTests testUpOntoALineTheHostSharesFromItsMiddle]' started.
+Test Case '-[DictusCoreTests.TrackpadCursorTests testUpOntoALineTheHostSharesFromItsMiddle]' passed (0.001 seconds).
+Test Suite 'TrackpadCursorTests' passed at 2026-12-29 20:12:36.021.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.008 (0.009) seconds
+Test Suite 'TrackpadFingerTests' started at 2026-12-29 20:12:36.021.
+Test Case '-[DictusCoreTests.TrackpadFingerTests testAnotherFingerNeitherMovesNorEndsTheTrackpad]' started.
+Test Case '-[DictusCoreTests.TrackpadFingerTests testAnotherFingerNeitherMovesNorEndsTheTrackpad]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.TrackpadFingerTests testAnUnknownFingerIsLatchedOnce]' started.
+Test Case '-[DictusCoreTests.TrackpadFingerTests testAnUnknownFingerIsLatchedOnce]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadFingerTests testOneFingerAloneMovesAsWithTheOldRule]' started.
+Test Case '-[DictusCoreTests.TrackpadFingerTests testOneFingerAloneMovesAsWithTheOldRule]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.TrackpadFingerTests testOnlyALiftAtTheThumbsPointIsTheThumbs]' started.
+Test Case '-[DictusCoreTests.TrackpadFingerTests testOnlyALiftAtTheThumbsPointIsTheThumbs]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadFingerTests testTheHeldSecondFingerMovesNothing]' started.
+Test Case '-[DictusCoreTests.TrackpadFingerTests testTheHeldSecondFingerMovesNothing]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadFingerTests testTheOldRuleMadeTheHeldSecondFingerJumpTheCursor]' started.
+Test Case '-[DictusCoreTests.TrackpadFingerTests testTheOldRuleMadeTheHeldSecondFingerJumpTheCursor]' passed (0.001 seconds).
+Test Suite 'TrackpadFingerTests' passed at 2026-12-29 20:12:36.028.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+Test Suite 'TrackpadPaceTests' started at 2026-12-29 20:12:36.028.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAFastDragAlongALineStaysOnIt]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAFastDragAlongALineStaysOnIt]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAMoveStraightUpWithNoRestChangesRow]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAMoveStraightUpWithNoRestChangesRow]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAMoveUpAfterARestIsNotTakenForTheDragBeforeIt]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAMoveUpAfterARestIsNotTakenForTheDragBeforeIt]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAMoveUpChangesRowInOneSampleOrTwo]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAMoveUpChangesRowInOneSampleOrTwo]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAOnePointJitterBackIsNotATurn]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAOnePointJitterBackIsNotATurn]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testApplesPaceGainFollowsTheStudy]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testApplesPaceGainFollowsTheStudy]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testASampleAtTheSameTimeKeepsTheSpeed]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testASampleAtTheSameTimeKeepsTheSpeed]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAShortWayBackFromAMoveUpIsNotDamped]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testAShortWayBackFromAMoveUpIsNotDamped]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testComingBackFromAMoveUpIsNotDamped]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testComingBackFromAMoveUpIsNotDamped]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testDriftSplitAcrossSamplesStaysDamped]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testDriftSplitAcrossSamplesStaysDamped]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testShakesWithinAPointNeverAddUpToATurn]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testShakesWithinAPointNeverAddUpToATurn]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testSlowDriftStaysDampedOnceTheDragHasLeftThePath]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testSlowDriftStaysDampedOnceTheDragHasLeftThePath]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheFirstMoveAfterTheHoldReadsTheFingerNotTheHold]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheFirstMoveAfterTheHoldReadsTheFingerNotTheHold]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheGestureGoesAtDevelopsPaceUnlessTold]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheGestureGoesAtDevelopsPaceUnlessTold]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheGestureReportsTheGainsItMovedBy]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheGestureReportsTheGainsItMovedBy]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheRowDoesNotChangeOnTheWayBack]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheRowDoesNotChangeOnTheWayBack]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheStudysDragsGoAsFarAsApplesAtApplesPace]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheStudysDragsGoAsFarAsApplesAtApplesPace]' passed (0.021 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheStudysSlantGoesUpOneRowAsOnApples]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheStudysSlantGoesUpOneRowAsOnApples]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheSwitchIsOffByDefaultOnEveryBuild]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testTheSwitchIsOffByDefaultOnEveryBuild]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testUpAndAlongALineTheSlantRuleChangesNothing]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testUpAndAlongALineTheSlantRuleChangesNothing]' passed (1.540 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testUpAndDownKeepDevelopsGain]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testUpAndDownKeepDevelopsGain]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadPaceTests testWithTheSwitchOffTheTrackpadMovesAsDevelopButForTheSlantDown]' started.
+Test Case '-[DictusCoreTests.TrackpadPaceTests testWithTheSwitchOffTheTrackpadMovesAsDevelopButForTheSlantDown]' passed (0.522 seconds).
+Test Suite 'TrackpadPaceTests' passed at 2026-12-29 20:12:38.126.
+	 Executed 22 tests, with 0 failures (0 unexpected) in 2.096 (2.098) seconds
+Test Suite 'TrackpadSlantSweepTests' started at 2026-12-29 20:12:38.126.
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testNearlyHorizontalDragsChangeLineOnlyWhereDevelopDoes]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testNearlyHorizontalDragsChangeLineOnlyWhereDevelopDoes]' passed (1.931 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testRealSlantsStillReachTheLineBelow]' passed (0.082 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testSlowDragsUnderTheSlopeChangeLineOnlyWhereDevelopDoes]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantSweepTests testSlowDragsUnderTheSlopeChangeLineOnlyWhereDevelopDoes]' passed (1.043 seconds).
+Test Suite 'TrackpadSlantSweepTests' passed at 2026-12-29 20:12:41.182.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 3.056 (3.056) seconds
+Test Suite 'TrackpadSlantTests' started at 2026-12-29 20:12:41.182.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testACurvedDragWithAShortGapStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testACurvedDragWithAShortGapStaysOnItsLine]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testADragAlongALineThatDriftsDownStaysOnIt]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testADragAlongALineThatDriftsDownStaysOnIt]' passed (0.014 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testADragUnderTheSlopeReadInWholePointsStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testADragUnderTheSlopeReadInWholePointsStaysOnItsLine]' passed (0.006 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAFingerSettlingAfterARestStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAFingerSettlingAfterARestStaysOnItsLine]' passed (0.004 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAQuickWayBackThatDriftsDownStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAQuickWayBackThatDriftsDownStaysOnItsLine]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testARestBackAtTheFirstHeightIsStillARest]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testARestBackAtTheFirstHeightIsStillARest]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAShortWayBackThatDriftsDownStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testAShortWayBackThatDriftsDownStaysOnItsLine]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownAfterARestReachesTheNextLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownAfterARestReachesTheNextLine]' passed (0.009 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownOnTheLastLineStaysOnIt]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownOnTheLastLineStaysOnIt]' passed (0.004 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownReachesALineTheHostHasNotShown]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlantDownReachesALineTheHostHasNotShown]' passed (0.006 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlowSlantReachesTheNextLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASlowSlantReachesTheNextLine]' passed (0.124 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASmallSlantAfterDriftAndARestStaysOnItsLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testASmallSlantAfterDriftAndARestStaysOnItsLine]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testReceivedSlowDragsUnderTheSlopeStayOnTheirLine]' passed (0.009 seconds).
+Test Case '-[DictusCoreTests.TrackpadSlantTests testStraightDownAndUpGoOneLine]' started.
+Test Case '-[DictusCoreTests.TrackpadSlantTests testStraightDownAndUpGoOneLine]' passed (0.003 seconds).
+Test Suite 'TrackpadSlantTests' passed at 2026-12-29 20:12:41.366.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.183 (0.184) seconds
+Test Suite 'DictusCoreTests.xctest' passed at 2026-12-29 20:12:41.366.
+	 Executed 61 tests, with 0 failures (0 unexpected) in 5.350 (5.355) seconds
+Test Suite 'Selected tests' passed at 2026-12-29 20:12:41.366.
+	 Executed 61 tests, with 0 failures (0 unexpected) in 5.350 (5.356) seconds
+TrackpadSlantSweepTests: 5400 drags, 0 off develop's line
+TrackpadSlantSweepTests: 1800 drags, 0 off develop's line
+exit 0

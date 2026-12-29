@@ -1,0 +1,346 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Dictus.xcodeproj -scheme DictusApp -destination "platform=iOS Simulator,id=B9284BED-5F44-4A31-AD7E-9741898532CF" -derivedDataPath build/DerivedData "-only-testing:DictusAppTests/KeyGridWidthTests" -parallel-testing-enabled NO
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  swift-crypto: https://github.com/apple/swift-crypto.git @ 4.5.2
+  swift-argument-parser: https://github.com/apple/swift-argument-parser.git @ 1.8.2
+  DictusCore: <repo>/DictusCore @ local
+  Jinja: https://github.com/huggingface/swift-jinja.git @ 2.5.2
+  yyjson: https://github.com/ibireme/yyjson.git @ 0.12.0
+  whisperkit: https://github.com/argmaxinc/WhisperKit.git @ 0.18.0
+  FluidAudio: https://github.com/FluidInference/FluidAudio.git @ 0.18.8
+  DeviceKit: https://github.com/devicekit/DeviceKit.git @ 5.10.0
+  swift-asn1: https://github.com/apple/swift-asn1.git @ 1.8.1
+  swift-collections: https://github.com/apple/swift-collections.git @ 1.7.8
+  swift-transformers: https://github.com/huggingface/swift-transformers.git @ 1.1.9
+
+2026-12-29 20:45:17.672269+0100 DictusApp[68966:2195272] [app] appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+2026-12-29 20:45:17.672872+0100 DictusApp[68966:2195272] [app] AppGroup diagnostic: healthy
+2026-12-29 20:45:17.691015+0100 DictusApp[68966:2195272] [app] ngramDiagnostic: lang=en ok=true size=6154536
+2026-12-29 20:45:17.704066+0100 DictusApp[68966:2195272] [availability] Failed to get or decode unavailable reasons
+2026-12-29 20:45:17.704368+0100 DictusApp[68966:2195272] [availability] Failed to get or decode unavailable reasons
+2026-12-29 20:45:17.704700+0100 DictusApp[68966:2195407] [availability] Failed to get or decode unavailable reasons
+2026-12-29 20:45:17.925078+0100 DictusApp[68966:2195413] [app] modelDownloadSessionRestored tasks=0 models=0
+2026-12-29 20:45:17.939725+0100 DictusApp[68966:2195272] [app] deviceCapabilitySnapshot model=iPad19,2 ramGB=16 availableMB=0 thermal=nominal
+2026-12-29 20:45:17.962225+0100 DictusApp[68966:2195272] [plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x107f17f40> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+2026-12-29 20:45:17.982353+0100 DictusApp[68966:2195272] [AVAudioSession Hang Risk]     AVAudioSession_iOS.mm:978   __delegate_identifier__:Performance Diagnostics__:::____message__:This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+2026-12-29 20:45:18.005609+0100 DictusApp[68966:2195272] [app] audioSessionConfigured category=playAndRecord purpose=standby microphone=automatic requestedInput=none route=MicrophoneBuiltIn
+2026-12-29 20:45:18.006038+0100 DictusApp[68966:2195272] [app] audioHapticsAllowance context=configureAudioSession allowed=true
+2026-12-29 20:45:18.154537+0100 DictusApp[68966:2195419] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": L’opération n’a pas pu s’achever. (XPC.XPCRichError erreur 1.); underlying error: Underlying connection was invalidated. Reason: Connection init failed at lookup with error 3 - No such process
+2026-12-29 20:45:18.473827+0100 DictusApp[68966:2195272] [availability] Failed to get or decode unavailable reasons
+2026-12-29 20:45:18.474111+0100 DictusApp[68966:2195272] [availability] Failed to get or decode unavailable reasons
+2026-12-29 20:45:18.474426+0100 DictusApp[68966:2195407] [availability] Failed to get or decode unavailable reasons
+2026-12-29 20:45:18.892936+0100 DictusApp[68966:2195272] [availability] Failed to get or decode unavailable reasons
+2026-12-29 20:45:18.893194+0100 DictusApp[68966:2195272] [availability] Failed to get or decode unavailable reasons
+2026-12-29 20:45:18.893623+0100 DictusApp[68966:2195272] [availability] Failed to get or decode unavailable reasons
+2026-12-29 20:45:18.894013+0100 DictusApp[68966:2195272] [availability] Failed to get or decode unavailable reasons
+2026-12-29 20:45:18.894573+0100 DictusApp[68966:2195272] [availability] Failed to get or decode unavailable reasons
+2026-12-29 20:45:18.894944+0100 DictusApp[68966:2195272] [availability] Failed to get or decode unavailable reasons
+2026-12-29 20:45:18.895351+0100 DictusApp[68966:2195272] [availability] Failed to get or decode unavailable reasons
+2026-12-29 20:45:18.895567+0100 DictusApp[68966:2195272] [availability] Failed to get or decode unavailable reasons
+2026-12-29 20:45:18.984945+0100 DictusApp[68966:2195272] [API] cannot add handler to 0 from 0 - dropping
+2026-12-29 20:45:18.985122+0100 DictusApp[68966:2195272] [API] cannot add handler to 0 from 0 - dropping
+Cannot get endpoint for mach service com.apple.sessionservices
+Cannot get endpoint for mach service com.apple.sessionservices
+Cannot get endpoint for mach service com.apple.sessionservices
+2026-12-29 20:45:19.057859+0100 DictusApp[68966:2195272] [outputClient] Remote target does not exist
+2026-12-29 20:45:19.063095+0100 DictusApp[68966:2195272] [activityClient] Could not subscribe to activity updates: ActivityKit.OutputClientError.connectionNotActive
+Cannot get endpoint for mach service com.apple.sessionservices
+Cannot get endpoint for mach service com.apple.sessionservices
+2026-12-29 20:45:19.063548+0100 DictusApp[68966:2195272] [frequentUpdatesObservation] Frequent updates observation service: Failed to establish a connection
+2026-12-29 20:45:19.064760+0100 DictusApp[68966:2195272] [outputClient] Remote target does not exist
+2026-12-29 20:45:19.065047+0100 DictusApp[68966:2195272] [api] Unable to retrieve activities: L’opération n’a pas pu s’achever. (ActivityKit.OutputClientError erreur 0.)
+2026-12-29 20:45:19.070568+0100 DictusApp[68966:2195272] [app] appLaunchState state=inactive
+2026-12-29 20:45:19.117541+0100 DictusApp[68966:2195272] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+2026-12-29 20:45:19.286541+0100 DictusApp[68966:2195272] [API] cannot add handler to 0 from 0 - dropping
+2026-12-29 20:45:19.290917+0100 DictusApp[68966:2195272] [API] cannot add handler to 0 from 0 - dropping
+2026-12-29 20:45:19.377799+0100 DictusApp[68966:2195272] Successfully load keyboard extensions
+objc[68966]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.NKmpq8/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x111ecc310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.NKmpq8/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x111f20398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+2026-12-29 20:45:19.509059+0100 DictusApp[68966:2195272] [TrackingElementWindowController] The tracking window controller is unable to get the keyboard scene from <UIWindowScene: 0x107d89900; role: UIWindowSceneSessionRoleApplication; persistentIdentifier: 2C8D6BFF-1F42-42BE-B7C6-8A809C8A60B0; activationState: UISceneActivationStateForegroundInactive> for conversions
+2026-12-29 20:45:19.526977+0100 DictusApp[68966:2195272] [AXAppAccessibility] Got a keyboard will change frame notification, but keyboard was not even present.
+2026-12-29 20:45:19.527142+0100 DictusApp[68966:2195272] [AXAppAccessibility] Got a keyboard will hide notification, but keyboard was not even present.
+2026-12-29 20:45:19.978274+0100 DictusApp[68966:2195555] [player] <<<< FigFilePlayer >>>> signalled err=-12843 at <>:22740
+2026-12-29 20:45:19.984434+0100 DictusApp[68966:2195480] [player] <<<< FigFilePlayer >>>> signalled err=-12843 at <>:22740
+2026-12-29 20:45:19.993904+0100 DictusApp[68966:2195579] [player] <<<< FigFilePlayer >>>> signalled err=-12843 at <>:22740
+unrecognised property keyunrecognised property keyunrecognised property keyunrecognised property keyunrecognised property keyunrecognised property keyTest Suite 'Selected tests' started at 2026-12-29 20:45:20.064.
+Test Suite 'DictusAppTests.xctest' started at 2026-12-29 20:45:20.064.
+Test Suite 'KeyGridWidthTests' started at 2026-12-29 20:45:20.064.
+Test Case '-[DictusAppTests.KeyGridWidthTests testACancelClosesTheAccentMenuOnlyForItsFinger]' started.
+2026-12-29 20:45:20.134990+0100 DictusApp[68966:2195272] [API] cannot add handler to 0 from 0 - dropping
+2026-12-29 20:45:20.528941+0100 DictusApp[68966:2195272] [availability] Failed to get or decode unavailable reasons
+2026-12-29 20:45:20.529364+0100 DictusApp[68966:2195272] [availability] Failed to get or decode unavailable reasons
+2026-12-29 20:45:20.529809+0100 DictusApp[68966:2195272] [availability] Failed to get or decode unavailable reasons
+2026-12-29 20:45:20.530010+0100 DictusApp[68966:2195272] [availability] Failed to get or decode unavailable reasons
+2026-12-29 20:45:20.530335+0100 DictusApp[68966:2195272] [availability] Failed to get or decode unavailable reasons
+2026-12-29 20:45:20.530519+0100 DictusApp[68966:2195272] [availability] Failed to get or decode unavailable reasons
+2026-12-29 20:45:20.530789+0100 DictusApp[68966:2195272] [availability] Failed to get or decode unavailable reasons
+2026-12-29 20:45:20.531139+0100 DictusApp[68966:2195272] [availability] Failed to get or decode unavailable reasons
+2026-12-29 20:45:20.644513+0100 DictusApp[68966:2195272] [app] liveActivityTransition from=idle to=recovery-standby
+Cannot get endpoint for mach service com.apple.sessionservices
+Cannot get endpoint for mach service com.apple.sessionservices
+2026-12-29 20:45:20.678370+0100 DictusApp[68966:2195272] [authorization] Authorization Service: Failed to establish a connection
+Cannot get endpoint for mach service com.apple.sessionservices
+2026-12-29 20:45:20.678659+0100 DictusApp[68966:2195272] [authorization] Authorization Service: Failed to establish a connection
+Cannot get endpoint for mach service com.apple.sessionservices
+2026-12-29 20:45:20.685445+0100 DictusApp[68966:2195272] [authorization] Authorization Service: Failed to establish a connection
+2026-12-29 20:45:20.694216+0100 DictusApp[68966:2195272] [app] Live Activities disabled by user -- skipping
+2026-12-29 20:45:20.695499+0100 DictusApp[68966:2195272] [app] liveActivityStandbySkipped reason=systemActivitiesDisabled isEnabled=true areActivitiesEnabled=false activityState=none
+2026-12-29 20:45:20.702011+0100 DictusApp[68966:2195272] [app] engineWarmUpFailed context=didBecomeActive error=modelReady=false
+Test Case '-[DictusAppTests.KeyGridWidthTests testACancelClosesTheAccentMenuOnlyForItsFinger]' passed (0.705 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testACancelledHeldReturnTypesNothingAndLeavesTheNextPreviewItsSizeOnAnIPhone]' started.
+2026-12-29 20:45:20.861075+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x1209a1000>.
+2026-12-29 20:45:20.911516+0100 DictusApp[68966:2195555] [player] <<<< FigFilePlayer >>>> signalled err=-12843 at <>:22740
+unrecognised property keyunrecognised property keyTest Case '-[DictusAppTests.KeyGridWidthTests testACancelledHeldReturnTypesNothingAndLeavesTheNextPreviewItsSizeOnAnIPhone]' passed (0.193 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTheNextMenuAlone]' started.
+2026-12-29 20:45:21.050700+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x129870000>.
+2026-12-29 20:45:21.055815+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11c6f7300; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c60b980>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:21.055918+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11c6f7900; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c60b980>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:21.080870+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11c6f7300; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c60b980>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:21.081052+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11c6f7900; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c60b980>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:21.081136+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x1298d9c80; index path: (1-10); frame = (168 355; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c60b980>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:21.085821+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x1298d9b00; index path: (1-11); frame = (252 355; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c60b980>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:21.085938+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x1298db180; index path: (2-8); frame = (238 568; 81.9 71)>; layout: <UICollectionViewFlowLayout: 0x11c60b980>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:21.086006+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x1298db780; index path: (2-9); frame = (0 639; 81.9 71)>; layout: <UICollectionViewFlowLayout: 0x11c60b980>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:21.265787+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x130a03c00; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c624780>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:21.265881+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x130a03d80; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c624780>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTheNextMenuAlone]' passed (0.914 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTheNextPressAlone]' started.
+2026-12-29 20:45:21.935978+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x131bc7400>.
+2026-12-29 20:45:21.943901+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11c6f7a80; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x131eecc80>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:21.944046+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11c6f7900; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x131eecc80>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:22.062827+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x131941680; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c608c80>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:22.062945+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x131941800; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c608c80>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:22.091793+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x131941680; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c608c80>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:22.091980+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x131941800; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c608c80>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:22.092053+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x1318a9500; index path: (1-10); frame = (168 355; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c608c80>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:22.092109+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x1318a9680; index path: (1-11); frame = (252 355; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c608c80>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:22.092617+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x1318aa400; index path: (2-8); frame = (238 568; 81.9 71)>; layout: <UICollectionViewFlowLayout: 0x11c608c80>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:22.092680+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x1318aa580; index path: (2-9); frame = (0 639; 81.9 71)>; layout: <UICollectionViewFlowLayout: 0x11c608c80>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:22.206813+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x1312bfc00; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c63d900>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:22.206917+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x1312bfd80; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c63d900>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:22.294260+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x131511c80; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c624c80>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:22.294371+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x131510480; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c624c80>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:22.390533+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x13092d080; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c630c80>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:22.390680+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x13092d200; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c630c80>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:22.478864+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x120b63600; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x131add400>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:22.479010+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x120b63780; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x131add400>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTheNextPressAlone]' passed (1.399 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTheNextSwipeAlone]' started.
+2026-12-29 20:45:23.342208+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x133e26c00>.
+2026-12-29 20:45:23.348817+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11fcac480; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x133e1c280>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:23.348936+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11fcaf480; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x133e1c280>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTheNextSwipeAlone]' passed (0.342 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTwoNewOnesAlone]' started.
+2026-12-29 20:45:23.678433+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11c6f7480; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c532d00>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:23.678592+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11c6f6d00; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c532d00>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:23.701942+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11c6f7480; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c532d00>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:23.702076+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11c6f6d00; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c532d00>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:23.702154+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11fe54f00; index path: (1-10); frame = (168 355; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c532d00>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:23.702210+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11fe56e80; index path: (1-11); frame = (252 355; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c532d00>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:23.702315+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11fe56700; index path: (2-8); frame = (238 568; 81.9 71)>; layout: <UICollectionViewFlowLayout: 0x11c532d00>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:23.702373+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11fe56d00; index path: (2-9); frame = (0 639; 81.9 71)>; layout: <UICollectionViewFlowLayout: 0x11c532d00>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerFromBeforeTheSwapLeavesTwoNewOnesAlone]' passed (0.248 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerLandingAsTheHoldLiftsTypesItsKey]' started.
+2026-12-29 20:45:23.915556+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x133c6b400>.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerLandingAsTheHoldLiftsTypesItsKey]' passed (0.062 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerLandingBeforeTheNewRowsKeepsItsHold]' started.
+2026-12-29 20:45:23.982517+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x133a74c00>.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerLandingBeforeTheNewRowsKeepsItsHold]' passed (0.576 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFingerLandingBeforeTheNewRowsTypesItsKey]' started.
+2026-12-29 20:45:26.211932+0100 DictusApp[68966:2195579] [player] <<<< FigFilePlayer >>>> signalled err=-12843 at <>:22740
+unrecognised property keyunrecognised property key2026-12-29 20:45:26.234102+0100 DictusApp[68966:2195555] [player] <<<< FigFilePlayer >>>> signalled err=-12843 at <>:22740
+unrecognised property keyunrecognised property key2026-12-29 20:45:26.240724+0100 DictusApp[68966:2195548] [] <<<< VRP >>>> signalled err=-12852 at <>:2903
+2026-12-29 20:45:26.241146+0100 DictusApp[68966:2195548] [] <<<< VRP >>>> signalled err=-12852 at <>:2588
+2026-12-29 20:45:26.241387+0100 DictusApp[68966:2195548] [player] <<<< FigFilePlayer >>>> signalled err=-12860 at <>:13861
+2026-12-29 20:45:26.241777+0100 DictusApp[68966:2195548] [player] <<<< FigFilePlayer >>>> signalled err=-12843 at <>:22740
+unrecognised property keyunrecognised property keyTest Case '-[DictusAppTests.KeyGridWidthTests testAFingerLandingBeforeTheNewRowsTypesItsKey]' passed (1.892 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFlickOutlivesAReload]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAFlickOutlivesAReload]' passed (0.038 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHeldBackspaceStopsWithItsFinger]' started.
+2026-12-29 20:45:26.496880+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x11c00b800>.
+2026-12-29 20:45:27.278077+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x13276c300; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c4eb480>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:27.278183+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x13276cc00; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c4eb480>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:31.608579+0100 DictusApp[68966:2195555] [player] <<<< FigFilePlayer >>>> signalled err=-12843 at <>:22740
+unrecognised property keyunrecognised property keyTest Case '-[DictusAppTests.KeyGridWidthTests testAHeldBackspaceStopsWithItsFinger]' passed (5.295 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHeldReturnLeavesTheNextPreviewItsSize]' started.
+2026-12-29 20:45:31.816736+0100 DictusApp[68966:2195548] [] <<<< VRP >>>> signalled err=-12852 at <>:2903
+2026-12-29 20:45:31.817056+0100 DictusApp[68966:2195548] [] <<<< VRP >>>> signalled err=-12852 at <>:2588
+2026-12-29 20:45:31.817302+0100 DictusApp[68966:2195548] [player] <<<< FigFilePlayer >>>> signalled err=-12860 at <>:13861
+2026-12-29 20:45:31.817644+0100 DictusApp[68966:2195548] [player] <<<< FigFilePlayer >>>> signalled err=-12843 at <>:22740
+unrecognised property keyunrecognised property key2026-12-29 20:45:31.884577+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11fcae700; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c5f4280>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:31.884758+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11fcae100; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c5f4280>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHeldReturnLeavesTheNextPreviewItsSize]' passed (0.361 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHeldReturnLeavesTheNextPreviewItsSizeOnAnIPhone]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHeldReturnLeavesTheNextPreviewItsSizeOnAnIPhone]' passed (0.107 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHeldReturnSlidOverTabTriggersNoHold]' started.
+2026-12-29 20:45:32.256694+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x131300000>.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHeldReturnSlidOverTabTriggersNoHold]' passed (0.128 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHeldReturnTypesWhatATapTypes]' started.
+2026-12-29 20:45:32.379929+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x1310e3000>.
+2026-12-29 20:45:34.076535+0100 DictusApp[68966:2195555] [player] <<<< FigFilePlayer >>>> signalled err=-12843 at <>:22740
+unrecognised property keyunrecognised property keyTest Case '-[DictusAppTests.KeyGridWidthTests testAHeldReturnTypesWhatATapTypes]' passed (1.796 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHeldTwoSymbolKeyTypesNothingAfterTheSwap]' started.
+2026-12-29 20:45:34.159425+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x1360bdc00>.
+2026-12-29 20:45:34.160775+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x13630f400>.
+2026-12-29 20:45:34.161587+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x1365ecc00>.
+2026-12-29 20:45:34.399572+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x135e64f00; index path: (0-3); frame = (206 0; 63.8 284)>; layout: <UICollectionViewFlowLayout: 0x11c630f00>; data source counts: [(0:3)]
+2026-12-29 20:45:34.399676+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x135e65080; index path: (0-4); frame = (275 0; 63.8 284)>; layout: <UICollectionViewFlowLayout: 0x11c630f00>; data source counts: [(0:3)]
+2026-12-29 20:45:34.433491+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x136189800; index path: (0-3); frame = (206 0; 63.8 284)>; layout: <UICollectionViewFlowLayout: 0x135f0e080>; data source counts: [(0:3)]
+2026-12-29 20:45:34.433598+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x136189b00; index path: (0-4); frame = (275 0; 63.8 284)>; layout: <UICollectionViewFlowLayout: 0x135f0e080>; data source counts: [(0:3)]
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHeldTwoSymbolKeyTypesNothingAfterTheSwap]' passed (0.350 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHoldOffTheKeyDrawnBelongsToTheKeyTheTouchWasGiven]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHoldOffTheKeyDrawnBelongsToTheKeyTheTouchWasGiven]' passed (0.172 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHoldStillBeingTimedOpensNoMenuAfterTheSwap]' started.
+2026-12-29 20:45:34.705303+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x13641d000>.
+2026-12-29 20:45:35.552375+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11c6f6a00; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c633200>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:35.552507+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11c6f7000; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c633200>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHoldStillBeingTimedOpensNoMenuAfterTheSwap]' passed (3.457 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAKeyBetweenTwoTapsOnShiftIsNotADoubleTap]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAKeyBetweenTwoTapsOnShiftIsNotADoubleTap]' passed (0.053 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAKeyLandingDuringAnAccentHoldTypesEachLetterOnce]' started.
+2026-12-29 20:45:38.209723+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x11fe6fc00>.
+2026-12-29 20:45:38.210701+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x11fdb6c00>.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAKeyLandingDuringAnAccentHoldTypesEachLetterOnce]' passed (0.116 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAKeyPreviewGoesWithTheRows]' started.
+2026-12-29 20:45:38.331031+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x120ee7000>.
+2026-12-29 20:45:38.927054+0100 DictusApp[68966:2195555] [player] <<<< FigFilePlayer >>>> signalled err=-12843 at <>:22740
+unrecognised property keyunrecognised property keyTest Case '-[DictusAppTests.KeyGridWidthTests testAKeyPreviewGoesWithTheRows]' passed (1.097 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testALiftAfterTheSwapSendsNoPointOfTheOldRows]' started.
+2026-12-29 20:45:39.461327+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11fcacf00; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c531680>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:39.461476+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11fcaea00; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c531680>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+Test Case '-[DictusAppTests.KeyGridWidthTests testALiftAfterTheSwapSendsNoPointOfTheOldRows]' passed (0.234 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAMoveAfterTheSwapDoesNotKeepTheOldKey]' started.
+2026-12-29 20:45:39.662212+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x120acf480; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c627980>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:39.662328+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x120acdf80; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c627980>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+Test Case '-[DictusAppTests.KeyGridWidthTests testAMoveAfterTheSwapDoesNotKeepTheOldKey]' passed (0.201 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAMoveWithoutAWidthKeepsTheFlick]' started.
+2026-12-29 20:45:39.823411+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x1367d6400>.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAMoveWithoutAWidthKeepsTheFlick]' passed (0.021 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldElsewhereTypesTheLetter]' started.
+2026-12-29 20:45:39.876559+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x135ef8c00>.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldElsewhereTypesTheLetter]' passed (0.113 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldLetGoAwayTypesNothingInAnIPhoneApp]' started.
+2026-12-29 20:45:39.965175+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x13641d400>.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldLetGoAwayTypesNothingInAnIPhoneApp]' passed (0.061 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad]' started.
+2026-12-29 20:45:40.052904+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x1367d5800>.
+2026-12-29 20:45:40.053939+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x11fe6d800>.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldOnADockedIPad]' passed (0.843 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger]' started.
+2026-12-29 20:45:40.899891+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x1337b2800>.
+2026-12-29 20:45:44.148950+0100 DictusApp[68966:2195579] [player] <<<< FigFilePlayer >>>> signalled err=-12843 at <>:22740
+unrecognised property keyunrecognised property key2026-12-29 20:45:44.184087+0100 DictusApp[68966:2195548] [] <<<< VRP >>>> signalled err=-12852 at <>:2903
+2026-12-29 20:45:44.184397+0100 DictusApp[68966:2195548] [] <<<< VRP >>>> signalled err=-12852 at <>:2588
+2026-12-29 20:45:44.184658+0100 DictusApp[68966:2195548] [player] <<<< FigFilePlayer >>>> signalled err=-12860 at <>:13861
+2026-12-29 20:45:44.185037+0100 DictusApp[68966:2195548] [player] <<<< FigFilePlayer >>>> signalled err=-12843 at <>:22740
+unrecognised property keyunrecognised property key2026-12-29 20:45:44.200950+0100 DictusApp[68966:2195579] [player] <<<< FigFilePlayer >>>> signalled err=-12843 at <>:22740
+unrecognised property keyunrecognised property keyTest Case '-[DictusAppTests.KeyGridWidthTests testAnAccentHoldTypesTheCellUnderTheFinger]' passed (3.837 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentMenuOpenDuringTheSwapTypesNothing]' started.
+2026-12-29 20:45:44.786764+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x1268c7800>.
+2026-12-29 20:45:44.798700+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11fcae580; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x12687c000>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:44.798926+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11fcadc80; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x12687c000>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnAccentMenuOpenDuringTheSwapTypesNothing]' passed (0.484 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnEarlySizeRequestDoesNotKeepTheOldRows]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnEarlySizeRequestDoesNotKeepTheOldRows]' passed (0.105 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnotherFingerLeavesTheAccentMenuAlone]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAnotherFingerLeavesTheAccentMenuAlone]' passed (0.124 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAPageChangeCancelsAFlick]' started.
+2026-12-29 20:45:45.413621+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x142180800>.
+Test Case '-[DictusAppTests.KeyGridWidthTests testAPageChangeCancelsAFlick]' passed (0.020 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAPlaceThatIsGoneTypesNothing]' started.
+2026-12-29 20:45:45.473709+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x1422f9000>.
+2026-12-29 20:45:45.478254+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x120acfd80; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c632580>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:45.478384+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x120acdb00; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c632580>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:45.570452+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x1443d9500; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c633480>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:45.570585+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11c6f6e80; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c633480>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+Test Case '-[DictusAppTests.KeyGridWidthTests testAPlaceThatIsGoneTypesNothing]' passed (0.199 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAPressWithoutASwapIsUnchanged]' started.
+2026-12-29 20:45:49.535939+0100 DictusApp[68966:2195841] [player] <<<< FigFilePlayer >>>> signalled err=-12843 at <>:22740
+unrecognised property keyunrecognised property key2026-12-29 20:45:49.864269+0100 DictusApp[68966:2195548] [] <<<< VRP >>>> signalled err=-12852 at <>:2903
+2026-12-29 20:45:49.864694+0100 DictusApp[68966:2195548] [] <<<< VRP >>>> signalled err=-12852 at <>:2588
+2026-12-29 20:45:49.865135+0100 DictusApp[68966:2195548] [player] <<<< FigFilePlayer >>>> signalled err=-12860 at <>:13861
+2026-12-29 20:45:49.865545+0100 DictusApp[68966:2195548] [player] <<<< FigFilePlayer >>>> signalled err=-12843 at <>:22740
+unrecognised property keyunrecognised property keyTest Case '-[DictusAppTests.KeyGridWidthTests testAPressWithoutASwapIsUnchanged]' passed (5.814 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASentenceCapitalKeepsTheLowerSymbols]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testASentenceCapitalKeepsTheLowerSymbols]' passed (0.128 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASmallMoveKeepsTheAccentUnlessItEndsUnderTheKey]' started.
+2026-12-29 20:45:51.854550+0100 DictusApp[68966:2195579] [player] <<<< FigFilePlayer >>>> signalled err=-12843 at <>:22740
+unrecognised property keyunrecognised property keyTest Case '-[DictusAppTests.KeyGridWidthTests testASmallMoveKeepsTheAccentUnlessItEndsUnderTheKey]' passed (0.333 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASwipeUnderWayDuringTheSwapDeliversNothing]' started.
+2026-12-29 20:45:51.948495+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x13154d800>.
+2026-12-29 20:45:51.949602+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x1310e2000>.
+2026-12-29 20:45:51.950162+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x13170a800>.
+2026-12-29 20:45:52.074919+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x13c5e6a00; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c60b980>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:52.075017+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x13c5e6d00; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c60b980>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+Test Case '-[DictusAppTests.KeyGridWidthTests testASwipeUnderWayDuringTheSwapDeliversNothing]' passed (0.451 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testASymbolHoldLetGoAwayTypesItsKeyInAnIPhoneApp]' started.
+2026-12-29 20:45:52.368834+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x130a9e800>.
+Test Case '-[DictusAppTests.KeyGridWidthTests testASymbolHoldLetGoAwayTypesItsKeyInAnIPhoneApp]' passed (0.060 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testATouchObjectUsedAgainAfterTheSwapTypes]' started.
+2026-12-29 20:45:52.459862+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x134e35000>.
+2026-12-29 20:45:52.464821+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x13276c480; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x135244a00>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:52.464957+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x13276c300; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x135244a00>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:52.552327+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x13c7bd500; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c609680>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:52.552453+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x13c7bd680; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c609680>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+Test Case '-[DictusAppTests.KeyGridWidthTests testATouchObjectUsedAgainAfterTheSwapTypes]' passed (0.390 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testCapsLockIsSelectedWhileItIsOn]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testCapsLockIsSelectedWhileItIsOn]' passed (0.202 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthSetThroughTheFrameWaitForIt]' started.
+2026-12-29 20:45:53.024531+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x13081c800>.
+2026-12-29 20:45:53.030029+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x133a77000>.
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthSetThroughTheFrameWaitForIt]' passed (0.067 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthWaitForIt]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testChangesMadeWithoutAWidthWaitForIt]' passed (0.055 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAConstraintTookTheWidthAway]' passed (0.119 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testKeysAreSizedAgainAfterAFrameTookTheWidthAway]' passed (0.111 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testNoKeyStaysPressedAfterTheSwap]' started.
+2026-12-29 20:45:53.437307+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x120ace580; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c631400>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:53.437408+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x120acf780; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c631400>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+Test Case '-[DictusAppTests.KeyGridWidthTests testNoKeyStaysPressedAfterTheSwap]' passed (0.216 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheDropThatTypesTheLetterFollowsTheIPad]' started.
+2026-12-29 20:45:53.616773+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x133c36000>.
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheDropThatTypesTheLetterFollowsTheIPad]' passed (0.560 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheHoldingFingerPicksTheAccentAmongTwo]' started.
+2026-12-29 20:45:54.176600+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x1323c4c00>.
+2026-12-29 20:45:54.177901+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x132025400>.
+2026-12-29 20:45:54.178592+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x13bb39c00>.
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheHoldingFingerPicksTheAccentAmongTwo]' passed (0.685 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheTallReturnIsOneElementOverItsTwoRows]' started.
+<repo>/DictusAppTests/KeyGridWidthTests.swift:184: -[DictusAppTests.KeyGridWidthTests testTheTallReturnIsOneElementOverItsTwoRows] : Test skipped - only the 13-inch iPad draws it
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheTallReturnIsOneElementOverItsTwoRows]' skipped (0.019 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testThirteenInchRowsFollowTheWidthThroughZero]' started.
+2026-12-29 20:45:54.916365+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x13106b800>.
+Test Case '-[DictusAppTests.KeyGridWidthTests testThirteenInchRowsFollowTheWidthThroughZero]' passed (0.263 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testTwoFingersHeldThroughTheSwapTypeNothingMore]' started.
+2026-12-29 20:45:55.154509+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11fe56280; index path: (0-10); frame = (168 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c632300>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+2026-12-29 20:45:55.154688+0100 DictusApp[68966:2195272] [CollectionView] Received layout attributes with an invalid index path. Attributes will be ignored. Attributes: <UICollectionViewLayoutAttributes: 0x11fe55980; index path: (0-11); frame = (252 142; 68.25 71)>; layout: <UICollectionViewFlowLayout: 0x11c632300>; data source counts: [(0:10),(10:10),(20:8),(28:3)]
+Test Case '-[DictusAppTests.KeyGridWidthTests testTwoFingersHeldThroughTheSwapTypeNothingMore]' passed (0.093 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUIKitReportsNoSecondHoldWhileTheFirstFingerIsDown]' started.
+2026-12-29 20:45:55.241937+0100 DictusApp[68966:2195272] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x11fe6f400>.
+2026-12-29 20:45:56.982747+0100 DictusApp[68966:2195579] [player] <<<< FigFilePlayer >>>> signalled err=-12843 at <>:22740
+unrecognised property keyunrecognised property keyTest Case '-[DictusAppTests.KeyGridWidthTests testUIKitReportsNoSecondHoldWhileTheFirstFingerIsDown]' passed (3.215 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowAWidthSetThroughTheFrame]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowAWidthSetThroughTheFrame]' passed (0.176 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowTheWidthThroughZero]' started.
+Test Case '-[DictusAppTests.KeyGridWidthTests testUnevenRowsFollowTheWidthThroughZero]' passed (0.163 seconds).
+Test Suite 'KeyGridWidthTests' passed at 2026-12-29 20:45:58.746.
+	 Executed 53 tests, with 1 test skipped and 0 failures (0 unexpected) in 38.662 (38.682) seconds
+Test Suite 'DictusAppTests.xctest' passed at 2026-12-29 20:45:58.747.
+	 Executed 53 tests, with 1 test skipped and 0 failures (0 unexpected) in 38.662 (38.682) seconds
+Test Suite 'Selected tests' passed at 2026-12-29 20:45:58.747.
+	 Executed 53 tests, with 1 test skipped and 0 failures (0 unexpected) in 38.662 (38.683) seconds
+2026-12-29 20:45:59.053 xcodebuild[68747:2193721] [MT] IDETestOperationsObserverDebug: 60.299 elapsed -- Testing started completed.
+2026-12-29 20:45:59.053 xcodebuild[68747:2193721] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-29 20:45:59.053 xcodebuild[68747:2193721] [MT] IDETestOperationsObserverDebug: 60.299 sec, +60.299 sec -- end
+
+Test session results, code coverage, and logs:
+	<repo>/build/DerivedData/Logs/Test/Test-DictusApp-2026.12.29_20-44-58-+0100.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
