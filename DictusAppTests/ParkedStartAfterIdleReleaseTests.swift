@@ -19,7 +19,8 @@ final class ParkedStartAfterIdleReleaseTests: XCTestCase {
 
     private static let touchedKeys = [
         SharedKeys.modelReady, SharedKeys.hasCompletedOnboarding, SharedKeys.dictationStatus,
-        SharedKeys.keyboardRequestID, SharedKeys.cancelledRequestID, SharedKeys.cancelRequested
+        SharedKeys.keyboardRequestID, SharedKeys.keyboardRequestedAt, SharedKeys.cancelledRequestID,
+        SharedKeys.cancelRequested
     ]
 
     override func setUp() async throws {
@@ -101,10 +102,35 @@ final class ParkedStartAfterIdleReleaseTests: XCTestCase {
         XCTAssertEqual(releases, 1)
     }
 
+    /// Tap B is written while A's start waits, and B's notification lands after the activation.
+    /// The retry is the real `startDictation`, which parks again because the app state stays
+    /// inactive here: nothing asks for the microphone.
+    func testANewerTapWrittenBeforeTheActivationGetsTheOneDictation() throws {
+        try tapMicAndOpenDictus()
+        XCTAssertEqual(coordinator.liveKeyboardRequestID, "A1")
+        KeyboardDictationRequest.markRequested(in: defaults, requestID: "B1")
+
+        coordinator.runParkedStartOnActivation(release: { self.releases += 1 }, start: {
+            self.starts += 1
+            self.coordinator.startDictation(fromURL: true, origin: .keyboard)
+        })
+        XCTAssertEqual(coordinator.liveKeyboardRequestID, "B1", "the dictation serves the newer tap")
+        let session = coordinator.dictationGeneration
+
+        deliverTheTapsDarwinNotification()
+
+        XCTAssertEqual(starts, 1)
+        XCTAssertEqual(releases, 0)
+        XCTAssertEqual(coordinator.dictationGeneration, session, "B's notification begins nothing more")
+        XCTAssertEqual(coordinator.liveKeyboardRequestID, "B1")
+        XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus), DictationStatus.requested.rawValue)
+    }
+
     /// With no start waiting, a tap still supersedes the previous dictation, so that one's
     /// delayed reset to idle cannot land on the new request (#60).
     func testANotificationWithNoStartWaitingStillBeginsASession() {
         let session = coordinator.dictationGeneration
+        KeyboardDictationRequest.markRequested(in: defaults, requestID: "A1")
 
         deliverTheTapsDarwinNotification()
 

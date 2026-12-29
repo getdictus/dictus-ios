@@ -26,7 +26,8 @@ final class KeyboardPreparationLoadTests: XCTestCase {
     private static let keys = [
         SharedKeys.activeModel, SharedKeys.downloadedModels, SharedKeys.modelReady,
         SharedKeys.modelLoadState, SharedKeys.speechEngineChoice,
-        SharedKeys.hasCompletedOnboarding, SharedKeys.lastVersionSeen
+        SharedKeys.hasCompletedOnboarding, SharedKeys.lastVersionSeen,
+        SharedKeys.keyboardRequestID, SharedKeys.keyboardRequestedAt
     ]
     private let coordinator = DictationCoordinator.shared
     private var stored: [String: Any] = [:]
@@ -100,6 +101,9 @@ final class KeyboardPreparationLoadTests: XCTestCase {
     func testThePrepareURLReachesBothEntriesAndStartsOneLoad() async throws {
         let url = try XCTUnwrap(URL(string: "dictus://dictate?source=keyboard&intent=prepare"))
         XCTAssertEqual(KeyboardDictationURL.intent(from: url), .prepare)
+        // An old mic request is no reason to refuse a preparation (#1393).
+        AppGroup.defaults.set("old", forKey: SharedKeys.keyboardRequestID)
+        AppGroup.defaults.set(1.0, forKey: SharedKeys.keyboardRequestedAt)
 
         let opened = await UIApplication.shared.open(url)
         XCTAssertTrue(opened)
