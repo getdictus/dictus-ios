@@ -180,4 +180,74 @@ final class ClearHistoryTests: XCTestCase {
         XCTAssertFalse(PendingDictationChannel.conclude(pending, in: defaults, container: container),
                        "a keyboard that comes back types and offers nothing")
     }
+
+    // MARK: - The last text shared with the keyboard (#1441)
+
+    private let dictated = "rendez-vous chez le dentiste"
+    private let sharedPolicy = TranscriptionLanguagePolicy(
+        mode: .followKeyboard, keyboardLanguage: .french, engine: .parakeet, modelIdentifier: "parakeet-tdt-0.6b-v3")
+
+    /// An App Group of its own, and a folder for the endings' markers.
+    private func makeSharedStorage() throws -> (defaults: UserDefaults, container: URL, suite: String) {
+        let suite = "dictus.tests.clearShared.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        let container = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        addTeardownBlock {
+            defaults.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: container)
+        }
+        return (defaults, container, suite)
+    }
+
+    /// The name of every shared value that holds the dictated text: one added later is seen too.
+    private func namesHoldingTheText(_ defaults: UserDefaults, suite: String) -> [String] {
+        var names: [String] = []
+        for (name, value) in defaults.persistentDomain(forName: suite) ?? [:] {
+            let text = (value as? Data).map { String(decoding: $0, as: UTF8.self) } ?? "\(value)"
+            if text.contains(dictated) { names.append(name) }
+        }
+        return names.sorted()
+    }
+
+    /// What each way a dictation can finish leaves in the App Group, as the app and the
+    /// keyboard write it.
+    func testClearLeavesNoSharedTextOfAFinishedDictation() throws {
+        let endings: [(name: String, finish: (UserDefaults) throws -> Void)] = [
+            ("dictated in the app", { $0.set(self.dictated, forKey: SharedKeys.lastTranscription) }),
+            ("typed by the keyboard", { PolishedTextChannel.record(.inserted(self.dictated), in: $0) }),
+            ("refused by the document", {
+                PolishedTextChannel.record(.refused(self.dictated), in: $0)
+                RecoveredTranscriptionChannel.note(.refused(self.dictated), in: $0)
+            }),
+            ("keyboard killed as it took the text", {
+                $0.set(try JSONEncoder().encode(self.sharedPolicy), forKey: SharedKeys.lastTranscriptionPolicy)
+                $0.set(self.dictated, forKey: SharedKeys.lastTranscriptionEngineRaw)
+            })
+        ]
+        for ending in endings {
+            let (defaults, container, suite) = try makeSharedStorage()
+            try ending.finish(defaults)
+            XCTAssertFalse(namesHoldingTheText(defaults, suite: suite).isEmpty, ending.name)
+            XCTAssertTrue(ClearHistory.hasUntypedText(in: defaults), "\(ending.name): the button must be available")
+
+            ClearHistory.deleteUntypedText(in: defaults, container: container)
+
+            XCTAssertEqual(namesHoldingTheText(defaults, suite: suite), [], ending.name)
+        }
+    }
+
+    /// The keyboard took the text and is polishing it, in front of its field, when the user
+    /// clears the history. It must still get the right to type it, once.
+    func testADictationTheKeyboardIsFinishingIsStillTypedOnce() throws {
+        let (defaults, container, _) = try makeSharedStorage()
+        let pending = PendingDictation(raw: dictated, policy: sharedPolicy, recordingDuration: 3, documentIdentifier: "field")
+        PendingDictationChannel.store(pending, in: defaults)
+
+        ClearHistory.deleteUntypedText(in: defaults, container: container)
+
+        XCTAssertTrue(pending.mayInsert(into: "field", keyboardIsAttached: true))
+        XCTAssertTrue(PendingDictationChannel.conclude(pending, in: defaults, container: container),
+                      "the keyboard lost the right to type a dictation it was finishing")
+        XCTAssertFalse(PendingDictationChannel.conclude(pending, in: defaults, container: container), "typed twice")
+    }
 }
