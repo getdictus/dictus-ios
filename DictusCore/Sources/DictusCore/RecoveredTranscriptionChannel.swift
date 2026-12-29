@@ -31,10 +31,15 @@ public enum RecoveredTranscriptionChannel {
     ///
     /// The time is stored beside the text: the paste pill (#881) offers it for
     /// `pasteWindow` from that moment.
+    ///
+    /// - Parameter handedOffAt: when DictusApp handed the dictation over, seconds since 1970.
+    ///   One from before "Clear history" is not stored (#933).
     public static func note(_ ending: PolishedTextChannel.Ending,
+                            handedOffAt: TimeInterval? = nil,
                             in defaults: UserDefaults = AppGroup.defaults,
                             now: Date = Date()) {
-        guard case .refused(let text) = ending else { return }
+        guard case .refused(let text) = ending,
+              !ClearHistory.wasCleared(handedOffAt: handedOffAt, in: defaults) else { return }
         store(text, unappliedMode: nil, in: defaults, now: now)
     }
 
@@ -46,6 +51,7 @@ public enum RecoveredTranscriptionChannel {
     public static func note(unfinished pending: PendingDictation,
                             in defaults: UserDefaults = AppGroup.defaults,
                             now: Date = Date()) {
+        guard !ClearHistory.wasCleared(handedOffAt: pending.handedOffAt ?? pending.claimedAt, in: defaults) else { return }
         switch pending.recovery {
         case .insert(let text):
             store(text, unappliedMode: nil, claimedAt: pending.claimedAt, in: defaults, now: now)

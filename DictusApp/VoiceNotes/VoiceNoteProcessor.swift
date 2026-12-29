@@ -486,6 +486,8 @@ final class VoiceNoteProcessor: ObservableObject {
         ClearHistory.deleteUntypedText()
         // Home's last transcription, which can be one of them.
         DictationCoordinator.shared.lastResult = nil
+        // One left to a keyboard that turns out to be dead goes when it expires.
+        DictationCoordinator.shared.sweepExpiredPendingDictation()
         let recordingsCleared = FailedRecordingStore.shared.deleteAll()
         guard journalCleared else {
             log("deleteFailed", "reason=historyCleared error=journalNotCleared")

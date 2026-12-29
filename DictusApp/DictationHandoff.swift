@@ -644,7 +644,9 @@ extension DictationCoordinator {
         // Before the idle post: the keyboard re-reads the pill on that post. After the
         // withdrawal above, which also drops a record a killed keyboard left (#933).
         let offeredUnclaimed = withdrawn == nil && PendingDictationChannel.current == nil
-            && KeyboardFeatureSettings().isPasteTranscriptionEffective
+            && (KeyboardFeatureSettings().isPasteTranscriptionEffective
+                // Nor may a keyboard type it later once the history was cleared (#933).
+                || ClearHistory.wasCleared(handedOffAt: UnclaimedHandoff.handedOffAt(in: defaults)?.timeIntervalSince1970))
             ? UnclaimedHandoff.withdraw(in: defaults)
             : nil
         if PolishHandoffConclusion.returnsToIdle(from: status) {

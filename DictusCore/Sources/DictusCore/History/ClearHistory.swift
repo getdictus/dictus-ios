@@ -25,18 +25,38 @@ public enum ClearHistory {
 
     /// Whether the App Group holds the text of a keyboard dictation that was not typed (#933):
     /// waiting for the user, still being polished, or handed to a keyboard that never took it.
+    /// One a clear has left to the keyboard is not counted: nothing more can be done about it.
     public static func hasUntypedText(in defaults: UserDefaults = AppGroup.defaults) -> Bool {
-        RecoveredTranscriptionChannel.current(in: defaults) != nil
-            || PendingDictationChannel.current(in: defaults) != nil
-            || UnclaimedHandoff.waitingRaw(in: defaults) != nil
+        if RecoveredTranscriptionChannel.current(in: defaults) != nil { return true }
+        if let pending = PendingDictationChannel.current(in: defaults) {
+            return !wasCleared(handedOffAt: pending.handedOffAt ?? pending.claimedAt, in: defaults)
+        }
+        return UnclaimedHandoff.waitingRaw(in: defaults) != nil
+            && !wasCleared(handedOffAt: UnclaimedHandoff.handedOffAt(in: defaults)?.timeIntervalSince1970, in: defaults)
     }
 
-    /// Delete those texts. The last step takes what the first may have moved there.
+    /// Delete those texts, except one the keyboard may be about to type: the user is waiting
+    /// for it. It is typed once or goes, and is never offered later (`wasCleared`).
     public static func deleteUntypedText(in defaults: UserDefaults = AppGroup.defaults,
                                          container: URL? = AppGroup.containerURL) {
-        UnclaimedHandoff.withdraw(in: defaults)
-        PendingDictationChannel.discard(in: defaults, container: container)
+        defaults.set(Date().timeIntervalSince1970, forKey: SharedKeys.historyClearedAt)
+        if UnclaimedHandoff.disposition(handedOffAt: UnclaimedHandoff.handedOffAt(in: defaults), pastes: true) == .offer {
+            UnclaimedHandoff.withdraw(in: defaults)
+        }
+        PendingDictationChannel.discardIfOver(in: defaults, container: container)
         RecoveredTranscriptionChannel.clear(in: defaults)
+    }
+
+    /// Whether a dictation was handed to the keyboard before the last clear. Such a text may
+    /// still be typed, and is never offered: "Clear history" would seem to bring it back.
+    ///
+    /// - Parameter handedOffAt: seconds since 1970, nil when unknown.
+    public nonisolated static func wasCleared(handedOffAt: TimeInterval?, in defaults: UserDefaults = AppGroup.defaults,
+                                              now: TimeInterval = Date().timeIntervalSince1970) -> Bool {
+        guard let handedOffAt, let clearedAt = defaults.object(forKey: SharedKeys.historyClearedAt) as? Double,
+              // A clear in the future is a clock set back since: it says nothing any more.
+              clearedAt <= now else { return false }
+        return handedOffAt <= clearedAt
     }
 
     /// What a clear that emptied the history did.

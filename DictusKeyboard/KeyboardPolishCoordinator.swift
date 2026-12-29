@@ -97,7 +97,8 @@ final class KeyboardPolishCoordinator {
             smartMode: storedSmartMode(),
             skippedSmartMode: storedSkippedSmartMode(),
             recordingDuration: duration,
-            documentIdentifier: KeyboardState.shared.currentDocumentIdentifier
+            documentIdentifier: KeyboardState.shared.currentDocumentIdentifier,
+            handedOffAt: UnclaimedHandoff.handedOffAt(in: defaults)?.timeIntervalSince1970
         )
         PendingDictationChannel.store(pending)
         handoffToken = defaults.string(forKey: SharedKeys.handoffToken)
@@ -135,7 +136,8 @@ final class KeyboardPolishCoordinator {
         let ageMs = UnclaimedHandoff.handedOffAt(in: defaults)
             .map { Int(Date().timeIntervalSince($0) * 1000) } ?? -1
         PersistentLog.log(.polishInsertionRefused(reason: "unclaimed-stale", ageMs: ageMs))
-        finish(reporting: raw, inserting: nil)
+        finish(reporting: raw, inserting: nil,
+               handedOffAt: UnclaimedHandoff.handedOffAt(in: defaults)?.timeIntervalSince1970)
     }
 
     /// Give up on the previous dictation because a new one is starting
@@ -328,7 +330,7 @@ final class KeyboardPolishCoordinator {
             // from sticking together in a host field. Nothing was typed, so there is
             // nothing to separate, and the card is a copy surface — a trailing `". "`
             // would be pasted into wherever the user takes the text next.
-            finish(reporting: outcome.text, inserting: nil)
+            finish(reporting: outcome.text, inserting: nil, handedOffAt: pending.handedOffAt ?? pending.claimedAt)
             return
         }
 
@@ -793,8 +795,10 @@ final class KeyboardPolishCoordinator {
     ///   - inserted: what to type into the host document, or nil to type nothing.
     ///   - unfinished: the dictation, when no generation ran to its end: the raw of a Smart
     ///     Mode is then kept under the mode's name and not offered for pasting (#933).
+    ///   - handedOffAt: when DictusApp handed the dictation over, for a refused text: one from
+    ///     before "Clear history" is not offered (#933).
     private func finish(reporting reported: String?, inserting inserted: String?,
-                        unfinished: PendingDictation? = nil) {
+                        unfinished: PendingDictation? = nil, handedOffAt: TimeInterval? = nil) {
         // Before `postDidFinish`, never after, for the reason `postDidFinish` gives
         // about the token: a bare Darwin notification says only "some polish finished",
         // and the app decides on what it reads next.
@@ -811,7 +815,7 @@ final class KeyboardPolishCoordinator {
         if let unfinished {
             RecoveredTranscriptionChannel.note(unfinished: unfinished)
         } else {
-            RecoveredTranscriptionChannel.note(ending)
+            RecoveredTranscriptionChannel.note(ending, handedOffAt: handedOffAt)
         }
         KeyboardState.shared.refreshRecoveredTranscription()
         postDidFinish()

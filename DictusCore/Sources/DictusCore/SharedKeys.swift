@@ -322,6 +322,9 @@ public enum SharedKeys {
     /// yet typed. Read and written only through `PendingDictationChannel`, which is
     /// where the rule about who clears it lives.
     public static let pendingDictation = "dictus.pendingDictation"
+    /// Double: when "Clear history" last ran, seconds since 1970 (#933). Written and read only
+    /// through `ClearHistory`.
+    public static let historyClearedAt = "dictus.historyClearedAt"
     /// String: the final text the keyboard produced, written back just before the
     /// insertion so DictusApp can show the polished version rather than the raw one
     /// in its Live Activity preview and its last-transcription card (#361 decision 6).
