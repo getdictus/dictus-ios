@@ -1,6 +1,6 @@
 # #1453 at `446f936c0852d1d0d95d90c45c6a0751cbc49ecc`
 
-There is no Release build of this head yet.
+The Release build of this head succeeds: `release-446f936c.txt`.
 
 Head = the correction `1aa015ec` + develop `17e7fe0b` + develop `0a50d74b`.
 

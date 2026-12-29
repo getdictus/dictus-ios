@@ -1,0 +1,4 @@
+Release, generic iOS Simulator, arm64, unsigned (CODE_SIGNING_ALLOWED=NO), Xcode 27.2 (27B52), 446f936c0852d1d0d95d90c45c6a0751cbc49ecc, clean tree.
+** BUILD SUCCEEDED **
+errors: 0
+DictusBuildInfo: GitCommitSHA 446f936c0. Embedded: DictusKeyboard, DictusShare, DictusWidgets.
