@@ -142,6 +142,12 @@ extension DictationCoordinator {
     /// always active and a start is only parked while it is not.
     static var applicationState: () -> UIApplication.State = { UIApplication.shared.applicationState }
 
+    /// What brings the user back to the app they were typing in. A hosted test replaces it: the
+    /// real one would send the test's own app to the background.
+    static var openHostApp: (URL, @escaping @MainActor @Sendable (Bool) -> Void) -> Void = {
+        UIApplication.shared.open($0, options: [:], completionHandler: $1)
+    }
+
     /// Whether a `dictate` URL reached DictusApp after its request was over (#1393). Only the
     /// keyboard's recording URL has a request: the widget's has no intent, and `prepare` records
     /// nothing.

@@ -777,7 +777,7 @@ struct DictusApp: App {
                 hostId: hostId,
                 outcome: "opening via=\(trigger) recState=\(coordinator.status.rawValue) waitedMs=\(waitedMs)"
             ))
-            UIApplication.shared.open(target, options: [:]) { opened in
+            DictationCoordinator.openHostApp(target) { opened in
                 PersistentLog.log(.hostReturn(hostId: hostId, outcome: opened ? "returned" : "open-failed"))
             }
         }

@@ -47,7 +47,9 @@ struct MainTabView: View {
     /// Resets naturally when iOS terminates the process (true cold start).
     /// WHY static on MainTabView (not DictusApp): onOpenURL fires inner-to-outer in SwiftUI,
     /// so MainTabView's handler fires BEFORE DictusApp's. We need the detection here.
-    private static var hasHandledURL = false
+    /// Not private: a hosted test sets it, since the first URL and the next ones raise the
+    /// overlay by two different conditions.
+    static var hasHandledURL = false
 
     /// Tracks whether the app was opened from the keyboard for cold start dictation.
     @State private var isColdStartMode: Bool

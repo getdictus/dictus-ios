@@ -596,6 +596,11 @@ final class FailedRecordingRetryTests: XCTestCase {
 
     // MARK: - A keyboard mic tap while a retry runs
 
+    private let notes = "com.apple.mobilenotes"
+
+    /// The apps DictusApp opened to give the user back to them.
+    private var hostsOpened: [URL] = []
+
     /// DictusApp's own window, the one a URL reaches: « Dictée en cours » takes the place of its tabs.
     private static var hostShowsItsTabs: Bool {
         func hasTabs(_ controller: UIViewController) -> Bool {
@@ -615,7 +620,17 @@ final class FailedRecordingRetryTests: XCTestCase {
                       SharedKeys.cancelRequested]
             .map { ($0, defaults.object(forKey: $0)) }
         let engine = try await loadHearingEngine()
+        let hadHandledURL = MainTabView.hasHandledURL
+        let openHostApp = DictationCoordinator.openHostApp
+        DictationCoordinator.openHostApp = { [weak self] url, completion in
+            self?.hostsOpened.append(url)
+            completion(true)
+        }
         addTeardownBlock { @MainActor [coordinator] in
+            defer {
+                MainTabView.hasHandledURL = hadHandledURL
+                DictationCoordinator.openHostApp = openHostApp
+            }
             // The host app is the same one for every later test: give it its tabs back.
             try await Self.endTheStart(in: coordinator)
             DictationCoordinator.applicationState = { UIApplication.shared.applicationState }
@@ -642,12 +657,13 @@ final class FailedRecordingRetryTests: XCTestCase {
     }
 
     /// The keyboard's mic tap: its App Group writes, its Darwin notification, then its URL, which
-    /// iOS hands to the running DictusApp.
-    private func tapTheKeyboardsMic() async throws {
+    /// iOS hands to the running DictusApp. `host` is the app it was tapped in, when the keyboard
+    /// knows it. The wait at the end is longer than the 250 ms before a return to that app.
+    private func tapTheKeyboardsMic(in host: String? = nil) async throws {
         KeyboardDictationRequest.markRequested(in: AppGroup.defaults, requestID: UUID().uuidString)
         DarwinNotificationCenter.post(DarwinNotificationName.startRecording)
         try await Task.sleep(for: .milliseconds(500))
-        let opened = await UIApplication.shared.open(try XCTUnwrap(KeyboardDictationURL.dictationURL(intent: .record)))
+        let opened = await UIApplication.shared.open(try XCTUnwrap(KeyboardDictationURL.dictationURL(intent: .record, hostId: host)))
         XCTAssertTrue(opened)
         try await Task.sleep(for: .seconds(1))
     }
@@ -679,11 +695,11 @@ final class FailedRecordingRetryTests: XCTestCase {
 
     /// A mic tap is a dictation's again: its start is accepted, « Dictée en cours » is up, and the
     /// start runs once DictusApp is active.
-    private func assertAMicTapStartsADictation(_ context: String) async throws {
+    private func assertAMicTapStartsADictation(_ context: String, in host: String? = nil) async throws {
         XCTAssertTrue(Self.hostShowsItsTabs, context)
         let before = coordinator.dictationGeneration
 
-        try await tapTheKeyboardsMic()
+        try await tapTheKeyboardsMic(in: host)
 
         XCTAssertGreaterThan(coordinator.dictationGeneration, before, context)
         XCTAssertEqual(coordinator.pendingColdStartDictation, coordinator.dictationGeneration, context)
@@ -696,19 +712,68 @@ final class FailedRecordingRetryTests: XCTestCase {
     }
 
     /// Two taps: `MainTabView` raises the overlay for the first URL of a process and for the next
-    /// ones by two different conditions.
+    /// ones by two different conditions. An earlier test may have opened a URL, so the first one is
+    /// made the first again.
     func testAMicTapDuringARetryDoesNotLeaveTheRecordingScreenUp() async throws {
         _ = try await prepareForKeyboardTaps()
 
         try await retryAFailedDictation {
+            MainTabView.hasHandledURL = false
             try await tapTheKeyboardsMic()
-            XCTAssertTrue(Self.hostShowsItsTabs, "« Dictée en cours » is up for a start that was refused")
+            XCTAssertTrue(Self.hostShowsItsTabs, "« Dictée en cours » is up for a refused start, first URL")
+            XCTAssertTrue(MainTabView.hasHandledURL)
             try await tapTheKeyboardsMic()
+            XCTAssertTrue(Self.hostShowsItsTabs, "« Dictée en cours » is up for a refused start, next URL")
         }
 
         try await Task.sleep(for: .seconds(1))
         XCTAssertTrue(Self.hostShowsItsTabs, "« Dictée en cours » is still up, and no dictation runs")
         XCTAssertFalse(AppGroup.defaults.bool(forKey: SharedKeys.coldStartActive))
+    }
+
+    private func logLines(containing text: String) throws -> Int {
+        PersistentLog.flush()
+        let file = try XCTUnwrap(PersistentLog.fileURLOverrideForTesting)
+        guard FileManager.default.fileExists(atPath: file.path) else { return 0 }
+        let log = try String(contentsOf: file, encoding: .utf8)
+        return log.split(separator: "\n").filter { $0.contains(text) }.count
+    }
+
+    /// Notes can be opened again, so the URL that starts nothing must not send the user there: they
+    /// would leave the retry, for no dictation. Once it is over, the same URL gives Notes back.
+    func testAMicTapInNotesDuringARetryDoesNotLeaveTheRetry() async throws {
+        _ = try await prepareForKeyboardTaps()
+        let defaults = AppGroup.defaults
+        let notesURL = try XCTUnwrap(KnownAppSchemes.returnURL(forHostId: notes))
+
+        for isFirstURL in [true, false] {
+            let context = isFirstURL ? "first URL" : "next URL"
+            defaults.set(false, forKey: SharedKeys.coldStartActive)
+            hostsOpened = []
+            let returns = try logLines(containing: "hostReturn")
+            let refusals = try logLines(containing: "a retry is under way")
+
+            try await retryAFailedDictation {
+                MainTabView.hasHandledURL = !isFirstURL
+                XCTAssertFalse(coordinator.isEngineRunning, context)
+                try await tapTheKeyboardsMic(in: notes)
+
+                XCTAssertFalse(defaults.bool(forKey: SharedKeys.coldStartActive), context)
+                XCTAssertEqual(hostsOpened, [], "the user is sent to Notes, away from the retry, \(context)")
+                XCTAssertEqual(try logLines(containing: "hostReturn"), returns, "a return was scheduled, \(context)")
+                XCTAssertEqual(try logLines(containing: "a retry is under way"), refusals + 1, context)
+                XCTAssertTrue(Self.hostShowsItsTabs, "the retry keeps its screen, \(context)")
+                XCTAssertFalse(coordinator.refusesDictateURL(intent: .prepare), context)
+                XCTAssertFalse(coordinator.refusesDictateURL(intent: nil), "the widget's URL, \(context)")
+            }
+            XCTAssertEqual(hostsOpened, [], context)
+
+            try await assertAMicTapStartsADictation("after the retry, \(context)", in: notes)
+            XCTAssertTrue(defaults.bool(forKey: SharedKeys.coldStartActive), context)
+            XCTAssertEqual(hostsOpened, [notesURL], context)
+            try await Self.endTheStart(in: coordinator)
+            store.deleteAll()
+        }
     }
 
     func testAMicTapDuringARetryDoesNotLoseItsText() async throws {
