@@ -21,10 +21,6 @@ public enum KeyType: Codable, Hashable {
     case shiftSymbols
     case keyboard
     case keyboardMode
-    case splitKeyboard
-    case normalKeyboard
-    case sideKeyboardLeft
-    case sideKeyboardRight
     case comma
     case fullStop
     case tab
@@ -69,9 +65,6 @@ public enum KeyType: Codable, Hashable {
             raw = RawKeyType(id: "_caps", name: nil, alternate: nil)
         case .keyboardMode:
             raw = RawKeyType(id: "_keyboardMode", name: nil, alternate: nil)
-        default:
-            try encoder.encodeNil()
-            return
         }
 
         try encoder.encode(raw)
@@ -188,15 +181,6 @@ public struct KeyDefinition: Codable {
     init(type: KeyType, size: CGSize = CGSize(width: 1, height: 1)) {
         self.type = type
         self.size = size
-    }
-
-    init(input: RawKeyDefinition, alternate: String? = nil, spaceName: String, returnName: String) {
-        if input.id == alternate {
-            type = KeyType(string: input.id, alternate: nil, spaceName: spaceName, returnName: returnName)
-        } else {
-            type = KeyType(string: input.id, alternate: alternate, spaceName: spaceName, returnName: returnName)
-        }
-        size = CGSize(width: input.width, height: input.height)
     }
 
     public func accessibilityLabel(for page: KeyboardPage) -> String? {

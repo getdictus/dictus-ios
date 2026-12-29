@@ -5,6 +5,11 @@ import DictusCore
 
 extension DictationCoordinator {
 
+    /// The recovered text `lastResult` is, when it came from a retry. Any other text put there
+    /// clears it, so it is set after `lastResult`. Static because an extension can only add
+    /// stored properties that way, and the coordinator is a singleton.
+    static var lastResultTextID: RecoveredText.ID?
+
     /// The kept recording behind the failure on screen, for its "Try again" button.
     var retryableRecording: FailedRecording? {
         guard status == .failed, let id = dictationRun?.failedRecordingID else { return nil }
@@ -32,16 +37,46 @@ extension DictationCoordinator {
             SmartMode.localizedDisplayName(identifier: id, fallback: mode?.displayName ?? id))
     }
 
-    /// The samples of a recording to retry, or nil once its failure is on screen.
-    func samplesToRetry(_ recording: FailedRecording) -> [Float]? {
+    /// A dictation handed to the keyboard has not ended there: the app waits for its answer, a
+    /// keyboard has taken it, or none has. Its text may have no other copy than the shared keys
+    /// and Home's last transcription, and both are what a retry replaces when it ends.
+    ///
+    /// WHY the policy, with or without its raw, and read first: the keyboard removes the raw,
+    /// records what it took, then removes the policy. The policy alone covers the time between
+    /// the first two. Read after the record, both could be seen absent: the record before it is
+    /// written, the policy once it is gone.
+    var isDictationOnItsWayToKeyboard: Bool {
+        polishHandoffSession != nil
+            || AppGroup.defaults.data(forKey: SharedKeys.lastTranscriptionPolicy) != nil
+            || PendingDictationChannel.current != nil
+    }
+
+    enum RetryCheck {
+        case ready([Float])
+        /// With the sentence for the user.
+        case modeUnavailable(String)
+        case lost
+        case unreadable
+    }
+
+    /// Whether a retry of `recording` can start. Changes nothing.
+    func checkRetry(of recording: FailedRecording) -> RetryCheck {
         // Before the transcription, whose text could only be thrown away.
-        if let message = unavailableSmartModeMessage(of: recording.id) {
-            failRetry(of: recording, log: "kept recording's Smart Mode unavailable", message: message)
-            return nil
-        }
+        if let message = unavailableSmartModeMessage(of: recording.id) { return .modeUnavailable(message) }
         switch FailedRecordingStore.shared.audio(of: recording.id) {
-        case .samples(let samples):
+        case .samples(let samples): return .ready(samples)
+        case .lost: return .lost
+        case .unreadable: return .unreadable
+        }
+    }
+
+    /// The samples of a retry that can start, or nil once its failure is on screen.
+    func samplesToRetry(_ recording: FailedRecording, after check: RetryCheck) -> [Float]? {
+        switch check {
+        case .ready(let samples):
             return samples
+        case .modeUnavailable(let message):
+            failRetry(of: recording, log: "kept recording's Smart Mode unavailable", message: message)
         case .lost:
             // Nothing left to retry: an entry that can only fail would stay for days.
             FailedRecordingStore.shared.delete(recording.id)
@@ -79,7 +114,9 @@ extension DictationCoordinator {
     func keepTextOfRetry(_ text: String, savedAs historyID: UUID?) {
         guard let run = dictationRun, run.isRetry, let id = run.failedRecordingID else { return }
         run.isTextOnDisk = historyID.map(TranscriptionHistoryStore.shared.isOnDisk(id:)) == true
-            || FailedRecordingStore.shared.keepText(text, of: id)
+        guard !run.isTextOnDisk, FailedRecordingStore.shared.keepText(text, of: id) else { return }
+        run.isTextOnDisk = true
+        Self.lastResultTextID = FailedRecordingStore.textName(for: id)
     }
 
     /// A retry gave its text: the recording has done its job, once that text is on disk.
@@ -92,11 +129,45 @@ extension DictationCoordinator {
             component: "FailedRecording", instanceID: "store", action: action, details: "reason=transcribed"))
     }
 
+    /// The trash of a recovered text. Home's last transcription goes with it when it is that
+    /// text, which the user has just asked to delete.
+    func deleteRecoveredText(_ id: RecoveredText.ID) {
+        guard FailedRecordingStore.shared.delete(id), Self.lastResultTextID == id else { return }
+        lastResult = nil
+    }
+
     /// "Clear history" empties Home's last transcription, which can be one of the texts it
     /// deletes. Also while a dictation is on its way to the keyboard, which types it all the
     /// same: nothing shows a text again once the user has cleared (#1441).
     func forgetLastResult() {
         lastResult = nil
+    }
+
+    /// Report a cold start that failed, from its own task, unless its dictation is over.
+    ///
+    /// A Stop cancels that task while the model loads. The audio is then the Stop's, which is
+    /// still recording its end, loads the model itself and reports a load that really fails.
+    /// WHY the task and not the error: a load given up elsewhere also arrives as a
+    /// cancellation, and this dictation would end with nothing said.
+    func reportFailedColdStart(_ error: Error, session: Int, otherwise message: String) {
+        guard !Task.isCancelled, mayReport(session, "cold start failure") else { return }
+        handleError(coldStartFailureMessage(for: error, otherwise: message))
+        // The keyboard has been told. Released here so the assertion ends on
+        // a reported failure exactly as it does on a started engine.
+        endColdStartAssertion(reason: "failure-reported")
+    }
+
+    /// The sentence for a cold start that failed. The model loads while the user speaks: what
+    /// they said so far goes to disk rather than away with `stopFailedCapture`.
+    /// - Parameter message: what is said when there is nothing to keep.
+    private func coldStartFailureMessage(for error: Error, otherwise message: String) -> String {
+        guard audioEngine.isRecording else { return message }
+        let run = DictationRun()
+        run.samples = audioEngine.collectSamples()
+        dictationRun = run
+        let kept = failureMessage(for: error, of: run)
+        run.isOver = true
+        return run.failedRecordingID == nil ? message : kept
     }
 
     /// Keep the audio of a failed run, and return the sentence for its failure.

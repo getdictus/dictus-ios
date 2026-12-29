@@ -27,7 +27,7 @@ class DictationCoordinator: ObservableObject {
     /// `startDictation` resets it and nothing but a successful transcription assigns it —
     /// so it is not, and must not be read as, a failure channel (#320). What went wrong
     /// lives in `DictationErrorChannel`.
-    @Published var lastResult: String?
+    @Published var lastResult: String? { didSet { Self.lastResultTextID = nil } }
 
     /// Forwarded from UnifiedAudioEngine for waveform visualization in RecordingView.
     @Published var bufferEnergy: [Float] = []
@@ -71,7 +71,7 @@ class DictationCoordinator: ObservableObject {
     private(set) var currentModelName: String?
     /// The latest stopped dictation, for its failure's log line (#1247) and its retry (#933).
     var dictationRun: DictationRun?
-    private var dictationTask: Task<Void, Never>?
+    var dictationTask: Task<Void, Never>?
 
     /// Fires ~1.5s into a recording to prewarm the Apple FM polish model (#141).
     /// Held so it can be cancelled if the user stops before it fires. See
@@ -887,11 +887,7 @@ class DictationCoordinator: ObservableObject {
                     // #146 length budget, which is what that file exists for.
                     let state = self.modelLoadStateAfterFailedDictation(published: self.currentModelName)
                     self.setModelLoadState(state, reason: "cold-start-failed")
-                    guard self.mayReport(session, "cold start failure") else { return }
-                    self.handleError(self.coldStartFailureMessage(for: error, otherwise: message))
-                    // The keyboard has been told. Released here so the assertion ends on
-                    // a reported failure exactly as it does on a started engine.
-                    self.endColdStartAssertion(reason: "failure-reported")
+                    self.reportFailedColdStart(error, session: session, otherwise: message)
                 }
             }
         }
@@ -2096,19 +2092,6 @@ extension DictationCoordinator {
     /// in the dictation pipeline — only WhisperKit via keyboard.
     var minimumRecordingDuration: TimeInterval { 0.5 }
 
-    /// The sentence for a cold start that failed. The model loads while the user speaks: what
-    /// they said so far goes to disk rather than away with `stopFailedCapture`.
-    /// - Parameter message: what is said when there is nothing to keep.
-    private func coldStartFailureMessage(for error: Error, otherwise message: String) -> String {
-        guard audioEngine.isRecording else { return message }
-        let run = DictationRun()
-        run.samples = audioEngine.collectSamples()
-        dictationRun = run
-        let kept = failureMessage(for: error, of: run)
-        run.isOver = true
-        return run.failedRecordingID == nil ? message : kept
-    }
-
     /// What `stopDictation` transcribes: the kept recording of a retry, or what the engine
     /// just captured. Nil when a teardown took the capture during the post-roll.
     private func samplesToTranscribe(_ kept: [Float]?, after postRoll: StopPostRoll, sessionID: String) async -> [Float]? {
@@ -2127,21 +2110,33 @@ extension DictationCoordinator {
     /// The tail of an in-app dictation, whichever surface it was first dictated on: the
     /// field it was meant for is gone, so its text ends on the recording screen, on Home's
     /// last transcription card and in the history.
-    func retryFailedRecording(_ recording: FailedRecording) {
-        guard ColdStartResolutionPolicy.canStartNewDictation(from: status), !isTranscribingInFlight else { return }
-        lastResult = nil
+    ///
+    /// - Returns: false, with nothing changed, while another dictation is on its way to the
+    ///   keyboard. The caller says so where the user tapped.
+    @discardableResult
+    func retryFailedRecording(_ recording: FailedRecording) -> Bool {
+        guard ColdStartResolutionPolicy.canStartNewDictation(from: status), !isTranscribingInFlight else { return true }
+        guard !isDictationOnItsWayToKeyboard else {
+            PersistentLog.log(.diagnosticProbe(
+                component: "FailedRecording", instanceID: "store", action: "retryBlocked", details: "reason=handoff"))
+            return false
+        }
+        let check = checkRetry(of: recording)
+        // A refused retry is a run of the app too: its failure must not be read as one of the
+        // keyboard dictation before it.
         DictationErrorChannel.clear()
         PolishCoordinator.shared.cancelInflight()
         logAbandonedDictation(reason: "superseded")
         sessionGeneration.beginSession()
         dictationOrigin = .app
         recordKeyboardRequest(for: .app)
-        endPolishHandoff(abandonedAs: "retry")
-        guard let samples = samplesToRetry(recording) else { return }
+        guard let samples = samplesToRetry(recording, after: check) else { return true }
+        lastResult = nil
         PersistentLog.log(.diagnosticProbe(
             component: "FailedRecording", instanceID: "store", action: "retry",
             details: "seconds=\(Int(recording.durationSeconds))"))
         stopDictation(playsStopSound: false, retrying: (recording.id, samples))
+        return true
     }
 }
 

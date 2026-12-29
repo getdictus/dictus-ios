@@ -23,7 +23,9 @@ public final class PolishCoordinator {
     public static let shared = PolishCoordinator()
 
     private let metricsRing = PolishMetricsRing()
-    private let service: PolishService
+    /// A `var`, and not private, for the tests only: whether a Smart Mode works depends on the
+    /// device they run on, and one that fails has to be tested everywhere (#933).
+    var service: PolishService
 
     /// A second service for voice notes, so they have their own in-flight slot (#648).
     ///
