@@ -27,7 +27,7 @@ class DictationCoordinator: ObservableObject {
     /// `startDictation` resets it and nothing but a successful transcription assigns it —
     /// so it is not, and must not be read as, a failure channel (#320). What went wrong
     /// lives in `DictationErrorChannel`.
-    @Published var lastResult: String?
+    @Published var lastResult: String? { didSet { Self.lastResultTextID = nil } }
 
     /// Forwarded from UnifiedAudioEngine for waveform visualization in RecordingView.
     @Published var bufferEnergy: [Float] = []
@@ -2133,22 +2133,33 @@ extension DictationCoordinator {
     /// The tail of an in-app dictation, whichever surface it was first dictated on: the
     /// field it was meant for is gone, so its text ends on the recording screen, on Home's
     /// last transcription card and in the history.
-    func retryFailedRecording(_ recording: FailedRecording) {
-        guard ColdStartResolutionPolicy.canStartNewDictation(from: status), !isTranscribingInFlight else { return }
-        lastResult = nil
+    ///
+    /// - Returns: false, with nothing changed, while another dictation is on its way to the
+    ///   keyboard. The caller says so where the user tapped.
+    @discardableResult
+    func retryFailedRecording(_ recording: FailedRecording) -> Bool {
+        guard ColdStartResolutionPolicy.canStartNewDictation(from: status), !isTranscribingInFlight else { return true }
+        guard !isDictationOnItsWayToKeyboard else {
+            PersistentLog.log(.diagnosticProbe(
+                component: "FailedRecording", instanceID: "store", action: "retryBlocked", details: "reason=handoff"))
+            return false
+        }
+        let check = checkRetry(of: recording)
+        // A refused retry is a run of the app too: its failure must not be read as one of the
+        // keyboard dictation before it.
         DictationErrorChannel.clear()
         PolishCoordinator.shared.cancelInflight()
         logAbandonedDictation(reason: "superseded")
         sessionGeneration.beginSession()
         dictationOrigin = .app
         recordKeyboardRequest(for: .app)
-        endPolishHandoff(abandonedAs: "retry")
-        guard let samples = samplesToRetry(recording) else { return }
-        setUntakenHandoffAside()
+        guard let samples = samplesToRetry(recording, after: check) else { return true }
+        lastResult = nil
         PersistentLog.log(.diagnosticProbe(
             component: "FailedRecording", instanceID: "store", action: "retry",
             details: "seconds=\(Int(recording.durationSeconds))"))
         stopDictation(playsStopSound: false, retrying: (recording.id, samples))
+        return true
     }
 }
 

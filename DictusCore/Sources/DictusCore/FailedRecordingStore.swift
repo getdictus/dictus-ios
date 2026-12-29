@@ -150,7 +150,8 @@ public final class FailedRecordingStore: ObservableObject {
         return parts.count == 2 ? String(parts[1]) : nil
     }
 
-    private nonisolated static func textName(for recording: FailedRecording.ID) -> String {
+    /// The id of the text a retry of `recording` gave.
+    public nonisolated static func textName(for recording: FailedRecording.ID) -> String {
         (recording as NSString).deletingPathExtension + ".txt"
     }
 

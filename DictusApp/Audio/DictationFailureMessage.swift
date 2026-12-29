@@ -92,6 +92,13 @@ enum DictationFailureMessage {
                comment: "Shown in the app when the user retries a failed dictation made for a Smart Mode that cannot run right now, for example without Dictus Pro (issue #933). The placeholder is the mode's name, e.g. \"→ EN\".")
     }
 
+    /// "Try again" tapped while another dictation has not ended in the keyboard (#933). True
+    /// whether a keyboard has taken it or not: opening one is what ends both.
+    static var retryBlockedByKeyboard: String {
+        String(localized: "Another dictation is still on its way to the keyboard. Open the Dictus keyboard in a text field, then try again.",
+               comment: "Shown in the app under \"Try again\" when the user retries a failed dictation while another one has not been typed by the keyboard yet (issue #933).")
+    }
+
     // MARK: - Resolution
 
     /// The sentence shown on whichever surface the user is on.

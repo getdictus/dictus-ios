@@ -1562,6 +1562,29 @@
         }
       }
     },
+    "Another dictation is still on its way to the keyboard. Open the Dictus keyboard in a text field, then try again." : {
+      "comment" : "Shown in the app under \"Try again\" when the user retries a failed dictation while another one has not been typed by the keyboard yet (issue #933).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein anderes Diktat ist noch auf dem Weg zur Tastatur. Öffne die Dictus-Tastatur in einem Textfeld und versuche es dann erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro dictado todavía está en camino al teclado. Abre el teclado de Dictus en un campo de texto y vuelve a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une autre dictée est encore en route vers le clavier. Ouvrez le clavier Dictus dans un champ de texte, puis réessayez."
+          }
+        }
+      }
+    },
     "App icon" : {
       "localizations" : {
         "de" : {
