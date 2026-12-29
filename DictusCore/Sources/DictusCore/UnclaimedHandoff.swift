@@ -47,6 +47,12 @@ public enum UnclaimedHandoff {
         return (0...autoTypeWindow).contains(age) ? .type : .offer
     }
 
+    // Signature only, for the tests of #1441.
+    public static func disposition(in defaults: UserDefaults = AppGroup.defaults, now: SharedInstant = .now,
+                                   pastes: Bool) -> Disposition {
+        disposition(handedOffAt: handedOffAt(in: defaults), now: Date(timeIntervalSince1970: now.date), pastes: pastes)
+    }
+
     /// The hand-off time DictusApp wrote beside the raw.
     public static func handedOffAt(in defaults: UserDefaults = AppGroup.defaults) -> Date? {
         (defaults.object(forKey: SharedKeys.lastTranscriptionTimestamp) as? Double)

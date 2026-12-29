@@ -138,13 +138,16 @@ final class PolishHandoffDisplayConcludedTests: XCTestCase {
     // MARK: - "Clear history" while the keyboard finishes (#1441)
 
     /// The keyboard ends, after the clear, a dictation from before it. Home does not show the
-    /// text again and the App Group does not keep it. The Island is as without a clear.
+    /// text again and the App Group does not keep it. The Island shows how it ended, without
+    /// the text, and never says that Dictus keeps it.
     func testADictationClearedMeanwhileDoesNotComeBackOnHome() {
         addTeardownBlock { AppGroup.defaults.removeObject(forKey: SharedKeys.clearNumber) }
         for (ending, shown) in [(PolishedTextChannel.Ending.inserted(polished), LiveActivityReadyEnding.result),
-                                (.refused(polished), .keptInDictus)] {
+                                (.refused(polished), .notKept),
+                                (.nothing, .result)] {
             island = IslandRecorder()
             coordinator.handoffIsland = island
+            defaults.removeObject(forKey: SharedKeys.clearNumber)
             coordinator.beginPolishHandoff(session: coordinator.dictationGeneration, preview: raw)
             coordinator.polishHandoffToken = token
             XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
@@ -156,7 +159,7 @@ final class PolishHandoffDisplayConcludedTests: XCTestCase {
 
             XCTAssertNil(coordinator.lastResult, ending.logOutcome)
             XCTAssertEqual(PolishedTextChannel.read(from: defaults), .nothing, ending.logOutcome)
-            XCTAssertEqual(island.calls, [.ending(shown, afterParking: false, preview: polished)])
+            XCTAssertEqual(island.calls, [.ending(shown, afterParking: false, preview: nil)])
         }
     }
 
@@ -233,7 +236,7 @@ final class PolishHandoffDisplayConcludedTests: XCTestCase {
 
 /// Stands in for the Live Activity: records what the hand-off asks it to show.
 @MainActor
-private final class IslandRecorder: PolishHandoffIsland {
+final class IslandRecorder: PolishHandoffIsland {
     enum Call: Equatable {
         case park
         case endParking(firePendingAlert: Bool)

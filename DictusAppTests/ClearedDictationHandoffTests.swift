@@ -13,6 +13,7 @@ final class ClearedDictationHandoffTests: XCTestCase {
     private let coordinator = DictationCoordinator.shared
     private let defaults = AppGroup.defaults
     private var pastes: Any?
+    private var island = IslandRecorder()
     private let policy = TranscriptionLanguagePolicy(
         mode: .followKeyboard, keyboardLanguage: .french, engine: .parakeet, modelIdentifier: "parakeet-tdt-0.6b-v3")
 
@@ -24,6 +25,7 @@ final class ClearedDictationHandoffTests: XCTestCase {
 
     override func tearDown() async throws {
         reset()
+        coordinator.handoffIsland = LiveActivityManager.shared
         coordinator.resetStatus()
         defaults.set(pastes, forKey: SharedKeys.keyboardPasteTranscription)
     }
@@ -35,6 +37,8 @@ final class ClearedDictationHandoffTests: XCTestCase {
         RecoveredTranscriptionChannel.clear()
         PolishedTextChannel.clear()
         coordinator.lastResult = nil
+        island = IslandRecorder()
+        coordinator.handoffIsland = island
         for key in [SharedKeys.clearNumber, SharedKeys.lastTranscription,
                     SharedKeys.lastTranscriptionTimestamp, SharedKeys.lastTranscriptionUptime,
                     SharedKeys.lastTranscriptionClearNumber, SharedKeys.lastPolishedHandoffToken] {
@@ -148,9 +152,11 @@ final class ClearedDictationHandoffTests: XCTestCase {
         coordinator.polishHandoffTimedOut(armedFor: coordinator.dictationGeneration)
 
         XCTAssertEqual(PendingDictationChannel.current, pending)
-        end(.inserted("Bonjour."), of: pending, token: nil)
+        XCTAssertEqual(island.calls, [], "it is not over")
+        end(.inserted("Bonjour."), of: pending, token: coordinator.polishHandoffToken)
         coordinator.polishHandoffFinished()
         assertNothingLeft("typed after the timer")
+        XCTAssertEqual(island.calls, [.ending(.result, afterParking: false, preview: nil)])
     }
 
     /// The same claim, once expired: it goes, and is not offered.
@@ -158,18 +164,83 @@ final class ClearedDictationHandoffTests: XCTestCase {
         handOff("Bonjour.")
         _ = try claim(age: 1)
         clearHistory()
-        PendingDictationChannel.clear()
-        handOff("Bonjour.")
-        defaults.removeObject(forKey: SharedKeys.lastTranscriptionClearNumber)
-        _ = try claim(age: 60)
+        PendingDictationChannel.store(PendingDictation(
+            raw: "Bonjour.", policy: policy, recordingDuration: 3, documentIdentifier: "field",
+            claimedAt: SharedInstant.now.date - 60, claimedUptime: SharedInstant.now.uptime - 60))
 
         coordinator.polishHandoffTimedOut(armedFor: coordinator.dictationGeneration)
 
         XCTAssertNil(PendingDictationChannel.current)
-        XCTAssertNil(RecoveredTranscriptionChannel.current())
+        assertNothingLeft("expired")
+        XCTAssertEqual(island.calls, [.ending(.notKept, afterParking: false, preview: nil)])
+    }
+
+    /// No keyboard took it: it goes when the five seconds are over, DictusApp still open.
+    func testAHandOffNoKeyboardTakesGoesAfterFiveSeconds() async throws {
+        handOff("Bonjour.", age: 2)
+        clearHistory()
+        XCTAssertEqual(UnclaimedHandoff.waitingRaw(), "Bonjour.", "a keyboard may still type it")
+
+        for _ in 0..<800 where !sharedTexts().isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+
+        assertNothingLeft("nobody took it")
+        coordinator.polishHandoffTimedOut(armedFor: coordinator.dictationGeneration)
+        assertNothingLeft("nor does the timer offer it")
+        XCTAssertEqual(island.calls, [.ending(.notKept, afterParking: false, preview: nil)])
+    }
+
+    // MARK: - Without a clear, as before #1441
+
+    func testWithoutAClearTheTimerDoesWhatItDid() throws {
+        handOff("Bonjour.", age: 30)
+        coordinator.polishHandoffTimedOut(armedFor: coordinator.dictationGeneration)
+        XCTAssertEqual(RecoveredTranscriptionChannel.offer(pastes: true), .paste, "not taken: offered")
+        XCTAssertEqual(coordinator.lastResult, "Bonjour.")
+        XCTAssertEqual(island.calls, [.ending(.result, afterParking: false, preview: "Bonjour.")])
+
+        reset()
+        handOff("Bonjour.")
+        _ = try claim(age: 1)
+        coordinator.polishHandoffTimedOut(armedFor: coordinator.dictationGeneration)
+        XCTAssertNil(PendingDictationChannel.current, "taken: withdrawn at once")
+        XCTAssertEqual(coordinator.lastResult, "Bonjour.")
+        XCTAssertEqual(island.calls, [.ending(.result, afterParking: false, preview: "Bonjour.")])
+    }
+
+    func testWithoutAClearALaunchKeepsWhatItKept() throws {
+        handOff("Bonjour.", age: 60)
+        relaunch()
+        XCTAssertEqual(UnclaimedHandoff.waitingRaw(), "Bonjour.")
+
+        reset()
+        handOff("Bonjour.")
+        end(.refused("Bonjour !"), of: try claim(), token: nil)
+        relaunch()
+        XCTAssertEqual(PolishedTextChannel.read(), .refused("Bonjour !"))
+        XCTAssertEqual(RecoveredTranscriptionChannel.current(), "Bonjour !")
+        XCTAssertEqual(coordinator.lastResult, "Bonjour !")
     }
 
     // MARK: - The next dictation
+
+    /// Recorded or transcribed while the user clears: it has no text yet, so it is a new one.
+    func testADictationStillBeingTranscribedAtTheClearIsNew() throws {
+        for ending in [PolishedTextChannel.Ending.inserted("Bonjour !"), .refused("Bonjour !")] {
+            reset()
+            clearHistory()
+            handOff("Bonjour.")
+            XCTAssertEqual(coordinator.lastResult, "Bonjour.")
+            let pending = try claim()
+            XCTAssertEqual(pending.clearNumber, 1)
+            end(ending, of: pending, token: coordinator.polishHandoffToken)
+            coordinator.polishHandoffFinished()
+            relaunch()
+            XCTAssertEqual(PolishedTextChannel.read(), ending)
+        }
+        XCTAssertEqual(RecoveredTranscriptionChannel.current(), "Bonjour !")
+        XCTAssertEqual(coordinator.lastResult, "Bonjour !")
+        XCTAssertEqual(island.calls, [.ending(.keptInDictus, afterParking: false, preview: "Bonjour !")])
+    }
 
     /// Handed over before the keyboard ends the one from before the clear.
     func testTheNextDictationSurvivesTheEndOfTheOldOne() throws {

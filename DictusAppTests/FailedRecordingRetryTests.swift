@@ -30,6 +30,7 @@ final class FailedRecordingRetryTests: XCTestCase {
         ProFeatureSwitches.shared.set(.history, isOn: historyWasOn)
         PendingDictationChannel.clear()
         RecoveredTranscriptionChannel.clear()
+        AppGroup.defaults.removeObject(forKey: SharedKeys.clearNumber)
         coordinator.resetStatus()
         coordinator.dictationRun = nil
         DictationErrorChannel.clear()
@@ -469,23 +470,14 @@ final class FailedRecordingRetryTests: XCTestCase {
         XCTAssertNil(coordinator.lastResult, "Home no longer shows it")
     }
 
-    /// Handed to a keyboard that has not taken it yet, just now or a while ago, or taken by one
-    /// that is polishing it. Home may hold its only copy.
-    func testClearHistoryLeavesADictationOnItsWayAlone() {
-        let defaults = AppGroup.defaults
-        for age in [0.0, 60] {
-            handOff("Bonjour à tous.")
-            let handedOffAt = Date().timeIntervalSince1970 - age
-            defaults.set(handedOffAt, forKey: SharedKeys.lastTranscriptionTimestamp)
-
-            XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
-
-            XCTAssertEqual(UnclaimedHandoff.waitingRaw()?.hasPrefix("Bonjour"), true, "age=\(age)")
-            XCTAssertEqual(UnclaimedHandoff.handedOffAt()?.timeIntervalSince1970 ?? 0, handedOffAt, accuracy: 0.001)
-            XCTAssertEqual(coordinator.lastResult?.hasPrefix("Bonjour"), true, "age=\(age)")
-            _ = UnclaimedHandoff.withdraw()
-            RecoveredTranscriptionChannel.clear()
-        }
+    /// Handed to a keyboard that has not taken it yet, or taken by one that is polishing it: it
+    /// may still be typed. Home no longer shows it (#1441).
+    func testClearHistoryLeavesADictationOnItsWayToTheKeyboard() {
+        handOff("Bonjour à tous.")
+        XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
+        XCTAssertEqual(UnclaimedHandoff.waitingRaw()?.hasPrefix("Bonjour"), true)
+        XCTAssertNil(coordinator.lastResult)
+        _ = UnclaimedHandoff.withdraw()
 
         let pending = claimed(ago: 1)
         PendingDictationChannel.store(pending)
@@ -493,7 +485,7 @@ final class FailedRecordingRetryTests: XCTestCase {
         XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
         XCTAssertEqual(PendingDictationChannel.current, pending)
         XCTAssertTrue(pending.mayInsert(into: "field", keyboardIsAttached: true))
-        XCTAssertEqual(coordinator.lastResult, pending.raw)
+        XCTAssertNil(coordinator.lastResult)
     }
 
     /// Taken by a keyboard that never finishes it. As before #933, it goes with no offer.

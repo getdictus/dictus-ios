@@ -31,6 +31,9 @@ public enum LiveActivityReadyEnding: String, Equatable, Sendable {
     /// The keyboard produced the text and refused to type it (#391). It is on
     /// DictusApp's card (#495) and in the keyboard's banner (#860); the Island says so.
     case keptInDictus
+    /// The keyboard did not type the text, and "Clear history" has deleted it since (#1441):
+    /// it is nowhere any more, so nothing may say that Dictus keeps it.
+    case notKept
 
     /// The ending a keyboard hand-off reports.
     ///
@@ -43,7 +46,7 @@ public enum LiveActivityReadyEnding: String, Equatable, Sendable {
     /// a neutral standby and waits: the document can still come back before the
     /// insertion gate runs, so only the final post knows whether the text was typed
     /// (#532 second review).
-    public init(handoff ending: PolishedTextChannel.Ending) {
+    public init(handoff ending: PolishedTextChannel.Ending, historyCleared: Bool = false) {
         switch ending {
         case .refused:
             self = .keptInDictus
@@ -65,7 +68,7 @@ public enum LiveActivityReadyEnding: String, Equatable, Sendable {
         switch self {
         case .result:
             return 1
-        case .keptInDictus:
+        case .keptInDictus, .notKept:
             return 4
         }
     }
@@ -79,13 +82,18 @@ public enum LiveActivityReadyEnding: String, Equatable, Sendable {
     /// layout unasked; voice notes use the same one for the same reason (#620). An
     /// ordinary result never alerts: it is a one-second flash tuned for chaining.
     public var alertsUser: Bool {
-        self == .keptInDictus
+        self != .result
     }
 
     /// The value of `ContentState.notInserted` for this ending. Nil rather than false
     /// on the ordinary ending, so the content a `.result` sends is byte-for-byte the one
     /// it sent before #532.
     public var notInsertedFlag: Bool? {
-        self == .keptInDictus ? true : nil
+        self == .result ? nil : true
+    }
+
+    /// The value of `ContentState.historyCleared` for this ending, nil on the others.
+    public var historyClearedFlag: Bool? {
+        self == .notKept ? true : nil
     }
 }

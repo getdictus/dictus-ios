@@ -38,7 +38,8 @@ public enum ClearHistory {
     /// again does all of it.
     @discardableResult
     public static func run(ledger: VoiceNoteLedger,
-                           journalURL: URL? = PolishEventStore.fileURL) throws -> Outcome {
+                           journalURL: URL? = PolishEventStore.fileURL,
+                           defaults: UserDefaults = AppGroup.defaults) throws -> Outcome {
         let withdrawn = try ledger.clearHistory()
         return Outcome(withdrawnFromKeyboard: withdrawn,
                        journalCleared: journalURL.map(PolishEventStore.clear(at:)) ?? true)

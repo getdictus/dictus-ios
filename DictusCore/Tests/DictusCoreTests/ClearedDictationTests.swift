@@ -49,9 +49,10 @@ final class ClearedDictationTests: XCTestCase {
     }
 
     /// As the keyboard claims it, at `start`.
-    private func claim() -> PendingDictation {
+    @discardableResult
+    private func claim(_ text: String? = nil) -> PendingDictation {
         let pending = PendingDictation(
-            raw: dictated, policy: policy, recordingDuration: 3, documentIdentifier: "field",
+            raw: text ?? dictated, policy: policy, recordingDuration: 3, documentIdentifier: "field",
             claimedAt: start.date, claimedUptime: start.uptime, clearNumber: nil)
         PendingDictationChannel.store(pending, in: defaults)
         return pending
@@ -111,11 +112,111 @@ final class ClearedDictationTests: XCTestCase {
         XCTAssertEqual(holdingTheText(), [])
     }
 
+    /// The keyboard polishes a long dictation for longer than the 30 s a recovery may take.
+    func testAClaimIsLeftForAsLongAsItsPolishMayTake() {
+        let long = String(repeating: "mot ", count: 500)
+        for (text, stillGood, over) in [(dictated, 29.0, 31.0), (long, 84, 86)] {
+            defaults.removePersistentDomain(forName: suite)
+            claim(text)
+            ClearHistory.deleteDictatedText(in: defaults, now: instant(1))
+            ClearHistory.deleteTextFromBeforeAClear(in: defaults, now: instant(stillGood))
+            XCTAssertNotNil(PendingDictationChannel.current(in: defaults), "after \(stillGood) s")
+
+            ClearHistory.deleteTextFromBeforeAClear(in: defaults, now: instant(over))
+            XCTAssertNil(PendingDictationChannel.current(in: defaults), "after \(over) s")
+        }
+    }
+
+    /// What a keyboard that finds the text does with it. Without the paste pill, one from no
+    /// clear is typed whatever its age (#881).
+    func testAKeyboardTypesATextFromBeforeTheClearForFiveSecondsOnly() throws {
+        try handOff()
+        ClearHistory.deleteDictatedText(in: defaults, now: instant(1))
+        for pastes in [true, false] {
+            XCTAssertEqual(UnclaimedHandoff.disposition(in: defaults, now: instant(4), pastes: pastes), .type)
+            XCTAssertEqual(UnclaimedHandoff.disposition(in: defaults, now: instant(4, clock: -3_600), pastes: pastes), .type)
+            XCTAssertEqual(UnclaimedHandoff.disposition(in: defaults, now: instant(6), pastes: pastes), .offer)
+        }
+    }
+
+    // MARK: - Without a clear
+
+    /// Number 0: what a text of the version before leaves, and what this one writes, are read
+    /// as before #1441, and nothing deletes them.
+    func testWithoutAClearNothingChanges() async throws {
+        try handOff()
+        defaults.removeObject(forKey: SharedKeys.lastTranscriptionUptime)
+        for pastes in [true, false] {
+            for age in [-3_600.0, -1, 0, 4, 6, 3_600] {
+                XCTAssertEqual(
+                    UnclaimedHandoff.disposition(in: defaults, now: instant(age), pastes: pastes),
+                    UnclaimedHandoff.disposition(handedOffAt: Date(timeIntervalSince1970: start.date),
+                                                 now: Date(timeIntervalSince1970: start.date + age), pastes: pastes),
+                    "age=\(age) pastes=\(pastes)")
+            }
+        }
+        // As the version before wrote it: no number, and no time since the start.
+        let old = try JSONEncoder().encode(PendingDictation(
+            raw: dictated, policy: policy, recordingDuration: 3, documentIdentifier: "field", claimedAt: start.date))
+        XCTAssertFalse(try XCTUnwrap(String(bytes: old, encoding: .utf8)).contains("clear"))
+        defaults.set(old, forKey: SharedKeys.pendingDictation)
+        PolishedTextChannel.record(.refused(dictated), clearNumber: 0, in: defaults)
+        RecoveredTranscriptionChannel.note(.refused(dictated), clearNumber: 0, in: defaults)
+        let before = try XCTUnwrap(defaults.persistentDomain(forName: suite)) as NSDictionary
+        XCTAssertFalse(before.allKeys.contains { "\($0)".lowercased().contains("clearnumber") }, "\(before.allKeys)")
+
+        ClearHistory.deleteTextFromBeforeAClear(in: defaults, now: instant(3_600))
+
+        XCTAssertEqual(try XCTUnwrap(defaults.persistentDomain(forName: suite)) as NSDictionary, before)
+        XCTAssertEqual(PendingDictationChannel.current(in: defaults)?.raw, dictated)
+        XCTAssertEqual(PolishedTextChannel.read(from: defaults), .refused(dictated))
+        XCTAssertEqual(RecoveredTranscriptionChannel.offer(in: defaults, pastes: true), .paste)
+
+        let journal = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).jsonl")
+        defer { try? FileManager.default.removeItem(at: journal) }
+        let sink = AppendOnlyPolishEventSink(url: journal, defaults: defaults)
+        await AppendOnlyPolishEventSink.$clearNumber.withValue(0) { await sink.record(event(dictated)) }
+        let line = try String(contentsOf: journal, encoding: .utf8)
+        XCTAssertFalse(line.contains("clearNumber"))
+        PolishEventStore.pruneOldEntries(at: journal, defaults: defaults)
+        XCTAssertEqual(try String(contentsOf: journal, encoding: .utf8), line)
+    }
+
+    // MARK: - DictusApp dies during the clear
+
+    /// The history went, and DictusApp died before the number moved.
+    func testAClearCutShortLeavesTheButtonAndASecondOneFinishes() throws {
+        let files = FileManager.default.temporaryDirectory
+        let journal = files.appendingPathComponent("\(UUID().uuidString).jsonl")
+        let saved = files.appendingPathComponent("\(UUID().uuidString).json")
+        defer { [journal, saved].forEach { try? FileManager.default.removeItem(at: $0) } }
+        for hasJournal in [true, false] {
+            defaults.removePersistentDomain(forName: suite)
+            let history = TranscriptionHistoryStore(fileURL: saved, isEntitled: { true })
+            history.append(TranscriptionRecord(text: dictated, policy: policy, duration: 3))
+            let ledger = VoiceNoteLedger(queue: VoiceNoteQueueStore(storage: nil), history: history, deliveries: nil)
+            if hasJournal { PolishEventStore.append(event(dictated), to: journal) }
+            PolishedTextChannel.record(.inserted(dictated), in: defaults)
+
+            _ = try ledger.clearHistory()
+
+            XCTAssertTrue(history.isEmpty)
+            XCTAssertEqual(defaults.integer(forKey: SharedKeys.clearNumber), 0)
+            XCTAssertTrue(ClearHistory.hasDictatedText(in: defaults), "the button must be available")
+
+            XCTAssertTrue(try ClearHistory.run(ledger: ledger, journalURL: journal, defaults: defaults).journalCleared)
+
+            XCTAssertEqual(holdingTheText(), [])
+            XCTAssertFalse(ClearHistory.hasDictatedText(in: defaults))
+            XCTAssertFalse(ClearHistory.hasSomethingToDelete(history: history, journalURL: journal))
+        }
+    }
+
     // MARK: - The clock, and a restart
 
     /// PR #1369, J-5mq. The clock is an hour ahead when the user clears, then set back.
     func testAClockSetBackAfterTheClearDoesNotBringTheTextBack() {
-        _ = claim()
+        claim()
         ClearHistory.deleteDictatedText(in: defaults, now: instant(1, clock: 3_600))
 
         RecoveredTranscriptionChannel.note(.refused(dictated), clearNumber: nil, in: defaults)
