@@ -222,12 +222,15 @@ merge_parents() {
 
 # finish_by_hand COMMIT — the commands for what the script does after the merge. One chain, and
 # COMMIT in quotes: nothing may run after a tag push that failed, nor with a placeholder left in
-# (without quotes it is a syntax error, and a shell goes on with the next pasted line).
+# (without quotes it is a syntax error, and a shell goes on with the next pasted line). The
+# note is pasted with the rest: no quote or special character, no line that starts a command.
 finish_by_hand() {
   cat >&2 <<EOF
     git fetch origin && git tag -a $VTAG -m "$VTAG (build $N)" "$1" && git push origin $VTAG &&
     gh release create $VTAG --verify-tag --title $VTAG --notes "Build $N." &&
     git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
+  If a step fails after git tag, the local tag $VTAG already exists: do not run git tag again.
+  Resume at the step that failed, the push of the tag or the release, and run the rest from there.
 EOF
 }
 
