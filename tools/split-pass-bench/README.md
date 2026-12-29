@@ -8,7 +8,8 @@ word in two. Measurement only: it runs the engine as it ships and changes nothin
 
 ```bash
 xcrun simctl boot <udid>      # headless; any iOS 17+ simulator
-tools/split-pass-bench/run.sh --udid <udid> > report.md
+mkdir -p build
+tools/split-pass-bench/run.sh --udid <udid> > build/report.md
 ```
 
 About two minutes: one to compile DictusCore, a few seconds to measure. The report

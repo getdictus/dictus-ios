@@ -446,7 +446,7 @@ Port Hex's context choice at `be0fe9fc` (MIT, `ios/HEXShared/FullKeyboard/Autoco
 ## Risk, cost
 
 - Risk: `were` is the commonest of these words; a wrong `we're` is a visible error. Hex's blockers exist for that.
-- Latency: at most a few pair lookups per space on 9 words; under 0.01 ms expected — measure with `run.sh` (space p50/p95), letters unchanged. `en.hextm` is already mapped in Release.
+- Latency: at most a few pair lookups per space on 9 words; under 0.01 ms expected — measure with `run.sh --fresh` (space p50/p95), letters unchanged. `en.hextm` is already mapped in Release.
 
 ## Done when
 
@@ -477,7 +477,7 @@ On space, for an English word the list holds, outside the 5,000 most frequent: i
 ## Risk, cost
 
 - Risk: a list word that is mostly a name but sometimes a word (`may` is valid lowercase, so safe). Check the 5,000 cut on the list.
-- Latency: two validity calls on space for those words only: UITextChecker p50 5–22 µs, p95 up to 0.56 ms cold. About +0.02 ms p50 on space; nothing on letters. Measure with `run.sh` (space p95 must not move more than 0.1 ms).
+- Latency: two validity calls on space for those words only: UITextChecker p50 5–22 µs, p95 up to 0.56 ms cold. About +0.02 ms p50 on space; nothing on letters. Measure with `run.sh --fresh` (space p95 must not move more than 0.1 ms).
 - Size: the table, about 5 KB.
 
 ## Done when

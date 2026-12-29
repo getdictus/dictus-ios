@@ -149,7 +149,10 @@ public struct DeviceOutline: Equatable, Sendable {
         let shortSide = min(size.width, size.height)
         screenSize = size
 
-        if let radii = window.cornerRadii {
+        // A screen with a home indicator always has rounded corners, so four zero radii
+        // there are a reading taken before the system could say, not the glass (#1327):
+        // the window is then estimated like one that reported nothing, never drawn square.
+        if let radii = window.cornerRadii, !(radii == .init(all: 0) && insets.bottom > 0) {
             cornerRadii = radii
         } else {
             cornerRadii = .init(all: insets.bottom > 0 ? shortSide * Self.fallbackRadiusRatio : 0)

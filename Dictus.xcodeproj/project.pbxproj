@@ -166,6 +166,7 @@
 		AA0000A4 /* ModelDownloadPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000A4 /* ModelDownloadPage.swift */; };
 		AA0000A5 /* GlobeKeyTutorialPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000A5 /* GlobeKeyTutorialPage.swift */; };
 		AA0000A6 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000A6 /* SettingsView.swift */; };
+		AC1327A1 /* MicrophonePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC1327A2 /* MicrophonePicker.swift */; };
 		AA0000A7 /* LicensesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000A7 /* LicensesView.swift */; };
 		AA0000A8 /* DebugLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000A8 /* DebugLogView.swift */; };
 		B565F0A1 /* FeedbackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B565F0A2 /* FeedbackView.swift */; };
@@ -209,6 +210,7 @@
 		B565F0B1 /* FeedbackComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B565F0B2 /* FeedbackComposer.swift */; };
 		AA0000F3 /* SoundSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000F3 /* SoundSettingsView.swift */; };
 		KB5E7701 /* KeyboardSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = KB5E7711 /* KeyboardSettingsView.swift */; };
+		LW820701 /* LearnedWordsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = LW820711 /* LearnedWordsView.swift */; };
 		KB5E7702 /* KeyboardExperimentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = KB5E7712 /* KeyboardExperimentsView.swift */; };
 		AC1186A1 /* AppearanceSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC1186A2 /* AppearanceSettingsView.swift */; };
 		AC1235P1 /* KeyboardToolbarPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC1235P2 /* KeyboardToolbarPreview.swift */; };
@@ -304,6 +306,8 @@
 		TF9000001224 /* SubscriptionRefundRevocationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001224 /* SubscriptionRefundRevocationTests.swift */; };
 		TF9000001290 /* AccentFollowsProTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001290 /* AccentFollowsProTests.swift */; };
 		TF9000001295 /* VoiceNoteLinkBehindOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001295 /* VoiceNoteLinkBehindOverlayTests.swift */; };
+		TF9000001409 /* KeyboardPreparationLoadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001409 /* KeyboardPreparationLoadTests.swift */; };
+		TF9000001421 /* FailedWarmInferenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001421 /* FailedWarmInferenceTests.swift */; };
 		TF9000001245 /* IPadCommandsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001245 /* IPadCommandsTests.swift */; };
 		TF9000000933 /* StuckStageEndingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000933 /* StuckStageEndingTests.swift */; };
 		TF9000009331 /* FailedRecordingRetryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100009331 /* FailedRecordingRetryTests.swift */; };
@@ -346,6 +350,33 @@
 		TF1367000003 /* DeviceKit in Frameworks */ = {isa = PBXBuildFile; productRef = TF1367000004 /* DeviceKit */; };
 		TF1367000116 /* SystemKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100008 /* SystemKeys.swift */; };
 		TF1367000117 /* KeyboardLayouts.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100010 /* KeyboardLayouts.swift */; };
+		TF1410000001 /* WordBoundaryStaleSuggestionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF1410000002 /* WordBoundaryStaleSuggestionsTests.swift */; };
+		TF1410000101 /* DictusKeyboardBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100020 /* DictusKeyboardBridge.swift */; };
+		TF1410000102 /* DictusKeyboardBridge+SwipeTyping.swift in Sources */ = {isa = PBXBuildFile; fileRef = SW0948B1 /* DictusKeyboardBridge+SwipeTyping.swift */; };
+		TF1410000103 /* DictusKeyboardBridge+Shift.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC1000F6 /* DictusKeyboardBridge+Shift.swift */; };
+		TF1410000104 /* DictusKeyboardBridge+FieldPeriodKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = PK1148B1 /* DictusKeyboardBridge+FieldPeriodKey.swift */; };
+		TF1410000105 /* DictusKeyboardBridge+SpatialTouch.swift in Sources */ = {isa = PBXBuildFile; fileRef = AT1014B2 /* DictusKeyboardBridge+SpatialTouch.swift */; };
+		TF1410000106 /* DictusKeyboardBridge+KeyTargets.swift in Sources */ = {isa = PBXBuildFile; fileRef = KT0949B1 /* DictusKeyboardBridge+KeyTargets.swift */; };
+		TF1410000107 /* HostInputTraits.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC100040 /* HostInputTraits.swift */; };
+		TF1410000108 /* TypingSessionLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = TS0001B1 /* TypingSessionLog.swift */; };
+		TF1410000109 /* SuggestionState.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000D1 /* SuggestionState.swift */; };
+		TF1410000110 /* SuggestionBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000D4 /* SuggestionBarView.swift */; };
+		TF1410000111 /* TextPredictionEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000D0 /* TextPredictionEngine.swift */; };
+		TF1410000112 /* SpatialAutocorrect.swift in Sources */ = {isa = PBXBuildFile; fileRef = SD1011B1 /* SpatialAutocorrect.swift */; };
+		TF1410000113 /* AdaptiveTouchSwitch.swift in Sources */ = {isa = PBXBuildFile; fileRef = AT1014B1 /* AdaptiveTouchSwitch.swift */; };
+		TF1410000114 /* AppleDictionaryAutocorrect.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1102B1 /* AppleDictionaryAutocorrect.swift */; };
+		TF1410000115 /* ElisionLetterAutocorrect.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1079B1 /* ElisionLetterAutocorrect.swift */; };
+		TF1410000116 /* ContractionChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC1104B1 /* ContractionChoice.swift */; };
+		TF1410000117 /* RetroactiveChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0980B1 /* RetroactiveChoice.swift */; };
+		TF1410000118 /* BilingualAutocorrect.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC1015B1 /* BilingualAutocorrect.swift */; };
+		TF1410000119 /* TrieLanguageEvidence.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC1015B2 /* TrieLanguageEvidence.swift */; };
+		TF1410000120 /* AOSPTrieEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE100005 /* AOSPTrieEngine.swift */; };
+		TF1410000121 /* TextProxyIdentity.m in Sources */ = {isa = PBXBuildFile; fileRef = AA361001 /* TextProxyIdentity.m */; };
+		TF1410000122 /* AOSPTrieBridge.mm in Sources */ = {isa = PBXBuildFile; fileRef = EE100004 /* AOSPTrieBridge.mm */; };
+		TF1410000123 /* dictus_trie.cpp in Sources */ = {isa = PBXBuildFile; fileRef = EE100001 /* dictus_trie.cpp */; };
+		TF1410000124 /* dictus_scorer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = EE100002 /* dictus_scorer.cpp */; };
+		TF1410000125 /* dictus_proximity.cpp in Sources */ = {isa = PBXBuildFile; fileRef = EE100003 /* dictus_proximity.cpp */; };
+		TF1410000126 /* dictus_ngram.cpp in Sources */ = {isa = PBXBuildFile; fileRef = EE100008A /* dictus_ngram.cpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -537,6 +568,7 @@
 		AA1000A4 /* ModelDownloadPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelDownloadPage.swift; sourceTree = "<group>"; };
 		AA1000A5 /* GlobeKeyTutorialPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobeKeyTutorialPage.swift; sourceTree = "<group>"; };
 		AA1000A6 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		AC1327A2 /* MicrophonePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrophonePicker.swift; sourceTree = "<group>"; };
 		AA1000A7 /* LicensesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LicensesView.swift; sourceTree = "<group>"; };
 		AA1000A8 /* DebugLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugLogView.swift; sourceTree = "<group>"; };
 		B565F0A2 /* FeedbackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackView.swift; sourceTree = "<group>"; };
@@ -580,6 +612,7 @@
 		B565F0B2 /* FeedbackComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackComposer.swift; sourceTree = "<group>"; };
 		AA1000F3 /* SoundSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundSettingsView.swift; sourceTree = "<group>"; };
 		KB5E7711 /* KeyboardSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardSettingsView.swift; sourceTree = "<group>"; };
+		LW820711 /* LearnedWordsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearnedWordsView.swift; sourceTree = "<group>"; };
 		KB5E7712 /* KeyboardExperimentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardExperimentsView.swift; sourceTree = "<group>"; };
 		AC1186A2 /* AppearanceSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceSettingsView.swift; sourceTree = "<group>"; };
 		AC1235P2 /* KeyboardToolbarPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardToolbarPreview.swift; sourceTree = "<group>"; };
@@ -712,6 +745,8 @@
 		TF9100001224 /* SubscriptionRefundRevocationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionRefundRevocationTests.swift; sourceTree = "<group>"; };
 		TF9100001290 /* AccentFollowsProTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccentFollowsProTests.swift; sourceTree = "<group>"; };
 		TF9100001295 /* VoiceNoteLinkBehindOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceNoteLinkBehindOverlayTests.swift; sourceTree = "<group>"; };
+		TF9100001409 /* KeyboardPreparationLoadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardPreparationLoadTests.swift; sourceTree = "<group>"; };
+		TF9100001421 /* FailedWarmInferenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FailedWarmInferenceTests.swift; sourceTree = "<group>"; };
 		TF9100001245 /* IPadCommandsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadCommandsTests.swift; sourceTree = "<group>"; };
 		TF9100000933 /* StuckStageEndingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StuckStageEndingTests.swift; sourceTree = "<group>"; };
 		TF9100009331 /* FailedRecordingRetryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FailedRecordingRetryTests.swift; sourceTree = "<group>"; };
@@ -735,6 +770,7 @@
 		TF9100000003 /* UnitTestHostGuardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnitTestHostGuardTests.swift; sourceTree = "<group>"; };
 		TF9200000001 /* DictusAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DictusAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		TF1367000002 /* KeyGridWidthTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyGridWidthTests.swift; sourceTree = "<group>"; };
+		TF1410000002 /* WordBoundaryStaleSuggestionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordBoundaryStaleSuggestionsTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1012,6 +1048,7 @@
 				AA100071 /* TestDictationView.swift */,
 				AA100092 /* DiagnosticDetailView.swift */,
 				AA1000A6 /* SettingsView.swift */,
+				AC1327A2 /* MicrophonePicker.swift */,
 				AA1000A7 /* LicensesView.swift */,
 				AA1000A8 /* DebugLogView.swift */,
 				B565F0A2 /* FeedbackView.swift */,
@@ -1028,6 +1065,7 @@
 				AC1185A4 /* WindowShapeReader.swift */,
 				AA1000F3 /* SoundSettingsView.swift */,
 				KB5E7711 /* KeyboardSettingsView.swift */,
+				LW820711 /* LearnedWordsView.swift */,
 				KB5E7712 /* KeyboardExperimentsView.swift */,
 				AC1186A2 /* AppearanceSettingsView.swift */,
 				AC1235P2 /* KeyboardToolbarPreview.swift */,
@@ -1354,6 +1392,8 @@
 				TF9100001224 /* SubscriptionRefundRevocationTests.swift */,
 				TF9100001290 /* AccentFollowsProTests.swift */,
 				TF9100001295 /* VoiceNoteLinkBehindOverlayTests.swift */,
+				TF9100001409 /* KeyboardPreparationLoadTests.swift */,
+				TF9100001421 /* FailedWarmInferenceTests.swift */,
 				TF9100001245 /* IPadCommandsTests.swift */,
 				TF9100000933 /* StuckStageEndingTests.swift */,
 				TF9100009331 /* FailedRecordingRetryTests.swift */,
@@ -1375,6 +1415,7 @@
 				TF9100000534 /* HandoffIslandHoldLiveActivityTests.swift */,
 				TF9100000935 /* MediaServicesResetEndingTests.swift */,
 				TF1367000002 /* KeyGridWidthTests.swift */,
+				TF1410000002 /* WordBoundaryStaleSuggestionsTests.swift */,
 				TF9100000003 /* UnitTestHostGuardTests.swift */,
 			);
 			path = DictusAppTests;
@@ -1809,6 +1850,7 @@
 				A1057203 /* AppleModelPreparationPage.swift in Sources */,
 				A1057201 /* OnboardingAppleEngineSetup.swift in Sources */,
 				AA0000A6 /* SettingsView.swift in Sources */,
+				AC1327A1 /* MicrophonePicker.swift in Sources */,
 				AA0000A7 /* LicensesView.swift in Sources */,
 				AA0000A8 /* DebugLogView.swift in Sources */,
 				B565F0A1 /* FeedbackView.swift in Sources */,
@@ -1834,6 +1876,7 @@
 				B565F0B1 /* FeedbackComposer.swift in Sources */,
 				AA0000F3 /* SoundSettingsView.swift in Sources */,
 				KB5E7701 /* KeyboardSettingsView.swift in Sources */,
+				LW820701 /* LearnedWordsView.swift in Sources */,
 				KB5E7702 /* KeyboardExperimentsView.swift in Sources */,
 				AC1186A1 /* AppearanceSettingsView.swift in Sources */,
 				AC1235P1 /* KeyboardToolbarPreview.swift in Sources */,
@@ -2004,10 +2047,39 @@
 				TF1367000115 /* KeySoundPolicy.swift in Sources */,
 				TF1367000116 /* SystemKeys.swift in Sources */,
 				TF1367000117 /* KeyboardLayouts.swift in Sources */,
+				TF1410000001 /* WordBoundaryStaleSuggestionsTests.swift in Sources */,
+				TF1410000101 /* DictusKeyboardBridge.swift in Sources */,
+				TF1410000102 /* DictusKeyboardBridge+SwipeTyping.swift in Sources */,
+				TF1410000103 /* DictusKeyboardBridge+Shift.swift in Sources */,
+				TF1410000104 /* DictusKeyboardBridge+FieldPeriodKey.swift in Sources */,
+				TF1410000105 /* DictusKeyboardBridge+SpatialTouch.swift in Sources */,
+				TF1410000106 /* DictusKeyboardBridge+KeyTargets.swift in Sources */,
+				TF1410000107 /* HostInputTraits.swift in Sources */,
+				TF1410000108 /* TypingSessionLog.swift in Sources */,
+				TF1410000109 /* SuggestionState.swift in Sources */,
+				TF1410000110 /* SuggestionBarView.swift in Sources */,
+				TF1410000111 /* TextPredictionEngine.swift in Sources */,
+				TF1410000112 /* SpatialAutocorrect.swift in Sources */,
+				TF1410000113 /* AdaptiveTouchSwitch.swift in Sources */,
+				TF1410000114 /* AppleDictionaryAutocorrect.swift in Sources */,
+				TF1410000115 /* ElisionLetterAutocorrect.swift in Sources */,
+				TF1410000116 /* ContractionChoice.swift in Sources */,
+				TF1410000117 /* RetroactiveChoice.swift in Sources */,
+				TF1410000118 /* BilingualAutocorrect.swift in Sources */,
+				TF1410000119 /* TrieLanguageEvidence.swift in Sources */,
+				TF1410000120 /* AOSPTrieEngine.swift in Sources */,
+				TF1410000121 /* TextProxyIdentity.m in Sources */,
+				TF1410000122 /* AOSPTrieBridge.mm in Sources */,
+				TF1410000123 /* dictus_trie.cpp in Sources */,
+				TF1410000124 /* dictus_scorer.cpp in Sources */,
+				TF1410000125 /* dictus_proximity.cpp in Sources */,
+				TF1410000126 /* dictus_ngram.cpp in Sources */,
 				TF9000000001 /* SubscriptionForegroundRefreshTests.swift in Sources */,
 				TF9000001224 /* SubscriptionRefundRevocationTests.swift in Sources */,
 				TF9000001290 /* AccentFollowsProTests.swift in Sources */,
 				TF9000001295 /* VoiceNoteLinkBehindOverlayTests.swift in Sources */,
+				TF9000001409 /* KeyboardPreparationLoadTests.swift in Sources */,
+				TF9000001421 /* FailedWarmInferenceTests.swift in Sources */,
 				TF9000001245 /* IPadCommandsTests.swift in Sources */,
 				TF9000000933 /* StuckStageEndingTests.swift in Sources */,
 				TF9000009331 /* FailedRecordingRetryTests.swift in Sources */,
@@ -2438,10 +2510,16 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 9B8B36C2FA;
 				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/DictusKeyboard/Vendored/AOSPTrie/include",
+					"$(SRCROOT)/DictusKeyboard/Vendored/AOSPTrie/bridge",
+				);
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pivi.dictus.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = "DictusKeyboard/DictusKeyboard-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DictusApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DictusApp";
@@ -2455,10 +2533,16 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 9B8B36C2FA;
 				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/DictusKeyboard/Vendored/AOSPTrie/include",
+					"$(SRCROOT)/DictusKeyboard/Vendored/AOSPTrie/bridge",
+				);
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pivi.dictus.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = "DictusKeyboard/DictusKeyboard-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DictusApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DictusApp";

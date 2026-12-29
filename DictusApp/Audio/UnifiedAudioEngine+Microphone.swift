@@ -98,12 +98,14 @@ extension UnifiedAudioEngine {
     ///
     /// Only a dictation starting with the app in front turns them on: from the background iOS
     /// refuses `setCategory` with `'!int'` (#925). A recording keeps the session it started on.
-    func wantsBluetoothInput(for purpose: AudioSessionPurpose, microphone: AudioInputPreference) -> Bool {
+    func wantsBluetoothInput(
+        for purpose: AudioSessionPurpose, microphone: AudioInputPreference, appIsActive: Bool
+    ) -> Bool {
         switch purpose {
         case .standby:
             return usesBluetoothInput
         case .dictation:
-            guard !isRecording, UIApplication.shared.applicationState == .active else { return usesBluetoothInput }
+            guard !isRecording, appIsActive else { return usesBluetoothInput }
             return microphone == .bluetooth
         case .afterDictation:
             return false
@@ -287,6 +289,60 @@ extension UnifiedAudioEngine {
             logMicrophone("bluetoothReturnFailed", "error=\(DictationFailureMessage.diagnostic(for: error))")
             releaseBluetoothSession(after: event)
         }
+    }
+
+    /// Tell both recording screens which microphone records (#1327). Again at each route change:
+    /// a headset can leave, or its link come up, while dictating.
+    func publishMicrophoneInUse() {
+        let input = AVAudioSession.sharedInstance().currentRoute.inputs.first
+        microphoneInUse = input.map {
+            MicrophoneInUse.name(
+                portType: $0.portType.rawValue, portName: $0.portName, deviceModel: UIDevice.current.model)
+        }
+    }
+
+    /// Log how long the engine took to start and to deliver its first samples: with the
+    /// session's own `sessionTiming`, that splits a slow Bluetooth start into its phases (#1327).
+    /// `engineMs` is this attempt's, the other times count from the dictation's first start.
+    func logBluetoothStart(from started: TimeInterval, attempt: Int) {
+        if attempt == 1 { bluetoothDictationStarted = usesBluetoothInput ? started : nil }
+        guard let dictationStarted = bluetoothDictationStarted else { return }
+        let engineMs = Self.ms(started)
+        let epoch = recordingEpoch
+        Task { [weak self] in
+            let outcome = await FirstSampleProbe.wait(
+                samples: { self?.currentSampleCount ?? 0 },
+                isStillThisRecording: { self?.isRecording == true && self?.recordingEpoch == epoch },
+                elapsedMs: { Self.ms(dictationStarted) }
+            )
+            switch outcome {
+            case let .live(samples, elapsedMs):
+                self?.logMicrophone("microphoneLive", "attempt=\(attempt) engineMs=\(engineMs) "
+                    + "firstSamplesMs=\(elapsedMs) samples=\(samples)")
+            case let .timedOut(elapsedMs):
+                self?.logMicrophone("microphoneSilent", "stage=waiting attempt=\(attempt) "
+                    + "engineMs=\(engineMs) waitedMs=\(elapsedMs)")
+            case .abandoned:
+                break
+            }
+        }
+    }
+
+    /// The silence `AudioFlowCheck` acts on. It comes before the probe's deadline, and the
+    /// restart ends the probe, so without this line a silent dictation left no trace (#1327).
+    func logBluetoothSilence(_ silence: AudioFlowCheck.Silence, attempt: Int) {
+        guard let bluetoothDictationStarted else { return }
+        logMicrophone("microphoneSilent", "stage=\(silence.rawValue) attempt=\(attempt) "
+            + "waitedMs=\(Self.ms(bluetoothDictationStarted)) \(routeStateDescription())")
+    }
+
+    func logSessionTiming(purpose: AudioSessionPurpose, started: TimeInterval, category: TimeInterval, active: TimeInterval) {
+        logMicrophone("sessionTiming", "purpose=\(purpose.rawValue) "
+            + "categoryMs=\(Self.ms(started, category)) activeMs=\(Self.ms(category, active)) inputMs=\(Self.ms(active))")
+    }
+
+    private static func ms(_ from: TimeInterval, _ to: TimeInterval = ProcessInfo.processInfo.systemUptime) -> Int {
+        Int((to - from) * 1000)
     }
 
     private func releaseBluetoothSession(after event: String) {

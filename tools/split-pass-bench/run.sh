@@ -41,10 +41,8 @@ mkdir -p "$BUILD/obj" "$BIN" "$OUT"
 # Release settings of the DictusKeyboard target: Swift 5 mode, -O, no DEBUG
 # (so AutocorrectDebugLog compiles out exactly as in a TestFlight build), C++ gnu++20.
 echo "== DictusCore" >&2
-xcrun swiftc -target "$TARGET" -sdk "$SDK" -swift-version 5 -O -parse-as-library \
-    -module-name DictusCore -emit-module -emit-module-path "$BUILD/DictusCore.swiftmodule" \
-    -emit-library -static -o "$BUILD/libDictusCore.a" \
-    $(find "$ROOT/DictusCore/Sources/DictusCore" -name '*.swift' | sort) 2>"$BUILD/dictuscore.log" \
+source "$ROOT/tools/keyboard-bench/compile_core.sh"
+compile_core "$BUILD" -target "$TARGET" -sdk "$SDK" -swift-version 5 -O 2>"$BUILD/dictuscore.log" \
     || { cat "$BUILD/dictuscore.log" >&2; exit 1; }
 
 echo "== AOSP trie" >&2

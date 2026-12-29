@@ -193,6 +193,7 @@ struct RecordingView: View {
                         status: displayedStatus,
                         energyLevels: coordinator.bufferEnergy,
                         elapsedSeconds: coordinator.bufferSeconds,
+                        microphoneName: coordinator.microphoneInUse,
                         showsCopiedFeedback: showCopiedFeedback,
                         showsResult: showResult,
                         onStart: startRecording,
