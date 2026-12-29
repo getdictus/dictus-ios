@@ -274,6 +274,12 @@ public final class TranscriptionHistoryStore: ObservableObject {
         records.first { $0.id == id }
     }
 
+    /// Whether the history **file** holds this record: `append` also returns one whose write
+    /// failed, which a relaunch would lose (#933).
+    public func isOnDisk(id: UUID) -> Bool {
+        Self.read(from: fileURL).contains { $0.id == id }
+    }
+
     /// Every record there is to delete now: those in the file, and those only this process
     /// holds because their write failed.
     func currentIDs() -> Set<UUID> {

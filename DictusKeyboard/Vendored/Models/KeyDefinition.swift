@@ -21,10 +21,6 @@ public enum KeyType: Codable, Hashable {
     case shiftSymbols
     case keyboard
     case keyboardMode
-    case splitKeyboard
-    case normalKeyboard
-    case sideKeyboardLeft
-    case sideKeyboardRight
     case comma
     case fullStop
     case tab
@@ -69,9 +65,6 @@ public enum KeyType: Codable, Hashable {
             raw = RawKeyType(id: "_caps", name: nil, alternate: nil)
         case .keyboardMode:
             raw = RawKeyType(id: "_keyboardMode", name: nil, alternate: nil)
-        default:
-            try encoder.encodeNil()
-            return
         }
 
         try encoder.encode(raw)

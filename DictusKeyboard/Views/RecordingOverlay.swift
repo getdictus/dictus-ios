@@ -424,7 +424,9 @@ struct RecordingOverlay: View {
                     .foregroundColor(color)
                     .frame(width: metrics.pill.width, height: metrics.pill.height)
                     .contentShape(Rectangle())
-                    .dictusGlass(in: Capsule())
+                    // Flat: iOS 26's glass shadow was cut in a straight line just above the
+                    // pill, where the keyboard's own view ends (#1336).
+                    .dictusFlatGlass(in: Capsule())
                     // A background, so the ring adds nothing to the layout: the pill stays
                     // on the mic's place. Values of the mic's halo at rest, in the ✓'s colour.
                     .background {
