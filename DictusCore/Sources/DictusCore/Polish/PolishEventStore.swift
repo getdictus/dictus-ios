@@ -266,8 +266,17 @@ public protocol PolishEventSink: Sendable {
 
 /// The keyboard's sink: straight to disk, nothing retained, nothing read.
 public struct AppendOnlyPolishEventSink: PolishEventSink {
-    public init() {}
+    @TaskLocal public static var handedOffAt: TimeInterval?
+
+    private let url: URL?
+
+    public init() { self.init(url: PolishEventStore.fileURL, defaults: AppGroup.defaults) }
+
+    init(url: URL?, defaults: UserDefaults) {
+        self.url = url
+    }
+
     public func record(_ entry: PolishDebugEntry) async {
-        PolishEventStore.append(entry)
+        if let url { PolishEventStore.append(entry, to: url) }
     }
 }

@@ -683,4 +683,82 @@ final class FailedRecordingRetryTests: XCTestCase {
             XCTAssertNil(RecoveredTranscriptionChannel.current(), "pastes=\(pastes)")
         }
     }
+
+    // MARK: - Clear history and the last text shared with the keyboard (#1441)
+
+    private func sharedTexts() -> [String] {
+        [SharedKeys.lastTranscription, SharedKeys.lastTranscriptionEngineRaw, SharedKeys.lastPolishedTranscription]
+            .filter { AppGroup.defaults.string(forKey: $0) != nil }
+    }
+
+    /// DictusApp was killed after the clear, and the keyboard finished without it, or never took
+    /// the text. The next launch deletes it before Home, the banner or the pill can show it.
+    func testTheLaunchAfterAClearDeletesTheTextLeftToTheKeyboard() {
+        turnPastePillOn()
+        let defaults = AppGroup.defaults
+        addTeardownBlock { PolishedTextChannel.clear() }
+        for ending in [PolishedTextChannel.Ending.inserted("Bonjour."), .refused("Bonjour."), .nothing] {
+            handOff("Bonjour.")
+            coordinator.endPolishHandoff(abandonedAs: nil)
+            let handedOffAt = Date().timeIntervalSince1970 - 60
+            defaults.set(handedOffAt, forKey: SharedKeys.lastTranscriptionTimestamp)
+            defaults.set(handedOffAt + 1, forKey: SharedKeys.historyClearedAt)
+            if ending != .nothing {
+                // As the keyboard takes it.
+                defaults.removeObject(forKey: SharedKeys.lastTranscription)
+                defaults.removeObject(forKey: SharedKeys.lastTranscriptionPolicy)
+                PolishedTextChannel.record(ending, handedOffAt: handedOffAt)
+                RecoveredTranscriptionChannel.note(ending, handedOffAt: handedOffAt)
+            }
+            XCTAssertFalse(sharedTexts().isEmpty)
+
+            relaunch()
+
+            XCTAssertEqual(sharedTexts(), [], ending.logOutcome)
+            XCTAssertNil(coordinator.lastResult, ending.logOutcome)
+            XCTAssertEqual(RecoveredTranscriptionChannel.offer(pastes: true), .none, ending.logOutcome)
+            XCTAssertEqual(RecoveredTranscriptionChannel.offer(pastes: false), .none, ending.logOutcome)
+        }
+    }
+
+    /// No keyboard takes it and DictusApp stays open: it goes as soon as no keyboard may type
+    /// it, without waiting for the hand-off's timer or the next launch.
+    func testATextNoKeyboardTakesGoesSecondsAfterTheClear() async throws {
+        handOff("Bonjour.")
+        coordinator.endPolishHandoff(abandonedAs: nil)
+        XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
+        XCTAssertEqual(sharedTexts(), [SharedKeys.lastTranscription])
+
+        for _ in 0..<1_000 where !sharedTexts().isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+
+        XCTAssertEqual(sharedTexts(), [])
+        XCTAssertNil(RecoveredTranscriptionChannel.current())
+    }
+
+    /// A new dictation is handed over before the keyboard ends the one from before the clear.
+    func testANewDictationSurvivesTheEndOfTheOneFromBeforeTheClear() throws {
+        let defaults = AppGroup.defaults
+        addTeardownBlock { PolishedTextChannel.clear() }
+        handOff("Ancienne.")
+        let old = try XCTUnwrap(UnclaimedHandoff.handedOffAt()).timeIntervalSince1970
+        let oldToken = defaults.string(forKey: SharedKeys.handoffToken)
+        XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
+        coordinator.endPolishHandoff(abandonedAs: "new-dictation")
+
+        handOff("Nouvelle.")
+        PolishedTextChannel.record(.inserted("Ancienne."), handedOffAt: old)
+        defaults.set(oldToken, forKey: SharedKeys.lastPolishedHandoffToken)
+        coordinator.polishHandoffFinished()
+
+        XCTAssertEqual(PolishedTextChannel.read(), .nothing, "the old text")
+        XCTAssertEqual(UnclaimedHandoff.waitingRaw(), "Nouvelle.")
+        XCTAssertEqual(coordinator.lastResult, "Nouvelle.")
+        XCTAssertNotNil(coordinator.polishHandoffSession, "the new one is still waited for")
+
+        let new = try XCTUnwrap(UnclaimedHandoff.handedOffAt()).timeIntervalSince1970
+        PolishedTextChannel.record(.refused("Nouvelle !"), handedOffAt: new)
+        defaults.set(coordinator.polishHandoffToken, forKey: SharedKeys.lastPolishedHandoffToken)
+        coordinator.polishHandoffFinished()
+        XCTAssertEqual(coordinator.lastResult, "Nouvelle !")
+    }
 }

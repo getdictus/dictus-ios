@@ -82,7 +82,8 @@ public enum PolishedTextChannel {
     /// Called from the keyboard, immediately before `polishDidFinish` is posted: a bare
     /// Darwin notification says only "some polish finished", and the app decides on what
     /// it reads next.
-    public static func record(_ ending: Ending, in defaults: UserDefaults = AppGroup.defaults) {
+    public static func record(_ ending: Ending, handedOffAt: TimeInterval? = nil,
+                              in defaults: UserDefaults = AppGroup.defaults) {
         guard let text = ending.text else {
             clear(in: defaults)
             return

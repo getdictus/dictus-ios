@@ -37,16 +37,18 @@ final class ClearHistoryTests: XCTestCase {
                             createdAt: Date(), sttProvider: SpeechEngine.whisperKit.rawValue)
     }
 
+    private let journalMetrics = PolishMetrics(
+        engine: "apple-fm", mode: "natural", targetLanguage: .french,
+        detectedLanguage: "fr", rawCharCount: 28, polishedCharCount: 28,
+        latencyMs: 1, outcome: .success
+    )
+
     private func appendJournal(_ raw: String) {
         let entry = PolishDebugEntry(
             raw: raw,
             vocabularyCorrected: raw,
             polished: raw,
-            metrics: PolishMetrics(
-                engine: "apple-fm", mode: "natural", targetLanguage: .french,
-                detectedLanguage: "fr", rawCharCount: raw.count, polishedCharCount: raw.count,
-                latencyMs: 1, outcome: .success
-            ),
+            metrics: journalMetrics,
             writer: "<KBD>"
         )
         PolishEventStore.append(entry, to: journalURL)
@@ -310,28 +312,6 @@ final class ClearHistoryTests: XCTestCase {
 
     // MARK: - The last text shared with the keyboard (#1441)
 
-    private let dictated = "rendez-vous chez le dentiste"
-    private let sharedPolicy = TranscriptionLanguagePolicy(
-        mode: .followKeyboard, keyboardLanguage: .french, engine: .parakeet, modelIdentifier: "parakeet-tdt-0.6b-v3")
-
-    /// An App Group of its own, and a folder for the endings' markers.
-    private struct SharedStorage {
-        let defaults: UserDefaults
-        let container: URL
-        let suite: String
-    }
-
-    private func makeSharedStorage() throws -> SharedStorage {
-        let suite = "dictus.tests.clearShared.\(UUID().uuidString)"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        let container = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        addTeardownBlock {
-            defaults.removePersistentDomain(forName: suite)
-            try? FileManager.default.removeItem(at: container)
-        }
-        return SharedStorage(defaults: defaults, container: container, suite: suite)
-    }
-
     /// The name of every shared value that holds the dictated text: one added later is seen too.
     private func namesHoldingTheText(_ shared: SharedStorage) -> [String] {
         var names: [String] = []
@@ -369,19 +349,90 @@ final class ClearHistoryTests: XCTestCase {
         }
     }
 
-    /// The keyboard took the text and is polishing it, in front of its field, when the user
-    /// clears the history. It must still get the right to type it, once.
-    func testADictationTheKeyboardIsFinishingIsStillTypedOnce() throws {
+    /// The keyboard's text of a dictation, as it leaves it for the app, in an App Group where
+    /// the history was cleared while that dictation was under way.
+    private func recordAfterTheClear(_ ending: PolishedTextChannel.Ending, handedOffAt: TimeInterval,
+                                     in defaults: UserDefaults) {
+        ClearHistory.deleteUntypedText(in: defaults, container: nil)
+        PolishedTextChannel.record(ending, handedOffAt: handedOffAt, in: defaults)
+    }
+
+    /// Left to the keyboard by the clear, typed or refused, then DictusApp died before it read
+    /// the answer. Its next launch finds the text and deletes it.
+    func testTheTextOfADictationFinishedAfterTheClearIsDeletedLater() throws {
+        let handedOffAt = Date().timeIntervalSince1970 - 2
+        for ending in [PolishedTextChannel.Ending.inserted(dictated), .refused(dictated)] {
+            let shared = try makeSharedStorage()
+            recordAfterTheClear(ending, handedOffAt: handedOffAt, in: shared.defaults)
+            XCTAssertFalse(ClearHistory.hasUntypedText(in: shared.defaults), "the app deletes it without being asked again")
+
+            ClearHistory.deleteClearedText(in: shared.defaults)
+
+            XCTAssertEqual(namesHoldingTheText(shared), [], ending.logOutcome)
+        }
+    }
+
+    /// The same for a text no keyboard ever took: left alone while a keyboard may type it.
+    func testATextNoKeyboardTookIsDeletedOnceNoneMayTypeIt() throws {
         let shared = try makeSharedStorage()
-        let defaults = shared.defaults, container = shared.container
-        let pending = PendingDictation(raw: dictated, policy: sharedPolicy, recordingDuration: 3, documentIdentifier: "field")
-        PendingDictationChannel.store(pending, in: defaults)
+        let defaults = shared.defaults
+        try handOff(1, in: defaults)
+        defaults.set(dictated, forKey: SharedKeys.lastTranscriptionEngineRaw)
+        ClearHistory.deleteUntypedText(in: defaults, container: nil)
+        XCTAssertEqual(namesHoldingTheText(shared), [SharedKeys.lastTranscription], "the engine's text is never typed")
 
-        ClearHistory.deleteUntypedText(in: defaults, container: container)
+        ClearHistory.deleteClearedText(in: defaults)
+        XCTAssertEqual(UnclaimedHandoff.waitingRaw(in: defaults), dictated)
 
-        XCTAssertTrue(pending.mayInsert(into: "field", keyboardIsAttached: true))
-        XCTAssertTrue(PendingDictationChannel.conclude(pending, in: defaults, container: container),
-                      "the keyboard lost the right to type a dictation it was finishing")
-        XCTAssertFalse(PendingDictationChannel.conclude(pending, in: defaults, container: container), "typed twice")
+        ClearHistory.deleteClearedText(in: defaults, now: Date(timeIntervalSinceNow: UnclaimedHandoff.autoTypeWindow))
+        XCTAssertEqual(namesHoldingTheText(shared), [])
+    }
+
+    /// A dictation made after the clear, by the keyboard or in the app, keeps its text, also
+    /// when the one before the clear ends after it. So does any dictation once the clock went back.
+    func testADictationAfterTheClearKeepsItsSharedText() throws {
+        let next = "acheter du pain"
+        for (name, clearedIn, hasPolicy) in [("keyboard", -60.0, true), ("app", -60, false), ("clock set back", 3_600, true)] {
+            let shared = try makeSharedStorage()
+            let defaults = shared.defaults
+            let now = Date().timeIntervalSince1970
+            defaults.set(now + clearedIn, forKey: SharedKeys.historyClearedAt)
+            defaults.set(next, forKey: SharedKeys.lastTranscription)
+            defaults.set(next, forKey: SharedKeys.lastTranscriptionEngineRaw)
+            defaults.set(now - 20, forKey: SharedKeys.lastTranscriptionTimestamp)
+            if hasPolicy {
+                defaults.set(try JSONEncoder().encode(sharedPolicy), forKey: SharedKeys.lastTranscriptionPolicy)
+            }
+            // The one from before the clear ends only now.
+            PolishedTextChannel.record(.inserted(dictated), handedOffAt: now - 80, in: defaults)
+
+            ClearHistory.deleteClearedText(in: defaults)
+
+            XCTAssertEqual(defaults.string(forKey: SharedKeys.lastTranscription), next, name)
+            XCTAssertEqual(defaults.string(forKey: SharedKeys.lastTranscriptionEngineRaw), next, name)
+            XCTAssertEqual(namesHoldingTheText(shared).isEmpty, clearedIn < 0, name)
+
+            PolishedTextChannel.record(.inserted(next), handedOffAt: now - 20, in: defaults)
+            ClearHistory.deleteClearedText(in: defaults)
+            XCTAssertEqual(PolishedTextChannel.read(from: defaults), .inserted(next), name)
+        }
+    }
+
+    /// The keyboard writes the polish journal when the generation ends, which can be after the
+    /// clear emptied it: the text would stay seven days.
+    func testTheJournalDoesNotGetADictationFromBeforeTheClear() async throws {
+        let shared = try makeSharedStorage()
+        let journal = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).jsonl")
+        defer { try? FileManager.default.removeItem(at: journal) }
+        let sink = AppendOnlyPolishEventSink(url: journal, defaults: shared.defaults)
+        let clearedAt = Date().timeIntervalSince1970
+        shared.defaults.set(clearedAt, forKey: SharedKeys.historyClearedAt)
+
+        for (handedOffAt, isKept) in [(clearedAt - 1, false), (clearedAt + 0.001, true)] {
+            await AppendOnlyPolishEventSink.$handedOffAt.withValue(handedOffAt) {
+                await sink.record(PolishDebugEntry(raw: self.dictated, polished: nil, metrics: self.journalMetrics))
+            }
+            XCTAssertEqual(PolishEventStore.hasEntries(at: journal), isKept)
+        }
     }
 }

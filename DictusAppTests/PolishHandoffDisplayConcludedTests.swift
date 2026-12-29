@@ -135,6 +135,31 @@ final class PolishHandoffDisplayConcludedTests: XCTestCase {
         XCTAssertEqual(island.calls, [.ending(.result, afterParking: false, preview: polished)])
     }
 
+    // MARK: - "Clear history" while the keyboard finishes (#1441)
+
+    /// The keyboard ends, after the clear, a dictation from before it. Home does not show the
+    /// text again and the App Group does not keep it. The Island is as without a clear.
+    func testADictationClearedMeanwhileDoesNotComeBackOnHome() {
+        let handedOffAt = Date().timeIntervalSince1970 - 2
+        defer { defaults.removeObject(forKey: SharedKeys.historyClearedAt) }
+        for (ending, shown) in [(PolishedTextChannel.Ending.inserted(polished), LiveActivityReadyEnding.result),
+                                (.refused(polished), .keptInDictus)] {
+            island = IslandRecorder()
+            coordinator.handoffIsland = island
+            coordinator.beginPolishHandoff(session: coordinator.dictationGeneration, preview: raw)
+            coordinator.polishHandoffToken = token
+            coordinator.lastResult = nil
+            defaults.set(handedOffAt + 1, forKey: SharedKeys.historyClearedAt)
+            PolishedTextChannel.record(ending, handedOffAt: handedOffAt, in: defaults)
+
+            coordinator.polishHandoffFinished()
+
+            XCTAssertNil(coordinator.lastResult, ending.logOutcome)
+            XCTAssertEqual(PolishedTextChannel.read(from: defaults), .nothing, ending.logOutcome)
+            XCTAssertEqual(island.calls, [.ending(shown, afterParking: false, preview: polished)])
+        }
+    }
+
     // MARK: - What must not reach the Island
 
     /// An early signal from another hand-off concludes nothing.
