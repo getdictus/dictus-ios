@@ -1,0 +1,18 @@
+# Two control passes at 100 ms, same seed. prev = f14abda3, new = the code of 5e38d65f.
+# First pass (26453bcb: same app code, one test file differs). Its raw data was not kept.
+prev: back 5/200, lost 0/200, crossed 25
+new:  back 3/200, lost 2/200, crossed 28
+
+# Second pass, at 5e38d65f
+
+## 0.1 prev {'passes': 1, 'writes': 400, 'back': 0, 'lost': 1, 'over': 15, 'near': 0, 'wiped': 1, 'restored': 0, 'lostOver': 1}
+  per pass (back,lost,overlaps): [(0, 1, 15)]
+  between two writes of one process, start to start ms: median 97.08 min 6.55 p95 170.00 | between app and keyboard: median 37.85 min 0.00 p95 99.38
+  one change lasts: app 3.27 keyboard 3.49 | most learned words missing at once from a saved copy, per pass [1] last writer ['app']
+  fate of lost words {'inMemory': 0, 'pendingOnDisk': 0, 'afterReopening': 0, 'afterAnUnknownWord': 0, 'afterAKnownWord': 0, 'still': 1, 'typedOnce': 0, 'typedTwice': 1}
+
+## 0.1 new {'passes': 1, 'writes': 400, 'back': 2, 'lost': 2, 'over': 23, 'near': 0, 'wiped': 4, 'restored': 2, 'lostOver': 2}
+  per pass (back,lost,overlaps): [(2, 2, 23)]
+  between two writes of one process, start to start ms: median 99.08 min 3.89 p95 169.06 | between app and keyboard: median 38.30 min 0.00 p95 102.11
+  one change lasts: app 3.58 keyboard 3.96 | most learned words missing at once from a saved copy, per pass [3] last writer ['app']
+  fate of lost words {'inMemory': 0, 'pendingOnDisk': 0, 'afterReopening': 0, 'afterAnUnknownWord': 0, 'afterAKnownWord': 0, 'still': 2, 'typedOnce': 0, 'typedTwice': 2}

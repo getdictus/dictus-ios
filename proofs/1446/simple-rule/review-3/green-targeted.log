@@ -1,0 +1,444 @@
+Test Suite 'Selected tests' started at 2026-12-29 16:11:35.055.
+Test Suite 'DictusCoreTests.xctest' started at 2026-12-29 16:11:35.056.
+Test Suite 'EnglishContextChoiceTests' started at 2026-12-29 16:11:35.056.
+Test Case '-[DictusCoreTests.EnglishContextChoiceTests testALearnedWordOrAContactIsNeverChanged]' started.
+Test Case '-[DictusCoreTests.EnglishContextChoiceTests testALearnedWordOrAContactIsNeverChanged]' passed (0.003 seconds).
+Test Suite 'EnglishContextChoiceTests' passed at 2026-12-29 16:11:35.059.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'LearnedWordCompletionsTests' started at 2026-12-29 16:11:35.059.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testACapitalizedPrefixOffersTheWordCapitalized]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testACapitalizedPrefixOffersTheWordCapitalized]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testAFullyTypedLearnedWordDoesNotClaimTheCorrectionsSlot]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testAFullyTypedLearnedWordDoesNotClaimTheCorrectionsSlot]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testAFullyTypedLearnedWordIsNotEchoedBack]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testAFullyTypedLearnedWordIsNotEchoedBack]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testALearnedWordEqualToTheCorrectionYieldsToTheAlternative]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testALearnedWordEqualToTheCorrectionYieldsToTheAlternative]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testALearnedWordFillsTheThirdSlotEvenWithNoAlternative]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testALearnedWordFillsTheThirdSlotEvenWithNoAlternative]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testALearnedWordTheSystemAlsoKnowsIsOfferedOnlyOnce]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testALearnedWordTheSystemAlsoKnowsIsOfferedOnlyOnce]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testALimitOfOneLeavesRoomForTheLearnedWordOnly]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testALimitOfOneLeavesRoomForTheLearnedWordOnly]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testALongerLearnedWordStillWinsWhenAShorterOneMatchesExactly]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testALongerLearnedWordStillWinsWhenAShorterOneMatchesExactly]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testALowercasePrefixOffersTheWordLowercased]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testALowercasePrefixOffersTheWordLowercased]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testAnAllCapsPrefixStillMatchesAndFollowsTheCapitalizationRule]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testAnAllCapsPrefixStillMatchesAndFollowsTheCapitalizationRule]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testAnEmptyDictionaryLeavesTheSystemCompletionsUntouched]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testAnEmptyDictionaryLeavesTheSystemCompletionsUntouched]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testAnEmptyPrefixOffersNothingLearned]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testAnEmptyPrefixOffersNothingLearned]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testASingleLetterPrefixAlreadyOffersTheWord]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testASingleLetterPrefixAlreadyOffersTheWord]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testAStoredWordWithUnexpectedCasingStillMatches]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testAStoredWordWithUnexpectedCasingStillMatches]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testAtMostOneLearnedWordIsOfferedEvenWithManyMatches]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testAtMostOneLearnedWordIsOfferedEvenWithManyMatches]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testAtMostOneLearnedWordReachesTheCorrectionsRow]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testAtMostOneLearnedWordReachesTheCorrectionsRow]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testAWordThatDoesNotExtendThePrefixIsNotOffered]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testAWordThatDoesNotExtendThePrefixIsNotOffered]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testAZeroLimitReturnsNothing]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testAZeroLimitReturnsNothing]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testMatchesStampedInTheSameSecondResolveDeterministically]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testMatchesStampedInTheSameSecondResolveDeterministically]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testRecencyBeatsPrefixLengthAndAlphabet]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testRecencyBeatsPrefixLengthAndAlphabet]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testTheAlternativeKeepsTheThirdSlotWhenNoLearnedWordMatches]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testTheAlternativeKeepsTheThirdSlotWhenNoLearnedWordMatches]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testTheCorrectionSlotIsNeverTheLearnedWord]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testTheCorrectionSlotIsNeverTheLearnedWord]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testTheCorrectionsRowNeverExceedsThreeSlots]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testTheCorrectionsRowNeverExceedsThreeSlots]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testTheCorrectionsSlotFollowsTheCasingOfTheTypedPrefix]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testTheCorrectionsSlotFollowsTheCasingOfTheTypedPrefix]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testTheExactMatchIsDroppedEvenWhenTheCasingDiffers]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testTheExactMatchIsDroppedEvenWhenTheCasingDiffers]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testTheLearnedWordTakesTheFirstSlotAndTheRestFollowInOrder]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testTheLearnedWordTakesTheFirstSlotAndTheRestFollowInOrder]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testTheLearnedWordTakesTheThirdSlotFromTheAlternative]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testTheLearnedWordTakesTheThirdSlotFromTheAlternative]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testTheListNeverExceedsTheLimit]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testTheListNeverExceedsTheLimit]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testTheMostRecentlyUsedLearnedWordTakesTheCorrectionsSlot]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testTheMostRecentlyUsedLearnedWordTakesTheCorrectionsSlot]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testTheMostRecentlyUsedMatchWins]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testTheMostRecentlyUsedMatchWins]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testTheRowIsTwoSlotsWhenThereIsNeitherAnAlternativeNorALearnedWord]' started.
+Test Case '-[DictusCoreTests.LearnedWordCompletionsTests testTheRowIsTwoSlotsWhenThereIsNeitherAnAlternativeNorALearnedWord]' passed (0.000 seconds).
+Test Suite 'LearnedWordCompletionsTests' passed at 2026-12-29 16:11:35.065.
+	 Executed 31 tests, with 0 failures (0 unexpected) in 0.004 (0.006) seconds
+Test Suite 'LearnedWordCorrectionTests' started at 2026-12-29 16:11:35.065.
+Test Case '-[DictusCoreTests.LearnedWordCorrectionTests testACorrectlyTypedDictionaryWordIsNeverRewrittenIntoALearnedWord]' started.
+Test Case '-[DictusCoreTests.LearnedWordCorrectionTests testACorrectlyTypedDictionaryWordIsNeverRewrittenIntoALearnedWord]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCorrectionTests testAMissingAndAnExtraLetterCorrectToTheLearnedWord]' started.
+Test Case '-[DictusCoreTests.LearnedWordCorrectionTests testAMissingAndAnExtraLetterCorrectToTheLearnedWord]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCorrectionTests testAnEmptyDictionaryHasNoTarget]' started.
+Test Case '-[DictusCoreTests.LearnedWordCorrectionTests testAnEmptyDictionaryHasNoTarget]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCorrectionTests testAShortTypedWordIsNotATarget]' started.
+Test Case '-[DictusCoreTests.LearnedWordCorrectionTests testAShortTypedWordIsNotATarget]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCorrectionTests testASubstitutionTypoCorrectsToTheLearnedWord]' started.
+Test Case '-[DictusCoreTests.LearnedWordCorrectionTests testASubstitutionTypoCorrectsToTheLearnedWord]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCorrectionTests testATieIsBrokenByTheWordSoTheAnswerIsStable]' started.
+Test Case '-[DictusCoreTests.LearnedWordCorrectionTests testATieIsBrokenByTheWordSoTheAnswerIsStable]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCorrectionTests testAWordLearnedOnceIsNotATarget]' started.
+Test Case '-[DictusCoreTests.LearnedWordCorrectionTests testAWordLearnedOnceIsNotATarget]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCorrectionTests testTheLearnedWordItselfIsNotRewritten]' started.
+Test Case '-[DictusCoreTests.LearnedWordCorrectionTests testTheLearnedWordItselfIsNotRewritten]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCorrectionTests testTheMostUsedLearnedWordWins]' started.
+Test Case '-[DictusCoreTests.LearnedWordCorrectionTests testTheMostUsedLearnedWordWins]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCorrectionTests testTheTypedCasingDoesNotChangeTheMatch]' started.
+Test Case '-[DictusCoreTests.LearnedWordCorrectionTests testTheTypedCasingDoesNotChangeTheMatch]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordCorrectionTests testTwoEditsAwayIsNotATarget]' started.
+Test Case '-[DictusCoreTests.LearnedWordCorrectionTests testTwoEditsAwayIsNotATarget]' passed (0.000 seconds).
+Test Suite 'LearnedWordCorrectionTests' passed at 2026-12-29 16:11:35.067.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'LearnedWordDeletionTests' started at 2026-12-29 16:11:35.067.
+Test Case '-[DictusCoreTests.LearnedWordDeletionTests testAWordTheKeyboardLearnedMeanwhileIsKept]' started.
+Test Case '-[DictusCoreTests.LearnedWordDeletionTests testAWordTheKeyboardLearnedMeanwhileIsKept]' passed (0.004 seconds).
+Test Case '-[DictusCoreTests.LearnedWordDeletionTests testForgettingAWordThatIsNoLongerThereChangesNothing]' started.
+Test Case '-[DictusCoreTests.LearnedWordDeletionTests testForgettingAWordThatIsNoLongerThereChangesNothing]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.LearnedWordDeletionTests testTheWordGoesAndTheOthersKeepTheirUsesAndCasing]' started.
+Test Case '-[DictusCoreTests.LearnedWordDeletionTests testTheWordGoesAndTheOthersKeepTheirUsesAndCasing]' passed (0.003 seconds).
+Test Suite 'LearnedWordDeletionTests' passed at 2026-12-29 16:11:35.076.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.008 (0.009) seconds
+Test Suite 'LearnedWordReviewTests' started at 2026-12-29 16:11:35.076.
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testACapitalOnTheFirstLetterAloneIsStillChecked]' started.
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testACapitalOnTheFirstLetterAloneIsStillChecked]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testACapitalPastTheFirstLetterMarksANameThatIsNotDoubtful]' started.
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testACapitalPastTheFirstLetterMarksANameThatIsNotDoubtful]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testAFileThatIsNotAWordListGivesNoLexicon]' started.
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testAFileThatIsNotAWordListGivesNoLexicon]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testALongWordMayBeTwoChangesAway]' started.
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testALongWordMayBeTwoChangesAway]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testAnApostropheInTheCommonWordIsNotAChange]' started.
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testAnApostropheInTheCommonWordIsNotAChange]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testAnEmptyDictionaryGivesAnEmptyList]' started.
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testAnEmptyDictionaryGivesAnEmptyList]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testAShortWordIsNotDoubtful]' started.
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testAShortWordIsNotDoubtful]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testAThousandLearnedWordsAgainstTheShippedListIsMeasured]' started.
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testAThousandLearnedWordsAgainstTheShippedListIsMeasured]' passed (0.852 seconds).
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testAWordADictionaryKnowsIsNotDoubtful]' started.
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testAWordADictionaryKnowsIsNotDoubtful]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testAWordFarFromEveryCommonWordIsNotDoubtful]' started.
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testAWordFarFromEveryCommonWordIsNotDoubtful]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testAWordInCapitalsIsNotDoubtful]' started.
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testAWordInCapitalsIsNotDoubtful]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testAWordOneChangeFromACommonWordIsDoubtfulAndShowsThatWord]' started.
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testAWordOneChangeFromACommonWordIsDoubtfulAndShowsThatWord]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testDoubtfulWordsComeFirstThenEveryWordInAlphabeticalOrder]' started.
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testDoubtfulWordsComeFirstThenEveryWordInAlphabeticalOrder]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testEachEntryKeepsItsUsesAndItsWrittenForm]' started.
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testEachEntryKeepsItsUsesAndItsWrittenForm]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testFromTheFilesTheSlangTheKeyboardKeepsIsKnown]' started.
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testFromTheFilesTheSlangTheKeyboardKeepsIsKnown]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testOnTheShippedFrenchListTyposAreFlaggedAndLegitimateWordsAreNot]' started.
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testOnTheShippedFrenchListTyposAreFlaggedAndLegitimateWordsAreNot]' passed (0.655 seconds).
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testSwappedNeighbouringLettersCountAsOneChange]' started.
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testSwappedNeighbouringLettersCountAsOneChange]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testTheNearestCommonWordIsShownEvenWhenAFartherOneWasMeant]' started.
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testTheNearestCommonWordIsShownEvenWhenAFartherOneWasMeant]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testTheOrderDoesNotDependOnTheDictionarysHashOrder]' started.
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testTheOrderDoesNotDependOnTheDictionarysHashOrder]' passed (0.071 seconds).
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testWithoutALexiconNothingIsDoubtful]' started.
+Test Case '-[DictusCoreTests.LearnedWordReviewTests testWithoutALexiconNothingIsDoubtful]' passed (0.000 seconds).
+Test Suite 'LearnedWordReviewTests' passed at 2026-12-29 16:11:36.659.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 1.581 (1.582) seconds
+Test Suite 'LearnedWordsListTests' started at 2026-12-29 16:11:36.659.
+Test Case '-[DictusCoreTests.LearnedWordsListTests testACancelledRefreshPublishesNothing]' started.
+Test Case '-[DictusCoreTests.LearnedWordsListTests testACancelledRefreshPublishesNothing]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.LearnedWordsListTests testADeleteAloneInvalidatesARefreshStillSorting]' started.
+Test Case '-[DictusCoreTests.LearnedWordsListTests testADeleteAloneInvalidatesARefreshStillSorting]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.LearnedWordsListTests testADeleteDropsTheRowAndForgetsTheWordOnly]' started.
+Test Case '-[DictusCoreTests.LearnedWordsListTests testADeleteDropsTheRowAndForgetsTheWordOnly]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.LearnedWordsListTests testAnEarlierRefreshEndingAfterALaterOneDoesNotPublish]' started.
+Test Case '-[DictusCoreTests.LearnedWordsListTests testAnEarlierRefreshEndingAfterALaterOneDoesNotPublish]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.LearnedWordsListTests testARefreshPublishesTheStoresWords]' started.
+Test Case '-[DictusCoreTests.LearnedWordsListTests testARefreshPublishesTheStoresWords]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.LearnedWordsListTests testARefreshStartedBeforeADeleteDoesNotBringTheWordBack]' started.
+Test Case '-[DictusCoreTests.LearnedWordsListTests testARefreshStartedBeforeADeleteDoesNotBringTheWordBack]' passed (0.003 seconds).
+Test Suite 'LearnedWordsListTests' passed at 2026-12-29 16:11:36.673.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.014 (0.015) seconds
+Test Suite 'LogEventTests' started at 2026-12-29 16:11:36.673.
+Test Case '-[DictusCoreTests.LogEventTests testUserDictionaryEventsCannotCarryText]' started.
+Test Case '-[DictusCoreTests.LogEventTests testUserDictionaryEventsCannotCarryText]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LogEventTests testUserDictionaryEvictedIsInfoKeyboard]' started.
+Test Case '-[DictusCoreTests.LogEventTests testUserDictionaryEvictedIsInfoKeyboard]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LogEventTests testUserDictionaryMigratedIsInfoKeyboard]' started.
+Test Case '-[DictusCoreTests.LogEventTests testUserDictionaryMigratedIsInfoKeyboard]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LogEventTests testUserDictionaryPrunedIsInfoKeyboard]' started.
+Test Case '-[DictusCoreTests.LogEventTests testUserDictionaryPrunedIsInfoKeyboard]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LogEventTests testUserDictionaryResetIsInfoKeyboard]' started.
+Test Case '-[DictusCoreTests.LogEventTests testUserDictionaryResetIsInfoKeyboard]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LogEventTests testUserDictionaryStaleDiscardedIsInfoKeyboard]' started.
+Test Case '-[DictusCoreTests.LogEventTests testUserDictionaryStaleDiscardedIsInfoKeyboard]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.LogEventTests testUserDictionaryWordLearnedIsDebugKeyboard]' started.
+Test Case '-[DictusCoreTests.LogEventTests testUserDictionaryWordLearnedIsDebugKeyboard]' passed (0.000 seconds).
+Test Suite 'LogEventTests' passed at 2026-12-29 16:11:36.675.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'SpatialDecoderTests' started at 2026-12-29 16:11:36.675.
+Test Case '-[DictusCoreTests.SpatialDecoderTests testALearnedWordIsNeverAskedAbout]' started.
+Test Case '-[DictusCoreTests.SpatialDecoderTests testALearnedWordIsNeverAskedAbout]' passed (0.000 seconds).
+Test Suite 'SpatialDecoderTests' passed at 2026-12-29 16:11:36.676.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'SwipeOwnWordsTests' started at 2026-12-29 16:11:36.676.
+Test Case '-[DictusCoreTests.SwipeOwnWordsTests testAnAdoptedLearnedWordComesOutMidSentenceWithItsCapital]' started.
+Test Case '-[DictusCoreTests.SwipeOwnWordsTests testAnAdoptedLearnedWordComesOutMidSentenceWithItsCapital]' passed (0.222 seconds).
+Test Case '-[DictusCoreTests.SwipeOwnWordsTests testOnlyAdoptedLearnedWordsAreRead]' started.
+Test Case '-[DictusCoreTests.SwipeOwnWordsTests testOnlyAdoptedLearnedWordsAreRead]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.SwipeOwnWordsTests testTheStoreKeepsTheCasingOfLearnedWordsOnly]' started.
+Test Case '-[DictusCoreTests.SwipeOwnWordsTests testTheStoreKeepsTheCasingOfLearnedWordsOnly]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.SwipeOwnWordsTests testWritingFollowsTheLexiconThenTheAdoptedLearnedWord]' started.
+Test Case '-[DictusCoreTests.SwipeOwnWordsTests testWritingFollowsTheLexiconThenTheAdoptedLearnedWord]' passed (0.001 seconds).
+Test Suite 'SwipeOwnWordsTests' passed at 2026-12-29 16:11:36.903.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.227 (0.227) seconds
+Test Suite 'TypingJournalTests' started at 2026-12-29 16:11:36.903.
+Test Case '-[DictusCoreTests.TypingJournalTests testALearnedWordPointsAtItsCommit]' started.
+Test Case '-[DictusCoreTests.TypingJournalTests testALearnedWordPointsAtItsCommit]' passed (0.000 seconds).
+Test Suite 'TypingJournalTests' passed at 2026-12-29 16:11:36.903.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'UserDictionaryConcurrencyTests' started at 2026-12-29 16:11:36.903.
+Test Case '-[DictusCoreTests.UserDictionaryConcurrencyTests testAPruneThatNeverSeesAStableStoreIsLeftForTheNextTrigger]' started.
+Test Case '-[DictusCoreTests.UserDictionaryConcurrencyTests testAPruneThatNeverSeesAStableStoreIsLeftForTheNextTrigger]' passed (0.004 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryConcurrencyTests testARefusedPruneCommitLeavesTheRevisionWhereItWas]' started.
+Test Case '-[DictusCoreTests.UserDictionaryConcurrencyTests testARefusedPruneCommitLeavesTheRevisionWhereItWas]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryConcurrencyTests testASecondWriterOnItsOwnQueueDoesNotRaceTheFirst]' started.
+Test Case '-[DictusCoreTests.UserDictionaryConcurrencyTests testASecondWriterOnItsOwnQueueDoesNotRaceTheFirst]' passed (0.186 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryConcurrencyTests testAUserDefaultsObserverThatDefersItsReadGetsAnAnswer]' started.
+Test Case '-[DictusCoreTests.UserDictionaryConcurrencyTests testAUserDefaultsObserverThatDefersItsReadGetsAnAnswer]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryConcurrencyTests testAWordPromotedDuringThePruneIsJudgedOnWhatTheStoreHoldsAtCommit]' started.
+Test Case '-[DictusCoreTests.UserDictionaryConcurrencyTests testAWordPromotedDuringThePruneIsJudgedOnWhatTheStoreHoldsAtCommit]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryConcurrencyTests testReadersOnOtherQueuesDoNotRaceTheMainThreadWriters]' started.
+Test Case '-[DictusCoreTests.UserDictionaryConcurrencyTests testReadersOnOtherQueuesDoNotRaceTheMainThreadWriters]' passed (0.171 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryConcurrencyTests testTwoConcurrentPrunesOverAQuietStoreBothFinish]' started.
+Test Case '-[DictusCoreTests.UserDictionaryConcurrencyTests testTwoConcurrentPrunesOverAQuietStoreBothFinish]' passed (0.002 seconds).
+Test Suite 'UserDictionaryConcurrencyTests' passed at 2026-12-29 16:11:37.273.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.369 (0.369) seconds
+Test Suite 'UserDictionaryLoggingTests' started at 2026-12-29 16:11:37.273.
+Test Case '-[DictusCoreTests.UserDictionaryLoggingTests testBumpingAnAlreadyLearnedWordReportsNothing]' started.
+Test Case '-[DictusCoreTests.UserDictionaryLoggingTests testBumpingAnAlreadyLearnedWordReportsNothing]' passed (0.012 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryLoggingTests testEvictionReportsHowManyEntriesItRemovedAndNotWhich]' started.
+Test Case '-[DictusCoreTests.UserDictionaryLoggingTests testEvictionReportsHowManyEntriesItRemovedAndNotWhich]' passed (0.013 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryLoggingTests testLearningReportsTheDictionarySizeAndNotTheWord]' started.
+Test Case '-[DictusCoreTests.UserDictionaryLoggingTests testLearningReportsTheDictionarySizeAndNotTheWord]' passed (0.008 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryLoggingTests testLoadingAnAlreadyStampedStoreReportsNothing]' started.
+Test Case '-[DictusCoreTests.UserDictionaryLoggingTests testLoadingAnAlreadyStampedStoreReportsNothing]' passed (0.007 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryLoggingTests testMigrationReportsHowManyLegacyEntriesItStampedAndNotWhich]' started.
+Test Case '-[DictusCoreTests.UserDictionaryLoggingTests testMigrationReportsHowManyLegacyEntriesItStampedAndNotWhich]' passed (0.007 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryLoggingTests testRecordUsageReportsALearnedWordAndNotTheWord]' started.
+Test Case '-[DictusCoreTests.UserDictionaryLoggingTests testRecordUsageReportsALearnedWordAndNotTheWord]' passed (0.007 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryLoggingTests testResetReportsHowManyWordsItClearedAndNotWhich]' started.
+Test Case '-[DictusCoreTests.UserDictionaryLoggingTests testResetReportsHowManyWordsItClearedAndNotWhich]' passed (0.010 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryLoggingTests testThePruneReportsHowManyDuplicatesItRemovedAndNotWhich]' started.
+Test Case '-[DictusCoreTests.UserDictionaryLoggingTests testThePruneReportsHowManyDuplicatesItRemovedAndNotWhich]' passed (0.009 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryLoggingTests testTheStaleDiscardReportsHowManyEntriesItDroppedAndNotWhich]' started.
+Test Case '-[DictusCoreTests.UserDictionaryLoggingTests testTheStaleDiscardReportsHowManyEntriesItDroppedAndNotWhich]' passed (0.007 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryLoggingTests testWithTheDeveloperToggleOnTheEventsNameTheWords]' started.
+Test Case '-[DictusCoreTests.UserDictionaryLoggingTests testWithTheDeveloperToggleOnTheEventsNameTheWords]' passed (0.046 seconds).
+Test Suite 'UserDictionaryLoggingTests' passed at 2026-12-29 16:11:37.400.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.126 (0.127) seconds
+Test Suite 'UserDictionaryPruneGateTests' started at 2026-12-29 16:11:37.400.
+Test Case '-[DictusCoreTests.UserDictionaryPruneGateTests testAlreadyDoneOutranksAnyOtherReason]' started.
+Test Case '-[DictusCoreTests.UserDictionaryPruneGateTests testAlreadyDoneOutranksAnyOtherReason]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryPruneGateTests testItDoesNotRunTwice]' started.
+Test Case '-[DictusCoreTests.UserDictionaryPruneGateTests testItDoesNotRunTwice]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryPruneGateTests testItRefusesADictionaryFromAnotherLanguage]' started.
+Test Case '-[DictusCoreTests.UserDictionaryPruneGateTests testItRefusesADictionaryFromAnotherLanguage]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryPruneGateTests testItRunsWhenTheMountedDictionaryIsTheActiveLanguage]' started.
+Test Case '-[DictusCoreTests.UserDictionaryPruneGateTests testItRunsWhenTheMountedDictionaryIsTheActiveLanguage]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryPruneGateTests testItWaitsWhenNoDictionaryIsMounted]' started.
+Test Case '-[DictusCoreTests.UserDictionaryPruneGateTests testItWaitsWhenNoDictionaryIsMounted]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryPruneGateTests testReasonsAreLogSafeTokens]' started.
+Test Case '-[DictusCoreTests.UserDictionaryPruneGateTests testReasonsAreLogSafeTokens]' passed (0.000 seconds).
+Test Suite 'UserDictionaryPruneGateTests' passed at 2026-12-29 16:11:37.401.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'UserDictionaryRealPathsTests' started at 2026-12-29 16:11:37.401.
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testADeletionDuringThePruneLookupsHolds]' started.
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testADeletionDuringThePruneLookupsHolds]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAPrunedDuplicateDoesNotComeBackThroughTheApp]' started.
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAPrunedDuplicateDoesNotComeBackThroughTheApp]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testARepairMadeByAPruneThatStartsAgainIsCounted]' started.
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testARepairMadeByAPruneThatStartsAgainIsCounted]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAWordDeletedFromTheListDoesNotComeBackThroughTheKeyboard]' started.
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAWordDeletedFromTheListDoesNotComeBackThroughTheKeyboard]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAWordDiscardedByOpeningTheListDoesNotComeBackThroughTheKeyboard]' started.
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAWordDiscardedByOpeningTheListDoesNotComeBackThroughTheKeyboard]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAWordLearnedDuringADeletionIsNotLost]' started.
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAWordLearnedDuringADeletionIsNotLost]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testThePruneDoesNotBringBackAWordDeletedInTheApp]' started.
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testThePruneDoesNotBringBackAWordDeletedInTheApp]' passed (0.001 seconds).
+Test Suite 'UserDictionaryRealPathsTests' passed at 2026-12-29 16:11:37.413.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.011 (0.012) seconds
+Test Suite 'UserDictionarySaveCountTests' started at 2026-12-29 16:11:37.413.
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testACountMovedDuringASaveIsReadAgain]' started.
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testACountMovedDuringASaveIsReadAgain]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAKeyboardWhoseSavesAreRefusedKeepsItsWords]' started.
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAKeyboardWhoseSavesAreRefusedKeepsItsWords]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAnEmptyListLeftByAResetIsTaken]' started.
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAnEmptyListLeftByAResetIsTaken]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAnOlderBuildsSaveIsPickedUpByReload]' started.
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAnOlderBuildsSaveIsPickedUpByReload]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAnUnreadableListIsNotTakenForAnEmptyOne]' started.
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAnUnreadableListIsNotTakenForAnEmptyOne]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAnUnreadableProbationIsKeptFromTheCopy]' started.
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAnUnreadableProbationIsKeptFromTheCopy]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAnUnreadableStartReadsAgainAtTheNextChange]' started.
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAnUnreadableStartReadsAgainAtTheNextChange]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAReadDuringASaveNotCountedYetKeepsTheCasing]' started.
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAReadDuringASaveNotCountedYetKeepsTheCasing]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAReadOverlappingASaveIsDoneAgain]' started.
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAReadOverlappingASaveIsDoneAgain]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAReadSavesNothingAndAChangeSavesOnce]' started.
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAReadSavesNothingAndAChangeSavesOnce]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAReadThatIsNeverWholeRepairsNothingAndIsDoneAgain]' started.
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAReadThatIsNeverWholeRepairsNothingAndIsDoneAgain]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAReloadThatCannotReadTheListKeepsTheCopy]' started.
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAReloadThatCannotReadTheListKeepsTheCopy]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAReloadThatReadsNothingWritesNothing]' started.
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAReloadThatReadsNothingWritesNothing]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAResetDoesNotRestartTheCounter]' started.
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAResetDoesNotRestartTheCounter]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAResetLeavesNothingOldInTheOtherProcess]' started.
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAResetLeavesNothingOldInTheOtherProcess]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAStoreThatReadsBackEmptyDoesNotEraseTheList]' started.
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAStoreThatReadsBackEmptyDoesNotEraseTheList]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAWordSeenOnceBeforeAnyListExistsIsStillCounted]' started.
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testAWordSeenOnceBeforeAnyListExistsIsStillCounted]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testTheStoredFormatOnlyGainsTheCounter]' started.
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testTheStoredFormatOnlyGainsTheCounter]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testUnreadableCasingsAreKeptFromTheCopy]' started.
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testUnreadableCasingsAreKeptFromTheCopy]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testUnreadableDatesAreKeptFromTheCopy]' started.
+Test Case '-[DictusCoreTests.UserDictionarySaveCountTests testUnreadableDatesAreKeptFromTheCopy]' passed (0.002 seconds).
+Test Suite 'UserDictionarySaveCountTests' passed at 2026-12-29 16:11:37.452.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.037 (0.039) seconds
+Test Suite 'UserDictionaryTests' started at 2026-12-29 16:11:37.452.
+Test Case '-[DictusCoreTests.UserDictionaryTests testALegacyStoreSurvivesItsFirstLoad]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testALegacyStoreSurvivesItsFirstLoad]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testAMigratedEntryOutranksAnEntryThatIsGenuinelyOld]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testAMigratedEntryOutranksAnEntryThatIsGenuinelyOld]' passed (0.005 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testAPruneWithNothingToRemoveStillConsumesTheOneShot]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testAPruneWithNothingToRemoveStillConsumesTheOneShot]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testEvictionBreaksATimestampTieByRemovingTheMostUsedEntry]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testEvictionBreaksATimestampTieByRemovingTheMostUsedEntry]' passed (0.005 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testEvictionKeepsTheLowestCountWordWhenItIsTheMostRecentlyUsed]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testEvictionKeepsTheLowestCountWordWhenItIsTheMostRecentlyUsed]' passed (0.005 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testEvictionRemovesTheOldestEntryEvenWhenItHasTheHighestCount]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testEvictionRemovesTheOldestEntryEvenWhenItHasTheHighestCount]' passed (0.005 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testForgettingAWordAlsoDropsItsTimestamp]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testForgettingAWordAlsoDropsItsTimestamp]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testLearnRecordsAWordOnItsFirstOccurrence]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testLearnRecordsAWordOnItsFirstOccurrence]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testLoadingALegacyStoreStampsEveryEntryAsOfTheUpdate]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testLoadingALegacyStoreStampsEveryEntryAsOfTheUpdate]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testLoadingDiscardsAnEntryStampedExactlyAtTheCutoff]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testLoadingDiscardsAnEntryStampedExactlyAtTheCutoff]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testLoadingDiscardsAnEntryUnusedForLongerThanTheStalePeriod]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testLoadingDiscardsAnEntryUnusedForLongerThanTheStalePeriod]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testLoadingKeepsAnEntryStillInsideTheStalePeriod]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testLoadingKeepsAnEntryStillInsideTheStalePeriod]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testLoadingPrunesStampsForWordsThatAreNoLongerLearned]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testLoadingPrunesStampsForWordsThatAreNoLongerLearned]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testRecordUsageBelowTheThresholdDoesNotLearnTheWord]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testRecordUsageBelowTheThresholdDoesNotLearnTheWord]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testRecordUsageBumpsTheCountOfAnAlreadyLearnedWord]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testRecordUsageBumpsTheCountOfAnAlreadyLearnedWord]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testRecordUsageIgnoresEmptyAndSingleCharacterWords]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testRecordUsageIgnoresEmptyAndSingleCharacterWords]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testRecordUsageLearnsAWordOnceTheThresholdIsReached]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testRecordUsageLearnsAWordOnceTheThresholdIsReached]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testRecordUsageMatchesAnAlreadyLearnedWordRegardlessOfCase]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testRecordUsageMatchesAnAlreadyLearnedWordRegardlessOfCase]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testResettingTheDictionaryReArmsThePrune]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testResettingTheDictionaryReArmsThePrune]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testTheFirstEvictionsAfterMigrationRemoveCommonWordsAndKeepPersonalOnes]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testTheFirstEvictionsAfterMigrationRemoveCommonWordsAndKeepPersonalOnes]' passed (0.171 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testThePendingPadIsBounded]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testThePendingPadIsBounded]' passed (0.165 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testThePruneAfterAResetHasNothingToTake]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testThePruneAfterAResetHasNothingToTake]' passed (0.004 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testThePruneAlsoClearsProbationEntriesTheDictionaryKnows]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testThePruneAlsoClearsProbationEntriesTheDictionaryKnows]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testThePruneJudgesAContractionOnThePartAfterTheApostrophe]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testThePruneJudgesAContractionOnThePartAfterTheApostrophe]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testThePruneRemovesEntriesTheBaseDictionaryAlreadyKnows]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testThePruneRemovesEntriesTheBaseDictionaryAlreadyKnows]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testThePruneRunsOnlyOnce]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testThePruneRunsOnlyOnce]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testThePruneWaitsForADictionaryThatIsReady]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testThePruneWaitsForADictionaryThatIsReady]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTests testTypingTwiceLearnsAWordThatTypingOnceDoesNot]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTests testTypingTwiceLearnsAWordThatTypingOnceDoesNot]' passed (0.002 seconds).
+Test Suite 'UserDictionaryTests' passed at 2026-12-29 16:11:37.844.
+	 Executed 28 tests, with 0 failures (0 unexpected) in 0.390 (0.392) seconds
+Test Suite 'UserDictionaryTwoWritersTests' started at 2026-12-29 16:11:37.844.
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testADeletedWordStaysGoneWhenTheOtherSideSavesAfterTheDelete]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testADeletedWordStaysGoneWhenTheOtherSideSavesAfterTheDelete]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testADeletedWordStaysGoneWhenTheOtherSideSavesBeforeTheDelete]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testADeletedWordStaysGoneWhenTheOtherSideSavesBeforeTheDelete]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedAfterTheForgetSurvivesWithItsDateAndCasing]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedAfterTheForgetSurvivesWithItsDateAndCasing]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedBetweenTheReloadAndTheForgetSurvivesWithItsDateAndCasing]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedBetweenTheReloadAndTheForgetSurvivesWithItsDateAndCasing]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavedJustBeforeAReset]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavedJustBeforeAReset]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavesAfterAReset]' started.
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavesAfterAReset]' passed (0.002 seconds).
+Test Suite 'UserDictionaryTwoWritersTests' passed at 2026-12-29 16:11:37.855.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.011 (0.011) seconds
+Test Suite 'UserDictionaryWriteCostTests' started at 2026-12-29 16:11:37.855.
+Test Case '-[DictusCoreTests.UserDictionaryWriteCostTests testEvictingWriteAtTheCap]' started.
+Test Case '-[DictusCoreTests.UserDictionaryWriteCostTests testEvictingWriteAtTheCap]' passed (1.725 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryWriteCostTests testSteadyStateWriteAtTheCap]' started.
+Test Case '-[DictusCoreTests.UserDictionaryWriteCostTests testSteadyStateWriteAtTheCap]' passed (1.427 seconds).
+Test Suite 'UserDictionaryWriteCostTests' passed at 2026-12-29 16:11:41.007.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 3.152 (3.152) seconds
+Test Suite 'VocabularyPairGeneratorTests' started at 2026-12-29 16:11:41.007.
+Test Case '-[DictusCoreTests.VocabularyPairGeneratorTests testAnIgnoredLearnedWordIsNotACanonical]' started.
+Test Case '-[DictusCoreTests.VocabularyPairGeneratorTests testAnIgnoredLearnedWordIsNotACanonical]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.VocabularyPairGeneratorTests testAVocabularyTermWinsOverTheSameLearnedWord]' started.
+Test Case '-[DictusCoreTests.VocabularyPairGeneratorTests testAVocabularyTermWinsOverTheSameLearnedWord]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.VocabularyPairGeneratorTests testLearnedWordsAreCanonicalsToo]' started.
+Test Case '-[DictusCoreTests.VocabularyPairGeneratorTests testLearnedWordsAreCanonicalsToo]' passed (0.000 seconds).
+Test Suite 'VocabularyPairGeneratorTests' passed at 2026-12-29 16:11:41.010.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'VocabularyPairSuggestionsTests' started at 2026-12-29 16:11:41.010.
+Test Case '-[DictusCoreTests.VocabularyPairSuggestionsTests testAcceptOnALearnedWordAlreadyATermAddsTheVariant]' started.
+Test Case '-[DictusCoreTests.VocabularyPairSuggestionsTests testAcceptOnALearnedWordAlreadyATermAddsTheVariant]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.VocabularyPairSuggestionsTests testAcceptOnALearnedWordPairCreatesTheTerm]' started.
+Test Case '-[DictusCoreTests.VocabularyPairSuggestionsTests testAcceptOnALearnedWordPairCreatesTheTerm]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.VocabularyPairSuggestionsTests testALearnedWordIsASourceForAPairStepOneDoesNotMake]' started.
+Test Case '-[DictusCoreTests.VocabularyPairSuggestionsTests testALearnedWordIsASourceForAPairStepOneDoesNotMake]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.VocabularyPairSuggestionsTests testALearnedWordStepOneSuggestsIsNotAPairSource]' started.
+Test Case '-[DictusCoreTests.VocabularyPairSuggestionsTests testALearnedWordStepOneSuggestsIsNotAPairSource]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.VocabularyPairSuggestionsTests testVocabularyPairsRankBeforeLearnedWordPairsWhateverTheirScore]' started.
+Test Case '-[DictusCoreTests.VocabularyPairSuggestionsTests testVocabularyPairsRankBeforeLearnedWordPairsWhateverTheirScore]' passed (0.002 seconds).
+Test Suite 'VocabularyPairSuggestionsTests' passed at 2026-12-29 16:11:41.018.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+Test Suite 'VocabularySuggestionPairingTests' started at 2026-12-29 16:11:41.018.
+Test Case '-[DictusCoreTests.VocabularySuggestionPairingTests testALearnedWordWrittenRightIsNotASuggestion]' started.
+Test Case '-[DictusCoreTests.VocabularySuggestionPairingTests testALearnedWordWrittenRightIsNotASuggestion]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.VocabularySuggestionPairingTests testAMisheardLearnedWordIsSuggestedWithItsSpellingPrefilled]' started.
+Test Case '-[DictusCoreTests.VocabularySuggestionPairingTests testAMisheardLearnedWordIsSuggestedWithItsSpellingPrefilled]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.VocabularySuggestionPairingTests testANewLearnedWordIsReadInLowercaseComposedForm]' started.
+Test Case '-[DictusCoreTests.VocabularySuggestionPairingTests testANewLearnedWordIsReadInLowercaseComposedForm]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.VocabularySuggestionPairingTests testNoLearnedWordsLeavesOnlyTheHistoryOnlyPath]' started.
+Test Case '-[DictusCoreTests.VocabularySuggestionPairingTests testNoLearnedWordsLeavesOnlyTheHistoryOnlyPath]' passed (0.000 seconds).
+Test Case '-[DictusCoreTests.VocabularySuggestionPairingTests testOrdinaryWordsNeverPairWithALearnedWord]' started.
+Test Case '-[DictusCoreTests.VocabularySuggestionPairingTests testOrdinaryWordsNeverPairWithALearnedWord]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.VocabularySuggestionPairingTests testSpellingsOfOneLearnedWordAreGroupedUnderIt]' started.
+Test Case '-[DictusCoreTests.VocabularySuggestionPairingTests testSpellingsOfOneLearnedWordAreGroupedUnderIt]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.VocabularySuggestionPairingTests testWithoutAnExactOccurrenceTheTermIsTheLowercaseLearnedWord]' started.
+Test Case '-[DictusCoreTests.VocabularySuggestionPairingTests testWithoutAnExactOccurrenceTheTermIsTheLowercaseLearnedWord]' passed (0.001 seconds).
+Test Suite 'VocabularySuggestionPairingTests' passed at 2026-12-29 16:11:41.023.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+Test Suite 'DictusCoreTests.xctest' passed at 2026-12-29 16:11:41.023.
+	 Executed 186 tests, with 0 failures (0 unexpected) in 5.954 (5.968) seconds
+Test Suite 'Selected tests' passed at 2026-12-29 16:11:41.024.
+	 Executed 186 tests, with 0 failures (0 unexpected) in 5.954 (5.968) seconds
+MEASURE learned-word review: 1000 words in 0.2047640085220337 s
+MEASURE evicting: 200 writes in 0.5094770193099976s -> 2.547385096549988 ms/write
+MEASURE steady-state: 200 writes in 0.20986402034759521s -> 1.049320101737976 ms/write

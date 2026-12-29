@@ -1,0 +1,13 @@
+#!/bin/bash
+# under heavy.sh: develop 83b328dc, then the new head, in the same worktree with a clean tree
+W=<repo>; R=<scratch>/round3; cd $W || exit 1
+for pair in develop:83b328dc18ea29027ccf2c6db5e7099d1b5ef0af new:$1; do n=${pair%%:*}; sha=${pair#*:}
+  [ "$(df -g /System/Volumes/Data | awk 'END{print $4}')" -ge 30 ] || { echo "STOP under 30 GB"; exit 9; }
+  git checkout -q -- . && git checkout -q --detach $sha || exit 1
+  [ -z "$(git status --porcelain)" ] || { echo "tree not clean"; git status --short; exit 1; }
+  xcodebuild build -project Dictus.xcodeproj -scheme DictusApp -configuration Debug -destination 'generic/platform=iOS Simulator' \
+    ARCHS=arm64 -derivedDataPath build/DerivedData > $R/build-app-$n.log 2>&1 || { echo "build $n FAILED"; grep -E "error:" $R/build-app-$n.log | sort -u | head; exit 1; }
+  /bin/cp -Rc build/DerivedData/Build/Products/Debug-iphonesimulator/DictusApp.app $R/apps/$n.app
+  for b in $R/apps/$n.app $R/apps/$n.app/PlugIns/DictusKeyboard.appex; do plutil -p $b/DictusBuildInfo.plist | grep -iE "sha|commit"; done
+  echo "build $n OK $(date +%T) free $(df -g /System/Volumes/Data | awk 'END{print $4}')"
+done

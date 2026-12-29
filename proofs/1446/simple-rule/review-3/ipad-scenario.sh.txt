@@ -1,0 +1,34 @@
+#!/bin/bash
+# scenario.sh update | cases. The iPad simulator, Dictus and Reminders side by side.
+R=<scratch>/round3; source $R/sim.sh; K=dictus.userDictionary
+say() { echo "[$(date +%T)] $*"; }
+die() { say "STOP $*"; shot stop; store; exit 1; }
+until_() { for i in $(seq 12); do labels | grep -qE "$1" && return 0; sleep .5; done; die "never saw: $1"; }
+kb() { kbopen; until_ SystemInputAssistantView; sleep 1.2; }
+reopen() { axe tap -x 99 -y 64 --udid $U >/dev/null; sleep 1.2; axe tap --id settings.keyboard.learnedWords --udid $U >/dev/null; sleep 1.8; }
+sha() { for b in "" /PlugIns/DictusKeyboard.appex; do plutil -p "$(xcrun simctl get_app_container $U com.pivi.dictus app)$b/DictusBuildInfo.plist" | grep SHA; done; }
+tokeyboardpage() {
+  xcrun simctl launch $U com.apple.reminders >/dev/null; until_ "Application . Rappels"
+  xcrun simctl launch $U com.pivi.dictus >/dev/null; until_ "Application . Dictus"; sleep 2; axe tap -x 200 -y 64 --udid $U >/dev/null; sleep .8
+  axe tap -x 284 -y 660 --udid $U >/dev/null; until_ "Heading . Réglages"
+  for i in 1 2 3 4 5 6; do F=$(labels | grep -E "Button . Clavier ." | head -1 | sed -E 's/.*, (-?[0-9]+), [0-9]+, [0-9]+\]$/\1/'); [ -n "$F" ] && [ "$F" -lt 580 ] && break; axe swipe --start-x 200 --start-y 560 --end-x 200 --end-y 380 --duration 0.4 --udid $U >/dev/null; sleep .8; done
+  sleep 1.5; axe tap --id settings.keyboard --udid $U >/dev/null; until_ "Heading . Clavier"
+  kbopen; until_ SystemInputAssistantView; axe tap -x 768 -y 64 --udid $U >/dev/null; sleep 1.5; }   # warm-up
+fresh() { xcrun simctl terminate $U com.pivi.dictus 2>/dev/null; xcrun simctl terminate $U com.apple.reminders 2>/dev/null; pkill -f "$U.*DictusKeyboard"; sleep 1; }
+case $1 in
+update) say "UPDATE: app installed"; sha; tokeyboardpage; kb; word vortzam_ ^grokzub_ wiz^plok_ vortzam_ ^grokzub_ wiz^plok_; sleep 1.2
+  openlist; until_ "learnedWords.row"; rows; labels | grep "learnedWords.row"; shot update-1-before; store | tee $R/proofs/update-before.txt
+  fresh; xcrun simctl install $U $R/apps/new.app; sleep 1; say "installed over it"; sha; store > $R/proofs/update-installed.txt
+  cmp $R/proofs/update-before.txt $R/proofs/update-installed.txt && echo "same store after install"
+  tokeyboardpage; openlist; until_ "learnedWords.row"; rows; labels | grep "learnedWords.row"; shot update-2-after; store | tee $R/proofs/update-after.txt
+  diff $R/proofs/update-before.txt $R/proofs/update-after.txt && echo "same store after launch and list opening";;
+cases) fresh; for k in "" .lastUsed .casing .pending .saveCount; do xcrun simctl spawn $U defaults delete "$(G)/Library/Preferences/group.solutions.pivi.dictus" $K$k 2>/dev/null; done
+  say "CASES, empty store"; sha; store; tokeyboardpage; openlist; rows; shot learn-1-before; axe tap -x 99 -y 64 --udid $U >/dev/null; sleep 1.2
+  kb; word zorblax_ kuberno_ wisprix_ zorblax_ kuberno_ wisprix_; sleep 1.2; openlist; until_ "learnedWords.row.zorblax"
+  say "LEARN"; rows; store; shot learn-2-after
+  kb; kbup; klog 1; shot delete-1-before; until_ "learnedWords.row.zorblax "
+  y=$(labels | grep "learnedWords.row.zorblax " | head -1 | sed -E 's/.*\[([0-9]+), ([0-9]+), ([0-9]+), ([0-9]+)\]/\2 \4/' | awk '{print int($1+$2/2)}')
+  axe swipe --start-x 350 --start-y $y --end-x 20 --end-y $y --duration 0.35 --udid $U >/dev/null; sleep 1.5
+  say "DELETE: swiped zorblax"; kbup; klog 1; store; shot delete-2-swiped
+  word kuberno_ wisprix_; sleep 1.2; klog 1; say "after typing in Rappels"; store; reopen; rows; shot delete-3-after;;
+esac

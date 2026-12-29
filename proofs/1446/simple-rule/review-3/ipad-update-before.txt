@@ -1,0 +1,5 @@
+dictus.userDictionary {'grokzub': 2, 'wizplok': 2}
+dictus.userDictionary.lastUsed {'grokzub': 1798558242, 'wizplok': 1798558244}
+dictus.userDictionary.casing {'grokzub': 'Grokzub', 'wizplok': 'wizPlok'}
+dictus.userDictionary.pending {}
+saveCount None

@@ -1,0 +1,41 @@
+[16:31:40] CASES, empty store
+  "GitCommitSHA" => "5e38d65ff"
+  "GitCommitSHA" => "5e38d65ff"
+dictus.userDictionary {}
+dictus.userDictionary.lastUsed {}
+dictus.userDictionary.casing {}
+dictus.userDictionary.pending {}
+saveCount None
+learnedWords.empty 
+shot learn-1-before
+typed ['zorblax_', 'kuberno_', 'wisprix_', 'zorblax_', 'kuberno_', 'wisprix_'] 0 
+[16:32:31] LEARN
+learnedWords.row.kuberno learnedWords.row.wisprix learnedWords.row.zorblax 
+dictus.userDictionary {'kuberno': 2, 'wisprix': 2, 'zorblax': 2}
+dictus.userDictionary.lastUsed {'kuberno': 1798558344, 'wisprix': 1798558345, 'zorblax': 1798558342}
+dictus.userDictionary.casing {'kuberno': 'kuberno', 'wisprix': 'wisprix', 'zorblax': 'zorblax'}
+dictus.userDictionary.pending {}
+saveCount 6
+shot learn-2-after
+keyboard UP
+  kbd 15:32:34 ECA2A64D viewWillAppear_afterHandle
+shot delete-1-before
+[16:32:42] DELETE: swiped zorblax
+keyboard UP
+  kbd 15:32:34 ECA2A64D viewWillAppear_afterHandle
+dictus.userDictionary {'kuberno': 2, 'wisprix': 2}
+dictus.userDictionary.lastUsed {'kuberno': 1798558344, 'wisprix': 1798558345}
+dictus.userDictionary.casing {'kuberno': 'kuberno', 'wisprix': 'wisprix'}
+dictus.userDictionary.pending {}
+saveCount 7
+shot delete-2-swiped
+typed ['kuberno_', 'wisprix_'] 0 
+  kbd 15:32:34 ECA2A64D viewWillAppear_afterHandle
+[16:32:49] after typing in Rappels
+dictus.userDictionary {'kuberno': 3, 'wisprix': 3}
+dictus.userDictionary.lastUsed {'kuberno': 1798558366, 'wisprix': 1798558367}
+dictus.userDictionary.casing {'kuberno': 'kuberno', 'wisprix': 'wisprix'}
+dictus.userDictionary.pending {}
+saveCount 9
+learnedWords.row.kuberno learnedWords.row.wisprix 
+shot delete-3-after

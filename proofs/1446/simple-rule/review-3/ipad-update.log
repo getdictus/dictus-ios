@@ -1,0 +1,27 @@
+[16:30:14] UPDATE: app installed
+  "GitCommitSHA" => "83b328dc1"
+  "GitCommitSHA" => "83b328dc1"
+typed ['vortzam_', '^grokzub_', 'wiz^plok_', 'vortzam_', '^grokzub_', 'wiz^plok_'] 0 
+learnedWords.row.grokzub learnedWords.row.wizplok 
+StaticText | Grokzub | learnedWords.row.grokzub | None | [16, 131, 364, 52]
+StaticText | wizPlok | learnedWords.row.wizplok | None | [16, 183, 364, 52]
+shot update-1-before
+dictus.userDictionary {'grokzub': 2, 'wizplok': 2}
+dictus.userDictionary.lastUsed {'grokzub': 1798558242, 'wizplok': 1798558244}
+dictus.userDictionary.casing {'grokzub': 'Grokzub', 'wizplok': 'wizPlok'}
+dictus.userDictionary.pending {}
+saveCount None
+[16:30:58] installed over it
+  "GitCommitSHA" => "5e38d65ff"
+  "GitCommitSHA" => "5e38d65ff"
+same store after install
+learnedWords.row.grokzub learnedWords.row.wizplok 
+StaticText | Grokzub | learnedWords.row.grokzub | None | [16, 131, 364, 52]
+StaticText | wizPlok | learnedWords.row.wizplok | None | [16, 183, 364, 52]
+shot update-2-after
+dictus.userDictionary {'grokzub': 2, 'wizplok': 2}
+dictus.userDictionary.lastUsed {'grokzub': 1798558242, 'wizplok': 1798558244}
+dictus.userDictionary.casing {'grokzub': 'Grokzub', 'wizplok': 'wizPlok'}
+dictus.userDictionary.pending {}
+saveCount None
+same store after launch and list opening

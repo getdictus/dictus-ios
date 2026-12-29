@@ -1,6 +1,6 @@
 # PR #1446, simple rule with a save counter: proofs
 
-Code: `e2e9fff79722a782a9d5104aed85d6a5b85ff644`. Before: develop `c81737ec`. Mac, 2026-12-29. The code has changed since, after a second review: see [`review-2`](review-2/) for what was run again. The ones in the parent folder and in `review-1` that show the fix date from the dropped file lock version.
+Code: `e2e9fff79722a782a9d5104aed85d6a5b85ff644`. Before: develop `c81737ec`. Mac, 2026-12-29. The code has changed since, after a second review: see [`review-2`](review-2/), then [`review-3`](review-3/) for the current head. The ones in the parent folder and in `review-1` that show the fix date from the dropped file lock version.
 
 | File | What it shows |
 |---|---|

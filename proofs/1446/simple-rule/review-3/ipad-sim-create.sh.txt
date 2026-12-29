@@ -1,0 +1,23 @@
+#!/bin/bash
+# creates the iPad, installs develop, grants Full Access, skips the onboarding. Under heavy.sh.
+R=<scratch>/round3
+xcrun simctl list devices | grep -q Booted && { echo "another simulator is on"; exit 2; }
+U=$(xcrun simctl create fix/1293-dictionary-two-writers com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M4 com.apple.CoreSimulator.SimRuntime.iOS-27-2); echo $U > $R/udid; echo $U
+python3 - "$HOME/Library/Developer/CoreSimulator/Devices/$U/data/Library/Preferences/.GlobalPreferences.plist" <<'P'
+import os,plistlib,sys
+p=sys.argv[1]; d=plistlib.load(open(p,'rb')) if os.path.exists(p) else {}
+d['AppleLanguages']=['fr-FR','en-GB'];d['AppleLocale']='fr_FR'
+d['AppleKeyboards']=['com.pivi.dictus.keyboard','fr_FR@sw=AZERTY-French;hw=Automatic','emoji@sw=Emoji'];d['AppleKeyboardsExpanded']=1
+os.makedirs(os.path.dirname(p),exist_ok=True); plistlib.dump(d,open(p,'wb'))
+P
+simslim on $U --keep com.apple.remindd >/dev/null 2>&1; echo slim $?; xcrun simctl bootstatus $U -b | tail -1
+xcrun simctl install $U $R/apps/develop.app
+python3 - "$HOME/Library/Developer/CoreSimulator/Devices/$U/data/Library/TCC/TCC.db" <<'P'
+import sqlite3,sys
+c=sqlite3.connect(sys.argv[1]); c.execute("insert or replace into access(service,client,client_type,auth_value,auth_reason,auth_version,flags) values('kTCCServiceKeyboardNetwork','com.pivi.dictus',0,2,2,1,0)"); c.commit()
+P
+xcrun simctl spawn $U launchctl kill TERM user/foreground/com.apple.tccd
+source $R/sim.sh; xcrun simctl launch $U com.pivi.dictus; sleep 4; xcrun simctl terminate $U com.pivi.dictus
+xcrun simctl spawn $U defaults write "$(G)/Library/Preferences/group.solutions.pivi.dictus.plist" dictus.hasCompletedOnboarding -bool YES
+for d in com.apple.keyboard.preferences com.apple.Preferences; do xcrun simctl spawn $U defaults write $d AutomaticMinimizationEnabled -bool NO; done
+echo ready
