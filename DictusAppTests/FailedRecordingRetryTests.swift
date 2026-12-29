@@ -640,6 +640,9 @@ final class FailedRecordingRetryTests: XCTestCase {
         defaults.set(true, forKey: SharedKeys.modelReady)
         DictationCoordinator.applicationState = { .inactive }
         coordinator.releaseWarmEngine(reason: "idleTimeout")
+        // An earlier test's dictation, still on its way to the keyboard, would block a retry.
+        coordinator.endPolishHandoff(abandonedAs: nil)
+        coordinator.clearHandOffKeys()
         XCTAssertFalse(coordinator.isEngineRunning)
         XCTAssertTrue(Self.hostShowsItsTabs)
         return engine
@@ -835,6 +838,105 @@ final class FailedRecordingRetryTests: XCTestCase {
         try await tapTheKeyboardsMic()
         XCTAssertEqual(coordinator.dictationGeneration, dictation)
         XCTAssertFalse(Self.hostShowsItsTabs)
+    }
+
+    // MARK: - A refused start changes nothing
+
+    /// Answers when told to, and stops when cancelled, as a real engine asked to.
+    private final class WaitingPolishEngine: PolishEngineProtocol, @unchecked Sendable {
+        let identifier = "waiting"
+        private(set) var isAsked = false
+        var mayAnswer = false
+        func polish(raw: String, targetLanguage: SupportedLanguage, task: PolishTask) async throws -> String {
+            isAsked = true
+            for _ in 0..<3_000 where !mayAnswer { try await Task.sleep(for: .milliseconds(10)) }
+            return task.smartMode == nil ? FailedRecordingRetryTests.polished : FailedRecordingRetryTests.english
+        }
+    }
+
+    private static let polished = "Bonjour à tous. Nous commençons demain matin avec toute l'équipe."
+    private static let english = "Hello everyone, we start tomorrow morning with the whole team."
+
+    /// `prepareForKeyboardTaps`, with a polish that waits.
+    private func prepareForPolish() async throws -> WaitingPolishEngine {
+        let polishKey = AppGroup.defaults.object(forKey: SharedKeys.polishEnabled)
+        let service = PolishCoordinator.shared.service
+        addTeardownBlock { @MainActor in
+            PolishCoordinator.shared.service = service
+            AppGroup.defaults.set(polishKey, forKey: SharedKeys.polishEnabled)
+            AppGroup.defaults.removeObject(forKey: SharedKeys.lastTranscription)
+        }
+        try await prepareForKeyboardTaps().text = "Bonjour à tous, nous commençons demain matin avec toute l'équipe."
+        AppGroup.defaults.set(true, forKey: SharedKeys.polishEnabled)
+        return wait(for: WaitingPolishEngine())
+    }
+
+    private func wait(for engine: WaitingPolishEngine) -> WaitingPolishEngine {
+        PolishCoordinator.shared.service = PolishService(sink: DiscardedPolishEvents(), engine: engine, now: Date.init)
+        return engine
+    }
+
+    /// Dictates in DictusApp, up to the Stop: the samples are where the microphone puts them.
+    private func dictateInApp(armed mode: SmartMode?) async throws {
+        if let mode { SmartModeStore.arm(mode) } else { SmartModeStore.disarm() }
+        coordinator.startDictation(fromURL: true, origin: .app)
+        coordinator.pendingColdStartDictation = nil
+        coordinator.endMicrophonePreparation()
+        coordinator.audioEngine.audioSamples = speech
+        coordinator.audioEngine.isRecording = true
+        coordinator.updateStatus(.recording)
+        coordinator.stopDictation(playsStopSound: false)
+        XCTAssertEqual(coordinator.dictationOrigin, .app)
+    }
+
+    private func wait(_ context: String, until isTrue: () -> Bool) async throws {
+        for _ in 0..<800 where !isTrue() { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertTrue(isTrue(), context)
+    }
+
+    private func notifyStart() async throws {
+        KeyboardDictationRequest.markRequested(in: AppGroup.defaults, requestID: UUID().uuidString)
+        DarwinNotificationCenter.post(DarwinNotificationName.startRecording)
+        try await Task.sleep(for: .milliseconds(700))
+    }
+
+    private func clean(_ text: String?) -> String? {
+        text?.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "\u{00A0}", with: " ")
+    }
+
+    /// The tap reaches `startDictation`, which refuses it. It used to cancel the polish first: the
+    /// text came out raw, and a Smart Mode gave nothing.
+    func testAMicTapDuringThePolishOrTheSmartModeChangesNothing() async throws {
+        _ = try await prepareForPolish()
+        for isRetry in [false, true] {
+            for mode in [nil, SmartModeCatalogue.translate(to: .english)] {
+                let context = "\(isRetry ? "retry" : "dictation"), \(mode?.displayName ?? "Normal")"
+                let polish = wait(for: WaitingPolishEngine())
+                if isRetry {
+                    XCTAssertTrue(coordinator.retryFailedRecording(try failDictation(armed: mode)))
+                } else {
+                    try await dictateInApp(armed: mode)
+                }
+                try await wait("the polish runs, \(context)") { polish.isAsked && coordinator.status == .processing }
+                let session = coordinator.dictationGeneration
+
+                try await notifyStart()
+
+                XCTAssertEqual(coordinator.status, .processing, context)
+                XCTAssertEqual(coordinator.dictationGeneration, session, context)
+                polish.mayAnswer = true
+                try await wait("it ends, \(context)") { [.ready, .failed].contains(coordinator.status) }
+                XCTAssertEqual(coordinator.status, .ready, context)
+                XCTAssertEqual(clean(coordinator.lastResult), mode == nil ? Self.polished : Self.english, context)
+                XCTAssertNil(DictationErrorChannel.current, context)
+                XCTAssertEqual(try logLines(containing: "polishCallSuperseded"), 0, context)
+                try await wait("the audio goes, \(context)") { store.recordings.isEmpty }
+
+                try await assertAMicTapStartsADictation(context)
+                try await Self.endTheStart(in: coordinator)
+                store.deleteAll()
+            }
+        }
     }
 
     // MARK: - A retry while a dictation is on its way to the keyboard
