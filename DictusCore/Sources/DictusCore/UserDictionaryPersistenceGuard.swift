@@ -12,12 +12,20 @@ import Foundation
 /// process covers its commits:
 /// - **DictusApp** hands in `UIApplication.beginBackgroundTask` (`useBackgroundAssertion`).
 ///   It is unavailable in an extension, so it cannot live in DictusCore.
-/// - **The keyboard** opens a session at each appearance and closes it when it leaves the
-///   screen. On iOS the session is a `ProcessInfo.performExpiringActivity`, which an
-///   extension may use. When iOS is about to suspend the process it calls the activity
-///   back with `expired`: the session closes there, after the commit in flight (if any)
-///   has released the lock. Outside a session nothing takes the lock: changes stay in
-///   memory and are committed at the next appearance.
+/// - **The keyboard** has a session while one of its controllers is on screen. On iOS the
+///   session holds a `ProcessInfo.performExpiringActivity`, which an extension may use. When
+///   iOS is about to suspend the process it calls the activity back with `expired`: commits
+///   stop there, after the one in flight (if any) has released the lock. Outside a session
+///   nothing takes the lock: changes stay in memory and are committed at the next appearance.
+///
+/// WHY sessions have owners: iOS keeps several `UIInputViewController`s alive (#128), and a
+/// new one can appear before the old one's `viewDidDisappear` runs. The session lasts until
+/// its last owner leaves. Owners are held weakly, since iOS does not always send that
+/// callback to a controller it drops.
+///
+/// WHY an expired session is not a closed one: iOS can end the activity while the keyboard
+/// stays on screen (it limits how long one lasts, and the device can lock over a keyboard).
+/// The next commit then asks for a new activity and waits in memory until iOS grants it.
 ///
 /// A process that sets neither (a Mac tool, a test) commits as it always could.
 final class UserDictionaryPersistenceGuard: @unchecked Sendable {
@@ -26,26 +34,47 @@ final class UserDictionaryPersistenceGuard: @unchecked Sendable {
     /// none can be had (no background time left).
     typealias Assertion = @Sendable (String) -> (@Sendable () -> Void)?
 
+    /// Starts an activity that keeps the process running and returns what ends it. Calls
+    /// `granted` when it is held, `expired` when iOS takes it back or refuses it. `expired`
+    /// must not be called from inside the start itself.
+    typealias StartActivity = @Sendable (
+        _ granted: @escaping @Sendable () -> Void,
+        _ expired: @escaping @Sendable () -> Void
+    ) -> @Sendable () -> Void
+
     private enum Session {
         /// No session was ever opened in this process: commits are allowed.
         case none
-        case open(token: Int)
-        /// Closed, or expired: no commit takes the lock until the next one opens.
+        /// Commits are allowed.
+        case open
+        /// iOS ended the activity with an owner still on screen. The next commit asks again.
+        case expired
+        /// Asked again, not granted yet.
+        case requested
+        /// No owner on screen: no commit takes the lock until the next one opens.
         case closed
     }
 
+    private struct Owner {
+        weak var object: AnyObject?
+    }
+
+    private let startActivity: StartActivity
     private let lock = NSLock()
     private var assertion: Assertion?
     private var session = Session.none
-    private var nextToken = 0
-    #if os(iOS)
-    private var activity: ExpiringActivity?
-    #endif
+    private var owners: [Owner] = []
+    /// Tells the current activity's callbacks from those of an earlier one.
+    private var token = 0
+    private var endActivity: (@Sendable () -> Void)?
+    private var onExpire: (@Sendable () -> Void)?
+
+    init(startActivity: @escaping StartActivity = UserDictionaryPersistenceGuard.systemActivity) {
+        self.startActivity = startActivity
+    }
 
     func useAssertion(_ assertion: @escaping Assertion) {
-        lock.lock()
-        self.assertion = assertion
-        lock.unlock()
+        lock.withLock { self.assertion = assertion }
     }
 
     /// Before a commit takes the file lock: what ends the cover, or nil when the commit must
@@ -53,57 +82,114 @@ final class UserDictionaryPersistenceGuard: @unchecked Sendable {
     func begin() -> (@Sendable () -> Void)? {
         lock.lock()
         let assertion = assertion
-        let session = session
+        var allowed = false
+        var mustAsk = false
+        switch session {
+        case .none, .open:
+            allowed = true
+        case .expired:
+            // Asks again only for a controller still on screen.
+            mustAsk = owners.contains { $0.object != nil }
+            if mustAsk { session = .requested }
+        case .requested, .closed:
+            break
+        }
         lock.unlock()
         if let assertion { return assertion("dictus.userDictionary.commit") }
-        switch session {
-        case .none, .open: return {}
-        case .closed: return nil
+        if mustAsk { start() }
+        guard allowed else { return nil }
+        return {}
+    }
+
+    /// Opens a session for `owner`, or joins the one already open. `onExpire` runs when iOS
+    /// is about to suspend the process, once commits are refused: it must wait for the commit
+    /// in flight, if any.
+    ///
+    /// Commits are allowed at once, without waiting for the activity to be granted: the owner
+    /// is appearing, so the process is running in the foreground.
+    func openSession(owner: AnyObject, onExpire: @escaping @Sendable () -> Void) {
+        lock.withLock {
+            owners.removeAll { $0.object == nil || $0.object === owner }
+            owners.append(Owner(object: owner))
+            self.onExpire = onExpire
+            session = .open
+        }
+        // Always a new activity: the one held may be close to its limit.
+        start()
+    }
+
+    /// Whether `owner` is the last one on screen, so its leaving closes the session.
+    func isLastOwner(_ owner: AnyObject) -> Bool {
+        lock.withLock {
+            owners.contains { $0.object === owner }
+                && !owners.contains { $0.object != nil && $0.object !== owner }
         }
     }
 
-    /// Opens a session. `onExpire` runs when iOS is about to suspend the process, after the
-    /// session is marked closed: it must wait for the commit in flight, if any.
-    func openSession(onExpire: @escaping @Sendable () -> Void) {
-        lock.lock()
-        nextToken += 1
-        let token = nextToken
-        session = .open(token: token)
-        #if os(iOS)
-        let previous = activity
-        activity = ExpiringActivity(reason: "dictus.userDictionary.session") { [weak self] in
-            self?.expire(token: token, onExpire: onExpire)
+    /// `owner` left the screen. Closes the session if nobody else is on it.
+    func closeSession(owner: AnyObject) {
+        let end = lock.withLock { () -> (@Sendable () -> Void)? in
+            owners.removeAll { $0.object == nil || $0.object === owner }
+            guard owners.isEmpty else { return nil }
+            session = .closed
+            token += 1
+            defer { endActivity = nil }
+            return endActivity
         }
-        #endif
-        lock.unlock()
-        #if os(iOS)
-        previous?.finish()
-        #endif
+        end?()
     }
 
-    func closeSession() {
-        lock.lock()
-        session = .closed
-        #if os(iOS)
-        let activity = activity
-        self.activity = nil
-        #endif
-        lock.unlock()
-        #if os(iOS)
-        activity?.finish()
-        #endif
+    /// Starts an activity in place of the current one. Outside `lock`: it is the system's code.
+    private func start() {
+        let mine = lock.withLock { () -> Int in
+            token += 1
+            return token
+        }
+        let end = startActivity(
+            { [weak self] in self?.granted(token: mine) },
+            { [weak self] in self?.expire(token: mine) }
+        )
+        let stale = lock.withLock { () -> (@Sendable () -> Void)? in
+            // Closed or replaced meanwhile: this one is not needed.
+            guard token == mine else { return end }
+            defer { endActivity = end }
+            return endActivity
+        }
+        stale?()
     }
 
-    /// Closes the session `token` (and not a newer one), then lets `onExpire` wait for the
+    private func granted(token granted: Int) {
+        lock.withLock {
+            if granted == token, case .requested = session { session = .open }
+        }
+    }
+
+    /// Stops commits if `token` is the current activity, then lets `onExpire` wait for the
     /// commit in flight. Every commit asks `begin()` after taking the transaction lock, so
     /// none starts after this.
-    private func expire(token: Int, onExpire: @Sendable () -> Void) {
-        lock.lock()
-        if case .open(let current) = session, current == token {
-            session = .closed
+    private func expire(token expired: Int) {
+        let wait = lock.withLock { () -> (@Sendable () -> Void)? in
+            guard expired == token else { return nil }
+            switch session {
+            case .open, .requested: session = .expired
+            case .none, .expired, .closed: break
+            }
+            return onExpire
         }
-        lock.unlock()
-        onExpire()
+        wait?()
+    }
+
+    /// `performExpiringActivity` on iOS. A Mac tool or test is never suspended: granted at once.
+    static let systemActivity: StartActivity = { granted, expired in
+        #if os(iOS)
+        let activity = ExpiringActivity(
+            reason: "dictus.userDictionary.session", onGranted: granted, onExpire: expired
+        )
+        return { activity.finish() }
+        #else
+        granted()
+        return {}
+        #endif
     }
 }
 
@@ -121,12 +207,17 @@ private final class ExpiringActivity: @unchecked Sendable {
     private let lock = NSLock()
     private var finished = false
 
-    init(reason: String, onExpire: @escaping @Sendable () -> Void) {
+    init(
+        reason: String,
+        onGranted: @escaping @Sendable () -> Void,
+        onExpire: @escaping @Sendable () -> Void
+    ) {
         ProcessInfo.processInfo.performExpiringActivity(withReason: reason) { [self] expired in
             if expired {
                 onExpire()
                 finish()
             } else {
+                onGranted()
                 released.wait()
             }
         }

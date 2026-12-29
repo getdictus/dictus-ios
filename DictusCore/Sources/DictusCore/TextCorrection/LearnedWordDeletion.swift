@@ -12,13 +12,11 @@ import Foundation
 /// app's copy the disk's. The keyboard picks the deletion up the same way, with the
 /// `reload()` it runs on every appearance (`KeyboardViewController.viewWillAppear`).
 ///
-/// Not covered: a keyboard on screen at the same time as the app (iPad split view or Slide
-/// Over, a keyboard open in another app beside Dictus). Nothing is shared between the two
-/// processes' writes, so either order can lose a change: a word that keyboard learns
-/// between this `reload()` and `forget(_:)` is dropped by the app's save, and that
-/// keyboard's next save, from a copy read before the delete, brings the deleted word back.
-/// The reset has the same gap. Closing it means a transaction on the store both processes
-/// share, which is a storage change, not this screen's.
+/// With a keyboard on screen beside the app (iPad split view, Slide Over), each write is a
+/// transaction across the two processes (#1293, `UserDictionary`): a word learned between
+/// this `reload()` and `forget(_:)` is kept, and the deleted word does not come back with
+/// that keyboard's next save. It drops the word from its own copy at that save, or at its
+/// next appearance.
 public enum LearnedWordDeletion {
 
     /// Forgets `word` (a key of `UserDictionary.allLearnedWords`) and nothing else.

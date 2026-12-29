@@ -128,8 +128,9 @@ import os
 /// The common case, one process writing (every iPhone), reads nothing back: step 2 is a
 /// 24-byte read. When the file lock cannot be had (the other process holds it, or this one
 /// must not take it, see `UserDictionaryPersistenceGuard`), the change is applied in memory
-/// and kept, and the next commit replays it. The stored format is unchanged: same keys, same
-/// value shapes. The generation and the digest live in the lock file.
+/// and kept, and the next commit replays it: the next write's, or a retry's 100 ms later.
+/// The stored format is unchanged: same keys, same value shapes. The generation and the
+/// digest live in the lock file.
 ///
 /// Lock order, fixed: transaction lock, then file lock, then the store's lock. Log lines go
 /// out after all three are released. Without a container (a Mac test host or tool) there is
@@ -234,11 +235,11 @@ public final class UserDictionary: @unchecked Sendable {
     private let lockFile: UserDictionaryLockFile?
 
     /// Whether a commit may take the file lock now (#1293).
-    private let persistenceGuard = UserDictionaryPersistenceGuard()
+    private let persistenceGuard: UserDictionaryPersistenceGuard
 
     /// One cross-process commit at a time in this process (#1293). A `flock` belongs to the
     /// open file, so two threads of one process would not exclude each other on it. It also
-    /// guards the three members below.
+    /// guards the five members below.
     private let transactionLock = NSLock()
 
     /// The generation of the lock file this process's store was last read or written at.
@@ -252,16 +253,34 @@ public final class UserDictionary: @unchecked Sendable {
     /// Consecutive reads whose digest did not match the lock file's (see `readVerified`).
     private var staleReadStreak = 0
 
+    /// Whether a retry of `deferred` is queued, and how many may still follow it.
+    private var retryQueued = false
+    private var retriesLeft = 0
+
+    /// How long before a change kept in memory tries the file lock again on its own, or nil
+    /// to wait for the next write (the tests, which decide when that is).
+    private let retryInterval: DispatchTimeInterval?
+
+    /// WHY `.userInitiated`: a write on the main thread can wait on a retry's commit, a
+    /// millisecond long, and a lower class could be kept from finishing it.
+    private static let retryQueue = DispatchQueue(label: "dictus.userDictionary.retry", qos: .userInitiated)
+
     /// The process's store, coordinated with the other process through the App Group.
     convenience init() {
-        self.init(lockURL: UserDictionaryLockFile.defaultURL)
+        self.init(lockURL: UserDictionaryLockFile.defaultURL, retryInterval: .milliseconds(100))
     }
 
     /// Internal and not private so the tests can stand two instances on the same store, one
     /// for DictusApp and one for the keyboard, sharing a lock file (#1293). A Mac test host
     /// has no App Group container, so they pass a temporary one. Nil: no coordination, as
     /// before #1293.
-    init(lockURL: URL?) {
+    init(
+        lockURL: URL?,
+        retryInterval: DispatchTimeInterval? = nil,
+        persistenceGuard: UserDictionaryPersistenceGuard = UserDictionaryPersistenceGuard()
+    ) {
+        self.retryInterval = retryInterval
+        self.persistenceGuard = persistenceGuard
         lockFile = lockURL.flatMap(UserDictionaryLockFile.init(url:))
         store = OSAllocatedUnfairLock(initialState: Store())
         reload()
@@ -363,6 +382,10 @@ public final class UserDictionary: @unchecked Sendable {
             result = committed
         case .lockUnavailable where deferrable:
             result = applyInMemory(forceReload: forceReload, replayable: replayable, reports: &reports, body)
+            if !deferred.isEmpty {
+                retriesLeft = Self.maxRetries
+                queueRetry()
+            }
         case .lockUnavailable:
             result = nil
         }
@@ -541,6 +564,40 @@ public final class UserDictionary: @unchecked Sendable {
         return result
     }
 
+    /// Queues the next try at committing `deferred`. Called with `transactionLock` held.
+    ///
+    /// WHY a change does not only wait for the next write: the app's last write can be the
+    /// deletion of a word or the reset. Kept in memory until then, it would be lost with the
+    /// process, and the word would be back.
+    private func queueRetry() {
+        guard let retryInterval, !retryQueued, retriesLeft > 0 else { return }
+        retryQueued = true
+        retriesLeft -= 1
+        Self.retryQueue.asyncAfter(deadline: .now() + retryInterval) { [weak self] in
+            self?.retryDeferred()
+        }
+    }
+
+    /// Commits `deferred` if the file lock can be had now, or queues another try.
+    private func retryDeferred() {
+        guard let lockFile else { return }
+        var reports = Reports()
+        transactionLock.lock()
+        retryQueued = false
+        if !deferred.isEmpty {
+            let outcome = commitUnderFileLock(
+                lockFile, forceReload: false, ifStillAt: nil, reports: &reports
+            ) { _, _ in }
+            if case .lockUnavailable = outcome { queueRetry() }
+        }
+        transactionLock.unlock()
+        reports.emit()
+    }
+
+    /// Tries a deferred change makes on its own, `retryInterval` apart (2 s in all): far
+    /// longer than any commit holds the lock. Past them it waits for the next write.
+    static let maxRetries = 20
+
     /// Re-reads of a digest that does not match before a commit gives up (1 ms apart).
     static let staleReadRetries = 3
 
@@ -671,30 +728,33 @@ public final class UserDictionary: @unchecked Sendable {
         transact(forceReload: true, replayable: false) { _, _ in }
     }
 
-    /// Opens the keyboard's commit session, at each appearance (#1293). On iOS it holds a
-    /// `performExpiringActivity` so the process is not suspended while a commit holds the App
-    /// Group file lock, and closes it if iOS is about to. See `UserDictionaryPersistenceGuard`.
-    public func beginPersistenceSession() {
-        persistenceGuard.openSession { [weak self] in
-            // iOS is about to suspend the process: the session is already closed, so no new
-            // commit takes the file lock. Wait for the one in flight to release it.
+    /// Opens the keyboard's commit session for the controller `owner`, at each appearance
+    /// (#1293). On iOS it holds a `performExpiringActivity` so the process is not suspended
+    /// while a commit holds the App Group file lock, and stops commits if iOS is about to
+    /// suspend it anyway. See `UserDictionaryPersistenceGuard`.
+    public func beginPersistenceSession(owner: AnyObject) {
+        persistenceGuard.openSession(owner: owner) { [weak self] in
+            // iOS is about to suspend the process: commits are already refused, so no new
+            // one takes the file lock. Wait for the one in flight to release it.
             guard let self else { return }
             self.transactionLock.lock()
             self.transactionLock.unlock()
         }
     }
 
-    /// Closes the keyboard's commit session when it leaves the screen (#1293). Changes still
-    /// waiting for the file lock get one more try first. Changes made after this stay in memory
-    /// until the next `beginPersistenceSession()`.
-    public func endPersistenceSession() {
-        transactionLock.lock()
-        let hasDeferred = !deferred.isEmpty
-        transactionLock.unlock()
-        if hasDeferred {
-            transact(replayable: false) { _, _ in }
+    /// `owner` left the screen (#1293): closes the session unless another controller is on
+    /// screen. Changes still waiting for the file lock get one more try first. Changes made
+    /// after this stay in memory until the next `beginPersistenceSession(owner:)`.
+    public func endPersistenceSession(owner: AnyObject) {
+        if persistenceGuard.isLastOwner(owner) {
+            transactionLock.lock()
+            let hasDeferred = !deferred.isEmpty
+            transactionLock.unlock()
+            if hasDeferred {
+                transact(replayable: false) { _, _ in }
+            }
         }
-        persistenceGuard.closeSession()
+        persistenceGuard.closeSession(owner: owner)
     }
 
     /// Hands in the app's background assertion (#1293): DictusApp passes

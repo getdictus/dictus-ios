@@ -137,16 +137,16 @@ final class UserDictionaryLockTests: XCTestCase {
     /// moment. Its change waits for the next appearance.
     func testTheKeyboardOffScreenCommitsNothingUntilItAppearsAgain() {
         let keyboard = process()
-        keyboard.beginPersistenceSession()
-        keyboard.endPersistenceSession()
+        keyboard.beginPersistenceSession(owner: self)
+        keyboard.endPersistenceSession(owner: self)
 
         keyboard.learn("Kubernetes")
         XCTAssertNil(storedWords["kubernetes"])
 
-        keyboard.beginPersistenceSession()
+        keyboard.beginPersistenceSession(owner: self)
         keyboard.reload()
         XCTAssertEqual(storedWords["kubernetes"], 1)
-        keyboard.endPersistenceSession()
+        keyboard.endPersistenceSession(owner: self)
     }
 
     /// Leaving the screen gives the changes still waiting one more try, while the session
@@ -154,12 +154,12 @@ final class UserDictionaryLockTests: XCTestCase {
     func testLeavingTheScreenCommitsWhatWasWaiting() throws {
         let keyboard = process()
         let elsewhere = try XCTUnwrap(UserDictionaryLockFile(url: lockURL))
-        keyboard.beginPersistenceSession()
+        keyboard.beginPersistenceSession(owner: self)
 
         XCTAssertTrue(elsewhere.tryLock(attempts: 1))
         keyboard.learn("Kubernetes")
         elsewhere.unlock()
-        keyboard.endPersistenceSession()
+        keyboard.endPersistenceSession(owner: self)
 
         XCTAssertEqual(storedWords["kubernetes"], 1)
     }
@@ -188,7 +188,128 @@ final class UserDictionaryLockTests: XCTestCase {
         XCTAssertNil(storedWords["grokbot"], "The next covered commit writes it")
     }
 
+    // MARK: - Two controllers, one session
+
+    /// iOS can show a new controller before the old one's `viewDidDisappear` runs. The old
+    /// one leaving must not close the session of the one on screen.
+    func testAControllerLeavingLateDoesNotCloseItsSuccessorsSession() {
+        let keyboard = process()
+        let old = NSObject()
+        let new = NSObject()
+        keyboard.beginPersistenceSession(owner: old)
+        keyboard.beginPersistenceSession(owner: new)
+        keyboard.endPersistenceSession(owner: old)
+
+        keyboard.learn("Kubernetes")
+        XCTAssertEqual(storedWords["kubernetes"], 1, "The controller on screen can still commit")
+
+        keyboard.endPersistenceSession(owner: new)
+        keyboard.learn("WisprFlow")
+        XCTAssertNil(storedWords["wisprflow"], "Nobody is on screen any more")
+    }
+
+    /// A controller iOS dropped without a `viewDidDisappear` does not hold the session.
+    func testAControllerThatIsGoneDoesNotKeepTheSessionOpen() {
+        let keyboard = process()
+        let current = NSObject()
+        autoreleasepool { keyboard.beginPersistenceSession(owner: NSObject()) }
+        keyboard.beginPersistenceSession(owner: current)
+        keyboard.endPersistenceSession(owner: current)
+
+        keyboard.learn("Kubernetes")
+        XCTAssertNil(storedWords["kubernetes"])
+    }
+
+    // MARK: - iOS ends the activity
+
+    /// The activity expires with the keyboard still on screen: the next word waits in memory
+    /// and asks for a new activity. Once iOS grants it, everything is committed.
+    func testAnActivityThatExpiresOnScreenIsAskedForAgain() {
+        let system = FakeActivities()
+        let keyboard = UserDictionary(
+            lockURL: lockURL,
+            persistenceGuard: UserDictionaryPersistenceGuard(startActivity: system.start)
+        )
+        keyboard.beginPersistenceSession(owner: self)
+        system.grantLast()
+        keyboard.learn("Kubernetes")
+        XCTAssertEqual(storedWords["kubernetes"], 1)
+
+        system.expireLast()
+        keyboard.learn("WisprFlow")
+        keyboard.learn("Zorgo")
+        XCTAssertNil(storedWords["wisprflow"], "Without an activity, nothing takes the lock")
+        XCTAssertEqual(system.started, 2, "One new activity asked for, not one per word")
+
+        system.grantLast()
+        keyboard.recordUsage("grokbot")
+        XCTAssertEqual(storedWords, ["maeche": 1, "grokbot": 2, "kubernetes": 1, "wisprflow": 1, "zorgo": 1])
+
+        keyboard.endPersistenceSession(owner: self)
+        XCTAssertEqual(system.ended, 2, "Every activity is ended")
+    }
+
+    // MARK: - A change does not wait for the next write
+
+    /// The user deletes a word while the lock is held elsewhere, then touches nothing: the
+    /// deletion reaches the disk on its own once the lock is free.
+    func testADeletionMadeWithoutTheLockIsCommittedOnItsOwn() throws {
+        let app = UserDictionary(lockURL: lockURL, retryInterval: .milliseconds(10))
+        let elsewhere = try XCTUnwrap(UserDictionaryLockFile(url: lockURL))
+
+        XCTAssertTrue(elsewhere.tryLock(attempts: 1))
+        LearnedWordDeletion.forget("maeche", in: app)
+        XCTAssertEqual(storedWords["maeche"], 1, "Precondition: nothing is written without the lock")
+        elsewhere.unlock()
+
+        let written = expectation(for: NSPredicate { _, _ in self.storedWords["maeche"] == nil }, evaluatedWith: nil)
+        wait(for: [written], timeout: 5)
+        XCTAssertEqual(storedWords, ["grokbot": 1])
+    }
+
     // MARK: - The format
+
+    /// A dictionary as build 90 left it, with no lock file: read as it is (words, dates,
+    /// casings, probation), nothing rewritten.
+    func testADictionaryWrittenBeforeTheLockFileIsReadAsItIs() {
+        let now = Int(Date().timeIntervalSince1970)
+        let words = ["wisprflow": 3, "rayan": 12, "œuvré": 1]
+        let stamps = ["wisprflow": now - 86_400, "rayan": now - 200 * 86_400, "œuvré": now]
+        let casings = ["wisprflow": "WisprFlow", "rayan": "Rayan", "œuvré": "œuvré"]
+        AppGroup.defaults.set(words, forKey: UserDictionary.storageKey)
+        AppGroup.defaults.set(stamps, forKey: UserDictionary.lastUsedKey)
+        AppGroup.defaults.set(casings, forKey: UserDictionary.casingKey)
+        AppGroup.defaults.set(["zorgo": 1], forKey: UserDictionary.pendingKey)
+        let before = diskDigest()
+
+        let updated = process()
+        updated.reload()
+
+        XCTAssertEqual(updated.allLearnedWords, words)
+        XCTAssertEqual(updated.learnedWordsByLastUsed, stamps)
+        XCTAssertEqual(casings.keys.reduce(into: [:]) { $0[$1] = updated.casing(of: $1) }, casings)
+        XCTAssertEqual(diskDigest(), before, "Reading rewrote the store")
+        XCTAssertTrue(updated.recordUsage("zorgo"), "The word in probation is learned at its second use")
+    }
+
+    /// An older build has no lock file: it reads and writes the four maps directly
+    /// (`lockURL: nil` is that code path). It reads what this build wrote, and a word it
+    /// learns is kept when this build comes back.
+    func testAnOlderBuildReadsWhatThisOneWroteAndTheOtherWayRound() {
+        let updated = process()
+        updated.learn("WisprFlow")
+
+        let older = UserDictionary(lockURL: nil)
+        XCTAssertEqual(older.allLearnedWords, ["maeche": 1, "grokbot": 1, "wisprflow": 1])
+        XCTAssertEqual(older.casing(of: "wisprflow"), "WisprFlow")
+        older.learn("Rayan")
+
+        let back = process()
+        for _ in 0..<UserDictionary.staleReadLimit { back.reload() }
+        XCTAssertEqual(back.allLearnedWords, ["maeche": 1, "grokbot": 1, "wisprflow": 1, "rayan": 1])
+        back.recordUsage("grokbot")
+        XCTAssertEqual(storedWords, ["maeche": 1, "grokbot": 2, "wisprflow": 1, "rayan": 1])
+    }
 
     /// Same keys, same value shapes: the generation and the digest are in the lock file.
     func testTheStoredFormatIsUnchanged() {
@@ -274,4 +395,24 @@ private final class AssertionCounter: @unchecked Sendable {
     func end() {
         lock.withLock { state.ended += 1 }
     }
+}
+
+/// Stands in for `performExpiringActivity`: grants and expires when the test says so.
+private final class FakeActivities: @unchecked Sendable {
+    private let lock = NSLock()
+    private var callbacks: [(granted: @Sendable () -> Void, expired: @Sendable () -> Void)] = []
+    private var endCount = 0
+
+    var started: Int { lock.withLock { callbacks.count } }
+    var ended: Int { lock.withLock { endCount } }
+
+    @Sendable func start(
+        granted: @escaping @Sendable () -> Void, expired: @escaping @Sendable () -> Void
+    ) -> @Sendable () -> Void {
+        lock.withLock { callbacks.append((granted, expired)) }
+        return { self.lock.withLock { self.endCount += 1 } }
+    }
+
+    func grantLast() { lock.withLock { callbacks.last }?.granted() }
+    func expireLast() { lock.withLock { callbacks.last }?.expired() }
 }

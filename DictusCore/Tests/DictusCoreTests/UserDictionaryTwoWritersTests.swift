@@ -112,8 +112,7 @@ final class UserDictionaryTwoWritersTests: XCTestCase {
         let app = process()
         let keyboard = process()
 
-        app.reload()
-        app.forget("maeche")
+        LearnedWordDeletion.forget("maeche", in: app)
         keyboard.recordUsage("grokbot")
 
         assertGone("maeche")
@@ -165,8 +164,7 @@ final class UserDictionaryTwoWritersTests: XCTestCase {
         let app = process()
         let keyboard = process()
 
-        app.reload()
-        app.forget("maeche")
+        LearnedWordDeletion.forget("maeche", in: app)
         keyboard.learn("WisprFlow")
         let keyboardStamp = keyboard.learnedWordsByLastUsed["wisprflow"]
 
