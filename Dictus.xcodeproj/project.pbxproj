@@ -313,6 +313,7 @@
 		TF9000000933 /* StuckStageEndingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000933 /* StuckStageEndingTests.swift */; };
 		TF9000009331 /* FailedRecordingRetryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100009331 /* FailedRecordingRetryTests.swift */; };
 		TF9000014411 /* ClearedDictationHandoffTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100014411 /* ClearedDictationHandoffTests.swift */; };
+		TF9000014481 /* ClearedVoiceNoteSmartModeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100014481 /* ClearedVoiceNoteSmartModeTests.swift */; };
 		TF9000000899 /* LateKeyboardCancelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100000899 /* LateKeyboardCancelTests.swift */; };
 		TF9000001381 /* MicTapDuringReleaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001381 /* MicTapDuringReleaseTests.swift */; };
 		TF9000001287 /* AudioInputPortNameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF9100001287 /* AudioInputPortNameTests.swift */; };
@@ -754,6 +755,7 @@
 		TF9100000933 /* StuckStageEndingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StuckStageEndingTests.swift; sourceTree = "<group>"; };
 		TF9100009331 /* FailedRecordingRetryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FailedRecordingRetryTests.swift; sourceTree = "<group>"; };
 		TF9100014411 /* ClearedDictationHandoffTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClearedDictationHandoffTests.swift; sourceTree = "<group>"; };
+		TF9100014481 /* ClearedVoiceNoteSmartModeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClearedVoiceNoteSmartModeTests.swift; sourceTree = "<group>"; };
 		TF9100000899 /* LateKeyboardCancelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LateKeyboardCancelTests.swift; sourceTree = "<group>"; };
 		TF9100001381 /* MicTapDuringReleaseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicTapDuringReleaseTests.swift; sourceTree = "<group>"; };
 		TF9100001287 /* AudioInputPortNameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioInputPortNameTests.swift; sourceTree = "<group>"; };
@@ -1403,6 +1405,7 @@
 				TF9100000933 /* StuckStageEndingTests.swift */,
 				TF9100009331 /* FailedRecordingRetryTests.swift */,
 				TF9100014411 /* ClearedDictationHandoffTests.swift */,
+				TF9100014481 /* ClearedVoiceNoteSmartModeTests.swift */,
 				TF9100000899 /* LateKeyboardCancelTests.swift */,
 				TF9100001381 /* MicTapDuringReleaseTests.swift */,
 				TF9100001287 /* AudioInputPortNameTests.swift */,
@@ -2091,6 +2094,7 @@
 				TF9000000933 /* StuckStageEndingTests.swift in Sources */,
 				TF9000009331 /* FailedRecordingRetryTests.swift in Sources */,
 				TF9000014411 /* ClearedDictationHandoffTests.swift in Sources */,
+				TF9000014481 /* ClearedVoiceNoteSmartModeTests.swift in Sources */,
 				TF9000000899 /* LateKeyboardCancelTests.swift in Sources */,
 				TF9000001381 /* MicTapDuringReleaseTests.swift in Sources */,
 				TF9000001287 /* AudioInputPortNameTests.swift in Sources */,
