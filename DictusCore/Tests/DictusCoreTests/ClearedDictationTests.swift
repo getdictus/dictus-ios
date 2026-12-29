@@ -50,10 +50,10 @@ final class ClearedDictationTests: XCTestCase {
 
     /// As the keyboard claims it, at `start`.
     @discardableResult
-    private func claim(_ text: String? = nil) -> PendingDictation {
+    private func claim(_ text: String? = nil, clock: TimeInterval = 0) -> PendingDictation {
         let pending = PendingDictation(
             raw: text ?? dictated, policy: policy, recordingDuration: 3, documentIdentifier: "field",
-            claimedAt: start.date, claimedUptime: start.uptime, clearNumber: nil)
+            claimedAt: start.date + clock, claimedUptime: start.uptime, clearNumber: nil)
         PendingDictationChannel.store(pending, in: defaults)
         return pending
     }
@@ -214,15 +214,18 @@ final class ClearedDictationTests: XCTestCase {
 
     // MARK: - The clock, and a restart
 
-    /// PR #1369, J-5mq. The clock is an hour ahead when the user clears, then set back.
+    /// PR #1369, J-5mq. The clock is an hour ahead when the user dictates and
+    /// clears, then set back.
     func testAClockSetBackAfterTheClearDoesNotBringTheTextBack() {
-        claim()
+        claim(clock: 3_600)
         ClearHistory.deleteDictatedText(in: defaults, now: instant(1, clock: 3_600))
 
         RecoveredTranscriptionChannel.note(.refused(dictated), clearNumber: nil, in: defaults)
 
         XCTAssertNil(RecoveredTranscriptionChannel.current(in: defaults))
         XCTAssertEqual(holdingTheText(), [SharedKeys.pendingDictation], "only the claim, which the keyboard ends")
+        ClearHistory.deleteTextFromBeforeAClear(in: defaults, now: instant(31))
+        XCTAssertEqual(holdingTheText(), [])
     }
 
     /// J-5mq, the other way: dated before the clear, but handed over after it.

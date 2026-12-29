@@ -140,6 +140,33 @@ final class ClearedDictationHandoffTests: XCTestCase {
         }
     }
 
+    // MARK: - The keyboard's report arrives after the clear
+
+    /// PR #1369, discussion 5085714658. The keyboard has written how it ended and posted
+    /// `polishDidFinish`; the user clears before DictusApp handles the post.
+    func testAnEndingWrittenBeforeTheClearAndReportedAfterItShowsNothing() throws {
+        let forced = defaults.object(forKey: SharedKeys.debugProEntitlementForced)
+        defaults.set(true, forKey: SharedKeys.debugProEntitlementForced)
+        defer { defaults.set(forced, forKey: SharedKeys.debugProEntitlementForced) }
+        let history = TranscriptionHistoryStore.shared
+        for ending in [PolishedTextChannel.Ending.refused("Bonjour !"), .inserted("Bonjour !")] {
+            reset()
+            handOff("Bonjour.")
+            XCTAssertFalse(history.isEmpty, "the test needs a history that saves")
+            end(ending, of: try claim(), token: coordinator.polishHandoffToken)
+            clearHistory()
+            assertNothingLeft("\(ending.logOutcome), cleared")
+
+            coordinator.polishHandoffFinished()
+
+            assertNothingLeft("\(ending.logOutcome), reported")
+            XCTAssertTrue(history.isEmpty, ending.logOutcome)
+            XCTAssertEqual(island.calls, [.ending(.result, afterParking: false, preview: nil)], ending.logOutcome)
+            relaunch()
+            assertNothingLeft("\(ending.logOutcome), relaunched")
+        }
+    }
+
     // MARK: - DictusApp's timer
 
     /// J-5mz. The keyboard took the text late: DictusApp's timer runs out first, and the claim
