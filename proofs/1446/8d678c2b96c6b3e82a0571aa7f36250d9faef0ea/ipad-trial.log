@@ -1,0 +1,86 @@
+ipad-trial start 22:26:32 31775036 KiB
+back on develop, empty store:
+dictus.userDictionary {}
+dictus.userDictionary.lastUsed {}
+dictus.userDictionary.casing {}
+dictus.userDictionary.pending {}
+saveCount None
+[22:26:38] UPDATE: app installed
+  "GitCommitSHA" => "38ae51c5b"
+  "GitCommitSHA" => "38ae51c5b"
+typed ['zorblax_', '^grokzub_', 'wiz^plok_', 'zorblax_', '^grokzub_', 'wiz^plok_'] 0 
+learnedWords.row.grokzub learnedWords.row.wizplok learnedWords.row.zorblax 
+StaticText | Grokzub | learnedWords.row.grokzub | None | [16, 131, 364, 52]
+StaticText | wizPlok | learnedWords.row.wizplok | None | [16, 183, 364, 52]
+StaticText | zorblax | learnedWords.row.zorblax | None | [16, 235, 364, 52]
+shot update-1-before
+dictus.userDictionary {'grokzub': 2, 'wizplok': 2, 'zorblax': 2}
+dictus.userDictionary.lastUsed {'grokzub': 1798579632, 'wizplok': 1798579634, 'zorblax': 1798579631}
+dictus.userDictionary.casing {'grokzub': 'Grokzub', 'wizplok': 'wizPlok', 'zorblax': 'zorblax'}
+dictus.userDictionary.pending {}
+saveCount None
+[22:27:28] installed over it
+  "GitCommitSHA" => "8d678c2b9"
+  "GitCommitSHA" => "8d678c2b9"
+same store after install
+learnedWords.row.grokzub learnedWords.row.wizplok learnedWords.row.zorblax 
+StaticText | Grokzub | learnedWords.row.grokzub | None | [16, 131, 364, 52]
+StaticText | wizPlok | learnedWords.row.wizplok | None | [16, 183, 364, 52]
+StaticText | zorblax | learnedWords.row.zorblax | None | [16, 235, 364, 52]
+shot update-2-after
+dictus.userDictionary {'grokzub': 2, 'wizplok': 2, 'zorblax': 2}
+dictus.userDictionary.lastUsed {'grokzub': 1798579632, 'wizplok': 1798579634, 'zorblax': 1798579631}
+dictus.userDictionary.casing {'grokzub': 'Grokzub', 'wizplok': 'wizPlok', 'zorblax': 'zorblax'}
+dictus.userDictionary.pending {}
+saveCount None
+same store after launch and list opening
+typed ['zorbl'] 0 
+[22:28:07] BEFORE: zorbl typed, the bar
+shot delete-0-bar-before
+keyboard UP
+shot delete-1-before
+[22:28:13] DELETE: swiped zorblax
+keyboard UP
+  kbd 21:28:01 269200B1 viewWillAppear_afterHandle
+learnedWords.row.grokzub learnedWords.row.wizplok 
+dictus.userDictionary {'grokzub': 2, 'wizplok': 2}
+dictus.userDictionary.lastUsed {'grokzub': 1798579632, 'wizplok': 1798579634}
+dictus.userDictionary.casing {'grokzub': 'Grokzub', 'wizplok': 'wizPlok'}
+dictus.userDictionary.pending {}
+saveCount 1
+shot delete-2-swiped
+typed ['grokzub_', 'wizplok_'] 0 
+[22:28:20] the keyboard saved the two others
+  kbd 21:28:01 269200B1 viewWillAppear_afterHandle
+dictus.userDictionary {'grokzub': 3, 'wizplok': 3}
+dictus.userDictionary.lastUsed {'grokzub': 1798579697, 'wizplok': 1798579699}
+dictus.userDictionary.casing {'grokzub': 'Grokzub', 'wizplok': 'wizplok'}
+dictus.userDictionary.pending {}
+saveCount 3
+[22:28:36] STOP never saw: SystemInputAssistantView
+shot stop
+dictus.userDictionary {'grokzub': 3, 'wizplok': 3}
+dictus.userDictionary.lastUsed {'grokzub': 1798579697, 'wizplok': 1798579699}
+dictus.userDictionary.casing {'grokzub': 'Grokzub', 'wizplok': 'wizplok'}
+dictus.userDictionary.pending {}
+saveCount 3
+ipad-trial end 22:28:43 rc=1 lowest=31760604 KiB now=31764272 KiB
+[22:28:58] keyboard opened again, the two other words typed
+keyboard UP
+typed ['grokzub_', 'wizplok_'] 0 
+  kbd 21:28:21 269200B1 viewDidDisappear
+  kbd 21:28:59 374772A9 viewWillAppear_afterHandle
+shot delete-3-keyboard-again
+dictus.userDictionary {'grokzub': 4, 'wizplok': 4}
+dictus.userDictionary.lastUsed {'grokzub': 1798579744, 'wizplok': 1798579746}
+dictus.userDictionary.casing {'grokzub': 'Grokzub', 'wizplok': 'wizplok'}
+dictus.userDictionary.pending {}
+saveCount 5
+[22:29:13] list opened again
+learnedWords.row.grokzub learnedWords.row.wizplok 
+shot delete-4-list
+dictus.userDictionary {'grokzub': 4, 'wizplok': 4}
+dictus.userDictionary.lastUsed {'grokzub': 1798579744, 'wizplok': 1798579746}
+dictus.userDictionary.casing {'grokzub': 'Grokzub', 'wizplok': 'wizplok'}
+dictus.userDictionary.pending {}
+saveCount 5
