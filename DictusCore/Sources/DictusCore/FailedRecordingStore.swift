@@ -58,7 +58,12 @@ public final class FailedRecordingStore: ObservableObject {
     /// The files a delete left behind, for the row to say so.
     @Published public private(set) var undeleted: Set<String> = []
 
-    public var isEmpty: Bool { recordings.isEmpty && texts.isEmpty }
+    /// The last `deleteAll` left something, which the lists may not show: an unlisted file, or
+    /// a folder that cannot be read.
+    private var deleteAllFailed = false
+
+    /// Nothing left for "Clear history" to delete.
+    public var isEmpty: Bool { recordings.isEmpty && texts.isEmpty && !deleteAllFailed }
 
     private let directory: URL?
     /// Gives a finished file its final name. A parameter for the tests only.
@@ -145,7 +150,8 @@ public final class FailedRecordingStore: ObservableObject {
         return parts.count == 2 ? String(parts[1]) : nil
     }
 
-    private nonisolated static func textName(for recording: FailedRecording.ID) -> String {
+    /// The id of the text a retry of `recording` gave.
+    public nonisolated static func textName(for recording: FailedRecording.ID) -> String {
         (recording as NSString).deletingPathExtension + ".txt"
     }
 
@@ -238,7 +244,8 @@ public final class FailedRecordingStore: ObservableObject {
     public func deleteAll() -> Bool {
         guard let directory else { return true }
         defer { reload() }
-        return remove(directory)
+        deleteAllFailed = !remove(directory)
+        return !deleteAllFailed
     }
 
     private func remove(_ url: URL) -> Bool {

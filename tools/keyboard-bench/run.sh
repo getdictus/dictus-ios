@@ -272,7 +272,6 @@ elif [[ $BUILD_BENCH == 1 ]]; then
         "$ROOT/DictusKeyboard/KeyboardLayouts.swift" \
         "$ROOT/DictusKeyboard/Vendored/Models/KeyDefinition.swift" \
         "$ROOT/DictusKeyboard/Vendored/Models/KeyboardDefinition.swift" \
-        "$ROOT/DictusKeyboard/Vendored/Models/SystemKeys.swift" \
         "$BENCH/DeviceContext.swift" \
         "$BENCH/KeyTargetModel.swift" \
         "$BENCH/Journal.swift" \

@@ -13,6 +13,7 @@ struct FailedRecordingsCard: View {
     @ObservedObject private var store = FailedRecordingStore.shared
 
     @State private var recordingToDelete: FailedRecording?
+    @State private var blockedRetry: FailedRecording.ID?
     @State private var textToDelete: RecoveredText?
     @State private var copiedTextID: RecoveredText.ID?
 
@@ -28,6 +29,7 @@ struct FailedRecordingsCard: View {
                 .font(.dictusSubheading)
             ForEach(store.recordings) { recording in
                 row(recording)
+                if blockedRetry == recording.id { RetryBlockedNotice { blockedRetry = nil } }
                 undeletedNotice(recording.id)
             }
             caption(Text("Kept on this \(DeviceNoun.current) for 7 days, then deleted. If it fails again, try another model.",
@@ -58,7 +60,7 @@ struct FailedRecordingsCard: View {
         .modifier(HomeGlassCard())
         .confirmationDialog("Delete this text?", isPresented: isPresented($textToDelete),
                             titleVisibility: .visible, presenting: textToDelete) { text in
-            Button("Delete", role: .destructive) { store.delete(text.id) }
+            Button("Delete", role: .destructive) { coordinator.deleteRecoveredText(text.id) }
             Button("Cancel", role: .cancel) {}
         }
     }
@@ -74,7 +76,9 @@ struct FailedRecordingsCard: View {
             .font(.dictusCaption)
             .accessibilityElement(children: .combine)
             Spacer()
-            Button("Try again") { coordinator.retryFailedRecording(recording) }
+            Button("Try again") {
+                blockedRetry = coordinator.retryFailedRecording(recording) ? nil : recording.id
+            }
                 .font(.dictusCaption.weight(.semibold))
                 .foregroundColor(.dictusAccent)
                 .accessibilityIdentifier("home.failedRecording.retry")
@@ -142,6 +146,26 @@ struct FailedRecordingsCard: View {
 
     private func isPresented<Item>(_ item: Binding<Item?>) -> Binding<Bool> {
         Binding(get: { item.wrappedValue != nil }, set: { if !$0 { item.wrappedValue = nil } })
+    }
+}
+
+/// Why "Try again" did nothing, under it. Gone once it is no longer true, or the user has left
+/// the app, which is what it asks for.
+struct RetryBlockedNotice: View {
+    @EnvironmentObject private var coordinator: DictationCoordinator
+    @Environment(\.scenePhase) private var scenePhase
+    let onEnd: () -> Void
+
+    var body: some View {
+        if coordinator.isDictationOnItsWayToKeyboard {
+            Text(DictationFailureMessage.retryBlockedByKeyboard)
+                .font(.dictusCaption)
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("failedRecording.retryBlocked")
+                .onChange(of: scenePhase) { _, phase in if phase == .background { onEnd() } }
+                .onDisappear(perform: onEnd)
+        }
     }
 }
 

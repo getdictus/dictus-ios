@@ -40,6 +40,8 @@ struct RecordingView: View {
     @State private var transcriptionResult: String?
     @State private var showResult = false
     @State private var showError = false
+    /// "Try again" did not start: another dictation is on its way to the keyboard (#933).
+    @State private var isRetryBlocked = false
     @State private var errorMessage: String?
     /// Brief "Copié !" feedback when user taps the transcription result.
     @State private var showCopiedFeedback = false
@@ -158,7 +160,7 @@ struct RecordingView: View {
                                     // The audio is kept (#933): the same dictation again,
                                     // without having to say it again.
                                     Button("Try again") {
-                                        coordinator.retryFailedRecording(recording)
+                                        isRetryBlocked = !coordinator.retryFailedRecording(recording)
                                         // Still `.failed` when the file could not be read: no
                                         // status change will bring the new sentence.
                                         if coordinator.status == .failed {
@@ -171,6 +173,11 @@ struct RecordingView: View {
                                     .foregroundColor(.dictusAccent)
                                     .padding(.top, 8)
                                     .accessibilityIdentifier("recording.retry")
+                                    if isRetryBlocked {
+                                        RetryBlockedNotice { isRetryBlocked = false }
+                                            .multilineTextAlignment(.center)
+                                            .padding(.horizontal, 32)
+                                    }
                                 } else if mode == .onboarding {
                                     Button("Retry") {
                                         errorMessage = nil
