@@ -898,6 +898,13 @@ struct DictusApp: App {
                 break
             }
 
+            // iOS can deliver the URL long after the tap, or after its ✕ (#1393). Dictus is in
+            // front by now and stays there, but nothing starts.
+            if coordinator.refusesDictateURL(intent: keyboardIntent) {
+                Self.hasBeenActive = true
+                return
+            }
+
             // Did this dictation take the foreground away from the app the user was
             // typing in? Two shapes do — a true cold start, where the URL launched the
             // process, and an engine-dead restart, where the process was alive but its

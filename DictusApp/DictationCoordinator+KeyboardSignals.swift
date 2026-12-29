@@ -142,9 +142,13 @@ extension DictationCoordinator {
     /// always active and a start is only parked while it is not.
     static var applicationState: () -> UIApplication.State = { UIApplication.shared.applicationState }
 
-    /// Whether a `dictate` URL reached DictusApp after its request was over (#1393).
+    /// Whether a `dictate` URL reached DictusApp after its request was over (#1393). Only the
+    /// keyboard's recording URL has a request: the widget's has no intent, and `prepare` records
+    /// nothing.
     func refusesDictateURL(intent: KeyboardDictationIntent?) -> Bool {
-        false
+        guard intent == .record, !KeyboardDictationRequest.mayTakeUp(in: defaults) else { return false }
+        PersistentLog.log(.dictationDeferred(reason: "keyboard request is over, dictate URL refused"))
+        return true
     }
 
     /// Start the dictation the keyboard asked for over the Darwin notification, unless

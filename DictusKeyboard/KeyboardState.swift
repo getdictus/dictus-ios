@@ -531,7 +531,10 @@ class KeyboardState: ObservableObject {
             // watchdog's own is unreachable — the reset below lands first and the guard
             // above then stops the timer. That is defect 1 of the device run in one
             // sentence, and it is why the two numbers are now coupled on purpose.
-            if self.reconcileIfOrphaned(source: "keyboard-watchdog") { return }
+            //
+            // First, a request that is over: resumed late, this tick can run before the 500 ms
+            // callback (#1393).
+            if self.leavesRequestThatIsOver() || self.reconcileIfOrphaned(source: "keyboard-watchdog") { return }
 
             // During cold start, the app transitions foreground→background while
             // setting up audio. Waveform data may not flow for ~10s. Use 15s threshold.
@@ -1510,7 +1513,7 @@ class KeyboardState: ObservableObject {
             let elapsedMs = Int(Date().timeIntervalSince(darwinPostTime) * 1000)
             // iOS can hold this callback while the keyboard is suspended: back to the keys if the
             // request is over by now (#1393).
-            if self.dictationStatus == .requested, !KeyboardDictationRequest.mayTakeUp(in: self.defaults) { self.refreshFromDefaults() }
+            self.leavesRequestThatIsOver()
             if self.dictationStatus == .requested {
                 if let deferral = self.preparationDeferral() {
                     self.forceResetToIdle()
@@ -1655,6 +1658,18 @@ private extension KeyboardState {
             heartbeatAgeMs: reading.heartbeatAgeMs
         )
         return true
+    }
+
+    /// Stop waiting for a request that is over, in silence and without writing to the App Group
+    /// (#1393).
+    ///
+    /// Returns whether the wait ended. It has not when the shared status is missing or
+    /// unreadable: the watchdog must then go on, or « Démarrage… » would never end.
+    @discardableResult
+    func leavesRequestThatIsOver() -> Bool {
+        guard dictationStatus == .requested, !KeyboardDictationRequest.mayTakeUp(in: defaults) else { return false }
+        refreshFromDefaults()
+        return dictationStatus != .requested
     }
 
     /// Give up on the current dictation, leave both sides consistent, and tell the
