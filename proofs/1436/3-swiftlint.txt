@@ -1,1 +1,2 @@
 swiftlint 0.63.2 --strict: exit 0
+shellcheck 0.11.0: exit 0

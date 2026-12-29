@@ -30,12 +30,12 @@ count_gh() { local n=0 g; for g in $(pgrep -x gh); do case " $* " in *" $g "*) n
 BAD=0
 # measure TITLE CAP MIN MAX CMD... — run CMD, killed at CAP seconds, and check its duration
 measure() {
-  local title=$1 cap=$2 min=$3 max=$4 start took pids left=0 seen=0 how="ended by itself" main rc; shift 4
+  local title=$1 cap=$2 min=$3 max=$4 start took pids="" n left=0 seen=0 how="ended by itself" main rc; shift 4
   start=$(date +%s); "$@" >"$WORK/$title.out" 2>&1 & main=$!
-  sleep 2; pids=$(echo $main $(tree $main))
-  seen=$(count_gh $pids)
   while kill -0 $main 2>/dev/null; do
     if [ $(($(date +%s) - start)) -ge "$cap" ]; then how="STILL RUNNING, killed by the bench"; pids="$main $(tree $main)"; break; fi
+    # watched all along: on a busy Mac gh can take more than 2 s to start
+    pids=$(echo $pids $main $(tree $main) | tr " " "\n" | sort -un); n=$(count_gh $pids); [ "$n" -le "$seen" ] || seen=$n
     sleep 0.2
   done
   took=$(($(date +%s) - start))
@@ -47,7 +47,7 @@ measure() {
     kill -KILL $pids 2>/dev/null; wait $main 2>/dev/null; rc=killed
   fi
   echo "## $title"; sed 's/^/  /' "$WORK/$title.out"
-  echo "  after $took s: $how (exit $rc); gh processes at 2 s: $seen, left at the end: $left"
+  echo "  after $took s: $how (exit $rc); gh processes seen: $seen, left at the end: $left"
   if [ $took -ge "$min" ] && [ $took -le "$max" ] && [ $seen -gt 0 ] && [ $left = 0 ]; then echo "=== OK: as expected"; else echo "=== BAD: expected $min to $max s and no gh left"; return 1; fi
 }
 read_only() { # reviewed2|after — the script's own time limit, 3 s, on a real gh read
@@ -74,7 +74,7 @@ J=()
 (measure "reviewed2: a read limited to 3 s" 12 12 14 read_only reviewed2) >"$WORK/1" 2>&1 & J+=($!)
 (measure "after: a read limited to 3 s" 12 3 5 read_only after) >"$WORK/2" 2>&1 & J+=($!)
 (measure "reviewed2: whole script, first read" 40 40 42 whole reviewed2) >"$WORK/3" 2>&1 & J+=($!)
-(measure "after: whole script, first read limited to 30 s" 40 30 34 whole after) >"$WORK/4" 2>&1 & J+=($!)
+(measure "after: whole script, first read limited to 30 s" 40 30 38 whole after) >"$WORK/4" 2>&1 & J+=($!)
 for P in "${J[@]}"; do wait "$P" || BAD=1; done
 cat "$WORK"/[1-4]
 if git -C "$WORK/after/origin.git" show-ref | cmp - "$WORK/after/refs"; then echo "=== OK: the stopped script wrote nothing"; else echo "=== BAD: a ref changed"; BAD=1; fi

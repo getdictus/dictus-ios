@@ -3,7 +3,7 @@ origin = WORK/work/before-a/origin.git
 gh     = WORK/bench/bin/gh
 $ scripts/promote-to-appstore.sh 7
 → build      : 7  (tag build/7)
-→ commit     : 229c01ae746843058c806d5c948db954f0f6d152
+→ commit     : dd30bc83dad038a94c62dd9bde9e3c7f312d451e
 → version    : 1.1  -> will tag v1.1 + GitHub Release
 → PR         : release/1.1 -> main (admin merge after CI)
 Proceed with the App Store promotion of build 7? [y/N] To WORK/work/before-a/origin.git
@@ -14,7 +14,7 @@ SwiftLint	pass	run 1001 (opened)
 iOS (build + DictusCore + App Tests)	fail	run 1001 (opened)
 --- exit code: 1
 --- calls to the fake gh:
-gh pr create --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `229c01ae74684...
+gh pr create --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `dd30bc83dad03...
 gh pr checks https://github.example/pr/900 --watch
 === OK: expected unmerged, got unmerged; exit 1; tag v1.1: no; back-merge: no
 
@@ -23,7 +23,7 @@ origin = WORK/work/before-b/origin.git
 gh     = WORK/bench/bin/gh
 $ scripts/promote-to-appstore.sh 7
 → build      : 7  (tag build/7)
-→ commit     : 229c01ae746843058c806d5c948db954f0f6d152
+→ commit     : f64cb467a3b173d10df44c03c639e87d6ececd1a
 → version    : 1.1  -> will tag v1.1 + GitHub Release
 → PR         : release/1.1 -> main (admin merge after CI)
 Proceed with the App Store promotion of build 7? [y/N] To WORK/work/before-b/origin.git
@@ -34,7 +34,7 @@ SwiftLint	pass	run 1001 (opened)
 iOS (build + DictusCore + App Tests)	fail	run 1001 (opened)
 --- exit code: 1
 --- calls to the fake gh:
-gh pr create --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `229c01ae74684...
+gh pr create --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `f64cb467a3b17...
 (someone toggles draft/ready by hand)
 gh pr checks https://github.example/pr/900 --watch
 === OK: expected unmerged, got unmerged; exit 1; tag v1.1: no; back-merge: no
@@ -44,7 +44,7 @@ origin = WORK/work/before-c/origin.git
 gh     = WORK/bench/bin/gh
 $ scripts/promote-to-appstore.sh 7
 → build      : 7  (tag build/7)
-→ commit     : 229c01ae746843058c806d5c948db954f0f6d152
+→ commit     : dd30bc83dad038a94c62dd9bde9e3c7f312d451e
 → version    : 1.1  -> will tag v1.1 + GitHub Release
 → PR         : release/1.1 -> main (admin merge after CI)
 Proceed with the App Store promotion of build 7? [y/N] Everything up-to-date
@@ -52,6 +52,6 @@ a pull request for branch "release/1.1" into branch "main" already exists:
 https://github.example/pr/900
 --- exit code: 1
 --- calls to the fake gh:
-gh pr create --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `229c01ae74684...
+gh pr create --base main --head release/1.1 --title release: v1.1 (build 7) --body Promote TestFlight build 7 (`build/7`, commit `dd30bc83dad03...
 === OK: expected unmerged, got unmerged; exit 1; tag v1.1: no; back-merge: no
 
