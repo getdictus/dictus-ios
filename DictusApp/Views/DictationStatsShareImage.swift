@@ -34,8 +34,7 @@ struct DictationStatsShareImage: View {
                 )
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
-            Text("words dictated in 7 days",
-                 comment: "Dictation stats share image (#728): under the big number of words.")
+            Text(DictationStatsCopy.wordsUnderTheFigure(stats.window.words))
                 .font(.system(size: 22, weight: .semibold, design: .rounded))
                 .foregroundColor(.white)
 
@@ -121,6 +120,15 @@ enum DictationStatsCopy {
             ? String(localized: "1 word dictated", comment: "End-of-trial recap value (#913).")
             : String(localized: "\(count.formatted()) words dictated",
                      comment: "End-of-trial recap value (#913). The number is already formatted, e.g. « 6 638 ».")
+    }
+
+    /// « mots dictés en 7 jours », under the share image's big number.
+    static func wordsUnderTheFigure(_ count: Int) -> String {
+        count == 1
+            ? String(localized: "word dictated in 7 days",
+                     comment: "Dictation stats share image (#728): under the big number, when it is 1.")
+            : String(localized: "words dictated in 7 days",
+                     comment: "Dictation stats share image (#728): under the big number of words.")
     }
 
     /// « environ 28 min gagnées »: always « about », the figure is an estimate
