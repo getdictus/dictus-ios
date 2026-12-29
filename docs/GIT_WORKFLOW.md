@@ -122,7 +122,13 @@ is for.
 
 One stop comes after the merge: if `main` moved in the last instant, or the merge commit
 cannot be read, nothing is tagged, released or merged back. The script cannot resume a
-merged PR, so do not run it again: it prints the merge commit and the steps to do by hand.
+merged PR, so do not run it again. It prints the merge commit and one chain of commands, to
+run only if the content of `main` is right: it waits for the CI of that commit, and tags,
+releases and merges back only if it is green.
+
+If the merge command itself fails, the script reads the state of the PR: merged, it goes on
+to that check; closed, it stops and nothing is tagged; still open after three reads, or
+unreadable, it stops, says that the PR may be merged or not, and prints what to do in each case.
 
 ### App Store Connect (the only manual part)
 
@@ -144,12 +150,18 @@ merged PR, so do not run it again: it prints the merge commit and the steps to d
 
 ### Doing it by hand (if not using the script)
 
+One chain: nothing runs after a step that fails. The merge brings only X's history, and the
+last line is the resync of `develop`. `main` and the tag are not pushed together: CI can test
+the merge commit only once `main` is pushed. If CI is red, put no tag: fix `main` with a pull
+request, then release a new build.
+
 ```sh
-git checkout main && git pull origin main
-git merge build/18 --no-ff -m "release: v1.8.0 (build 18)"   # brings ONLY X's history
-git tag -a v1.8.0 -m "v1.8.0 — short one-liner" && git push origin main v1.8.0
-gh release create v1.8.0 --title "v1.8.0 — …" --notes "…"
-git checkout develop && git merge main --no-edit && git push origin develop   # resync
+git checkout main && git pull origin main &&
+git fetch --no-tags origin refs/tags/build/18 && git merge FETCH_HEAD --no-ff -m "release: v1.8.0 (build 18)" &&
+git push origin main && scripts/wait-for.sh ci "$(git rev-parse HEAD)" --timeout 7200 &&
+git tag -a v1.8.0 -m "v1.8.0: short one-liner" && git push origin refs/tags/v1.8.0 &&
+gh release create v1.8.0 --verify-tag --title "v1.8.0: ..." --notes "..." &&
+git checkout develop && git pull origin develop && git merge main --no-edit && git push origin develop
 ```
 
 ## Workflow: Hotfix (critical production bug)
