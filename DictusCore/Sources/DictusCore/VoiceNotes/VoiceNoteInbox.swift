@@ -139,17 +139,29 @@ public enum VoiceNoteInbox {
 
     /// Delete every note of the inbox. Returns false when something is left, or may be.
     ///
-    /// The audio goes before its sidecar, and a sidecar stays with an audio that could not go:
-    /// the note is then still one to clear again. An audio without its sidecar is a share in
-    /// progress for `sharingTime`: that note arrives after the clear, so it is a new one.
+    /// Every sidecar first becomes `<id>.cleared`, which `ingest` does not take: whatever cannot
+    /// go now, the note is not transcribed. That mark stays with an audio that could not go, so
+    /// the next clear deletes it without a delay, and goes with it an hour later otherwise.
+    ///
+    /// An audio alone is a share in progress for `sharingTime`: that note arrives after the
+    /// clear, so it is a new one.
     static func clear(storage: VoiceNoteStorage, now: Date) -> Bool {
         guard let entries = FileManager.default.itemsChecked(in: storage.inboxDirectory) else { return false }
         let (sidecars, others) = split(clearable(entries, now: now))
+        let marks = sidecars.map(markCleared)
         let left = Set(others.filter { FileManager.default.removeChecked($0) == .failed }.map(noteName))
-        let sidecarsLeft = sidecars.filter {
+        let marksLeft = marks.filter {
             left.contains(noteName($0)) || FileManager.default.removeChecked($0) == .failed
         }
-        return left.isEmpty && sidecarsLeft.isEmpty
+        return left.isEmpty && marksLeft.isEmpty
+    }
+
+    private static let clearedExtension = "cleared"
+
+    /// Returns where the sidecar is now: unchanged when it was a mark already, or could not move.
+    private static func markCleared(_ sidecar: URL) -> URL {
+        let mark = sidecar.deletingPathExtension().appendingPathExtension(clearedExtension)
+        return (try? FileManager.default.moveItem(at: sidecar, to: mark)) == nil ? sidecar : mark
     }
 
     private static func clearable(_ entries: [URL], now: Date) -> [URL] {
@@ -162,7 +174,9 @@ public enum VoiceNoteInbox {
     }
 
     private static func split(_ entries: [URL]) -> (sidecars: [URL], others: [URL]) {
-        (entries.filter { $0.pathExtension == "json" }, entries.filter { $0.pathExtension != "json" })
+        let extensions = ["json", clearedExtension]
+        return (entries.filter { extensions.contains($0.pathExtension) },
+                entries.filter { !extensions.contains($0.pathExtension) })
     }
 
     /// `<id>`, which a note's audio and its sidecar share.
@@ -175,7 +189,8 @@ public enum VoiceNoteInbox {
     /// Move every committed drop into `Audio/` and hand back the notes to queue. Their
     /// sidecars stay until `acknowledge`.
     /// Called by DictusApp. Audio left without a sidecar for more than an hour is a
-    /// copy the extension never finished, and is deleted.
+    /// copy the extension never finished, or one a clear could not delete, and goes with the
+    /// mark of that clear.
     ///
     /// The hour runs from the copy, not from the recording: a copied file keeps the
     /// modification date of its original, so yesterday's voice note would be deleted in the
