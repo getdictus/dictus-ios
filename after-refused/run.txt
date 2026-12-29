@@ -1,0 +1,52 @@
+  "GitCommitSHA" => "6be7af471"
+com.pivi.dictus: 50106
+[16:21:50.996] keyboard at 0 531 402 343, mic 357,559; 1 fullAccess lines
+[16:21:51.559] shot 0-keyboard
+[16:21:51.651] === setup: close the trial announcement a fresh install shows once
+[16:22:01.084] shot 1-home
+[16:22:02.389] === E: the keyboard's URL refused, Dictus closed, then already running behind Safari
+[16:22:30.530] keyboard back at 0 531 402 343
+[16:22:30.689] keyboard pid 50735  safari pid 50163 
+kill at 16:22:30.926
+[16:23:04.851] before the URL:  "dictus.dictationStatus" = requested; "dictus.keyboardRequestID" = 0D6BA4C6;  Dictus pid: []
+[16:23:06.225] opened
+[16:23:11.819] shot E-refused-closed
+[16:23:12.702]  "dictus.dictationStatus" = requested; "dictus.keyboardRequestID" = 0D6BA4C6; 
+[16:23:16.469] Safari in front, Dictus pid: []
+[16:23:27.882] shot E-refused-open
+[16:23:27.990] Dictus pid: []
+[2026-12-29T15:23:07Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-29T15:23:09Z] WARNING [dictation] <APP> dictationDeferred reason=keyboard request is over, dictate URL refused
+[2026-12-29T15:23:15Z] INFO    [lifecycle] <APP> coldStartFlagSet active=false context=background-cleanup
+[2026-12-29T15:23:16Z] WARNING [dictation] <APP> dictationDeferred reason=keyboard request is over, dictate URL refused
+[16:23:29.655] state:  "dictus.coldStartActive" = 0; "dictus.dictationStatus" = requested; "dictus.keyboardRequestID" = 0D6BA4C6;  DictusApp running: yes
+[16:23:29.749] === H: a valid URL, from a real mic tap, Dictus already running behind Safari
+[16:23:37.390] keyboard back at 0 548 402 326
+[16:23:44.923] Safari in front, Dictus pid: []
+[16:23:51.935] shot H-valid-open
+[16:23:52.138] Dictus pid: []
+[2026-12-29T15:23:41Z] NOTICE  [keyboard] <KBD> hostReturn hostId=none outcome=arbiter-already atLoad-installed connection-connected
+[2026-12-29T15:23:41Z] NOTICE  [keyboard] <KBD> hostReturn hostId=none outcome=harvest arbiterSays=com.apple.mobilesafari@pid52516
+[2026-12-29T15:23:41Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=54AD7319 action=registerControllerAppearance details=controllerID=BD710367 previousOwner=none ownership=none wasVisible=false sessionID=none status=idle energyCo
+[2026-12-29T15:23:41Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=54AD7319 action=refreshFromDefaults details=storedStatus=requested visible=true sessionID=none status=idle energyCount=0
+[2026-12-29T15:23:42Z] INFO    [lifecycle] <APP> coldStartFlagSet active=false context=background-cleanup
+[2026-12-29T15:23:45Z] NOTICE  [keyboard] <KBD> hostReturn hostId=com.apple.mobilesafari outcome=tap-resolved hostPid=52516 arbiterSays=com.apple.mobilesafari@pid52516
+[2026-12-29T15:23:45Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T15:23:45Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=54AD7319 action=markRequested details=sessionID=FA1FE93E status=idle energyCount=0
+[2026-12-29T15:23:45Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+[2026-12-29T15:23:45Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=E2DB4C9A action=statusChanged details=newStatus=requested energyCount=0
+[2026-12-29T15:23:45Z] WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=512 status=requested
+[2026-12-29T15:23:45Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=54AD7319 action=fallbackOpenURL details=sessionID=FA1FE93E status=requested energyCount=0
+[2026-12-29T15:23:47Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-29T15:23:49Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=true isEngineDead=false hasBeenActive=false
+[2026-12-29T15:23:49Z] INFO    [lifecycle] <APP> coldStartFlagSet active=true context=first launch
+[2026-12-29T15:23:49Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=54AD7319 action=refreshFromDefaults details=storedStatus=failed visible=true sessionID=FA1FE93E status=requested energyCount=0
+[2026-12-29T15:23:49Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T15:23:49Z] INFO    [dictation] <KBD> statusChanged from=requested to=failed source=keyboardState
+[2026-12-29T15:23:49Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
+[2026-12-29T15:23:49Z] ERROR   [dictation] <APP> dictationFailed error=No model downloaded
+[2026-12-29T15:23:49Z] INFO    [keyboard] <KBD> dictationMessageSet reason=appError owner=BD710367 visible=true
+[2026-12-29T15:23:49Z] INFO    [dictation] <APP> statusChanged from=idle to=failed source=coordinator
+[2026-12-29T15:23:49Z] NOTICE  [keyboard] <APP> hostReturn hostId=com.apple.mobilesafari outcome=no-scheme-known
+[16:23:53.812] state:  "dictus.coldStartActive" = 0; "dictus.dictationStatus" = failed; "dictus.keyboardRequestID" = FA1FE93E;  DictusApp running: yes
+shutdown 16:23:57

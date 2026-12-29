@@ -1,0 +1,25 @@
+[2026-12-29T15:27:39Z] NOTICE  [keyboard] <KBD> hostReturn hostId=none outcome=arbiter-already atLoad-installed connection-connected
+[2026-12-29T15:27:39Z] NOTICE  [keyboard] <KBD> hostReturn hostId=none outcome=harvest arbiterSays=com.apple.mobilesafari@pid55916
+[2026-12-29T15:27:39Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=479E23F2 action=registerControllerAppearance details=controllerID=D6C4ED87 previousOwner=none ownership=none wasVisible=false sessionID=none status=idle energyCo
+[2026-12-29T15:27:39Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=479E23F2 action=refreshFromDefaults details=storedStatus=nil visible=true sessionID=none status=idle energyCount=0
+[2026-12-29T15:27:40Z] INFO    [lifecycle] <APP> coldStartFlagSet active=false context=background-cleanup
+[2026-12-29T15:27:40Z] NOTICE  [keyboard] <KBD> hostReturn hostId=com.apple.mobilesafari outcome=tap-resolved hostPid=55916 arbiterSays=com.apple.mobilesafari@pid55916
+[2026-12-29T15:27:40Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T15:27:40Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=479E23F2 action=markRequested details=sessionID=F0EDB120 status=idle energyCount=0
+[2026-12-29T15:27:41Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+[2026-12-29T15:27:41Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T15:27:41Z] WARNING [dictation] <APP> dictationDeferred reason=no engine running, appState=2
+[2026-12-29T15:27:41Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=944403AB action=statusChanged details=newStatus=requested energyCount=0
+[2026-12-29T15:27:41Z] WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=515 status=requested
+[2026-12-29T15:27:41Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=479E23F2 action=fallbackOpenURL details=sessionID=F0EDB120 status=requested energyCount=0
+[2026-12-29T15:27:41Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=true isEngineDead=false hasBeenActive=false
+[2026-12-29T15:27:41Z] INFO    [lifecycle] <APP> coldStartFlagSet active=true context=first launch
+[2026-12-29T15:27:41Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=479E23F2 action=refreshFromDefaults details=storedStatus=failed visible=true sessionID=F0EDB120 status=requested energyCount=0
+[2026-12-29T15:27:41Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T15:27:41Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
+[2026-12-29T15:27:41Z] ERROR   [dictation] <APP> dictationFailed error=No model downloaded
+[2026-12-29T15:27:41Z] INFO    [dictation] <APP> statusChanged from=idle to=failed source=coordinator
+[2026-12-29T15:27:41Z] NOTICE  [keyboard] <APP> hostReturn hostId=com.apple.mobilesafari outcome=no-scheme-known
+[2026-12-29T15:27:41Z] INFO    [dictation] <KBD> statusChanged from=requested to=failed source=keyboardState
+[2026-12-29T15:27:41Z] INFO    [keyboard] <KBD> dictationMessageSet reason=appError owner=D6C4ED87 visible=true
+[2026-12-29T15:27:42Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=479E23F2 action=registerControllerDisappearance details=controllerID=D6C4ED87 owner=D6C4ED87 ownsVisibility=true wasVisible=true sessionID=none status=failed ene

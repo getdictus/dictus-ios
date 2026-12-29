@@ -1,21 +1,25 @@
-[2026-12-29T14:14:13Z] INFO    [keyboard] <KBD> keyboardMicTapped
-[2026-12-29T14:14:13Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=DF602D05 action=markRequested details=sessionID=407BF6D3 status=failed energyCount=0
-[2026-12-29T14:14:13Z] INFO    [dictation] <KBD> statusChanged from=failed to=requested source=keyboardState
-[2026-12-29T14:14:13Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=A24B76EA action=statusChanged details=newStatus=requested energyCount=0
-[2026-12-29T14:14:13Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=DF602D05 action=requestCancel details=sessionID=407BF6D3 status=requested energyCount=0
-[2026-12-29T14:14:13Z] INFO    [dictation] <KBD> statusChanged from=requested to=idle source=keyboardState
-[2026-12-29T14:14:17Z] INFO    [keyboard] <KBD> keyboardMicTapped
-[2026-12-29T14:14:17Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=DF602D05 action=markRequested details=sessionID=0ECC06E2 status=idle energyCount=0
-[2026-12-29T14:14:17Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
-[2026-12-29T14:14:17Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=8BB64CE8 action=statusChanged details=newStatus=requested energyCount=0
-[2026-12-29T14:14:18Z] WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=519 status=requested
-[2026-12-29T14:14:18Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=DF602D05 action=fallbackOpenURL details=sessionID=0ECC06E2 status=requested energyCount=0
-[2026-12-29T14:14:19Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
-[2026-12-29T14:14:20Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=true isEngineDead=false hasBeenActive=false
-[2026-12-29T14:14:20Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=DF602D05 action=refreshFromDefaults details=storedStatus=failed visible=true sessionID=0ECC06E2 status=requested energyCount=0
-[2026-12-29T14:14:20Z] INFO    [dictation] <KBD> statusChanged from=requested to=failed source=keyboardState
-[2026-12-29T14:14:20Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
-[2026-12-29T14:14:20Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
-[2026-12-29T14:14:20Z] INFO    [keyboard] <KBD> dictationMessageSet reason=appError owner=88EF61F5 visible=true
-[2026-12-29T14:14:20Z] ERROR   [dictation] <APP> dictationFailed error=No model downloaded
-[2026-12-29T14:14:20Z] INFO    [dictation] <APP> statusChanged from=idle to=failed source=coordinator
+[2026-12-29T15:15:13Z] NOTICE  [keyboard] <KBD> hostReturn hostId=com.apple.mobilesafari outcome=tap-resolved hostPid=42277 arbiterSays=com.apple.mobilesafari@pid42277
+[2026-12-29T15:15:13Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T15:15:13Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=20A59CF0 action=markRequested details=sessionID=3C7E5755 status=failed energyCount=0
+[2026-12-29T15:15:13Z] INFO    [dictation] <KBD> statusChanged from=failed to=requested source=keyboardState
+[2026-12-29T15:15:13Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=936C230C action=statusChanged details=newStatus=requested energyCount=0
+[2026-12-29T15:15:14Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=20A59CF0 action=requestCancel details=sessionID=3C7E5755 status=requested energyCount=0
+[2026-12-29T15:15:14Z] INFO    [dictation] <KBD> statusChanged from=requested to=idle source=keyboardState
+[2026-12-29T15:15:18Z] NOTICE  [keyboard] <KBD> hostReturn hostId=com.apple.mobilesafari outcome=tap-resolved hostPid=42277 arbiterSays=com.apple.mobilesafari@pid42277
+[2026-12-29T15:15:18Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T15:15:18Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=20A59CF0 action=markRequested details=sessionID=48D11BE5 status=idle energyCount=0
+[2026-12-29T15:15:18Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+[2026-12-29T15:15:18Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=AB429E7A action=statusChanged details=newStatus=requested energyCount=0
+[2026-12-29T15:15:18Z] WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=517 status=requested
+[2026-12-29T15:15:18Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=20A59CF0 action=fallbackOpenURL details=sessionID=48D11BE5 status=requested energyCount=0
+[2026-12-29T15:15:20Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-29T15:15:21Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=true isEngineDead=false hasBeenActive=false
+[2026-12-29T15:15:21Z] INFO    [lifecycle] <APP> coldStartFlagSet active=true context=first launch
+[2026-12-29T15:15:21Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=20A59CF0 action=refreshFromDefaults details=storedStatus=failed visible=true sessionID=48D11BE5 status=requested energyCount=0
+[2026-12-29T15:15:21Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T15:15:21Z] INFO    [dictation] <KBD> statusChanged from=requested to=failed source=keyboardState
+[2026-12-29T15:15:21Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
+[2026-12-29T15:15:21Z] ERROR   [dictation] <APP> dictationFailed error=No model downloaded
+[2026-12-29T15:15:21Z] INFO    [keyboard] <KBD> dictationMessageSet reason=appError owner=7A7858BD visible=true
+[2026-12-29T15:15:21Z] INFO    [dictation] <APP> statusChanged from=idle to=failed source=coordinator
+[2026-12-29T15:15:21Z] NOTICE  [keyboard] <APP> hostReturn hostId=com.apple.mobilesafari outcome=no-scheme-known

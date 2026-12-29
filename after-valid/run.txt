@@ -1,0 +1,73 @@
+  "GitCommitSHA" => "6be7af471"
+com.pivi.dictus: 55788
+[16:26:54.757] keyboard at 0 531 402 343, mic 357,559; 1 fullAccess lines
+[16:26:55.345] shot 0-keyboard
+[16:26:55.438] === setup: close the trial announcement a fresh install shows once
+[16:27:04.861] shot 1-home
+[16:27:06.168] === H: a valid URL, from a real mic tap, Dictus already running behind Safari
+[16:27:34.439] keyboard back at 0 531 402 343
+[16:27:39.044] try 1, Dictus pid in front: []
+[16:27:40.701] Safari in front, Dictus pid: []
+[16:27:47.577] shot H-valid-open-1
+[16:27:47.699] Dictus pid after the tap: []
+[2026-12-29T15:27:39Z] NOTICE  [keyboard] <KBD> hostReturn hostId=none outcome=arbiter-already atLoad-installed connection-connected
+[2026-12-29T15:27:39Z] NOTICE  [keyboard] <KBD> hostReturn hostId=none outcome=harvest arbiterSays=com.apple.mobilesafari@pid55916
+[2026-12-29T15:27:39Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=479E23F2 action=registerControllerAppearance details=controllerID=D6C4ED87 previousOwner=none ownership=none wasVisible=false sessionID=none status=idle energyCo
+[2026-12-29T15:27:39Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=479E23F2 action=refreshFromDefaults details=storedStatus=nil visible=true sessionID=none status=idle energyCount=0
+[2026-12-29T15:27:40Z] INFO    [lifecycle] <APP> coldStartFlagSet active=false context=background-cleanup
+[2026-12-29T15:27:40Z] NOTICE  [keyboard] <KBD> hostReturn hostId=com.apple.mobilesafari outcome=tap-resolved hostPid=55916 arbiterSays=com.apple.mobilesafari@pid55916
+[2026-12-29T15:27:40Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T15:27:40Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=479E23F2 action=markRequested details=sessionID=F0EDB120 status=idle energyCount=0
+[2026-12-29T15:27:41Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+[2026-12-29T15:27:41Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T15:27:41Z] WARNING [dictation] <APP> dictationDeferred reason=no engine running, appState=2
+[2026-12-29T15:27:41Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=944403AB action=statusChanged details=newStatus=requested energyCount=0
+[2026-12-29T15:27:41Z] WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=515 status=requested
+[2026-12-29T15:27:41Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=479E23F2 action=fallbackOpenURL details=sessionID=F0EDB120 status=requested energyCount=0
+[2026-12-29T15:27:41Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=true isEngineDead=false hasBeenActive=false
+[2026-12-29T15:27:41Z] INFO    [lifecycle] <APP> coldStartFlagSet active=true context=first launch
+[2026-12-29T15:27:41Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=479E23F2 action=refreshFromDefaults details=storedStatus=failed visible=true sessionID=F0EDB120 status=requested energyCount=0
+[2026-12-29T15:27:41Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T15:27:41Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
+[2026-12-29T15:27:41Z] ERROR   [dictation] <APP> dictationFailed error=No model downloaded
+[2026-12-29T15:27:41Z] INFO    [dictation] <APP> statusChanged from=idle to=failed source=coordinator
+[2026-12-29T15:27:41Z] NOTICE  [keyboard] <APP> hostReturn hostId=com.apple.mobilesafari outcome=no-scheme-known
+[2026-12-29T15:27:41Z] INFO    [dictation] <KBD> statusChanged from=requested to=failed source=keyboardState
+[2026-12-29T15:27:41Z] INFO    [keyboard] <KBD> dictationMessageSet reason=appError owner=D6C4ED87 visible=true
+[2026-12-29T15:27:42Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=479E23F2 action=registerControllerDisappearance details=controllerID=D6C4ED87 owner=D6C4ED87 ownsVisibility=true wasVisible=true sessionID=none status=failed ene
+[16:27:49.350] state:  "dictus.coldStartActive" = 0; "dictus.dictationStatus" = failed; "dictus.keyboardRequestID" = F0EDB120;  DictusApp running: yes
+[16:27:49.463] === how long Dictus lives behind Safari
+[16:27:56.513] []
+[16:27:57.681] []
+[16:27:58.835] []
+[16:27:59.998] []
+[16:28:01.150] []
+[16:28:02.303] []
+[16:28:03.441] []
+[16:28:04.592] []
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend PreventTaskThrottleDown )>,
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend PreventTaskThrottleDown )>,
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend PreventTaskThrottleDown )>,
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend PreventTaskThrottleDown )>,
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( AllowIdleSleep PreventTaskSuspend PreventTaskThrottleDown )>,
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend PreventTaskThrottleDown )>,
+<SBTransitionSwitcherModifierEvent: 0x7062b04700; type: MainTransition; transitionID: B4E6C966-6144-4E3F-BFF1-ACA0033C016E; phase: Complete; animated: YES; fromAppLayout: <SBAppLayout: 0x705e729080; primary: com.pivi.dictus:default; environment: main>; toAppLayout: <SBAppLayout: 0x704c02ce80; primary: com.apple.mobilesafari:2813551D59BE; environment: main>; pendingTermination: {(
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableLPRunReason-Resume" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableRole-NonUI" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableJetsamPriority-ForegroundSupport" sourceEnvironment:"(null)">
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend )>,
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend PreventTaskThrottleDown )>,
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend PreventTaskThrottleDown )>,
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend PreventTaskThrottleDown )>,
+2026-12-29 16:27:56.267 Df SpringBoard[55219:176d44] [com.apple.SplashBoard:FileManifest] [com.pivi.dictus] deleting old suspend snapshots using predicate: <XBApplicationSnapshotPredicate: 0x7062b62700> {
+    name = SBSuspendSnapshot;
+2026-12-29 16:27:56.398 Df SpringBoard[55219:176d43] [com.apple.SplashBoard:FileManifest] [com.pivi.dictus] deleting old suspend snapshots using predicate: <XBApplicationSnapshotPredicate: 0x7062b606f0> {
+    name = SBSuspendSnapshot;
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend PreventTaskThrottleDown )>,
+2026-12-29 16:27:56.629 Df runningboardd[55222:171f1e] [com.apple.runningboard:process] [app<com.pivi.dictus((null))>:58789] Ignoring suspend because this process is simulated and has background audio capabilities
+2026-12-29 16:27:56.629 Df runningboardd[55222:176153] [com.apple.runningboard:monitor] Calculated state for app<com.pivi.dictus((null))>: running-suspended (role: None) (endowments: (null))
+2026-12-29 16:27:56.630 Df SpringBoard[55219:176d44] [com.apple.runningboard:monitor] Received state update for 58789 (app<com.pivi.dictus((null))>, running-suspended-NotVisible
+2026-12-29 16:27:56.630 Df SpringBoard[55219:174cd6] [com.apple.FrontBoard:Process] [app<com.pivi.dictus>:58789] Setting process task state to: Suspended
+2026-12-29 16:27:56.630 Df SpringBoard[55219:171d7b] [com.apple.SpringBoard:Common] Application process state changed for com.pivi.dictus: <SBApplicationProcessState: 0x704bdff980; pid: 58789; taskState: Suspended; visibility: Background>
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend PreventTaskThrottleDown )>,
+shutdown 16:28:09

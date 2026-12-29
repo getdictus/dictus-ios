@@ -18,7 +18,7 @@ while time.time()<end:
 print('tap never seen'); sys.exit(1)
 PY
 }
-new_log() { tail -c +$1 $LOG_FILE | grep -E "keyboardMicTapped|markRequested|coldStartDarwinFallback|fallbackOpenURL|statusChanged|KeyboardState.*init|dictationStarted|dictationDeferred|registerController(App|Dis)|refreshFromDefaults|watchdogReset|dictationStateReconciled|dictationMessageSet|appLaunched|coldStartURLReceived|dictationFailed|requestCancel" | cut -c1-260; }
+new_log() { tail -c +$1 $LOG_FILE | grep -E "keyboardMicTapped|markRequested|coldStartDarwinFallback|fallbackOpenURL|statusChanged|KeyboardState.*init|dictationStarted|dictationDeferred|registerController(App|Dis)|refreshFromDefaults|watchdogReset|dictationStateReconciled|dictationMessageSet|appLaunched|coldStartURLReceived|coldStartFlagSet|hostReturn|dictationFailed|requestCancel" | cut -c1-260; }
 
 running() { xcrun simctl spawn $UDID launchctl list | grep -q "UIKitApplication:$APP_ID\[" && echo yes || echo no; }
 quit_app() { xcrun simctl terminate $UDID $APP_ID 2>/dev/null; sleep 1; }
@@ -45,3 +45,24 @@ sleep 1.7; shot C-after-cancel; say "after cancel: $(state) DictusApp running: $
 say "=== D: mic tap, keyboard suspended before 500 ms, resumed ${WAITS}s later"
 quit_app; back; mark; tap_then stop; sleep $WAITS; say "before resuming: $(state) DictusApp running: $(running)"
 kill -CONT ${KP%% *}; say "resumed"; sleep 2; shot D-resumed; sleep 5; shot D-later; end D
+
+open_url() { # iOS asks « Ouvrir dans Dictus ? » for a URL sent from outside
+  xcrun simctl openurl $UDID "$1"; local f=$(wait_for label Ouvrir 4) x y w h
+  [ -n "$f" ] && { read -r x y w h <<<"$f"; axe tap -x $(center $x $w) -y $(center $y $h) --tap-style physical --udid $UDID >/dev/null; say "opened"; }; }
+
+say "=== E: the keyboard's URL refused (the request D left, over 30 s old), Dictus closed, then Dictus already running behind Safari"
+quit_app; mark; say "before the URL: $(state)"
+open_url "dictus://dictate?source=keyboard"; sleep 5; shot E-refused-closed; say "$(state)"
+xcrun simctl launch $UDID com.apple.mobilesafari >/dev/null; sleep 3; say "Safari in front, DictusApp running: $(running)"
+open_url "dictus://dictate?source=keyboard"; sleep 5; shot E-refused-open; end E
+
+say "=== F: the widget's URL with the same old request stored"
+quit_app; mark; open_url "dictus://dictate"; sleep 4; shot F-widget; end F
+
+say "=== G: a valid URL, from a real mic tap, Dictus closed (filmed)"
+quit_app; back; mark
+xcrun simctl io $UDID recordVideo --codec=h264 --force $P/G-valid-closed.mp4 >/dev/null 2>&1 & VP=$!
+sleep 2; micmic; sleep 6; shot G-valid-closed; kill -INT $VP; wait $VP; end G
+
+say "=== H: a valid URL, from a real mic tap, Dictus already running behind Safari"
+back; mark; say "DictusApp running before the tap: $(running)"; micmic; sleep 6; shot H-valid-open; end H

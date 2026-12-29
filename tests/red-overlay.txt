@@ -1,0 +1,31 @@
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testACancelledRequestIsNotTakenUpAgainByTheKeyboard]' passed (0.665 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAColdStartStillRunsAndTheKeyboardKeepsWaiting]' passed (0.423 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAFailedColdStartIsStillReportedAfterFifteenSeconds]' passed (2.059 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAKeyboardBackBeforeTheDeadlineShowsTheWaitingScreenAgain]' passed (0.028 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAKeyboardReopenedAnHourLaterShowsTheKeys]' passed (0.025 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testANewTapRightAfterACancelStarts]' passed (0.031 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testANotificationDeliveredLongAfterTheTapStartsNothing]' passed (0.024 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAPreparationURLIsAcceptedWhateverTheRequest]' passed (0.022 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARecordingURLDeliveredAfterTheCancelIsRefused]' passed (0.024 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARecordingURLDeliveredInTimeIsAccepted]' passed (0.022 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARecordingURLDeliveredThirtySecondsLateIsRefused]' passed (0.022 seconds).
+DictusAppTests/ExpiredMicRequestTests.swift:392: error: -[DictusAppTests.ExpiredMicRequestTests testARefusedRecordingURLOpensDictusOnItsTabs] : XCTAssertTrue failed - « Dictée en cours » for a request that is too old
+DictusAppTests/ExpiredMicRequestTests.swift:382: error: -[DictusAppTests.ExpiredMicRequestTests testARefusedRecordingURLOpensDictusOnItsTabs] : XCTAssertTrue failed - cancelled
+DictusAppTests/ExpiredMicRequestTests.swift:392: error: -[DictusAppTests.ExpiredMicRequestTests testARefusedRecordingURLOpensDictusOnItsTabs] : XCTAssertTrue failed - « Dictée en cours » for a request that is cancelled
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARefusedRecordingURLOpensDictusOnItsTabs]' failed (2.887 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARefusedRequestStaysRefusedAndTheNextTapStarts]' passed (0.029 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testASlowColdStartStillRuns]' passed (0.376 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAStartWhoseRequestIsOverIsDroppedAndGivesTheAudioSessionBack]' passed (0.402 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testRefusingARequestLeavesTheAppGroupAlone]' passed (0.016 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testTheWatchdogJoinsADictationThatStartedMeanwhile]' passed (1.061 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testTheWatchdogLeavesACancelledRequestInSilence]' passed (2.046 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testTheWatchdogLeavesARequestThatIsTooOldInSilence]' passed (2.074 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testTheWatchdogStillEndsARequestWithNoSharedStatus]' passed (1.018 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testTheWidgetStillStartsWithAnOldRequestStored]' passed (0.070 seconds).
+Test Suite 'ExpiredMicRequestTests' failed at 2026-12-29 16:01:29.609.
+	 Executed 21 tests, with 3 failures (0 unexpected) in 13.324 (13.349) seconds
+Test Suite 'DictusAppTests.xctest' failed at 2026-12-29 16:01:29.609.
+	 Executed 21 tests, with 3 failures (0 unexpected) in 13.324 (13.350) seconds
+Test Suite 'Selected tests' failed at 2026-12-29 16:01:29.609.
+	 Executed 21 tests, with 3 failures (0 unexpected) in 13.324 (13.352) seconds
+** TEST EXECUTE FAILED **

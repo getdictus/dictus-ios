@@ -22,7 +22,7 @@ sqlite3 $DB "INSERT OR REPLACE INTO access(service,client,client_type,auth_value
 xcrun simctl spawn $UDID launchctl kill TERM user/foreground/com.apple.tccd
 kbd() { pgrep -f "Devices/$UDID/.*DictusKeyboard.appex/DictusKeyboard"; }
 safari() { pgrep -f "MobileSafari.app/MobileSafari" | while read p; do ps -E -p $p -o command= | grep -q "$UDID" && echo $p; done; }
-state() { xcrun simctl spawn $UDID defaults read $PL 2>/dev/null | grep -E "dictationStatus|keyboardRequestID|cancelledRequestID" | tr -s ' \n' ' '; }
+state() { xcrun simctl spawn $UDID defaults read $PL 2>/dev/null | grep -E "dictationStatus|keyboardRequestID|cancelledRequestID|coldStartActive" | tr -s ' \n' ' '; }
 focus() { # open Safari's address field; the last keyboard used comes back
   xcrun simctl launch $UDID com.apple.mobilesafari >/dev/null; sleep 2
   local f=$(wait_for id TabBarItemTitle 15); [ -n "$f" ] || f=$(wait_for id URL 5); read -r x y w h <<<"$f"
@@ -37,4 +37,4 @@ read -r x y w h <<<"$f"; axe tap -x $(center $x $w) -y $(center $y $h) --tap-sty
 f=$(stable_frame id inputView) || { shot no-kbd; exit 1; }
 read -r X Y WW H <<<"$f"; MX=$(python3 -c "print(round($X+$WW-45))"); MY=$(python3 -c "print(round($Y+28))")
 say "keyboard at $f, mic $MX,$MY; $(grep -c 'fullAccess=true' $LOG_FILE) fullAccess lines"; shot 0-keyboard
-source $S/cases.sh
+source ${CASES:-$S/cases.sh}

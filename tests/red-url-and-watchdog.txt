@@ -1,0 +1,62 @@
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testACancelledRequestIsNotTakenUpAgainByTheKeyboard]' passed (0.648 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAColdStartStillRunsAndTheKeyboardKeepsWaiting]' passed (0.267 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAFailedColdStartIsStillReportedAfterFifteenSeconds]' passed (2.093 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAKeyboardBackBeforeTheDeadlineShowsTheWaitingScreenAgain]' passed (0.041 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAKeyboardReopenedAnHourLaterShowsTheKeys]' passed (0.042 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testANewTapRightAfterACancelStarts]' passed (0.046 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testANotificationDeliveredLongAfterTheTapStartsNothing]' passed (0.070 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAPreparationURLIsAcceptedWhateverTheRequest]' passed (0.036 seconds).
+DictusAppTests/ExpiredMicRequestTests.swift:374: error: -[DictusAppTests.ExpiredMicRequestTests testARecordingURLDeliveredAfterTheCancelIsRefused] : XCTAssertTrue failed
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARecordingURLDeliveredAfterTheCancelIsRefused]' failed (1.705 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARecordingURLDeliveredInTimeIsAccepted]' passed (0.040 seconds).
+DictusAppTests/ExpiredMicRequestTests.swift:367: error: -[DictusAppTests.ExpiredMicRequestTests testARecordingURLDeliveredThirtySecondsLateIsRefused] : XCTAssertTrue failed
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARecordingURLDeliveredThirtySecondsLateIsRefused]' failed (0.036 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testARefusedRequestStaysRefusedAndTheNextTapStarts]' passed (0.080 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testASlowColdStartStillRuns]' passed (0.330 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testAStartWhoseRequestIsOverIsDroppedAndGivesTheAudioSessionBack]' passed (0.369 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testRefusingARequestLeavesTheAppGroupAlone]' passed (0.051 seconds).
+DictusAppTests/ExpiredMicRequestTests.swift:220: error: -[DictusAppTests.ExpiredMicRequestTests testTheWatchdogJoinsADictationThatStartedMeanwhile] : XCTAssertEqual failed: ("idle") is not equal to ("recording")
+DictusAppTests/ExpiredMicRequestTests.swift:221: error: -[DictusAppTests.ExpiredMicRequestTests testTheWatchdogJoinsADictationThatStartedMeanwhile] : XCTAssertNil failed: "Recording interrupted. Please try again."
+DictusAppTests/ExpiredMicRequestTests.swift:222: error: -[DictusAppTests.ExpiredMicRequestTests testTheWatchdogJoinsADictationThatStartedMeanwhile] : XCTAssertEqual failed: ("Optional("idle")") is not equal to ("Optional("recording")")
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testTheWatchdogJoinsADictationThatStartedMeanwhile]' failed (4.121 seconds).
+DictusAppTests/ExpiredMicRequestTests.swift:191: error: -[DictusAppTests.ExpiredMicRequestTests testTheWatchdogLeavesACancelledRequestInSilence] : XCTAssertNil failed: "Recording interrupted. Please try again." - heartbeat: nil
+DictusAppTests/ExpiredMicRequestTests.swift:192: error: -[DictusAppTests.ExpiredMicRequestTests testTheWatchdogLeavesACancelledRequestInSilence] : XCTAssertEqual failed: ("Optional("idle")") is not equal to ("Optional("requested")") - the App Group is left alone, heartbeat: nil
+DictusAppTests/ExpiredMicRequestTests.swift:191: error: -[DictusAppTests.ExpiredMicRequestTests testTheWatchdogLeavesACancelledRequestInSilence] : XCTAssertNil failed: "Recording interrupted. Please try again." - heartbeat: Optional(120.0)
+DictusAppTests/ExpiredMicRequestTests.swift:192: error: -[DictusAppTests.ExpiredMicRequestTests testTheWatchdogLeavesACancelledRequestInSilence] : XCTAssertEqual failed: ("Optional("idle")") is not equal to ("Optional("requested")") - the App Group is left alone, heartbeat: Optional(120.0)
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testTheWatchdogLeavesACancelledRequestInSilence]' failed (2.102 seconds).
+DictusAppTests/ExpiredMicRequestTests.swift:191: error: -[DictusAppTests.ExpiredMicRequestTests testTheWatchdogLeavesARequestThatIsTooOldInSilence] : XCTAssertNil failed: "Recording interrupted. Please try again." - heartbeat: nil
+DictusAppTests/ExpiredMicRequestTests.swift:192: error: -[DictusAppTests.ExpiredMicRequestTests testTheWatchdogLeavesARequestThatIsTooOldInSilence] : XCTAssertEqual failed: ("Optional("idle")") is not equal to ("Optional("requested")") - the App Group is left alone, heartbeat: nil
+DictusAppTests/ExpiredMicRequestTests.swift:191: error: -[DictusAppTests.ExpiredMicRequestTests testTheWatchdogLeavesARequestThatIsTooOldInSilence] : XCTAssertNil failed: "Recording interrupted. Please try again." - heartbeat: Optional(120.0)
+DictusAppTests/ExpiredMicRequestTests.swift:192: error: -[DictusAppTests.ExpiredMicRequestTests testTheWatchdogLeavesARequestThatIsTooOldInSilence] : XCTAssertEqual failed: ("Optional("idle")") is not equal to ("Optional("requested")") - the App Group is left alone, heartbeat: Optional(120.0)
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testTheWatchdogLeavesARequestThatIsTooOldInSilence]' failed (2.117 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testTheWatchdogStillEndsARequestWithNoSharedStatus]' passed (1.056 seconds).
+Test Case '-[DictusAppTests.ExpiredMicRequestTests testTheWidgetStillStartsWithAnOldRequestStored]' passed (1.038 seconds).
+Test Suite 'ExpiredMicRequestTests' failed at 2026-12-29 15:46:49.720.
+	 Executed 20 tests, with 13 failures (0 unexpected) in 16.288 (16.297) seconds
+Test Case '-[DictusAppTests.KeyboardPreparationLoadTests testADownloadThatFailsBehindTheScreenSaysWhyAndCanBeClosed]' passed (3.433 seconds).
+Test Case '-[DictusAppTests.KeyboardPreparationLoadTests testAFailedLoadSaysWhyAndCanBeClosed]' passed (2.999 seconds).
+Test Case '-[DictusAppTests.KeyboardPreparationLoadTests testAFailureDuringTheReadyStateStaysUntilALaterSuccess]' passed (4.913 seconds).
+Test Case '-[DictusAppTests.KeyboardPreparationLoadTests testALaunchLoadThatFailsIsStillAFailure]' passed (0.614 seconds).
+Test Case '-[DictusAppTests.KeyboardPreparationLoadTests testAModelAlreadyInErrorSaysWhyAndCanBeClosed]' passed (2.912 seconds).
+Test Case '-[DictusAppTests.KeyboardPreparationLoadTests testAnAudioFailureAfterTheForegroundLoadLeavesTheModelReady]' passed (0.805 seconds).
+Test Case '-[DictusAppTests.KeyboardPreparationLoadTests testAnAudioFailureAfterTheLaunchDeadlineLeavesTheModelReady]' passed (0.629 seconds).
+Test Case '-[DictusAppTests.KeyboardPreparationLoadTests testAnAudioFailureAtLaunchLeavesTheModelReady]' passed (2.299 seconds).
+Test Case '-[DictusAppTests.KeyboardPreparationLoadTests testAnAudioFailureDuringTheKeyboardsLoadLeavesItRunning]' passed (1.228 seconds).
+Test Case '-[DictusAppTests.KeyboardPreparationLoadTests testAnAudioFailureLeavesALoadedModelReady]' passed (0.590 seconds).
+Test Case '-[DictusAppTests.KeyboardPreparationLoadTests testTheKeyboardNotificationStartsOneLoad]' passed (1.240 seconds).
+Test Case '-[DictusAppTests.KeyboardPreparationLoadTests testThePrepareURLReachesBothEntriesAndStartsOneLoad]' passed (1.137 seconds).
+Test Suite 'KeyboardPreparationLoadTests' passed at 2026-12-29 15:47:12.528.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 22.800 (22.807) seconds
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testACancelledParkedStartIsStillDropped]' passed (0.618 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testANewerTapWrittenBeforeTheActivationGetsTheOneDictation]' passed (0.434 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testANotificationWithNoStartWaitingStillBeginsASession]' passed (0.032 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testAParkedStartTheKeyboardStoppedWaitingForIsStillDropped]' passed (0.425 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testTheFirstTapAfterTheIdleReleaseRecords]' passed (0.219 seconds).
+Test Case '-[DictusAppTests.ParkedStartAfterIdleReleaseTests testTheLateNotificationDoesNotAbandonAStartWaitingForItsMicrophone]' passed (0.318 seconds).
+Test Suite 'ParkedStartAfterIdleReleaseTests' passed at 2026-12-29 15:47:17.925.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 5.394 (5.397) seconds
+Test Suite 'DictusAppTests.xctest' failed at 2026-12-29 15:47:17.926.
+	 Executed 39 tests, with 13 failures (0 unexpected) in 44.482 (44.502) seconds
+Test Suite 'Selected tests' failed at 2026-12-29 15:47:17.926.
+	 Executed 39 tests, with 13 failures (0 unexpected) in 44.482 (44.503) seconds
+** TEST EXECUTE FAILED **

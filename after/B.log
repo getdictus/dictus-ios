@@ -1,15 +1,18 @@
-[2026-12-29T14:13:32Z] INFO    [keyboard] <KBD> keyboardMicTapped
-[2026-12-29T14:13:32Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=DF602D05 action=markRequested details=sessionID=B0276DE1 status=idle energyCount=0
-[2026-12-29T14:13:33Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
-[2026-12-29T14:13:33Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=6D7178D8 action=statusChanged details=newStatus=requested energyCount=0
-[2026-12-29T14:13:33Z] WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=503 status=requested
-[2026-12-29T14:13:33Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=DF602D05 action=fallbackOpenURL details=sessionID=B0276DE1 status=requested energyCount=0
-[2026-12-29T14:13:35Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
-[2026-12-29T14:13:37Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=true isEngineDead=false hasBeenActive=false
-[2026-12-29T14:13:37Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
-[2026-12-29T14:13:37Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
-[2026-12-29T14:13:37Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=DF602D05 action=refreshFromDefaults details=storedStatus=failed visible=true sessionID=B0276DE1 status=requested energyCount=0
-[2026-12-29T14:13:37Z] ERROR   [dictation] <APP> dictationFailed error=No model downloaded
-[2026-12-29T14:13:37Z] INFO    [dictation] <KBD> statusChanged from=requested to=failed source=keyboardState
-[2026-12-29T14:13:37Z] INFO    [dictation] <APP> statusChanged from=idle to=failed source=coordinator
-[2026-12-29T14:13:37Z] INFO    [keyboard] <KBD> dictationMessageSet reason=appError owner=61598C76 visible=true
+[2026-12-29T15:14:33Z] NOTICE  [keyboard] <KBD> hostReturn hostId=com.apple.mobilesafari outcome=tap-resolved hostPid=42277 arbiterSays=com.apple.mobilesafari@pid42277
+[2026-12-29T15:14:33Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T15:14:33Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=20A59CF0 action=markRequested details=sessionID=E2608059 status=idle energyCount=0
+[2026-12-29T15:14:33Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+[2026-12-29T15:14:33Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=AAF92FE6 action=statusChanged details=newStatus=requested energyCount=0
+[2026-12-29T15:14:34Z] WARNING [lifecycle] <KBD> coldStartDarwinFallback elapsedMs=520 status=requested
+[2026-12-29T15:14:34Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=20A59CF0 action=fallbackOpenURL details=sessionID=E2608059 status=requested energyCount=0
+[2026-12-29T15:14:35Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-29T15:14:37Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=true isEngineDead=false hasBeenActive=false
+[2026-12-29T15:14:37Z] INFO    [lifecycle] <APP> coldStartFlagSet active=true context=first launch
+[2026-12-29T15:14:37Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T15:14:37Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
+[2026-12-29T15:14:37Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=20A59CF0 action=refreshFromDefaults details=storedStatus=failed visible=true sessionID=E2608059 status=requested energyCount=0
+[2026-12-29T15:14:37Z] ERROR   [dictation] <APP> dictationFailed error=No model downloaded
+[2026-12-29T15:14:37Z] INFO    [dictation] <KBD> statusChanged from=requested to=failed source=keyboardState
+[2026-12-29T15:14:37Z] INFO    [dictation] <APP> statusChanged from=idle to=failed source=coordinator
+[2026-12-29T15:14:37Z] NOTICE  [keyboard] <APP> hostReturn hostId=com.apple.mobilesafari outcome=no-scheme-known
+[2026-12-29T15:14:37Z] INFO    [keyboard] <KBD> dictationMessageSet reason=appError owner=222D0739 visible=true

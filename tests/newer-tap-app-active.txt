@@ -1,0 +1,21 @@
+Throwaway test, not in the PR: B's notification with the app active, microphone refused on this simulator.
+TEMP1393 generations 16 -> 17
+TEMP1393 [2026-12-29T14:47:14Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+TEMP1393 [2026-12-29T14:47:14Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
+TEMP1393 [2026-12-29T14:47:14Z] INFO    [audio] <APP> audioSessionConfigured category=playAndRecord purpose=dictation microphone=automatic requestedInput=none route=MicrophoneBuiltIn
+TEMP1393 [2026-12-29T14:47:14Z] INFO    [audio] <APP> audioHapticsAllowance context=configureAudioSession allowed=true
+TEMP1393 [2026-12-29T14:47:14Z] WARNING [dictation] <APP> dictationDeferred reason=cold start deferred to didBecomeActive, appState=1
+TEMP1393 [2026-12-29T14:47:14Z] INFO    [lifecycle] <APP> coldStartRetry keyboardStatus=requested
+TEMP1393 [2026-12-29T14:47:14Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+TEMP1393 [2026-12-29T14:47:14Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=0 engineRunning=false
+TEMP1393 [2026-12-29T14:47:14Z] INFO    [audio] <APP> audioSessionConfigured category=playAndRecord purpose=dictation microphone=automatic requestedInput=none route=MicrophoneBuiltIn
+TEMP1393 [2026-12-29T14:47:14Z] INFO    [audio] <APP> audioHapticsAllowance context=configureAudioSession allowed=true
+TEMP1393 [2026-12-29T14:47:14Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+TEMP1393 [2026-12-29T14:47:14Z] INFO    [dictation] <APP> dictationStarted fromURL=false appState=0 engineRunning=false
+TEMP1393 [2026-12-29T14:47:14Z] INFO    [audio] <APP> audioSessionConfigured category=playAndRecord purpose=dictation microphone=automatic requestedInput=none route=MicrophoneBuiltIn
+TEMP1393 [2026-12-29T14:47:14Z] INFO    [audio] <APP> audioHapticsAllowance context=configureAudioSession allowed=true
+TEMP1393 [2026-12-29T14:47:14Z] ERROR   [dictation] <APP> dictationFailed error=Cold start engine load: microphone permission denied
+TEMP1393 [2026-12-29T14:47:14Z] WARNING [dictation] <APP> dictationDeferred reason=abandoned session dropped cold start failure (gen 16 != 17)
+TEMP1393 [2026-12-29T14:47:14Z] ERROR   [dictation] <APP> dictationFailed error=Cold start engine load: microphone permission denied
+TEMP1393 [2026-12-29T14:47:14Z] INFO    [dictation] <APP> statusChanged from=idle to=failed source=coordinator
+TEMP1393 status failed

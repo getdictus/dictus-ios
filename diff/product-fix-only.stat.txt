@@ -1,6 +1,0 @@
- DictusApp/ColdStartResolution.swift                     |  4 +++-
- DictusApp/DictationCoordinator+KeyboardSignals.swift    |  5 +++++
- .../Sources/DictusCore/KeyboardDictationRequest.swift   | 17 ++++++++++++++++-
- DictusCore/Sources/DictusCore/SharedKeys.swift          |  3 +++
- DictusKeyboard/KeyboardState.swift                      |  9 ++++++++-
- 5 files changed, 35 insertions(+), 3 deletions(-)

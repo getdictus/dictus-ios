@@ -1,0 +1,10 @@
+[2026-12-29T15:16:55Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-29T15:16:56Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=20A59CF0 action=registerControllerDisappearance details=controllerID=127E606F owner=127E606F ownsVisibility=true wasVisible=true sessionID=none status=idle energ
+[2026-12-29T15:16:56Z] WARNING [dictation] <APP> dictationDeferred reason=keyboard request is over, dictate URL refused
+[2026-12-29T15:17:00Z] NOTICE  [keyboard] <KBD> hostReturn hostId=none outcome=arbiter-already atLoad-installed connection-connected
+[2026-12-29T15:17:00Z] NOTICE  [keyboard] <KBD> hostReturn hostId=none outcome=harvest arbiterSays=com.apple.mobilesafari@pid42277
+[2026-12-29T15:17:00Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=20A59CF0 action=registerControllerAppearance details=controllerID=F30988A0 previousOwner=none ownership=none wasVisible=false sessionID=none status=idle energyCo
+[2026-12-29T15:17:00Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=20A59CF0 action=refreshFromDefaults details=storedStatus=requested visible=true sessionID=none status=idle energyCount=0
+[2026-12-29T15:17:01Z] INFO    [lifecycle] <APP> coldStartFlagSet active=false context=background-cleanup
+[2026-12-29T15:17:04Z] WARNING [dictation] <APP> dictationDeferred reason=keyboard request is over, dictate URL refused
+[2026-12-29T15:17:05Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=20A59CF0 action=registerControllerDisappearance details=controllerID=F30988A0 owner=F30988A0 ownsVisibility=true wasVisible=true sessionID=none status=idle energ

@@ -1,0 +1,4 @@
+[2026-12-29T15:23:07Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-29T15:23:09Z] WARNING [dictation] <APP> dictationDeferred reason=keyboard request is over, dictate URL refused
+[2026-12-29T15:23:15Z] INFO    [lifecycle] <APP> coldStartFlagSet active=false context=background-cleanup
+[2026-12-29T15:23:16Z] WARNING [dictation] <APP> dictationDeferred reason=keyboard request is over, dictate URL refused

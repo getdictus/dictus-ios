@@ -1,0 +1,6 @@
+[2026-12-29T15:17:20Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-29T15:17:21Z] INFO    [lifecycle] <APP> coldStartURLReceived isColdStart=false isEngineDead=false hasBeenActive=false
+[2026-12-29T15:17:21Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T15:17:21Z] INFO    [dictation] <APP> dictationStarted fromURL=true appState=1 engineRunning=false
+[2026-12-29T15:17:21Z] ERROR   [dictation] <APP> dictationFailed error=No model downloaded
+[2026-12-29T15:17:21Z] INFO    [dictation] <APP> statusChanged from=idle to=failed source=coordinator
