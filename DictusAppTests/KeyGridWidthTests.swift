@@ -1549,22 +1549,39 @@ extension KeyGridWidthTests {
         }
     }
 
-    /// After a held return, the next letter's preview has its usual size.
+    /// After a held return, lifted, the next letter's preview has its usual size.
     func testAHeldReturnLeavesTheNextPreviewItsSizeOnAnIPhone() throws {
-        func previewSize(on press: Press) throws -> CGSize {
-            let finger = FixedTouch(at: try middle(of: path(of: "t", in: .floating), in: press.keys))
-            land(finger, on: press.keyboard)
-            press.keyboard.layoutIfNeeded()
-            let preview = try XCTUnwrap(press.keyboard.overlays.values.first, "no preview, so this test proves nothing")
-            return try XCTUnwrap(preview.overlayContentView.subviews.first).bounds.size
-        }
-        func afterReturn(held: Bool) throws -> CGSize {
-            let press = try pressOnReturn(in: .floating, model: "iPhone18,3")
-            if held { press.keyboard.touchesFoundLongpress(FixedHold(at: press.finger.point)) }
-            press.keyboard.touchesEnded([press.finger], with: nil)
-            return try previewSize(on: press)
-        }
-        XCTAssertEqual(try afterReturn(held: true), try afterReturn(held: false))
+        let tapped = try pressOnReturn(in: .floating, model: "iPhone18,3")
+        tapped.keyboard.touchesEnded([tapped.finger], with: nil)
+        let held = try pressOnReturn(in: .floating, model: "iPhone18,3")
+        held.keyboard.touchesFoundLongpress(FixedHold(at: held.finger.point))
+        held.keyboard.touchesEnded([held.finger], with: nil)
+        XCTAssertEqual(try nextPreviewSize(on: held), try nextPreviewSize(on: tapped))
+    }
+
+    /// UIKit takes a held return away, with the width and the rows unchanged (#1435): no return is
+    /// typed, and the next letter's preview has its usual size.
+    func testACancelledHeldReturnTypesNothingAndLeavesTheNextPreviewItsSizeOnAnIPhone() throws {
+        let tapped = try pressOnReturn(in: .floating, model: "iPhone18,3")
+        tapped.keyboard.touchesEnded([tapped.finger], with: nil)
+        let held = try pressOnReturn(in: .floating, model: "iPhone18,3")
+        held.keyboard.touchesFoundLongpress(FixedHold(at: held.finger.point))
+        held.keyboard.touchesCancelled([held.finger], with: nil)
+        XCTAssertEqual(held.typed.letters, [])
+        XCTAssertEqual(try nextPreviewSize(on: held), try nextPreviewSize(on: tapped))
+        XCTAssertEqual(held.typed.letters, ["t"], "the next key types, and still no return")
+    }
+
+    /// The size of the preview of « t », pressed next on the iPhone's rows, then lifted.
+    private func nextPreviewSize(on press: Press) throws -> CGSize {
+        let finger = FixedTouch(at: try middle(of: path(of: "t", in: .floating), in: press.keys))
+        land(finger, on: press.keyboard)
+        press.keyboard.layoutIfNeeded()
+        let preview = try XCTUnwrap(
+            press.keyboard.overlays[.input(key: "t", alternate: nil)], "no preview, so this test proves nothing")
+        let size = try XCTUnwrap(preview.overlayContentView.subviews.first).bounds.size
+        press.keyboard.touchesEnded([finger], with: nil)
+        return size
     }
 
     /// A finger down on return, which ends row 2 docked and takes delete's place floating.
