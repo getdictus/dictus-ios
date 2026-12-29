@@ -1,0 +1,25 @@
+#!/bin/bash
+# Run under heavy.sh. Two real processes: the race, a process killed mid-write, the format round trip.
+W=…
+OLD=$W/tmp-1293-red/DictusCore; PREV=$W/tmp-1293-prev/DictusCore; NEW=$W/fix-1293-dictionary-two-852bd2913302ce62/DictusCore
+BASE=$(mktemp -d /private/tmp/dictus-1293-probe.XXXXXX)
+for s in OLD PREV NEW; do cp … ${!s}/Tests/DictusCoreTests/TwoProcessProbe.swift
+  (cd ${!s} && swift build --build-tests >$BASE/build-$s.log 2>&1; echo "build $s $?"; grep "error:" $BASE/build-$s.log); done
+role() { # package role dir
+  PROBE_ROLE=$2 PROBE_DIR=$3 xcrun xctest -XCTest DictusCoreTests.TwoProcessProbe/testRole "$1/.build/debug/DictusCoreTests.xctest" 2>&1 | grep -E "PROBE|error:|Executed 0"; }
+for side in OLD NEW; do for run in 1 2 3; do
+  d=$BASE/$side$run; mkdir $d; echo "== $side run $run"
+  role ${!side} seed $d; role ${!side} keyboard $d & role ${!side} app $d; wait
+done; done
+for side in PREV NEW; do for op in forget learn; do n=3; [ $op = learn ] && n=4; for ((k=1;k<=n;k++)); do
+  d=$BASE/$side-$op$k; mkdir $d; export PROBE_OP=$op PROBE_KILL=$k
+  role ${!side} seed $d; role ${!side} victim $d & role ${!side} survivor $d > $d/out &
+  for i in $(seq 1 400); do [ -s $d/pid ] && break; sleep 0.05; done
+  p=$(cat $d/pid); ps -o command= -p $p | grep -q TwoProcessProbe && kill -9 $p && echo "== $side $op: kill -9 after write $k"
+  sleep 0.2; touch $d/killed; wait; cat $d/out
+done; done; done
+echo "== OLD writes, NEW reads"; mkdir $BASE/f1 $BASE/f2
+role $OLD clear $BASE/f1; role $OLD write $BASE/f1; echo "--"; role $NEW read $BASE/f1
+echo "== NEW writes, OLD reads"
+role $NEW clear $BASE/f2; role $NEW write $BASE/f2; echo "--"; role $OLD read $BASE/f2
+role $NEW clear $BASE/f2; echo "temp $BASE"

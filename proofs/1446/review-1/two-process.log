@@ -1,0 +1,70 @@
+build OLD 0
+build PREV 0
+build NEW 0
+== OLD run 1
+PROBE after keyboard typed: maeche BACK, grokbot uses 2
+PROBE race: 162/200 deleted words back, 3/200 learned words lost
+== OLD run 2
+PROBE after keyboard typed: maeche BACK, grokbot uses 2
+PROBE race: 161/200 deleted words back, 0/200 learned words lost
+== OLD run 3
+PROBE after keyboard typed: maeche BACK, grokbot uses 2
+PROBE race: 164/200 deleted words back, 0/200 learned words lost
+== NEW run 1
+PROBE after keyboard typed: maeche gone, grokbot uses 2
+PROBE race: 0/200 deleted words back, 0/200 learned words lost
+== NEW run 2
+PROBE after keyboard typed: maeche gone, grokbot uses 2
+PROBE race: 0/200 deleted words back, 0/200 learned words lost
+== NEW run 3
+PROBE after keyboard typed: maeche gone, grokbot uses 2
+PROBE race: 0/200 deleted words back, 0/200 learned words lost
+== PREV forget: kill -9 after write 1
+PROBE deleted word BACK; others lost 0/202; grokbot uses 3; one date per word true; casings without a word 0
+== PREV forget: kill -9 after write 2
+PROBE deleted word BACK; others lost 0/202; grokbot uses 3; one date per word true; casings without a word 0
+== PREV forget: kill -9 after write 3
+PROBE deleted word BACK; others lost 0/202; grokbot uses 3; one date per word true; casings without a word 0
+== PREV learn: kill -9 after write 1
+PROBE learned word LOST; others lost 0/202; grokbot uses 3; one date per word true; casings without a word 0
+== PREV learn: kill -9 after write 2
+PROBE learned word LOST; others lost 0/202; grokbot uses 3; one date per word true; casings without a word 0
+== PREV learn: kill -9 after write 3
+PROBE learned word LOST; others lost 0/202; grokbot uses 3; one date per word true; casings without a word 0
+== PREV learn: kill -9 after write 4
+PROBE learned word LOST; others lost 0/202; grokbot uses 3; one date per word true; casings without a word 0
+== NEW forget: kill -9 after write 1
+PROBE deleted word gone; others lost 0/202; grokbot uses 3; one date per word true; casings without a word 0
+== NEW forget: kill -9 after write 2
+PROBE deleted word gone; others lost 0/202; grokbot uses 3; one date per word true; casings without a word 0
+== NEW forget: kill -9 after write 3
+PROBE deleted word gone; others lost 0/202; grokbot uses 3; one date per word true; casings without a word 0
+== NEW learn: kill -9 after write 1
+PROBE learned word kept; others lost 0/202; grokbot uses 3; one date per word true; casings without a word 0
+== NEW learn: kill -9 after write 2
+PROBE learned word kept; others lost 0/202; grokbot uses 3; one date per word true; casings without a word 0
+== NEW learn: kill -9 after write 3
+PROBE learned word kept; others lost 0/202; grokbot uses 3; one date per word true; casings without a word 0
+== NEW learn: kill -9 after write 4
+PROBE learned word kept; others lost 0/202; grokbot uses 3; one date per word true; casings without a word 0
+== OLD writes, NEW reads
+PROBE kubernetes uses=2 last=1798550827 casing=Kubernetes
+PROBE wisprflow uses=3 last=1798550827 casing=WisprFlow
+PROBE œuvré uses=1 last=1798550827 casing=œuvré
+PROBE pending ["zorgo": 1]
+--
+PROBE kubernetes uses=2 last=1798550827 casing=Kubernetes
+PROBE wisprflow uses=3 last=1798550827 casing=WisprFlow
+PROBE œuvré uses=1 last=1798550827 casing=œuvré
+PROBE pending ["zorgo": 1]
+== NEW writes, OLD reads
+PROBE kubernetes uses=2 last=1798550827 casing=Kubernetes
+PROBE wisprflow uses=3 last=1798550827 casing=WisprFlow
+PROBE œuvré uses=1 last=1798550827 casing=œuvré
+PROBE pending ["zorgo": 1]
+--
+PROBE kubernetes uses=2 last=1798550827 casing=Kubernetes
+PROBE wisprflow uses=3 last=1798550827 casing=WisprFlow
+PROBE œuvré uses=1 last=1798550827 casing=œuvré
+PROBE pending ["zorgo": 1]
+temp /private/tmp/dictus-1293-probe.Z9Br1J

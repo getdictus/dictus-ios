@@ -1,0 +1,75 @@
+	 Executed 1 test, with 0 failures (0 unexpected) in 9.278 (9.279) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.017 (0.017) seconds
+	 Executed 31 tests, with 0 failures (0 unexpected) in 0.004 (0.006) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+	 Executed 20 tests, with 0 failures (0 unexpected) in 1.661 (1.663) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.009 (0.010) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.232 (0.233) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.191 (0.192) seconds
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testACommitKilledBeforeItsStampIsNotOverwritten]' passed (0.008 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testACommitKilledBetweenTwoWritesLeavesAStoreThatRepairsItself]' passed (0.080 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testACommitThatCannotBeConfirmedIsReadAgainAndCountedOnce]' passed (0.006 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testADeletionMadeDuringTheWaitIsCommittedWhenItEnds]' passed (2.063 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testAKeyboardReopenedDuringTheClosingKeepsItsSession]' passed (0.023 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testALateReadIsNotWrittenHoweverManyTimesItIsTried]' passed (0.029 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testALockFileOf24BytesIsReadAsAStampWithNoMark]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testAQueueOfChangesIsWrittenOnce]' passed (1.214 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testAResetMadeWithoutTheLockClearsThePruneFlag]' passed (0.008 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testAStampThatCannotBeWrittenIsNotTakenForACommit]' passed (0.007 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testAStoreWrittenWithNoStampIsTakenEvenByShortLivedKeyboards]' passed (0.028 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testAWordLearnedBeforeALongQueueOfUsesSurvivesTheOtherCommit]' passed (1.549 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testClosingDuringARetryEndsTheActivityOnlyOnceTheFileIsReleased]' passed (1.028 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testTheCountStartsAgainWhenTheLateContentsChange]' passed (0.019 seconds).
+Test Suite 'UserDictionaryInterruptedCommitTests' passed at 2026-12-29 14:21:48.668.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 6.063 (6.064) seconds
+Test Case '-[DictusCoreTests.UserDictionaryLockTests testAChangeMadeWhileTheLockIsHeldElsewhereIsReplayedOnTheOtherProcessCommit]' passed (0.008 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryLockTests testAControllerLeavingLateDoesNotCloseItsSuccessorsSession]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryLockTests testAControllerThatIsGoneDoesNotKeepTheSessionOpen]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryLockTests testADeletionMadeWithoutTheLockIsCommittedOnItsOwn]' passed (1.035 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryLockTests testADictionaryWrittenBeforeTheLockFileIsReadAsItIs]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryLockTests testAnActivityThatExpiresOnScreenIsAskedForAgain]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryLockTests testAnOlderBuildReadsWhatThisOneWroteAndTheOtherWayRound]' passed (0.011 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryLockTests testAReadThatHasNotCaughtUpWithTheOtherCommitWritesNothing]' passed (0.006 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryLockTests testAReloadWithoutTheLockKeepsTheChangesStillWaiting]' passed (0.013 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryLockTests testLeavingTheScreenCommitsWhatWasWaiting]' passed (0.008 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryLockTests testTheAppBackgroundTaskCoversEachCommitAndItsAbsenceDefersIt]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryLockTests testTheDigestDependsOnTheEntriesOnly]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryLockTests testTheKeyboardOffScreenCommitsNothingUntilItAppearsAgain]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryLockTests testTheRetriesLastTwoSecondsInTheApp]' passed (0.001 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryLockTests testTheRetriesStopAndTheChangeWaitsForTheNextWrite]' passed (1.353 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryLockTests testTheStoredFormatIsUnchanged]' passed (0.002 seconds).
+Test Suite 'UserDictionaryLockTests' passed at 2026-12-29 14:21:51.116.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 2.447 (2.448) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.128 (0.129) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testADeletionDuringThePruneLookupsHolds]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAPrunedDuplicateDoesNotComeBackThroughTheApp]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAWordDeletedFromTheListDoesNotComeBackThroughTheKeyboard]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAWordDiscardedByOpeningTheListDoesNotComeBackThroughTheKeyboard]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAWordLearnedDuringADeletionIsNotLost]' passed (0.008 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testAWordLearnedWhileOpeningTheListIsNotLost]' passed (0.008 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testDeletionsAndLearningAtTheSameTimeLoseNothing]' passed (0.027 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryRealPathsTests testThePruneDoesNotBringBackAWordDeletedInTheApp]' passed (0.002 seconds).
+Test Suite 'UserDictionaryRealPathsTests' passed at 2026-12-29 14:21:51.300.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.053 (0.054) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 57.632 (57.633) seconds
+	 Executed 28 tests, with 0 failures (0 unexpected) in 2.079 (2.082) seconds
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testADeletedWordStaysGoneWhenTheOtherSideSavesAfterTheDelete]' passed (0.002 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testADeletedWordStaysGoneWhenTheOtherSideSavesBeforeTheDelete]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedAfterTheForgetSurvivesWithItsDateAndCasing]' passed (0.021 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testAWordLearnedBetweenTheReloadAndTheForgetSurvivesWithItsDateAndCasing]' passed (0.012 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavedJustBeforeAReset]' passed (0.003 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryTwoWritersTests testNothingOldComesBackWhenTheOtherSideSavesAfterAReset]' passed (0.002 seconds).
+Test Suite 'UserDictionaryTwoWritersTests' passed at 2026-12-29 14:22:51.058.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.043 (0.043) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 18.345 (18.345) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+	 Executed 200 tests, with 0 failures (0 unexpected) in 98.212 (98.230) seconds
+	 Executed 200 tests, with 0 failures (0 unexpected) in 98.212 (98.231) seconds
+PROBE close race: 0 of 400 closings had a commit writing after the activity ended

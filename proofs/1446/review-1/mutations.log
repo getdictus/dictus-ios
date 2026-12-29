@@ -1,0 +1,26 @@
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testACommitKilledBeforeItsStampIsNotOverwritten]' passed (0.010 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testACommitKilledBetweenTwoWritesLeavesAStoreThatRepairsItself]' passed (0.085 seconds).
+DictusCore/Tests/DictusCoreTests/UserDictionaryInterruptedCommitTests.swift:187: error: -[DictusCoreTests.UserDictionaryInterruptedCommitTests testACommitThatCannotBeConfirmedIsReadAgainAndCountedOnce] : XCTAssertTrue failed - The mark must stay
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testACommitThatCannotBeConfirmedIsReadAgainAndCountedOnce]' failed (0.571 seconds).
+DictusCore/Tests/DictusCoreTests/UserDictionaryInterruptedCommitTests.swift:125: error: -[DictusCoreTests.UserDictionaryInterruptedCommitTests testADeletionMadeDuringTheWaitIsCommittedWhenItEnds] : Asynchronous wait failed: Exceeded timeout of 10 seconds, with unfulfilled expectations: "Expect predicate `BLOCKPREDICATE(0x7b51088720)`".
+DictusCore/Tests/DictusCoreTests/UserDictionaryInterruptedCommitTests.swift:126: error: -[DictusCoreTests.UserDictionaryInterruptedCommitTests testADeletionMadeDuringTheWaitIsCommittedWhenItEnds] : XCTAssertEqual failed: ("["maeche": 1, "grokbot": 1, "wisprflow": 1, "rayan": 1]") is not equal to ("["wisprflow": 1, "rayan": 1, "grokbot": 1]")
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testADeletionMadeDuringTheWaitIsCommittedWhenItEnds]' failed (10.029 seconds).
+DictusCore/Tests/DictusCoreTests/UserDictionaryInterruptedCommitTests.swift:360: error: -[DictusCoreTests.UserDictionaryInterruptedCommitTests testAKeyboardReopenedDuringTheClosingKeepsItsSession] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(1)") - The session of the keyboard on screen was closed
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testAKeyboardReopenedDuringTheClosingKeepsItsSession]' failed (0.025 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testALateReadIsNotWrittenHoweverManyTimesItIsTried]' passed (0.057 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testALockFileOf24BytesIsReadAsAStampWithNoMark]' passed (0.004 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testAQueueOfChangesIsWrittenOnce]' passed (1.283 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testAResetMadeWithoutTheLockClearsThePruneFlag]' passed (0.011 seconds).
+DictusCore/Tests/DictusCoreTests/UserDictionaryInterruptedCommitTests.swift:202: error: -[DictusCoreTests.UserDictionaryInterruptedCommitTests testAStampThatCannotBeWrittenIsNotTakenForACommit] : XCTAssertNil failed: "1" - Written with no mark left
+DictusCore/Tests/DictusCoreTests/UserDictionaryInterruptedCommitTests.swift:216: error: -[DictusCoreTests.UserDictionaryInterruptedCommitTests testAStampThatCannotBeWrittenIsNotTakenForACommit] : XCTAssertEqual failed: ("["kubernetes": 1, "grokbot": 2, "wisprflow": 1, "maeche": 1]") is not equal to ("["grokbot": 2, "maeche": 1, "wisprflow": 1]")
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testAStampThatCannotBeWrittenIsNotTakenForACommit]' failed (0.012 seconds).
+DictusCore/Tests/DictusCoreTests/UserDictionaryInterruptedCommitTests.swift:85: error: -[DictusCoreTests.UserDictionaryInterruptedCommitTests testAStoreWrittenWithNoStampIsTakenEvenByShortLivedKeyboards] : XCTAssertEqual failed: ("["rayan": 1, "wisprflow": 1, "maeche": 1, "grokbot": 1]") is not equal to ("["wisprflow": 1, "zorgo": 1, "grokbot": 1, "rayan": 1, "maeche": 1]")
+DictusCore/Tests/DictusCoreTests/UserDictionaryInterruptedCommitTests.swift:89: error: -[DictusCoreTests.UserDictionaryInterruptedCommitTests testAStoreWrittenWithNoStampIsTakenEvenByShortLivedKeyboards] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(1)")
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testAStoreWrittenWithNoStampIsTakenEvenByShortLivedKeyboards]' failed (0.064 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testAWordLearnedBeforeALongQueueOfUsesSurvivesTheOtherCommit]' passed (1.605 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testClosingDuringARetryEndsTheActivityOnlyOnceTheFileIsReleased]' passed (1.071 seconds).
+DictusCore/Tests/DictusCoreTests/UserDictionaryInterruptedCommitTests.swift:109: error: -[DictusCoreTests.UserDictionaryInterruptedCommitTests testTheCountStartsAgainWhenTheLateContentsChange] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(1)")
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testTheCountStartsAgainWhenTheLateContentsChange]' failed (0.029 seconds).
+	 Executed 14 tests, with 9 failures (0 unexpected) in 14.856 (14.858) seconds
+	 Executed 14 tests, with 9 failures (0 unexpected) in 14.856 (14.858) seconds
+	 Executed 14 tests, with 9 failures (0 unexpected) in 14.856 (14.859) seconds

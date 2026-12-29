@@ -1,0 +1,98 @@
+// One-off, never committed: two real processes on one store (#1293).
+import XCTest
+@testable import DictusCore
+
+final class TwoProcessProbe: XCTestCase {
+    private var env: [String: String] { ProcessInfo.processInfo.environment }
+    private var dir: String { env["PROBE_DIR"] ?? "/nonexistent" }
+    private func mark(_ name: String) { FileManager.default.createFile(atPath: dir + "/" + name, contents: nil) }
+    private func waitFor(_ name: String) {
+        let end = Date().addingTimeInterval(20)
+        while !FileManager.default.fileExists(atPath: dir + "/" + name) {
+            if Date() > end { XCTFail("no \(name)"); return }
+            usleep(200)
+        }
+    }
+    private var words: [String: Int] {
+        AppGroup.defaults.dictionary(forKey: UserDictionary.storageKey) as? [String: Int] ?? [:]
+    }
+    private let old = (0..<200).map { "vieux\($0)" }
+    private let new = (0..<200).map { "nouveau\($0)" }
+
+    func testRole() throws {
+        guard let role = env["PROBE_ROLE"] else { throw XCTSkip("probe") }
+        let url = URL(fileURLWithPath: dir + "/lock")
+        let d = AppGroup.defaults
+        let keys = [UserDictionary.storageKey, UserDictionary.lastUsedKey, UserDictionary.casingKey,
+                    UserDictionary.pendingKey, UserDictionary.prunedTrieDuplicatesKey]
+        switch role {
+        case "clear":
+            keys.forEach { d.removeObject(forKey: $0) }; d.synchronize()
+        case "seed":
+            keys.forEach { d.removeObject(forKey: $0) }
+            let now = Int(Date().timeIntervalSince1970)
+            let all = old + ["maeche", "grokbot"]
+            d.set(Dictionary(uniqueKeysWithValues: all.map { ($0, 1) }), forKey: UserDictionary.storageKey)
+            d.set(Dictionary(uniqueKeysWithValues: all.map { ($0, now) }), forKey: UserDictionary.lastUsedKey)
+            d.synchronize()
+        case "app":
+            let app = UserDictionary(lockURL: url)
+            mark("app-ready"); waitFor("kb-ready")
+            LearnedWordDeletion.forget("maeche", in: app)
+            mark("app-deleted"); waitFor("kb-typed")
+            app.reload()
+            print("PROBE after keyboard typed: maeche \(app.isLearned("maeche") ? "BACK" : "gone"), grokbot uses \(app.allLearnedWords["grokbot"] ?? 0)")
+            mark("app-race"); waitFor("kb-race")
+            for w in old { LearnedWordDeletion.forget(w, in: app); usleep(500) }
+            app.reload(); mark("app-done"); waitFor("kb-done"); app.reload()
+            let stored = app.allLearnedWords
+            print("PROBE race: \(old.filter { stored[$0] != nil }.count)/200 deleted words back, \(new.filter { stored[$0] == nil }.count)/200 learned words lost")
+        case "keyboard":
+            let kb = UserDictionary(lockURL: url)
+            mark("kb-ready"); waitFor("app-deleted")
+            kb.recordUsage("grokbot")
+            mark("kb-typed"); mark("kb-race"); waitFor("app-race")
+            for w in new { kb.learn(w); usleep(500) }
+            waitFor("app-done"); kb.reload(); kb.recordUsage("grokbot"); mark("kb-done")
+        case "write":
+            let w = UserDictionary(lockURL: url)
+            for _ in 0..<3 { w.learn("WisprFlow") }
+            w.learn("Rayan"); w.learn("œuvré"); w.recordUsage("zorgo"); w.recordUsage("kubernetes"); w.recordUsage("Kubernetes"); w.forget("rayan")
+            d.synchronize(); dump(w)
+        case "read":
+            dump(UserDictionary(lockURL: url))
+        // One process is killed (kill -9, by the script) right after its nth UserDefaults
+        // write, lock held. The other already knows the last generation, and writes next.
+        case "victim":
+            let u = UserDictionary(lockURL: url)
+            mark("victim-ready"); waitFor("go")
+            var writes = 0
+            let stop = Int(env["PROBE_KILL"] ?? "") ?? 1
+            _ = NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: nil) { _ in
+                writes += 1
+                guard writes == stop else { return }
+                try? "\(ProcessInfo.processInfo.processIdentifier)".write(toFile: self.dir + "/pid", atomically: true, encoding: .utf8)
+                sleep(60)
+            }
+            if env["PROBE_OP"] == "learn" { u.learn("Victime") } else { u.forget("maeche") }
+            print("PROBE victim: NOT killed")
+        case "survivor":
+            let u = UserDictionary(lockURL: url)
+            waitFor("victim-ready"); u.recordUsage("grokbot"); mark("go"); waitFor("killed")
+            u.recordUsage("grokbot"); u.learn("Survivante")
+            let left = words, dates = d.dictionary(forKey: UserDictionary.lastUsedKey) ?? [:]
+            let casings = d.dictionary(forKey: UserDictionary.casingKey) ?? [:]
+            let lost = (old + ["grokbot", "survivante"]).filter { left[$0] == nil }
+            let change = env["PROBE_OP"] == "learn" ? "learned word \(left["victime"] == nil ? "LOST" : "kept")" : "deleted word \(left["maeche"] == nil ? "gone" : "BACK")"
+            print("PROBE \(change); others lost \(lost.count)/202; grokbot uses \(left["grokbot"] ?? 0); one date per word \(Set(dates.keys) == Set(left.keys)); casings without a word \(casings.keys.filter { left[$0] == nil }.count)")
+        default: XCTFail(role)
+        }
+    }
+    private func dump(_ u: UserDictionary) {
+        let used = u.learnedWordsByLastUsed
+        for (k, v) in u.allLearnedWords.sorted(by: { $0.key < $1.key }) {
+            print("PROBE \(k) uses=\(v) last=\(used[k] ?? 0) casing=\(u.casing(of: k) ?? "nil")")
+        }
+        print("PROBE pending \((AppGroup.defaults.dictionary(forKey: UserDictionary.pendingKey) ?? [:]))")
+    }
+}

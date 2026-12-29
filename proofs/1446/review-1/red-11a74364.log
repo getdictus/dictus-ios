@@ -1,0 +1,27 @@
+Test Case '-[DictusCoreTests.CloseRaceProbe testRace]' started.
+DictusCore/Tests/DictusCoreTests/CloseRaceProbe.swift:26: error: -[DictusCoreTests.CloseRaceProbe testRace] : XCTAssertEqual failed: ("5") is not equal to ("0")
+Test Case '-[DictusCoreTests.CloseRaceProbe testRace]' failed (10.385 seconds).
+	 Executed 1 test, with 1 failure (0 unexpected) in 10.385 (10.385) seconds
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testACommitKilledBeforeItsStampIsNotOverwritten]' started.
+DictusCore/Tests/DictusCoreTests/UserDictionaryInterruptedCommitTests.swift:78: error: -[DictusCoreTests.UserDictionaryInterruptedCommitTests testACommitKilledBeforeItsStampIsNotOverwritten] : XCTAssertEqual failed: ("["grokbot": 3, "maeche": 1]") is not equal to ("["grokbot": 3]") - The keyboard wrote the deleted word back
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testACommitKilledBeforeItsStampIsNotOverwritten]' failed (0.004 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testALateReadIsNotWrittenHoweverManyTimesItIsTried]' started.
+DictusCore/Tests/DictusCoreTests/UserDictionaryInterruptedCommitTests.swift:60: error: -[DictusCoreTests.UserDictionaryInterruptedCommitTests testALateReadIsNotWrittenHoweverManyTimesItIsTried] : XCTAssertEqual failed: ("["grokbot": 13, "maeche": 1]") is not equal to ("["maeche": 1, "grokbot": 1]") - A late copy was written over the other process's commit
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testALateReadIsNotWrittenHoweverManyTimesItIsTried]' failed (0.045 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testAQueueOfChangesIsWrittenOnce]' started.
+DictusCore/Tests/DictusCoreTests/UserDictionaryInterruptedCommitTests.swift:121: error: -[DictusCoreTests.UserDictionaryInterruptedCommitTests testAQueueOfChangesIsWrittenOnce] : XCTAssertLessThanOrEqual failed: ("808") is greater than ("4") - One write per map: words, dates, probation, casings
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testAQueueOfChangesIsWrittenOnce]' failed (1.317 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testAResetMadeWithoutTheLockClearsThePruneFlag]' started.
+DictusCore/Tests/DictusCoreTests/UserDictionaryInterruptedCommitTests.swift:141: error: -[DictusCoreTests.UserDictionaryInterruptedCommitTests testAResetMadeWithoutTheLockClearsThePruneFlag] : XCTAssertFalse failed - The flag outlived the reset
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testAResetMadeWithoutTheLockClearsThePruneFlag]' failed (0.008 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testAWordLearnedBeforeALongQueueOfUsesSurvivesTheOtherCommit]' started.
+DictusCore/Tests/DictusCoreTests/UserDictionaryInterruptedCommitTests.swift:97: error: -[DictusCoreTests.UserDictionaryInterruptedCommitTests testAWordLearnedBeforeALongQueueOfUsesSurvivesTheOtherCommit] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(1)") - The learned word fell out of the queue
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testAWordLearnedBeforeALongQueueOfUsesSurvivesTheOtherCommit]' failed (1.601 seconds).
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testClosingDuringARetryEndsTheActivityOnlyOnceTheFileIsReleased]' started.
+DictusCore/Tests/DictusCoreTests/UserDictionaryInterruptedCommitTests.swift:173: error: -[DictusCoreTests.UserDictionaryInterruptedCommitTests testClosingDuringARetryEndsTheActivityOnlyOnceTheFileIsReleased] : XCTAssertLessThan failed: ("3.0081719160079956") is not less than ("0.5") - The main thread waited for the retry
+DictusCore/Tests/DictusCoreTests/UserDictionaryInterruptedCommitTests.swift:174: error: -[DictusCoreTests.UserDictionaryInterruptedCommitTests testClosingDuringARetryEndsTheActivityOnlyOnceTheFileIsReleased] : XCTAssertEqual failed: ("[true]") is not equal to ("[]") - The activity ended during the commit
+Test Case '-[DictusCoreTests.UserDictionaryInterruptedCommitTests testClosingDuringARetryEndsTheActivityOnlyOnceTheFileIsReleased]' failed (4.059 seconds).
+	 Executed 6 tests, with 7 failures (0 unexpected) in 7.035 (7.035) seconds
+	 Executed 7 tests, with 8 failures (0 unexpected) in 17.419 (17.420) seconds
+	 Executed 7 tests, with 8 failures (0 unexpected) in 17.419 (17.421) seconds
+PROBE close race: 5 of 400 closings had a commit writing after the activity ended
