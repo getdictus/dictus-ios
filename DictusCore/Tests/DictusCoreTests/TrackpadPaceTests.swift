@@ -3,7 +3,7 @@ import XCTest
 @testable import DictusCore
 
 /// The space-bar trackpad at Apple's pace (#1279), behind « Trackpad : vitesse d'Apple »:
-/// off, the trackpad moves exactly as develop's; on, it reads the finger's speed from its moves
+/// off, the trackpad moves as develop's did, but for the slant down (#1404); on, it reads the finger's speed from its moves
 /// alone and goes as far as Apple's on the #950 study's script, and a drag along a line stays
 /// on it.
 final class TrackpadPaceTests: XCTestCase {
@@ -11,10 +11,16 @@ final class TrackpadPaceTests: XCTestCase {
     // MARK: - Off: develop's trackpad, to the move
 
     /// `Gesture.move` as develop has it (`aba21d0b`, #1028), copied here word for word on the
-    /// `State` it drives, so a change to the `.hex` path shows up as a difference.
+    /// `State` it drives, so a change to the `.hex` path shows up as a difference. `slants` adds
+    /// the one thing that changed since, a slant down onto a line not shown yet (#1404).
     private struct DevelopGesture {
         var state: TrackpadCursor.State
         var path: [TrackpadCursor.Sample]
+        let slants: Bool
+        var along: CGFloat = 0
+        var originY: CGFloat = 0
+        var rested = false
+        var hasMoved = false
 
         mutating func move(to point: CGPoint, at time: TimeInterval, context: () -> (before: String, after: String), width: (Character) -> CGFloat) -> Int {
             let last = path.last ?? TrackpadCursor.Sample(time: time, point: point)
@@ -23,7 +29,13 @@ final class TrackpadPaceTests: XCTestCase {
             let gain = TrackpadCursor.gain(speed: TrackpadCursor.speed(along: path))
             let dx = point.x - last.point.x, dy = point.y - last.point.y
             let vertical = path.count > 1 ? TrackpadCursor.isVertical(path) : abs(dy) > abs(dx)
-            var offset = state.move(by: CGVector(dx: dx * gain, dy: dy * gain), at: time, vertical: vertical)
+            // Every gesture here starts at zero.
+            if time - last.time > 0.1, hasMoved { (originY, along, rested) = (last.point.y, 0, true) }
+            hasMoved = hasMoved || dx != 0 || dy != 0
+            along += abs(dx)
+            let slanted = slants && TrackpadCursor.isSlantedDown(path)
+                && point.y - originY > (rested ? 10 : 0) && TrackpadCursor.isSlantedDown(dx: along, dy: point.y - originY, rounding: 1)
+            var offset = state.move(by: CGVector(dx: dx * gain, dy: dy * gain), at: time, vertical: vertical, slantMargin: slanted ? state.layout.lineHeight / 2 : nil)
             if state.nearsEdge {
                 let shown = context()
                 if state.catchUp(before: shown.before, after: shown.after, width: width, keepingX: vertical) {
@@ -69,11 +81,32 @@ final class TrackpadPaceTests: XCTestCase {
 
     private let widths: (Character) -> CGFloat = { $0 == "m" || $0 == "w" ? 13 : $0 == "i" || $0 == "l" ? 4 : 8 }
 
-    /// Two hundred random gestures, each played through develop's move and through `Gesture`
+    /// Two hundred random gestures, each played through develop's move, with the slant down's
+    /// rule added (#1404), and through `Gesture`
     /// with the switch off (`pace` left out, and `.hex` given): the same offset at every move,
-    /// refresh and lift, and the same cursor and point. Holds, 60 and 120 Hz, samples at the
+    /// refresh and lift, and the same cursor and point. Holds, rests, 60 and 120 Hz, samples at the
     /// same time, flicks, slants, and drags past the text the host shares are all in them.
-    func testWithTheSwitchOffTheTrackpadMovesExactlyAsDevelop() {
+    func testWithTheSwitchOffTheTrackpadMovesAsDevelopButForTheSlantDown() {
+        replayRandomGestures(slants: true) { speed, random in
+            CGVector(dx: CGFloat.random(in: -1...1, using: &random) * speed, dy: CGFloat.random(in: -1...1, using: &random) * speed * 0.6)
+        }
+    }
+
+    /// The slant down (#1404) changes nothing else: gestures that go up, straight or slanted,
+    /// and ones along a line that sink by up to a fifth of their way, move exactly as before it.
+    func testUpAndAlongALineTheSlantRuleChangesNothing() {
+        replayRandomGestures(slants: false) { speed, random in
+            CGVector(dx: CGFloat.random(in: -1...1, using: &random) * speed, dy: CGFloat.random(in: -1...0, using: &random) * speed * 0.6)
+        }
+        for side: CGFloat in [-1, 1] {
+            replayRandomGestures(slants: false) { speed, random in
+                let along = CGFloat.random(in: 0...1, using: &random) * speed
+                return CGVector(dx: side * along, dy: along * CGFloat.random(in: 0...0.2, using: &random))
+            }
+        }
+    }
+
+    private func replayRandomGestures(slants: Bool, _ travel: (CGFloat, inout Seeded) -> CGVector) {
         let lines = ["Première ligne du texte.", "Deuxième ligne, un peu plus longue que la première, assez pour passer à la ligne.",
                      "Troisième ligne.", "", "Quatrième ligne, la dernière du champ de test, avec des mmm et des iii."]
         let text = Array(String(repeating: lines.joined(separator: "\n") + "\n", count: 3))
@@ -83,17 +116,18 @@ final class TrackpadPaceTests: XCTestCase {
             var hosts = [Host(text: text, caret: caret), Host(text: text, caret: caret), Host(text: text, caret: caret)]
             let shown = hosts[0].context
             let start = TrackpadCursor.State(before: shown.before, after: shown.after, wrapWidth: 360, lineHeight: 20.3, width: widths)
-            var develop = DevelopGesture(state: start, path: [TrackpadCursor.Sample(time: 0, point: .zero)])
+            var develop = DevelopGesture(state: start, path: [TrackpadCursor.Sample(time: 0, point: .zero)], slants: slants)
             var omitted = TrackpadCursor.Gesture(state: start, at: .zero, time: 0)
             var hex = TrackpadCursor.Gesture(state: start, at: .zero, time: 0, pace: .hex)
             var time: TimeInterval = Double.random(in: 0...0.8, using: &random)
             var point = CGPoint.zero
             for step in 0..<Int.random(in: 1...60, using: &random) {
-                let frame = [1.0 / 120, 1.0 / 60, 0, 0.004][Int.random(in: 0...3, using: &random)]
+                let frame = [1.0 / 120, 1.0 / 60, 0, 0.004, 1.0 / 120, 1.0 / 60, 0.004, 0.2][Int.random(in: 0...7, using: &random)]
                 time += step == 0 ? 0 : frame
                 let speed = CGFloat([0.5, 3, 8, 20, 40][Int.random(in: 0...4, using: &random)])
-                point.x += CGFloat.random(in: -1...1, using: &random) * speed
-                point.y += CGFloat.random(in: -1...1, using: &random) * speed * 0.6
+                let moved = travel(speed, &random)
+                point.x += moved.dx
+                point.y += moved.dy
                 var offsets: [Int] = []
                 offsets.append(develop.move(to: point, at: time, context: { hosts[0].context }, width: widths))
                 offsets.append(omitted.move(to: point, at: time, context: { hosts[1].context }, width: widths))

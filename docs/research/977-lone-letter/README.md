@@ -142,5 +142,6 @@ rule for nouns, which `le problème a été résolu` and `ce problème a duré` 
 
 ```bash
 xcrun simctl boot <udid>                     # your own simulator
-tools/keyboard-bench/run.sh --udid <udid> --langs fr,en,en-typos > report.md
+mkdir -p build
+tools/keyboard-bench/run.sh --udid <udid> --langs fr,en,en-typos > build/report.md
 ```

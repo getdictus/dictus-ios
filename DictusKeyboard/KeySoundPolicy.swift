@@ -33,8 +33,7 @@ extension KeySound {
             return .delete
 
         case .shift, .caps, .symbols, .shiftSymbols, .spacebar, .returnkey, .keyboard,
-             .keyboardMode, .splitKeyboard, .normalKeyboard,
-             .sideKeyboardLeft, .sideKeyboardRight:
+             .keyboardMode:
             return .modifier
 
         case .spacer:

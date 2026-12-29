@@ -74,8 +74,9 @@ def summary(directory):
         out[lang]["top3"] = 100 * hits / len(rs) if rs else None
         for key, picked in (("space", lambda t: t == "space"), ("letter", lambda t: t != "space")):
             rows = [r for r in taps if r["lang"] == lang and picked(r["intended"])]
-            out[lang][key] = [int(r["engine_us"]) / 1000 for r in rows]
-            out[lang][key + "_lm"] = [float(r["lm_ms"]) for r in rows if "lm_ms" in r and float(r["lm_ms"]) > 0]
+            # A kept develop result has no times (baseline_cache.py): n/a, never 0.
+            out[lang][key] = [int(r["engine_us"]) / 1000 for r in rows if r["engine_us"]]
+            out[lang][key + "_lm"] = [float(r["lm_ms"]) for r in rows if r.get("lm_ms") and float(r["lm_ms"]) > 0]
     return out
 
 

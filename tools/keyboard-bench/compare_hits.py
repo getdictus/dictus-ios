@@ -40,6 +40,15 @@ def quantile(values, q):
     return values[min(len(values) - 1, int(q * len(values)))] if values else 0
 
 
+def times(rows):
+    """hit_ns where it was measured: a kept develop result has none (baseline_cache.py)."""
+    return [int(r["hit_ns"]) for r in rows if r["hit_ns"]]
+
+
+def us(ns, q):
+    return f"{quantile(ns, q) / 1000:.1f}" if ns else "n/a"
+
+
 def wrong_words(texts, lang):
     n = wrong = 0
     for r in texts:
@@ -97,11 +106,11 @@ def main():
         print(f"| {lang} | {letters} | {wrong_plain} | {wrong_model} | {fixed} | **{len(broken)}** "
               f"| {len(changed)} ({100 * len(changed) / letters:.1f}%) | {wp} of {n} | {wm} of {n} |")
         all_taps = [r for r in model if r["lang"] == lang]
-        ns = [int(r["hit_ns"]) for r in all_taps]
+        ns = times(all_taps)
         visited = [int(r["visited"]) for r in all_taps]
-        plain_ns = [int(by_key[key(r)]["hit_ns"]) for r in all_taps if key(r) in by_key]
-        timing.append(f"| {lang} | {len(all_taps)} | {quantile(plain_ns, .5) / 1000:.1f} | "
-                      f"{quantile(ns, .5) / 1000:.1f} | {quantile(ns, .95) / 1000:.1f} | {max(ns) / 1000:.1f} | "
+        plain_ns = times(by_key[key(r)] for r in all_taps if key(r) in by_key)
+        timing.append(f"| {lang} | {len(all_taps)} | {us(plain_ns, .5)} | "
+                      f"{us(ns, .5)} | {us(ns, .95)} | {us(ns, 1)} | "
                       f"{quantile(visited, .5)} | {quantile(visited, .95)} | {max(visited)} |")
     print("\nPick time per tap (µs) and trie nodes visited:\n")
     print("| lang | taps | today p50 | model p50 | model p95 | model max | nodes p50 | nodes p95 | nodes max |")

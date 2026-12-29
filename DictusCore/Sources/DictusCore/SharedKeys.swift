@@ -19,7 +19,7 @@ public enum SharedKeys {
     /// "ready" = active model is loaded in RAM and `transcribe()` calls will succeed.
     /// The keyboard reads this to refuse mic taps during load (issue #144).
     public static let modelLoadState = "dictus.modelLoadState"
-    /// `[modelIdentifier: installIdentity]` — which models have run an inference in THIS
+    /// `[modelIdentifier: installIdentity]` — which models have been loaded in THIS
     /// installation of Dictus (issue #542).
     ///
     /// The three keys above all describe the model FILE, and a downloaded file whose Core
@@ -144,9 +144,15 @@ public enum SharedKeys {
     /// String: the id of the keyboard's latest dictation request, written at the mic tap (#899).
     /// Read and written only through `KeyboardDictationRequest`.
     public static let keyboardRequestID = "dictus.keyboardRequestID"
+    /// Double: when that request was made, in seconds since 1970 (#1393).
+    /// Read and written only through `KeyboardDictationRequest`.
+    public static let keyboardRequestedAt = "dictus.keyboardRequestedAt"
     /// String: the request id the keyboard's last cancel was tapped on (#899). Absent when
     /// unknown. Read and written only through `KeyboardDictationRequest`.
     public static let cancelledRequestID = "dictus.cancelledRequestID"
+    /// String: the name of the microphone the current dictation records from, absent when iOS
+    /// reports none (#1327). Written by DictusApp, shown by both recording screens.
+    public static let microphoneInUse = "dictus.microphoneInUse"
     /// Double: elapsed recording seconds, updated at ~5Hz during recording
     public static let recordingElapsedSeconds = "dictus.recordingElapsedSeconds"
 

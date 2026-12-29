@@ -1,7 +1,8 @@
 // DictusCore/Tests/DictusCoreTests/RecordingOverlayMetricsTests.swift
 // The keyboard recording overlay's metrics (#1320, K6b): the iPhone and floating iPad
-// layout pinned to today's values, and the docked iPad panel spread across the keyboard at
-// the toolbar's margins, on mini, 11" and 13" in both orientations.
+// layout pinned to today's values, ✕ and ✓ pinned to ☰ and the mic (#1337), and the docked
+// iPad panel spread across the keyboard at the toolbar's margins, on mini, 11" and 13" in
+// both orientations.
 import CoreGraphics
 import XCTest
 @testable import DictusCore
@@ -89,6 +90,35 @@ final class RecordingOverlayMetricsTests: XCTestCase {
         }
         XCTAssertEqual(RecordingOverlayMetrics.forPose(.floating), .phone)
         XCTAssertEqual(RecordingOverlayMetrics.forPose(nil), .phone)
+    }
+
+    // MARK: - Same pills as the bar at rest (#1337)
+
+    /// ✕ and ✓ take the places of ☰ and the mic: same width, same height (so the same capsule
+    /// radius), same distance from the top of the 52 pt bar, whatever the device and the pose.
+    func testCancelAndValidateMatchTheRestingBarPillsInEveryPose() {
+        let iphone = device("iPhone16,2")
+        let pad = device("iPad17,4")
+        assertSamePills(iphone, CGSize(width: 430, height: 932), keyboardWidth: 430, "iPhone upright")
+        assertSamePills(iphone, CGSize(width: 932, height: 430), keyboardWidth: 932, "iPhone turned")
+        for (name, screen) in padScreens {
+            let turned = CGSize(width: screen.height, height: screen.width)
+            assertSamePills(pad, screen, keyboardWidth: screen.width, "\(name) upright")
+            assertSamePills(pad, turned, keyboardWidth: turned.width, "\(name) turned")
+            assertSamePills(pad, screen, keyboardWidth: 320, "\(name) floating")
+        }
+    }
+
+    private func assertSamePills(
+        _ device: DeviceCapabilities, _ screen: CGSize, keyboardWidth: CGFloat, _ name: String
+    ) {
+        let bar = KeyboardToolbarMetrics.resolve(device: device, screen: screen, keyboardWidth: keyboardWidth)
+        let overlay = RecordingOverlayMetrics.resolve(device: device, screen: screen, keyboardWidth: keyboardWidth)
+        XCTAssertEqual(overlay.pill, bar.pill, name)
+        XCTAssertEqual(overlay.pill.height, bar.controlHeight, name)
+        XCTAssertEqual(
+            overlay.topBarTopPadding, bar.topPadding + bar.controlClearance, accuracy: accuracy, name
+        )
     }
 
     // MARK: - Docked iPad: the whole width, at the toolbar's margins
@@ -254,10 +284,22 @@ final class RecordingOverlayMetricsTests: XCTestCase {
         }
     }
 
-    func testCompactWaveformHeightIgnoresThePanel() {
-        for panel: CGFloat in [0, 52, 222, 254, 268, 450] {
+    /// Upright, the iPhone's waveform keeps the 120 pt it has always had.
+    func testCompactWaveformKeepsItsFullHeightUpright() {
+        for panel: CGFloat in [0, 52, 254, 268, 450] {
             XCTAssertEqual(
                 RecordingOverlayMetrics.phone.waveformHeight(panelHeight: panel, timerLineHeight: 24, captionLineHeight: 15), 120
+            )
+        }
+    }
+
+    /// Turned, the panel is too short for 120 pt: overflowing it pushed ✕ and ✓ up (#1337).
+    func testCompactOverlayFitsATurnedIPhone() {
+        let rows = FooterRows(timer: 24, caption: 16)
+        for panel: CGFloat in [200, 214, 222, 227, 230] {
+            XCTAssertLessThanOrEqual(usedHeight(.phone, panel: panel, rows: rows), panel)
+            XCTAssertGreaterThan(
+                RecordingOverlayMetrics.phone.waveformHeight(panelHeight: panel, timerLineHeight: 24, captionLineHeight: 16), 0
             )
         }
     }

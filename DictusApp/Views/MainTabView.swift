@@ -47,7 +47,9 @@ struct MainTabView: View {
     /// Resets naturally when iOS terminates the process (true cold start).
     /// WHY static on MainTabView (not DictusApp): onOpenURL fires inner-to-outer in SwiftUI,
     /// so MainTabView's handler fires BEFORE DictusApp's. We need the detection here.
-    private static var hasHandledURL = false
+    /// Not private: a hosted test sets it, since the first URL and the next ones raise the
+    /// overlay by two different conditions.
+    static var hasHandledURL = false
 
     /// Tracks whether the app was opened from the keyboard for cold start dictation.
     @State private var isColdStartMode: Bool
@@ -71,6 +73,8 @@ struct MainTabView: View {
     private struct PreparationPresentation: Equatable {
         let modelIdentifier: String
         let context: ModelPreparationContext
+        /// Set when the load behind the screen fails, nil while it runs (#1409).
+        var failure: ModelPreparationFailure?
     }
 
     /// The paywall, opened from the keyboard (#404).
@@ -149,7 +153,10 @@ struct MainTabView: View {
         // #827: a launch from the keyboard before onboarding is done raises neither
         // screen; onboarding is what the user must see.
         let onboarded = KeyboardOnboardingGate.isOnboardingCompleted()
-        _isColdStartMode = State(initialValue: onboarded && launchIntent == .record)
+        // Nor does a launch whose mic request is over (#1393): `DictusApp` refuses that URL, and
+        // « Dictée en cours » would be said of a dictation that never starts.
+        let startsDictation = launchIntent == .record && KeyboardDictationRequest.mayTakeUp(in: AppGroup.defaults)
+        _isColdStartMode = State(initialValue: onboarded && startsDictation)
         _preparation = State(
             initialValue: onboarded && launchIntent == .prepare
                 ? PreparationPresentation(
@@ -189,6 +196,44 @@ struct MainTabView: View {
     private static func dueWhatsNewNotes() -> ReleaseNotes? {
         guard WhatsNew.isDue() else { return nil }
         return ReleaseNotes.current()
+    }
+
+    /// Raises the preparation screen, and starts the load behind it if none is running. The
+    /// keyboard's two entries and the in-app record tap all come through here (#1409).
+    ///
+    /// A preparation screen with nothing preparing behind it is a dead end (#542). #484's case
+    /// always had a load in flight, but the cold-cache refusal can land with `modelLoadState`
+    /// at `.idle`, which in a live process means the last load failed or was abandoned.
+    /// Kicking the load is what makes the refusal productive.
+    ///
+    /// ONLY in that exact state. `.loading` is #484 untouched. `.ready` needs no load: a model
+    /// is recorded as warm as soon as its engine is loaded (#1421).
+    /// `preloadActiveModel` also clears the memory of an abandoned load, which is correct here:
+    /// the user is asking for this load. It writes `.loading` before it returns, so the
+    /// keyboard's second entry, in the same turn, starts nothing.
+    private func presentPreparation(context: ModelPreparationContext) {
+        if coordinator.modelLoadState == .idle {
+            coordinator.preloadActiveModel()
+        }
+        preparation = PreparationPresentation(modelIdentifier: activeModelIdentifier, context: context)
+    }
+
+    /// Tells the preparation screen how the load behind it ended (#1409).
+    ///
+    /// WHY HERE and not in the screen: with the model's files missing, the load can fail before
+    /// SwiftUI has mounted the screen, which would then wait for work that is already over.
+    /// This view is always mounted. A later load clears the failure, and the screen follows it.
+    private func recordPreparationOutcome(_ note: Notification) {
+        guard let shown = preparation,
+              let raw = note.userInfo?["state"] as? String, let state = ModelLoadState(rawValue: raw),
+              let reason = note.userInfo?["reason"] as? String else { return }
+        // A model whose files are still arriving cannot load yet, and that is not a failure:
+        // the screen keeps showing the download, which loads the model when it ends (#558).
+        let modelState = modelManager.modelStates[shown.modelIdentifier]
+        guard modelState != .downloading, modelState != .prewarming else { return }
+        preparation?.failure = ModelPreparationOutcome.loadFailed(state: state, reason: reason)
+            ? ModelPreparationFailure(message: note.userInfo?["message"] as? String)
+            : nil
     }
 
     /// The active model as persisted in the App Group, with the shipped default.
@@ -363,6 +408,7 @@ struct MainTabView: View {
                     modelManager: modelManager,
                     modelIdentifier: preparation.modelIdentifier,
                     context: preparation.context,
+                    failure: preparation.failure,
                     isPresented: Binding(
                         get: { self.preparation != nil },
                         set: { if !$0 { self.preparation = nil } }
@@ -570,10 +616,15 @@ struct MainTabView: View {
                 guard !ModelPreparationGate.dictationOwnsTheDisplay(coordinator.status) else {
                     return
                 }
-                preparation = PreparationPresentation(
-                    modelIdentifier: activeModelIdentifier,
-                    context: .keyboardColdStart
-                )
+                presentPreparation(context: .keyboardColdStart)
+                return
+            }
+
+            // The same request as in init (#1393). `DictusApp` refuses it too, and takes down an
+            // overlay already up unless it belongs to a dictation under way. Nor does a retry let
+            // a dictation start: the overlay would outlive it, with nothing behind it (#933).
+            guard KeyboardDictationRequest.mayTakeUp(in: AppGroup.defaults), !coordinator.isRetryUnderWay else {
+                Self.hasHandledURL = true
                 return
             }
 
@@ -596,10 +647,13 @@ struct MainTabView: View {
             guard !ModelPreparationGate.dictationOwnsTheDisplay(coordinator.status) else {
                 return
             }
-            preparation = PreparationPresentation(
-                modelIdentifier: activeModelIdentifier,
-                context: .keyboardColdStart
-            )
+            presentPreparation(context: .keyboardColdStart)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .dictusColdStartRefused)) { _ in
+            isColdStartMode = false
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .dictusModelLoadStateChanged)) { note in
+            recordPreparationOutcome(note)
         }
         // The fourth writer (#484): a record button inside the app, tapped while a model load
         // was in flight. The decision to present rather than to call `startDictation` was
@@ -607,24 +661,7 @@ struct MainTabView: View {
         // so this handler only presents. It is installed on the ZStack rather than on the
         // TabView so `RecordingView`, a sibling and the second of the two buttons, sees it too.
         .environment(\.presentModelPreparation, PresentModelPreparationAction {
-            // A preparation screen with nothing preparing behind it is a dead end (#542).
-            // #484's case always had a load in flight — that is what it was refusing for —
-            // but the cold-cache refusal can land with `modelLoadState` at `.idle`, which in
-            // a live process means the last load failed or was abandoned. The screen would
-            // then show its ready state, dismiss, and send the user back to a tap that
-            // refuses again. Kicking the load is what makes the refusal productive.
-            //
-            // ONLY in that exact state. `.loading` is #484 untouched, and `.ready` never
-            // reaches here cold: the load that writes `.ready` is the same one that records
-            // the warmth. `preloadActiveModel` also clears the memory of an abandoned load,
-            // which is correct here and only here — the user is asking for this load.
-            if coordinator.modelLoadState == .idle {
-                coordinator.preloadActiveModel()
-            }
-            preparation = PreparationPresentation(
-                modelIdentifier: activeModelIdentifier,
-                context: .appRecordTap
-            )
+            presentPreparation(context: .appRecordTap)
         })
         // Outside the paywall's own presentation, which reads it too.
         .environment(\.openProPage, offersProPage ? OpenProPageAction {

@@ -10,8 +10,9 @@ replay shows what the PR changes in that session.
 
 Usage:
     python3 -I tools/keyboard-bench/journal_to_run.py <exported log> <out dir> [--intended <tsv>] [--name <name>]
+    mkdir -p build
     tools/keyboard-bench/run.sh --udid <udid> --langs fr-journal \\
-        --corpus <out dir>/corpus --runs <out dir>/runs > report.md
+        --corpus <out dir>/corpus --runs <out dir>/runs > build/report.md
 
 Writes, for each language the session typed in, `runs/<lang>-journal.tsv` and
 `corpus/<lang>-journal.txt`. A sentence is what was typed in one field, up to a return.

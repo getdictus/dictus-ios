@@ -1135,7 +1135,7 @@ extension LiveActivityManager {
             return
         }
         if holdsBehindAlert() { return }
-        enqueueVoiceNoteUpdate(activity, standbyState, alert: nil, context: "content")
+        enqueueVoiceNoteUpdate(activity, standbyState, alert: nil, context: "content", current: true)
     }
 
     /// Whether an alert's window is open. A standby update asked for meanwhile is then
@@ -1166,7 +1166,7 @@ extension LiveActivityManager {
         if holdsBehindAlert() { return }
         voiceNoteAlertHoldUntil = nil
         guard isEnabled, currentPhase == .standby, let activity = currentActivity else { return }
-        enqueueVoiceNoteUpdate(activity, standbyState, alert: nil, context: "held")
+        enqueueVoiceNoteUpdate(activity, standbyState, alert: nil, context: "held", current: true)
     }
 
     /// Send one voice note update after the previous one has finished, and log it.
@@ -1179,18 +1179,21 @@ extension LiveActivityManager {
     ///
     /// `dictation` ties a dictation's own write (its result, its parked standby) to it: a
     /// newer recording drops it, even once the phase and activity match again. `settled`
-    /// runs once ActivityKit returned, or at once when the update is dropped.
+    /// runs once ActivityKit returned, or at once when the update is dropped. `current`
+    /// sends the standby content as it is when the write leaves the queue, not `state`.
+    /// That is for every plain standby update (review of #1427, #1428): a ring that ran
+    /// out during a recording cancelled meanwhile must not come back with one. They are
+    /// not tied to `dictation`: the write ahead may land late, and one of them corrects it.
     private func enqueueVoiceNoteUpdate(_ activity: Activity<DictusLiveActivityAttributes>,
                                         _ state: DictusLiveActivityAttributes.ContentState,
                                         alert: AlertConfiguration?, context: String,
-                                        phase: LiveActivityPhase = .standby, dictation: Int? = nil,
+                                        phase: LiveActivityPhase = .standby, dictation: Int? = nil, current: Bool = false,
                                         settled: ((_ sent: Bool) -> Void)? = nil) {
         voiceNoteUpdateSequence += 1
         let sequence = voiceNoteUpdateSequence
         let isVoiceNoteAlert = alert != nil && phase == .standby
         if isVoiceNoteAlert { voiceNoteAlertGeneration += 1 }
-        let generation = voiceNoteAlertGeneration, batch = voiceNoteBatchGeneration
-        let previous = voiceNoteUpdateChain
+        let generation = voiceNoteAlertGeneration, batch = voiceNoteBatchGeneration, previous = voiceNoteUpdateChain
         let staleDate = Date().addingTimeInterval(staleInterval)
         PersistentLog.log(.diagnosticProbe(
             component: "VoiceNote", instanceID: "island", action: "update",
@@ -1206,7 +1209,10 @@ extension LiveActivityManager {
             // queued or its batch discarded since: that one is current. An alert whose
             // batch was discarded while it waited is not sent at all (#532 review).
             guard self.currentPhase == phase, self.currentActivity?.id == activity.id,
-                  dictation.map({ $0 == self.dictationGeneration }) ?? true,
+                  // Content that says « paused » is dropped once the pause is over (review of #1427):
+                  // whatever ended it writes plain content. A resume is never dropped for that.
+                  // An alert is still sent, and its layout reset corrects it.
+                  dictation.map({ $0 == self.dictationGeneration }) ?? true, state.paused != true || alert != nil || self.isPausedForInterruption,
                   !isVoiceNoteAlert || (batch == self.voiceNoteBatchGeneration && !self.handoffHold.defersVoiceNoteAlerts) else {
                 if isVoiceNoteAlert, generation == self.voiceNoteAlertGeneration { self.pendingVoiceNoteAlert = true }
                 PersistentLog.log(.diagnosticProbe(
@@ -1216,10 +1222,17 @@ extension LiveActivityManager {
                 settled?(false)
                 return
             }
+            // Read before the test hold, which stands for ActivityKit: content handed to it is fixed.
+            var sent = current ? self.standbyState : state
+            // The layout of an alert queued since goes with the alert, not ahead of it (#1428).
+            if current, generation != self.voiceNoteAlertGeneration { sent.voiceNote?.isAlerting = false }
+            #if DEBUG
+            await Self.beforeVoiceNoteWriteForTests?(context)
+            #endif
             if let alert {
-                await activity.update(.init(state: state, staleDate: staleDate), alertConfiguration: alert)
+                await activity.update(.init(state: sent, staleDate: staleDate), alertConfiguration: alert)
             } else {
-                await activity.update(.init(state: state, staleDate: staleDate))
+                await activity.update(.init(state: sent, staleDate: staleDate))
             }
             if let slow = self.slowWritesForTests[context]?.first {
                 self.slowWritesForTests[context]?.removeFirst()
@@ -1284,7 +1297,7 @@ extension LiveActivityManager {
             guard generation == alertLayoutResetGeneration, voiceNoteContent?.isAlerting == true else { return }
             voiceNoteContent?.isAlerting = false
             guard currentPhase == .standby, let activity = currentActivity else { return }
-            enqueueVoiceNoteUpdate(activity, standbyState, alert: nil, context: "layoutReset")
+            enqueueVoiceNoteUpdate(activity, standbyState, alert: nil, context: "layoutReset", current: true)
         }
     }
 
@@ -1401,13 +1414,12 @@ extension LiveActivityManager {
         guard let activity = currentActivity else { return }
         isPausedForInterruption = paused
         if !paused { interruptionPauseTimeout?.cancel() }
-        PersistentLog.log(.liveActivityTransition(
-            from: paused ? "standby" : "paused", to: paused ? "paused" : "standby"
-        ))
+        PersistentLog.log(.liveActivityTransition(from: paused ? "standby" : "paused", to: paused ? "paused" : "standby"))
         // During an alert's window the pause or resume content waits for it (#532 review).
         if holdsBehindAlert() { return }
-        let content = ActivityContent(state: standbyState, staleDate: Date().addingTimeInterval(staleInterval))
-        Task { await activity.update(content) }
+        // Serialized with the refusal that may follow at once (refs #532): sent from its
+        // own task, this standby write could land over the notice and erase it.
+        enqueueVoiceNoteUpdate(activity, standbyState, alert: nil, context: paused ? "paused" : "resumed", current: true)
     }
 }
 

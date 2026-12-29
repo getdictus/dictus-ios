@@ -55,7 +55,8 @@ final class DictationStatsCallSiteTests: XCTestCase {
         }
     }
 
-    /// The cards close up in a wide iPad window only (#1375): an iPhone keeps its spacing.
+    /// The cards close up in a wide iPad window only (#1375): an iPhone is always
+    /// compact, by `HomeCardsLayout` (#1440), and has no step of its own here.
     func testHomeClosesUpOnlyInAWideIPadWindow() throws {
         let rule = try block(after: "private var canTighten: Bool {", in: Self.home)
         XCTAssertTrue(rule.contains("AdaptiveLayout.isWide(horizontalSizeClass)"))

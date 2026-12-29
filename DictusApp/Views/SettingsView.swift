@@ -40,10 +40,6 @@ struct SettingsView: View {
     @AppStorage(SharedKeys.liveActivityEnabled, store: UserDefaults(suiteName: AppGroup.identifier))
     private var liveActivityEnabled = true
 
-    /// The dictation microphone (#1287), read by the audio engine when a dictation starts.
-    @AppStorage(SharedKeys.audioInputPreference, store: UserDefaults(suiteName: AppGroup.identifier))
-    private var microphone: AudioInputPreference = .defaultOption
-
     /// The inactivity timeout (#380). `@AppStorage` stores an enum with a `String` raw
     /// value as that string, and reads an unknown one back as the default, which is the
     /// same fallback `WarmEngineTimeout.option()` applies on the engine's side.
@@ -293,15 +289,7 @@ struct SettingsView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-                Picker("Microphone", selection: $microphone) {
-                    ForEach(AudioInputPreference.allCases, id: \.self) { option in
-                        microphoneLabel(for: option).tag(option)
-                    }
-                }
-                .accessibilityIdentifier("settings.microphone")
-                Text(microphoneCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                MicrophonePicker()
                 if PolishAvailability.isToggleVisible {
                     Toggle("Polish transcription", isOn: $polishEnabled)
                     polishStateFooter
@@ -584,6 +572,7 @@ struct SettingsView: View {
 
     private func refreshHasSomethingToClear() {
         hasSomethingToClear = ClearHistory.hasSomethingToDelete(history: history)
+            || !FailedRecordingStore.shared.isEmpty || RecoveredTranscriptionChannel.current() != nil
     }
 
     /// Empties the transcription history (#70, brief decision 3) and the polish
@@ -628,7 +617,7 @@ struct SettingsView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Every transcription saved on this device will be deleted. This cannot be undone.")
+            Text("Every transcription saved on this device and the recordings of failed dictations will be deleted. This cannot be undone.")
         }
         .historyDeletionAlert($clearHistoryFailure)
     }
@@ -754,27 +743,6 @@ struct SettingsView: View {
             return "Polish isn't available in this build of Dictus."
         case .other(let reason):
             return "Apple Intelligence is unavailable (\(reason))."
-        }
-    }
-
-    /// Picker label per microphone choice (#1287). The device and Bluetooth names are not
-    /// translated; the device's own name because Dictus also runs on an iPad.
-    private func microphoneLabel(for option: AudioInputPreference) -> Text {
-        switch option {
-        case .automatic: return Text("Automatic")
-        case .iPhone: return Text(verbatim: UIDevice.current.model)
-        case .bluetooth: return Text(verbatim: "Bluetooth")
-        }
-    }
-
-    private var microphoneCaption: LocalizedStringKey {
-        switch microphone {
-        case .automatic:
-            return "Uses a wired headset, a USB microphone or CarPlay when connected, otherwise the built-in microphone."
-        case .iPhone:
-            return "Always uses the built-in microphone, even in CarPlay."
-        case .bluetooth:
-            return "Uses your AirPods, headset or Bluetooth car. Music drops in quality while you dictate, and each keyboard dictation opens Dictus for a moment."
         }
     }
 

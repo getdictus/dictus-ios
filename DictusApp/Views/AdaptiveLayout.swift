@@ -38,6 +38,25 @@ enum AdaptiveLayout {
     }
 }
 
+/// The measures of Home's cards: compact on every iPhone (#1440), as designed on an iPad, which
+/// closes up only in a wide window too short for its gaps (#1375).
+///
+/// WHY the idiom alone and no size: Home must not change from one dictation to the next, nor
+/// when an iPhone Duo opens. An iPad in a narrow window keeps the iPad's measures.
+struct HomeCardsLayout: Equatable {
+    var spacing: CGFloat = 24
+    var logoHeight: CGFloat = 60
+    var logoTopPadding: CGFloat = 8
+    /// The active model on one line when it fits, and the last transcription on two lines,
+    /// whose room is kept for a shorter text.
+    var isCompact = false
+
+    static func resolve(idiom: UIUserInterfaceIdiom, isTight: Bool) -> HomeCardsLayout {
+        guard idiom == .phone || isTight else { return HomeCardsLayout() }
+        return HomeCardsLayout(spacing: 12, logoHeight: 44, logoTopPadding: 0, isCompact: idiom == .phone)
+    }
+}
+
 /// Caps the content at `maxWidth` and centres it, in a wide window only.
 ///
 /// WHY one chain of frames and no `if`: an `if` would swap the view for another one when
