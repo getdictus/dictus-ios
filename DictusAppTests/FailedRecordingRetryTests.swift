@@ -30,6 +30,8 @@ final class FailedRecordingRetryTests: XCTestCase {
         ProFeatureSwitches.shared.set(.history, isOn: historyWasOn)
         PendingDictationChannel.clear()
         RecoveredTranscriptionChannel.clear()
+        // Its timer would ring in a later test class, and end the Live Activity that one checks.
+        coordinator.endPolishHandoff(abandonedAs: nil)
         coordinator.resetStatus()
         coordinator.dictationRun = nil
         DictationErrorChannel.clear()
