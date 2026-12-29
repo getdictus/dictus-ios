@@ -70,7 +70,7 @@ Captures are in [`docs/agents/screens/`](../../../../docs/agents/screens/), one 
 | `kbd.no-full-access` | Keyboard bar « Accès complet requis », mic greyed | select-keyboard before full-access | dictation.keyboard | [oui](../../../../docs/agents/screens/kbd.no-full-access.png) |
 | `kbd.dictation-error` | Keyboard after a mic tap with no model (failure message) | kbd mic with no model installed (proof run) | dictation.keyboard | [oui](../../../../docs/agents/screens/kbd.dictation-error.png) |
 | `kbd.recovered-transcription` | Keyboard bar « Dictée interrompue. Votre texte est dans l'app Dictus. » in accent blue, mic right, no ☰ | set-default dictus.recoveredTranscription -string "…", then show the keyboard (#860) | dictation.keyboard | [oui](../../../../docs/agents/screens/kbd.recovered-transcription.png) |
-| `kbd.recording` | Keyboard recording overlay: ✕ / ✓, waveform, timer, « En écoute... » | kbd mic with a model (records the Mac's mic, see dictation.keyboard) | dictation.keyboard | [oui](../../../../docs/agents/screens/kbd.recording.png) |
+| `kbd.recording` | Keyboard recording overlay: ✕ / ✓, waveform, timer, « En écoute... » | kbd mic with a model (records the Mac's mic, see dictation.keyboard) | dictation.keyboard | non (stale: `docs/agents/screens/kbd.recording.png` predates #1442, see dictation.keyboard's Gotchas; current look: [`proofs/1442`](https://github.com/getdictus/dictus-ios/blob/proofs/1442/kbd.recording-after.png)) |
 | `kbd.transcribing` | Keyboard overlay after ✓: no buttons, waveform, « Transcription... » | ✓ on `kbd.recording`, screenshot within the transcription (~10 s on this Mac) | dictation.keyboard | [oui](../../../../docs/agents/screens/kbd.transcribing.png) |
 | `kbd.dictation-undo` | Keys back, inserted text in the field, « ↶ Annuler » in the bar's left slot | right after a dictation is inserted (8 s window) | dictation.keyboard | [oui](../../../../docs/agents/screens/kbd.dictation-undo.png) |
 | `kbd.numbers` | Keyboard 123 page: digits, punctuation, `#+=`, `ABC` | kbd abc on the letters page (the same bottom-left key reads 123) | keyboard.languages | [oui](../../../../docs/agents/screens/kbd.numbers.png) |
@@ -88,7 +88,7 @@ Captures are in [`docs/agents/screens/`](../../../../docs/agents/screens/), one 
 | `share.voice-note` | Share extension sheet | Partager → Dictus from a messaging app | voice-notes | non |
 | `widget.live-activity` | Live Activity in the Dynamic Island | leave Dictus with standby on. For a reset during « Non inséré » or a deferred alert, see [#1292 tests](live-activity.md#sub-features) | live-activity, live-activity.media-reset | non |
 
-45 of 54 screens captured. Each « non » is explained in the Gotchas of the feature it belongs to: a model download, a recording of the Mac's microphone, Apple Intelligence, StoreKit or a messaging app.
+56 of 81 screens captured. Each « non » is explained in the Gotchas of the feature it belongs to: a model download, a recording of the Mac's microphone, Apple Intelligence, StoreKit, a messaging app or a stale capture.
 
 ## Native iPad windows (#125, #985) and docked keyboard height (#1310, K3)
 
