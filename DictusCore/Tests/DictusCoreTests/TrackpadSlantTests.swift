@@ -135,6 +135,18 @@ final class TrackpadSlantTests: XCTestCase {
         }
     }
 
+    /// A way back too short for a turn (PR #1445's second review): 52 pt along, then 3 pt back,
+    /// each sinking by 0.39 of its way, is drift.
+    func testAShortWayBackThatDriftsDownStaysOnItsLine() {
+        for pace in paces {
+            for side: CGFloat in [-1, 1] {
+                let points = then(drag(side * 52, 20.28, moves: 4), drag(side * -3, 1.17, moves: 1))
+                let place = play(points, every: 1.0 / 60, on: host(), pace: pace)
+                XCTAssertEqual(place.first, "3", "\(pace), side \(side): \(place)")
+            }
+        }
+    }
+
     /// 40 pt along, a rest with the finger down, then the issue's slant (PR #1445's review): the
     /// slant is read from the rest, not from where the trackpad started.
     func testASlantDownAfterARestReachesTheNextLine() {

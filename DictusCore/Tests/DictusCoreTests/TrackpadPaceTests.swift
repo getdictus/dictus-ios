@@ -17,7 +17,8 @@ final class TrackpadPaceTests: XCTestCase {
         var state: TrackpadCursor.State
         var path: [TrackpadCursor.Sample]
         let slants: Bool
-        var rest = CGPoint.zero
+        var along: CGFloat = 0
+        var rest: (y: CGFloat, along: CGFloat) = (0, 0)
 
         mutating func move(to point: CGPoint, at time: TimeInterval, context: () -> (before: String, after: String), width: (Character) -> CGFloat) -> Int {
             let last = path.last ?? TrackpadCursor.Sample(time: time, point: point)
@@ -27,11 +28,11 @@ final class TrackpadPaceTests: XCTestCase {
             let dx = point.x - last.point.x, dy = point.y - last.point.y
             let vertical = path.count > 1 ? TrackpadCursor.isVertical(path) : abs(dy) > abs(dx)
             // Every gesture here starts at zero.
-            if time - last.time > 0.05 { rest = last.point }
-            let leg = path[TrackpadCursor.legStart(of: path)].point
-            let slanted = slants && TrackpadCursor.isSlantedDown(dx: point.x - leg.x, dy: point.y - leg.y)
-                && (TrackpadCursor.isSlantedDown(dx: point.x, dy: point.y)
-                    || point.y - rest.y > 10 && TrackpadCursor.isSlantedDown(dx: point.x - rest.x, dy: point.y - rest.y))
+            if time - last.time > 0.05 { rest = (last.point.y, along) }
+            along += abs(dx)
+            let slanted = slants && TrackpadCursor.isSlantedDown(path)
+                && (TrackpadCursor.isSlantedDown(dx: along, dy: point.y)
+                    || point.y - rest.y > 10 && TrackpadCursor.isSlantedDown(dx: along - rest.along, dy: point.y - rest.y))
             var offset = state.move(by: CGVector(dx: dx * gain, dy: dy * gain), at: time, vertical: vertical, slantMargin: slanted ? state.layout.lineHeight / 2 : nil)
             if state.nearsEdge {
                 let shown = context()
