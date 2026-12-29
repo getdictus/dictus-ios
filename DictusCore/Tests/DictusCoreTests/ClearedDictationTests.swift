@@ -328,6 +328,26 @@ final class ClearedDictationTests: XCTestCase {
         XCTAssertEqual(PolishEventStore.readAll(applyingRetention: true, from: journal).last?.raw, "acheter du pain")
     }
 
+    /// The clear comes between the keyboard's check and its write, which waits its turn on the
+    /// file: the text must not land in the journal just emptied (#1448).
+    func testAClearBetweenTheCheckAndTheWriteLeavesNoLine() async throws {
+        let journal = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).jsonl")
+        defer { try? FileManager.default.removeItem(at: journal) }
+        try Data().write(to: journal)
+        let sink = AppendOnlyPolishEventSink(url: journal, defaults: defaults)
+        let line = event(dictated)
+        var writing: Task<Void, Never>?
+        NSFileCoordinator().coordinate(writingItemAt: journal, options: .forMerging, error: nil) { _ in
+            writing = Task.detached {
+                await AppendOnlyPolishEventSink.$clearNumber.withValue(0) { await sink.record(line) }
+            }
+            Thread.sleep(forTimeInterval: 0.5)
+            ClearHistory.deleteDictatedText(in: defaults)
+        }
+        await writing?.value
+        XCTAssertEqual(try String(contentsOf: journal, encoding: .utf8), "")
+    }
+
     /// Written as the clear ran: the check came before it, the line after.
     func testAJournalLineWrittenDuringTheClearGoesAtTheNextPrune() async {
         let journal = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).jsonl")

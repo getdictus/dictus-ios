@@ -302,6 +302,44 @@ final class ClearHistoryVoiceNoteTests: XCTestCase {
         try assertAFolderThatStaysIsReported(deliveries.deliveriesDirectory, .keyboard, holding: .finished)
     }
 
+    /// An inbox note whose audio cannot be deleted for now.
+    private func clearWithALockedInboxAudio(_ app: VoiceNoteLedger) throws -> () throws -> Void {
+        let drop = try share()
+        let audio = storage.inboxDirectory.appendingPathComponent(drop.audioFileName).path
+        try FileManager.default.setAttributes([.immutable: true], ofItemAtPath: audio)
+        XCTAssertEqual(try clear(app), [.inbox])
+        // Tapped again at once: the audio is no share in progress.
+        XCTAssertEqual(try clear(app), [.inbox], "said to be all deleted with the audio still there")
+        XCTAssertTrue(rowIsAvailable(app))
+        return { try FileManager.default.setAttributes([.immutable: false], ofItemAtPath: audio) }
+    }
+
+    /// The first clear could not delete the audio, and DictusApp is back before the second.
+    func testAPartlyClearedShareIsNotTranscribedAtTheNextLaunch() throws {
+        let app = launch(history: false)
+        let unlock = try clearWithALockedInboxAudio(app)
+        try unlock()
+
+        let relaunched = launch(history: false)
+
+        XCTAssertEqual(relaunched.queue.queue.notes.map(\.state), [], "it would be transcribed")
+        XCTAssertTrue(rowIsAvailable(relaunched))
+        XCTAssertEqual(try clear(relaunched), [])
+        assertNothingLeft(relaunched, history: false, "second clear")
+    }
+
+    /// Nobody clears again: the sweep of the unfinished copies takes both files.
+    func testAPartlyClearedShareGoesAfterAnHour() throws {
+        let app = launch(history: false)
+        let unlock = try clearWithALockedInboxAudio(app)
+        try unlock()
+
+        XCTAssertEqual(VoiceNoteInbox.ingest(storage: storage, now: Date().addingTimeInterval(3_700)), [])
+
+        XCTAssertEqual(filesLeft(), [])
+        XCTAssertFalse(rowIsAvailable(app))
+    }
+
     /// The reader was open during the clear and still shows the note.
     func testTheKeyboardWritesNothingForANoteTheClearTook() throws {
         let app = launch(history: false)

@@ -374,6 +374,16 @@ public struct VoiceNoteKeyboardDeliveryStore: Sendable {
         }
     }
 
+    /// The reader put this note on screen: a use, which restarts its 15 minutes, and a read,
+    /// which DictusApp learns from the receipt (#639).
+    ///
+    /// - Parameter clearNumber: the one the reader was opened under.
+    public func pageShown(_ id: UUID, openedUnder clearNumber: Int?,
+                          in defaults: UserDefaults = AppGroup.defaults) -> (used: Bool, receipt: Bool) {
+        let used = noteUsed(id)
+        return (used, used && acknowledge(id, action: .shown))
+    }
+
     /// Record that the reader has shown these notes, so it never opens on its own
     /// for them again (#637 decision 2). Not what the ☰ halo reads: that one shows for
     /// every offered note, shown or not (#639, 2026-10-04). Empty marker
@@ -409,6 +419,37 @@ public struct VoiceNoteKeyboardDeliveryStore: Sendable {
 
     private func files(in directory: URL) -> [URL] {
         (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
+    }
+}
+
+/// The reader's contents while it is open.
+///
+/// A snapshot taken when it opens rather than a live view of what waits, newest
+/// first, opening on page 1. A note that lands while it is open is appended as a
+/// last page instead of reshuffling the pages under the user's eyes — the one
+/// exception to newest-first, and only until the next opening. Empty when the tap on ☰ found nothing to
+/// show: the reader then draws its empty state, the one place the keyboard
+/// explains the feature (#639).
+public struct VoiceNoteKeyboardReader: Equatable, Sendable {
+    public private(set) var pages: [VoiceNoteKeyboardDelivery]
+    /// The clear number when it opened. Read before the pages: a clear in between makes the
+    /// reader too old, never the other way round.
+    public let clearNumber: Int?
+
+    public init(pages: [VoiceNoteKeyboardDelivery], clearNumber: Int?) {
+        self.pages = pages
+        self.clearNumber = clearNumber
+    }
+
+    public mutating func remove(_ id: UUID) {
+        pages.removeAll { $0.id == id }
+    }
+
+    /// The reader once DictusApp signalled, with the notes that just arrived as last pages.
+    public func signalled(fresh: [VoiceNoteKeyboardDelivery],
+                          in defaults: UserDefaults = AppGroup.defaults) -> VoiceNoteKeyboardReader? {
+        let shown = Set(pages.map(\.id))
+        return VoiceNoteKeyboardReader(pages: pages + fresh.filter { !shown.contains($0.id) }, clearNumber: clearNumber)
     }
 }
 

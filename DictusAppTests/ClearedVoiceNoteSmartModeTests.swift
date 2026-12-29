@@ -81,6 +81,53 @@ final class ClearedVoiceNoteSmartModeTests: XCTestCase {
         XCTAssertEqual(journalFile(), "")
     }
 
+    /// The clear comes between the check of `PolishMetricsRing` and its write, which waits its
+    /// turn on the file.
+    func testAClearBetweenTheCheckAndTheWriteLeavesNoLine() async throws {
+        let ring = PolishMetricsRing()
+        let journalURL = try XCTUnwrap(PolishEventStore.fileURL)
+        // Its first read is done, or the line would wait there, before the check.
+        let before = await ring.storedCount()
+        XCTAssertEqual(before, 0)
+        let line = PolishDebugEntry(raw: transcript, polished: nil, metrics: PolishMetrics(
+            engine: "apple-fm", mode: "natural", targetLanguage: .french, detectedLanguage: "fr",
+            rawCharCount: 1, polishedCharCount: 0, latencyMs: 1, outcome: .engineFailed))
+        let number = ClearHistory.currentNumber() ?? 0
+        var writing: Task<Void, Never>?
+        NSFileCoordinator().coordinate(writingItemAt: journalURL, options: .forMerging, error: nil) { _ in
+            writing = Task.detached {
+                await AppendOnlyPolishEventSink.$clearNumber.withValue(number) { await ring.record(line) }
+            }
+            Thread.sleep(forTimeInterval: 0.5)
+            ClearHistory.deleteDictatedText()
+        }
+        await writing?.value
+
+        XCTAssertEqual(journalFile(), "")
+        let onScreen = await ring.snapshot()
+        let exported = await ring.allEntries()
+        XCTAssertEqual(onScreen.map(\.raw), [])
+        XCTAssertEqual(exported.map(\.raw), [])
+    }
+
+    /// A reader open on a note the keyboard no longer holds hears of the clear too, once the
+    /// number has moved.
+    func testEveryClearIsSignalledToTheKeyboard() async throws {
+        XCTAssertEqual(VoiceNoteKeyboardDeliveryStore.appGroup?.allDeliveries(), [])
+        let before = ClearHistory.currentNumber() ?? 0
+        let signalled = expectation(description: "voiceNoteResultReady")
+        signalled.assertForOverFulfill = false
+        DarwinNotificationCenter.addObserver(for: DarwinNotificationName.voiceNoteResultReady) {
+            XCTAssertEqual(ClearHistory.currentNumber(), before + 1)
+            signalled.fulfill()
+        }
+        defer { DarwinNotificationCenter.addObserver(for: DarwinNotificationName.voiceNoteResultReady) {} }
+
+        XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
+
+        await fulfillment(of: [signalled], timeout: 3)
+    }
+
     /// The line a note too short for its mode leaves holds its transcript too.
     func testASkippedModeLeavesNothingAfterTheClear() async throws {
         let mode = try XCTUnwrap(VoiceNoteSettings.load().mode.smartMode)
