@@ -31,6 +31,7 @@ final class KeyboardPreparationLoadTests: XCTestCase {
     private let coordinator = DictationCoordinator.shared
     private var stored: [String: Any] = [:]
     private var window: UIWindow?
+    private lazy var wait = ScreenWait()
     /// Set once setUp has changed the app's state. A skipped test must not tell the app that
     /// an installed model is gone.
     private var isPrepared = false
@@ -41,7 +42,7 @@ final class KeyboardPreparationLoadTests: XCTestCase {
         for key in Self.keys { stored[key] = defaults.object(forKey: key) }
         try XCTSkipIf(ModelManager.hasCompleteFilesOnDisk(Self.modelID), "the model is really installed here")
         // The host app's own launch preload must be over: it is not the load under test.
-        try await waitUntil("no load is running") { self.coordinator.modelLoadState != .loading }
+        try await wait.until("no load is running") { self.coordinator.modelLoadState != .loading }
 
         defaults.set(Self.modelID, forKey: SharedKeys.activeModel)
         defaults.set(try JSONEncoder().encode([Self.modelID]), forKey: SharedKeys.downloadedModels)
@@ -88,7 +89,7 @@ final class KeyboardPreparationLoadTests: XCTestCase {
         requestPreparation()
         XCTAssertEqual(coordinator.modelLoadState, .loading, "a second entry in this turn must see the load")
 
-        try await waitUntil("the load ends") { self.coordinator.modelLoadState == .idle }
+        try await wait.until("the load ends") { self.coordinator.modelLoadState == .idle }
         try await Task.sleep(for: .milliseconds(500))
         XCTAssertEqual(lines(containing: Self.loadFailed).count, 1)
     }
@@ -102,8 +103,8 @@ final class KeyboardPreparationLoadTests: XCTestCase {
 
         let opened = await UIApplication.shared.open(url)
         XCTAssertTrue(opened)
-        try await waitUntil("the URL is handled") { !self.lines(containing: Self.keyboardRequest).isEmpty }
-        try await waitUntil("the load ends") { self.coordinator.modelLoadState == .idle }
+        try await wait.until("the URL is handled") { !self.lines(containing: Self.keyboardRequest).isEmpty }
+        try await wait.until("the load ends") { self.coordinator.modelLoadState == .idle }
         try await Task.sleep(for: .milliseconds(500))
 
         XCTAssertEqual(lines(containing: Self.loadStarted).count, 1)
@@ -132,8 +133,8 @@ final class KeyboardPreparationLoadTests: XCTestCase {
         let root = try await showMainTabView()
         postModelState("downloading")
         requestPreparation()
-        try await waitUntil("the screen is up") { Self.tabs(in: root) == nil }
-        try await waitUntil("the load ends") { self.coordinator.modelLoadState == .idle }
+        try await wait.until("the screen is up") { Self.tabs(in: root) == nil }
+        try await wait.until("the load ends") { self.coordinator.modelLoadState == .idle }
 
         postModelState("error", error: "The connection was lost.")
         try await assertTheScreenSays("The connection was lost.", thenCloses: root)
@@ -145,7 +146,7 @@ final class KeyboardPreparationLoadTests: XCTestCase {
         let root = try await showMainTabView()
         coordinator.setModelLoadState(.ready, reason: "test")
         requestPreparation()
-        try await waitUntil("the screen is up") { Self.tabs(in: root) == nil }
+        try await wait.until("the screen is up") { Self.tabs(in: root) == nil }
         try await Task.sleep(for: .milliseconds(200))
 
         coordinator.setModelLoadState(
@@ -156,7 +157,7 @@ final class KeyboardPreparationLoadTests: XCTestCase {
         coordinator.setModelLoadState(.loading, reason: "test")
         try await Task.sleep(for: .milliseconds(200))
         coordinator.setModelLoadState(.ready, reason: "test")
-        try await waitUntil("the success closes the screen") { Self.tabs(in: root) != nil }
+        try await wait.until("the success closes the screen") { Self.tabs(in: root) != nil }
     }
 
     // MARK: - The return to the foreground (#486)
@@ -172,7 +173,7 @@ final class KeyboardPreparationLoadTests: XCTestCase {
         XCTAssertEqual(lines(containing: Self.audioFailed).count, 1)
 
         requestPreparation()
-        try await waitUntil("the load ends") { self.coordinator.modelLoadState == .idle }
+        try await wait.until("the load ends") { self.coordinator.modelLoadState == .idle }
         try await Task.sleep(for: .milliseconds(500))
         XCTAssertEqual(lines(containing: Self.loadStarted).count, 1)
         XCTAssertEqual(lines(containing: Self.loadFailed).count, 1)
@@ -210,7 +211,7 @@ final class KeyboardPreparationLoadTests: XCTestCase {
 
         await coordinator.runLaunchPreload { onModelLoaded in
             self.requestPreparation()
-            try await self.waitUntil("the screen is up") { Self.tabs(in: root) == nil }
+            try await self.wait.until("the screen is up") { Self.tabs(in: root) == nil }
             onModelLoaded(Self.modelID)
             throw AudioEngineError.phoneCallActive(evidence: "test")
         }
@@ -218,7 +219,7 @@ final class KeyboardPreparationLoadTests: XCTestCase {
         XCTAssertEqual(coordinator.modelLoadState, .ready)
         XCTAssertEqual(lines(containing: Self.launchWarmUpFailed).count, 1)
         XCTAssertEqual(lines(containing: "reason=init-preload-failed").count, 0)
-        try await waitUntil("the screen closes itself") { Self.tabs(in: root) != nil }
+        try await wait.until("the screen closes itself") { Self.tabs(in: root) != nil }
     }
 
     /// The deadline (#428) gives up first, then the load lands and publishes its engine.
@@ -266,11 +267,11 @@ final class KeyboardPreparationLoadTests: XCTestCase {
         try await assertTheScreenSays(reason, in: root)
         let close = try XCTUnwrap(Self.element("modelPreparation.close", in: root.view))
         XCTAssertTrue(close.accessibilityActivate())
-        try await waitUntil("the tabs come back") { Self.tabs(in: root) != nil }
+        try await wait.until("the tabs come back") { Self.tabs(in: root) != nil }
     }
 
     private func assertTheScreenSays(_ reason: String, in root: UIViewController) async throws {
-        try await waitUntil("the reason is on screen") {
+        try await wait.until("the reason is on screen") {
             Self.element("modelPreparation.failure", in: root.view) != nil
         }
         // Longer than the ready state holds: the screen must not celebrate and leave.
@@ -309,7 +310,7 @@ final class KeyboardPreparationLoadTests: XCTestCase {
         window.rootViewController = root
         window.isHidden = false
         self.window = window
-        try await waitUntil("the tabs are on screen") { Self.tabs(in: root) != nil }
+        try await wait.until("the tabs are on screen") { Self.tabs(in: root) != nil }
         return root
     }
 
@@ -332,20 +333,4 @@ final class KeyboardPreparationLoadTests: XCTestCase {
         PersistentLog.flush()
         return PersistentLog.read().split(separator: "\n").map(String.init).filter { $0.contains(text) }
     }
-
-    /// Looks every 50 ms, and ends the test if `condition` still fails after 200 looks:
-    /// a stalled main thread uses up a deadline, not looks (#1402).
-    private func waitUntil(_ what: String, _ condition: () -> Bool) async throws {
-        var looksLeft = 200
-        while !condition() {
-            guard looksLeft > 0 else {
-                XCTFail("timed out: \(what)")
-                throw TimedOut()
-            }
-            looksLeft -= 1
-            try await Task.sleep(for: .milliseconds(50))
-        }
-    }
-
-    private struct TimedOut: Error {}
 }
