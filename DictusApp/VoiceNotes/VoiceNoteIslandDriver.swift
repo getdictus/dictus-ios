@@ -106,6 +106,19 @@ final class VoiceNoteIslandDriver {
         push()
     }
 
+    /// "Clear history" deleted every note (#1448), except that one, still being transcribed:
+    /// it leaves when its run ends. Nothing already due is announced.
+    func cleared(keeping running: UUID?) {
+        island.removeAll(keeping: running)
+        showsReceived = showsReceived && island.hasPending
+        alertTask?.cancel()
+        alertTask = nil
+        expiryTask?.cancel()
+        LiveActivityManager.shared.discardPendingVoiceNoteAlert()
+        LiveActivityManager.shared.voiceNoteReadyDeadline = nil
+        push()
+    }
+
     /// The queue stopped without finishing (Pro lapsed): nothing it holds will move.
     func paused() {
         showsReceived = false

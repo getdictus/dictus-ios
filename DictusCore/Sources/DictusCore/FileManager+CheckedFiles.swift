@@ -24,6 +24,23 @@ extension FileManager {
         }
     }
 
+    /// What a folder holds: empty when the system says there is no such folder, nil when nobody
+    /// could look.
+    func itemsChecked(in folder: URL) -> [URL]? {
+        do {
+            return try contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+        } catch {
+            return Self.saysNoSuchFile(error) ? [] : nil
+        }
+    }
+
+    /// Remove everything a folder holds, trying every item whatever became of the others.
+    /// Returns false when something is left, or may be.
+    func emptyChecked(_ folder: URL) -> Bool {
+        guard let items = itemsChecked(in: folder) else { return false }
+        return !items.map(removeChecked).contains(.failed)
+    }
+
     /// Whether there may be a file here whose content this process cannot see. False for a
     /// file it can read, and for one the system says does not exist.
     func isUnreadable(_ url: URL) -> Bool {

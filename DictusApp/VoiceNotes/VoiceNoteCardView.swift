@@ -441,7 +441,8 @@ struct VoiceNoteCardView: View {
         // short note that skipped its mode from one that never tried.
         guard mode.runs(onInputOfLength: content.transcript.count) else {
             summaryState = .declined
-            await PolishCoordinator.shared.recordSkippedForLength(mode, raw: content.transcript)
+            await PolishCoordinator.shared.recordSkippedForLength(
+                mode, raw: content.transcript, clearNumber: ClearHistory.currentNumber() ?? 0)
             return
         }
         await summarise(content)
@@ -449,8 +450,13 @@ struct VoiceNoteCardView: View {
 
     private func summarise(_ content: Content) async {
         summaryState = .running
+        // Built once, for the second run below too: it carries the clear number (#1448).
+        let source = VoiceNoteProcessor.SmartModeSource(
+            transcript: content.transcript, language: content.language,
+            engine: content.engine, durationSeconds: content.durationSeconds
+        )
         // Nil only when no mode is chosen, and `summarySection` then draws no card.
-        guard var run = await runMode(content) else {
+        guard var run = await processor.runSmartMode(noteID: noteID, source: source, trigger: .open) else {
             summaryState = .idle
             return
         }
@@ -458,7 +464,7 @@ struct VoiceNoteCardView: View {
         // background task cut short (#627): that is the fallback's case, not a failure
         // to show. The app is in front now, so run it again here, once.
         if run.attempt.trigger == .background, run.attempt.defersToOpen {
-            guard let rerun = await runMode(content) else {
+            guard let rerun = await processor.runSmartMode(noteID: noteID, source: source, trigger: .open) else {
                 summaryState = .idle
                 return
             }
@@ -481,17 +487,5 @@ struct VoiceNoteCardView: View {
         }
         // Stored by `runSmartMode`; the card redraws from the store.
         summaryState = .idle
-    }
-
-    /// One run of the note's mode on open, stored by the processor on success.
-    private func runMode(_ content: Content) async -> PolishCoordinator.VoiceNoteModeRun? {
-        await processor.runSmartMode(
-            noteID: noteID,
-            source: VoiceNoteProcessor.SmartModeSource(
-                transcript: content.transcript, language: content.language,
-                engine: content.engine, durationSeconds: content.durationSeconds
-            ),
-            trigger: .open
-        )
     }
 }

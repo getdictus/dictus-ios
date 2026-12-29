@@ -91,6 +91,49 @@ public final class VoiceNoteQueueStore: ObservableObject {
         return VoiceNoteInbox.discard(ids, storage: storage)
     }
 
+    // MARK: - "Clear history" (#1448)
+
+    /// Whether the queue, its audio or the inbox holds, or may hold, something to delete.
+    func hasSomethingToClear(now: Date) -> Bool {
+        if !queue.notes.isEmpty { return true }
+        guard let storage else { return false }
+        return queueFileMayHoldANote
+            || FileManager.default.itemsChecked(in: storage.audioDirectory)?.isEmpty != true
+            || VoiceNoteInbox.hasSomethingToClear(storage: storage, now: now)
+    }
+
+    /// Forget every note, whatever its state. The one being transcribed is dropped when its
+    /// run ends, as it no longer finds it here.
+    ///
+    /// Returns false, having changed nothing, when `queue.json` could not be written. It is
+    /// not written when it holds no note, so a clear with none never depends on it.
+    func forgetAll() -> Bool {
+        if !queue.notes.isEmpty || queueFileMayHoldANote {
+            guard storage == nil || persist(VoiceNoteQueue()) else { return false }
+        }
+        queue = VoiceNoteQueue()
+        return true
+    }
+
+    /// Delete the audio and the inbox, once `forgetAll` emptied the queue. Returns what is left.
+    func clearFiles(now: Date) -> [ClearHistory.Place] {
+        guard let storage else { return [] }
+        var left: [ClearHistory.Place] = []
+        if !FileManager.default.emptyChecked(storage.audioDirectory) { left.append(.audio) }
+        if !VoiceNoteInbox.clear(storage: storage, now: now) { left.append(.inbox) }
+        return left
+    }
+
+    /// A file that is there but cannot be read, or not understood, may hold the text of a note.
+    private var queueFileMayHoldANote: Bool {
+        guard let url = storage?.queueFile else { return false }
+        if FileManager.default.isUnreadable(url) { return true }
+        guard let data = try? Data(contentsOf: url) else { return false }
+        return (try? JSONDecoder.voiceNotes.decode([VoiceNote].self, from: data))?.isEmpty != true
+    }
+
+    // MARK: - One note
+
     /// Delete a note and its audio, whatever its state — except the one being
     /// transcribed, which the processor owns until it hands it back.
     public func delete(_ id: UUID) {

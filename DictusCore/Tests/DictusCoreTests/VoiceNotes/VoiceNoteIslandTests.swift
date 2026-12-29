@@ -50,6 +50,27 @@ final class VoiceNoteIslandTests: XCTestCase {
         XCTAssertEqual(VoiceNoteIsland.receivedDelay, 3)
     }
 
+    /// "Clear history" (#1448): the note still running ends as a deleted one, and a result the
+    /// batch had before the clear raises no alert.
+    func testAClearLeavesOnlyTheRunningNoteAndNothingToAnnounce() {
+        var island = VoiceNoteIsland()
+        let done = UUID(), running = UUID(), waiting = UUID()
+        [done, running, waiting].forEach { island.add($0) }
+        island.finish(done, succeeded: true)
+
+        island.removeAll(keeping: running)
+        XCTAssertEqual(island.entries.map(\.id), [running])
+
+        XCTAssertTrue(island.finish(running, succeeded: false))
+        XCTAssertFalse(island.batchSucceeded)
+        island.markRead(running)
+        XCTAssertTrue(island.isEmpty)
+
+        island.add(waiting)
+        island.removeAll(keeping: nil)
+        XCTAssertTrue(island.isEmpty)
+    }
+
     // MARK: - Batches and the alert
 
     func testABatchDrainsWhenTheLastPendingNoteFinishes() {

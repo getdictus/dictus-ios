@@ -204,11 +204,11 @@ final class ClearedDictationTests: XCTestCase {
             XCTAssertEqual(defaults.integer(forKey: SharedKeys.clearNumber), 0)
             XCTAssertTrue(ClearHistory.hasDictatedText(in: defaults), "the button must be available")
 
-            XCTAssertTrue(try ClearHistory.run(ledger: ledger, journalURL: journal, defaults: defaults).journalCleared)
+            XCTAssertEqual(try ClearHistory.run(ledger: ledger, journalURL: journal, defaults: defaults).left, [])
 
             XCTAssertEqual(holdingTheText(), [])
             XCTAssertFalse(ClearHistory.hasDictatedText(in: defaults))
-            XCTAssertFalse(ClearHistory.hasSomethingToDelete(history: history, journalURL: journal))
+            XCTAssertFalse(ClearHistory.hasSomethingToDelete(ledger: ledger, journalURL: journal))
         }
     }
 

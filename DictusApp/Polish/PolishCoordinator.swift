@@ -247,8 +247,13 @@ public final class PolishCoordinator {
     /// Record that a voice note's mode declined its transcript for length (#650). See
     /// `PolishService.recordSkippedForLength`: the voice note card decides before
     /// calling `polish`, and this is how its decision still reaches the export.
-    public func recordSkippedForLength(_ mode: SmartMode, raw: String) async {
-        await voiceNoteService.recordSkippedForLength(mode, raw: raw)
+    ///
+    /// `clearNumber` is the one the transcript was read under: the line holds that
+    /// transcript, and a clear can come before it is written (#1448).
+    public func recordSkippedForLength(_ mode: SmartMode, raw: String, clearNumber: Int) async {
+        await AppendOnlyPolishEventSink.$clearNumber.withValue(clearNumber) {
+            await voiceNoteService.recordSkippedForLength(mode, raw: raw)
+        }
     }
 
     // MARK: - Debug ring

@@ -225,10 +225,13 @@ final class KeyboardVoiceNoteState: ObservableObject {
     /// receipt makes DictusApp mark the note read and drop its island segment, the
     /// same as an insertion would. Only the page actually on screen — a note the user
     /// never swiped to stays unread in the app.
+    ///
+    /// No receipt either for a note DictusApp took out while the reader was open: "Clear
+    /// history" left nothing of it to mark read (#1448).
     func pageShown(_ id: UUID) {
         guard reader?.pages.contains(where: { $0.id == id }) == true else { return }
         let used = store?.noteUsed(id) ?? false
-        let receipt = store?.acknowledge(id, action: .shown) ?? false
+        let receipt = used && store?.acknowledge(id, action: .shown) == true
         if receipt { signalReceipt() }
         log("pageShown", "id=\(id.uuidString.prefix(8)) used=\(used) receipt=\(receipt)")
     }

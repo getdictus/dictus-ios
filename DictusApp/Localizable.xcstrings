@@ -9164,52 +9164,6 @@
         }
       }
     },
-    "Your history is empty, but a copy of your dictations from the last 7 days is still on this device. Free up some space, then clear the history again." : {
-      "comment" : "Message of the 'Not everything was deleted' alert in Settings (#1278). The copy is the polish journal.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Verlauf ist leer, aber eine Kopie deiner Diktate der letzten 7 Tage ist noch auf diesem Gerät. Gib etwas Speicherplatz frei und lösche den Verlauf dann noch mal."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu historial está vacío, pero en este dispositivo queda una copia de tus dictados de los últimos 7 días. Libera un poco de espacio y vuelve a borrar el historial."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre historique est vide, mais une copie de vos dictées des 7 derniers jours est encore sur cet appareil. Libérez un peu d’espace, puis effacez à nouveau l’historique."
-          }
-        }
-      }
-    },
-    "Your history is empty, but some recordings of failed dictations, or texts recovered from them, could not be deleted. Clear the history again." : {
-      "comment" : "Message of the 'Not everything was deleted' alert in Settings (#933). What is left is the audio of failed dictations, or the texts their retries gave.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Verlauf ist leer, aber einige Aufnahmen fehlgeschlagener Diktate oder daraus wiederhergestellte Texte konnten nicht gelöscht werden. Lösche den Verlauf noch mal."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu historial está vacío, pero no se han podido eliminar algunas grabaciones de dictados fallidos, o textos recuperados de ellas. Vuelve a borrar el historial."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre historique est vide, mais des enregistrements de dictées échouées, ou des textes retrouvés à partir d’eux, n’ont pas pu être supprimés. Effacez à nouveau l’historique."
-          }
-        }
-      }
-    },
     "Your idea" : {
       "comment" : "Feedback form (#565).",
       "localizations" : {
@@ -10938,25 +10892,25 @@
         }
       }
     },
-    "Every transcription saved on this device and the recordings of failed dictations will be deleted. This cannot be undone." : {
+    "Every transcription, voice note and recording of a failed dictation saved on this device will be deleted. This cannot be undone." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle auf diesem Gerät gespeicherten Transkriptionen und die Aufnahmen fehlgeschlagener Diktate werden gelöscht. Dies kann nicht widerrufen werden."
+            "value" : "Alle auf diesem Gerät gespeicherten Transkriptionen, Sprachnachrichten und Aufnahmen fehlgeschlagener Diktate werden gelöscht. Dies kann nicht widerrufen werden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se eliminarán todas las transcripciones guardadas en este dispositivo y las grabaciones de los dictados fallidos. Esta acción no se puede deshacer."
+            "value" : "Se eliminarán todas las transcripciones, los mensajes de voz y las grabaciones de dictados fallidos guardados en este dispositivo. Esta acción no se puede deshacer."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toutes les transcriptions enregistrées sur cet appareil et les enregistrements des dictées échouées seront supprimés. Cette action est irréversible."
+            "value" : "Toutes les transcriptions, tous les messages vocaux et les enregistrements des dictées échouées sur cet appareil seront supprimés. Cette action est irréversible."
           }
         }
       }
@@ -15201,6 +15155,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les Smart Modes s’appuient sur Apple Intelligence, qui ne s’active que si Siri parle la langue de votre %@. La dictée marche déjà sans elle."
+          }
+        }
+      }
+    },
+    "Some of your dictations or voice notes are still on this device. Clear the history again. If this message comes back, free up some space, then try once more." : {
+      "comment" : "Message of the 'Not everything was deleted' alert in Settings, whatever is left: history, voice notes, polish journal, recordings of failed dictations (#1448).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Teil deiner Diktate oder Sprachnachrichten ist noch auf diesem Gerät. Lösche den Verlauf noch mal. Wenn diese Meldung wieder erscheint, gib etwas Speicherplatz frei und versuch es erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte de tus dictados o mensajes de voz sigue en este dispositivo. Vuelve a borrar el historial. Si este mensaje aparece otra vez, libera un poco de espacio e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une partie de vos dictées ou messages vocaux est encore sur cet appareil. Effacez à nouveau l’historique. Si ce message revient, libérez un peu d’espace, puis réessayez."
           }
         }
       }

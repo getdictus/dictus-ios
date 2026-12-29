@@ -280,12 +280,6 @@ public final class TranscriptionHistoryStore: ObservableObject {
         Self.read(from: fileURL).contains { $0.id == id }
     }
 
-    /// Every record there is to delete now: those in the file, and those only this process
-    /// holds because their write failed.
-    func currentIDs() -> Set<UUID> {
-        Set(records.map(\.id)).union(Self.read(from: fileURL).map(\.id))
-    }
-
     /// Delete one record. The app deletes through `VoiceNoteLedger`, which also removes
     /// the voice note the record came from; this is only the History half.
     ///

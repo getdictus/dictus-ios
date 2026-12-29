@@ -234,6 +234,24 @@ public struct VoiceNoteKeyboardDeliveryStore: Sendable {
         return withdrawn
     }
 
+    /// Whether the keyboard's folder holds, or may hold, something a clear deletes (#1448).
+    func hasSomethingToClear() -> Bool {
+        directories.contains { FileManager.default.itemsChecked(in: $0)?.isEmpty != true }
+    }
+
+    /// Take every note out of the keyboard, with everything it wrote beside them (#1448).
+    /// Returns false when something is left, or may be. As in `withdraw`, a transcript that
+    /// cannot go keeps the rest, whose markers may hide it.
+    func clear() -> Bool {
+        let manager = FileManager.default
+        guard manager.emptyChecked(deliveriesDirectory) else { return false }
+        return !directories.map(manager.emptyChecked).contains(false)
+    }
+
+    private var directories: [URL] {
+        [deliveriesDirectory, acknowledgementsDirectory, presentedDirectory, usesDirectory, deletedDirectory]
+    }
+
     /// Drop a receipt the app has turned into "read". The delivery stays: reading a
     /// note does not take it out of the keyboard (#639).
     public func clearAcknowledgement(_ id: UUID) {
@@ -313,9 +331,11 @@ public struct VoiceNoteKeyboardDeliveryStore: Sendable {
     /// Record a use of a note — shown in the reader, inserted, quoted — and so restart
     /// its 15 minutes (#639). Atomic, and overwrites the previous use: only the last
     /// one counts, and the keyboard is this file's only writer. A use never moves the
-    /// clock back. Returns whether the file is on disk.
+    /// clock back. Nothing is written for a note DictusApp took out while the reader was
+    /// open (#1448). Returns whether the file is on disk.
     @discardableResult
     public func noteUsed(_ id: UUID, at date: Date = Date()) -> Bool {
+        guard FileManager.default.fileExists(atPath: deliveryFile(id).path) else { return false }
         if let previous = lastUsedDates()[id], previous >= date { return true }
         do {
             try FileManager.default.createDirectory(at: usesDirectory, withIntermediateDirectories: true)

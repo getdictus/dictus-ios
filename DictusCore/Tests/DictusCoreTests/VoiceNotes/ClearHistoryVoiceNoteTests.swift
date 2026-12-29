@@ -34,14 +34,16 @@ final class ClearHistoryVoiceNoteTests: XCTestCase {
 
     override func tearDownWithError() throws {
         defaults.removePersistentDomain(forName: suite)
-        try setWritable(true, storage.audioDirectory)
+        for folder in [storage.root, storage.audioDirectory, storage.inboxDirectory, deliveries.deliveriesDirectory] {
+            try? setPermissions(0o700, folder)
+        }
         try FileManager.default.removeItem(at: root)
     }
 
     // MARK: - Helpers
 
-    private func setWritable(_ writable: Bool, _ folder: URL) throws {
-        try FileManager.default.setAttributes([.posixPermissions: writable ? 0o700 : 0o500], ofItemAtPath: folder.path)
+    private func setPermissions(_ permissions: Int, _ folder: URL) throws {
+        try FileManager.default.setAttributes([.posixPermissions: permissions], ofItemAtPath: folder.path)
     }
 
     /// The stores of a process that just started, the inbox taken in.
@@ -95,12 +97,13 @@ final class ClearHistoryVoiceNoteTests: XCTestCase {
         return id
     }
 
-    private func clear(_ app: VoiceNoteLedger) throws {
-        try ClearHistory.run(ledger: app, journalURL: journalURL, defaults: defaults)
+    @discardableResult
+    private func clear(_ app: VoiceNoteLedger, now: Date = Date()) throws -> [ClearHistory.Place] {
+        try ClearHistory.run(ledger: app, journalURL: journalURL, defaults: defaults, now: now).left
     }
 
-    private func rowIsAvailable(_ app: VoiceNoteLedger) -> Bool {
-        ClearHistory.hasSomethingToDelete(history: app.history, journalURL: journalURL)
+    private func rowIsAvailable(_ app: VoiceNoteLedger, now: Date = Date()) -> Bool {
+        ClearHistory.hasSomethingToDelete(ledger: app, journalURL: journalURL, now: now)
     }
 
     /// Every file left under `VoiceNotes/`, `queue.json` only when it holds a note.
@@ -235,19 +238,80 @@ final class ClearHistoryVoiceNoteTests: XCTestCase {
         XCTAssertFalse(left?.contains("demain") ?? false, "the text is still there")
     }
 
-    /// The audio stays when its folder cannot be written: the row stays, and a second clear
-    /// finishes the work.
-    func testAnAudioThatCannotBeDeletedCanBeClearedAgain() throws {
-        let app = launch(history: false)
-        try leaveANote(.failed, in: app)
-        try setWritable(false, storage.audioDirectory)
-        try? clear(app)
-        XCTAssertEqual(filesLeft().filter { $0 == "Audio" }, ["Audio"])
-        XCTAssertTrue(rowIsAvailable(app), "the row is what a retry starts from")
+    /// The queue is what brings a note back: while it cannot be written, nothing goes.
+    func testAQueueThatCannotBeWrittenKeepsEverythingAndTheRow() throws {
+        for permissions in [0o500, 0] {
+            let app = launch(history: false)
+            try leaveANote(.finished, in: app)
+            try leaveANote(.failed, in: app)
+            try Data("{}\n".utf8).write(to: journalURL)
+            let before = filesLeft()
+            try setPermissions(permissions, storage.root)
 
-        try setWritable(true, storage.audioDirectory)
+            XCTAssertThrowsError(try clear(app)) {
+                XCTAssertEqual($0 as? HistoryDeletionError, .queueNotWritten)
+            }
+            XCTAssertTrue(rowIsAvailable(app))
+            try setPermissions(0o700, storage.root)
+            XCTAssertEqual(filesLeft(), before)
+            XCTAssertEqual(try Data(contentsOf: journalURL).count, 3)
+
+            XCTAssertEqual(try clear(app), [])
+            assertNothingLeft(app, history: false, "second clear")
+        }
+    }
+
+    /// One folder that cannot be emptied, or not even looked into: it is named, everything else
+    /// goes, the row stays, also after a relaunch, and a second clear finishes the work.
+    private func assertAFolderThatStaysIsReported(_ folder: URL, _ place: ClearHistory.Place, holding note: Place,
+                                                  line: UInt = #line) throws {
+        for permissions in [0o500, 0] {
+            let app = launch(history: true)
+            for other in Place.allCases { try leaveANote(other, in: app) }
+            // The inbox is taken in by the notes above: this one must still be there.
+            try leaveANote(note, in: app)
+            try Data("{}\n".utf8).write(to: journalURL)
+            try setPermissions(permissions, folder)
+
+            XCTAssertEqual(try clear(app), [place], line: line)
+
+            XCTAssertTrue(rowIsAvailable(app), "the row is what a retry starts from", line: line)
+            XCTAssertTrue(app.history.isEmpty, line: line)
+            XCTAssertEqual(app.queue.queue.notes.map(\.state), [], line: line)
+            XCTAssertEqual(try Data(contentsOf: journalURL).count, 0, line: line)
+            try setPermissions(0o700, folder)
+            XCTAssertTrue(filesLeft().allSatisfy { storage.root.appendingPathComponent($0).path.hasPrefix(folder.path) }
+                            || place == .keyboard, "\(filesLeft())", line: line)
+            XCTAssertNotEqual(filesLeft(), [], line: line)
+            XCTAssertTrue(rowIsAvailable(app), line: line)
+
+            XCTAssertEqual(try clear(app), [], line: line)
+            assertNothingLeft(app, history: true, "second clear", line: line)
+        }
+    }
+
+    func testAnAudioFolderThatStaysIsReportedAndClearedAgain() throws {
+        try assertAFolderThatStaysIsReported(storage.audioDirectory, .audio, holding: .failed)
+    }
+
+    func testAnInboxThatStaysIsReportedAndClearedAgain() throws {
+        try assertAFolderThatStaysIsReported(storage.inboxDirectory, .inbox, holding: .inbox)
+    }
+
+    func testAKeyboardFolderThatStaysIsReportedAndClearedAgain() throws {
+        try assertAFolderThatStaysIsReported(deliveries.deliveriesDirectory, .keyboard, holding: .finished)
+    }
+
+    /// The reader was open during the clear and still shows the note.
+    func testTheKeyboardWritesNothingForANoteTheClearTook() throws {
+        let app = launch(history: false)
+        let id = try leaveANote(.finished, in: app)
         try clear(app)
-        assertNothingLeft(app, history: false, "second clear")
+
+        XCTAssertFalse(deliveries.noteUsed(id), "and the reader then leaves no receipt")
+
+        XCTAssertEqual(filesLeft(), [])
+        XCTAssertFalse(rowIsAvailable(app))
     }
 
     // MARK: - What does not change
@@ -277,6 +341,21 @@ final class ClearHistoryVoiceNoteTests: XCTestCase {
         try finishSharing(drop)
 
         XCTAssertEqual(app.queue.ingestInbox().map(\.id), [drop.id])
+    }
+
+    /// The share died before its sidecar: the audio kept by the clear is not forgotten.
+    func testAShareThatNeverEndsCanBeClearedAMinuteLater() throws {
+        let app = launch(history: false)
+        _ = try startSharing()
+        XCTAssertFalse(rowIsAvailable(app), "a share in progress")
+        XCTAssertEqual(try clear(app), [])
+        XCTAssertEqual(filesLeft(), ["Inbox"])
+
+        let later = Date().addingTimeInterval(VoiceNoteInbox.sharingTime + 1)
+        XCTAssertTrue(rowIsAvailable(app, now: later))
+        XCTAssertEqual(try clear(app, now: later), [])
+        XCTAssertFalse(rowIsAvailable(app, now: later))
+        assertNothingLeft(app, history: false, "a minute later")
     }
 
     /// The same copy, met by an ingest instead of a clear.

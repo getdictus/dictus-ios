@@ -287,19 +287,25 @@ final class VoiceNoteLedgerTests: XCTestCase {
         assertGone(note)
     }
 
-    func testAClearKeepsTheRecordsWhenTheKeyboardStillHasANote() throws {
+    /// The clear goes on past the keyboard (#1448) and says what is left; a retry no longer
+    /// needs the records to find the note.
+    func testAClearSaysTheKeyboardStillHasANoteAndASecondOneFinishes() throws {
         let app = launch()
         app.history.append(dictation())
         let note = try transcribing(in: app)
         XCTAssertNotNil(app.complete(record(note)))
-        // Not even readable: the delivery is looked for by its id, not in a listing.
         try setPermissions(0, deliveriesFolder)
 
-        XCTAssertThrowsError(try app.clearHistory())
-        XCTAssertEqual(app.history.count, 2)
+        let first = try app.clearHistory()
+        XCTAssertEqual(first.left, [.keyboard])
+        XCTAssertEqual(first.withdrawn, [])
+        XCTAssertTrue(app.history.isEmpty)
+        XCTAssertTrue(app.hasVoiceNoteToClear(now: Date()), "the button is what a retry starts from")
 
         try setPermissions(0o700, deliveriesFolder)
-        XCTAssertEqual(try app.clearHistory(), [note.id])
+        let second = try app.clearHistory()
+        XCTAssertEqual(second.left, [])
+        XCTAssertEqual(second.withdrawn, [note.id])
         XCTAssertTrue(app.history.isEmpty)
         assertGone(note)
     }
@@ -338,19 +344,25 @@ final class VoiceNoteLedgerTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: journalURL).count, 3)
     }
 
-    /// Only the polish journal is left, and the queue can be neither read nor written.
-    func testAJournalAloneIsClearedWhateverTheQueue() throws {
+    /// Only the polish journal is left: a queue without a note is not written, so it holds
+    /// nothing back. One whose file still has a note does (#1448).
+    func testAJournalAloneIsClearedWhenTheQueueHoldsNoNote() throws {
         let app = launch()
+        try Data("{}".utf8).write(to: journalURL)
+        try setWritable(false, storage.root)
+        XCTAssertEqual(try ClearHistory.run(ledger: app, journalURL: journalURL, defaults: defaults).left, [])
+        XCTAssertEqual(try Data(contentsOf: journalURL).count, 0)
+
+        try setWritable(true, storage.root)
         try transcribing(in: app)
         try setWritable(false, storage.root)
         app.queue.mutate { $0 = VoiceNoteQueue() }
         try setPermissions(0, storage.root)
         try Data("{}".utf8).write(to: journalURL)
-
-        let outcome = try ClearHistory.run(ledger: app, journalURL: journalURL, defaults: defaults)
-
-        XCTAssertTrue(outcome.journalCleared)
-        XCTAssertEqual(try Data(contentsOf: journalURL).count, 0)
+        XCTAssertThrowsError(try ClearHistory.run(ledger: app, journalURL: journalURL, defaults: defaults)) {
+            XCTAssertEqual($0 as? HistoryDeletionError, .queueNotWritten)
+        }
+        XCTAssertEqual(try Data(contentsOf: journalURL).count, 2, "nothing was deleted, as the message says")
     }
 
     /// A dictation is in no queue, so an unwritable queue does not hold it back.
@@ -376,7 +388,7 @@ final class VoiceNoteLedgerTests: XCTestCase {
         XCTAssertThrowsError(try app.deleteFromHistory(dictation.id)) {
             XCTAssertEqual($0 as? HistoryDeletionError, .historyNotWritten)
         }
-        XCTAssertThrowsError(try app.clearHistory())
+        XCTAssertEqual(try app.clearHistory().left, [.history])
         XCTAssertEqual(app.history.records.map(\.id), [dictation.id], "on screen as on disk")
     }
 
@@ -389,7 +401,7 @@ final class VoiceNoteLedgerTests: XCTestCase {
         try setPermissions(0, file)
 
         XCTAssertThrowsError(try app.deleteFromHistory(dictation.id))
-        XCTAssertThrowsError(try app.clearHistory())
+        XCTAssertEqual(try app.clearHistory().left, [.history])
         XCTAssertEqual(app.history.records.map(\.id), [dictation.id])
 
         try setPermissions(0o600, file)
@@ -469,7 +481,7 @@ final class VoiceNoteLedgerTests: XCTestCase {
     }
 
     /// The same finding, from the inside: a save asked in the middle of a clear waits for
-    /// its end. The note is then a new one, saved once, its failed queue write included.
+    /// its end. The note was shared before the clear, so it goes with it (#1448).
     func testASaveAskedDuringAClearWaitsForItsEnd() throws {
         var app = launch()
         app.history.append(dictation())
@@ -478,9 +490,7 @@ final class VoiceNoteLedgerTests: XCTestCase {
         var saved: XCTestExpectation?
         app.midOperation = {
             saved = self.tryToInterleave {
-                try self.setWritable(false, self.storage.root)
-                XCTAssertNotNil(processor.complete(self.record(note)))
-                try self.setWritable(true, self.storage.root)
+                XCTAssertNil(processor.complete(self.record(note)), "the clear took the note")
             }
         }
 
@@ -488,8 +498,8 @@ final class VoiceNoteLedgerTests: XCTestCase {
         XCTAssertTrue(app.history.isEmpty)
         wait(for: [try XCTUnwrap(saved)], timeout: 5)
 
-        XCTAssertEqual(app.history.records.map(\.id), [note.id])
-        XCTAssertEqual(relaunchAndProcess().history.records.map(\.id), [note.id])
+        XCTAssertTrue(app.history.isEmpty)
+        assertGone(note)
     }
 
     // MARK: - What does not change

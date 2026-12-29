@@ -124,6 +124,54 @@ public enum VoiceNoteInbox {
         }
     }
 
+    // MARK: - "Clear history" (#1448)
+
+    /// How long an audio without its sidecar passes for a share in progress. The extension
+    /// writes the sidecar right after the copy.
+    public static let sharingTime: TimeInterval = 60
+
+    /// Whether the inbox holds, or may hold, something a clear deletes: everything but an
+    /// audio being shared right now.
+    static func hasSomethingToClear(storage: VoiceNoteStorage, now: Date) -> Bool {
+        guard let entries = FileManager.default.itemsChecked(in: storage.inboxDirectory) else { return true }
+        return !clearable(entries, now: now).isEmpty
+    }
+
+    /// Delete every note of the inbox. Returns false when something is left, or may be.
+    ///
+    /// The audio goes before its sidecar, and a sidecar stays with an audio that could not go:
+    /// the note is then still one to clear again. An audio without its sidecar is a share in
+    /// progress for `sharingTime`: that note arrives after the clear, so it is a new one.
+    static func clear(storage: VoiceNoteStorage, now: Date) -> Bool {
+        guard let entries = FileManager.default.itemsChecked(in: storage.inboxDirectory) else { return false }
+        let (sidecars, others) = split(clearable(entries, now: now))
+        let left = Set(others.filter { FileManager.default.removeChecked($0) == .failed }.map(noteName))
+        let sidecarsLeft = sidecars.filter {
+            left.contains(noteName($0)) || FileManager.default.removeChecked($0) == .failed
+        }
+        return left.isEmpty && sidecarsLeft.isEmpty
+    }
+
+    private static func clearable(_ entries: [URL], now: Date) -> [URL] {
+        let committed = Set(split(entries).sidecars.map(noteName))
+        return entries.filter { entry in
+            // A date ahead of the clock is no share in progress either.
+            committed.contains(noteName(entry))
+                || copyDate(of: entry).map { abs(now.timeIntervalSince($0)) > sharingTime } ?? true
+        }
+    }
+
+    private static func split(_ entries: [URL]) -> (sidecars: [URL], others: [URL]) {
+        (entries.filter { $0.pathExtension == "json" }, entries.filter { $0.pathExtension != "json" })
+    }
+
+    /// `<id>`, which a note's audio and its sidecar share.
+    private static func noteName(_ file: URL) -> String {
+        file.deletingPathExtension().lastPathComponent
+    }
+
+    // MARK: - DictusApp
+
     /// Move every committed drop into `Audio/` and hand back the notes to queue. Their
     /// sidecars stay until `acknowledge`.
     /// Called by DictusApp. Audio left without a sidecar for more than an hour is a
