@@ -1135,7 +1135,7 @@ extension LiveActivityManager {
             return
         }
         if holdsBehindAlert() { return }
-        enqueueVoiceNoteUpdate(activity, standbyState, alert: nil, context: "content")
+        enqueueVoiceNoteUpdate(activity, standbyState, alert: nil, context: "content", current: true)
     }
 
     /// Whether an alert's window is open. A standby update asked for meanwhile is then
@@ -1166,7 +1166,7 @@ extension LiveActivityManager {
         if holdsBehindAlert() { return }
         voiceNoteAlertHoldUntil = nil
         guard isEnabled, currentPhase == .standby, let activity = currentActivity else { return }
-        enqueueVoiceNoteUpdate(activity, standbyState, alert: nil, context: "held")
+        enqueueVoiceNoteUpdate(activity, standbyState, alert: nil, context: "held", current: true)
     }
 
     /// Send one voice note update after the previous one has finished, and log it.
@@ -1181,8 +1181,9 @@ extension LiveActivityManager {
     /// newer recording drops it, even once the phase and activity match again. `settled`
     /// runs once ActivityKit returned, or at once when the update is dropped. `current`
     /// sends the standby content as it is when the write leaves the queue, not `state`.
-    /// That is for the pause and the resume (review of #1427): a ring that ran out
-    /// during a recording cancelled meanwhile must not come back with them.
+    /// That is for every plain standby update (review of #1427, #1428): a ring that ran
+    /// out during a recording cancelled meanwhile must not come back with one. They are
+    /// not tied to `dictation`: the write ahead may land late, and one of them corrects it.
     private func enqueueVoiceNoteUpdate(_ activity: Activity<DictusLiveActivityAttributes>,
                                         _ state: DictusLiveActivityAttributes.ContentState,
                                         alert: AlertConfiguration?, context: String,
@@ -1222,7 +1223,9 @@ extension LiveActivityManager {
                 return
             }
             // Read before the test hold, which stands for ActivityKit: content handed to it is fixed.
-            let sent = current ? self.standbyState : state
+            var sent = current ? self.standbyState : state
+            // The layout of an alert queued since goes with the alert, not ahead of it (#1428).
+            if current, generation != self.voiceNoteAlertGeneration { sent.voiceNote?.isAlerting = false }
             #if DEBUG
             await Self.beforeVoiceNoteWriteForTests?(context)
             #endif
@@ -1294,7 +1297,7 @@ extension LiveActivityManager {
             guard generation == alertLayoutResetGeneration, voiceNoteContent?.isAlerting == true else { return }
             voiceNoteContent?.isAlerting = false
             guard currentPhase == .standby, let activity = currentActivity else { return }
-            enqueueVoiceNoteUpdate(activity, standbyState, alert: nil, context: "layoutReset")
+            enqueueVoiceNoteUpdate(activity, standbyState, alert: nil, context: "layoutReset", current: true)
         }
     }
 
