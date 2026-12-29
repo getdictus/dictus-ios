@@ -260,7 +260,8 @@ EOF
 }
 
 # merged_untested — the PR is merged, but not shown to be what CI tested. The script cannot
-# resume from here, so say what is left to do by hand.
+# resume from here, so say what is left to do by hand. The wait for CI is the start of the
+# chain: apart, a red CI would not stop the rest when all of it is pasted.
 merged_untested() {
   cat >&2 <<EOF
 error: $PR_URL is merged, but $1
@@ -269,12 +270,12 @@ error: $PR_URL is merged, but $1
   expected     : $TESTED_MAIN $COMMIT
   Nothing is tagged, no GitHub Release, main is not merged back into develop.
   Do not run this script again for build $N: it cannot resume a merged PR.
-  Look at what is on main now, and wait for its CI:
-    scripts/wait-for.sh ci ${MERGED:-<merge commit>}
-  Green, and the content is right: finish by hand.
+  First look at what is on main now. Run this only if the content is right. It is one chain:
+  it waits for the CI of the merge commit, and publishes only if it is green.
+    scripts/wait-for.sh ci "${MERGED:-<merge commit>}" &&
 EOF
   finish_by_hand "${MERGED:-<merge commit>}"
-  echo "  Otherwise: do not tag. Fix main with a pull request, then cut and promote a new build." >&2
+  echo "  Content wrong, or CI red: do not tag. Fix main with a pull request, then cut and promote a new build." >&2
   exit 1
 }
 
