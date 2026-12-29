@@ -37,7 +37,7 @@ Out of the map on purpose: the "Developer" section of Réglages (Debug builds on
 
 ## All IDs
 
-Every ID in this map, in one table: the 22 features first, then their 165 sub-features (in the order of the feature files), then the 67 screens of [screens.md](screens.md) — 253 IDs in all. **Gratuit/Pro** is the tier of the feature the ID belongs to. **Spécifique iOS** is « oui » when the ID has no Android equivalent to compare against: the keyboard-to-app hand-off and Full Access (an iOS keyboard extension cannot record and must ask for Full Access), return to the host app, Apple Intelligence (polish), the Dynamic Island (Live Activity, stopping standby), and the App Group check.
+Every ID in this map, in one table: the 22 features first, then their 165 sub-features (in the order of the feature files), then the 67 screens of [screens.md](screens.md) — 254 IDs in all. **Gratuit/Pro** is the tier of the feature the ID belongs to. **Spécifique iOS** is « oui » when the ID has no Android equivalent to compare against: the keyboard-to-app hand-off and Full Access (an iOS keyboard extension cannot record and must ask for Full Access), return to the host app, Apple Intelligence (polish), the Dynamic Island (Live Activity, stopping standby), and the App Group check.
 
 | ID | Gratuit/Pro | Spécifique iOS |
 | --- | --- | --- |
@@ -80,6 +80,7 @@ Every ID in this map, in one table: the 22 features first, then their 165 sub-fe
 | `dictation.download-prompt` | Gratuit | non |
 | `dictation.from-widget` | Gratuit | non |
 | `dictation.microphone` | Gratuit | non |
+| `dictation.microphone-in-use` | Gratuit | non |
 | `dictation.hesitations` | Gratuit | non |
 | `return.swipe-back` | Gratuit | oui |
 | `return.auto-return` | Gratuit | oui |
@@ -159,6 +160,8 @@ Every ID in this map, in one table: the 22 features first, then their 165 sub-fe
 | `typing.delete-swipe` | Gratuit | non |
 | `learned-words.learn` | Gratuit | non |
 | `learned-words.casing` | Gratuit | non |
+| `learned-words.list` | Gratuit | non |
+| `learned-words.forget-one` | Gratuit | non |
 | `learned-words.reset` | Gratuit | non |
 | `typing.swipe-gesture` | Gratuit | non |
 | `typing.swipe-trail` | Gratuit | non |
