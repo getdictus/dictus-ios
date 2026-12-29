@@ -81,14 +81,14 @@ Captures are in [`docs/agents/screens/`](../../../../docs/agents/screens/), one 
 | `kbd.panel` | Keyboard panel: languages and layouts. On a foldable iPhone (#1190), a « Clavier : Joint · Séparé » row comes first, with no switch to turn on (`keyboard.panel.split.joined`, `.split`) | kbd menu-hold | keyboard.languages, keyboard.duo-split | [oui](../../../../docs/agents/screens/kbd.panel.png) (without the #1190 row; with it: `proofs/` branch of #1190) |
 | `kbd.split` | iPhone Duo open upright, « Séparé » chosen (#1190): the keys in two halves at the sides, the middle empty, the key across the middle on both halves, two space bars; toolbar and height unchanged | set-default dictus.keyboard.duoSplitSelected -bool YES, Duo simulator open upright (see keyboard.duo-split) | keyboard.duo-split | non: Duo simulator only, captures on the `proofs/` branch of #1190 |
 | `kbd.emoji` | Emoji panel (Hex's, #1027), toolbar folded away: suggestions and search at the top, one four-row grid of every category, ABC · categories · delete | kbd emoji | keyboard.emoji | [oui](../../../../docs/agents/screens/kbd.emoji.png) |
-| `kbd.voice-note-reader` | Voice-note reader (empty: « Aucune note vocale récente ») | kbd menu | voice-notes | [oui](../../../../docs/agents/screens/kbd.voice-note-reader.png) |
+| `kbd.voice-note-reader` | Voice-note reader (empty: « Aucune note vocale récente ») | kbd menu | voice-notes | non (stale: `docs/agents/screens/kbd.voice-note-reader.png` predates #1442, see voice-notes' Gotchas; current look: [`proofs/1442`](https://github.com/getdictus/dictus-ios/blob/proofs/1442/reader-iphone-26.png)) |
 | `kbd.smart-mode-fan` | Smart Mode fan (greyed: no Apple Intelligence) | Pro on, kbd mic-fan, screenshot during the drag | smart-modes | [oui](../../../../docs/agents/screens/kbd.smart-mode-fan.png) |
 | `kbd.suggestions` | Suggestion bar above the keys (undo chip after a correction); with « Nouvelle barre de suggestions » on (on by default since 2.1, #502; always on in Release, its switch in Debug builds only), the capsule look of `typing.suggestion-capsules` | Rappels, `type bonjoru`, `space` (see typing.autocorrect) | typing.autocorrect | [oui](../../../../docs/agents/screens/kbd.suggestions.png) |
 | `sys.settings.full-access` | iOS Réglages → Claviers → Dictus, « Autoriser l'accès complet » on | full-access | dictation.keyboard | [oui](../../../../docs/agents/screens/sys.settings.full-access.png) |
 | `share.voice-note` | Share extension sheet | Partager → Dictus from a messaging app | voice-notes | non |
 | `widget.live-activity` | Live Activity in the Dynamic Island | leave Dictus with standby on. For a reset during « Non inséré » or a deferred alert, see [#1292 tests](live-activity.md#sub-features) | live-activity, live-activity.media-reset | non |
 
-56 of 81 screens captured. Each « non » is explained in the Gotchas of the feature it belongs to: a model download, a recording of the Mac's microphone, Apple Intelligence, StoreKit, a messaging app or a stale capture.
+55 of 81 screens captured. Each « non » is explained in the Gotchas of the feature it belongs to: a model download, a recording of the Mac's microphone, Apple Intelligence, StoreKit, a messaging app or a stale capture.
 
 ## Native iPad windows (#125, #985) and docked keyboard height (#1310, K3)
 
