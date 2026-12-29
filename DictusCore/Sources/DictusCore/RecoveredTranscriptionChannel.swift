@@ -36,6 +36,7 @@ public enum RecoveredTranscriptionChannel {
     ///   One from before "Clear history" is not stored (#933).
     public static func note(_ ending: PolishedTextChannel.Ending,
                             handedOffAt: TimeInterval? = nil,
+                            clearNumber: Int? = nil,
                             in defaults: UserDefaults = AppGroup.defaults,
                             now: Date = Date()) {
         guard case .refused(let text) = ending,

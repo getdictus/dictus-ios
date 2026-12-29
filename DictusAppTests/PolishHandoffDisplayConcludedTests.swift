@@ -140,17 +140,17 @@ final class PolishHandoffDisplayConcludedTests: XCTestCase {
     /// The keyboard ends, after the clear, a dictation from before it. Home does not show the
     /// text again and the App Group does not keep it. The Island is as without a clear.
     func testADictationClearedMeanwhileDoesNotComeBackOnHome() {
-        let handedOffAt = Date().timeIntervalSince1970 - 2
-        defer { defaults.removeObject(forKey: SharedKeys.historyClearedAt) }
+        addTeardownBlock { AppGroup.defaults.removeObject(forKey: SharedKeys.clearNumber) }
         for (ending, shown) in [(PolishedTextChannel.Ending.inserted(polished), LiveActivityReadyEnding.result),
                                 (.refused(polished), .keptInDictus)] {
             island = IslandRecorder()
             coordinator.handoffIsland = island
             coordinator.beginPolishHandoff(session: coordinator.dictationGeneration, preview: raw)
             coordinator.polishHandoffToken = token
-            coordinator.lastResult = nil
-            defaults.set(handedOffAt + 1, forKey: SharedKeys.historyClearedAt)
-            PolishedTextChannel.record(ending, handedOffAt: handedOffAt, in: defaults)
+            XCTAssertNil(VoiceNoteProcessor.shared.clearHistory())
+            XCTAssertNil(coordinator.lastResult)
+            // Handed over before the clear, so without its number.
+            PolishedTextChannel.record(ending, clearNumber: 0, in: defaults)
 
             coordinator.polishHandoffFinished()
 

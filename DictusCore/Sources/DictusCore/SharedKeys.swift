@@ -325,6 +325,13 @@ public enum SharedKeys {
     /// Double: when "Clear history" last ran, seconds since 1970 (#933). Written and read only
     /// through `ClearHistory`.
     public static let historyClearedAt = "dictus.historyClearedAt"
+    /// Int: how many times "Clear history" has run (#1441). Each dictated text in the App Group
+    /// carries the number it was handed over under; a lower one is from before a clear.
+    public static let clearNumber = "dictus.clearNumber"
+    /// Int: that number for `lastTranscription`. Absent, for a text from an older version, is 0.
+    public static let lastTranscriptionClearNumber = "dictus.lastTranscriptionClearNumber"
+    /// Double: `SharedInstant.uptime` when `lastTranscription` was written.
+    public static let lastTranscriptionUptime = "dictus.lastTranscriptionUptime"
     /// String: the final text the keyboard produced, written back just before the
     /// insertion so DictusApp can show the polished version rather than the raw one
     /// in its Live Activity preview and its last-transcription card (#361 decision 6).

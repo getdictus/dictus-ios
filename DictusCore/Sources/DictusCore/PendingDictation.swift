@@ -120,6 +120,12 @@ public struct PendingDictation: Codable, Equatable, Sendable {
     /// "Clear history" between the two still covers it. Nil when unknown.
     public let handedOffAt: TimeInterval?
 
+    /// `SharedInstant.uptime` when the keyboard claimed the raw. Nil from an older version.
+    public let claimedUptime: TimeInterval?
+
+    /// The number the hand-off carried (`SharedKeys.clearNumber`). Nil from an older version.
+    public let clearNumber: Int?
+
     /// How long after `claimedAt` a *recovery* may still insert the raw.
     ///
     /// This bounds only the degraded path — a keyboard that comes back to find a
@@ -149,7 +155,9 @@ public struct PendingDictation: Codable, Equatable, Sendable {
                 recordingDuration: TimeInterval,
                 documentIdentifier: String?,
                 claimedAt: TimeInterval = Date().timeIntervalSince1970,
-                handedOffAt: TimeInterval? = nil) {
+                handedOffAt: TimeInterval? = nil,
+                claimedUptime: TimeInterval? = nil,
+                clearNumber: Int? = nil) {
         self.raw = raw
         self.engineRaw = engineRaw
         self.policy = policy
@@ -159,6 +167,8 @@ public struct PendingDictation: Codable, Equatable, Sendable {
         self.documentIdentifier = documentIdentifier
         self.claimedAt = claimedAt
         self.handedOffAt = handedOffAt
+        self.claimedUptime = claimedUptime
+        self.clearNumber = clearNumber
     }
 
     // MARK: - The two questions

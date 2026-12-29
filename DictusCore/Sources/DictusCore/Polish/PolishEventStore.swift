@@ -174,7 +174,7 @@ public enum PolishEventStore {
         pruneOldEntries(at: url)
     }
 
-    static func pruneOldEntries(at url: URL) {
+    static func pruneOldEntries(at url: URL, defaults: UserDefaults = AppGroup.defaults) {
         guard FileManager.default.fileExists(atPath: url.path) else { return }
         let coordinator = NSFileCoordinator()
         var error: NSError?
@@ -266,7 +266,7 @@ public protocol PolishEventSink: Sendable {
 
 /// The keyboard's sink: straight to disk, nothing retained, nothing read.
 public struct AppendOnlyPolishEventSink: PolishEventSink {
-    @TaskLocal public static var handedOffAt: TimeInterval?
+    @TaskLocal public static var clearNumber: Int?
 
     private let url: URL?
 

@@ -47,7 +47,12 @@ public enum ClearHistory {
         RecoveredTranscriptionChannel.clear(in: defaults)
     }
 
-    public static func deleteClearedText(in defaults: UserDefaults = AppGroup.defaults, now: Date = Date()) {}
+    // Signatures only, for the tests of #1441: the first does what a clear does today.
+    public static func deleteDictatedText(in defaults: UserDefaults = AppGroup.defaults, now: SharedInstant = .now) {
+        deleteUntypedText(in: defaults, container: nil)
+    }
+
+    public static func deleteTextFromBeforeAClear(in defaults: UserDefaults = AppGroup.defaults, now: SharedInstant = .now) {}
 
     /// Whether a dictation was handed to the keyboard before the last clear. Such a text may
     /// still be typed, and is never offered: "Clear history" would seem to bring it back.
