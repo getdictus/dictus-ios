@@ -21,7 +21,7 @@ portrait, docked keyboard, iOS 26.5, slimmed with simslim. Debug builds, French 
 - `captures/`: return held 2.5 s, before and after, on each device.
 - `runs/<device>-<before|after>/results.txt`: every pass and what the host app received (`EDIT` is the new text,
   `ACTION-…` the field's action). The text is "ab" before each pass.
-  The images of every pass (161) stay on the Mac; `captures/` has one per device, before and after.
+  The images of every pass (161) were deleted after the merge; `captures/` has one per device, before and after.
 - `runs/trace/`: one held return on the base plus `trace.patch` (four log lines, never committed).
 - `tests/`: the new test red on the base (iPhone), then both keyboard classes with the fix on each device.
 - `tests/cancelled-return.txt`: a held return UIKit cancels, on #1435's head, on that head without its reset, and with
