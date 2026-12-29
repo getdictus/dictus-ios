@@ -77,6 +77,8 @@ Every ID in this map, in one table: the 22 features first, then their 165 sub-fe
 | `app.card-hover` | Gratuit | oui |
 | `dictation.start-in-app` | Gratuit | non |
 | `dictation.copy-last` | Gratuit | non |
+| `dictation.retry-failed` | Gratuit | non |
+| `dictation.recovered-text` | Gratuit | non |
 | `dictation.download-prompt` | Gratuit | non |
 | `dictation.from-widget` | Gratuit | non |
 | `dictation.microphone` | Gratuit | non |

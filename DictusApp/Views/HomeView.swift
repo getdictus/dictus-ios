@@ -418,6 +418,9 @@ struct HomeView: View {
                 .iPadCardHover()
             }
 
+            // Dictations that failed, with their audio (#933). Absent when there are none.
+            FailedRecordingsCard()
+
             // Last transcription preview
             if let result = coordinator.lastResult {
                 transcriptionCard(result: result)
