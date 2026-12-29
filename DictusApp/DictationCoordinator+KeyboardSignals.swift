@@ -142,12 +142,22 @@ extension DictationCoordinator {
     /// always active and a start is only parked while it is not.
     static var applicationState: () -> UIApplication.State = { UIApplication.shared.applicationState }
 
-    /// Whether a `dictate` URL reached DictusApp after its request was over (#1393). Only the
-    /// keyboard's recording URL has a request: the widget's has no intent, and `prepare` records
-    /// nothing.
+    /// What brings the user back to the app they were typing in. A hosted test replaces it: the
+    /// real one would send the test's own app to the background.
+    static var openHostApp: (URL, @escaping @MainActor @Sendable (Bool) -> Void) -> Void = {
+        UIApplication.shared.open($0, options: [:], completionHandler: $1)
+    }
+
+    /// Whether a `dictate` URL starts nothing: it reached DictusApp after its request was over
+    /// (#1393), or while a retry runs, which the return to the host app would take off screen
+    /// (#933). Only the keyboard's recording URL has a request: the widget's has no intent, and
+    /// `prepare` records nothing.
     func refusesDictateURL(intent: KeyboardDictationIntent?) -> Bool {
-        guard intent == .record, !KeyboardDictationRequest.mayTakeUp(in: defaults) else { return false }
-        PersistentLog.log(.dictationDeferred(reason: "keyboard request is over, dictate URL refused"))
+        guard intent == .record else { return false }
+        let isOver = !KeyboardDictationRequest.mayTakeUp(in: defaults)
+        guard isOver || isRetryUnderWay else { return false }
+        PersistentLog.log(.dictationDeferred(
+            reason: "\(isOver ? "keyboard request is over" : "a retry is under way"), dictate URL refused"))
         return true
     }
 
