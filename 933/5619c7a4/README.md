@@ -35,13 +35,14 @@ The other folders and pictures of this branch were made on earlier heads. They a
 - 75,247 samples collected at 16 kHz: 4.70 s, of which the 0.7 s kept after the Stop.
 - Model ready 15.5 s after the Stop, then the transcription started: 17 words, typed in Safari. No failure, no kept recording.
 - The text ends on « Merci d'avoir regardé cette vidéo. », which the voice does not say: Whisper often adds it on a recording cut in the middle.
-- The log gives the samples collected and handed over by the Stop. It has no line with the length the engine read, and none that names the task that was waiting for the model.
+- The engine read the whole recording: `audioSec=4.70 sentSec=4.70` (`WhisperKitEngine … segmentsReturned`, 14:40:41Z).
+- The log does not name the task that was waiting for the model.
 
 ## The dictation that waits for the keyboard
 
 « Coller la transcription » was turned off, and the keyboard's process was stopped during the transcription, so that no keyboard took the text.
 
-Four attempts to see the reopened keyboard type that text: it took it each time and refused to type it, `off-screen` with polish off (left before the text came, killed, or suspended and woken up), `different-document` with polish on. The text stayed in the app, and the retry was released each time. The keyboard's code is the same as on `develop`. Files: `attempt-1-blocked.txt`, `steps-h4-h5-and-attempt-2.txt`, `attempt-3-suspended-keyboard.txt`, `steps-h6.txt`.
+Three attempts count, with a keyboard that opens again: it took the text each time and refused to type it, `off-screen` with polish off (killed, or suspended and woken up), `different-document` with polish on (killed). `attempt-1-blocked.txt` does not count: the text came while Dictus was in front and the keyboard already gone, so that refusal was expected. The text stayed in the app, and the retry was released each time it was tried. The keyboard's code is the same as on `develop`. Files: `attempt-1-blocked.txt`, `steps-h4-h5-and-attempt-2.txt`, `attempt-3-suspended-keyboard.txt`, `steps-h6.txt`.
 
 `attempt-1-blocked.txt` also holds two wrong taps of the script (on Home's button behind the recording screen); the good steps are in `steps-h2.txt` and `steps-h1-h3.txt`.
 
