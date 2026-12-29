@@ -267,7 +267,7 @@ public final class UserDictionary: @unchecked Sendable {
 
     /// The process's store, coordinated with the other process through the App Group.
     convenience init() {
-        self.init(lockURL: UserDictionaryLockFile.defaultURL, retryInterval: .milliseconds(100))
+        self.init(lockURL: UserDictionaryLockFile.defaultURL, retryInterval: Self.sharedRetryInterval)
     }
 
     /// Internal and not private so the tests can stand two instances on the same store, one
@@ -597,6 +597,16 @@ public final class UserDictionary: @unchecked Sendable {
     /// Tries a deferred change makes on its own, `retryInterval` apart (2 s in all): far
     /// longer than any commit holds the lock. Past them it waits for the next write.
     static let maxRetries = 20
+
+    /// The interval the app and the keyboard use.
+    static let sharedRetryInterval = DispatchTimeInterval.milliseconds(100)
+
+    /// Whether a retry is queued. Internal for the tests, as `revision` is.
+    var hasRetryPending: Bool {
+        transactionLock.lock()
+        defer { transactionLock.unlock() }
+        return retryQueued
+    }
 
     /// Re-reads of a digest that does not match before a commit gives up (1 ms apart).
     static let staleReadRetries = 3

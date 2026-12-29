@@ -260,11 +260,46 @@ final class UserDictionaryLockTests: XCTestCase {
         XCTAssertTrue(elsewhere.tryLock(attempts: 1))
         LearnedWordDeletion.forget("maeche", in: app)
         XCTAssertEqual(storedWords["maeche"], 1, "Precondition: nothing is written without the lock")
+        let threads = WritingThreads()
+        let observer = NotificationCenter.default.addObserver(
+            forName: UserDefaults.didChangeNotification, object: nil, queue: nil
+        ) { _ in threads.note(isMain: Thread.isMainThread) }
+        defer { NotificationCenter.default.removeObserver(observer) }
         elsewhere.unlock()
 
         let written = expectation(for: NSPredicate { _, _ in self.storedWords["maeche"] == nil }, evaluatedWith: nil)
         wait(for: [written], timeout: 5)
         XCTAssertEqual(storedWords, ["grokbot": 1])
+        XCTAssertEqual(threads.wroteOnMain, [false], "The retry must write off the main thread")
+    }
+
+    /// The lock never comes back: the retries stop after `maxRetries`, and the deletion waits
+    /// in memory for the next write, which commits both.
+    func testTheRetriesStopAndTheChangeWaitsForTheNextWrite() throws {
+        let app = UserDictionary(lockURL: lockURL, retryInterval: .milliseconds(5))
+        let elsewhere = try XCTUnwrap(UserDictionaryLockFile(url: lockURL))
+
+        XCTAssertTrue(elsewhere.tryLock(attempts: 1))
+        LearnedWordDeletion.forget("maeche", in: app)
+        XCTAssertTrue(app.hasRetryPending, "Precondition: a retry is queued")
+        let stopped = expectation(for: NSPredicate { _, _ in !app.hasRetryPending }, evaluatedWith: nil)
+        wait(for: [stopped], timeout: 10)
+
+        elsewhere.unlock()
+        let quiet = expectation(description: "nothing tries again")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { quiet.fulfill() }
+        wait(for: [quiet], timeout: 5)
+        XCTAssertEqual(storedWords["maeche"], 1, "The retries went on after their limit")
+        XCTAssertFalse(app.isLearned("maeche"), "The deletion still holds in memory")
+
+        app.recordUsage("grokbot")
+        XCTAssertEqual(storedWords, ["grokbot": 2], "The next write commits the deletion too")
+    }
+
+    /// The limit is the 2 s the app and the keyboard run with.
+    func testTheRetriesLastTwoSecondsInTheApp() {
+        XCTAssertEqual(UserDictionary.maxRetries, 20)
+        XCTAssertEqual(UserDictionary.sharedRetryInterval, .milliseconds(100))
     }
 
     // MARK: - The format
@@ -415,4 +450,13 @@ private final class FakeActivities: @unchecked Sendable {
 
     func grantLast() { lock.withLock { callbacks.last }?.granted() }
     func expireLast() { lock.withLock { callbacks.last }?.expired() }
+}
+
+/// Which threads UserDefaults was written from: it posts its notification on the writing one.
+private final class WritingThreads: @unchecked Sendable {
+    private let lock = NSLock()
+    private var seen: Set<Bool> = []
+
+    var wroteOnMain: Set<Bool> { lock.withLock { seen } }
+    func note(isMain: Bool) { lock.withLock { _ = seen.insert(isMain) } }
 }
