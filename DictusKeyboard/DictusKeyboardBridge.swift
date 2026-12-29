@@ -297,12 +297,6 @@ final class DictusKeyboardBridge: NSObject, // swiftlint:disable:this type_body_
             // `onDismissKey`).
             controller?.dismissKeyboard()
 
-        case .splitKeyboard, .normalKeyboard,
-             .sideKeyboardLeft, .sideKeyboardRight:
-            // iPad keyboard mode keys -- not supported on iPhone, no-op.
-            // The click still plays on touchDown, from KeySound.category(for:).
-            break
-
         case .caps:
             handleCapsLock()
 

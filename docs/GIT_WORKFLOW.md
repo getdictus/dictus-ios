@@ -97,14 +97,32 @@ scripts/promote-to-appstore.sh 18
 The script:
 1. Resolves origin's `build/18` → commit X and marketing version `1.8.0`. A local
    `build/18` at another commit stops it: the local tag is stale.
-2. Creates an ephemeral `release/1.8.0` branch at X and opens a PR → `main`.
-3. Waits for required checks (`SwiftLint`, `iOS (build + DictusCore + App Tests)`), then merges with `--admin`
-   (you are in main's bypass list; you cannot self-approve, so `--admin` is how
-   the merge lands).
-4. Tags `v1.8.0` (annotated) on main + pushes, creates the GitHub Release.
+2. Creates an ephemeral `release/1.8.0` branch at X and opens a **draft** PR → `main`.
+   If that PR is already open, it is reused; if its head is not X, the script stops
+   and changes nothing.
+3. Marks the PR ready, which is what starts the iOS job on a Mac, and waits for that
+   run (2 hours at most, `PROMOTE_CI_TIMEOUT` in seconds to change it). The red iOS
+   check of the run started by opening the PR is expected and ignored. It merges with
+   `--admin` only if `SwiftLint` and `iOS (build + DictusCore + App Tests)` both
+   succeeded on X and `main` has not moved since 5 minutes before that run started (you
+   are in main's bypass list; you cannot self-approve, so `--admin` is how the merge lands).
+4. Checks that the merge commit has exactly two parents, the `main` that CI tested and X,
+   then tags that commit `v1.8.0` (annotated) + pushes, creates the GitHub Release.
 5. **Back-merges `main → develop`** — the step whose omission caused the v1.7.1
    drift. Never skipped because the script owns it.
 6. Prints the App Store Connect checklist.
+
+If a check is red, cancelled (no Mac available), skipped or missing, or the wait is too
+long, or if `main` moved, the script stops before the merge and tags nothing. Run the same
+command again: it resumes the open PR, waits for a run still going, and starts a new one if
+the last failed or if `main` moved since. After a stop because `main` moved, first wait
+until it has not moved for 5 minutes. It also stops, before writing anything, if the release
+branch has an open PR to another branch than `main`: GitHub does not say which PR a CI run
+is for.
+
+One stop comes after the merge: if `main` moved in the last instant, or the merge commit
+cannot be read, nothing is tagged, released or merged back. The script cannot resume a
+merged PR, so do not run it again: it prints the merge commit and the steps to do by hand.
 
 ### App Store Connect (the only manual part)
 

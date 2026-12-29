@@ -572,6 +572,7 @@ struct SettingsView: View {
 
     private func refreshHasSomethingToClear() {
         hasSomethingToClear = ClearHistory.hasSomethingToDelete(history: history)
+            || !FailedRecordingStore.shared.isEmpty || RecoveredTranscriptionChannel.current() != nil
     }
 
     /// Empties the transcription history (#70, brief decision 3) and the polish
@@ -616,7 +617,7 @@ struct SettingsView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Every transcription saved on this device will be deleted. This cannot be undone.")
+            Text("Every transcription saved on this device and the recordings of failed dictations will be deleted. This cannot be undone.")
         }
         .historyDeletionAlert($clearHistoryFailure)
     }

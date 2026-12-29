@@ -473,7 +473,10 @@ final class VoiceNoteProcessor: ObservableObject {
         deleting(reason: "deletedInHistory") { try VoiceNoteLedger.shared.deleteFromHistory(id) } ? nil : .nothingDeleted
     }
 
-    /// Settings' "Clear history": the same, for every record, and the polish journal.
+    /// Settings' "Clear history": the same, for every record, the polish journal, the
+    /// recordings of failed dictations with the texts recovered from them, and the text the
+    /// keyboard offers because it could not type it (#933). A dictation on its way to the
+    /// keyboard is left alone.
     func clearHistory() -> HistoryDeletionFailure? {
         var journalCleared = true
         let cleared = deleting(reason: "historyCleared") {
@@ -482,9 +485,16 @@ final class VoiceNoteProcessor: ObservableObject {
             return outcome.withdrawnFromKeyboard
         }
         guard cleared else { return .nothingDeleted }
+        RecoveredTranscriptionChannel.clear()
+        DictationCoordinator.shared.forgetLastResult()
+        let recordingsCleared = FailedRecordingStore.shared.deleteAll()
         guard journalCleared else {
             log("deleteFailed", "reason=historyCleared error=journalNotCleared")
             return .journalLeft
+        }
+        guard recordingsCleared else {
+            log("deleteFailed", "reason=historyCleared error=recordingsNotCleared")
+            return .recordingsLeft
         }
         return nil
     }
