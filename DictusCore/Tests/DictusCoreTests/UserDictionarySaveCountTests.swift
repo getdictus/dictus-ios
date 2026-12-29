@@ -35,6 +35,10 @@ final class UserDictionarySaveCountTests: XCTestCase {
         AppGroup.defaults.dictionary(forKey: UserDictionary.storageKey) as? [String: Int] ?? [:]
     }
 
+    private var storedDates: [String: Int] {
+        AppGroup.defaults.dictionary(forKey: UserDictionary.lastUsedKey) as? [String: Int] ?? [:]
+    }
+
     private var storedCasings: [String: String] {
         AppGroup.defaults.dictionary(forKey: UserDictionary.casingKey) as? [String: String] ?? [:]
     }
@@ -111,6 +115,99 @@ final class UserDictionarySaveCountTests: XCTestCase {
         XCTAssertEqual(storedWords, ["maeche": 1, "grokbot": 1, "wisprflow": 1, "kubernetes": 1])
         XCTAssertEqual(UserDictionary().casing(of: "wisprflow"), "WisprFlow")
     }
+
+    /// Everything reads back empty, counter included, at a `reload()`: the copy is emptied, as
+    /// before, and nothing is written. Old dates kept beside an empty list would look like
+    /// orphans, and their repair would empty the stored maps.
+    func testAReloadThatReadsNothingWritesNothing() throws {
+        let store = try XCTUnwrap(FlakyDefaults(suiteName: AppGroup.identifier))
+        let keyboard = UserDictionary(defaults: { store })
+        keyboard.learn("WisprFlow")
+
+        store.readsNothing = true
+        XCTAssertEqual(posts { keyboard.reload() }, 0, "A repair was written")
+        XCTAssertEqual(keyboard.count, 0)
+        XCTAssertEqual(storedWords, ["maeche": 1, "grokbot": 1, "wisprflow": 1])
+    }
+
+    // MARK: - Dates, casings or probation that cannot be read while the list can
+
+    /// The dates do not come: the keyboard keeps its own, and dates no word again.
+    func testUnreadableDatesAreKeptFromTheCopy() throws {
+        let dates = ["maeche": now - 1000, "grokbot": now - 500]
+        AppGroup.defaults.set(dates, forKey: UserDictionary.lastUsedKey)
+        let store = try XCTUnwrap(FlakyDefaults(suiteName: AppGroup.identifier))
+        let keyboard = UserDictionary(defaults: { store })
+        UserDictionary().learn("WisprFlow")
+        // A date the repair would not write by itself.
+        AppGroup.defaults.set(dates.merging(["wisprflow": now - 60]) { $1 }, forKey: UserDictionary.lastUsedKey)
+
+        store.unreadableKey = UserDictionary.lastUsedKey
+        XCTAssertEqual(posts { keyboard.reload() }, 0, "A repair was written over the app's date")
+        store.unreadableKey = nil
+        keyboard.recordUsage("zorgo")
+        XCTAssertEqual(keyboard.learnedWordsByLastUsed["wisprflow"], now - 60, "The dates were not read again")
+
+        UserDictionary().recordUsage("wisprflow")
+        store.unreadableKey = UserDictionary.lastUsedKey
+        keyboard.learn("Kubernetes")
+        XCTAssertEqual(storedDates["maeche"], now - 1000)
+        XCTAssertEqual(storedDates["grokbot"], now - 500)
+    }
+
+    /// The casings do not come: a new word's casing does not erase the others, and no repair
+    /// writes the keyboard's casings over the app's.
+    func testUnreadableCasingsAreKeptFromTheCopy() throws {
+        AppGroup.defaults.set(["maeche": "Maeche", "grokbot": "GrokBot"], forKey: UserDictionary.casingKey)
+        let store = try XCTUnwrap(FlakyDefaults(suiteName: AppGroup.identifier))
+        let app = UserDictionary()
+        let keyboard = UserDictionary(defaults: { store })
+        app.recordUsage("GrokBot")
+
+        store.unreadableKey = UserDictionary.casingKey
+        keyboard.learn("WisprFlow")
+        XCTAssertEqual(storedCasings, ["maeche": "Maeche", "grokbot": "GrokBot", "wisprflow": "WisprFlow"])
+
+        app.learn("Kubernetes")
+        app.forget("maeche")
+        XCTAssertEqual(posts { keyboard.reload() }, 0, "A repair was written over the app's casing")
+        store.unreadableKey = nil
+        keyboard.learn("McCarthy")
+        XCTAssertEqual(storedCasings, [
+            "grokbot": "GrokBot", "wisprflow": "WisprFlow", "kubernetes": "Kubernetes", "mccarthy": "McCarthy"
+        ])
+    }
+
+    /// The probation does not come: a word seen once is still learned at its second use.
+    func testAnUnreadableProbationIsKeptFromTheCopy() throws {
+        let store = try XCTUnwrap(FlakyDefaults(suiteName: AppGroup.identifier))
+        let keyboard = UserDictionary(defaults: { store })
+        keyboard.recordUsage("zorgo")
+        UserDictionary().recordUsage("grokbot")
+
+        store.unreadableKey = UserDictionary.pendingKey
+        XCTAssertTrue(keyboard.recordUsage("zorgo"), "The first use was forgotten")
+    }
+
+    /// A reset writes four empty maps, so the keyboard keeps nothing of its own copy.
+    func testAResetLeavesNothingOldInTheOtherProcess() {
+        AppGroup.defaults.set(["maeche": "Maeche"], forKey: UserDictionary.casingKey)
+        AppGroup.defaults.set(["zorgo": 1], forKey: UserDictionary.pendingKey)
+        let keyboard = UserDictionary()
+        UserDictionary().resetAll()
+        for key in [UserDictionary.storageKey, UserDictionary.lastUsedKey, UserDictionary.casingKey, UserDictionary.pendingKey] {
+            XCTAssertEqual(AppGroup.defaults.dictionary(forKey: key)?.count, 0, "\(key) is not an empty map")
+        }
+
+        XCTAssertFalse(keyboard.recordUsage("zorgo"), "The probation outlived the reset")
+        keyboard.learn("Kubernetes")
+        XCTAssertEqual(storedWords, ["kubernetes": 1])
+        XCTAssertEqual(Set(storedDates.keys), ["kubernetes"])
+        XCTAssertEqual(storedCasings, ["kubernetes": "Kubernetes"])
+        XCTAssertEqual(AppGroup.defaults.dictionary(forKey: UserDictionary.pendingKey) as? [String: Int], ["zorgo": 1])
+    }
+
+    // MARK: - A list that cannot be read at the start
 
     /// The list cannot be read when the process starts: the first change after it can be reads
     /// it, instead of saving one word over everything. A prune waits.

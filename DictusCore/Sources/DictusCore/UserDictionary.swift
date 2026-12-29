@@ -279,7 +279,10 @@ public final class UserDictionary: @unchecked Sendable {
         var reports = Reports()
         let result: T? = store.withLockUnchecked { store in
             store.loadIfTheOtherProcessSaved(reporting: &reports)
-            guard store.revision == revision else { return nil }
+            guard store.revision == revision else {
+                store.countSave() // The read above may have saved a repair.
+                return nil
+            }
             let result = body(&store, &reports)
             store.countSave()
             store.revision &+= 1
@@ -812,10 +815,15 @@ private struct Store {
                 knownSaves = knownSaves ?? 0
                 return
             }
-            (learnedWords, pendingWords, lastUsed, casings) = (words ?? [:], pending ?? [:], used ?? [:], casing ?? [:])
-            isWhole = defaults.integer(forKey: UserDictionary.saveCountKey) == count
+            if words == nil { (pendingWords, lastUsed, casings) = ([:], [:], [:]) }
+            // A map this copy has and the store does not show cannot be read: this copy's stays.
+            let isPartial = (used == nil && !lastUsed.isEmpty)
+                || (casing == nil && !casings.isEmpty) || (pending == nil && !pendingWords.isEmpty)
+            (learnedWords, pendingWords) = (words ?? [:], pending ?? pendingWords)
+            (lastUsed, casings) = (used ?? lastUsed, casing ?? casings)
+            isWhole = !isPartial && defaults.integer(forKey: UserDictionary.saveCountKey) == count
         }
-        knownSaves = count
+        knownSaves = isWhole ? count : max(count - 1, 0)
         casingsChanged = false
         // Never whole: nothing is repaired, and the next change reads again.
         guard isWhole else { return }

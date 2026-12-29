@@ -156,6 +156,27 @@ final class UserDictionaryRealPathsTests: XCTestCase {
         XCTAssertTrue(keyboard.hasPrunedTrieDuplicates)
     }
 
+    /// The prune starts again because its read found a newer save, and that read discarded
+    /// « ancien » (300 days unused). The app must see it, though the prune has not saved yet.
+    func testARepairMadeByAPruneThatStartsAgainIsCounted() {
+        seed(["ancien": 1, "grokbot": 1], lastUsed: ["ancien": now, "grokbot": now])
+        let keyboard = process()
+        let app = process()
+        app.recordUsage("grokbot")
+        seed(["ancien": 1, "grokbot": 2], lastUsed: ["ancien": expired, "grokbot": now])
+        var typed = false
+        let trie = TrieStub(known: []) {
+            guard !typed, self.storedWords["ancien"] == nil else { return }
+            typed = true
+            app.recordUsage("grokbot")
+        }
+
+        keyboard.pruneTrieDuplicatesIfNeeded(using: trie)
+
+        XCTAssertTrue(typed, "Precondition: the app saved between the repair and the prune's own save")
+        XCTAssertEqual(storedWords, ["grokbot": 3], "« ancien » came back through the app")
+    }
+
     /// The other direction: the app, still on its copy from before the prune, deletes
     /// one word through a bare `forget` (the last step of every delete).
     func testAPrunedDuplicateDoesNotComeBackThroughTheApp() {
