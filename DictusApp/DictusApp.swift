@@ -903,6 +903,14 @@ struct DictusApp: App {
                 break
             }
 
+            // iOS can deliver the URL long after the tap, or after its ✕ (#1393). Dictus is in
+            // front by now and stays there, but nothing starts.
+            if coordinator.refusesDictateURL(intent: keyboardIntent) {
+                coordinator.endColdStartDisplay()
+                Self.hasBeenActive = true
+                return
+            }
+
             // Did this dictation take the foreground away from the app the user was
             // typing in? Two shapes do — a true cold start, where the URL launched the
             // process, and an engine-dead restart, where the process was alive but its
@@ -1038,6 +1046,9 @@ extension Notification.Name {
     static let dictusKeyboardPreparationRequested = Notification.Name(
         "DictusKeyboardPreparationRequested"
     )
+
+    /// Posted when the dictation « Dictée en cours » was shown for will not start (#1393).
+    static let dictusColdStartRefused = Notification.Name("DictusColdStartRefused")
 
     /// Posted by a `ModelManager` whenever a model's preparation state or download
     /// progress changes, so the other instance in this process draws the same thing
