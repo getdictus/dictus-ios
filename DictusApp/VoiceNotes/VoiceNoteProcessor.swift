@@ -493,10 +493,10 @@ final class VoiceNoteProcessor: ObservableObject {
             return .nothingDeleted
         }
         logWithdrawn(outcome.withdrawnFromKeyboard, reason: "historyCleared")
-        // The keyboard rereads its folder on this signal, so the ☰ loses its halo.
-        if !outcome.withdrawnFromKeyboard.isEmpty {
-            DarwinNotificationCenter.post(DarwinNotificationName.voiceNoteResultReady)
-        }
+        // The keyboard rereads its folder on this signal, so the ☰ loses its halo and an open
+        // reader closes. Always: a reader can still show a note whose copy had already expired.
+        // The clear number has moved by now, and that is what the reader compares.
+        DarwinNotificationCenter.post(DarwinNotificationName.voiceNoteResultReady)
         // The one being transcribed leaves when its run ends (`dropDeleted`).
         VoiceNoteIslandDriver.shared.cleared(keeping: running)
         DictationCoordinator.shared.sweepTextFromBeforeAClear()

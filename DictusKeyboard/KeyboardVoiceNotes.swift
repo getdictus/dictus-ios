@@ -215,8 +215,7 @@ final class KeyboardVoiceNoteState: ObservableObject {
     /// same as an insertion would. Only the page actually on screen — a note the user
     /// never swiped to stays unread in the app.
     ///
-    /// No receipt either for a note DictusApp took out while the reader was open: "Clear
-    /// history" left nothing of it to mark read (#1448).
+    /// Nothing for a reader from before a "Clear history" (`VoiceNoteKeyboardDeliveryStore.pageShown`).
     func pageShown(_ id: UUID) {
         guard let reader, reader.pages.contains(where: { $0.id == id }) else { return }
         let (used, receipt) = store?.pageShown(id, openedUnder: reader.clearNumber) ?? (false, false)
@@ -352,14 +351,19 @@ final class KeyboardVoiceNoteState: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + max(0, next.timeIntervalSinceNow) + 1, execute: item)
     }
 
-    /// DictusApp wrote a delivery. A keyboard on screen rings the ☰ — never takes the
-    /// surface over (decision 1) — and says so once with one light haptic.
+    /// DictusApp wrote a delivery, or cleared the history. For a new note, a keyboard on screen
+    /// rings the ☰ — never takes the surface over (decision 1) — and says so once with one light
+    /// haptic.
+    ///
+    /// A reader opened before the clear closes first (#1448). Seen on an iPad, with Dictus beside
+    /// the app being typed in: elsewhere the keyboard has left the screen by then.
     ///
     /// An open reader takes the new note as a last page rather than leaving it behind
     /// the halo: appended, so the page under the user's eyes does not move. An empty
     /// reader shows it in place of the empty state.
     private func resultReadySignalled() {
         reload(reason: "signal")
+        if let reader, reader.signalled(fresh: []) == nil { close(reason: "historyCleared") }
         let fresh = waiting.filter { !announced.contains($0.id) }
         announced.formUnion(fresh.map(\.id))
         guard !fresh.isEmpty else { return }

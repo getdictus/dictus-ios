@@ -375,13 +375,17 @@ public struct VoiceNoteKeyboardDeliveryStore: Sendable {
     }
 
     /// The reader put this note on screen: a use, which restarts its 15 minutes, and a read,
-    /// which DictusApp learns from the receipt (#639).
+    /// which DictusApp learns from the receipt (#639). One does not wait for the other: a note
+    /// whose copy has expired, or whose use cannot be written, was read all the same.
+    ///
+    /// Nothing is written once the user has cleared the history since the reader opened: there
+    /// is no note left to mark read (#1448).
     ///
     /// - Parameter clearNumber: the one the reader was opened under.
     public func pageShown(_ id: UUID, openedUnder clearNumber: Int?,
                           in defaults: UserDefaults = AppGroup.defaults) -> (used: Bool, receipt: Bool) {
-        let used = noteUsed(id)
-        return (used, used && acknowledge(id, action: .shown))
+        guard !ClearHistory.isFromBeforeAClear(clearNumber, in: defaults) else { return (false, false) }
+        return (noteUsed(id), acknowledge(id, action: .shown))
     }
 
     /// Record that the reader has shown these notes, so it never opens on its own
@@ -445,9 +449,12 @@ public struct VoiceNoteKeyboardReader: Equatable, Sendable {
         pages.removeAll { $0.id == id }
     }
 
-    /// The reader once DictusApp signalled, with the notes that just arrived as last pages.
+    /// The reader once DictusApp signalled, with the notes that just arrived as last pages. Nil
+    /// when the user has cleared the history since it opened: it closes, and shows neither the
+    /// deleted text nor a new note beside it (#1448).
     public func signalled(fresh: [VoiceNoteKeyboardDelivery],
                           in defaults: UserDefaults = AppGroup.defaults) -> VoiceNoteKeyboardReader? {
+        guard !ClearHistory.isFromBeforeAClear(clearNumber, in: defaults) else { return nil }
         let shown = Set(pages.map(\.id))
         return VoiceNoteKeyboardReader(pages: pages + fresh.filter { !shown.contains($0.id) }, clearNumber: clearNumber)
     }
