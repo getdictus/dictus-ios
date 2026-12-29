@@ -261,12 +261,8 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
     /// An earlier write is held, so that the pause and `whilePaused` wait behind it while a
     /// recording starts and is cancelled on the same activity. Then the queue is let go.
     private func checkNoPauseComesBackAfterACancelledDictation(_ whilePaused: () -> Void) async throws {
-        // The test before may leave an alert's window open (4 s): an update asked for in it
-        // is sent when it closes, as « held ». Let one through first, so the queue is empty
-        // and the window closed, and the first write held below is this test's own.
-        let drained: [VoiceNoteSegment] = [.pending, .pending]
-        manager.updateVoiceNote(VoiceNoteActivityContent(segments: drained))
-        _ = try await waitForContent("the earlier writes are sent", timeout: 4 + slack) { $0.voiceNote?.segments == drained }
+        // So that the first write held below is this test's own.
+        try await letTheEarlierWritesThrough()
         let (gate, opener) = AsyncStream<Void>.makeStream()
         defer { opener.finish() }
         // Read in what the queue wrote: two contents sent close together can show as one.
@@ -300,10 +296,10 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
     /// must still be sent, although a newer dictation came meanwhile. The ring ran out during
     /// that recording: the resume shows the ring as it is then, not as it was when queued.
     func testAQueuedResumeIsStillSentAfterANewDictation() async throws {
-        // Waiting for it to show also lets an earlier test's alert window close (4 s).
+        try await letTheEarlierWritesThrough()
         let ring: [VoiceNoteSegment] = [.ready]
         manager.updateVoiceNote(VoiceNoteActivityContent(segments: ring))
-        _ = try await waitForContent("the ring shows", timeout: 4 + slack) { $0.voiceNote?.segments == ring }
+        _ = try await waitForContent("the ring shows") { $0.voiceNote?.segments == ring }
         let (gate, opener) = AsyncStream<Void>.makeStream()
         let (resumeGate, resumeOpener) = AsyncStream<Void>.makeStream()
         defer {
@@ -415,10 +411,12 @@ final class HandoffIslandHoldLiveActivityTests: XCTestCase {
 
     /// The test before may leave an alert's window open (4 s): an update asked for in it is
     /// sent when it closes. Let one through, so the queue is empty and the window closed.
+    /// The ceiling is 30 s because the queue outlives a test, so a write of the test before
+    /// that returns late holds this one back too (timed out at 10 s in CI run 52470587031).
     private func letTheEarlierWritesThrough() async throws {
         let drained: [VoiceNoteSegment] = [.pending, .pending]
         manager.updateVoiceNote(VoiceNoteActivityContent(segments: drained))
-        _ = try await waitForContent("the earlier writes are sent", timeout: 4 + slack) { $0.voiceNote?.segments == drained }
+        _ = try await waitForContent("the earlier writes are sent", timeout: 30) { $0.voiceNote?.segments == drained }
     }
 
     /// Holds each write sent from the update queue until the test releases it, by its
