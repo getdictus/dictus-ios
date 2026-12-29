@@ -1,0 +1,144 @@
+22:38  up 11:22, 2 users, load averages: 3.18 4.46 6.27
+(one warm-up drag, not counted)
+60 left, 30 down | 3:13 -> 4:5 | valid 1 | moves=30 travel=-60.0,30.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 84 91 90 89
+60 left, 30 down | 3:13 -> 4:5 | valid 2 | moves=30 travel=-60.0,30.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 84 91 90 89
+60 left, 30 down | 3:13 -> 4:5 | valid 3 | moves=30 travel=-60.0,30.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 84 91 90 89
+60 right, 30 down | 3:13 -> 4:20 | valid 1 | moves=30 travel=60.0,30.0 gaps>50ms=[] pace=hex | 70 71 72 73 84 101 102 103 104
+60 right, 30 down | 3:13 -> 4:20 | valid 2 | moves=30 travel=60.0,30.0 gaps>50ms=[] pace=hex | 70 71 72 73 84 102 103 104
+60 right, 30 down | 3:13 -> 4:20 | valid 3 | moves=30 travel=60.0,30.0 gaps>50ms=[] pace=hex | 70 71 72 73 84 101 102 103 104
+30 straight down | 3:13 -> 4:13 | valid 1 | moves=30 travel=0.0,30.0 gaps>50ms=[] pace=hex | 84 97
+30 straight down | 3:13 -> 4:13 | valid 2 | moves=30 travel=0.0,30.0 gaps>50ms=[] pace=hex | 84 97
+30 straight down | 3:13 -> 4:13 | REJECTED: wrong rests | moves=30 travel=0.0,30.0 gaps>50ms=[51] pace=hex | 84 97
+30 straight down | 3:13 -> 4:13 | valid 3 | moves=30 travel=0.0,30.0 gaps>50ms=[] pace=hex | 84 97
+30 straight up | 3:13 -> 2:13 | valid 1 | moves=30 travel=0.0,-30.0 gaps>50ms=[] pace=hex | 41
+30 straight up | 3:13 -> 2:13 | valid 2 | moves=30 travel=0.0,-30.0 gaps>50ms=[] pace=hex | 41
+30 straight up | 3:13 -> 2:13 | valid 3 | moves=30 travel=0.0,-30.0 gaps>50ms=[] pace=hex | 41
+60 left | 3:13 -> 3:5 | valid 1 | moves=30 travel=-60.0,0.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 63 62 61
+60 left | 3:13 -> 3:5 | valid 2 | moves=30 travel=-60.0,0.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 63 62 61
+60 left | 3:13 -> 3:5 | valid 3 | moves=30 travel=-60.0,0.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 63 62 61
+60 right | 3:13 -> 3:20 | valid 1 | moves=30 travel=60.0,0.0 gaps>50ms=[] pace=hex | 70 71 72 73 74 75 76
+60 right | 3:13 -> 3:20 | valid 2 | moves=30 travel=60.0,0.0 gaps>50ms=[] pace=hex | 70 71 72 73 74 75 76
+60 right | 3:13 -> 3:20 | valid 3 | moves=30 travel=60.0,0.0 gaps>50ms=[] pace=hex | 70 71 72 73 74 75 76
+60 left, 30 up | 3:13 -> 1:5 | valid 1 | moves=30 travel=-60.0,-30.0 gaps>50ms=[] pace=hex | 68 67 38 37 36 35 34 33 27 5
+60 left, 30 up | 3:13 -> 1:5 | valid 2 | moves=30 travel=-60.0,-30.0 gaps>50ms=[] pace=hex | 68 67 38 37 36 35 34 33 27 5
+60 left, 30 up | 3:13 -> 1:5 | valid 3 | moves=30 travel=-60.0,-30.0 gaps>50ms=[] pace=hex | 68 67 38 37 36 35 34 33 27 5
+80 left, 8 down | 3:13 -> 3:2 | valid 1 | moves=30 travel=-80.0,8.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 63 62 61 60 59 58
+80 left, 8 down | 3:13 -> 3:2 | valid 2 | moves=30 travel=-80.0,8.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 63 62 61 60 59 58
+80 left, 8 down | 3:13 -> 3:2 | valid 3 | moves=30 travel=-80.0,8.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 63 62 61 60 59 58
+80 left, 12 down | 3:13 -> 3:2 | valid 1 | moves=30 travel=-80.0,12.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 63 62 61 60 59 58
+80 left, 12 down | 3:13 -> 3:2 | valid 2 | moves=30 travel=-80.0,12.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 63 62 61 60 59 58
+80 left, 12 down | 3:13 -> 3:2 | valid 3 | moves=30 travel=-80.0,12.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 63 62 61 60 59 58
+80 left, 20 down | 3:13 -> 3:2 | valid 1 | moves=30 travel=-80.0,20.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 63 62 61 60 59 58
+80 left, 20 down | 3:13 -> 3:2 | valid 2 | moves=30 travel=-80.0,20.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 63 62 61 60 59 58
+80 left, 20 down | 3:13 -> 3:2 | valid 3 | moves=30 travel=-80.0,20.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 63 62 61 60 59 58
+back-quick | 3:13 -> 3:3 | REJECTED: travel not fully delivered | moves=3 travel=-45.0,19.0 gaps>50ms=[] pace=hex | 67 59
+back-quick | 3:13 -> 3:9 | valid 1 | moves=4 travel=-30.0,22.5 gaps>50ms=[] pace=hex | 67 59 56 65
+back-quick | 3:13 -> 3:3 | REJECTED: travel not fully delivered | moves=3 travel=-45.0,19.0 gaps>50ms=[] pace=hex | 67 59
+back-quick | 3:13 -> 3:3 | REJECTED: travel not fully delivered | moves=3 travel=-45.0,19.0 gaps>50ms=[] pace=hex | 67 59
+back-quick | 3:13 -> 3:4 | REJECTED: travel not fully delivered | moves=4 travel=-45.0,19.0 gaps>50ms=[] pace=hex | 67 64 56 60
+back-quick | 3:13 -> 3:8 | valid 2 | moves=4 travel=-30.0,22.5 gaps>50ms=[] pace=hex | 67 59 56 64
+back-quick | 3:13 -> 3:3 | REJECTED: travel not fully delivered | moves=3 travel=-45.0,19.0 gaps>50ms=[] pace=hex | 67 59
+back-quick | 3:13 -> 3:8 | valid 3 | moves=4 travel=-30.0,22.5 gaps>50ms=[] pace=hex | 67 59 56 64
+rest-slant | 3:20 -> 4:8 | valid 1 | moves=50 travel=-100.0,30.0 gaps>50ms=[427] pace=hex | 75 74 73 72 71 70 69 68 67 84 95 94 93 92
+rest-slant | 3:20 -> 4:8 | valid 2 | moves=50 travel=-100.0,30.0 gaps>50ms=[427] pace=hex | 75 74 73 72 71 70 69 68 67 84 95 94 93 92
+rest-slant | 3:20 -> 4:8 | REJECTED: wrong rests | moves=50 travel=-100.0,30.0 gaps>50ms=[430, 94] pace=hex | 75 74 73 72 71 70 69 68 67 84 95 94 93 92
+rest-slant | 3:20 -> 4:8 | valid 3 | moves=50 travel=-100.0,30.0 gaps>50ms=[426] pace=hex | 75 74 73 72 71 70 69 68 67 84 95 94 93 92
+back-short | 3:13 -> 3:4 | valid 1 | moves=5 travel=-49.0,21.5 gaps>50ms=[] pace=hex | 68 65 62 59 60
+back-short | 3:13 -> 3:4 | valid 2 | moves=5 travel=-49.0,21.5 gaps>50ms=[] pace=hex | 68 65 62 59 60
+back-short | 3:13 -> 3:4 | valid 3 | moves=5 travel=-49.0,21.5 gaps>50ms=[] pace=hex | 68 65 62 59 60
+rest-slant-3 | 3:20 -> 5:3 | valid 1 | moves=23 travel=-100.0,30.0 gaps>50ms=[423] pace=hex | 75 74 73 72 71 69 84 112 115
+CONTRADICTION rest-slant-3: expected line 4, got 5:3 []
+rest-slant-3 | 3:20 -> 5:4 | REPLAY valid | moves=23 travel=-100.0,30.0 gaps>50ms=[432] pace=hex | 75 74 73 72 71 69 84 112 116
+2026-12-29 22:40:36.068579+0100 0x29a1a9   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=2506.7 dt=26.5 dx=-2.0 dy=1.0 path=8 speed=84 gainx=1.05 gainy=1.05 offset=-1
+2026-12-29 22:40:36.100359+0100 0x29a1a9   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=2538.4 dt=31.7 dx=-2.0 dy=1.0 path=8 speed=70 gainx=1.03 gainy=1.03 offset=0
+2026-12-29 22:40:38.287993+0100 0x29a1a7   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=808.9 dt=808.9 dx=-13.0 dy=5.0 path=2 speed=17 gainx=1.00 gainy=1.00 offset=-1
+2026-12-29 22:40:38.309795+0100 0x29a1a9   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=832.5 dt=23.6 dx=-13.0 dy=5.0 path=3 speed=590 gainx=1.57 gainy=1.57 offset=-3
+2026-12-29 22:40:38.342782+0100 0x29a1a7   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=857.3 dt=24.8 dx=-13.0 dy=5.0 path=4 speed=562 gainx=1.54 gainy=1.54 offset=-3
+2026-12-29 22:40:38.359296+0100 0x29a1a7   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=879.7 dt=22.3 dx=-13.0 dy=5.5 path=5 speed=632 gainx=1.62 gainy=1.62 offset=-3
+2026-12-29 22:40:38.392666+0100 0x29a1a7   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=908.0 dt=28.3 dx=3.0 dy=1.0 path=6 speed=112 gainx=1.07 gainy=1.07 offset=1
+2026-12-29 22:40:41.116767+0100 0x29a1a7   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=816.8 dt=816.8 dx=-13.0 dy=5.0 path=2 speed=17 gainx=1.00 gainy=1.00 offset=-1
+2026-12-29 22:40:41.143306+0100 0x29a1a7   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=845.2 dt=28.4 dx=-13.0 dy=5.0 path=3 speed=491 gainx=1.47 gainy=1.47 offset=-3
+2026-12-29 22:40:41.175940+0100 0x29a1a7   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=871.4 dt=26.2 dx=-13.0 dy=5.0 path=4 speed=531 gainx=1.51 gainy=1.51 offset=-3
+2026-12-29 22:40:41.192555+0100 0x29a1a7   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=892.9 dt=21.5 dx=-13.0 dy=5.5 path=5 speed=658 gainx=1.64 gainy=1.64 offset=-3
+2026-12-29 22:40:41.225925+0100 0x29a1a7   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=917.6 dt=24.7 dx=3.0 dy=1.0 path=6 speed=128 gainx=1.09 gainy=1.09 offset=1
+2026-12-29 22:40:43.404798+0100 0x29a1a9   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=807.9 dt=807.9 dx=-13.0 dy=5.0 path=2 speed=17 gainx=1.00 gainy=1.00 offset=-1
+2026-12-29 22:40:43.426448+0100 0x29a1a9   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=832.6 dt=24.6 dx=-13.0 dy=5.0 path=3 speed=566 gainx=1.55 gainy=1.55 offset=-3
+2026-12-29 22:40:43.459339+0100 0x29a1a9   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=855.0 dt=22.4 dx=-13.0 dy=5.0 path=4 speed=622 gainx=1.61 gainy=1.61 offset=-3
+2026-12-29 22:40:43.475975+0100 0x29a1a9   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=883.1 dt=28.1 dx=-13.0 dy=5.5 path=5 speed=502 gainx=1.48 gainy=1.48 offset=-3
+2026-12-29 22:40:43.509299+0100 0x29a1a9   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=908.9 dt=25.9 dx=3.0 dy=1.0 path=6 speed=122 gainx=1.09 gainy=1.09 offset=1
+2026-12-29 22:40:45.670354+0100 0x29a1a9   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=813.6 dt=813.6 dx=-2.0 dy=0.0 path=2 speed=2 gainx=1.00 gainy=1.00 offset=0
+2026-12-29 22:40:45.701333+0100 0x29a1a7   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=845.6 dt=32.0 dx=-2.0 dy=0.0 path=3 speed=63 gainx=1.02 gainy=1.02 offset=0
+2026-12-29 22:40:45.731859+0100 0x29a1a9   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=874.6 dt=29.0 dx=-2.0 dy=0.0 path=4 speed=69 gainx=1.03 gainy=1.03 offset=-1
+2026-12-29 22:40:45.759670+0100 0x29a1a9   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=903.8 dt=29.2 dx=-2.0 dy=0.0 path=5 speed=68 gainx=1.03 gainy=1.03 offset=0
+2026-12-29 22:40:45.780998+0100 0x29a1a9   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=927.7 dt=23.9 dx=-2.0 dy=0.0 path=6 speed=84 gainx=1.05 gainy=1.05 offset=0
+2026-12-29 22:40:45.811641+0100 0x29a1a7   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=958.9 dt=31.1 dx=-2.0 dy=0.0 path=7 speed=64 gainx=1.03 gainy=1.03 offset=0
+2026-12-29 22:40:45.835487+0100 0x29a1a9   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=982.6 dt=23.7 dx=-2.0 dy=0.0 path=8 speed=84 gainx=1.05 gainy=1.05 offset=-1
+2026-12-29 22:40:45.859338+0100 0x29a1a9   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1006.4 dt=23.8 dx=-2.0 dy=0.0 path=8 speed=84 gainx=1.05 gainy=1.05 offset=0
+2026-12-29 22:40:45.879715+0100 0x29a1a9   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1027.2 dt=20.9 dx=-2.0 dy=0.0 path=8 speed=96 gainx=1.06 gainy=1.06 offset=0
+2026-12-29 22:40:45.903154+0100 0x29a1a9   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1050.5 dt=23.3 dx=-2.0 dy=0.0 path=8 speed=86 gainx=1.05 gainy=1.05 offset=0
+2026-12-29 22:40:45.953195+0100 0x29a1a7   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1100.4 dt=49.9 dx=-2.0 dy=0.0 path=8 speed=40 gainx=1.00 gainy=1.00 offset=-1
+2026-12-29 22:40:45.981308+0100 0x29a1a7   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1128.8 dt=28.4 dx=-2.0 dy=0.0 path=8 speed=70 gainx=1.03 gainy=1.03 offset=0
+2026-12-29 22:40:46.009250+0100 0x29a1a7   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1156.4 dt=27.6 dx=-2.0 dy=0.0 path=8 speed=72 gainx=1.03 gainy=1.03 offset=0
+2026-12-29 22:40:46.034873+0100 0x29a1a7   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1182.3 dt=25.9 dx=-2.0 dy=0.0 path=8 speed=77 gainx=1.04 gainy=1.04 offset=0
+2026-12-29 22:40:46.060037+0100 0x29a1a7   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1207.7 dt=25.4 dx=-2.0 dy=0.0 path=8 speed=79 gainx=1.04 gainy=1.04 offset=0
+2026-12-29 22:40:46.096208+0100 0x29a1a7   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1238.5 dt=30.9 dx=-2.0 dy=0.0 path=8 speed=65 gainx=1.03 gainy=1.03 offset=-1
+2026-12-29 22:40:46.125875+0100 0x29a1a7   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1266.0 dt=27.4 dx=-2.0 dy=0.0 path=8 speed=73 gainx=1.03 gainy=1.03 offset=0
+2026-12-29 22:40:46.147729+0100 0x29a1a7   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1295.1 dt=29.2 dx=-2.0 dy=0.0 path=8 speed=69 gainx=1.03 gainy=1.03 offset=0
+2026-12-29 22:40:46.176573+0100 0x29a1a7   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1324.0 dt=28.8 dx=-2.0 dy=0.0 path=8 speed=69 gainx=1.03 gainy=1.03 offset=0
+2026-12-29 22:40:46.217027+0100 0x29a1a9   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1359.3 dt=35.3 dx=-2.0 dy=0.0 path=8 speed=57 gainx=1.02 gainy=1.02 offset=-1
+2026-12-29 22:40:46.639112+0100 0x29a1a7   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1782.2 dt=422.9 dx=-20.0 dy=10.0 path=8 speed=53 gainx=1.01 gainy=1.01 offset=-2
+2026-12-29 22:40:46.659514+0100 0x29a1a7   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1804.7 dt=22.4 dx=-20.0 dy=10.0 path=8 speed=997 gainx=2.00 gainy=2.00 offset=15
+2026-12-29 22:40:46.703315+0100 0x29a1a7   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1826.1 dt=21.5 dx=-20.0 dy=10.0 path=8 speed=1041 gainx=2.02 gainy=2.02 offset=20
+22:41  up 11:25, 2 users, load averages: 2.22 3.55 5.56
+(one warm-up drag, not counted)
+rest-slant-3 | 3:20 -> 4:4 | valid 1 | moves=23 travel=-100.0,30.0 gaps>50ms=[424] pace=hex | 75 74 73 72 71 69 84 112 88
+CONTRADICTION rest-slant-3: expected line 5, got 4:4 []
+rest-slant-3 | 3:20 -> 5:4 | REPLAY valid | moves=23 travel=-100.0,30.0 gaps>50ms=[453] pace=hex | 75 74 73 72 71 69 84 112 116
+2026-12-29 22:41:27.275927+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1105.1 dt=25.2 dx=-2.0 dy=0.0 path=8 speed=79 gainx=1.04 gainy=1.04 offset=0
+2026-12-29 22:41:27.292517+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1124.1 dt=19.0 dx=-2.0 dy=0.0 path=8 speed=105 gainx=1.07 gainy=1.07 offset=0
+2026-12-29 22:41:27.309261+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1142.4 dt=18.4 dx=-2.0 dy=0.0 path=8 speed=109 gainx=1.07 gainy=1.07 offset=0
+2026-12-29 22:41:27.325985+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1160.9 dt=18.5 dx=-2.0 dy=0.0 path=8 speed=108 gainx=1.07 gainy=1.07 offset=-1
+2026-12-29 22:41:27.359259+0100 0x29ba60   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1186.1 dt=25.1 dx=-2.0 dy=0.0 path=8 speed=80 gainx=1.04 gainy=1.04 offset=0
+2026-12-29 22:41:27.375977+0100 0x29ba60   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1205.0 dt=19.0 dx=-2.0 dy=0.0 path=8 speed=105 gainx=1.07 gainy=1.07 offset=0
+2026-12-29 22:41:27.392509+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1223.9 dt=18.9 dx=-2.0 dy=0.0 path=8 speed=106 gainx=1.07 gainy=1.07 offset=0
+2026-12-29 22:41:27.409255+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1249.7 dt=25.7 dx=-2.0 dy=0.0 path=8 speed=78 gainx=1.04 gainy=1.04 offset=0
+2026-12-29 22:41:27.434687+0100 0x29ba60   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1275.4 dt=25.7 dx=-2.0 dy=0.0 path=8 speed=78 gainx=1.04 gainy=1.04 offset=-1
+2026-12-29 22:41:27.459333+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1300.3 dt=24.9 dx=-2.0 dy=0.0 path=8 speed=80 gainx=1.04 gainy=1.04 offset=0
+2026-12-29 22:41:27.479750+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1320.8 dt=20.6 dx=-2.0 dy=0.0 path=8 speed=97 gainx=1.06 gainy=1.06 offset=0
+2026-12-29 22:41:27.501267+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1342.1 dt=21.3 dx=-2.0 dy=0.0 path=8 speed=94 gainx=1.06 gainy=1.06 offset=-1
+2026-12-29 22:41:27.526067+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1360.1 dt=18.0 dx=-2.0 dy=0.0 path=8 speed=111 gainx=1.07 gainy=1.07 offset=0
+2026-12-29 22:41:27.542638+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1381.5 dt=21.4 dx=-2.0 dy=0.0 path=8 speed=93 gainx=1.06 gainy=1.06 offset=0
+2026-12-29 22:41:27.561982+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1403.0 dt=21.5 dx=-2.0 dy=0.0 path=8 speed=93 gainx=1.06 gainy=1.06 offset=-1
+2026-12-29 22:41:27.592655+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1425.1 dt=22.2 dx=-2.0 dy=0.0 path=8 speed=90 gainx=1.05 gainy=1.05 offset=0
+2026-12-29 22:41:27.609382+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1445.5 dt=20.4 dx=-2.0 dy=0.0 path=8 speed=98 gainx=1.06 gainy=1.06 offset=0
+2026-12-29 22:41:29.849160+0100 0x29ba60   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=808.0 dt=808.0 dx=-2.0 dy=0.0 path=2 speed=2 gainx=1.00 gainy=1.00 offset=0
+2026-12-29 22:41:29.867921+0100 0x29ba60   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=830.7 dt=22.7 dx=-2.0 dy=0.0 path=3 speed=88 gainx=1.05 gainy=1.05 offset=0
+2026-12-29 22:41:29.897605+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=854.2 dt=23.5 dx=-2.0 dy=0.0 path=4 speed=85 gainx=1.05 gainy=1.05 offset=-1
+2026-12-29 22:41:29.926222+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=880.4 dt=26.3 dx=-2.0 dy=0.0 path=5 speed=76 gainx=1.04 gainy=1.04 offset=0
+2026-12-29 22:41:29.949046+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=911.6 dt=31.2 dx=-2.0 dy=0.0 path=6 speed=64 gainx=1.03 gainy=1.03 offset=0
+2026-12-29 22:41:29.976446+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=939.4 dt=27.8 dx=-2.0 dy=0.0 path=7 speed=72 gainx=1.03 gainy=1.03 offset=0
+2026-12-29 22:41:29.997567+0100 0x29ba60   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=960.4 dt=21.0 dx=-2.0 dy=0.0 path=8 speed=95 gainx=1.06 gainy=1.06 offset=-1
+2026-12-29 22:41:30.026109+0100 0x29ba60   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=985.7 dt=25.3 dx=-2.0 dy=0.0 path=8 speed=79 gainx=1.04 gainy=1.04 offset=0
+2026-12-29 22:41:30.050383+0100 0x29ba60   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1013.8 dt=28.0 dx=-2.0 dy=0.0 path=8 speed=71 gainx=1.03 gainy=1.03 offset=0
+2026-12-29 22:41:30.080958+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1044.5 dt=30.8 dx=-2.0 dy=0.0 path=8 speed=65 gainx=1.03 gainy=1.03 offset=0
+2026-12-29 22:41:30.105942+0100 0x29ba60   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1069.6 dt=25.1 dx=-2.0 dy=0.0 path=8 speed=80 gainx=1.04 gainy=1.04 offset=-1
+2026-12-29 22:41:30.135532+0100 0x29ba60   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1098.9 dt=29.3 dx=-2.0 dy=0.0 path=8 speed=68 gainx=1.03 gainy=1.03 offset=0
+2026-12-29 22:41:30.161736+0100 0x29ba60   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1125.3 dt=26.4 dx=-2.0 dy=0.0 path=8 speed=76 gainx=1.04 gainy=1.04 offset=0
+2026-12-29 22:41:30.190022+0100 0x29ba60   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1153.5 dt=28.2 dx=-2.0 dy=0.0 path=8 speed=71 gainx=1.03 gainy=1.03 offset=0
+2026-12-29 22:41:30.227758+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1185.5 dt=32.0 dx=-2.0 dy=0.0 path=8 speed=63 gainx=1.02 gainy=1.02 offset=0
+2026-12-29 22:41:30.253412+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1212.9 dt=27.4 dx=-2.0 dy=0.0 path=8 speed=73 gainx=1.03 gainy=1.03 offset=-1
+2026-12-29 22:41:30.276305+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1235.7 dt=22.8 dx=-2.0 dy=0.0 path=8 speed=88 gainx=1.05 gainy=1.05 offset=0
+2026-12-29 22:41:30.302074+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1264.7 dt=29.0 dx=-2.0 dy=0.0 path=8 speed=69 gainx=1.03 gainy=1.03 offset=0
+2026-12-29 22:41:30.332776+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1295.6 dt=30.8 dx=-2.0 dy=0.0 path=8 speed=65 gainx=1.03 gainy=1.03 offset=0
+2026-12-29 22:41:30.359800+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1321.8 dt=26.2 dx=-2.0 dy=0.0 path=8 speed=76 gainx=1.04 gainy=1.04 offset=-1
+2026-12-29 22:41:30.785797+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1745.4 dt=423.6 dx=-20.0 dy=10.0 path=8 speed=53 gainx=1.01 gainy=1.01 offset=-2
+2026-12-29 22:41:30.809861+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1771.0 dt=25.6 dx=-20.0 dy=10.0 path=8 speed=874 gainx=1.87 gainy=1.87 offset=15
+2026-12-29 22:41:30.854956+0100 0x29bc6c   Debug       0x0                  59399  0    DictusKeyboard: (DictusKeyboard.debug.dylib) [com.pivi.dictus:trackpad] trackpad move pace=hex t=1793.3 dt=22.3 dx=-20.0 dy=10.0 path=8 speed=1002 gainx=2.00 gainy=2.00 offset=19
+22:42  up 11:26, 2 users, load averages: 2.91 3.53 5.45
+(one warm-up drag, not counted)
+drift-rest-small | 3:13 -> 3:3 | valid 1 | moves=5 travel=-57.0,23.5 gaps>50ms=[424] pace=hex | 68 65 63 60 59
+drift-rest-small | 3:13 -> 3:3 | valid 2 | moves=5 travel=-57.0,23.5 gaps>50ms=[429] pace=hex | 68 65 62 59
+drift-rest-small | 3:13 -> 3:3 | valid 3 | moves=5 travel=-57.0,23.5 gaps>50ms=[423] pace=hex | 68 65 62 59
+height-rest | 3:13 -> 3:11 | valid 1 | moves=13 travel=-15.0,8.0 gaps>50ms=[458] pace=hex | 67
+height-rest | 3:13 -> 3:11 | valid 2 | moves=13 travel=-15.0,8.0 gaps>50ms=[458] pace=hex | 67
+height-rest | 3:13 -> 3:11 | valid 3 | moves=13 travel=-15.0,8.0 gaps>50ms=[456] pace=hex | 67

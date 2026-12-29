@@ -1,0 +1,15 @@
+touch -x 381.0 -y 1105.0 --down
+sleep 0.8000
+touch -x 366.000 -y 1108.750 --down
+sleep 0.0083
+touch -x 351.000 -y 1112.500 --down
+sleep 0.0083
+touch -x 336.000 -y 1116.250 --down
+sleep 0.0083
+touch -x 321.000 -y 1120.000 --down
+sleep 0.0083
+touch -x 336.000 -y 1123.750 --down
+sleep 0.0083
+touch -x 351.000 -y 1127.500 --down
+sleep 0.05
+touch -x 351.000 -y 1127.500 --up

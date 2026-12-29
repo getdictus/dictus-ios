@@ -1,0 +1,64 @@
+22:38  up 11:22, 2 users, load averages: 3.18 4.46 6.27
+(one warm-up drag, not counted)
+60 left, 30 down | 3:13 -> 4:5 | valid 1 | moves=30 travel=-60.0,30.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 84 91 90 89
+60 left, 30 down | 3:13 -> 4:5 | valid 2 | moves=30 travel=-60.0,30.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 84 91 90 89
+60 left, 30 down | 3:13 -> 4:5 | valid 3 | moves=30 travel=-60.0,30.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 84 91 90 89
+60 right, 30 down | 3:13 -> 4:20 | valid 1 | moves=30 travel=60.0,30.0 gaps>50ms=[] pace=hex | 70 71 72 73 84 101 102 103 104
+60 right, 30 down | 3:13 -> 4:20 | valid 2 | moves=30 travel=60.0,30.0 gaps>50ms=[] pace=hex | 70 71 72 73 84 102 103 104
+60 right, 30 down | 3:13 -> 4:20 | valid 3 | moves=30 travel=60.0,30.0 gaps>50ms=[] pace=hex | 70 71 72 73 84 101 102 103 104
+30 straight down | 3:13 -> 4:13 | valid 1 | moves=30 travel=0.0,30.0 gaps>50ms=[] pace=hex | 84 97
+30 straight down | 3:13 -> 4:13 | valid 2 | moves=30 travel=0.0,30.0 gaps>50ms=[] pace=hex | 84 97
+30 straight down | 3:13 -> 4:13 | REJECTED: wrong rests | moves=30 travel=0.0,30.0 gaps>50ms=[51] pace=hex | 84 97
+30 straight down | 3:13 -> 4:13 | valid 3 | moves=30 travel=0.0,30.0 gaps>50ms=[] pace=hex | 84 97
+30 straight up | 3:13 -> 2:13 | valid 1 | moves=30 travel=0.0,-30.0 gaps>50ms=[] pace=hex | 41
+30 straight up | 3:13 -> 2:13 | valid 2 | moves=30 travel=0.0,-30.0 gaps>50ms=[] pace=hex | 41
+30 straight up | 3:13 -> 2:13 | valid 3 | moves=30 travel=0.0,-30.0 gaps>50ms=[] pace=hex | 41
+60 left | 3:13 -> 3:5 | valid 1 | moves=30 travel=-60.0,0.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 63 62 61
+60 left | 3:13 -> 3:5 | valid 2 | moves=30 travel=-60.0,0.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 63 62 61
+60 left | 3:13 -> 3:5 | valid 3 | moves=30 travel=-60.0,0.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 63 62 61
+60 right | 3:13 -> 3:20 | valid 1 | moves=30 travel=60.0,0.0 gaps>50ms=[] pace=hex | 70 71 72 73 74 75 76
+60 right | 3:13 -> 3:20 | valid 2 | moves=30 travel=60.0,0.0 gaps>50ms=[] pace=hex | 70 71 72 73 74 75 76
+60 right | 3:13 -> 3:20 | valid 3 | moves=30 travel=60.0,0.0 gaps>50ms=[] pace=hex | 70 71 72 73 74 75 76
+60 left, 30 up | 3:13 -> 1:5 | valid 1 | moves=30 travel=-60.0,-30.0 gaps>50ms=[] pace=hex | 68 67 38 37 36 35 34 33 27 5
+60 left, 30 up | 3:13 -> 1:5 | valid 2 | moves=30 travel=-60.0,-30.0 gaps>50ms=[] pace=hex | 68 67 38 37 36 35 34 33 27 5
+60 left, 30 up | 3:13 -> 1:5 | valid 3 | moves=30 travel=-60.0,-30.0 gaps>50ms=[] pace=hex | 68 67 38 37 36 35 34 33 27 5
+80 left, 8 down | 3:13 -> 3:2 | valid 1 | moves=30 travel=-80.0,8.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 63 62 61 60 59 58
+80 left, 8 down | 3:13 -> 3:2 | valid 2 | moves=30 travel=-80.0,8.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 63 62 61 60 59 58
+80 left, 8 down | 3:13 -> 3:2 | valid 3 | moves=30 travel=-80.0,8.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 63 62 61 60 59 58
+80 left, 12 down | 3:13 -> 3:2 | valid 1 | moves=30 travel=-80.0,12.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 63 62 61 60 59 58
+80 left, 12 down | 3:13 -> 3:2 | valid 2 | moves=30 travel=-80.0,12.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 63 62 61 60 59 58
+80 left, 12 down | 3:13 -> 3:2 | valid 3 | moves=30 travel=-80.0,12.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 63 62 61 60 59 58
+80 left, 20 down | 3:13 -> 3:2 | valid 1 | moves=30 travel=-80.0,20.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 63 62 61 60 59 58
+80 left, 20 down | 3:13 -> 3:2 | valid 2 | moves=30 travel=-80.0,20.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 63 62 61 60 59 58
+80 left, 20 down | 3:13 -> 3:2 | valid 3 | moves=30 travel=-80.0,20.0 gaps>50ms=[] pace=hex | 68 67 66 65 64 63 62 61 60 59 58
+back-quick | 3:13 -> 3:3 | REJECTED: travel not fully delivered | moves=3 travel=-45.0,19.0 gaps>50ms=[] pace=hex | 67 59
+back-quick | 3:13 -> 3:9 | valid 1 | moves=4 travel=-30.0,22.5 gaps>50ms=[] pace=hex | 67 59 56 65
+back-quick | 3:13 -> 3:3 | REJECTED: travel not fully delivered | moves=3 travel=-45.0,19.0 gaps>50ms=[] pace=hex | 67 59
+back-quick | 3:13 -> 3:3 | REJECTED: travel not fully delivered | moves=3 travel=-45.0,19.0 gaps>50ms=[] pace=hex | 67 59
+back-quick | 3:13 -> 3:4 | REJECTED: travel not fully delivered | moves=4 travel=-45.0,19.0 gaps>50ms=[] pace=hex | 67 64 56 60
+back-quick | 3:13 -> 3:8 | valid 2 | moves=4 travel=-30.0,22.5 gaps>50ms=[] pace=hex | 67 59 56 64
+back-quick | 3:13 -> 3:3 | REJECTED: travel not fully delivered | moves=3 travel=-45.0,19.0 gaps>50ms=[] pace=hex | 67 59
+back-quick | 3:13 -> 3:8 | valid 3 | moves=4 travel=-30.0,22.5 gaps>50ms=[] pace=hex | 67 59 56 64
+rest-slant | 3:20 -> 4:8 | valid 1 | moves=50 travel=-100.0,30.0 gaps>50ms=[427] pace=hex | 75 74 73 72 71 70 69 68 67 84 95 94 93 92
+rest-slant | 3:20 -> 4:8 | valid 2 | moves=50 travel=-100.0,30.0 gaps>50ms=[427] pace=hex | 75 74 73 72 71 70 69 68 67 84 95 94 93 92
+rest-slant | 3:20 -> 4:8 | REJECTED: wrong rests | moves=50 travel=-100.0,30.0 gaps>50ms=[430, 94] pace=hex | 75 74 73 72 71 70 69 68 67 84 95 94 93 92
+rest-slant | 3:20 -> 4:8 | valid 3 | moves=50 travel=-100.0,30.0 gaps>50ms=[426] pace=hex | 75 74 73 72 71 70 69 68 67 84 95 94 93 92
+back-short | 3:13 -> 3:4 | valid 1 | moves=5 travel=-49.0,21.5 gaps>50ms=[] pace=hex | 68 65 62 59 60
+back-short | 3:13 -> 3:4 | valid 2 | moves=5 travel=-49.0,21.5 gaps>50ms=[] pace=hex | 68 65 62 59 60
+back-short | 3:13 -> 3:4 | valid 3 | moves=5 travel=-49.0,21.5 gaps>50ms=[] pace=hex | 68 65 62 59 60
+rest-slant-3 | 3:20 -> 5:3 | valid 1 | moves=23 travel=-100.0,30.0 gaps>50ms=[423] pace=hex | 75 74 73 72 71 69 84 112 115
+CONTRADICTION rest-slant-3: expected line 4, got 5:3 []
+rest-slant-3 | 3:20 -> 5:4 | REPLAY valid | moves=23 travel=-100.0,30.0 gaps>50ms=[432] pace=hex | 75 74 73 72 71 69 84 112 116
+22:41  up 11:25, 2 users, load averages: 2.22 3.55 5.56
+(one warm-up drag, not counted)
+rest-slant-3 | 3:20 -> 4:4 | valid 1 | moves=23 travel=-100.0,30.0 gaps>50ms=[424] pace=hex | 75 74 73 72 71 69 84 112 88
+CONTRADICTION rest-slant-3: expected line 5, got 4:4 []
+rest-slant-3 | 3:20 -> 5:4 | REPLAY valid | moves=23 travel=-100.0,30.0 gaps>50ms=[453] pace=hex | 75 74 73 72 71 69 84 112 116
+22:42  up 11:26, 2 users, load averages: 2.91 3.53 5.45
+(one warm-up drag, not counted)
+drift-rest-small | 3:13 -> 3:3 | valid 1 | moves=5 travel=-57.0,23.5 gaps>50ms=[424] pace=hex | 68 65 63 60 59
+drift-rest-small | 3:13 -> 3:3 | valid 2 | moves=5 travel=-57.0,23.5 gaps>50ms=[429] pace=hex | 68 65 62 59
+drift-rest-small | 3:13 -> 3:3 | valid 3 | moves=5 travel=-57.0,23.5 gaps>50ms=[423] pace=hex | 68 65 62 59
+height-rest | 3:13 -> 3:11 | valid 1 | moves=13 travel=-15.0,8.0 gaps>50ms=[458] pace=hex | 67
+height-rest | 3:13 -> 3:11 | valid 2 | moves=13 travel=-15.0,8.0 gaps>50ms=[458] pace=hex | 67
+height-rest | 3:13 -> 3:11 | valid 3 | moves=13 travel=-15.0,8.0 gaps>50ms=[456] pace=hex | 67

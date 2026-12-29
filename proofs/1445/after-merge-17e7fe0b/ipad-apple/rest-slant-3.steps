@@ -1,0 +1,49 @@
+touch -x 381.0 -y 1105.0 --down
+sleep 0.8000
+touch -x 379.000 -y 1105.000 --down
+sleep 0.0167
+touch -x 377.000 -y 1105.000 --down
+sleep 0.0167
+touch -x 375.000 -y 1105.000 --down
+sleep 0.0167
+touch -x 373.000 -y 1105.000 --down
+sleep 0.0167
+touch -x 371.000 -y 1105.000 --down
+sleep 0.0167
+touch -x 369.000 -y 1105.000 --down
+sleep 0.0167
+touch -x 367.000 -y 1105.000 --down
+sleep 0.0167
+touch -x 365.000 -y 1105.000 --down
+sleep 0.0167
+touch -x 363.000 -y 1105.000 --down
+sleep 0.0167
+touch -x 361.000 -y 1105.000 --down
+sleep 0.0167
+touch -x 359.000 -y 1105.000 --down
+sleep 0.0167
+touch -x 357.000 -y 1105.000 --down
+sleep 0.0167
+touch -x 355.000 -y 1105.000 --down
+sleep 0.0167
+touch -x 353.000 -y 1105.000 --down
+sleep 0.0167
+touch -x 351.000 -y 1105.000 --down
+sleep 0.0167
+touch -x 349.000 -y 1105.000 --down
+sleep 0.0167
+touch -x 347.000 -y 1105.000 --down
+sleep 0.0167
+touch -x 345.000 -y 1105.000 --down
+sleep 0.0167
+touch -x 343.000 -y 1105.000 --down
+sleep 0.0167
+touch -x 341.000 -y 1105.000 --down
+sleep 0.4167
+touch -x 321.000 -y 1115.000 --down
+sleep 0.0167
+touch -x 301.000 -y 1125.000 --down
+sleep 0.0167
+touch -x 281.000 -y 1135.000 --down
+sleep 0.05
+touch -x 281.000 -y 1135.000 --up

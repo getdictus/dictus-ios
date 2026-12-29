@@ -1,0 +1,29 @@
+touch -x 381.0 -y 1105.0 --down
+sleep 0.8000
+touch -x 381.000 -y 1116.000 --down
+sleep 0.0340
+touch -x 381.000 -y 1115.000 --down
+sleep 0.0340
+touch -x 381.000 -y 1114.000 --down
+sleep 0.0340
+touch -x 381.000 -y 1113.000 --down
+sleep 0.0340
+touch -x 381.000 -y 1112.000 --down
+sleep 0.0340
+touch -x 381.000 -y 1111.000 --down
+sleep 0.0340
+touch -x 381.000 -y 1110.000 --down
+sleep 0.0340
+touch -x 381.000 -y 1109.000 --down
+sleep 0.0340
+touch -x 381.000 -y 1108.000 --down
+sleep 0.0340
+touch -x 381.000 -y 1107.000 --down
+sleep 0.0340
+touch -x 381.000 -y 1106.000 --down
+sleep 0.0340
+touch -x 381.000 -y 1105.000 --down
+sleep 0.4490
+touch -x 366.000 -y 1113.000 --down
+sleep 0.05
+touch -x 366.000 -y 1113.000 --up

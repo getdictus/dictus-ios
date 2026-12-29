@@ -1,0 +1,14 @@
+22:53  up 11:37, 2 users, load averages: 3.86 6.79 6.56
+(one warm-up drag, not counted)
+60 left, 30 down | 3:13 -> 3:5 | valid 1 | moves=30 travel=-60.0,30.0 gaps>50ms=[] pace=apple | 68 67 66 65 64 63 62 61
+60 left, 30 down | 3:13 -> 3:4 | valid 2 | moves=30 travel=-60.0,30.0 gaps>50ms=[] pace=apple | 68 67 66 65 64 63 62 61 60
+60 left, 30 down | 3:13 -> 3:4 | valid 3 | moves=30 travel=-60.0,30.0 gaps>50ms=[] pace=apple | 68 67 66 65 64 63 62 61 60
+30 straight down | 3:13 -> 4:13 | valid 1 | moves=30 travel=0.0,30.0 gaps>50ms=[] pace=apple | 84 97
+30 straight down | 3:13 -> 4:13 | valid 2 | moves=30 travel=0.0,30.0 gaps>50ms=[] pace=apple | 84 97
+30 straight down | 3:13 -> 4:13 | valid 3 | moves=30 travel=0.0,30.0 gaps>50ms=[] pace=apple | 84 97
+60 left | 3:13 -> 3:5 | valid 1 | moves=30 travel=-60.0,0.0 gaps>50ms=[] pace=apple | 68 67 66 65 64 63 62 61
+60 left | 3:13 -> 3:5 | valid 2 | moves=30 travel=-60.0,0.0 gaps>50ms=[] pace=apple | 68 67 66 65 64 63 62 61
+60 left | 3:13 -> 3:5 | valid 3 | moves=30 travel=-60.0,0.0 gaps>50ms=[] pace=apple | 68 67 66 65 64 63 62 61
+80 left, 12 down | 3:13 -> 3:1 | valid 1 | moves=30 travel=-81.0,11.4 gaps>50ms=[] pace=apple | 68 67 66 65 64 63 62 61 60 59 58 57
+80 left, 12 down | 3:13 -> 3:1 | valid 2 | moves=30 travel=-81.0,11.4 gaps>50ms=[] pace=apple | 68 67 66 65 64 63 62 61 60 59 58 57
+80 left, 12 down | 3:13 -> 3:1 | valid 3 | moves=30 travel=-81.0,11.4 gaps>50ms=[] pace=apple | 68 67 66 65 64 63 62 61 60 59 58 57
