@@ -191,7 +191,6 @@ final internal class GiellaKeyboardView: UIView,
     private let layout = UICollectionViewFlowLayout()
 
     private var longpressController: LongPressBehaviorProvider?
-    private var currentlyLongpressedKey: KeyDefinition?
     /// The finger on the space bar whose hold may start the trackpad (#950).
     private weak var spaceHoldTouch: UITouch?
 
@@ -641,7 +640,6 @@ final internal class GiellaKeyboardView: UIView,
     func longpressDidCancel() {
         let isPadAccentMenu = (longpressController as? LongPressOverlayController)?.isPadAccentMenu == true
         longpressController = nil
-        currentlyLongpressedKey = nil
         collectionView.alpha = 1.0
         // Dictus (#1354): an iPhone-only app on a docked iPad draws the iPad's rows too, so a symbol
         // hold falls back on its key there as well. An accent hold still types nothing there.
@@ -661,7 +659,6 @@ final internal class GiellaKeyboardView: UIView,
         lastTriggerPoint = nil
         delegate?.didTriggerKey(key)
         longpressController = nil
-        currentlyLongpressedKey = nil
     }
 
     func longpressFrameOfReference() -> CGRect {
@@ -691,15 +688,6 @@ final internal class GiellaKeyboardView: UIView,
     }
 
     func longpressKeySize() -> CGSize {
-        switch currentlyLongpressedKey?.type {
-        case .returnkey(name: _):
-            return CGSize(width: 50, height: 35)
-        case .keyboardMode:
-            return CGSize(width: 75, height: 53)
-        default:
-            break
-        }
-
         var width = bounds.size.width / CGFloat(popupSizingRow?.count ?? 10)
         // A list too long for one row of key-wide options narrows them so the row still fits
         // the keyboard (#1042): see `AccentPopupFit`. Only a single-row popup is narrowed; a
@@ -826,7 +814,6 @@ final internal class GiellaKeyboardView: UIView,
     private func closePadAccentMenu() {
         guard isPadAccentMenuOpen else { return }
         longpressController = nil
-        currentlyLongpressedKey = nil
         removeAllOverlays()
         activeKey = nil
     }
@@ -1592,7 +1579,6 @@ final internal class GiellaKeyboardView: UIView,
         swipeTyping?.cancelAll()
         (longpressController as? LongPressCursorMovementController)?.cancel()
         longpressController = nil
-        currentlyLongpressedKey = nil
         activeKey = nil
     }
 
@@ -1640,33 +1626,6 @@ final internal class GiellaKeyboardView: UIView,
         activeKey = nil
     }
 
-    private func showKeyboardModeOverlay(_ longpressGestureRecognizer: UILongPressGestureRecognizer, key: KeyDefinition) {
-        let longpressValues = keyboardModeDefinitions()
-        let longpressController = LongPressOverlayController(key: key, page: shownPage, theme: theme, longpressValues: longpressValues)
-        longpressController.delegate = self
-
-        self.longpressController = longpressController
-        longpressController.touchesBegan(
-            longpressGestureRecognizer.location(in: collectionView))
-    }
-
-    private func keyboardModeDefinitions() -> [KeyDefinition] {
-        if shouldUseiPadLayout {
-            return [
-                KeyDefinition(type: .sideKeyboardLeft),
-                KeyDefinition(type: .normalKeyboard),
-                KeyDefinition(type: .sideKeyboardRight),
-                KeyDefinition(type: .splitKeyboard)
-            ]
-        } else {
-            return [
-                KeyDefinition(type: .sideKeyboardLeft),
-                KeyDefinition(type: .normalKeyboard),
-                KeyDefinition(type: .sideKeyboardRight)
-            ]
-        }
-    }
-
     @objc func touchesFoundLongpress(_ longpressGestureRecognizer: UILongPressGestureRecognizer) {
         if ignoresHold { return }
         // A swipe that slows on a key is still a swipe: no accent popup under it (#948).
@@ -1678,7 +1637,6 @@ final internal class GiellaKeyboardView: UIView,
             // A key typed when another finger landed, its finger still down, holds nothing:
             // its popup's lift would type it again (#1089).
             guard typedOnLanding.allowsHold(on: key.type) else { return }
-            currentlyLongpressedKey = key
             switch key.type {
             case let .input(string, _) where padAccentMenu(for: string, row: indexPath.section) != nil:
                 // Another finger landing typed this one's letter and took `activeKey`: a menu now
@@ -1736,10 +1694,10 @@ final internal class GiellaKeyboardView: UIView,
                 }
             case .backspace:
                 break
-            case .returnkey(name: _):
-                if longpressGestureRecognizer.state == .began {
-                    showKeyboardModeOverlay(longpressGestureRecognizer, key: key)
-                }
+            case .returnkey:
+                // Dictus (#1437): giellakbd held it for the same modes. The hold opens nothing, and
+                // the key acts on release like a tap.
+                break
             default:
                 delegate?.didTriggerHoldKey(key)
             }

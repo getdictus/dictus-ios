@@ -1433,7 +1433,7 @@ extension KeyGridWidthTests {
     }
 
     /// Return held while the rows change: it types nothing, and the next letters' previews have their own
-    /// height, not that of Return's popup. Only an iPhone-only app shows previews on an iPad.
+    /// height. Only an iPhone-only app shows previews on an iPad.
     func testAHeldReturnLeavesTheNextPreviewItsSize() throws {
         // The floating rows, with Return where delete is.
         let floating = Self.floatingKeys.map { $0.replacingOccurrences(of: "⌫", with: "⏎") }
@@ -1460,9 +1460,6 @@ extension KeyGridWidthTests {
             press.finger.point = try middle(of: place, in: press.keys)
             land(press.finger, on: press.keyboard)
             press.keyboard.touchesFoundLongpress(FixedHold(at: press.finger.point))
-            let popup = press.keyboard.longpressKeySize().height
-            XCTAssertEqual(popup, 35, "Return's popup is not up, so this test proves nothing")
-            XCTAssertNotEqual(size.height, popup, accuracy: 1, "the two heights are the same, so this test proves nothing")
             try swapRows(of: press, to: pose.other)
             press.keyboard.touchesEnded([press.finger], with: nil)
             XCTAssertEqual(press.typed.letters, [], "\(pose) to \(pose.other)")
