@@ -25,6 +25,8 @@ final class ExpiredMicRequestTests: XCTestCase {
     private var openedURLs: [URL] = []
     private var releaseObserver: NSObjectProtocol?
     private var statusObserver: AnyCancellable?
+    private let log = FileManager.default.temporaryDirectory
+        .appendingPathComponent("ExpiredMicRequestTests-\(UUID().uuidString).log")
 
     /// The process-wide keyboard, without its Darwin observers: they would make it react to
     /// what every other test of this target publishes. DictusApp observes none of the three.
@@ -56,6 +58,7 @@ final class ExpiredMicRequestTests: XCTestCase {
         coordinator.clearHandOffKeys()
         keyboard.forceResetToIdle()
         keyboard.openURL = { [weak self] in self?.openedURLs.append($0) }
+        PersistentLog.fileURLOverrideForTesting = log
     }
 
     override func tearDown() async throws {
@@ -73,6 +76,11 @@ final class ExpiredMicRequestTests: XCTestCase {
         coordinator.resetStatus()
         PolishedTextChannel.clear(in: defaults)
         coordinator.clearHandOffKeys()
+        // The host app is the same one for every later test: give it its tabs back.
+        if !Self.hostShowsItsTabs { try await openARefusedURL() }
+        PersistentLog.flush()
+        PersistentLog.fileURLOverrideForTesting = nil
+        try? FileManager.default.removeItem(at: log)
         for key in Self.touchedKeys { defaults.set(savedDefaults[key], forKey: key) }
     }
 
@@ -361,18 +369,9 @@ final class ExpiredMicRequestTests: XCTestCase {
     // MARK: - The keyboard's URL
 
     /// The keyboard's real recording URL, through the two real handlers: `DictusApp` must start
-    /// nothing, and `MainTabView` must not say « Dictée en cours ». One that is accepted is not
-    /// opened here: it raises that overlay in the host app for every later test.
+    /// nothing, and `MainTabView` must not say « Dictée en cours ».
     func testARefusedRecordingURLOpensDictusOnItsTabs() async throws {
         defaults.set(true, forKey: SharedKeys.hasCompletedOnboarding)
-        let log = FileManager.default.temporaryDirectory
-            .appendingPathComponent("ExpiredMicRequestTests-\(UUID().uuidString).log")
-        PersistentLog.fileURLOverrideForTesting = log
-        defer {
-            PersistentLog.flush()
-            PersistentLog.fileURLOverrideForTesting = nil
-            try? FileManager.default.removeItem(at: log)
-        }
         let url = try XCTUnwrap(KeyboardDictationURL.dictationURL(intent: .record))
         let session = coordinator.dictationGeneration
 
@@ -395,6 +394,126 @@ final class ExpiredMicRequestTests: XCTestCase {
             XCTAssertEqual(defaults.string(forKey: SharedKeys.dictationStatus),
                            DictationStatus.requested.rawValue, name)
         }
+    }
+
+    // MARK: - « Dictée en cours » with no dictation behind it
+
+    /// The keyboard's real recording URL, accepted by the two real handlers: « Dictée en cours »
+    /// is up, and the start is parked because the app state stays inactive here.
+    private func showTheOverlayWithAParkedStart() async throws {
+        defaults.set(true, forKey: SharedKeys.modelReady)
+        defaults.set(true, forKey: SharedKeys.hasCompletedOnboarding)
+        DictationCoordinator.applicationState = { .inactive }
+        coordinator.releaseWarmEngine(reason: "idleTimeout")
+        leaveRequestBehind(age: 0)
+        let opened = await UIApplication.shared.open(try XCTUnwrap(KeyboardDictationURL.dictationURL(intent: .record)))
+        XCTAssertTrue(opened)
+        let deadline = Date().addingTimeInterval(5)
+        while Self.hostShowsItsTabs || coordinator.pendingColdStartDictation == nil, Date() < deadline {
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        XCTAssertFalse(Self.hostShowsItsTabs, "« Dictée en cours » is up")
+        XCTAssertEqual(coordinator.pendingColdStartDictation, coordinator.dictationGeneration)
+        XCTAssertTrue(defaults.bool(forKey: SharedKeys.coldStartActive))
+    }
+
+    /// The same URL once its request is over, and the time SwiftUI needs to draw the outcome.
+    private func openARefusedURL() async throws {
+        defaults.set(true, forKey: SharedKeys.hasCompletedOnboarding)
+        leaveRequestBehind(age: 31)
+        let before = refusals()
+        let opened = await UIApplication.shared.open(try XCTUnwrap(KeyboardDictationURL.dictationURL(intent: .record)))
+        XCTAssertTrue(opened)
+        let deadline = Date().addingTimeInterval(5)
+        while refusals() == before, Date() < deadline { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertEqual(refusals(), before + 1)
+        try await Task.sleep(for: .milliseconds(500))
+    }
+
+    /// The launch showed the overlay for a request still valid, which ended before its URL came:
+    /// the overlay is up and no dictation was ever started.
+    func testARequestThatEndsBetweenTheOverlayAndItsURLTakesTheOverlayDown() async throws {
+        try await showTheOverlayWithAParkedStart()
+        coordinator.pendingColdStartDictation = nil
+        coordinator.endMicrophonePreparation()
+
+        try await openARefusedURL()
+
+        XCTAssertTrue(Self.hostShowsItsTabs, "« Dictée en cours » with no dictation")
+        XCTAssertFalse(defaults.bool(forKey: SharedKeys.coldStartActive))
+    }
+
+    func testARequestThatEndsWhileItsStartIsParkedTakesTheOverlayDown() async throws {
+        try await showTheOverlayWithAParkedStart()
+        defaults.set(Date().timeIntervalSince1970 - 31, forKey: SharedKeys.keyboardRequestedAt)
+
+        coordinator.runParkedStartOnActivation(release: {}, start: { XCTFail("the request is over") })
+        try await Task.sleep(for: .milliseconds(500))
+
+        XCTAssertTrue(Self.hostShowsItsTabs, "« Dictée en cours » with no dictation")
+        XCTAssertFalse(defaults.bool(forKey: SharedKeys.coldStartActive))
+    }
+
+    func testARefusedURLKeepsTheOverlayOfADictationThatRecords() async throws {
+        try await showTheOverlayWithAParkedStart()
+        coordinator.pendingColdStartDictation = nil
+        coordinator.endMicrophonePreparation()
+        coordinator.status = .recording
+        defer { coordinator.status = .idle }
+
+        try await openARefusedURL()
+
+        XCTAssertFalse(Self.hostShowsItsTabs, "the dictation under way lost its screen")
+        XCTAssertTrue(defaults.bool(forKey: SharedKeys.coldStartActive))
+    }
+
+    func testARefusedURLKeepsTheOverlayOfADictationPreparingItsMicrophone() async throws {
+        try await showTheOverlayWithAParkedStart()
+        coordinator.pendingColdStartDictation = nil
+        XCTAssertEqual(coordinator.preparingMicrophoneFor, coordinator.dictationGeneration)
+
+        try await openARefusedURL()
+
+        XCTAssertFalse(Self.hostShowsItsTabs, "the dictation under way lost its screen")
+        XCTAssertTrue(defaults.bool(forKey: SharedKeys.coldStartActive))
+    }
+
+    // MARK: - The widget's start has no keyboard request
+
+    /// The widget's start waits for the app to become active while an old keyboard request is
+    /// still stored.
+    private func parkAWidgetStart() -> Int {
+        defaults.set(true, forKey: SharedKeys.modelReady)
+        defaults.set(true, forKey: SharedKeys.hasCompletedOnboarding)
+        DictationCoordinator.applicationState = { .inactive }
+        coordinator.releaseWarmEngine(reason: "idleTimeout")
+        leaveRequestBehind(age: 3600)
+        coordinator.startDictation(fromURL: true, origin: .app)
+        XCTAssertEqual(coordinator.pendingColdStartDictation, coordinator.dictationGeneration)
+        return coordinator.dictationGeneration
+    }
+
+    /// The retry is the real `startDictation`, which parks again because the app state stays
+    /// inactive here: nothing asks for the microphone.
+    func testAParkedWidgetStartRunsOnActivationDespiteAnOldKeyboardRequest() {
+        let session = parkAWidgetStart()
+
+        coordinator.runParkedStartOnActivation(release: { XCTFail("the widget's start was dropped") })
+
+        XCTAssertEqual(coordinator.dictationGeneration, session + 1)
+        XCTAssertEqual(coordinator.dictationOrigin, .app, "its text stays in Dictus")
+    }
+
+    /// Without a model the retry begins and stops there, before the microphone's prompt.
+    func testAParkedWidgetStartRunsInTheBackgroundDespiteAnOldKeyboardRequest() {
+        let session = parkAWidgetStart()
+        defaults.set(false, forKey: SharedKeys.modelReady)
+        defaults.removeObject(forKey: SharedKeys.speechEngineChoice)
+
+        _ = coordinator.resolvePendingColdStartOnBackground()
+
+        XCTAssertEqual(coordinator.dictationGeneration, session + 1)
+        XCTAssertEqual(coordinator.dictationOrigin, .app, "its text stays in Dictus")
     }
 
     private func refusals() -> Int {
