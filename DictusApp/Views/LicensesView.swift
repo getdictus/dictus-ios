@@ -27,8 +27,9 @@ import DictusCore
 ///
 /// The English word list (`en_frequency.json`, and so en_spellcheck.dict) is built by
 /// scripts/curate_en_dictionary.py from Google Books' counts, SCOWL's words and Hex's chat
-/// and tech words, so those three entries cover it. It replaced Peter Norvig's
-/// count_1w.txt, whose corpus (LDC2006T13) is not licensed for commercial use (#1147).
+/// and tech words, so those three entries cover it (32 bare contractions, "thats", come from our
+/// own `English.swift`). It replaced Peter Norvig's count_1w.txt, whose corpus (LDC2006T13) is
+/// not licensed for commercial use (#1147).
 ///
 /// FrequencyWords and Lexique 3.83 are the sources of the keyboard's word frequency lists:
 /// `de_frequency.json` (scripts/curate_de_dictionary.py) and the French everyday words
@@ -248,9 +249,10 @@ struct LicensesView: View {
         (en_spellcheck.dict) are derived from the same data, its English and English \
         Fiction corpora. Changes: word counts summed over 2000-2019, lowercased, the two \
         corpora averaged, kept only for words in SCOWL (sizes up to 70) or of one or two \
-        letters, chat and tech words from Hex added, known misspellings removed, the 40,000 \
-        most frequent words kept, their counts flattened and rescaled, and compiled into a \
-        trie.
+        letters, chat and tech words from Hex added, known misspellings removed, the most \
+        frequent words kept, 40,000 in all with 32 contractions without their apostrophe \
+        ("thats") from the keyboard's own table, their counts flattened and rescaled, and \
+        compiled into a trie.
         """
 
     private static let orgtreNgramNotice = """
@@ -411,7 +413,9 @@ struct LicensesView: View {
             Checker Oriented Word Lists, version 2020.12.07) and VarCon, sizes up to 70, \
             besides one- and two-letter words and Hex's extra words. They are modified \
             versions: lowercased, filtered, and given frequencies from Google Books. The word \
-            list takes nothing from sizes 80 and 95, which the notice below also describes.
+            list also keeps 32 contractions without their apostrophe ("thats"), from the \
+            keyboard's own table. It takes nothing from sizes 80 and 95, which the notice \
+            below also describes.
             """
         guard let url = Bundle.main.url(forResource: "SCOWL-Copyright", withExtension: "txt"),
               let text = try? String(contentsOf: url, encoding: .utf8) else {
