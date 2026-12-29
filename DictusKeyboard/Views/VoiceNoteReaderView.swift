@@ -248,7 +248,8 @@ struct VoiceNoteReaderView: View {
                 .font(.system(size: 17, weight: .medium))
                 .foregroundColor(tint)
                 .frame(width: Self.barControlWidth, height: 36)
-                .dictusGlass(in: Capsule())
+                // Flat, as the round button below: the keyboard's edge cut the shadow (#1336).
+                .dictusFlatGlass(in: Capsule())
                 .frame(width: Self.barControlWidth, height: 44)
                 .contentShape(Rectangle())
         }
@@ -360,7 +361,7 @@ struct VoiceNoteReaderView: View {
                         .font(.system(size: 17, weight: .medium))
                         .foregroundColor(.dictusPillIconSecondary)
                         .frame(width: 44, height: 44)
-                        .dictusGlass(in: Circle())
+                        .dictusFlatGlass(in: Circle())
                         .contentShape(Circle())
                 }
                 .buttonStyle(GlassPressStyle())

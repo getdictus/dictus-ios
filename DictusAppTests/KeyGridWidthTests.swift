@@ -410,9 +410,10 @@ final class KeyGridWidthTests: XCTestCase {
             ("30 pt down", { _ in CGVector(dx: 0, dy: 30) }, "e"),
             ("beside the key", { key in CGVector(dx: key.width, dy: 0) }, "e"),
             // The key is by the left edge, so its menu opens to the right: « ê » is over the key,
-            // « ę » over the one before. 40 pt above the key is within an option's height of them.
-            ("up", { key in CGVector(dx: 0, dy: -key.height / 2 - 40) }, "ê"),
-            ("up and left", { key in CGVector(dx: -key.width, dy: -key.height / 2 - 40) }, "ę")
+            // « ę » over the one before. 30 pt above the key drawn is in their row in Apple's 11" rows
+            // and in the even grid of the other simulators. 40 pt is the row above in the 11" ones (#1439).
+            ("up", { key in CGVector(dx: 0, dy: -key.height / 2 - 30) }, "ê"),
+            ("up and left", { key in CGVector(dx: -key.width, dy: -key.height / 2 - 30) }, "ę")
         ]
         for lift in lifts {
             XCTAssertEqual(try lettersTyped(holding: 1, page: .normal, move: lift.move), [lift.types], lift.name)
@@ -459,13 +460,19 @@ final class KeyGridWidthTests: XCTestCase {
             ("still at the bottom", { CGPoint(x: $0.midX, y: $0.maxY - 2) }, .zero, "é"),
             ("still at the side", { CGPoint(x: $0.maxX - 2, y: $0.midY) }, .zero, "é"),
             ("out of the bottom", { CGPoint(x: $0.midX, y: $0.maxY - 4) }, CGVector(dx: 0, dy: 8), "e"),
-            ("past the drop, on the key", { CGPoint(x: $0.midX, y: $0.midY + 25) }, CGVector(dx: 0, dy: 8), "é"),
             ("out of the side", { CGPoint(x: $0.maxX - 3, y: $0.midY) }, CGVector(dx: 8, dy: 0), "é"),
             ("out of the top", { CGPoint(x: $0.midX, y: $0.minY + 3) }, CGVector(dx: 0, dy: -8), "é")
         ]
         for hold in holds {
             XCTAssertEqual(try lettersTyped(holding: 1, page: .normal, from: hold.start) { _ in hold.move }, [hold.types], hold.name)
         }
+        // Only a key taller than twice the drop has room for this one: an 11" iPad's is on its side,
+        // not upright, where 33 pt under the middle is already under the key (#1439).
+        let onItsSide = CGSize(width: 1180, height: 368)
+        XCTAssertEqual(
+            try lettersTyped(holding: 1, page: .normal, size: onItsSide, from: { CGPoint(x: $0.midX, y: $0.midY + 25) }, move: { _ in
+                CGVector(dx: 0, dy: 8)
+            }), ["é"], "past the drop, on the key")
     }
 
     /// Near the edge of a key, a touch can be given to the neighbor the word makes likelier
@@ -503,11 +510,16 @@ final class KeyGridWidthTests: XCTestCase {
         try useIPad()
         // « a » has 9 accents on a wide keyboard, « e » 7: rows of different lengths and margins.
         for (item, width) in [(0, 820.0), (1, 820.0), (1, 745.0), (1, 1133.0)] {
-            let count = try openMenu(holding: item, width: width).cells.count
+            let first = try openMenu(holding: item, width: width)
+            first.keyboard.window?.isHidden = true
+            let count = first.cells.count
             XCTAssertGreaterThan(count, 3)
             for index in 0..<count {
                 for side in [0.25, -0.25] {
                     let menu = try openMenu(holding: item, width: width)
+                    // Left on screen until the end, the 64 keyboards slow each other down: on an iPad,
+                    // UIKit's focus engine goes through every visible window on the main thread (#1439).
+                    defer { menu.keyboard.window?.isHidden = true }
                     let cell = menu.cells[index]
                     menu.finger.point = CGPoint(x: side > 0 ? cell.frame.minX + side : cell.frame.maxX + side, y: cell.frame.midY)
                     menu.keyboard.touchesMoved([menu.finger], with: nil)
@@ -681,7 +693,7 @@ final class KeyGridWidthTests: XCTestCase {
     /// the key drawn, and lifts.
     private func lettersTyped(
         holding item: Int, page: KeyboardPage, idiom: UIUserInterfaceIdiom = .pad, size: CGSize? = nil,
-        from start: ((_ drawn: CGRect) -> CGPoint)? = nil, move: (_ key: CGRect) -> CGVector
+        from start: ((_ drawn: CGRect) -> CGPoint)? = nil, move: (_ drawn: CGRect) -> CGVector
     ) throws -> [String] {
         let typed = TypedKeys()
         let (keyboard, window) = try accentKeyboard(typed: typed, page: page, idiom: idiom, size: size ?? docked)
@@ -695,7 +707,7 @@ final class KeyGridWidthTests: XCTestCase {
         touch.point = start?(drawn) ?? CGPoint(x: drawn.midX, y: drawn.midY)
         keyboard.touchesFoundLongpress(FixedHold(at: touch.point))
         keyboard.layoutIfNeeded()
-        let by = move(frame)
+        let by = move(drawn)
         touch.point.x += by.dx
         touch.point.y += by.dy
         keyboard.touchesMoved([touch], with: nil)
