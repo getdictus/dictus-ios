@@ -14,7 +14,8 @@
 #      run, and merge with --admin only if both required checks (SwiftLint + iOS (build +
 #      DictusCore + App Tests)) succeeded on C and main has not moved since. Red,
 #      cancelled, skipped, missing or too long: no merge, and running the script again
-#      picks the PR up where it is.
+#      picks the PR up where it is. If the merge command fails, the state of the PR decides:
+#      merged, it goes on; anything else, it stops.
 #   4. Check that the merge commit joins the main that was tested and C, and nothing else;
 #      tag that commit `vX.Y.Z` (annotated) + push, create a GitHub Release. If main moved
 #      just before the merge: no tag, no release, no back-merge, and what to do by hand.
@@ -104,11 +105,18 @@ if git rev-parse -q --verify "refs/tags/$VTAG" >/dev/null; then
 fi
 
 # A release PR left open by an earlier run is picked up again. It must be at the release
-# commit: checked here, before anything is written. Forks can use the same branch name.
-PRS=$(bounded 30 gh pr list --head "$RELEASE_BRANCH" --state all \
+# commit: checked here, before anything is written. Forks can use the same branch name, and
+# count in the limit: a full list may hide that PR, so it stops the script.
+PRS=$(bounded 30 gh pr list --head "$RELEASE_BRANCH" --state all --limit 100 \
   --json url,state,baseRefName,headRefOid,isDraft,isCrossRepository \
-  --jq '.[] | select(.isCrossRepository | not) | "\(.baseRefName) \(.state) \(.url) \(.headRefOid) \(.isDraft)"') || {
+  --jq 'if length >= 100 then "TRUNCATED" else .[] | select(.isCrossRepository | not)
+        | "\(.baseRefName) \(.state) \(.url) \(.headRefOid) \(.isDraft)" end') || {
   echo "error: cannot read the pull requests of $RELEASE_BRANCH on GitHub. Nothing was changed." >&2; exit 1; }
+if [ "$PRS" = TRUNCATED ]; then
+  echo "error: 100 pull requests or more come from a branch named $RELEASE_BRANCH, forks included." >&2
+  echo "  The list may be cut, and hide a release PR that is already open. Nothing was changed." >&2
+  exit 1
+fi
 PR=$(printf '%s\n' "$PRS" | awk '$1 == "main" && $2 == "OPEN" { print $3, $4, $5 }')
 # A PR from the same branch to another base has CI runs of its own, and GitHub does not say
 # which PR started a run (`pull_requests` lists every open PR of the branch). So an open one
@@ -212,8 +220,51 @@ merge_parents() {
   return 1
 }
 
+# finish_by_hand COMMIT — the commands for what the script does after the merge. One chain, and
+# COMMIT in quotes: nothing may run after a tag push that failed, nor with a placeholder left in
+# (without quotes it is a syntax error, and a shell goes on with the next pasted line). The
+# note is pasted with the rest: no quote or special character, no line that starts a command.
+finish_by_hand() {
+  cat >&2 <<EOF
+    git fetch origin && git tag -a $VTAG -m "$VTAG (build $N)" "$1" && git push origin $VTAG &&
+    gh release create $VTAG --verify-tag --title $VTAG --notes "Build $N." &&
+    git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
+  If a step fails after git tag, the local tag $VTAG already exists: do not run git tag again.
+  Resume at the step that failed, the push of the tag or the release, and run the rest from there.
+EOF
+}
+
+# maybe_merged — `gh pr merge` failed and the PR did not read as merged, but GitHub can still
+# complete the merge after that, or the state cannot be read: claim neither.
+maybe_merged() {
+  cat >&2 <<EOF
+error: gh pr merge failed (above). Last read of the state of $PR_URL: ${STATE:-no answer}.
+  It may be merged or not. Nothing is tagged, no GitHub Release, main is not merged back into develop.
+  Look at the PR first.
+  Still open: run scripts/promote-to-appstore.sh $N again, it resumes the PR.
+  Merged: do not run it again. The parents of the merge commit must be exactly
+    $TESTED_MAIN $COMMIT
+  If they are, finish by hand:
+EOF
+  finish_by_hand "<merge commit>"
+  echo "  If not, do not tag. Fix main with a pull request, then cut and promote a new build." >&2
+  exit 1
+}
+
+# closed_unmerged — `gh pr merge` failed and the PR is closed: only an open one is resumed.
+closed_unmerged() {
+  cat >&2 <<EOF
+error: gh pr merge failed (above), and the PR is closed without a merge: $PR_URL
+  Nothing tagged. To try again on the same PR, reopen it first:
+    gh pr reopen $PR_URL && scripts/promote-to-appstore.sh $N
+  Without that, running the script again opens a new PR.
+EOF
+  exit 1
+}
+
 # merged_untested — the PR is merged, but not shown to be what CI tested. The script cannot
-# resume from here, so say what is left to do by hand.
+# resume from here, so say what is left to do by hand. The wait for CI is the start of the
+# chain: apart, a red CI would not stop the rest when all of it is pasted.
 merged_untested() {
   cat >&2 <<EOF
 error: $PR_URL is merged, but $1
@@ -222,14 +273,12 @@ error: $PR_URL is merged, but $1
   expected     : $TESTED_MAIN $COMMIT
   Nothing is tagged, no GitHub Release, main is not merged back into develop.
   Do not run this script again for build $N: it cannot resume a merged PR.
-  Look at what is on main now, and wait for its CI:
-    scripts/wait-for.sh ci ${MERGED:-<merge commit>}
-  Green, and the content is right: finish by hand.
-    git fetch origin && git tag -a $VTAG -m "$VTAG (build $N)" ${MERGED:-<merge commit>} && git push origin $VTAG
-    gh release create $VTAG --title $VTAG --notes "Build $N."
-    git checkout develop && git pull origin develop && git merge origin/main && git push origin develop
-  Otherwise: do not tag. Fix main with a pull request, then cut and promote a new build.
+  First look at what is on main now. Run this only if the content is right. It is one chain:
+  it waits for the CI of the merge commit, and publishes only if it is green.
+    scripts/wait-for.sh ci "${MERGED:-<merge commit>}" &&
 EOF
+  finish_by_hand "${MERGED:-<merge commit>}"
+  echo "  Content wrong, or CI red: do not tag. Fix main with a pull request, then cut and promote a new build." >&2
   exit 1
 }
 
@@ -293,7 +342,21 @@ echo "Waiting for CI run $RUN (SwiftLint + iOS (build + DictusCore + App Tests))
 scripts/wait-for.sh ci "$RUN" --timeout "$CI_TIMEOUT" || not_merged "CI run $RUN did not succeed (line above)."
 required_checks_succeeded || not_merged "a required check of run $RUN is not a success (line above)."
 require_main_unmoved
-gh pr merge "$PR_URL" --merge --admin --delete-branch --match-head-commit "$COMMIT"
+if ! gh pr merge "$PR_URL" --merge --admin --delete-branch --match-head-commit "$COMMIT"; then
+  # gh can fail after GitHub merged (lost answer, branch not deleted), or before it completes
+  # the merge: ask what happened, and ask again while the PR is open.
+  STATE=
+  for TRY in 1 2 3; do
+    [ "$TRY" = 1 ] || sleep 10
+    STATE=$(bounded 30 gh pr view "$PR_URL" --json state --jq .state) || STATE=
+    case "$STATE" in MERGED|CLOSED) break ;; esac
+  done
+  case "$STATE" in
+    MERGED) echo "gh pr merge failed (above), but $PR_URL is merged: going on. $RELEASE_BRANCH may be left to delete." >&2 ;;
+    CLOSED) closed_unmerged ;;
+    *) maybe_merged ;;
+  esac
+fi
 # --match-head-commit holds the head only: main can still move just before GitHub merges.
 merge_parents || merged_untested "its merge commit could not be read."
 [ "$PARENTS" = "$TESTED_MAIN $COMMIT" ] || merged_untested "it is not the merge that CI tested."
@@ -303,7 +366,7 @@ git checkout main
 git pull origin main --quiet
 git tag -a "$VTAG" -m "$VTAG (build $N)" "$MERGED"   # not main, which may have moved on
 git push origin "$VTAG"
-gh release create "$VTAG" --title "$VTAG" --notes "Build $N. Edit these notes with the user-facing changelog."
+gh release create "$VTAG" --verify-tag --title "$VTAG" --notes "Build $N. Edit these notes with the user-facing changelog."
 
 # --- 5. Back-merge main -> develop (never forget) ---------------------------
 git checkout develop
