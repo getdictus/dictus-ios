@@ -1,0 +1,24 @@
+== iOS 26.5 simulator, merge 5619c7a4 (1b020a29 + develop 83b328dc)
+<path> error: -[DictusAppTests.SubscriptionForegroundRefreshTests testLifetimeBoughtOutsideTheAppUnlocksProOnForegroundAndAfterRelaunch] : failed: caught error: "notEntitled"
+<path> error: -[DictusAppTests.SubscriptionRefundRevocationTests testRefundedLifetimeEndsProThroughTransactionUpdates] : failed: caught error: "notEntitled"
+<path> error: -[DictusAppTests.SubscriptionRefundRevocationTests testRefundedYearlySubscriptionEndsProThroughTheListeners] : failed: caught error: "notEntitled"
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryWhoseModeCannotRunAnyMoreSaysSoAndKeepsTheAudio]' skipped (0.170 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHoldOffTheKeyDrawnBelongsToTheKeyTheTouchWasGiven]' skipped (0.033 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheTallReturnIsOneElementOverItsTwoRows]' skipped (0.001 seconds).
+Test Case '-[DictusAppTests.SubscriptionForegroundRefreshTests testLifetimeBoughtOutsideTheAppUnlocksProOnForegroundAndAfterRelaunch]' failed (1.132 seconds).
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedLifetimeEndsProThroughTransactionUpdates]' failed (0.038 seconds).
+Test Case '-[DictusAppTests.SubscriptionRefundRevocationTests testRefundedYearlySubscriptionEndsProThroughTheListeners]' failed (0.025 seconds).
+	 Executed 267 tests, with 3 tests skipped and 3 failures (3 unexpected) in 303.723 (303.797) seconds
+
+== iOS 27.2 simulator, merge 5619c7a4 (1b020a29 + develop 83b328dc)
+Test Case '-[DictusAppTests.FailedRecordingRetryTests testARetryWhoseModeCannotRunAnyMoreSaysSoAndKeepsTheAudio]' skipped (0.163 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testAHoldOffTheKeyDrawnBelongsToTheKeyTheTouchWasGiven]' skipped (0.036 seconds).
+Test Case '-[DictusAppTests.KeyGridWidthTests testTheTallReturnIsOneElementOverItsTwoRows]' skipped (0.001 seconds).
+	 Executed 267 tests, with 3 tests skipped and 0 failures (0 unexpected) in 299.193 (299.275) seconds
+
+== StoreKit classes alone on develop 83b328dc, iOS 26.5
+	 Executed 2 tests, with 2 failures (2 unexpected) in 0.064 (0.064) seconds
+	 Executed 3 tests, with 3 failures (3 unexpected) in 0.676 (0.678) seconds
+<path> error: -[DictusAppTests.SubscriptionForegroundRefreshTests testLifetimeBoughtOutsideTheAppUnlocksProOnForegroundAndAfterRelaunch] : failed: caught error: "notEntitled"
+<path> error: -[DictusAppTests.SubscriptionRefundRevocationTests testRefundedLifetimeEndsProThroughTransactionUpdates] : failed: caught error: "notEntitled"
+<path> error: -[DictusAppTests.SubscriptionRefundRevocationTests testRefundedYearlySubscriptionEndsProThroughTheListeners] : failed: caught error: "notEntitled"

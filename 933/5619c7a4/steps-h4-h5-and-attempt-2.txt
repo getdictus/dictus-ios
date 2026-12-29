@@ -1,0 +1,22 @@
+## h4, h5. the same two screens in English
+  App Group: raw='Bonjour à tous. La réunion de mardi est ' policy=True record=False
+  tap: button\] "Try again"
+  screen: @e16 [text] "Another dictation is still on its way to the keyboard. Open the Dictus keyboard in a text field, then try again."
+  screen: @e21 [text] "Another dictation is still on its way to the keyboard. Open the Dictus keyboard in a text field, then try again."
+  screen: @e33 [text] "Another dictation is still on its way to the keyboard. Open the Dictus keyboard in a text field, then try again."
+  App Group: raw='Bonjour à tous. La réunion de mardi est ' policy=True record=False
+  FailedRecordings: 25F41FCD-08E4-44AC-B63A-F1D5AB076ABA.wav (505520 bytes) 2D7921B7-AB29-419C-BB32-686D22BA32D9.wav (505520 bytes) 36CD117F-673E-43EA-B0A5-9ED7D5E01C95.wav (505520 bytes) 46ACC033-7C3B-4465-B703-AD122DBC0FA9.wav (505520 bytes) 
+[2026-12-29T14:46:43Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T14:46:43Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2026-12-29T14:46:46Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-29T14:46:46Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=48030 injectedSamples=252738
+[2026-12-29T14:46:46Z] ERROR   [dictation] <APP> dictationFailed error=injected transcription failure (left=0)
+[2026-12-29T14:46:46Z] ERROR   [dictation] <APP> dictationFailed error=stage=beforeTranscription model=openai_whisper-small domain=com.apple.CoreML code=0
+[2026-12-29T14:46:46Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=kept details=seconds=15
+[2026-12-29T14:46:46Z] INFO    [dictation] <APP> statusChanged from=transcribing to=failed source=coordinator
+[2026-12-29T14:46:48Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=retryBlocked details=reason=handoff
+## h6. the keyboard opens and types the newer dictation
+  TIMEOUT outcome=inserted
+  App Group: raw='' policy=False record=False
+[2026-12-29T14:46:58Z] INFO    [transcription] <KBD> polishHandoff step=claimed outcome=pending chars=252
+[2026-12-29T14:46:58Z] INFO    [transcription] <KBD> polishInsertionRefused reason=off-screen ageMs=53

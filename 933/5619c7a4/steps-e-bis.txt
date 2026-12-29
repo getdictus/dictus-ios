@@ -1,0 +1,24 @@
+## e bis. History off, a keyboard text that was not typed
+  waiting in the App Group: recovered=yes pending=no
+  screen: @e10 [text] "Dictée non transcrite"
+  tap: button\] "Réglages"
+  tap: button\] "Effacer l.*historique
+  tap: button\] "Tout supprimer"
+  tap: button\] "Accueil"
+  screen: no « Dictée non transcrite »
+  waiting in the App Group: recovered=no pending=no
+  screen: no « Dictée non transcrite »
+  waiting in the App Group: recovered=no pending=no
+[2026-12-29T14:34:09Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-29T14:34:17Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T14:34:17Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T14:34:17Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2026-12-29T14:34:24Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-29T14:34:24Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=123277 injectedSamples=252738
+[2026-12-29T14:34:29Z] INFO    [transcription] <APP> transcriptionCompleted duration=4466ms words=49
+[2026-12-29T14:34:29Z] INFO    [transcription] <APP> polishHandoff step=handedOff outcome=raw chars=252
+[2026-12-29T14:34:29Z] INFO    [transcription] <KBD> polishHandoff step=claimed outcome=pending chars=252
+[2026-12-29T14:34:29Z] INFO    [transcription] <KBD> polishInsertionRefused reason=off-screen ageMs=8
+[2026-12-29T14:34:29Z] INFO    [transcription] <APP> polishHandoff step=finished outcome=refused-with-text chars=252
+[2026-12-29T14:34:29Z] INFO    [dictation] <APP> statusChanged from=ready to=idle source=coordinator
+[2026-12-29T14:34:56Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy

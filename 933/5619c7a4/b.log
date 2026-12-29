@@ -1,0 +1,16 @@
+[2026-12-29T14:30:59Z] DEBUG   [lifecycle] <APP> appWillResignActive
+[2026-12-29T14:31:00Z] DEBUG   [keyboard] <APP> diagnosticProbe component=ModelRecovery instanceID=app action=none details=trigger=foreground
+[2026-12-29T14:31:00Z] DEBUG   [audio] <APP> engineStateSnapshot engineRunning=true isRecording=false hasWhisperKit=true sessionConfigured=true allowsHaptics=true context=didBecomeActive
+[2026-12-29T14:31:00Z] INFO    [lifecycle] <APP> liveActivityTransition from=idle to=recovery-standby
+[2026-12-29T14:31:00Z] INFO    [lifecycle] <APP> liveActivityStandbySkipped reason=systemActivitiesDisabled isEnabled=true areActivitiesEnabled=false activityState=none
+[2026-12-29T14:31:00Z] DEBUG   [audio] <APP> engineWarmUpSuccess context=didBecomeActive-already-running
+[2026-12-29T14:31:00Z] DEBUG   [lifecycle] <APP> appDidBecomeActive
+[2026-12-29T14:31:00Z] DEBUG   [keyboard] <APP> diagnosticProbe component=storeKit instanceID=0 action=entitlementScan details=active=false source=none entitlements=none
+[2026-12-29T14:31:00Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=732D68DC action=viewDidDisappear details=animated=false memMB=41 live=1 beingDismissed=false movingFromParent=true hasParent=true hasWindow=false hasInputWindow=false fullAccess=true kbAppear=2 appPhase=active appPhaseAgeMs=322 coldStart=false
+[2026-12-29T14:31:00Z] DEBUG   [keyboard] <KBD> keyboardDidDisappear
+[2026-12-29T14:31:00Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=67C0206C action=registerControllerDisappearance details=controllerID=732D68DC owner=732D68DC ownsVisibility=true wasVisible=true sessionID=none status=failed energyCount=30
+[2026-12-29T14:31:00Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=732D68DC action=registeredDisappearance details=
+[2026-12-29T14:31:00Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardRootView instanceID=6B05390E action=onDisappear details=status=failed controllerID=732D68DC
+[2026-12-29T14:31:00Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardState instanceID=67C0206C action=statusMessageHidden details=rootView=6B05390E controllerID=732D68DC owner=none visible=false
+[2026-12-29T14:31:02Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=KeyboardViewController instanceID=732D68DC action=deinit details=memMB=40 live=0
+[2026-12-29T14:31:04Z] INFO    [dictation] <APP> statusChanged from=failed to=idle source=coordinator

@@ -1,0 +1,28 @@
+## j1. History off, one of the two recordings is retried: its text stays on Home
+  tap: button\] "Réessayer"
+  tap: button\] "Fermer"
+[2026-12-29T14:51:15Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=retry details=seconds=15
+[2026-12-29T14:51:15Z] INFO    [dictation] <APP> statusChanged from=idle to=transcribing source=coordinator
+[2026-12-29T14:51:19Z] INFO    [transcription] <APP> transcriptionCompleted duration=4281ms words=49
+[2026-12-29T14:51:19Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=deleted details=reason=transcribed
+[2026-12-29T14:51:22Z] INFO    [dictation] <APP> statusChanged from=ready to=idle source=coordinator
+## j2. History on again: a recording, a recovered text and the preview are on Home
+  screen: @e10 [text] "Dictée non transcrite"
+  history entries: 8
+  folder:    1 ID.txt    1 ID.wav 
+  screen: @e5 [text] "Dictée non transcrite"
+  screen: @e12 [text] "Dictée récupérée"
+  screen: @e14 [button] "Copier"
+  screen: @e16 [text] "Bonjour à tous. La réunion de mardi est déplacée à jeudi matin. Merci de
+  history entries: 8
+  folder:    1 ID.txt    1 ID.wav 
+## j3. Clear history
+  tap: button\] "Réglages"
+  tap: button\] "Effacer l.*historique
+  tap: button\] "Tout supprimer"
+  tap: button\] "Accueil"
+  history entries: 0
+  folder: 
+## j5. after a relaunch
+  history entries: 0
+  folder: 

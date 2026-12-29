@@ -1,0 +1,33 @@
+## g1. a quick Stop during a cold start (no audio put in place of the recording)
+  FailedRecordings: 
+[2026-12-29T14:40:17Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T14:40:17Z] INFO    [dictation] <KBD> statusChanged from=idle to=requested source=keyboardState
+[2026-12-29T14:40:17Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=8D72BA29 action=statusChanged details=newStatus=requested energyCount=0
+[2026-12-29T14:40:18Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-29T14:40:18Z] INFO    [model] <APP> modelLoadStateChanged from=ready to=loading reason=init-preload
+[2026-12-29T14:40:18Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T14:40:18Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T14:40:19Z] INFO    [audio] <APP> audioEngineStarted
+[2026-12-29T14:40:19Z] INFO    [dictation] <KBD> statusChanged from=requested to=recording source=keyboardState
+[2026-12-29T14:40:19Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2026-12-29T14:40:19Z] INFO    [audio] <APP> audioEngineStarted
+[2026-12-29T14:40:23Z] INFO    [dictation] <KBD> stopTiming step=tap sinceTapMs=0 sessionID=374B0FFF
+[2026-12-29T14:40:23Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-29T14:40:23Z] INFO    [dictation] <APP> stopTiming step=statusTranscribing sinceTapMs=4 sessionID=374B0FFF
+[2026-12-29T14:40:23Z] INFO    [dictation] <KBD> statusChanged from=recording to=transcribing source=keyboardState
+[2026-12-29T14:40:23Z] DEBUG   [keyboard] <KBD> diagnosticProbe component=RecordingOverlay instanceID=08019005 action=statusChanged details=newStatus=transcribing energyCount=30
+[2026-12-29T14:40:24Z] INFO    [dictation] <APP> stopTiming step=postRoll keptAfterTapMs=725 buffers=7 ended=deadline sessionID=374B0FFF
+[2026-12-29T14:40:24Z] DEBUG   [audio] <APP> engineCollectResult sampleCount=75247 engineRunning=true
+[2026-12-29T14:40:24Z] INFO    [dictation] <APP> stopTiming step=samplesCollected sinceTapMs=691 sessionID=374B0FFF
+[2026-12-29T14:40:38Z] INFO    [dictation] <APP> stopTiming step=modelReady sinceTapMs=15498 sessionID=374B0FFF
+[2026-12-29T14:40:38Z] INFO    [dictation] <APP> stopTiming step=transcriptionStarted sinceTapMs=15498 sessionID=374B0FFF
+[2026-12-29T14:40:38Z] INFO    [lifecycle] <APP> appWhisperKitLoaded model=openai_whisper-small
+[2026-12-29T14:40:38Z] INFO    [model] <APP> modelLoadStateChanged from=loading to=ready reason=init-preload-success
+[2026-12-29T14:40:38Z] INFO    [lifecycle] <APP> appWhisperKitLoaded model=openai_whisper-small
+[2026-12-29T14:40:41Z] INFO    [transcription] <APP> transcriptionCompleted duration=2326ms words=17
+[2026-12-29T14:40:41Z] INFO    [transcription] <APP> polishHandoff step=handedOff outcome=raw chars=98
+[2026-12-29T14:40:41Z] INFO    [transcription] <KBD> polishHandoff step=claimed outcome=pending chars=98
+[2026-12-29T14:40:41Z] INFO    [dictation] <KBD> statusChanged from=transcribing to=idle source=keyboardState
+[2026-12-29T14:40:41Z] INFO    [transcription] <APP> polishHandoff step=finished outcome=inserted chars=99
+[2026-12-29T14:40:41Z] INFO    [dictation] <APP> statusChanged from=ready to=idle source=coordinator
+  got: Bonjour à tous, la réunion de mardi est déplacée à jeudi matin. Merci d'avoir regardé cette vidéo. 

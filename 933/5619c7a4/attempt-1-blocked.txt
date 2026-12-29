@@ -1,0 +1,36 @@
+  tap: button\] "Réglages"
+  tap: button\] "Effacer l.*historique
+  tap: button\] "Tout supprimer"
+  tap: button\] "Accueil"
+  FailedRecordings: 
+## h1. an older dictation failed, then a newer one waits for the keyboard (paste setting off, keyboard process killed during the transcription)
+  FailedRecordings: 36CD117F-673E-43EA-B0A5-9ED7D5E01C95.wav (505520 bytes) 
+  tap: button\] "Fermer"
+  keyboard process killed: yes 
+  App Group: raw='' policy=False record=False
+[2026-12-29T14:44:17Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T14:44:17Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T14:44:18Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2026-12-29T14:44:25Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-29T14:44:25Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=124878 injectedSamples=252738
+[2026-12-29T14:44:30Z] INFO    [transcription] <APP> transcriptionCompleted duration=4357ms words=49
+[2026-12-29T14:44:30Z] INFO    [transcription] <APP> polishHandoff step=handedOff outcome=raw chars=252
+  screen: @e10 [text] "Dictée non transcrite"
+## h2. Try again on Home, French
+  tap: button\] "Réessayer"
+  App Group: raw='' policy=False record=False
+  FailedRecordings: 36CD117F-673E-43EA-B0A5-9ED7D5E01C95.wav (505520 bytes) 
+## h3. a dictation in the app fails (forced), Try again on the failure screen, French
+  App Group: raw='Bonjour à tous. La réunion de mardi est ' policy=True record=False
+  tap: button\] "Réessayer"
+  App Group: raw='Bonjour à tous. La réunion de mardi est ' policy=True record=False
+  FailedRecordings: 36CD117F-673E-43EA-B0A5-9ED7D5E01C95.wav (505520 bytes) 46ACC033-7C3B-4465-B703-AD122DBC0FA9.wav (505520 bytes) 
+[2026-12-29T14:44:42Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T14:44:42Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2026-12-29T14:44:46Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-29T14:44:46Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=64040 injectedSamples=252738
+[2026-12-29T14:44:46Z] ERROR   [dictation] <APP> dictationFailed error=injected transcription failure (left=0)
+[2026-12-29T14:44:46Z] ERROR   [dictation] <APP> dictationFailed error=stage=beforeTranscription model=openai_whisper-small domain=com.apple.CoreML code=0
+[2026-12-29T14:44:46Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=kept details=seconds=15
+[2026-12-29T14:44:46Z] INFO    [dictation] <APP> statusChanged from=transcribing to=failed source=coordinator
+  tap: button\] "Fermer"

@@ -1,0 +1,12 @@
+## h7. Try again now starts
+  tap: button\] "Réessayer"
+  recordings before 4, after 3
+  FailedRecordings: 2D7921B7-AB29-419C-BB32-686D22BA32D9.wav (505520 bytes) 36CD117F-673E-43EA-B0A5-9ED7D5E01C95.wav (505520 bytes) 46ACC033-7C3B-4465-B703-AD122DBC0FA9.wav (505520 bytes) 
+[2026-12-29T14:50:17Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=retry details=seconds=15
+[2026-12-29T14:50:17Z] INFO    [dictation] <APP> statusChanged from=idle to=transcribing source=coordinator
+[2026-12-29T14:50:21Z] INFO    [transcription] <APP> transcriptionCompleted duration=4279ms words=49
+[2026-12-29T14:50:21Z] INFO    [dictation] <APP> statusChanged from=transcribing to=processing source=coordinator
+[2026-12-29T14:50:21Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=deleted details=reason=transcribed
+  got: Bonjour à tous. La réunion de mardi est déplacée à jeudi matin. Merci de préparer le budget, la liste des invités et le plan de la salle. Nous parlerons aussi du voyage à Lyon et du nouveau site. À la fin, chacun donnera son avis. Bonne journée à tous.
+  history entries 6 words expected 49 got 49 differences []
+  tap: button\] "Fermer"

@@ -1,0 +1,20 @@
+## l1. a keyboard dictation typed: Home shows the last transcription
+  screen: @e10 [button] "Dernière transcription, Bonjour à tous. La réunion de mardi est déplacée à jeudi matin. Merci de préparer le budget, la liste des invités et le plan de la salle. Nous parlerons aussi du voyage à Lyon et du nouveau site. A la fin, chacun donnera son avis. Bonne journée à tous."
+  screen: no « Dictée non transcrite »
+[2026-12-29T14:52:47Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T14:52:47Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T14:52:47Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2026-12-29T14:52:54Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-29T14:52:55Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=123277 injectedSamples=252738
+[2026-12-29T14:52:59Z] INFO    [transcription] <APP> transcriptionCompleted duration=4240ms words=49
+[2026-12-29T14:52:59Z] INFO    [transcription] <APP> polishHandoff step=handedOff outcome=raw chars=252
+[2026-12-29T14:52:59Z] INFO    [transcription] <KBD> polishHandoff step=claimed outcome=pending chars=252
+[2026-12-29T14:52:59Z] INFO    [transcription] <APP> polishHandoff step=finished outcome=inserted chars=253
+[2026-12-29T14:52:59Z] INFO    [dictation] <APP> statusChanged from=ready to=idle source=coordinator
+## l2. Clear history, the app still running: the preview is gone
+  tap: button\] "Réglages"
+  tap: button\] "Effacer l.*historique
+  tap: button\] "Tout supprimer"
+  tap: button\] "Accueil"
+  screen: no « Dictée non transcrite »
+  history entries: 0

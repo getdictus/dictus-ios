@@ -1,0 +1,15 @@
+## h2. Try again on Home, French, while the newer dictation waits
+  App Group: raw='Bonjour à tous. La réunion de mardi est ' policy=True record=False
+  tap: button\] "Réessayer"
+  screen: @e16 [text] "Une autre dictée est encore en route vers le clavier. Ouvrez le clavier Dictus dans un champ de texte, puis réessayez."
+[2026-12-29T14:45:10Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=retryBlocked details=reason=handoff
+1
+## h3. a dictation in the app fails (forced), Try again on the failure screen, French
+  TIMEOUT action=kept
+  App Group: raw='Bonjour à tous. La réunion de mardi est ' policy=False record=False
+  FailedRecordings: 36CD117F-673E-43EA-B0A5-9ED7D5E01C95.wav (505520 bytes) 46ACC033-7C3B-4465-B703-AD122DBC0FA9.wav (505520 bytes) 
+[2026-12-29T14:45:13Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T14:45:13Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2026-12-29T14:45:16Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-29T14:45:16Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=48030 injectedSamples=252738
+[2026-12-29T14:45:20Z] INFO    [transcription] <APP> transcriptionCompleted duration=4254ms words=49

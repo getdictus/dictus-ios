@@ -1,0 +1,74 @@
+## a. a keyboard dictation fails
+  FailedRecordings: 
+  FailedRecordings: 835DB28B-1446-4A4D-8D93-88BFC630DCD5.wav (505520 bytes) 
+[2026-12-29T14:30:48Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T14:30:48Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T14:30:48Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2026-12-29T14:30:56Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-29T14:30:56Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=124878 injectedSamples=252738
+[2026-12-29T14:30:56Z] ERROR   [dictation] <APP> dictationFailed error=injected transcription failure (left=0)
+[2026-12-29T14:30:56Z] ERROR   [dictation] <APP> dictationFailed error=stage=beforeTranscription model=openai_whisper-small domain=com.apple.CoreML code=0
+[2026-12-29T14:30:56Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=kept details=seconds=15
+[2026-12-29T14:30:56Z] INFO    [dictation] <APP> statusChanged from=transcribing to=failed source=coordinator
+## b. the card
+  tap: button\] "Fermer"
+  screen: @e11 [text] "Dictée non transcrite"
+  FailedRecordings: 835DB28B-1446-4A4D-8D93-88BFC630DCD5.wav (505520 bytes) 
+[2026-12-29T14:31:04Z] INFO    [dictation] <APP> statusChanged from=failed to=idle source=coordinator
+## c. Try again from the card
+  tap: button\] "Réessayer"
+  tap: button\] "Fermer"
+  screen: @e11 [button] "Dernière transcription, Bonjour à tous. La réunion de mardi est déplacée à jeudi matin. Merci de préparer le budget, la liste des invités et le plan de la salle. Nous parlerons aussi du voyage à Lyon et du nouveau site. A la fin, chacun donnera son avis. Bonne journée à tous."
+  screen: no « Dictée non transcrite »
+  FailedRecordings: 
+[2026-12-29T14:31:08Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=retry details=seconds=15
+[2026-12-29T14:31:08Z] INFO    [dictation] <APP> statusChanged from=idle to=transcribing source=coordinator
+[2026-12-29T14:31:12Z] INFO    [transcription] <APP> transcriptionCompleted duration=4248ms words=49
+[2026-12-29T14:31:12Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=deleted details=reason=transcribed
+[2026-12-29T14:31:15Z] INFO    [dictation] <APP> statusChanged from=ready to=idle source=coordinator
+  got: Bonjour à tous. La réunion de mardi est déplacée à jeudi matin. Merci de préparer le budget, la liste des invités et le plan de la salle. Nous parlerons aussi du voyage à Lyon et du nouveau site. A la fin, chacun donnera son avis. Bonne journée à tous.
+  history entries 2 words expected 49 got 49 differences [(['à'], ['a'])]
+## d. a new failure, the app closed by force, a relaunch
+  FailedRecordings: 34ABE1F5-501E-45F1-BB92-6A87A70E79C2.wav (505520 bytes) 
+  screen: @e11 [text] "Dictée non transcrite"
+  FailedRecordings: 34ABE1F5-501E-45F1-BB92-6A87A70E79C2.wav (505520 bytes) 
+  same audio: yes
+[2026-12-29T14:31:19Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+[2026-12-29T14:31:27Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T14:31:27Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T14:31:27Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2026-12-29T14:31:34Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-29T14:31:34Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=123277 injectedSamples=252738
+[2026-12-29T14:31:34Z] ERROR   [dictation] <APP> dictationFailed error=injected transcription failure (left=0)
+[2026-12-29T14:31:34Z] ERROR   [dictation] <APP> dictationFailed error=stage=beforeTranscription model=openai_whisper-small domain=com.apple.CoreML code=0
+[2026-12-29T14:31:34Z] DEBUG   [keyboard] <APP> diagnosticProbe component=FailedRecording instanceID=store action=kept details=seconds=15
+[2026-12-29T14:31:34Z] INFO    [dictation] <APP> statusChanged from=transcribing to=failed source=coordinator
+[2026-12-29T14:31:38Z] INFO    [lifecycle] <APP> appLaunched version=2.2.0 protectedData=true activePrewarm=false appGroup=healthy
+## e. Clear history
+  tap: button\] "Réglages"
+  tap: button\] "Effacer l.*historique
+  tap: button\] "Tout supprimer"
+  tap: button\] "Accueil"
+  screen: no « Dictée non transcrite »
+  FailedRecordings: 
+  wav left in the app's folders: 0
+  history: []
+## f. a normal keyboard dictation
+  FailedRecordings: 
+  screen: @e11 [button] "Dernière transcription, Bonjour à tous. La réunion de mardi est déplacée à jeudi matin. Merci de préparer le budget, la liste des invités et le plan de la salle. Nous parlerons aussi du voyage à Lyon et du nouveau site. A la fin, chacun donnera son avis. Bonne journée à tous."
+  screen: no « Dictée non transcrite »
+  FailedRecordings: 
+[2026-12-29T14:32:01Z] INFO    [keyboard] <KBD> keyboardMicTapped
+[2026-12-29T14:32:01Z] INFO    [dictation] <APP> statusChanged from=idle to=clearing-for-new source=startDictation-reset
+[2026-12-29T14:32:01Z] INFO    [dictation] <APP> statusChanged from=idle to=recording source=coordinator
+[2026-12-29T14:32:08Z] INFO    [dictation] <APP> statusChanged from=recording to=transcribing source=coordinator
+[2026-12-29T14:32:09Z] DEBUG   [keyboard] <APP> diagnosticProbe component=InjectedAudio instanceID=dictation action=replaced details=recordedSamples=121676 injectedSamples=252738
+[2026-12-29T14:32:13Z] INFO    [transcription] <APP> transcriptionCompleted duration=4179ms words=49
+[2026-12-29T14:32:13Z] INFO    [transcription] <APP> polishHandoff step=handedOff outcome=raw chars=252
+[2026-12-29T14:32:13Z] INFO    [transcription] <KBD> polishHandoff step=claimed outcome=pending chars=252
+[2026-12-29T14:32:13Z] INFO    [transcription] <APP> polishHandoff step=finished outcome=inserted chars=253
+[2026-12-29T14:32:13Z] INFO    [dictation] <APP> statusChanged from=ready to=idle source=coordinator
+  lines about a kept recording: 0
+  got: Bonjour à tous. La réunion de mardi est déplacée à jeudi matin. Merci de préparer le budget, la liste des invités et le plan de la salle. Nous parlerons aussi du voyage à Lyon et du nouveau site. A la fin, chacun donnera son avis. Bonne journée à tous.
+  history entries 1 words expected 49 got 49 differences [(['à'], ['a'])]
+  engine starts faked so far: 3
