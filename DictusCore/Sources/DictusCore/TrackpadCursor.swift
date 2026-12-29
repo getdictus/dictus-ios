@@ -530,19 +530,18 @@ public enum TrackpadCursor {
         /// in a row since one did.
         private var isAlong = false
         private var steepRun: SteepRun?
-        /// The finger's travel along the line since the trackpad started, ways back counted too.
+        /// What a slant down is read from: the finger's height when the trackpad started or, once
+        /// it moved, when it last rested (`restGap`); its travel along the line since then, ways
+        /// back counted too; and how far down it must have gone, past drift after a rest.
+        private var originY: CGFloat
         private var along: CGFloat = 0
-        /// Where the finger was when the trackpad started, and when it last rested (`restGap`),
-        /// `along` standing for its x.
-        private let start: CGPoint
-        private var rest: CGPoint
+        private var slantDescent: CGFloat = 0
 
         /// The trackpad starts with the finger at `point`: travel before the hold doesn't count.
         public init(state: State, at point: CGPoint, time: TimeInterval, pace: Pace = .hex) {
             self.state = state
             self.pace = pace
-            start = CGPoint(x: 0, y: point.y)
-            rest = start
+            originY = point.y
             path = [Sample(time: time, point: point)]
         }
 
@@ -594,13 +593,15 @@ public enum TrackpadCursor {
                 travel = TrackpadCursor.travel(dx: dx, dy: dy, gains: (lastGain, lastVerticalGain))
             }
             let vertical = path.count > 1 ? TrackpadCursor.isVertical(path) : abs(dy) > abs(dx)
-            if time - last.time > TrackpadCursor.restGap { rest = CGPoint(x: along, y: last.point.y) }
+            // The hold before the first move is not a rest.
+            if time - last.time > TrackpadCursor.restGap, along > 0 || last.point.y != originY {
+                (originY, along, slantDescent) = (last.point.y, 0, SteepRun.travel)
+            }
             along += abs(dx)
-            // A slant down over the last moves, and since the trackpad started or, once the finger
-            // went down further than drift does (`SteepRun.travel`), since it last rested.
+            // A slant down over the last moves, and since the finger started or last rested.
             let slants = TrackpadCursor.isSlantedDown(path)
-                && (TrackpadCursor.isSlantedDown(dx: along, dy: point.y - start.y)
-                    || point.y - rest.y > SteepRun.travel && TrackpadCursor.isSlantedDown(dx: along - rest.x, dy: point.y - rest.y))
+                && point.y - originY > slantDescent
+                && TrackpadCursor.isSlantedDown(dx: along, dy: point.y - originY)
             let margin = slants ? TrackpadCursor.slantMargin(lineHeight: state.layout.lineHeight, verticalGain: lastVerticalGain) : nil
             var offset = state.move(by: travel, at: time, vertical: vertical, slantMargin: margin)
             if state.nearsEdge {

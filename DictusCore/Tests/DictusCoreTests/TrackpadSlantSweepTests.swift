@@ -75,11 +75,17 @@ final class TrackpadSlantSweepTests: XCTestCase {
         }
     }
 
+    /// The keyboard's copy of the text at the start, laid out once for each line height.
+    private static let states = Dictionary(uniqueKeysWithValues: lineHeights.map { lineHeight in
+        let shown = Host().context
+        return (lineHeight, TrackpadCursor.State(before: shown.before, after: shown.after, wrapWidth: 716, lineHeight: lineHeight, width: { _ in 8 }))
+    })
+    private static let lineHeights: [CGFloat] = [16, 20.3, 26]
+
     /// Plays a path on both, and gives the caret's lines at every move, look and at the lift.
     private func lines(_ path: Path) -> (slant: [Int], develop: [Int]) {
+        guard let state = Self.states[path.lineHeight] else { return ([], []) }
         var host = Host()
-        let shown = host.context
-        let state = TrackpadCursor.State(before: shown.before, after: shown.after, wrapWidth: 716, lineHeight: path.lineHeight, width: { _ in 8 })
         var gesture = TrackpadCursor.Gesture(state: state, at: .zero, time: 0, pace: path.pace)
         var develop = Develop(state: state)
         var time = 0.8, point = CGPoint.zero
@@ -88,9 +94,9 @@ final class TrackpadSlantSweepTests: XCTestCase {
             lines.slant.append(host.line)
             lines.develop.append(develop.host.line)
         }
-        func look() {
+        func look(within rest: TimeInterval = 1) {
             let vertical = gesture.path.count > 1 && TrackpadCursor.isVertical(gesture.path)
-            for after in [0.03, TrackpadCursor.edgeTimeout + 0.02] {
+            for after in [0.03, TrackpadCursor.edgeTimeout + 0.02] where after < rest {
                 host.move(by: gesture.refresh(at: time + after, context: { host.context }, width: { _ in 8 }))
                 develop.refresh(at: time + after, vertical: vertical)
                 note()
@@ -98,7 +104,7 @@ final class TrackpadSlantSweepTests: XCTestCase {
         }
         for stretch in path.stretches {
             if stretch.rest > 0 {
-                look()
+                look(within: stretch.rest)
                 time += stretch.rest
             }
             for _ in 0..<stretch.moves {
@@ -120,7 +126,7 @@ final class TrackpadSlantSweepTests: XCTestCase {
     private func everyWay(_ stretches: (_ side: CGFloat, _ rate: Double) -> [[Stretch]]) -> [Path] {
         var paths: [Path] = []
         for pace in [TrackpadCursor.Pace.hex, .apple] {
-            for lineHeight: CGFloat in [16, 20.3, 26] {
+            for lineHeight in Self.lineHeights {
                 for rate in [60.0, 120] {
                     for side: CGFloat in [-1, 1] {
                         paths += stretches(side, rate).map { Path(stretches: $0, pace: pace, lineHeight: lineHeight, rate: rate) }
@@ -132,7 +138,8 @@ final class TrackpadSlantSweepTests: XCTestCase {
     }
 
     /// Along the line at a slope under the slant's, a way back of 1 to 20 pt in one move or a few,
-    /// with a rest before it, after it or none, and on again: the same line as develop throughout.
+    /// with a rest before it, after it or none, and on again, or a rest and a small move of any
+    /// slope: the same line as develop throughout.
     func testNearlyHorizontalDragsChangeLineOnlyWhereDevelopDoes() {
         let paths = everyWay { side, _ in
             var all: [[Stretch]] = []
@@ -140,6 +147,12 @@ final class TrackpadSlantSweepTests: XCTestCase {
                 for (step, moves) in [(CGFloat(4), 16), (13, 4), (13, 7)] {
                     let out = Stretch(dx: side * step, dy: step * slope, moves: moves)
                     all.append([out])
+                    // A rest, then a small move of any slope, under 10 pt down (PR #1445's
+                    // third review): the finger settles.
+                    for (dx, dy, parts) in [(CGFloat(5), CGFloat(3), 1), (-5, 3, 1), (2, 9, 3), (15, 9.9, 3), (-20, 9.9, 2), (0, 6, 2)] where slope > 0.15 {
+                        let part = CGFloat(parts)
+                        all.append([out, Stretch(dx: side * dx / part, dy: dy / part, moves: parts, rest: 0.4)])
+                    }
                     // A finger that dithers by less than a turn, then more.
                     for wide: CGFloat in [3, 9] {
                         let zigzag = (0..<6).map { Stretch(dx: ($0 % 2 == 0 ? -side : side) * wide, dy: wide * slope, moves: 1) }

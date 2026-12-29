@@ -175,6 +175,18 @@ final class TrackpadSlantTests: XCTestCase {
         }
     }
 
+    /// The same after a drag just under the slope (PR #1445's third review): 52 pt along with
+    /// 20.28 down, a rest, then 5 pt along and 3 down in one move.
+    func testASmallSlantAfterDriftAndARestStaysOnItsLine() {
+        for pace in paces {
+            for side: CGFloat in [-1, 1] {
+                let points = then(drag(side * 52, 20.28, moves: 4), drag(side * 5, 3, moves: 1))
+                let place = play(points, every: 1.0 / 60, restAfter: 4, on: host(), pace: pace)
+                XCTAssertEqual(place.first, "3", "\(pace), side \(side): \(place)")
+            }
+        }
+    }
+
     /// On the text's last line there is nothing below: the host ignores the step past the end,
     /// and the cursor ends where the same drag along the line does.
     func testASlantDownOnTheLastLineStaysOnIt() {
